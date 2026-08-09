@@ -617,8 +617,9 @@ async function recoverCompletedAnalysisJob(
     language,
     audience,
   );
+  const serializedAnalysis = analysis ? serializeAnalysis(analysis) : null;
 
-  if (analysis?.status !== "completed") {
+  if (analysis?.status !== "completed" || !serializedAnalysis?.analysis) {
     return null;
   }
 
@@ -638,7 +639,7 @@ async function recoverCompletedAnalysisJob(
   return markGuidelineJobCompleted(
     context,
     job,
-    { resultId: analysis.id, result: serializeAnalysis(analysis) },
+    { resultId: analysis.id, result: serializedAnalysis },
     "analysis",
   );
 }
@@ -722,7 +723,12 @@ async function runAnalysisJob(
     jobLanguage,
     audience,
   );
-  if (existing?.status === "completed" && !payload.force) {
+  const serializedExisting = existing ? serializeAnalysis(existing) : null;
+  if (
+    existing?.status === "completed" &&
+    !payload.force &&
+    serializedExisting?.analysis
+  ) {
     logger.info("Returning cached guideline analysis", {
       analysisId: existing.id,
     });

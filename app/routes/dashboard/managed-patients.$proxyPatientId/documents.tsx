@@ -10,6 +10,7 @@ import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getManagedPatientUploadLinkForCaregiver } from "~/lib/services/managed-patient-upload-link.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents";
 
@@ -24,18 +25,19 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
   const sp = new URL(request.url).searchParams;
   const status = sp.get("status");
   const uploadLink = await getManagedPatientUploadLinkForCaregiver({
     caregiverId: user.id,
-    patientId: proxyPatientId,
+    patientId,
     env: context.cloudflare.env,
     origin: new URL(request.url).origin,
   });
 
   return data({
-    patientId: proxyPatientId,
+    patientId,
     proxyPatientId,
     initialStatus: status ?? "all",
     uploadLink,

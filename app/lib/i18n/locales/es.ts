@@ -601,21 +601,21 @@ export const es: TranslationDictionaryOverride = {
     metaTitle: "Subir registros médicos",
     title: "Subir registros médicos",
     subtitle:
-      "{caregiverName} te invitó a subir registros a tu espacio de atención de Polaris. Puedes usar este enlace cuando necesites agregar más archivos.",
-    acceptedNotice: "El acuerdo de carga ya se aceptó para este enlace.",
+      "{caregiverName} te invitó a subir registros a tu espacio de atención de Polaris. Este enlace seguro caduca en un plazo de 24 horas y permite un solo envío.",
+    acceptedNotice: "El acuerdo de carga se aplica solo a este envío.",
     paymentRequired:
       "El cuidador debe agregar créditos antes de que se puedan procesar estos registros. Ponte en contacto con esa persona e inténtalo de nuevo más tarde.",
     unavailable: {
       title: "Este enlace de carga no está disponible",
       message:
-        "Es posible que el enlace se haya revocado o introducido incorrectamente. Pide al cuidador un nuevo enlace de carga.",
+        "Es posible que el enlace haya caducado, ya se haya usado, se haya revocado o se haya introducido incorrectamente. Pide al cuidador un nuevo enlace de carga.",
     },
     agreement: {
       title: "Acuerdo de carga",
       description:
         "Revisa y acepta antes de subir documentos mediante este enlace.",
       checkboxLabel:
-        "Confirmo que tengo autorización para enviar estos documentos. Acepto que Polaris pueda almacenarlos y analizarlos para el espacio de atención de este paciente, y que pueda usar información desidentificada de ellos con fines de investigación desidentificada, análisis, seguridad, calidad y mejora de modelos. Este acuerdo se aplica a cargas posteriores mediante este mismo enlace, salvo que el cuidador lo revoque.",
+        "Confirmo que tengo autorización para enviar estos documentos y acepto que Polaris pueda almacenarlos y analizarlos solo cuando sea necesario para el espacio de atención de este paciente. Este acuerdo se aplica solo a este envío y no autoriza su uso para investigación ni mejora de modelos.",
       requiredMessage: "Acepta el acuerdo de carga antes de agregar archivos.",
     },
   },
@@ -638,7 +638,7 @@ export const es: TranslationDictionaryOverride = {
       trustBadges: [
         "Comienza sin costo",
         "Créditos gratis al unirte",
-        "Privacidad garantizada (HIPAA/GDPR)",
+        "Controles de privacidad y seguridad con opciones transparentes de uso de datos",
         "Contribución a I+D (con compensación)",
       ],
     },
@@ -723,34 +723,34 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "Historias reales de esperanza y fortaleza",
+      heading: "Ejemplos ilustrativos del recorrido asistencial",
       description:
-        "Escucha a pacientes y familias que han encontrado nuevos caminos gracias a Polaris.",
+        "Estos ejemplos ficticios muestran los flujos de trabajo previstos; no son testimonios verificados de clientes ni afirmaciones sobre resultados clínicos.",
       list: {
         sarah: {
           quote:
-            "Polaris encontró un ensayo clínico que jamás habría descubierto por mi cuenta. La IA me ayudó a entender cómo podía beneficiarme, y mi familia me apoyó en la decisión. Nos devolvió la esperanza.",
-          author: "Sarah M.",
-          role: "Paciente",
+            "Usé Polaris para organizar preguntas sobre ensayos y después pedí a mi equipo clínico y al centro del ensayo que verificaran los criterios.",
+          author: "Escenario ilustrativo",
+          role: "Flujo de trabajo del paciente",
         },
         david: {
           quote:
-            "El análisis de la IA descubrió un enfoque de tratamiento que el médico de mi madre no había considerado. Presentamos esa información en la consulta y logramos un cambio positivo en su plan.",
-          author: "David L.",
-          role: "Hijo y miembro del equipo de cuidadores",
+            "Recopilé preguntas vinculadas a sus fuentes a partir de los registros de mi madre para revisar los puntos inciertos con su equipo asistencial.",
+          author: "Escenario ilustrativo",
+          role: "Flujo de trabajo del cuidador",
         },
         jennifer: {
           quote:
-            "Cada semana, Polaris me entrega la última investigación relevante para la condición de mi padre. Nos sentimos mucho más capaces sabiendo que no pasamos por alto opciones vitales. La página de inicio mantiene a toda la familia alineada.",
-          author: "Jennifer K.",
-          role: "Hija y coordinadora de cuidados",
+            "Nuestra familia usó un mismo espacio para seguir los registros, las preguntas pendientes y las tareas de seguimiento antes de las citas.",
+          author: "Escenario ilustrativo",
+          role: "Flujo de coordinación asistencial",
         },
       },
     },
     cta: {
-      heading: "Comienza hoy tu camino hacia mejores opciones de tratamiento.",
+      heading: "Empieza hoy a organizar tu recorrido asistencial.",
       description:
-        "Únete a una comunidad de pacientes que encuentran nueva esperanza a través de la investigación con IA y la búsqueda de ensayos clínicos, rodeados del amor y apoyo de los suyos.",
+        "Usa Polaris para ordenar registros, preparar preguntas y explorar información sobre ensayos clínicos que deberás verificar con tu equipo asistencial y los centros de los ensayos.",
       primaryCta: "Inicia tu camino gratis",
       secondaryCta: "Inicia sesión en tu cuenta",
       footnote:
@@ -758,7 +758,7 @@ export const es: TranslationDictionaryOverride = {
     },
     footer: {
       description:
-        "Ayudándote a ti y a tus seres queridos a navegar el camino hacia una mejor salud con una IA empática y el apoyo de la comunidad.",
+        "Te ayudamos a ti y a tus seres queridos a organizar información de salud, preparar preguntas y coordinar el seguimiento con el equipo asistencial.",
       product: {
         title: "Producto",
         links: {
@@ -861,9 +861,9 @@ export const es: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "Nuevo mensaje de {{senderName}}",
-        html: '<div><p>Hola {{firstName}},</p><p>Tienes un nuevo mensaje de {{senderName}}.</p><p><strong>Enviado:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Ver mensaje</a></p><p>Atentamente,<br/>El equipo de Polaris</p></div>',
-        text: "Hola {{firstName}},\nTienes un nuevo mensaje de {{senderName}} (enviado {{sentTime}}):\n{{message}}\nVer: {{messageUrl}}\n\nAtentamente,\nEl equipo de Polaris",
+        subject: "Nuevo mensaje seguro en Polaris",
+        html: '<div><p>Hay un nuevo mensaje seguro esperándote en Polaris.</p><p><strong>Enviado:</strong> {{sentTime}}</p><p>Por privacidad, el contenido del mensaje solo está disponible después de iniciar sesión.</p><p><a href="{{messageUrl}}">Ver mensaje seguro</a></p><p>Atentamente,<br/>El equipo de Polaris</p></div>',
+        text: "Hay un nuevo mensaje seguro esperándote en Polaris (enviado {{sentTime}}).\nPor privacidad, el contenido del mensaje solo está disponible después de iniciar sesión.\nVer mensaje seguro: {{messageUrl}}\n\nAtentamente,\nEl equipo de Polaris",
       },
       caregiver_invitation_sent: {
         subject:
@@ -2982,7 +2982,7 @@ export const es: TranslationDictionaryOverride = {
             to: "#journey",
           },
           reassurance:
-            "Datos propiedad del paciente • Alineado con HIPAA • Creado con guía de oncólogos",
+            "Acceso controlado por el paciente • Flujos vinculados a fuentes • Se recomienda revisión clínica",
         },
         promises: [
           {
@@ -3839,19 +3839,19 @@ export const es: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -4895,6 +4895,11 @@ export const es: TranslationDictionaryOverride = {
         dictation: {
           start: "Usar micrófono",
           startAria: "Usar el micrófono para dictar un autorreporte",
+          disclosureTitle: "Antes de acceder al micrófono",
+          disclosureDescription:
+            "Si continúas, el audio del micrófono se transmitirá a Google Gemini para la transcripción en vivo hasta que detengas la grabación o salgas de esta página. Polaris no almacena la grabación de audio. No se añadirá nada a tu historial médico hasta que revises y guardes el autorreporte.",
+          disclosureContinue: "Continuar con el micrófono",
+          disclosureCancel: "Ahora no",
           stop: "Detener",
           cancel: "Cancelar dictado",
           listening:
@@ -5058,25 +5063,26 @@ export const es: TranslationDictionaryOverride = {
       hero: {
         title: "Asistente de descubrimiento de ensayos clínicos",
         descriptionTemplate:
-          "{name}, estas coincidencias unen las recomendaciones de Polaris con una investigación profunda. Revisa tu elegibilidad, aplica filtros y genera un resumen para compartir con total confianza.",
+          "{name}, estos resultados ordenan los estudios por relevancia estimada. Revisa los motivos, los criterios desconocidos y comparte la lista con tu equipo médico.",
       },
       eligibility: {
-        headerTitle: "Tus mejores opciones",
+        headerTitle: "Estudios ordenados por relevancia",
         headerDescriptionTemplate:
-          "Polaris analizó {total} ensayos clínicos y destacó estas opciones sólidas basándose en tu perfil de salud.",
+          "Polaris analizó {total} ensayos clínicos y los ordenó usando los datos disponibles de tu perfil de salud.",
         continueToFilters: "Continuar a filtros",
         labels: {
           location: "Ubicación",
-          score: "Puntuación",
-          matchedCriteria: "Criterios coincidentes",
+          score: "Puntuación heurística de relevancia",
+          matchedCriteria: "Datos del perfil considerados",
           noCriteria: "Sin criterios listados",
-          nextSteps: "Próximos pasos / Info faltante",
-          nothingOutstanding: "Todo claro",
+          nextSteps: "Criterios desconocidos o faltantes",
+          nothingOutstanding:
+            "No se registraron criterios desconocidos; la elegibilidad sigue sin confirmar",
           matchedOn: "Coincidencia encontrada {time}",
         },
-        infoTitle: "Cómo Polaris puntúa tus opciones",
+        infoTitle: "Polaris no determina la elegibilidad",
         infoDescription:
-          "Nuestra puntuación tiene en cuenta tus biomarcadores, la etapa de tu condición, terapias previas y ubicación. Los ensayos clínicos con puntuación alta suelen ser muy prometedores y pueden requerir solo algunos detalles más para confirmar tu elegibilidad.",
+          "La puntuación de relevancia es una heurística para ordenar estudios con los datos disponibles, no una probabilidad de elegibilidad. Solo el centro del ensayo, junto con tu profesional clínico, puede confirmarla tras revisar todos los criterios de inclusión y exclusión.",
         badge: {
           recommendation: "Recomendado por Polaris",
           research: "Investigación profunda",
@@ -5145,14 +5151,14 @@ export const es: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "Lista corta de ensayos clínicos para {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Puntuación {score}/100",
+        scoreTemplate: "Puntuación heurística de relevancia {score}/100",
         statusTemplate: "Estado: {status}.",
         locationTemplate: "Ubicación: {location}.",
         sponsorTemplate: "Patrocinador: {sponsor}.",
-        matchedTemplate: "Coincide: {criteria}.",
-        missingTemplate: "Falta: {items}.",
+        matchedTemplate: "Datos del perfil considerados: {criteria}.",
+        missingTemplate: "Criterios desconocidos o faltantes: {items}.",
         footer:
-          "Preparado con el asistente de ensayos clínicos de Polaris. Contáctanos si necesitas más detalles de elegibilidad o próximos pasos.",
+          "Polaris ordena estudios con una heurística; la puntuación no es una probabilidad de elegibilidad. El centro del ensayo y tu profesional clínico deben confirmarla con todos los criterios.",
       },
       toasts: {
         assessmentStarted:
@@ -5184,7 +5190,7 @@ export const es: TranslationDictionaryOverride = {
         },
         groups: {
           location: "Ubicación",
-          decision: "Decisión",
+          decision: "Etiqueta generada por el modelo",
           status: "Estado",
           all: "Todos",
           recruiting: "Reclutando ahora",
@@ -5259,7 +5265,7 @@ export const es: TranslationDictionaryOverride = {
           phase: "Fase",
           location: "Ubicación",
           sponsor: "Patrocinador",
-          decision: "Decisión",
+          decision: "Etiqueta generada por el modelo",
           rationale: "Justificación",
           matchLevel: "Nivel de coincidencia",
           score: "Puntuación",
@@ -6618,7 +6624,7 @@ export const es: TranslationDictionaryOverride = {
         privacy: {
           title: "Tu privacidad es lo primero",
           helper:
-            "Mantenemos los más altos estándares de seguridad y privacidad (HIPAA/GDPR/PDPA).",
+            "Mantienes el control con consentimiento por campaña, opciones de revocación e historial de exportaciones. La publicación permanece desactivada hasta que se apruebe la validación de privacidad.",
           bullets: {
             encrypt: "Datos encriptados y enlaces de descarga seguros.",
             audit:
@@ -7739,7 +7745,7 @@ export const es: TranslationDictionaryOverride = {
             {
               title: "Mensajería segura",
               description:
-                "Conversaciones hilos que cumplen con HIPAA con su círculo de cuidado y cuidadores profesionales.",
+                "Conversaciones en el portal con tu círculo de atención autorizado; las notificaciones por correo no incluyen el contenido de los mensajes.",
             },
             {
               title: "Círculo de cuidado",
@@ -7790,7 +7796,7 @@ export const es: TranslationDictionaryOverride = {
           {
             title: "Cifrado",
             description:
-              "Cifrado AES-GCM estándar de la industria para todos los datos almacenados y protocolos de tránsito seguros.",
+              "TLS protege el transporte por red; la protección del almacenamiento depende de la infraestructura configurada y debe validarse en cada despliegue.",
           },
           {
             title: "Registros de auditoría completos",
@@ -7985,4 +7991,45 @@ Object.assign(es.dashboard!.biomarkers!.categories!, {
     description:
       "Otros resultados de laboratorio que pueden influir en el plan de atención o el seguimiento.",
   },
+});
+
+es.common!.accessibility = {
+  skipToMainContent: "Ir al contenido principal",
+};
+es.validation!.patientInsights!.unitRequired =
+  "La unidad es obligatoria para los resultados numéricos.";
+Object.assign(es.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "No evaluado",
+  qualitative: "Cualitativo",
+});
+es.dashboard!.explore!.hisExportUnavailable =
+  "No disponible hasta que existan controles de verificación de fuentes y revisión por profesionales clínicos con licencia.";
+es.dashboard!.assistant!.reliability = {
+  inputLabel: "Enviar un mensaje al asistente de salud con IA",
+  retry: "Reintentar",
+  stop: "Detener",
+  incompleteResponse:
+    "La respuesta se interrumpió y puede estar incompleta. Revísala con atención o vuelve a intentarlo.",
+  safetyNotice:
+    "Polaris es un asistente de IA, no un profesional clínico, y este chat no está monitorizado. No sirve para emergencias. Si puede tratarse de una emergencia, contacta ahora con los servicios de emergencia locales.",
+};
+es.dashboard!.selfReports!.safetyNotice =
+  "Polaris y tu equipo de atención no monitorizan estas notas de forma continua. No las uses para emergencias. Si los síntomas pueden ser urgentes, contacta ahora con los servicios de emergencia locales o con el equipo oncológico de guardia.";
+es.dashboard!.selfReports!.dialog!.urgent = {
+  title: "Busca ayuda urgente ahora",
+  acknowledge: "Lo entiendo",
+};
+es.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "La exportación para investigación está pausada hasta que se completen una validación independiente de desidentificación y la revisión de publicación.";
+Object.assign(es.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "La fuente no proporcionó un rango de referencia, por lo que Polaris no evaluó si {biomarker} está dentro del rango. Último valor: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "No se proporcionaron rangos de referencia para {count} resultados, por lo que Polaris no evaluó si están dentro del rango. Último {biomarker}: {value}{unit}{dateLabel}.",
+});
+Object.assign(es.dashboard!.biomarkers!.status!, {
+  notAssessed: "No evaluado",
+  notAssessedHelper: "La fuente no proporcionó un rango de referencia",
+  flagged: "Marcado por la fuente",
+  flaggedHelper: "La fuente marcó este resultado como anormal",
 });

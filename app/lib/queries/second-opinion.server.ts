@@ -1,3 +1,4 @@
+import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
@@ -89,7 +90,11 @@ export async function fetchSecondOpinionReports(
     .orderBy(desc(secondOpinionReports.generatedAt));
 
   return rows.map((row) => {
-    const report = safeParseJson<SecondOpinionPayload>(row.report);
+    const report = normalizeSecondOpinionPayload(safeParseJson(row.report));
+    const status =
+      row.status === "completed" && !report
+        ? "failed"
+        : (row.status as SecondOpinionReportView["status"]);
 
     return {
       id: row.id,
@@ -101,7 +106,7 @@ export async function fetchSecondOpinionReports(
       pdfKey: row.pdfKey ?? null,
       report: includeCandidAssessment ? report : redactReport(report),
       questions: safeParseJson<string[]>(row.questions) ?? [],
-      status: row.status as SecondOpinionReportView["status"],
+      status,
       currentStage: row.currentStage,
       generatedAt: toIsoString(row.generatedAt),
     };
@@ -135,6 +140,7 @@ export async function fetchSecondOpinionJobs(
       opinionStatus: secondOpinionReports.status,
       opinionGeneratedAt: secondOpinionReports.generatedAt,
       opinionUpdatedAt: secondOpinionReports.updatedAt,
+      opinionReport: secondOpinionReports.report,
     })
     .from(guidelineJobs)
     .leftJoin(
@@ -157,14 +163,23 @@ export async function fetchSecondOpinionJobs(
   return rows.map((row) => {
     const parsedResult = safeParseJson(row.job.result);
     const jobStatus = row.job.status as SecondOpinionJobView["status"];
+    const opinionReport = normalizeSecondOpinionPayload(
+      safeParseJson(row.opinionReport),
+    );
+    const jobReport = extractReportPayload(parsedResult);
     const opinionCompletedAt =
       row.opinionGeneratedAt ?? row.opinionUpdatedAt ?? null;
     const opinionCompletedAfterJob =
       (jobStatus === "queued" || jobStatus === "processing") &&
       row.opinionStatus === "completed" &&
+      opinionReport !== null &&
       opinionCompletedAt !== null &&
       opinionCompletedAt.getTime() >= row.job.queuedAt.getTime();
-    const status = opinionCompletedAfterJob ? "completed" : jobStatus;
+    const status = opinionCompletedAfterJob
+      ? "completed"
+      : jobStatus === "completed" && !jobReport && !opinionReport
+        ? "failed"
+        : jobStatus;
     const completedAt = opinionCompletedAfterJob
       ? (row.job.completedAt ?? opinionCompletedAt)
       : row.job.completedAt;
@@ -178,7 +193,9 @@ export async function fetchSecondOpinionJobs(
       status,
       currentStage: (opinionCompletedAfterJob
         ? "completed"
-        : row.opinionStage) as SecondOpinionJobView["currentStage"],
+        : opinionReport
+          ? row.opinionStage
+          : null) as SecondOpinionJobView["currentStage"],
       attempts: row.job.attempts ?? 0,
       maxAttempts: row.job.maxAttempts ?? 5,
       lastError: row.job.lastError,
@@ -222,6 +239,13 @@ function redactReport(
 ): SecondOpinionPayload | null {
   if (!report) return null;
   return { ...report, candidAssessment: "" };
+}
+
+function extractReportPayload(result: unknown): SecondOpinionPayload | null {
+  if (!isRecord(result)) return null;
+  return normalizeSecondOpinionPayload(
+    "report" in result ? result.report : result,
+  );
 }
 
 function redactResultPayload(result: unknown): unknown {

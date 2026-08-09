@@ -24,6 +24,10 @@ export function DiagnosticReviewTab({
       className: "text-destructive",
       label: t.assessment.needsVerification,
     },
+    not_assessed: {
+      className: "text-muted-foreground",
+      label: t.assessment.unavailable,
+    },
   };
 
   const fallbackAssessment = {

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type VoiceDictationStatus =
   | "idle"
@@ -63,8 +63,11 @@ function extractInputTranscript(message: unknown): string | null {
   return typeof text === "string" ? text : null;
 }
 
-async function fetchLiveToken(): Promise<LiveTokenResponse> {
-  const response = await fetch("/api/voice/live-token", { method: "POST" });
+async function fetchLiveToken(signal: AbortSignal): Promise<LiveTokenResponse> {
+  const response = await fetch("/api/voice/live-token", {
+    method: "POST",
+    signal,
+  });
   if (!response.ok) {
     throw new Error("token-unavailable");
   }
@@ -158,29 +161,73 @@ export function useVoiceDictation() {
   const streamRef = useRef<MediaStream | null>(null);
   const sessionRef = useRef<LiveSession | null>(null);
   const audioPipelineRef = useRef<AudioPipeline | null>(null);
+  const tokenRequestRef = useRef<AbortController | null>(null);
+  const operationIdRef = useRef(0);
+  const mountedRef = useRef(false);
 
-  const cleanup = useCallback(() => {
-    const pipeline = audioPipelineRef.current;
-    if (pipeline) {
-      pipeline.processor.onaudioprocess = null;
-      pipeline.source.disconnect();
-      pipeline.processor.disconnect();
-      pipeline.gain.disconnect();
-      void pipeline.context.close();
+  const cleanup = useCallback(
+    ({ signalAudioEnd = false }: { signalAudioEnd?: boolean } = {}) => {
+      tokenRequestRef.current?.abort();
+      tokenRequestRef.current = null;
+
+      const pipeline = audioPipelineRef.current;
       audioPipelineRef.current = null;
-    }
+      if (pipeline) {
+        pipeline.processor.onaudioprocess = null;
+        for (const node of [
+          pipeline.source,
+          pipeline.processor,
+          pipeline.gain,
+        ]) {
+          try {
+            node.disconnect();
+          } catch {
+            // The browser may already have disconnected this audio node.
+          }
+        }
+        try {
+          void Promise.resolve(pipeline.context.close()).catch(() => undefined);
+        } catch {
+          // The audio context may already be closed.
+        }
+      }
 
-    sessionRef.current?.close();
-    sessionRef.current = null;
+      const session = sessionRef.current;
+      sessionRef.current = null;
+      if (session) {
+        if (signalAudioEnd) {
+          try {
+            session.sendRealtimeInput?.({ audioStreamEnd: true });
+          } catch {
+            // Closing the session below is sufficient if the end signal fails.
+          }
+        }
+        try {
+          session.close();
+        } catch {
+          // The live session may already be closed.
+        }
+      }
 
-    for (const track of streamRef.current?.getTracks() ?? []) {
-      track.stop();
-    }
-    streamRef.current = null;
-  }, []);
+      const stream = streamRef.current;
+      streamRef.current = null;
+      for (const track of stream?.getTracks() ?? []) {
+        try {
+          track.stop();
+        } catch {
+          // The media track may already be stopped.
+        }
+      }
+    },
+    [],
+  );
 
   const startAudioPipeline = useCallback(
-    (stream: MediaStream, session: LiveSession) => {
+    (
+      stream: MediaStream,
+      session: LiveSession,
+      isOperationActive: () => boolean,
+    ) => {
       const AudioContextClass = getAudioContextConstructor();
       if (!AudioContextClass) {
         throw new Error("not-supported");
@@ -189,27 +236,68 @@ export function useVoiceDictation() {
       const context = new AudioContextClass({
         sampleRate: TARGET_AUDIO_SAMPLE_RATE,
       });
-      const source = context.createMediaStreamSource(stream);
-      const processor = context.createScriptProcessor(AUDIO_BUFFER_SIZE, 1, 1);
-      const gain = context.createGain();
-      gain.gain.value = 0;
+      let source: MediaStreamAudioSourceNode | null = null;
+      let processor: ScriptProcessorNode | null = null;
+      let gain: GainNode | null = null;
 
-      processor.onaudioprocess = (event) => {
-        const input = event.inputBuffer.getChannelData(0);
-        session.sendRealtimeInput?.({
-          audio: toRealtimeAudio(input, context.sampleRate),
-        });
-      };
+      try {
+        source = context.createMediaStreamSource(stream);
+        processor = context.createScriptProcessor(AUDIO_BUFFER_SIZE, 1, 1);
+        gain = context.createGain();
+        gain.gain.value = 0;
 
-      source.connect(processor);
-      processor.connect(gain);
-      gain.connect(context.destination);
-      audioPipelineRef.current = { context, source, processor, gain };
+        processor.onaudioprocess = (event) => {
+          if (
+            !isOperationActive() ||
+            sessionRef.current !== session ||
+            (typeof document !== "undefined" &&
+              document.visibilityState === "hidden")
+          ) {
+            return;
+          }
+          const input = event.inputBuffer.getChannelData(0);
+          session.sendRealtimeInput?.({
+            audio: toRealtimeAudio(input, context.sampleRate),
+          });
+        };
+
+        audioPipelineRef.current = { context, source, processor, gain };
+        source.connect(processor);
+        processor.connect(gain);
+        gain.connect(context.destination);
+      } catch (caught) {
+        if (audioPipelineRef.current?.context === context) {
+          audioPipelineRef.current = null;
+        }
+        if (processor) {
+          processor.onaudioprocess = null;
+        }
+        for (const node of [source, processor, gain]) {
+          try {
+            node?.disconnect();
+          } catch {
+            // A partially initialized node may not be connected yet.
+          }
+        }
+        try {
+          void Promise.resolve(context.close()).catch(() => undefined);
+        } catch {
+          // The context may have failed while it was being initialized.
+        }
+        throw caught;
+      }
     },
     [],
   );
 
   const start = useCallback(async () => {
+    if (!mountedRef.current) {
+      return;
+    }
+
+    operationIdRef.current += 1;
+    const operationId = operationIdRef.current;
+    cleanup();
     setError(null);
     setTranscript("");
 
@@ -228,16 +316,37 @@ export function useVoiceDictation() {
       return;
     }
 
-    cleanup();
+    const isOperationActive = () =>
+      mountedRef.current &&
+      operationIdRef.current === operationId &&
+      (typeof document === "undefined" ||
+        document.visibilityState !== "hidden");
 
     try {
       setStatus("requesting-permission");
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!isOperationActive()) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+        return;
+      }
       streamRef.current = stream;
 
       setStatus("connecting");
-      const token = await fetchLiveToken();
+      const tokenRequest = new AbortController();
+      tokenRequestRef.current = tokenRequest;
+      const token = await fetchLiveToken(tokenRequest.signal);
+      if (tokenRequestRef.current === tokenRequest) {
+        tokenRequestRef.current = null;
+      }
+      if (!isOperationActive()) {
+        return;
+      }
       const { GoogleGenAI, Modality } = await import("@google/genai");
+      if (!isOperationActive()) {
+        return;
+      }
       const ai = new GoogleGenAI({
         apiKey: token.token,
         httpOptions: { apiVersion: "v1alpha" },
@@ -250,46 +359,104 @@ export function useVoiceDictation() {
         },
         callbacks: {
           onmessage: (message) => {
+            if (!isOperationActive()) return;
             const text = extractInputTranscript(message);
             if (!text) return;
             setTranscript((current) => `${current}${text}`.trimStart());
           },
           onerror: () => {
+            if (!isOperationActive()) return;
+            operationIdRef.current += 1;
+            cleanup();
+            if (!mountedRef.current) return;
             setError("connection-failed");
             setStatus("error");
-            cleanup();
           },
           onclose: () => {
-            setStatus((current) =>
-              current === "listening" || current === "stopping"
-                ? "stopped"
-                : current,
-            );
+            if (!isOperationActive()) return;
+            operationIdRef.current += 1;
+            cleanup();
+            if (mountedRef.current) {
+              setStatus("stopped");
+            }
           },
         },
       })) as LiveSession;
+      if (!isOperationActive()) {
+        try {
+          session.close();
+        } catch {
+          // The session may have closed while the connection was resolving.
+        }
+        return;
+      }
       sessionRef.current = session;
-      startAudioPipeline(stream, session);
+      startAudioPipeline(stream, session, isOperationActive);
       setStatus("listening");
     } catch (caught) {
+      if (!isOperationActive()) {
+        return;
+      }
+      operationIdRef.current += 1;
       cleanup();
+      if (!mountedRef.current) return;
       setError(mapStartError(caught));
       setStatus("error");
     }
   }, [cleanup, startAudioPipeline]);
 
   const stop = useCallback(async () => {
-    setStatus("stopping");
-    sessionRef.current?.sendRealtimeInput?.({ audioStreamEnd: true });
-    cleanup();
-    setStatus("stopped");
+    operationIdRef.current += 1;
+    if (mountedRef.current) {
+      setStatus("stopping");
+    }
+    cleanup({ signalAudioEnd: true });
+    if (mountedRef.current) {
+      setStatus("stopped");
+    }
   }, [cleanup]);
 
   const cancel = useCallback(() => {
+    operationIdRef.current += 1;
     cleanup();
+    if (!mountedRef.current) return;
     setTranscript("");
     setError(null);
     setStatus("idle");
+  }, [cleanup]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+
+    const suspendForPageTransition = () => {
+      operationIdRef.current += 1;
+      cleanup({ signalAudioEnd: true });
+      if (!mountedRef.current) return;
+      setStatus((current) =>
+        current === "requesting-permission" ||
+        current === "connecting" ||
+        current === "listening" ||
+        current === "stopping"
+          ? "stopped"
+          : current,
+      );
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        suspendForPageTransition();
+      }
+    };
+
+    window.addEventListener("pagehide", suspendForPageTransition);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      mountedRef.current = false;
+      operationIdRef.current += 1;
+      window.removeEventListener("pagehide", suspendForPageTransition);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      cleanup();
+    };
   }, [cleanup]);
 
   return {

@@ -1,18 +1,15 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
+import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
 import { env } from "~/lib/env.server";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
-import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
-import {
-  normalizeSecondOpinionReport,
-  type SecondOpinionFallbackCopy,
-} from "~/lib/second-opinion/report";
 
 const PROMPT_VERSION = "support-ai-report-translation:v1" as const;
 
@@ -47,7 +44,7 @@ function buildGuidelineAnalysisTranslationPrompt(options: {
     "- Preserve the JSON structure exactly (same keys, same array ordering).",
     "- Translate ONLY human-facing text values.",
     "- Do NOT translate enum values. Keep these exact strings unchanged wherever they appear:",
-    ' - overallAssessment: "compliant" | "partially_compliant" | "needs_optimization" | "critical_gaps"',
+    ' - overallAssessment: "compliant" | "partially_compliant" | "needs_optimization" | "critical_gaps" | "insufficient_evidence" | "not_assessed"',
     ' - markerType: "prognostic" | "predictive" | "both"',
     ' - urgency: "immediate" | "high" | "moderate"',
     ' - familialPattern: "likely_familial" | "possibly_familial" | "likely_sporadic"',
@@ -73,8 +70,9 @@ function buildSecondOpinionTranslationPrompt(options: {
     "- Preserve the JSON structure exactly (same keys, same array ordering).",
     "- Translate ONLY human-facing text values.",
     "- Do NOT translate enum values. Keep these exact strings unchanged wherever they appear:",
+    ' - assessmentStatus: "assessed" | "insufficient_evidence" | "not_assessed"',
     ' - confidence: "high" | "moderate" | "low"',
-    ' - diagnostic assessment: "high" | "moderate" | "needs_verification"',
+    ' - diagnostic assessment: "high" | "moderate" | "needs_verification" | "not_assessed"',
     ' - urgency: "immediate" | "high" | "moderate" | "routine"',
     ' - priority: "critical" | "important" | "helpful"',
     ' - red flag severity: "critical" | "high" | "moderate"',
@@ -142,6 +140,7 @@ function applyGuidelineEnumOverrides(options: {
   return {
     ...translated,
     overallAssessment: original.overallAssessment,
+    complianceScore: original.complianceScore,
     diagnosis: {
       ...translated.diagnosis,
       molecularProfile: translatedMarkers,
@@ -216,6 +215,7 @@ function applySecondOpinionEnumOverrides(options: {
 
   return {
     ...translated,
+    assessmentStatus: original.assessmentStatus,
     overallConfidence: original.overallConfidence,
     diagnosticCertainty: {
       ...translated.diagnosticCertainty,
@@ -231,22 +231,6 @@ function applySecondOpinionEnumOverrides(options: {
     redFlags: translatedFlags,
     questionsForOncologist: translatedQuestions,
     patientActions: translatedActions,
-  };
-}
-
-function buildSecondOpinionFallbackCopy(
-  payload: SecondOpinionPayload,
-): SecondOpinionFallbackCopy {
-  return {
-    executiveSummary: payload.executiveSummary ?? "",
-    diagnosticCertaintyExplanation:
-      payload.diagnosticCertainty?.explanation ?? "",
-    diagnosticQuality: payload.diagnosticCertainty?.diagnosticQuality ?? "",
-    treatmentAssessment:
-      payload.treatmentReview?.currentApproachAssessment ?? "",
-    alignmentWithStandards:
-      payload.treatmentReview?.alignmentWithStandards ?? "",
-    candidAssessment: payload.candidAssessment ?? "",
   };
 }
 
@@ -270,7 +254,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
   if (hit) {
     try {
       const parsed = JSON.parse(hit.response) as unknown;
-      const normalized = normalizeGuidelineAnalysisPayload(parsed);
+      const normalized = validateGuidelineAnalysisPayload(parsed);
       if (normalized) {
         return { translated: normalized, cached: true };
       }
@@ -284,7 +268,7 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
     targetLanguage: input.targetLanguage,
   });
   const translatedCandidate = await translateJsonWithGemini(prompt);
-  const normalized = normalizeGuidelineAnalysisPayload(translatedCandidate);
+  const normalized = validateGuidelineAnalysisPayload(translatedCandidate);
   if (!normalized) {
     return null;
   }
@@ -318,7 +302,9 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<SecondOpinionPayload> | null> {
   const cache = await getTranslationCache();
-  const sourceJson = JSON.stringify(input.payload);
+  const original = normalizeSecondOpinionPayload(input.payload);
+  if (!original) return null;
+  const sourceJson = JSON.stringify(original);
   const fingerprint = await hashFingerprint([
     PROMPT_VERSION,
     env.GEMINI_MODEL,
@@ -332,8 +318,15 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
   if (hit) {
     try {
       const parsed = JSON.parse(hit.response) as unknown;
-      if (parsed && typeof parsed === "object") {
-        return { translated: parsed as SecondOpinionPayload, cached: true };
+      const normalized = normalizeSecondOpinionPayload(parsed);
+      if (normalized) {
+        return {
+          translated: applySecondOpinionEnumOverrides({
+            original,
+            translated: normalized,
+          }),
+          cached: true,
+        };
       }
     } catch {
       // Ignore cache parse errors and regenerate below.
@@ -349,14 +342,11 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
     return null;
   }
 
-  const fallbackCopy = buildSecondOpinionFallbackCopy(input.payload);
-  const normalized = normalizeSecondOpinionReport(
-    translatedCandidate as SecondOpinionPayload,
-    fallbackCopy,
-  );
+  const normalized = normalizeSecondOpinionPayload(translatedCandidate);
+  if (!normalized) return null;
 
   const translated = applySecondOpinionEnumOverrides({
-    original: normalizeSecondOpinionReport(input.payload, fallbackCopy),
+    original,
     translated: normalized,
   });
 

@@ -88,6 +88,34 @@ describe("patient insights summaries", () => {
       expect(summary.summary).toContain("CEA");
     });
 
+    it("does not claim a value is in range without a source interval", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "bm-no-source-range",
+          biomarker: "CEA",
+          resultType: "numeric",
+          value: 1.6,
+          unit: "ng/mL",
+          referenceMin: null,
+          referenceMax: null,
+          isFlagged: false,
+          observedAt: "2024-03-04",
+          stringValue: null,
+          documentId: null,
+          category: "cancer_biomarker",
+          relevanceReasons: ["oncology_relevant"],
+          sourcePanel: null,
+          clinicalNote: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings);
+      expect(summary.tone).toBe("warning");
+      expect(summary.flaggedCount).toBe(0);
+      expect(summary.summary).toContain("did not assess");
+      expect(summary.summary).not.toContain("within range");
+    });
+
     it("supports lab result summary naming", () => {
       const readings: PatientBiomarkerReading[] = [
         {

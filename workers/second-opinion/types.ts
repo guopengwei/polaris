@@ -74,13 +74,15 @@ export type RedFlag = {
 };
 
 export type SecondOpinionPayload = {
+  assessmentStatus: "assessed" | "insufficient_evidence" | "not_assessed";
+
   // Executive Summary
   executiveSummary: string;
   overallConfidence: Confidence;
 
   // Part 1: Diagnostic Certainty Assessment
   diagnosticCertainty: {
-    assessment: "high" | "moderate" | "needs_verification";
+    assessment: "high" | "moderate" | "needs_verification" | "not_assessed";
     confidence: Confidence;
     explanation: string;
     differentialDiagnoses: DifferentialDiagnosis[];

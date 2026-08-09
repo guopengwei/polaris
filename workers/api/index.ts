@@ -59,6 +59,7 @@ export type ApiWorkerEnv = Env & {
   PAYMENT_QUEUE?: Queue;
   ALLOWED_ORIGINS?: string;
   API_AUTH_TOKEN?: string;
+  INTERNAL_API_HTTP_ENABLED?: string;
 };
 
 type ApiContext = WorkerContext<ApiWorkerEnv>;
@@ -135,6 +136,13 @@ const authMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
   const pathname = new URL(context.request.url).pathname;
   if (pathname === HEALTH_PATH) {
     return next();
+  }
+
+  if (context.env.INTERNAL_API_HTTP_ENABLED?.trim().toLowerCase() !== "true") {
+    throw new HttpError(404, "Not Found", {
+      code: "api_http_disabled",
+      expose: true,
+    });
   }
 
   const secret = (context.env as Env & { API_AUTH_TOKEN?: string })
@@ -248,21 +256,8 @@ const errorMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
   }
 };
 
-async function handleHealth(context: ApiContext) {
-  const db = getWorkerDb(context.env);
-  const now = Math.floor(Date.now() / 1000);
-  await db.select({ count: documents.id }).from(documents).limit(1);
-
-  const status = {
-    status: "ok" as const,
-    timestamp: now,
-    queues: {
-      document: Boolean(context.env.DOCUMENT_QUEUE),
-      ai: Boolean(context.env.AI_QUEUE),
-    },
-  };
-
-  return jsonResponse(status);
+async function handleHealth(_context: ApiContext) {
+  return jsonResponse({ status: "ok" as const });
 }
 
 async function handleCreateDocument(context: ApiContext) {

@@ -1,6 +1,8 @@
 import { data, href } from "react-router";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getPatientTimeline } from "~/lib/services/patient-dashboard.server";
+import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/timeline";
 
@@ -23,16 +25,19 @@ export const handle = {
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireUser(request);
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw new Response("forbidden", { status: 403 });
+  }
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
     throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
   return data({
     proxyPatientId,
-    timelinePromise: getPatientTimeline(proxyPatientId, { limit: 120 }),
+    timelinePromise: getPatientTimeline(proxyPatient.id, { limit: 120 }),
   });
 }
 

@@ -51,7 +51,7 @@ describe("processHisExport", () => {
     expect(result.narrative).toContain("Stage IIIA NSCLC");
   });
 
-  it("rejects cross-patient guideline mismatches", async () => {
+  it("rejects queued HIS export jobs before reading patient data", async () => {
     const patientA = await seedPatient(context, "Patient A");
     const patientB = await seedPatient(context, "Patient B");
     const guidelineJobId = await seedGuidelineJob(context, patientA);
@@ -73,7 +73,7 @@ describe("processHisExport", () => {
           guidelineJobId,
         },
       ),
-    ).rejects.toThrow("CROSS_PATIENT_MISMATCH");
+    ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
   });
 });
 

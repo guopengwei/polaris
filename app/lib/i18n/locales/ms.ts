@@ -582,21 +582,22 @@ export const ms: TranslationDictionaryOverride = {
     metaTitle: "Muat naik rekod kesihatan",
     title: "Muat naik rekod kesihatan",
     subtitle:
-      "{caregiverName} menjemput anda memuat naik rekod ke ruang kerja penjagaan Polaris anda. Anda boleh menggunakan pautan ini pada bila-bila masa apabila perlu menambah fail lagi.",
-    acceptedNotice: "Perjanjian muat naik untuk pautan ini telah diterima.",
+      "{caregiverName} menjemput anda memuat naik rekod ke ruang kerja penjagaan Polaris anda. Pautan selamat ini tamat tempoh dalam masa 24 jam dan hanya membenarkan satu penghantaran.",
+    acceptedNotice:
+      "Perjanjian muat naik hanya terpakai pada penghantaran ini.",
     paymentRequired:
       "Penjaga perlu menambah kredit sebelum rekod ini boleh diproses. Sila hubungi mereka dan cuba lagi kemudian.",
     unavailable: {
       title: "Pautan muat naik ini tidak tersedia",
       message:
-        "Pautan mungkin telah dibatalkan atau dimasukkan dengan salah. Sila minta pautan muat naik baharu daripada penjaga.",
+        "Pautan mungkin telah tamat tempoh, sudah digunakan, dibatalkan atau dimasukkan dengan salah. Sila minta pautan muat naik baharu daripada penjaga.",
     },
     agreement: {
       title: "Perjanjian muat naik",
       description:
         "Sila semak dan terima sebelum memuat naik dokumen melalui pautan ini.",
       checkboxLabel:
-        "Saya mengesahkan bahawa saya diberi kuasa untuk menghantar dokumen ini. Saya bersetuju bahawa Polaris boleh menyimpan dan menganalisisnya untuk ruang kerja penjagaan pesakit ini, serta boleh menggunakan maklumat yang telah dinyahkenal pasti daripadanya untuk penyelidikan dinyahkenal pasti, analitik, keselamatan, kualiti dan tujuan penambahbaikan model. Perjanjian ini terpakai kepada muat naik kemudian melalui pautan yang sama melainkan penjaga membatalkannya.",
+        "Saya mengesahkan bahawa saya diberi kuasa untuk menghantar dokumen ini dan bersetuju bahawa Polaris boleh menyimpan serta menganalisisnya hanya setakat yang diperlukan untuk ruang kerja penjagaan pesakit ini. Perjanjian ini hanya terpakai pada penghantaran ini dan tidak membenarkan penggunaan untuk penyelidikan atau penambahbaikan model.",
       requiredMessage: "Terima perjanjian muat naik sebelum menambah fail.",
     },
   },
@@ -619,7 +620,7 @@ export const ms: TranslationDictionaryOverride = {
       trustBadges: [
         "Mulakan percuma",
         "Kredit percuma semasa pendaftaran",
-        "Privasi yang boleh dipercayai (HIPAA/GDPR/PDPA)",
+        "Kawalan privasi dan keselamatan dengan pilihan penggunaan data yang telus",
         "Sumbangan R&D pilihan (pampasan tersedia)",
       ],
     },
@@ -703,35 +704,34 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "Kisah benar tentang harapan dan kekuatan",
+      heading: "Contoh ilustrasi perjalanan penjagaan",
       description:
-        "Dengarkan pengalaman pesakit dan keluarga yang menemui hala tuju baharu bersama Polaris.",
+        "Contoh rekaan ini menunjukkan aliran kerja yang dimaksudkan; ia bukan testimoni pelanggan yang disahkan atau dakwaan hasil klinikal.",
       list: {
         sarah: {
           quote:
-            "Polaris menemui ujian klinikal yang mungkin saya tidak akan temui sendiri. AI membantu saya faham bagaimana ia boleh membantu keadaan saya, dan keluarga saya sentiasa menyokong keputusan saya. Ia memberi kami begitu banyak harapan.",
-          author: "Sarah M.",
-          role: "Pesakit",
+            "Saya menggunakan Polaris untuk menyusun soalan tentang ujian klinikal, kemudian meminta pasukan penjagaan dan pusat ujian mengesahkan kriterianya.",
+          author: "Senario ilustrasi",
+          role: "Aliran kerja pesakit",
         },
         david: {
           quote:
-            "Analisis AI menunjukkan pendekatan rawatan baharu yang sebelum ini tidak dipertimbangkan oleh doktor ibu saya. Kami bawa maklumat itu ke janji temunya yang seterusnya, dan ia membawa perubahan positif dalam pelan rawatannya.",
-          author: "David L.",
-          role: "Anak & Penyokong",
+            "Saya mengumpulkan soalan berserta pautan sumber daripada rekod ibu supaya kami dapat meneliti perkara yang belum pasti bersama pasukan penjagaannya.",
+          author: "Senario ilustrasi",
+          role: "Aliran kerja penjaga",
         },
         jennifer: {
           quote:
-            "Setiap minggu, Polaris menyediakan penyelidikan terkini yang relevan dengan keadaan bapa saya. Kami berasa lebih berdaya kerana tahu kami tidak terlepas pilihan yang berpotensi mengubah hidup. Laman utama membolehkan seisi keluarga kami sentiasa mendapat maklumat yang sama.",
-          author: "Jennifer K.",
-          role: "Anak Perempuan dan Penyelaras Penjagaan",
+            "Keluarga kami menggunakan satu ruang kerja untuk menjejaki rekod, soalan terbuka dan tugas susulan sebelum janji temu.",
+          author: "Senario ilustrasi",
+          role: "Aliran kerja penyelarasan penjagaan",
         },
       },
     },
     cta: {
-      heading:
-        "Mulakan perjalanan anda ke arah pilihan rawatan yang lebih baik hari ini.",
+      heading: "Mula susun perjalanan penjagaan anda hari ini.",
       description:
-        "Sertai komuniti pesakit yang mencari harapan baharu melalui penyelidikan berkuasa AI dan padanan ujian klinikal, sambil dikelilingi kasih sayang serta sokongan keluarga dan rakan.",
+        "Gunakan Polaris untuk menyusun rekod, menyediakan soalan dan meneroka maklumat ujian klinikal yang perlu disahkan bersama pasukan penjagaan dan pusat ujian.",
       primaryCta: "Mulakan perjalanan anda secara percuma",
       secondaryCta: "Log masuk ke akaun anda",
       footnote:
@@ -739,7 +739,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     footer: {
       description:
-        "Membantu anda dan orang tersayang menavigasi perjalanan ke arah kesihatan yang lebih baik dengan AI yang prihatin serta sokongan komuniti.",
+        "Membantu anda dan orang tersayang menyusun maklumat kesihatan, menyediakan soalan dan menyelaraskan susulan bersama pasukan penjagaan.",
       product: {
         title: "Produk",
         links: {
@@ -846,9 +846,9 @@ export const ms: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "Mesej Baharu daripada {{senderName}}",
-        html: '<div><p>Hai {{firstName}},</p><p>Anda mempunyai mesej baharu daripada {{senderName}}.</p><p><strong>Dihantar:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Lihat mesej</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
-        text: "Hai {{firstName}},\nAnda mempunyai mesej baharu daripada {{senderName}} (dihantar {{sentTime}}):\n{{message}}\nLihat: {{messageUrl}}\n\nSalam hormat,\nPasukan Polaris",
+        subject: "Mesej selamat baharu dalam Polaris",
+        html: '<div><p>Mesej selamat baharu sedang menunggu dalam Polaris.</p><p><strong>Dihantar:</strong> {{sentTime}}</p><p>Demi privasi, kandungan mesej hanya tersedia selepas anda log masuk.</p><p><a href="{{messageUrl}}">Lihat mesej selamat</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Mesej selamat baharu sedang menunggu dalam Polaris (dihantar {{sentTime}}).\nDemi privasi, kandungan mesej hanya tersedia selepas anda log masuk.\nLihat mesej selamat: {{messageUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
       caregiver_invitation_sent: {
         subject:
@@ -2823,7 +2823,7 @@ export const ms: TranslationDictionaryOverride = {
             to: "#journey",
           },
           reassurance:
-            "Data milik pesakit • Selaras HIPAA • Dibina dengan panduan pakar onkologi",
+            "Akses dikawal pesakit • Aliran kerja dipautkan kepada sumber • Semakan klinikal digalakkan",
         },
         promises: [
           {
@@ -3590,19 +3590,19 @@ export const ms: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -3915,7 +3915,7 @@ export const ms: TranslationDictionaryOverride = {
           storage: {
             title: "Penyimpanan selamat",
             description:
-              "Fail disulitkan semasa disimpan dan tidak akan meninggalkan wilayah Cloudflare anda.",
+              "Fail disimpan dalam bucket Cloudflare yang dikonfigurasi. Pemprosesan AI pilihan hanya boleh menggunakan penyedia yang didedahkan apabila diaktifkan secara jelas.",
           },
         },
         messages: {
@@ -4788,6 +4788,11 @@ export const ms: TranslationDictionaryOverride = {
         dictation: {
           start: "Guna mikrofon",
           startAria: "Guna mikrofon untuk mendikte laporan kendiri",
+          disclosureTitle: "Sebelum akses mikrofon",
+          disclosureDescription:
+            "Jika anda meneruskan, audio mikrofon distrim ke Google Gemini untuk transkripsi langsung sehingga anda berhenti atau meninggalkan halaman ini. Polaris tidak menyimpan rakaman audio. Tiada apa-apa ditambahkan pada rekod kesihatan anda sehingga anda menyemak dan menyimpan laporan kendiri.",
+          disclosureContinue: "Teruskan dengan mikrofon",
+          disclosureCancel: "Bukan sekarang",
           stop: "Henti",
           cancel: "Batalkan imlak",
           listening:
@@ -4943,25 +4948,26 @@ export const ms: TranslationDictionaryOverride = {
       hero: {
         title: "Bestari carian ujian klinikal",
         descriptionTemplate:
-          "{name}, padanan ini menggabungkan cadangan Polaris dengan penyelidikan mendalam. Semak kelayakan, gunakan penapis, dan cipta ringkasan yang boleh anda kongsi dengan yakin.",
+          "{name}, hasil ini menyusun kajian mengikut anggaran kaitan. Semak sebab kedudukan dan kriteria yang tidak diketahui bersama pasukan penjagaan anda.",
       },
       eligibility: {
-        headerTitle: "Padanan Teratas Anda",
+        headerTitle: "Kajian Disusun Mengikut Kaitan",
         headerDescriptionTemplate:
-          "Polaris menganalisis {total} ujian dan menyerlahkan padanan kukuh ini berdasarkan profil kesihatan unik anda.",
+          "Polaris menganalisis {total} ujian dan menyusunnya menggunakan butiran profil kesihatan yang tersedia.",
         continueToFilters: "Teruskan ke penapis",
         labels: {
           location: "Lokasi",
-          score: "Skor",
-          matchedCriteria: "Kriteria sepadan",
+          score: "Skor kaitan heuristik",
+          matchedCriteria: "Butiran profil yang dipertimbangkan",
           noCriteria: "Tiada kriteria disenaraikan",
-          nextSteps: "Langkah seterusnya / maklumat yang hilang",
-          nothingOutstanding: "Tiada yang tertunggak",
+          nextSteps: "Kriteria tidak diketahui atau hilang",
+          nothingOutstanding:
+            "Tiada kriteria tidak diketahui direkodkan; kelayakan masih belum disahkan",
           matchedOn: "Dipadankan {time}",
         },
-        infoTitle: "Bagaimana Polaris menilai padanan anda",
+        infoTitle: "Polaris tidak menentukan kelayakan ujian",
         infoDescription:
-          "Pemarkahan kami mengambil kira biomarker, peringkat keadaan, terapi terdahulu, dan lokasi anda. Ujian dengan skor tinggi selalunya sangat sesuai dan mungkin hanya memerlukan beberapa butiran lagi untuk mengesahkan kelayakan.",
+          "Skor kaitan ialah heuristik untuk menyusun kajian daripada butiran profil yang tersedia, bukan kebarangkalian kelayakan. Hanya tapak ujian bersama doktor anda boleh mengesahkan kelayakan selepas menyemak semua kriteria kemasukan dan pengecualian.",
         badge: {
           recommendation: "Cadangan Polaris",
           research: "Penyelidikan mendalam",
@@ -5029,14 +5035,14 @@ export const ms: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "Senarai pendek ujian klinikal untuk {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Skor {score}/100",
+        scoreTemplate: "Skor kaitan heuristik {score}/100",
         statusTemplate: "Status: {status}.",
         locationTemplate: "Lokasi: {location}.",
         sponsorTemplate: "Penaja: {sponsor}.",
-        matchedTemplate: "Sepadan: {criteria}.",
-        missingTemplate: "Tiada: {items}.",
+        matchedTemplate: "Butiran profil yang dipertimbangkan: {criteria}.",
+        missingTemplate: "Kriteria tidak diketahui atau hilang: {items}.",
         footer:
-          "Disediakan melalui wizard ujian Polaris. Hubungi kami jika anda memerlukan butiran kelayakan yang lebih terperinci atau langkah seterusnya.",
+          "Polaris menyusun kajian dengan heuristik; skor bukan kebarangkalian kelayakan. Tapak ujian dan doktor anda mesti mengesahkan kelayakan berdasarkan semua kriteria.",
       },
       toasts: {
         assessmentStarted:
@@ -5068,7 +5074,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         groups: {
           location: "Lokasi",
-          decision: "Keputusan",
+          decision: "Label dijana model",
           status: "Status",
           all: "Semua",
           recruiting: "Sedang merekrut",
@@ -5142,7 +5148,7 @@ export const ms: TranslationDictionaryOverride = {
           phase: "Fasa",
           location: "Lokasi",
           sponsor: "Penaja",
-          decision: "Keputusan",
+          decision: "Label dijana model",
           rationale: "Rasional",
           matchLevel: "Tahap Padanan",
           score: "Skor",
@@ -6720,7 +6726,7 @@ export const ms: TranslationDictionaryOverride = {
         privacy: {
           title: "Jaminan privasi",
           helper:
-            "Anda kekal mengawal dengan persetujuan ikut serta, eksport disulitkan, dan jejak audit kekal (HIPAA/GDPR/PDPA).",
+            "Anda kekal mengawal melalui persetujuan setiap kempen, kawalan pembatalan dan sejarah eksport. Pelepasan kekal dinyahdayakan sehingga pengesahan privasi diluluskan.",
           bullets: {
             encrypt:
               "Eksport disulitkan dengan pautan muat turun yang tamat tempoh.",
@@ -7625,7 +7631,7 @@ export const ms: TranslationDictionaryOverride = {
             {
               title: "Mesej Selamat",
               description:
-                "Perbualan berulir yang mematuhi HIPAA dengan bulatan penjagaan dan penjaga profesional anda.",
+                "Perbualan portal berulir dengan bulatan penjagaan yang anda benarkan; pemberitahuan e-mel tidak mengandungi kandungan mesej.",
             },
             {
               title: "Bulatan Penjagaan",
@@ -7676,7 +7682,7 @@ export const ms: TranslationDictionaryOverride = {
           {
             title: "Penyulitan",
             description:
-              "Penyulitan AES-GCM standard industri untuk semua data yang disimpan dan protokol transit yang selamat.",
+              "TLS melindungi penghantaran rangkaian; perlindungan storan bergantung pada infrastruktur yang dikonfigurasi dan mesti disahkan bagi setiap penggunaan.",
           },
           {
             title: "Log Audit Penuh",
@@ -7994,4 +8000,45 @@ Object.assign(ms.dashboard!.biomarkers!.categories!, {
     description:
       "Keputusan makmal lain yang boleh mempengaruhi pelan penjagaan atau susulan.",
   },
+});
+
+ms.common!.accessibility = {
+  skipToMainContent: "Langkau ke kandungan utama",
+};
+ms.validation!.patientInsights!.unitRequired =
+  "Unit diperlukan untuk keputusan berangka.";
+Object.assign(ms.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "Belum dinilai",
+  qualitative: "Kualitatif",
+});
+ms.dashboard!.explore!.hisExportUnavailable =
+  "Tidak tersedia sehingga kawalan pengesahan sumber dan semakan klinikal berlesen tersedia.";
+ms.dashboard!.assistant!.reliability = {
+  inputLabel: "Mesej pembantu kesihatan AI",
+  retry: "Cuba lagi",
+  stop: "Hentikan",
+  incompleteResponse:
+    "Respons terganggu dan mungkin tidak lengkap. Semak dengan teliti atau cuba lagi.",
+  safetyNotice:
+    "Polaris ialah pembantu AI, bukan klinisian, dan sembang ini tidak dipantau. Jangan gunakannya untuk kecemasan. Jika ini mungkin kecemasan, hubungi perkhidmatan kecemasan tempatan sekarang.",
+};
+ms.dashboard!.selfReports!.safetyNotice =
+  "Nota ini tidak dipantau secara berterusan oleh Polaris atau pasukan penjagaan anda. Jangan gunakannya untuk kecemasan. Jika gejala mungkin mendesak, hubungi perkhidmatan kecemasan tempatan atau pasukan onkologi bertugas sekarang.";
+ms.dashboard!.selfReports!.dialog!.urgent = {
+  title: "Dapatkan bantuan segera sekarang",
+  acknowledge: "Saya faham",
+};
+ms.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "Eksport penyelidikan dijeda sehingga pengesahan nyahpengenalan bebas dan semakan pelepasan selesai.";
+Object.assign(ms.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "Sumber tidak menyediakan julat rujukan, jadi Polaris tidak menilai sama ada {biomarker} berada dalam julat. Nilai terkini: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "Julat rujukan tidak disediakan untuk {count} keputusan, jadi Polaris tidak menilai sama ada ia berada dalam julat. {biomarker} terkini: {value}{unit}{dateLabel}.",
+});
+Object.assign(ms.dashboard!.biomarkers!.status!, {
+  notAssessed: "Belum dinilai",
+  notAssessedHelper: "Sumber tidak menyediakan julat rujukan",
+  flagged: "Ditanda oleh sumber",
+  flaggedHelper: "Sumber menandakan keputusan ini sebagai tidak normal",
 });

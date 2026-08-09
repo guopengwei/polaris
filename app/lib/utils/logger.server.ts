@@ -85,26 +85,26 @@ function logError(message: string, error: unknown, context?: LogContext): void {
 function normalizeError(error: unknown): {
   name: string;
   message: string;
-  stack?: string;
 } {
   if (error instanceof Error) {
     return {
       name: error.name,
-      message: error.message,
-      stack: error.stack,
+      message: /^[A-Za-z0-9_.:-]{1,100}$/.test(error.message)
+        ? error.message
+        : "[REDACTED]",
     };
   }
 
   if (typeof error === "string") {
     return {
       name: "Error",
-      message: error,
+      message: /^[A-Za-z0-9_.:-]{1,100}$/.test(error) ? error : "[REDACTED]",
     };
   }
 
   return {
     name: "UnknownError",
-    message: String(error),
+    message: "[REDACTED]",
   };
 }
 

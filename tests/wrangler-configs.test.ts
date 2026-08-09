@@ -11,7 +11,13 @@ type WranglerConfig = {
   observability?: {
     enabled?: boolean;
   };
-  env?: Record<string, unknown>;
+  vars?: Record<string, unknown>;
+  env?: Record<
+    string,
+    {
+      vars?: Record<string, unknown>;
+    }
+  >;
 };
 
 function findWranglerConfigs() {
@@ -69,5 +75,23 @@ describe("Wrangler config invariants", () => {
     for (const { path, config } of configs) {
       expect(config.name, path).toMatch(/^polaris-/);
     }
+  });
+
+  it("keeps Molecular Tumor Board release approval false in deployed environments", () => {
+    const flag = "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED";
+    const workerConfig = readWranglerConfig(
+      "wrangler.molecular-tumor-board.jsonc",
+    );
+    const appConfig = readWranglerConfig("wrangler.jsonc");
+
+    expect(appConfig.vars?.[flag]).toBe("false");
+    expect(workerConfig.vars?.[flag]).toBe("false");
+    expect(workerConfig.env?.staging?.vars?.[flag]).toBe("false");
+    expect(workerConfig.env?.development?.vars?.[flag]).toBe("false");
+  });
+
+  it("keeps patient Assistant generation disabled by default", () => {
+    const appConfig = readWranglerConfig("wrangler.jsonc");
+    expect(appConfig.vars?.PATIENT_ASSISTANT_AI_RELEASE_APPROVED).toBe("false");
   });
 });

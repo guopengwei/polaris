@@ -688,6 +688,14 @@ export default function TrialsRoute({
           />
 
           <section className="space-y-4 pt-6">
+            <div className="rounded-md border border-amber-300 bg-amber-50 p-3">
+              <h2 className="font-semibold text-sm">
+                {t.eligibility.infoTitle}
+              </h2>
+              <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
+                {t.eligibility.infoDescription}
+              </p>
+            </div>
             <h2 className="font-semibold text-foreground text-lg">
               {t.share.selectedTrials}
             </h2>
@@ -709,10 +717,17 @@ export default function TrialsRoute({
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-muted-foreground text-xs">
-                        {t.detailModal.labels.score}
+                        {t.eligibility.labels.score}
                       </p>
                       <p className="font-semibold text-base text-foreground">
-                        {trial.rankingScore ?? "—"}
+                        {trial.rankingScore == null
+                          ? "—"
+                          : formatTemplate(
+                              t.detailModal.labels.scoreValueTemplate,
+                              {
+                                score: String(Math.round(trial.rankingScore)),
+                              },
+                            )}
                       </p>
                     </div>
                   </div>

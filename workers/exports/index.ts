@@ -20,7 +20,9 @@ import {
 import { DataExportError } from "~/lib/services/errors";
 import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
 
-export type ExportWorkerEnv = Env;
+export type ExportWorkerEnv = Env & {
+  RESEARCH_EXPORT_RELEASE_APPROVED?: string;
+};
 
 const CAMPAIGN_EXPORT_QUEUE_NAME = "polaris-campaign-exports";
 const MAX_EXPORT_ATTEMPTS = 5;
@@ -233,6 +235,8 @@ async function processCampaignExportMessage(
           ...(message.metadata ?? {}),
           jobId: message.jobId,
         },
+        releaseApproved:
+          env.RESEARCH_EXPORT_RELEASE_APPROVED?.trim().toLowerCase() === "true",
       },
       db,
     );
@@ -339,18 +343,7 @@ async function handleFetch(
   const composed = async () => {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      const db = getWorkerDb(env);
-      const queued = await db
-        .select({ count: campaignExportJobs.id })
-        .from(campaignExportJobs)
-        .where(eq(campaignExportJobs.status, "queued"))
-        .then((rows) => rows[0]?.count ?? 0);
-
-      return jsonResponse({
-        status: "ok" as const,
-        queuedJobs: queued,
-        queueBound: Boolean(context.bindings.queues.campaignExport),
-      });
+      return jsonResponse({ status: "ok" as const });
     }
 
     throw new HttpError(404, "Not Found");

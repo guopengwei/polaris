@@ -6,6 +6,7 @@ import {
 } from "react";
 import { marked, type Token, type Tokens, type TokensList } from "marked";
 
+import { getSafeMarkdownUrl } from "~/lib/markdown/url-policy";
 import { cn } from "~/lib/utils";
 import type {
   MarkdownComponentTag,
@@ -45,13 +46,6 @@ const defaultClasses: Partial<Record<MarkdownComponentTag, string>> = {
 };
 
 const headingTags = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
-
-function isExternalHref(href: string | undefined) {
-  return (
-    typeof href === "string" &&
-    (href.startsWith("http://") || href.startsWith("https://"))
-  );
-}
 
 function renderElement(
   tag: MarkdownComponentTag,
@@ -152,34 +146,65 @@ function renderInlineToken(
       return [token.text];
     case "html":
       return [];
-    case "image":
+    case "image": {
+      const safeSrc = getSafeMarkdownUrl(token.href, "image");
+      if (!safeSrc) {
+        const alt = token.text.trim();
+        return alt
+          ? [
+              <span
+                key={key}
+                role="img"
+                aria-label={alt}
+                className="text-muted-foreground italic"
+                data-markdown-image-blocked
+              >
+                {alt}
+              </span>,
+            ]
+          : [];
+      }
+
       return [
         renderElement(
           "img",
           {
             alt: token.text,
-            src: token.href,
+            src: safeSrc,
             title: token.title ?? undefined,
           },
           components,
           key,
         ),
       ];
-    case "link":
+    }
+    case "link": {
+      const children = renderInlineTokens(token.tokens, components, key);
+      const safeHref = getSafeMarkdownUrl(token.href, "link");
+      if (!safeHref) {
+        return [
+          <span key={key} data-markdown-link-blocked>
+            {children}
+          </span>,
+        ];
+      }
+
       return [
         renderElement(
           "a",
           {
-            children: renderInlineTokens(token.tokens, components, key),
-            href: token.href,
-            rel: isExternalHref(token.href) ? "noopener noreferrer" : undefined,
-            target: isExternalHref(token.href) ? "_blank" : undefined,
+            children,
+            href: safeHref,
+            referrerPolicy: "no-referrer",
+            rel: "noopener noreferrer",
+            target: "_blank",
             title: token.title ?? undefined,
           },
           components,
           key,
         ),
       ];
+    }
     case "strong":
       return [
         renderElement(

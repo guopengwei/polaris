@@ -21,6 +21,68 @@ import { MOLECULAR_TUMOR_BOARD_TASK_TYPE } from "~/lib/services/molecular-tumor-
 
 import { createTestContext } from "./utils/test-env";
 
+function validGuidelinePayload() {
+  return {
+    diagnosis: {
+      oneLineSummary: "The supplied record supports a limited review.",
+      tnmStaging: null,
+      molecularProfile: [],
+      criticalDataGaps: [],
+    },
+    treatmentStrategy: {
+      decisionTree: [],
+      visualTimeline: [],
+      clinicalTrialKeywords: [],
+    },
+    toxicityManagement: { sideEffectMatrix: [], prehabilitationPlan: [] },
+    holisticCare: {
+      nutritionalStrategy: {
+        dietaryApproach: "No nutrition plan is documented.",
+        specificRecommendations: [],
+        supplementInteractions: [],
+      },
+      psychosocial: {
+        heritableRiskAnalysis: "No heritable-risk analysis is documented.",
+        familialPattern: "likely_sporadic",
+        caregiverGuidance: "Discuss support needs with the treating team.",
+      },
+    },
+    questionsForDoctor: [],
+    overallAssessment: "partially_compliant",
+    complianceScore: 72,
+    executiveSummary: "Updated analysis",
+  };
+}
+
+function validSecondOpinionPayload() {
+  return {
+    assessmentStatus: "assessed",
+    executiveSummary: "Updated second opinion",
+    overallConfidence: "moderate",
+    diagnosticCertainty: {
+      assessment: "moderate",
+      confidence: "moderate",
+      explanation: "The supplied record supports a limited assessment.",
+      differentialDiagnoses: [],
+      recommendedTests: [],
+      diagnosticQuality: "The record is adequate for this limited review.",
+    },
+    treatmentReview: {
+      currentApproachAssessment: "The documented approach was reviewed.",
+      alignmentWithStandards: "Alignment is limited to the supplied excerpt.",
+      alternativeOptions: [],
+      clinicalTrialMatching: [],
+      emergingTherapies: [],
+    },
+    gapsIdentified: [],
+    redFlags: [],
+    questionsForOncologist: [],
+    patientActions: [],
+    candidAssessment: "Updated candid assessment",
+    keyTakeaways: [],
+  };
+}
+
 describe("llm job polling status merges", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
 
@@ -161,7 +223,7 @@ describe("llm job polling status merges", () => {
       lastError: null,
       resultId: "analysis-run-id",
       payload: JSON.stringify({ force: true, language: "en" }),
-      result: JSON.stringify({ id: "analysis-run-id", status: "completed" }),
+      result: JSON.stringify(validGuidelinePayload()),
       queuedAt,
       startedAt: queuedAt,
       completedAt,
@@ -207,10 +269,7 @@ describe("llm job polling status merges", () => {
       questionHash: "question-hash-runtime-v2-completed",
       language: "en",
       questions: JSON.stringify([]),
-      report: JSON.stringify({
-        executiveSummary: "Updated second opinion",
-        candidAssessment: "Updated candid assessment",
-      }),
+      report: JSON.stringify(validSecondOpinionPayload()),
       status: "completed",
       currentStage: "completed",
       model: "test-model",

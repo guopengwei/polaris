@@ -144,18 +144,8 @@ const composedFetchHandler: Handler<AiWorkerEnv> = composeMiddleware(
 
 router.get("/health", handleHealth);
 
-async function handleHealth(context: AiRouteContext) {
-  const db = getWorkerDb(context.env);
-  const pending = await db
-    .select({ id: aiTasks.id })
-    .from(aiTasks)
-    .where(eq(aiTasks.status, "queued"))
-    .limit(5);
-
-  return jsonResponse({
-    status: "ok" as const,
-    queuedTasks: pending.map((task) => task.id),
-  });
+async function handleHealth(_context: AiRouteContext) {
+  return jsonResponse({ status: "ok" as const });
 }
 
 async function markTaskFailure(

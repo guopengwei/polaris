@@ -170,6 +170,8 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
       },
       {
         queueNotConfigured: uiCopy.errors.boundary.unexpectedDetail,
+        releaseNotApproved:
+          uiCopy.dashboard.marketplace.toasts.exports.releaseNotApproved,
         sectionRequired: uiCopy.common.messages.invalidRequest,
         startFailed: uiCopy.common.messages.pleaseTryAgain,
       },

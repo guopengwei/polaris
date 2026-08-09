@@ -2,6 +2,10 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { db } from "~/lib/database/db.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  buildContentDisposition,
+  buildDownloadFilename,
+} from "~/lib/security/content-disposition";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents.$documentId.download";
@@ -46,13 +50,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   return new Response(object.body, {
     headers: {
       "Content-Type": record.contentType ?? "application/octet-stream",
-      "Content-Disposition": `${disposition}; filename="${filename}"`,
+      "Content-Disposition": buildContentDisposition(disposition, filename),
+      "Cache-Control": "private, no-store, max-age=0",
+      Pragma: "no-cache",
     },
   });
-}
-
-function buildDownloadFilename(title: string | null, storageKey: string) {
-  const fallback = storageKey.split("/").pop() || "document";
-  const base = title?.trim().replace(/"/g, "'") || fallback.replace(/"/g, "'");
-  return base;
 }

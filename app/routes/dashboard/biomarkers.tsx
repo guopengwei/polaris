@@ -58,9 +58,12 @@ import {
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   getBiomarkerDescription,
-  getBiomarkerReferenceRange,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
+import {
+  assessLabResult,
+  isOutsideRangeAssessment,
+} from "~/lib/clinical/lab-results";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -155,7 +158,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
   const submission = parseWithZod(formData, {
-    schema: createBiomarkerEntrySchema(dictionary),
+    schema: createBiomarkerEntrySchema(dictionary, language),
   });
 
   if (submission.status !== "success") {
@@ -391,7 +394,7 @@ function BiomarkersTable({
           return category;
         }
         const biomarkers = category.biomarkers.filter((key) =>
-          grouped[key]?.some((reading) => reading.isFlagged),
+          grouped[key]?.some(isAbnormalReading),
         );
         return { ...category, biomarkers };
       })
@@ -407,7 +410,7 @@ function BiomarkersTable({
   );
 
   // Simple filter operation - no need for useMemo
-  const flaggedCount = readings.filter((reading) => reading.isFlagged).length;
+  const flaggedCount = readings.filter(isAbnormalReading).length;
 
   return (
     <div className="space-y-4">
@@ -567,7 +570,9 @@ function BiomarkerCardView({
 
   const observedAtIso = `${latest.observedAt}T00:00:00Z`;
   const observedDate = parseObservedAt(latest.observedAt);
-  const relativeObserved = formatRelativeTime(observedAtIso);
+  const relativeObserved = observedDate
+    ? formatRelativeTime(observedAtIso)
+    : null;
   const isLowConfidenceUploadDate =
     latest.dateConfidence === "low" && latest.dateSource === "upload_date";
   const lowConfidenceDateDetail = formatTranslation(
@@ -575,12 +580,12 @@ function BiomarkerCardView({
     { date: latest.observedAt },
   );
   const status = resolveThresholdStatus(
-    biomarker,
     latest.value,
     latest.referenceMin,
     latest.referenceMax,
     t.status,
     latest.resultType,
+    latest.isFlagged,
   );
   const isNumeric = latest.resultType === "numeric";
   const description = getBiomarkerDescription(biomarker);
@@ -665,7 +670,6 @@ function BiomarkerCardView({
       <CardField
         label={t.card.referenceRange}
         value={renderRange(
-          biomarker,
           latest.referenceMin,
           latest.referenceMax,
           t.status.noRange,
@@ -675,10 +679,14 @@ function BiomarkerCardView({
         label={t.card.date}
         value={
           <div className="text-right">
-            {isLowConfidenceUploadDate ? (
+            {isLowConfidenceUploadDate || !observedDate ? (
               <DateConfidenceBadge
                 label={t.dateUnknown}
-                detail={lowConfidenceDateDetail}
+                detail={
+                  isLowConfidenceUploadDate
+                    ? lowConfidenceDateDetail
+                    : t.dateUnknown
+                }
                 className="items-end"
               />
             ) : (
@@ -723,7 +731,9 @@ function BiomarkerRow({
 
   const observedAtIso = `${latest.observedAt}T00:00:00Z`;
   const observedDate = parseObservedAt(latest.observedAt);
-  const relativeObserved = formatRelativeTime(observedAtIso);
+  const relativeObserved = observedDate
+    ? formatRelativeTime(observedAtIso)
+    : null;
   const isLowConfidenceUploadDate =
     latest.dateConfidence === "low" && latest.dateSource === "upload_date";
   const lowConfidenceDateDetail = formatTranslation(
@@ -731,12 +741,12 @@ function BiomarkerRow({
     { date: latest.observedAt },
   );
   const status = resolveThresholdStatus(
-    biomarker,
     latest.value,
     latest.referenceMin,
     latest.referenceMax,
     t.status,
     latest.resultType,
+    latest.isFlagged,
   );
   const isNumeric = latest.resultType === "numeric";
   const description = getBiomarkerDescription(biomarker);
@@ -813,7 +823,6 @@ function BiomarkerRow({
       </TableCell>
       <TableCell className="text-right text-muted-foreground text-xs">
         {renderRange(
-          biomarker,
           latest.referenceMin,
           latest.referenceMax,
           t.status.noRange,
@@ -821,10 +830,14 @@ function BiomarkerRow({
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
         <div className="flex flex-col gap-0.5">
-          {isLowConfidenceUploadDate ? (
+          {isLowConfidenceUploadDate || !observedDate ? (
             <DateConfidenceBadge
               label={t.dateUnknown}
-              detail={lowConfidenceDateDetail}
+              detail={
+                isLowConfidenceUploadDate
+                  ? lowConfidenceDateDetail
+                  : t.dateUnknown
+              }
             />
           ) : (
             <>
@@ -858,10 +871,10 @@ function BiomarkerEntryDialog() {
   const [open, setOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
-  const dictionary = useTranslations();
+  const { dictionary, language } = useI18n();
   const biomarkerEntrySchema = useMemo(
-    () => createBiomarkerEntrySchema(dictionary),
-    [dictionary],
+    () => createBiomarkerEntrySchema(dictionary, language),
+    [dictionary, language],
   );
 
   const [form, fields] = useForm<BiomarkerEntryInput, BiomarkerEntrySubmission>(
@@ -1094,7 +1107,10 @@ function buildBiomarkerCategories(
 function categorizeLabResultSection(
   reading: PatientLabResultReading,
 ): LabResultSectionKey {
-  if (reading.isFlagged || reading.relevanceReasons.includes("outside_range")) {
+  if (
+    isAbnormalReading(reading) ||
+    reading.relevanceReasons.includes("outside_range")
+  ) {
     return "needsAttention";
   }
   if (reading.category === "cancer_biomarker") {
@@ -1106,30 +1122,27 @@ function categorizeLabResultSection(
   return "otherRelevant";
 }
 
-function resolveReferenceBounds(
-  biomarker: string,
-  min: number | null,
-  max: number | null,
-): { min: number | null; max: number | null } {
-  const fallback = getBiomarkerReferenceRange(biomarker);
-  return {
-    min: min ?? fallback?.min ?? null,
-    max: max ?? fallback?.max ?? null,
-  };
+function isAbnormalReading(reading: PatientLabResultReading): boolean {
+  return isOutsideRangeAssessment(
+    assessLabResult({
+      resultType: reading.resultType,
+      value: reading.value,
+      referenceMin: reading.referenceMin,
+      referenceMax: reading.referenceMax,
+      isFlagged: reading.isFlagged,
+    }),
+  );
 }
 
 function renderRange(
-  biomarker: string,
   min: number | null,
   max: number | null,
   noRangeLabel: string,
 ) {
-  const bounds = resolveReferenceBounds(biomarker, min, max);
-  if (bounds.min == null && bounds.max == null) return noRangeLabel;
-  if (bounds.min != null && bounds.max != null)
-    return `${bounds.min} – ${bounds.max}`;
-  if (bounds.min != null) return `≥ ${bounds.min}`;
-  return `≤ ${bounds.max}`;
+  if (min == null && max == null) return noRangeLabel;
+  if (min != null && max != null) return `${min} – ${max}`;
+  if (min != null) return `≥ ${min}`;
+  return `≤ ${max}`;
 }
 
 function formatLabResultCategory(
@@ -1168,7 +1181,7 @@ function formatLabResultReason(
 
 function parseObservedAt(value: string) {
   const timestamp = Date.parse(`${value}T00:00:00Z`);
-  return Number.isNaN(timestamp) ? new Date() : new Date(timestamp);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
 }
 
 type ThresholdStatus = {
@@ -1188,59 +1201,66 @@ type BiomarkerStatusText = {
   withinHelper: string;
   qualitative: string;
   qualitativeHelper: string;
+  notAssessed: string;
+  notAssessedHelper: string;
+  flagged: string;
+  flaggedHelper: string;
 };
 
 function resolveThresholdStatus(
-  biomarker: string,
   value: number | null,
   min: number | null,
   max: number | null,
   copy: BiomarkerStatusText,
   resultType: "numeric" | "qualitative" | string,
+  isFlagged: boolean,
 ): ThresholdStatus {
-  if (resultType !== "numeric") {
-    return {
-      label: copy.qualitative,
-      variant: "outline",
-      helper: copy.qualitativeHelper,
-    };
+  const assessment = assessLabResult({
+    resultType,
+    value,
+    referenceMin: min,
+    referenceMax: max,
+    isFlagged,
+  });
+
+  switch (assessment) {
+    case "qualitative":
+      return {
+        label: copy.qualitative,
+        variant: "outline",
+        helper: copy.qualitativeHelper,
+      };
+    case "not_assessed":
+      return {
+        label: copy.notAssessed,
+        variant: "outline",
+        helper: copy.notAssessedHelper,
+      };
+    case "flagged":
+      return {
+        label: copy.flagged,
+        variant: "destructive",
+        helper: copy.flaggedHelper,
+      };
+    case "above_range":
+      return {
+        label: copy.above,
+        variant: "destructive",
+        helper: copy.aboveHelper.replace("{max}", String(max)),
+      };
+    case "below_range":
+      return {
+        label: copy.below,
+        variant: "destructive",
+        helper: copy.belowHelper.replace("{min}", String(min)),
+      };
+    case "within_range":
+      return {
+        label: copy.within,
+        variant: "default",
+        helper: copy.withinHelper,
+      };
   }
-  const bounds = resolveReferenceBounds(biomarker, min, max);
-  const resolvedMin = bounds.min;
-  const resolvedMax = bounds.max;
-  if (value === null) {
-    return {
-      label: copy.within,
-      variant: "outline",
-      helper: copy.withinHelper,
-    };
-  }
-  if (resolvedMin == null && resolvedMax == null) {
-    return {
-      label: copy.noRange,
-      variant: "outline",
-      helper: copy.noRangeHelper,
-    };
-  }
-  if (resolvedMax != null && value > resolvedMax) {
-    return {
-      label: copy.above,
-      variant: "destructive",
-      helper: copy.aboveHelper.replace("{max}", String(resolvedMax)),
-    };
-  }
-  if (resolvedMin != null && value < resolvedMin) {
-    return {
-      label: copy.below,
-      variant: "destructive",
-      helper: copy.belowHelper.replace("{min}", String(resolvedMin)),
-    };
-  }
-  return {
-    label: copy.within,
-    variant: "default",
-    helper: copy.withinHelper,
-  };
 }
 
 function BiomarkerSkeleton() {

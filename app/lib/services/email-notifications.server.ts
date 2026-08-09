@@ -62,6 +62,76 @@ type TaskReminderTemplateId =
   | "todo_due_soon"
   | "todo_due_urgent";
 
+type TemplateRenderMode = "html" | "text" | "subject";
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function hasControlCharacters(value: string): boolean {
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+
+function stripControlCharacters(value: string): string {
+  return Array.from(value, (character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127 ? " " : character;
+  })
+    .join("")
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+function sanitizeEmailTemplateUrl(value: unknown): string {
+  const input = String(value ?? "").trim();
+  if (
+    /^\/(?![\\/])/u.test(input) &&
+    !input.includes("\\") &&
+    !hasControlCharacters(input)
+  ) {
+    return input;
+  }
+
+  try {
+    const parsed = new URL(input);
+    if (
+      parsed.protocol === "https:" &&
+      !parsed.username &&
+      !parsed.password &&
+      !hasControlCharacters(input)
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    // Invalid and non-allowlisted links are rendered inert.
+  }
+
+  return "#";
+}
+
+function renderTemplateVariable(
+  key: string,
+  value: unknown,
+  mode: TemplateRenderMode,
+): string {
+  const normalized = /url$/iu.test(key)
+    ? sanitizeEmailTemplateUrl(value)
+    : String(value ?? "");
+  if (mode === "subject") {
+    return stripControlCharacters(normalized);
+  }
+  return mode === "html" ? escapeHtml(normalized) : normalized;
+}
+
 export interface NotificationPreference {
   userId: string;
   email: string;
@@ -146,8 +216,14 @@ function renderTaskReminderTemplate(
         : copy.dueUrgent;
   const replacePlaceholders = (value: string) =>
     value
-      .replace("{title}", String(data.title ?? ""))
-      .replace("{name}", String(data.firstName ?? ""));
+      .replace(
+        "{title}",
+        renderTemplateVariable("title", data.title, "subject"),
+      )
+      .replace(
+        "{name}",
+        renderTemplateVariable("name", data.firstName, "subject"),
+      );
   const subject = replacePlaceholders(strings.subject);
   const greeting = copy.common.greeting.replace(
     "{name}",
@@ -162,7 +238,7 @@ function renderTaskReminderTemplate(
 
   const detailRow = (label: string, value?: unknown) => {
     if (!value) return "";
-    return `<p><strong>${label}:</strong> ${value}</p>`;
+    return `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(String(value))}</p>`;
   };
 
   const accent =
@@ -181,10 +257,10 @@ function renderTaskReminderTemplate(
   const htmlBody = `
  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
  <h2 style="color: ${accent};">${strings.heading}</h2>
- <p>${greeting}</p>
- <p>${intro}</p>
+ <p>${escapeHtml(greeting)}</p>
+ <p>${escapeHtml(intro)}</p>
  <div style="background: ${panelBg}; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${accent};">
- <h3>${data.title ?? ""}</h3>
+ <h3>${escapeHtml(String(data.title ?? ""))}</h3>
  ${detailRow(copy.common.labels.due, data.dueDate)}
  ${detailRow(copy.common.labels.priority, data.priority)}
  ${detailRow(copy.common.labels.category, data.category)}
@@ -195,11 +271,11 @@ function renderTaskReminderTemplate(
      : ""
  }
  </div>
- <p>${strings.closing}</p>
- <p><a href="${data.todosUrl ?? "#"}" style="background: ${accent}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">${
-   copy.common.cta
- }</a></p>
- <p>${copy.common.signature.replace(/\n/g, "<br>")}</p>
+ <p>${escapeHtml(strings.closing)}</p>
+ <p><a href="${escapeHtml(sanitizeEmailTemplateUrl(data.todosUrl))}" style="background: ${accent}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">${escapeHtml(
+   copy.common.cta,
+ )}</a></p>
+ <p>${escapeHtml(copy.common.signature).replace(/\n/g, "<br>")}</p>
  </div>
  `;
 
@@ -223,7 +299,7 @@ ${textLines.join("\n")}
 
 ${strings.closing}
 
-${copy.common.cta}: ${data.todosUrl ?? ""}
+${copy.common.cta}: ${sanitizeEmailTemplateUrl(data.todosUrl)}
 
 ${copy.common.signature}
  `.trim();
@@ -673,6 +749,7 @@ export type NotificationRecipient = {
   userId: string;
   email: string;
   name: string | null;
+  preferredLanguage: string | null;
   isProxyTarget: boolean;
 };
 
@@ -685,6 +762,7 @@ export async function resolveNotificationRecipientUser(
       id: true,
       email: true,
       name: true,
+      preferredLanguage: true,
       isProxy: true,
       proxyOwnerId: true,
     },
@@ -701,6 +779,7 @@ export async function resolveNotificationRecipientUser(
         id: true,
         email: true,
         name: true,
+        preferredLanguage: true,
       },
     });
     if (!owner) {
@@ -710,6 +789,7 @@ export async function resolveNotificationRecipientUser(
       userId: owner.id,
       email: owner.email,
       name: owner.name,
+      preferredLanguage: owner.preferredLanguage,
       isProxyTarget: true,
     };
   }
@@ -718,6 +798,7 @@ export async function resolveNotificationRecipientUser(
     userId: patient.id,
     email: patient.email,
     name: patient.name,
+    preferredLanguage: patient.preferredLanguage,
     isProxyTarget: false,
   };
 }
@@ -992,6 +1073,11 @@ export class EmailNotificationService {
 
     const emailNotification: EmailNotification = {
       ...notification,
+      subject: renderTemplateVariable(
+        "subject",
+        notification.subject,
+        "subject",
+      ).slice(0, 200),
       id,
       status: "pending",
       retryCount: 0,
@@ -1062,6 +1148,7 @@ export class EmailNotificationService {
     const subject = this.replaceTemplateVariables(
       template.subject,
       dataWithLanguage,
+      "subject",
     );
 
     return this.sendNotification({
@@ -1201,6 +1288,7 @@ export class EmailNotificationService {
         ? this.replaceTemplateVariables(
             template.htmlBody,
             notification.data ?? {},
+            "html",
           )
         : "";
 
@@ -1213,6 +1301,7 @@ export class EmailNotificationService {
           ? this.replaceTemplateVariables(
               template.textBody,
               notification.data ?? {},
+              "text",
             )
           : "",
       });
@@ -1299,15 +1388,16 @@ export class EmailNotificationService {
   private replaceTemplateVariables(
     template: string,
     data: Record<string, unknown>,
+    mode: TemplateRenderMode,
   ): string {
     let result = template;
 
     for (const [key, value] of Object.entries(data)) {
       const regex = new RegExp(`{{${key}}}`, "g");
-      result = result.replace(regex, String(value));
+      result = result.replace(regex, renderTemplateVariable(key, value, mode));
     }
 
-    return result;
+    return result.replace(/\{\{[a-zA-Z0-9_]+\}\}/gu, "");
   }
 }
 

@@ -98,6 +98,11 @@ export function HisExportCard({
   const isFailed = job?.status === "failed";
   const fields = result ? formatResultFields(result, fieldLabels) : [];
 
+  // Direct-to-EMR generative output is intentionally fail-closed until a
+  // source-verification and licensed-clinician release workflow exists. Do not
+  // expose previously generated drafts or copy actions while the gate is shut.
+  const clinicalReleaseGateClosed = true;
+
   const handleCopy = async (value: string, field: string) => {
     await navigator.clipboard.writeText(value);
     setCopiedField(field);
@@ -106,6 +111,22 @@ export function HisExportCard({
       setCopiedField((current) => (current === field ? null : current));
     }, 1500);
   };
+
+  if (clinicalReleaseGateClosed) {
+    return (
+      <Card className="border-amber-500/40 bg-amber-500/5">
+        <CardHeader className="space-y-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <FileTextIcon className="size-5 text-amber-700" aria-hidden />
+            {t.hisExport}
+          </CardTitle>
+          <output className="block text-sm leading-relaxed">
+            {t.hisExportUnavailable}
+          </output>
+        </CardHeader>
+      </Card>
+    );
+  }
 
   return (
     <Card className={cn("border-border/60", isDisabled ? "opacity-80" : null)}>

@@ -49,6 +49,17 @@ describe("proxy settings route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
+    mockResolveProxyContext.mockResolvedValue({
+      proxyPatient: {
+        id: "proxy-1",
+        name: "Proxy Patient",
+        role: "patient",
+        isProxy: true,
+        proxyOwnerId: "caregiver-1",
+      },
+      billingUserId: "caregiver-1",
+    });
+
     mockResolveRequestLanguage.mockResolvedValue({
       language: "en",
       source: "default",
@@ -100,8 +111,40 @@ describe("proxy settings route", () => {
     };
 
     expect(mockGetProxyPatientName).toHaveBeenCalledWith("proxy-1");
+    expect(mockResolveProxyContext).toHaveBeenCalledWith(
+      "caregiver-1",
+      "proxy-1",
+    );
     expect(result.data.proxyPatient.id).toBe("proxy-1");
     expect(result.data.profile?.primaryDiagnosis).toBe("Breast Cancer");
+  });
+
+  it("does not read proxy PHI when the child loader is invoked directly without ownership", async () => {
+    mockRequireUser.mockResolvedValue({
+      user: {
+        id: "caregiver-2",
+        role: "caregiver_support",
+      },
+    });
+    mockResolveProxyContext.mockRejectedValue(
+      new Response("proxy_patient_access_denied", { status: 403 }),
+    );
+
+    const { loader } = await import(
+      "~/routes/dashboard/managed-patients.$proxyPatientId/settings"
+    );
+
+    await expect(
+      loader({
+        request: new Request(
+          "https://polaris.test/dashboard/managed-patients/proxy-1/settings",
+        ),
+        params: { proxyPatientId: "proxy-1" },
+      } as never),
+    ).rejects.toMatchObject({ status: 403 });
+
+    expect(mockFindFirstProfile).not.toHaveBeenCalled();
+    expect(mockGetProxyPatientName).not.toHaveBeenCalled();
   });
 
   it("rejects non-caregiver users", async () => {

@@ -1,3 +1,4 @@
+import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
 import {
   getRolePersona,
   isCaregiverRole,
@@ -1534,6 +1535,8 @@ export function buildRoleAwareSystemPrompt(
     prompt += `\n- You have been granted access to view this patient's health data
 - Always refer to them by name when discussing their care`;
   }
+
+  prompt += `\n\n${MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS}`;
 
   if (template.disclaimers.length > 0) {
     prompt += `\n\nSafety reminders:\n${template.disclaimers

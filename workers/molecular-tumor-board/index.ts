@@ -42,6 +42,10 @@ import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  assertMolecularTumorBoardReleaseApproved,
+  isMolecularTumorBoardReleaseNotApprovedError,
+} from "~/lib/services/molecular-tumor-board-release";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import {
   DEFAULT_MAX_PROCESSING_SECONDS,
@@ -474,6 +478,7 @@ export default {
         const failure =
           error instanceof Error ? error : new Error(String(error));
         const retryable =
+          !isMolecularTumorBoardReleaseNotApprovedError(failure) &&
           isRetryableMolecularTumorBoardError(failure) &&
           msg.attempts < MAX_QUEUE_ATTEMPTS;
         const taskWriteGuard = readTaskWriteGuard(failure);
@@ -955,6 +960,12 @@ async function processTask(
     });
     return;
   }
+
+  // Release approval is deliberately checked after locating a legacy task so
+  // the queue failure path can persist a deterministic failed state and refund
+  // any existing payment reservation. It remains before payload parsing,
+  // object-storage reads, and model client creation.
+  assertMolecularTumorBoardReleaseApproved(context.env);
 
   let payload = safeParseJson<MolecularTumorBoardPayload>(task.payload);
   if (!payload) {

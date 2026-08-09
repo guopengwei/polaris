@@ -26,6 +26,8 @@ describe("worker logger redaction", () => {
         uploadedBy: "caregiver@example.com",
         token: "ABCD1234EFGH5678IJKL9012MNOP3456",
       },
+      error: "Failed while processing Jane Patient's lung cancer report",
+      stack: "Error: Jane Patient at patients/user-1/docs/report.pdf:42",
     });
 
     const [, payload] = errorSpy.mock.calls[0] ?? [];
@@ -36,6 +38,7 @@ describe("worker logger redaction", () => {
     expect(serialised).not.toContain("patients/user-1/docs/report.pdf");
     expect(serialised).not.toContain("nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ");
     expect(serialised).not.toContain("ABCD1234EFGH5678IJKL9012MNOP3456");
+    expect(serialised).not.toContain("Jane Patient");
     expect(payload).toEqual(
       expect.objectContaining({
         scope: "worker",

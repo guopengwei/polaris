@@ -1,11 +1,11 @@
 import {
+  AlertCircleIcon,
   ArrowLeftIcon,
   BeakerIcon,
   Building2Icon,
   ExternalLinkIcon,
   Loader2Icon,
   MapPinIcon,
-  ShieldCheckIcon,
   SparklesIcon,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 
 import { PurchaseCreditsDialog } from "~/components/billing";
+import { TrialEligibilityNotice } from "~/components/dashboard/trials/TrialsPageSections";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -281,16 +282,11 @@ export default function TrialDetailRoute({
                 ? t.eligibility.badge.recommendation
                 : t.eligibility.badge.research}
             </Badge>
-            <Badge
-              variant={trial.isRecruiting ? "default" : "outline"}
-              className={
-                trial.isRecruiting ? "bg-emerald-600 text-emerald-50" : ""
-              }
-            >
-              {statusLabel}
-            </Badge>
+            <Badge variant="outline">{statusLabel}</Badge>
           </div>
         </div>
+
+        <TrialEligibilityNotice t={t} />
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Card className="h-full">
@@ -328,10 +324,10 @@ export default function TrialDetailRoute({
               />
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary" className="capitalize">
-                  {trial.decision}
+                  {detailT.labels.decision}: {trial.decision}
                 </Badge>
                 <Badge variant="outline">
-                  {detailT.labels.score}{" "}
+                  {t.eligibility.labels.score}{" "}
                   {formatTranslation(detailT.labels.scoreValueTemplate, {
                     score: Math.round(trial.rankingScore),
                   })}
@@ -347,13 +343,32 @@ export default function TrialDetailRoute({
               <Progress
                 value={Math.min(Math.max(trial.rankingScore, 0), 100)}
                 className="h-2"
-                aria-label={detailT.labels.matchStrength}
+                aria-label={t.eligibility.labels.score}
               />
             </CardHeader>
             <CardContent className="space-y-8">
               <DetailSection
+                title={detailT.sections.doubleCheck}
+                icon={<AlertCircleIcon className="size-4 text-amber-600" />}
+                body={
+                  trial.missingInformation.length > 0 ? (
+                    <PillList
+                      items={trial.missingInformation}
+                      label={t.eligibility.labels.nextSteps}
+                      badgeVariant="outline"
+                      badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
+                    />
+                  ) : (
+                    <p className="text-muted-foreground text-sm">
+                      {t.eligibility.labels.nothingOutstanding}
+                    </p>
+                  )
+                }
+              />
+
+              <DetailSection
                 title={detailT.sections.whyFit}
-                icon={<ShieldCheckIcon className="size-4 text-emerald-600" />}
+                icon={<SparklesIcon className="size-4 text-slate-600" />}
                 body={
                   <>
                     <p className="text-muted-foreground text-sm leading-relaxed">
@@ -362,30 +377,11 @@ export default function TrialDetailRoute({
                     {trial.matchedCriteria.length > 0 && (
                       <PillList
                         items={trial.matchedCriteria}
-                        label={detailT.labels.matchedCriteria}
+                        label={t.eligibility.labels.matchedCriteria}
                         badgeVariant="outline"
                       />
                     )}
                   </>
-                }
-              />
-
-              <DetailSection
-                title={detailT.sections.doubleCheck}
-                icon={<SparklesIcon className="size-4 text-amber-600" />}
-                body={
-                  trial.missingInformation.length > 0 ? (
-                    <PillList
-                      items={trial.missingInformation}
-                      label={detailT.sections.missingInfo}
-                      badgeVariant="outline"
-                      badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
-                    />
-                  ) : (
-                    <p className="text-muted-foreground text-sm">
-                      {detailT.fallbacks.noMissing}
-                    </p>
-                  )
                 }
               />
 
@@ -512,7 +508,7 @@ export default function TrialDetailRoute({
               />
               <DetailRow label={detailT.labels.status} value={statusLabel} />
               <DetailRow
-                label={detailT.labels.score}
+                label={t.eligibility.labels.score}
                 value={formatTranslation(detailT.labels.scoreValueTemplate, {
                   score: Math.round(trial.rankingScore),
                 })}
@@ -521,13 +517,17 @@ export default function TrialDetailRoute({
                 label={detailT.labels.location}
                 value={trial.location ?? notProvided}
               />
-              {trial.missingInformation.length > 0 && (
+              {trial.missingInformation.length > 0 ? (
                 <PillList
                   items={trial.missingInformation.slice(0, 5)}
-                  label={detailT.labels.needsClarification}
+                  label={t.eligibility.labels.nextSteps}
                   badgeVariant="outline"
                   badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
                 />
+              ) : (
+                <p className="rounded-md border border-amber-200/80 bg-amber-50/50 p-3 text-muted-foreground text-xs leading-relaxed dark:border-amber-900/70 dark:bg-amber-950/20">
+                  {t.eligibility.labels.nothingOutstanding}
+                </p>
               )}
               <Separator />
               <p className="text-muted-foreground text-xs leading-relaxed">

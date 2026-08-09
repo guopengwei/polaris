@@ -44,6 +44,12 @@ export function resolvePostSignInRedirectTarget({
   return safeNext ?? DEFAULT_SIGN_IN_REDIRECT;
 }
 
+export function resolvePostProfileRedirectTarget(
+  candidate: string | null | undefined,
+): string {
+  return sanitizeRedirectPath(candidate) ?? DEFAULT_SIGN_IN_REDIRECT;
+}
+
 export function buildPostSignInRedirectUrl(nextPath: string): string {
   return `/auth/post-sign-in?next=${encodeURIComponent(nextPath)}`;
 }

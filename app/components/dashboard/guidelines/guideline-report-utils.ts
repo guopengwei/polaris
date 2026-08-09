@@ -102,7 +102,7 @@ export function formatGuidelineReportMarkdown(input: {
     `- ${input.reportCopy.fields.guideline}: ${guidelineDescriptor}`,
     `- ${input.reportCopy.fields.language}: ${input.language}`,
     `- ${input.reportCopy.fields.assessment}: ${assessmentLabel}`,
-    `- ${input.reportCopy.fields.complianceScore}: ${input.report.complianceScore}%`,
+    `- ${input.reportCopy.fields.complianceScore}: ${input.report.complianceScore === null ? "—" : `${input.report.complianceScore}%`}`,
     "",
     `## ${m.executiveSummary}`,
     input.report.executiveSummary.trim(),

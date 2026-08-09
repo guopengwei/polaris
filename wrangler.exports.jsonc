@@ -51,6 +51,7 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
+    "RESEARCH_EXPORT_RELEASE_APPROVED": "false",
     "EMAIL_SENDER_NAME": "Polaris Health",
     "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   },
@@ -64,6 +65,7 @@
       ],
       "vars": {
         "ENVIRONMENT": "staging",
+        "RESEARCH_EXPORT_RELEASE_APPROVED": "false",
         "EMAIL_SENDER_NAME": "Polaris Health",
         "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
       }
@@ -77,6 +79,7 @@
       ],
       "vars": {
         "ENVIRONMENT": "development",
+        "RESEARCH_EXPORT_RELEASE_APPROVED": "false",
         "EMAIL_SENDER_NAME": "Polaris Health",
         "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
       }

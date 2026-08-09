@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 
 describe("normalizeSecondOpinionReport", () => {
-  it("coerces enums and defaults missing structures", () => {
+  it("fails closed when generated enums or required status are malformed", () => {
     const report = {
       executiveSummary: "Summary",
       overallConfidence: "High",
@@ -62,25 +62,11 @@ describe("normalizeSecondOpinionReport", () => {
       candidAssessment: "Fallback candid",
     });
 
-    expect(normalized.overallConfidence).toBe("high");
-    expect(normalized.diagnosticCertainty.assessment).toBe(
-      "needs_verification",
-    );
-    expect(normalized.diagnosticCertainty.confidence).toBe("moderate");
-    expect(normalized.diagnosticCertainty.recommendedTests[0]?.urgency).toBe(
-      "immediate",
-    );
-    expect(normalized.gapsIdentified[0]?.urgency).toBe("immediate");
-    expect(normalized.redFlags[0]?.severity).toBe("high");
-    expect(normalized.questionsForOncologist[0]?.priority).toBe("important");
-    expect(normalized.patientActions[0]?.urgency).toBe("routine");
-    expect(normalized.treatmentReview.alternativeOptions[0]?.confidence).toBe(
-      "low",
-    );
-    expect(normalized.treatmentReview.alternativeOptions[0]?.nccnCategory).toBe(
-      "2A",
-    );
-    expect(normalized.keyTakeaways).toEqual(["one", "two"]);
+    expect(normalized.assessmentStatus).toBe("not_assessed");
+    expect(normalized.executiveSummary).toBe("Fallback summary");
+    expect(normalized.diagnosticCertainty.assessment).toBe("not_assessed");
+    expect(normalized.diagnosticCertainty.recommendedTests).toEqual([]);
+    expect(normalized.treatmentReview.alternativeOptions).toEqual([]);
   });
 
   it("uses fallback copy for missing reports", () => {
@@ -96,6 +82,8 @@ describe("normalizeSecondOpinionReport", () => {
     expect(normalized.executiveSummary).toBe("Fallback summary");
     expect(normalized.candidAssessment).toBe("Fallback candid");
     expect(normalized.overallConfidence).toBe("moderate");
+    expect(normalized.assessmentStatus).toBe("not_assessed");
+    expect(normalized.diagnosticCertainty.assessment).toBe("not_assessed");
     expect(normalized.keyTakeaways).toEqual([]);
   });
 });

@@ -837,19 +837,7 @@ export default {
     try {
       let response: Response;
       if (path === "/health") {
-        const db = getWorkerDb(env);
-        const [nextSchedule] = await db
-          .select({ nextRunAt: reminderSchedules.nextRunAt })
-          .from(reminderSchedules)
-          .where(eq(reminderSchedules.active, true))
-          .orderBy(reminderSchedules.nextRunAt)
-          .limit(1);
-
-        response = jsonResponse({
-          status: "ok" as const,
-          queueBound: Boolean(env.NOTIFICATION_QUEUE),
-          nextRunAt: toIsoSafe(nextSchedule?.nextRunAt),
-        });
+        response = jsonResponse({ status: "ok" as const });
       } else {
         response = new Response("Not found", { status: 404 });
       }
@@ -990,9 +978,4 @@ function toDate(value: unknown): Date | null {
     }
   }
   return null;
-}
-
-function toIsoSafe(value: unknown): string | null {
-  const date = toDate(value);
-  return date ? date.toISOString() : null;
 }

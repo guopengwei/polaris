@@ -13,6 +13,11 @@ import {
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
+import {
+  isMolecularTumorBoardReleaseApproved,
+  MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_CODE,
+  MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
+} from "~/lib/services/molecular-tumor-board-release";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -50,6 +55,7 @@ describe("molecular tumor board service", () => {
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
     ).LLM_JOB_RUNTIME_V2_MTB = "false";
+    context.env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = "true";
   });
 
   async function seedPatient() {
@@ -287,6 +293,51 @@ describe("molecular tumor board service", () => {
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { action: string }).action).toBe("start");
+  });
+
+  it("fails closed before validation, payment, persistence, or queueing without exact approval", async () => {
+    const releaseEnv = context.env as Env & {
+      MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED?: unknown;
+    };
+    const unapprovedValues: unknown[] = [
+      undefined,
+      false,
+      true,
+      "TRUE",
+      " true",
+      "true ",
+      "1",
+      "yes",
+      "false",
+    ];
+
+    for (const value of unapprovedValues) {
+      if (value === undefined) {
+        delete releaseEnv.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED;
+      } else {
+        releaseEnv.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED = value;
+      }
+
+      expect(isMolecularTumorBoardReleaseApproved(releaseEnv)).toBe(false);
+      await expect(
+        startMolecularTumorBoardTask(context.env, {
+          patientId: randomUUID(),
+          userRole: "patient",
+          sources: { pathologyReport: null, genomicsReport: null },
+          language: "en",
+        }),
+      ).rejects.toMatchObject({
+        code: MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_CODE,
+        message: MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
+      });
+    }
+
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
+    expect(await context.db.select().from(aiTasks)).toEqual([]);
+    expect(await context.db.select().from(molecularTumorBoardReports)).toEqual(
+      [],
+    );
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
   });
 
   it("discovers artifact-backed source documents", async () => {

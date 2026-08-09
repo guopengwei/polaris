@@ -6,6 +6,7 @@ import {
   FileTextIcon,
   ListTodoIcon,
   NotebookPenIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import {
@@ -14,6 +15,7 @@ import {
   href,
   Link,
   redirect,
+  useRevalidator,
   useRouteLoaderData,
 } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
@@ -164,6 +166,24 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
           />
         )}
 
+        <Button
+          size="lg"
+          className="h-auto min-h-14 w-full justify-start gap-3 px-4 py-3 text-start shadow-md md:hidden"
+          asChild
+        >
+          <Link to={patientRoutes.assistant()} prefetch="intent">
+            <SparklesIcon className="size-5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block font-semibold">
+                {translations.dashboard.assistant.heroTitle}
+              </span>
+              <span className="block text-wrap font-normal text-xs opacity-90">
+                {translations.dashboard.assistant.heroDescription}
+              </span>
+            </span>
+          </Link>
+        </Button>
+
         <HeroSection
           key={`hero-${language}`}
           metrics={metrics}
@@ -224,7 +244,7 @@ function HeroSection({
             titleClassName="text-xl leading-tight sm:text-2xl"
           />
         </CardHeader>
-        <CardContent className="px-4">
+        <CardContent className="flex flex-col gap-2 px-4 sm:flex-row sm:flex-wrap">
           <Button size="sm" className="w-full sm:w-auto" asChild>
             <Link
               to={href("/dashboard/documents")}
@@ -232,6 +252,16 @@ function HeroSection({
               onClick={() => void trackUxEvent("upload_records_clicked")}
             >
               {translations.uploadDocument}
+            </Link>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+            asChild
+          >
+            <Link to={href("/dashboard/assistant")} prefetch="intent">
+              {translations.sidebar.items.assistant}
             </Link>
           </Button>
         </CardContent>
@@ -244,11 +274,6 @@ function HeroSection({
       id: "upload",
       done: metrics.totalDocuments > 0,
       title: t.nextSteps.steps.upload,
-    },
-    {
-      id: "invite",
-      done: supportTeamMembers > 0,
-      title: t.nextSteps.steps.invite,
     },
     {
       id: "tasks",
@@ -278,11 +303,6 @@ function HeroSection({
         return {
           label: translations.uploadDocument,
           to: href("/dashboard/documents"),
-        };
-      case "invite":
-        return {
-          label: translations.inviteSupportTeam,
-          to: patientRoutes.caregivers(),
         };
       case "tasks":
         return {
@@ -331,6 +351,18 @@ function HeroSection({
               {translations.sidebar.items.guidelines}
             </Link>
           </Button>
+          {supportTeamMembers === 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+              asChild
+            >
+              <Link to={patientRoutes.caregivers()} prefetch="intent">
+                {translations.inviteSupportTeam}
+              </Link>
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -407,12 +439,20 @@ function RecentDocumentsPanel({
           <ul className="space-y-3">
             {documents.map((doc) => (
               <li
-                key={doc.id}
                 className="flex items-start justify-between gap-3"
+                key={doc.id}
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-sm">
-                    {doc.title || doc.documentType || t.untitledDocument}
+                    <Link
+                      to={href("/dashboard/documents/:documentId", {
+                        documentId: doc.id,
+                      })}
+                      prefetch="intent"
+                      className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    >
+                      {doc.title || doc.documentType || t.untitledDocument}
+                    </Link>
                   </p>
                   <p className="text-muted-foreground text-xs">
                     {t.uploaded} {formatRelativeTime(doc.uploadedAt)}
@@ -1030,13 +1070,25 @@ function OverviewSkeleton() {
 }
 
 function OverviewError() {
-  const t = useTranslations().dashboard.overview;
+  const translations = useTranslations();
+  const t = translations.dashboard.overview;
+  const revalidator = useRevalidator();
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t.unableToLoadDashboard}</CardTitle>
         <CardDescription>{t.unableToLoadDashboardDescription}</CardDescription>
       </CardHeader>
+      <CardContent>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={revalidator.state !== "idle"}
+          onClick={() => revalidator.revalidate()}
+        >
+          {translations.common.actions.reloadPage}
+        </Button>
+      </CardContent>
     </Card>
   );
 }

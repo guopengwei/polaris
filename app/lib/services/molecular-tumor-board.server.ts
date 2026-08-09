@@ -19,6 +19,7 @@ import {
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { assertMolecularTumorBoardReleaseApproved } from "~/lib/services/molecular-tumor-board-release";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import {
   PaymentRequiredError,
@@ -505,6 +506,8 @@ export async function startMolecularTumorBoardTask(
     paymentMode?: MolecularTumorBoardPaymentMode;
   },
 ): Promise<{ taskId: string; status: AiTaskStatus; cached?: boolean }> {
+  assertMolecularTumorBoardReleaseApproved(env);
+
   if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
     throw new Error(
       "Service configuration error: MOLECULAR_TUMOR_BOARD_QUEUE is not bound",

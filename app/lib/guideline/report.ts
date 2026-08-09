@@ -34,14 +34,14 @@ function normaliseStringArray(value: unknown): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-function normaliseScore(value: unknown): number {
+function normaliseScore(value: unknown): number | null {
   const resolved =
     typeof value === "number"
       ? value
       : typeof value === "string"
-        ? Number.parseFloat(value.replace("%", ""))
+        ? Number(value.trim().replace(/%$/u, ""))
         : Number.NaN;
-  if (!Number.isFinite(resolved)) return 0;
+  if (!Number.isFinite(resolved)) return null;
   return Math.min(100, Math.max(0, Math.round(resolved)));
 }
 
@@ -53,7 +53,7 @@ function normaliseEnumInput(value: unknown): string {
 
 type OverallAssessment = GuidelineAnalysisPayload["overallAssessment"];
 
-function normaliseOverallAssessment(value: unknown): OverallAssessment {
+function normaliseOverallAssessment(value: unknown): OverallAssessment | null {
   const normalized = normaliseEnumInput(value);
   if (normalized === "compliant") return "compliant";
   if (
@@ -70,14 +70,28 @@ function normaliseOverallAssessment(value: unknown): OverallAssessment {
     normalized === "critical_gaps" ||
     normalized === "non_compliant" ||
     normalized === "needs_attention" ||
-    normalized === "unable_to_assess" ||
     normalized.includes("critical") ||
     normalized.includes("gap")
   ) {
     return "critical_gaps";
   }
 
-  return "needs_optimization";
+  if (
+    normalized === "insufficient_evidence" ||
+    normalized === "insufficient_data" ||
+    normalized.includes("insufficient")
+  ) {
+    return "insufficient_evidence";
+  }
+  if (
+    normalized === "not_assessed" ||
+    normalized === "unable_to_assess" ||
+    normalized === "cannot_assess"
+  ) {
+    return "not_assessed";
+  }
+
+  return null;
 }
 
 type MarkerType = MolecularMarker["markerType"];
@@ -403,7 +417,25 @@ export function normalizeGuidelineAnalysisPayload(
   if (!isRecord(value.treatmentStrategy)) return null;
   if (!isRecord(value.toxicityManagement)) return null;
   if (!isRecord(value.holisticCare)) return null;
+  if (!Array.isArray(value.questionsForDoctor)) return null;
   if (typeof value.executiveSummary !== "string") return null;
+  if (!value.executiveSummary.trim()) return null;
+
+  const assessment = normaliseOverallAssessment(value.overallAssessment);
+  if (!assessment) return null;
+  const complianceScore = normaliseScore(value.complianceScore);
+  const isNotAssessed =
+    assessment === "insufficient_evidence" || assessment === "not_assessed";
+  if (!isNotAssessed && complianceScore === null) return null;
+  if (!Array.isArray(value.treatmentStrategy.decisionTree)) return null;
+  if (!Array.isArray(value.treatmentStrategy.visualTimeline)) return null;
+  if (!Array.isArray(value.treatmentStrategy.clinicalTrialKeywords)) {
+    return null;
+  }
+  if (!Array.isArray(value.toxicityManagement.sideEffectMatrix)) return null;
+  if (!Array.isArray(value.toxicityManagement.prehabilitationPlan)) {
+    return null;
+  }
 
   return {
     diagnosis: normaliseDiagnosisSection(value.diagnosis),
@@ -413,10 +445,204 @@ export function normalizeGuidelineAnalysisPayload(
     toxicityManagement: normaliseToxicitySection(value.toxicityManagement),
     holisticCare: normaliseHolisticSection(value.holisticCare),
     questionsForDoctor: normaliseDoctorQuestions(value.questionsForDoctor),
-    overallAssessment: normaliseOverallAssessment(value.overallAssessment),
-    complianceScore: normaliseScore(value.complianceScore),
+    overallAssessment: assessment,
+    complianceScore: isNotAssessed ? null : complianceScore,
     executiveSummary: normaliseString(value.executiveSummary),
   };
+}
+
+/** Strict generation/persistence boundary; unlike the display normalizer this
+ * rejects missing fields and malformed entries instead of dropping/defaulting. */
+export function validateGuidelineAnalysisPayload(
+  value: unknown,
+): GuidelineAnalysisPayload | null {
+  const normalized = normalizeGuidelineAnalysisPayload(value);
+  if (!normalized || !isRecord(value)) return null;
+  if (
+    value.overallAssessment !== normalized.overallAssessment ||
+    (normalized.complianceScore === null
+      ? value.complianceScore !== null
+      : typeof value.complianceScore !== "number" ||
+        value.complianceScore !== normalized.complianceScore)
+  ) {
+    return null;
+  }
+
+  const diagnosis = value.diagnosis;
+  const treatment = value.treatmentStrategy;
+  const toxicity = value.toxicityManagement;
+  const holistic = value.holisticCare;
+  if (
+    !isRecord(diagnosis) ||
+    !requiredString(diagnosis.oneLineSummary) ||
+    !Array.isArray(diagnosis.molecularProfile) ||
+    !Array.isArray(diagnosis.criticalDataGaps) ||
+    !isRecord(treatment) ||
+    !Array.isArray(treatment.decisionTree) ||
+    !Array.isArray(treatment.visualTimeline) ||
+    !Array.isArray(treatment.clinicalTrialKeywords) ||
+    !isRecord(toxicity) ||
+    !Array.isArray(toxicity.sideEffectMatrix) ||
+    !Array.isArray(toxicity.prehabilitationPlan) ||
+    !isRecord(holistic) ||
+    !isRecord(holistic.nutritionalStrategy) ||
+    !isRecord(holistic.psychosocial) ||
+    !requiredString(holistic.nutritionalStrategy.dietaryApproach) ||
+    !Array.isArray(holistic.nutritionalStrategy.specificRecommendations) ||
+    !Array.isArray(holistic.nutritionalStrategy.supplementInteractions) ||
+    !requiredString(holistic.psychosocial.heritableRiskAnalysis) ||
+    !requiredString(holistic.psychosocial.familialPattern) ||
+    !requiredString(holistic.psychosocial.caregiverGuidance) ||
+    !Array.isArray(value.questionsForDoctor)
+  ) {
+    return null;
+  }
+
+  if (
+    !validTnmStaging(diagnosis.tnmStaging) ||
+    !recordArray(diagnosis.molecularProfile, (entry) =>
+      Boolean(
+        requiredString(entry.biomarker) &&
+          requiredString(entry.result) &&
+          requiredString(entry.significance) &&
+          exactString(entry.markerType, ["prognostic", "predictive", "both"]),
+      ),
+    ) ||
+    !recordArray(diagnosis.criticalDataGaps, (entry) =>
+      Boolean(
+        requiredString(entry.missingTest) &&
+          requiredString(entry.rationale) &&
+          exactString(entry.urgency, ["immediate", "high", "moderate"]),
+      ),
+    ) ||
+    !recordArray(treatment.decisionTree, (entry) =>
+      Boolean(
+        requiredString(entry.pathName) &&
+          stringArray(entry.protocol) &&
+          requiredString(entry.mechanism) &&
+          requiredString(entry.evidenceLevel) &&
+          exactString(entry.nccnCategory, ["1", "2A", "2B", "3"]) &&
+          stringArray(entry.contraindicationWarnings),
+      ),
+    ) ||
+    !recordArray(treatment.visualTimeline, (entry) =>
+      Boolean(
+        requiredString(entry.phase) &&
+          requiredString(entry.description) &&
+          requiredString(entry.estimatedDuration) &&
+          typeof entry.sequence === "number" &&
+          Number.isFinite(entry.sequence),
+      ),
+    ) ||
+    !recordArray(treatment.clinicalTrialKeywords, (entry) =>
+      Boolean(
+        requiredString(entry.mutation) &&
+          requiredString(entry.phase) &&
+          stringArray(entry.keywords),
+      ),
+    ) ||
+    !recordArray(toxicity.sideEffectMatrix, (entry) =>
+      Boolean(
+        requiredString(entry.drug) &&
+          stringArray(entry.acute) &&
+          stringArray(entry.cumulative) &&
+          stringArray(entry.longTerm),
+      ),
+    ) ||
+    !recordArray(toxicity.prehabilitationPlan, (entry) =>
+      Boolean(
+        requiredString(entry.action) &&
+          requiredString(entry.rationale) &&
+          requiredString(entry.timing),
+      ),
+    ) ||
+    !stringArray(holistic.nutritionalStrategy.specificRecommendations) ||
+    !recordArray(holistic.nutritionalStrategy.supplementInteractions, (entry) =>
+      Boolean(
+        requiredString(entry.supplement) &&
+          requiredString(entry.interaction) &&
+          exactString(entry.recommendation, [
+            "avoid",
+            "use_with_caution",
+            "acceptable",
+          ]),
+      ),
+    ) ||
+    !exactString(holistic.psychosocial.familialPattern, [
+      "likely_familial",
+      "possibly_familial",
+      "likely_sporadic",
+    ]) ||
+    !recordArray(value.questionsForDoctor, (entry) =>
+      Boolean(
+        requiredString(entry.question) &&
+          requiredString(entry.context) &&
+          exactString(entry.priority, ["critical", "important", "helpful"]),
+      ),
+    )
+  ) {
+    return null;
+  }
+
+  const lengthsMatch =
+    diagnosis.molecularProfile.length ===
+      normalized.diagnosis.molecularProfile.length &&
+    diagnosis.criticalDataGaps.length ===
+      normalized.diagnosis.criticalDataGaps.length &&
+    treatment.decisionTree.length ===
+      normalized.treatmentStrategy.decisionTree.length &&
+    treatment.visualTimeline.length ===
+      normalized.treatmentStrategy.visualTimeline.length &&
+    treatment.clinicalTrialKeywords.length ===
+      normalized.treatmentStrategy.clinicalTrialKeywords.length &&
+    toxicity.sideEffectMatrix.length ===
+      normalized.toxicityManagement.sideEffectMatrix.length &&
+    toxicity.prehabilitationPlan.length ===
+      normalized.toxicityManagement.prehabilitationPlan.length &&
+    holistic.nutritionalStrategy.supplementInteractions.length ===
+      normalized.holisticCare.nutritionalStrategy.supplementInteractions
+        .length &&
+    value.questionsForDoctor.length === normalized.questionsForDoctor.length;
+
+  return lengthsMatch ? normalized : null;
+}
+
+function requiredString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function stringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(requiredString);
+}
+
+function recordArray(
+  value: unknown,
+  validate: (entry: UnknownRecord) => boolean,
+): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every((entry) => isRecord(entry) && validate(entry))
+  );
+}
+
+function exactString(value: unknown, values: readonly string[]): boolean {
+  return typeof value === "string" && values.includes(value);
+}
+
+function validTnmStaging(value: unknown): boolean {
+  if (value === null) return true;
+  if (!isRecord(value)) return false;
+  if (!isRecord(value.tumor) || !isRecord(value.nodes)) return false;
+  if (!isRecord(value.metastasis)) return false;
+  return Boolean(
+    requiredString(value.tumor.description) &&
+      requiredString(value.tumor.visualImplication) &&
+      requiredString(value.nodes.description) &&
+      requiredString(value.nodes.prognosticImplication) &&
+      requiredString(value.metastasis.description) &&
+      requiredString(value.clinicalStage) &&
+      requiredString(value.stageExplanation),
+  );
 }
 
 export function coerceGuidelineAnalysisPayload(
@@ -454,8 +680,8 @@ export function coerceGuidelineAnalysisPayload(
       },
     },
     questionsForDoctor: [],
-    overallAssessment: "critical_gaps",
-    complianceScore: 0,
+    overallAssessment: "not_assessed",
+    complianceScore: null,
     executiveSummary: "",
   };
 }

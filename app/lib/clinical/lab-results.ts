@@ -1,7 +1,4 @@
-import {
-  getBiomarkerReferenceRange,
-  normalizeBiomarkerName,
-} from "~/lib/clinical/biomarkers";
+import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
 
 export const LAB_RESULT_CATEGORIES = [
   "cancer_biomarker",
@@ -41,6 +38,22 @@ export type LabResultClassification = {
   category: LabResultCategory;
   relevanceReasons: LabResultRelevanceReason[];
   eligible: boolean;
+};
+
+export type LabResultAssessment =
+  | "above_range"
+  | "below_range"
+  | "flagged"
+  | "not_assessed"
+  | "qualitative"
+  | "within_range";
+
+type LabResultAssessmentInput = {
+  resultType: "numeric" | "qualitative" | string;
+  value?: number | null;
+  referenceMin?: number | null;
+  referenceMax?: number | null;
+  isFlagged?: boolean | null;
 };
 
 const LEADING_SPECIMEN_PATTERN =
@@ -298,6 +311,44 @@ export function isEligibleLabResult(
   return value.eligible && value.relevanceReasons.length > 0;
 }
 
+function finiteNumberOrNull(value: number | null | undefined): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Resolves a lab status only from the recorded value, recorded reference
+ * interval, and an explicit source flag. A biomarker name is never used to
+ * manufacture a patient-specific reference interval.
+ */
+export function assessLabResult(
+  input: LabResultAssessmentInput,
+): LabResultAssessment {
+  if (input.resultType !== "numeric") {
+    return input.isFlagged ? "flagged" : "qualitative";
+  }
+
+  const value = finiteNumberOrNull(input.value);
+  if (value === null) return "not_assessed";
+
+  const min = finiteNumberOrNull(input.referenceMin);
+  const max = finiteNumberOrNull(input.referenceMax);
+  if (min != null && max != null && min > max) return "not_assessed";
+  if (max != null && value > max) return "above_range";
+  if (min != null && value < min) return "below_range";
+  if (min != null || max != null) return "within_range";
+  return input.isFlagged ? "flagged" : "not_assessed";
+}
+
+export function isOutsideRangeAssessment(
+  assessment: LabResultAssessment,
+): boolean {
+  return (
+    assessment === "above_range" ||
+    assessment === "below_range" ||
+    assessment === "flagged"
+  );
+}
+
 function categorizeLabResultName(name: string): LabResultCategory {
   if (isOncologyRelevantLabResult(name)) return "cancer_biomarker";
   if (BLOOD_COUNT_NAMES.has(name)) return "blood_counts";
@@ -324,9 +375,8 @@ function isOncologyRelevantLabResult(name: string): boolean {
 }
 
 function isOutsideReferenceRange(input: LabResultInput): boolean {
-  if (input.abnormalFlag) return true;
-
   if (input.resultType === "qualitative") {
+    if (input.abnormalFlag) return true;
     const value = input.stringValue ?? "";
     return (
       QUALITATIVE_ABNORMAL_PATTERN.test(value) &&
@@ -334,14 +384,13 @@ function isOutsideReferenceRange(input: LabResultInput): boolean {
     );
   }
 
-  const value = input.value;
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    return false;
-  }
-
-  const fallback = getBiomarkerReferenceRange(input.name);
-  const min = input.referenceMin ?? fallback?.min ?? null;
-  const max = input.referenceMax ?? fallback?.max ?? null;
-
-  return (min != null && value < min) || (max != null && value > max);
+  return isOutsideRangeAssessment(
+    assessLabResult({
+      resultType: input.resultType,
+      value: input.value,
+      referenceMin: input.referenceMin,
+      referenceMax: input.referenceMax,
+      isFlagged: input.abnormalFlag,
+    }),
+  );
 }

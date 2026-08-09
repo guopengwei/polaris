@@ -53,6 +53,7 @@ export type MolecularTumorBoardExtractionOutcome = {
 
 export type MolecularTumorBoardWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
+  MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED?: string;
   MTB_MAX_PROCESSING_SECONDS?: string;
   MTB_MAX_TOTAL_SECONDS?: string;
   MTB_PROMPT_V5?: string;

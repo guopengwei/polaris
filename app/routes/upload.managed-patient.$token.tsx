@@ -1,9 +1,8 @@
-import { CheckCircleIcon, ShieldCheckIcon } from "lucide-react";
+import { ShieldCheckIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { data } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import {
   Card,
   CardContent,
@@ -50,7 +49,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   return data({
     token,
     unavailable: false,
-    agreementAccepted: resolved.agreementAccepted,
+    agreementAccepted: false,
     caregiverName: resolved.caregiverName,
     language,
     direction,
@@ -71,6 +70,7 @@ export default function ManagedPatientUploadRoute({
   const [agreementAccepted, setAgreementAccepted] = useState(
     loaderData.agreementAccepted,
   );
+  const [submissionCompleted, setSubmissionCompleted] = useState(false);
   const copy = loaderData.dictionary.publicUpload;
   const subtitle = loaderData.unavailable
     ? copy.subtitle
@@ -79,8 +79,11 @@ export default function ManagedPatientUploadRoute({
         loaderData.caregiverName ?? "your caregiver",
       );
   const additionalFields = useCallback(
-    () => (agreementAccepted ? { agreementAccepted: "true" } : null),
-    [agreementAccepted],
+    () =>
+      agreementAccepted && !submissionCompleted
+        ? { agreementAccepted: "true" }
+        : null,
+    [agreementAccepted, submissionCompleted],
   );
   const endpoint = useMemo(
     () =>
@@ -133,46 +136,46 @@ export default function ManagedPatientUploadRoute({
                 </h1>
                 <p className="max-w-2xl text-muted-foreground">{subtitle}</p>
               </header>
-              {loaderData.agreementAccepted ? (
-                <Alert>
-                  <CheckCircleIcon aria-hidden />
-                  <AlertTitle>{copy.agreement.title}</AlertTitle>
-                  <AlertDescription>{copy.acceptedNotice}</AlertDescription>
-                </Alert>
-              ) : (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <ShieldCheckIcon className="size-5" aria-hidden />
-                      {copy.agreement.title}
-                    </CardTitle>
-                    <CardDescription>
-                      {copy.agreement.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex items-start gap-3">
-                    <Checkbox
-                      id="upload-agreement"
-                      checked={agreementAccepted}
-                      onCheckedChange={(value) =>
-                        setAgreementAccepted(value === true)
-                      }
-                    />
-                    <label
-                      htmlFor="upload-agreement"
-                      className="text-sm leading-6"
-                    >
-                      {copy.agreement.checkboxLabel}
-                    </label>
-                  </CardContent>
-                </Card>
-              )}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ShieldCheckIcon className="size-5" aria-hidden />
+                    {copy.agreement.title}
+                  </CardTitle>
+                  <CardDescription>
+                    {copy.agreement.description}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-start gap-3">
+                  <Checkbox
+                    id="upload-agreement"
+                    checked={agreementAccepted}
+                    disabled={submissionCompleted}
+                    onCheckedChange={(value) =>
+                      setAgreementAccepted(value === true)
+                    }
+                  />
+                  <label
+                    htmlFor="upload-agreement"
+                    className="text-sm leading-6"
+                  >
+                    {copy.agreement.checkboxLabel}
+                  </label>
+                </CardContent>
+              </Card>
               <DocumentUploadPanel
                 uploadEndpoint={endpoint}
                 recoveredReportEndpoint={recoveredEndpoint}
                 getAdditionalFormFields={additionalFields}
-                disabled={!agreementAccepted}
-                disabledMessage={copy.agreement.requiredMessage}
+                disabled={!agreementAccepted || submissionCompleted}
+                disabledMessage={
+                  submissionCompleted
+                    ? copy.unavailable.message
+                    : copy.agreement.requiredMessage
+                }
+                onUploadComplete={() => setSubmissionCompleted(true)}
+                singleSubmission
+                maxFileSizeMb={20}
                 showFeatures={false}
                 showDetailLinks={false}
                 documentsBasePath=""

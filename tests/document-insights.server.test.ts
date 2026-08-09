@@ -172,7 +172,7 @@ describe("document insights service", () => {
     const profile = await context.db.query.patientProfiles.findFirst({
       where: eq(patientProfiles.patientId, patientId),
     });
-    expect(profile?.primaryDiagnosis).toBe("Stage II lung cancer");
+    expect(profile).toBeUndefined();
   });
 
   it("passes a clear title date fallback during manual review extraction", async () => {
@@ -569,14 +569,9 @@ describe("document insights service", () => {
       .select()
       .from(patientContextSnapshots)
       .where(eq(patientContextSnapshots.patientId, patientId));
-    expect(snapshots.length).toBeGreaterThan(0);
-    expect(snapshots[0]?.summary).toContain("Clinical implications");
-    expect(
-      safeParseJson<Record<string, unknown>>(snapshots[0]?.metadata ?? ""),
-    ).toMatchObject({
-      schemaVersion: 1,
-      documentIds: [documentId],
-    });
+    // Patient/manual text review is not a fact-by-fact licensed-clinician
+    // verification, so document-derived clinical claims stay out of AI context.
+    expect(snapshots).toHaveLength(0);
   });
 
   it("throws when markdown is empty", async () => {
@@ -646,8 +641,7 @@ describe("document insights service", () => {
       .select()
       .from(patientContextSnapshots)
       .where(eq(patientContextSnapshots.patientId, patientId));
-    expect(snapshots.length).toBeGreaterThan(0);
-    expect(snapshots[0]?.summary ?? "").not.toContain(staleImplications);
+    expect(snapshots).toHaveLength(0);
   });
 
   async function seedDocument({

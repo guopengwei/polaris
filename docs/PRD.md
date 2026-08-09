@@ -8,7 +8,7 @@ Navigating oncology diagnoses, genetic alterations, and treatment pathways is no
 The platform delivers value across three core pillars:
 1. **Clinical Decision Support**: Translating raw genomics, pathology, and clinical summaries into patient-friendly bottom lines, variant interpretations, clinical trial matches, and guideline alignment reports.
 2. **Care Team Empowerment**: Enabling complex proxy relationship management, allowing caregivers and professionals to coordinate care plans, securely upload reports, and interact with clinical assistants on behalf of dependents.
-3. **Real-World Evidence (RWE) Marketplace**: Facilitating secure patient-consented R&D contributions. Patients de-identify and share clinical profiles with academic or commercial campaigns in exchange for cryptographically verified reward ledgers, while researchers query highly specific, compliant patient cohorts.
+3. **Real-World Evidence (RWE) Marketplace (release-gated)**: A proposed workflow for purpose-specific patient consent, independently validated de-identification, sponsor release, and idempotent reward ledgers. Sponsor export remains disabled until privacy, consent-race, data-quality, and regulatory release criteria are met.
 
 ---
 
@@ -53,7 +53,7 @@ graph TD
   * **Support Workspace**: Monitoring active patient tasks, live queue streams of asynchronous LLM jobs (e.g., trial matching, guideline analysis runs), and queue telemetry.
   * **Document Triage**: Reviewing documents that require manual review with persisted reason codes such as extraction errors, empty structured results with prior data, or missing extraction provider configuration.
   * **Recovery Oversight**: Inspecting stuck document jobs, queue enqueue failures, and sweeper recovery outcomes without bypassing guarded document status transitions.
-  * **Interactive Live Chat**: Dedicated messaging threads with patients/caregivers, utilizing support audit logs to ensure strict HIPAA-context data protection compliance.
+  * **Interactive Live Chat**: Access-controlled messaging threads for patients and caregivers, with actor attribution and deployment-specific audit coverage that must be independently validated for any regulated use.
 
 ### 2.5 Administrators
 * **Core Value**: Platform governance, billing reconciliation, and security auditing.
@@ -202,15 +202,15 @@ sequenceDiagram
 * **Cohort Filters & Campaign Matching**:
   * Researchers define campaigns targeting specific cohorts (e.g., `"KRAS G12C mutated metastatic colorectal cancer after progression on irinotecan"`).
   * System executes background matching against de-identified patient contexts. Eligible patients receive opt-in notifications details.
-* **Cryptographically Sealed Consent Receipts**:
+* **Versioned Consent Receipt Records**:
   * Opting in generates a structured `polarisConsentReceipt` containing: campaign specs, data use policies (prohibiting third-party AI training), de-identification techniques, compensation models (e.g., Tango Amazon Gift Cards), and revocation clauses.
-  * The receipt is serialized, alphabetically sorted into a canonical JSON string, and hashed via SHA-256 to ensure data integrity.
-* **Immediate Revocation Guarantee**:
+  * The receipt is serialized into canonical JSON and hashed via SHA-256 as an integrity reference; the hash is not a digital signature or proof of legal consent.
+* **Revocation Handling**:
   * Patients can revoke consent at any time.
-  * Revocation immediately updates the consent status, writes an entry to the audit trail, and cancels queued or active data export jobs with the code `CONSENT_REVOKED` to prevent further transmission.
-* **PHI De-identification & Export Validation**:
-  * Before exportation, records go through PHI scrubbing, including name redacting and date-shifting.
-  * An export verification check scores completeness and de-identification parameters, blocking exports that do not meet compliance standards.
+  * Revocation updates consent status, records an event, and requests cancellation of related jobs. Sponsor export remains release-gated until final authorization is atomic and verified against revocation races.
+* **De-identification and Export Validation Boundary**:
+  * Current pattern redaction and date shifting are incomplete and are not sufficient to claim legal de-identification.
+  * Sponsor export remains disabled until every free-text field is covered and an approved multilingual identifier-leakage validation report passes.
 
 ---
 
@@ -244,7 +244,7 @@ stateDiagram-v2
     * `usage` / `charged`: Confirms credit deduction upon successful job completion.
     * `refund`: Reverts charges to the wallet if a job fails during processing.
     * `adjustment`: Manual adjustments performed by system administrators.
-* **Idempotency Guarantees**:
+* **Idempotency Controls**:
   * Stripe webhook handlers and queue messages utilize idempotency keys (e.g., Stripe session ID tracking, queue delivery IDs) to prevent double-charging or duplicate transactions.
 
 ---
@@ -266,16 +266,17 @@ To bridge AI insights with human expertise, Polaris provides a dedicated workspa
   * A Kanban dashboard tracking active clinical todos for patients.
   * Categorizes tasks (medication, appointments, exercise, diet, lab work, other) with due dates, assignees, and a complete change activity log for clinical accountability.
 * **Auditable Access Trails**:
-  * The system records support actions, tracking which resources were viewed or edited to maintain strict HIPAA compliance.
+  * The system records supported access and change events. Coverage, retention, immutability, and operator procedures must be validated before making any regulatory-compliance claim.
 
 ---
 
 ## 7. Operational & Non-Functional Requirements
 
-### 7.1 Security & Compliance (HIPAA Context)
-* **Encryption**: All communication channels require TLS 1.3. Data at rest is encrypted in Cloudflare D1 and R2 buckets.
-* **Anonymization**: Built-in PHI anonymization pipeline scrubs clinical content before it is processed by external LLM services.
-* **Auditing**: All data changes, caregiver delegations, support access, and consent transitions generate immutable database audit trails.
+### 7.1 Security and regulated-deployment boundaries
+* **Encryption**: Transport and provider-managed at-rest encryption depend on the deployed Cloudflare configuration. Application-level envelope encryption is not universal and must not be implied.
+* **External AI processing**: Raw clinical-file AI processing is disabled by default and requires an explicit release flag. Before enabling it, the operator must validate the processor contract, region, retention, consent, minimum-necessary data flow, and incident controls.
+* **Auditing**: Polaris records defined security and clinical workflow events, but coverage is not universal and database rows are not inherently immutable. Retention, access review, tamper evidence, and monitoring are deployment responsibilities.
+* **Compliance**: The codebase alone does not establish HIPAA, GDPR, PDPA, medical-device, or other regulatory compliance. Qualified privacy, security, clinical, and regulatory review is required for each intended use and jurisdiction.
 
 ### 7.2 Scalability & Architecture
 * **Edge Execution**: React Router v7 application runs on Cloudflare Workers edge nodes.

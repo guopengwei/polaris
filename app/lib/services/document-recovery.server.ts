@@ -45,7 +45,7 @@ export class DocumentRecoveryUploadError extends Error {
 export type UploadRecoveredReportOptions = {
   patientId: string;
   billingUserId?: string;
-  actorId: string;
+  actorId: string | null;
   userRole?: string;
   env: Env;
   pages: File[];

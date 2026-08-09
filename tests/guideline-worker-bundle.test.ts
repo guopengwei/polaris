@@ -1,8 +1,20 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+
+const require = createRequire(import.meta.url);
+const wranglerCliPath = require.resolve("wrangler");
+const PROXY_ENVIRONMENT_VARIABLES = [
+  "ALL_PROXY",
+  "HTTPS_PROXY",
+  "HTTP_PROXY",
+  "all_proxy",
+  "https_proxy",
+  "http_proxy",
+] as const;
 
 describe("guideline worker bundle", () => {
   let outDir: string | null = null;
@@ -16,14 +28,27 @@ describe("guideline worker bundle", () => {
 
   it("does not ship Vite-only glob imports", () => {
     outDir = mkdtempSync(join(tmpdir(), "polaris-guideline-worker-"));
+    const wranglerEnvironment: NodeJS.ProcessEnv = {
+      ...process.env,
+      CI: "true",
+      NO_COLOR: "1",
+      WRANGLER_LOG_PATH: join(outDir, "wrangler.log"),
+      WRANGLER_SEND_METRICS: "false",
+      XDG_CACHE_HOME: join(outDir, "cache"),
+      XDG_CONFIG_HOME: join(outDir, "config"),
+      XDG_DATA_HOME: join(outDir, "data"),
+    };
+    for (const variableName of PROXY_ENVIRONMENT_VARIABLES) {
+      delete wranglerEnvironment[variableName];
+    }
 
     execFileSync(
-      "pnpm",
+      process.execPath,
       [
-        "exec",
-        "wrangler",
+        wranglerCliPath,
         "deploy",
         "--dry-run",
+        "--env=",
         "--config",
         "wrangler.guideline.jsonc",
         "--outdir",
@@ -31,11 +56,7 @@ describe("guideline worker bundle", () => {
       ],
       {
         cwd: process.cwd(),
-        env: {
-          ...process.env,
-          NO_COLOR: "1",
-          WRANGLER_LOG_PATH: ".wrangler/logs",
-        },
+        env: wranglerEnvironment,
         stdio: "pipe",
       },
     );

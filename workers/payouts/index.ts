@@ -207,26 +207,7 @@ async function handleFetch(
   const composed = async () => {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      const db = getWorkerDb(env);
-      const pending = await db
-        .select({ count: sql<number>`COUNT(1)` })
-        .from(rewardLedgerEntries)
-        .leftJoin(
-          paymentBatchItems,
-          eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
-        )
-        .where(
-          and(
-            eq(rewardLedgerEntries.status, "pending"),
-            isNull(paymentBatchItems.id),
-          ),
-        )
-        .then((rows) => Number(rows.at(0)?.count ?? 0));
-
-      return jsonResponse({
-        status: "ok" as const,
-        pending,
-      });
+      return jsonResponse({ status: "ok" as const });
     }
 
     throw new HttpError(404, "Not Found");

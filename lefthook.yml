@@ -7,6 +7,8 @@ pre-commit:
       stage_fixed: true
     - name: Typecheck
       run: pnpm run typecheck
+    - name: Repository hygiene
+      run: pnpm run security:repo-hygiene
 
 commit-msg:
   jobs:

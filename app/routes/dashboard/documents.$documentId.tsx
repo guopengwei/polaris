@@ -23,6 +23,7 @@ import { toast } from "sonner";
 
 import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
 import { PageHeader } from "~/components/layout/page-header";
+import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -768,6 +769,7 @@ function DocumentPreviewPanel({
             </TabsList>
           </div>
           <TabsContent value="summary" className="space-y-4">
+            <ReportMedicalNotice />
             {clinicalImplications ? (
               <div className="rounded-lg border border-border/70 bg-background p-4 text-sm">
                 <p className="font-semibold text-foreground text-sm">

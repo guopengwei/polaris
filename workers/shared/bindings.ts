@@ -48,6 +48,10 @@ type WorkerEnv = Cloudflare.Env & {
   OPENAI_BASE_URL?: string;
   OPENAI_MODEL?: string;
   GENAI_PROVIDER_MODE?: string;
+  PHI_AI_PROCESSING_APPROVED?: string;
+  PATIENT_ASSISTANT_AI_RELEASE_APPROVED?: string;
+  RESEARCH_EXPORT_RELEASE_APPROVED?: string;
+  INTERNAL_API_HTTP_ENABLED?: string;
   OPENAI_HTTP_REFERER?: string;
   OPENAI_HTTP_TITLE?: string;
   GOOGLE_CLIENT_ID?: string;

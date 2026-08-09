@@ -17,6 +17,7 @@ import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -66,8 +67,15 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     resolveRequestLanguage(request),
   ]);
   const assistantCopy = getMergedDictionary(language).dashboard.assistant;
+  const access = {
+    actorId: context.user.id,
+    actorRole: isCaregiverRole(context.user.role)
+      ? ("caregiver" as const)
+      : ("admin" as const),
+  };
   const threads = await listAssistantThreads(patientId, {
     language,
+    access,
     copy: {
       threadFallbackTitle: assistantCopy.threadFallbackTitle,
       sessionFromTemplate: assistantCopy.sessionFromTemplate,
@@ -83,7 +91,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   let messages: ThreadMessage[] = [];
   if (selectedThreadId) {
     try {
-      messages = await getAssistantThreadMessages(patientId, selectedThreadId);
+      messages = await getAssistantThreadMessages(patientId, selectedThreadId, {
+        access,
+      });
     } catch (error) {
       console.error("Failed to load thread messages:", error);
       messages = [];

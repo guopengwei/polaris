@@ -28,6 +28,7 @@ export type PatientDataExportRequest = {
   includeBiomarkers?: boolean;
   includeTimeline?: boolean;
   metadata?: Record<string, unknown>;
+  releaseApproved?: boolean;
 };
 
 type DocumentExportEntry = {
@@ -75,6 +76,10 @@ export async function generatePatientDataExport(
   request: PatientDataExportRequest,
   database: typeof db = db,
 ): Promise<PatientDataExportResult> {
+  if (request.releaseApproved !== true) {
+    throw new DataExportError("deidentification_validation_required", 503);
+  }
+
   const {
     patientId,
     campaignId,

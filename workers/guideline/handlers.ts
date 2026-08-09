@@ -18,6 +18,7 @@ import {
 } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { guidelineJobs } from "~/lib/database/schema";
+import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
 import type { GuidelineJobRow } from "./persistence";
 import { createGuidelineRecommendations } from "./prompts";
@@ -918,6 +919,10 @@ async function createGuidelineJob(
 }
 
 export function serializeAnalysis(row: GuidelineAnalysisRow) {
+  const analysis = validateGuidelineAnalysisPayload(
+    safeParseJson(row.analysis),
+  );
+  const invalidCompletedAnalysis = row.status === "completed" && !analysis;
   return {
     id: row.id,
     patientId: row.patientId,
@@ -927,9 +932,14 @@ export function serializeAnalysis(row: GuidelineAnalysisRow) {
     snapshotId: row.snapshotId,
     language: row.language,
     summary: row.summary,
-    sections: safeParseJson(row.sections) ?? {},
-    analysis: safeParseJson(row.analysis) ?? null,
-    status: row.status,
+    sections: analysis
+      ? {
+          overallAssessment: analysis.overallAssessment,
+          complianceScore: analysis.complianceScore,
+        }
+      : {},
+    analysis,
+    status: invalidCompletedAnalysis ? "failed" : row.status,
     model: row.model,
     latencyMs: row.latencyMs,
     metadata: safeParseJson(row.metadata),

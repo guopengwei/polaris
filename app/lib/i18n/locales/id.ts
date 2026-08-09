@@ -580,21 +580,21 @@ export const id: TranslationDictionaryOverride = {
     metaTitle: "Unggah rekam kesehatan",
     title: "Unggah rekam kesehatan",
     subtitle:
-      "{caregiverName} mengundang Anda untuk mengunggah rekam kesehatan ke ruang kerja perawatan Polaris Anda. Anda dapat menggunakan tautan ini kapan saja saat perlu menambahkan file lagi.",
-    acceptedNotice: "Persetujuan unggah sudah diterima untuk tautan ini.",
+      "{caregiverName} mengundang Anda untuk mengunggah rekam kesehatan ke ruang kerja perawatan Polaris Anda. Tautan aman ini kedaluwarsa dalam 24 jam dan hanya mengizinkan satu pengiriman.",
+    acceptedNotice: "Persetujuan unggah hanya berlaku untuk pengiriman ini.",
     paymentRequired:
       "Pendamping perlu menambahkan kredit sebelum rekam ini dapat diproses. Silakan hubungi pendamping, lalu coba lagi nanti.",
     unavailable: {
       title: "Tautan unggah ini tidak tersedia",
       message:
-        "Tautan mungkin telah dicabut atau dimasukkan dengan salah. Minta tautan unggah baru kepada pendamping.",
+        "Tautan mungkin telah kedaluwarsa, sudah digunakan, dicabut, atau dimasukkan dengan salah. Minta tautan unggah baru kepada pendamping.",
     },
     agreement: {
       title: "Persetujuan unggah",
       description:
         "Harap tinjau dan terima sebelum mengunggah dokumen melalui tautan ini.",
       checkboxLabel:
-        "Saya mengonfirmasi bahwa saya berwenang mengirimkan dokumen ini. Saya setuju bahwa Polaris dapat menyimpan dan menganalisisnya untuk ruang kerja perawatan pasien ini, serta dapat menggunakan informasi yang telah dideidentifikasi dari dokumen tersebut untuk penelitian terdeidentifikasi, analitik, keselamatan, kualitas, dan peningkatan model. Persetujuan ini berlaku untuk unggahan berikutnya melalui tautan yang sama kecuali pendamping mencabutnya.",
+        "Saya mengonfirmasi bahwa saya berwenang mengirimkan dokumen ini dan setuju bahwa Polaris dapat menyimpan serta menganalisisnya hanya sejauh diperlukan untuk ruang kerja perawatan pasien ini. Persetujuan ini hanya berlaku untuk pengiriman ini dan tidak mengizinkan penggunaan untuk penelitian atau peningkatan model.",
       requiredMessage: "Terima persetujuan unggah sebelum menambahkan file.",
     },
   },
@@ -617,7 +617,7 @@ export const id: TranslationDictionaryOverride = {
       trustBadges: [
         "Mulai gratis",
         "Kredit gratis saat daftar",
-        "Privasi yang bisa Anda percaya (HIPAA/GDPR/PDPA)",
+        "Kontrol privasi dan keamanan dengan pilihan penggunaan data yang transparan",
         "Kontribusi R&D opsional (kompensasi tersedia)",
       ],
     },
@@ -701,35 +701,34 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "Kisah Nyata tentang Harapan dan Keberdayaan",
+      heading: "Contoh ilustratif perjalanan perawatan",
       description:
-        "Dengarkan pengalaman pasien dan keluarga yang menemukan jalan baru bersama Polaris.",
+        "Contoh fiktif ini menunjukkan alur kerja yang dimaksud; bukan testimoni pelanggan terverifikasi atau klaim hasil klinis.",
       list: {
         sarah: {
           quote:
-            "Polaris menemukan uji klinis yang mungkin takkan pernah saya temukan sendiri. AI membantu saya memahami manfaatnya bagi situasi saya, dan dukungan keluarga menguatkan keputusan saya. Ini memberi kami harapan yang begitu besar.",
-          author: "Sarah M.",
-          role: "Pasien",
+            "Saya memakai Polaris untuk menyusun pertanyaan tentang uji klinis, lalu meminta tim perawatan dan lokasi uji klinis memverifikasi kriterianya.",
+          author: "Skenario ilustratif",
+          role: "Alur kerja pasien",
         },
         david: {
           quote:
-            "Analisis AI menemukan pendekatan pengobatan baru yang belum terpikirkan oleh dokter ibu saya. Kami membawa informasi itu ke janji temu berikutnya, dan itu membawa perubahan positif dalam rencana perawatannya.",
-          author: "David L.",
-          role: "Putra & Pengasuh",
+            "Saya mengumpulkan pertanyaan yang tertaut ke sumber dari catatan ibu agar kami dapat membahas hal yang belum pasti dengan tim perawatannya.",
+          author: "Skenario ilustratif",
+          role: "Alur kerja pengasuh",
         },
         jennifer: {
           quote:
-            "Setiap minggu, Polaris memberikan riset terbaru yang relevan dengan kondisi ayah saya. Kami merasa jauh lebih berdaya karena tahu bahwa kami tidak melewatkan pilihan yang berpotensi mengubah hidup. Halaman beranda membantu seluruh keluarga tetap berada di halaman yang sama.",
-          author: "Jennifer K.",
-          role: "Putri & Koordinator Perawatan",
+            "Keluarga kami memakai satu ruang kerja untuk melacak catatan, pertanyaan terbuka, dan tugas tindak lanjut sebelum janji temu.",
+          author: "Skenario ilustratif",
+          role: "Alur kerja koordinasi perawatan",
         },
       },
     },
     cta: {
-      heading:
-        "Mulailah perjalanan menuju pilihan pengobatan yang lebih baik hari ini.",
+      heading: "Mulailah menata perjalanan perawatan Anda hari ini.",
       description:
-        "Bergabunglah dengan komunitas pasien yang menemukan harapan baru melalui riset berdukungan AI dan pencocokan uji klinis, sembari dikelilingi kasih sayang dan dukungan orang-orang terdekat.",
+        "Gunakan Polaris untuk menata catatan, menyiapkan pertanyaan, dan menjelajahi informasi uji klinis yang perlu diverifikasi bersama tim perawatan dan lokasi uji klinis.",
       primaryCta: "Mulai Perjalanan Gratis",
       secondaryCta: "Masuk ke Akun",
       footnote:
@@ -737,7 +736,7 @@ export const id: TranslationDictionaryOverride = {
     },
     footer: {
       description:
-        "Membantu Anda dan orang terkasih menempuh jalan menuju kesehatan yang lebih baik, didukung oleh AI yang penuh empati dan kekuatan komunitas.",
+        "Membantu Anda dan orang terkasih menata informasi kesehatan, menyiapkan pertanyaan, dan mengoordinasikan tindak lanjut dengan tim perawatan.",
       product: {
         title: "Produk",
         links: {
@@ -841,9 +840,9 @@ export const id: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "Pesan Baru dari {{senderName}}",
-        html: '<div><p>Halo {{firstName}},</p><p>Anda memiliki pesan baru dari {{senderName}}.</p><p><strong>Dikirim:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Lihat pesan</a></p><p>Salam hangat,<br/>Tim Polaris</p></div>',
-        text: "Halo {{firstName}},\nAnda memiliki pesan baru dari {{senderName}} (dikirim {{sentTime}}):\n{{message}}\nLihat: {{messageUrl}}\n\nSalam hangat,\nTim Polaris",
+        subject: "Pesan aman baru di Polaris",
+        html: '<div><p>Ada pesan aman baru yang menunggu di Polaris.</p><p><strong>Dikirim:</strong> {{sentTime}}</p><p>Demi privasi, isi pesan hanya tersedia setelah Anda masuk.</p><p><a href="{{messageUrl}}">Lihat pesan aman</a></p><p>Salam hangat,<br/>Tim Polaris</p></div>',
+        text: "Ada pesan aman baru yang menunggu di Polaris (dikirim {{sentTime}}).\nDemi privasi, isi pesan hanya tersedia setelah Anda masuk.\nLihat pesan aman: {{messageUrl}}\n\nSalam hangat,\nTim Polaris",
       },
       caregiver_invitation_sent: {
         subject:
@@ -2909,7 +2908,7 @@ export const id: TranslationDictionaryOverride = {
             to: "#journey",
           },
           reassurance:
-            "Data milik pasien • Selaras HIPAA • Dibangun dengan panduan onkolog",
+            "Akses dikendalikan pasien • Alur kerja tertaut sumber • Tinjauan klinisi dianjurkan",
         },
         promises: [
           {
@@ -3584,19 +3583,19 @@ export const id: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -3905,7 +3904,7 @@ export const id: TranslationDictionaryOverride = {
           storage: {
             title: "Penyimpanan Aman",
             description:
-              "Berkas dienkripsi saat disimpan dan tidak pernah meninggalkan wilayah aman Cloudflare Anda.",
+              "Berkas disimpan di bucket Cloudflare yang dikonfigurasi. Pemrosesan AI opsional hanya dapat memakai penyedia yang diungkapkan jika diaktifkan secara tegas.",
           },
         },
         messages: {
@@ -4777,6 +4776,11 @@ export const id: TranslationDictionaryOverride = {
         dictation: {
           start: "Gunakan mikrofon",
           startAria: "Gunakan mikrofon untuk mendikte laporan mandiri",
+          disclosureTitle: "Sebelum mengakses mikrofon",
+          disclosureDescription:
+            "Jika Anda melanjutkan, audio mikrofon dialirkan ke Google Gemini untuk transkripsi langsung hingga Anda berhenti atau meninggalkan halaman ini. Polaris tidak menyimpan rekaman audio. Tidak ada yang ditambahkan ke catatan kesehatan Anda sampai Anda meninjau dan menyimpan laporan mandiri.",
+          disclosureContinue: "Lanjutkan dengan mikrofon",
+          disclosureCancel: "Jangan sekarang",
           stop: "Berhenti",
           cancel: "Batalkan dikte",
           listening:
@@ -4933,25 +4937,26 @@ export const id: TranslationDictionaryOverride = {
       hero: {
         title: "Panduan Penemuan Uji Klinis",
         descriptionTemplate:
-          "{name}, pencocokan ini menggabungkan rekomendasi Polaris dengan riset mendalam. Telusuri kelayakan, terapkan filter, dan buat ringkasan yang dapat Anda bagikan dengan penuh percaya diri.",
+          "{name}, hasil ini mengurutkan studi berdasarkan perkiraan relevansi. Tinjau alasan peringkat dan kriteria yang belum diketahui bersama tim perawatan Anda.",
       },
       eligibility: {
-        headerTitle: "Kecocokan Utama Anda",
+        headerTitle: "Studi Diurutkan berdasarkan Relevansi",
         headerDescriptionTemplate:
-          "Polaris menganalisis {total} uji klinis dan menyoroti kecocokan kuat ini berdasarkan profil kesehatan Anda.",
+          "Polaris menganalisis {total} uji klinis dan mengurutkannya menggunakan detail profil kesehatan yang tersedia.",
         continueToFilters: "Lanjut ke Filter",
         labels: {
           location: "Lokasi",
-          score: "Skor",
-          matchedCriteria: "Kriteria Cocok",
+          score: "Skor relevansi heuristik",
+          matchedCriteria: "Detail profil yang dipertimbangkan",
           noCriteria: "Tidak ada kriteria tercantum",
-          nextSteps: "Langkah Berikutnya / Info Kurang",
-          nothingOutstanding: "Tidak ada yang tertunda",
+          nextSteps: "Kriteria tidak diketahui atau informasi kurang",
+          nothingOutstanding:
+            "Tidak ada kriteria tidak diketahui yang tercatat; kelayakan belum dikonfirmasi",
           matchedOn: "Dicocokkan {time}",
         },
-        infoTitle: "Cara Polaris Menilai Kecocokan",
+        infoTitle: "Polaris tidak menentukan kelayakan uji klinis",
         infoDescription:
-          "Penilaian kami mempertimbangkan biomarker, stadium kondisi, terapi sebelumnya, dan lokasi Anda. Uji dengan skor tinggi biasanya sangat sesuai dan mungkin hanya butuh sedikit informasi tambahan untuk konfirmasi kelayakan.",
+          "Skor relevansi adalah heuristik untuk mengurutkan studi dari detail profil yang tersedia, bukan probabilitas kelayakan. Hanya lokasi uji klinis, bersama klinisi Anda, yang dapat mengonfirmasi kelayakan setelah meninjau semua kriteria inklusi dan eksklusi.",
         badge: {
           recommendation: "Rekomendasi Polaris",
           research: "Riset Mendalam",
@@ -5019,14 +5024,15 @@ export const id: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "Daftar pendek uji klinis untuk {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Skor {score}/100",
+        scoreTemplate: "Skor relevansi heuristik {score}/100",
         statusTemplate: "Status: {status}.",
         locationTemplate: "Lokasi: {location}.",
         sponsorTemplate: "Sponsor: {sponsor}.",
-        matchedTemplate: "Cocok: {criteria}.",
-        missingTemplate: "Kurang: {items}.",
+        matchedTemplate: "Detail profil yang dipertimbangkan: {criteria}.",
+        missingTemplate:
+          "Kriteria tidak diketahui atau informasi kurang: {items}.",
         footer:
-          "Disiapkan melalui asisten uji klinis Polaris. Hubungi kami jika Anda memerlukan detail kelayakan yang lebih lengkap atau langkah selanjutnya.",
+          "Polaris mengurutkan studi dengan heuristik; skor bukan probabilitas kelayakan. Lokasi uji klinis dan klinisi Anda harus mengonfirmasinya terhadap semua kriteria.",
       },
       toasts: {
         assessmentStarted: "Penilaian dimulai. Hasil akan segera muncul.",
@@ -5056,7 +5062,7 @@ export const id: TranslationDictionaryOverride = {
         },
         groups: {
           location: "Lokasi",
-          decision: "Keputusan",
+          decision: "Label buatan model",
           status: "Status",
           all: "Semua",
           recruiting: "Sedang Merekrut",
@@ -5129,7 +5135,7 @@ export const id: TranslationDictionaryOverride = {
           phase: "Fase",
           location: "Lokasi",
           sponsor: "Sponsor",
-          decision: "Keputusan",
+          decision: "Label buatan model",
           rationale: "Alasan",
           matchLevel: "Tingkat Kecocokan",
           score: "Skor",
@@ -6479,7 +6485,7 @@ export const id: TranslationDictionaryOverride = {
         privacy: {
           title: "Jaminan privasi",
           helper:
-            "Anda tetap memegang kendali dengan persetujuan opt-in, ekspor terenkripsi, dan jejak audit permanen (HIPAA/GDPR/PDPA).",
+            "Anda tetap memegang kendali melalui persetujuan per kampanye, kontrol pencabutan, dan riwayat ekspor. Pelepasan tetap dinonaktifkan hingga validasi privasi disetujui.",
           bullets: {
             encrypt:
               "Ekspor dienkripsi dengan tautan unduhan yang kedaluwarsa.",
@@ -7605,7 +7611,7 @@ export const id: TranslationDictionaryOverride = {
             {
               title: "Pesan Aman",
               description:
-                "Percakapan berulir yang sesuai dengan HIPAA dengan lingkaran perawatan dan pengasuh profesional Anda.",
+                "Percakapan portal berulir dengan lingkaran perawatan yang Anda izinkan; notifikasi email tidak memuat isi pesan.",
             },
             {
               title: "Lingkaran Perawatan",
@@ -7656,7 +7662,7 @@ export const id: TranslationDictionaryOverride = {
           {
             title: "Enkripsi",
             description:
-              "Enkripsi AES-GCM standar industri untuk semua data yang disimpan dan protokol transit yang aman.",
+              "TLS melindungi pengiriman melalui jaringan; perlindungan penyimpanan bergantung pada infrastruktur yang dikonfigurasi dan harus divalidasi untuk setiap penerapan.",
           },
           {
             title: "Log Audit Lengkap",
@@ -7974,4 +7980,45 @@ Object.assign(id.dashboard!.biomarkers!.categories!, {
     description:
       "Hasil lab lain yang dapat memengaruhi rencana perawatan atau tindak lanjut.",
   },
+});
+
+id.common!.accessibility = {
+  skipToMainContent: "Lewati ke konten utama",
+};
+id.validation!.patientInsights!.unitRequired =
+  "Satuan wajib diisi untuk hasil numerik.";
+Object.assign(id.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "Belum dinilai",
+  qualitative: "Kualitatif",
+});
+id.dashboard!.explore!.hisExportUnavailable =
+  "Tidak tersedia hingga kontrol verifikasi sumber dan tinjauan klinisi berlisensi diterapkan.";
+id.dashboard!.assistant!.reliability = {
+  inputLabel: "Kirim pesan ke asisten kesehatan AI",
+  retry: "Coba lagi",
+  stop: "Hentikan",
+  incompleteResponse:
+    "Respons terputus dan mungkin belum lengkap. Tinjau dengan saksama atau coba lagi.",
+  safetyNotice:
+    "Polaris adalah asisten AI, bukan klinisi, dan obrolan ini tidak dipantau. Jangan gunakan untuk keadaan darurat. Jika ini mungkin keadaan darurat, hubungi layanan darurat setempat sekarang.",
+};
+id.dashboard!.selfReports!.safetyNotice =
+  "Catatan ini tidak dipantau terus-menerus oleh Polaris atau tim perawatan Anda. Jangan gunakan untuk keadaan darurat. Jika gejala mungkin mendesak, hubungi layanan darurat setempat atau tim onkologi yang sedang berjaga sekarang.";
+id.dashboard!.selfReports!.dialog!.urgent = {
+  title: "Dapatkan bantuan mendesak sekarang",
+  acknowledge: "Saya mengerti",
+};
+id.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "Ekspor riset dijeda hingga validasi de-identifikasi independen dan tinjauan pelepasan selesai.";
+Object.assign(id.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "Sumber tidak menyediakan rentang referensi, sehingga Polaris tidak menilai apakah {biomarker} berada dalam rentang. Nilai terbaru: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "Rentang referensi tidak tersedia untuk {count} hasil, sehingga Polaris tidak menilai apakah hasil tersebut berada dalam rentang. {biomarker} terbaru: {value}{unit}{dateLabel}.",
+});
+Object.assign(id.dashboard!.biomarkers!.status!, {
+  notAssessed: "Belum dinilai",
+  notAssessedHelper: "Sumber tidak menyediakan rentang referensi",
+  flagged: "Ditandai oleh sumber",
+  flaggedHelper: "Sumber menandai hasil ini sebagai abnormal",
 });

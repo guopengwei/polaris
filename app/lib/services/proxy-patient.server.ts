@@ -94,7 +94,9 @@ export async function resolveBillingUserId(patientId: string): Promise<string> {
 
 /**
  * Lightweight lookup for proxy-patient name by primary key.
- * Use in sub-route loaders where ownership was already validated by the layout.
+ * Call only after the current loader or action has validated ownership with
+ * resolveProxyContext; parent loaders execute concurrently and are not an
+ * authorization boundary for child routes.
  */
 export async function getProxyPatientName(
   proxyPatientId: string,

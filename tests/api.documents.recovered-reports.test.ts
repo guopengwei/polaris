@@ -1,3 +1,5 @@
+// @vitest-environment node
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/middlewares/auth-guard", () => ({ requireUser: vi.fn() }));

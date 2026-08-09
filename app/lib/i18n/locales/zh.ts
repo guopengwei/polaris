@@ -566,19 +566,20 @@ export const zh: TranslationDictionaryOverride = {
     metaTitle: "上传健康记录",
     title: "上传健康记录",
     subtitle:
-      "{caregiverName} 邀请您将记录上传到您的 Polaris 照护工作区。您可以随时使用此链接添加更多文件。",
-    acceptedNotice: "此链接的上传协议已被接受。",
+      "{caregiverName} 邀请您将记录上传到您的 Polaris 照护工作区。此安全链接将在 24 小时内到期，且仅允许提交一次。",
+    acceptedNotice: "上传协议仅适用于本次提交。",
     paymentRequired:
       "照护者需要先添加额度，才能处理这些记录。请联系照护者后稍后重试。",
     unavailable: {
       title: "此上传链接不可用",
-      message: "该链接可能已被撤销或输入有误。请向照护者索取新的上传链接。",
+      message:
+        "该链接可能已过期、已使用、已被撤销或输入有误。请向照护者索取新的上传链接。",
     },
     agreement: {
       title: "上传协议",
       description: "请先查看并接受协议，然后通过此链接上传文件。",
       checkboxLabel:
-        "我确认我有权提交这些文件。我同意 Polaris 可以为此患者的照护工作区存储和分析这些文件，并可将其中的去标识化信息用于去标识化研究、分析、安全、质量和模型改进目的。除非照护者撤销，否则本协议适用于之后通过同一链接进行的上传。",
+        "我确认我有权提交这些文件，并同意 Polaris 仅在此患者照护工作区所需范围内存储和分析这些文件。本协议仅适用于本次提交，不授权将其用于研究或模型改进。",
       requiredMessage: "请先接受上传协议，然后再添加文件。",
     },
   },
@@ -601,7 +602,7 @@ export const zh: TranslationDictionaryOverride = {
       trustBadges: [
         "免费开始使用",
         "注册免费积分",
-        "隐私安全无忧 (HIPAA/GDPR/PDPA)",
+        "提供透明数据使用选择的隐私与安全控制",
         "可选研发贡献（可获补偿）",
       ],
     },
@@ -683,40 +684,41 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "真实的希望故事",
-      description: "听听通过 Polaris 找到新方向的患者和家庭的心声。",
+      heading: "虚构的照护流程示例",
+      description:
+        "这些虚构示例用于说明预期工作流程；它们并非经核实的客户评价，也不构成临床结果声明。",
       list: {
         sarah: {
           quote:
-            "Polaris 发现了一个我自己可能永远无法找到的临床试验。AI 帮助我理解了它为何适合我的具体情况，我的家人也全力支持我的决定。这给了我们极大的希望。",
-          author: "Sarah M.",
-          role: "患者",
+            "我用 Polaris 整理了有关临床试验的问题，然后请照护团队和试验机构核实相关标准。",
+          author: "虚构示例",
+          role: "患者工作流程",
         },
         david: {
           quote:
-            "AI 分析发现了一种我母亲的主治医生未曾考虑过的新疗法。我们带着这些信息去复诊，促成了治疗方案的积极调整。",
-          author: "David L.",
-          role: "儿子兼支持者",
+            "我从母亲的病历中汇总了带有来源的问题，以便和她的照护团队核对不确定之处。",
+          author: "虚构示例",
+          role: "照护者工作流程",
         },
         jennifer: {
           quote:
-            "每周，Polaris 都会提供与我父亲病情相关的最新研究。知道没有错过任何可能改变生活的选择，让我们倍感安心。仪表板也让我们全家保持信息同步。",
-          author: "Jennifer K.",
-          role: "女儿兼护理协调员",
+            "我们全家使用同一个工作区，在就诊前跟进病历、待解决的问题和后续任务。",
+          author: "虚构示例",
+          role: "照护协调工作流程",
         },
       },
     },
     cta: {
-      heading: "今天就开始探索更优的治疗方案。",
+      heading: "今天就开始整理您的照护历程。",
       description:
-        "加入这个充满希望的社区，通过 AI 驱动的研究和临床试验发现新机，同时有家人和朋友的爱与支持相伴。",
+        "使用 Polaris 整理病历、准备问题并查看临床试验信息，再与照护团队和试验机构核实。",
       primaryCta: "免费开始您的旅程",
       secondaryCta: "登录您的账户",
       footnote: "免费开始 • 无需信用卡 • 您掌控一切",
     },
     footer: {
       description:
-        "通过富有同理心的 AI 和社区支持，帮助您和您的亲人探索通往更健康的道路。",
+        "帮助您和亲人整理健康信息、准备问题，并与照护团队协调后续事项。",
       product: {
         title: "产品",
         links: {
@@ -813,9 +815,9 @@ export const zh: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "来自 {{senderName}} 的新消息",
-        html: '<div><p>您好，{{firstName}}，</p><p>您收到来自 {{senderName}} 的新消息。</p><p><strong>发送时间：</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">查看消息</a></p><p>致敬，<br/>Polaris 团队</p></div>',
-        text: "您好，{{firstName}}，\n您收到来自 {{senderName}} 的新消息（发送时间：{{sentTime}}）：\n{{message}}\n查看：{{messageUrl}}\n\n致敬，\nPolaris 团队",
+        subject: "Polaris 中有新的安全消息",
+        html: '<div><p>Polaris 中有一条新的安全消息等待查看。</p><p><strong>发送时间：</strong> {{sentTime}}</p><p>为保护隐私，请登录后查看消息内容。</p><p><a href="{{messageUrl}}">查看安全消息</a></p><p>致敬，<br/>Polaris 团队</p></div>',
+        text: "Polaris 中有一条新的安全消息等待查看（发送时间：{{sentTime}}）。\n为保护隐私，请登录后查看消息内容。\n查看安全消息：{{messageUrl}}\n\n致敬，\nPolaris 团队",
       },
       caregiver_invitation_sent: {
         subject: "{{patientName}} 邀请您加入他们的照护团队",
@@ -2792,7 +2794,8 @@ export const zh: TranslationDictionaryOverride = {
             label: "探索旅程",
             to: "#journey",
           },
-          reassurance: "数据归患者所有 • 符合 HIPAA • 在肿瘤科医生指导下设计",
+          reassurance:
+            "患者控制访问权限 • 工作流程链接来源 • 建议由临床医生复核",
         },
         promises: [
           {
@@ -3566,18 +3569,20 @@ export const zh: TranslationDictionaryOverride = {
       },
       uploadLinks: {
         title: "患者上传链接",
-        description: "共享可复用链接，患者无需登录即可上传记录。",
+        description:
+          "共享一次性链接，患者无需登录即可上传记录。此链接将在 24 小时内到期。",
         createButton: "创建上传链接",
         creating: "创建中…",
         activeBadge: "有效",
-        revokedBadge: "已撤销",
+        revokedBadge: "不可用",
         copyButton: "复制链接",
         revokeButton: "撤销链接",
         revoking: "撤销中…",
         empty: "尚未为此患者创建上传链接。",
         activeDescription:
-          "任何持有此链接的人都可以为该患者上传记录，直到您撤销链接。",
-        revokedDescription: "此链接已被撤销。如需再次上传，请创建新链接。",
+          "任何持有此 URL 的人都可在链接到期前为该患者提交一次上传。",
+        revokedDescription:
+          "此链接已过期、已使用或已被撤销。如需再次上传，请创建新链接。",
         agreementAcceptedTemplate: "协议已接受 {date}",
         lastUsedTemplate: "上次使用 {date}",
         neverUsed: "尚未使用",
@@ -3724,7 +3729,7 @@ export const zh: TranslationDictionaryOverride = {
           storage: {
             title: "安全存储",
             description:
-              "文件静态加密存储，且永远不会离开您的 Cloudflare 区域。",
+              "文件存储在已配置的 Cloudflare bucket 中。只有在明确启用时，可选 AI 处理才会使用已披露的服务商。",
           },
         },
         messages: {
@@ -4553,6 +4558,11 @@ export const zh: TranslationDictionaryOverride = {
         dictation: {
           start: "使用麦克风",
           startAria: "使用麦克风口述自我报告",
+          disclosureTitle: "访问麦克风之前",
+          disclosureDescription:
+            "如果继续，麦克风音频将流式传输到 Google Gemini 进行实时转写，直到你停止或离开此页面。Polaris 不会存储录音。在你查看并保存自我报告之前，不会向你的健康记录添加任何内容。",
+          disclosureContinue: "继续使用麦克风",
+          disclosureCancel: "暂不",
           stop: "停止",
           cancel: "取消听写",
           listening: "正在聆听... 自然说话，然后停止并查看。",
@@ -4696,25 +4706,25 @@ export const zh: TranslationDictionaryOverride = {
       hero: {
         title: "临床试验发现AI助手",
         descriptionTemplate:
-          "{name}，这些匹配结果结合了 Polaris 的推荐算法与深度研究。请评估资格、应用筛选器，并生成可以放心分享的摘要。",
+          "{name}，这些结果按估计相关性排列试验。请与医疗团队一起查看排序原因和未知条件。",
       },
       eligibility: {
-        headerTitle: "您的最佳匹配",
+        headerTitle: "按相关性排序的试验",
         headerDescriptionTemplate:
-          "Polaris 分析了 {total} 项临床试验，并根据您独特的健康档案筛选出了这些高度匹配的项目。",
+          "Polaris 分析了 {total} 项临床试验，并使用现有健康档案信息进行排序。",
         continueToFilters: "继续筛选",
         labels: {
           location: "位置",
-          score: "评分",
-          matchedCriteria: "匹配标准",
+          score: "启发式相关性评分",
+          matchedCriteria: "排序时参考的档案信息",
           noCriteria: "无列出标准",
-          nextSteps: "后续步骤 / 缺失信息",
-          nothingOutstanding: "无待处理事项",
+          nextSteps: "未知或缺失的条件",
+          nothingOutstanding: "未记录未知条件，但资格仍未确认",
           matchedOn: "匹配于 {time}",
         },
-        infoTitle: "Polaris 如何进行评分",
+        infoTitle: "Polaris 不判定试验资格",
         infoDescription:
-          "我们的评分系统综合考虑了您的生物标志物、疾病阶段、既往治疗史和地理位置。高分临床试验通常是非常好的选择，可能只需要补充更多细节来确认最终资格。",
+          "相关性评分是根据现有档案信息排列试验的启发式指标，不是符合资格的概率。只有试验机构与您的临床医生在查看全部纳入和排除条件后，才能确认资格。",
         badge: {
           recommendation: "Polaris 推荐",
           research: "深度研究",
@@ -4777,14 +4787,14 @@ export const zh: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "{name} 的临床试验候选清单",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "评分 {score}/100",
+        scoreTemplate: "启发式相关性评分 {score}/100",
         statusTemplate: "状态：{status}。",
         locationTemplate: "地点：{location}。",
         sponsorTemplate: "赞助方：{sponsor}。",
-        matchedTemplate: "匹配：{criteria}。",
-        missingTemplate: "缺失：{items}。",
+        matchedTemplate: "排序时参考的档案信息：{criteria}。",
+        missingTemplate: "未知或缺失的条件：{items}。",
         footer:
-          "由 Polaris 临床试验助手整理生成。如需更完整的入组资格细节或下一步建议，请联系。",
+          "Polaris 使用启发式方法排列试验；评分不是符合资格的概率。试验机构与您的临床医生必须依据全部条件确认资格。",
       },
       toasts: {
         assessmentStarted: "评估已开始。结果将很快显示。",
@@ -4811,7 +4821,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         groups: {
           location: "位置",
-          decision: "决定",
+          decision: "模型生成的标签",
           status: "状态",
           all: "全部",
           recruiting: "正在招募",
@@ -4880,7 +4890,7 @@ export const zh: TranslationDictionaryOverride = {
           phase: "阶段",
           location: "位置",
           sponsor: "赞助方",
-          decision: "决定",
+          decision: "模型生成的标签",
           rationale: "理由",
           matchLevel: "匹配等级",
           score: "评分",
@@ -6145,7 +6155,7 @@ export const zh: TranslationDictionaryOverride = {
         privacy: {
           title: "隐私承诺",
           helper:
-            "通过自愿同意、加密导出与永久审计追踪，您始终掌控数据（HIPAA/GDPR/PDPA）。",
+            "您可通过逐项活动同意、撤销控制和导出历史掌控数据。在隐私验证获批前，数据发布保持禁用。",
           bullets: {
             encrypt: "导出数据通过过期下载链接加密传输。",
             audit: "授权、支付和导出记录按活动完整存档。",
@@ -7212,7 +7222,8 @@ export const zh: TranslationDictionaryOverride = {
           items: [
             {
               title: "安全消息传递",
-              description: "符合 HIPAA 标准的安全对话，与您的照护团队沟通。",
+              description:
+                "在门户内与您授权的照护团队进行对话；电子邮件通知不包含消息内容。",
             },
             {
               title: "护理圈",
@@ -7258,7 +7269,7 @@ export const zh: TranslationDictionaryOverride = {
           {
             title: "加密技术",
             description:
-              "对所有存储数据采用行业标准的 AES-GCM 加密，并使用安全传输协议。",
+              "TLS 保护网络传输；存储保护取决于配置的基础设施，且必须针对每个部署进行验证。",
           },
           {
             title: "完整审计日志",
@@ -7547,4 +7558,43 @@ Object.assign(zh.dashboard!.biomarkers!.categories!, {
     title: "其他相关结果",
     description: "可能影响护理计划或随访的其他实验室结果。",
   },
+});
+
+zh.common!.accessibility = {
+  skipToMainContent: "跳到主要内容",
+};
+zh.validation!.patientInsights!.unitRequired = "数值结果必须填写单位。";
+Object.assign(zh.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "尚未评估",
+  qualitative: "定性",
+});
+zh.dashboard!.explore!.hisExportUnavailable =
+  "在来源验证和持照临床医生审查控制到位前不可用。";
+zh.dashboard!.assistant!.reliability = {
+  inputLabel: "向 AI 健康助手发送消息",
+  retry: "重试",
+  stop: "停止",
+  incompleteResponse: "回复已中断，内容可能不完整。请仔细查看或重试。",
+  safetyNotice:
+    "Polaris 是 AI 助手，不是临床医生，且此聊天无人监看。请勿用于紧急情况。如可能为紧急情况，请立即联系当地急救服务。",
+};
+zh.dashboard!.selfReports!.safetyNotice =
+  "Polaris 或您的照护团队不会持续监看这些笔记。请勿用于紧急情况。如果症状可能紧急，请立即联系当地急救服务或肿瘤科值班团队。";
+zh.dashboard!.selfReports!.dialog!.urgent = {
+  title: "立即获取紧急帮助",
+  acknowledge: "我明白",
+};
+zh.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "研究导出已暂停，直到独立去标识化验证和发布审查完成。";
+Object.assign(zh.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "来源未提供参考范围，因此 Polaris 未评估 {biomarker} 是否在范围内。最新值：{value}{unit}{dateLabel}。",
+  notAssessedManyTemplate:
+    "{count} 项结果的来源未提供参考范围，因此 Polaris 未评估它们是否在范围内。最新 {biomarker}：{value}{unit}{dateLabel}。",
+});
+Object.assign(zh.dashboard!.biomarkers!.status!, {
+  notAssessed: "尚未评估",
+  notAssessedHelper: "来源未提供参考范围",
+  flagged: "来源标记",
+  flaggedHelper: "来源将此结果标记为异常",
 });

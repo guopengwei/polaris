@@ -297,11 +297,12 @@ describe("document storage service", () => {
     const { env, db, queues } = context;
     const patientId = await seedPatient();
     const caregiverId = await seedCaregiver();
+    const r2Put = vi.spyOn(env.R2, "put");
 
     const result = await uploadPatientDocument({
       patientId,
       billingUserId: caregiverId,
-      actorId: caregiverId,
+      actorId: null,
       userRole: "caregiver_support",
       env,
       file: createPdfFile("scan.pdf"),
@@ -310,6 +311,8 @@ describe("document storage service", () => {
       sourceType: "patient_upload_link",
       sourceMetadata: {
         uploadLinkId: "link-1",
+        uploadSubmissionId: "submission-1",
+        submissionPrincipal: "anonymous_upload_link",
         agreementVersion: "patient-upload-link-v1",
         agreementAcceptedAt: "2026-04-30T00:00:00.000Z",
       },
@@ -319,13 +322,35 @@ describe("document storage service", () => {
       where: (fields, { eq }) => eq(fields.id, result.documentId),
     });
     expect(document?.sourceType).toBe("patient_upload_link");
+    expect(document?.uploadedBy).toBeNull();
     expect(JSON.parse(document?.metadata ?? "{}")).toMatchObject({
       schemaVersion: 1,
       originalFileName: "scan.pdf",
       uploadLinkId: "link-1",
+      uploadSubmissionId: "submission-1",
+      submissionPrincipal: "anonymous_upload_link",
       agreementVersion: "patient-upload-link-v1",
       agreementAcceptedAt: "2026-04-30T00:00:00.000Z",
     });
+
+    const [attempt] = await db
+      .select()
+      .from(documentUploadAttempts)
+      .where(eq(documentUploadAttempts.documentId, result.documentId));
+    expect(attempt).toMatchObject({
+      billingUserId: caregiverId,
+      actorId: null,
+    });
+
+    expect(r2Put).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.anything(),
+      expect.objectContaining({
+        customMetadata: expect.objectContaining({
+          uploadedBy: "anonymous_upload_link",
+        }),
+      }),
+    );
 
     const [queueMessage] = queues.document.drain() as Array<{
       metadata?: Record<string, unknown>;
@@ -333,6 +358,8 @@ describe("document storage service", () => {
     expect(queueMessage?.metadata).toMatchObject({
       sourceType: "patient_upload_link",
       uploadLinkId: "link-1",
+      uploadSubmissionId: "submission-1",
+      submissionPrincipal: "anonymous_upload_link",
       agreementVersion: "patient-upload-link-v1",
     });
   });

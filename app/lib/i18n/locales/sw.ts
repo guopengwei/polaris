@@ -739,22 +739,22 @@ export const sw: TranslationDictionaryOverride = {
     metaTitle: "Pakia rekodi za afya",
     title: "Pakia rekodi za afya",
     subtitle:
-      "{caregiverName} amekualika upakie rekodi kwenye nafasi yako ya huduma ya Polaris. Unaweza kutumia kiungo hiki wakati wowote unapohitaji kuongeza faili zaidi.",
+      "{caregiverName} amekualika upakie rekodi kwenye nafasi yako ya huduma ya Polaris. Kiungo hiki salama kinaisha muda ndani ya saa 24 na kinaruhusu uwasilishaji mmoja tu.",
     acceptedNotice:
-      "Makubaliano ya upakiaji tayari yamekubaliwa kwa kiungo hiki.",
+      "Makubaliano ya upakiaji yanatumika kwa uwasilishaji huu pekee.",
     paymentRequired:
       "Mlezi anahitaji kuongeza salio kabla rekodi hizi hazijachakatwa. Tafadhali wasiliana naye kisha ujaribu tena baadaye.",
     unavailable: {
       title: "Kiungo hiki cha upakiaji hakipatikani",
       message:
-        "Huenda kiungo kimebatilishwa au kimeingizwa vibaya. Tafadhali mwombe mlezi kiungo kipya cha upakiaji.",
+        "Huenda muda wa kiungo umeisha, kimetumika tayari, kimebatilishwa au kimeingizwa vibaya. Tafadhali mwombe mlezi kiungo kipya cha upakiaji.",
     },
     agreement: {
       title: "Makubaliano ya upakiaji",
       description:
         "Tafadhali kagua na ukubali kabla ya kupakia hati kupitia kiungo hiki.",
       checkboxLabel:
-        "Ninathibitisha kuwa nimeidhinishwa kuwasilisha hati hizi. Ninakubali kwamba Polaris inaweza kuzihifadhi na kuzichambua kwa ajili ya nafasi ya huduma ya mgonjwa huyu, na inaweza kutumia taarifa zisizomtambulisha mtu kutoka humo kwa madhumuni ya utafiti usiotambua watu, uchanganuzi, usalama, ubora na uboreshaji wa modeli. Makubaliano haya yanatumika kwa upakiaji wa baadaye kupitia kiungo hiki hiki isipokuwa mlezi ayabatilishe.",
+        "Ninathibitisha kuwa nimeidhinishwa kuwasilisha hati hizi na ninakubali kwamba Polaris inaweza kuzihifadhi na kuzichambua tu kadiri inavyohitajika kwa nafasi ya huduma ya mgonjwa huyu. Makubaliano haya yanatumika kwa uwasilishaji huu pekee na hayaruhusu matumizi kwa utafiti au uboreshaji wa modeli.",
       requiredMessage:
         "Kubali makubaliano ya upakiaji kabla ya kuongeza faili.",
     },
@@ -778,7 +778,7 @@ export const sw: TranslationDictionaryOverride = {
       trustBadges: [
         "Anza bila malipo",
         "Krediti za bure ukijisajili",
-        "Faragha unayoweza kuiamini (HIPAA/GDPR/PDPA)",
+        "Vidhibiti vya faragha na usalama vyenye chaguo wazi za matumizi ya data",
         "Mchango wa hiari wa R&D (fidia inapatikana)",
       ],
     },
@@ -862,34 +862,34 @@ export const sw: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "Hadithi halisi za matumaini na kuwezeshwa",
+      heading: "Mifano ya kubuni ya safari za huduma",
       description:
-        "Sikia kutoka kwa wagonjwa na familia waliopata njia mpya kupitia Polaris.",
+        "Mifano hii ya kubuni inaonyesha mtiririko wa matumizi uliokusudiwa; si ushuhuda wa wateja uliothibitishwa wala madai ya matokeo ya kliniki.",
       list: {
         sarah: {
           quote:
-            "Polaris ilipata jaribio la kliniki ambalo nisingeweza kugundua peke yangu. AI ilinisaidia kuelewa jinsi lingeweza kusaidia hali yangu maalum, na familia yangu ilikuwa hapo kuunga mkono uamuzi wangu. Ilituletea matumaini makubwa.",
-          author: "Sarah M.",
-          role: "Mgonjwa",
+            "Nilitumia Polaris kupanga maswali kuhusu majaribio, kisha nikawaomba timu yangu ya huduma na kituo cha jaribio wathibitishe vigezo.",
+          author: "Hali ya kubuni",
+          role: "Mtiririko wa kazi wa mgonjwa",
         },
         david: {
           quote:
-            "Uchambuzi wa AI uligundua mbinu mpya ya matibabu ambayo daktari wa mama yangu hakuwa ameifikiria. Tulileta taarifa hiyo kwenye miadi yake iliyofuata, na ilisababisha mabadiliko chanya kwenye mpango wake wa matibabu.",
-          author: "David L.",
-          role: "Mwana na Msaidizi",
+            "Nilikusanya maswali yaliyounganishwa na vyanzo kutoka kwenye rekodi za mama yangu ili tukague mambo yasiyo na uhakika pamoja na timu yake ya huduma.",
+          author: "Hali ya kubuni",
+          role: "Mtiririko wa kazi wa mlezi",
         },
         jennifer: {
           quote:
-            "Kila wiki, Polaris hutoa utafiti wa hivi karibuni unaohusiana na hali ya baba yangu. Tunajisikia tumewezeshwa zaidi tukijua hatukosi chaguo zinazoweza kubadilisha maisha. Ukurasa wa nyumbani huweka familia yetu yote katika ukurasa mmoja.",
-          author: "Jennifer K.",
-          role: "Binti na Mratibu wa Utunzaji",
+            "Familia yetu ilitumia nafasi moja ya kazi kufuatilia rekodi, maswali yaliyo wazi na kazi za ufuatiliaji kabla ya miadi.",
+          author: "Hali ya kubuni",
+          role: "Mtiririko wa uratibu wa huduma",
         },
       },
     },
     cta: {
-      heading: "Anza safari yako kuelekea chaguo bora za matibabu leo.",
+      heading: "Anza kupanga safari yako ya huduma leo.",
       description:
-        "Jiunge na jamii ya wagonjwa wanaopata matumaini mapya kupitia utafiti unaoendeshwa na AI na ugunduzi wa majaribio ya kliniki, ukiwa umezungukwa na upendo na usaidizi wa familia na marafiki.",
+        "Tumia Polaris kupanga rekodi, kuandaa maswali na kuchunguza taarifa za majaribio ya kliniki za kuthibitishwa na timu yako ya huduma na vituo vya majaribio.",
       primaryCta: "Anza safari yako bila malipo",
       secondaryCta: "Ingia kwenye akaunti yako",
       footnote:
@@ -897,7 +897,7 @@ export const sw: TranslationDictionaryOverride = {
     },
     footer: {
       description:
-        "Tunakusaidia wewe na wapendwa wako kuelekea afya bora kwa AI yenye huruma na usaidizi wa jamii.",
+        "Tunakusaidia wewe na wapendwa wako kupanga taarifa za afya, kuandaa maswali na kuratibu ufuatiliaji na timu yako ya huduma.",
       product: {
         title: "Bidhaa",
         links: {
@@ -1190,7 +1190,7 @@ export const sw: TranslationDictionaryOverride = {
             {
               title: "Ujumbe Salama",
               description:
-                "Mazungumzo yanayozingatia HIPAA na mzunguko wako vya huduma na wahudumu wa kitaalamu.",
+                "Mazungumzo yenye nyuzi ndani ya tovuti na mzunguko wako wa huduma ulioidhinishwa; arifa za barua pepe hazina maudhui ya ujumbe.",
             },
             {
               title: "Mzunguko wa Huduma",
@@ -1241,7 +1241,7 @@ export const sw: TranslationDictionaryOverride = {
           {
             title: "Usimbaji fiche",
             description:
-              "Usimbaji fiche wa kiwango cha sekta wa AES-GCM kwa data zote zilizohifadhiwa na itifaki salama za usafirishaji.",
+              "TLS hulinda usafirishaji wa mtandao; ulinzi wa hifadhi hutegemea miundombinu iliyosanidiwa na lazima uthibitishwe kwa kila usakinishaji.",
           },
           {
             title: "Logi Kamili za Ukaguzi",
@@ -1888,19 +1888,19 @@ export const sw: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -2054,7 +2054,7 @@ export const sw: TranslationDictionaryOverride = {
           storage: {
             title: "Hifadhi salama",
             description:
-              "Faili husimbwa kwa usimbaji zikiwa zimehifadhiwa na haziondoki kwenye eneo lako la Cloudflare.",
+              "Faili huhifadhiwa katika bucket ya Cloudflare iliyosanidiwa. Uchakataji wa hiari wa AI unaweza kutumia watoa huduma waliotajwa tu unapowezeshwa waziwazi.",
           },
         },
         messages: {
@@ -2941,6 +2941,11 @@ export const sw: TranslationDictionaryOverride = {
         dictation: {
           start: "Tumia maikrofoni",
           startAria: "Tumia maikrofoni kutamka ripoti binafsi",
+          disclosureTitle: "Kabla ya kufikia maikrofoni",
+          disclosureDescription:
+            "Ukiendelea, sauti ya maikrofoni itatumwa moja kwa moja kwa Google Gemini ili inukuliwe hadi usimamishe au uondoke kwenye ukurasa huu. Polaris haihifadhi rekodi ya sauti. Hakuna kinachoongezwa kwenye rekodi yako ya afya hadi ukague na kuhifadhi ripoti binafsi.",
+          disclosureContinue: "Endelea kwa maikrofoni",
+          disclosureCancel: "Si sasa",
           stop: "Simamisha",
           cancel: "Ghairi utamkaji",
           listening:
@@ -3989,7 +3994,7 @@ export const sw: TranslationDictionaryOverride = {
         privacy: {
           title: "Uhakikisho wa faragha",
           helper:
-            "Unabaki na udhibiti kwa idhini ya opt-in, uhamishaji uliosimbwa, na kumbukumbu ya ukaguzi ya kudumu (HIPAA/GDPR/PDPA).",
+            "Unabaki na udhibiti kupitia idhini kwa kila kampeni, vidhibiti vya kuondoa idhini na historia ya uhamishaji. Utoaji hubaki umezimwa hadi uthibitishaji wa faragha uidhinishwe.",
           bullets: {
             encrypt:
               "Uhamishaji husimbwa kwa viungo vya kupakua vinavyoisha muda.",
@@ -4326,22 +4331,23 @@ export const sw: TranslationDictionaryOverride = {
           "Ongeza krediti ili kuendesha ulinganishaji wa majaribio ya kliniki au tathmini.",
       },
       eligibility: {
-        headerTitle: "Mechi zako bora",
+        headerTitle: "Majaribio yaliyopangwa kwa umuhimu",
         headerDescriptionTemplate:
-          "Polaris ilichambua majaribio ya kliniki {total} na kuangazia mechi hizi zenye nguvu kulingana na wasifu wako wa kipekee wa afya.",
+          "Polaris ilichambua majaribio {total} na kuyapanga kwa kutumia maelezo ya afya yanayopatikana.",
         continueToFilters: "Endelea kwenye vichujio",
         labels: {
           location: "Eneo",
-          score: "Alama",
-          matchedCriteria: "Vigezo vilivyolingana",
+          score: "Alama ya umuhimu ya kukadiria",
+          matchedCriteria: "Maelezo ya wasifu yaliyozingatiwa",
           noCriteria: "Hakuna vigezo vilivyoorodheshwa",
-          nextSteps: "Hatua zinazofuata / Taarifa zinazokosekana",
-          nothingOutstanding: "Hakuna kinachohitajika kwa sasa",
+          nextSteps: "Vigezo visivyojulikana au taarifa zinazokosekana",
+          nothingOutstanding:
+            "Hakuna vigezo visivyojulikana vilivyorekodiwa; ustahiki bado haujathibitishwa",
           matchedOn: "Ililingana {time}",
         },
-        infoTitle: "Jinsi Polaris inavyopanga alama za mechi",
+        infoTitle: "Polaris haiamui ustahiki wa jaribio",
         infoDescription:
-          "Alama zetu huzingatia biomarkers zako, hatua ya hali, matibabu ya awali, na eneo. Majaribio yenye alama ya juu mara nyingi yanafaa na yanaweza kuhitaji maelezo machache zaidi kuthibitisha uhalali.",
+          "Alama ya umuhimu ni makadirio ya kupanga majaribio kwa maelezo yanayopatikana, si uwezekano wa ustahiki. Ni kituo cha jaribio pekee, pamoja na daktari wako, kinachoweza kuthibitisha ustahiki baada ya kukagua vigezo vyote vya kujumuisha na kuondoa.",
         badge: {
           recommendation: "Pendekezo la Polaris",
           research: "Utafiti wa kina",
@@ -4391,7 +4397,7 @@ export const sw: TranslationDictionaryOverride = {
         },
         groups: {
           location: "Eneo",
-          decision: "Uamuzi",
+          decision: "Lebo iliyotolewa na modeli",
           status: "Hali",
           all: "Zote",
           recruiting: "Inapokea washiriki sasa",
@@ -4441,14 +4447,14 @@ export const sw: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "Orodha fupi ya majaribio ya kliniki kwa {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Alama {score}/100",
+        scoreTemplate: "Alama ya umuhimu ya kukadiria {score}/100",
         statusTemplate: "Hali: {status}.",
         locationTemplate: "Eneo: {location}.",
         sponsorTemplate: "Mdhamini: {sponsor}.",
-        matchedTemplate: "Vimeolingana: {criteria}.",
-        missingTemplate: "Vinakosekana: {items}.",
+        matchedTemplate: "Maelezo ya wasifu yaliyozingatiwa: {criteria}.",
+        missingTemplate: "Vigezo visivyojulikana au vinavyokosekana: {items}.",
         footer:
-          "Imeandaliwa kupitia mwongozo wa majaribio wa Polaris. Wasiliana nasi ukihitaji maelezo ya uhalali yaliyoenea au hatua zinazofuata.",
+          "Polaris hupanga majaribio kwa makadirio; alama si uwezekano wa ustahiki. Kituo cha jaribio na daktari wako lazima wathibitishe ustahiki kwa vigezo vyote.",
       },
       payment: {
         creditsRequiredTitle: "Krediti zinahitajika",
@@ -4540,7 +4546,7 @@ export const sw: TranslationDictionaryOverride = {
           phase: "Hatua",
           location: "Eneo",
           sponsor: "Mdhamini",
-          decision: "Uamuzi",
+          decision: "Lebo iliyotolewa na modeli",
           rationale: "Hoja",
           matchLevel: "Kiwango cha ulinganifu",
           score: "Alama",
@@ -7255,7 +7261,7 @@ export const sw: TranslationDictionaryOverride = {
             to: "#journey",
           },
           reassurance:
-            "Data inamilikiwa na mgonjwa • Inalingana na HIPAA • Imejengwa kwa mwongozo wa daktari wa saratani",
+            "Ufikiaji unaodhibitiwa na mgonjwa • Taratibu zilizounganishwa na vyanzo • Mapitio ya daktari yanahimizwa",
         },
         promises: [
           {
@@ -7794,9 +7800,9 @@ export const sw: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "Ujumbe mpya kutoka {{senderName}}",
-        html: '<div><p>Habari {{firstName}},</p><p>Una ujumbe mpya kutoka {{senderName}}.</p><p><strong>Umetumwa:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Tazama ujumbe</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
-        text: "Habari {{firstName}},\nUna ujumbe mpya kutoka {{senderName}} (umetumwa {{sentTime}}):\n{{message}}\nTazama: {{messageUrl}}\n\nKwa heri,\nTimu ya Polaris",
+        subject: "Ujumbe mpya salama katika Polaris",
+        html: '<div><p>Ujumbe mpya salama unasubiri katika Polaris.</p><p><strong>Umetumwa:</strong> {{sentTime}}</p><p>Kwa faragha, maudhui ya ujumbe yanapatikana baada ya kuingia tu.</p><p><a href="{{messageUrl}}">Tazama ujumbe salama</a></p><p>Kwa heri,<br/>Timu ya Polaris</p></div>',
+        text: "Ujumbe mpya salama unasubiri katika Polaris (umetumwa {{sentTime}}).\nKwa faragha, maudhui ya ujumbe yanapatikana baada ya kuingia tu.\nTazama ujumbe salama: {{messageUrl}}\n\nKwa heri,\nTimu ya Polaris",
       },
       caregiver_invitation_sent: {
         subject: "{{patientName}} amekualika ujiunge na timu yake ya watunzaji",
@@ -7932,4 +7938,45 @@ Object.assign(sw.dashboard!.biomarkers!.categories!, {
     description:
       "Matokeo mengine ya maabara yanayoweza kuathiri mpango wa huduma au ufuatiliaji.",
   },
+});
+
+sw.common!.accessibility = {
+  skipToMainContent: "Ruka hadi maudhui makuu",
+};
+sw.validation!.patientInsights!.unitRequired =
+  "Kizio kinahitajika kwa matokeo ya nambari.";
+Object.assign(sw.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "Haijatathminiwa",
+  qualitative: "Ya kimaelezo",
+});
+sw.dashboard!.explore!.hisExportUnavailable =
+  "Haipatikani hadi uthibitishaji wa vyanzo na vidhibiti vya mapitio ya daktari mwenye leseni viwepo.";
+sw.dashboard!.assistant!.reliability = {
+  inputLabel: "Tuma ujumbe kwa msaidizi wa afya wa AI",
+  retry: "Jaribu tena",
+  stop: "Simamisha",
+  incompleteResponse:
+    "Jibu lilikatizwa na huenda halijakamilika. Likague kwa makini au ujaribu tena.",
+  safetyNotice:
+    "Polaris ni msaidizi wa AI, si daktari, na gumzo hili halifuatiliwi. Halifai kwa dharura. Ikiwa hii inaweza kuwa dharura, wasiliana na huduma za dharura za eneo lako sasa.",
+};
+sw.dashboard!.selfReports!.safetyNotice =
+  "Madokezo haya hayafuatiliwi kila wakati na Polaris au timu yako ya huduma. Usiyatumie kwa dharura. Ikiwa dalili zinaweza kuwa za haraka, wasiliana na huduma za dharura za eneo lako au timu ya zamu ya saratani sasa.";
+sw.dashboard!.selfReports!.dialog!.urgent = {
+  title: "Pata msaada wa haraka sasa",
+  acknowledge: "Ninaelewa",
+};
+sw.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "Uhamishaji wa utafiti umesitishwa hadi uthibitishaji huru wa kuondoa utambulisho na mapitio ya utoaji yakamilike.";
+Object.assign(sw.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "Chanzo hakikutoa kiwango cha marejeleo, kwa hivyo Polaris haikutathmini ikiwa {biomarker} iko ndani ya kiwango. Thamani ya karibuni: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "Viwango vya marejeleo havikutolewa kwa matokeo {count}, kwa hivyo Polaris haikutathmini ikiwa yako ndani ya kiwango. {biomarker} ya karibuni: {value}{unit}{dateLabel}.",
+});
+Object.assign(sw.dashboard!.biomarkers!.status!, {
+  notAssessed: "Haijatathminiwa",
+  notAssessedHelper: "Chanzo hakikutoa kiwango cha marejeleo",
+  flagged: "Imetiwa alama na chanzo",
+  flaggedHelper: "Chanzo kilitia alama matokeo haya kuwa yasiyo ya kawaida",
 });

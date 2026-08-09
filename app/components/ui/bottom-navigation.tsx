@@ -5,6 +5,7 @@ import {
  ListTodoIcon,
  MessageSquareIcon,
  MoreHorizontalIcon,
+ SparklesIcon,
  UsersIcon,
 } from "lucide-react";
 import { useMemo } from "react";
@@ -19,6 +20,7 @@ type NavItem = {
  href?: string;
  match?: string | string[];
  onClick?: () => void;
+ featured?: boolean;
 };
 
 const isPathMatch = (pathname: string, match: string) =>
@@ -88,6 +90,13 @@ export function BottomNavigation({
  match: `${normalizedBase}/documents`,
  },
  {
+ id: "assistant",
+ icon: SparklesIcon,
+ href: `${normalizedBase}/assistant`,
+ match: `${normalizedBase}/assistant`,
+ featured: true,
+ },
+ {
  id: "todos",
  icon: ListTodoIcon,
  href: `${normalizedBase}/tasks`,
@@ -115,16 +124,17 @@ export function BottomNavigation({
  match: patientRoutes.documents(),
  },
  {
+ id: "assistant",
+ icon: SparklesIcon,
+ href: patientRoutes.assistant(),
+ match: patientRoutes.assistant(),
+ featured: true,
+ },
+ {
  id: "todos",
  icon: ListTodoIcon,
  href: patientRoutes.tasks(),
  match: patientRoutes.tasks(),
- },
- {
- id: "messages",
- icon: MessageSquareIcon,
- href: patientRoutes.messages(),
- match: patientRoutes.messages(),
  },
  {
  id: "more",
@@ -178,7 +188,12 @@ export function BottomNavigation({
 
  const className = cn(
  "flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border border-transparent px-2 py-2.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
- active
+ item.featured
+ ? cn(
+ "relative -mt-3 min-h-14 border-primary/60 bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:text-primary-foreground",
+ active && "ring-2 ring-primary/30 ring-offset-2 ring-offset-background",
+ )
+ : active
  ? "border-primary/30 bg-primary/10 text-primary shadow-sm"
  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
  );

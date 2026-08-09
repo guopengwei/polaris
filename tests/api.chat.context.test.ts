@@ -325,4 +325,76 @@ describe("chat API model context", () => {
     expect(systemPrompt).toContain("Research Results");
     expect(systemPrompt).toContain("MARIPOSA");
   });
+
+  it("bypasses the model and persists a fixed escalation for acute risk", async () => {
+    const { db } = context;
+    const now = new Date("2026-05-30T12:00:00.000Z");
+    const patientId = randomUUID();
+    const sessionId = randomUUID();
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Safety Patient",
+      preferredLanguage: "en",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(assistantSessions).values({
+      id: sessionId,
+      patientId,
+      sessionType: "patient",
+      status: "active",
+      contextVersion: 1,
+      startedAt: now,
+      lastActiveAt: now,
+      archivedAt: null,
+    });
+    mockRequireUser.mockResolvedValue({
+      user: { id: patientId, role: "patient", name: "Safety Patient" },
+    });
+
+    const response = (await action({
+      request: new Request("https://polaris.test/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          messages: [
+            {
+              id: "urgent-message",
+              role: "user",
+              parts: [
+                {
+                  type: "text",
+                  text: "I am on chemotherapy and have a fever of 101 F with chills",
+                },
+              ],
+            },
+          ],
+        }),
+      }),
+      context: { cloudflare: { env: context.env } },
+    } as never)) as Response;
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-polaris-safety-status")).toBe("escalated");
+    expect(await response.text()).toContain("Call your local emergency number");
+    expect(mockStreamText).not.toHaveBeenCalled();
+
+    const storedMessages = await db.query.assistantMessages.findMany({
+      where: (message, { eq }) => eq(message.sessionId, sessionId),
+      orderBy: (message, { asc }) => [asc(message.createdAt)],
+    });
+    expect(storedMessages).toHaveLength(2);
+    expect(storedMessages[1]?.metadata).toContain(
+      "deterministic-acute-risk-router",
+    );
+    expect(storedMessages[1]?.metadata).toContain("oncology_fever");
+  });
 });
