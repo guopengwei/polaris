@@ -95,6 +95,16 @@ export type TumorBoardSources = {
   genomicsReport: TumorBoardSourceDocument | null;
 };
 
+export type TumorBoardSourceSummary = Pick<
+  TumorBoardSourceDocument,
+  "documentId" | "title" | "documentType" | "uploadedAt" | "updatedAt"
+>;
+
+export type TumorBoardSourceSummaries = {
+  pathologyReport: TumorBoardSourceSummary | null;
+  genomicsReport: TumorBoardSourceSummary | null;
+};
+
 export type MolecularTumorBoardTaskSummary = {
   taskId: string;
   status: AiTaskStatus;
@@ -417,6 +427,29 @@ export async function getTumorBoardSources(
           extractedText: genomics.extractedText ?? "",
         }
       : null,
+  };
+}
+
+export async function getTumorBoardSourceSummaries(
+  patientId: string,
+): Promise<TumorBoardSourceSummaries> {
+  const sources = await getTumorBoardSources(patientId);
+  const summarize = (
+    source: TumorBoardSourceDocument | null,
+  ): TumorBoardSourceSummary | null =>
+    source
+      ? {
+          documentId: source.documentId,
+          title: source.title,
+          documentType: source.documentType,
+          uploadedAt: source.uploadedAt,
+          updatedAt: source.updatedAt,
+        }
+      : null;
+
+  return {
+    pathologyReport: summarize(sources.pathologyReport),
+    genomicsReport: summarize(sources.genomicsReport),
   };
 }
 
