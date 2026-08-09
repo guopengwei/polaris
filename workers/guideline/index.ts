@@ -878,6 +878,9 @@ async function runAnalysisJob(
         expectedLanguage: jobLanguage,
         reason: retryGuardrail.reason,
       });
+      throw new Error(
+        `Guideline analysis failed language release validation: ${retryGuardrail.reason}`,
+      );
     }
   }
 
