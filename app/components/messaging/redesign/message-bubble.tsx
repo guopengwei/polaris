@@ -3,6 +3,7 @@ import { memo } from "react";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Message } from "~/lib/services/messaging.server";
 import { cn } from "~/lib/utils";
 import { MessageActionsMenu } from "../message-actions-menu";
@@ -27,6 +28,7 @@ function MessageBubbleComponent({
   showTimestamp = true,
 }: MessageBubbleProps) {
   const formatRelativeTime = useRelativeTimeFormatter();
+  const t = useTranslations().dashboard.messages;
 
   let messageStatus: "sending" | "sent" | "delivered" | "read" = "sent";
   if (isOptimistic) {
@@ -96,8 +98,12 @@ function MessageBubbleComponent({
                   variant="ghost"
                   size="icon"
                   className="h-11 w-11 rounded-full hover:bg-muted/50"
+                  aria-label={t.actions.messageActions}
                 >
-                  <MoreHorizontalIcon className="size-4 text-muted-foreground" />
+                  <MoreHorizontalIcon
+                    className="size-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 </Button>
               </MessageActionsMenu>
             </div>
@@ -118,17 +124,35 @@ function MessageBubbleComponent({
           </time>
           {isOwn && isLastInGroup && (
             <span className="ml-1">
+              <span className="sr-only">
+                {t.statusAriaTemplate.replace(
+                  "{status}",
+                  t.statusLabels[messageStatus],
+                )}
+              </span>
               {messageStatus === "read" && (
-                <CheckCheckIcon className="size-3 text-primary" />
+                <CheckCheckIcon
+                  className="size-3 text-primary"
+                  aria-hidden="true"
+                />
               )}
               {messageStatus === "delivered" && (
-                <CheckCheckIcon className="size-3 text-muted-foreground" />
+                <CheckCheckIcon
+                  className="size-3 text-muted-foreground"
+                  aria-hidden="true"
+                />
               )}
               {messageStatus === "sent" && (
-                <CheckIcon className="size-3 text-muted-foreground" />
+                <CheckIcon
+                  className="size-3 text-muted-foreground"
+                  aria-hidden="true"
+                />
               )}
               {messageStatus === "sending" && (
-                <span className="size-2 animate-pulse rounded-full bg-muted-foreground" />
+                <span
+                  className="size-2 animate-pulse rounded-full bg-muted-foreground"
+                  aria-hidden="true"
+                />
               )}
             </span>
           )}
