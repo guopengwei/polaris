@@ -43,7 +43,7 @@ pnpm env:push
 pnpm env:push --dry-run
 ```
 
-**Purpose:** Uploads secrets from `.dev.vars` to Cloudflare Workers. Only pushes secrets that each worker actually uses (optimized for efficiency).
+**Purpose:** Uploads secrets from the explicitly selected vars file to the explicitly selected Cloudflare target. Only secrets used by each Worker are pushed.
 
 **Features:**
 - Worker-specific secret mapping (only pushes necessary secrets to each worker)
@@ -61,7 +61,7 @@ Pushes secrets to staging environment.
 pnpm env:push:staging
 ```
 
-**Purpose:** Same as `env:push` but targets the staging environment.
+**Purpose:** Targets staging and reads only `.dev.vars.staging`. Use test or sandbox credentials in this file.
 
 ---
 
@@ -73,9 +73,9 @@ Pushes secrets to production environment.
 pnpm env:push:production
 ```
 
-**Purpose:** Same as `env:push` but targets the production environment.
+**Purpose:** Targets the top-level production Workers (without a nonexistent `--env production`) and reads only `.dev.vars.production`.
 
-**⚠️ Warning:** Use with caution. Always verify secrets in `.dev.vars` before pushing to production.
+**⚠️ Warning:** Validate `.dev.vars.production` independently before pushing.
 
 ---
 
@@ -126,7 +126,10 @@ to disabled in production and enabled in non-prod.
 
 **Features:**
 - Respects service binding dependencies
-- Continues on error (deploys remaining workers)
+- Stops at the first failed Worker to limit a partial release
+- Validates an isolated named-environment resource manifest
+- Preflights every Worker bundle before the first deployment mutation
+- Blocks when remote D1 migrations remain pending
 - Comprehensive summary report
 - Build once, deploy many
 - Deploys the main app from `build/server/wrangler.json` after the React Router build
@@ -141,7 +144,7 @@ Deploys all workers to staging environment.
 pnpm deploy:all:staging
 ```
 
-**Purpose:** Same as `deploy:all` but targets the staging environment.
+**Purpose:** Generates standalone staging configs from `config/deployment-resources.json`, preflights all Workers, verifies D1 migrations, then deploys the isolated staging resources.
 
 ---
 
@@ -226,7 +229,7 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 
 1. Ensure secrets are up to date:
    ```bash
-   pnpm env:check
+   pnpm env:check:production
    pnpm env:push:production
    ```
 
@@ -498,8 +501,8 @@ pnpm loadtest              # Run performance tests
 
 ### Deployment
 ```bash
-pnpm env:check             # Verify environment
-pnpm env:push:production   # Push secrets
+pnpm env:check:production  # Verify production profile
+pnpm env:push:production   # Push production secrets
 pnpm deploy:all:production # Deploy all workers
 ```
 
