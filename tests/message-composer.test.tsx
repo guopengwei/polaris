@@ -23,6 +23,14 @@ vi.mock("~/lib/i18n/context", () => ({
           attachFile: "Attach file",
           attachFileComingSoon: "Coming soon",
         },
+        actions: { messageActions: "Message actions" },
+        statusLabels: {
+          sending: "Sending",
+          sent: "Sent",
+          delivered: "Delivered",
+          read: "Read",
+        },
+        statusAriaTemplate: "Message {status}",
         input: {
           label: "Message",
           placeholder: "Write a message",
