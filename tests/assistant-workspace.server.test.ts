@@ -143,7 +143,7 @@ describe("assistant workspace services", () => {
     ).toHaveLength(0);
   });
 
-  it("claims concurrent turns once and only reclaims marked failures", async () => {
+  it("claims concurrent turns once and fences terminal transitions", async () => {
     const { db } = context;
     const patientId = await seedUser();
     const session = await createAssistantSessionRecord(patientId);
@@ -159,8 +159,6 @@ describe("assistant workspace services", () => {
       content: "What should I discuss with my doctor?",
       metadata: JSON.stringify({
         source: "workspace-ai-sdk",
-        turnStatus: "processing",
-        retryAttempt: 0,
       }),
     } as const;
 
@@ -168,16 +166,31 @@ describe("assistant workspace services", () => {
       claimAssistantUserTurn(turn),
       claimAssistantUserTurn(turn),
     ]);
-    expect(claims.sort()).toEqual(["created", "exists"]);
+    expect(claims.map((claim) => claim.status).sort()).toEqual([
+      "created",
+      "exists",
+    ]);
+    const created = claims.find((claim) => claim.status === "created");
+    expect(created?.status).toBe("created");
+    if (!created || created.status === "exists") {
+      throw new Error("expected one created claim");
+    }
 
-    await markAssistantUserTurnStatus({
-      id: turnId,
-      sessionId: session.id,
-      patientId,
-      status: "retryable_failure",
-      failureCode: "assistant_generation_failed",
-    });
-    await expect(claimAssistantUserTurn(turn)).resolves.toBe("reclaimed");
+    await expect(
+      markAssistantUserTurnStatus({
+        id: turnId,
+        sessionId: session.id,
+        patientId,
+        attemptId: created.attemptId,
+        status: "retryable_failure",
+        failureCode: "assistant_generation_failed",
+      }),
+    ).resolves.toBe(true);
+    const reclaimed = await claimAssistantUserTurn(turn);
+    expect(reclaimed.status).toBe("reclaimed");
+    if (reclaimed.status === "exists") {
+      throw new Error("expected the failed turn to be reclaimed");
+    }
 
     const [stored] = await db
       .select({ metadata: assistantMessages.metadata })
@@ -189,21 +202,105 @@ describe("assistant workspace services", () => {
     >;
     expect(metadata.turnStatus).toBe("processing");
     expect(metadata.retryAttempt).toBe(1);
+    expect(metadata.attemptId).toBe(reclaimed.attemptId);
     expect(metadata.lastFailureCode).toBeNull();
 
-    await markAssistantUserTurnStatus({
-      id: turnId,
-      sessionId: session.id,
-      patientId,
-      status: "retryable_failure",
-      failureCode: "assistant_generation_failed",
-    });
+    await expect(
+      markAssistantUserTurnStatus({
+        id: turnId,
+        sessionId: session.id,
+        patientId,
+        attemptId: reclaimed.attemptId,
+        status: "completed",
+      }),
+    ).resolves.toBe(true);
+    await expect(
+      markAssistantUserTurnStatus({
+        id: turnId,
+        sessionId: session.id,
+        patientId,
+        attemptId: reclaimed.attemptId,
+        status: "retryable_failure",
+        failureCode: "assistant_generation_failed",
+      }),
+    ).resolves.toBe(false);
+
     await expect(
       claimAssistantUserTurn({
         ...turn,
         content: "A different prompt must not reuse the same client id.",
       }),
-    ).resolves.toBe("exists");
+    ).resolves.toMatchObject({
+      status: "exists",
+      reason: "conflict",
+    });
+  });
+
+  it("reclaims an expired processing lease and rejects the stale attempt", async () => {
+    const { db } = context;
+    const patientId = await seedUser();
+    const session = await createAssistantSessionRecord(patientId);
+    const turnId = `assistant-user-${randomUUID()}`;
+    const oldAttemptId = randomUUID();
+    const oldDate = new Date("2025-01-01T00:00:00.000Z");
+    const turn = {
+      id: turnId,
+      sessionId: session.id,
+      patientId,
+      actorId: patientId,
+      actorRole: "patient",
+      audience: "private",
+      role: "user",
+      content: "Please help me prepare for my appointment.",
+      metadata: JSON.stringify({
+        source: "workspace-ai-sdk",
+        turnStatus: "processing",
+        retryAttempt: 0,
+        attemptId: oldAttemptId,
+        processingStartedAt: oldDate.toISOString(),
+        leaseExpiresAt: new Date(oldDate.getTime() + 60_000).toISOString(),
+      }),
+      createdAt: oldDate,
+    } as const;
+    await db.insert(assistantMessages).values(turn);
+
+    const reclaimed = await claimAssistantUserTurn(turn);
+    expect(reclaimed.status).toBe("reclaimed");
+    if (reclaimed.status === "exists") {
+      throw new Error("expected the stale turn to be reclaimed");
+    }
+    expect(reclaimed.attemptId).not.toBe(oldAttemptId);
+
+    await expect(
+      markAssistantUserTurnStatus({
+        id: turnId,
+        sessionId: session.id,
+        patientId,
+        attemptId: oldAttemptId,
+        status: "retryable_failure",
+        failureCode: "assistant_generation_failed",
+      }),
+    ).resolves.toBe(false);
+    await expect(
+      markAssistantUserTurnStatus({
+        id: turnId,
+        sessionId: session.id,
+        patientId,
+        attemptId: reclaimed.attemptId,
+        status: "completed",
+      }),
+    ).resolves.toBe(true);
+
+    const [stored] = await db
+      .select({ metadata: assistantMessages.metadata })
+      .from(assistantMessages)
+      .where(eq(assistantMessages.id, turnId));
+    const metadata = JSON.parse(stored?.metadata ?? "{}") as Record<
+      string,
+      unknown
+    >;
+    expect(metadata.turnStatus).toBe("completed");
+    expect(metadata.attemptId).toBe(reclaimed.attemptId);
   });
 
   it("generates contextual prompt suggestions for flagged biomarkers", () => {
