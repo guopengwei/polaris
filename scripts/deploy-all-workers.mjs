@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  unlinkSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -313,9 +308,7 @@ function execCommandCapture(command, args, cwd = projectRoot) {
 }
 
 export function parsePendingMigrationNames(output) {
-  return [
-    ...new Set(output.match(/\b\d{4}_[A-Za-z0-9_.-]+\.sql\b/gu) ?? []),
-  ];
+  return [...new Set(output.match(/\b\d{4}_[A-Za-z0-9_.-]+\.sql\b/gu) ?? [])];
 }
 
 export function resolveMigrationsDirectory(configPath, config) {
