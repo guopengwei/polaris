@@ -148,7 +148,7 @@ describe("shared llm job sweeper", () => {
     expect(message.jobType).toBe("document_summary");
   });
 
-  it("reclaims stale processing jobs back to queued", async () => {
+  it("reclaims processing jobs only after their lease expires", async () => {
     const now = Date.now();
     const patientId = randomUUID();
     const jobId = randomUUID();
@@ -172,7 +172,6 @@ describe("shared llm job sweeper", () => {
     const result = await sweepStuckLlmJobs(context.db, context.queues.ai, {
       worker: "ai",
       nowMs: now,
-      maxProcessingStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
     });
 
@@ -184,6 +183,77 @@ describe("shared llm job sweeper", () => {
     expect(job?.leaseExpiresAt).toBeNull();
     expect(job?.sweepAttempts).toBe(1);
     expect(context.queues.ai.drain()).toHaveLength(1);
+  });
+
+  it("does not reclaim an active processing lease with an old claim", async () => {
+    const now = Date.now();
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const oldTime = new Date(now - 60 * 60_000);
+    const activeLeaseExpiresAt = new Date(now + 5 * 60_000);
+
+    await seedPatient(patientId);
+    await insertJob({
+      jobId,
+      patientId,
+      status: "processing",
+      attempt: 1,
+      traceId: "active-processing-trace",
+      queuedAt: oldTime,
+      availableAt: oldTime,
+      claimedAt: oldTime,
+      leaseExpiresAt: activeLeaseExpiresAt,
+    });
+
+    const result = await sweepStuckLlmJobs(context.db, context.queues.ai, {
+      worker: "ai",
+      nowMs: now,
+      maxProcessingStalenessMs: 1,
+      maxSweepAttempts: 3,
+    });
+
+    const job = await readJob(jobId);
+
+    expect(result).toEqual({ requeued: 0, markedFailed: 0 });
+    expect(job?.status).toBe("processing");
+    expect(job?.traceId).toBe("active-processing-trace");
+    expect(job?.leaseExpiresAt?.getTime()).toBe(activeLeaseExpiresAt.getTime());
+    expect(context.queues.ai.drain()).toHaveLength(0);
+  });
+
+  it("does not reclaim processing jobs without an explicit lease", async () => {
+    const now = Date.now();
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const oldTime = new Date(now - 60 * 60_000);
+
+    await seedPatient(patientId);
+    await insertJob({
+      jobId,
+      patientId,
+      status: "processing",
+      attempt: 1,
+      traceId: "missing-lease-trace",
+      queuedAt: oldTime,
+      availableAt: oldTime,
+      claimedAt: oldTime,
+      leaseExpiresAt: null,
+    });
+
+    const result = await sweepStuckLlmJobs(context.db, context.queues.ai, {
+      worker: "ai",
+      nowMs: now,
+      maxProcessingStalenessMs: 1,
+      maxSweepAttempts: 3,
+    });
+
+    const job = await readJob(jobId);
+
+    expect(result).toEqual({ requeued: 0, markedFailed: 0 });
+    expect(job?.status).toBe("processing");
+    expect(job?.traceId).toBe("missing-lease-trace");
+    expect(job?.leaseExpiresAt).toBeNull();
+    expect(context.queues.ai.drain()).toHaveLength(0);
   });
 
   it("marks stale jobs as failed at the sweep retry cap", async () => {
@@ -288,7 +358,6 @@ describe("shared llm job sweeper", () => {
     const result = await sweepStuckLlmJobs(context.db, context.queues.ai, {
       worker: "ai",
       nowMs: now,
-      maxProcessingStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
     });
     const job = await readJob(jobId);
