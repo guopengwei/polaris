@@ -117,8 +117,7 @@ export async function getTumorBoardSourcesById(
       documentType: row.documentType,
       uploadedAt: toIsoString(row.uploadedAt),
       updatedAt:
-        toIsoString(row.insightUpdatedAt) ??
-        toIsoString(row.documentUpdatedAt),
+        toIsoString(row.insightUpdatedAt) ?? toIsoString(row.documentUpdatedAt),
       extractedText,
     };
   };
