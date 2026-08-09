@@ -23,6 +23,101 @@ const MAX_QUERY_USED_CHARS = 70;
 const INSUFFICIENT_EVIDENCE_MARKER =
   "Not assessed — insufficient verified evidence.";
 
+/**
+ * Domain authority is a necessary, but not sufficient, evidence check. The
+ * provider's grounding metadata must resolve to HTTPS on one of these narrowly
+ * scoped clinical domains before a claim can be treated as assessed.
+ *
+ * Keep this list intentionally explicit. Unknown domains fail closed so that a
+ * search-engine result, sponsored page, preprint, or lookalike hostname cannot
+ * silently become clinical evidence.
+ */
+const CLINICAL_SOURCE_DOMAINS = {
+  tier_1_authoritative: [
+    "ahrq.gov",
+    "asco.org",
+    "cancer.gov",
+    "cdc.gov",
+    "clinicaltrials.gov",
+    "cms.gov",
+    "ecdc.europa.eu",
+    "ema.europa.eu",
+    "esmo.org",
+    "fda.gov",
+    "health.gov",
+    "hhs.gov",
+    "medlineplus.gov",
+    "nccn.org",
+    "nice.org.uk",
+    "nih.gov",
+    "uspstf.org",
+    "who.int",
+  ],
+  tier_2_peer_reviewed: [
+    "aacrjournals.org",
+    "academic.oup.com",
+    "annalsofoncology.org",
+    "ascopubs.org",
+    "ashpublications.org",
+    "bmj.com",
+    "cell.com",
+    "cochrane.org",
+    "cochranelibrary.com",
+    "esmoopen.com",
+    "frontiersin.org",
+    "jamanetwork.com",
+    "karger.com",
+    "nature.com",
+    "nejm.org",
+    "onlinelibrary.wiley.com",
+    "oxfordacademic.com",
+    "plos.org",
+    "sagepub.com",
+    "science.org",
+    "sciencedirect.com",
+    "springer.com",
+    "tandfonline.com",
+    "thelancet.com",
+    "wiley.com",
+  ],
+  tier_3_clinical_reference: [
+    "cancer.org",
+    "cancerresearchuk.org",
+    "clevelandclinic.org",
+    "dana-farber.org",
+    "hopkinsmedicine.org",
+    "mayoclinic.org",
+    "mdanderson.org",
+    "merckmanuals.com",
+    "mskcc.org",
+    "stanfordhealthcare.org",
+    "ucsfhealth.org",
+    "uptodate.com",
+  ],
+} as const;
+
+export const CLINICAL_SOURCE_AUTHORITY_POLICY_VERSION = "2026-08-09";
+
+export type ClinicalSourceAuthorityTier = keyof typeof CLINICAL_SOURCE_DOMAINS;
+
+export type ClinicalSourceAuthorityDecision =
+  | {
+      accepted: true;
+      authorityTier: ClinicalSourceAuthorityTier;
+      hostname: string;
+      normalizedUrl: string;
+    }
+  | {
+      accepted: false;
+      reason:
+        | "missing_url"
+        | "invalid_url"
+        | "https_required"
+        | "credentials_not_allowed"
+        | "nonstandard_port"
+        | "untrusted_domain";
+    };
+
 const ROUND_OBJECTIVES = {
   broad: {
     label: "Round 1 – Landscape Scan",
@@ -76,6 +171,8 @@ export type RoundSource = {
   url: string;
   provenance: "provider_grounding";
   providerChunkIndex: number;
+  authorityTier: ClinicalSourceAuthorityTier;
+  authorityPolicyVersion: typeof CLINICAL_SOURCE_AUTHORITY_POLICY_VERSION;
   snippet?: string;
   authors?: string[];
   publicationDate?: string;
@@ -450,25 +547,20 @@ function normaliseGroundingSources(
   return (groundingMetadata?.groundingChunks ?? []).flatMap(
     (chunk, providerChunkIndex) => {
       const providerSource = chunk.web ?? chunk.retrievedContext;
-      const url = normaliseProviderUrl(providerSource?.uri);
-      if (!providerSource || !url) {
+      const authority = evaluateClinicalSourceAuthority(providerSource?.uri);
+      if (!providerSource || !authority.accepted) {
         return [];
-      }
-
-      let hostname = "Provider-grounded source";
-      try {
-        hostname = new URL(url).hostname;
-      } catch {
-        // normaliseProviderUrl already rejected malformed URLs.
       }
 
       return [
         {
           id: `g${providerChunkIndex + 1}`,
-          title: providerSource.title?.trim() || hostname,
-          url,
+          title: providerSource.title?.trim() || authority.hostname,
+          url: authority.normalizedUrl,
           provenance: "provider_grounding" as const,
           providerChunkIndex,
+          authorityTier: authority.authorityTier,
+          authorityPolicyVersion: CLINICAL_SOURCE_AUTHORITY_POLICY_VERSION,
           snippet:
             "text" in providerSource
               ? providerSource.text?.trim() || undefined
@@ -479,21 +571,49 @@ function normaliseGroundingSources(
   );
 }
 
-function normaliseProviderUrl(value: string | undefined): string | null {
-  if (!value) return null;
+export function evaluateClinicalSourceAuthority(
+  value: string | undefined,
+): ClinicalSourceAuthorityDecision {
+  if (!value?.trim()) {
+    return { accepted: false, reason: "missing_url" };
+  }
+
   try {
     const url = new URL(value.trim());
-    if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
-    ) {
-      return null;
+    if (url.protocol !== "https:") {
+      return { accepted: false, reason: "https_required" };
     }
+    if (url.username || url.password) {
+      return { accepted: false, reason: "credentials_not_allowed" };
+    }
+    if (url.port && url.port !== "443") {
+      return { accepted: false, reason: "nonstandard_port" };
+    }
+
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+    const authorityTier = (
+      Object.entries(CLINICAL_SOURCE_DOMAINS) as Array<
+        [ClinicalSourceAuthorityTier, readonly string[]]
+      >
+    ).find(([, domains]) =>
+      domains.some(
+        (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
+      ),
+    )?.[0];
+
+    if (!authorityTier) {
+      return { accepted: false, reason: "untrusted_domain" };
+    }
+
     url.hash = "";
-    return url.toString();
+    return {
+      accepted: true,
+      authorityTier,
+      hostname,
+      normalizedUrl: url.toString(),
+    };
   } catch {
-    return null;
+    return { accepted: false, reason: "invalid_url" };
   }
 }
 
