@@ -477,6 +477,28 @@ describe("molecular tumor board service", () => {
     expect(JSON.stringify(candidates)).not.toContain("KRAS mutation detected");
   });
 
+  it("does not expose insights without fact-by-fact clinician verification", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    await context.db
+      .update(documentInsights)
+      .set({
+        insightMetadata: JSON.stringify({
+          clinicalVerification: {
+            status: "clinician_verified",
+            scope: "summary_only",
+            version: 1,
+          },
+        }),
+      })
+      .where(eq(documentInsights.documentId, seeded.pathologyReport.documentId))
+      .run();
+
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    expect(candidates.pathologyReports).toEqual([]);
+    expect(candidates.genomicsReports).toHaveLength(1);
+  });
+
   it("resolves exactly the trusted insight references submitted by the UI", async () => {
     const patientId = await seedPatient();
     await seedDocuments(patientId);
@@ -511,6 +533,19 @@ describe("molecular tumor board service", () => {
       pathology?.insightId,
     );
     expect(sources.genomicsReport?.documentInsightId).toBe(genomics?.insightId);
+
+    await expect(
+      resolveTumorBoardSourcesForSelection(patientId, {
+        pathology: {
+          ...pathology,
+          documentChecksum: "tampered-checksum",
+        },
+        genomics,
+      }),
+    ).rejects.toMatchObject({
+      code: "source_selection_stale",
+      status: 409,
+    });
   });
 
   it("does not classify a comprehensive metabolic panel as genomics", async () => {
