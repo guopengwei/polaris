@@ -241,6 +241,9 @@ describe("patient caregiver-only Explore tools", () => {
     expect(labels.indexOf("Assistant")).toBeLessThan(
       labels.indexOf("My records"),
     );
+    expect(screen.getByRole("link", { name: "Tasks" }).getAttribute("href")).toBe(
+      "/dashboard/tasks",
+    );
   });
 
   it("redirects the patient Explore route to care guidance", async () => {
