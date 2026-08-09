@@ -15,6 +15,8 @@ import { createTestContext } from "./utils/test-env";
 describe("assistant workspace services", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let createAssistantSessionRecord: typeof import("~/lib/services/assistant-workspace.server").createAssistantSessionRecord;
+  let claimAssistantUserTurn: typeof import("~/lib/services/assistant-workspace.server").claimAssistantUserTurn;
+  let markAssistantUserTurnStatus: typeof import("~/lib/services/assistant-workspace.server").markAssistantUserTurnStatus;
   let deleteAssistantSession: typeof import("~/lib/services/assistant-workspace.server").deleteAssistantSession;
   let generatePromptSuggestions: typeof import("~/lib/services/assistant-workspace.server").generatePromptSuggestions;
   let updateUsageCounters: typeof import("~/lib/services/assistant-workspace.server").updateUsageCounters;
@@ -26,6 +28,8 @@ describe("assistant workspace services", () => {
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/assistant-workspace.server");
     createAssistantSessionRecord = module.createAssistantSessionRecord;
+    claimAssistantUserTurn = module.claimAssistantUserTurn;
+    markAssistantUserTurnStatus = module.markAssistantUserTurnStatus;
     deleteAssistantSession = module.deleteAssistantSession;
     generatePromptSuggestions = module.generatePromptSuggestions;
     updateUsageCounters = module.updateUsageCounters;
@@ -137,6 +141,69 @@ describe("assistant workspace services", () => {
         .from(assistantMessages)
         .where(eq(assistantMessages.sessionId, session.id)),
     ).toHaveLength(0);
+  });
+
+  it("claims concurrent turns once and only reclaims marked failures", async () => {
+    const { db } = context;
+    const patientId = await seedUser();
+    const session = await createAssistantSessionRecord(patientId);
+    const turnId = `assistant-user-${randomUUID()}`;
+    const turn = {
+      id: turnId,
+      sessionId: session.id,
+      patientId,
+      actorId: patientId,
+      actorRole: "patient",
+      audience: "private",
+      role: "user",
+      content: "What should I discuss with my doctor?",
+      metadata: JSON.stringify({
+        source: "workspace-ai-sdk",
+        turnStatus: "processing",
+        retryAttempt: 0,
+      }),
+    } as const;
+
+    const claims = await Promise.all([
+      claimAssistantUserTurn(turn),
+      claimAssistantUserTurn(turn),
+    ]);
+    expect(claims.sort()).toEqual(["created", "exists"]);
+
+    await markAssistantUserTurnStatus({
+      id: turnId,
+      sessionId: session.id,
+      patientId,
+      status: "retryable_failure",
+      failureCode: "assistant_generation_failed",
+    });
+    await expect(claimAssistantUserTurn(turn)).resolves.toBe("reclaimed");
+
+    const [stored] = await db
+      .select({ metadata: assistantMessages.metadata })
+      .from(assistantMessages)
+      .where(eq(assistantMessages.id, turnId));
+    const metadata = JSON.parse(stored?.metadata ?? "{}") as Record<
+      string,
+      unknown
+    >;
+    expect(metadata.turnStatus).toBe("processing");
+    expect(metadata.retryAttempt).toBe(1);
+    expect(metadata.lastFailureCode).toBeNull();
+
+    await markAssistantUserTurnStatus({
+      id: turnId,
+      sessionId: session.id,
+      patientId,
+      status: "retryable_failure",
+      failureCode: "assistant_generation_failed",
+    });
+    await expect(
+      claimAssistantUserTurn({
+        ...turn,
+        content: "A different prompt must not reuse the same client id.",
+      }),
+    ).resolves.toBe("exists");
   });
 
   it("generates contextual prompt suggestions for flagged biomarkers", () => {
