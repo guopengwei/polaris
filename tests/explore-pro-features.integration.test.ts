@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -11,12 +10,9 @@ import {
   vi,
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
-import { PATIENT_EDUCATION_CREDITS } from "~/lib/constants/credits";
 import {
   creditBalances,
   guidelineJobs,
-  jobPaymentRecords,
-  llmJobs,
   user,
 } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
@@ -188,7 +184,7 @@ describe("professional caregiver explore integration", () => {
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
-  it("schedules patient education, reserves credits, and enqueues a pro-reports job", async () => {
+  it("blocks patient education without billing or queue side effects", async () => {
     const caregiver = await seedCaregiver(context, { isProfessional: true });
     const proxyPatientId = await createProxyPatient({
       caregiverId: caregiver.id,
@@ -223,42 +219,19 @@ describe("professional caregiver explore integration", () => {
     } as never)) as {
       data: {
         success: boolean;
-        jobId: string;
+        error: string;
       };
     };
 
-    expect(result.data.success).toBe(true);
-
-    const job = await context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, result.data.jobId),
-    });
-    expect(job).toMatchObject({
-      worker: "pro-reports",
-      jobType: "patient_education",
-      patientId: proxyPatientId,
-      requestedBy: caregiver.id,
-      status: "queued",
-    });
-
-    const payment = await context.db.query.jobPaymentRecords.findFirst({
-      where: eq(jobPaymentRecords.jobId, result.data.jobId),
-    });
-    expect(payment).toMatchObject({
-      userId: caregiver.id,
-      serviceType: "patient_education",
-      paymentStatus: "reserved",
-      creditsCharged: PATIENT_EDUCATION_CREDITS,
-    });
+    expect(result.data.success).toBe(false);
+    expect(result.data.error).toBe(
+      "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
+    );
 
     const balance = await getCreditBalance(caregiver.id);
-    expect(balance.balance).toBe(20 - PATIENT_EDUCATION_CREDITS);
-    expect(balance.reservedBalance).toBe(PATIENT_EDUCATION_CREDITS);
-
-    const queued = context.queues.proReports.drain();
-    expect(queued).toHaveLength(1);
-    const message = assertLlmJobQueueMessage(queued[0]);
-    expect(message.worker).toBe("pro-reports");
-    expect(message.jobId).toBe(result.data.jobId);
+    expect(balance.balance).toBe(20);
+    expect(balance.reservedBalance).toBe(0);
+    expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
   it("rejects HIS export for non-professional caregivers via the route action", async () => {
@@ -312,7 +285,7 @@ describe("professional caregiver explore integration", () => {
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
-  it("hides professional loader data after revocation while keeping existing jobs", async () => {
+  it("does not expose legacy pro-report data after professional access is revoked", async () => {
     const caregiver = await seedCaregiver(context, { isProfessional: true });
     const proxyPatientId = await createProxyPatient({
       caregiverId: caregiver.id,
@@ -322,36 +295,6 @@ describe("professional caregiver explore integration", () => {
       diagnosisStage: "Stage I",
       preferredLanguage: "en",
     });
-
-    await exhaustFreeTrialCredits(context, caregiver.id);
-    await addCredits(caregiver.id, 20, randomUUID());
-    mockRequireUser.mockResolvedValue({ user: caregiver });
-
-    const { action, loader } = await import(
-      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
-    );
-
-    const formData = new FormData();
-    formData.set("intent", "schedulePatientEducation");
-
-    const actionResult = (await action({
-      request: new Request(
-        "https://polaris.test/dashboard/managed-patients/proxy/explore",
-        {
-          method: "POST",
-          body: formData,
-        },
-      ),
-      params: { proxyPatientId },
-      context: { cloudflare: { env: context.env } },
-    } as never)) as {
-      data: {
-        success: boolean;
-        jobId: string;
-      };
-    };
-
-    expect(actionResult.data.success).toBe(true);
 
     await updateAdminCaregiver({
       caregiverId: caregiver.id,
@@ -366,29 +309,34 @@ describe("professional caregiver explore integration", () => {
       },
     });
 
-    const loaderResult = (await loader({
+    const { loader } = await import(
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
+    );
+    const loaderResult = await loader({
       request: new Request(
         "https://polaris.test/dashboard/managed-patients/proxy/explore",
       ),
       params: { proxyPatientId },
-    } as never)) as {
-      data: {
-        isProfessional: boolean;
-        latestGuideline: unknown;
-        hisExportJob: unknown;
-        patientEducationJob: unknown;
-      };
-    };
+    } as never);
 
-    expect(loaderResult.data.isProfessional).toBe(false);
-    expect(loaderResult.data.latestGuideline).toBeNull();
-    expect(loaderResult.data.hisExportJob).toBeNull();
-    expect(loaderResult.data.patientEducationJob).toBeNull();
-
-    const persistedJob = await context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, actionResult.data.jobId),
+    expect(loaderResult.data.guidelineStatus).toEqual({
+      state: "not_started",
+      guidelineId: null,
+      updatedAt: null,
     });
-    expect(persistedJob?.jobType).toBe("patient_education");
+    expect(loaderResult.data.deepSearch).toEqual({
+      latestReport: null,
+      reportCount: 0,
+    });
+    expect(loaderResult.data).not.toHaveProperty("isProfessional");
+    expect(loaderResult.data).not.toHaveProperty("latestGuideline");
+    expect(loaderResult.data).not.toHaveProperty("hisExportJob");
+    expect(loaderResult.data).not.toHaveProperty("patientEducationJob");
+    expect(mockGetPatientGuidelineStatus).toHaveBeenCalledWith(
+      proxyPatientId,
+      "en",
+      "caregiver",
+    );
   });
 });
 
