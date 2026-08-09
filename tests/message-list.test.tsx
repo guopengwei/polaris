@@ -1,8 +1,17 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/hooks/use-reduced-motion", () => ({
   useReducedMotion: () => false,
+}));
+
+vi.mock("~/lib/i18n/context", () => ({
+  useTranslations: () => ({
+    common: {
+      actions: { reloadPage: "Retry" },
+      status: { loading: "Loading" },
+    },
+  }),
 }));
 
 vi.mock("~/components/messaging/message-date-separator", () => ({
@@ -84,6 +93,47 @@ describe("MessageList", () => {
     expect(scrollIntoView).toHaveBeenCalled();
   });
 
+  it("does not auto-scroll appended messages while the reader is scrolled up", () => {
+    const { container, rerender } = render(
+      <MessageList
+        messages={[createMessage("m1"), createMessage("m2")]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        unreadCount={0}
+      />,
+    );
+
+    const scrollContainer = container.firstElementChild as HTMLDivElement;
+    Object.defineProperties(scrollContainer, {
+      clientHeight: { configurable: true, value: 300 },
+      scrollHeight: { configurable: true, value: 1_000 },
+      scrollTop: { configurable: true, writable: true, value: 100 },
+    });
+    fireEvent.scroll(scrollContainer);
+    scrollIntoView.mockClear();
+
+    rerender(
+      <MessageList
+        messages={[
+          createMessage("m1"),
+          createMessage("m2"),
+          createMessage("m3"),
+        ]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={false}
+        isLoadingMore={false}
+        onLoadMore={() => {}}
+        unreadCount={0}
+      />,
+    );
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
   it("does not scroll when older history is prepended", () => {
     const { rerender } = render(
       <MessageList
@@ -116,6 +166,28 @@ describe("MessageList", () => {
     );
 
     expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("announces pagination failures and offers a retry", () => {
+    const onLoadMore = vi.fn();
+    render(
+      <MessageList
+        messages={[createMessage("m1")]}
+        userId="patient-1"
+        userRole="patient"
+        hasMore={true}
+        isLoadingMore={false}
+        onLoadMore={onLoadMore}
+        unreadCount={0}
+        loadError="Could not load earlier messages."
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Could not load earlier messages.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
 });
 
