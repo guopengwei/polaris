@@ -15,6 +15,7 @@ import {
 } from "@workers/shared/queues";
 import { and, eq, inArray } from "drizzle-orm";
 import { jobPaymentRecords, llmJobs } from "~/lib/database/schema";
+
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
 const PRO_REPORTS_RETRY_BASE_SECONDS = 30;
 const PRO_REPORTS_RETRY_MAX_SECONDS = 5 * 60;
@@ -50,10 +51,7 @@ const proReportsWorker = {
     return new Response("ok");
   },
 
-  async queue(
-    batch: MessageBatch<unknown>,
-    env: Env,
-  ): Promise<void> {
+  async queue(batch: MessageBatch<unknown>, env: Env): Promise<void> {
     const db = getWorkerDb(env);
 
     for (const message of batch.messages) {
@@ -186,10 +184,7 @@ const proReportsWorker = {
     }
   },
 
-  async scheduled(
-    event: ScheduledEvent,
-    env: Env,
-  ): Promise<void> {
+  async scheduled(event: ScheduledEvent, env: Env): Promise<void> {
     const queue = getQueueBinding(env, "proReports");
     if (!queue) {
       throw new Error(
