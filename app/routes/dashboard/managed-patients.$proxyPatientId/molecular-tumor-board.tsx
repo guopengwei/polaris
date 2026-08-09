@@ -6,6 +6,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
+  getTumorBoardSourceSummaries,
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   refreshMolecularTumorBoardTask,
@@ -27,7 +28,7 @@ type RouteContext = {
 };
 
 type LoaderData = {
-  sources: Awaited<ReturnType<typeof getTumorBoardSources>>;
+  sources: Awaited<ReturnType<typeof getTumorBoardSourceSummaries>>;
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
@@ -141,7 +142,7 @@ export async function loader({
   );
 
   const [sources, tasks, patientName] = await Promise.all([
-    getTumorBoardSources(patientId),
+    getTumorBoardSourceSummaries(patientId),
     listMolecularTumorBoardTasks(patientId),
     getProxyPatientName(patientId),
   ]);
