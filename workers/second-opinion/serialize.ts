@@ -4,7 +4,10 @@ import {
   normaliseEnumInput,
 } from "@workers/shared/normalise";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
-import { hasUnsafeTreatmentInstruction } from "~/lib/clinical/report-release-safety";
+import {
+  collectReportStrings,
+  hasUnsafeTreatmentInstruction,
+} from "~/lib/clinical/report-release-safety";
 import type { secondOpinionReports } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { safeParseJson } from "~/lib/json";
@@ -315,19 +318,7 @@ export function normalizeSecondOpinionPayload(
     return null;
   }
 
-  const treatmentInstructions = [
-    ...alternativeOptions.flatMap((option) => [
-      option.name,
-      option.rationale,
-      option.tradeoffs,
-    ]),
-    ...patientActions.flatMap((action) => [action.action, action.rationale]),
-  ];
-  if (hasUnsafeTreatmentInstruction(treatmentInstructions)) {
-    return null;
-  }
-
-  return {
+  const normalized = {
     assessmentStatus,
     executiveSummary,
     overallConfidence,
@@ -353,6 +344,12 @@ export function normalizeSecondOpinionPayload(
     candidAssessment,
     keyTakeaways,
   };
+
+  if (hasUnsafeTreatmentInstruction(collectReportStrings(normalized))) {
+    return null;
+  }
+
+  return normalized;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
