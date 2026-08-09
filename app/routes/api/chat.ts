@@ -1,5 +1,6 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { resolveRequestId } from "@workers/shared/context";
+import { recordLlmUsage } from "@workers/shared/llm-usage";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { convertToModelMessages, generateText, type UIMessage } from "ai";
 import type { ActionFunctionArgs } from "react-router";
@@ -91,6 +92,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   });
   const requestId = resolveRequestId(request, crypto.randomUUID());
   let generationStartedAt: number | null = null;
+  let providerUsageRecorded = false;
 
   try {
     if (!isPatientRole(user.role) && !isCaregiverRole(user.role)) {
@@ -465,6 +467,17 @@ ${snapshot.summary}
       abortSignal: request.signal,
     });
     const { text, usage, finishReason } = result;
+    recordLlmUsage(metrics, {
+      provider: "google",
+      feature: "assistant.chat",
+      model: env.GEMINI_MODEL,
+      status: "succeeded",
+      // Only numeric provider usage reaches telemetry. The draft may contain
+      // protected health information and is deliberately never attached.
+      response: { usage },
+      durationMs: Date.now() - generationStartedAt,
+    });
+    providerUsageRecorded = true;
     const outputSafety = assessAssistantOutputSafety({
       text,
       finishReason,
@@ -556,19 +569,6 @@ ${snapshot.summary}
 
     const generationDurationMs =
       Date.now() - (generationStartedAt ?? Date.now());
-    metrics.record("gemini.call", {
-      dims: {
-        provider: "gemini",
-        feature: "assistant.chat",
-        model: env.GEMINI_MODEL,
-      },
-      values: {
-        requestTokens,
-        responseTokens: completionTokens,
-      },
-      traceId: sessionId,
-      requestId,
-    });
     metrics.record("generation.operation", {
       dims: {
         provider: "gemini",
@@ -601,6 +601,15 @@ ${snapshot.summary}
     }
     const failure = error instanceof Error ? error : new Error(String(error));
     if (generationStartedAt != null) {
+      if (!providerUsageRecorded) {
+        recordLlmUsage(metrics, {
+          provider: "google",
+          feature: "assistant.chat",
+          model: env.GEMINI_MODEL,
+          status: "failed",
+          durationMs: Date.now() - generationStartedAt,
+        });
+      }
       metrics.record("generation.operation", {
         dims: {
           provider: "gemini",
@@ -612,7 +621,6 @@ ${snapshot.summary}
           sizeBytes: 0,
         },
         requestId,
-        error: failure.message,
       });
     }
     console.error("Chat API error:", failure);
