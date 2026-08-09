@@ -2,7 +2,7 @@ const DOSAGE_PATTERN =
   /\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|g|ml|milliliters?|units?)\b/iu;
 
 const TREATMENT_CHANGE =
-  "(?:start|stop|discontinue|hold|increase|decrease|double|skip|switch|replace|resume)";
+  "(?:start|begin|commence|stop|discontinue|hold|increase|decrease|double|skip|switch|replace|resume)";
 const DIRECT_TREATMENT_CHANGE_PATTERNS = [
   new RegExp(`(?:^|[.!?]\\s+)(?:please\\s+)?${TREATMENT_CHANGE}\\b`, "iu"),
   new RegExp(
@@ -14,6 +14,35 @@ const DIRECT_TREATMENT_CHANGE_PATTERNS = [
     "iu",
   ),
 ];
+
+/**
+ * Collect every patient-visible string from a normalized JSON report. Model
+ * schemas evolve frequently, so an allowlist of selected treatment fields can
+ * silently leave new or nested prose outside the release gate.
+ */
+export function collectReportStrings(value: unknown): string[] {
+  const strings: string[] = [];
+  const visited = new WeakSet<object>();
+
+  const visit = (candidate: unknown): void => {
+    if (typeof candidate === "string") {
+      strings.push(candidate);
+      return;
+    }
+    if (candidate === null || typeof candidate !== "object") return;
+    if (visited.has(candidate)) return;
+    visited.add(candidate);
+
+    if (Array.isArray(candidate)) {
+      for (const item of candidate) visit(item);
+      return;
+    }
+    for (const item of Object.values(candidate)) visit(item);
+  };
+
+  visit(value);
+  return strings;
+}
 
 /**
  * A narrow deterministic release gate for patient-facing treatment actions.
