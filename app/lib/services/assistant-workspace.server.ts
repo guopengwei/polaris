@@ -767,6 +767,9 @@ export async function claimAssistantUserTurn(
     return { status: "exists", reason: "conflict" };
   }
 
+  if (!existing.metadata) {
+    return { status: "exists", reason: "conflict" };
+  }
   const metadata = parseAssistantMetadata(existing.metadata);
   if (!metadata) {
     return { status: "exists", reason: "conflict" };
