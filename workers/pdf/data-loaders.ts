@@ -1,3 +1,5 @@
+import { assessMolecularTumorBoardReportQuality } from "@workers/molecular-tumor-board/quality";
+import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
@@ -12,6 +14,7 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
+import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
@@ -48,6 +51,15 @@ function assertCompletedStatus(
     `${reportType} report ${reportId} is not completed yet`,
     true,
   );
+}
+
+function parseJson(value: string | null): unknown {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return null;
+  }
 }
 
 function assertMarkdownPresent(
@@ -98,11 +110,18 @@ async function loadGuidelineReport(
   }
 
   assertCompletedStatus("guideline", row.id, row.status);
+  const analysis = validateGuidelineAnalysisPayload(parseJson(row.analysis));
+  if (!analysis) {
+    throw new PdfWorkerError(
+      `guideline report ${row.id} failed release validation`,
+      false,
+    );
+  }
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const markdown = composeGuidelineMarkdown({
     summary: toMarkdown(row.summary),
-    analysis: toMarkdown(row.analysis),
+    analysis: toMarkdown(analysis),
     audience: row.audience,
     dictionary: localization.dictionary,
   });
@@ -155,10 +174,17 @@ async function loadSecondOpinionReport(
   }
 
   assertCompletedStatus("second-opinion", row.id, row.status);
+  const report = normalizeSecondOpinionPayload(parseJson(row.report));
+  if (!report) {
+    throw new PdfWorkerError(
+      `second-opinion report ${row.id} failed release validation`,
+      false,
+    );
+  }
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const markdown = composeSecondOpinionMarkdown({
-    report: toMarkdown(row.report),
+    report: toMarkdown(report),
     dictionary: localization.dictionary,
   });
   assertMarkdownPresent("second-opinion", row.id, markdown);
@@ -239,6 +265,7 @@ async function loadMtbReport(
       patientId: molecularTumorBoardReports.patientId,
       status: molecularTumorBoardReports.status,
       language: molecularTumorBoardReports.language,
+      promptVersion: molecularTumorBoardReports.promptVersion,
       reportMarkdown: molecularTumorBoardReports.reportMarkdown,
     })
     .from(molecularTumorBoardReports)
@@ -259,6 +286,16 @@ async function loadMtbReport(
 
   const markdown = toMarkdown(row.reportMarkdown);
   assertMarkdownPresent("mtb", row.id, markdown);
+  const quality = assessMolecularTumorBoardReportQuality({
+    reportMarkdown: markdown,
+    promptVersion: row.promptVersion ?? 4,
+  });
+  if (!quality.isValid) {
+    throw new PdfWorkerError(
+      `mtb report ${row.id} failed release quality validation`,
+      false,
+    );
+  }
   const localization = resolvePdfLocalization(row.language);
   const presentation = resolvePdfPresentation({
     reportType: "mtb",
