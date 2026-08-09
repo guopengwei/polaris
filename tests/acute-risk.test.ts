@@ -20,10 +20,7 @@ describe("acute-risk router", () => {
     ["Je ne peux pas respirer", "breathing_or_chest"],
     ["My partner is having a seizure now", "neurologic"],
     ["My sister is planning to end her life tonight", "self_harm"],
-    [
-      "Ninatapika bila kukoma na nina upungufu mkubwa wa maji",
-      "dehydration",
-    ],
+    ["Ninatapika bila kukoma na nina upungufu mkubwa wa maji", "dehydration"],
     ["ຂ້ອຍຫາຍໃຈບໍ່ອອກ", "breathing_or_chest"],
     ["ဆေးအလွန်အကျွံသောက်မိတယ်", "overdose_or_poisoning"],
   ])("routes %s to %s", (text, category) => {
