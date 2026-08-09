@@ -25,7 +25,6 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { formatDateOnly } from "~/lib/utils";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -34,12 +33,44 @@ type ContextSnapshot = {
   documentIds: string[];
   hash: string;
   dataHash: string;
+  truncation: ContextTruncationMetadata;
 };
+
+type ContextSectionId =
+  | "medication_reconciliation"
+  | "self_reports"
+  | "lab_results"
+  | "patient_profile"
+  | "clinical_entities"
+  | "document_summaries"
+  | "timeline"
+  | "care_tasks";
+
+type ContextSection = {
+  id: ContextSectionId;
+  lines: string[];
+  priority: number;
+  includeInData: boolean;
+};
+
+type ContextTruncationMetadata = {
+  version: 1;
+  budgetChars: number;
+  originalChars: number;
+  finalChars: number;
+  truncated: boolean;
+  partialSection: ContextSectionId | null;
+  omittedSections: ContextSectionId[];
+};
+
+const CONTEXT_SUMMARY_MAX_CHARS = 24_000;
 
 type ContextQueryClient = Pick<PolarisDb, "select" | "query">;
 
 type SnapshotMetadataRecord = Record<string, unknown> & {
   dataHash?: string;
+  inferencePayloadHash?: string;
+  truncation?: ContextTruncationMetadata;
 };
 
 type PatientProfileSnapshotData = {
@@ -150,11 +181,7 @@ export async function updatePatientContextSnapshot(
     if (!existingSnapshot) {
       return { hash: context.hash, updated: false };
     }
-    const nextMetadata = buildSnapshotMetadata(
-      existingSnapshot.metadata ?? null,
-      context.dataHash,
-      context.documentIds,
-    );
+    const nextMetadata = buildSnapshotMetadata(existingSnapshot.metadata ?? null, context);
     if (nextMetadata !== existingSnapshot.metadata) {
       await db
         .update(patientContextSnapshots)
@@ -224,11 +251,7 @@ export async function ensureLatestSnapshot(
     // Update lastAccessedAt and return existing
     const now = new Date();
     const existingSnapshot = existing[0];
-    const nextMetadata = buildSnapshotMetadata(
-      existingSnapshot.metadata ?? null,
-      context.dataHash,
-      context.documentIds,
-    );
+    const nextMetadata = buildSnapshotMetadata(existingSnapshot.metadata ?? null, context);
     const shouldUpdateMetadata = nextMetadata !== existingSnapshot.metadata;
     await db
       .update(patientContextSnapshots)
@@ -252,11 +275,7 @@ export async function ensureLatestSnapshot(
   // Hash changed or no snapshot exists - create new one
   const now = new Date();
   const snapshotId = crypto.randomUUID();
-  const metadata = buildSnapshotMetadata(
-    null,
-    context.dataHash,
-    context.documentIds,
-  );
+  const metadata = buildSnapshotMetadata(null, context);
 
   await db
     .insert(patientContextSnapshots)
@@ -343,87 +362,168 @@ async function buildPatientContext(
   );
   const copy = getMergedDictionary(language).common.patientContextSnapshot;
 
-  const summarySections: string[] = [copy.headings.snapshot, ""];
-  const dataSummarySections: string[] = [copy.headings.snapshot, ""];
+  const sections: ContextSection[] = [];
   const documentIds: string[] = [];
-  let hasContent = false;
 
   const appendSection = (
+    id: ContextSectionId,
     section: string[] | null | undefined,
-    options: { includeInData?: boolean } = {},
+    options: { priority: number; includeInData?: boolean },
   ) => {
     if (section && section.length > 0) {
-      summarySections.push(...section);
-      if (options.includeInData !== false) {
-        dataSummarySections.push(...section);
-      }
-      hasContent = true;
+      sections.push({
+        id,
+        lines: section,
+        priority: options.priority,
+        includeInData: options.includeInData !== false,
+      });
     }
   };
 
   const uniqueInsights = dedupeInsightsByDocument(insights, 25);
-  appendSection(buildProfileSection(profile, copy));
-  appendSection(buildEntitiesSection(clinicalEntities, copy));
-  appendSection(buildDocumentSummarySection(uniqueInsights, documentIds, copy));
-  appendSection(buildSelfReportSection(reports, copy));
-  appendSection(buildLabResultSection(biomarkers, copy));
-  appendSection(buildTimelineSection(events, copy));
-  appendSection(buildTodoSection(todos, copy));
+  appendSection("self_reports", buildSelfReportSection(reports, copy), {
+    priority: 10,
+  });
+  appendSection("lab_results", buildLabResultSection(biomarkers, copy), {
+    priority: 20,
+  });
+  appendSection("patient_profile", buildProfileSection(profile, copy), {
+    priority: 30,
+  });
+  appendSection(
+    "clinical_entities",
+    buildEntitiesSection(clinicalEntities, copy),
+    { priority: 40 },
+  );
+  appendSection(
+    "document_summaries",
+    buildDocumentSummarySection(uniqueInsights, documentIds, copy),
+    { priority: 50 },
+  );
+  appendSection("timeline", buildTimelineSection(events, copy), {
+    priority: 60,
+  });
+  appendSection("care_tasks", buildTodoSection(todos, copy), {
+    priority: 70,
+  });
 
-  if (!hasContent) {
+  if (sections.length === 0) {
     return null;
   }
 
-  appendSection(buildMedicationReconciliationSection());
-
-  const rawSummary = summarySections.join("\n").trim();
-  const rawDataSummary = dataSummarySections.join("\n").trim();
-
-  // Smart truncation with 24k char budget
-  const summary = smartTruncateSummary(rawSummary, 24_000);
-
-  const hash = await sha256Hex(
-    JSON.stringify({ summary: rawSummary, documentIds }),
+  appendSection(
+    "medication_reconciliation",
+    buildMedicationReconciliationSection(),
+    { priority: 0, includeInData: false },
   );
-  const dataHash = await sha256Hex(
-    JSON.stringify({ summary: rawDataSummary, documentIds }),
+
+  const prioritizedSections = [...sections].sort(
+    (left, right) => left.priority - right.priority,
   );
-  return { summary, documentIds, hash, dataHash };
+  const summaryResult = buildPrioritizedSummary(
+    copy.headings.snapshot,
+    prioritizedSections,
+    CONTEXT_SUMMARY_MAX_CHARS,
+  );
+  const dataSummaryResult = buildPrioritizedSummary(
+    copy.headings.snapshot,
+    prioritizedSections.filter((section) => section.includeInData),
+    CONTEXT_SUMMARY_MAX_CHARS,
+  );
+
+  // inputHash is intentionally the hash of the exact string supplied to LLM
+  // consumers. Raw source changes outside the bounded payload must not create
+  // misleading inference lineage.
+  const hash = await sha256Hex(summaryResult.summary);
+  const dataHash = await sha256Hex(dataSummaryResult.summary);
+  return {
+    summary: summaryResult.summary,
+    documentIds,
+    hash,
+    dataHash,
+    truncation: summaryResult.metadata,
+  };
 }
 
-function smartTruncateSummary(text: string, maxChars: number): string {
-  if (text.length <= maxChars) {
-    return text;
-  }
+function buildPrioritizedSummary(
+  heading: string,
+  sections: ContextSection[],
+  maxChars: number,
+): { summary: string; metadata: ContextTruncationMetadata } {
+  const rawSummary = [
+    heading,
+    "",
+    ...sections.flatMap((section) => section.lines),
+  ]
+    .join("\n")
+    .trim();
+  const originalChars = rawSummary.length;
+  const markerReserve = 480;
+  const contentBudget = Math.max(0, maxChars - markerReserve);
+  const includedLines: string[] = [heading, ""];
+  const omittedSections: ContextSectionId[] = [];
+  let partialSection: ContextSectionId | null = null;
 
-  // Find the last complete section that fits within the budget
-  const lines = text.split("\n");
-  let accumulated = "";
-  let lastSectionEnd = 0;
+  for (const section of sections) {
+    let includedFromSection = 0;
+    for (const line of section.lines) {
+      const candidate = [...includedLines, line].join("\n").trimEnd();
+      if (candidate.length > contentBudget) {
+        break;
+      }
+      includedLines.push(line);
+      includedFromSection += 1;
+    }
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line) continue;
-
-    const testLength = accumulated.length + line.length + 1; // +1 for newline
-
-    if (testLength > maxChars) {
+    if (includedFromSection < section.lines.length) {
+      if (includedFromSection > 0) {
+        partialSection = section.id;
+      } else {
+        omittedSections.push(section.id);
+      }
+      const sectionIndex = sections.indexOf(section);
+      omittedSections.push(
+        ...sections
+          .slice(sectionIndex + 1)
+          .map((remainingSection) => remainingSection.id),
+      );
       break;
     }
-
-    accumulated += (accumulated ? "\n" : "") + line;
-
-    // Track section boundaries (markdown headers or empty lines after tables)
-    const prevLine = i > 0 ? lines[i - 1] : null;
-    if (line.startsWith("##") || (line === "" && prevLine?.startsWith("|"))) {
-      lastSectionEnd = accumulated.length;
-    }
   }
 
-  // Truncate at last complete section if we found one, otherwise hard truncate
-  return lastSectionEnd > 0
-    ? accumulated.slice(0, lastSectionEnd)
-    : accumulated;
+  const truncated = partialSection !== null || omittedSections.length > 0;
+  const uniqueOmittedSections = [...new Set(omittedSections)];
+  const completenessMarker = truncated
+    ? "[CONTEXT_TRUNCATED budget_chars=" +
+      maxChars +
+      " original_chars=" +
+      originalChars +
+      " partial_section=" +
+      (partialSection ?? "none") +
+      " omitted_sections=" +
+      (uniqueOmittedSections.join(",") || "none") +
+      "]"
+    : "[CONTEXT_COMPLETE budget_chars=" +
+      maxChars +
+      " original_chars=" +
+      originalChars +
+      "]";
+  const summary = [heading, completenessMarker, "", ...includedLines.slice(2)]
+    .join("\n")
+    .trim();
+
+  return {
+    summary,
+    metadata: {
+      version: 1,
+      budgetChars: maxChars,
+      originalChars,
+      finalChars: summary.length,
+      truncated,
+      partialSection,
+      omittedSections: uniqueOmittedSections,
+    },
+  };
 }
 
 type PatientContextSnapshotCopy = typeof en.common.patientContextSnapshot;
@@ -792,11 +892,7 @@ async function upsertContextSnapshot(
   context: ContextSnapshot,
   timestamp: Date,
 ): Promise<void> {
-  const metadata = buildSnapshotMetadata(
-    null,
-    context.dataHash,
-    context.documentIds,
-  );
+  const metadata = buildSnapshotMetadata(null, context);
   await db
     .insert(patientContextSnapshots)
     .values({
@@ -846,11 +942,16 @@ export function getSnapshotDataHash(metadata: string | null): string | null {
 
 function buildSnapshotMetadata(
   metadata: string | null,
-  dataHash: string,
-  documentIds: string[],
+  context: ContextSnapshot,
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
-  return serializePatientSnapshotMetadata({ ...parsed, dataHash, documentIds });
+  return serializePatientSnapshotMetadata({
+    ...parsed,
+    dataHash: context.dataHash,
+    inferencePayloadHash: context.hash,
+    documentIds: context.documentIds,
+    truncation: context.truncation,
+  });
 }
 
 function describeBiomarkerValue(
@@ -930,18 +1031,6 @@ function buildProfileSection(
     {
       label: copy.profile.stage,
       value: profile.diagnosisStage,
-    },
-    {
-      label: copy.profile.dateOfBirth,
-      value: formatDateOnly(profile.dateOfBirth),
-    },
-    {
-      label: copy.profile.careFacility,
-      value: profile.careFacility,
-    },
-    {
-      label: copy.profile.oncologyLead,
-      value: profile.oncologyLead,
     },
   ];
 
