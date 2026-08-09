@@ -121,7 +121,7 @@ async function loadGuidelineReport(
 
   const markdown = composeGuidelineMarkdown({
     summary: toMarkdown(row.summary),
-    analysis: toMarkdown(analysis),
+    analysis: toMarkdown(row.analysis),
     audience: row.audience,
     dictionary: localization.dictionary,
   });
@@ -184,7 +184,7 @@ async function loadSecondOpinionReport(
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
   const markdown = composeSecondOpinionMarkdown({
-    report: toMarkdown(report),
+    report: toMarkdown(row.report),
     dictionary: localization.dictionary,
   });
   assertMarkdownPresent("second-opinion", row.id, markdown);
