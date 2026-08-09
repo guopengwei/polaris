@@ -3,6 +3,8 @@ import { ThinkingLevel } from "@google/genai";
 import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
@@ -97,7 +99,19 @@ export type {
 export function createSecondOpinionClient(
   context: SecondOpinionRouteContext,
 ): SecondOpinionClient {
-  return { google: createGeminiClient(context) };
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "second-opinion",
+    logger: context.logger.child({ channel: "llm-usage" }),
+  });
+  return {
+    google: instrumentGoogleGenAi(createGeminiClient(context), {
+      metrics,
+      feature: "second-opinion",
+      requestId: context.requestId,
+      traceId: context.traceId,
+    }),
+  };
 }
 
 export async function loadSecondOpinion(
