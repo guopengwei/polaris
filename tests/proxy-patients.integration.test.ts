@@ -77,9 +77,10 @@ describe("proxy patients integration", () => {
       name: "Proxy Caregiver",
       emailVerified: true,
       image: null,
-      role: CAREGIVER_ROLE_VALUES[0],
+      role: CAREGIVER_ROLE_VALUES[2],
       preferredLanguage: "en",
       isProxy: false,
+      isProfessional: true,
       proxyOwnerId: null,
       banned: false,
       banReason: null,
@@ -91,7 +92,10 @@ describe("proxy patients integration", () => {
     return caregiverId;
   }
 
-  async function seedTumorBoardSourceDocuments(patientId: string) {
+  async function seedTumorBoardSourceDocuments(
+    patientId: string,
+    reviewerId: string,
+  ) {
     const now = new Date();
 
     const pathologyDocumentId = randomUUID();
@@ -126,6 +130,15 @@ describe("proxy patients integration", () => {
       documentId: pathologyDocumentId,
       patientId,
       extractedText: "Pathology findings for integration test.",
+      insightMetadata: JSON.stringify({
+        clinicalVerification: {
+          status: "clinician_verified",
+          scope: "source_fact_by_fact",
+          version: 1,
+        },
+      }),
+      reviewedAt: now,
+      reviewedBy: reviewerId,
       createdAt: now,
       updatedAt: now,
     });
@@ -162,6 +175,15 @@ describe("proxy patients integration", () => {
       documentId: genomicsDocumentId,
       patientId,
       extractedText: "Genomics findings for integration test.",
+      insightMetadata: JSON.stringify({
+        clinicalVerification: {
+          status: "clinician_verified",
+          scope: "source_fact_by_fact",
+          version: 1,
+        },
+      }),
+      reviewedAt: now,
+      reviewedBy: reviewerId,
       createdAt: now,
       updatedAt: now,
     });
@@ -231,7 +253,7 @@ describe("proxy patients integration", () => {
       name: "AI Billing Proxy",
       preferredLanguage: "en",
     });
-    await seedTumorBoardSourceDocuments(proxyPatientId);
+    await seedTumorBoardSourceDocuments(proxyPatientId, caregiverId);
 
     const sources = await getTumorBoardSources(proxyPatientId);
     expect(sources.pathologyReport).toBeTruthy();
@@ -240,7 +262,7 @@ describe("proxy patients integration", () => {
     const result = await startMolecularTumorBoardTask(context.env, {
       patientId: proxyPatientId,
       billingUserId: caregiverId,
-      userRole: CAREGIVER_ROLE_VALUES[0],
+      userRole: CAREGIVER_ROLE_VALUES[2],
       sources,
       language: "en",
     });
