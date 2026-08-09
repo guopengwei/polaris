@@ -1,8 +1,4 @@
-import {
-  FileTextIcon,
-  RefreshCwIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { FileTextIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PaymentRequiredPrompt } from "~/components/billing";
@@ -233,7 +229,10 @@ function SourceSelector({
 }) {
   return (
     <div className="space-y-1.5 rounded-lg border p-3">
-      <label htmlFor={id} className="flex items-center gap-2 font-medium text-sm">
+      <label
+        htmlFor={id}
+        className="flex items-center gap-2 font-medium text-sm"
+      >
         <FileTextIcon className="size-4 text-muted-foreground" aria-hidden />
         {title}
       </label>
@@ -247,8 +246,8 @@ function SourceSelector({
         <option value="">{missingLabel}</option>
         {candidates.map((candidate) => (
           <option key={candidateKey(candidate)} value={candidateKey(candidate)}>
-            {candidate.title ?? candidate.documentType ?? candidate.documentId} ·
-            v{candidate.documentVersion}
+            {candidate.title ?? candidate.documentType ?? candidate.documentId}{" "}
+            · v{candidate.documentVersion}
           </option>
         ))}
       </select>
