@@ -309,7 +309,11 @@ const CURRENT_CONTEXT_PATTERN =
 const TEMPERATURE_PATTERN =
   /\b(?:(?:temperature|temp|fever)\s*(?:is|of|=|:|at)?\s*)?(\d{2,3}(?:[.,]\d+)?)\s*°?\s*([fc])\b/gi;
 
-function matchClause(text: string, matchStart: number, matchEnd: number): string {
+function matchClause(
+  text: string,
+  matchStart: number,
+  matchEnd: number,
+): string {
   const before = text.slice(0, matchStart);
   const after = text.slice(matchEnd);
   const previousBoundary = Math.max(
