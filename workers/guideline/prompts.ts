@@ -8,10 +8,8 @@ import {
 } from "~/lib/guidelines/nccn-data.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
-  buildGuidelineRecommendationFallback,
   extractGuidelineRecommendations,
   type GuidelineRecommendation,
-  mergeGuidelineRecommendations,
 } from "./recommendations";
 import { MODEL_NAME } from "./shared";
 
@@ -44,7 +42,7 @@ export async function createGuidelineRecommendations(
       ? `\n# LANGUAGE REQUIREMENT\nWrite the \`rationale\` values in ${languageName}. Do NOT translate \`guidelineId\` values (they must be exact matches from the provided list). Keep medical terminology (diagnoses, biomarkers, drug names) in English for accuracy.\n`
       : "";
 
-  const prompt = `${languageInstruction}You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.
+  const prompt = `${languageInstruction}You are an oncology AI assistant. Based on the patient summary below, identify up to ${boundedLimit} highly relevant NCCN clinical guidelines.
 
 Patient Summary:
 ${summary}
@@ -53,22 +51,22 @@ Available NCCN Guidelines:
 ${guidelineNames.join(", ")}
 ${aliasHints ? `\nCommon legacy names and abbreviations:\n${aliasHints}` : ""}
 
-Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, ordered by relevance (most relevant first). The output MUST be valid JSON (no markdown, prose, comments, or trailing text) and must contain **exactly ${boundedLimit} objects** even if confidence is low. Format:
+Return ONLY a JSON array with up to ${boundedLimit} relevant guidelines, ordered by relevance (most relevant first). Include only guidelines with confidence >= 0.50. If no guideline meets that threshold, return an empty array. The output MUST be valid JSON (no markdown, prose, comments, or trailing text). Format:
 [
   {
     "guidelineId": "exact guideline name from the list above",
     "rationale": "brief 1-2 sentence explanation that cites patient facts supporting this match",
-    "confidence": number between 0 and 1 (0.0 = not relevant, 1.0 = highly relevant; use up to 2 decimal places)
+    "confidence": number between 0.5 and 1 (0.5 = sufficiently supported, 1.0 = highly relevant; use up to 2 decimal places)
   }
 ]
 
 Output requirements:
-1. Response must be a JSON array with EXACTLY ${boundedLimit} objects. If fewer than ${boundedLimit} strong matches exist, fill the remaining slots with the best available guideline names and set confidence to <= 0.25 while explaining the uncertainty in the rationale.
-2. Each \`guidelineId\` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
-3. Do not repeat the same \`guidelineId\`. Deduplicate before responding.
-4. The \`rationale\` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
-5. \`confidence\` must be a number (not a string) between 0 and 1, rounded to at most two decimal places, and monotonically non-increasing through the list.
-6. Do not include any additional keys beyond \`guidelineId\`, \`rationale\`, and \`confidence\`.
+1. Response must contain zero to ${boundedLimit} objects. Never add a low-confidence guideline merely to fill the list.
+2. Each `guidelineId` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
+3. Do not repeat the same `guidelineId`. Deduplicate before responding.
+4. The `rationale` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
+5. `confidence` must be a number (not a string) between 0.50 and 1, rounded to at most two decimal places, and monotonically non-increasing through the list.
+6. Do not include any additional keys beyond `guidelineId`, `rationale`, and `confidence`.
 7. Do NOT use tables in the rationale field.
 
 Important:
@@ -100,39 +98,20 @@ Important:
     );
 
     if (validated.length === 0) {
-      logger.warn("Guideline recommendation LLM returned empty set", {
+      logger.warn("Guideline recommendation LLM returned no releasable match", {
         reason: parsed ? "no_valid_recommendations" : "no_parsed_results",
         summaryLength: summary.length,
-        rawResponse: raw ?? null,
       });
     }
 
-    const fallback = buildGuidelineRecommendationFallback(
-      summary,
-      guidelineNames,
-      boundedLimit,
-      new Set(validated.map((recommendation) => recommendation.guidelineId)),
-    );
-
-    if (validated.length < boundedLimit) {
-      logger.warn("Guideline recommendation fallback used", {
-        modelCount: validated.length,
-        fallbackCount: Math.max(0, boundedLimit - validated.length),
-      });
-    }
-
-    return mergeGuidelineRecommendations(validated, fallback, boundedLimit);
+    return validated;
   } catch (error) {
-    // Log error and return fallback
     logger.error("Error generating guideline recommendations", {
       summaryLength: summary.length,
       error: error instanceof Error ? error.message : String(error),
     });
 
-    return buildGuidelineRecommendationFallback(
-      summary,
-      guidelineNames,
-      boundedLimit,
-    );
+    // Fail closed: a model or parser failure must not fabricate a selection.
+    return [];
   }
 }
