@@ -144,21 +144,6 @@ export function DocumentsClient({
     await refetchDocuments();
   }, [refetchDocuments]);
 
-  if (documentsError) {
-    return (
-      <div className="py-12 text-center">
-        <p className="mb-4 text-destructive">{listStrings.error.title}</p>{" "}
-        <Button onClick={() => refetchDocuments()} variant="outline">
-          {listStrings.error.retryLabel}
-        </Button>
-      </div>
-    );
-  }
-
-  if (documentsLoading && isStatusSummaryLoading) {
-    return <DocumentsSkeleton />;
-  }
-
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="space-y-6">
@@ -172,25 +157,38 @@ export function DocumentsClient({
             recoveredReportEndpoint="/api/documents/recovered-reports"
           />
         ) : null}
-        {/* Status Filters */}
-        <DocumentStatusFilters
-          currentStatus={status || "all"}
-          statusSummary={statusSummary}
-        />
+        {documentsError ? (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 py-12 text-center">
+            <p className="mb-4 text-destructive">{listStrings.error.title}</p>
+            <Button onClick={() => refetchDocuments()} variant="outline">
+              {listStrings.error.retryLabel}
+            </Button>
+          </div>
+        ) : documentsLoading && isStatusSummaryLoading ? (
+          <DocumentsSkeleton />
+        ) : (
+          <>
+            {/* Status Filters */}
+            <DocumentStatusFilters
+              currentStatus={status || "all"}
+              statusSummary={statusSummary}
+            />
 
-        {/* Documents Table */}
-        <DocumentsTable
-          documents={documents}
-          onDocumentsChanged={handleDocumentsChanged}
-          documentsBasePath={documentsBasePath}
-          canViewDetails={canViewDetails}
-          canDelete={canDeleteDocuments}
-          canEditMetadata={canEditMetadata}
-          isLoading={documentsLoading}
-          hasMore={hasMore}
-          onLoadMore={loadMore}
-          isLoadingMore={isLoadingMore}
-        />
+            {/* Documents Table */}
+            <DocumentsTable
+              documents={documents}
+              onDocumentsChanged={handleDocumentsChanged}
+              documentsBasePath={documentsBasePath}
+              canViewDetails={canViewDetails}
+              canDelete={canDeleteDocuments}
+              canEditMetadata={canEditMetadata}
+              isLoading={documentsLoading}
+              hasMore={hasMore}
+              onLoadMore={loadMore}
+              isLoadingMore={isLoadingMore}
+            />
+          </>
+        )}
       </div>
     </PullToRefresh>
   );
@@ -525,14 +523,19 @@ function DocumentsTable({
           />
         )}
         {doc.insight?.summary && (
-          <div className="mt-3 border-t pt-3">
-            <p className="mb-1 text-muted-foreground text-xs">
-              {listStrings.table.aiInsight}
-            </p>
-            <p className="line-clamp-3 whitespace-pre-line break-words text-foreground text-sm">
+          <details className="group mt-3 border-t pt-3">
+            <summary className="cursor-pointer list-none rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="mb-1 block text-muted-foreground text-xs">
+                {listStrings.table.aiInsight}
+              </span>
+              <span className="line-clamp-3 whitespace-pre-line break-words text-foreground text-sm group-open:hidden">
+                {doc.insight.summary}
+              </span>
+            </summary>
+            <p className="mt-2 whitespace-pre-line break-words text-foreground text-sm">
               {doc.insight.summary}
             </p>
-          </div>
+          </details>
         )}
         <div className="mt-3 flex gap-2">
           {canViewDetails ? (
@@ -562,7 +565,7 @@ function DocumentsTable({
   return (
     <div className="space-y-4">
       {/* Mobile: Card layout */}
-      <div className="sm:hidden">
+      <div className="lg:hidden">
         {isLoading ? (
           <div className="flex h-96 items-center justify-center">
             <div className="h-8 w-8 animate-spin rounded-full border-primary border-b-2 motion-reduce:animate-none" />
@@ -572,7 +575,7 @@ function DocumentsTable({
             {emptyState}
           </div>
         ) : (
-          <div className="max-h-[min(70svh,38rem)] space-y-3 overflow-y-auto p-4">
+          <div className="space-y-3 py-2">
             {documents.map((doc) => (
               <div key={doc.id}>{renderMobileCard(doc)}</div>
             ))}
@@ -587,15 +590,18 @@ function DocumentsTable({
       </div>
 
       {/* Desktop: Virtual table layout */}
-      <div className="hidden sm:block">
-        <VirtualTable
-          data={documents}
-          columns={columns}
-          itemHeight={80}
-          height="min(70svh, 38rem)"
-          emptyState={emptyState}
-          loading={isLoading}
-        />
+      <div className="hidden min-w-0 overflow-x-auto lg:block">
+        <div className="min-w-[780px]">
+          <VirtualTable
+            data={documents}
+            columns={columns}
+            itemHeight={96}
+            height="min(70svh, 38rem)"
+            emptyState={emptyState}
+            loading={isLoading}
+            ariaLabel={listStrings.table.document}
+          />
+        </div>
         <p className="mt-4 text-center text-muted-foreground text-xs">
           {listStrings.table.mobileShowingTemplate.replace(
             "{count}",
