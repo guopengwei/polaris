@@ -29,7 +29,7 @@ import { createTestContext } from "./utils/test-env";
 const mockRequireUser = vi.fn();
 const mockResolveRequestLanguage = vi.fn();
 const mockResolveEffectiveAiLanguageResolution = vi.fn();
-const mockStreamText = vi.fn();
+const mockGenerateText = vi.fn();
 const mockCreateGoogleGenerativeAI = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -57,7 +57,7 @@ vi.mock("@ai-sdk/google", () => ({
 
 vi.mock("ai", () => ({
   convertToModelMessages: (messages: unknown) => messages,
-  streamText: mockStreamText,
+  generateText: mockGenerateText,
 }));
 
 describe("chat API model context", () => {
@@ -109,12 +109,18 @@ describe("chat API model context", () => {
       provider: "google",
       model,
     }));
-    mockStreamText.mockReturnValue({
-      toTextStreamResponse: () => new Response("ok"),
+    mockGenerateText.mockResolvedValue({
+      text: "Discuss the available information with your licensed care team.",
+      usage: {
+        promptTokens: 20,
+        completionTokens: 10,
+        totalTokens: 30,
+      },
+      finishReason: "stop",
     });
   });
 
-  it("adds available clinical intelligence artifacts to the LLM system prompt", async () => {
+  it("uses the current verified snapshot and excludes stale prior AI reports", async () => {
     const { db } = context;
     const now = new Date("2026-05-30T12:00:00.000Z");
     const patientId = randomUUID();
@@ -307,23 +313,19 @@ describe("chat API model context", () => {
       context: { cloudflare: { env: context.env } },
     } as never);
 
-    const systemPrompt = mockStreamText.mock.calls[0]?.[0]?.system;
+    const systemPrompt = mockGenerateText.mock.calls[0]?.[0]?.system;
 
     expect(systemPrompt).toContain("Current Patient Context");
-    expect(systemPrompt).toContain("Additional Clinical Intelligence");
-    expect(systemPrompt).toContain("Guideline Analysis");
-    expect(systemPrompt).toContain("Guideline analysis says EGFR therapy");
-    expect(systemPrompt).toContain("Second Opinion");
-    expect(systemPrompt).toContain(
+    expect(systemPrompt).toContain("Stage IV lung adenocarcinoma");
+    expect(systemPrompt).not.toContain("Additional Clinical Intelligence");
+    expect(systemPrompt).not.toContain("Guideline analysis says EGFR therapy");
+    expect(systemPrompt).not.toContain(
       "Second opinion recommends a toxicity review",
     );
     expect(systemPrompt).not.toContain("Internal clinician-only phrasing");
-    expect(systemPrompt).toContain("Trial Search Results");
-    expect(systemPrompt).toContain("NCT00000001");
-    expect(systemPrompt).toContain("Molecular Results");
-    expect(systemPrompt).toContain("EGFR exon 19 deletion");
-    expect(systemPrompt).toContain("Research Results");
-    expect(systemPrompt).toContain("MARIPOSA");
+    expect(systemPrompt).not.toContain("NCT00000001");
+    expect(systemPrompt).not.toContain("MARIPOSA");
+    expect(systemPrompt).not.toContain("Context Patient");
   });
 
   it("bypasses the model and persists a fixed escalation for acute risk", async () => {
@@ -385,7 +387,7 @@ describe("chat API model context", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("x-polaris-safety-status")).toBe("escalated");
     expect(await response.text()).toContain("Call your local emergency number");
-    expect(mockStreamText).not.toHaveBeenCalled();
+    expect(mockGenerateText).not.toHaveBeenCalled();
 
     const storedMessages = await db.query.assistantMessages.findMany({
       where: (message, { eq }) => eq(message.sessionId, sessionId),
