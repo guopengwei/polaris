@@ -184,7 +184,7 @@ export function PatientSidebar({
   hideCaregivers = false,
   hideExplore = false,
   showExploreToolLinks = false,
-  tasksSegment = "todos",
+  tasksSegment = "tasks",
   backTo,
   ...props
 }: SidebarProps & {
