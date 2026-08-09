@@ -779,5 +779,4 @@ describe("chat API model context", () => {
       consoleError.mockRestore();
     }
   });
-
 });
