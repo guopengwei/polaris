@@ -6,10 +6,7 @@ import { ConversationLayout } from "~/components/messaging/redesign/conversation
 describe("ConversationLayout", () => {
   it("uses the dynamic viewport and does not nest a main landmark", () => {
     const { container } = render(
-      <ConversationLayout
-        sidebar={<div>Threads</div>}
-        isSidebarOpen={true}
-      >
+      <ConversationLayout sidebar={<div>Threads</div>} isSidebarOpen={true}>
         <div>Conversation</div>
       </ConversationLayout>,
     );

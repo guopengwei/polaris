@@ -4,9 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 const OriginalResizeObserver = globalThis.ResizeObserver;
 
 class MockResizeObserver {
-  constructor(
-    private readonly callback: ResizeObserverCallback,
-  ) {}
+  constructor(private readonly callback: ResizeObserverCallback) {}
 
   observe(target: Element) {
     this.callback(

@@ -42,7 +42,9 @@ describe("platform deployment safeguards", () => {
     expect(() => parseArgs(["--", "--env", "staging"])).toThrow(
       /arguments after --/i,
     );
-    expect(() => resolveDeploymentEnvironment("")).toThrow(/must not be empty/i);
+    expect(() => resolveDeploymentEnvironment("")).toThrow(
+      /must not be empty/i,
+    );
     expect(resolveDeploymentEnvironment("production")).toBeUndefined();
     expect(resolveDeploymentEnvironment("staging")).toBe("staging");
   });

@@ -53,9 +53,7 @@
         },
         "emailSenders": {
           "EMAIL": {
-            "allowed_sender_addresses": [
-              "<staging-email-sender-address>"
-            ]
+            "allowed_sender_addresses": ["<staging-email-sender-address>"]
           }
         }
       },

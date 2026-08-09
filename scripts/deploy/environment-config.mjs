@@ -425,12 +425,9 @@ export function buildEnvironmentConfig(
         productionValues,
       );
 
-  const sourceD1 =
-    environmentConfig.d1_databases ?? baseConfig.d1_databases;
-  const sourceKv =
-    environmentConfig.kv_namespaces ?? baseConfig.kv_namespaces;
-  const sourceR2 =
-    environmentConfig.r2_buckets ?? baseConfig.r2_buckets;
+  const sourceD1 = environmentConfig.d1_databases ?? baseConfig.d1_databases;
+  const sourceKv = environmentConfig.kv_namespaces ?? baseConfig.kv_namespaces;
+  const sourceR2 = environmentConfig.r2_buckets ?? baseConfig.r2_buckets;
   const sourceAnalytics =
     environmentConfig.analytics_engine_datasets ??
     baseConfig.analytics_engine_datasets;
@@ -466,20 +463,12 @@ export function buildEnvironmentConfig(
       : {}),
     ...(sourceServices
       ? {
-          services: remapServices(
-            sourceServices,
-            resources,
-            productionValues,
-          ),
+          services: remapServices(sourceServices, resources, productionValues),
         }
       : {}),
     ...(sourceEmail
       ? {
-          send_email: remapSendEmail(
-            sourceEmail,
-            resources,
-            productionValues,
-          ),
+          send_email: remapSendEmail(sourceEmail, resources, productionValues),
         }
       : {}),
   };

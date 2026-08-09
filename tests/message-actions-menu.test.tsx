@@ -124,8 +124,15 @@ describe("MessageActionsMenu", () => {
 
   it("waits for server confirmation before reporting deletion success", async () => {
     const view = renderMenu();
-    fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
-    fireEvent.click(screen.getAllByRole("button", { name: "Delete" }).at(-1)!);
+    const deleteAction = screen.getAllByRole("button", { name: "Delete" })[0];
+    if (!deleteAction) throw new Error("Delete action was not rendered");
+    fireEvent.click(deleteAction);
+
+    const confirmDelete = screen
+      .getAllByRole("button", { name: "Delete" })
+      .at(-1);
+    if (!confirmDelete) throw new Error("Delete confirmation was not rendered");
+    fireEvent.click(confirmDelete);
 
     expect(mockFetcher.submit).toHaveBeenCalledWith(
       { action: "delete", messageId: "message-1" },

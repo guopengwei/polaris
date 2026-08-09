@@ -1,5 +1,5 @@
-import { findPinningFailures } from "../scripts/security/check-workflow-actions.mjs";
 import { describe, expect, it } from "vitest";
+import { findPinningFailures } from "../scripts/security/check-workflow-actions.mjs";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 const DIGEST = "a".repeat(64);
@@ -58,7 +58,8 @@ describe("workflow action pinning", () => {
     const failures = findPinningFailures([
       {
         path: ".github/actions/example/action.yml",
-        content: "runs:\n  using: composite\n  steps:\n    - uses: owner/repo@v1",
+        content:
+          "runs:\n  using: composite\n  steps:\n    - uses: owner/repo@v1",
       },
     ]);
     expect(failures).toHaveLength(1);

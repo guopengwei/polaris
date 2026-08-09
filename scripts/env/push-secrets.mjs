@@ -118,7 +118,9 @@ async function loadManifest() {
 }
 
 async function loadDevVars(varsFile) {
-  const varsPath = isAbsolute(varsFile) ? varsFile : join(projectRoot, varsFile);
+  const varsPath = isAbsolute(varsFile)
+    ? varsFile
+    : join(projectRoot, varsFile);
   if (!existsSync(varsPath)) {
     throw new Error(
       `${varsFile} not found. Copy .dev.vars.example to that target-specific path and fill secret values first.`,
