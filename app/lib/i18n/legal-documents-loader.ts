@@ -29,13 +29,24 @@ const legalDocumentLoaders: Record<
   my: () => import("./legal-documents/my"),
 };
 
+const REVIEWED_LEGAL_DOCUMENT_LANGUAGES = new Set<LanguageCode>(["en"]);
+
+/**
+ * Legal translations can lag substantive policy corrections. Until a locale
+ * has completed legal review, serve the reviewed English policy rather than a
+ * translated document that may make stronger or obsolete compliance claims.
+ */
 export async function loadLegalDocuments(
   language: LanguageCode,
 ): Promise<LegalDocumentsContent> {
+  const reviewedLanguage = REVIEWED_LEGAL_DOCUMENT_LANGUAGES.has(language)
+    ? language
+    : "en";
+
   try {
-    return (await legalDocumentLoaders[language]()).legalDocuments;
+    return (await legalDocumentLoaders[reviewedLanguage]()).legalDocuments;
   } catch (error) {
-    if (language === "en") {
+    if (reviewedLanguage === "en") {
       throw error;
     }
 
