@@ -13,7 +13,10 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type { WorkerLogger } from "@workers/shared/logger";
-import { createMetricsDispatcher } from "@workers/shared/metrics";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createErrorMiddleware,
@@ -121,6 +124,9 @@ function getCachedLlm(env: Env): Promise<EncryptedLlmCache> {
 async function createGeminiAdapter(
   env: AiWorkerEnv,
   logger: WorkerLogger,
+  metrics: MetricsDispatcher,
+  requestId: string,
+  traceId: string,
 ): Promise<GeminiAdapter> {
   const cache = await getCachedLlm(env);
   const breaker = getCircuitBreaker(env);
@@ -129,6 +135,9 @@ async function createGeminiAdapter(
     cache,
     breaker,
     logger,
+    metrics,
+    requestId,
+    traceId,
   });
 }
 
@@ -451,6 +460,8 @@ async function processAiMessage(
   env: AiWorkerEnv,
   message: AiQueueMessage,
   logger: WorkerLogger,
+  metrics: MetricsDispatcher,
+  requestId: string,
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
@@ -486,7 +497,13 @@ async function processAiMessage(
   });
 
   try {
-    const adapter = await createGeminiAdapter(env, logger);
+    const adapter = await createGeminiAdapter(
+      env,
+      logger,
+      metrics,
+      requestId,
+      message.traceId,
+    );
     const language = normalizeQueueLanguage(message.language);
     let outputCached: boolean | null = null;
     let outputModel: string | null = null;
@@ -854,7 +871,13 @@ async function handleQueue(
     });
 
     try {
-      await processAiMessage(env, payload, jobLogger);
+      await processAiMessage(
+        env,
+        payload,
+        jobLogger,
+        metrics,
+        context.requestId,
+      );
 
       if (canonicalGuard) {
         const completed = await completeLlmJob(
