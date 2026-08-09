@@ -61,12 +61,6 @@ export function BottomNavigation({
  match: supportRoutes.tasks(),
  },
  {
- id: "documents",
- icon: FileTextIcon,
- href: "/dashboard/documents",
- match: "/dashboard/documents",
- },
- {
  id: "more",
  icon: MoreHorizontalIcon,
  onClick: () => setOpenMobile(true),
