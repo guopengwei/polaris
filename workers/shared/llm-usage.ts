@@ -43,6 +43,7 @@ export function extractLlmTokenUsage(response: unknown): LlmTokenUsage {
     const requestTokens = finiteTokenCount(usage, [
       "promptTokenCount",
       "prompt_tokens",
+      "promptTokens",
       "inputTokens",
       "input_tokens",
       "requestTokens",
@@ -50,6 +51,7 @@ export function extractLlmTokenUsage(response: unknown): LlmTokenUsage {
     const responseTokens = finiteTokenCount(usage, [
       "candidatesTokenCount",
       "completion_tokens",
+      "completionTokens",
       "outputTokens",
       "output_tokens",
       "responseTokens",
