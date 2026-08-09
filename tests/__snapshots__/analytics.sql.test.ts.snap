@@ -3,7 +3,7 @@
 exports[`analytics monitor SQL contracts > keeps cost monitor SQL stable 1`] = `
 {
   "d1": "SELECT SUM(_sample_interval * if(double1 > 0, double1, 1.0)) AS query_count FROM polaris_metrics WHERE ( endsWith(index1, ':db_query') OR endsWith(index1, ':db.query') ) AND timestamp >= NOW() - INTERVAL '24' HOUR;",
-  "gemini": "SELECT SUM(_sample_interval * double1) AS request_tokens, SUM(_sample_interval * double2) AS response_tokens, SUM(_sample_interval) AS call_count FROM polaris_metrics WHERE ( endsWith(index1, ':gemini_call') OR endsWith(index1, ':gemini.call') ) AND timestamp >= NOW() - INTERVAL '24' HOUR;",
+  "gemini": "SELECT SUM(_sample_interval * double1) AS request_tokens, SUM(_sample_interval * double2) AS response_tokens, SUM(_sample_interval) AS call_count FROM polaris_metrics WHERE ( endsWith(index1, ':llm.usage') OR endsWith(index1, ':gemini_call') OR endsWith(index1, ':gemini.call') ) AND timestamp >= NOW() - INTERVAL '24' HOUR;",
   "r2": "SELECT SUM(_sample_interval * if(double1 > 0, double1, 1.0)) AS operation_count FROM polaris_metrics WHERE ( endsWith(index1, ':r2_operation') OR endsWith(index1, ':r2.operation') ) AND timestamp >= NOW() - INTERVAL '24' HOUR;",
   "workers": "SELECT SUM(_sample_interval) AS request_count, SUM(_sample_interval * double1) AS total_duration_ms FROM polaris_metrics WHERE ( endsWith(index1, ':http.request') OR endsWith(index1, ':http_request') ) AND timestamp >= NOW() - INTERVAL '24' HOUR;",
 }

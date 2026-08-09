@@ -49,13 +49,13 @@ describe("deep search citations", () => {
         roundNumber: 1,
         intent: "broad",
         title: "Source A",
-        url: "https://provider.example/a",
+        url: "https://pubmed.ncbi.nlm.nih.gov/11111111/",
       }),
       groundedRound({
         roundNumber: 2,
         intent: "deep_dive",
         title: "Source B",
-        url: "https://provider.example/b",
+        url: "https://pubmed.ncbi.nlm.nih.gov/22222222/",
       }),
     ]);
 
@@ -73,13 +73,13 @@ describe("deep search citations", () => {
         roundNumber: 1,
         intent: "broad",
         title: "Same Source",
-        url: "https://provider.example/same",
+        url: "https://pubmed.ncbi.nlm.nih.gov/33333333/",
       }),
       groundedRound({
         roundNumber: 2,
         intent: "deep_dive",
         title: "Same Source (duplicate title)",
-        url: "https://provider.example/same",
+        url: "https://pubmed.ncbi.nlm.nih.gov/33333333/",
       }),
     ]);
 

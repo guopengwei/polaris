@@ -190,7 +190,9 @@ describe("shared llm job sweeper", () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
     const oldTime = new Date(now - 60 * 60_000);
-    const activeLeaseExpiresAt = new Date(now + 5 * 60_000);
+    const activeLeaseExpiresAt = new Date(
+      Math.floor((now + 5 * 60_000) / 1000) * 1000,
+    );
 
     await seedPatient(patientId);
     await insertJob({
