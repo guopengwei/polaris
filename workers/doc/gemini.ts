@@ -1,6 +1,11 @@
 import { Buffer } from "node:buffer";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { GenaiProviderMode } from "@workers/lib/genai/config";
+import {
+  instrumentGoogleGenAi,
+  recordLlmUsage,
+} from "@workers/shared/llm-usage";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import OpenAI from "openai";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type {
@@ -93,6 +98,7 @@ type GenerateOptions = {
   ingestStrategy: GeminiIngestStrategy;
   language?: string;
   logger: GeminiLogger;
+  metrics?: MetricsDispatcher;
   google?: {
     apiKey: string;
     client?: GoogleGenAI;
@@ -302,7 +308,14 @@ async function generateWithGoogle(
   config: NonNullable<GenerateOptions["google"]>,
   options: GenerateOptions,
 ): Promise<GeminiMarkdownResult> {
-  const client = config.client ?? new GoogleGenAI({ apiKey: config.apiKey });
+  const baseClient =
+    config.client ?? new GoogleGenAI({ apiKey: config.apiKey });
+  const client = options.metrics
+    ? instrumentGoogleGenAi(baseClient, {
+        metrics: options.metrics,
+        feature: "document.primary-extraction",
+      })
+    : baseClient;
   const requestStartedAt = Date.now();
   let uploadedFileName: string | null = null;
 
@@ -438,7 +451,11 @@ async function generatePdfMarkdownWithOpenAi(
           { signal, timeout: OPENAI_COMPLETION_TIMEOUT_MS },
         ),
       options.logger,
-      { context: "openai_pdf_extraction", model: modelOverride },
+      {
+        context: "openai_pdf_extraction",
+        model: modelOverride,
+        metrics: options.metrics,
+      },
     );
 
     const markdown = extractChatCompletionText(response);
@@ -512,7 +529,11 @@ async function generateImageMarkdownWithOpenAi(
         { signal, timeout: OPENAI_COMPLETION_TIMEOUT_MS },
       ),
     options.logger,
-    { context: "openai_image_extraction", model: modelOverride },
+    {
+      context: "openai_image_extraction",
+      model: modelOverride,
+      metrics: options.metrics,
+    },
   );
 
   const markdown = extractChatCompletionText(response);
@@ -1024,7 +1045,11 @@ function isAbortError(error: unknown): boolean {
 async function callOpenAiWithRetry<T>(
   operation: (signal: AbortSignal) => Promise<T>,
   logger: GeminiLogger,
-  meta: { context: string; model: string },
+  meta: {
+    context: string;
+    model: string;
+    metrics?: MetricsDispatcher;
+  },
 ): Promise<T> {
   let lastError: unknown;
 
@@ -1036,12 +1061,32 @@ async function callOpenAiWithRetry<T>(
     const { controller, cancel } = createAbortController(
       OPENAI_COMPLETION_TIMEOUT_MS,
     );
+    const startedAt = Date.now();
     try {
       const result = await operation(controller.signal);
       cancel();
+      if (meta.metrics) {
+        recordLlmUsage(meta.metrics, {
+          provider: "openai",
+          feature: "document.primary-extraction",
+          model: meta.model,
+          status: "succeeded",
+          response: result,
+          durationMs: Date.now() - startedAt,
+        });
+      }
       return result;
     } catch (error) {
       cancel();
+      if (meta.metrics) {
+        recordLlmUsage(meta.metrics, {
+          provider: "openai",
+          feature: "document.primary-extraction",
+          model: meta.model,
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+        });
+      }
       lastError = error;
       const retryable =
         isAbortError(error) ||

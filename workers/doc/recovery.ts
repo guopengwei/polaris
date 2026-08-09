@@ -231,6 +231,7 @@ export async function processDocumentRecoveryMessage(
       pages,
       title: document.title ?? null,
       language,
+      metrics,
     });
 
     const ingestion = await buildRecoveryIngestion(
@@ -254,6 +255,7 @@ export async function processDocumentRecoveryMessage(
         documentTitle: document.title ?? null,
         uploadDate: document.uploadedAt,
       }),
+      metrics,
     });
 
     await upsertRecoveredInsight(env, message, ingestion, structured);

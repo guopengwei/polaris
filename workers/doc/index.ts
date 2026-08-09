@@ -474,6 +474,7 @@ async function extractStructuredInsightsWithRetry(
     language?: string;
     fallbackDate?: DateFallback | string | Date | number | null;
     existingContext?: PatientExtractionContext | null;
+    metrics: MetricsDispatcher;
   },
   logger: QueueLogger,
   retryOptions: { attempts: number; baseDelay: number; maxDelay: number },
@@ -521,6 +522,7 @@ async function ingestDocumentContent(
   message: DocumentQueueMessage,
   documentTitle: string | null,
   logger: QueueLogger,
+  metrics: MetricsDispatcher,
 ): Promise<DocumentIngestionResult> {
   const language = normalizeQueueLanguage(message.language);
   if (!isPhiAiProcessingApproved(env)) {
@@ -585,6 +587,7 @@ async function ingestDocumentContent(
       ingestStrategy: strategy,
       language,
       logger,
+      metrics,
       providerMode: genaiConfig.mode,
       google: genaiConfig.googleApiKey
         ? { apiKey: genaiConfig.googleApiKey }
@@ -1418,6 +1421,7 @@ async function processDocumentMessage(
       message,
       document.title ?? null,
       jobLogger,
+      metrics,
     );
     jobLogger.info("Document payload ingested", {
       chunkCount: ingestion.chunkManifest.length,
@@ -1513,6 +1517,7 @@ async function processDocumentMessage(
                 language: jobLanguage,
                 fallbackDate,
                 existingContext,
+                metrics,
               },
               jobLogger,
               {

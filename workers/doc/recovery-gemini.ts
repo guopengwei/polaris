@@ -1,4 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { buildLanguageInstruction } from "~/lib/i18n/language-names";
 
 const MODEL_NAME = "gemini-3.6-flash";
@@ -24,13 +26,23 @@ export async function recoverMultipageReportMarkdown({
   pages,
   title,
   language,
+  client: injectedClient,
+  metrics,
 }: {
   apiKey: string;
   pages: RecoveryPageInput[];
   title: string | null;
   language?: string;
+  client?: GoogleGenAI;
+  metrics?: MetricsDispatcher;
 }): Promise<MultipageRecoveryResult> {
-  const client = new GoogleGenAI({ apiKey });
+  const baseClient = injectedClient ?? new GoogleGenAI({ apiKey });
+  const client = metrics
+    ? instrumentGoogleGenAi(baseClient, {
+        metrics,
+        feature: "document.multipage-recovery",
+      })
+    : baseClient;
   const startedAt = Date.now();
   const response = await client.models.generateContent({
     model: MODEL_NAME,
