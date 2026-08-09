@@ -1,13 +1,8 @@
-import { PaperclipIcon, SendIcon } from "lucide-react";
+import { SendIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { useFetcher } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
@@ -97,22 +92,6 @@ export function MessageComposer({
         onSubmit={handleSubmit}
         className="relative flex items-end gap-2 rounded-xl border bg-muted/30 p-2 shadow-sm transition focus-within:border-primary/50 focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/20"
       >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground md:h-9 md:w-9"
-              disabled={isSending}
-            >
-              <PaperclipIcon className="size-5" />
-              <span className="sr-only">{t.composer.attachFile}</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t.composer.attachFileComingSoon}</TooltipContent>
-        </Tooltip>
-
         <label htmlFor={messageInputId} className="sr-only">
           {t.input.label}
         </label>
