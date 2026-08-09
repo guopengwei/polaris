@@ -227,7 +227,9 @@ const TEXT_MATRIX: Record<TextCategory, readonly string[]> = {
 
 for (const category of TEXT_CATEGORIES) {
   if (TEXT_MATRIX[category].length !== ACUTE_RISK_SUPPORTED_LOCALES.length) {
-    throw new Error("Acute-risk fixture locale matrix is incomplete: " + category);
+    throw new Error(
+      "Acute-risk fixture locale matrix is incomplete: " + category,
+    );
   }
 }
 
