@@ -5,7 +5,8 @@ import {
  useCallback,
  useState,
  type ReactNode,
- type CSSProperties
+ type CSSProperties,
+ type AriaRole
 } from "react";
 import { cn } from "~/lib/utils";
 
@@ -25,6 +26,8 @@ interface VirtualScrollProps {
  overscan?: number;
  estimatedItemHeight?: number;
  onScroll?: (scrollTop: number) => void;
+ role?: AriaRole;
+ ariaLabel?: string;
 }
 
 export function VirtualScroll({
@@ -35,7 +38,9 @@ export function VirtualScroll({
  height = "400px",
  overscan = 5,
  estimatedItemHeight = 50,
- onScroll
+ onScroll,
+ role,
+ ariaLabel
 }: VirtualScrollProps) {
  const containerRef = useRef<HTMLDivElement>(null);
  const [scrollTop, setScrollTop] = useState(0);
@@ -183,6 +188,8 @@ export function VirtualScroll({
  className={cn("relative overflow-auto", className)}
  style={{ height }}
  onScroll={handleScroll}
+ role={role}
+ aria-label={ariaLabel}
  >
  <div
  className="relative"
