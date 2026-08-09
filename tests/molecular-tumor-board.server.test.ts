@@ -555,12 +555,105 @@ describe("molecular tumor board service", () => {
         pathologyText:
           "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
         genomicsText:
+          "Tumor type: Lung adenocarcinoma.\nSpecimen: Breast biopsy ABC-123.",
+      }),
+    ).toMatchObject({ status: "conflict", code: "specimen_site_conflict" });
+
+    expect(
+      assessTumorBoardSourceCompatibility({
+        pathologyText:
+          "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
+        genomicsText:
           "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
       }),
     ).toMatchObject({
       status: "compatible",
       code: "compatible_shared_specimen",
     });
+  });
+
+  it("rejects an uncertain source pair before billing, persistence, or queueing", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    await context.db
+      .update(documentInsights)
+      .set({
+        extractedText:
+          "Pathology narrative without an attributable tumor or specimen label. ".repeat(
+            2,
+          ),
+      })
+      .where(
+        eq(documentInsights.documentId, sources.pathologyReport.documentId),
+      )
+      .run();
+
+    await expect(
+      startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      }),
+    ).rejects.toMatchObject({
+      code: "source_pair_uncertain",
+      status: 422,
+    });
+
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
+    expect(await context.db.select().from(aiTasks)).toEqual([]);
+    expect(await context.db.select().from(molecularTumorBoardReports)).toEqual(
+      [],
+    );
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+  });
+
+  it("rejects a selection that becomes stale before start without billing", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    const pathology = candidates.pathologyReports[0];
+    const genomics = candidates.genomicsReports[0];
+    expect(pathology).toBeTruthy();
+    expect(genomics).toBeTruthy();
+    if (!pathology || !genomics) {
+      throw new Error("Expected seeded source candidates");
+    }
+
+    const sources = await resolveTumorBoardSourcesForSelection(patientId, {
+      pathology,
+      genomics,
+    });
+    const newerAt = new Date(Date.now() + 1_000);
+    await context.db.insert(documentProcessingJobs).values({
+      id: randomUUID(),
+      documentId: seeded.pathologyReport.documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "processing",
+      queuedAt: newerAt,
+      updatedAt: newerAt,
+    });
+
+    await expect(
+      startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      }),
+    ).rejects.toMatchObject({
+      code: "source_selection_stale",
+      status: 409,
+    });
+
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
+    expect(await context.db.select().from(aiTasks)).toEqual([]);
+    expect(await context.db.select().from(molecularTumorBoardReports)).toEqual(
+      [],
+    );
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
   });
 
   it("does not fall back to an older verified insight when a newer job exists", async () => {
