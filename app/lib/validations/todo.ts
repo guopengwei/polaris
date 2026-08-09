@@ -199,12 +199,16 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
     .datetime({ offset: false, local: true })
     .optional();
   const dueDateNullableField = dueDateField.nullable();
-  const timezoneOffsetField = z.coerce
-    .number()
-    .int()
-    .min(-14 * 60)
-    .max(14 * 60)
-    .optional();
+  const timezoneOffsetField = z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.coerce
+      .number()
+      .int()
+      .min(-14 * 60)
+      .max(14 * 60)
+      .optional(),
+  );
   const timeZoneField = z.preprocess(
     (value) =>
       typeof value === "string" && value.trim() === "" ? undefined : value,
