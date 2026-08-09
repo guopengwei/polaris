@@ -529,12 +529,175 @@ export async function createAssistantMessage(
     .run();
 }
 
-export type AssistantUserTurnClaimResult = "created" | "reclaimed" | "exists";
+export const ASSISTANT_TURN_LEASE_MS = 2 * 60 * 1000;
+
+type AssistantTurnStatus =
+  | "processing"
+  | "retryable_failure"
+  | "completed";
+
+export type AssistantUserTurnClaimResult =
+  | {
+      status: "created" | "reclaimed";
+      attemptId: string;
+    }
+  | {
+      status: "exists";
+      reason: "processing" | "completed" | "conflict";
+    };
+
+export type AssistantTurnReplay = {
+  content: string;
+  safetyStatus: "output-validated" | "escalated";
+};
+
+export type AssistantTurnState = {
+  userContent: string;
+  turnStatus: AssistantTurnStatus | null;
+  reply: AssistantTurnReplay | null;
+};
+
+function parseAssistantMetadata(
+  value: string | null,
+): Record<string, unknown> | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    return parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function readAssistantTurnStatus(
+  metadata: Record<string, unknown> | null,
+): AssistantTurnStatus | null {
+  const status = metadata?.turnStatus;
+  return status === "processing" ||
+    status === "retryable_failure" ||
+    status === "completed"
+    ? status
+    : null;
+}
+
+function isExpiredAssistantTurnLease(
+  metadata: Record<string, unknown>,
+  createdAt: Date | string | number,
+  now: Date,
+) {
+  const leaseExpiresAt =
+    typeof metadata.leaseExpiresAt === "string"
+      ? Date.parse(metadata.leaseExpiresAt)
+      : Number.NaN;
+  if (Number.isFinite(leaseExpiresAt)) {
+    return leaseExpiresAt <= now.getTime();
+  }
+
+  const createdAtMs = new Date(createdAt).getTime();
+  return (
+    Number.isFinite(createdAtMs) &&
+    createdAtMs + ASSISTANT_TURN_LEASE_MS <= now.getTime()
+  );
+}
+
+async function touchClaimedAssistantSession(
+  sessionId: string,
+  patientId: string,
+  lastActiveAt: Date,
+) {
+  try {
+    await db
+      .update(assistantSessions)
+      .set({ lastActiveAt })
+      .where(
+        and(
+          eq(assistantSessions.id, sessionId),
+          eq(assistantSessions.patientId, patientId),
+          eq(assistantSessions.status, "active"),
+        ),
+      )
+      .run();
+  } catch {
+    // Session activity is secondary to the durable turn claim. A bounded lease
+    // keeps the claim recoverable if this best-effort touch cannot be written.
+  }
+}
+
+/**
+ * Loads one exact user turn and its deterministic, safety-released reply.
+ * Tenant and session predicates are repeated on both rows so a guessed id can
+ * never cross a patient boundary.
+ */
+export async function getAssistantTurnState(input: {
+  userMessageId: string;
+  assistantMessageId: string;
+  sessionId: string;
+  patientId: string;
+}): Promise<AssistantTurnState | null> {
+  const [userRows, assistantRows] = await Promise.all([
+    db
+      .select({
+        content: assistantMessages.content,
+        metadata: assistantMessages.metadata,
+      })
+      .from(assistantMessages)
+      .where(
+        and(
+          eq(assistantMessages.id, input.userMessageId),
+          eq(assistantMessages.sessionId, input.sessionId),
+          eq(assistantMessages.patientId, input.patientId),
+          eq(assistantMessages.role, "user"),
+        ),
+      )
+      .limit(1),
+    db
+      .select({
+        content: assistantMessages.content,
+        metadata: assistantMessages.metadata,
+      })
+      .from(assistantMessages)
+      .where(
+        and(
+          eq(assistantMessages.id, input.assistantMessageId),
+          eq(assistantMessages.sessionId, input.sessionId),
+          eq(assistantMessages.patientId, input.patientId),
+          eq(assistantMessages.role, "assistant"),
+        ),
+      )
+      .limit(1),
+  ]);
+  const [userMessage] = userRows;
+  if (!userMessage) return null;
+
+  const userMetadata = parseAssistantMetadata(userMessage.metadata);
+  const [assistantMessage] = assistantRows;
+  const replyMetadata = parseAssistantMetadata(assistantMessage?.metadata ?? null);
+  const safetyStatus = replyMetadata?.safetyStatus;
+  const hasReleasedLinkedReply =
+    assistantMessage &&
+    replyMetadata?.parentUserMessageId === input.userMessageId &&
+    (safetyStatus === "output-validated" || safetyStatus === "escalated");
+
+  return {
+    userContent: userMessage.content,
+    turnStatus: readAssistantTurnStatus(userMetadata),
+    reply: hasReleasedLinkedReply
+      ? {
+          content: assistantMessage.content,
+          safetyStatus,
+        }
+      : null,
+  };
+}
 
 /**
  * Atomically claims a client-addressable user turn. A unique stable message id
- * prevents concurrent/retried requests from generating twice. Only a turn
- * explicitly marked retryable may be reclaimed, and only with identical text.
+ * prevents concurrent/retried requests from generating twice. Explicitly
+ * failed turns and processing claims whose bounded lease expired may be
+ * reclaimed, and every attempt receives a fencing token.
  */
 export async function claimAssistantUserTurn(
   input: AssistantMessageInsertInput,
@@ -543,32 +706,47 @@ export async function claimAssistantUserTurn(
     throw new Error("ASSISTANT_USER_TURN_ROLE_REQUIRED");
   }
 
-  const createdAt = input.createdAt ?? new Date();
+  const claimedAt = input.createdAt ?? new Date();
+  const attemptId = crypto.randomUUID();
+  const leaseExpiresAt = new Date(
+    claimedAt.getTime() + ASSISTANT_TURN_LEASE_MS,
+  ).toISOString();
   const tokenCount =
     input.tokenCount ?? estimateTokenCount(input.content ?? "");
+  const baseMetadata = parseAssistantMetadata(input.metadata) ?? {};
+  const processingMetadata = JSON.stringify({
+    ...baseMetadata,
+    turnStatus: "processing",
+    retryAttempt: 0,
+    attemptId,
+    processingStartedAt: claimedAt.toISOString(),
+    leaseExpiresAt,
+    lastFailureCode: null,
+  });
   const inserted = await db
     .insert(assistantMessages)
-    .values({ ...input, tokenCount, createdAt })
+    .values({
+      ...input,
+      metadata: processingMetadata,
+      tokenCount,
+      createdAt: claimedAt,
+    })
     .onConflictDoNothing({ target: assistantMessages.id })
     .returning({ id: assistantMessages.id });
 
   if (inserted.length > 0) {
-    await db
-      .update(assistantSessions)
-      .set({ lastActiveAt: createdAt })
-      .where(
-        and(
-          eq(assistantSessions.id, input.sessionId),
-          eq(assistantSessions.patientId, input.patientId),
-        ),
-      )
-      .run();
-    return "created";
+    await touchClaimedAssistantSession(
+      input.sessionId,
+      input.patientId,
+      claimedAt,
+    );
+    return { status: "created", attemptId };
   }
 
   const [existing] = await db
     .select({
       content: assistantMessages.content,
+      createdAt: assistantMessages.createdAt,
       metadata: assistantMessages.metadata,
       role: assistantMessages.role,
     })
@@ -585,24 +763,26 @@ export async function claimAssistantUserTurn(
   if (
     !existing ||
     existing.role !== "user" ||
-    existing.content !== input.content ||
-    !existing.metadata
+    existing.content !== input.content
   ) {
-    return "exists";
+    return { status: "exists", reason: "conflict" };
   }
 
-  let metadata: Record<string, unknown>;
-  try {
-    const parsed = JSON.parse(existing.metadata) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return "exists";
-    }
-    metadata = parsed as Record<string, unknown>;
-  } catch {
-    return "exists";
+  const metadata = parseAssistantMetadata(existing.metadata);
+  if (!metadata) {
+    return { status: "exists", reason: "conflict" };
   }
-  if (metadata.turnStatus !== "retryable_failure") {
-    return "exists";
+
+  const turnStatus = readAssistantTurnStatus(metadata);
+  if (turnStatus === "completed") {
+    return { status: "exists", reason: "completed" };
+  }
+  const canReclaim =
+    turnStatus === "retryable_failure" ||
+    (turnStatus === "processing" &&
+      isExpiredAssistantTurnLease(metadata, existing.createdAt, claimedAt));
+  if (!canReclaim) {
+    return { status: "exists", reason: "processing" };
   }
 
   const retryAttempt =
@@ -614,6 +794,9 @@ export async function claimAssistantUserTurn(
     ...metadata,
     turnStatus: "processing",
     retryAttempt,
+    attemptId,
+    processingStartedAt: claimedAt.toISOString(),
+    leaseExpiresAt,
     lastFailureCode: null,
   });
   const reclaimed = await db
@@ -630,28 +813,30 @@ export async function claimAssistantUserTurn(
     )
     .returning({ id: assistantMessages.id });
 
-  if (reclaimed.length === 0) return "exists";
+  if (reclaimed.length === 0) {
+    return { status: "exists", reason: "processing" };
+  }
 
-  await db
-    .update(assistantSessions)
-    .set({ lastActiveAt: new Date() })
-    .where(
-      and(
-        eq(assistantSessions.id, input.sessionId),
-        eq(assistantSessions.patientId, input.patientId),
-      ),
-    )
-    .run();
-  return "reclaimed";
+  await touchClaimedAssistantSession(
+    input.sessionId,
+    input.patientId,
+    claimedAt,
+  );
+  return { status: "reclaimed", attemptId };
 }
 
+/**
+ * Completes or releases one attempt using its fencing token. Completed turns
+ * are terminal: a later catch path or stale attempt cannot downgrade them.
+ */
 export async function markAssistantUserTurnStatus(input: {
   id: string;
   sessionId: string;
   patientId: string;
+  attemptId: string;
   status: "completed" | "retryable_failure";
   failureCode?: string | null;
-}): Promise<void> {
+}): Promise<boolean> {
   const [message] = await db
     .select({ metadata: assistantMessages.metadata })
     .from(assistantMessages)
@@ -664,35 +849,41 @@ export async function markAssistantUserTurnStatus(input: {
       ),
     )
     .limit(1);
-  if (!message?.metadata) return;
+  const metadata = parseAssistantMetadata(message?.metadata ?? null);
+  if (!message?.metadata || !metadata) return false;
+  if (metadata.attemptId !== input.attemptId) return false;
 
-  let metadata: Record<string, unknown>;
-  try {
-    const parsed = JSON.parse(message.metadata) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
-    metadata = parsed as Record<string, unknown>;
-  } catch {
-    return;
+  const currentStatus = readAssistantTurnStatus(metadata);
+  if (currentStatus === "completed") {
+    return input.status === "completed";
   }
+  if (currentStatus !== "processing") return false;
 
-  await db
+  const transitionedAt = new Date().toISOString();
+  const nextMetadata = JSON.stringify({
+    ...metadata,
+    turnStatus: input.status,
+    leaseExpiresAt: null,
+    lastFailureCode: input.failureCode ?? null,
+    ...(input.status === "completed"
+      ? { completedAt: transitionedAt }
+      : { failedAt: transitionedAt }),
+  });
+  const updated = await db
     .update(assistantMessages)
-    .set({
-      metadata: JSON.stringify({
-        ...metadata,
-        turnStatus: input.status,
-        lastFailureCode: input.failureCode ?? null,
-      }),
-    })
+    .set({ metadata: nextMetadata })
     .where(
       and(
         eq(assistantMessages.id, input.id),
         eq(assistantMessages.sessionId, input.sessionId),
         eq(assistantMessages.patientId, input.patientId),
         eq(assistantMessages.role, "user"),
+        eq(assistantMessages.metadata, message.metadata),
       ),
     )
-    .run();
+    .returning({ id: assistantMessages.id });
+
+  return updated.length > 0;
 }
 
 export async function updateUsageCounters(
