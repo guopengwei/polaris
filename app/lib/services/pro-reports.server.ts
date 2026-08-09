@@ -1,14 +1,8 @@
-import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { createLlmJobQueueMessage } from "@workers/shared/queues";
+import { getR2Binding } from "@workers/shared/bindings";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineJobs, llmJobs } from "~/lib/database/schema";
-import {
-  PaymentRequiredError,
-  processJobPayment,
-  refundPaymentRecord,
-} from "./payment-gate.server";
+import { PaymentRequiredError } from "./payment-gate.server";
 
 type EnvWithProReportsQueue = Env & {
   PRO_REPORTS_QUEUE?: Queue;
@@ -61,18 +55,6 @@ type PatientEducationInput = {
   userId: string;
   userRole: string;
   language: string;
-};
-
-type ScheduleProReportInput = {
-  env: EnvWithProReportsQueue;
-  patientId: string;
-  userId: string;
-  userRole: string;
-  language: string;
-  jobType: ProReportJobType;
-  creditsRequired: number;
-  idempotencyKey: string;
-  payload: Record<string, unknown>;
 };
 
 export async function getLatestCompletedGuideline(
@@ -143,7 +125,7 @@ export async function getHisExportResult(
 export async function getPatientEducationResult(
   _resultRef: string | null | undefined,
   _env?: Env,
-): Promise<null> {
+): Promise<string | null> {
   // Legacy generated artifacts were not approved against their exact output by
   // a licensed clinician. Withhold them until the governed release workflow
   // stores and verifies an immutable reviewed-artifact hash.
@@ -204,173 +186,5 @@ async function getLatestProReportStatus(
   return job ?? null;
 }
 
-async function findExistingProReportJob(idempotencyKey: string) {
-  const [job] = await db
-    .select({
-      id: llmJobs.id,
-      status: llmJobs.status,
-      jobType: llmJobs.jobType,
-      phase: llmJobs.phase,
-      attempt: llmJobs.attempt,
-      traceId: llmJobs.traceId,
-      lastError: llmJobs.lastError,
-    })
-    .from(llmJobs)
-    .where(
-      and(
-        eq(llmJobs.worker, "pro-reports"),
-        eq(llmJobs.idempotencyKey, idempotencyKey),
-      ),
-    )
-    .limit(1);
-
-  return job ?? null;
-}
-
-async function scheduleProReportJob(
-  input: ScheduleProReportInput,
-): Promise<string> {
-  const queue = getQueueBinding(input.env, "proReports");
-  if (!queue) {
-    throw new Error("PRO_REPORTS_QUEUE binding is not configured");
-  }
-
-  const existingJob = await findExistingProReportJob(input.idempotencyKey);
-  if (existingJob && existingJob.status !== "failed") {
-    if (
-      existingJob.status === "queued" &&
-      existingJob.lastError === "PRO_REPORT_QUEUE_ENQUEUE_FAILED" &&
-      existingJob.traceId
-    ) {
-      await queue.send(
-        createLlmJobQueueMessage({
-          jobId: existingJob.id,
-          worker: "pro-reports",
-          jobType: existingJob.jobType,
-          phase: existingJob.phase,
-          attempt: existingJob.attempt,
-          traceId: existingJob.traceId,
-        }),
-      );
-
-      await db
-        .update(llmJobs)
-        .set({
-          lastError: null,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(llmJobs.id, existingJob.id),
-            eq(llmJobs.worker, "pro-reports"),
-            eq(llmJobs.status, "queued"),
-            eq(llmJobs.traceId, existingJob.traceId),
-          ),
-        )
-        .run();
-    }
-
-    return existingJob.id;
-  }
-
-  if (existingJob) {
-    const archived = await db
-      .update(llmJobs)
-      .set({
-        idempotencyKey: `${input.idempotencyKey}:failed:${existingJob.id}`,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(llmJobs.id, existingJob.id),
-          eq(llmJobs.worker, "pro-reports"),
-          eq(llmJobs.status, "failed"),
-          eq(llmJobs.idempotencyKey, input.idempotencyKey),
-        ),
-      )
-      .returning({ id: llmJobs.id });
-
-    if (archived.length === 0) {
-      throw new Error("PRO_REPORT_RETRY_CONFLICT");
-    }
-  }
-
-  const now = new Date();
-  const jobId = crypto.randomUUID();
-  const traceId = crypto.randomUUID();
-  let paymentRecordId: string | null = null;
-  let jobPersisted = false;
-
-  try {
-    const paymentResult = await processJobPayment(
-      input.userId,
-      input.userRole,
-      jobId,
-      input.jobType,
-      input.creditsRequired,
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
-      );
-    }
-
-    paymentRecordId = paymentResult.paymentRecordId;
-
-    await createLlmJob(db, {
-      id: jobId,
-      worker: "pro-reports",
-      jobType: input.jobType,
-      patientId: input.patientId,
-      requestedBy: input.userId,
-      phase: "default",
-      priority: "interactive",
-      maxAttempts: 5,
-      traceId,
-      idempotencyKey: input.idempotencyKey,
-      payload: input.payload,
-      availableAt: now,
-      queuedAt: now,
-    });
-    jobPersisted = true;
-
-    const message = createLlmJobQueueMessage({
-      jobId,
-      worker: "pro-reports",
-      jobType: input.jobType,
-      phase: "default",
-      attempt: 0,
-      traceId,
-    });
-
-    await queue.send(message);
-
-    return jobId;
-  } catch (error) {
-    if (jobPersisted) {
-      await db
-        .update(llmJobs)
-        .set({
-          lastError: "PRO_REPORT_QUEUE_ENQUEUE_FAILED",
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(llmJobs.id, jobId),
-            eq(llmJobs.worker, "pro-reports"),
-            eq(llmJobs.status, "queued"),
-            eq(llmJobs.traceId, traceId),
-          ),
-        )
-        .run();
-    } else if (paymentRecordId) {
-      await refundPaymentRecord(paymentRecordId, `${input.jobType}_error`);
-    }
-    throw error;
-  }
-}
 
 export { PaymentRequiredError };
