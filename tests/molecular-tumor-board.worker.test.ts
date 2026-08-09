@@ -31,7 +31,9 @@ import { createTestContext } from "./utils/test-env";
 type WorkerModule =
   typeof import("~/lib/services/molecular-tumor-board.server");
 
-function parseLlmUsageDimensions(value: string | ArrayBuffer | undefined): {
+function parseLlmUsageDimensions(
+  value: string | ArrayBuffer | null | undefined,
+): {
   provider?: string;
   feature?: string;
   status?: string;
