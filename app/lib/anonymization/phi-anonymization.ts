@@ -173,7 +173,10 @@ export class PhiAnonymizer {
   }
 
   private removeMedicalRecordNumbers(text: string): string {
-    return text.replace(/\bMRN\s*[:#]?\s*[A-Z0-9][A-Z0-9-]{2,}\b/gi, "MRN: [REDACTED]");
+    return text.replace(
+      /\bMRN\s*[:#]?\s*[A-Z0-9][A-Z0-9-]{2,}\b/gi,
+      "MRN: [REDACTED]",
+    );
   }
 
   private removeHealthPlanNumbers(text: string): string {
