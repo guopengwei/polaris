@@ -43,6 +43,7 @@ import type {
   CaregiverAccessLevel,
   CaregiverRelationshipWithUsers,
 } from "~/lib/services/caregiver-access.server";
+import { getAvatarUrl } from "~/lib/utils";
 
 function PermissionItem({
   icon,
@@ -99,6 +100,7 @@ export function ActiveCaregiverCard({
     : t.card.permissionsSheet.levels.view;
 
   const memberDisplayName = member.caregiver.name ?? member.caregiver.email;
+  const { avatarUrl } = getAvatarUrl(member.caregiver.image, memberDisplayName);
   const initials = memberDisplayName
     .split(" ")
     .map((n) => n[0])
@@ -126,7 +128,11 @@ export function ActiveCaregiverCard({
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
           <Avatar className="size-10 border border-border">
-            <AvatarImage src={member.caregiver.image ?? undefined} />
+            <AvatarImage
+              src={avatarUrl ?? undefined}
+              alt={memberDisplayName}
+              referrerPolicy="no-referrer"
+            />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div>
