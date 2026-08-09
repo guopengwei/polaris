@@ -49,22 +49,20 @@ function extractSelectableRecommendations(
     .recommendations;
   if (!Array.isArray(recommendations)) return [];
 
-  return recommendations.filter(
-    (value): value is GuidelineRecommendation => {
-      if (!value || typeof value !== "object") return false;
-      const candidate = value as Record<string, unknown>;
-      return (
-        typeof candidate.guidelineId === "string" &&
-        candidate.guidelineId.trim().length > 0 &&
-        typeof candidate.rationale === "string" &&
-        candidate.rationale.trim().length > 0 &&
-        typeof candidate.confidence === "number" &&
-        Number.isFinite(candidate.confidence) &&
-        candidate.confidence >= MIN_SELECTABLE_GUIDELINE_CONFIDENCE &&
-        candidate.confidence <= 1
-      );
-    },
-  );
+  return recommendations.filter((value): value is GuidelineRecommendation => {
+    if (!value || typeof value !== "object") return false;
+    const candidate = value as Record<string, unknown>;
+    return (
+      typeof candidate.guidelineId === "string" &&
+      candidate.guidelineId.trim().length > 0 &&
+      typeof candidate.rationale === "string" &&
+      candidate.rationale.trim().length > 0 &&
+      typeof candidate.confidence === "number" &&
+      Number.isFinite(candidate.confidence) &&
+      candidate.confidence >= MIN_SELECTABLE_GUIDELINE_CONFIDENCE &&
+      candidate.confidence <= 1
+    );
+  });
 }
 
 export function formatGuidelineReportMarkdown(input: {
