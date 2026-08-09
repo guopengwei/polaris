@@ -248,6 +248,11 @@ async function findExistingProReportJob(idempotencyKey: string) {
     .select({
       id: llmJobs.id,
       status: llmJobs.status,
+      jobType: llmJobs.jobType,
+      phase: llmJobs.phase,
+      attempt: llmJobs.attempt,
+      traceId: llmJobs.traceId,
+      lastError: llmJobs.lastError,
     })
     .from(llmJobs)
     .where(
@@ -271,13 +276,69 @@ async function scheduleProReportJob(
 
   const existingJob = await findExistingProReportJob(input.idempotencyKey);
   if (existingJob && existingJob.status !== "failed") {
+    if (
+      existingJob.status === "queued" &&
+      existingJob.lastError === "PRO_REPORT_QUEUE_ENQUEUE_FAILED" &&
+      existingJob.traceId
+    ) {
+      await queue.send(
+        createLlmJobQueueMessage({
+          jobId: existingJob.id,
+          worker: "pro-reports",
+          jobType: existingJob.jobType,
+          phase: existingJob.phase,
+          attempt: existingJob.attempt,
+          traceId: existingJob.traceId,
+        }),
+      );
+
+      await db
+        .update(llmJobs)
+        .set({
+          lastError: null,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(llmJobs.id, existingJob.id),
+            eq(llmJobs.worker, "pro-reports"),
+            eq(llmJobs.status, "queued"),
+            eq(llmJobs.traceId, existingJob.traceId),
+          ),
+        )
+        .run();
+    }
+
     return existingJob.id;
   }
 
+  if (existingJob) {
+    const archived = await db
+      .update(llmJobs)
+      .set({
+        idempotencyKey: `${input.idempotencyKey}:failed:${existingJob.id}`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(llmJobs.id, existingJob.id),
+          eq(llmJobs.worker, "pro-reports"),
+          eq(llmJobs.status, "failed"),
+          eq(llmJobs.idempotencyKey, input.idempotencyKey),
+        ),
+      )
+      .returning({ id: llmJobs.id });
+
+    if (archived.length === 0) {
+      throw new Error("PRO_REPORT_RETRY_CONFLICT");
+    }
+  }
+
   const now = new Date();
-  const jobId = existingJob?.id ?? crypto.randomUUID();
+  const jobId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
   let paymentRecordId: string | null = null;
+  let jobPersisted = false;
 
   try {
     const paymentResult = await processJobPayment(
@@ -298,53 +359,22 @@ async function scheduleProReportJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    if (existingJob) {
-      await db
-        .update(llmJobs)
-        .set({
-          patientId: input.patientId,
-          requestedBy: input.userId,
-          status: "queued",
-          phase: "default",
-          priority: "interactive",
-          attempt: 0,
-          maxAttempts: 5,
-          sweepAttempts: 0,
-          traceId,
-          idempotencyKey: input.idempotencyKey,
-          payload: JSON.stringify(input.payload),
-          resultRef: null,
-          lastError: null,
-          availableAt: now,
-          queuedAt: now,
-          claimedAt: null,
-          leaseExpiresAt: null,
-          completedAt: null,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(llmJobs.id, existingJob.id),
-            eq(llmJobs.worker, "pro-reports"),
-          ),
-        );
-    } else {
-      await createLlmJob(db, {
-        id: jobId,
-        worker: "pro-reports",
-        jobType: input.jobType,
-        patientId: input.patientId,
-        requestedBy: input.userId,
-        phase: "default",
-        priority: "interactive",
-        maxAttempts: 5,
-        traceId,
-        idempotencyKey: input.idempotencyKey,
-        payload: input.payload,
-        availableAt: now,
-        queuedAt: now,
-      });
-    }
+    await createLlmJob(db, {
+      id: jobId,
+      worker: "pro-reports",
+      jobType: input.jobType,
+      patientId: input.patientId,
+      requestedBy: input.userId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: 5,
+      traceId,
+      idempotencyKey: input.idempotencyKey,
+      payload: input.payload,
+      availableAt: now,
+      queuedAt: now,
+    });
+    jobPersisted = true;
 
     const message = createLlmJobQueueMessage({
       jobId,
@@ -359,7 +389,23 @@ async function scheduleProReportJob(
 
     return jobId;
   } catch (error) {
-    if (paymentRecordId) {
+    if (jobPersisted) {
+      await db
+        .update(llmJobs)
+        .set({
+          lastError: "PRO_REPORT_QUEUE_ENQUEUE_FAILED",
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(llmJobs.id, jobId),
+            eq(llmJobs.worker, "pro-reports"),
+            eq(llmJobs.status, "queued"),
+            eq(llmJobs.traceId, traceId),
+          ),
+        )
+        .run();
+    } else if (paymentRecordId) {
       await refundPaymentRecord(paymentRecordId, `${input.jobType}_error`);
     }
     throw error;
