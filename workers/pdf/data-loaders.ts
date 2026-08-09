@@ -322,8 +322,6 @@ async function loadPatientEducationReport(
     .select({
       id: llmJobs.id,
       patientId: llmJobs.patientId,
-      status: llmJobs.status,
-      resultRef: llmJobs.resultRef,
     })
     .from(llmJobs)
     .where(
