@@ -34,9 +34,11 @@ import {
   enforceAssistantRateLimit,
 } from "~/lib/services/assistant-rate-limit.server";
 import {
+  claimAssistantUserTurn,
   createAssistantMessage,
   getAssistantSession,
   getAssistantThreadMessages,
+  markAssistantUserTurnStatus,
   touchAssistantSession,
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
@@ -93,6 +95,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
   const requestId = resolveRequestId(request, crypto.randomUUID());
   let generationStartedAt: number | null = null;
   let providerUsageRecorded = false;
+  let claimedUserTurn: {
+    id: string;
+    sessionId: string;
+    patientId: string;
+  } | null = null;
 
   try {
     if (!isPatientRole(user.role) && !isCaregiverRole(user.role)) {
@@ -286,21 +293,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
             },
           });
         }
-        return data(
-          {
-            error: errorsT.failedToProcessRequest,
-            code: "assistant_turn_in_progress",
-          },
-          {
-            status: 409,
-            headers: { "Cache-Control": "private, no-store, max-age=0" },
-          },
-        );
       }
     }
 
-    // Persist user message
-    await createAssistantMessage({
+    const turnClaim = await claimAssistantUserTurn({
       id: userMessageId,
       sessionId,
       patientId,
@@ -315,21 +311,39 @@ export async function action({ request, context }: ActionFunctionArgs) {
         actorId: user.id,
         actorRole: user.role,
         clientMessageId,
+        turnStatus: "processing",
+        retryAttempt: 0,
+        lastFailureCode: null,
       }),
       createdAt: new Date(),
     });
+    if (turnClaim === "exists") {
+      return data(
+        {
+          error: errorsT.failedToProcessRequest,
+          code: "assistant_turn_in_progress",
+        },
+        {
+          status: 409,
+          headers: { "Cache-Control": "private, no-store, max-age=0" },
+        },
+      );
+    }
+    claimedUserTurn = { id: userMessageId, sessionId, patientId };
 
-    await touchAssistantSession(patientId, sessionId, actorAccess);
-
-    const sanitizedHistory = existingMessages.map(toUiMessage);
+    const sanitizedHistory = existingMessages
+      .filter((message) => message.id !== userMessageId)
+      .map(toUiMessage);
     const promptTokensEstimate = estimateTokenUsage(userMessageContent);
 
-    await updateUsageCounters(patientId, {
-      prompts: 1,
-      responses: 0,
-      tokensPrompt: promptTokensEstimate,
-      tokensCompletion: 0,
-    });
+    if (turnClaim === "created") {
+      await updateUsageCounters(patientId, {
+        prompts: 1,
+        responses: 0,
+        tokensPrompt: promptTokensEstimate,
+        tokensCompletion: 0,
+      });
+    }
 
     if (acuteRisk) {
       const responseText = getAcuteRiskResponse(language);
@@ -355,6 +369,12 @@ export async function action({ request, context }: ActionFunctionArgs) {
       });
       await Promise.all([
         touchAssistantSession(patientId, sessionId, actorAccess),
+        markAssistantUserTurnStatus({
+          id: userMessageId,
+          sessionId,
+          patientId,
+          status: "completed",
+        }),
         updateUsageCounters(patientId, {
           prompts: 0,
           responses: 1,
@@ -501,6 +521,13 @@ ${snapshot.summary}
         reasons: outputSafety.reasons,
         outputHash: await sha256Hex(text),
       });
+      await markAssistantUserTurnStatus({
+        id: userMessageId,
+        sessionId,
+        patientId,
+        status: "retryable_failure",
+        failureCode: "assistant_output_rejected",
+      });
       return data(
         {
           error: errorsT.failedToProcessRequest,
@@ -549,7 +576,15 @@ ${snapshot.summary}
       createdAt: new Date(),
     });
 
-    await touchAssistantSession(patientId, sessionId, actorAccess);
+    await Promise.all([
+      touchAssistantSession(patientId, sessionId, actorAccess),
+      markAssistantUserTurnStatus({
+        id: userMessageId,
+        sessionId,
+        patientId,
+        status: "completed",
+      }),
+    ]);
     const requestTokens =
       "promptTokens" in usage
         ? Math.max((usage.promptTokens as number) ?? 0, 0)
@@ -600,6 +635,20 @@ ${snapshot.summary}
       return data({ error: error.message }, { status: 429 });
     }
     const failure = error instanceof Error ? error : new Error(String(error));
+    if (claimedUserTurn) {
+      try {
+        await markAssistantUserTurnStatus({
+          ...claimedUserTurn,
+          status: "retryable_failure",
+          failureCode: generationStartedAt
+            ? "assistant_generation_failed"
+            : "assistant_preparation_failed",
+        });
+      } catch {
+        // Preserve the original request failure; the next retry remains safely
+        // blocked if the status marker could not be persisted.
+      }
+    }
     if (generationStartedAt != null) {
       if (!providerUsageRecorded) {
         recordLlmUsage(metrics, {
