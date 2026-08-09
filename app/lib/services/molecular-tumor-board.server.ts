@@ -139,6 +139,7 @@ export type TumorBoardSourceCompatibilityAssessment = {
     | "tumor_site_uncertain"
     | "tumor_site_conflict"
     | "specimen_evidence_unattributed"
+    | "specimen_site_conflict"
     | "specimen_relationship_uncertain";
 };
 
@@ -436,14 +437,24 @@ export async function getTumorBoardSources(
       (candidate) => candidate.documentId !== pathology?.documentId,
     ) ?? null;
 
-  if (!pathology || !genomics) {
-    return { pathologyReport: null, genomicsReport: null };
-  }
+  const [pathologyReport, genomicsReport] = await Promise.all([
+    pathology
+      ? loadVerifiedTumorBoardSource({
+          patientId,
+          source: toSelectionSourceDocument(pathology),
+          role: "pathology",
+        })
+      : null,
+    genomics
+      ? loadVerifiedTumorBoardSource({
+          patientId,
+          source: toSelectionSourceDocument(genomics),
+          role: "genomics",
+        })
+      : null,
+  ]);
 
-  return resolveTumorBoardSourcesForSelection(patientId, {
-    pathology,
-    genomics,
-  });
+  return { pathologyReport, genomicsReport };
 }
 
 export async function getTumorBoardSourceSummaries(
@@ -863,6 +874,16 @@ export function assessTumorBoardSourceCompatibility(input: {
     genomicsSpecimenFacts.length === 0
   ) {
     return result("uncertain", "specimen_evidence_unattributed");
+  }
+
+  const pathologySpecimenSites = extractTumorSites(pathologySpecimenFacts);
+  const genomicsSpecimenSites = extractTumorSites(genomicsSpecimenFacts);
+  const selectedTumorSite = pathologySites[0];
+  if (
+    pathologySpecimenSites.some((site) => site !== selectedTumorSite) ||
+    genomicsSpecimenSites.some((site) => site !== selectedTumorSite)
+  ) {
+    return result("conflict", "specimen_site_conflict");
   }
 
   const pathologyIds = extractSpecimenIdentifiers(pathologySpecimenFacts);
