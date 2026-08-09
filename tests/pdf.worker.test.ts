@@ -67,6 +67,42 @@ function createMessageBatch(
   } as MessageBatch<ReportPdfQueueMessage>;
 }
 
+function createValidGuidelineAnalysis() {
+  return {
+    diagnosis: {
+      oneLineSummary: "Stage II adenocarcinoma.",
+      tnmStaging: null,
+      molecularProfile: [],
+      criticalDataGaps: [],
+    },
+    treatmentStrategy: {
+      decisionTree: [],
+      visualTimeline: [],
+      clinicalTrialKeywords: [],
+    },
+    toxicityManagement: {
+      sideEffectMatrix: [],
+      prehabilitationPlan: [],
+    },
+    holisticCare: {
+      nutritionalStrategy: {
+        dietaryApproach: "Maintain a balanced diet with the care team.",
+        specificRecommendations: [],
+        supplementInteractions: [],
+      },
+      psychosocial: {
+        heritableRiskAnalysis: "No heritable conclusion from current records.",
+        familialPattern: "likely_sporadic",
+        caregiverGuidance: "Prepare questions for the treating team.",
+      },
+    },
+    questionsForDoctor: [],
+    overallAssessment: "compliant",
+    complianceScore: 90,
+    executiveSummary: "The available record supports an assessment.",
+  };
+}
+
 describe("pdf worker", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
 
@@ -136,7 +172,7 @@ describe("pdf worker", () => {
       language: "en",
       summary: "Guideline summary",
       sections: null,
-      analysis: "Guideline analysis markdown",
+      analysis: JSON.stringify(createValidGuidelineAnalysis()),
       pdfKey: null,
       status: "completed",
       currentStage: "completed",
