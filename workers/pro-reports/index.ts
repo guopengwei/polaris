@@ -305,7 +305,7 @@ async function reconcileTerminalProReportPayment(
     db,
     jobId,
     toServiceType(job.jobType),
-    job.status === "completed",
+    (job.status === "completed" && job.jobType !== "patient_education"),
   );
   return true;
 }
@@ -336,7 +336,7 @@ export async function reconcileTerminalProReportPayments(
       db,
       job.jobId,
       toServiceType(job.jobType),
-      job.status === "completed",
+      (job.status === "completed" && job.jobType !== "patient_education"),
     );
   }
 
