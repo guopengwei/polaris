@@ -344,40 +344,12 @@ async function loadPatientEducationReport(
     );
   }
 
-  assertCompletedStatus("patient-education", row.id, row.status);
-
-  if (!row.resultRef) {
-    throw new PdfWorkerError(
-      `patient-education report ${row.id} has no renderable content`,
-      false,
-    );
-  }
-
-  const object = await getR2Binding(env).get(row.resultRef);
-  if (!object) {
-    throw new PdfWorkerError(
-      `patient-education report ${row.id} content is missing`,
-      false,
-    );
-  }
-
-  const markdown = toMarkdown(await object.text());
-  assertMarkdownPresent("patient-education", row.id, markdown);
-  const localization = resolvePdfLocalization(message.language);
-  const presentation = resolvePdfPresentation({
-    reportType: "patient-education",
-    reportId: row.id,
-    language: localization.language,
-  });
-
-  return {
-    reportType: "patient-education",
-    reportId: row.id,
-    patientId: row.patientId,
-    language: localization.language,
-    title: presentation.title,
-    markdown,
-  };
+  // Existing markdown was generated without approval of the exact immutable
+  // artifact. Block both new and legacy patient-facing PDF release.
+  throw new PdfWorkerError(
+    `patient-education report ${row.id} requires clinician release`,
+    false,
+  );
 }
 
 function parseStringArray(source: string | null): string[] {
