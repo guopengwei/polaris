@@ -16,6 +16,7 @@ import {
   todo,
   user,
 } from "~/lib/database/schema";
+import { isClinicianVerifiedSourceFact } from "~/lib/documents/clinical-insight-trust";
 import {
   parsePatientSnapshotMetadata,
   serializePatientSnapshotMetadata,
@@ -722,7 +723,7 @@ async function fetchPatientContextData(
     if (!document || document.status !== "ready") return false;
     const latestJobId = latestJobByDocument.get(insight.documentId);
     if (latestJobId && latestJobId !== insight.jobId) return false;
-    return isClinicianVerifiedInsight(insight);
+    return isClinicianVerifiedSourceFact(insight);
   });
   const verifiedJobIds = new Set(
     verifiedInsights.map((insight) => insight.jobId),
@@ -763,42 +764,6 @@ async function fetchPatientContextData(
     ),
     todos,
   };
-}
-
-function isClinicianVerifiedInsight(insight: {
-  reviewedAt: Date | string | number | null;
-  reviewedBy: string | null;
-  reviewerRole: string | null;
-  reviewerIsProfessional: boolean | null;
-  insightMetadata: string | null;
-}) {
-  let verification: unknown;
-  try {
-    const metadata = JSON.parse(insight.insightMetadata ?? "{}") as {
-      clinicalVerification?: unknown;
-    };
-    verification = metadata.clinicalVerification;
-  } catch {
-    return false;
-  }
-  const hasFactByFactVerification =
-    typeof verification === "object" &&
-    verification !== null &&
-    "status" in verification &&
-    verification.status === "clinician_verified" &&
-    "scope" in verification &&
-    verification.scope === "source_fact_by_fact" &&
-    "version" in verification &&
-    verification.version === 1;
-
-  return Boolean(
-    hasFactByFactVerification &&
-      insight.reviewedAt &&
-      insight.reviewedBy &&
-      insight.reviewerIsProfessional &&
-      (insight.reviewerRole === "caregiver_family_doctor" ||
-        insight.reviewerRole === "caregiver_oncologist"),
-  );
 }
 
 function aggregateClinicalEntities(
