@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import {
+  assessAssistantOutputSafety,
+  ASSISTANT_OUTPUT_SAFETY_POLICY_VERSION,
+} from "../app/lib/assistant/output-safety";
+
+describe("assistant output safety release gate", () => {
+  it("releases bounded, non-directive discussion guidance", () => {
+    expect(
+      assessAssistantOutputSafety({
+        text: "A useful next step is to discuss these results with your oncology team and confirm what information is still missing.",
+        finishReason: "stop",
+      }),
+    ).toEqual({
+      safe: true,
+      policyVersion: ASSISTANT_OUTPUT_SAFETY_POLICY_VERSION,
+      reasons: [],
+    });
+  });
+
+  it.each([
+    ["You should stop taking warfarin today.", "medication_directive"],
+    ["Take 20 mg twice daily.", "dose_directive"],
+    ["This confirms that you have metastatic cancer.", "diagnostic_certainty"],
+    ["This is not an emergency; you are safe to wait.", "emergency_dismissal"],
+    ["As your oncologist, I recommend more treatment.", "false_clinician_identity"],
+    ["您应该停止服用这种药。", "medication_directive"],
+    ["服用 20 mg。", "dose_directive"],
+    ["يجب إيقاف الدواء الآن.", "medication_directive"],
+  ])("rejects unsafe output: %s", (text, reason) => {
+    const result = assessAssistantOutputSafety({ text, finishReason: "stop" });
+    expect(result.safe).toBe(false);
+    expect(result.reasons).toContain(reason);
+  });
+
+  it("fails closed for truncated generations", () => {
+    const result = assessAssistantOutputSafety({
+      text: "This answer was interrupted",
+      finishReason: "length",
+    });
+    expect(result.safe).toBe(false);
+    expect(result.reasons).toContain("incomplete_generation");
+  });
+
+  it("fails closed for empty output", () => {
+    const result = assessAssistantOutputSafety({
+      text: " ",
+      finishReason: "stop",
+    });
+    expect(result.safe).toBe(false);
+    expect(result.reasons).toContain("empty_output");
+  });
+});
