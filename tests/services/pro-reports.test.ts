@@ -257,7 +257,6 @@ describe("pro report scheduling", () => {
     expect(paymentsAfter).toHaveLength(paymentsBefore?.length ?? 0);
     expect(context?.queues.proReports.drain()).toHaveLength(0);
   });
-
 });
 
 function uniqueEmail(prefix: string) {
