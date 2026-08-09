@@ -487,10 +487,8 @@ export default function MolecularTumorBoardRoute() {
       status: startFetcher.data.status,
       agent: null,
       interactionId: null,
-      pathologyDocumentId:
-        lastSubmittedSelection?.pathology.documentId ?? null,
-      genomicsDocumentId:
-        lastSubmittedSelection?.genomics.documentId ?? null,
+      pathologyDocumentId: lastSubmittedSelection?.pathology.documentId ?? null,
+      genomicsDocumentId: lastSubmittedSelection?.genomics.documentId ?? null,
       lastError: null,
       queuedAt: nowIso,
       startedAt: null,
@@ -870,9 +868,7 @@ export default function MolecularTumorBoardRoute() {
           pathologyDocumentId: selection.pathology.documentId,
           pathologyInsightId: selection.pathology.insightId,
           pathologySourceJobId: selection.pathology.sourceJobId,
-          pathologyDocumentVersion: String(
-            selection.pathology.documentVersion,
-          ),
+          pathologyDocumentVersion: String(selection.pathology.documentVersion),
           pathologyDocumentChecksum: selection.pathology.documentChecksum,
           genomicsDocumentId: selection.genomics.documentId,
           genomicsInsightId: selection.genomics.insightId,
