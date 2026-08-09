@@ -1,7 +1,7 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { useMemo, useState } from "react";
-import { Form, Link, redirect } from "react-router";
+import { data, Form, Link, redirect, useActionData } from "react-router";
 import { toast } from "sonner";
 
 import { AuthLayout } from "~/components/auth-layout";
@@ -15,12 +15,15 @@ import { LegalModal } from "~/components/legal/legal-modal";
 import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
+import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { SIGN_UP_ROLE_VALUES } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 import { createSignUpSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-up";
@@ -29,6 +32,67 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   const title = getMetaDictionary(matches).auth.pageTitles.signUp;
   return [{ title: `${title} - ${AppInfo.name}` }];
 };
+
+export async function action({ request }: Route.ActionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
+  const formData = await request.formData();
+  const submission = parseWithZod(formData, {
+    schema: createSignUpSchema(dictionary),
+  });
+
+  if (submission.status !== "success") {
+    return data(submission.reply(), { status: 400 });
+  }
+
+  const { email, name, password, preferredLanguage } = submission.value;
+  const headers = new Headers(request.headers);
+  headers.set("content-type", "application/json");
+  if (!headers.has("origin")) {
+    headers.set("origin", new URL(request.url).origin);
+  }
+
+  try {
+    const authResponse = await serverAuth.handler(
+      new Request(new URL("/api/auth/sign-up/email", request.url), {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          callbackURL: "/dashboard",
+          email,
+          name,
+          password,
+          preferredLanguage,
+        }),
+      }),
+    );
+
+    if (!authResponse.ok) {
+      return data(
+        submission.reply({
+          formErrors: [dictionary.auth.errors.unexpectedError],
+        }),
+        { status: authResponse.status },
+      );
+    }
+
+    const responseHeaders = new Headers();
+    authResponse.headers.forEach((value, key) => {
+      if (key.toLowerCase() === "set-cookie") {
+        responseHeaders.append(key, value);
+      }
+    });
+
+    return redirect("/auth/sign-in", { headers: responseHeaders });
+  } catch {
+    return data(
+      submission.reply({
+        formErrors: [dictionary.auth.errors.unexpectedError],
+      }),
+      { status: 500 },
+    );
+  }
+}
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const dictionary = getRuntimeDictionary();
@@ -53,7 +117,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   });
 
   if (error) {
-    return toast.error(error.message || authErrors.unexpectedError);
+    return submission.reply({
+      formErrors: [error.message || authErrors.unexpectedError],
+    });
   }
 
   toast.success(authErrors.signUpSuccessful, {
@@ -69,6 +135,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function SignUpRoute() {
+  const actionData = useActionData<typeof clientAction>();
   const dictionary = useTranslations();
   const { language } = useI18n();
   const {
@@ -83,6 +150,7 @@ export default function SignUpRoute() {
   );
   const [form, fields] = useForm({
     defaultValue: { preferredLanguage: language },
+    lastResult: actionData,
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: signUpSchema });
     },
@@ -98,6 +166,7 @@ export default function SignUpRoute() {
     <AuthLayout title={signUp.title} description={signUp.description}>
       {/* Sign up form */}
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
+        <ErrorList errors={form.errors} />
         <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
           <legend className="font-semibold text-sm">{signUp.roleLegend}</legend>
           <p className="-mt-2 text-muted-foreground text-xs">
@@ -199,7 +268,7 @@ export default function SignUpRoute() {
           inputProps={{
             ...getInputProps(fields.password, { type: "password" }),
             placeholder: authCommon.passwordPlaceholder,
-            autoComplete: "password",
+            autoComplete: "new-password",
             enterKeyHint: "done",
           }}
           errors={fields.password.errors}
