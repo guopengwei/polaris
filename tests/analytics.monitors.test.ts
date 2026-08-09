@@ -35,6 +35,7 @@ describe("analytics monitors", () => {
           {
             request_tokens: 5_000_000,
             response_tokens: 2_000_000,
+            total_tokens: 7_000_000,
             call_count: 42,
           },
         ]),
@@ -122,6 +123,7 @@ describe("analytics monitors", () => {
           {
             request_tokens: null,
             response_tokens: null,
+            total_tokens: null,
             call_count: null,
           },
         ]),
@@ -145,6 +147,7 @@ describe("analytics monitors", () => {
       gemini: {
         request_tokens: 0,
         response_tokens: 0,
+        total_tokens: 0,
         call_count: 0,
       },
       workers: {
@@ -185,6 +188,7 @@ describe("analytics monitors", () => {
           {
             request_tokens: "1000",
             response_tokens: "1000",
+            total_tokens: "11000",
             call_count: "2",
           },
         ]),
@@ -208,6 +212,7 @@ describe("analytics monitors", () => {
       gemini: {
         request_tokens: 1000,
         response_tokens: 1000,
+        total_tokens: 11_000,
         call_count: 2,
       },
       workers: {
@@ -221,11 +226,11 @@ describe("analytics monitors", () => {
         operation_count: 450_000,
       },
     });
-    expect(summary.estimatedGeminiUsd).toBeCloseTo(0.004, 4);
+    expect(summary.estimatedGeminiUsd).toBeCloseTo(0.022, 4);
     expect(summary.estimatedWorkerUsd).toBeCloseTo(0.15, 4);
     expect(summary.estimatedD1Usd).toBeCloseTo(0.35, 4);
     expect(summary.estimatedR2Usd).toBeCloseTo(0.162, 4);
-    expect(summary.estimatedTotalUsd).toBeCloseTo(0.666, 4);
+    expect(summary.estimatedTotalUsd).toBeCloseTo(0.684, 4);
     expect(summary.alertTriggered).toBe(false);
   });
 
