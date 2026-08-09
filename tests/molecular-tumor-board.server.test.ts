@@ -507,6 +507,9 @@ describe("molecular tumor board service", () => {
     const genomics = candidates.genomicsReports[0];
     expect(pathology).toBeTruthy();
     expect(genomics).toBeTruthy();
+    if (!pathology || !genomics) {
+      throw new Error("Expected seeded source candidates");
+    }
 
     const formData = new FormData();
     for (const [prefix, source] of [
