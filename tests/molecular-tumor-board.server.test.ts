@@ -430,11 +430,13 @@ describe("molecular tumor board service", () => {
 
     expect(sources.pathologyReport).toMatchObject({
       documentId: seededSources.pathologyReport.documentId,
-      extractedText: "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings from R2: Stage II adenocarcinoma.",
+      extractedText:
+        "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings from R2: Stage II adenocarcinoma.",
     });
     expect(sources.genomicsReport).toMatchObject({
       documentId: seededSources.genomicsReport.documentId,
-      extractedText: "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings from R2: KRAS mutation detected.",
+      extractedText:
+        "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings from R2: KRAS mutation detected.",
     });
   });
 
@@ -493,10 +495,7 @@ describe("molecular tumor board service", () => {
       formData.set(`${prefix}DocumentId`, source.documentId);
       formData.set(`${prefix}InsightId`, source.insightId);
       formData.set(`${prefix}SourceJobId`, source.sourceJobId);
-      formData.set(
-        `${prefix}DocumentVersion`,
-        String(source.documentVersion),
-      );
+      formData.set(`${prefix}DocumentVersion`, String(source.documentVersion));
       formData.set(`${prefix}DocumentChecksum`, source.documentChecksum);
     }
 
@@ -532,12 +531,10 @@ describe("molecular tumor board service", () => {
   it("fails closed on unattributed or conflicting tumor/specimen evidence", () => {
     expect(
       assessTumorBoardSourceCompatibility({
-        pathologyText: "Pathology findings without labeled source evidence.".repeat(
-          2,
-        ),
-        genomicsText: "Genomics findings without labeled source evidence.".repeat(
-          2,
-        ),
+        pathologyText:
+          "Pathology findings without labeled source evidence.".repeat(2),
+        genomicsText:
+          "Genomics findings without labeled source evidence.".repeat(2),
       }),
     ).toMatchObject({
       status: "uncertain",
