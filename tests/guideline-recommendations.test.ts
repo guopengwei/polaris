@@ -1,9 +1,6 @@
-import {
-  buildGuidelineRecommendationFallback,
-  extractGuidelineRecommendations,
-  mergeGuidelineRecommendations,
-} from "@workers/guideline/recommendations";
-import { describe, expect, it } from "vitest";
+import { createGuidelineRecommendations } from "@workers/guideline/prompts";
+import { extractGuidelineRecommendations } from "@workers/guideline/recommendations";
+import { describe, expect, it, vi } from "vitest";
 
 const GUIDELINES = [
   "Acute Myeloid Leukemia",
@@ -25,7 +22,7 @@ describe("extractGuidelineRecommendations", () => {
         {
           guidelineId: "NON-SMALL CELL LUNG CANCER - METASTATIC",
           rationale: "Lung primary with distant spread.",
-          confidence: "0.71",
+          confidence: 0.71,
         },
       ],
     };
@@ -66,56 +63,54 @@ describe("extractGuidelineRecommendations", () => {
       "Non-Small Cell Lung Cancer",
     ]);
   });
-});
 
-describe("buildGuidelineRecommendationFallback", () => {
-  it("prefers guideline keyword overlap over alphabetical ordering", () => {
-    const summary =
-      "Biopsy confirms pancreatic adenocarcinoma with hepatic metastases.";
-    const result = buildGuidelineRecommendationFallback(summary, GUIDELINES, 3);
+  it("rejects low-confidence, non-numeric, and incomplete recommendations", () => {
+    const parsed = [
+      {
+        guidelineId: "Breast Cancer",
+        rationale: "Possible but weak match.",
+        confidence: 0.49,
+      },
+      {
+        guidelineId: "Colon Cancer",
+        rationale: "Confidence is not a number.",
+        confidence: "0.91",
+      },
+      {
+        guidelineId: "Pancreatic Adenocarcinoma",
+        rationale: "",
+        confidence: 0.95,
+      },
+    ];
 
-    expect(result[0]?.guidelineId).toBe("Pancreatic Adenocarcinoma");
+    expect(extractGuidelineRecommendations(parsed, GUIDELINES, 5)).toEqual(
+      [],
+    );
   });
 });
 
-describe("mergeGuidelineRecommendations", () => {
-  it("fills to the requested limit with keyword-ranked fallback entries", () => {
-    const primary = [
-      {
-        guidelineId: "Pancreatic Adenocarcinoma",
-        rationale: "Top clinical match.",
-        confidence: 0.94,
-      },
-    ];
-    const fallback = [
-      {
-        guidelineId: "Colon Cancer",
-        rationale: "Fallback based on overlap.",
-        confidence: 0.2,
-      },
-      {
-        guidelineId: "Acute Myeloid Leukemia",
-        rationale: "Fallback default.",
-        confidence: 0,
-      },
-    ];
+describe("createGuidelineRecommendations", () => {
+  it("returns an empty set without logging raw model output when no match is releasable", async () => {
+    const generateContent = vi.fn().mockResolvedValue({
+      candidates: [{ content: { parts: [{ text: "[]" }] } }],
+    });
+    const logger = {
+      warn: vi.fn(),
+      error: vi.fn(),
+    };
 
-    expect(mergeGuidelineRecommendations(primary, fallback, 3)).toEqual([
-      {
-        guidelineId: "Pancreatic Adenocarcinoma",
-        rationale: "Top clinical match.",
-        confidence: 0.94,
-      },
-      {
-        guidelineId: "Colon Cancer",
-        rationale: "Fallback based on overlap.",
-        confidence: 0.2,
-      },
-      {
-        guidelineId: "Acute Myeloid Leukemia",
-        rationale: "Fallback default.",
-        confidence: 0,
-      },
-    ]);
+    const result = await createGuidelineRecommendations(
+      { models: { generateContent } } as never,
+      "The available record does not identify a cancer diagnosis.",
+      5,
+      logger,
+      "en",
+    );
+
+    expect(result).toEqual([]);
+    expect(logger.warn).toHaveBeenCalledWith(
+      "Guideline recommendation LLM returned no releasable match",
+      expect.not.objectContaining({ rawResponse: expect.anything() }),
+    );
   });
 });
