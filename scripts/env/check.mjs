@@ -70,7 +70,9 @@ function buildManifestKeys(manifest) {
 
 async function main() {
   const { varsFile } = parseArgs(process.argv.slice(2));
-  const varsPath = isAbsolute(varsFile) ? varsFile : join(projectRoot, varsFile);
+  const varsPath = isAbsolute(varsFile)
+    ? varsFile
+    : join(projectRoot, varsFile);
   if (!existsSync(varsPath)) {
     console.error(
       `❌ Missing ${varsFile}. Copy ${examplePath} and fill in the required values.`,
