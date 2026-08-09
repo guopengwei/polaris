@@ -1,6 +1,7 @@
 import { ArrowLeftIcon, MoreVerticalIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { useFetcher } from "react-router";
+import { Link, useFetcher, useRevalidator } from "react-router";
+import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import {
@@ -10,10 +11,12 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { useTranslations } from "~/lib/i18n/context";
+import { patientRoutes, supportPatientRoutes } from "~/lib/routes";
 import type {
   Message,
   MessageThreadWithParticipants,
 } from "~/lib/services/messaging.server";
+import { getAvatarUrl } from "~/lib/utils";
 import { EmptyThread } from "../empty-states";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
@@ -39,16 +42,33 @@ export function ConversationView({
 }: ConversationViewProps) {
   const t = useTranslations().dashboard.messages;
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
+  const { avatarUrl } = getAvatarUrl(otherUser.image, otherUser.name);
+  const archiveFetcher = useFetcher<{
+    status?: "success" | "error";
+    error?: string;
+  }>();
+  const revalidator = useRevalidator();
+  const lastArchiveDataRef = useRef(archiveFetcher.data);
+  const isArchived =
+    userRole === "patient"
+      ? thread.archivedByPatient
+      : thread.archivedByCaregiver;
+  const profilePath =
+    userRole === "patient"
+      ? patientRoutes.caregivers()
+      : supportPatientRoutes.workspace(thread.patientId);
 
   // State for pagination (same logic as original)
   const [olderMessages, setOlderMessages] = useState<Message[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [paginationError, setPaginationError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(messages.length >= 100);
-  const activeThreadIdRef = useRef(thread.id);
+  const activeThreadIdRef = useRef<string | null>(null);
   const paginationRequestIdRef = useRef(0);
   const paginationAbortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    if (activeThreadIdRef.current === thread.id) return;
     activeThreadIdRef.current = thread.id;
     paginationRequestIdRef.current += 1;
     paginationAbortControllerRef.current?.abort();
@@ -61,14 +81,42 @@ export function ConversationView({
 
     setOlderMessages([]);
     setLoadingMore(false);
+    setPaginationError(null);
     setHasMore(messages.length >= 100);
   }, [messages.length, thread.id]);
 
-  // Combine messages
-  const allMessages = useMemo(
-    () => [...olderMessages, ...messages],
-    [olderMessages, messages],
-  );
+  useEffect(() => {
+    if (archiveFetcher.state !== "idle" || !archiveFetcher.data) return;
+    if (archiveFetcher.data === lastArchiveDataRef.current) return;
+    lastArchiveDataRef.current = archiveFetcher.data;
+
+    if (archiveFetcher.data.status === "success") {
+      toast.success(isArchived ? t.toasts.unarchived : t.toasts.archived);
+      revalidator.revalidate();
+      onBack?.();
+      return;
+    }
+
+    toast.error(archiveFetcher.data.error ?? t.apiErrors.failedToArchiveThread);
+  }, [
+    archiveFetcher.data,
+    archiveFetcher.state,
+    isArchived,
+    onBack,
+    revalidator,
+    t.apiErrors.failedToArchiveThread,
+    t.toasts.archived,
+    t.toasts.unarchived,
+  ]);
+
+  // Combine messages while avoiding overlap after polling refreshes the window.
+  const allMessages = useMemo(() => {
+    const currentMessageIds = new Set(messages.map((message) => message.id));
+    return [
+      ...olderMessages.filter((message) => !currentMessageIds.has(message.id)),
+      ...messages,
+    ];
+  }, [olderMessages, messages]);
 
   // Optimistic message
   const optimisticMessage = fetcher.formData
@@ -101,6 +149,7 @@ export function ConversationView({
     paginationRequestIdRef.current = requestId;
     paginationAbortControllerRef.current = abortController;
     setLoadingMore(true);
+    setPaginationError(null);
 
     try {
       const offset = olderMessages.length + messages.length;
@@ -108,7 +157,9 @@ export function ConversationView({
         `/api/messages?threadId=${thread.id}&offset=${offset}&limit=50`,
         { signal: abortController.signal },
       );
-      if (!res.ok) return;
+      if (!res.ok) {
+        throw new Error("message_pagination_failed");
+      }
 
       const body = (await res.json()) as { messages?: Message[] };
       const fetched = body.messages ?? [];
@@ -143,7 +194,12 @@ export function ConversationView({
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
       }
-      throw error;
+      if (
+        activeThreadIdRef.current === requestedThreadId &&
+        paginationRequestIdRef.current === requestId
+      ) {
+        setPaginationError(t.apiErrors.failedToGetMessages);
+      }
     } finally {
       if (paginationAbortControllerRef.current === abortController) {
         paginationAbortControllerRef.current = null;
@@ -156,7 +212,25 @@ export function ConversationView({
         setLoadingMore(false);
       }
     }
-  }, [loadingMore, hasMore, olderMessages.length, messages.length, thread.id]);
+  }, [
+    loadingMore,
+    hasMore,
+    olderMessages.length,
+    messages.length,
+    thread.id,
+    t.apiErrors.failedToGetMessages,
+  ]);
+
+  const handleArchive = () => {
+    archiveFetcher.submit(
+      {
+        action: "archive",
+        threadId: thread.id,
+        archived: String(!isArchived),
+      },
+      { method: "post" },
+    );
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -169,12 +243,17 @@ export function ConversationView({
               size="icon"
               className="-ml-2 h-11 w-11 lg:hidden"
               onClick={onBack}
+              aria-label={t.threadsTitle}
             >
-              <ArrowLeftIcon className="size-5" />
+              <ArrowLeftIcon className="size-5" aria-hidden="true" />
             </Button>
           )}
           <Avatar className="size-9 border">
-            <AvatarImage src={otherUser.image ?? undefined} />
+            <AvatarImage
+              src={avatarUrl ?? undefined}
+              alt={otherUser.name}
+              referrerPolicy="no-referrer"
+            />
             <AvatarFallback>
               {otherUser.name.charAt(0).toUpperCase()}
             </AvatarFallback>
@@ -189,15 +268,26 @@ export function ConversationView({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <MoreVerticalIcon className="size-5 text-muted-foreground" />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t.actions.messageActions}
+            >
+              <MoreVerticalIcon
+                className="size-5 text-muted-foreground"
+                aria-hidden="true"
+              />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>{t.dropdown.viewProfile}</DropdownMenuItem>
-            <DropdownMenuItem>{t.dropdown.archiveThread}</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive">
-              {t.dropdown.blockUser}
+            <DropdownMenuItem asChild>
+              <Link to={profilePath}>{t.dropdown.viewProfile}</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleArchive}
+              disabled={archiveFetcher.state !== "idle"}
+            >
+              {isArchived ? t.archive.unarchive : t.dropdown.archiveThread}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -219,6 +309,7 @@ export function ConversationView({
             onLoadMore={loadMore}
             optimisticMessage={optimisticMessage}
             unreadCount={unreadCount}
+            loadError={paginationError}
           />
         )}
       </div>
