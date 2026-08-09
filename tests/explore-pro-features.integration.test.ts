@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -11,11 +10,9 @@ import {
   vi,
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
-import { PATIENT_EDUCATION_CREDITS } from "~/lib/constants/credits";
 import {
   creditBalances,
   guidelineJobs,
-  jobPaymentRecords,
   llmJobs,
   user,
 } from "~/lib/database/schema";
@@ -188,7 +185,7 @@ describe("professional caregiver explore integration", () => {
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
-  it("schedules patient education, reserves credits, and enqueues a pro-reports job", async () => {
+  it("blocks patient education without billing or queue side effects", async () => {
     const caregiver = await seedCaregiver(context, { isProfessional: true });
     const proxyPatientId = await createProxyPatient({
       caregiverId: caregiver.id,
@@ -223,42 +220,24 @@ describe("professional caregiver explore integration", () => {
     } as never)) as {
       data: {
         success: boolean;
-        jobId: string;
+        error: string;
       };
     };
 
-    expect(result.data.success).toBe(true);
+    expect(result.data.success).toBe(false);
+    expect(result.data.error).toBe(
+      "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
+    );
 
-    const job = await context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, result.data.jobId),
+    const blockedJob = await context.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.patientId, proxyPatientId),
     });
-    expect(job).toMatchObject({
-      worker: "pro-reports",
-      jobType: "patient_education",
-      patientId: proxyPatientId,
-      requestedBy: caregiver.id,
-      status: "queued",
-    });
-
-    const payment = await context.db.query.jobPaymentRecords.findFirst({
-      where: eq(jobPaymentRecords.jobId, result.data.jobId),
-    });
-    expect(payment).toMatchObject({
-      userId: caregiver.id,
-      serviceType: "patient_education",
-      paymentStatus: "reserved",
-      creditsCharged: PATIENT_EDUCATION_CREDITS,
-    });
+    expect(blockedJob).toBeUndefined();
 
     const balance = await getCreditBalance(caregiver.id);
-    expect(balance.balance).toBe(20 - PATIENT_EDUCATION_CREDITS);
-    expect(balance.reservedBalance).toBe(PATIENT_EDUCATION_CREDITS);
-
-    const queued = context.queues.proReports.drain();
-    expect(queued).toHaveLength(1);
-    const message = assertLlmJobQueueMessage(queued[0]);
-    expect(message.worker).toBe("pro-reports");
-    expect(message.jobId).toBe(result.data.jobId);
+    expect(balance.balance).toBe(20);
+    expect(balance.reservedBalance).toBe(0);
+    expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
   it("rejects HIS export for non-professional caregivers via the route action", async () => {
@@ -312,7 +291,7 @@ describe("professional caregiver explore integration", () => {
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
-  it("hides professional loader data after revocation while keeping existing jobs", async () => {
+  it("keeps blocked patient education hidden after professional access is revoked", async () => {
     const caregiver = await seedCaregiver(context, { isProfessional: true });
     const proxyPatientId = await createProxyPatient({
       caregiverId: caregiver.id,
@@ -347,11 +326,24 @@ describe("professional caregiver explore integration", () => {
     } as never)) as {
       data: {
         success: boolean;
-        jobId: string;
+        error: string;
       };
     };
 
-    expect(actionResult.data.success).toBe(true);
+    expect(actionResult.data.success).toBe(false);
+    expect(actionResult.data.error).toBe(
+      "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
+    );
+
+    const blockedJob = await context.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.patientId, proxyPatientId),
+    });
+    expect(blockedJob).toBeUndefined();
+
+    const balance = await getCreditBalance(caregiver.id);
+    expect(balance.balance).toBe(20);
+    expect(balance.reservedBalance).toBe(0);
+    expect(context.queues.proReports.drain()).toHaveLength(0);
 
     await updateAdminCaregiver({
       caregiverId: caregiver.id,
@@ -384,11 +376,6 @@ describe("professional caregiver explore integration", () => {
     expect(loaderResult.data.latestGuideline).toBeNull();
     expect(loaderResult.data.hisExportJob).toBeNull();
     expect(loaderResult.data.patientEducationJob).toBeNull();
-
-    const persistedJob = await context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, actionResult.data.jobId),
-    });
-    expect(persistedJob?.jobType).toBe("patient_education");
   });
 });
 
