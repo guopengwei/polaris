@@ -81,6 +81,7 @@ import type { TranslationDictionary } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
+  getTumorBoardSourceSummaries,
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   refreshMolecularTumorBoardTask,
@@ -137,7 +138,7 @@ type RouteContext = {
 };
 
 type LoaderData = {
-  sources: Awaited<ReturnType<typeof getTumorBoardSources>>;
+  sources: Awaited<ReturnType<typeof getTumorBoardSourceSummaries>>;
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
@@ -255,7 +256,7 @@ export async function loader({
   );
 
   const [sources, tasks] = await Promise.all([
-    getTumorBoardSources(user.id),
+    getTumorBoardSourceSummaries(user.id),
     listMolecularTumorBoardTasks(user.id),
   ]);
 
