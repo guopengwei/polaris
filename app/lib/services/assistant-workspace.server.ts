@@ -531,10 +531,7 @@ export async function createAssistantMessage(
 
 export const ASSISTANT_TURN_LEASE_MS = 2 * 60 * 1000;
 
-type AssistantTurnStatus =
-  | "processing"
-  | "retryable_failure"
-  | "completed";
+type AssistantTurnStatus = "processing" | "retryable_failure" | "completed";
 
 export type AssistantUserTurnClaimResult =
   | {
@@ -674,7 +671,9 @@ export async function getAssistantTurnState(input: {
 
   const userMetadata = parseAssistantMetadata(userMessage.metadata);
   const [assistantMessage] = assistantRows;
-  const replyMetadata = parseAssistantMetadata(assistantMessage?.metadata ?? null);
+  const replyMetadata = parseAssistantMetadata(
+    assistantMessage?.metadata ?? null,
+  );
   const safetyStatus = replyMetadata?.safetyStatus;
   const hasReleasedLinkedReply =
     assistantMessage &&
