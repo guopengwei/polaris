@@ -12,11 +12,6 @@ const mockListDeepSearchReports = vi.fn();
 const mockGetLatestTrialMatchingJob = vi.fn();
 const mockListMolecularTumorBoardTasks = vi.fn();
 
-const mockGetLatestCompletedGuideline = vi.fn();
-const mockGetHisExportStatus = vi.fn();
-const mockGetHisExportResult = vi.fn();
-const mockGetPatientEducationStatus = vi.fn();
-const mockGetPatientEducationResult = vi.fn();
 const mockScheduleHisExportJob = vi.fn();
 const mockSchedulePatientEducationJob = vi.fn();
 const mockGetLatestRunAllPollingSnapshot = vi.fn();
@@ -72,11 +67,6 @@ vi.mock("~/lib/services/molecular-tumor-board.server", () => ({
 }));
 
 vi.mock("~/lib/services/pro-reports.server", () => ({
-  getLatestCompletedGuideline: mockGetLatestCompletedGuideline,
-  getHisExportStatus: mockGetHisExportStatus,
-  getHisExportResult: mockGetHisExportResult,
-  getPatientEducationStatus: mockGetPatientEducationStatus,
-  getPatientEducationResult: mockGetPatientEducationResult,
   scheduleHisExportJob: mockScheduleHisExportJob,
   schedulePatientEducationJob: mockSchedulePatientEducationJob,
 }));
@@ -120,7 +110,7 @@ vi.mock("~/routes/dashboard/explore", () => ({
   resolveUpdatedAt: vi.fn(() => null),
 }));
 
-describe("proxy explore pro features", () => {
+describe("proxy explore route", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
 
@@ -163,11 +153,6 @@ describe("proxy explore pro features", () => {
     mockListDeepSearchReports.mockResolvedValue([]);
     mockGetLatestTrialMatchingJob.mockResolvedValue(null);
     mockListMolecularTumorBoardTasks.mockResolvedValue([]);
-    mockGetLatestCompletedGuideline.mockResolvedValue(null);
-    mockGetHisExportStatus.mockResolvedValue(null);
-    mockGetHisExportResult.mockResolvedValue(null);
-    mockGetPatientEducationStatus.mockResolvedValue(null);
-    mockGetPatientEducationResult.mockResolvedValue(null);
     mockGetLatestRunAllPollingSnapshot.mockResolvedValue(null);
 
     mockDbSelectWhere.mockResolvedValue([{ total: 0 }]);
@@ -187,77 +172,53 @@ describe("proxy explore pro features", () => {
     );
   });
 
-  it("includes pro loader data for professional caregivers", async () => {
-    mockGetLatestCompletedGuideline.mockResolvedValue({
-      id: "guideline-job-1",
-      completedAt: new Date("2026-03-18T00:00:00.000Z"),
+  it("returns the supported explore loader contract without legacy pro-report data", async () => {
+    mockGetPatientGuidelineStatus.mockResolvedValue({
+      state: "completed",
+      guidelineId: "guideline-job-1",
+      updatedAt: "2026-03-18T00:00:00.000Z",
     });
 
     const { loader } = await import(
       "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
-
-    const result = (await loader({
+    const result = await loader({
       request: new Request(
         "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
       ),
       params: { proxyPatientId: "proxy-1" },
-    } as never)) as {
-      data: {
-        isProfessional: boolean;
-        latestGuideline: { id: string } | null;
-      };
-    };
+    } as never);
 
-    expect(result.data.isProfessional).toBe(true);
-    expect(result.data.latestGuideline?.id).toBe("guideline-job-1");
+    expect(result.data.guidelineStatus).toEqual({
+      state: "completed",
+      guidelineId: "guideline-job-1",
+      updatedAt: "2026-03-18T00:00:00.000Z",
+    });
+    expect(result.data.deepSearch).toEqual({
+      latestReport: null,
+      reportCount: 0,
+    });
+    expect(result.data.trials).toEqual({ job: null, updatedAt: null });
+    expect(result.data.molecularTumorBoard).toEqual({ latestTask: null });
+    expect(result.data.secondOpinion).toEqual({
+      state: "not_started",
+      updatedAt: null,
+    });
+    expect(result.data.language).toBe("en");
+    expect(result.data.latestRunAll).toBeNull();
+    expect(result.data).not.toHaveProperty("isProfessional");
+    expect(result.data).not.toHaveProperty("latestGuideline");
+    expect(result.data).not.toHaveProperty("hisExportJob");
+    expect(result.data).not.toHaveProperty("patientEducationJob");
     expect(mockGetPatientGuidelineStatus).toHaveBeenCalledWith(
       "proxy-1",
       "en",
       "caregiver",
     );
-    expect(mockGetLatestCompletedGuideline).toHaveBeenCalledWith(
-      "proxy-1",
-      "caregiver",
-    );
-    expect(mockGetHisExportStatus).toHaveBeenCalledWith("proxy-1");
-    expect(mockGetPatientEducationStatus).toHaveBeenCalledWith("proxy-1");
     expect(mockGetLatestRunAllPollingSnapshot).toHaveBeenCalledWith("proxy-1");
   });
 
-  it("skips pro loader lookups for non-professional caregivers", async () => {
-    mockRequireUser.mockResolvedValue({
-      user: {
-        id: "caregiver-1",
-        role: "caregiver_support",
-        isProfessional: false,
-      },
-    });
-
-    const { loader } = await import(
-      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
-    );
-
-    const result = (await loader({
-      request: new Request(
-        "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
-      ),
-      params: { proxyPatientId: "proxy-1" },
-    } as never)) as {
-      data: {
-        isProfessional: boolean;
-        latestGuideline: unknown;
-      };
-    };
-
-    expect(result.data.isProfessional).toBe(false);
-    expect(result.data.latestGuideline).toBeNull();
-    expect(mockGetLatestCompletedGuideline).not.toHaveBeenCalled();
-    expect(mockGetHisExportStatus).not.toHaveBeenCalled();
-    expect(mockGetPatientEducationStatus).not.toHaveBeenCalled();
-  });
-
-  it("treats caregivers without session professional membership as non-professional", async () => {
+  it("keeps supported explore tools available without professional membership", async () => {
     mockRequireUser.mockResolvedValue({
       user: {
         id: "caregiver-1",
@@ -268,28 +229,28 @@ describe("proxy explore pro features", () => {
     const { loader } = await import(
       "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
     );
-
-    const result = (await loader({
+    const result = await loader({
       request: new Request(
         "https://polaris.test/dashboard/managed-patients/proxy-1/explore",
       ),
       params: { proxyPatientId: "proxy-1" },
-    } as never)) as {
-      data: {
-        isProfessional: boolean;
-        latestGuideline: unknown;
-      };
-    };
+    } as never);
 
-    expect(result.data.isProfessional).toBe(false);
-    expect(result.data.latestGuideline).toBeNull();
-    expect(mockGetLatestCompletedGuideline).not.toHaveBeenCalled();
-    expect(mockGetHisExportStatus).not.toHaveBeenCalled();
-    expect(mockGetPatientEducationStatus).not.toHaveBeenCalled();
+    expect(result.data.guidelineStatus.state).toBe("not_started");
+    expect(result.data.deepSearch.reportCount).toBe(0);
+    expect(result.data).not.toHaveProperty("hisExportJob");
+    expect(result.data).not.toHaveProperty("patientEducationJob");
+    expect(mockGetPatientGuidelineStatus).toHaveBeenCalledWith(
+      "proxy-1",
+      "en",
+      "caregiver",
+    );
   });
 
-  it("schedules HIS export from the proxy explore action", async () => {
-    mockScheduleHisExportJob.mockResolvedValue("his-export-job-1");
+  it("returns the HIS release-gate failure from the proxy explore action", async () => {
+    mockScheduleHisExportJob.mockRejectedValue(
+      new Error("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE"),
+    );
 
     const { action } = await import(
       "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
@@ -313,13 +274,15 @@ describe("proxy explore pro features", () => {
       data: {
         success: boolean;
         intent: string;
-        jobId: string;
+        error: string;
       };
     };
 
-    expect(result.data.success).toBe(true);
+    expect(result.data.success).toBe(false);
     expect(result.data.intent).toBe("scheduleHisExport");
-    expect(result.data.jobId).toBe("his-export-job-1");
+    expect(result.data.error).toBe(
+      "HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE",
+    );
     expect(mockScheduleHisExportJob).toHaveBeenCalledWith(
       {},
       expect.objectContaining({
@@ -333,9 +296,9 @@ describe("proxy explore pro features", () => {
     );
   });
 
-  it("schedules patient education from the proxy explore action", async () => {
-    mockSchedulePatientEducationJob.mockResolvedValue(
-      "patient-education-job-1",
+  it("returns the patient-education release-gate failure from the proxy explore action", async () => {
+    mockSchedulePatientEducationJob.mockRejectedValue(
+      new Error("PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE"),
     );
 
     const { action } = await import(
@@ -359,13 +322,15 @@ describe("proxy explore pro features", () => {
       data: {
         success: boolean;
         intent: string;
-        jobId: string;
+        error: string;
       };
     };
 
-    expect(result.data.success).toBe(true);
+    expect(result.data.success).toBe(false);
     expect(result.data.intent).toBe("schedulePatientEducation");
-    expect(result.data.jobId).toBe("patient-education-job-1");
+    expect(result.data.error).toBe(
+      "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
+    );
     expect(mockSchedulePatientEducationJob).toHaveBeenCalledWith(
       {},
       expect.objectContaining({
