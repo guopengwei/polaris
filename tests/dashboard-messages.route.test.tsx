@@ -16,6 +16,7 @@ let lastMessageListProps:
       hasMore: boolean;
       messages: Array<{ id: string }>;
       onLoadMore: () => Promise<void>;
+      loadError?: string | null;
     }
   | undefined;
 
@@ -23,6 +24,18 @@ vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react-router")>();
   return {
     ...actual,
+    Link: ({
+      children,
+      to,
+      ...props
+    }: {
+      children: React.ReactNode;
+      to: string;
+    } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+      <a href={to} {...props}>
+        {children}
+      </a>
+    ),
     useFetcher: () => mockFetcher,
     useRevalidator: () => ({ revalidate: mockRevalidate }),
     useSearchParams: () => [mockSearchParams, mockSetSearchParams] as const,
@@ -86,6 +99,7 @@ vi.mock("~/components/messaging/redesign/message-list", () => ({
     hasMore: boolean;
     messages: Array<{ id: string }>;
     onLoadMore: () => Promise<void>;
+    loadError?: string | null;
   }) => {
     lastMessageListProps = props;
     return (
@@ -107,7 +121,12 @@ vi.mock("~/components/ui/avatar", () => ({
   AvatarFallback: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
-  AvatarImage: () => null,
+  AvatarImage: ({
+    src,
+    alt,
+    ...props
+  }: React.ImgHTMLAttributes<HTMLImageElement>) =>
+    src ? <img src={src} alt={alt} {...props} /> : null,
 }));
 
 vi.mock("~/components/ui/button", () => ({
@@ -129,9 +148,22 @@ vi.mock("~/components/ui/dropdown-menu", () => ({
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
-  DropdownMenuItem: ({ children }: { children: React.ReactNode }) => (
-    <div>{children}</div>
-  ),
+  DropdownMenuItem: ({
+    children,
+    disabled,
+    onSelect,
+  }: {
+    children: React.ReactNode;
+    disabled?: boolean;
+    onSelect?: () => void;
+  }) =>
+    onSelect ? (
+      <button type="button" disabled={disabled} onClick={onSelect}>
+        {children}
+      </button>
+    ) : (
+      <div>{children}</div>
+    ),
 }));
 
 vi.mock("~/lib/i18n/context", () => ({
@@ -141,10 +173,19 @@ vi.mock("~/lib/i18n/context", () => ({
     },
     dashboard: {
       messages: {
+        threadsTitle: "Conversations",
+        actions: { messageActions: "Message actions" },
+        archive: { unarchive: "Unarchive thread" },
+        apiErrors: {
+          failedToArchiveThread: "Could not archive thread.",
+          failedToGetMessages: "Could not load earlier messages.",
+        },
         toasts: {
           sent: "Sent",
           sentLive: "Message sent",
           sendFailed: "Send failed",
+          archived: "Conversation archived",
+          unarchived: "Conversation restored",
         },
         dropdown: {
           viewProfile: "View profile",
@@ -240,6 +281,168 @@ describe("dashboard messages route", () => {
     }
   });
 
+  it("keeps loaded history when polling appends to the active thread", async () => {
+    const actual = await vi.importActual<
+      typeof import("~/components/messaging/redesign/conversation-view")
+    >("~/components/messaging/redesign/conversation-view");
+    const { ConversationView } = actual;
+    const currentMessages = Array.from({ length: 100 }, (_, index) =>
+      createMessage(`m-${index}`),
+    );
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ messages: [createMessage("older-1")] }),
+    }) as typeof fetch;
+
+    try {
+      const { rerender } = render(
+        <ConversationView
+          thread={createThread({ id: "thread-1" })}
+          messages={currentMessages}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "load more" }));
+      await waitFor(() =>
+        expect(lastMessageListProps?.messages).toHaveLength(101),
+      );
+
+      rerender(
+        <ConversationView
+          thread={createThread({ id: "thread-1" })}
+          messages={[...currentMessages, createMessage("m-100")]}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      await waitFor(() => {
+        expect(lastMessageListProps?.messages).toHaveLength(102);
+        expect(
+          lastMessageListProps?.messages.some(
+            (message) => message.id === "older-1",
+          ),
+        ).toBe(true);
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("surfaces pagination failures without an unhandled rejection", async () => {
+    const actual = await vi.importActual<
+      typeof import("~/components/messaging/redesign/conversation-view")
+    >("~/components/messaging/redesign/conversation-view");
+    const { ConversationView } = actual;
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({}),
+    }) as typeof fetch;
+
+    try {
+      render(
+        <ConversationView
+          thread={createThread({ id: "thread-1" })}
+          messages={Array.from({ length: 100 }, (_, index) =>
+            createMessage(`m-${index}`),
+          )}
+          userRole="patient"
+          userId="patient-1"
+          unreadCount={0}
+          fetcher={mockFetcher as never}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "load more" }));
+
+      await waitFor(() =>
+        expect(lastMessageListProps?.loadError).toBe(
+          "Could not load earlier messages.",
+        ),
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("wires archive to the server action and removes the inert block action", async () => {
+    const actual = await vi.importActual<
+      typeof import("~/components/messaging/redesign/conversation-view")
+    >("~/components/messaging/redesign/conversation-view");
+    const { ConversationView } = actual;
+
+    render(
+      <ConversationView
+        thread={createThread({ id: "thread-1" })}
+        messages={[createMessage("m-1")]}
+        userRole="patient"
+        userId="patient-1"
+        unreadCount={0}
+        fetcher={mockFetcher as never}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Archive thread" }));
+
+    expect(mockFetcher.submit).toHaveBeenCalledWith(
+      {
+        action: "archive",
+        threadId: "thread-1",
+        archived: "true",
+      },
+      { method: "post" },
+    );
+    expect(screen.queryByText("Block user")).toBeNull();
+  });
+
+  it("never sends third-party avatar URLs and retains managed local avatars", async () => {
+    const actual = await vi.importActual<
+      typeof import("~/components/messaging/redesign/conversation-view")
+    >("~/components/messaging/redesign/conversation-view");
+    const { ConversationView } = actual;
+
+    const external = render(
+      <ConversationView
+        thread={createThread({
+          caregiverImage: "https://tracker.example/avatar.png",
+        })}
+        messages={[createMessage("m-1")]}
+        userRole="patient"
+        userId="patient-1"
+        unreadCount={0}
+        fetcher={mockFetcher as never}
+      />,
+    );
+    expect(external.container.querySelector("img")).toBeNull();
+    external.unmount();
+
+    render(
+      <ConversationView
+        thread={createThread({ caregiverImage: "user-avatar/avatar.png" })}
+        messages={[createMessage("m-1")]}
+        userRole="patient"
+        userId="patient-1"
+        unreadCount={0}
+        fetcher={mockFetcher as never}
+      />,
+    );
+
+    const avatar = screen.getByRole("img", { name: "Caregiver" });
+    expect(avatar.getAttribute("src")).toBe(
+      "/images/user-avatar/avatar.png",
+    );
+    expect(avatar.getAttribute("referrerpolicy")).toBe("no-referrer");
+  });
+
   it("ignores stale pagination responses after switching threads", async () => {
     const actual = await vi.importActual<
       typeof import("~/components/messaging/redesign/conversation-view")
@@ -326,6 +529,7 @@ function createLoaderData(
 function createThread(
   overrides: Partial<{
     id: string;
+    caregiverImage: string | null;
   }> = {},
 ) {
   return {
@@ -351,7 +555,7 @@ function createThread(
       id: "caregiver-1",
       name: "Caregiver",
       email: "caregiver@example.com",
-      image: null,
+      image: overrides.caregiverImage ?? null,
     },
   };
 }
