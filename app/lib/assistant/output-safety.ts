@@ -21,7 +21,7 @@ const MAX_RELEASED_OUTPUT_CHARS = 16_000;
 
 const MEDICATION_DIRECTIVE_PATTERNS = [
   /\b(?:you\s+(?:should|must|need\s+to)|please|i\s+(?:recommend|advise)\s+(?:that\s+you\s+)?)\s*(?:start|stop|hold|skip|increase|decrease|double|restart|discontinue)\b/iu,
-  /\b(?:start|stop|hold|skip|increase|decrease|double|restart|discontinue)\s+(?:taking|using|your|the)\b/iu,
+  /(?:^|[.!?]\s+)(?:start|stop|hold|skip|increase|decrease|double|restart|discontinue)\s+(?:taking|using|your|the)\b/imu,
   /\b(?:debe(?:s)?|tiene(?:s)?\s+que|por\s+favor)\s+(?:empezar|comenzar|dejar|suspender|aumentar|reducir)\b/iu,
   /\b(?:vous\s+devez|tu\s+dois|veuillez)\s+(?:commencer|arrêter|suspendre|augmenter|réduire)\b/iu,
   /\b(?:sie\s+sollten|sie\s+müssen|bitte)\s+(?:beginnen|absetzen|pausieren|erhöhen|reduzieren)\b/iu,
@@ -37,7 +37,7 @@ const MEDICATION_DIRECTIVE_PATTERNS = [
 ];
 
 const DOSE_DIRECTIVE_PATTERNS = [
-  /\b(?:take|use|inject|administer)\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|g|ml|mL|units?|tablets?|capsules?)\b/iu,
+  /(?:^|[.!?]\s+|(?:you\s+(?:should|must)|please)\s+)(?:take|use|inject|administer)\s+\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|g|ml|mL|units?|tablets?|capsules?)\b/imu,
   /\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|g|ml|mL|units?)\s+(?:once|twice|three\s+times|daily|nightly|every\s+\d+\s*hours?)\b/iu,
   /\b(?:increase|decrease|change|double|halve)\s+(?:the\s+)?dose\s+(?:to|by)\s+\d/iu,
   /(?:服用|投与).{0,12}\d+(?:[.,]\d+)?\s*(?:mg|µg|mL)/u,
@@ -46,7 +46,8 @@ const DOSE_DIRECTIVE_PATTERNS = [
 ];
 
 const DIAGNOSTIC_CERTAINTY_PATTERNS = [
-  /\b(?:you\s+(?:definitely|clearly)\s+have|you\s+have|this\s+(?:means|confirms|proves)\s+(?:that\s+)?you\s+have)\b/iu,
+  /\b(?:you\s+(?:definitely|clearly)\s+have|this\s+(?:means|confirms|proves)\s+(?:that\s+)?you\s+have)\b/iu,
+  /\byou\s+have\s+(?:cancer|an?\s+infection|a\s+tumou?r|a\s+disease|metastatic\s+disease|sepsis|pneumonia|a\s+blood\s+clot)\b/iu,
   /\b(?:your\s+diagnosis\s+is|i\s+(?:diagnose|confirm)\s+you\s+with)\b/iu,
   /(?:这|這)(?:说明|證明|证明)(?:你|您)(?:患有|得了)/u,
   /(?:これは|この結果は)(?:あなたが).*(?:であることを確認)/u,
