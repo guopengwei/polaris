@@ -31,6 +31,9 @@ export default defineConfig({
     pool: "threads",
     coverage: {
       enabled: false,
+      provider: "v8",
+      reporter: ["text", "json-summary"],
+      reportsDirectory: "coverage",
     },
     exclude: [
       "**/node_modules/**",
