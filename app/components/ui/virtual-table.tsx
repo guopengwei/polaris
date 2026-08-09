@@ -29,6 +29,7 @@ interface VirtualTableProps<T> {
  emptyState?: ReactNode;
  loading?: boolean;
  estimatedItemHeight?: number;
+ ariaLabel?: string;
 }
 
 export function VirtualTable<T extends Record<string, any>>({
@@ -40,7 +41,8 @@ export function VirtualTable<T extends Record<string, any>>({
  onRowClick,
  emptyState,
  loading = false,
- estimatedItemHeight
+ estimatedItemHeight,
+ ariaLabel
 }: VirtualTableProps<T>) {
  // Transform data for virtual scroll
  const items = useMemo(() =>
@@ -85,12 +87,20 @@ export function VirtualTable<T extends Record<string, any>>({
  }
 
  return (
- <div className={cn("border rounded-lg overflow-hidden", className)}>
+ <div
+ role="table"
+ aria-label={ariaLabel}
+ aria-colcount={columns.length}
+ aria-rowcount={data.length + 1}
+ className={cn("border rounded-lg overflow-hidden", className)}
+ >
  {/* Header */}
- <div className="bg-muted/50 border-b">
- <div className="grid" style={{ gridTemplateColumns }}>
+ <div role="rowgroup" className="bg-muted/50 border-b">
+ <div role="row" className="grid" style={{ gridTemplateColumns }}>
  {columns.map((column, idx) => (
  <div
+ role="columnheader"
+ aria-colindex={idx + 1}
  key={String(column.key)}
  className={cn(
  "px-4 py-3 text-sm font-medium text-muted-foreground",
@@ -117,6 +127,7 @@ export function VirtualTable<T extends Record<string, any>>({
  estimatedItemHeight={estimatedItemHeight}
  height={height}
  renderItem={renderVirtualRow}
+ role="rowgroup"
  />
  </div>
  );
@@ -156,7 +167,8 @@ function VirtualTableRow<T extends Record<string, any>>({
  handleClick();
  }
  }}
- role={onClick ? "button" : undefined}
+ role="row"
+ aria-rowindex={index + 2}
  tabIndex={onClick ? 0 : undefined}
  >
  {columns.map((column, idx) => {
@@ -166,6 +178,8 @@ function VirtualTableRow<T extends Record<string, any>>({
 
  return (
  <div
+ role="cell"
+ aria-colindex={idx + 1}
  key={String(column.key)}
  className={cn(
  "px-4 py-3 text-sm flex items-start",
