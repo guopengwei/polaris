@@ -1310,10 +1310,9 @@ describe("molecular tumor board worker", () => {
     const task = await context.db.query.aiTasks.findFirst({
       where: eq(aiTasks.id, started.taskId),
     });
-    const report =
-      await context.db.query.molecularTumorBoardReports.findFirst({
-        where: eq(molecularTumorBoardReports.id, started.taskId),
-      });
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
     const outputs = await context.db
       .select()
       .from(aiTaskOutputs)
