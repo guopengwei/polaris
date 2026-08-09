@@ -178,10 +178,9 @@ export type MolecularTumorBoardTaskSummary = {
   reportMarkdown: string | null;
 };
 
-type MolecularTumorBoardSourceReference =
-  TumorBoardSourceSelectionReference & {
-    contentChecksum: string;
-  };
+type MolecularTumorBoardSourceReference = TumorBoardSourceSelectionReference & {
+  contentChecksum: string;
+};
 
 type MolecularTumorBoardPayload = {
   interactionId?: string;
@@ -674,7 +673,9 @@ export function parseTumorBoardSourceSelection(
     const rawVersion = formData.get(`${prefix}DocumentVersion`);
     const documentChecksum = formData.get(`${prefix}DocumentChecksum`);
     const documentVersion =
-      typeof rawVersion === "string" ? Number.parseInt(rawVersion, 10) : NaN;
+      typeof rawVersion === "string"
+        ? Number.parseInt(rawVersion, 10)
+        : Number.NaN;
 
     if (
       typeof documentId !== "string" ||
@@ -767,12 +768,12 @@ const TUMOR_SITE_PATTERNS = [
 ] as const;
 
 function extractLabeledFacts(text: string, pattern: RegExp): string[] {
-  return [
-    ...text.matchAll(new RegExp(pattern.source, pattern.flags)),
-  ].flatMap((match) => {
-    const value = match[1]?.trim();
-    return value ? [value] : [];
-  });
+  return [...text.matchAll(new RegExp(pattern.source, pattern.flags))].flatMap(
+    (match) => {
+      const value = match[1]?.trim();
+      return value ? [value] : [];
+    },
+  );
 }
 
 function extractTumorSites(values: readonly string[]): string[] {
@@ -1041,8 +1042,7 @@ export async function deriveTumorBoardInputHash(input: {
     agent: input.agent,
     language: input.language,
     version: input.promptVersion,
-    sourceCompatibilityPolicyVersion:
-      MTB_SOURCE_COMPATIBILITY_POLICY_VERSION,
+    sourceCompatibilityPolicyVersion: MTB_SOURCE_COMPATIBILITY_POLICY_VERSION,
   });
   return sha256Hex(combined);
 }
