@@ -212,7 +212,7 @@ export async function loader({
 
   const messages = activeSessionId
     ? await getAssistantThreadMessages(user.id, activeSessionId, {
-        limit: 200,
+        limit: 50,
         access: { actorId: user.id, actorRole: "patient" },
       })
     : [];
@@ -331,6 +331,7 @@ export default function AssistantWorkspaceRoute({
   type SendIssue = {
     kind: "failed" | "incomplete";
     prompt: string;
+    userMessageId: string;
     assistantMessageId?: string;
   };
 
@@ -355,6 +356,7 @@ export default function AssistantWorkspaceRoute({
   const [status, setStatus] = useState<ChatStatus>("idle");
   const [sendIssue, setSendIssue] = useState<SendIssue | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef(false);
   const abortReasonRef = useRef<
     "user" | "reset" | "initial-timeout" | "idle-timeout" | null
   >(null);
@@ -419,7 +421,10 @@ export default function AssistantWorkspaceRoute({
   const sendPrompt = useCallback(
     async (
       prompt: string,
-      { appendUserMessage = true }: { appendUserMessage?: boolean } = {},
+      {
+        appendUserMessage = true,
+        userMessageId: retryUserMessageId,
+      }: { appendUserMessage?: boolean; userMessageId?: string } = {},
     ) => {
       const trimmed = prompt.trim();
       if (!trimmed) {
@@ -431,7 +436,7 @@ export default function AssistantWorkspaceRoute({
         return;
       }
 
-      if (status !== "idle") {
+      if (status !== "idle" || inFlightRef.current) {
         toast.info(t.toasts.waitStreaming);
         return;
       }
@@ -443,7 +448,7 @@ export default function AssistantWorkspaceRoute({
         return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
       };
 
-      const userMessageId = makeId();
+      const userMessageId = retryUserMessageId ?? makeId();
       setSendIssue(null);
       if (appendUserMessage) {
         setMessages((previous) => [
@@ -455,6 +460,7 @@ export default function AssistantWorkspaceRoute({
           },
         ]);
       }
+      inFlightRef.current = true;
       setStatus("submitted");
 
       const controller = new AbortController();
@@ -544,14 +550,14 @@ export default function AssistantWorkspaceRoute({
             // Fall back to the default error copy.
           }
           toast.error(errorMessage);
-          setSendIssue({ kind: "failed", prompt: trimmed });
+          setSendIssue({ kind: "failed", prompt: trimmed, userMessageId });
           restoreDraft();
           return;
         }
 
         if (!response.body) {
           toast.error(t.toasts.sendFailed);
-          setSendIssue({ kind: "failed", prompt: trimmed });
+          setSendIssue({ kind: "failed", prompt: trimmed, userMessageId });
           restoreDraft();
           return;
         }
@@ -662,7 +668,7 @@ export default function AssistantWorkspaceRoute({
 
         flushAssistant();
         if (!assistantMessageId) {
-          setSendIssue({ kind: "failed", prompt: trimmed });
+          setSendIssue({ kind: "failed", prompt: trimmed, userMessageId });
           restoreDraft();
           toast.error(t.toasts.sendFailed);
           return;
@@ -687,6 +693,7 @@ export default function AssistantWorkspaceRoute({
             setSendIssue({
               kind: "incomplete",
               prompt: trimmed,
+              userMessageId,
               assistantMessageId: assistantMessageId ?? undefined,
             });
             if (!assistantMessageId) {
@@ -701,10 +708,11 @@ export default function AssistantWorkspaceRoute({
               setSendIssue({
                 kind: "incomplete",
                 prompt: trimmed,
+                userMessageId,
                 assistantMessageId,
               });
             } else {
-              setSendIssue({ kind: "failed", prompt: trimmed });
+              setSendIssue({ kind: "failed", prompt: trimmed, userMessageId });
             }
             restoreDraft();
             toast.error(t.toasts.sendFailed);
@@ -716,16 +724,18 @@ export default function AssistantWorkspaceRoute({
           setSendIssue({
             kind: "incomplete",
             prompt: trimmed,
+            userMessageId,
             assistantMessageId,
           });
         } else {
-          setSendIssue({ kind: "failed", prompt: trimmed });
+          setSendIssue({ kind: "failed", prompt: trimmed, userMessageId });
           restoreDraft();
         }
         toast.error(t.toasts.sendFailed);
       } finally {
         clearResponseDeadline();
         if (abortControllerRef.current === controller) {
+          inFlightRef.current = false;
           abortControllerRef.current = null;
           abortReasonRef.current = null;
           setStatus("idle");
@@ -766,6 +776,7 @@ export default function AssistantWorkspaceRoute({
     }
     const prompt = sendIssue.prompt;
     const incompleteMessageId = sendIssue.assistantMessageId;
+    const userMessageId = sendIssue.userMessageId;
     setInput((current) => (current.trim() === prompt.trim() ? "" : current));
     if (incompleteMessageId) {
       setMessages((previous) =>
@@ -773,7 +784,10 @@ export default function AssistantWorkspaceRoute({
       );
     }
     setSendIssue(null);
-    void sendPrompt(prompt, { appendUserMessage: false });
+    void sendPrompt(prompt, {
+      appendUserMessage: false,
+      userMessageId,
+    });
   }, [isBusy, sendIssue, sendPrompt]);
 
   const handleSubmit = useCallback(
