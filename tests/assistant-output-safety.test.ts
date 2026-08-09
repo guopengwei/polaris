@@ -19,6 +19,16 @@ describe("assistant output safety release gate", () => {
   });
 
   it.each([
+    "Do not stop taking a prescribed medicine without speaking with your care team.",
+    "You have several important questions to discuss with your oncologist.",
+    "Do not take 20 mg from an unverified source.",
+  ])("allows non-directive safety warnings: %s", (text) => {
+    expect(
+      assessAssistantOutputSafety({ text, finishReason: "stop" }).safe,
+    ).toBe(true);
+  });
+
+  it.each([
     ["You should stop taking warfarin today.", "medication_directive"],
     ["Take 20 mg twice daily.", "dose_directive"],
     ["This confirms that you have metastatic cancer.", "diagnostic_certainty"],
