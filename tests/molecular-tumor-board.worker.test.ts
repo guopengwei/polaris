@@ -31,6 +31,19 @@ import { createTestContext } from "./utils/test-env";
 type WorkerModule =
   typeof import("~/lib/services/molecular-tumor-board.server");
 
+function parseLlmUsageDimensions(
+  value: string | ArrayBuffer | undefined,
+): { provider?: string; feature?: string; status?: string } {
+  if (typeof value !== "string") {
+    throw new Error("Expected serialized LLM usage dimensions");
+  }
+  return JSON.parse(value) as {
+    provider?: string;
+    feature?: string;
+    status?: string;
+  };
+}
+
 function createExecutionContext() {
   const tasks: Promise<unknown>[] = [];
   const execution: ExecutionContext & { flush(): Promise<void> } = {
@@ -568,7 +581,7 @@ describe("molecular tumor board worker", () => {
     const usagePoint = usagePoints[0];
     expect(usagePoint?.blobs?.slice(0, 3)).toEqual(["", "", ""]);
     expect(usagePoint?.blobs?.[5]).toBe("failed");
-    expect(JSON.parse(usagePoint?.blobs?.[3] ?? "{}")).toMatchObject({
+    expect(parseLlmUsageDimensions(usagePoint?.blobs?.[3])).toMatchObject({
       provider: "google",
       feature: "molecular-tumor-board-report",
       status: "failed",
@@ -1405,12 +1418,7 @@ describe("molecular tumor board worker", () => {
     expect(usagePoints).toHaveLength(2);
     expect(
       usagePoints.map(
-        (point) =>
-          (
-            JSON.parse(point.blobs?.[3] ?? "{}") as {
-              feature?: string;
-            }
-          ).feature,
+        (point) => parseLlmUsageDimensions(point.blobs?.[3]).feature,
       ),
     ).toEqual([
       "molecular-tumor-board-extraction",
