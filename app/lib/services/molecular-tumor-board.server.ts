@@ -445,9 +445,7 @@ async function loadVerifiedTumorBoardSource(input: {
       ? isPathologyCandidate(row)
       : isGenomicsCandidate(row);
   if (!roleMatches) {
-    throw new Error(
-      `Selected document is not a verified ${input.role} source`,
-    );
+    throw new Error(`Selected document is not a verified ${input.role} source`);
   }
 
   const text = await readInsightTextArtifacts({
@@ -486,8 +484,7 @@ async function loadVerifiedTumorBoardSource(input: {
     documentType: row.documentType,
     uploadedAt: toIsoString(row.uploadedAt),
     updatedAt:
-      toIsoString(row.insightUpdatedAt) ??
-      toIsoString(row.documentUpdatedAt),
+      toIsoString(row.insightUpdatedAt) ?? toIsoString(row.documentUpdatedAt),
     extractedText,
   };
 }
