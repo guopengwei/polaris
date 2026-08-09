@@ -10,12 +10,7 @@ import {
   vi,
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
-import {
-  creditBalances,
-  guidelineJobs,
-  llmJobs,
-  user,
-} from "~/lib/database/schema";
+import { creditBalances, guidelineJobs, user } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import { addCredits, getCreditBalance } from "~/lib/services/credits.server";
 import { createProxyPatient } from "~/lib/services/proxy-patient.server";
@@ -229,11 +224,6 @@ describe("professional caregiver explore integration", () => {
       "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
     );
 
-    const blockedJob = await context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.patientId, proxyPatientId),
-    });
-    expect(blockedJob).toBeUndefined();
-
     const balance = await getCreditBalance(caregiver.id);
     expect(balance.balance).toBe(20);
     expect(balance.reservedBalance).toBe(0);
@@ -291,7 +281,7 @@ describe("professional caregiver explore integration", () => {
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 
-  it("keeps blocked patient education hidden after professional access is revoked", async () => {
+  it("does not expose legacy pro-report data after professional access is revoked", async () => {
     const caregiver = await seedCaregiver(context, { isProfessional: true });
     const proxyPatientId = await createProxyPatient({
       caregiverId: caregiver.id,
@@ -301,49 +291,6 @@ describe("professional caregiver explore integration", () => {
       diagnosisStage: "Stage I",
       preferredLanguage: "en",
     });
-
-    await exhaustFreeTrialCredits(context, caregiver.id);
-    await addCredits(caregiver.id, 20, randomUUID());
-    mockRequireUser.mockResolvedValue({ user: caregiver });
-
-    const { action, loader } = await import(
-      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
-    );
-
-    const formData = new FormData();
-    formData.set("intent", "schedulePatientEducation");
-
-    const actionResult = (await action({
-      request: new Request(
-        "https://polaris.test/dashboard/managed-patients/proxy/explore",
-        {
-          method: "POST",
-          body: formData,
-        },
-      ),
-      params: { proxyPatientId },
-      context: { cloudflare: { env: context.env } },
-    } as never)) as {
-      data: {
-        success: boolean;
-        error: string;
-      };
-    };
-
-    expect(actionResult.data.success).toBe(false);
-    expect(actionResult.data.error).toBe(
-      "PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE",
-    );
-
-    const blockedJob = await context.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.patientId, proxyPatientId),
-    });
-    expect(blockedJob).toBeUndefined();
-
-    const balance = await getCreditBalance(caregiver.id);
-    expect(balance.balance).toBe(20);
-    expect(balance.reservedBalance).toBe(0);
-    expect(context.queues.proReports.drain()).toHaveLength(0);
 
     await updateAdminCaregiver({
       caregiverId: caregiver.id,
@@ -358,24 +305,34 @@ describe("professional caregiver explore integration", () => {
       },
     });
 
-    const loaderResult = (await loader({
+    const { loader } = await import(
+      "~/routes/dashboard/managed-patients.$proxyPatientId/explore"
+    );
+    const loaderResult = await loader({
       request: new Request(
         "https://polaris.test/dashboard/managed-patients/proxy/explore",
       ),
       params: { proxyPatientId },
-    } as never)) as {
-      data: {
-        isProfessional: boolean;
-        latestGuideline: unknown;
-        hisExportJob: unknown;
-        patientEducationJob: unknown;
-      };
-    };
+    } as never);
 
-    expect(loaderResult.data.isProfessional).toBe(false);
-    expect(loaderResult.data.latestGuideline).toBeNull();
-    expect(loaderResult.data.hisExportJob).toBeNull();
-    expect(loaderResult.data.patientEducationJob).toBeNull();
+    expect(loaderResult.data.guidelineStatus).toEqual({
+      state: "not_started",
+      guidelineId: null,
+      updatedAt: null,
+    });
+    expect(loaderResult.data.deepSearch).toEqual({
+      latestReport: null,
+      reportCount: 0,
+    });
+    expect(loaderResult.data).not.toHaveProperty("isProfessional");
+    expect(loaderResult.data).not.toHaveProperty("latestGuideline");
+    expect(loaderResult.data).not.toHaveProperty("hisExportJob");
+    expect(loaderResult.data).not.toHaveProperty("patientEducationJob");
+    expect(mockGetPatientGuidelineStatus).toHaveBeenCalledWith(
+      proxyPatientId,
+      "en",
+      "caregiver",
+    );
   });
 });
 
