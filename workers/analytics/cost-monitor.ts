@@ -31,6 +31,7 @@ export interface UsageSnapshot {
   readonly gemini: {
     request_tokens: number;
     response_tokens: number;
+    total_tokens: number;
     call_count: number;
   };
   readonly workers: { request_count: number; total_duration_ms: number };
@@ -56,13 +57,10 @@ const GEMINI_SQL_TEMPLATE = `
 SELECT
   SUM(_sample_interval * double1) AS request_tokens,
   SUM(_sample_interval * double2) AS response_tokens,
+  SUM(_sample_interval * double3) AS total_tokens,
   SUM(_sample_interval) AS call_count
 FROM polaris_metrics
-WHERE (
-    endsWith(index1, ':llm.usage')
-    OR endsWith(index1, ':gemini_call')
-    OR endsWith(index1, ':gemini.call')
-  )
+WHERE endsWith(index1, ':llm.usage')
   AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
 `.trim();
 
@@ -143,6 +141,7 @@ export async function runCostCheck(
   let geminiRows: Array<{
     request_tokens: number | string | null;
     response_tokens: number | string | null;
+    total_tokens: number | string | null;
     call_count: number | string | null;
   }> = [];
   let workerRows: Array<{
@@ -156,6 +155,7 @@ export async function runCostCheck(
     geminiRows = await executeAnalyticsQuery<{
       request_tokens: number | string | null;
       response_tokens: number | string | null;
+      total_tokens: number | string | null;
       call_count: number | string | null;
     }>(env, sql.gemini, fetchImpl);
     workerRows = await executeAnalyticsQuery<{
@@ -183,6 +183,7 @@ export async function runCostCheck(
     gemini: {
       request_tokens: toFiniteNumber(geminiRows[0]?.request_tokens),
       response_tokens: toFiniteNumber(geminiRows[0]?.response_tokens),
+      total_tokens: toFiniteNumber(geminiRows[0]?.total_tokens),
       call_count: toFiniteNumber(geminiRows[0]?.call_count),
     },
     workers: {
@@ -209,8 +210,7 @@ export async function runCostCheck(
     threshold: parseNumber(env.COST_ALERT_THRESHOLD_USD, 250),
   };
 
-  const totalTokens =
-    (usage.gemini?.request_tokens ?? 0) + (usage.gemini?.response_tokens ?? 0);
+  const totalTokens = usage.gemini.total_tokens;
   const llmUsd = ((totalTokens / 1000) * rates.llmBlended).toFixed(4);
   const workerUsd = (
     ((usage.workers?.request_count ?? 0) / 1_000_000) *
