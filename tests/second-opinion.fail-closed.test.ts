@@ -1,7 +1,9 @@
+import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import { performSecondOpinion } from "@workers/second-opinion/shared";
+import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { describe, expect, it, vi } from "vitest";
 
-function insufficientEvidencePayload() {
+function insufficientEvidencePayload(): SecondOpinionPayload {
   return {
     assessmentStatus: "insufficient_evidence",
     executiveSummary:
@@ -67,6 +69,33 @@ describe("second-opinion generation safety boundary", () => {
     expect(prompt).toContain("Every array may be empty");
     expect(prompt).toContain("never include a dose or schedule");
     expect(request.config).not.toHaveProperty("tools");
+  });
+
+
+  it("rejects treatment alternatives when evidence is insufficient", () => {
+    const payload = insufficientEvidencePayload();
+    payload.treatmentReview.alternativeOptions.push({
+      name: "Unsupported regimen",
+      rationale: "The missing source record does not support this option.",
+      evidenceLevel: "Unknown",
+      confidence: "low",
+      tradeoffs: "Unknown without complete records.",
+    });
+
+    expect(normalizeSecondOpinionPayload(payload)).toBeNull();
+  });
+
+  it("rejects dose-bearing patient treatment actions", () => {
+    const payload = insufficientEvidencePayload();
+    payload.assessmentStatus = "assessed";
+    payload.diagnosticCertainty.assessment = "moderate";
+    payload.patientActions.push({
+      action: "Start 10 mg of the medication.",
+      urgency: "immediate",
+      rationale: "The model generated a dosing instruction.",
+    });
+
+    expect(normalizeSecondOpinionPayload(payload)).toBeNull();
   });
 
   it("rejects malformed or partial model output instead of synthesizing success", async () => {
