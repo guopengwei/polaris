@@ -41,6 +41,7 @@ import type { LanguageCode } from "~/lib/i18n/types";
 
 import {
   type DeepSearchRoundResult,
+  evaluateClinicalSourceAuthority,
   GeminiStructuredOutputError,
   generateDeepSearchReport,
   getRoundObjective,
@@ -1083,20 +1084,8 @@ function normaliseTrustedProviderSourceUrl(
   ) {
     return null;
   }
-  try {
-    const url = new URL(source.url.trim());
-    if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
-    ) {
-      return null;
-    }
-    url.hash = "";
-    return url.toString();
-  } catch {
-    return null;
-  }
+  const authority = evaluateClinicalSourceAuthority(source.url);
+  return authority.accepted ? authority.normalizedUrl : null;
 }
 
 async function persistRoundSummary(
