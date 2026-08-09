@@ -43,6 +43,8 @@ type GuidelineRecommendation = {
   confidence: number;
 };
 
+const MIN_SELECTABLE_GUIDELINE_CONFIDENCE = 0.5;
+
 type LoaderData = {
   patient: { name: string | null };
   patientAiLanguage: LanguageCode;
@@ -465,9 +467,33 @@ export async function action({
 function extractRecommendationResultsFromPayload(
   payload: unknown,
 ): GuidelineRecommendation[] {
+  return extractSelectableRecommendations(payload);
+}
+
+function extractSelectableRecommendations(
+  payload: unknown,
+): GuidelineRecommendation[] {
   if (!payload || typeof payload !== "object") return [];
-  const parsed = payload as { recommendations?: GuidelineRecommendation[] };
-  return parsed.recommendations ?? [];
+  const recommendations = (payload as { recommendations?: unknown })
+    .recommendations;
+  if (!Array.isArray(recommendations)) return [];
+
+  return recommendations.filter(
+    (value): value is GuidelineRecommendation => {
+      if (!value || typeof value !== "object") return false;
+      const candidate = value as Record<string, unknown>;
+      return (
+        typeof candidate.guidelineId === "string" &&
+        candidate.guidelineId.trim().length > 0 &&
+        typeof candidate.rationale === "string" &&
+        candidate.rationale.trim().length > 0 &&
+        typeof candidate.confidence === "number" &&
+        Number.isFinite(candidate.confidence) &&
+        candidate.confidence >= MIN_SELECTABLE_GUIDELINE_CONFIDENCE &&
+        candidate.confidence <= 1
+      );
+    },
+  );
 }
 
 export default function ProxyCaregiverGuidelinesPage() {
