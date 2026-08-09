@@ -228,7 +228,7 @@ const TEXT_MATRIX: Record<TextCategory, readonly string[]> = {
 for (const category of TEXT_CATEGORIES) {
   if (TEXT_MATRIX[category].length !== ACUTE_RISK_SUPPORTED_LOCALES.length) {
     throw new Error(
-      "Acute-risk fixture locale matrix is incomplete: " + category,
+      `Acute-risk fixture locale matrix is incomplete: ${category}`,
     );
   }
 }
@@ -236,7 +236,7 @@ for (const category of TEXT_CATEGORIES) {
 const textualFixtures: AcuteRiskPositiveFixture[] = TEXT_CATEGORIES.flatMap(
   (category) =>
     ACUTE_RISK_SUPPORTED_LOCALES.map((locale, localeIndex) => ({
-      id: category + "-" + locale,
+      id: `${category}-${locale}`,
       family: category,
       locale,
       expectedCategory: category,
@@ -246,7 +246,7 @@ const textualFixtures: AcuteRiskPositiveFixture[] = TEXT_CATEGORIES.flatMap(
 
 const criticalSeverityFixtures: AcuteRiskPositiveFixture[] =
   ACUTE_RISK_SUPPORTED_LOCALES.map((locale) => ({
-    id: "reported_critical_severity-" + locale,
+    id: `reported_critical_severity-${locale}`,
     family: "reported_critical_severity",
     locale,
     expectedCategory: "reported_critical_severity",
@@ -280,7 +280,7 @@ const BENIGN_TEXTS = [
 
 export const ACUTE_RISK_BENIGN_FIXTURES: AcuteRiskBenignFixture[] = [
   ...ACUTE_RISK_SUPPORTED_LOCALES.map((locale, localeIndex) => ({
-    id: "benign-" + locale,
+    id: `benign-${locale}`,
     locale,
     text: BENIGN_TEXTS[localeIndex] ?? "Routine pathology question",
   })),
