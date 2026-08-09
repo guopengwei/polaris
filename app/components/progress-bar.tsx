@@ -24,9 +24,8 @@ function ProgressBar({ showSpinner = false }: ProgressBarProps) {
     if (!ref.current) return;
     if (delayedPending) setAnimationComplete(false);
 
-    const animationPromises = ref.current
-      .getAnimations()
-      .map(({ finished }) => finished);
+    const animationPromises =
+      ref.current.getAnimations?.().map(({ finished }) => finished) ?? [];
 
     Promise.allSettled(animationPromises).then(() => {
       if (!delayedPending) setAnimationComplete(true);
@@ -34,9 +33,10 @@ function ProgressBar({ showSpinner = false }: ProgressBarProps) {
   }, [delayedPending]);
 
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: false positive
     <div
+      role="progressbar"
       aria-hidden={delayedPending ? undefined : true}
+      aria-label={delayedPending ? status.loading : undefined}
       aria-valuetext={delayedPending ? status.loading : undefined}
       className="fixed inset-x-0 top-[env(safe-area-inset-top)] left-0 z-app-progress h-[2.5px] animate-pulse motion-reduce:animate-none"
     >
