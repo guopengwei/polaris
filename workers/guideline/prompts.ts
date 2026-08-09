@@ -62,11 +62,11 @@ Return ONLY a JSON array with up to ${boundedLimit} relevant guidelines, ordered
 
 Output requirements:
 1. Response must contain zero to ${boundedLimit} objects. Never add a low-confidence guideline merely to fill the list.
-2. Each `guidelineId` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
-3. Do not repeat the same `guidelineId`. Deduplicate before responding.
-4. The `rationale` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
-5. `confidence` must be a number (not a string) between 0.50 and 1, rounded to at most two decimal places, and monotonically non-increasing through the list.
-6. Do not include any additional keys beyond `guidelineId`, `rationale`, and `confidence`.
+2. Each \`guidelineId\` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
+3. Do not repeat the same \`guidelineId\`. Deduplicate before responding.
+4. The \`rationale\` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
+5. \`confidence\` must be a number (not a string) between 0.50 and 1, rounded to at most two decimal places, and monotonically non-increasing through the list.
+6. Do not include any additional keys beyond \`guidelineId\`, \`rationale\`, and \`confidence\`.
 7. Do NOT use tables in the rationale field.
 
 Important:
