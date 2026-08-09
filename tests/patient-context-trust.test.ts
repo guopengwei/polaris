@@ -210,7 +210,7 @@ describe("patient context clinical trust boundary", () => {
     await context.db.insert(user).values({
       id: patientId,
       name: "Large Context Patient",
-      email: patientId + "@example.com",
+      email: `${patientId}@example.com`,
       emailVerified: true,
       role: "patient",
       banned: false,
@@ -227,7 +227,7 @@ describe("patient context clinical trust boundary", () => {
     const rows = Array.from({ length: 50 }, (_, index) => ({
       id: randomUUID(),
       patientId,
-      biomarker: "MARKER " + index,
+      biomarker: `MARKER ${index}`,
       resultType: "numeric" as const,
       value: index,
       unit: "mg/L",
@@ -236,7 +236,7 @@ describe("patient context clinical trust boundary", () => {
       observedAtSource: "manual_entry" as const,
       observedAtConfidence: "high" as const,
       category: "other_relevant" as const,
-      relevanceReasons: JSON.stringify(["R" + index + " " + "x".repeat(700)]),
+      relevanceReasons: JSON.stringify([`R${index} ${"x".repeat(700)}`]),
       createdAt: now,
       updatedAt: now,
     }));
