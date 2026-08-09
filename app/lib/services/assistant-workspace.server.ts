@@ -529,10 +529,7 @@ export async function createAssistantMessage(
     .run();
 }
 
-export type AssistantUserTurnClaimResult =
-  | "created"
-  | "reclaimed"
-  | "exists";
+export type AssistantUserTurnClaimResult = "created" | "reclaimed" | "exists";
 
 /**
  * Atomically claims a client-addressable user turn. A unique stable message id
