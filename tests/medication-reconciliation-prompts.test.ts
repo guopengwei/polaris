@@ -32,6 +32,7 @@ describe("medication reconciliation guideline prompt boundary", () => {
         "local-guideline",
         "Supplied reference text.",
         logger,
+        { record: vi.fn() } as never,
         "en",
       ),
     ).rejects.toThrow("malformed or incomplete output");
@@ -42,6 +43,7 @@ describe("medication reconciliation guideline prompt boundary", () => {
         "local-guideline",
         "Supplied reference text.",
         logger,
+        { record: vi.fn() } as never,
         "en",
         { audience: "caregiver" },
       ),
