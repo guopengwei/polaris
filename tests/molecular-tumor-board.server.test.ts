@@ -572,34 +572,42 @@ describe("molecular tumor board service", () => {
     });
   });
 
-  it("rejects an uncertain source pair before billing, persistence, or queueing", async () => {
+  it("rejects uncertain and conflicting source pairs before billing or persistence", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
 
-    await context.db
-      .update(documentInsights)
-      .set({
-        extractedText:
-          "Pathology narrative without an attributable tumor or specimen label. ".repeat(
-            2,
-          ),
-      })
-      .where(
-        eq(documentInsights.documentId, sources.pathologyReport.documentId),
-      )
-      .run();
+    const assertRejectedBeforeBilling = async (
+      pathologyText: string,
+      code: "source_pair_uncertain" | "source_pair_conflict",
+    ) => {
+      await context.db
+        .update(documentInsights)
+        .set({ extractedText: pathologyText })
+        .where(
+          eq(documentInsights.documentId, sources.pathologyReport.documentId),
+        )
+        .run();
 
-    await expect(
-      startMolecularTumorBoardTask(context.env, {
-        patientId,
-        userRole: "patient",
-        sources,
-        language: "en",
-      }),
-    ).rejects.toMatchObject({
-      code: "source_pair_uncertain",
-      status: 422,
-    });
+      await expect(
+        startMolecularTumorBoardTask(context.env, {
+          patientId,
+          userRole: "patient",
+          sources,
+          language: "en",
+        }),
+      ).rejects.toMatchObject({ code, status: 422 });
+    };
+
+    await assertRejectedBeforeBilling(
+      "Diagnosis: Breast carcinoma.\nSpecimen: Breast biopsy ABC-123.",
+      "source_pair_conflict",
+    );
+    await assertRejectedBeforeBilling(
+      "Pathology narrative without an attributable tumor or specimen label. ".repeat(
+        2,
+      ),
+      "source_pair_uncertain",
+    );
 
     expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
     expect(await context.db.select().from(aiTasks)).toEqual([]);
