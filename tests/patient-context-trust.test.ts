@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-
+import { sha256Hex } from "~/lib/crypto/hash";
 import {
   biomarkerResults,
   documentEntities,
@@ -65,7 +65,11 @@ describe("patient context clinical trust boundary", () => {
     ]);
     await context.db.insert(patientProfiles).values({
       patientId,
+      primaryDiagnosis: "Verified profile diagnosis",
+      diagnosisStage: "Stage II",
       dateOfBirth: "1980-01-01",
+      careFacility: "Identifying Cancer Center",
+      oncologyLead: "Dr. Identifying Name",
       createdAt: now,
       updatedAt: now,
     });
@@ -188,5 +192,78 @@ describe("patient context clinical trust boundary", () => {
     expect(reviewed?.summary).toContain("Unsafe dose recommendation");
     expect(reviewed?.summary).toContain("AI LAB");
     expect(reviewed?.summary).toContain("AI-derived treatment event");
+    expect(reviewed?.summary).toContain("Verified profile diagnosis");
+    expect(reviewed?.summary).toContain("Stage II");
+    expect(reviewed?.summary).not.toContain("1980-01-01");
+    expect(reviewed?.summary).not.toContain("Identifying Cancer Center");
+    expect(reviewed?.summary).not.toContain("Dr. Identifying Name");
+    expect(reviewed?.inputHash).toBe(await sha256Hex(reviewed?.summary ?? ""));
+    expect(JSON.parse(reviewed?.metadata ?? "{}")).toMatchObject({
+      inferencePayloadHash: reviewed?.inputHash,
+      truncation: { truncated: false },
+    });
+  });
+
+  it("prioritizes safety context and records every bounded-payload truncation", async () => {
+    const now = new Date("2026-08-08T12:00:00.000Z");
+    const patientId = randomUUID();
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Large Context Patient",
+      email: patientId + "@example.com",
+      emailVerified: true,
+      role: "patient",
+      banned: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Large context diagnosis",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const rows = Array.from({ length: 50 }, (_, index) => ({
+      id: randomUUID(),
+      patientId,
+      biomarker: "MARKER " + index,
+      resultType: "numeric" as const,
+      value: index,
+      unit: "mg/L",
+      isFlagged: index === 0,
+      observedAt: "2026-08-01",
+      observedAtSource: "manual_entry" as const,
+      observedAtConfidence: "high" as const,
+      category: "other_relevant" as const,
+      relevanceReasons: JSON.stringify([
+        "R" + index + " " + "x".repeat(700),
+      ]),
+      createdAt: now,
+      updatedAt: now,
+    }));
+    for (let index = 0; index < rows.length; index += 20) {
+      await context.db
+        .insert(biomarkerResults)
+        .values(rows.slice(index, index + 20));
+    }
+
+    const snapshot = await ensureLatestSnapshot(context.db, patientId, {
+      language: "en",
+    });
+    expect(snapshot?.summary.length).toBeLessThanOrEqual(24_000);
+    expect(snapshot?.summary).toContain("[CONTEXT_TRUNCATED");
+    expect(snapshot?.summary).toContain("## Medication Reconciliation Safety");
+    expect(
+      snapshot?.summary.indexOf("## Medication Reconciliation Safety") ?? -1,
+    ).toBeLessThan(snapshot?.summary.indexOf("## Lab Results") ?? -1);
+    expect(snapshot?.inputHash).toBe(await sha256Hex(snapshot?.summary ?? ""));
+    expect(JSON.parse(snapshot?.metadata ?? "{}")).toMatchObject({
+      inferencePayloadHash: snapshot?.inputHash,
+      truncation: {
+        truncated: true,
+        partialSection: "lab_results",
+      },
+    });
   });
 });
