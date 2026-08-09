@@ -2,6 +2,7 @@ packages:
   - "."
 
 overrides:
+  "@ai-sdk/provider-utils@3.0.17": "3.0.21"
   "brace-expansion@2.0.2": "2.1.4"
   "defu@<=6.1.4": "6.1.7"
   "esbuild@<=0.24.2": "0.25.12"
