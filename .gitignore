@@ -29,3 +29,7 @@ package-lock.json
 
 # Worktrees
 .worktrees/
+/.wrangler*.generated-*.json
+/config/deployment-resources.json
+.dev.vars.staging
+.dev.vars.production
