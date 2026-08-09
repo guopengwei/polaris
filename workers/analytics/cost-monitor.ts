@@ -263,7 +263,7 @@ export async function runCostCheck(
     await alerts.notify({
       worker: "analytics-cost",
       severity: "warning",
-      message: `Blended token-equivalent spend estimate for the past ${windowHours}h is ${estimatedTotalUsd.toFixed(2)}`,
+      message: `Blended token-equivalent spend estimate for the past ${windowHours}h is USD ${estimatedTotalUsd.toFixed(2)}`,
       context: {
         estimationMethod: "blended_token_equivalent",
         estimatedLlmUsd,
