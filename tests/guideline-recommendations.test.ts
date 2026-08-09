@@ -83,9 +83,7 @@ describe("extractGuidelineRecommendations", () => {
       },
     ];
 
-    expect(extractGuidelineRecommendations(parsed, GUIDELINES, 5)).toEqual(
-      [],
-    );
+    expect(extractGuidelineRecommendations(parsed, GUIDELINES, 5)).toEqual([]);
   });
 });
 
