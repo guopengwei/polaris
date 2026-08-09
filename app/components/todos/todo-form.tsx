@@ -1,7 +1,7 @@
 import type { SubmissionResult } from "@conform-to/react";
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Form, useNavigation } from "react-router";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { Input } from "~/components/ui/input";
@@ -54,7 +54,16 @@ export function TodoForm({
     navigation.state !== "idle" &&
     navigation.formData?.get("intent") === "create";
 
+  const [timezoneOffsetMinutes, setTimezoneOffsetMinutes] = useState(0);
+  useEffect(() => {
+    setTimezoneOffsetMinutes(new Date().getTimezoneOffset());
+  }, []);
+
   const intent = fields.intent ?? { name: "intent", id: "intent" };
+  const timezoneOffsetField = fields.timezoneOffsetMinutes ?? {
+    name: "timezoneOffsetMinutes",
+    id: "timezoneOffsetMinutes",
+  };
   const patientIdField = fields.patientId ?? {
     name: "patientId",
     id: "patientId",
@@ -71,6 +80,12 @@ export function TodoForm({
       <input
         {...getInputProps(intent, { type: "hidden" })}
         defaultValue="create"
+      />
+      <input
+        type="hidden"
+        name={timezoneOffsetField.name}
+        value={timezoneOffsetMinutes}
+        readOnly
       />
       {isPatient ? (
         <input
