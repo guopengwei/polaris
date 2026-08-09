@@ -1,12 +1,14 @@
 import type { getWorkerDb } from "@workers/shared/database";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  user,
 } from "~/lib/database/schema";
+import { isClinicianVerifiedSourceFact } from "~/lib/documents/clinical-insight-trust";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type {
   MolecularTumorBoardPayload,
@@ -54,6 +56,11 @@ export async function getTumorBoardSourcesById(
         extractedTextStorageKey: documentInsights.extractedTextStorageKey,
         markdownStorageKey: documentInsights.markdownStorageKey,
         insightUpdatedAt: documentInsights.updatedAt,
+        insightMetadata: documentInsights.insightMetadata,
+        reviewedAt: documentInsights.reviewedAt,
+        reviewedBy: documentInsights.reviewedBy,
+        reviewerRole: user.role,
+        reviewerIsProfessional: user.isProfessional,
       })
       .from(documentInsights)
       .innerJoin(
@@ -71,6 +78,7 @@ export async function getTumorBoardSourcesById(
           eq(documentProcessingJobs.patientId, documentInsights.patientId),
         ),
       )
+      .leftJoin(user, eq(documentInsights.reviewedBy, user.id))
       .where(
         and(
           eq(documents.id, reference.documentId),
@@ -92,6 +100,41 @@ export async function getTumorBoardSourcesById(
     ) {
       throw new Error(
         "Molecular tumor board source document changed after the task was queued",
+      );
+    }
+
+    if (!isClinicianVerifiedSourceFact(row)) {
+      throw new Error(
+        "Molecular tumor board source clinician verification is missing or revoked",
+      );
+    }
+
+    const [latestJob] = await db
+      .select({
+        id: documentProcessingJobs.id,
+        status: documentProcessingJobs.status,
+      })
+      .from(documentProcessingJobs)
+      .where(
+        and(
+          eq(documentProcessingJobs.documentId, reference.documentId),
+          eq(documentProcessingJobs.patientId, patientId),
+        ),
+      )
+      .orderBy(
+        desc(documentProcessingJobs.queuedAt),
+        desc(documentProcessingJobs.updatedAt),
+        desc(documentProcessingJobs.id),
+      )
+      .limit(1);
+
+    if (
+      !latestJob ||
+      latestJob.id !== reference.sourceJobId ||
+      latestJob.status !== "completed"
+    ) {
+      throw new Error(
+        "Molecular tumor board source is stale because a newer processing job exists",
       );
     }
 
