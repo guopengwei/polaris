@@ -236,9 +236,7 @@ describe("patient context clinical trust boundary", () => {
       observedAtSource: "manual_entry" as const,
       observedAtConfidence: "high" as const,
       category: "other_relevant" as const,
-      relevanceReasons: JSON.stringify([
-        "R" + index + " " + "x".repeat(700),
-      ]),
+      relevanceReasons: JSON.stringify(["R" + index + " " + "x".repeat(700)]),
       createdAt: now,
       updatedAt: now,
     }));
