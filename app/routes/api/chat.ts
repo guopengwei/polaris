@@ -465,7 +465,11 @@ ${snapshot.summary}
       abortSignal: request.signal,
     });
     const { text, usage, finishReason } = result;
-    const outputSafety = assessAssistantOutputSafety({ text, finishReason });
+    const outputSafety = assessAssistantOutputSafety({
+      text,
+      finishReason,
+      language,
+    });
     if (!outputSafety.safe) {
       metrics.record("clinical_safety.output_release", {
         dims: {
