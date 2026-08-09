@@ -28,9 +28,31 @@ describe("todo local due-date conversion", () => {
     expect(Number.isFinite(instant.getTime())).toBe(false);
   });
 
-  it("keeps the numeric-offset fallback for non-JavaScript submissions", () => {
+  it("uses the submitted offset to disambiguate repeated fall-back times", () => {
     expect(
-      localDateTimeToInstant("2027-01-15T12:00", 480).toISOString(),
-    ).toBe("2027-01-15T20:00:00.000Z");
+      localDateTimeToInstant(
+        "2027-11-07T01:30",
+        420,
+        "America/Los_Angeles",
+      ).toISOString(),
+    ).toBe("2027-11-07T08:30:00.000Z");
+    expect(
+      localDateTimeToInstant(
+        "2027-11-07T01:30",
+        480,
+        "America/Los_Angeles",
+      ).toISOString(),
+    ).toBe("2027-11-07T09:30:00.000Z");
+  });
+
+  it("fails closed instead of normalizing invalid calendar dates", () => {
+    const instant = localDateTimeToInstant("2027-02-31T12:00", 480);
+    expect(Number.isFinite(instant.getTime())).toBe(false);
+  });
+
+  it("keeps the numeric-offset fallback for non-JavaScript submissions", () => {
+    expect(localDateTimeToInstant("2027-01-15T12:00", 480).toISOString()).toBe(
+      "2027-01-15T20:00:00.000Z",
+    );
   });
 });
