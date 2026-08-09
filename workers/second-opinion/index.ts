@@ -1150,6 +1150,9 @@ async function runSecondOpinionJob(
         expectedLanguage: jobLanguage,
         reason: retryGuardrail.reason,
       });
+      throw new Error(
+        `Second opinion failed language release validation: ${retryGuardrail.reason}`,
+      );
     }
   }
 
