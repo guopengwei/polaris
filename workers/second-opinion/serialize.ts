@@ -4,6 +4,7 @@ import {
   normaliseEnumInput,
 } from "@workers/shared/normalise";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
+import { hasUnsafeTreatmentInstruction } from "~/lib/clinical/report-release-safety";
 import type { secondOpinionReports } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { safeParseJson } from "~/lib/json";
@@ -294,6 +295,35 @@ export function normalizeSecondOpinionPayload(
     !questionsForOncologist ||
     !patientActions
   ) {
+    return null;
+  }
+
+  if (
+    assessmentStatus !== "assessed" &&
+    (alternativeOptions.length > 0 ||
+      clinicalTrialMatching.length > 0 ||
+      emergingTherapies.length > 0 ||
+      redFlags.length > 0 ||
+      patientActions.length > 0)
+  ) {
+    return null;
+  }
+  if (
+    assessmentStatus === "assessed" &&
+    diagnosticAssessment === "not_assessed"
+  ) {
+    return null;
+  }
+
+  const treatmentInstructions = [
+    ...alternativeOptions.flatMap((option) => [
+      option.name,
+      option.rationale,
+      option.tradeoffs,
+    ]),
+    ...patientActions.flatMap((action) => [action.action, action.rationale]),
+  ];
+  if (hasUnsafeTreatmentInstruction(treatmentInstructions)) {
     return null;
   }
 
