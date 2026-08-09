@@ -180,13 +180,28 @@ type ReportSectionCoverage = {
   underDepthDetails: ReportSectionDepthIssue[];
 };
 
-type MolecularTumorBoardQualityAssessment = {
+export const MOLECULAR_TUMOR_BOARD_QUALITY_REJECTED =
+  "Molecular tumor board report rejected by the release quality gate";
+
+export type MolecularTumorBoardQualityAssessment = {
   isValid: boolean;
   wordCount: number;
   inlineCitationCount: number;
   referenceCount: number;
   sectionCoverage: ReportSectionCoverage;
 };
+
+export class MolecularTumorBoardQualityError extends Error {
+  readonly code = "mtb_quality_rejected";
+
+  constructor(
+    public readonly quality: MolecularTumorBoardQualityAssessment,
+    options?: ErrorOptions,
+  ) {
+    super(MOLECULAR_TUMOR_BOARD_QUALITY_REJECTED, options);
+    this.name = "MolecularTumorBoardQualityError";
+  }
+}
 
 type MolecularTumorBoardQualityResolution = {
   reportMarkdown: string;
@@ -602,7 +617,7 @@ export async function ensureMolecularTumorBoardReportQuality(input: {
 
     if (!selectedQuality.isValid) {
       input.logger.warn(
-        "Molecular tumor board report remains below quality target",
+        "Molecular tumor board report rejected by release quality gate",
         {
           selectedAttempt: selectRegenerated ? "regenerated" : "initial",
           missingSections: selectedQuality.sectionCoverage.missingHeadings,
@@ -612,6 +627,7 @@ export async function ensureMolecularTumorBoardReportQuality(input: {
           referenceCount: selectedQuality.referenceCount,
         },
       );
+      throw new MolecularTumorBoardQualityError(selectedQuality);
     }
 
     return {
@@ -621,9 +637,13 @@ export async function ensureMolecularTumorBoardReportQuality(input: {
       selectedAttempt: selectRegenerated ? "regenerated" : "initial",
     };
   } catch (error) {
+    if (error instanceof MolecularTumorBoardQualityError) {
+      throw error;
+    }
+
     const failure = error instanceof Error ? error : new Error(String(error));
     input.logger.warn(
-      "Molecular tumor board quality regeneration failed; keeping initial report",
+      "Molecular tumor board quality regeneration failed; rejecting report",
       {
         error: failure.message,
       },
@@ -646,11 +666,8 @@ export async function ensureMolecularTumorBoardReportQuality(input: {
       retryUsed: true,
     });
 
-    return {
-      reportMarkdown: input.initialReport,
-      quality: initialQuality,
-      retryUsed: true,
-      selectedAttempt: "initial",
-    };
+    throw new MolecularTumorBoardQualityError(initialQuality, {
+      cause: failure,
+    });
   }
 }
