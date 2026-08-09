@@ -16,6 +16,8 @@ import type {
   TreatmentStrategySection,
 } from "@workers/guideline/types";
 
+import { hasUnsafeTreatmentInstruction } from "~/lib/clinical/report-release-safety";
+
 type UnknownRecord = Record<string, unknown>;
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -604,7 +606,33 @@ export function validateGuidelineAnalysisPayload(
         .length &&
     value.questionsForDoctor.length === normalized.questionsForDoctor.length;
 
-  return lengthsMatch ? normalized : null;
+  if (!lengthsMatch) return null;
+
+  if (
+    (normalized.overallAssessment === "not_assessed" ||
+      normalized.overallAssessment === "insufficient_evidence") &&
+    (normalized.treatmentStrategy.decisionTree.length > 0 ||
+      normalized.treatmentStrategy.clinicalTrialKeywords.length > 0 ||
+      normalized.toxicityManagement.prehabilitationPlan.length > 0)
+  ) {
+    return null;
+  }
+
+  const treatmentInstructions = [
+    ...normalized.treatmentStrategy.decisionTree.flatMap((path) => [
+      ...path.protocol,
+      ...path.contraindicationWarnings,
+    ]),
+    ...normalized.toxicityManagement.prehabilitationPlan.map(
+      (item) => item.action,
+    ),
+    ...normalized.holisticCare.nutritionalStrategy.specificRecommendations,
+  ];
+  if (hasUnsafeTreatmentInstruction(treatmentInstructions)) {
+    return null;
+  }
+
+  return normalized;
 }
 
 function requiredString(value: unknown): value is string {
