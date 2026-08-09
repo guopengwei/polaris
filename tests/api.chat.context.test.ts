@@ -31,6 +31,7 @@ const mockResolveRequestLanguage = vi.fn();
 const mockResolveEffectiveAiLanguageResolution = vi.fn();
 const mockGenerateText = vi.fn();
 const mockCreateGoogleGenerativeAI = vi.fn();
+const mockMetricRecord = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
@@ -47,7 +48,7 @@ vi.mock("~/lib/i18n/effective-language.server", () => ({
 
 vi.mock("@workers/shared/metrics", () => ({
   createMetricsDispatcher: () => ({
-    record: vi.fn(),
+    record: mockMetricRecord,
   }),
 }));
 
@@ -326,6 +327,111 @@ describe("chat API model context", () => {
     expect(systemPrompt).not.toContain("NCT00000001");
     expect(systemPrompt).not.toContain("MARIPOSA");
     expect(systemPrompt).not.toContain("Context Patient");
+  });
+
+  it("records PHI-free usage even when a generated draft is rejected", async () => {
+    const { db } = context;
+    const now = new Date("2026-05-30T12:00:00.000Z");
+    const patientId = randomUUID();
+    const sessionId = randomUUID();
+    const snapshotId = randomUUID();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Jane Doe",
+      preferredLanguage: "en",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(assistantSessions).values({
+      id: sessionId,
+      patientId,
+      sessionType: "patient",
+      status: "active",
+      contextVersion: 1,
+      startedAt: now,
+      lastActiveAt: now,
+      archivedAt: null,
+    });
+    await db.insert(patientContextSnapshots).values({
+      id: snapshotId,
+      patientId,
+      snapshotLevel: "patient",
+      inputHash: "ctx-rejected-output",
+      documentIds: "[]",
+      documentCount: 0,
+      summary: "# Patient Context Snapshot",
+      metadata: null,
+      tokenCount: null,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+    mockRequireUser.mockResolvedValue({
+      user: { id: patientId, role: "patient", name: "Jane Doe" },
+    });
+    mockGenerateText.mockResolvedValueOnce({
+      text: "You should stop taking warfarin today for Jane Doe.",
+      usage: {
+        promptTokens: 21,
+        completionTokens: 9,
+        totalTokens: 30,
+      },
+      finishReason: "stop",
+    });
+
+    const response = (await action({
+      request: new Request("https://polaris.test/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          messages: [
+            {
+              id: "unsafe-output-turn",
+              role: "user",
+              parts: [{ type: "text", text: "What should I discuss?" }],
+            },
+          ],
+        }),
+      }),
+      context: { cloudflare: { env: context.env } },
+    } as never)) as Response;
+
+    expect(response.status).toBe(422);
+    const usageCalls = mockMetricRecord.mock.calls.filter(
+      ([name]) => name === "llm.usage",
+    );
+    expect(usageCalls).toHaveLength(1);
+    expect(usageCalls[0]?.[1]).toMatchObject({
+      dims: {
+        provider: "google",
+        feature: "assistant.chat",
+        status: "succeeded",
+      },
+      values: {
+        requestTokens: 21,
+        responseTokens: 9,
+        totalTokens: 30,
+        callCount: 1,
+      },
+    });
+    const serialized = JSON.stringify(usageCalls[0]?.[1]);
+    expect(serialized).not.toContain("warfarin");
+    expect(serialized).not.toContain("Jane Doe");
+    expect(usageCalls[0]?.[1]).not.toHaveProperty("error");
+    expect(usageCalls[0]?.[1]?.requestId).toBeUndefined();
+    expect(usageCalls[0]?.[1]?.traceId).toBeUndefined();
+    expect(
+      mockMetricRecord.mock.calls.some(([name]) => name === "gemini.call"),
+    ).toBe(false);
   });
 
   it("bypasses the model and persists a fixed escalation for acute risk", async () => {
