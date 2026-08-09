@@ -403,9 +403,13 @@ describe("chat API model context", () => {
         }),
       }),
       context: { cloudflare: { env: context.env } },
-    } as never)) as Response;
+    } as never)) as {
+      data: { code?: string };
+      init: ResponseInit | null;
+    };
 
-    expect(response.status).toBe(422);
+    expect(response.init?.status).toBe(422);
+    expect(response.data.code).toBe("assistant_output_rejected");
     const usageCalls = mockMetricRecord.mock.calls.filter(
       ([name]) => name === "llm.usage",
     );
