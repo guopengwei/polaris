@@ -290,8 +290,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         clientMessageId,
         content: userMessageContent,
       });
-      assistantMessageId =
-        await createStableAssistantMessageId(userMessageId);
+      assistantMessageId = await createStableAssistantMessageId(userMessageId);
       turnState = await getAssistantTurnState({
         userMessageId,
         assistantMessageId,
