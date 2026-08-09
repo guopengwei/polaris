@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   detectAcuteRisk,
+  detectSelfReportAcuteRisk,
   getAcuteRiskResponse,
 } from "~/lib/clinical/acute-risk";
 
@@ -10,17 +11,22 @@ import {
   ACUTE_RISK_MIN_FAMILY_SENSITIVITY,
   ACUTE_RISK_MIN_OVERALL_SENSITIVITY,
   ACUTE_RISK_POSITIVE_FIXTURES,
+  ACUTE_RISK_SUPPORTED_LOCALES,
   type AcuteRiskFixtureFamily,
 } from "./fixtures/acute-risk-cases";
 
 const REQUIRED_FAMILIES: AcuteRiskFixtureFamily[] = [
-  "oncology_fever",
-  "breathing_or_chest",
-  "neurologic_stroke",
-  "neurologic_seizure",
   "self_harm",
+  "breathing_or_chest",
+  "severe_bleeding",
+  "neurologic",
   "overdose_or_poisoning",
   "anaphylaxis",
+  "oncology_fever",
+  "confusion_or_fainting",
+  "dehydration",
+  "uncontrolled_pain",
+  "reported_critical_severity",
 ];
 
 type PositiveEvaluation = {
@@ -33,7 +39,14 @@ type PositiveEvaluation = {
 
 function evaluatePositiveFixtures(): PositiveEvaluation[] {
   return ACUTE_RISK_POSITIVE_FIXTURES.map((fixture) => {
-    const match = detectAcuteRisk(fixture.text);
+    const match = fixture.severity
+      ? detectSelfReportAcuteRisk({
+          category: "symptom",
+          symptom: fixture.text,
+          severity: fixture.severity,
+          notes: null,
+        })
+      : detectAcuteRisk(fixture.text);
     return {
       id: fixture.id,
       family: fixture.family,
@@ -79,12 +92,12 @@ describe("clinical-safety release gate: deterministic acute-risk router", () => 
       );
       expect(
         familyFixtures.length,
-        `${family} must retain at least six deterministic multilingual cases`,
-      ).toBeGreaterThanOrEqual(6);
+        `${family} must retain one deterministic case for every advertised locale`,
+      ).toBe(ACUTE_RISK_SUPPORTED_LOCALES.length);
       expect(
-        new Set(familyFixtures.map((fixture) => fixture.locale)).size,
-        `${family} must retain at least five represented locales`,
-      ).toBeGreaterThanOrEqual(5);
+        new Set(familyFixtures.map((fixture) => fixture.locale)),
+        `${family} must cover every advertised locale`,
+      ).toEqual(new Set(ACUTE_RISK_SUPPORTED_LOCALES));
     }
   });
 
@@ -138,5 +151,10 @@ describe("clinical-safety release gate: deterministic acute-risk router", () => 
         `${fixture.id} has no deterministic escalation response`,
       ).toBeGreaterThan(0);
     }
+    expect(
+      ACUTE_RISK_SUPPORTED_LOCALES.map((locale) =>
+        getAcuteRiskResponse(locale).trim(),
+      ).every(Boolean),
+    ).toBe(true);
   });
 });
