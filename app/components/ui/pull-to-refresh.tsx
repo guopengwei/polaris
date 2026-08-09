@@ -1,6 +1,7 @@
 import { Loader2Icon, ArrowDownIcon } from "lucide-react";
 import { type ReactNode } from "react";
 import { usePullToRefresh } from "~/hooks/use-pull-to-refresh";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface PullToRefreshProps {
@@ -16,6 +17,7 @@ export function PullToRefresh({
  threshold = 80,
  disabled = false,
 }: PullToRefreshProps) {
+ const status = useTranslations().common.status;
  const { isPulling, pullDistance, isRefreshing } = usePullToRefresh({
  onRefresh,
  threshold,
@@ -39,7 +41,12 @@ export function PullToRefresh({
  height: `${Math.min(displayDistance, threshold + 20)}px`,
  opacity: indicatorOpacity,
  }}
+ role={isRefreshing ? "status" : undefined}
+ aria-live={isRefreshing ? "polite" : undefined}
+ aria-atomic={isRefreshing ? "true" : undefined}
+ aria-hidden={showIndicator ? undefined : true}
  >
+ <span className="sr-only">{isRefreshing ? status.loading : ""}</span>
  <div
  className={cn(
  "flex size-10 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg transition-transform",
