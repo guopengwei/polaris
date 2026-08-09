@@ -8,6 +8,7 @@
     "nodejs_compat_populate_process_env"
   ],
   "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "kv_namespaces": [
     {
       "binding": "APP_KV",
@@ -39,10 +40,18 @@
       {
         "queue": "polaris-pro-reports-queue",
         "max_batch_size": 1,
-        "max_retries": 3
+        "max_retries": 5,
+        "dead_letter_queue": "polaris-pro-reports-dead-letter",
+        "max_concurrency": 10
       }
     ],
-    "producers": [{ "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }]
+    "producers": [
+      {
+        "queue": "polaris-pro-reports-queue",
+        "binding": "PRO_REPORTS_QUEUE"
+      },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
+    ]
   },
   "vars": {
     "ENVIRONMENT": "production",
