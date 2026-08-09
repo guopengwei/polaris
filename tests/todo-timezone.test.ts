@@ -50,9 +50,14 @@ describe("todo local due-date conversion", () => {
     expect(Number.isFinite(instant.getTime())).toBe(false);
   });
 
-  it("keeps the numeric-offset fallback for non-JavaScript submissions", () => {
+  it("keeps the numeric-offset fallback for older clients", () => {
     expect(localDateTimeToInstant("2027-01-15T12:00", 480).toISOString()).toBe(
       "2027-01-15T20:00:00.000Z",
     );
+  });
+
+  it("fails closed when a client submits neither a time zone nor offset", () => {
+    const instant = localDateTimeToInstant("2027-01-15T12:00", undefined);
+    expect(Number.isFinite(instant.getTime())).toBe(false);
   });
 });
