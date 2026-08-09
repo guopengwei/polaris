@@ -91,6 +91,13 @@ describe("BottomNavigation Assistant shortcut", () => {
       </MemoryRouter>,
     );
 
+    expect(orderedItemLabels()).toEqual([
+      "Patients",
+      "Messages",
+      "Tasks",
+      "More",
+    ]);
     expect(screen.queryByRole("link", { name: "Assistant" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Records" })).toBeNull();
   });
 });
