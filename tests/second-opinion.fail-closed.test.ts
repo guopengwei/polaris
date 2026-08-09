@@ -71,7 +71,6 @@ describe("second-opinion generation safety boundary", () => {
     expect(request.config).not.toHaveProperty("tools");
   });
 
-
   it("rejects treatment alternatives when evidence is insufficient", () => {
     const payload = insufficientEvidencePayload();
     payload.treatmentReview.alternativeOptions.push({
