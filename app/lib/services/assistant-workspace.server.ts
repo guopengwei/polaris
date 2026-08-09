@@ -495,11 +495,16 @@ export function generatePromptSuggestions(
   return suggestions;
 }
 
+type AssistantMessageInsertInput = Omit<
+  AssistantMessageRecord,
+  "createdAt" | "tokenCount"
+> & {
+  createdAt?: Date;
+  tokenCount?: number | null;
+};
+
 export async function createAssistantMessage(
-  input: Omit<AssistantMessageRecord, "createdAt" | "tokenCount"> & {
-    createdAt?: Date;
-    tokenCount?: number | null;
-  },
+  input: AssistantMessageInsertInput,
 ) {
   const createdAt = input.createdAt ?? new Date();
   const tokenCount =
@@ -519,6 +524,175 @@ export async function createAssistantMessage(
       and(
         eq(assistantSessions.id, input.sessionId),
         eq(assistantSessions.patientId, input.patientId),
+      ),
+    )
+    .run();
+}
+
+export type AssistantUserTurnClaimResult =
+  | "created"
+  | "reclaimed"
+  | "exists";
+
+/**
+ * Atomically claims a client-addressable user turn. A unique stable message id
+ * prevents concurrent/retried requests from generating twice. Only a turn
+ * explicitly marked retryable may be reclaimed, and only with identical text.
+ */
+export async function claimAssistantUserTurn(
+  input: AssistantMessageInsertInput,
+): Promise<AssistantUserTurnClaimResult> {
+  if (input.role !== "user") {
+    throw new Error("ASSISTANT_USER_TURN_ROLE_REQUIRED");
+  }
+
+  const createdAt = input.createdAt ?? new Date();
+  const tokenCount =
+    input.tokenCount ?? estimateTokenCount(input.content ?? "");
+  const inserted = await db
+    .insert(assistantMessages)
+    .values({ ...input, tokenCount, createdAt })
+    .onConflictDoNothing({ target: assistantMessages.id })
+    .returning({ id: assistantMessages.id });
+
+  if (inserted.length > 0) {
+    await db
+      .update(assistantSessions)
+      .set({ lastActiveAt: createdAt })
+      .where(
+        and(
+          eq(assistantSessions.id, input.sessionId),
+          eq(assistantSessions.patientId, input.patientId),
+        ),
+      )
+      .run();
+    return "created";
+  }
+
+  const [existing] = await db
+    .select({
+      content: assistantMessages.content,
+      metadata: assistantMessages.metadata,
+      role: assistantMessages.role,
+    })
+    .from(assistantMessages)
+    .where(
+      and(
+        eq(assistantMessages.id, input.id),
+        eq(assistantMessages.sessionId, input.sessionId),
+        eq(assistantMessages.patientId, input.patientId),
+      ),
+    )
+    .limit(1);
+
+  if (
+    !existing ||
+    existing.role !== "user" ||
+    existing.content !== input.content ||
+    !existing.metadata
+  ) {
+    return "exists";
+  }
+
+  let metadata: Record<string, unknown>;
+  try {
+    const parsed = JSON.parse(existing.metadata) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return "exists";
+    }
+    metadata = parsed as Record<string, unknown>;
+  } catch {
+    return "exists";
+  }
+  if (metadata.turnStatus !== "retryable_failure") {
+    return "exists";
+  }
+
+  const retryAttempt =
+    typeof metadata.retryAttempt === "number" &&
+    Number.isFinite(metadata.retryAttempt)
+      ? Math.max(0, Math.trunc(metadata.retryAttempt)) + 1
+      : 1;
+  const nextMetadata = JSON.stringify({
+    ...metadata,
+    turnStatus: "processing",
+    retryAttempt,
+    lastFailureCode: null,
+  });
+  const reclaimed = await db
+    .update(assistantMessages)
+    .set({ metadata: nextMetadata })
+    .where(
+      and(
+        eq(assistantMessages.id, input.id),
+        eq(assistantMessages.sessionId, input.sessionId),
+        eq(assistantMessages.patientId, input.patientId),
+        eq(assistantMessages.role, "user"),
+        eq(assistantMessages.metadata, existing.metadata),
+      ),
+    )
+    .returning({ id: assistantMessages.id });
+
+  if (reclaimed.length === 0) return "exists";
+
+  await db
+    .update(assistantSessions)
+    .set({ lastActiveAt: new Date() })
+    .where(
+      and(
+        eq(assistantSessions.id, input.sessionId),
+        eq(assistantSessions.patientId, input.patientId),
+      ),
+    )
+    .run();
+  return "reclaimed";
+}
+
+export async function markAssistantUserTurnStatus(input: {
+  id: string;
+  sessionId: string;
+  patientId: string;
+  status: "completed" | "retryable_failure";
+  failureCode?: string | null;
+}): Promise<void> {
+  const [message] = await db
+    .select({ metadata: assistantMessages.metadata })
+    .from(assistantMessages)
+    .where(
+      and(
+        eq(assistantMessages.id, input.id),
+        eq(assistantMessages.sessionId, input.sessionId),
+        eq(assistantMessages.patientId, input.patientId),
+        eq(assistantMessages.role, "user"),
+      ),
+    )
+    .limit(1);
+  if (!message?.metadata) return;
+
+  let metadata: Record<string, unknown>;
+  try {
+    const parsed = JSON.parse(message.metadata) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+    metadata = parsed as Record<string, unknown>;
+  } catch {
+    return;
+  }
+
+  await db
+    .update(assistantMessages)
+    .set({
+      metadata: JSON.stringify({
+        ...metadata,
+        turnStatus: input.status,
+        lastFailureCode: input.failureCode ?? null,
+      }),
+    })
+    .where(
+      and(
+        eq(assistantMessages.id, input.id),
+        eq(assistantMessages.sessionId, input.sessionId),
+        eq(assistantMessages.patientId, input.patientId),
+        eq(assistantMessages.role, "user"),
       ),
     )
     .run();
