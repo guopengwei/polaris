@@ -377,7 +377,15 @@ function createDelivery(jobId: string, traceId: string) {
     batch: {
       queue: "polaris-pro-reports-queue",
       messages: [message],
-    } as unknown as MessageBatch<unknown>,
+      metadata: {
+        metrics: {
+          backlogCount: 1,
+          backlogBytes: 0,
+        },
+      },
+      retryAll: vi.fn(),
+      ackAll: vi.fn(),
+    } as MessageBatch<unknown>,
   };
 }
 
