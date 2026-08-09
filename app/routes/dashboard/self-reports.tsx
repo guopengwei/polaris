@@ -65,6 +65,7 @@ import {
   detectSelfReportAcuteRisk,
   getAcuteRiskResponse,
 } from "~/lib/clinical/acute-risk";
+import { recordAcuteRiskAttentionEvent } from "~/lib/clinical/acute-risk-attention.server";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -211,6 +212,23 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     });
 
     if (acuteRisk) {
+      try {
+        await recordAcuteRiskAttentionEvent({
+          patientId: user.id,
+          caregiverId: null,
+          category: acuteRisk.category,
+          ruleId: acuteRisk.ruleId,
+          source: "self_report",
+          sourceRecordId: savedEntry.id,
+        });
+      } catch {
+        console.error("Self report acute-risk attention event failed", {
+          patientId: user.id,
+          category: acuteRisk.category,
+          ruleId: acuteRisk.ruleId,
+        });
+      }
+
       try {
         await createAuditEntry({
           actorId: user.id,
