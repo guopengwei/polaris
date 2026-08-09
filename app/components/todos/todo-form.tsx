@@ -54,15 +54,23 @@ export function TodoForm({
     navigation.state !== "idle" &&
     navigation.formData?.get("intent") === "create";
 
-  const [timezoneOffsetMinutes, setTimezoneOffsetMinutes] = useState(0);
+  const [timezoneOffsetMinutes, setTimezoneOffsetMinutes] = useState<
+    number | ""
+  >("");
+  const [timeZone, setTimeZone] = useState("");
   useEffect(() => {
     setTimezoneOffsetMinutes(new Date().getTimezoneOffset());
+    setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone ?? "");
   }, []);
 
   const intent = fields.intent ?? { name: "intent", id: "intent" };
   const timezoneOffsetField = fields.timezoneOffsetMinutes ?? {
     name: "timezoneOffsetMinutes",
     id: "timezoneOffsetMinutes",
+  };
+  const timeZoneField = fields.timeZone ?? {
+    name: "timeZone",
+    id: "timeZone",
   };
   const patientIdField = fields.patientId ?? {
     name: "patientId",
@@ -85,6 +93,12 @@ export function TodoForm({
         type="hidden"
         name={timezoneOffsetField.name}
         value={timezoneOffsetMinutes}
+        readOnly
+      />
+      <input
+        type="hidden"
+        name={timeZoneField.name}
+        value={timeZone}
         readOnly
       />
       {isPatient ? (
@@ -196,7 +210,15 @@ export function TodoForm({
 
       <div className="space-y-2">
         <Label htmlFor={dueDate.id}>{t.dueDate}</Label>
-        <Input {...getInputProps(dueDate, { type: "datetime-local" })} />
+        <Input
+          {...getInputProps(dueDate, { type: "datetime-local" })}
+          onChange={(event) => {
+            const selected = new Date(event.currentTarget.value);
+            if (Number.isFinite(selected.getTime())) {
+              setTimezoneOffsetMinutes(selected.getTimezoneOffset());
+            }
+          }}
+        />
         {fields.dueDate?.errors && (
           <p className="text-destructive text-xs" role="alert">
             {fields.dueDate.errors.join(", ")}
