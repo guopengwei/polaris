@@ -3,7 +3,7 @@ import { Badge } from "~/components/ui/badge";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import type { MessageThreadWithParticipants } from "~/lib/services/messaging.server";
-import { cn } from "~/lib/utils";
+import { cn, getAvatarUrl } from "~/lib/utils";
 
 interface ConversationItemProps {
   thread: MessageThreadWithParticipants;
@@ -21,6 +21,7 @@ export function ConversationItem({
   const t = useTranslations().dashboard.messages;
   const formatRelativeTime = useRelativeTimeFormatter();
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
+  const { avatarUrl } = getAvatarUrl(otherUser.image, otherUser.name);
   const unreadCount =
     userRole === "patient"
       ? thread.unreadCountPatient
@@ -42,8 +43,9 @@ export function ConversationItem({
       <div className="relative shrink-0">
         <Avatar className="size-10 border">
           <AvatarImage
-            src={otherUser.image ?? undefined}
+            src={avatarUrl ?? undefined}
             alt={otherUser.name}
+            referrerPolicy="no-referrer"
           />
           <AvatarFallback>
             {otherUser.name.charAt(0).toUpperCase()}
