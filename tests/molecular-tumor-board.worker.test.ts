@@ -668,7 +668,7 @@ describe("molecular tumor board worker", () => {
     });
   });
 
-  it("builds prompts from only the latest selected document insights", async () => {
+  it("uses the exact source insights pinned when the task is queued", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
     const olderInsightAt = new Date(Date.now() - 10_000);
@@ -747,6 +747,14 @@ describe("molecular tumor board worker", () => {
       language: "en",
     });
 
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: "POST-ENQUEUE PATHOLOGY TEXT",
+      updatedAt: new Date(Date.now() + 40_000),
+      jobId: "mtb-post-enqueue-pathology",
+    });
+
     const [queueMessage] = context.queues.molecularTumorBoard.drain();
     expect(queueMessage).toBeTruthy();
 
@@ -810,6 +818,7 @@ describe("molecular tumor board worker", () => {
       "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",
     );
     expect(requestBody).not.toContain("OLDER GENOMICS TEXT");
+    expect(requestBody).not.toContain("POST-ENQUEUE PATHOLOGY TEXT");
     expect(requestBody).not.toContain("RACY NEWEST PATHOLOGY TEXT");
     expect(retry).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalledTimes(1);
@@ -1243,6 +1252,80 @@ describe("molecular tumor board worker", () => {
       patientId,
       language: "en",
     });
+  });
+
+  it("never completes or releases a report that remains below quality", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+
+    const invalidResponse = () =>
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: "## 1. Patient-Friendly Bottom Line\nStill invalid.",
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    const fetchSpy = vi
+      .spyOn(fetchHost, "fetch")
+      .mockResolvedValueOnce(invalidResponse())
+      .mockResolvedValueOnce(invalidResponse());
+
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      { attempts: 1, ack, retry },
+    );
+
+    const execution = createExecutionContext();
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledTimes(1);
+
+    const task = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.id, started.taskId),
+    });
+    const report =
+      await context.db.query.molecularTumorBoardReports.findFirst({
+        where: eq(molecularTumorBoardReports.id, started.taskId),
+      });
+    const outputs = await context.db
+      .select()
+      .from(aiTaskOutputs)
+      .where(eq(aiTaskOutputs.taskId, started.taskId));
+
+    expect(task?.status).toBe("failed");
+    expect(report).toMatchObject({
+      status: "failed",
+      reportMarkdown: null,
+    });
+    expect(outputs).toEqual([]);
+    expect(context.queues.pdf.drain()).toEqual([]);
   });
 
   it("runs extraction + narrative passes when two-pass mode is enabled", async () => {
