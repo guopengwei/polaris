@@ -21,11 +21,6 @@ import {
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import {
-  getHisExportResult,
-  getHisExportStatus,
-  getLatestCompletedGuideline,
-  getPatientEducationResult,
-  getPatientEducationStatus,
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
@@ -36,7 +31,7 @@ import {
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
-import { isUserProfessional, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type {
   RunAllActionData,
   RunAllToolId,
@@ -107,8 +102,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     user,
   });
   const aiLanguage = languageResolution.language;
-  const isProfessional = isUserProfessional(user);
-
   const [
     guidelineStatus,
     deepSearchReportRows,
@@ -117,9 +110,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     molecularTasks,
     latestSecondOpinionJob,
     latestSecondOpinionReport,
-    latestGuideline,
-    hisExportJob,
-    patientEducationJob,
     latestRunAll,
   ] = await Promise.all([
     getPatientGuidelineStatus(proxyPatient.id, aiLanguage, "caregiver"),
@@ -151,25 +141,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       ),
       orderBy: (report, { desc: orderDesc }) => [orderDesc(report.generatedAt)],
     }),
-    isProfessional
-      ? getLatestCompletedGuideline(proxyPatient.id, "caregiver")
-      : Promise.resolve(null),
-    isProfessional
-      ? getHisExportStatus(proxyPatient.id)
-      : Promise.resolve(null),
-    isProfessional
-      ? getPatientEducationStatus(proxyPatient.id)
-      : Promise.resolve(null),
     getLatestRunAllPollingSnapshot(proxyPatient.id),
-  ]);
-
-  const [hisExportResult, patientEducationResult] = await Promise.all([
-    isProfessional
-      ? getHisExportResult(hisExportJob?.resultRef)
-      : Promise.resolve(null),
-    isProfessional
-      ? getPatientEducationResult(patientEducationJob?.resultRef)
-      : Promise.resolve(null),
   ]);
 
   const deepSearchReportCount = deepSearchTotals.at(0)?.total ?? 0;
@@ -204,12 +176,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     },
     secondOpinion,
     language: aiLanguage,
-    isProfessional,
-    latestGuideline,
-    hisExportJob,
-    hisExportResult,
-    patientEducationJob,
-    patientEducationResult,
     latestRunAll,
   });
 }
