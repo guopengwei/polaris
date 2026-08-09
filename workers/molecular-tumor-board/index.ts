@@ -72,7 +72,11 @@ import {
   runMolecularTumorBoardExtractionPass,
   summarizeStructuredExtraction,
 } from "./prompts";
-import { ensureMolecularTumorBoardReportQuality } from "./quality";
+import {
+  assessMolecularTumorBoardReportQuality,
+  ensureMolecularTumorBoardReportQuality,
+  MolecularTumorBoardQualityError,
+} from "./quality";
 import {
   anonymizeTumorBoardDocument,
   getTumorBoardSourcesById,
@@ -224,6 +228,16 @@ async function applyLanguageGuardrail(
       report,
       input.expectedLanguage,
     );
+    const translatedDecision = shouldApplyLanguageGuardrail(
+      translated,
+      input.expectedLanguage,
+    );
+    if (translatedDecision.apply) {
+      throw new Error(
+        `Molecular tumor board translation failed language release validation: ${translatedDecision.reason}`,
+      );
+    }
+
     metrics.record("language.guardrail.corrected", {
       dims: {
         worker: "molecular-tumor-board",
@@ -255,7 +269,7 @@ async function applyLanguageGuardrail(
       requestId,
       error: failure.message,
     });
-    return report;
+    throw failure;
   }
 }
 
@@ -1309,6 +1323,24 @@ async function processTask(
 
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
 
+    const releaseQuality = assessMolecularTumorBoardReportQuality({
+      reportMarkdown,
+      promptVersion: payload.promptVersion,
+    });
+    if (!releaseQuality.isValid) {
+      logger.warn(
+        "Molecular tumor board final artifact rejected by release quality gate",
+        {
+          missingSections: releaseQuality.sectionCoverage.missingHeadings,
+          underDepthSections: releaseQuality.sectionCoverage.underDepthDetails,
+          wordCount: releaseQuality.wordCount,
+          inlineCitationCount: releaseQuality.inlineCitationCount,
+          referenceCount: releaseQuality.referenceCount,
+        },
+      );
+      throw new MolecularTumorBoardQualityError(releaseQuality);
+    }
+
     const completedAt = new Date();
 
     const finalizedTask = await db
@@ -1359,6 +1391,7 @@ async function processTask(
         generatedAt: completedAt.toISOString(),
         promptVersion: payload.promptVersion,
         searchTool: "googleSearch",
+        sources: payload.sourceDocuments,
         extraction: {
           attempted: extractionOutcome.attempted,
           succeeded: extractionOutcome.succeeded,
@@ -1368,18 +1401,18 @@ async function processTask(
             : null,
         },
         quality: {
-          isValid: qualityResolution.quality.isValid,
+          isValid: releaseQuality.isValid,
           retryUsed: qualityResolution.retryUsed,
           selectedAttempt: qualityResolution.selectedAttempt,
-          wordCount: qualityResolution.quality.wordCount,
-          inlineCitationCount: qualityResolution.quality.inlineCitationCount,
-          referenceCount: qualityResolution.quality.referenceCount,
-          sectionCoverage: qualityResolution.quality.sectionCoverage.matched,
-          requiredSections: qualityResolution.quality.sectionCoverage.required,
+          wordCount: releaseQuality.wordCount,
+          inlineCitationCount: releaseQuality.inlineCitationCount,
+          referenceCount: releaseQuality.referenceCount,
+          sectionCoverage: releaseQuality.sectionCoverage.matched,
+          requiredSections: releaseQuality.sectionCoverage.required,
           missingSectionKeys:
-            qualityResolution.quality.sectionCoverage.missingKeys,
+            releaseQuality.sectionCoverage.missingKeys,
           underDepthSectionKeys:
-            qualityResolution.quality.sectionCoverage.underDepthKeys,
+            releaseQuality.sectionCoverage.underDepthKeys,
         },
       },
     });
