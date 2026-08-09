@@ -5,7 +5,9 @@ import {
   claimLlmJob,
   completeLlmJob,
   failLlmJob,
+  rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { createLogger } from "@workers/shared/logger";
 import { finalizeJobPayment } from "@workers/shared/payment";
@@ -14,6 +16,8 @@ import {
   type LlmJobQueueMessage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { and, eq, inArray } from "drizzle-orm";
+import { jobPaymentRecords, llmJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
@@ -23,6 +27,9 @@ import {
 
 const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
+const PRO_REPORTS_RETRY_BASE_SECONDS = 30;
+const PRO_REPORTS_RETRY_MAX_SECONDS = 5 * 60;
+const PRO_REPORTS_PAYMENT_RECONCILE_LIMIT = 100;
 
 type ProReportsWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -35,6 +42,7 @@ type CanonicalProReportJob = {
   patientId: string;
   payload: string | null;
   attempt: number;
+  maxAttempts: number;
   traceId: string | null;
 };
 
@@ -67,7 +75,7 @@ type ProcessPatientEducationJobOptions = {
   generateContent?: (prompt: string) => Promise<string>;
 };
 
-export default {
+const proReportsWorker = {
   async fetch(): Promise<Response> {
     return new Response("ok");
   },
@@ -101,7 +109,14 @@ export default {
       });
 
       if (!claimed || !claimed.job.traceId) {
-        message.ack();
+        try {
+          await reconcileTerminalProReportPayment(db, canonicalMessage.jobId);
+          message.ack();
+        } catch {
+          message.retry({
+            delaySeconds: PRO_REPORTS_RETRY_BASE_SECONDS,
+          });
+        }
         continue;
       }
 
@@ -152,36 +167,191 @@ export default {
           resultRef,
         });
 
-        if (completed) {
+        if (!completed) {
+          message.ack();
+          continue;
+        }
+
+        try {
           await finalizeJobPayment(
             db,
             guard.jobId,
             toServiceType(claimed.job.jobType),
             true,
           );
+          message.ack();
+        } catch {
+          message.retry({
+            delaySeconds: PRO_REPORTS_RETRY_BASE_SECONDS,
+          });
         }
       } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        const attemptsRemain = guard.attempt < claimed.job.maxAttempts;
+
+        if (attemptsRemain && isRetryableProReportError(failure)) {
+          const delaySeconds = computeProReportRetryDelaySeconds(guard.attempt);
+          const rescheduled = await rescheduleLlmJob(db, {
+            jobId: guard.jobId,
+            attempt: guard.attempt,
+            traceId: guard.traceId,
+            availableAt: new Date(Date.now() + delaySeconds * 1_000),
+            error: failure.message,
+          });
+
+          if (rescheduled) {
+            message.retry({ delaySeconds });
+          } else {
+            message.ack();
+          }
+          continue;
+        }
+
         const failed = await failLlmJob(db, {
           jobId: guard.jobId,
           attempt: guard.attempt,
           traceId: guard.traceId,
-          error: error instanceof Error ? error.message : String(error),
+          error: failure.message,
         });
 
-        if (failed) {
+        if (!failed) {
+          message.ack();
+          continue;
+        }
+
+        try {
           await finalizeJobPayment(
             db,
             guard.jobId,
             toServiceType(claimed.job.jobType),
             false,
           );
+          message.ack();
+        } catch {
+          message.retry({
+            delaySeconds: PRO_REPORTS_RETRY_BASE_SECONDS,
+          });
         }
       }
-
-      message.ack();
     }
   },
+
+  async scheduled(
+    event: ScheduledEvent,
+    env: ProReportsWorkerEnv,
+  ): Promise<void> {
+    const queue = getQueueBinding(env, "proReports");
+    if (!queue) {
+      throw new Error(
+        "PRO_REPORTS_QUEUE binding is not configured for scheduled sweep",
+      );
+    }
+
+    const db = getWorkerDb(env);
+    await sweepStuckLlmJobs(db, queue, {
+      worker: "pro-reports",
+      nowMs: event.scheduledTime,
+    });
+    await reconcileTerminalProReportPayments(db);
+  },
 };
+
+export default proReportsWorker;
+
+export function computeProReportRetryDelaySeconds(attempt: number): number {
+  const exponent = Math.min(31, Math.max(0, Math.trunc(attempt) - 1));
+  return Math.min(
+    PRO_REPORTS_RETRY_MAX_SECONDS,
+    PRO_REPORTS_RETRY_BASE_SECONDS * 2 ** exponent,
+  );
+}
+
+export function isRetryableProReportError(error: unknown): boolean {
+  const status =
+    error && typeof error === "object" && "status" in error
+      ? (error as { status?: unknown }).status
+      : undefined;
+  if (typeof status === "number") {
+    return status === 408 || status === 409 || status === 429 || status >= 500;
+  }
+
+  const failure = error instanceof Error ? error.message : String(error);
+  const permanentMarkers = [
+    "GEMINI_API_KEY is not configured",
+    "HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE",
+    "INVALID_HIS_EXPORT_PAYLOAD",
+    "INVALID_PATIENT_EDUCATION_PAYLOAD",
+    "PATIENT_CONTEXT_NOT_FOUND",
+    "UNSUPPORTED_PRO_REPORT_JOB_TYPE",
+  ];
+
+  return !permanentMarkers.some((marker) => failure.includes(marker));
+}
+
+async function reconcileTerminalProReportPayment(
+  db: ReturnType<typeof getWorkerDb>,
+  jobId: string,
+): Promise<boolean> {
+  const [job] = await db
+    .select({
+      jobType: llmJobs.jobType,
+      status: llmJobs.status,
+    })
+    .from(llmJobs)
+    .where(and(eq(llmJobs.id, jobId), eq(llmJobs.worker, "pro-reports")))
+    .limit(1);
+
+  if (
+    !job ||
+    (job.status !== "completed" &&
+      job.status !== "failed" &&
+      job.status !== "canceled")
+  ) {
+    return false;
+  }
+
+  await finalizeJobPayment(
+    db,
+    jobId,
+    toServiceType(job.jobType),
+    job.status === "completed",
+  );
+  return true;
+}
+
+export async function reconcileTerminalProReportPayments(
+  db: ReturnType<typeof getWorkerDb>,
+): Promise<number> {
+  const unsettled = await db
+    .select({
+      jobId: llmJobs.id,
+      jobType: llmJobs.jobType,
+      status: llmJobs.status,
+    })
+    .from(llmJobs)
+    .innerJoin(jobPaymentRecords, eq(jobPaymentRecords.jobId, llmJobs.id))
+    .where(
+      and(
+        eq(llmJobs.worker, "pro-reports"),
+        inArray(llmJobs.jobType, ["his_export", "patient_education"]),
+        inArray(llmJobs.status, ["completed", "failed", "canceled"]),
+        inArray(jobPaymentRecords.paymentStatus, ["reserved", "free_trial"]),
+      ),
+    )
+    .limit(PRO_REPORTS_PAYMENT_RECONCILE_LIMIT);
+
+  for (const job of unsettled) {
+    await finalizeJobPayment(
+      db,
+      job.jobId,
+      toServiceType(job.jobType),
+      job.status === "completed",
+    );
+  }
+
+  return unsettled.length;
+}
 
 export async function processHisExportJob(
   _db: ReturnType<typeof getWorkerDb>,
