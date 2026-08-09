@@ -114,7 +114,7 @@ function sameLocalDateTime(
 
 export function localDateTimeToInstant(
   localDateTime: string,
-  timezoneOffsetMinutes: number,
+  timezoneOffsetMinutes?: number,
   timeZone?: string,
 ): Date {
   const parts = parseLocalDateTime(localDateTime);
@@ -144,12 +144,14 @@ export function localDateTimeToInstant(
   }
 
   if (timeZone) {
-    const offsetCandidate = new Date(
-      localAsUtc + timezoneOffsetMinutes * 60_000,
-    );
-    const offsetRoundTrip = zonedParts(offsetCandidate, timeZone);
-    if (offsetRoundTrip && sameLocalDateTime(offsetRoundTrip, parts)) {
-      return offsetCandidate;
+    if (timezoneOffsetMinutes !== undefined) {
+      const offsetCandidate = new Date(
+        localAsUtc + timezoneOffsetMinutes * 60_000,
+      );
+      const offsetRoundTrip = zonedParts(offsetCandidate, timeZone);
+      if (offsetRoundTrip && sameLocalDateTime(offsetRoundTrip, parts)) {
+        return offsetCandidate;
+      }
     }
 
     let candidateMs = localAsUtc;
@@ -178,7 +180,9 @@ export function localDateTimeToInstant(
       : new Date(Number.NaN);
   }
 
-  return new Date(localAsUtc + timezoneOffsetMinutes * 60_000);
+  return timezoneOffsetMinutes === undefined
+    ? new Date(Number.NaN)
+    : new Date(localAsUtc + timezoneOffsetMinutes * 60_000);
 }
 
 export function createTodoSchema(dictionary: TranslationDictionary) {
@@ -200,7 +204,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
     .int()
     .min(-14 * 60)
     .max(14 * 60)
-    .default(0);
+    .optional();
   const timeZoneField = z.preprocess(
     (value) =>
       typeof value === "string" && value.trim() === "" ? undefined : value,
