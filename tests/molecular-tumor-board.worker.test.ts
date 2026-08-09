@@ -31,9 +31,11 @@ import { createTestContext } from "./utils/test-env";
 type WorkerModule =
   typeof import("~/lib/services/molecular-tumor-board.server");
 
-function parseLlmUsageDimensions(
-  value: string | ArrayBuffer | undefined,
-): { provider?: string; feature?: string; status?: string } {
+function parseLlmUsageDimensions(value: string | ArrayBuffer | undefined): {
+  provider?: string;
+  feature?: string;
+  status?: string;
+} {
   if (typeof value !== "string") {
     throw new Error("Expected serialized LLM usage dimensions");
   }
