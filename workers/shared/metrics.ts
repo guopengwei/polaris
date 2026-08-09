@@ -303,6 +303,19 @@ function serialiseStructured(options: {
           valueFor(options.values, "responseTokens"),
         ],
       };
+    case "llm.usage":
+      return {
+        status,
+        primary: stringFromDims(options.dims, "provider"),
+        secondary: stringFromDims(options.dims, "model"),
+        doubles: [
+          valueFor(options.values, "requestTokens"),
+          valueFor(options.values, "responseTokens"),
+          valueFor(options.values, "totalTokens"),
+          valueFor(options.values, "durationMs"),
+          valueFor(options.values, "callCount"),
+        ],
+      };
     case "streaming.operation":
       return {
         status,
