@@ -558,6 +558,23 @@ describe("molecular tumor board worker", () => {
       .limit(1);
     expect(report?.status).toBe("queued");
     expect(report?.startedAt).toBeNull();
+
+    const usagePoints = context.metrics
+      .drain()
+      .filter(
+        (point) => point.indexes?.[0] === "molecular-tumor-board:llm.usage",
+      );
+    expect(usagePoints).toHaveLength(1);
+    const usagePoint = usagePoints[0];
+    expect(usagePoint?.blobs?.slice(0, 3)).toEqual(["", "", ""]);
+    expect(usagePoint?.blobs?.[5]).toBe("failed");
+    expect(JSON.parse(usagePoint?.blobs?.[3] ?? "{}")).toMatchObject({
+      provider: "google",
+      feature: "molecular-tumor-board-report",
+      status: "failed",
+    });
+    expect(JSON.stringify(usagePoint)).not.toContain("Over quota");
+    expect(JSON.stringify(usagePoint)).not.toContain(patientId);
   });
 
   it("processes canonical llm queue jobs when runtime-v2 is on", async () => {
@@ -1379,6 +1396,34 @@ describe("molecular tumor board worker", () => {
     expect(parsedMetadata.extraction?.summary?.alterationCounts?.snvIndel).toBe(
       1,
     );
+
+    const usagePoints = context.metrics
+      .drain()
+      .filter(
+        (point) => point.indexes?.[0] === "molecular-tumor-board:llm.usage",
+      );
+    expect(usagePoints).toHaveLength(2);
+    expect(
+      usagePoints.map(
+        (point) =>
+          (
+            JSON.parse(point.blobs?.[3] ?? "{}") as {
+              feature?: string;
+            }
+          ).feature,
+      ),
+    ).toEqual([
+      "molecular-tumor-board-extraction",
+      "molecular-tumor-board-report",
+    ]);
+    for (const usagePoint of usagePoints) {
+      expect(usagePoint.blobs?.slice(0, 3)).toEqual(["", "", ""]);
+      expect(usagePoint.blobs?.[5]).toBe("succeeded");
+      expect(JSON.stringify(usagePoint)).not.toContain(patientId);
+      expect(JSON.stringify(usagePoint)).not.toContain(
+        "KRAS mutation detected",
+      );
+    }
 
     const pdfQueue = context.queues.pdf.drain();
     expect(pdfQueue.length).toBe(1);
