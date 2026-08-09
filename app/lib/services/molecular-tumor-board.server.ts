@@ -14,6 +14,7 @@ import {
   aiTaskOutputs,
   aiTasks,
   documentInsights,
+  documentProcessingJobs,
   documents,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
@@ -75,6 +76,11 @@ function isMtbRuntimeV2Enabled(env: Env): boolean {
 
 export type TumorBoardSourceDocument = {
   documentId: string;
+  documentInsightId?: string;
+  sourceJobId?: string;
+  documentVersion?: number;
+  documentChecksum?: string;
+  contentChecksum?: string;
   title: string | null;
   documentType: string | null;
   uploadedAt: string | null;
@@ -103,6 +109,15 @@ export type MolecularTumorBoardTaskSummary = {
   reportMarkdown: string | null;
 };
 
+type MolecularTumorBoardSourceReference = {
+  documentId: string;
+  insightId: string;
+  sourceJobId: string;
+  documentVersion: number;
+  documentChecksum: string;
+  contentChecksum: string;
+};
+
 type MolecularTumorBoardPayload = {
   interactionId?: string;
   reportId?: string;
@@ -112,6 +127,8 @@ type MolecularTumorBoardPayload = {
   sourceDocuments: {
     pathologyDocumentId: string;
     genomicsDocumentId: string;
+    pathologySource?: MolecularTumorBoardSourceReference;
+    genomicsSource?: MolecularTumorBoardSourceReference;
   };
   inputMetrics?: {
     pathologyChars: number;
@@ -201,6 +218,8 @@ async function loadLatestDocumentInsights(
   Map<
     string,
     {
+      documentInsightId: string;
+      sourceJobId: string;
       extractedText: string | null;
       markdown: string | null;
       extractedTextStorageKey: string | null;
@@ -213,6 +232,8 @@ async function loadLatestDocumentInsights(
   const rows = await db
     .select({
       documentId: documentInsights.documentId,
+      documentInsightId: documentInsights.jobId,
+      sourceJobId: documentProcessingJobs.id,
       extractedText: documentInsights.extractedText,
       markdown: documentInsights.markdown,
       extractedTextStorageKey: documentInsights.extractedTextStorageKey,
@@ -220,8 +241,25 @@ async function loadLatestDocumentInsights(
       updatedAt: documentInsights.updatedAt,
     })
     .from(documentInsights)
-    .where(inArray(documentInsights.documentId, [...documentIds]))
-    .orderBy(desc(documentInsights.updatedAt));
+    .innerJoin(
+      documentProcessingJobs,
+      and(
+        eq(documentProcessingJobs.id, documentInsights.jobId),
+        eq(documentProcessingJobs.documentId, documentInsights.documentId),
+        eq(documentProcessingJobs.patientId, documentInsights.patientId),
+      ),
+    )
+    .where(
+      and(
+        inArray(documentInsights.documentId, [...documentIds]),
+        eq(documentProcessingJobs.status, "completed"),
+      ),
+    )
+    .orderBy(
+      desc(documentInsights.updatedAt),
+      desc(documentInsights.createdAt),
+      desc(documentInsights.jobId),
+    );
 
   const latest = new Map<string, (typeof rows)[number]>();
   for (const row of rows) {
@@ -234,6 +272,8 @@ async function loadLatestDocumentInsights(
     [...latest.entries()].map(([documentId, row]) => [
       documentId,
       {
+        documentInsightId: row.documentInsightId,
+        sourceJobId: row.sourceJobId,
         extractedText: row.extractedText,
         markdown: row.markdown,
         extractedTextStorageKey: row.extractedTextStorageKey,
@@ -274,9 +314,15 @@ export async function getTumorBoardSources(
         ? await readInsightTextArtifacts({ r2, insight })
         : null;
       const extractedText = text?.markdown ?? text?.extractedText ?? null;
+      const contentChecksum = extractedText
+        ? await sha256Hex(extractedText)
+        : null;
       return {
         ...doc,
+        documentInsightId: insight?.documentInsightId ?? null,
+        sourceJobId: insight?.sourceJobId ?? null,
         extractedText,
+        contentChecksum,
         insightUpdatedAt: insight?.updatedAt ?? null,
       };
     }),
@@ -296,6 +342,11 @@ export async function getTumorBoardSources(
     pathologyReport: pathology
       ? {
           documentId: pathology.id,
+          documentInsightId: pathology.documentInsightId ?? undefined,
+          sourceJobId: pathology.sourceJobId ?? undefined,
+          documentVersion: pathology.version,
+          documentChecksum: pathology.checksum,
+          contentChecksum: pathology.contentChecksum ?? undefined,
           title: pathology.title,
           documentType: pathology.documentType,
           uploadedAt: toIsoString(pathology.uploadedAt),
@@ -308,6 +359,11 @@ export async function getTumorBoardSources(
     genomicsReport: genomics
       ? {
           documentId: genomics.id,
+          documentInsightId: genomics.documentInsightId ?? undefined,
+          sourceJobId: genomics.sourceJobId ?? undefined,
+          documentVersion: genomics.version,
+          documentChecksum: genomics.checksum,
+          contentChecksum: genomics.contentChecksum ?? undefined,
           title: genomics.title,
           documentType: genomics.documentType,
           uploadedAt: toIsoString(genomics.uploadedAt),
@@ -317,6 +373,147 @@ export async function getTumorBoardSources(
           extractedText: genomics.extractedText ?? "",
         }
       : null,
+  };
+}
+
+async function loadVerifiedTumorBoardSource(input: {
+  patientId: string;
+  source: TumorBoardSourceDocument;
+  role: "pathology" | "genomics";
+}): Promise<TumorBoardSourceDocument> {
+  const conditions = [
+    eq(documents.id, input.source.documentId),
+    eq(documents.patientId, input.patientId),
+    eq(documents.status, "ready"),
+    eq(documentInsights.documentId, input.source.documentId),
+    eq(documentInsights.patientId, input.patientId),
+    eq(documentProcessingJobs.status, "completed"),
+  ];
+  if (input.source.documentInsightId) {
+    conditions.push(
+      eq(documentInsights.jobId, input.source.documentInsightId),
+    );
+  }
+
+  const [row] = await db
+    .select({
+      documentId: documents.id,
+      documentInsightId: documentInsights.jobId,
+      sourceJobId: documentProcessingJobs.id,
+      documentVersion: documents.version,
+      documentChecksum: documents.checksum,
+      title: documents.title,
+      documentType: documents.documentType,
+      uploadedAt: documents.uploadedAt,
+      documentUpdatedAt: documents.updatedAt,
+      insightUpdatedAt: documentInsights.updatedAt,
+      extractedText: documentInsights.extractedText,
+      markdown: documentInsights.markdown,
+      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
+      markdownStorageKey: documentInsights.markdownStorageKey,
+    })
+    .from(documentInsights)
+    .innerJoin(
+      documents,
+      and(
+        eq(documents.id, documentInsights.documentId),
+        eq(documents.patientId, documentInsights.patientId),
+      ),
+    )
+    .innerJoin(
+      documentProcessingJobs,
+      and(
+        eq(documentProcessingJobs.id, documentInsights.jobId),
+        eq(documentProcessingJobs.documentId, documentInsights.documentId),
+        eq(documentProcessingJobs.patientId, documentInsights.patientId),
+      ),
+    )
+    .where(and(...conditions))
+    .orderBy(
+      desc(documentInsights.updatedAt),
+      desc(documentInsights.createdAt),
+      desc(documentInsights.jobId),
+    )
+    .limit(1);
+
+  if (!row) {
+    throw new Error(
+      `Selected ${input.role} source is no longer available as a completed insight`,
+    );
+  }
+
+  const roleMatches =
+    input.role === "pathology"
+      ? isPathologyCandidate(row)
+      : isGenomicsCandidate(row);
+  if (!roleMatches) {
+    throw new Error(
+      `Selected document is not a verified ${input.role} source`,
+    );
+  }
+
+  const text = await readInsightTextArtifacts({
+    r2: getR2Binding(),
+    insight: row,
+  });
+  const extractedText = text.markdown ?? text.extractedText ?? null;
+  if (!extractedText) {
+    throw new Error(`Selected ${input.role} source has no extracted content`);
+  }
+
+  const contentChecksum = await sha256Hex(extractedText);
+  if (
+    (input.source.sourceJobId != null &&
+      input.source.sourceJobId !== row.sourceJobId) ||
+    (input.source.documentVersion != null &&
+      input.source.documentVersion !== row.documentVersion) ||
+    (input.source.documentChecksum != null &&
+      input.source.documentChecksum !== row.documentChecksum) ||
+    (input.source.contentChecksum != null &&
+      input.source.contentChecksum !== contentChecksum)
+  ) {
+    throw new Error(
+      `Selected ${input.role} source changed before the task could be queued`,
+    );
+  }
+
+  return {
+    documentId: row.documentId,
+    documentInsightId: row.documentInsightId,
+    sourceJobId: row.sourceJobId,
+    documentVersion: row.documentVersion,
+    documentChecksum: row.documentChecksum,
+    contentChecksum,
+    title: row.title,
+    documentType: row.documentType,
+    uploadedAt: toIsoString(row.uploadedAt),
+    updatedAt:
+      toIsoString(row.insightUpdatedAt) ??
+      toIsoString(row.documentUpdatedAt),
+    extractedText,
+  };
+}
+
+function toPinnedSourceReference(
+  source: TumorBoardSourceDocument,
+): MolecularTumorBoardSourceReference {
+  if (
+    !source.documentInsightId ||
+    !source.sourceJobId ||
+    source.documentVersion == null ||
+    !source.documentChecksum ||
+    !source.contentChecksum
+  ) {
+    throw new Error("Molecular tumor board source identity is incomplete");
+  }
+
+  return {
+    documentId: source.documentId,
+    insightId: source.documentInsightId,
+    sourceJobId: source.sourceJobId,
+    documentVersion: source.documentVersion,
+    documentChecksum: source.documentChecksum,
+    contentChecksum: source.contentChecksum,
   };
 }
 
@@ -408,6 +605,8 @@ export async function listMolecularTumorBoardTasks(
 export async function deriveTumorBoardInputHash(input: {
   pathologyText: string;
   genomicsText: string;
+  pathologySource?: MolecularTumorBoardSourceReference;
+  genomicsSource?: MolecularTumorBoardSourceReference;
   agent: string;
   language: string;
   promptVersion: number;
@@ -415,6 +614,8 @@ export async function deriveTumorBoardInputHash(input: {
   const combined = JSON.stringify({
     pathology: input.pathologyText,
     genomics: input.genomicsText,
+    pathologySource: input.pathologySource,
+    genomicsSource: input.genomicsSource,
     agent: input.agent,
     language: input.language,
     version: input.promptVersion,
@@ -514,13 +715,33 @@ export async function startMolecularTumorBoardTask(
     );
   }
 
-  const pathology = input.sources.pathologyReport;
-  const genomics = input.sources.genomicsReport;
-  if (!pathology || !genomics) {
+  const selectedPathology = input.sources.pathologyReport;
+  const selectedGenomics = input.sources.genomicsReport;
+  if (!selectedPathology || !selectedGenomics) {
     throw new Error(
       "Molecular Tumor Board requires both a pathology report and a genomic/mutation report.",
     );
   }
+  if (selectedPathology.documentId === selectedGenomics.documentId) {
+    throw new Error(
+      "Molecular Tumor Board requires two distinct source documents.",
+    );
+  }
+
+  const [pathology, genomics] = await Promise.all([
+    loadVerifiedTumorBoardSource({
+      patientId: input.patientId,
+      source: selectedPathology,
+      role: "pathology",
+    }),
+    loadVerifiedTumorBoardSource({
+      patientId: input.patientId,
+      source: selectedGenomics,
+      role: "genomics",
+    }),
+  ]);
+  const pathologySource = toPinnedSourceReference(pathology);
+  const genomicsSource = toPinnedSourceReference(genomics);
 
   const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
   const promptVersion = resolvePromptVersion(env);
@@ -532,6 +753,8 @@ export async function startMolecularTumorBoardTask(
   const inputHash = await deriveTumorBoardInputHash({
     pathologyText: pathology.extractedText,
     genomicsText: genomics.extractedText,
+    pathologySource,
+    genomicsSource,
     agent,
     language: input.language,
     promptVersion,
@@ -542,6 +765,7 @@ export async function startMolecularTumorBoardTask(
       .select({
         id: aiTasks.id,
         status: aiTasks.status,
+        idempotencyKey: aiTasks.idempotencyKey,
       })
       .from(aiTasks)
       .where(
@@ -554,6 +778,11 @@ export async function startMolecularTumorBoardTask(
       .limit(1);
 
     if (existingSuppliedTask) {
+      if (existingSuppliedTask.idempotencyKey !== inputHash) {
+        throw new Error(
+          "Supplied molecular tumor board task does not match the selected source versions",
+        );
+      }
       if (
         existingSuppliedTask.status === "queued" ||
         existingSuppliedTask.status === "processing"
@@ -595,6 +824,8 @@ export async function startMolecularTumorBoardTask(
         sourceDocuments: {
           pathologyDocumentId: existing.pathologyDocumentId,
           genomicsDocumentId: existing.genomicsDocumentId,
+          pathologySource,
+          genomicsSource,
         },
       };
 
@@ -664,6 +895,8 @@ export async function startMolecularTumorBoardTask(
         sourceDocuments: {
           pathologyDocumentId: pathology.documentId,
           genomicsDocumentId: genomics.documentId,
+          pathologySource,
+          genomicsSource,
         },
       };
 
@@ -697,6 +930,8 @@ export async function startMolecularTumorBoardTask(
             status: "queued",
             lastError: null,
             attempts: 0,
+            idempotencyKey: inputHash,
+            payload: JSON.stringify(payload),
             queuedAt: now,
             completedAt: null,
             updatedAt: now,
@@ -775,6 +1010,8 @@ export async function startMolecularTumorBoardTask(
       sourceDocuments: {
         pathologyDocumentId: pathology.documentId,
         genomicsDocumentId: genomics.documentId,
+        pathologySource,
+        genomicsSource,
       },
     };
 
