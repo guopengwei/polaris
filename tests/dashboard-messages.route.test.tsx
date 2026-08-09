@@ -437,9 +437,7 @@ describe("dashboard messages route", () => {
     );
 
     const avatar = screen.getByRole("img", { name: "Caregiver" });
-    expect(avatar.getAttribute("src")).toBe(
-      "/images/user-avatar/avatar.png",
-    );
+    expect(avatar.getAttribute("src")).toBe("/images/user-avatar/avatar.png");
     expect(avatar.getAttribute("referrerpolicy")).toBe("no-referrer");
   });
 
