@@ -186,5 +186,4 @@ async function getLatestProReportStatus(
   return job ?? null;
 }
 
-
 export { PaymentRequiredError };
