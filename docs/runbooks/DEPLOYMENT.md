@@ -1,107 +1,166 @@
 # Polaris Deployment Runbook
 
-This runbook covers the procedures for deploying the Polaris application to staging and production environments. Polaris uses a microservices architecture on Cloudflare Workers, meaning multiple workers must be deployed in a specific order.
+Polaris deploys multiple independent Cloudflare Workers. Cloudflare does not
+provide an atomic transaction across those Workers, so every release must use
+the preflight and recovery sequence below.
 
 ## Prerequisites
 
-1. Access to the Cloudflare dashboard and an authenticated local `wrangler` CLI (`npx wrangler login`).
-2. All required environment variables and secrets must be configured in `.dev.vars` (or available via Cloudflare dashboard).
-3. Ensure you are on the `main` branch and have pulled the latest changes.
+1. Authenticate Wrangler with the intended Cloudflare account:
+   `pnpm exec wrangler login`.
+2. Use a reviewed release commit. Do not deploy a dirty or unreviewed branch to
+   production.
+3. Create separate secret files from `.dev.vars.example`:
 
-## 1. Environment Verification
+   ```bash
+   cp .dev.vars.example .dev.vars.staging
+   cp .dev.vars.example .dev.vars.production
+   ```
 
-Before deploying, ensure your environment variables match the expected manifest.
+   Staging must use test/sandbox credentials, including a Stripe test key.
+   Never copy the production secret file into the staging profile.
+4. For staging, copy
+   `config/deployment-resources.example.json` to the git-ignored
+   `config/deployment-resources.json`. Replace every placeholder with a
+   provisioned staging-only D1 database, KV namespace, R2 bucket, Analytics
+   Engine dataset, queue, dead-letter queue, verified email sender, URL, admin
+   identifier, and Stripe test resource.
+5. Confirm all generated service targets correspond to the staging Worker names
+   in the manifest. The validator rejects missing mappings, duplicate queue or
+   service targets, production resource reuse, and service names that do not
+   match generated Workers.
+
+Wrangler `deploy --dry-run` validates configuration and bundles locally. It
+does **not** prove that remote KV, R2, Analytics, Queue, email, or service
+resources exist, and it does not prove secrets are present. Before the first
+staging deployment, verify those resources in the Cloudflare dashboard or with
+read-only Wrangler/API inventory commands. Verify the required secret names for
+every Worker against `WORKER_SECRETS` in
+`scripts/env/push-secrets.mjs`.
+
+## 1. Validate and push secrets
+
+The package scripts must point at target-specific files:
 
 ```bash
-# Validate your local .dev.vars file
-pnpm env:check
-```
-
-If you have added new secrets, push them to the target environment first:
-```bash
-# For staging
+pnpm env:check:staging
 pnpm env:push:staging
 
-# For production
+pnpm env:check:production
 pnpm env:push:production
 ```
 
-If the release includes document-pipeline schema changes, apply the relevant D1
-migrations before deploying workers that read or write the new columns. The
-current document-pipeline migration set is:
+Production is the top-level Wrangler environment; there is intentionally no
+`--env production`. The secret script requires the explicit `--production`
+marker for production and rejects an empty or ambiguous target.
 
-- `0029_document_pipeline_foundation_indexes.sql`
-- `0030_document_status_upload_reliability.sql`
-- `0031_document_artifact_storage_metadata.sql`
-- `0032_analysis_lineage.sql`
+## 2. Verify migrations
 
-These migrations support guarded document status transitions, upload
-idempotency/recovery, R2 artifact references, snapshot schema versions, and
-analysis lineage. They do not rely on D1 transaction wrappers.
-
-## 2. Deploying to Staging
-
-It is highly recommended to deploy to staging before production to catch integration issues.
+The Drizzle journal is authoritative. Do not maintain a handwritten list of
+"current" migrations.
 
 ```bash
-# Deploy all workers to staging
+pnpm db:migrations:latest
+pnpm db:migrations:status:staging
+pnpm db:migrations:status:production
+```
+
+If migrations are pending, review every SQL file reported by Wrangler, confirm
+the target recovery point, then apply and verify:
+
+```bash
+pnpm db:migrations:apply:staging
+pnpm db:apply-prod
+```
+
+D1 migrations are not a transactional rollback boundary. Prefer additive,
+backward-compatible migrations and use a forward corrective migration when
+recovery is necessary.
+
+## 3. Run the non-mutating preflight
+
+Staging is mandatory for clinical or AI-path changes.
+
+```bash
+pnpm deploy:preflight:staging
+pnpm deploy:preflight:production
+```
+
+The preflight:
+
+- validates the complete target manifest before building;
+- generates standalone named-environment configs instead of relying on
+  Wrangler's non-inherited bindings;
+- runs `wrangler deploy --dry-run` for every Worker before changing one;
+- uses a source-root D1 config and blocks when migrations remain pending; and
+- removes generated configs on success or failure.
+
+Do not combine `--preflight-only` with the script's simulation
+`--dry-run`; that combination is rejected because it would skip real
+validation.
+
+## 4. Record rollback data
+
+Immediately before deployment, record the active deployment/version identifiers
+for every target Worker in the release ticket. For example:
+
+```bash
+pnpm exec wrangler deployments list --config wrangler.ai.jsonc --json
+pnpm exec wrangler versions list --config wrangler.ai.jsonc --json
+```
+
+Use the generated staging Worker names/configs for staging. This is an external
+operator step until the orchestrator captures baselines automatically.
+
+## 5. Deploy
+
+```bash
 pnpm deploy:all:staging
-```
-
-This script will automatically sequence the deployments:
-1. **Service Workers**: Guideline, Deep Search, AI, Doc, API, and Second Opinion.
-2. **Main Application**: React Router frontend (builds first, then deploys).
-3. **Operational Workers**: Payments, Notifications, PDF, Pro Reports, Gemini Proxy, Trials, Payouts, Cohorts, Exports, Molecular Tumor Board, and Cleanup.
-4. **Analytics Workers**: The merged `wrangler.analytics.jsonc` dispatcher first, then the five legacy analytics configs while the cutover overlap is still active.
-
-## 3. Deploying to Production
-
-When staging is verified, you can proceed with the production deployment.
-
-### Dry Run (Optional but recommended)
-```bash
-pnpm deploy:all:dry-run
-```
-
-### Production Deploy
-```bash
+# Complete target smoke tests and clinical release checks.
 pnpm deploy:all:production
 ```
 
-## 4. Post-Deployment Verification
+The orchestrator deploys service Workers, the main application, operational
+Workers, and analytics Workers in a reviewed order. It stops at the first
+failure; it never skips a failed Worker and continues into later phases.
 
-1. **Check the frontend:** Visit the main Polaris application URL to ensure it loads.
-2. **Verify Auth:** Attempt to log in with an existing account.
-3. **Check Cloudflare Dash:** Ensure no workers are showing crash loops in the Cloudflare dashboard.
-4. **Document pipeline checks:** For releases touching document ingestion, verify `polaris-doc` queue and cron health, especially the `*/5 * * * *` scheduled sweep in `wrangler.doc.jsonc`, and confirm no unexpected growth in jobs with `queue_enqueued_at` null.
-5. **Artifact checks:** Open a processed document detail page, activate the full-text tab, and verify markdown loads from the lazy endpoint. For migrated rows, verify R2 artifact access; for legacy rows, verify D1 fallback still works.
-6. **Polling checks:** Start or observe a document job and confirm the page updates current stage/status during processing without repeated full revalidation, then revalidates after a terminal status.
-7. **Analysis lineage checks:** For releases touching lineage-writing workers such as guideline, second-opinion, trial-matching, deep-search, or molecular tumor board, confirm completed runs write `analysis_lineage` rows scoped to the expected `context_hash`. For releases touching document manual-review edits, confirm the markdown PATCH response returns `impactedAnalyses` for the exact edited insight when downstream lineage exists.
-8. **Smoke Tests:** Check `polaris-analytics` logs after the deployment, including document-ingestion monitor output. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
+## 6. Post-deployment verification
 
-## 5. Analytics Monitor Cutover
+1. Verify the target release identifier, health endpoints, and static assets.
+2. Sign in with a target-environment test account. Never use a production
+   patient account for staging validation.
+3. Confirm every Worker version matches the release and no Worker is
+   crash-looping.
+4. Confirm all required secrets are present and no staging Worker references a
+   production D1, KV, R2, queue, service, email sender, URL, or Stripe key.
+5. Run document ingestion, AI summary, deep-search, second-opinion, and trial
+   matching smoke cases appropriate to the change.
+6. Confirm `llm.usage` Analytics Engine events contain only fixed
+   provider/feature/model/status dimensions and numeric usage values.
+7. Check queue depth, dead-letter queues, D1 errors, cost-monitor output, and
+   alert delivery for one complete cron interval.
+8. Record results, deployed versions, migration tip, and operator in the release
+   ticket before enabling clinical AI release flags.
 
-`wrangler.analytics.jsonc` is the canonical analytics worker. It combines the cost, queue reliability, smoke, streaming, and document-ingestion monitors under the `polaris-analytics` Worker. The five `wrangler.analytics-*` configs remain in the repository for the overlap window only.
+## Partial-release recovery
 
-Use this sequence when cutting over a target environment:
+If one or more Workers deployed before a later failure:
 
-1. Push `ANALYTICS_API_TOKEN` to `polaris-analytics` with the normal secret push flow.
-2. Deploy `wrangler.analytics.jsonc`.
-3. Observe one full cron cycle for the target environment. Duplicate alerts are acceptable while old and new monitors overlap.
-4. Delete the legacy analytics Workers in that same environment. For production, use the commands as shown; for named Wrangler environments, append `--env staging` or `--env development`.
+1. Stop. Do not manually skip the failed Worker.
+2. Record the successful Worker names printed before the failure.
+3. Compare each active version with the pre-release identifiers in the release
+   ticket.
+4. If deployed versions are backward-compatible with the current database and
+   remaining Workers, fix the cause, rerun the complete preflight, and restart
+   the ordered deployment.
+5. Otherwise roll changed Workers back to the recorded versions in reverse
+   deployment order.
+6. Do not attempt to roll back an applied D1 migration. Restore from the
+   approved recovery point or deploy a forward corrective migration.
+7. Repeat the full smoke checklist.
 
-   ```bash
-   pnpm exec wrangler delete polaris-analytics-cost
-   pnpm exec wrangler delete polaris-analytics-streaming
-   pnpm exec wrangler delete polaris-analytics-doc-ingestion
-   pnpm exec wrangler delete polaris-analytics-queue-reliability
-   pnpm exec wrangler delete polaris-analytics-smoke
-   ```
+## Analytics monitor cutover
 
-5. After all target environments are cut over, remove the legacy `wrangler.analytics-*` configs and per-monitor `export default` blocks in a cleanup commit.
-
-## Troubleshooting Deployments
-
-- **Authentication Errors:** If you see `wrangler` auth errors, run `npx wrangler login`.
-- **Missing Secrets:** If a worker crashes immediately, it might be missing a newly added secret. Rerun `pnpm env:push:production`.
-- **Build Failures:** Ensure `pnpm run build` succeeds locally before attempting to deploy.
+`wrangler.analytics.jsonc` is the canonical merged analytics Worker. Keep the
+legacy analytics configs only during the overlap window. Observe one full cron
+cycle before deleting legacy Workers in that target environment.
