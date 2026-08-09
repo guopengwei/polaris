@@ -23,6 +23,7 @@ import { createTestContext } from "./utils/test-env";
 
 describe("molecular tumor board service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  let getTumorBoardSourceSummaries: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSourceSummaries;
   let getTumorBoardSources: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSources;
   let startMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").startMolecularTumorBoardTask;
 
@@ -32,6 +33,7 @@ describe("molecular tumor board service", () => {
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/molecular-tumor-board.server");
+    getTumorBoardSourceSummaries = module.getTumorBoardSourceSummaries;
     getTumorBoardSources = module.getTumorBoardSources;
     startMolecularTumorBoardTask = module.startMolecularTumorBoardTask;
   });
@@ -108,6 +110,28 @@ describe("molecular tumor board service", () => {
   ) {
     const { db } = context;
     const now = new Date();
+    const clinicianId = randomUUID();
+    await db.insert(user).values({
+      id: clinicianId,
+      email: `${clinicianId}@example.com`,
+      name: "Verifying Oncologist",
+      emailVerified: true,
+      image: null,
+      role: "caregiver_oncologist",
+      isProfessional: true,
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const insightMetadata = JSON.stringify({
+      clinicalVerification: {
+        status: "clinician_verified",
+        scope: "source_fact_by_fact",
+        version: 1,
+      },
+    });
 
     const pathologyId = randomUUID();
     await db.insert(documents).values({
@@ -153,6 +177,9 @@ describe("molecular tumor board service", () => {
       jobId: pathologyJobId,
       documentId: pathologyId,
       patientId,
+      insightMetadata,
+      reviewedAt: now,
+      reviewedBy: clinicianId,
       extractedText: artifactBacked
         ? null
         : "Pathology findings: Stage II adenocarcinoma.",
@@ -212,6 +239,9 @@ describe("molecular tumor board service", () => {
       jobId: genomicsJobId,
       documentId: genomicsId,
       patientId,
+      insightMetadata,
+      reviewedAt: now,
+      reviewedBy: clinicianId,
       extractedText: artifactBacked
         ? null
         : "Genomics findings: KRAS mutation detected.",
@@ -396,6 +426,41 @@ describe("molecular tumor board service", () => {
       documentId: seededSources.genomicsReport.documentId,
       extractedText: "Genomics findings from R2: KRAS mutation detected.",
     });
+  });
+
+  it("returns browser-safe source summaries without OCR content", async () => {
+    const patientId = await seedPatient();
+    await seedDocuments(patientId, { artifactBacked: true });
+
+    const summaries = await getTumorBoardSourceSummaries(patientId);
+
+    expect(summaries.pathologyReport).not.toHaveProperty("extractedText");
+    expect(summaries.genomicsReport).not.toHaveProperty("extractedText");
+    expect(JSON.stringify(summaries)).not.toContain("Stage II adenocarcinoma");
+    expect(JSON.stringify(summaries)).not.toContain("KRAS mutation detected");
+  });
+
+  it("does not fall back to an older verified insight when a newer job exists", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    const newerAt = new Date(Date.now() + 1_000);
+
+    await context.db.insert(documentProcessingJobs).values({
+      id: randomUUID(),
+      documentId: seeded.pathologyReport.documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "processing",
+      queuedAt: newerAt,
+      updatedAt: newerAt,
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport).toBeNull();
+    expect(sources.genomicsReport?.documentId).toBe(
+      seeded.genomicsReport.documentId,
+    );
   });
 
   it("uses a supplied task id in reserved mode without creating payment", async () => {
