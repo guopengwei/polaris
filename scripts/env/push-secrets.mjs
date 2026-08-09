@@ -3,14 +3,13 @@
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = dirname(dirname(dirname(__filename)));
 
 const manifestPath = join(projectRoot, "config/env.manifest.json");
-const devVarsPath = join(projectRoot, ".dev.vars");
 const wranglerConfigSuffix = ".jsonc";
 
 function findWranglerConfigs() {
@@ -27,25 +26,62 @@ function findWranglerConfigs() {
     .sort();
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const options = {
     env: undefined,
+    production: false,
     dryRun: false,
+    varsFile: ".dev.vars",
   };
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--") {
-    } else if (arg === "--env" || arg === "-e") {
-      options.env = argv[index + 1];
+      if (index !== argv.length - 1) {
+        throw new Error("Unexpected secret-push arguments after --");
+      }
+      break;
+    }
+    if (arg === "--env" || arg === "-e") {
+      const value = argv[index + 1]?.trim();
+      if (!value) throw new Error(`${arg} requires an environment`);
+      options.env = value;
       index += 1;
+    } else if (arg.startsWith("--env=")) {
+      const value = arg.slice("--env=".length).trim();
+      if (!value) throw new Error("--env requires an environment");
+      options.env = value;
+    } else if (arg === "--production") {
+      options.production = true;
     } else if (arg === "--dry-run") {
       options.dryRun = true;
+    } else if (arg === "--vars-file") {
+      const value = argv[index + 1]?.trim();
+      if (!value) throw new Error("--vars-file requires a file path");
+      options.varsFile = value;
+      index += 1;
+    } else if (arg.startsWith("--vars-file=")) {
+      const value = arg.slice("--vars-file=".length).trim();
+      if (!value) throw new Error("--vars-file requires a file path");
+      options.varsFile = value;
     } else {
-      console.warn(`Unknown argument "${arg}"`);
+      throw new Error(`Unknown argument "${arg}"`);
     }
   }
 
+  if (options.env === "production") {
+    throw new Error(
+      "Production is the top-level Wrangler environment; use --production.",
+    );
+  }
+  if (options.production && options.env) {
+    throw new Error("--production cannot be combined with --env");
+  }
+  if (!options.production && !options.env) {
+    throw new Error(
+      "Secret pushes require an explicit target: --production or --env staging/development.",
+    );
+  }
   return options;
 }
 
@@ -81,13 +117,14 @@ async function loadManifest() {
   return JSON.parse(raw);
 }
 
-async function loadDevVars() {
-  if (!existsSync(devVarsPath)) {
+async function loadDevVars(varsFile) {
+  const varsPath = isAbsolute(varsFile) ? varsFile : join(projectRoot, varsFile);
+  if (!existsSync(varsPath)) {
     throw new Error(
-      ".dev.vars not found. Run `cp .dev.vars.example .dev.vars` and fill secret values first.",
+      `${varsFile} not found. Copy .dev.vars.example to that target-specific path and fill secret values first.`,
     );
   }
-  const raw = await readFile(devVarsPath, "utf8");
+  const raw = await readFile(varsPath, "utf8");
   return parseEnv(raw);
 }
 
@@ -263,10 +300,12 @@ export const WORKER_SECRETS = {
 };
 
 async function main() {
-  const { env, dryRun } = parseArgs(process.argv.slice(2));
+  const { env, production, dryRun, varsFile } = parseArgs(
+    process.argv.slice(2),
+  );
 
   const manifest = await loadManifest();
-  const devVars = await loadDevVars();
+  const devVars = await loadDevVars(varsFile);
   const wranglerConfigs = findWranglerConfigs();
   if (wranglerConfigs.length === 0) {
     throw new Error("No wrangler*.jsonc files found to receive secrets.");
@@ -287,11 +326,22 @@ async function main() {
 
   if (missing.length > 0) {
     throw new Error(
-      `Missing secrets in .dev.vars: ${missing.join(", ")}. Fill them before pushing.`,
+      `Missing secrets in ${varsFile}: ${missing.join(", ")}. Fill them before pushing.`,
     );
   }
 
-  console.log("\n🔐 Pushing secrets to workers...\n");
+  if (
+    env === "staging" &&
+    devVars.get("STRIPE_SECRET_KEY")?.startsWith("sk_live_")
+  ) {
+    throw new Error(
+      "Refusing to push a live Stripe secret key to staging; use a test key.",
+    );
+  }
+
+  console.log(
+    `\n🔐 Pushing secrets to ${production ? "production" : env} workers...\n`,
+  );
 
   let totalPushed = 0;
   for (const config of wranglerConfigs) {
@@ -307,12 +357,12 @@ async function main() {
     for (const secretName of workerSecrets) {
       const value = devVars.get(secretName);
       if (!value) {
-        console.warn(`   ⚠️  Skipping ${secretName} (not found in .dev.vars)`);
+        console.warn(`   ⚠️  Skipping ${secretName} (not found in ${varsFile})`);
         continue;
       }
       if (value === toPlaceholder(secretName)) {
         throw new Error(
-          `Secret ${secretName} still has a placeholder value in .dev.vars. Update it before pushing.`,
+          `Secret ${secretName} still has a placeholder value in ${varsFile}. Update it before pushing.`,
         );
       }
       await pushSecret(secretName, value, env, config, dryRun);

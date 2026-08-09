@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "environments": {
+    "staging": {
+      "environment": "staging",
+      "resources": {
+        "d1Databases": {
+          "DB": {
+            "database_name": "<staging-d1-name>",
+            "database_id": "<staging-d1-id>",
+            "preview_database_id": "<staging-preview-d1-id>"
+          }
+        },
+        "kvNamespaces": {
+          "APP_KV": {
+            "id": "<staging-kv-id>",
+            "preview_id": "<staging-preview-kv-id>"
+          }
+        },
+        "r2Buckets": {
+          "R2": {
+            "bucket_name": "<staging-r2-bucket>"
+          }
+        },
+        "analyticsEngineDatasets": {
+          "METRICS": {
+            "dataset": "<staging-analytics-dataset>"
+          }
+        },
+        "queues": {
+          "polaris-ai-tasks": "<staging-ai-queue>",
+          "polaris-campaign-exports": "<staging-campaign-exports-queue>",
+          "polaris-deep-search-tasks": "<staging-deep-search-queue>",
+          "polaris-documents": "<staging-documents-queue>",
+          "polaris-guideline": "<staging-guideline-queue>",
+          "polaris-molecular-tumor-board": "<staging-mtb-queue>",
+          "polaris-notifications": "<staging-notifications-queue>",
+          "polaris-payments": "<staging-payments-queue>",
+          "polaris-pro-reports-queue": "<staging-pro-reports-queue>",
+          "polaris-pro-reports-dead-letter": "<staging-pro-reports-dead-letter-queue>",
+          "polaris-report-pdf": "<staging-report-pdf-queue>",
+          "polaris-second-opinion": "<staging-second-opinion-queue>",
+          "polaris-second-opinion-dead-letter": "<staging-second-opinion-dead-letter-queue>",
+          "polaris-trial-matching": "<staging-trial-matching-queue>"
+        },
+        "services": {
+          "AI_SERVICE": "polaris-ai-staging",
+          "API_SERVICE": "polaris-api-staging",
+          "DEEP_SEARCH_SERVICE": "polaris-deep-search-staging",
+          "DOC_SERVICE": "polaris-doc-staging",
+          "GUIDELINE_SERVICE": "polaris-guideline-staging",
+          "SECOND_OPINION_SERVICE": "polaris-second-opinion-staging"
+        },
+        "emailSenders": {
+          "EMAIL": {
+            "allowed_sender_addresses": [
+              "<staging-email-sender-address>"
+            ]
+          }
+        }
+      },
+      "vars": {
+        "ADMIN_USER_IDS": "<staging-admin-user-ids>",
+        "ALLOWED_ORIGINS": "<staging-allowed-origins>",
+        "APP_BASE_URL": "<staging-app-base-url>",
+        "BETTER_AUTH_URL": "<staging-better-auth-url>",
+        "EMAIL_SENDER_ADDRESS": "<staging-email-sender-address>",
+        "PAYMENT_AUTOMATION_USER_ID": "<staging-payment-automation-user-id>",
+        "STRIPE_PRODUCT_ID": "<staging-stripe-product-id>",
+        "STRIPE_PUBLISHABLE_KEY": "<staging-stripe-publishable-key>"
+      },
+      "configVars": {}
+    }
+  }
+}

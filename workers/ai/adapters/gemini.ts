@@ -14,7 +14,9 @@ import {
   hashFingerprint,
   type LlmCacheReadResult,
 } from "@workers/shared/llm-cache";
+import { recordLlmUsage } from "@workers/shared/llm-usage";
 import type { WorkerLogger } from "@workers/shared/logger";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import OpenAI from "openai";
 
@@ -25,6 +27,9 @@ interface GeminiAdapterOptions {
   readonly logger: WorkerLogger;
   readonly cache: EncryptedLlmCache;
   readonly breaker: CircuitBreaker;
+  readonly metrics?: MetricsDispatcher;
+  readonly requestId?: string | null;
+  readonly traceId?: string | null;
   readonly apiKey?: string;
   readonly model?: string;
   readonly maxAttempts?: number;
@@ -67,6 +72,9 @@ export class GeminiAdapter {
   private readonly logger: WorkerLogger;
   private readonly cache: EncryptedLlmCache;
   private readonly breaker: CircuitBreaker;
+  private readonly metrics?: MetricsDispatcher;
+  private readonly requestId?: string | null;
+  private readonly traceId?: string | null;
   private readonly googleClient?: GoogleGenAI;
   private readonly openAiClient?: OpenAI;
   private readonly defaultModel: string;
@@ -80,6 +88,9 @@ export class GeminiAdapter {
     this.logger = options.logger.child({ system: "gemini-adapter" });
     this.cache = options.cache;
     this.breaker = options.breaker;
+    this.metrics = options.metrics;
+    this.requestId = options.requestId;
+    this.traceId = options.traceId;
     const config = resolveGenaiConfig(options.env);
     this.providerMode = config.mode;
     this.openAiModel = config.openAiModel;
@@ -302,7 +313,10 @@ export class GeminiAdapter {
       throw new Error("Google Gemini client is not configured");
     }
 
+    let providerCallStarted = false;
+    let providerCallCompleted = false;
     try {
+      providerCallStarted = true;
       const response: GenerateContentResponse =
         await this.googleClient.models.generateContent({
           model,
@@ -325,6 +339,19 @@ export class GeminiAdapter {
             },
           },
         });
+      providerCallCompleted = true;
+      if (this.metrics) {
+        recordLlmUsage(this.metrics, {
+          provider: "google",
+          feature: config.namespace,
+          model,
+          status: "succeeded",
+          response,
+          durationMs: Date.now() - startedAt,
+          requestId: this.requestId,
+          traceId: this.traceId,
+        });
+      }
 
       const rawText = (
         response as unknown as {
@@ -407,6 +434,17 @@ export class GeminiAdapter {
         provider: "google",
       };
     } catch (error) {
+      if (this.metrics && providerCallStarted && !providerCallCompleted) {
+        recordLlmUsage(this.metrics, {
+          provider: "google",
+          feature: config.namespace,
+          model,
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          requestId: this.requestId,
+          traceId: this.traceId,
+        });
+      }
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       const isRetryable =
@@ -443,8 +481,12 @@ export class GeminiAdapter {
       throw new Error("OpenAI-compatible Gemini client is not configured");
     }
 
+    let targetModel = model;
+    let providerCallStarted = false;
+    let providerCallCompleted = false;
     try {
-      const targetModel = this.resolveOpenAiModel(config.model, model);
+      targetModel = this.resolveOpenAiModel(config.model, model);
+      providerCallStarted = true;
       const response = await this.openAiClient.chat.completions.create({
         model: targetModel,
         messages: [
@@ -458,6 +500,19 @@ export class GeminiAdapter {
         ],
         max_tokens: config.maxOutputTokens ?? 65536,
       });
+      providerCallCompleted = true;
+      if (this.metrics) {
+        recordLlmUsage(this.metrics, {
+          provider: "openai",
+          feature: config.namespace,
+          model: targetModel,
+          status: "succeeded",
+          response,
+          durationMs: Date.now() - startedAt,
+          requestId: this.requestId,
+          traceId: this.traceId,
+        });
+      }
 
       const text = extractChatCompletionText(response);
       if (!text) {
@@ -494,6 +549,17 @@ export class GeminiAdapter {
         provider: "openai",
       };
     } catch (error) {
+      if (this.metrics && providerCallStarted && !providerCallCompleted) {
+        recordLlmUsage(this.metrics, {
+          provider: "openai",
+          feature: config.namespace,
+          model: targetModel,
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          requestId: this.requestId,
+          traceId: this.traceId,
+        });
+      }
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       throw new AiTransportError(

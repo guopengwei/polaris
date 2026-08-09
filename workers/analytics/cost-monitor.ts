@@ -13,6 +13,12 @@ import {
 export type CostMonitorEnv = Env & {
   ANALYTICS_ACCOUNT_ID?: string;
   ANALYTICS_API_TOKEN?: string;
+  /**
+   * Blended token-equivalent rate used for the cross-provider LLM estimate.
+   * This is deliberately not presented as invoice-accurate provider pricing.
+   */
+  COST_RATE_LLM_BLENDED_PER_1K_TOKENS?: string;
+  /** @deprecated Use COST_RATE_LLM_BLENDED_PER_1K_TOKENS. */
   COST_RATE_GEMINI_PER_1K_TOKENS?: string;
   COST_RATE_WORKER_PER_MILLION_REQUESTS?: string;
   COST_RATE_D1_PER_MILLION_QUERIES?: string;
@@ -35,6 +41,9 @@ export interface UsageSnapshot {
 export interface CostSummary {
   readonly windowHours: number;
   readonly usage: UsageSnapshot;
+  readonly estimationMethod: "blended_token_equivalent";
+  readonly estimatedLlmUsd: number;
+  /** @deprecated Compatibility alias for estimatedLlmUsd. */
   readonly estimatedGeminiUsd: number;
   readonly estimatedWorkerUsd: number;
   readonly estimatedD1Usd: number;
@@ -50,7 +59,8 @@ SELECT
   SUM(_sample_interval) AS call_count
 FROM polaris_metrics
 WHERE (
-    endsWith(index1, ':gemini_call')
+    endsWith(index1, ':llm.usage')
+    OR endsWith(index1, ':gemini_call')
     OR endsWith(index1, ':gemini.call')
   )
   AND timestamp >= NOW() - INTERVAL '{{WINDOW_HOURS}}' HOUR;
@@ -188,7 +198,11 @@ export async function runCostCheck(
   };
 
   const rates = {
-    gemini: parseNumber(env.COST_RATE_GEMINI_PER_1K_TOKENS, 0.002),
+    llmBlended: parseNumber(
+      env.COST_RATE_LLM_BLENDED_PER_1K_TOKENS ??
+        env.COST_RATE_GEMINI_PER_1K_TOKENS,
+      0.002,
+    ),
     workers: parseNumber(env.COST_RATE_WORKER_PER_MILLION_REQUESTS, 0.15),
     d1: parseNumber(env.COST_RATE_D1_PER_MILLION_QUERIES, 1.0),
     r2: parseNumber(env.COST_RATE_R2_PER_MILLION_OPERATIONS, 0.36),
@@ -197,7 +211,7 @@ export async function runCostCheck(
 
   const totalTokens =
     (usage.gemini?.request_tokens ?? 0) + (usage.gemini?.response_tokens ?? 0);
-  const geminiUsd = ((totalTokens / 1000) * rates.gemini).toFixed(4);
+  const llmUsd = ((totalTokens / 1000) * rates.llmBlended).toFixed(4);
   const workerUsd = (
     ((usage.workers?.request_count ?? 0) / 1_000_000) *
     rates.workers
@@ -210,16 +224,20 @@ export async function runCostCheck(
     rates.r2
   ).toFixed(4);
 
-  const estimatedGeminiUsd = Number.parseFloat(geminiUsd);
+  const estimatedLlmUsd = Number.parseFloat(llmUsd);
+  // Retained for API consumers while callers migrate to the accurate label.
+  const estimatedGeminiUsd = estimatedLlmUsd;
   const estimatedWorkerUsd = Number.parseFloat(workerUsd);
   const estimatedD1Usd = Number.parseFloat(d1Usd);
   const estimatedR2Usd = Number.parseFloat(r2Usd);
   const estimatedTotalUsd =
-    estimatedGeminiUsd + estimatedWorkerUsd + estimatedD1Usd + estimatedR2Usd;
+    estimatedLlmUsd + estimatedWorkerUsd + estimatedD1Usd + estimatedR2Usd;
 
   const summary: CostSummary = {
     windowHours,
     usage,
+    estimationMethod: "blended_token_equivalent",
+    estimatedLlmUsd,
     estimatedGeminiUsd,
     estimatedWorkerUsd,
     estimatedD1Usd,
@@ -232,7 +250,9 @@ export async function runCostCheck(
     dims: { windowHours },
     values: {
       totalUsd: estimatedTotalUsd,
-      geminiUsd: estimatedGeminiUsd,
+      llmUsd: estimatedLlmUsd,
+      // Compatibility with existing analytics.cost_window dashboards.
+      geminiUsd: estimatedLlmUsd,
       workerUsd: estimatedWorkerUsd,
       d1Usd: estimatedD1Usd,
       r2Usd: estimatedR2Usd,
@@ -243,8 +263,10 @@ export async function runCostCheck(
     await alerts.notify({
       worker: "analytics-cost",
       severity: "warning",
-      message: `Estimated spend past ${windowHours}h is $${estimatedTotalUsd.toFixed(2)}`,
+      message: `Blended token-equivalent spend estimate for the past ${windowHours}h is USD ${estimatedTotalUsd.toFixed(2)}`,
       context: {
+        estimationMethod: "blended_token_equivalent",
+        estimatedLlmUsd,
         estimatedGeminiUsd,
         estimatedWorkerUsd,
         estimatedD1Usd,
@@ -257,6 +279,8 @@ export async function runCostCheck(
   logger.info("Cost monitor run completed", {
     windowHours,
     estimatedTotalUsd,
+    estimatedLlmUsd,
+    estimationMethod: summary.estimationMethod,
     alertTriggered: summary.alertTriggered,
   });
 
