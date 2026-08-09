@@ -17,6 +17,7 @@ import {
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
@@ -835,7 +836,7 @@ function createEngine(
   logger: WorkerLogger,
   cache?: EncryptedLlmCache,
 ) {
-  const client = createGeminiClient(context.env);
+  const client = createGeminiClient(context, "trial-matching");
   const globalRateLimiter = new GlobalApiRateLimiter(
     context.env.DB,
     logger.child({ scope: "ctgov-rate-limit" }),
@@ -1370,7 +1371,7 @@ async function processSingleTrialAssessment(
   }
 
   // Create engine
-  const client = createGeminiClient(context.env);
+  const client = createGeminiClient(context, "single-trial-assessment");
   const engine = new TrialMatcherEngine(client.google, db, logger);
 
   // Run assessment
@@ -1532,13 +1533,26 @@ function applyTherapyFocus(summary: string): string {
   return `${trimmed}\n\n${THERAPY_FOCUS_NOTE}`;
 }
 
-function createGeminiClient(env: TrialMatcherWorkerEnv): {
+function createGeminiClient(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  feature: string,
+): {
   google: GoogleGenAI;
 } {
-  const apiKey = env.GEMINI_API_KEY;
+  const apiKey = context.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured for trial matcher");
   }
-  const google = new GoogleGenAI({ apiKey });
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "trial-matcher",
+    logger: context.logger.child({ channel: "llm-usage" }),
+  });
+  const google = instrumentGoogleGenAi(new GoogleGenAI({ apiKey }), {
+    metrics,
+    feature,
+    requestId: context.requestId,
+    traceId: context.traceId,
+  });
   return { google };
 }
