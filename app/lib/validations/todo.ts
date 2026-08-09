@@ -49,21 +49,40 @@ function zonedParts(
   timeZone: string,
 ): LocalDateTimeParts | null {
   try {
-    const values = Object.fromEntries(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hourCycle: "h23",
-      })
-        .formatToParts(instant)
-        .filter((part) => part.type !== "literal")
-        .map((part) => [part.type, Number(part.value)]),
-    );
+    const values: Partial<
+      Record<"year" | "month" | "day" | "hour" | "minute" | "second", number>
+    > = {};
+    for (const part of new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(instant)) {
+      if (
+        part.type === "year" ||
+        part.type === "month" ||
+        part.type === "day" ||
+        part.type === "hour" ||
+        part.type === "minute" ||
+        part.type === "second"
+      ) {
+        values[part.type] = Number(part.value);
+      }
+    }
+    if (
+      values.year === undefined ||
+      values.month === undefined ||
+      values.day === undefined ||
+      values.hour === undefined ||
+      values.minute === undefined ||
+      values.second === undefined
+    ) {
+      return null;
+    }
     return {
       year: values.year,
       month: values.month,
@@ -110,8 +129,29 @@ export function localDateTimeToInstant(
     parts.second,
     parts.milliseconds,
   );
+  const normalizedLocal = new Date(localAsUtc);
+  if (
+    !Number.isFinite(localAsUtc) ||
+    normalizedLocal.getUTCFullYear() !== parts.year ||
+    normalizedLocal.getUTCMonth() !== parts.month - 1 ||
+    normalizedLocal.getUTCDate() !== parts.day ||
+    normalizedLocal.getUTCHours() !== parts.hour ||
+    normalizedLocal.getUTCMinutes() !== parts.minute ||
+    normalizedLocal.getUTCSeconds() !== parts.second ||
+    normalizedLocal.getUTCMilliseconds() !== parts.milliseconds
+  ) {
+    return new Date(Number.NaN);
+  }
 
   if (timeZone) {
+    const offsetCandidate = new Date(
+      localAsUtc + timezoneOffsetMinutes * 60_000,
+    );
+    const offsetRoundTrip = zonedParts(offsetCandidate, timeZone);
+    if (offsetRoundTrip && sameLocalDateTime(offsetRoundTrip, parts)) {
+      return offsetCandidate;
+    }
+
     let candidateMs = localAsUtc;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const candidate = new Date(candidateMs);
@@ -232,7 +272,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
         dueDate: localDateTimeToInstant(
           value.dueDate,
           value.timezoneOffsetMinutes,
-        value.timeZone,
+          value.timeZone,
         ).toISOString(),
       };
     });
