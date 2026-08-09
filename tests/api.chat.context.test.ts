@@ -466,9 +466,9 @@ describe("chat API model context", () => {
     const storedTurns = await db.query.assistantMessages.findMany({
       where: (message, { eq }) => eq(message.sessionId, sessionId),
     });
-    expect(storedTurns.filter((message) => message.role === "user")).toHaveLength(
-      1,
-    );
+    expect(
+      storedTurns.filter((message) => message.role === "user"),
+    ).toHaveLength(1);
     expect(
       storedTurns.filter((message) => message.role === "assistant"),
     ).toHaveLength(1);
