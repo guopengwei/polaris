@@ -5,11 +5,11 @@ import { convertToModelMessages, generateText, type UIMessage } from "ai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { z } from "zod";
-import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
 import {
-  assessAssistantOutputSafety,
   ASSISTANT_OUTPUT_SAFETY_POLICY_VERSION,
+  assessAssistantOutputSafety,
 } from "~/lib/assistant/output-safety";
+import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
 import {
   ASSISTANT_AI_RELEASE_NOT_APPROVED_CODE,
   isAssistantAiReleaseApproved,
@@ -261,7 +261,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
       if (existingUserIndex >= 0) {
         let cachedAssistant: (typeof existingMessages)[number] | undefined;
-        for (let index = existingUserIndex + 1; index < existingMessages.length; index++) {
+        for (
+          let index = existingUserIndex + 1;
+          index < existingMessages.length;
+          index++
+        ) {
           const candidate = existingMessages[index];
           if (!candidate || candidate.role === "user") break;
           if (candidate.role === "assistant") {
@@ -662,7 +666,6 @@ function toUiMessage(
     ],
   };
 }
-
 
 async function createStableUserMessageId(input: {
   sessionId: string;
