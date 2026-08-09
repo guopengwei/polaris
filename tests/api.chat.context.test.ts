@@ -432,6 +432,46 @@ describe("chat API model context", () => {
     expect(
       mockMetricRecord.mock.calls.some(([name]) => name === "gemini.call"),
     ).toBe(false);
+
+    mockGenerateText.mockResolvedValueOnce({
+      text: "Please discuss the question with your licensed care team.",
+      usage: {
+        promptTokens: 18,
+        completionTokens: 8,
+        totalTokens: 26,
+      },
+      finishReason: "stop",
+    });
+    const retryResponse = (await action({
+      request: new Request("https://polaris.test/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          sessionId,
+          messages: [
+            {
+              id: "unsafe-output-turn",
+              role: "user",
+              parts: [{ type: "text", text: "What should I discuss?" }],
+            },
+          ],
+        }),
+      }),
+      context: { cloudflare: { env: context.env } },
+    } as never)) as Response;
+
+    expect(retryResponse.status).toBe(200);
+    expect(await retryResponse.text()).toContain("licensed care team");
+    expect(mockGenerateText).toHaveBeenCalledTimes(2);
+    const storedTurns = await db.query.assistantMessages.findMany({
+      where: (message, { eq }) => eq(message.sessionId, sessionId),
+    });
+    expect(storedTurns.filter((message) => message.role === "user")).toHaveLength(
+      1,
+    );
+    expect(
+      storedTurns.filter((message) => message.role === "assistant"),
+    ).toHaveLength(1);
   });
 
   it("bypasses the model and persists a fixed escalation for acute risk", async () => {
