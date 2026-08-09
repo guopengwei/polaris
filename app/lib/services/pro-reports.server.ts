@@ -2,13 +2,8 @@ import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq } from "drizzle-orm";
-import { PATIENT_EDUCATION_CREDITS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
-import {
-  guidelineJobs,
-  llmJobs,
-  user as userTable,
-} from "~/lib/database/schema";
+import { guidelineJobs, llmJobs } from "~/lib/database/schema";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -146,20 +141,13 @@ export async function getHisExportResult(
 }
 
 export async function getPatientEducationResult(
-  resultRef: string | null | undefined,
-  env?: Env,
-): Promise<string | null> {
-  if (!resultRef) {
-    return null;
-  }
-
-  const object = await getR2Binding(env).get(resultRef);
-  if (!object) {
-    return null;
-  }
-
-  const raw = await object.text();
-  return raw.trim() ? raw : null;
+  _resultRef: string | null | undefined,
+  _env?: Env,
+): Promise<null> {
+  // Legacy generated artifacts were not approved against their exact output by
+  // a licensed clinician. Withhold them until the governed release workflow
+  // stores and verifies an immutable reviewed-artifact hash.
+  return null;
 }
 
 export async function scheduleHisExportJob(
@@ -175,40 +163,13 @@ export async function scheduleHisExportJob(
 }
 
 export async function schedulePatientEducationJob(
-  env: EnvWithProReportsQueue,
-  input: PatientEducationInput,
+  _env: EnvWithProReportsQueue,
+  _input: PatientEducationInput,
 ): Promise<string> {
-  await requireProfessional(input.userId);
-
-  return scheduleProReportJob({
-    env,
-    patientId: input.patientId,
-    userId: input.userId,
-    userRole: input.userRole,
-    language: input.language,
-    jobType: "patient_education",
-    creditsRequired: PATIENT_EDUCATION_CREDITS,
-    idempotencyKey: `patient_education:${input.patientId}`,
-    payload: {
-      patientId: input.patientId,
-      userId: input.userId,
-      language: input.language,
-    },
-  });
-}
-
-async function requireProfessional(userId: string): Promise<void> {
-  const [caregiver] = await db
-    .select({
-      isProfessional: userTable.isProfessional,
-    })
-    .from(userTable)
-    .where(eq(userTable.id, userId))
-    .limit(1);
-
-  if (!caregiver?.isProfessional) {
-    throw new Error("PROFESSIONAL_REQUIRED");
-  }
+  // Professional initiation is not review of the subsequently generated
+  // clinical prose. Keep generation closed before billing, persistence, or
+  // queueing until an exact-output clinician release gate exists.
+  throw new Error("PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE");
 }
 
 async function getLatestProReportStatus(
