@@ -634,7 +634,7 @@ export default function MolecularTumorBoardRoute() {
       }
 
       const message =
-        result.message ??
+        ("message" in result ? result.message : undefined) ??
         (result.error in boardT.errors
           ? boardT.errors[result.error as keyof typeof boardT.errors]
           : result.error ||
@@ -691,7 +691,7 @@ export default function MolecularTumorBoardRoute() {
 
     if (result.success === false) {
       const message =
-        result.message ??
+        ("message" in result ? result.message : undefined) ??
         (result.error in boardT.errors
           ? boardT.errors[result.error as keyof typeof boardT.errors]
           : result.error ||
