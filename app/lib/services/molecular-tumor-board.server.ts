@@ -390,9 +390,7 @@ async function loadVerifiedTumorBoardSource(input: {
     eq(documentProcessingJobs.status, "completed"),
   ];
   if (input.source.documentInsightId) {
-    conditions.push(
-      eq(documentInsights.jobId, input.source.documentInsightId),
-    );
+    conditions.push(eq(documentInsights.jobId, input.source.documentInsightId));
   }
 
   const [row] = await db
