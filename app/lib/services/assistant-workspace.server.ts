@@ -710,7 +710,8 @@ export async function claimAssistantUserTurn(
     throw new Error("ASSISTANT_USER_TURN_ROLE_REQUIRED");
   }
 
-  const claimedAt = input.createdAt ?? new Date();
+  const claimedAt = new Date();
+  const createdAt = input.createdAt ?? claimedAt;
   const attemptId = crypto.randomUUID();
   const leaseExpiresAt = new Date(
     claimedAt.getTime() + ASSISTANT_TURN_LEASE_MS,
@@ -733,7 +734,7 @@ export async function claimAssistantUserTurn(
       ...input,
       metadata: processingMetadata,
       tokenCount,
-      createdAt: claimedAt,
+      createdAt,
     })
     .onConflictDoNothing({ target: assistantMessages.id })
     .returning({ id: assistantMessages.id });
