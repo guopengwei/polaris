@@ -341,7 +341,8 @@ describe("molecular tumor board worker", () => {
       insightMetadata: verifiedInsightMetadata(),
       reviewedAt: now,
       reviewedBy: clinicianId,
-      extractedText: "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
+      extractedText:
+        "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
       createdAt: now,
       updatedAt: now,
     });
@@ -378,7 +379,8 @@ describe("molecular tumor board worker", () => {
       insightMetadata: verifiedInsightMetadata(),
       reviewedAt: now,
       reviewedBy: clinicianId,
-      extractedText: "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
+      extractedText:
+        "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
       createdAt: now,
       updatedAt: now,
     });
@@ -390,7 +392,8 @@ describe("molecular tumor board worker", () => {
         documentType: "Pathology",
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
-        extractedText: "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
+        extractedText:
+          "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
       },
       genomicsReport: {
         documentId: genomicsId,
@@ -398,7 +401,8 @@ describe("molecular tumor board worker", () => {
         documentType: "Genomics",
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
-        extractedText: "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
+        extractedText:
+          "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
       },
     };
   }
