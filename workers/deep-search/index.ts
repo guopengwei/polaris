@@ -21,6 +21,7 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
@@ -246,14 +247,29 @@ async function processDeepSearchTask(
   }
 
   const patientContext = snapshot?.summary ?? message.contextSummary ?? "";
+  const anonymizer = new PhiAnonymizer({ dateShiftDays: 0 });
+  const providerUserQuery = anonymizer.anonymize(message.userQuery, {
+    removeAllDates: true,
+    preserveAge: false,
+  });
+  const providerPatientContext = anonymizer.anonymize(patientContext, {
+    removeAllDates: true,
+    preserveAge: false,
+  });
+  const providerBiomarkerContext = message.biomarkerContext
+    ? anonymizer.anonymize(message.biomarkerContext, {
+        removeAllDates: true,
+        preserveAge: false,
+      })
+    : undefined;
   const userQueryHash = await sha256Hex(message.userQuery);
 
   logger.info("Received deep search task", {
     requestedRounds: message.totalRounds ?? null,
     userQueryHash: userQueryHash.slice(0, 12),
-    userQueryChars: message.userQuery.length,
-    contextChars: patientContext.length,
-    biomarkerChars: message.biomarkerContext?.length ?? 0,
+    userQueryChars: providerUserQuery.length,
+    contextChars: providerPatientContext.length,
+    biomarkerChars: providerBiomarkerContext?.length ?? 0,
     queueTraceId: message.traceId,
     snapshotHash: snapshot?.inputHash,
     snapshotId:
@@ -481,9 +497,9 @@ async function processDeepSearchTask(
           {
             roundNumber,
             intent,
-            userQuery: message.userQuery,
-            patientContext,
-            biomarkerContext: message.biomarkerContext,
+            userQuery: providerUserQuery,
+            patientContext: providerPatientContext,
+            biomarkerContext: providerBiomarkerContext,
             guidelineSeed: guidelineSeedText,
             priorInsights,
             language: jobLanguage,
@@ -598,9 +614,9 @@ async function processDeepSearchTask(
       citationCount: citationDirectory.citations.length,
     });
     const finalReportInput = {
-      userQuery: message.userQuery,
-      patientContext,
-      biomarkerContext: message.biomarkerContext,
+      userQuery: providerUserQuery,
+      patientContext: providerPatientContext,
+      biomarkerContext: providerBiomarkerContext,
       guidelineSeed: guidelineSeedText,
       language: jobLanguage,
       rounds: roundResults.map((round) => {
