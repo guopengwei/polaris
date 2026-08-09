@@ -208,6 +208,13 @@ describe("validateGuidelineAnalysisPayload release safety", () => {
     expect(validateGuidelineAnalysisPayload(payload)).toBeNull();
   });
 
+  it("rejects unsafe instructions hidden outside treatment fields", () => {
+    const payload = createValidGuidelineAnalysis();
+    payload.executiveSummary = "Begin taking warfarin today.";
+
+    expect(validateGuidelineAnalysisPayload(payload)).toBeNull();
+  });
+
   it("rejects direct treatment-change instructions", () => {
     const payload = createValidGuidelineAnalysis();
     payload.toxicityManagement.prehabilitationPlan = [
