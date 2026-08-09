@@ -44,7 +44,10 @@ function parseLocalDateTime(value: string): LocalDateTimeParts | null {
   };
 }
 
-function zonedParts(instant: Date, timeZone: string): LocalDateTimeParts | null {
+function zonedParts(
+  instant: Date,
+  timeZone: string,
+): LocalDateTimeParts | null {
   try {
     const values = Object.fromEntries(
       new Intl.DateTimeFormat("en-US", {
