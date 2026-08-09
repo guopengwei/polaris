@@ -10,11 +10,7 @@ import {
   vi,
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
-import {
-  creditBalances,
-  guidelineJobs,
-  user,
-} from "~/lib/database/schema";
+import { creditBalances, guidelineJobs, user } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import { addCredits, getCreditBalance } from "~/lib/services/credits.server";
 import { createProxyPatient } from "~/lib/services/proxy-patient.server";
