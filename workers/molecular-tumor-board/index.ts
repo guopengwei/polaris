@@ -1409,10 +1409,8 @@ async function processTask(
           referenceCount: releaseQuality.referenceCount,
           sectionCoverage: releaseQuality.sectionCoverage.matched,
           requiredSections: releaseQuality.sectionCoverage.required,
-          missingSectionKeys:
-            releaseQuality.sectionCoverage.missingKeys,
-          underDepthSectionKeys:
-            releaseQuality.sectionCoverage.underDepthKeys,
+          missingSectionKeys: releaseQuality.sectionCoverage.missingKeys,
+          underDepthSectionKeys: releaseQuality.sectionCoverage.underDepthKeys,
         },
       },
     });
