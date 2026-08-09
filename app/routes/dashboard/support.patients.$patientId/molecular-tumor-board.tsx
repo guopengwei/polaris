@@ -357,7 +357,7 @@ function SourceRow({
   formatRelativeTime,
 }: {
   label: string;
-  source: TumorBoardSources[keyof TumorBoardSources];
+  source: TumorBoardSourceSummaries[keyof TumorBoardSourceSummaries];
   statusCopy: ReturnType<
     typeof useTranslations
   >["dashboard"]["molecularTumorBoard"]["requirements"];
