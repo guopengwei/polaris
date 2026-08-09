@@ -15,31 +15,127 @@ export const todoCategorySchema = z.enum([
   "other",
 ]);
 
-function localDateTimeToInstant(
-  localDateTime: string,
-  timezoneOffsetMinutes: number,
-): Date {
+type LocalDateTimeParts = {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+  milliseconds: number;
+};
+
+function parseLocalDateTime(value: string): LocalDateTimeParts | null {
   const match =
     /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(
-      localDateTime,
+      value,
     );
-  if (!match) return new Date(Number.NaN);
-
+  if (!match) return null;
   const [, year, month, day, hour, minute, second = "0", fraction = "0"] =
     match;
-  const milliseconds = Number(fraction.padEnd(3, "0"));
-  return new Date(
-    Date.UTC(
-      Number(year),
-      Number(month) - 1,
-      Number(day),
-      Number(hour),
-      Number(minute),
-      Number(second),
-      milliseconds,
-    ) +
-      timezoneOffsetMinutes * 60_000,
+  return {
+    year: Number(year),
+    month: Number(month),
+    day: Number(day),
+    hour: Number(hour),
+    minute: Number(minute),
+    second: Number(second),
+    milliseconds: Number(fraction.padEnd(3, "0")),
+  };
+}
+
+function zonedParts(instant: Date, timeZone: string): LocalDateTimeParts | null {
+  try {
+    const values = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(instant)
+        .filter((part) => part.type !== "literal")
+        .map((part) => [part.type, Number(part.value)]),
+    );
+    return {
+      year: values.year,
+      month: values.month,
+      day: values.day,
+      hour: values.hour,
+      minute: values.minute,
+      second: values.second,
+      milliseconds: instant.getUTCMilliseconds(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function sameLocalDateTime(
+  left: LocalDateTimeParts,
+  right: LocalDateTimeParts,
+): boolean {
+  return (
+    left.year === right.year &&
+    left.month === right.month &&
+    left.day === right.day &&
+    left.hour === right.hour &&
+    left.minute === right.minute &&
+    left.second === right.second &&
+    left.milliseconds === right.milliseconds
   );
+}
+
+export function localDateTimeToInstant(
+  localDateTime: string,
+  timezoneOffsetMinutes: number,
+  timeZone?: string,
+): Date {
+  const parts = parseLocalDateTime(localDateTime);
+  if (!parts) return new Date(Number.NaN);
+
+  const localAsUtc = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    parts.second,
+    parts.milliseconds,
+  );
+
+  if (timeZone) {
+    let candidateMs = localAsUtc;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const candidate = new Date(candidateMs);
+      const observed = zonedParts(candidate, timeZone);
+      if (!observed) return new Date(Number.NaN);
+      const observedAsUtc = Date.UTC(
+        observed.year,
+        observed.month - 1,
+        observed.day,
+        observed.hour,
+        observed.minute,
+        observed.second,
+        observed.milliseconds,
+      );
+      const nextCandidateMs = localAsUtc - (observedAsUtc - candidateMs);
+      if (nextCandidateMs === candidateMs) break;
+      candidateMs = nextCandidateMs;
+    }
+
+    const candidate = new Date(candidateMs);
+    const roundTrip = zonedParts(candidate, timeZone);
+    return roundTrip && sameLocalDateTime(roundTrip, parts)
+      ? candidate
+      : new Date(Number.NaN);
+  }
+
+  return new Date(localAsUtc + timezoneOffsetMinutes * 60_000);
 }
 
 export function createTodoSchema(dictionary: TranslationDictionary) {
@@ -62,6 +158,11 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
     .min(-14 * 60)
     .max(14 * 60)
     .default(0);
+  const timeZoneField = z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.string().trim().max(100).optional(),
+  );
 
   return z
     .discriminatedUnion("intent", [
@@ -79,6 +180,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
         patientId: patientIdField,
         dueDate: dueDateField,
         timezoneOffsetMinutes: timezoneOffsetField,
+        timeZone: timeZoneField,
         priority: todoPrioritySchema.default("normal"),
         category: todoCategorySchema.default("other"),
         notes: z.string().max(1000).optional(),
@@ -89,6 +191,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
         title: titleField.optional(),
         dueDate: dueDateNullableField,
         timezoneOffsetMinutes: timezoneOffsetField,
+        timeZone: timeZoneField,
         priority: todoPrioritySchema.optional(),
         category: todoCategorySchema.optional(),
         notes: z.string().max(1000).optional().nullable(),
@@ -104,6 +207,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
       const instant = localDateTimeToInstant(
         value.dueDate,
         value.timezoneOffsetMinutes,
+        value.timeZone,
       );
       if (!Number.isFinite(instant.getTime()) || instant <= new Date()) {
         context.addIssue({
@@ -125,6 +229,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
         dueDate: localDateTimeToInstant(
           value.dueDate,
           value.timezoneOffsetMinutes,
+        value.timeZone,
         ).toISOString(),
       };
     });
