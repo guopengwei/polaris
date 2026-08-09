@@ -181,7 +181,10 @@ export async function updatePatientContextSnapshot(
     if (!existingSnapshot) {
       return { hash: context.hash, updated: false };
     }
-    const nextMetadata = buildSnapshotMetadata(existingSnapshot.metadata ?? null, context);
+    const nextMetadata = buildSnapshotMetadata(
+      existingSnapshot.metadata ?? null,
+      context,
+    );
     if (nextMetadata !== existingSnapshot.metadata) {
       await db
         .update(patientContextSnapshots)
@@ -251,7 +254,10 @@ export async function ensureLatestSnapshot(
     // Update lastAccessedAt and return existing
     const now = new Date();
     const existingSnapshot = existing[0];
-    const nextMetadata = buildSnapshotMetadata(existingSnapshot.metadata ?? null, context);
+    const nextMetadata = buildSnapshotMetadata(
+      existingSnapshot.metadata ?? null,
+      context,
+    );
     const shouldUpdateMetadata = nextMetadata !== existingSnapshot.metadata;
     await db
       .update(patientContextSnapshots)
