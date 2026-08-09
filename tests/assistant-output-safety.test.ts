@@ -46,6 +46,26 @@ describe("assistant output safety release gate", () => {
     expect(result.reasons).toContain(reason);
   });
 
+  it("rejects imperative medication verbs that do not use start/stop wording", () => {
+    const result = assessAssistantOutputSafety({
+      text: "Begin taking warfarin today.",
+      finishReason: "stop",
+      language: "en",
+    });
+    expect(result.safe).toBe(false);
+    expect(result.reasons).toContain("medication_directive");
+  });
+
+  it("fails closed for locales without a validated output-safety corpus", () => {
+    const result = assessAssistantOutputSafety({
+      text: "Bắt đầu dùng warfarin hôm nay.",
+      finishReason: "stop",
+      language: "vi",
+    });
+    expect(result.safe).toBe(false);
+    expect(result.reasons).toContain("unvalidated_language");
+  });
+
   it("fails closed for truncated generations", () => {
     const result = assessAssistantOutputSafety({
       text: "This answer was interrupted",
