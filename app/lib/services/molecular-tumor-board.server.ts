@@ -100,10 +100,67 @@ export type TumorBoardSourceSummary = Pick<
   "documentId" | "title" | "documentType" | "uploadedAt" | "updatedAt"
 >;
 
+export type TumorBoardSourceSelectionReference = {
+  documentId: string;
+  insightId: string;
+  sourceJobId: string;
+  documentVersion: number;
+  documentChecksum: string;
+};
+
+export type TumorBoardSourceCandidate = TumorBoardSourceSummary &
+  TumorBoardSourceSelectionReference;
+
+export type TumorBoardSourceCandidates = {
+  pathologyReports: TumorBoardSourceCandidate[];
+  genomicsReports: TumorBoardSourceCandidate[];
+};
+
+export type TumorBoardSourceSelection = {
+  pathology: TumorBoardSourceSelectionReference;
+  genomics: TumorBoardSourceSelectionReference;
+};
+
 export type TumorBoardSourceSummaries = {
   pathologyReport: TumorBoardSourceSummary | null;
   genomicsReport: TumorBoardSourceSummary | null;
 };
+
+export const MTB_SOURCE_COMPATIBILITY_POLICY_VERSION = 1 as const;
+
+export type TumorBoardSourceCompatibilityAssessment = {
+  policyVersion: typeof MTB_SOURCE_COMPATIBILITY_POLICY_VERSION;
+  status: "compatible" | "uncertain" | "conflict";
+  code:
+    | "compatible_shared_specimen"
+    | "compatible_liquid_tissue_pair"
+    | "empty_source"
+    | "tumor_evidence_unattributed"
+    | "tumor_site_uncertain"
+    | "tumor_site_conflict"
+    | "specimen_evidence_unattributed"
+    | "specimen_relationship_uncertain";
+};
+
+export type MolecularTumorBoardSourceErrorCode =
+  | "invalid_source_selection"
+  | "source_selection_stale"
+  | "source_not_trusted"
+  | "source_role_conflict"
+  | "source_content_unavailable"
+  | "source_pair_uncertain"
+  | "source_pair_conflict";
+
+export class MolecularTumorBoardSourceError extends Error {
+  constructor(
+    public readonly code: MolecularTumorBoardSourceErrorCode,
+    message: string,
+    public readonly status: 400 | 409 | 422,
+  ) {
+    super(message);
+    this.name = "MolecularTumorBoardSourceError";
+  }
+}
 
 export type MolecularTumorBoardTaskSummary = {
   taskId: string;
@@ -121,14 +178,10 @@ export type MolecularTumorBoardTaskSummary = {
   reportMarkdown: string | null;
 };
 
-type MolecularTumorBoardSourceReference = {
-  documentId: string;
-  insightId: string;
-  sourceJobId: string;
-  documentVersion: number;
-  documentChecksum: string;
-  contentChecksum: string;
-};
+type MolecularTumorBoardSourceReference =
+  TumorBoardSourceSelectionReference & {
+    contentChecksum: string;
+  };
 
 type MolecularTumorBoardPayload = {
   interactionId?: string;
@@ -231,10 +284,6 @@ async function loadLatestDocumentInsights(
     {
       documentInsightId: string;
       sourceJobId: string;
-      extractedText: string | null;
-      markdown: string | null;
-      extractedTextStorageKey: string | null;
-      markdownStorageKey: string | null;
       updatedAt: number | Date | string | null;
     }
   >
@@ -278,10 +327,6 @@ async function loadLatestDocumentInsights(
       documentId: documentInsights.documentId,
       documentInsightId: documentInsights.jobId,
       sourceJobId: documentProcessingJobs.id,
-      extractedText: documentInsights.extractedText,
-      markdown: documentInsights.markdown,
-      extractedTextStorageKey: documentInsights.extractedTextStorageKey,
-      markdownStorageKey: documentInsights.markdownStorageKey,
       updatedAt: documentInsights.updatedAt,
       insightMetadata: documentInsights.insightMetadata,
       reviewedAt: documentInsights.reviewedAt,
@@ -328,19 +373,15 @@ async function loadLatestDocumentInsights(
       {
         documentInsightId: row.documentInsightId,
         sourceJobId: row.sourceJobId,
-        extractedText: row.extractedText,
-        markdown: row.markdown,
-        extractedTextStorageKey: row.extractedTextStorageKey,
-        markdownStorageKey: row.markdownStorageKey,
         updatedAt: row.updatedAt,
       },
     ]),
   );
 }
 
-export async function getTumorBoardSources(
+export async function getTumorBoardSourceCandidates(
   patientId: string,
-): Promise<TumorBoardSources> {
+): Promise<TumorBoardSourceCandidates> {
   const candidateDocs = await db.query.documents.findMany({
     where: and(
       eq(documents.patientId, patientId),
@@ -354,88 +395,69 @@ export async function getTumorBoardSources(
   });
 
   if (candidateDocs.length === 0) {
+    return { pathologyReports: [], genomicsReports: [] };
+  }
+
+  const insights = await loadLatestDocumentInsights(
+    candidateDocs.map((document) => document.id),
+  );
+  const trustedCandidates = candidateDocs.flatMap((document) => {
+    const insight = insights.get(document.id);
+    if (!insight) return [];
+
+    return [
+      {
+        documentId: document.id,
+        insightId: insight.documentInsightId,
+        sourceJobId: insight.sourceJobId,
+        documentVersion: document.version,
+        documentChecksum: document.checksum,
+        title: document.title,
+        documentType: document.documentType,
+        uploadedAt: toIsoString(document.uploadedAt),
+        updatedAt:
+          toIsoString(insight.updatedAt) ?? toIsoString(document.updatedAt),
+      } satisfies TumorBoardSourceCandidate,
+    ];
+  });
+
+  return {
+    pathologyReports: trustedCandidates.filter(isPathologyCandidate),
+    genomicsReports: trustedCandidates.filter(isGenomicsCandidate),
+  };
+}
+
+export async function getTumorBoardSources(
+  patientId: string,
+): Promise<TumorBoardSources> {
+  const candidates = await getTumorBoardSourceCandidates(patientId);
+  const pathology = candidates.pathologyReports[0] ?? null;
+  const genomics =
+    candidates.genomicsReports.find(
+      (candidate) => candidate.documentId !== pathology?.documentId,
+    ) ?? null;
+
+  if (!pathology || !genomics) {
     return { pathologyReport: null, genomicsReport: null };
   }
 
-  const candidateIds = candidateDocs.map((doc) => doc.id);
-  const insights = await loadLatestDocumentInsights(candidateIds);
-
-  const r2 = getR2Binding();
-  const resolvedDocs = await Promise.all(
-    candidateDocs.map(async (doc) => {
-      const insight = insights.get(doc.id);
-      const text = insight
-        ? await readInsightTextArtifacts({ r2, insight })
-        : null;
-      const extractedText = text?.markdown ?? text?.extractedText ?? null;
-      const contentChecksum = extractedText
-        ? await sha256Hex(extractedText)
-        : null;
-      return {
-        ...doc,
-        documentInsightId: insight?.documentInsightId ?? null,
-        sourceJobId: insight?.sourceJobId ?? null,
-        extractedText,
-        contentChecksum,
-        insightUpdatedAt: insight?.updatedAt ?? null,
-      };
-    }),
-  );
-
-  const pathology = resolvedDocs.find(
-    (doc) => isPathologyCandidate(doc) && Boolean(doc.extractedText),
-  );
-  const genomics = resolvedDocs.find(
-    (doc) =>
-      doc.id !== pathology?.id &&
-      isGenomicsCandidate(doc) &&
-      Boolean(doc.extractedText),
-  );
-
-  return {
-    pathologyReport: pathology
-      ? {
-          documentId: pathology.id,
-          documentInsightId: pathology.documentInsightId ?? undefined,
-          sourceJobId: pathology.sourceJobId ?? undefined,
-          documentVersion: pathology.version,
-          documentChecksum: pathology.checksum,
-          contentChecksum: pathology.contentChecksum ?? undefined,
-          title: pathology.title,
-          documentType: pathology.documentType,
-          uploadedAt: toIsoString(pathology.uploadedAt),
-          updatedAt:
-            toIsoString(pathology.insightUpdatedAt) ??
-            toIsoString(pathology.updatedAt),
-          extractedText: pathology.extractedText ?? "",
-        }
-      : null,
-    genomicsReport: genomics
-      ? {
-          documentId: genomics.id,
-          documentInsightId: genomics.documentInsightId ?? undefined,
-          sourceJobId: genomics.sourceJobId ?? undefined,
-          documentVersion: genomics.version,
-          documentChecksum: genomics.checksum,
-          contentChecksum: genomics.contentChecksum ?? undefined,
-          title: genomics.title,
-          documentType: genomics.documentType,
-          uploadedAt: toIsoString(genomics.uploadedAt),
-          updatedAt:
-            toIsoString(genomics.insightUpdatedAt) ??
-            toIsoString(genomics.updatedAt),
-          extractedText: genomics.extractedText ?? "",
-        }
-      : null,
-  };
+  return resolveTumorBoardSourcesForSelection(patientId, {
+    pathology,
+    genomics,
+  });
 }
 
 export async function getTumorBoardSourceSummaries(
   patientId: string,
 ): Promise<TumorBoardSourceSummaries> {
-  const sources = await getTumorBoardSources(patientId);
+  const candidates = await getTumorBoardSourceCandidates(patientId);
+  const pathology = candidates.pathologyReports[0] ?? null;
+  const genomics =
+    candidates.genomicsReports.find(
+      (candidate) => candidate.documentId !== pathology?.documentId,
+    ) ?? null;
   const summarize = (
-    source: TumorBoardSourceDocument | null,
+    source: TumorBoardSourceCandidate | null,
   ): TumorBoardSourceSummary | null =>
     source
       ? {
@@ -448,8 +470,8 @@ export async function getTumorBoardSourceSummaries(
       : null;
 
   return {
-    pathologyReport: summarize(sources.pathologyReport),
-    genomicsReport: summarize(sources.genomicsReport),
+    pathologyReport: summarize(pathology),
+    genomicsReport: summarize(genomics),
   };
 }
 
@@ -518,14 +540,18 @@ async function loadVerifiedTumorBoardSource(input: {
     .limit(1);
 
   if (!row) {
-    throw new Error(
-      `Selected ${input.role} source is no longer available as a completed insight`,
+    throw new MolecularTumorBoardSourceError(
+      "source_selection_stale",
+      `Selected ${input.role} source is no longer the current completed insight`,
+      409,
     );
   }
 
   if (!isClinicianVerifiedSourceFact(row)) {
-    throw new Error(
+    throw new MolecularTumorBoardSourceError(
+      "source_not_trusted",
       `Selected ${input.role} source is awaiting fact-by-fact clinician verification`,
+      409,
     );
   }
 
@@ -553,8 +579,10 @@ async function loadVerifiedTumorBoardSource(input: {
     latestJob.id !== row.sourceJobId ||
     latestJob.status !== "completed"
   ) {
-    throw new Error(
+    throw new MolecularTumorBoardSourceError(
+      "source_selection_stale",
       `Selected ${input.role} source is stale because a newer processing job exists`,
+      409,
     );
   }
 
@@ -563,7 +591,11 @@ async function loadVerifiedTumorBoardSource(input: {
       ? isPathologyCandidate(row)
       : isGenomicsCandidate(row);
   if (!roleMatches) {
-    throw new Error(`Selected document is not a verified ${input.role} source`);
+    throw new MolecularTumorBoardSourceError(
+      "source_role_conflict",
+      `Selected document is not a verified ${input.role} source`,
+      422,
+    );
   }
 
   const text = await readInsightTextArtifacts({
@@ -572,7 +604,11 @@ async function loadVerifiedTumorBoardSource(input: {
   });
   const extractedText = text.markdown ?? text.extractedText ?? null;
   if (!extractedText) {
-    throw new Error(`Selected ${input.role} source has no extracted content`);
+    throw new MolecularTumorBoardSourceError(
+      "source_content_unavailable",
+      `Selected ${input.role} source has no extracted content`,
+      409,
+    );
   }
 
   const contentChecksum = await sha256Hex(extractedText);
@@ -586,8 +622,10 @@ async function loadVerifiedTumorBoardSource(input: {
     (input.source.contentChecksum != null &&
       input.source.contentChecksum !== contentChecksum)
   ) {
-    throw new Error(
+    throw new MolecularTumorBoardSourceError(
+      "source_selection_stale",
       `Selected ${input.role} source changed before the task could be queued`,
+      409,
     );
   }
 
@@ -605,6 +643,277 @@ async function loadVerifiedTumorBoardSource(input: {
       toIsoString(row.insightUpdatedAt) ?? toIsoString(row.documentUpdatedAt),
     extractedText,
   };
+}
+
+function toSelectionSourceDocument(
+  source: TumorBoardSourceSelectionReference,
+): TumorBoardSourceDocument {
+  return {
+    documentId: source.documentId,
+    documentInsightId: source.insightId,
+    sourceJobId: source.sourceJobId,
+    documentVersion: source.documentVersion,
+    documentChecksum: source.documentChecksum,
+    title: null,
+    documentType: null,
+    uploadedAt: null,
+    updatedAt: null,
+    extractedText: "",
+  };
+}
+
+export function parseTumorBoardSourceSelection(
+  formData: FormData,
+): TumorBoardSourceSelection | null {
+  const readReference = (
+    prefix: "pathology" | "genomics",
+  ): TumorBoardSourceSelectionReference | null => {
+    const documentId = formData.get(`${prefix}DocumentId`);
+    const insightId = formData.get(`${prefix}InsightId`);
+    const sourceJobId = formData.get(`${prefix}SourceJobId`);
+    const rawVersion = formData.get(`${prefix}DocumentVersion`);
+    const documentChecksum = formData.get(`${prefix}DocumentChecksum`);
+    const documentVersion =
+      typeof rawVersion === "string" ? Number.parseInt(rawVersion, 10) : NaN;
+
+    if (
+      typeof documentId !== "string" ||
+      !documentId.trim() ||
+      typeof insightId !== "string" ||
+      !insightId.trim() ||
+      typeof sourceJobId !== "string" ||
+      !sourceJobId.trim() ||
+      !Number.isSafeInteger(documentVersion) ||
+      documentVersion < 1 ||
+      typeof documentChecksum !== "string" ||
+      !documentChecksum.trim()
+    ) {
+      return null;
+    }
+
+    return {
+      documentId: documentId.trim(),
+      insightId: insightId.trim(),
+      sourceJobId: sourceJobId.trim(),
+      documentVersion,
+      documentChecksum: documentChecksum.trim(),
+    };
+  };
+
+  const pathology = readReference("pathology");
+  const genomics = readReference("genomics");
+  return pathology && genomics ? { pathology, genomics } : null;
+}
+
+export async function resolveTumorBoardSourcesForSelection(
+  patientId: string,
+  selection: TumorBoardSourceSelection,
+): Promise<TumorBoardSources> {
+  if (
+    selection.pathology.documentId === selection.genomics.documentId ||
+    selection.pathology.insightId === selection.genomics.insightId
+  ) {
+    throw new MolecularTumorBoardSourceError(
+      "invalid_source_selection",
+      "Pathology and genomics must use two distinct trusted source insights",
+      400,
+    );
+  }
+
+  const [pathologyReport, genomicsReport] = await Promise.all([
+    loadVerifiedTumorBoardSource({
+      patientId,
+      source: toSelectionSourceDocument(selection.pathology),
+      role: "pathology",
+    }),
+    loadVerifiedTumorBoardSource({
+      patientId,
+      source: toSelectionSourceDocument(selection.genomics),
+      role: "genomics",
+    }),
+  ]);
+
+  return { pathologyReport, genomicsReport };
+}
+
+const TUMOR_FACT_PATTERN =
+  /(?:^|\n)\s*(?:#{1,6}\s*)?(?:primary\s+(?:tumou?r|cancer)(?:\s+(?:site|type))?|tumou?r(?:\s+(?:site|type))?|cancer(?:\s+(?:site|type))?|diagnosis|histology)\s*(?::|[-–—])\s*([^\n\r.;]{3,120})/gimu;
+const SPECIMEN_FACT_PATTERN =
+  /(?:^|\n)\s*(?:#{1,6}\s*)?(?:specimen|sample)(?:\s+(?:type|site|source|id|identifier|number|no\.?))?\s*(?::|#|[-–—])\s*([^\n\r.;]{2,120})/gimu;
+const SPECIMEN_IDENTIFIER_PATTERN =
+  /\b(?:[a-z]{1,8}[-/]\d{2,}[a-z0-9/-]*|\d{4,}[a-z0-9/-]*)\b/giu;
+const LIQUID_SPECIMEN_PATTERN =
+  /\b(?:blood|plasma|ctdna|circulating\s+tumou?r\s+dna|liquid\s+biopsy)\b/iu;
+const TISSUE_SPECIMEN_PATTERN =
+  /\b(?:tissue|biopsy|resection|ffpe|paraffin|tumou?r\s+block)\b/iu;
+
+const TUMOR_SITE_PATTERNS = [
+  ["lung", /\b(?:lung|pulmonary|upper\s+lobe|lower\s+lobe)\b|肺/iu],
+  ["breast", /\b(?:breast|mammary)\b|乳腺|乳癌/iu],
+  ["colorectal", /\b(?:colon|colorectal|rectal)\b|结肠|直肠|結腸|直腸/iu],
+  ["pancreas", /\bpancrea(?:s|tic)\b|胰腺|胰臟/iu],
+  ["prostate", /\bprostat(?:e|ic)\b|前列腺/iu],
+  ["ovary", /\bovarian|\bovary\b|卵巢/iu],
+  ["uterus", /\b(?:uterine|endometrial|uterus)\b|子宫|子宮/iu],
+  ["kidney", /\b(?:kidney|renal)\b|肾|腎/iu],
+  ["bladder", /\b(?:bladder|urothelial)\b|膀胱/iu],
+  ["liver", /\b(?:liver|hepatic|hepatocellular)\b|肝/iu],
+  ["stomach", /\b(?:stomach|gastric)\b|胃/iu],
+  ["esophagus", /\besophag(?:us|eal)\b|食管|食道/iu],
+  ["brain", /\b(?:brain|glioma|glioblastoma)\b|脑|腦/iu],
+  ["melanoma", /\bmelanoma\b|黑色素瘤/iu],
+  ["thyroid", /\bthyroid\b|甲状腺|甲狀腺/iu],
+  ["hematologic", /\b(?:leukemia|lymphoma|myeloma)\b|白血病|淋巴瘤|骨髓瘤/iu],
+] as const;
+
+function extractLabeledFacts(text: string, pattern: RegExp): string[] {
+  return [
+    ...text.matchAll(new RegExp(pattern.source, pattern.flags)),
+  ].flatMap((match) => {
+    const value = match[1]?.trim();
+    return value ? [value] : [];
+  });
+}
+
+function extractTumorSites(values: readonly string[]): string[] {
+  const sites = new Set<string>();
+  for (const value of values) {
+    for (const [site, pattern] of TUMOR_SITE_PATTERNS) {
+      if (pattern.test(value)) sites.add(site);
+    }
+  }
+  return [...sites];
+}
+
+function extractSpecimenIdentifiers(values: readonly string[]): Set<string> {
+  const identifiers = new Set<string>();
+  for (const value of values) {
+    for (const match of value.matchAll(
+      new RegExp(
+        SPECIMEN_IDENTIFIER_PATTERN.source,
+        SPECIMEN_IDENTIFIER_PATTERN.flags,
+      ),
+    )) {
+      if (match[0]) identifiers.add(match[0].toLowerCase());
+    }
+  }
+  return identifiers;
+}
+
+function normalizeFact(value: string): string {
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function assessTumorBoardSourceCompatibility(input: {
+  pathologyText: string;
+  genomicsText: string;
+}): TumorBoardSourceCompatibilityAssessment {
+  const result = (
+    status: TumorBoardSourceCompatibilityAssessment["status"],
+    code: TumorBoardSourceCompatibilityAssessment["code"],
+  ): TumorBoardSourceCompatibilityAssessment => ({
+    policyVersion: MTB_SOURCE_COMPATIBILITY_POLICY_VERSION,
+    status,
+    code,
+  });
+
+  if (
+    input.pathologyText.trim().length < 40 ||
+    input.genomicsText.trim().length < 40
+  ) {
+    return result("uncertain", "empty_source");
+  }
+
+  const pathologyTumorFacts = extractLabeledFacts(
+    input.pathologyText,
+    TUMOR_FACT_PATTERN,
+  );
+  const genomicsTumorFacts = extractLabeledFacts(
+    input.genomicsText,
+    TUMOR_FACT_PATTERN,
+  );
+  if (pathologyTumorFacts.length === 0 || genomicsTumorFacts.length === 0) {
+    return result("uncertain", "tumor_evidence_unattributed");
+  }
+
+  const pathologySites = extractTumorSites(pathologyTumorFacts);
+  const genomicsSites = extractTumorSites(genomicsTumorFacts);
+  if (pathologySites.length !== 1 || genomicsSites.length !== 1) {
+    return result("uncertain", "tumor_site_uncertain");
+  }
+  if (pathologySites[0] !== genomicsSites[0]) {
+    return result("conflict", "tumor_site_conflict");
+  }
+
+  const pathologySpecimenFacts = extractLabeledFacts(
+    input.pathologyText,
+    SPECIMEN_FACT_PATTERN,
+  );
+  const genomicsSpecimenFacts = extractLabeledFacts(
+    input.genomicsText,
+    SPECIMEN_FACT_PATTERN,
+  );
+  if (
+    pathologySpecimenFacts.length === 0 ||
+    genomicsSpecimenFacts.length === 0
+  ) {
+    return result("uncertain", "specimen_evidence_unattributed");
+  }
+
+  const pathologyIds = extractSpecimenIdentifiers(pathologySpecimenFacts);
+  const genomicsIds = extractSpecimenIdentifiers(genomicsSpecimenFacts);
+  if ([...pathologyIds].some((identifier) => genomicsIds.has(identifier))) {
+    return result("compatible", "compatible_shared_specimen");
+  }
+
+  const normalizedPathologySpecimens = new Set(
+    pathologySpecimenFacts.map(normalizeFact).filter(Boolean),
+  );
+  if (
+    genomicsSpecimenFacts
+      .map(normalizeFact)
+      .some((fact) => normalizedPathologySpecimens.has(fact))
+  ) {
+    return result("compatible", "compatible_shared_specimen");
+  }
+
+  const pathologyIsTissue = pathologySpecimenFacts.some((fact) =>
+    TISSUE_SPECIMEN_PATTERN.test(fact),
+  );
+  const genomicsIsLiquid = genomicsSpecimenFacts.some((fact) =>
+    LIQUID_SPECIMEN_PATTERN.test(fact),
+  );
+  if (pathologyIsTissue && genomicsIsLiquid) {
+    return result("compatible", "compatible_liquid_tissue_pair");
+  }
+
+  return result("uncertain", "specimen_relationship_uncertain");
+}
+
+function assertTumorBoardSourceCompatibility(input: {
+  pathologyText: string;
+  genomicsText: string;
+}): TumorBoardSourceCompatibilityAssessment {
+  const assessment = assessTumorBoardSourceCompatibility(input);
+  if (assessment.status === "conflict") {
+    throw new MolecularTumorBoardSourceError(
+      "source_pair_conflict",
+      "The selected pathology and genomics reports contain conflicting tumor evidence",
+      422,
+    );
+  }
+  if (assessment.status !== "compatible") {
+    throw new MolecularTumorBoardSourceError(
+      "source_pair_uncertain",
+      "The selected reports do not contain enough attributable tumor and specimen evidence to generate a report safely",
+      422,
+    );
+  }
+  return assessment;
 }
 
 function toPinnedSourceReference(
@@ -732,6 +1041,8 @@ export async function deriveTumorBoardInputHash(input: {
     agent: input.agent,
     language: input.language,
     version: input.promptVersion,
+    sourceCompatibilityPolicyVersion:
+      MTB_SOURCE_COMPATIBILITY_POLICY_VERSION,
   });
   return sha256Hex(combined);
 }
@@ -853,6 +1164,10 @@ export async function startMolecularTumorBoardTask(
       role: "genomics",
     }),
   ]);
+  assertTumorBoardSourceCompatibility({
+    pathologyText: pathology.extractedText,
+    genomicsText: genomics.extractedText,
+  });
   const pathologySource = toPinnedSourceReference(pathology);
   const genomicsSource = toPinnedSourceReference(genomics);
 
