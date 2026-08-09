@@ -13,7 +13,7 @@
     "deploy:version": "WRANGLER_LOG_PATH=.wrangler/logs react-router build && WRANGLER_LOG_PATH=.wrangler/logs wrangler versions upload",
     "deploy:promote": "WRANGLER_LOG_PATH=.wrangler/logs wrangler versions deploy",
     "start": "WRANGLER_LOG_PATH=.wrangler/logs wrangler dev --test-scheduled",
-    "typecheck": "tsc",
+    "typecheck": "WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc",
     "typecheck:watch": "tsc --watch",
     "typegen": "WRANGLER_LOG_PATH=.wrangler/logs wrangler types --strict-vars=false && WRANGLER_LOG_PATH=.wrangler/logs react-router typegen",
     "check": "biome check .",
