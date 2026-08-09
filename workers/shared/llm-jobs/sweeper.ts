@@ -1,6 +1,6 @@
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
-import { and, eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
@@ -12,6 +12,10 @@ import {
 import type { LlmJobWorker } from "./types";
 
 export const MAX_LLM_QUEUED_STALENESS_MS = 5 * 60_000;
+/**
+ * @deprecated Processing jobs are reclaimed exclusively when their persisted
+ * lease expires. This constant remains exported for compatibility.
+ */
 export const MAX_LLM_PROCESSING_STALENESS_MS = 10 * 60_000;
 export const MAX_LLM_SWEEP_ATTEMPTS = 3;
 
@@ -22,6 +26,10 @@ type SweepOptions = {
   readonly worker: LlmJobWorker;
   readonly nowMs?: number;
   readonly maxQueuedStalenessMs?: number;
+  /**
+   * @deprecated Processing reclamation is governed by leaseExpiresAt.
+   * This option is intentionally ignored.
+   */
   readonly maxProcessingStalenessMs?: number;
   readonly maxSweepAttempts?: number;
   readonly metrics?: Pick<MetricsDispatcher, "record">;
@@ -111,11 +119,8 @@ export async function sweepStuckLlmJobs(
   const now = new Date(nowMs);
   const maxQueuedStalenessMs =
     options.maxQueuedStalenessMs ?? MAX_LLM_QUEUED_STALENESS_MS;
-  const maxProcessingStalenessMs =
-    options.maxProcessingStalenessMs ?? MAX_LLM_PROCESSING_STALENESS_MS;
   const maxSweepAttempts = options.maxSweepAttempts ?? MAX_LLM_SWEEP_ATTEMPTS;
   const staleQueuedThreshold = new Date(nowMs - maxQueuedStalenessMs);
-  const staleProcessingThreshold = new Date(nowMs - maxProcessingStalenessMs);
 
   const staleJobs = await db
     .select({
@@ -146,15 +151,11 @@ export async function sweepStuckLlmJobs(
             eq(llmJobs.status, "queued"),
             lt(llmJobs.queuedAt, staleQueuedThreshold),
           ),
+          // A processing lease is the ownership contract. Reclaim only an
+          // explicitly expired lease; NULL means no safe expiry evidence.
           and(
             eq(llmJobs.status, "processing"),
-            or(
-              lt(llmJobs.claimedAt, staleProcessingThreshold),
-              and(
-                isNull(llmJobs.claimedAt),
-                lt(llmJobs.queuedAt, staleProcessingThreshold),
-              ),
-            ),
+            lt(llmJobs.leaseExpiresAt, now),
           ),
         ),
       ),
