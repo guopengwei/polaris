@@ -9,8 +9,11 @@ import {
 } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import {
+  getHisExportResult,
+  getHisExportStatus,
   getLatestCompletedGuideline,
   getPatientEducationResult,
+  getPatientEducationStatus,
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
@@ -219,6 +222,49 @@ describe("pro report scheduling", () => {
         audience: "caregiver",
       }),
     ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+  });
+
+  it("loads only valid HIS export artifacts", async () => {
+    const validRef = `pro-reports/his/${randomUUID()}.json`;
+    const emptyRef = `pro-reports/his/${randomUUID()}.json`;
+    const malformedRef = `pro-reports/his/${randomUUID()}.json`;
+    const expected = {
+      structured: {
+        diagnosis: "Verified diagnosis",
+        staging: "Verified stage",
+        biomarkers: [],
+        medications: [],
+        treatmentPlan: "Clinician-reviewed plan",
+      },
+      narrative: "Clinician-reviewed narrative",
+    };
+
+    await (context?.env as Env).R2.put(validRef, JSON.stringify(expected));
+    await (context?.env as Env).R2.put(emptyRef, "");
+    await (context?.env as Env).R2.put(malformedRef, "{not-json");
+
+    await expect(
+      getHisExportResult(null, context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult("pro-reports/his/missing.json", context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult(emptyRef, context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult(malformedRef, context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult(validRef, context?.env as Env),
+    ).resolves.toEqual(expected);
+  });
+
+  it("returns no pro-report status when no jobs exist", async () => {
+    const patientId = randomUUID();
+
+    await expect(getHisExportStatus(patientId)).resolves.toBeNull();
+    await expect(getPatientEducationStatus(patientId)).resolves.toBeNull();
   });
 
   it("withholds legacy patient education artifacts", async () => {
