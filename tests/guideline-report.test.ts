@@ -189,7 +189,6 @@ describe("normalizeGuidelineAnalysisPayload", () => {
   });
 });
 
-
 describe("validateGuidelineAnalysisPayload release safety", () => {
   it("rejects treatment options when the evidence status is insufficient", () => {
     const payload = createValidGuidelineAnalysis();
