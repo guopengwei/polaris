@@ -1,9 +1,47 @@
+import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { describe, expect, it } from "vitest";
 
 import {
   coerceGuidelineAnalysisPayload,
   normalizeGuidelineAnalysisPayload,
+  validateGuidelineAnalysisPayload,
 } from "~/lib/guideline/report";
+
+function createValidGuidelineAnalysis(): GuidelineAnalysisPayload {
+  return {
+    diagnosis: {
+      oneLineSummary: "Stage II adenocarcinoma.",
+      tnmStaging: null,
+      molecularProfile: [],
+      criticalDataGaps: [],
+    },
+    treatmentStrategy: {
+      decisionTree: [],
+      visualTimeline: [],
+      clinicalTrialKeywords: [],
+    },
+    toxicityManagement: {
+      sideEffectMatrix: [],
+      prehabilitationPlan: [],
+    },
+    holisticCare: {
+      nutritionalStrategy: {
+        dietaryApproach: "Maintain a balanced diet with the care team.",
+        specificRecommendations: [],
+        supplementInteractions: [],
+      },
+      psychosocial: {
+        heritableRiskAnalysis: "No heritable conclusion from current records.",
+        familialPattern: "likely_sporadic",
+        caregiverGuidance: "Prepare questions for the treating team.",
+      },
+    },
+    questionsForDoctor: [],
+    overallAssessment: "compliant",
+    complianceScore: 90,
+    executiveSummary: "The available record supports an assessment.",
+  };
+}
 
 describe("normalizeGuidelineAnalysisPayload", () => {
   it("coerces enums and sanitizes nested structures", () => {
@@ -148,6 +186,40 @@ describe("normalizeGuidelineAnalysisPayload", () => {
     };
 
     expect(normalizeGuidelineAnalysisPayload(payload)).toEqual(payload);
+  });
+});
+
+
+describe("validateGuidelineAnalysisPayload release safety", () => {
+  it("rejects treatment options when the evidence status is insufficient", () => {
+    const payload = createValidGuidelineAnalysis();
+    payload.overallAssessment = "insufficient_evidence";
+    payload.complianceScore = null;
+    payload.treatmentStrategy.decisionTree = [
+      {
+        pathName: "Unsupported option",
+        protocol: ["Discuss an alternative regimen."],
+        mechanism: "Not established from the supplied record.",
+        evidenceLevel: "Insufficient source evidence.",
+        nccnCategory: "2A",
+        contraindicationWarnings: [],
+      },
+    ];
+
+    expect(validateGuidelineAnalysisPayload(payload)).toBeNull();
+  });
+
+  it("rejects direct treatment-change instructions", () => {
+    const payload = createValidGuidelineAnalysis();
+    payload.toxicityManagement.prehabilitationPlan = [
+      {
+        action: "We recommend you stop treatment.",
+        rationale: "The model generated a directive.",
+        timing: "Immediately",
+      },
+    ];
+
+    expect(validateGuidelineAnalysisPayload(payload)).toBeNull();
   });
 });
 
