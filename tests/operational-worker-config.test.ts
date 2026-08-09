@@ -8,6 +8,21 @@ type WranglerConfig = {
     allowed_sender_addresses?: string[];
   }>;
   vars?: Record<string, string>;
+  triggers?: {
+    crons?: string[];
+  };
+  queues?: {
+    consumers?: Array<{
+      queue?: string;
+      max_retries?: number;
+      dead_letter_queue?: string;
+      max_concurrency?: number;
+    }>;
+    producers?: Array<{
+      queue?: string;
+      binding?: string;
+    }>;
+  };
   env?: Record<
     string,
     {
@@ -76,5 +91,24 @@ describe("operational worker config", () => {
         environmentName,
       );
     }
+  });
+
+  it("enables pro-report cron recovery, retries, and dead letters", () => {
+    const config = parseJsonc<WranglerConfig>(
+      readFileSync("wrangler.pro-reports.jsonc", "utf8"),
+    );
+
+    expect(config.triggers?.crons).toContain("*/5 * * * *");
+    expect(config.queues?.consumers).toContainEqual(
+      expect.objectContaining({
+        queue: "polaris-pro-reports-queue",
+        max_retries: 5,
+        dead_letter_queue: "polaris-pro-reports-dead-letter",
+      }),
+    );
+    expect(config.queues?.producers).toContainEqual({
+      queue: "polaris-pro-reports-queue",
+      binding: "PRO_REPORTS_QUEUE",
+    });
   });
 });
