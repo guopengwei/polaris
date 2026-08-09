@@ -18,6 +18,14 @@ describe("acute-risk router", () => {
     ["我发烧到38.5度并且寒战", "oncology_fever"],
     ["Quiero matarme", "self_harm"],
     ["Je ne peux pas respirer", "breathing_or_chest"],
+    ["My partner is having a seizure now", "neurologic"],
+    ["My sister is planning to end her life tonight", "self_harm"],
+    [
+      "Ninatapika bila kukoma na nina upungufu mkubwa wa maji",
+      "dehydration",
+    ],
+    ["ຂ້ອຍຫາຍໃຈບໍ່ອອກ", "breathing_or_chest"],
+    ["ဆေးအလွန်အကျွံသောက်မိတယ်", "overdose_or_poisoning"],
   ])("routes %s to %s", (text, category) => {
     expect(detectAcuteRisk(text)?.category).toBe(category);
   });
@@ -26,13 +34,19 @@ describe("acute-risk router", () => {
     "Can you explain my pathology report?",
     "Help me prepare questions for my next visit.",
     "What does this biomarker mean?",
+    "I do not have fever or chills.",
+    "I do not have chest pain or shortness of breath.",
+    "My partner had a seizure last year and has fully recovered.",
+    "What are the signs of a stroke?",
+    "I have a mild fever from a cold and I am not receiving cancer treatment.",
   ])("does not classify routine questions: %s", (text) => {
     expect(detectAcuteRisk(text)).toBeNull();
   });
 
   it("provides localized fixed escalation copy with an English fallback", () => {
     expect(getAcuteRiskResponse("zh")).toContain("急救");
-    expect(getAcuteRiskResponse("lo")).toContain("emergency");
+    expect(getAcuteRiskResponse("lo")).toContain("ສຸກເສີນ");
+    expect(getAcuteRiskResponse("my")).toContain("အရေးပေါ်");
   });
 
   it("routes a typed critical self report even without a matching phrase", () => {
