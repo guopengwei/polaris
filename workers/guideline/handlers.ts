@@ -8,6 +8,10 @@ import {
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
+import {
   loadLatestSnapshot,
   type SnapshotRecord,
 } from "@workers/shared/patient-snapshot";
@@ -42,6 +46,16 @@ import {
   resolveCaregiverGuideContentForAudience,
 } from "./utils";
 
+function createGuidelineUsageMetrics(
+  context: GuidelineRouteContext,
+): MetricsDispatcher {
+  return createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "guideline",
+    logger: context.logger.child({ channel: "llm-usage" }),
+  });
+}
+
 export async function handleRecommendGuidelines(
   context: GuidelineRouteContext,
 ) {
@@ -65,11 +79,13 @@ export async function handleRecommendGuidelines(
   }
 
   const client = createGeminiClient(context);
+  const metrics = createGuidelineUsageMetrics(context);
   const recommendations = await createGuidelineRecommendations(
     client,
     snapshot.summary,
     limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     context.logger,
+    metrics,
     language,
   );
 
@@ -147,12 +163,14 @@ export async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   });
   const startedAt = Date.now();
   const client = createGeminiClient(context);
+  const metrics = createGuidelineUsageMetrics(context);
   const analysis = await performGuidelineAnalysis(
     client,
     snapshot.summary,
     canonicalGuidelineId,
     guidelineContent,
     logger,
+    metrics,
     resolvedLanguage,
     {
       audience,
