@@ -73,7 +73,7 @@ const MANAGED_PATIENT_LOADER_CONTRACTS = [
   ["deep-search.tsx", "listDeepSearchReports("],
   ["documents.$documentId.tsx", "getPatientDocumentDetail("],
   ["documents.tsx", "getManagedPatientUploadLinkForCaregiver("],
-  ["molecular-tumor-board.tsx", "getTumorBoardSources("],
+  ["molecular-tumor-board.tsx", "getTumorBoardSourceCandidates("],
   ["second-opinion.tsx", "fetchSecondOpinionReports("],
   ["self-reports.tsx", "getPatientSelfReports("],
   ["settings.tsx", "db.query.patientProfiles.findFirst("],

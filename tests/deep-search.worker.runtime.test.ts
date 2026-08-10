@@ -12,6 +12,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE } from "~/lib/clinical/report-release-safety";
 import {
   analysisLineage,
   deepSearchCitations,
@@ -577,6 +578,102 @@ describe("deep search worker runtime", () => {
         .from(deepSearchCitations)
         .where(eq(deepSearchCitations.reportId, reportId)),
     ).toEqual([]);
+  });
+
+  it("fails closed before persisting a grounded round with a treatment directive", async () => {
+    const at = new Date("2026-06-12T00:00:00.000Z");
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const reportId = randomUUID();
+    const unsafeInstruction = "Start pembrolizumab 200 mg now.";
+
+    await seedPatient(patientId, at);
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash: "ctx-deep-search-unsafe-round",
+      at,
+      summary: "Patient context for a grounded search.",
+      documentIds: [],
+    });
+    await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
+
+    genAiMock.generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        queryUsed: "grounded treatment result",
+        roundSummary: unsafeInstruction,
+        keyFindings: [
+          {
+            statement: unsafeInstruction,
+            sourceIds: ["s1"],
+          },
+        ],
+        recommendations: [
+          {
+            action: unsafeInstruction,
+            sourceIds: ["s1"],
+          },
+        ],
+        sources: [],
+      }),
+      candidates: [
+        {
+          groundingMetadata: {
+            groundingChunks: [
+              {
+                web: {
+                  title: "Provider-grounded source",
+                  uri: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                },
+              },
+            ],
+            groundingSupports: [
+              {
+                segment: { text: unsafeInstruction },
+                groundingChunkIndices: [0],
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId,
+      userQuery: "What are evidence-backed next options?",
+      totalRounds: 1,
+      snapshotId,
+      language: "en",
+      traceId: `trace-${randomUUID()}`,
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await deepSearchWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const [report] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(report?.status).toBe("failed");
+    expect(report?.fullReport).toBeNull();
+    expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
+      error: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+      lastRoundCount: 0,
+    });
+    expect(
+      await context.db
+        .select()
+        .from(deepSearchRounds)
+        .where(eq(deepSearchRounds.reportId, reportId)),
+    ).toEqual([]);
+    expect(context.queues.pdf.drain()).toEqual([]);
   });
 
   it("backfills lineage on completed queue redelivery without rerunning Gemini", async () => {

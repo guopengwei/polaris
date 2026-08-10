@@ -1,9 +1,12 @@
 import { assessMolecularTumorBoardReportQuality } from "@workers/molecular-tumor-board/quality";
 import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
-import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
 import { and, desc, eq } from "drizzle-orm";
+import {
+  CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+  reportRequiresClinicalReview,
+} from "~/lib/clinical/report-release-safety";
 import {
   clinicalTrialMatches,
   deepSearchReports,
@@ -237,6 +240,12 @@ async function loadDeepSearchReport(
 
   const markdown = toMarkdown(row.fullReport);
   assertMarkdownPresent("deep-search", row.id, markdown);
+  if (reportRequiresClinicalReview(markdown)) {
+    throw new PdfWorkerError(
+      `deep-search report ${row.id}: ${CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE}`,
+      false,
+    );
+  }
   const localization = resolvePdfLocalization(message.language);
   const presentation = resolvePdfPresentation({
     reportType: "deep-search",
@@ -286,6 +295,12 @@ async function loadMtbReport(
 
   const markdown = toMarkdown(row.reportMarkdown);
   assertMarkdownPresent("mtb", row.id, markdown);
+  if (reportRequiresClinicalReview(markdown)) {
+    throw new PdfWorkerError(
+      `mtb report ${row.id}: ${CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE}`,
+      false,
+    );
+  }
   const quality = assessMolecularTumorBoardReportQuality({
     reportMarkdown: markdown,
     promptVersion: row.promptVersion ?? 4,
@@ -322,8 +337,6 @@ async function loadPatientEducationReport(
     .select({
       id: llmJobs.id,
       patientId: llmJobs.patientId,
-      status: llmJobs.status,
-      resultRef: llmJobs.resultRef,
     })
     .from(llmJobs)
     .where(
@@ -344,40 +357,12 @@ async function loadPatientEducationReport(
     );
   }
 
-  assertCompletedStatus("patient-education", row.id, row.status);
-
-  if (!row.resultRef) {
-    throw new PdfWorkerError(
-      `patient-education report ${row.id} has no renderable content`,
-      false,
-    );
-  }
-
-  const object = await getR2Binding(env).get(row.resultRef);
-  if (!object) {
-    throw new PdfWorkerError(
-      `patient-education report ${row.id} content is missing`,
-      false,
-    );
-  }
-
-  const markdown = toMarkdown(await object.text());
-  assertMarkdownPresent("patient-education", row.id, markdown);
-  const localization = resolvePdfLocalization(message.language);
-  const presentation = resolvePdfPresentation({
-    reportType: "patient-education",
-    reportId: row.id,
-    language: localization.language,
-  });
-
-  return {
-    reportType: "patient-education",
-    reportId: row.id,
-    patientId: row.patientId,
-    language: localization.language,
-    title: presentation.title,
-    markdown,
-  };
+  // Existing markdown was generated without approval of the exact immutable
+  // artifact. Block both new and legacy patient-facing PDF release.
+  throw new PdfWorkerError(
+    `patient-education report ${row.id} requires clinician release`,
+    false,
+  );
 }
 
 function parseStringArray(source: string | null): string[] {

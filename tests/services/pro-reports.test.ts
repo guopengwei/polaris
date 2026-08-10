@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   guidelineJobs,
@@ -8,9 +8,12 @@ import {
   user,
 } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
-import { finalizeJobPayment } from "~/lib/services/payment-gate.server";
 import {
+  getHisExportResult,
+  getHisExportStatus,
   getLatestCompletedGuideline,
+  getPatientEducationResult,
+  getPatientEducationStatus,
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
@@ -221,179 +224,84 @@ describe("pro report scheduling", () => {
     ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
   });
 
-  it("rejects patient education for non-professional caregivers", async () => {
-    const caregiverId = await seedCaregiver(context, {
-      isProfessional: false,
-    });
+  it("loads only valid HIS export artifacts", async () => {
+    const validRef = `pro-reports/his/${randomUUID()}.json`;
+    const emptyRef = `pro-reports/his/${randomUUID()}.json`;
+    const malformedRef = `pro-reports/his/${randomUUID()}.json`;
+    const expected = {
+      structured: {
+        diagnosis: "Verified diagnosis",
+        staging: "Verified stage",
+        biomarkers: [],
+        medications: [],
+        treatmentPlan: "Clinician-reviewed plan",
+      },
+      narrative: "Clinician-reviewed narrative",
+    };
+
+    await (context?.env as Env).R2.put(validRef, JSON.stringify(expected));
+    await (context?.env as Env).R2.put(emptyRef, "");
+    await (context?.env as Env).R2.put(malformedRef, "{not-json");
+
+    await expect(
+      getHisExportResult(null, context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult("pro-reports/his/missing.json", context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult(emptyRef, context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult(malformedRef, context?.env as Env),
+    ).resolves.toBeNull();
+    await expect(
+      getHisExportResult(validRef, context?.env as Env),
+    ).resolves.toEqual(expected);
+  });
+
+  it("returns no pro-report status when no jobs exist", async () => {
+    const patientId = randomUUID();
+
+    await expect(getHisExportStatus(patientId)).resolves.toBeNull();
+    await expect(getPatientEducationStatus(patientId)).resolves.toBeNull();
+  });
+
+  it("withholds legacy patient education artifacts", async () => {
+    const resultRef = `pro-reports/patient-education/${randomUUID()}.md`;
+    await (context?.env as Env).R2.put(
+      resultRef,
+      "# Legacy unreviewed patient education",
+    );
+
+    await expect(
+      getPatientEducationResult(resultRef, context?.env as Env),
+    ).resolves.toBeNull();
+  });
+
+  it.each([
+    false,
+    true,
+  ])("keeps patient education closed before billing or queueing (professional=%s)", async (isProfessional) => {
+    const caregiverId = await seedCaregiver(context, { isProfessional });
+    const patientId = await seedPatient(context);
+    const jobsBefore = await context?.db.select().from(llmJobs);
+    const paymentsBefore = await context?.db.select().from(jobPaymentRecords);
 
     await expect(
       schedulePatientEducationJob(context?.env as Env, {
-        patientId: "patient-1",
-        userId: caregiverId,
-        userRole: "caregiver_oncologist",
-        language: "en",
-      }),
-    ).rejects.toThrow("PROFESSIONAL_REQUIRED");
-  });
-
-  it("schedules patient education for professional caregivers", async () => {
-    const caregiverId = await seedCaregiver(context, {
-      isProfessional: true,
-    });
-    const patientId = await seedPatient(context);
-
-    const jobId = await schedulePatientEducationJob(context?.env as Env, {
-      patientId,
-      userId: caregiverId,
-      userRole: "caregiver_oncologist",
-      language: "en",
-    });
-
-    expect(jobId).toBeTruthy();
-
-    const canonicalJob = await context?.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, jobId),
-    });
-    expect(canonicalJob?.worker).toBe("pro-reports");
-    expect(canonicalJob?.jobType).toBe("patient_education");
-  });
-
-  it("keeps payment reserved and recovers an ambiguous enqueue failure", async () => {
-    const caregiverId = await seedCaregiver(context, {
-      isProfessional: true,
-    });
-    const patientId = await seedPatient(context);
-    const failingQueue = {
-      send: async () => {
-        throw new Error("queue unavailable");
-      },
-      sendBatch: async () => {
-        throw new Error("queue unavailable");
-      },
-    } as unknown as Queue;
-    const failingEnv = {
-      ...(context?.env as Env),
-      PRO_REPORTS_QUEUE: failingQueue,
-    } as Env;
-
-    await expect(
-      schedulePatientEducationJob(failingEnv, {
         patientId,
         userId: caregiverId,
         userRole: "caregiver_oncologist",
         language: "en",
       }),
-    ).rejects.toThrow("queue unavailable");
+    ).rejects.toThrow("PATIENT_EDUCATION_REQUIRES_CLINICIAN_RELEASE_GATE");
 
-    const persistedJobs = await context?.db
-      .select()
-      .from(llmJobs)
-      .where(
-        and(
-          eq(llmJobs.patientId, patientId),
-          eq(llmJobs.worker, "pro-reports"),
-        ),
-      )
-      .limit(1);
-    const persistedJob = persistedJobs?.[0];
-    const persistedPayments = await context?.db
-      .select()
-      .from(jobPaymentRecords)
-      .where(eq(jobPaymentRecords.jobId, persistedJob?.id ?? ""))
-      .limit(1);
-    const persistedPayment = persistedPayments?.[0];
-
-    expect(persistedJob?.status).toBe("queued");
-    expect(persistedJob?.lastError).toBe("PRO_REPORT_QUEUE_ENQUEUE_FAILED");
-    expect(persistedJob?.completedAt).toBeNull();
-    expect(["reserved", "free_trial"]).toContain(
-      persistedPayment?.paymentStatus,
-    );
-
-    const recoveredJobId = await schedulePatientEducationJob(
-      context?.env as Env,
-      {
-        patientId,
-        userId: caregiverId,
-        userRole: "caregiver_oncologist",
-        language: "en",
-      },
-    );
-    const recoveredJob = await context?.db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, recoveredJobId),
-    });
-    const paymentRecords = await context?.db
-      .select()
-      .from(jobPaymentRecords)
-      .where(eq(jobPaymentRecords.jobId, recoveredJobId));
-
-    expect(recoveredJobId).toBe(persistedJob?.id);
-    expect(recoveredJob?.lastError).toBeNull();
-    expect(paymentRecords).toHaveLength(1);
-    expect(context?.queues.proReports.drain()).toHaveLength(1);
-  });
-
-  it("creates a fresh auditable payment attempt after a failed job", async () => {
-    const caregiverId = await seedCaregiver(context, {
-      isProfessional: true,
-    });
-    const patientId = await seedPatient(context);
-
-    const firstJobId = await schedulePatientEducationJob(context?.env as Env, {
-      patientId,
-      userId: caregiverId,
-      userRole: "caregiver_oncologist",
-      language: "en",
-    });
-    context?.queues.proReports.drain();
-
-    const failedAt = new Date();
-    await context?.db
-      .update(llmJobs)
-      .set({
-        status: "failed",
-        lastError: "terminal generation failure",
-        completedAt: failedAt,
-        updatedAt: failedAt,
-      })
-      .where(eq(llmJobs.id, firstJobId));
-    await finalizeJobPayment(firstJobId, "patient_education", false);
-
-    const secondJobId = await schedulePatientEducationJob(context?.env as Env, {
-      patientId,
-      userId: caregiverId,
-      userRole: "caregiver_oncologist",
-      language: "en",
-    });
-
-    const [firstJob, secondJob] = await Promise.all([
-      context?.db.query.llmJobs.findFirst({
-        where: eq(llmJobs.id, firstJobId),
-      }),
-      context?.db.query.llmJobs.findFirst({
-        where: eq(llmJobs.id, secondJobId),
-      }),
-    ]);
-    const [firstPayment, secondPayment] = await Promise.all([
-      context?.db.query.jobPaymentRecords.findFirst({
-        where: and(
-          eq(jobPaymentRecords.jobId, firstJobId),
-          eq(jobPaymentRecords.serviceType, "patient_education"),
-        ),
-      }),
-      context?.db.query.jobPaymentRecords.findFirst({
-        where: and(
-          eq(jobPaymentRecords.jobId, secondJobId),
-          eq(jobPaymentRecords.serviceType, "patient_education"),
-        ),
-      }),
-    ]);
-
-    expect(secondJobId).not.toBe(firstJobId);
-    expect(firstJob?.idempotencyKey).toContain(":failed:");
-    expect(firstPayment?.paymentStatus).toBe("refunded");
-    expect(secondJob?.status).toBe("queued");
-    expect(["reserved", "free_trial"]).toContain(secondPayment?.paymentStatus);
+    const jobsAfter = await context?.db.select().from(llmJobs);
+    const paymentsAfter = await context?.db.select().from(jobPaymentRecords);
+    expect(jobsAfter).toHaveLength(jobsBefore?.length ?? 0);
+    expect(paymentsAfter).toHaveLength(paymentsBefore?.length ?? 0);
+    expect(context?.queues.proReports.drain()).toHaveLength(0);
   });
 });
 

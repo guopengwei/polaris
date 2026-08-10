@@ -1,4 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import {
   formatIsoDate,
   isValidDateString,
@@ -381,6 +383,8 @@ type ExtractionOptions = {
   language?: string;
   fallbackDate?: DateFallbackInput;
   existingContext?: PatientExtractionContext | null;
+  client?: GoogleGenAI;
+  metrics?: MetricsDispatcher;
 };
 
 export function resolveStructuredDateFallback(input: {
@@ -416,7 +420,14 @@ export async function extractStructuredInsights(
     options.existingContext,
   );
 
-  const client = new GoogleGenAI({ apiKey: options.apiKey });
+  const baseClient =
+    options.client ?? new GoogleGenAI({ apiKey: options.apiKey });
+  const client = options.metrics
+    ? instrumentGoogleGenAi(baseClient, {
+        metrics: options.metrics,
+        feature: "document.structured-extraction",
+      })
+    : baseClient;
   const response = await client.models.generateContent({
     model: MODEL_NAME,
     contents: [{ role: "user", parts: [{ text: prompt }] }],

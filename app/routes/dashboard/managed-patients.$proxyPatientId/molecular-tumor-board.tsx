@@ -6,9 +6,12 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
-  getTumorBoardSources,
+  getTumorBoardSourceCandidates,
   listMolecularTumorBoardTasks,
+  MolecularTumorBoardSourceError,
+  parseTumorBoardSourceSelection,
   refreshMolecularTumorBoardTask,
+  resolveTumorBoardSourcesForSelection,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -27,7 +30,7 @@ type RouteContext = {
 };
 
 type LoaderData = {
-  sources: Awaited<ReturnType<typeof getTumorBoardSources>>;
+  sources: Awaited<ReturnType<typeof getTumorBoardSourceCandidates>>;
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
@@ -55,7 +58,7 @@ type ActionResult =
       creditBalance: number;
       freeTrialRemaining: number;
     }
-  | { success: false; error: string };
+  | { success: false; error: string; message?: string };
 
 function isFeatureFlagEnabled(value: string | undefined, defaultValue = true) {
   if (!value) return defaultValue;
@@ -141,7 +144,7 @@ export async function loader({
   );
 
   const [sources, tasks, patientName] = await Promise.all([
-    getTumorBoardSources(patientId),
+    getTumorBoardSourceCandidates(patientId),
     listMolecularTumorBoardTasks(patientId),
     getProxyPatientName(patientId),
   ]);
@@ -222,14 +225,24 @@ export async function action({
     });
 
     if (intent === "start") {
-      const sources = await getTumorBoardSources(proxyPatient.id);
-      if (!sources.pathologyReport || !sources.genomicsReport) {
+      const selection = parseTumorBoardSourceSelection(formData);
+      if (!selection) {
         return data<ActionResult>(
-          { success: false, error: "missing_sources" },
+          {
+            success: false,
+            error: "invalid_source_selection",
+            message:
+              "Choose one trusted pathology report and one trusted genomics report.",
+          },
           { status: 400 },
         );
       }
+
       try {
+        const sources = await resolveTumorBoardSourcesForSelection(
+          proxyPatient.id,
+          selection,
+        );
         const result = await startMolecularTumorBoardTask(env, {
           patientId: proxyPatient.id,
           billingUserId,
@@ -253,6 +266,16 @@ export async function action({
               freeTrialRemaining: error.freeTrialRemaining,
             },
             { status: 402 },
+          );
+        }
+        if (error instanceof MolecularTumorBoardSourceError) {
+          return data<ActionResult>(
+            {
+              success: false,
+              error: error.code,
+              message: error.message,
+            },
+            { status: error.status },
           );
         }
         throw error;

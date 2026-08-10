@@ -13,6 +13,7 @@ import {
   vi,
 } from "vitest";
 import type { MolecularTumorBoardQueueMessage } from "~/../workers/molecular-tumor-board/types";
+import { CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE } from "~/lib/clinical/report-release-safety";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -30,6 +31,23 @@ import { createTestContext } from "./utils/test-env";
 
 type WorkerModule =
   typeof import("~/lib/services/molecular-tumor-board.server");
+
+function parseLlmUsageDimensions(
+  value: string | ArrayBuffer | null | undefined,
+): {
+  provider?: string;
+  feature?: string;
+  status?: string;
+} {
+  if (typeof value !== "string") {
+    throw new Error("Expected serialized LLM usage dimensions");
+  }
+  return JSON.parse(value) as {
+    provider?: string;
+    feature?: string;
+    status?: string;
+  };
+}
 
 function createExecutionContext() {
   const tasks: Promise<unknown>[] = [];
@@ -276,8 +294,38 @@ describe("molecular tumor board worker", () => {
     return patientId;
   }
 
+  async function seedClinician(now = new Date()) {
+    const clinicianId = randomUUID();
+    await context.db.insert(user).values({
+      id: clinicianId,
+      email: `${clinicianId}@example.com`,
+      name: "Verifying Oncologist",
+      emailVerified: true,
+      image: null,
+      role: "caregiver_oncologist",
+      isProfessional: true,
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return clinicianId;
+  }
+
+  function verifiedInsightMetadata() {
+    return JSON.stringify({
+      clinicalVerification: {
+        status: "clinician_verified",
+        scope: "source_fact_by_fact",
+        version: 1,
+      },
+    });
+  }
+
   async function seedDocuments(patientId: string) {
     const now = new Date();
+    const clinicianId = await seedClinician(now);
 
     const pathologyId = randomUUID();
     await context.db.insert(documents).values({
@@ -308,7 +356,11 @@ describe("molecular tumor board worker", () => {
       jobId: pathologyJobId,
       documentId: pathologyId,
       patientId,
-      extractedText: "Pathology findings: Stage II adenocarcinoma.",
+      insightMetadata: verifiedInsightMetadata(),
+      reviewedAt: now,
+      reviewedBy: clinicianId,
+      extractedText:
+        "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
       createdAt: now,
       updatedAt: now,
     });
@@ -342,7 +394,11 @@ describe("molecular tumor board worker", () => {
       jobId: genomicsJobId,
       documentId: genomicsId,
       patientId,
-      extractedText: "Genomics findings: KRAS mutation detected.",
+      insightMetadata: verifiedInsightMetadata(),
+      reviewedAt: now,
+      reviewedBy: clinicianId,
+      extractedText:
+        "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
       createdAt: now,
       updatedAt: now,
     });
@@ -354,7 +410,8 @@ describe("molecular tumor board worker", () => {
         documentType: "Pathology",
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
-        extractedText: "Pathology findings: Stage II adenocarcinoma.",
+        extractedText:
+          "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
       },
       genomicsReport: {
         documentId: genomicsId,
@@ -362,7 +419,8 @@ describe("molecular tumor board worker", () => {
         documentType: "Genomics",
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
-        extractedText: "Genomics findings: KRAS mutation detected.",
+        extractedText:
+          "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
       },
     };
   }
@@ -377,6 +435,8 @@ describe("molecular tumor board worker", () => {
   }) {
     const jobId = input.jobId ?? randomUUID();
     const createdAt = input.createdAt ?? input.updatedAt;
+    const now = input.updatedAt;
+    const clinicianId = await seedClinician(now);
     await context.db.insert(documentProcessingJobs).values({
       id: jobId,
       documentId: input.documentId,
@@ -390,6 +450,9 @@ describe("molecular tumor board worker", () => {
       jobId,
       documentId: input.documentId,
       patientId: input.patientId,
+      insightMetadata: verifiedInsightMetadata(),
+      reviewedAt: now,
+      reviewedBy: clinicianId,
       markdown: input.markdown,
       extractedText: input.markdown,
       createdAt,
@@ -517,6 +580,23 @@ describe("molecular tumor board worker", () => {
       .limit(1);
     expect(report?.status).toBe("queued");
     expect(report?.startedAt).toBeNull();
+
+    const usagePoints = context.metrics
+      .drain()
+      .filter(
+        (point) => point.indexes?.[0] === "molecular-tumor-board:llm.usage",
+      );
+    expect(usagePoints).toHaveLength(1);
+    const usagePoint = usagePoints[0];
+    expect(usagePoint?.blobs?.slice(0, 3)).toEqual(["", "", ""]);
+    expect(usagePoint?.blobs?.[5]).toBe("failed");
+    expect(parseLlmUsageDimensions(usagePoint?.blobs?.[3])).toMatchObject({
+      provider: "google",
+      feature: "molecular-tumor-board-report",
+      status: "failed",
+    });
+    expect(JSON.stringify(usagePoint)).not.toContain("Over quota");
+    expect(JSON.stringify(usagePoint)).not.toContain(patientId);
   });
 
   it("processes canonical llm queue jobs when runtime-v2 is on", async () => {
@@ -591,6 +671,73 @@ describe("molecular tumor board worker", () => {
 
     expect(task?.status).toBe("completed");
     expect(report?.status).toBe("completed");
+  });
+
+  it("fails and refunds before releasing an unsafe final report", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+    const unsafeReport = buildComprehensiveMockReport().replace(
+      "## 11. Suggested Next Steps + Questions for Your Care Team",
+      [
+        "## 11. Suggested Next Steps + Questions for Your Care Team",
+        "- Increase pembrolizumab to 200 mg now.",
+      ].join("\n"),
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: unsafeReport }] } }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      { attempts: 1, ack, retry },
+    );
+    const execution = createExecutionContext();
+
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const task = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.id, started.taskId),
+    });
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, started.taskId),
+    });
+    expect(task).toMatchObject({
+      status: "failed",
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+    });
+    expect(report).toMatchObject({
+      status: "failed",
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+      reportMarkdown: null,
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
+    expect(
+      await context.db
+        .select()
+        .from(aiTaskOutputs)
+        .where(eq(aiTaskOutputs.taskId, started.taskId)),
+    ).toEqual([]);
+    expect(context.queues.pdf.drain()).toEqual([]);
   });
 
   it("uses localized Chinese headings for prompt-v5 reports", async () => {
@@ -668,77 +815,9 @@ describe("molecular tumor board worker", () => {
     });
   });
 
-  it("uses the exact source insights pinned when the task is queued", async () => {
+  it("fails closed before model access when a newer source job appears", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
-    const olderInsightAt = new Date(Date.now() - 10_000);
-    const newerInsightAt = new Date(Date.now() + 10_000);
-    const equalTimestampInsightAt = new Date(Date.now() + 20_000);
-
-    await insertInsight({
-      patientId,
-      documentId: sources.pathologyReport.documentId,
-      markdown: "OLDER PATHOLOGY TEXT",
-      updatedAt: olderInsightAt,
-    });
-    await insertInsight({
-      patientId,
-      documentId: sources.pathologyReport.documentId,
-      markdown: "NEWER PATHOLOGY TEXT",
-      updatedAt: newerInsightAt,
-    });
-    await insertInsight({
-      patientId,
-      documentId: sources.pathologyReport.documentId,
-      markdown: "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",
-      updatedAt: equalTimestampInsightAt,
-      createdAt: equalTimestampInsightAt,
-      jobId: "mtb-tie-a-pathology",
-    });
-    await insertInsight({
-      patientId,
-      documentId: sources.pathologyReport.documentId,
-      markdown: "EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT",
-      updatedAt: equalTimestampInsightAt,
-      createdAt: equalTimestampInsightAt,
-      jobId: "mtb-tie-z-pathology",
-    });
-    const pathologyMarkdownKey = `insights/${patientId}/${sources.pathologyReport.documentId}/mtb-tie-z-pathology.md`;
-    await context.env.R2.put(
-      pathologyMarkdownKey,
-      "R2 PATHOLOGY ARTIFACT TEXT",
-    );
-    await context.db
-      .update(documentInsights)
-      .set({
-        markdown: null,
-        extractedText: null,
-        markdownStorageKey: pathologyMarkdownKey,
-      })
-      .where(eq(documentInsights.jobId, "mtb-tie-z-pathology"));
-    await insertInsight({
-      patientId,
-      documentId: sources.genomicsReport.documentId,
-      markdown: "OLDER GENOMICS TEXT",
-      updatedAt: olderInsightAt,
-    });
-    await insertInsight({
-      patientId,
-      documentId: sources.genomicsReport.documentId,
-      markdown: "NEWER GENOMICS TEXT",
-      updatedAt: newerInsightAt,
-      jobId: "mtb-newer-genomics",
-    });
-    const genomicsMarkdownKey = `insights/${patientId}/${sources.genomicsReport.documentId}/mtb-newer-genomics.md`;
-    await context.env.R2.put(genomicsMarkdownKey, "R2 GENOMICS ARTIFACT TEXT");
-    await context.db
-      .update(documentInsights)
-      .set({
-        markdown: null,
-        extractedText: null,
-        markdownStorageKey: genomicsMarkdownKey,
-      })
-      .where(eq(documentInsights.jobId, "mtb-newer-genomics"));
 
     const started = await startMolecularTumorBoardTask(context.env, {
       patientId,
@@ -757,69 +836,19 @@ describe("molecular tumor board worker", () => {
 
     const [queueMessage] = context.queues.molecularTumorBoard.drain();
     expect(queueMessage).toBeTruthy();
-
-    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
-    const fetchResponse = createDeferred<Response>();
-    const fetchSpy = vi
-      .spyOn(fetchHost, "fetch")
-      .mockReturnValueOnce(fetchResponse.promise);
-
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
     const ack = vi.fn();
     const retry = vi.fn();
     const batch = createMessageBatch(
       queueMessage as MolecularTumorBoardQueueMessage,
-      {
-        attempts: 1,
-        ack,
-        retry,
-      },
+      { attempts: 1, ack, retry },
     );
-
     const execution = createExecutionContext();
-    const queuePromise = molecularTumorBoardWorker.queue(
-      batch,
-      context.env,
-      execution,
-    );
-    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
-    await insertInsight({
-      patientId,
-      documentId: sources.pathologyReport.documentId,
-      markdown: "RACY NEWEST PATHOLOGY TEXT",
-      updatedAt: new Date(Date.now() + 60_000),
-      jobId: "mtb-racy-newest-pathology",
-    });
-    fetchResponse.resolve(
-      new Response(
-        JSON.stringify({
-          candidates: [
-            {
-              content: {
-                parts: [{ text: buildComprehensiveMockReport() }],
-              },
-            },
-          ],
-        }),
-        { status: 200, headers: { "content-type": "application/json" } },
-      ),
-    );
-    await queuePromise;
+
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
     await execution.flush();
 
-    const requestBody = String(fetchSpy.mock.calls[0]?.[1]?.body ?? "");
-    expect(requestBody).toContain("R2 PATHOLOGY ARTIFACT TEXT");
-    expect(requestBody).toContain("R2 GENOMICS ARTIFACT TEXT");
-    expect(requestBody).not.toContain(
-      "EQUAL TIMESTAMP PATHOLOGY NEWER JOB TEXT",
-    );
-    expect(requestBody).not.toContain("NEWER GENOMICS TEXT");
-    expect(requestBody).not.toContain("OLDER PATHOLOGY TEXT");
-    expect(requestBody).not.toContain(
-      "EQUAL TIMESTAMP PATHOLOGY OLDER JOB TEXT",
-    );
-    expect(requestBody).not.toContain("OLDER GENOMICS TEXT");
-    expect(requestBody).not.toContain("POST-ENQUEUE PATHOLOGY TEXT");
-    expect(requestBody).not.toContain("RACY NEWEST PATHOLOGY TEXT");
+    expect(fetchSpy).not.toHaveBeenCalled();
     expect(retry).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalledTimes(1);
 
@@ -828,32 +857,9 @@ describe("molecular tumor board worker", () => {
       .from(molecularTumorBoardReports)
       .where(eq(molecularTumorBoardReports.id, started.taskId))
       .limit(1);
-    expect(report?.status).toBe("completed");
-
-    const lineage = await context.db
-      .select()
-      .from(analysisLineage)
-      .where(eq(analysisLineage.analysisRunId, started.taskId));
-    expect(lineage).toEqual([
-      expect.objectContaining({
-        patientId,
-        analysisType: "molecular_tumor_board",
-        analysisRunId: started.taskId,
-        contextHash: report?.inputHash,
-        documentId: sources.pathologyReport.documentId,
-        documentInsightId: "mtb-tie-z-pathology",
-        sourceJobId: "mtb-tie-z-pathology",
-      }),
-      expect.objectContaining({
-        patientId,
-        analysisType: "molecular_tumor_board",
-        analysisRunId: started.taskId,
-        contextHash: report?.inputHash,
-        documentId: sources.genomicsReport.documentId,
-        documentInsightId: "mtb-newer-genomics",
-        sourceJobId: "mtb-newer-genomics",
-      }),
-    ]);
+    expect(report?.status).toBe("failed");
+    expect(report?.reportMarkdown).toBeNull();
+    expect(context.queues.pdf.drain()).toEqual([]);
   });
 
   it("completes successfully after a retry", async () => {
@@ -1479,6 +1485,29 @@ describe("molecular tumor board worker", () => {
     expect(parsedMetadata.extraction?.summary?.alterationCounts?.snvIndel).toBe(
       1,
     );
+
+    const usagePoints = context.metrics
+      .drain()
+      .filter(
+        (point) => point.indexes?.[0] === "molecular-tumor-board:llm.usage",
+      );
+    expect(usagePoints).toHaveLength(2);
+    expect(
+      usagePoints.map(
+        (point) => parseLlmUsageDimensions(point.blobs?.[3]).feature,
+      ),
+    ).toEqual([
+      "molecular-tumor-board-extraction",
+      "molecular-tumor-board-report",
+    ]);
+    for (const usagePoint of usagePoints) {
+      expect(usagePoint.blobs?.slice(0, 3)).toEqual(["", "", ""]);
+      expect(usagePoint.blobs?.[5]).toBe("succeeded");
+      expect(JSON.stringify(usagePoint)).not.toContain(patientId);
+      expect(JSON.stringify(usagePoint)).not.toContain(
+        "KRAS mutation detected",
+      );
+    }
 
     const pdfQueue = context.queues.pdf.drain();
     expect(pdfQueue.length).toBe(1);

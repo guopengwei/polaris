@@ -43,6 +43,7 @@ export function extractLlmTokenUsage(response: unknown): LlmTokenUsage {
     const requestTokens = finiteTokenCount(usage, [
       "promptTokenCount",
       "prompt_tokens",
+      "promptTokens",
       "inputTokens",
       "input_tokens",
       "requestTokens",
@@ -50,6 +51,7 @@ export function extractLlmTokenUsage(response: unknown): LlmTokenUsage {
     const responseTokens = finiteTokenCount(usage, [
       "candidatesTokenCount",
       "completion_tokens",
+      "completionTokens",
       "outputTokens",
       "output_tokens",
       "responseTokens",
@@ -98,8 +100,8 @@ export function recordLlmUsage(
       durationMs: Math.max(0, input.durationMs),
       callCount: 1,
     },
-    requestId: input.requestId,
-    traceId: input.traceId,
+    ...(input.requestId ? { requestId: input.requestId } : {}),
+    ...(input.traceId ? { traceId: input.traceId } : {}),
   });
 }
 

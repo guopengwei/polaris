@@ -37,16 +37,16 @@ import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { managedPatientRoutes, supportPatientRoutes } from "~/lib/routes";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
-  getTumorBoardSources,
+  getTumorBoardSourceSummaries,
   listMolecularTumorBoardTasks,
   type MolecularTumorBoardTaskSummary,
-  type TumorBoardSources,
+  type TumorBoardSourceSummaries,
 } from "~/lib/services/molecular-tumor-board.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import { formatDate } from "~/lib/utils";
 
 type LoaderData = {
-  sources: TumorBoardSources;
+  sources: TumorBoardSourceSummaries;
   tasks: MolecularTumorBoardTaskSummary[];
   canManage: boolean;
 };
@@ -71,7 +71,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   });
 
   const [sources, tasks] = await Promise.all([
-    getTumorBoardSources(patientId),
+    getTumorBoardSourceSummaries(patientId),
     listMolecularTumorBoardTasks(patientId),
     logWorkspaceView({
       actorId: context.user.id,
@@ -357,7 +357,7 @@ function SourceRow({
   formatRelativeTime,
 }: {
   label: string;
-  source: TumorBoardSources[keyof TumorBoardSources];
+  source: TumorBoardSourceSummaries[keyof TumorBoardSourceSummaries];
   statusCopy: ReturnType<
     typeof useTranslations
   >["dashboard"]["molecularTumorBoard"]["requirements"];

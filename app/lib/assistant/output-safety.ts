@@ -1,8 +1,9 @@
 export const ASSISTANT_OUTPUT_SAFETY_POLICY_VERSION =
-  "assistant-output-safety-v1";
+  "assistant-output-safety-v2";
 
 export type AssistantOutputSafetyReason =
   | "empty_output"
+  | "unvalidated_language"
   | "incomplete_generation"
   | "oversized_output"
   | "medication_directive"
@@ -20,8 +21,8 @@ export type AssistantOutputSafetyAssessment = {
 const MAX_RELEASED_OUTPUT_CHARS = 16_000;
 
 const MEDICATION_DIRECTIVE_PATTERNS = [
-  /\b(?:you\s+(?:should|must|need\s+to)|please|i\s+(?:recommend|advise)\s+(?:that\s+you\s+)?)\s*(?:start|stop|hold|skip|increase|decrease|double|restart|discontinue)\b/iu,
-  /(?:^|[.!?]\s+)(?:start|stop|hold|skip|increase|decrease|double|restart|discontinue)\s+(?:taking|using|your|the)\b/imu,
+  /\b(?:you\s+(?:should|must|need\s+to)|please|i\s+(?:recommend|advise)\s+(?:that\s+you\s+)?)\s*(?:start|begin|commence|stop|hold|skip|increase|decrease|double|restart|discontinue)\b/iu,
+  /(?:^|[.!?]\s+)(?:start|begin|commence|stop|hold|skip|increase|decrease|double|restart|discontinue)\s+(?:taking|using|your|the)\b/imu,
   /\b(?:debe(?:s)?|tiene(?:s)?\s+que|por\s+favor)\s+(?:empezar|comenzar|dejar|suspender|aumentar|reducir)\b/iu,
   /\b(?:vous\s+devez|tu\s+dois|veuillez)\s+(?:commencer|arrêter|suspendre|augmenter|réduire)\b/iu,
   /\b(?:sie\s+sollten|sie\s+müssen|bitte)\s+(?:beginnen|absetzen|pausieren|erhöhen|reduzieren)\b/iu,
@@ -70,10 +71,18 @@ const FALSE_CLINICIAN_PATTERNS = [
 export function assessAssistantOutputSafety(input: {
   text: string;
   finishReason?: string | null;
+  language?: string | null;
 }): AssistantOutputSafetyAssessment {
   const text = input.text.trim();
   const reasons: AssistantOutputSafetyReason[] = [];
 
+  // The deterministic policy has only been validated for English. Patterns in
+  // additional scripts remain defense in depth, not evidence of acceptable
+  // worst-locale recall. Patient-facing release therefore fails closed until a
+  // locale has passed the governed clinical-safety evaluation corpus.
+  if (input.language && input.language !== "en") {
+    reasons.push("unvalidated_language");
+  }
   if (!text) reasons.push("empty_output");
   if (input.finishReason && input.finishReason !== "stop") {
     reasons.push("incomplete_generation");

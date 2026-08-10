@@ -562,7 +562,13 @@ async function processGuidelineJob(
 
   switch (payload.type) {
     case "recommendation": {
-      const result = await runRecommendationJob(context, job, payload, logger);
+      const result = await runRecommendationJob(
+        context,
+        job,
+        payload,
+        logger,
+        metrics,
+      );
       return markGuidelineJobCompleted(
         context,
         job,
@@ -649,6 +655,7 @@ async function runRecommendationJob(
   job: GuidelineJobRow,
   payload: GuidelineQueueMessage,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+  metrics: MetricsDispatcher,
 ) {
   const contextHash = job.contextHash;
   if (!contextHash) {
@@ -668,6 +675,7 @@ async function runRecommendationJob(
     snapshot.summary,
     payload.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     logger,
+    metrics,
     payload.language,
   );
   logger.info("Generated guideline recommendations", {
@@ -784,6 +792,7 @@ async function runAnalysisJob(
     canonicalGuidelineId,
     guidelineContent,
     logger,
+    metrics,
     jobLanguage,
     {
       audience,
@@ -826,6 +835,7 @@ async function runAnalysisJob(
       canonicalGuidelineId,
       guidelineContent,
       logger,
+      metrics,
       jobLanguage,
       {
         audience,

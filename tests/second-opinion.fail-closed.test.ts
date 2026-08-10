@@ -84,6 +84,13 @@ describe("second-opinion generation safety boundary", () => {
     expect(normalizeSecondOpinionPayload(payload)).toBeNull();
   });
 
+  it("rejects unsafe instructions hidden outside treatment fields", () => {
+    const payload = insufficientEvidencePayload();
+    payload.executiveSummary = "Start taking warfarin today.";
+
+    expect(normalizeSecondOpinionPayload(payload)).toBeNull();
+  });
+
   it("rejects dose-bearing patient treatment actions", () => {
     const payload = insufficientEvidencePayload();
     payload.assessmentStatus = "assessed";

@@ -18,6 +18,7 @@ import {
   deepSearchReports,
   guidelineAnalysisRuns,
   llmJobs,
+  molecularTumorBoardReports,
   patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
@@ -122,6 +123,7 @@ describe("pdf worker", () => {
   beforeEach(async () => {
     await context.db.delete(llmJobs).run();
     await context.db.delete(guidelineAnalysisRuns).run();
+    await context.db.delete(molecularTumorBoardReports).run();
     await context.db.delete(deepSearchReports).run();
     await context.db.delete(patientContextSnapshots).run();
     await context.db.delete(user).run();
@@ -220,7 +222,7 @@ describe("pdf worker", () => {
     expect(await r2Object?.arrayBuffer()).toBeTruthy();
   });
 
-  it("writes a patient education PDF to R2 and persists pdf_key", async () => {
+  it("blocks legacy patient education artifacts from PDF release", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
     const now = new Date();
@@ -301,9 +303,12 @@ describe("pdf worker", () => {
       .from(llmJobs)
       .where(eq(llmJobs.id, jobId));
 
-    expect(updatedJob?.pdfKey).toBe(
-      `reports/${patientId}/patient-education/${jobId}.pdf`,
-    );
+    expect(updatedJob?.pdfKey).toBe("failed");
+    expect(
+      await context.env.R2.get(
+        `reports/${patientId}/patient-education/${jobId}.pdf`,
+      ),
+    ).toBeNull();
   });
 
   it("marks deep-search report as failed when report body is missing", async () => {
@@ -369,5 +374,132 @@ describe("pdf worker", () => {
       .where(eq(deepSearchReports.id, reportId));
 
     expect(updatedReport?.pdfKey).toBe("failed");
+  });
+
+  it("refuses to render a legacy deep-search report with a treatment directive", async () => {
+    const patientId = randomUUID();
+    const reportId = randomUUID();
+    const now = new Date();
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "PDF Test Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(deepSearchReports).values({
+      id: reportId,
+      patientId,
+      patientSnapshotId: null,
+      userQuery: "Find options",
+      status: "completed",
+      totalRounds: 1,
+      currentRound: 1,
+      biomarkerContext: null,
+      fullReport: "## Recommendations\n- Stop the medicine today.",
+      pdfKey: null,
+      citationCount: 0,
+      model: "test-model",
+      metadata: null,
+      startedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const message = createReportPdfQueueMessage({
+      reportType: "deep-search",
+      reportId,
+      patientId,
+      language: "en",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await pdfWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const [updatedReport] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(updatedReport?.pdfKey).toBe("failed");
+    expect(
+      await context.env.R2.get(
+        `reports/${patientId}/deep-search/${reportId}.pdf`,
+      ),
+    ).toBeNull();
+  });
+
+  it("refuses to render a legacy MTB report with a dose directive", async () => {
+    const patientId = randomUUID();
+    const reportId = randomUUID();
+    const now = new Date();
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "PDF Test Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(molecularTumorBoardReports).values({
+      id: reportId,
+      patientId,
+      pathologyDocumentId: "pathology-1",
+      genomicsDocumentId: "genomics-1",
+      inputHash: "unsafe-mtb-report",
+      status: "completed",
+      agent: "test-agent",
+      language: "en",
+      promptVersion: 5,
+      reportMarkdown:
+        "## Suggested Next Steps\n- Increase pembrolizumab to 200 mg now.",
+      pdfKey: null,
+      lastError: null,
+      metadata: null,
+      startedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const message = createReportPdfQueueMessage({
+      reportType: "mtb",
+      reportId,
+      patientId,
+      language: "en",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await pdfWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const [updatedReport] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, reportId));
+    expect(updatedReport?.pdfKey).toBe("failed");
+    expect(
+      await context.env.R2.get(`reports/${patientId}/mtb/${reportId}.pdf`),
+    ).toBeNull();
   });
 });

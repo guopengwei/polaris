@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
+import { CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE } from "~/lib/clinical/report-release-safety";
 import {
   aiTasks,
   documentInsights,
@@ -13,6 +13,7 @@ import {
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
+import { buildAssistantSupplementalContext } from "~/lib/services/assistant-context.server";
 import {
   isMolecularTumorBoardReleaseApproved,
   MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_CODE,
@@ -23,7 +24,14 @@ import { createTestContext } from "./utils/test-env";
 
 describe("molecular tumor board service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  let assessTumorBoardSourceCompatibility: typeof import("~/lib/services/molecular-tumor-board.server").assessTumorBoardSourceCompatibility;
+  let getTumorBoardSourceCandidates: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSourceCandidates;
+  let getTumorBoardSourceSummaries: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSourceSummaries;
   let getTumorBoardSources: typeof import("~/lib/services/molecular-tumor-board.server").getTumorBoardSources;
+  let listMolecularTumorBoardTasks: typeof import("~/lib/services/molecular-tumor-board.server").listMolecularTumorBoardTasks;
+  let parseTumorBoardSourceSelection: typeof import("~/lib/services/molecular-tumor-board.server").parseTumorBoardSourceSelection;
+  let resolveTumorBoardSourcesForSelection: typeof import("~/lib/services/molecular-tumor-board.server").resolveTumorBoardSourcesForSelection;
+  let refreshMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").refreshMolecularTumorBoardTask;
   let startMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").startMolecularTumorBoardTask;
 
   beforeAll(async () => {
@@ -32,7 +40,16 @@ describe("molecular tumor board service", () => {
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/molecular-tumor-board.server");
+    assessTumorBoardSourceCompatibility =
+      module.assessTumorBoardSourceCompatibility;
+    getTumorBoardSourceCandidates = module.getTumorBoardSourceCandidates;
+    getTumorBoardSourceSummaries = module.getTumorBoardSourceSummaries;
     getTumorBoardSources = module.getTumorBoardSources;
+    listMolecularTumorBoardTasks = module.listMolecularTumorBoardTasks;
+    parseTumorBoardSourceSelection = module.parseTumorBoardSourceSelection;
+    resolveTumorBoardSourcesForSelection =
+      module.resolveTumorBoardSourcesForSelection;
+    refreshMolecularTumorBoardTask = module.refreshMolecularTumorBoardTask;
     startMolecularTumorBoardTask = module.startMolecularTumorBoardTask;
   });
 
@@ -108,6 +125,28 @@ describe("molecular tumor board service", () => {
   ) {
     const { db } = context;
     const now = new Date();
+    const clinicianId = randomUUID();
+    await db.insert(user).values({
+      id: clinicianId,
+      email: `${clinicianId}@example.com`,
+      name: "Verifying Oncologist",
+      emailVerified: true,
+      image: null,
+      role: "caregiver_oncologist",
+      isProfessional: true,
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const insightMetadata = JSON.stringify({
+      clinicalVerification: {
+        status: "clinician_verified",
+        scope: "source_fact_by_fact",
+        version: 1,
+      },
+    });
 
     const pathologyId = randomUUID();
     await db.insert(documents).values({
@@ -141,7 +180,7 @@ describe("molecular tumor board service", () => {
     if (artifactBacked) {
       await context.env.R2.put(
         pathologyMarkdownStorageKey,
-        "Pathology findings from R2: Stage II adenocarcinoma.",
+        "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings from R2: Stage II adenocarcinoma.",
       );
       await context.env.R2.put(
         pathologyExtractedTextStorageKey,
@@ -153,9 +192,12 @@ describe("molecular tumor board service", () => {
       jobId: pathologyJobId,
       documentId: pathologyId,
       patientId,
+      insightMetadata,
+      reviewedAt: now,
+      reviewedBy: clinicianId,
       extractedText: artifactBacked
         ? null
-        : "Pathology findings: Stage II adenocarcinoma.",
+        : "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
       markdown: null,
       extractedTextStorageKey: artifactBacked
         ? pathologyExtractedTextStorageKey
@@ -200,7 +242,7 @@ describe("molecular tumor board service", () => {
     if (artifactBacked) {
       await context.env.R2.put(
         genomicsMarkdownStorageKey,
-        "Genomics findings from R2: KRAS mutation detected.",
+        "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings from R2: KRAS mutation detected.",
       );
       await context.env.R2.put(
         genomicsExtractedTextStorageKey,
@@ -212,9 +254,12 @@ describe("molecular tumor board service", () => {
       jobId: genomicsJobId,
       documentId: genomicsId,
       patientId,
+      insightMetadata,
+      reviewedAt: now,
+      reviewedBy: clinicianId,
       extractedText: artifactBacked
         ? null
-        : "Genomics findings: KRAS mutation detected.",
+        : "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
       markdown: null,
       extractedTextStorageKey: artifactBacked
         ? genomicsExtractedTextStorageKey
@@ -235,8 +280,8 @@ describe("molecular tumor board service", () => {
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
         extractedText: artifactBacked
-          ? "Pathology findings from R2: Stage II adenocarcinoma."
-          : "Pathology findings: Stage II adenocarcinoma.",
+          ? "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings from R2: Stage II adenocarcinoma."
+          : "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings: Stage II adenocarcinoma.",
       },
       genomicsReport: {
         documentId: genomicsId,
@@ -245,8 +290,8 @@ describe("molecular tumor board service", () => {
         uploadedAt: now.toISOString(),
         updatedAt: now.toISOString(),
         extractedText: artifactBacked
-          ? "Genomics findings from R2: KRAS mutation detected."
-          : "Genomics findings: KRAS mutation detected.",
+          ? "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings from R2: KRAS mutation detected."
+          : "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings: KRAS mutation detected.",
       },
     };
   }
@@ -335,6 +380,59 @@ describe("molecular tumor board service", () => {
     expect(genomicsSource?.contentChecksum).toMatch(/^[a-f0-9]{64}$/u);
   });
 
+  it("withholds legacy task Markdown that requires clinical review", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    context.queues.molecularTumorBoard.drain();
+    const now = new Date();
+    const unsafeMarkdown =
+      "## Suggested Next Steps\n- Increase pembrolizumab to 200 mg now.";
+    await context.db
+      .update(aiTasks)
+      .set({ status: "completed", completedAt: now, updatedAt: now })
+      .where(eq(aiTasks.id, started.taskId));
+    await context.db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "completed",
+        reportMarkdown: unsafeMarkdown,
+        pdfKey: `reports/${started.taskId}.pdf`,
+        completedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(molecularTumorBoardReports.id, started.taskId));
+
+    const [task] = await listMolecularTumorBoardTasks(patientId);
+    expect(task).toMatchObject({
+      taskId: started.taskId,
+      status: "failed",
+      pdfKey: null,
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+      reportMarkdown: null,
+    });
+    await expect(
+      refreshMolecularTumorBoardTask(context.env, {
+        patientId,
+        taskId: started.taskId,
+      }),
+    ).resolves.toEqual({
+      status: "failed",
+      reportMarkdown: null,
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+    });
+    const assistantContext = await buildAssistantSupplementalContext(
+      context.db,
+      patientId,
+    );
+    expect(assistantContext).not.toContain("Increase pembrolizumab");
+  });
+
   it("fails closed before validation, payment, persistence, or queueing without exact approval", async () => {
     const releaseEnv = context.env as Env & {
       MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED?: unknown;
@@ -390,12 +488,299 @@ describe("molecular tumor board service", () => {
 
     expect(sources.pathologyReport).toMatchObject({
       documentId: seededSources.pathologyReport.documentId,
-      extractedText: "Pathology findings from R2: Stage II adenocarcinoma.",
+      extractedText:
+        "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nPathology findings from R2: Stage II adenocarcinoma.",
     });
     expect(sources.genomicsReport).toMatchObject({
       documentId: seededSources.genomicsReport.documentId,
-      extractedText: "Genomics findings from R2: KRAS mutation detected.",
+      extractedText:
+        "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.\nGenomics findings from R2: KRAS mutation detected.",
     });
+  });
+
+  it("returns browser-safe source summaries without OCR content", async () => {
+    const patientId = await seedPatient();
+    await seedDocuments(patientId, { artifactBacked: true });
+
+    const summaries = await getTumorBoardSourceSummaries(patientId);
+
+    expect(summaries.pathologyReport).not.toHaveProperty("extractedText");
+    expect(summaries.genomicsReport).not.toHaveProperty("extractedText");
+    expect(JSON.stringify(summaries)).not.toContain("Stage II adenocarcinoma");
+    expect(JSON.stringify(summaries)).not.toContain("KRAS mutation detected");
+  });
+
+  it("returns metadata-only exact trusted source candidates", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId, { artifactBacked: true });
+
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    const pathology = candidates.pathologyReports[0];
+    const genomics = candidates.genomicsReports[0];
+
+    expect(pathology).toMatchObject({
+      documentId: seeded.pathologyReport.documentId,
+      documentVersion: 1,
+      documentChecksum: "checksum-1",
+    });
+    expect(genomics).toMatchObject({
+      documentId: seeded.genomicsReport.documentId,
+      documentVersion: 1,
+      documentChecksum: "checksum-2",
+    });
+    expect(pathology?.insightId).toBe(pathology?.sourceJobId);
+    expect(genomics?.insightId).toBe(genomics?.sourceJobId);
+    expect(candidates).not.toHaveProperty("extractedText");
+    expect(JSON.stringify(candidates)).not.toContain("Stage II adenocarcinoma");
+    expect(JSON.stringify(candidates)).not.toContain("KRAS mutation detected");
+  });
+
+  it("does not expose insights without fact-by-fact clinician verification", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    await context.db
+      .update(documentInsights)
+      .set({
+        insightMetadata: JSON.stringify({
+          clinicalVerification: {
+            status: "clinician_verified",
+            scope: "summary_only",
+            version: 1,
+          },
+        }),
+      })
+      .where(eq(documentInsights.documentId, seeded.pathologyReport.documentId))
+      .run();
+
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    expect(candidates.pathologyReports).toEqual([]);
+    expect(candidates.genomicsReports).toHaveLength(1);
+  });
+
+  it("resolves exactly the trusted insight references submitted by the UI", async () => {
+    const patientId = await seedPatient();
+    await seedDocuments(patientId);
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    const pathology = candidates.pathologyReports[0];
+    const genomics = candidates.genomicsReports[0];
+    expect(pathology).toBeTruthy();
+    expect(genomics).toBeTruthy();
+    if (!pathology || !genomics) {
+      throw new Error("Expected seeded source candidates");
+    }
+
+    const formData = new FormData();
+    for (const [prefix, source] of [
+      ["pathology", pathology],
+      ["genomics", genomics],
+    ] as const) {
+      if (!source) throw new Error("Expected seeded source candidate");
+      formData.set(`${prefix}DocumentId`, source.documentId);
+      formData.set(`${prefix}InsightId`, source.insightId);
+      formData.set(`${prefix}SourceJobId`, source.sourceJobId);
+      formData.set(`${prefix}DocumentVersion`, String(source.documentVersion));
+      formData.set(`${prefix}DocumentChecksum`, source.documentChecksum);
+    }
+
+    const selection = parseTumorBoardSourceSelection(formData);
+    expect(selection).toBeTruthy();
+    if (!selection) throw new Error("Expected a valid source selection");
+
+    const sources = await resolveTumorBoardSourcesForSelection(
+      patientId,
+      selection,
+    );
+    expect(sources.pathologyReport?.documentInsightId).toBe(
+      pathology?.insightId,
+    );
+    expect(sources.genomicsReport?.documentInsightId).toBe(genomics?.insightId);
+
+    await expect(
+      resolveTumorBoardSourcesForSelection(patientId, {
+        pathology: {
+          ...pathology,
+          documentChecksum: "tampered-checksum",
+        },
+        genomics,
+      }),
+    ).rejects.toMatchObject({
+      code: "source_selection_stale",
+      status: 409,
+    });
+  });
+
+  it("does not classify a comprehensive metabolic panel as genomics", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    await context.db
+      .update(documents)
+      .set({
+        title: "Comprehensive Metabolic Panel",
+        documentType: "Lab panel",
+      })
+      .where(eq(documents.id, seeded.genomicsReport.documentId));
+
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    expect(candidates.genomicsReports).toEqual([]);
+  });
+
+  it("fails closed on unattributed or conflicting tumor/specimen evidence", () => {
+    expect(
+      assessTumorBoardSourceCompatibility({
+        pathologyText:
+          "Pathology findings without labeled source evidence.".repeat(2),
+        genomicsText:
+          "Genomics findings without labeled source evidence.".repeat(2),
+      }),
+    ).toMatchObject({
+      status: "uncertain",
+      code: "tumor_evidence_unattributed",
+    });
+
+    expect(
+      assessTumorBoardSourceCompatibility({
+        pathologyText:
+          "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
+        genomicsText:
+          "Tumor type: Breast carcinoma.\nSpecimen: Breast tissue ABC-123.",
+      }),
+    ).toMatchObject({ status: "conflict", code: "tumor_site_conflict" });
+
+    expect(
+      assessTumorBoardSourceCompatibility({
+        pathologyText:
+          "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
+        genomicsText:
+          "Tumor type: Lung adenocarcinoma.\nSpecimen: Breast biopsy ABC-123.",
+      }),
+    ).toMatchObject({ status: "conflict", code: "specimen_site_conflict" });
+
+    expect(
+      assessTumorBoardSourceCompatibility({
+        pathologyText:
+          "Diagnosis: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
+        genomicsText:
+          "Tumor type: Lung adenocarcinoma.\nSpecimen: Lung biopsy ABC-123.",
+      }),
+    ).toMatchObject({
+      status: "compatible",
+      code: "compatible_shared_specimen",
+    });
+  });
+
+  it("rejects uncertain and conflicting source pairs before billing or persistence", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const assertRejectedBeforeBilling = async (
+      pathologyText: string,
+      code: "source_pair_uncertain" | "source_pair_conflict",
+    ) => {
+      await context.db
+        .update(documentInsights)
+        .set({ extractedText: pathologyText })
+        .where(
+          eq(documentInsights.documentId, sources.pathologyReport.documentId),
+        )
+        .run();
+
+      await expect(
+        startMolecularTumorBoardTask(context.env, {
+          patientId,
+          userRole: "patient",
+          sources,
+          language: "en",
+        }),
+      ).rejects.toMatchObject({ code, status: 422 });
+    };
+
+    await assertRejectedBeforeBilling(
+      "Diagnosis: Breast carcinoma.\nSpecimen: Breast biopsy ABC-123.",
+      "source_pair_conflict",
+    );
+    await assertRejectedBeforeBilling(
+      "Pathology narrative without an attributable tumor or specimen label. ".repeat(
+        2,
+      ),
+      "source_pair_uncertain",
+    );
+
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
+    expect(await context.db.select().from(aiTasks)).toEqual([]);
+    expect(await context.db.select().from(molecularTumorBoardReports)).toEqual(
+      [],
+    );
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+  });
+
+  it("rejects a selection that becomes stale before start without billing", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    const candidates = await getTumorBoardSourceCandidates(patientId);
+    const pathology = candidates.pathologyReports[0];
+    const genomics = candidates.genomicsReports[0];
+    expect(pathology).toBeTruthy();
+    expect(genomics).toBeTruthy();
+    if (!pathology || !genomics) {
+      throw new Error("Expected seeded source candidates");
+    }
+
+    const sources = await resolveTumorBoardSourcesForSelection(patientId, {
+      pathology,
+      genomics,
+    });
+    const newerAt = new Date(Date.now() + 1_000);
+    await context.db.insert(documentProcessingJobs).values({
+      id: randomUUID(),
+      documentId: seeded.pathologyReport.documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "processing",
+      queuedAt: newerAt,
+      updatedAt: newerAt,
+    });
+
+    await expect(
+      startMolecularTumorBoardTask(context.env, {
+        patientId,
+        userRole: "patient",
+        sources,
+        language: "en",
+      }),
+    ).rejects.toMatchObject({
+      code: "source_selection_stale",
+      status: 409,
+    });
+
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual([]);
+    expect(await context.db.select().from(aiTasks)).toEqual([]);
+    expect(await context.db.select().from(molecularTumorBoardReports)).toEqual(
+      [],
+    );
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+  });
+
+  it("does not fall back to an older verified insight when a newer job exists", async () => {
+    const patientId = await seedPatient();
+    const seeded = await seedDocuments(patientId);
+    const newerAt = new Date(Date.now() + 1_000);
+
+    await context.db.insert(documentProcessingJobs).values({
+      id: randomUUID(),
+      documentId: seeded.pathologyReport.documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "processing",
+      queuedAt: newerAt,
+      updatedAt: newerAt,
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport).toBeNull();
+    expect(sources.genomicsReport?.documentId).toBe(
+      seeded.genomicsReport.documentId,
+    );
   });
 
   it("uses a supplied task id in reserved mode without creating payment", async () => {

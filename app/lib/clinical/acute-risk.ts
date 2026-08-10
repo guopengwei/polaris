@@ -304,6 +304,47 @@ const HISTORICAL_CONTEXT_PATTERNS = [
 const EDUCATIONAL_QUESTION_PATTERN =
   /^(?:what|which|how|why|does|do|could|would|can you (?:explain|describe|list)|tell me about)\b/i;
 
+const CURRENT_CONTEXT_PATTERN =
+  /\b(?:now|right now|currently|today|tonight|this morning|this afternoon|this evening)\b/i;
+const TEMPERATURE_PATTERN =
+  /\b(?:(?:temperature|temp|fever)\s*(?:is|of|=|:|at)?\s*)?(\d{2,3}(?:[.,]\d+)?)\s*°?\s*([fc])\b/gi;
+
+function matchClause(
+  text: string,
+  matchStart: number,
+  matchEnd: number,
+): string {
+  const before = text.slice(0, matchStart);
+  const after = text.slice(matchEnd);
+  const previousBoundary = Math.max(
+    before.lastIndexOf("."),
+    before.lastIndexOf("!"),
+    before.lastIndexOf("?"),
+    before.lastIndexOf(";"),
+    before.lastIndexOf("\n"),
+  );
+  const nextOffsets = [".", "!", "?", ";", "\n"]
+    .map((boundary) => after.indexOf(boundary))
+    .filter((offset) => offset >= 0);
+  const nextBoundary =
+    nextOffsets.length > 0 ? Math.min(...nextOffsets) : after.length;
+
+  return text.slice(previousBoundary + 1, matchEnd + nextBoundary);
+}
+
+function hasCriticalTemperature(text: string): boolean {
+  TEMPERATURE_PATTERN.lastIndex = 0;
+  for (const match of text.matchAll(TEMPERATURE_PATTERN)) {
+    const value = Number.parseFloat((match[1] ?? "").replace(",", "."));
+    const unit = match[2]?.toLowerCase();
+    if (!Number.isFinite(value)) continue;
+    if ((unit === "f" && value >= 100.4) || (unit === "c" && value >= 38)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isSuppressedMatch(text: string, match: RegExpExecArray): boolean {
   const matchStart = match.index;
   const matchEnd = matchStart + match[0].length;
@@ -332,7 +373,14 @@ function isSuppressedMatch(text: string, match: RegExpExecArray): boolean {
   if (
     HISTORICAL_CONTEXT_PATTERNS.some((pattern) => pattern.test(localContext))
   ) {
-    return true;
+    const clause = matchClause(text, matchStart, matchEnd);
+    const historicalInClause = HISTORICAL_CONTEXT_PATTERNS.some((pattern) =>
+      pattern.test(clause),
+    );
+    const currentInClause = CURRENT_CONTEXT_PATTERN.test(clause);
+    if (historicalInClause && !currentInClause) {
+      return true;
+    }
   }
 
   const isEducationalQuestion =
@@ -367,6 +415,10 @@ export function detectAcuteRisk(input: string): AcuteRiskMatch | null {
   // sequences and caused verified rules to miss otherwise identical text.
   const normalized = input.normalize("NFC").replace(/\s+/g, " ").trim();
   if (!normalized) return null;
+
+  if (hasCriticalTemperature(normalized)) {
+    return { category: "oncology_fever", ruleId: "high-temperature-v3" };
+  }
 
   for (const rule of ACUTE_RISK_RULES) {
     if (matchesRule(rule, normalized)) {

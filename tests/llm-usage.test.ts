@@ -52,6 +52,12 @@ describe("canonical LLM usage instrumentation", () => {
         totalUsage: { inputTokens: 9, outputTokens: 4, totalTokens: 13 },
       }),
     ).toEqual({ requestTokens: 9, responseTokens: 4, totalTokens: 13 });
+
+    expect(
+      extractLlmTokenUsage({
+        usage: { promptTokens: 6, completionTokens: 4 },
+      }),
+    ).toEqual({ requestTokens: 6, responseTokens: 4, totalTokens: 10 });
   });
 
   it("emits a fixed PHI-free contract with queryable provider and model", () => {

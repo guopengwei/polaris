@@ -26,6 +26,7 @@ import {
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -39,6 +40,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
 
 import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
+import { assertClinicalReportReleaseSafe } from "~/lib/clinical/report-release-safety";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -109,6 +111,12 @@ import {
 
 export type { MolecularTumorBoardWorkerEnv } from "./types";
 
+type MolecularTumorBoardLlmFeature =
+  | "molecular-tumor-board-extraction"
+  | "molecular-tumor-board-report"
+  | "molecular-tumor-board-quality-correction"
+  | "molecular-tumor-board-translation";
+
 function createGeminiClient(env: MolecularTumorBoardWorkerEnv): {
   google: GoogleGenAI;
 } {
@@ -140,12 +148,18 @@ function resolveTumorBoardModel(agent: unknown): string {
 async function generateMolecularTumorBoardReport(
   client: { google: GoogleGenAI },
   input: { prompt: string; model: string },
+  metrics: MetricsDispatcher,
+  feature: MolecularTumorBoardLlmFeature,
 ): Promise<string> {
   const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
+  const google = instrumentGoogleGenAi(client.google, {
+    metrics,
+    feature,
+  });
 
   let response: GenerateContentResponse;
   try {
-    response = await client.google.models.generateContent({
+    response = await google.models.generateContent({
       model: input.model,
       contents: [{ role: "user", parts: [{ text: input.prompt }] }],
       config: {
@@ -227,6 +241,7 @@ async function applyLanguageGuardrail(
       client,
       report,
       input.expectedLanguage,
+      metrics,
     );
     const translatedDecision = shouldApplyLanguageGuardrail(
       translated,
@@ -277,6 +292,7 @@ async function translateMarkdownReport(
   client: { google: GoogleGenAI },
   report: string,
   language: LanguageCode,
+  metrics: MetricsDispatcher,
 ): Promise<string> {
   const languageName = getLanguageName(language);
   const prompt = [
@@ -295,7 +311,11 @@ async function translateMarkdownReport(
     report,
   ].join("\n");
 
-  const response = await client.google.models.generateContent({
+  const google = instrumentGoogleGenAi(client.google, {
+    metrics,
+    feature: "molecular-tumor-board-translation",
+  });
+  const response = await google.models.generateContent({
     model: "gemini-3.6-flash",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
@@ -1228,10 +1248,15 @@ async function processTask(
           genomicsReport: anonymizedGenomics,
           logger,
           generateReport: (extractionPrompt) =>
-            generateMolecularTumorBoardReport(client, {
-              prompt: extractionPrompt,
-              model,
-            }),
+            generateMolecularTumorBoardReport(
+              client,
+              {
+                prompt: extractionPrompt,
+                model,
+              },
+              metrics,
+              "molecular-tumor-board-extraction",
+            ),
         })
       : ({
           attempted: false,
@@ -1286,10 +1311,15 @@ async function processTask(
         }),
       );
 
-    const initialReport = await generateMolecularTumorBoardReport(client, {
-      prompt,
-      model,
-    });
+    const initialReport = await generateMolecularTumorBoardReport(
+      client,
+      {
+        prompt,
+        model,
+      },
+      metrics,
+      "molecular-tumor-board-report",
+    );
 
     const qualityResolution = await ensureMolecularTumorBoardReportQuality({
       taskId: message.taskId,
@@ -1301,10 +1331,15 @@ async function processTask(
       metrics,
       requestId: context.requestId,
       generateReport: (correctionPrompt) =>
-        generateMolecularTumorBoardReport(client, {
-          prompt: correctionPrompt,
-          model,
-        }),
+        generateMolecularTumorBoardReport(
+          client,
+          {
+            prompt: correctionPrompt,
+            model,
+          },
+          metrics,
+          "molecular-tumor-board-quality-correction",
+        ),
     });
 
     let reportMarkdown = qualityResolution.reportMarkdown;
@@ -1322,6 +1357,7 @@ async function processTask(
     );
 
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
+    assertClinicalReportReleaseSafe(reportMarkdown);
 
     const releaseQuality = assessMolecularTumorBoardReportQuality({
       reportMarkdown,

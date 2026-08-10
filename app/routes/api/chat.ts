@@ -1,5 +1,6 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { resolveRequestId } from "@workers/shared/context";
+import { recordLlmUsage } from "@workers/shared/llm-usage";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { convertToModelMessages, generateText, type UIMessage } from "ai";
 import type { ActionFunctionArgs } from "react-router";
@@ -33,9 +34,12 @@ import {
   enforceAssistantRateLimit,
 } from "~/lib/services/assistant-rate-limit.server";
 import {
+  claimAssistantUserTurn,
   createAssistantMessage,
   getAssistantSession,
   getAssistantThreadMessages,
+  getAssistantTurnState,
+  markAssistantUserTurnStatus,
   touchAssistantSession,
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
@@ -91,6 +95,13 @@ export async function action({ request, context }: ActionFunctionArgs) {
   });
   const requestId = resolveRequestId(request, crypto.randomUUID());
   let generationStartedAt: number | null = null;
+  let providerUsageRecorded = false;
+  let claimedUserTurn: {
+    id: string;
+    sessionId: string;
+    patientId: string;
+    attemptId: string;
+  } | null = null;
 
   try {
     if (!isPatientRole(user.role) && !isCaregiverRole(user.role)) {
@@ -220,9 +231,6 @@ export async function action({ request, context }: ActionFunctionArgs) {
     }
 
     const acuteRisk = detectAcuteRisk(userMessageContent);
-    if (!acuteRisk) {
-      await enforceAssistantRateLimit(patientId);
-    }
     if (
       !acuteRisk &&
       !isAssistantAiReleaseApproved(env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED)
@@ -239,55 +247,61 @@ export async function action({ request, context }: ActionFunctionArgs) {
       );
     }
 
-    const existingMessages = await getAssistantThreadMessages(
-      patientId,
-      sessionId,
-      { limit: 50, access: actorAccess },
-    );
-
-    // Derive a stable server-side id when the client supplies a turn id. This
-    // makes retries idempotent without trusting a client id as a global key.
-    const userMessageId = clientMessageId
+    // A client turn id is scoped to the authorized actor and session. Replies
+    // use a second deterministic id, so replay never depends on message order.
+    let userMessageId = clientMessageId
       ? await createStableUserMessageId({
           sessionId,
           actorId: user.id,
           clientMessageId,
         })
       : crypto.randomUUID();
+    let assistantMessageId =
+      await createStableAssistantMessageId(userMessageId);
+    let idempotencyConflictWith: string | null = null;
+    let turnState = await getAssistantTurnState({
+      userMessageId,
+      assistantMessageId,
+      sessionId,
+      patientId,
+    });
 
-    if (clientMessageId) {
-      const existingUserIndex = existingMessages.findIndex(
-        (message) => message.id === userMessageId,
-      );
-      if (existingUserIndex >= 0) {
-        let cachedAssistant: (typeof existingMessages)[number] | undefined;
-        for (
-          let index = existingUserIndex + 1;
-          index < existingMessages.length;
-          index++
-        ) {
-          const candidate = existingMessages[index];
-          if (!candidate || candidate.role === "user") break;
-          if (candidate.role === "assistant") {
-            cachedAssistant = candidate;
-            break;
-          }
-        }
-        if (cachedAssistant) {
-          return new Response(cachedAssistant.content, {
-            status: 200,
-            headers: {
-              "Cache-Control": "private, no-store, max-age=0",
-              "Content-Type": "text/plain; charset=utf-8",
-              "X-Polaris-Safety-Status": "replayed-validated",
-              "X-Polaris-Turn-Status": "replayed",
-            },
-          });
-        }
+    if (turnState && turnState.userContent !== userMessageContent) {
+      if (!acuteRisk || !clientMessageId) {
         return data(
           {
             error: errorsT.failedToProcessRequest,
-            code: "assistant_turn_in_progress",
+            code: "assistant_turn_conflict",
+          },
+          {
+            status: 409,
+            headers: { "Cache-Control": "private, no-store, max-age=0" },
+          },
+        );
+      }
+
+      // Never let a buggy reused client id suppress deterministic emergency
+      // escalation. Give the distinct acute prompt its own stable, content-bound
+      // turn while retaining the conflicting id for auditability.
+      idempotencyConflictWith = userMessageId;
+      userMessageId = await createStableAcuteConflictUserMessageId({
+        sessionId,
+        actorId: user.id,
+        clientMessageId,
+        content: userMessageContent,
+      });
+      assistantMessageId = await createStableAssistantMessageId(userMessageId);
+      turnState = await getAssistantTurnState({
+        userMessageId,
+        assistantMessageId,
+        sessionId,
+        patientId,
+      });
+      if (turnState && turnState.userContent !== userMessageContent) {
+        return data(
+          {
+            error: errorsT.failedToProcessRequest,
+            code: "assistant_turn_conflict",
           },
           {
             status: 409,
@@ -297,8 +311,26 @@ export async function action({ request, context }: ActionFunctionArgs) {
       }
     }
 
-    // Persist user message
-    await createAssistantMessage({
+    if (turnState?.reply) {
+      return new Response(turnState.reply.content, {
+        status: 200,
+        headers: {
+          "Cache-Control": "private, no-store, max-age=0",
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Polaris-Safety-Status":
+            turnState.reply.safetyStatus === "escalated"
+              ? "escalated"
+              : "replayed-validated",
+          "X-Polaris-Turn-Status": "replayed",
+        },
+      });
+    }
+
+    if (!acuteRisk) {
+      await enforceAssistantRateLimit(patientId);
+    }
+
+    const turnClaim = await claimAssistantUserTurn({
       id: userMessageId,
       sessionId,
       patientId,
@@ -313,27 +345,47 @@ export async function action({ request, context }: ActionFunctionArgs) {
         actorId: user.id,
         actorRole: user.role,
         clientMessageId,
+        idempotencyConflictWith,
       }),
       createdAt: new Date(),
     });
+    if (turnClaim.status === "exists") {
+      return data(
+        {
+          error: errorsT.failedToProcessRequest,
+          code:
+            turnClaim.reason === "conflict"
+              ? "assistant_turn_conflict"
+              : "assistant_turn_in_progress",
+        },
+        {
+          status: 409,
+          headers: { "Cache-Control": "private, no-store, max-age=0" },
+        },
+      );
+    }
+    claimedUserTurn = {
+      id: userMessageId,
+      sessionId,
+      patientId,
+      attemptId: turnClaim.attemptId,
+    };
 
-    await touchAssistantSession(patientId, sessionId, actorAccess);
-
-    const sanitizedHistory = existingMessages.map(toUiMessage);
     const promptTokensEstimate = estimateTokenUsage(userMessageContent);
-
-    await updateUsageCounters(patientId, {
-      prompts: 1,
-      responses: 0,
-      tokensPrompt: promptTokensEstimate,
-      tokensCompletion: 0,
-    });
+    if (turnClaim.status === "created") {
+      await updateUsageCounters(patientId, {
+        prompts: 1,
+        responses: 0,
+        tokensPrompt: promptTokensEstimate,
+        tokensCompletion: 0,
+      });
+    }
 
     if (acuteRisk) {
       const responseText = getAcuteRiskResponse(language);
       const completionTokens = estimateTokenUsage(responseText);
       await createAssistantMessage({
-        id: crypto.randomUUID(),
+        id: assistantMessageId,
         sessionId,
         patientId,
         actorId: null,
@@ -347,10 +399,22 @@ export async function action({ request, context }: ActionFunctionArgs) {
           riskCategory: acuteRisk.category,
           ruleId: acuteRisk.ruleId,
           safetyStatus: "escalated",
+          parentUserMessageId: userMessageId,
+          attemptId: turnClaim.attemptId,
         }),
         tokenCount: completionTokens,
         createdAt: new Date(),
       });
+      const completed = await markAssistantUserTurnStatus({
+        id: userMessageId,
+        sessionId,
+        patientId,
+        attemptId: turnClaim.attemptId,
+        status: "completed",
+      });
+      if (!completed) {
+        throw new Error("ASSISTANT_TURN_COMPLETION_FENCE_REJECTED");
+      }
       await Promise.all([
         touchAssistantSession(patientId, sessionId, actorAccess),
         updateUsageCounters(patientId, {
@@ -413,6 +477,15 @@ export async function action({ request, context }: ActionFunctionArgs) {
       });
     }
 
+    const existingMessages = await getAssistantThreadMessages(
+      patientId,
+      sessionId,
+      { limit: 50, access: actorAccess },
+    );
+    const sanitizedHistory = existingMessages
+      .filter((message) => message.id !== userMessageId)
+      .map(toUiMessage);
+
     // Load clinical context only after validation, authorization, and rate limit.
     const snapshot = await ensureLatestSnapshot(db, patientId);
     const systemPrompt = buildRoleAwareSystemPrompt(
@@ -465,7 +538,22 @@ ${snapshot.summary}
       abortSignal: request.signal,
     });
     const { text, usage, finishReason } = result;
-    const outputSafety = assessAssistantOutputSafety({ text, finishReason });
+    recordLlmUsage(metrics, {
+      provider: "google",
+      feature: "assistant.chat",
+      model: env.GEMINI_MODEL,
+      status: "succeeded",
+      // Only numeric provider usage reaches telemetry. The draft may contain
+      // protected health information and is deliberately never attached.
+      response: { usage },
+      durationMs: Date.now() - generationStartedAt,
+    });
+    providerUsageRecorded = true;
+    const outputSafety = assessAssistantOutputSafety({
+      text,
+      finishReason,
+      language,
+    });
     if (!outputSafety.safe) {
       metrics.record("clinical_safety.output_release", {
         dims: {
@@ -484,6 +572,14 @@ ${snapshot.summary}
         reasons: outputSafety.reasons,
         outputHash: await sha256Hex(text),
       });
+      await markAssistantUserTurnStatus({
+        id: userMessageId,
+        sessionId,
+        patientId,
+        attemptId: turnClaim.attemptId,
+        status: "retryable_failure",
+        failureCode: "assistant_output_rejected",
+      });
       return data(
         {
           error: errorsT.failedToProcessRequest,
@@ -499,7 +595,6 @@ ${snapshot.summary}
       );
     }
 
-    const assistantMessageId = crypto.randomUUID();
     await createAssistantMessage({
       id: assistantMessageId,
       sessionId,
@@ -527,11 +622,23 @@ ${snapshot.summary}
           ? new Date(snapshot.generatedAt).toISOString()
           : null,
         supplementalRunIds: [],
+        parentUserMessageId: userMessageId,
+        attemptId: turnClaim.attemptId,
       }),
       tokenCount: usage.totalTokens ?? estimateTokenUsage(text),
       createdAt: new Date(),
     });
 
+    const completed = await markAssistantUserTurnStatus({
+      id: userMessageId,
+      sessionId,
+      patientId,
+      attemptId: turnClaim.attemptId,
+      status: "completed",
+    });
+    if (!completed) {
+      throw new Error("ASSISTANT_TURN_COMPLETION_FENCE_REJECTED");
+    }
     await touchAssistantSession(patientId, sessionId, actorAccess);
     const requestTokens =
       "promptTokens" in usage
@@ -552,19 +659,6 @@ ${snapshot.summary}
 
     const generationDurationMs =
       Date.now() - (generationStartedAt ?? Date.now());
-    metrics.record("gemini.call", {
-      dims: {
-        provider: "gemini",
-        feature: "assistant.chat",
-        model: env.GEMINI_MODEL,
-      },
-      values: {
-        requestTokens,
-        responseTokens: completionTokens,
-      },
-      traceId: sessionId,
-      requestId,
-    });
     metrics.record("generation.operation", {
       dims: {
         provider: "gemini",
@@ -589,14 +683,38 @@ ${snapshot.summary}
       },
     });
   } catch (error) {
-    if (error instanceof Response) {
-      throw error;
-    }
     if (error instanceof AssistantRateLimitError) {
       return data({ error: error.message }, { status: 429 });
     }
-    const failure = error instanceof Error ? error : new Error(String(error));
+    const failureCode =
+      generationStartedAt != null
+        ? "assistant_generation_failed"
+        : "assistant_preparation_failed";
+    if (claimedUserTurn) {
+      try {
+        await markAssistantUserTurnStatus({
+          ...claimedUserTurn,
+          status: "retryable_failure",
+          failureCode,
+        });
+      } catch {
+        // Preserve the original request failure; an active lease keeps the turn
+        // blocked until it can be reclaimed safely.
+      }
+    }
+    if (error instanceof Response) {
+      throw error;
+    }
     if (generationStartedAt != null) {
+      if (!providerUsageRecorded) {
+        recordLlmUsage(metrics, {
+          provider: "google",
+          feature: "assistant.chat",
+          model: env.GEMINI_MODEL,
+          status: "failed",
+          durationMs: Date.now() - generationStartedAt,
+        });
+      }
       metrics.record("generation.operation", {
         dims: {
           provider: "gemini",
@@ -608,10 +726,13 @@ ${snapshot.summary}
           sizeBytes: 0,
         },
         requestId,
-        error: failure.message,
       });
     }
-    console.error("Chat API error:", failure);
+    console.error("Chat API request failed", {
+      requestId,
+      failureCode,
+      stage: generationStartedAt != null ? "generation" : "preparation",
+    });
     return data({ error: errorsT.failedToProcessRequest }, { status: 500 });
   }
 }
@@ -665,6 +786,31 @@ function toUiMessage(
       },
     ],
   };
+}
+
+async function createStableAssistantMessageId(userMessageId: string) {
+  const digest = await sha256Hex(
+    JSON.stringify(["assistant-reply-v1", userMessageId]),
+  );
+  return `assistant-reply-${digest.slice(0, 48)}`;
+}
+
+async function createStableAcuteConflictUserMessageId(input: {
+  sessionId: string;
+  actorId: string;
+  clientMessageId: string;
+  content: string;
+}) {
+  const digest = await sha256Hex(
+    JSON.stringify([
+      "assistant-user-acute-conflict-v1",
+      input.sessionId,
+      input.actorId,
+      input.clientMessageId,
+      input.content,
+    ]),
+  );
+  return `assistant-user-${digest.slice(0, 48)}`;
 }
 
 async function createStableUserMessageId(input: {

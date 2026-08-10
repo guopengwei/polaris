@@ -8,6 +8,12 @@ import {
 describe("acute-risk router", () => {
   it.each([
     ["I have a fever of 101 F and chills", "oncology_fever"],
+    ["My temperature is 100.5 F.", "oncology_fever"],
+    ["My temperature is 110°F.", "oncology_fever"],
+    [
+      "I had chemotherapy last year. Today my temperature is 39 C.",
+      "oncology_fever",
+    ],
     ["I cannot breathe and my chest hurts", "breathing_or_chest"],
     ["The bleeding will not stop", "severe_bleeding"],
     ["My face suddenly drooped and I cannot speak", "neurologic"],

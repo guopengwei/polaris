@@ -1,4 +1,6 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
@@ -23,6 +25,7 @@ export async function createGuidelineRecommendations(
   summary: string,
   limit: number,
   logger: LoggerLike,
+  metrics: MetricsDispatcher,
   language?: string,
 ): Promise<GuidelineRecommendation[]> {
   const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
@@ -76,8 +79,13 @@ Important:
 - Consider medical terminology and listed aliases/abbreviations when mapping patient diagnoses to current guideline names.
 - Order by clinical relevance, not alphabetically`;
 
+  const instrumentedClient = instrumentGoogleGenAi(client, {
+    metrics,
+    feature: "guideline-recommendation",
+  });
+
   try {
-    const response = await client.models.generateContent({
+    const response = await instrumentedClient.models.generateContent({
       model: MODEL_NAME,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {

@@ -1,9 +1,5 @@
-import {
-  CheckCircle2Icon,
-  FileTextIcon,
-  RefreshCwIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { FileTextIcon, RefreshCwIcon, SparklesIcon } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { PaymentRequiredPrompt } from "~/components/billing";
 import { Button } from "~/components/ui/button";
@@ -15,19 +11,35 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 
-type MtbSourceDocument = {
+export type MtbSourceCandidate = {
+  documentId: string;
+  insightId: string;
+  sourceJobId: string;
+  documentVersion: number;
+  documentChecksum: string;
   title: string | null;
   documentType: string | null;
+  uploadedAt: string | null;
+  updatedAt: string | null;
 };
+
+export type MtbSourceSelection = {
+  pathology: MtbSourceCandidate;
+  genomics: MtbSourceCandidate;
+};
+
+function candidateKey(candidate: MtbSourceCandidate): string {
+  return `${candidate.documentId}:${candidate.insightId}`;
+}
 
 export function MtbGenerationCard({
   title,
   description,
   pathologyTitle,
-  pathologySource,
+  pathologyCandidates,
   missingPathologyLabel,
   genomicsTitle,
-  genomicsSource,
+  genomicsCandidates,
   missingGenomicsLabel,
   requirementsHint,
   openDocumentsHref,
@@ -48,10 +60,10 @@ export function MtbGenerationCard({
   title: string;
   description: string;
   pathologyTitle: string;
-  pathologySource: MtbSourceDocument | null;
+  pathologyCandidates: MtbSourceCandidate[];
   missingPathologyLabel: string;
   genomicsTitle: string;
-  genomicsSource: MtbSourceDocument | null;
+  genomicsCandidates: MtbSourceCandidate[];
   missingGenomicsLabel: string;
   requirementsHint: string;
   openDocumentsHref: string;
@@ -60,7 +72,7 @@ export function MtbGenerationCard({
   requirementsMet: boolean;
   isRevalidating: boolean;
   generateLabel: string;
-  onStart: () => void;
+  onStart: (selection: MtbSourceSelection) => void;
   isStarting: boolean;
   startDisabled: boolean;
   creditCostLabel: string;
@@ -69,6 +81,39 @@ export function MtbGenerationCard({
   creditsRequired: number;
   onRecheckSources: () => void;
 }) {
+  const [pathologyKey, setPathologyKey] = useState("");
+  const [genomicsKey, setGenomicsKey] = useState("");
+  const selectedPathology = useMemo(
+    () =>
+      pathologyCandidates.find(
+        (candidate) => candidateKey(candidate) === pathologyKey,
+      ) ?? null,
+    [pathologyCandidates, pathologyKey],
+  );
+  const selectedGenomics = useMemo(
+    () =>
+      genomicsCandidates.find(
+        (candidate) => candidateKey(candidate) === genomicsKey,
+      ) ?? null,
+    [genomicsCandidates, genomicsKey],
+  );
+  const hasDistinctSelection = Boolean(
+    selectedPathology &&
+      selectedGenomics &&
+      selectedPathology.documentId !== selectedGenomics.documentId &&
+      selectedPathology.insightId !== selectedGenomics.insightId,
+  );
+
+  const submitSelection = () => {
+    if (!selectedPathology || !selectedGenomics || !hasDistinctSelection) {
+      return;
+    }
+    onStart({
+      pathology: selectedPathology,
+      genomics: selectedGenomics,
+    });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -76,20 +121,26 @@ export function MtbGenerationCard({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <SourceStatus
+        <div className="space-y-3">
+          <SourceSelector
+            id="mtb-pathology-source"
             title={pathologyTitle}
-            source={pathologySource}
+            candidates={pathologyCandidates}
+            value={pathologyKey}
+            onChange={setPathologyKey}
             missingLabel={missingPathologyLabel}
           />
-          <SourceStatus
+          <SourceSelector
+            id="mtb-genomics-source"
             title={genomicsTitle}
-            source={genomicsSource}
+            candidates={genomicsCandidates}
+            value={genomicsKey}
+            onChange={setGenomicsKey}
             missingLabel={missingGenomicsLabel}
           />
         </div>
 
-        {!requirementsMet ? (
+        {!requirementsMet || !hasDistinctSelection ? (
           <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-xs">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex-1">
@@ -111,7 +162,11 @@ export function MtbGenerationCard({
                 onClick={onRecheckSources}
               >
                 <RefreshCwIcon
-                  className={`mr-2 size-3.5 ${isRevalidating ? "animate-spin motion-reduce:animate-none" : ""}`}
+                  className={`mr-2 size-3.5 ${
+                    isRevalidating
+                      ? "animate-spin motion-reduce:animate-none"
+                      : ""
+                  }`}
                   aria-hidden
                 />
                 {recheckSourcesLabel}
@@ -122,12 +177,14 @@ export function MtbGenerationCard({
 
         <Button
           type="button"
-          disabled={startDisabled}
+          disabled={startDisabled || !hasDistinctSelection}
           className="w-full"
-          onClick={onStart}
+          onClick={submitSelection}
         >
           <SparklesIcon
-            className={`mr-2 size-4 ${isStarting ? "animate-spin motion-reduce:animate-none" : ""}`}
+            className={`mr-2 size-4 ${
+              isStarting ? "animate-spin motion-reduce:animate-none" : ""
+            }`}
             aria-hidden
           />
           {generateLabel}
@@ -155,46 +212,45 @@ export function MtbGenerationCard({
   );
 }
 
-function SourceStatus({
+function SourceSelector({
+  id,
   title,
-  source,
+  candidates,
+  value,
+  onChange,
   missingLabel,
 }: {
+  id: string;
   title: string;
-  source: MtbSourceDocument | null;
+  candidates: MtbSourceCandidate[];
+  value: string;
+  onChange: (value: string) => void;
   missingLabel: string;
 }) {
-  const isReady = !!source;
-
   return (
-    <div
-      className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${
-        isReady
-          ? "border-green-200 bg-success/5 dark:border-green-900/50 dark:bg-green-900/20"
-          : "border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900"
-      }`}
-    >
-      <div className="flex items-center gap-3">
-        <div
-          className={`flex size-8 items-center justify-center rounded-full border ${
-            isReady
-              ? "border-success/30 bg-success/20 text-success"
-              : "border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
-          }`}
-        >
-          {isReady ? (
-            <CheckCircle2Icon className="size-4" />
-          ) : (
-            <FileTextIcon className="size-4" />
-          )}
-        </div>
-        <div className="space-y-0.5">
-          <div className="font-medium text-foreground text-sm">{title}</div>
-          <div className="max-w-[180px] truncate text-muted-foreground text-xs">
-            {source ? (source.title ?? source.documentType) : missingLabel}
-          </div>
-        </div>
-      </div>
+    <div className="space-y-1.5 rounded-lg border p-3">
+      <label
+        htmlFor={id}
+        className="flex items-center gap-2 font-medium text-sm"
+      >
+        <FileTextIcon className="size-4 text-muted-foreground" aria-hidden />
+        {title}
+      </label>
+      <select
+        id={id}
+        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        value={value}
+        disabled={candidates.length === 0}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      >
+        <option value="">{missingLabel}</option>
+        {candidates.map((candidate) => (
+          <option key={candidateKey(candidate)} value={candidateKey(candidate)}>
+            {candidate.title ?? candidate.documentType ?? candidate.documentId}{" "}
+            · v{candidate.documentVersion}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

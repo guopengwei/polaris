@@ -9,6 +9,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -22,6 +23,10 @@ import {
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
+import {
+  assertClinicalReportReleaseSafe,
+  reportRequiresClinicalReview,
+} from "~/lib/clinical/report-release-safety";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
@@ -505,6 +510,7 @@ async function processDeepSearchTask(
             priorInsights,
             language: jobLanguage,
           },
+          metrics,
           {
             model: roundModel,
           },
@@ -535,6 +541,17 @@ async function processDeepSearchTask(
           throw error;
         }
       }
+
+      assertClinicalReportReleaseSafe({
+        summary: result.summary,
+        keyFindings: result.keyFindings.map((finding) => ({
+          statement: finding.statement,
+          rationale: finding.rationale,
+        })),
+        recommendations: result.recommendations.map((recommendation) => ({
+          action: recommendation.action,
+        })),
+      });
       roundResults.push(result);
 
       const summaryUsedFallback = isFallbackRoundSummary(result.summary);
@@ -677,6 +694,7 @@ async function processDeepSearchTask(
       const generatedReport = await generateDeepSearchReport(
         client,
         finalReportInput,
+        metrics,
         { model: finalReportModel },
       );
       const translatedReport = await applyFinalReportLanguageGuardrail(
@@ -693,6 +711,7 @@ async function processDeepSearchTask(
       );
       const candidateReport =
         stripDeepSearchFinalReportPreamble(translatedReport);
+      assertClinicalReportReleaseSafe(candidateReport);
       if (
         validateDeepSearchReportCitations(
           candidateReport,
@@ -711,6 +730,8 @@ async function processDeepSearchTask(
         );
       }
     }
+
+    assertClinicalReportReleaseSafe(finalReport);
 
     const completedAt = new Date();
     await db
@@ -939,6 +960,7 @@ async function applyFinalReportLanguageGuardrail(
       report,
       input.expectedLanguage,
       model,
+      metrics,
     );
     metrics.record("language.guardrail.corrected", {
       dims: {
@@ -980,6 +1002,7 @@ async function translateMarkdownReport(
   report: string,
   language: LanguageCode,
   model: string,
+  metrics: MetricsDispatcher,
 ): Promise<string> {
   const languageName = getLanguageName(language);
   const prompt = [
@@ -996,7 +1019,11 @@ async function translateMarkdownReport(
     report,
   ].join("\n");
 
-  const response = await client.google.models.generateContent({
+  const google = instrumentGoogleGenAi(client.google, {
+    metrics,
+    feature: "deep-search-translation",
+  });
+  const response = await google.models.generateContent({
     model,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
@@ -1307,7 +1334,11 @@ export function validateDeepSearchReportCitations(
   evidenceByCitationKey: ReadonlyMap<string, readonly string[]>,
 ): boolean {
   const allowed = new Set(evidenceByCitationKey.keys());
-  if (allowed.size === 0 || /https?:\/\//i.test(report)) {
+  if (
+    allowed.size === 0 ||
+    /https?:\/\//i.test(report) ||
+    reportRequiresClinicalReview(report)
+  ) {
     return false;
   }
 

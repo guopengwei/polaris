@@ -26,7 +26,10 @@ import {
 import { toast } from "sonner";
 
 import { PageHeader } from "~/components/layout/page-header";
-import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
+import {
+  MtbGenerationCard,
+  type MtbSourceSelection,
+} from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
 import { MtbRawMarkdownFallback } from "~/components/patient/molecular-tumor-board/MtbRawMarkdownFallback";
 import { MtbReportContent } from "~/components/patient/molecular-tumor-board/MtbReportContent";
 import { PageFeedback } from "~/components/patient/page-feedback";
@@ -81,9 +84,12 @@ import type { TranslationDictionary } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import {
-  getTumorBoardSources,
+  getTumorBoardSourceCandidates,
   listMolecularTumorBoardTasks,
+  MolecularTumorBoardSourceError,
+  parseTumorBoardSourceSelection,
   refreshMolecularTumorBoardTask,
+  resolveTumorBoardSourcesForSelection,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import {
@@ -137,7 +143,7 @@ type RouteContext = {
 };
 
 type LoaderData = {
-  sources: Awaited<ReturnType<typeof getTumorBoardSources>>;
+  sources: Awaited<ReturnType<typeof getTumorBoardSourceCandidates>>;
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
@@ -164,7 +170,7 @@ type ActionResult =
       creditBalance: number;
       freeTrialRemaining: number;
     }
-  | { success: false; error: string };
+  | { success: false; error: string; message?: string };
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.molecularTumorBoard.pageTitle },
@@ -255,7 +261,7 @@ export async function loader({
   );
 
   const [sources, tasks] = await Promise.all([
-    getTumorBoardSources(user.id),
+    getTumorBoardSourceCandidates(user.id),
     listMolecularTumorBoardTasks(user.id),
   ]);
 
@@ -315,14 +321,24 @@ export async function action({
     });
 
     if (intent === "start") {
-      const sources = await getTumorBoardSources(user.id);
-      if (!sources.pathologyReport || !sources.genomicsReport) {
+      const selection = parseTumorBoardSourceSelection(formData);
+      if (!selection) {
         return data<ActionResult>(
-          { success: false, error: "missing_sources" },
+          {
+            success: false,
+            error: "invalid_source_selection",
+            message:
+              "Choose one trusted pathology report and one trusted genomics report.",
+          },
           { status: 400 },
         );
       }
+
       try {
+        const sources = await resolveTumorBoardSourcesForSelection(
+          user.id,
+          selection,
+        );
         const result = await startMolecularTumorBoardTask(env, {
           patientId: user.id,
           billingUserId: user.id,
@@ -346,6 +362,16 @@ export async function action({
               freeTrialRemaining: error.freeTrialRemaining,
             },
             { status: 402 },
+          );
+        }
+        if (error instanceof MolecularTumorBoardSourceError) {
+          return data<ActionResult>(
+            {
+              success: false,
+              error: error.code,
+              message: error.message,
+            },
+            { status: error.status },
           );
         }
         throw error;
@@ -427,6 +453,8 @@ export default function MolecularTumorBoardRoute() {
   const [taskOverridesById, setTaskOverridesById] = useState<
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
+  const [lastSubmittedSelection, setLastSubmittedSelection] =
+    useState<MtbSourceSelection | null>(null);
   const [activeReportTab, setActiveReportTab] = useState("patient-bottom-line");
   const [viewMode, setViewMode] = useState<ReportViewMode>("simple");
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
@@ -459,8 +487,8 @@ export default function MolecularTumorBoardRoute() {
       status: startFetcher.data.status,
       agent: null,
       interactionId: null,
-      pathologyDocumentId: sources.pathologyReport?.documentId ?? null,
-      genomicsDocumentId: sources.genomicsReport?.documentId ?? null,
+      pathologyDocumentId: lastSubmittedSelection?.pathology.documentId ?? null,
+      genomicsDocumentId: lastSubmittedSelection?.genomics.documentId ?? null,
       lastError: null,
       queuedAt: nowIso,
       startedAt: null,
@@ -475,7 +503,12 @@ export default function MolecularTumorBoardRoute() {
     );
 
     return nextTasks;
-  }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
+  }, [
+    lastSubmittedSelection,
+    loaderTasks,
+    startFetcher.data,
+    taskOverridesById,
+  ]);
 
   const sectionParam = searchParams.get("section");
 
@@ -516,16 +549,19 @@ export default function MolecularTumorBoardRoute() {
         selectedTask.genomicsDocumentId,
       ].filter(Boolean).length
     : null;
+  const newestPathology = sources.pathologyReports[0] ?? null;
+  const newestGenomics =
+    sources.genomicsReports.find(
+      (candidate) => candidate.documentId !== newestPathology?.documentId,
+    ) ?? null;
   const hasNewerSourceDocuments = Boolean(
     selectedTask?.reportMarkdown &&
-      ((sources.pathologyReport?.documentId &&
+      ((newestPathology?.documentId &&
         selectedTask?.pathologyDocumentId &&
-        sources.pathologyReport.documentId !==
-          selectedTask.pathologyDocumentId) ||
-        (sources.genomicsReport?.documentId &&
+        newestPathology.documentId !== selectedTask.pathologyDocumentId) ||
+        (newestGenomics?.documentId &&
           selectedTask?.genomicsDocumentId &&
-          sources.genomicsReport.documentId !==
-            selectedTask.genomicsDocumentId)),
+          newestGenomics.documentId !== selectedTask.genomicsDocumentId)),
   );
   const printDateLabel = selectedTask
     ? formatDate(
@@ -598,9 +634,12 @@ export default function MolecularTumorBoardRoute() {
       }
 
       const message =
-        result.error in boardT.errors
+        ("message" in result ? result.message : undefined) ??
+        (result.error in boardT.errors
           ? boardT.errors[result.error as keyof typeof boardT.errors]
-          : result.error || boardT.errors.unknown_error || boardT.toasts.failed;
+          : result.error ||
+            boardT.errors.unknown_error ||
+            boardT.toasts.failed);
       if (message !== lastHandledError.current) {
         toast.error(message);
         lastHandledError.current = message;
@@ -652,9 +691,12 @@ export default function MolecularTumorBoardRoute() {
 
     if (result.success === false) {
       const message =
-        result.error in boardT.errors
+        ("message" in result ? result.message : undefined) ??
+        (result.error in boardT.errors
           ? boardT.errors[result.error as keyof typeof boardT.errors]
-          : result.error || boardT.errors.unknown_error || boardT.toasts.failed;
+          : result.error ||
+            boardT.errors.unknown_error ||
+            boardT.toasts.failed);
       if (message !== lastHandledError.current) {
         toast.error(message);
         lastHandledError.current = message;
@@ -799,9 +841,8 @@ export default function MolecularTumorBoardRoute() {
           freeTrialRemaining: startFetcher.data.freeTrialRemaining,
         }
       : null;
-  const requirementsMet = Boolean(
-    sources.pathologyReport && sources.genomicsReport,
-  );
+  const requirementsMet =
+    sources.pathologyReports.length > 0 && sources.genomicsReports.length > 0;
   const startDisabled =
     !requirementsMet ||
     startFetcher.state !== "idle" ||
@@ -818,9 +859,28 @@ export default function MolecularTumorBoardRoute() {
     );
   }, [activePendingTaskId, refreshFetcher]);
 
-  const handleStartReport = useCallback(() => {
-    startFetcher.submit({ intent: "start" }, { method: "post" });
-  }, [startFetcher]);
+  const handleStartReport = useCallback(
+    (selection: MtbSourceSelection) => {
+      setLastSubmittedSelection(selection);
+      startFetcher.submit(
+        {
+          intent: "start",
+          pathologyDocumentId: selection.pathology.documentId,
+          pathologyInsightId: selection.pathology.insightId,
+          pathologySourceJobId: selection.pathology.sourceJobId,
+          pathologyDocumentVersion: String(selection.pathology.documentVersion),
+          pathologyDocumentChecksum: selection.pathology.documentChecksum,
+          genomicsDocumentId: selection.genomics.documentId,
+          genomicsInsightId: selection.genomics.insightId,
+          genomicsSourceJobId: selection.genomics.sourceJobId,
+          genomicsDocumentVersion: String(selection.genomics.documentVersion),
+          genomicsDocumentChecksum: selection.genomics.documentChecksum,
+        },
+        { method: "post" },
+      );
+    },
+    [startFetcher],
+  );
 
   const handleManualRefresh = useCallback(() => {
     if (!selectedTask?.taskId) return;
@@ -888,10 +948,10 @@ export default function MolecularTumorBoardRoute() {
               title={boardT.actions.generate}
               description={boardT.description}
               pathologyTitle={boardT.requirements.pathology}
-              pathologySource={sources.pathologyReport}
+              pathologyCandidates={sources.pathologyReports}
               missingPathologyLabel={boardT.requirements.missingPathology}
               genomicsTitle={boardT.requirements.genomics}
-              genomicsSource={sources.genomicsReport}
+              genomicsCandidates={sources.genomicsReports}
               missingGenomicsLabel={boardT.requirements.missingGenomics}
               requirementsHint={boardT.requirements.hint}
               openDocumentsHref={openDocumentsHref}
@@ -1057,7 +1117,7 @@ export default function MolecularTumorBoardRoute() {
                     emptyReportHint={boardT.viewer.emptyReportHint}
                     retryLabel={boardT.actions.retry}
                     isRetrying={startFetcher.state !== "idle"}
-                    onRetry={handleStartReport}
+                    onRetry={scrollToGenerationPanel}
                   />
                 ) : (
                   <MtbRawMarkdownFallback
@@ -1071,7 +1131,7 @@ export default function MolecularTumorBoardRoute() {
                     emptyReportHint={boardT.viewer.emptyReportHint}
                     retryLabel={boardT.actions.retry}
                     isRetrying={startFetcher.state !== "idle"}
-                    onRetry={handleStartReport}
+                    onRetry={scrollToGenerationPanel}
                   />
                 )}
               </Card>

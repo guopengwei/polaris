@@ -4,6 +4,11 @@ import {
 } from "@workers/shared/queues";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import {
+  CLINICAL_REPORT_REQUIRES_REVIEW_CODE,
+  CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+  reportRequiresClinicalReview,
+} from "~/lib/clinical/report-release-safety";
+import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
 } from "~/lib/constants/deep-search";
@@ -130,6 +135,7 @@ export async function listDeepSearchReports(
 
   return rows.map((row) => {
     const metadata = safeJson(row.metadata);
+    const requiresReview = reportRequiresClinicalReview(row.fullReport);
     const phase =
       metadata?.phase === "researching" || metadata?.phase === "finalizing"
         ? metadata.phase
@@ -137,9 +143,9 @@ export async function listDeepSearchReports(
     return {
       id: row.id,
       userQuery: row.userQuery,
-      status: row.status,
-      pdfKey: row.pdfKey ?? null,
-      phase,
+      status: requiresReview ? "failed" : row.status,
+      pdfKey: requiresReview ? null : (row.pdfKey ?? null),
+      phase: requiresReview ? null : phase,
       totalRounds: row.totalRounds,
       currentRound: row.currentRound,
       citationCount: row.citationCount,
@@ -225,13 +231,45 @@ export async function getDeepSearchReport(
               Date.parse(snapshotGeneratedAt),
         );
 
+  const rounds: DeepSearchRoundDetails[] = roundRows.map((round) => {
+    const artifacts = parseRoundArtifacts(round.searchResults);
+    return {
+      id: round.id,
+      roundNumber: round.roundNumber,
+      queryUsed: round.queryUsed,
+      summary: round.findingsSummary ?? "",
+      keyFindings: artifacts.keyFindings,
+      recommendations: artifacts.recommendations,
+      sourceCount: round.sourceCount,
+      completedAt: toIsoString(round.completedAt),
+      // Raw provider/model payloads are never a patient-visible artifact.
+      rawResponse: null,
+    };
+  });
+  const requiresReview = reportRequiresClinicalReview({
+    fullReport: report.fullReport,
+    rounds: rounds.map((round) => ({
+      summary: round.summary,
+      keyFindings: round.keyFindings,
+      recommendations: round.recommendations,
+    })),
+  });
+  const releaseMetadata = requiresReview
+    ? {
+        ...(metadata ?? {}),
+        releaseStatus: "requires_review",
+        releaseReason: CLINICAL_REPORT_REQUIRES_REVIEW_CODE,
+        releaseMessage: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+      }
+    : metadata;
+
   return {
     report: {
       id: report.id,
       userQuery: report.userQuery,
-      status: report.status,
-      pdfKey: report.pdfKey ?? null,
-      phase,
+      status: requiresReview ? "failed" : report.status,
+      pdfKey: requiresReview ? null : (report.pdfKey ?? null),
+      phase: requiresReview ? null : phase,
       totalRounds: report.totalRounds,
       currentRound: report.currentRound,
       citationCount: report.citationCount,
@@ -245,33 +283,23 @@ export async function getDeepSearchReport(
       patientSnapshotDocumentCount: snapshot?.documentCount ?? null,
       hasNewerPatientSnapshot,
       contextSummary: snapshot?.summary ?? null,
-      fullReport: report.fullReport,
-      metadata,
+      fullReport: requiresReview ? null : report.fullReport,
+      metadata: releaseMetadata,
     },
-    rounds: roundRows.map((round) => {
-      const artifacts = parseRoundArtifacts(round.searchResults);
-      return {
-        id: round.id,
-        roundNumber: round.roundNumber,
-        queryUsed: round.queryUsed,
-        summary: round.findingsSummary ?? "",
-        keyFindings: artifacts.keyFindings,
-        recommendations: artifacts.recommendations,
-        sourceCount: round.sourceCount,
-        completedAt: toIsoString(round.completedAt),
-        rawResponse: round.rawResponse ?? null,
-      };
-    }),
-    citations: citationRows.map((citation) => ({
-      id: citation.id,
-      citationKey: citation.citationKey,
-      title:
-        citation.sourceTitle ?? uiCopy.common.tables.defaults.untitledSource,
-      url: citation.sourceUrl,
-      authors: parseAuthors(citation.authors),
-      publicationDate: citation.publicationDate,
-      accessedAt: toIsoString(citation.accessedAt),
-    })),
+    rounds: requiresReview ? [] : rounds,
+    citations: requiresReview
+      ? []
+      : citationRows.map((citation) => ({
+          id: citation.id,
+          citationKey: citation.citationKey,
+          title:
+            citation.sourceTitle ??
+            uiCopy.common.tables.defaults.untitledSource,
+          url: citation.sourceUrl,
+          authors: parseAuthors(citation.authors),
+          publicationDate: citation.publicationDate,
+          accessedAt: toIsoString(citation.accessedAt),
+        })),
   };
 }
 
