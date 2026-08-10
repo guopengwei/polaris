@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-
+import { reportRequiresClinicalReview } from "~/lib/clinical/report-release-safety";
 import type * as databaseSchema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
@@ -359,8 +359,10 @@ function buildTrialSearchSection(
 function buildMolecularSection(
   reports: Awaited<ReturnType<typeof fetchMolecularReports>>,
 ) {
-  const availableReports = reports.filter((report) =>
-    Boolean(report.reportMarkdown?.trim()),
+  const availableReports = reports.filter(
+    (report) =>
+      Boolean(report.reportMarkdown?.trim()) &&
+      !reportRequiresClinicalReview(report.reportMarkdown),
   );
   if (availableReports.length === 0) return null;
 
@@ -382,13 +384,22 @@ function buildResearchSection(
   reports: Awaited<ReturnType<typeof fetchResearchReports>>,
   deepResearch: Awaited<ReturnType<typeof fetchDeepResearch>>,
 ) {
-  const hasDeepSearch = reports.some((report) => report.fullReport?.trim());
+  const hasDeepSearch = reports.some(
+    (report) =>
+      Boolean(report.fullReport?.trim()) &&
+      !reportRequiresClinicalReview(report.fullReport),
+  );
   const hasDeepResearch = deepResearch.requests.length > 0;
   if (!hasDeepSearch && !hasDeepResearch) return null;
 
   const lines = ["### Research Results"];
   for (const report of reports) {
-    if (!report.fullReport?.trim()) continue;
+    if (
+      !report.fullReport?.trim() ||
+      reportRequiresClinicalReview(report.fullReport)
+    ) {
+      continue;
+    }
     lines.push(
       "",
       `#### Deep Search: ${sanitizeText(report.userQuery)} (${formatDateLabel(report.completedAt ?? report.createdAt)})`,
