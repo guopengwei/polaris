@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { reconcileTerminalClinicalJobs } from "@workers/shared/terminal-clinical-job-reconciler";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -8,7 +9,6 @@ import {
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
-import { reconcileTerminalClinicalJobs } from "@workers/shared/terminal-clinical-job-reconciler";
 import { createTestContext } from "./utils/test-env";
 
 describe("terminal clinical job reconciliation", () => {
@@ -116,10 +116,11 @@ describe("terminal clinical job reconciliation", () => {
     const task = await context?.db.query.aiTasks.findFirst({
       where: eq(aiTasks.id, taskId),
     });
-    const report =
-      await context?.db.query.molecularTumorBoardReports.findFirst({
+    const report = await context?.db.query.molecularTumorBoardReports.findFirst(
+      {
         where: eq(molecularTumorBoardReports.id, taskId),
-      });
+      },
+    );
     expect(payment?.paymentStatus).toBe("refunded");
     expect(task?.status).toBe("failed");
     expect(task?.lastError).toBe("terminal_artifact_missing");
