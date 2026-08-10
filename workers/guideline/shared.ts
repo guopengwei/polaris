@@ -3,6 +3,11 @@ import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { resolveCaregiverGuideContent } from "@workers/shared/guideline-content";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
 import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RouteContext } from "@workers/shared/router";
@@ -105,6 +110,7 @@ export async function performGuidelineAnalysis(
   guidelineId: string,
   guidelineContent: string,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+  metrics: MetricsDispatcher,
   language?: string,
   options?: {
     strictLanguage?: boolean;
@@ -469,7 +475,11 @@ Return a comprehensive JSON object with the following structure:
 Return ONLY the JSON object, no additional text.`;
   }
 
-  const response = await client.models.generateContent({
+  const instrumentedClient = instrumentGoogleGenAi(client, {
+    metrics,
+    feature: "guideline-analysis",
+  });
+  const response = await instrumentedClient.models.generateContent({
     model: MODEL_NAME,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
@@ -675,6 +685,11 @@ export async function runFreshAnalysis(
       ),
     );
 
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "guideline",
+    logger: context.logger.child({ channel: "llm-usage" }),
+  });
   const client = createGeminiClient(context);
   const startedAt = Date.now();
   const payload = await performGuidelineAnalysis(
@@ -683,6 +698,7 @@ export async function runFreshAnalysis(
     input.guidelineId,
     input.guidelineContent,
     context.logger,
+    metrics,
     language,
     {
       audience,
