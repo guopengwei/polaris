@@ -13,6 +13,7 @@ import {
   assertLlmJobQueueMessage,
   type LlmJobQueueMessage,
 } from "@workers/shared/queues";
+import { reconcileTerminalClinicalJobs } from "@workers/shared/terminal-clinical-job-reconciler";
 import { and, eq, inArray } from "drizzle-orm";
 import { jobPaymentRecords, llmJobs } from "~/lib/database/schema";
 
@@ -198,6 +199,7 @@ const proReportsWorker = {
       nowMs: event.scheduledTime,
     });
     await reconcileTerminalProReportPayments(db);
+    await reconcileTerminalClinicalJobs(env);
   },
 };
 
