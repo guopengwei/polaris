@@ -5,6 +5,8 @@ import type {
   ToolListUnion,
 } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
 
 import {
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -252,12 +254,17 @@ type GeminiRoundPayload = {
 export async function runDeepSearchRound(
   client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
+  metrics: MetricsDispatcher,
   options?: { model?: string },
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
   const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
+  const google = instrumentGoogleGenAi(client.google, {
+    metrics,
+    feature: "deep-search-round",
+  });
   const { raw, groundingMetadata } = await callGeminiGroundedRound(prompt, {
-    google: client.google,
+    google,
     maxTokens: 65536,
     tools,
     model: options?.model ?? ROUND_MODEL,
@@ -323,12 +330,17 @@ export async function runDeepSearchRound(
 export async function generateDeepSearchReport(
   client: { google: GoogleGenAI },
   input: DeepSearchReportInput,
+  metrics: MetricsDispatcher,
   options?: { model?: string },
 ): Promise<string> {
   const prompt = buildReportPrompt(input);
+  const google = instrumentGoogleGenAi(client.google, {
+    metrics,
+    feature: "deep-search-report",
+  });
   let response: GenerateContentResponse;
   try {
-    response = await client.google.models.generateContent({
+    response = await google.models.generateContent({
       model: options?.model ?? FINAL_REPORT_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {

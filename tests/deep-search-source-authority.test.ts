@@ -91,6 +91,7 @@ describe("deep-search clinical source authority policy", () => {
     const result = await runDeepSearchRound(
       { google: { models: { generateContent } } as never },
       { roundNumber: 1, intent: "broad", userQuery: "What evidence exists?" },
+      { record: vi.fn() } as never,
     );
 
     expect(result.assessmentStatus).toBe("assessed");
@@ -145,6 +146,7 @@ describe("deep-search clinical source authority policy", () => {
     const result = await runDeepSearchRound(
       { google: { models: { generateContent } } as never },
       { roundNumber: 1, intent: "validation", userQuery: "Verify this claim" },
+      { record: vi.fn() } as never,
     );
 
     expect(result.sources).toEqual([]);

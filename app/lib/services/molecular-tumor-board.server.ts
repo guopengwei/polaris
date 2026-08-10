@@ -6,7 +6,10 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
-
+import {
+  CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+  reportRequiresClinicalReview,
+} from "~/lib/clinical/report-release-safety";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
@@ -1018,11 +1021,15 @@ export async function listMolecularTumorBoardTasks(
       typeof outputResult?.reportMarkdown === "string"
         ? outputResult.reportMarkdown
         : (report?.reportMarkdown ?? null);
+    const cleanedReportMarkdown = rawReportMarkdown
+      ? cleanMolecularTumorBoardReportMarkdown(rawReportMarkdown)
+      : null;
+    const requiresReview = reportRequiresClinicalReview(cleanedReportMarkdown);
 
     return {
       taskId: task.id,
-      status: task.status,
-      pdfKey: report?.pdfKey ?? null,
+      status: requiresReview ? "failed" : task.status,
+      pdfKey: requiresReview ? null : (report?.pdfKey ?? null),
       agent: payload?.agent ?? report?.agent ?? null,
       interactionId: payload?.interactionId ?? null,
       pathologyDocumentId:
@@ -1033,15 +1040,15 @@ export async function listMolecularTumorBoardTasks(
         payload?.sourceDocuments.genomicsDocumentId ??
         report?.genomicsDocumentId ??
         null,
-      lastError: task.lastError ?? report?.lastError ?? null,
+      lastError: requiresReview
+        ? CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE
+        : (task.lastError ?? report?.lastError ?? null),
       queuedAt: toIsoString(task.queuedAt) ?? new Date().toISOString(),
       startedAt: toIsoString(task.startedAt) ?? toIsoString(report?.startedAt),
       completedAt:
         toIsoString(task.completedAt) ?? toIsoString(report?.completedAt),
       updatedAt: toIsoString(task.updatedAt) ?? new Date().toISOString(),
-      reportMarkdown: rawReportMarkdown
-        ? cleanMolecularTumorBoardReportMarkdown(rawReportMarkdown)
-        : null,
+      reportMarkdown: requiresReview ? null : cleanedReportMarkdown,
     };
   });
 }
@@ -1593,6 +1600,14 @@ export async function refreshMolecularTumorBoardTask(
 
   if (reportMarkdown) {
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
+  }
+
+  if (reportRequiresClinicalReview(reportMarkdown)) {
+    return {
+      status: "failed",
+      reportMarkdown: null,
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+    };
   }
 
   return { status: task.status, reportMarkdown, lastError: task.lastError };

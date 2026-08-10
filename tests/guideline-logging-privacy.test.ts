@@ -1,6 +1,18 @@
 import { performGuidelineAnalysis } from "@workers/guideline/shared";
 import { describe, expect, it, vi } from "vitest";
 
+function createMetricSpy() {
+  const record = vi.fn();
+  return {
+    record,
+    metrics: {
+      httpRequest: vi.fn(),
+      queueJob: vi.fn(),
+      record,
+    } as never,
+  };
+}
+
 describe("guideline worker logging privacy", () => {
   it("does not log malformed raw model output or provider feedback payloads", async () => {
     const raw = JSON.stringify({
@@ -11,6 +23,7 @@ describe("guideline worker logging privacy", () => {
       blockReasonMessage: "Jane Sensitive Doe MRN-000-SECRET",
     };
     const warn = vi.fn();
+    const { metrics, record } = createMetricSpy();
 
     await expect(
       performGuidelineAnalysis(
@@ -26,6 +39,7 @@ describe("guideline worker logging privacy", () => {
         "Pancreatic Cancer",
         "Supplied clinical reference.",
         { warn, info: vi.fn() } as never,
+        metrics,
         "en",
       ),
     ).rejects.toThrow("malformed or incomplete output");
@@ -45,5 +59,25 @@ describe("guideline worker logging privacy", () => {
     expect(metadata).not.toHaveProperty("promptFeedback");
     expect(JSON.stringify(warn.mock.calls)).not.toContain("Jane Sensitive Doe");
     expect(JSON.stringify(warn.mock.calls)).not.toContain("MRN-000-SECRET");
+
+    expect(record).toHaveBeenCalledOnce();
+    expect(record).toHaveBeenCalledWith(
+      "llm.usage",
+      expect.objectContaining({
+        dims: expect.objectContaining({
+          provider: "google",
+          feature: "guideline-analysis",
+          status: "succeeded",
+        }),
+      }),
+    );
+    const usage = record.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(usage).not.toHaveProperty("requestId");
+    expect(usage).not.toHaveProperty("traceId");
+    expect(usage).not.toHaveProperty("error");
+    expect(JSON.stringify(record.mock.calls)).not.toContain(
+      "Jane Sensitive Doe",
+    );
+    expect(JSON.stringify(record.mock.calls)).not.toContain("MRN-000-SECRET");
   });
 });

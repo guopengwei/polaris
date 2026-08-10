@@ -13,6 +13,7 @@ import {
   vi,
 } from "vitest";
 import type { MolecularTumorBoardQueueMessage } from "~/../workers/molecular-tumor-board/types";
+import { CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE } from "~/lib/clinical/report-release-safety";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -30,6 +31,23 @@ import { createTestContext } from "./utils/test-env";
 
 type WorkerModule =
   typeof import("~/lib/services/molecular-tumor-board.server");
+
+function parseLlmUsageDimensions(
+  value: string | ArrayBuffer | null | undefined,
+): {
+  provider?: string;
+  feature?: string;
+  status?: string;
+} {
+  if (typeof value !== "string") {
+    throw new Error("Expected serialized LLM usage dimensions");
+  }
+  return JSON.parse(value) as {
+    provider?: string;
+    feature?: string;
+    status?: string;
+  };
+}
 
 function createExecutionContext() {
   const tasks: Promise<unknown>[] = [];
@@ -562,6 +580,23 @@ describe("molecular tumor board worker", () => {
       .limit(1);
     expect(report?.status).toBe("queued");
     expect(report?.startedAt).toBeNull();
+
+    const usagePoints = context.metrics
+      .drain()
+      .filter(
+        (point) => point.indexes?.[0] === "molecular-tumor-board:llm.usage",
+      );
+    expect(usagePoints).toHaveLength(1);
+    const usagePoint = usagePoints[0];
+    expect(usagePoint?.blobs?.slice(0, 3)).toEqual(["", "", ""]);
+    expect(usagePoint?.blobs?.[5]).toBe("failed");
+    expect(parseLlmUsageDimensions(usagePoint?.blobs?.[3])).toMatchObject({
+      provider: "google",
+      feature: "molecular-tumor-board-report",
+      status: "failed",
+    });
+    expect(JSON.stringify(usagePoint)).not.toContain("Over quota");
+    expect(JSON.stringify(usagePoint)).not.toContain(patientId);
   });
 
   it("processes canonical llm queue jobs when runtime-v2 is on", async () => {
@@ -636,6 +671,73 @@ describe("molecular tumor board worker", () => {
 
     expect(task?.status).toBe("completed");
     expect(report?.status).toBe("completed");
+  });
+
+  it("fails and refunds before releasing an unsafe final report", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+    const unsafeReport = buildComprehensiveMockReport().replace(
+      "## 11. Suggested Next Steps + Questions for Your Care Team",
+      [
+        "## 11. Suggested Next Steps + Questions for Your Care Team",
+        "- Increase pembrolizumab to 200 mg now.",
+      ].join("\n"),
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: unsafeReport }] } }],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      { attempts: 1, ack, retry },
+    );
+    const execution = createExecutionContext();
+
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const task = await context.db.query.aiTasks.findFirst({
+      where: eq(aiTasks.id, started.taskId),
+    });
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, started.taskId),
+    });
+    expect(task).toMatchObject({
+      status: "failed",
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+    });
+    expect(report).toMatchObject({
+      status: "failed",
+      lastError: CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE,
+      reportMarkdown: null,
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
+    expect(
+      await context.db
+        .select()
+        .from(aiTaskOutputs)
+        .where(eq(aiTaskOutputs.taskId, started.taskId)),
+    ).toEqual([]);
+    expect(context.queues.pdf.drain()).toEqual([]);
   });
 
   it("uses localized Chinese headings for prompt-v5 reports", async () => {
@@ -1383,6 +1485,29 @@ describe("molecular tumor board worker", () => {
     expect(parsedMetadata.extraction?.summary?.alterationCounts?.snvIndel).toBe(
       1,
     );
+
+    const usagePoints = context.metrics
+      .drain()
+      .filter(
+        (point) => point.indexes?.[0] === "molecular-tumor-board:llm.usage",
+      );
+    expect(usagePoints).toHaveLength(2);
+    expect(
+      usagePoints.map(
+        (point) => parseLlmUsageDimensions(point.blobs?.[3]).feature,
+      ),
+    ).toEqual([
+      "molecular-tumor-board-extraction",
+      "molecular-tumor-board-report",
+    ]);
+    for (const usagePoint of usagePoints) {
+      expect(usagePoint.blobs?.slice(0, 3)).toEqual(["", "", ""]);
+      expect(usagePoint.blobs?.[5]).toBe("succeeded");
+      expect(JSON.stringify(usagePoint)).not.toContain(patientId);
+      expect(JSON.stringify(usagePoint)).not.toContain(
+        "KRAS mutation detected",
+      );
+    }
 
     const pdfQueue = context.queues.pdf.drain();
     expect(pdfQueue.length).toBe(1);

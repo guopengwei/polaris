@@ -129,6 +129,7 @@ describe("guideline audience separation", () => {
       "Pancreatic Cancer",
       "Disease-specific NCCN patient guideline excerpt.",
       { warn: vi.fn(), info: vi.fn() } as never,
+      { record: vi.fn() } as never,
       "en",
       {
         audience: "caregiver",
@@ -176,6 +177,7 @@ describe("guideline audience separation", () => {
         "## Primary Treatment Pathways",
       ].join("\n\n"),
       { warn: vi.fn(), info: vi.fn() } as never,
+      { record: vi.fn() } as never,
       "en",
       { audience: "patient" } as never,
     );
@@ -206,6 +208,7 @@ describe("guideline audience separation", () => {
         "current-care-plan",
         "Partial reference.",
         { warn: vi.fn(), info: vi.fn() } as never,
+        { record: vi.fn() } as never,
         "en",
       ),
     ).rejects.toThrow("malformed or incomplete output");

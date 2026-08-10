@@ -100,8 +100,8 @@ export function recordLlmUsage(
       durationMs: Math.max(0, input.durationMs),
       callCount: 1,
     },
-    requestId: input.requestId,
-    traceId: input.traceId,
+    ...(input.requestId ? { requestId: input.requestId } : {}),
+    ...(input.traceId ? { traceId: input.traceId } : {}),
   });
 }
 

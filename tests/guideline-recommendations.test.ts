@@ -2,6 +2,18 @@ import { createGuidelineRecommendations } from "@workers/guideline/prompts";
 import { extractGuidelineRecommendations } from "@workers/guideline/recommendations";
 import { describe, expect, it, vi } from "vitest";
 
+function createMetricSpy() {
+  const record = vi.fn();
+  return {
+    record,
+    metrics: {
+      httpRequest: vi.fn(),
+      queueJob: vi.fn(),
+      record,
+    } as never,
+  };
+}
+
 const GUIDELINES = [
   "Acute Myeloid Leukemia",
   "Breast Cancer",
@@ -89,8 +101,14 @@ describe("extractGuidelineRecommendations", () => {
 
 describe("createGuidelineRecommendations", () => {
   it("returns an empty set without logging raw model output when no match is releasable", async () => {
+    const { metrics, record } = createMetricSpy();
     const generateContent = vi.fn().mockResolvedValue({
       candidates: [{ content: { parts: [{ text: "[]" }] } }],
+      usageMetadata: {
+        promptTokenCount: 9,
+        candidatesTokenCount: 1,
+        totalTokenCount: 10,
+      },
     });
     const logger = {
       warn: vi.fn(),
@@ -102,10 +120,35 @@ describe("createGuidelineRecommendations", () => {
       "The available record does not identify a cancer diagnosis.",
       5,
       logger,
+      metrics,
       "en",
     );
 
     expect(result).toEqual([]);
+    expect(record).toHaveBeenCalledOnce();
+    expect(record).toHaveBeenCalledWith(
+      "llm.usage",
+      expect.objectContaining({
+        dims: expect.objectContaining({
+          provider: "google",
+          feature: "guideline-recommendation",
+          status: "succeeded",
+        }),
+        values: expect.objectContaining({
+          requestTokens: 9,
+          responseTokens: 1,
+          totalTokens: 10,
+          callCount: 1,
+        }),
+      }),
+    );
+    const usage = record.mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(usage).not.toHaveProperty("requestId");
+    expect(usage).not.toHaveProperty("traceId");
+    expect(usage).not.toHaveProperty("error");
+    expect(JSON.stringify(record.mock.calls)).not.toContain(
+      "The available record does not identify a cancer diagnosis.",
+    );
     expect(logger.warn).toHaveBeenCalledWith(
       "Guideline recommendation LLM returned no releasable match",
       expect.not.objectContaining({ rawResponse: expect.anything() }),
