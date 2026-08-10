@@ -9,6 +9,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import { instrumentGoogleGenAi } from "@workers/shared/llm-usage";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -505,6 +506,7 @@ async function processDeepSearchTask(
             priorInsights,
             language: jobLanguage,
           },
+          metrics,
           {
             model: roundModel,
           },
@@ -677,6 +679,7 @@ async function processDeepSearchTask(
       const generatedReport = await generateDeepSearchReport(
         client,
         finalReportInput,
+        metrics,
         { model: finalReportModel },
       );
       const translatedReport = await applyFinalReportLanguageGuardrail(
@@ -939,6 +942,7 @@ async function applyFinalReportLanguageGuardrail(
       report,
       input.expectedLanguage,
       model,
+      metrics,
     );
     metrics.record("language.guardrail.corrected", {
       dims: {
@@ -980,6 +984,7 @@ async function translateMarkdownReport(
   report: string,
   language: LanguageCode,
   model: string,
+  metrics: MetricsDispatcher,
 ): Promise<string> {
   const languageName = getLanguageName(language);
   const prompt = [
@@ -996,7 +1001,11 @@ async function translateMarkdownReport(
     report,
   ].join("\n");
 
-  const response = await client.google.models.generateContent({
+  const google = instrumentGoogleGenAi(client.google, {
+    metrics,
+    feature: "deep-search-translation",
+  });
+  const response = await google.models.generateContent({
     model,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
