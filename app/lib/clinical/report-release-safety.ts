@@ -15,6 +15,20 @@ const DIRECT_TREATMENT_CHANGE_PATTERNS = [
   ),
 ];
 
+export const CLINICAL_REPORT_REQUIRES_REVIEW_CODE =
+  "clinical_review_required" as const;
+export const CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE =
+  "This AI-generated report is unavailable until it receives clinical review.";
+
+export class ClinicalReportRequiresReviewError extends Error {
+  readonly code = CLINICAL_REPORT_REQUIRES_REVIEW_CODE;
+
+  constructor() {
+    super(CLINICAL_REPORT_REQUIRES_REVIEW_MESSAGE);
+    this.name = "ClinicalReportRequiresReviewError";
+  }
+}
+
 /**
  * Collect every patient-visible string from a normalized JSON report. Model
  * schemas evolve frequently, so an allowlist of selected treatment fields can
@@ -53,12 +67,31 @@ export function hasUnsafeTreatmentInstruction(
   values: readonly string[],
 ): boolean {
   return values.some((value) => {
-    const normalized = value.trim();
-    return (
-      DOSAGE_PATTERN.test(normalized) ||
-      DIRECT_TREATMENT_CHANGE_PATTERNS.some((pattern) =>
-        pattern.test(normalized),
-      )
+    const candidates = [value, ...value.split(/\r?\n/u)].map((candidate) =>
+      candidate
+        .trim()
+        .replace(/^(?:>\s*)+/u, "")
+        .replace(/^(?:[-*+]\s+|\d+[.)]\s+)/u, "")
+        .replaceAll(/[*_`~]/gu, "")
+        .trim(),
+    );
+
+    return candidates.some(
+      (normalized) =>
+        DOSAGE_PATTERN.test(normalized) ||
+        DIRECT_TREATMENT_CHANGE_PATTERNS.some((pattern) =>
+          pattern.test(normalized),
+        ),
     );
   });
+}
+
+export function reportRequiresClinicalReview(value: unknown): boolean {
+  return hasUnsafeTreatmentInstruction(collectReportStrings(value));
+}
+
+export function assertClinicalReportReleaseSafe(value: unknown): void {
+  if (reportRequiresClinicalReview(value)) {
+    throw new ClinicalReportRequiresReviewError();
+  }
 }
