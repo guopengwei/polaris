@@ -7,6 +7,7 @@ import {
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { reconcileTerminalClinicalJobs } from "@workers/shared/terminal-clinical-job-reconciler";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
@@ -198,6 +199,7 @@ const proReportsWorker = {
       nowMs: event.scheduledTime,
     });
     await reconcileTerminalProReportPayments(db);
+    await reconcileTerminalClinicalJobs(env);
   },
 };
 
