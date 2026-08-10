@@ -134,8 +134,8 @@ importers:
         specifier: ^0.554.0
         version: 0.554.0(react@19.2.8)
       marked:
-        specifier: ^17.0.3
-        version: 17.0.3
+        specifier: ^18.0.9
+        version: 18.0.9
       nanoid:
         specifier: ^5.1.16
         version: 5.1.16
@@ -3573,8 +3573,8 @@ packages:
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
-  marked@17.0.3:
-    resolution: {integrity: sha512-jt1v2ObpyOKR8p4XaUJVk3YWRJ5n+i4+rjQopxvV32rSndTJXvIzuUdWWIy/1pFQMkQmvTXawzDNqOH/CUmx6A==}
+  marked@18.0.9:
+    resolution: {integrity: sha512-/Sa4qiiHZxf0/FQdBBowr9q4r10krCwMvpK48FUBdXdUXScDxiQGR9zCPrFgRVR5LU3iySOiIjy09ZQvADir1w==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -7379,7 +7379,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  marked@17.0.3: {}
+  marked@18.0.9: {}
 
   math-intrinsics@1.1.0: {}
 
