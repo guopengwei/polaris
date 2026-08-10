@@ -78,7 +78,6 @@ export async function reconcileTerminalClinicalJobs(
   for (const payment of payments) {
     const outcome = await reconcileOne({
       db,
-      env,
       pdfQueue,
       logger,
       jobId: payment.jobId,
@@ -93,7 +92,6 @@ export async function reconcileTerminalClinicalJobs(
 
 async function reconcileOne(input: {
   db: ReturnType<typeof getWorkerDb>;
-  env: Env;
   pdfQueue: Queue | undefined;
   logger: ReturnType<typeof createLogger>;
   jobId: string;
@@ -149,7 +147,6 @@ async function reconcileOne(input: {
     const [job] = await db
       .select({
         patientId: guidelineJobs.patientId,
-        type: guidelineJobs.type,
         status: guidelineJobs.status,
         result: guidelineJobs.result,
         resultId: guidelineJobs.resultId,
