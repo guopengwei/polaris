@@ -129,7 +129,8 @@ describe("proxy patients integration", () => {
       jobId: pathologyJobId,
       documentId: pathologyDocumentId,
       patientId,
-      extractedText: "Pathology findings for integration test.",
+      extractedText:
+        "Diagnosis: Lung adenocarcinoma\nSpecimen ID: LUNG-20260809 tissue biopsy from the lung upper lobe.\nPathology findings for integration test.",
       insightMetadata: JSON.stringify({
         clinicalVerification: {
           status: "clinician_verified",
@@ -174,7 +175,8 @@ describe("proxy patients integration", () => {
       jobId: genomicsJobId,
       documentId: genomicsDocumentId,
       patientId,
-      extractedText: "Genomics findings for integration test.",
+      extractedText:
+        "Tumor site: Lung adenocarcinoma\nSpecimen ID: LUNG-20260809 FFPE lung tissue.\nGenomics findings for integration test.",
       insightMetadata: JSON.stringify({
         clinicalVerification: {
           status: "clinician_verified",
