@@ -74,9 +74,9 @@ export function LegalModal({
                   <h3 className="font-semibold text-base text-foreground">
                     {section.heading}
                   </h3>
-                  {section.content.map((paragraph: string, index: number) => (
+                  {section.content.map((paragraph: string) => (
                     <p
-                      key={`${section.heading}-p${index}`}
+                      key={`${section.heading}-${paragraph}`}
                       className="text-muted-foreground"
                     >
                       {paragraph}

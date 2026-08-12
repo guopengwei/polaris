@@ -34,16 +34,15 @@ describe("biomarker numeric validation", () => {
     expect(result.data.referenceMax).toBe(2000);
   });
 
-  it.each([
-    "12mg",
-    "Infinity",
-    "NaN",
-  ])("rejects an invalid numeric value: %s", (value) => {
-    const result = createBiomarkerEntrySchema(en).safeParse(
-      numericEntry({ value }),
-    );
-    expect(result.success).toBe(false);
-  });
+  it.each(["12mg", "Infinity", "NaN"])(
+    "rejects an invalid numeric value: %s",
+    (value) => {
+      const result = createBiomarkerEntrySchema(en).safeParse(
+        numericEntry({ value }),
+      );
+      expect(result.success).toBe(false);
+    },
+  );
 
   it("requires a unit for numeric results", () => {
     const result = createBiomarkerEntrySchema(en).safeParse(

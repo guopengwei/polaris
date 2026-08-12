@@ -270,16 +270,19 @@ describe("patient caregiver-only Explore tools", () => {
         (await import("~/routes/dashboard/molecular-tumor-board")).loader,
       "/dashboard/molecular-tumor-board",
     ],
-  ])("blocks patient direct loader access to %s", async (_label, loadLoader, path) => {
-    const loader = await loadLoader();
+  ])(
+    "blocks patient direct loader access to %s",
+    async (_label, loadLoader, path) => {
+      const loader = await loadLoader();
 
-    await expect(
-      loader({
-        request: new Request(`https://polaris.test${path}`),
-        context: { cloudflare: { env: {} as Env } },
-      } as never),
-    ).rejects.toMatchObject({ status: 403 });
-  });
+      await expect(
+        loader({
+          request: new Request(`https://polaris.test${path}`),
+          context: { cloudflare: { env: {} as Env } },
+        } as never),
+      ).rejects.toMatchObject({ status: 403 });
+    },
+  );
 
   it("blocks patient direct actions before scheduling caregiver-only tools", async () => {
     const [

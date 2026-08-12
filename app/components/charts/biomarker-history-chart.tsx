@@ -59,12 +59,14 @@ export function BiomarkerHistoryChart({
         month: "short",
         day: "numeric",
         year: "numeric",
+        timeZone: "UTC",
       });
     } catch {
       return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         month: "short",
         day: "numeric",
         year: "numeric",
+        timeZone: "UTC",
       });
     }
   }, [localeTag]);
@@ -74,11 +76,13 @@ export function BiomarkerHistoryChart({
       return new Intl.DateTimeFormat(localeTag, {
         month: "short",
         day: "numeric",
+        timeZone: "UTC",
       });
     } catch {
       return new Intl.DateTimeFormat(getIntlLocaleTag(undefined), {
         month: "short",
         day: "numeric",
+        timeZone: "UTC",
       });
     }
   }, [localeTag]);
@@ -452,7 +456,7 @@ export function BiomarkerHistoryChart({
                 <button
                   key={point.id}
                   type="button"
-                  className="-translate-x-1/2 -translate-y-1/2 absolute size-6 rounded-full bg-transparent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-transparent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   style={{ left: point.x, top: point.y }}
                   aria-label={dotAriaLabel}
                   onMouseEnter={() => setActiveIndex(index)}
@@ -471,7 +475,7 @@ export function BiomarkerHistoryChart({
 
           {activePoint ? (
             <div
-              className="-translate-x-1/2 -translate-y-full pointer-events-none absolute z-app-overlay w-max max-w-[90vw] sm:max-w-[18rem]"
+              className="pointer-events-none absolute z-app-overlay w-max max-w-[90vw] -translate-x-1/2 -translate-y-full sm:max-w-[18rem]"
               style={{
                 left: clamp(activePoint.x, 48, width - 48),
                 top: clamp(activePoint.y, 0, height),

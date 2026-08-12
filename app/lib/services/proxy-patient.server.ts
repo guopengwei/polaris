@@ -9,8 +9,8 @@ import {
 } from "~/lib/validations/proxy";
 
 export {
-  MAX_PROXY_PATIENTS_PER_CAREGIVER,
   createProxyPatientSchema,
+  MAX_PROXY_PATIENTS_PER_CAREGIVER,
   updateProxyPatientProfileSchema,
 };
 

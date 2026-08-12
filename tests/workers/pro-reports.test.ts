@@ -52,15 +52,16 @@ describe("processHisExport", () => {
   });
 
   it("rejects queued HIS export jobs before reading patient data", async () => {
+    if (!context) throw new Error("Test context is not initialized");
     const patientA = await seedPatient(context, "Patient A");
     const patientB = await seedPatient(context, "Patient B");
     const guidelineJobId = await seedGuidelineJob(context, patientA);
 
     await expect(
       processHisExportJob(
-        context?.db as Awaited<ReturnType<typeof createTestContext>>["db"],
-        (context?.env as Env).R2,
-        context?.env as Env,
+        context.db,
+        context.env.R2,
+        context.env as Env,
         {
           id: randomUUID(),
           attempt: 1,

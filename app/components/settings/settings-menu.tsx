@@ -81,7 +81,7 @@ export function Menu() {
   const menuItems = useMenuItems();
   const settingsT = useTranslations().dashboard.settings.menu;
   return (
-    <div className="-mx-4 sm:-mx-6 lg:-mx-8 sticky top-[var(--app-header-height)] z-app-header mb-8 px-4 pt-2 sm:px-6 lg:px-8">
+    <div className="sticky top-[var(--app-header-height)] z-app-header -mx-4 mb-8 px-4 pt-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div className="rounded-2xl border border-border/60 bg-background px-2 py-2 shadow-sm">
         <nav
           className="flex gap-2 overflow-x-auto"

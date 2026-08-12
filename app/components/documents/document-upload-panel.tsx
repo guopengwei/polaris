@@ -1027,7 +1027,7 @@ export function DocumentUploadPanel({
             <ol className="grid gap-2">
               {recoveryPages.map((file, index) => (
                 <li
-                  key={`${file.name}-${index}`}
+                  key={`${file.name}-${file.size}-${file.lastModified}`}
                   className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-2"
                 >
                   <div className="min-w-0">

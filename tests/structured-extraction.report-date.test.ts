@@ -225,33 +225,36 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
-  it.each([
-    "Reference: 2024-12-01",
-    "Reference date: 2024-12-01",
-  ])("does not accept model document dates copied from bare reference fields in %s", (documentText) => {
-    const result = normaliseDocumentDate("2024-12-01", documentText);
+  it.each(["Reference: 2024-12-01", "Reference date: 2024-12-01"])(
+    "does not accept model document dates copied from bare reference fields in %s",
+    (documentText) => {
+      const result = normaliseDocumentDate("2024-12-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
   it.each([
     "History Date: 2024-12-01",
     "Clinical history date: 2024-12-01",
     "History CT 2024-12-01",
     ["Medical History:", "CT chest 2024-12-01"].join("\n"),
-  ])("does not accept model document dates copied from history fields in %s", (documentText) => {
-    const result = normaliseDocumentDate("2024-12-01", documentText);
+  ])(
+    "does not accept model document dates copied from history fields in %s",
+    (documentText) => {
+      const result = normaliseDocumentDate("2024-12-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
   it("does not treat physical exam prose as a document date label", () => {
     const result = normaliseDocumentDate(
@@ -289,46 +292,50 @@ describe("structured extraction - report date priority", () => {
     "Appointment: 2025-06-01",
     "Appointment Date: 2025-06-01",
     "Accession Date: 2025-06-01",
-  ])("rejects model document dates copied from unrelated fields in %s", (documentText) => {
-    const result = normaliseDocumentDate("2025-06-01", documentText);
+  ])(
+    "rejects model document dates copied from unrelated fields in %s",
+    (documentText) => {
+      const result = normaliseDocumentDate("2025-06-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
-  it.each(
-    SCHEDULING_CURRENT_LABEL_TEXTS,
-  )("rejects scheduling labels that end in current date labels in %s", (documentText) => {
-    const result = normaliseDocumentDate("2025-07-01", documentText);
+  it.each(SCHEDULING_CURRENT_LABEL_TEXTS)(
+    "rejects scheduling labels that end in current date labels in %s",
+    (documentText) => {
+      const result = normaliseDocumentDate("2025-07-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+      expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
+    },
+  );
 
-  it.each([
-    "Visit Date: 2025-07-01",
-    "Procedure Date: 2025-07-01",
-  ])("keeps plain encounter labels as current document dates in %s", (documentText) => {
-    const result = normaliseDocumentDate("2025-07-01", documentText);
+  it.each(["Visit Date: 2025-07-01", "Procedure Date: 2025-07-01"])(
+    "keeps plain encounter labels as current document dates in %s",
+    (documentText) => {
+      const result = normaliseDocumentDate("2025-07-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: "2025-07-01",
-      documentDateSource: "document_date",
-      documentDateConfidence: "high",
-      documentDateNote: null,
-    });
-    expectDocumentDateProvenance(
-      __private__.resolveDocumentDate(null, documentText),
-      "2025-07-01",
-    );
-  });
+      expect(result).toMatchObject({
+        documentDate: "2025-07-01",
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
+      });
+      expectDocumentDateProvenance(
+        __private__.resolveDocumentDate(null, documentText),
+        "2025-07-01",
+      );
+    },
+  );
 
   it.each([
     "Follow-up scheduled for 2025-06-01",
@@ -343,18 +350,21 @@ describe("structured extraction - report date priority", () => {
     "Scheduled Date: 2025-06-01",
     "Appointment: 2025-06-01",
     "Appointment Date: 2025-06-01",
-  ])("does not let a blank report date label steal an unrelated next-line date from %s", (nextLine) => {
-    const result = normaliseDocumentDate(
-      null,
-      ["Report Date:", nextLine].join("\n"),
-    );
+  ])(
+    "does not let a blank report date label steal an unrelated next-line date from %s",
+    (nextLine) => {
+      const result = normaliseDocumentDate(
+        null,
+        ["Report Date:", nextLine].join("\n"),
+      );
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
   it("keeps a valid bare next-line report date after a blank label", () => {
     expectDocumentDateProvenance(
@@ -413,31 +423,35 @@ describe("structured extraction - report date priority", () => {
     });
   });
 
-  it.each(
-    LOCALIZED_SPECIMEN_SAMPLE_DATE_TEXTS,
-  )("does not use localized specimen/sample labels as document dates for %s", (_label, documentText) => {
-    const result = normaliseDocumentDate("2025-06-01", documentText);
+  it.each(LOCALIZED_SPECIMEN_SAMPLE_DATE_TEXTS)(
+    "does not use localized specimen/sample labels as document dates for %s",
+    (_label, documentText) => {
+      const result = normaliseDocumentDate("2025-06-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-    expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+      expect(__private__.resolveDocumentDate(null, documentText)).toBeNull();
+    },
+  );
 
   it.each([
     ["report label", "2025-03-04", "Report Date: 03/04/2025"],
     ["generic date label", "2025-04-03", "Date: 04/03/2025"],
-  ])("rejects model-normalized document dates for ambiguous numeric body evidence in %s", (_label, modelDate, documentText) => {
-    const result = normaliseDocumentDate(modelDate, documentText);
+  ])(
+    "rejects model-normalized document dates for ambiguous numeric body evidence in %s",
+    (_label, modelDate, documentText) => {
+      const result = normaliseDocumentDate(modelDate, documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
   it("rejects model-normalized document dates for ambiguous numeric body labels", () => {
     const result = normaliseDocumentDate(
@@ -506,15 +520,18 @@ describe("structured extraction - report date priority", () => {
     ["Japanese birth month", "生年月: 1970年1月1日", "1970-01-01"],
     ["Korean birth date", "생년월일: 1970-01-01", "1970-01-01"],
     ["Korean birth month", "생년월: 1970-01-01", "1970-01-01"],
-  ])("does not infer document dates from %s labels", (_label, documentText, value) => {
-    const result = normaliseDocumentDate(value, documentText);
+  ])(
+    "does not infer document dates from %s labels",
+    (_label, documentText, value) => {
+      const result = normaliseDocumentDate(value, documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
   it.each([
     "既往检查:",
@@ -526,51 +543,53 @@ describe("structured extraction - report date priority", () => {
     "參考:",
     "参考影像:",
     "參考影像:",
-  ])("does not infer document dates under CJK prior/reference heading %s", (heading) => {
-    const result = normaliseDocumentDate(
-      "2024-12-01",
-      [heading, "CT chest 2024-12-01"].join("\n"),
-    );
+  ])(
+    "does not infer document dates under CJK prior/reference heading %s",
+    (heading) => {
+      const result = normaliseDocumentDate(
+        "2024-12-01",
+        [heading, "CT chest 2024-12-01"].join("\n"),
+      );
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
-  it.each([
-    "History:",
-    "Clinical History:",
-    "Medical History:",
-  ])("does not infer document dates under English history heading %s", (heading) => {
-    const result = normaliseDocumentDate(
-      "2024-12-01",
-      [heading, "CT chest 2024-12-01"].join("\n"),
-    );
+  it.each(["History:", "Clinical History:", "Medical History:"])(
+    "does not infer document dates under English history heading %s",
+    (heading) => {
+      const result = normaliseDocumentDate(
+        "2024-12-01",
+        [heading, "CT chest 2024-12-01"].join("\n"),
+      );
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+    },
+  );
 
-  it.each([
-    "history of CT on 2024-12-01",
-    "history of MRI from 2024-12-01",
-  ])("does not infer document dates from English history prose %s", (documentText) => {
-    const result = normaliseDocumentDate("2024-12-01", documentText);
+  it.each(["history of CT on 2024-12-01", "history of MRI from 2024-12-01"])(
+    "does not infer document dates from English history prose %s",
+    (documentText) => {
+      const result = normaliseDocumentDate("2024-12-01", documentText);
 
-    expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
-    });
-    expect(
-      __private__.resolveDocumentDate("2024-12-01", documentText),
-    ).toBeNull();
-  });
+      expect(result).toMatchObject({
+        documentDate: null,
+        documentDateSource: null,
+        documentDateConfidence: null,
+      });
+      expect(
+        __private__.resolveDocumentDate("2024-12-01", documentText),
+      ).toBeNull();
+    },
+  );
 
   it("uses current labels after an English history section", () => {
     const documentText = [

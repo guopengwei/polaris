@@ -102,42 +102,45 @@ function expectNoLegacyProviderReferences(content: string) {
 }
 
 describe("Cloudflare email configuration", () => {
-  it.each(
-    workerConfigFiles,
-  )("%s exposes the EMAIL send_email binding with the allowed sender", (path) => {
-    const config = readWranglerConfig(path);
+  it.each(workerConfigFiles)(
+    "%s exposes the EMAIL send_email binding with the allowed sender",
+    (path) => {
+      const config = readWranglerConfig(path);
 
-    expect(config.send_email).toContainEqual({
-      name: "EMAIL",
-      allowed_sender_addresses: [ALLOWED_SENDER_ADDRESS],
-    });
-  });
-
-  it.each(
-    senderConfiguredWorkerFiles,
-  )("%s aligns sender vars with the EMAIL binding restriction", (path) => {
-    const config = readWranglerConfig(path);
-
-    expect(config.vars?.EMAIL_SENDER_NAME).toBe(SENDER_NAME);
-    expect(config.vars?.EMAIL_SENDER_ADDRESS).toBe(ALLOWED_SENDER_ADDRESS);
-  });
-
-  it.each(
-    namedEnvironmentWorkerFiles,
-  )("%s repeats non-inheritable email config in named environments", (path) => {
-    const config = readWranglerConfig(path);
-
-    for (const environmentConfig of Object.values(config.env ?? {})) {
-      expect(environmentConfig.send_email).toContainEqual({
+      expect(config.send_email).toContainEqual({
         name: "EMAIL",
         allowed_sender_addresses: [ALLOWED_SENDER_ADDRESS],
       });
-      expect(environmentConfig.vars?.EMAIL_SENDER_NAME).toBe(SENDER_NAME);
-      expect(environmentConfig.vars?.EMAIL_SENDER_ADDRESS).toBe(
-        ALLOWED_SENDER_ADDRESS,
-      );
-    }
-  });
+    },
+  );
+
+  it.each(senderConfiguredWorkerFiles)(
+    "%s aligns sender vars with the EMAIL binding restriction",
+    (path) => {
+      const config = readWranglerConfig(path);
+
+      expect(config.vars?.EMAIL_SENDER_NAME).toBe(SENDER_NAME);
+      expect(config.vars?.EMAIL_SENDER_ADDRESS).toBe(ALLOWED_SENDER_ADDRESS);
+    },
+  );
+
+  it.each(namedEnvironmentWorkerFiles)(
+    "%s repeats non-inheritable email config in named environments",
+    (path) => {
+      const config = readWranglerConfig(path);
+
+      for (const environmentConfig of Object.values(config.env ?? {})) {
+        expect(environmentConfig.send_email).toContainEqual({
+          name: "EMAIL",
+          allowed_sender_addresses: [ALLOWED_SENDER_ADDRESS],
+        });
+        expect(environmentConfig.vars?.EMAIL_SENDER_NAME).toBe(SENDER_NAME);
+        expect(environmentConfig.vars?.EMAIL_SENDER_ADDRESS).toBe(
+          ALLOWED_SENDER_ADDRESS,
+        );
+      }
+    },
+  );
 
   it("removes legacy email-provider config and dependency references", () => {
     const manifest = JSON.parse(

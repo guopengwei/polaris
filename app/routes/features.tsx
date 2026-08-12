@@ -81,7 +81,7 @@ export default function FeaturesRoute() {
     <StaticPageLayout>
       {/* Hero Section */}
       <section className="relative overflow-hidden border-border/40 border-b bg-muted/20 py-20 sm:py-28">
-        <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
         <Container maxWidth="7xl">
           <div className="mx-auto max-w-3xl text-center">
             <ScrollReveal>
@@ -136,7 +136,7 @@ export default function FeaturesRoute() {
                   return (
                     <div
                       key={item.title}
-                      className="group hover:-translate-y-1 relative flex flex-col gap-4 rounded-3xl border border-border/60 bg-background p-8 shadow-sm transition duration-300 hover:border-primary/20 hover:shadow-xl"
+                      className="group relative flex flex-col gap-4 rounded-3xl border border-border/60 bg-background p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl"
                     >
                       <div className="flex size-12 items-center justify-center rounded-xl bg-muted transition-colors group-hover:bg-primary/10">
                         <ItemIcon className="size-6 text-muted-foreground transition-colors group-hover:text-primary" />
@@ -173,7 +173,7 @@ export default function FeaturesRoute() {
                 {features.security.description}
               </p>
               <div className="flex items-center gap-4">
-                <div className="-space-x-2 flex">
+                <div className="flex -space-x-2">
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
@@ -219,7 +219,7 @@ export default function FeaturesRoute() {
       <section className="bg-background py-20 sm:py-32">
         <Container maxWidth="7xl">
           <ScrollReveal className="relative overflow-hidden rounded-[2.5rem] border border-primary/20 bg-gradient-to-br from-primary via-primary/95 to-primary/80 px-8 py-20 text-center text-primary-foreground shadow-2xl sm:px-16 sm:py-28">
-            <div className="-z-10 absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.28),transparent_60%)]" />
+            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.28),transparent_60%)]" />
             <div className="mx-auto max-w-2xl">
               <h2 className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl">
                 {features.cta.title}

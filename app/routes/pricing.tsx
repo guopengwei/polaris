@@ -138,7 +138,7 @@ export default function PricingRoute() {
   return (
     <StaticPageLayout>
       <section className="relative overflow-hidden border-border/40 border-b bg-muted/20 py-20 sm:py-28">
-        <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
         <Container maxWidth="7xl">
           <div className="mx-auto max-w-3xl text-center">
             <ScrollReveal>

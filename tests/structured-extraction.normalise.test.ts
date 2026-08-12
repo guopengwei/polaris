@@ -196,105 +196,107 @@ describe("structured extraction normalization", () => {
     });
   });
 
-  it.each(
-    PLAIN_ENCOUNTER_ROW_DATE_CASES,
-  )("keeps plain encounter body dates as high-confidence row dates for $label", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Clinical encounter",
-            description: "Encounter date is explicit in the document body.",
-          },
-        ],
-      },
-      { value: "2025-07-05", source: "upload_date" },
-      testCase.documentText,
-    );
+  it.each(PLAIN_ENCOUNTER_ROW_DATE_CASES)(
+    "keeps plain encounter body dates as high-confidence row dates for $label",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Clinical encounter",
+              description: "Encounter date is explicit in the document body.",
+            },
+          ],
+        },
+        { value: "2025-07-05", source: "upload_date" },
+        testCase.documentText,
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: testCase.value,
-      observedAtSource: "entry_date",
-      observedAtConfidence: "high",
-      observedAtNote: null,
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: testCase.value,
-      eventDateSource: "entry_date",
-      eventDateConfidence: "high",
-      eventDateNote: null,
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: testCase.value,
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: testCase.value,
+        eventDateSource: "entry_date",
+        eventDateConfidence: "high",
+        eventDateNote: null,
+      });
+    },
+  );
 
-  it.each(
-    HISTORY_CURRENT_LABEL_ROW_DATE_CASES,
-  )("keeps body dates after history current labels as high-confidence row dates for $label", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        documentDate: null,
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Current report",
-            description:
-              "Current report date is explicit in the document body.",
-          },
-        ],
-      },
-      { value: "2025-07-05", source: "upload_date" },
-      testCase.documentText,
-    );
+  it.each(HISTORY_CURRENT_LABEL_ROW_DATE_CASES)(
+    "keeps body dates after history current labels as high-confidence row dates for $label",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          documentDate: null,
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Current report",
+              description:
+                "Current report date is explicit in the document body.",
+            },
+          ],
+        },
+        { value: "2025-07-05", source: "upload_date" },
+        testCase.documentText,
+      );
 
-    expect(result).toMatchObject({
-      documentDate: testCase.value,
-      documentDateSource: "document_date",
-      documentDateConfidence: "high",
-      documentDateNote: null,
-    });
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: testCase.value,
-      observedAtSource: "entry_date",
-      observedAtConfidence: "high",
-      observedAtNote: null,
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: testCase.value,
-      eventDateSource: "entry_date",
-      eventDateConfidence: "high",
-      eventDateNote: null,
-    });
-    expect(
-      __private__.resolveDocumentDate(null, testCase.documentText),
-    ).toEqual({
-      value: testCase.value,
-      source: "document_date",
-      confidence: "high",
-      note: null,
-    });
-  });
+      expect(result).toMatchObject({
+        documentDate: testCase.value,
+        documentDateSource: "document_date",
+        documentDateConfidence: "high",
+        documentDateNote: null,
+      });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: testCase.value,
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: testCase.value,
+        eventDateSource: "entry_date",
+        eventDateConfidence: "high",
+        eventDateNote: null,
+      });
+      expect(
+        __private__.resolveDocumentDate(null, testCase.documentText),
+      ).toEqual({
+        value: testCase.value,
+        source: "document_date",
+        confidence: "high",
+        note: null,
+      });
+    },
+  );
 
   it("keeps rows with upload fallback dates as low-confidence upload dates", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -498,165 +500,171 @@ describe("structured extraction normalization", () => {
     });
   });
 
-  it.each(
-    ADMINISTRATIVE_ROW_DATE_CASES,
-  )("uses upload fallback instead of $label body evidence for row dates", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Administrative date row",
-            description: "Model copied an administrative date label.",
-          },
-        ],
-      },
-      { value: "2025-06-08", source: "upload_date" },
-      testCase.documentText,
-      "CBC Report.pdf",
-    );
+  it.each(ADMINISTRATIVE_ROW_DATE_CASES)(
+    "uses upload fallback instead of $label body evidence for row dates",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Administrative date row",
+              description: "Model copied an administrative date label.",
+            },
+          ],
+        },
+        { value: "2025-06-08", source: "upload_date" },
+        testCase.documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-06-08",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-06-08",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-06-08",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-06-08",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
-  it.each(
-    LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES,
-  )("uses upload fallback instead of $label body evidence for row dates", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Localized administrative date row",
-            description: "Model copied a localized specimen/sample date label.",
-          },
-        ],
-      },
-      { value: "2025-06-08", source: "upload_date" },
-      testCase.documentText,
-      "CBC Report.pdf",
-    );
+  it.each(LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES)(
+    "uses upload fallback instead of $label body evidence for row dates",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Localized administrative date row",
+              description:
+                "Model copied a localized specimen/sample date label.",
+            },
+          ],
+        },
+        { value: "2025-06-08", source: "upload_date" },
+        testCase.documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-06-08",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-06-08",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-06-08",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-06-08",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
-  it.each(
-    ADMINISTRATIVE_ROW_DATE_CASES,
-  )("drops row dates supported only by $label body evidence without fallback", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Administrative date row",
-            description: "Model copied an administrative date label.",
-          },
-        ],
-      },
-      undefined,
-      testCase.documentText,
-      "CBC Report.pdf",
-    );
+  it.each(ADMINISTRATIVE_ROW_DATE_CASES)(
+    "drops row dates supported only by $label body evidence without fallback",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Administrative date row",
+              description: "Model copied an administrative date label.",
+            },
+          ],
+        },
+        undefined,
+        testCase.documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-    expect(result.dateReview).toEqual({
-      omittedLabResultsMissingDate: 1,
-      omittedTimelineEventsMissingDate: 1,
-    });
-  });
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+      expect(result.dateReview).toEqual({
+        omittedLabResultsMissingDate: 1,
+        omittedTimelineEventsMissingDate: 1,
+      });
+    },
+  );
 
-  it.each(
-    LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES,
-  )("drops row dates supported only by $label body evidence without fallback", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Localized administrative date row",
-            description: "Model copied a localized specimen/sample date label.",
-          },
-        ],
-      },
-      undefined,
-      testCase.documentText,
-      "CBC Report.pdf",
-    );
+  it.each(LOCALIZED_SPECIMEN_SAMPLE_ROW_DATE_CASES)(
+    "drops row dates supported only by $label body evidence without fallback",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Localized administrative date row",
+              description:
+                "Model copied a localized specimen/sample date label.",
+            },
+          ],
+        },
+        undefined,
+        testCase.documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-    expect(result.dateReview).toEqual({
-      omittedLabResultsMissingDate: 1,
-      omittedTimelineEventsMissingDate: 1,
-    });
-  });
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+      expect(result.dateReview).toEqual({
+        omittedLabResultsMissingDate: 1,
+        omittedTimelineEventsMissingDate: 1,
+      });
+    },
+  );
 
   it("keeps report date row evidence when comparison starts a later section", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -1022,45 +1030,48 @@ describe("structured extraction normalization", () => {
     "Reference Values",
     "Reference Value",
     "Ref Range",
-  ])("keeps unlabeled current lab row dates before lab %s wording", (referenceLabel) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2025-04-07",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2025-04-07",
-            title: "CBC reported",
-            description: "CBC row reported with lab reference wording.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      `2025-04-07 ${referenceLabel} 12.0-16.0 g/dL.`,
-    );
+  ])(
+    "keeps unlabeled current lab row dates before lab %s wording",
+    (referenceLabel) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2025-04-07",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2025-04-07",
+              title: "CBC reported",
+              description: "CBC row reported with lab reference wording.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        `2025-04-07 ${referenceLabel} 12.0-16.0 g/dL.`,
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-07",
-      observedAtSource: "entry_date",
-      observedAtConfidence: "high",
-      observedAtNote: null,
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-07",
-      eventDateSource: "entry_date",
-      eventDateConfidence: "high",
-      eventDateNote: null,
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-07",
+        observedAtSource: "entry_date",
+        observedAtConfidence: "high",
+        observedAtNote: null,
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-07",
+        eventDateSource: "entry_date",
+        eventDateConfidence: "high",
+        eventDateNote: null,
+      });
+    },
+  );
 
   it("keeps unlabeled current row dates before later comparison sections", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -1392,46 +1403,49 @@ describe("structured extraction normalization", () => {
       documentText: ["Clinical History:", "CT chest 2024-12-01"].join("\n"),
       value: "2024-12-01",
     },
-  ])("uses fallback instead of $label-only body evidence for row dates", (testCase) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "CBC report",
-            description: "CBC report with unrelated date evidence.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      testCase.documentText,
-      "CBC Report.pdf",
-    );
+  ])(
+    "uses fallback instead of $label-only body evidence for row dates",
+    (testCase) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "CBC report",
+              description: "CBC report with unrelated date evidence.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        testCase.documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-20",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-20",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-20",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-20",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
   it.each([
     {
@@ -1659,92 +1673,98 @@ describe("structured extraction normalization", () => {
     "既往檢查日期: 2024年12月1日",
     "参考日期: 2024年12月1日",
     "參考日期: 2024年12月1日",
-  ])("falls back to upload date for Chinese prior/reference row dates in %s", (documentText) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a prior date.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      documentText,
-      "CBC Report.pdf",
-    );
+  ])(
+    "falls back to upload date for Chinese prior/reference row dates in %s",
+    (documentText) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a prior date.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-20",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-20",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-20",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-20",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
   it.each([
     "Referenced report date: 2024-12-01",
     "Reference: CT chest 2024-12-01",
     "Reference: 2024-12-01",
     "Reference date: 2024-12-01",
-  ])("falls back to upload date for referenced row dates in %s", (documentText) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a prior date.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      documentText,
-      "CBC Report.pdf",
-    );
+  ])(
+    "falls back to upload date for referenced row dates in %s",
+    (documentText) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a prior date.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        documentText,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-20",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-20",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-20",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-20",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
   it.each([
     "Referenced report date: 2024-12-01",
@@ -1955,243 +1975,247 @@ describe("structured extraction normalization", () => {
     expect(result.timelineEvents).toEqual([]);
   });
 
-  it.each([
-    "Comparison",
-    "Reference",
-  ])("falls back to upload date for row dates under a multiline %s section", (heading) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a prior section date.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      [`${heading}:`, "CT chest 2024-12-01"].join("\n"),
-      "CBC Report.pdf",
-    );
+  it.each(["Comparison", "Reference"])(
+    "falls back to upload date for row dates under a multiline %s section",
+    (heading) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a prior section date.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        [`${heading}:`, "CT chest 2024-12-01"].join("\n"),
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-20",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-20",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-20",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-20",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
-  it.each([
-    "Comparison",
-    "Reference",
-  ])("drops row dates under a multiline %s section without fallback", (heading) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a prior section date.",
-          },
-        ],
-      },
-      undefined,
-      [`${heading}:`, "CT chest 2024-12-01"].join("\n"),
-      "CBC Report.pdf",
-    );
+  it.each(["Comparison", "Reference"])(
+    "drops row dates under a multiline %s section without fallback",
+    (heading) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a prior section date.",
+            },
+          ],
+        },
+        undefined,
+        [`${heading}:`, "CT chest 2024-12-01"].join("\n"),
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-  });
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+    },
+  );
 
-  it.each([
-    "comparison",
-    "historical",
-    "prior",
-  ])("falls back to upload date for suffix %s row dates", (contextWord) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a comparison date.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      `2024-12-01 ${contextWord}. Hemoglobin 9.8 g/dL.`,
-      "CBC Report.pdf",
-    );
+  it.each(["comparison", "historical", "prior"])(
+    "falls back to upload date for suffix %s row dates",
+    (contextWord) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a comparison date.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        `2024-12-01 ${contextWord}. Hemoglobin 9.8 g/dL.`,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-20",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-20",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-20",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-20",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
-  it.each([
-    "comparison",
-    "historical",
-    "prior",
-  ])("drops suffix %s row dates without fallback", (contextWord) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a comparison date.",
-          },
-        ],
-      },
-      undefined,
-      `2024-12-01 ${contextWord}. Hemoglobin 9.8 g/dL.`,
-      "CBC Report.pdf",
-    );
+  it.each(["comparison", "historical", "prior"])(
+    "drops suffix %s row dates without fallback",
+    (contextWord) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a comparison date.",
+            },
+          ],
+        },
+        undefined,
+        `2024-12-01 ${contextWord}. Hemoglobin 9.8 g/dL.`,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-  });
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+    },
+  );
 
   it.each([
     "2024-12-01 (prior CT)",
     "2024-12-01 (comparison)",
     "2024-12-01 [reference]",
-  ])("falls back for bracketed prior/reference suffix row dates in %s", (documentText) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a comparison date.",
-          },
-        ],
-      },
-      { value: "2025-04-20", source: "upload_date" },
-      `${documentText}. Hemoglobin 9.8 g/dL.`,
-      "CBC Report.pdf",
-    );
+  ])(
+    "falls back for bracketed prior/reference suffix row dates in %s",
+    (documentText) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a comparison date.",
+            },
+          ],
+        },
+        { value: "2025-04-20", source: "upload_date" },
+        `${documentText}. Hemoglobin 9.8 g/dL.`,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-04-20",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-04-20",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-04-20",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-04-20",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
   it.each([
     "2024-12-01 (prior CT)",
     "2024-12-01 (comparison)",
     "2024-12-01 [reference]",
-  ])("drops bracketed prior/reference suffix row dates without fallback in %s", (documentText) => {
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: "2024-12-01",
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: "2024-12-01",
-            title: "Referenced prior CT",
-            description: "Report references a comparison date.",
-          },
-        ],
-      },
-      undefined,
-      `${documentText}. Hemoglobin 9.8 g/dL.`,
-      "CBC Report.pdf",
-    );
+  ])(
+    "drops bracketed prior/reference suffix row dates without fallback in %s",
+    (documentText) => {
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: "2024-12-01",
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: "2024-12-01",
+              title: "Referenced prior CT",
+              description: "Report references a comparison date.",
+            },
+          ],
+        },
+        undefined,
+        `${documentText}. Hemoglobin 9.8 g/dL.`,
+        "CBC Report.pdf",
+      );
 
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-  });
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+    },
+  );
 
   it("keeps current row dates followed by benign parenthetical text", () => {
     const result = __private__.normaliseStructuredPayload(
@@ -2369,261 +2393,271 @@ describe("structured extraction normalization", () => {
     expect(fallback).toBeNull();
   });
 
-  it.each(
-    SCHEDULING_TITLE_DATE_CASES,
-  )("uses upload fallback for scheduling title dates in %s", (title) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: title,
-      uploadDate: "2025-07-05",
-    });
+  it.each(SCHEDULING_TITLE_DATE_CASES)(
+    "uses upload fallback for scheduling title dates in %s",
+    (title) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: title,
+        uploadDate: "2025-07-05",
+      });
 
-    expect(fallback).toEqual({
-      value: "2025-07-05",
-      source: "upload_date",
-    });
-  });
+      expect(fallback).toEqual({
+        value: "2025-07-05",
+        source: "upload_date",
+      });
+    },
+  );
 
-  it.each(
-    SCHEDULING_TITLE_DATE_CASES,
-  )("does not fallback for scheduling title dates without upload fallback in %s", (title) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: title,
-    });
+  it.each(SCHEDULING_TITLE_DATE_CASES)(
+    "does not fallback for scheduling title dates without upload fallback in %s",
+    (title) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: title,
+      });
 
-    expect(fallback).toBeNull();
-  });
+      expect(fallback).toBeNull();
+    },
+  );
 
-  it.each(
-    DEMOGRAPHIC_TITLE_DATE_CASES,
-  )("uses upload fallback for demographic title dates in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-      uploadDate: "2025-07-05",
-    });
+  it.each(DEMOGRAPHIC_TITLE_DATE_CASES)(
+    "uses upload fallback for demographic title dates in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+        uploadDate: "2025-07-05",
+      });
 
-    expect(fallback).toEqual({
-      value: "2025-07-05",
-      source: "upload_date",
-    });
-  });
+      expect(fallback).toEqual({
+        value: "2025-07-05",
+        source: "upload_date",
+      });
+    },
+  );
 
-  it.each(
-    DEMOGRAPHIC_TITLE_DATE_CASES,
-  )("does not fallback for demographic title dates without upload fallback in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-    });
+  it.each(DEMOGRAPHIC_TITLE_DATE_CASES)(
+    "does not fallback for demographic title dates without upload fallback in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+      });
 
-    expect(fallback).toBeNull();
-  });
+      expect(fallback).toBeNull();
+    },
+  );
 
-  it.each(
-    SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES,
-  )("uses upload fallback for scheduling title dates without Date in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-      uploadDate: "2025-07-05",
-    });
+  it.each(SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES)(
+    "uses upload fallback for scheduling title dates without Date in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+        uploadDate: "2025-07-05",
+      });
 
-    expect(fallback).toEqual({
-      value: "2025-07-05",
-      source: "upload_date",
-    });
-  });
+      expect(fallback).toEqual({
+        value: "2025-07-05",
+        source: "upload_date",
+      });
+    },
+  );
 
-  it.each(
-    SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES,
-  )("does not fallback for scheduling title dates without Date or upload fallback in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-    });
+  it.each(SCHEDULING_TITLE_WITHOUT_DATE_LABEL_CASES)(
+    "does not fallback for scheduling title dates without Date or upload fallback in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+      });
 
-    expect(fallback).toBeNull();
-  });
+      expect(fallback).toBeNull();
+    },
+  );
 
-  it.each(
-    BLOCKED_TITLE_DATE_FALLBACK_CASES,
-  )("uses upload fallback for rows that copied blocked title dates in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-      uploadDate: "2025-07-05",
-    });
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Blocked title row",
-            description: "Model copied a non-clinical title date.",
-          },
-        ],
-      },
-      fallback,
-      "Hemoglobin 9.8 g/dL.",
-      testCase.title,
-    );
+  it.each(BLOCKED_TITLE_DATE_FALLBACK_CASES)(
+    "uses upload fallback for rows that copied blocked title dates in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+        uploadDate: "2025-07-05",
+      });
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Blocked title row",
+              description: "Model copied a non-clinical title date.",
+            },
+          ],
+        },
+        fallback,
+        "Hemoglobin 9.8 g/dL.",
+        testCase.title,
+      );
 
-    expect(fallback).toEqual({
-      value: "2025-07-05",
-      source: "upload_date",
-    });
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-07-05",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-07-05",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(fallback).toEqual({
+        value: "2025-07-05",
+        source: "upload_date",
+      });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-07-05",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-07-05",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
-  it.each(
-    BLOCKED_TITLE_DATE_FALLBACK_CASES,
-  )("omits rows that copied blocked title dates without upload fallback in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-    });
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Blocked title row",
-            description: "Model copied a non-clinical title date.",
-          },
-        ],
-      },
-      fallback,
-      "Hemoglobin 9.8 g/dL.",
-      testCase.title,
-    );
+  it.each(BLOCKED_TITLE_DATE_FALLBACK_CASES)(
+    "omits rows that copied blocked title dates without upload fallback in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+      });
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Blocked title row",
+              description: "Model copied a non-clinical title date.",
+            },
+          ],
+        },
+        fallback,
+        "Hemoglobin 9.8 g/dL.",
+        testCase.title,
+      );
 
-    expect(fallback).toBeNull();
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-    expect(result.dateReview).toEqual({
-      omittedLabResultsMissingDate: 1,
-      omittedTimelineEventsMissingDate: 1,
-    });
-  });
+      expect(fallback).toBeNull();
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+      expect(result.dateReview).toEqual({
+        omittedLabResultsMissingDate: 1,
+        omittedTimelineEventsMissingDate: 1,
+      });
+    },
+  );
 
-  it.each(
-    ADMINISTRATIVE_ROW_DATE_CASES,
-  )("uses upload fallback for administrative title dates in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-      uploadDate: "2025-06-08",
-    });
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Administrative title row",
-            description: "Model copied an administrative title date.",
-          },
-        ],
-      },
-      fallback,
-      "Hemoglobin 9.8 g/dL.",
-      testCase.title,
-    );
+  it.each(ADMINISTRATIVE_ROW_DATE_CASES)(
+    "uses upload fallback for administrative title dates in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+        uploadDate: "2025-06-08",
+      });
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Administrative title row",
+              description: "Model copied an administrative title date.",
+            },
+          ],
+        },
+        fallback,
+        "Hemoglobin 9.8 g/dL.",
+        testCase.title,
+      );
 
-    expect(fallback).toEqual({
-      value: "2025-06-08",
-      source: "upload_date",
-    });
-    expect(result.labResults[0]).toMatchObject({
-      observedAt: "2025-06-08",
-      observedAtSource: "upload_date",
-      observedAtConfidence: "low",
-      observedAtNote: expect.stringContaining("upload date"),
-    });
-    expect(result.timelineEvents[0]).toMatchObject({
-      eventDate: "2025-06-08",
-      eventDateSource: "upload_date",
-      eventDateConfidence: "low",
-      eventDateNote: expect.stringContaining("upload date"),
-    });
-  });
+      expect(fallback).toEqual({
+        value: "2025-06-08",
+        source: "upload_date",
+      });
+      expect(result.labResults[0]).toMatchObject({
+        observedAt: "2025-06-08",
+        observedAtSource: "upload_date",
+        observedAtConfidence: "low",
+        observedAtNote: expect.stringContaining("upload date"),
+      });
+      expect(result.timelineEvents[0]).toMatchObject({
+        eventDate: "2025-06-08",
+        eventDateSource: "upload_date",
+        eventDateConfidence: "low",
+        eventDateNote: expect.stringContaining("upload date"),
+      });
+    },
+  );
 
-  it.each(
-    ADMINISTRATIVE_ROW_DATE_CASES,
-  )("does not fallback for administrative title dates without upload fallback in $title", (testCase) => {
-    const fallback = resolveStructuredDateFallback({
-      documentTitle: testCase.title,
-    });
-    const result = __private__.normaliseStructuredPayload(
-      {
-        labResults: [
-          {
-            name: "Hemoglobin",
-            value: 9.8,
-            unit: "g/dL",
-            referenceMin: 12,
-            referenceMax: 16,
-            date: testCase.value,
-          },
-        ],
-        timelineEvents: [
-          {
-            eventType: "test",
-            eventDate: testCase.value,
-            title: "Administrative title row",
-            description: "Model copied an administrative title date.",
-          },
-        ],
-      },
-      fallback,
-      "Hemoglobin 9.8 g/dL.",
-      testCase.title,
-    );
+  it.each(ADMINISTRATIVE_ROW_DATE_CASES)(
+    "does not fallback for administrative title dates without upload fallback in $title",
+    (testCase) => {
+      const fallback = resolveStructuredDateFallback({
+        documentTitle: testCase.title,
+      });
+      const result = __private__.normaliseStructuredPayload(
+        {
+          labResults: [
+            {
+              name: "Hemoglobin",
+              value: 9.8,
+              unit: "g/dL",
+              referenceMin: 12,
+              referenceMax: 16,
+              date: testCase.value,
+            },
+          ],
+          timelineEvents: [
+            {
+              eventType: "test",
+              eventDate: testCase.value,
+              title: "Administrative title row",
+              description: "Model copied an administrative title date.",
+            },
+          ],
+        },
+        fallback,
+        "Hemoglobin 9.8 g/dL.",
+        testCase.title,
+      );
 
-    expect(fallback).toBeNull();
-    expect(result.labResults).toEqual([]);
-    expect(result.timelineEvents).toEqual([]);
-    expect(result.dateReview).toEqual({
-      omittedLabResultsMissingDate: 1,
-      omittedTimelineEventsMissingDate: 1,
-    });
-  });
+      expect(fallback).toBeNull();
+      expect(result.labResults).toEqual([]);
+      expect(result.timelineEvents).toEqual([]);
+      expect(result.dateReview).toEqual({
+        omittedLabResultsMissingDate: 1,
+        omittedTimelineEventsMissingDate: 1,
+      });
+    },
+  );
 
   it.each([
     "Prior CT 2024-12-01.pdf",

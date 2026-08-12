@@ -678,6 +678,6 @@ async function findReusableAnalysisJob(input: {
   };
 }
 
-export type { GuidelineWorkerAnalysis, GuidelineRecommendationResponse };
+export type { GuidelineRecommendationResponse, GuidelineWorkerAnalysis };
 
 export { PaymentRequiredError };

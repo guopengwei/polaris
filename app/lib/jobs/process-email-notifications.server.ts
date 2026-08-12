@@ -135,12 +135,12 @@ function renderTaskReminderTemplates(
    templateId === "todo_created" && data.createdByName
      ? detailRow(copy.common.labels.createdBy, data.createdByName)
      : ""
- }
+}
  </div>
  <p>${strings.closing}</p>
  <p><a href="${data.todosUrl ?? "#"}" style="background: ${accent}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">${
    copy.common.cta
- }</a></p>
+}</a></p>
  <p>${copy.common.signature.replace(/\n/g, "<br>")}</p>
  </div>
  `;

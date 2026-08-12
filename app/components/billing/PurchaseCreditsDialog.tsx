@@ -216,7 +216,7 @@ export function PurchaseCreditsDialog({
                     )}
                   >
                     {pkg.popular && (
-                      <span className="-top-2 -translate-x-1/2 absolute left-1/2 rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground text-xs">
+                      <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground text-xs">
                         {t.popularBadge}
                       </span>
                     )}

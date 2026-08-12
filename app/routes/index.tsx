@@ -279,7 +279,7 @@ type HeroSectionProps = {
 function HeroSection({ hero }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
-      <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-30 dark:opacity-20" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-30 dark:opacity-20" />
       <Container maxWidth="7xl">
         <div className="mx-auto max-w-4xl rounded-3xl border border-border/60 bg-background p-6 text-center shadow-sm sm:p-10 lg:p-12">
           <FadeIn delay={0.1}>
@@ -504,7 +504,7 @@ function HowItWorksSection({ howItWorks, language }: HowItWorksSectionProps) {
                   </p>
                 </div>
                 {index < HOW_IT_WORKS_STEPS.length - 1 && (
-                  <div className="-right-4 absolute top-8 hidden h-0.5 w-8 bg-primary/20 lg:block" />
+                  <div className="absolute top-8 -right-4 hidden h-0.5 w-8 bg-primary/20 lg:block" />
                 )}
               </div>
             );

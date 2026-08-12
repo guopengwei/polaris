@@ -50,9 +50,9 @@ export function PrintReportHeader({
         </div>
 
         <dl className="grid max-w-[24rem] grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-          {rows.map((row, index) => (
+          {rows.map((row) => (
             <div
-              key={`${row.label}-${index}`}
+              key={row.label}
               className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
             >
               <dt className="truncate font-medium text-[11px] text-slate-500 uppercase tracking-wide">

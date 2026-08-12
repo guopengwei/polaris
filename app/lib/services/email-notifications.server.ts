@@ -269,7 +269,7 @@ function renderTaskReminderTemplate(
    templateId === "todo_created" && data.createdByName
      ? detailRow(copy.common.labels.createdBy, data.createdByName)
      : ""
- }
+}
  </div>
  <p>${escapeHtml(strings.closing)}</p>
  <p><a href="${escapeHtml(sanitizeEmailTemplateUrl(data.todosUrl))}" style="background: ${accent}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">${escapeHtml(

@@ -56,7 +56,7 @@ export function DashboardTopBar({
             </div>
 
             {/* Mobile Title */}
-            <div className="-translate-x-1/2 absolute left-1/2 max-w-[42%] truncate font-semibold text-sm md:hidden">
+            <div className="absolute left-1/2 max-w-[42%] -translate-x-1/2 truncate font-semibold text-sm md:hidden">
               <Breadcrumbs mobileOnly />
             </div>
 

@@ -70,9 +70,9 @@ export default function PrivacyRoute() {
                 <ScrollReveal key={section.heading} delay={0.1 * (index + 1)}>
                   <div className="space-y-4">
                     <h2 className="font-semibold text-xl">{section.heading}</h2>
-                    {section.content.map((paragraph, pIndex) => (
+                    {section.content.map((paragraph) => (
                       <p
-                        key={`${section.heading}-${pIndex}`}
+                        key={`${section.heading}-${paragraph}`}
                         className="text-muted-foreground leading-relaxed"
                       >
                         {paragraph}

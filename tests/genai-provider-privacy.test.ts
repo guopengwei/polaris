@@ -2,20 +2,19 @@ import { resolveGenaiConfig } from "@workers/lib/genai/config";
 import { describe, expect, it } from "vitest";
 
 describe("generative AI provider privacy", () => {
-  it.each([
-    undefined,
-    "auto",
-    "unexpected",
-  ])("fails closed to Google for legacy mode %s", (mode) => {
-    const config = resolveGenaiConfig({
-      GENAI_PROVIDER_MODE: mode,
-      GEMINI_API_KEY: "google-key",
-      OPENAI_API_KEY: "fallback-key",
-      OPENAI_BASE_URL: "https://openrouter.ai/api/v1",
-    } as unknown as Env);
+  it.each([undefined, "auto", "unexpected"])(
+    "fails closed to Google for legacy mode %s",
+    (mode) => {
+      const config = resolveGenaiConfig({
+        GENAI_PROVIDER_MODE: mode,
+        GEMINI_API_KEY: "google-key",
+        OPENAI_API_KEY: "fallback-key",
+        OPENAI_BASE_URL: "https://openrouter.ai/api/v1",
+      } as unknown as Env);
 
-    expect(config.mode).toBe("google");
-  });
+      expect(config.mode).toBe("google");
+    },
+  );
 
   it("requires an explicit provider selection before using an OpenAI-compatible endpoint", () => {
     const config = resolveGenaiConfig({

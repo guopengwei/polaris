@@ -417,7 +417,13 @@ export async function parseManagedPatientPublicUploadFormData(
     reader.releaseLock();
   }
 
-  const replay = new Response(new Blob(chunks), {
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const replay = new Response(body, {
     headers: { "content-type": contentType },
   });
   try {

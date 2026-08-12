@@ -106,7 +106,7 @@ export function WorkspaceMobileNav({
                 {typeof unreadCount === "number" && unreadCount > 0 && (
                   <Badge
                     variant="default"
-                    className="-right-1 -top-1 absolute flex size-4 items-center justify-center p-0 text-[8px]"
+                    className="absolute -top-1 -right-1 flex size-4 items-center justify-center p-0 text-[8px]"
                   >
                     {unreadCount}
                   </Badge>

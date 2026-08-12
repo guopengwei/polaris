@@ -83,7 +83,7 @@ function MessageBubbleComponent({
           {!isOptimistic && (
             <div
               className={cn(
-                "-translate-y-1/2 absolute top-1/2 opacity-100 transition-opacity md:opacity-0 md:group-hover/bubble:opacity-100",
+                "absolute top-1/2 -translate-y-1/2 opacity-100 transition-opacity md:opacity-0 md:group-hover/bubble:opacity-100",
                 isOwn ? "-left-12" : "-right-12",
               )}
             >

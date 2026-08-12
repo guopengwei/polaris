@@ -114,7 +114,7 @@ export function TodoFilters({
               <FilterIcon className="size-3.5" />
               {commonActions.filter}
               {activeFilterCount > 0 && (
-                <span className="-top-1 -right-1 absolute flex size-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+                <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
                   {activeFilterCount}
                 </span>
               )}

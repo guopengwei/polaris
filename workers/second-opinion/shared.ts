@@ -64,17 +64,11 @@ export const SECOND_OPINION_QUESTIONS = [
   "Which uncertainties and discussion points should the treating team review before any care decision?",
 ];
 
-export { SECOND_OPINION_BASELINE_GUIDELINE_ID };
 export {
   createSecondOpinionJobImpl,
   loadJob,
   loadSecondOpinionByContextOnly,
 } from "./jobs";
-export {
-  MAX_JOB_LATENCY_MS,
-  RETRY_SCHEDULE_SECONDS,
-  SECOND_OPINION_MAX_ATTEMPTS,
-};
 export {
   normaliseSecondOpinionLanguage,
   serializeSecondOpinion,
@@ -92,6 +86,12 @@ export type {
   RedFlag,
   SecondOpinionPayload,
   Urgency,
+};
+export {
+  MAX_JOB_LATENCY_MS,
+  RETRY_SCHEDULE_SECONDS,
+  SECOND_OPINION_BASELINE_GUIDELINE_ID,
+  SECOND_OPINION_MAX_ATTEMPTS,
 };
 
 export function createSecondOpinionClient(

@@ -125,31 +125,34 @@ describe("managed-patient child-loader authorization", () => {
     expect(mocks.findDocument).not.toHaveBeenCalled();
   });
 
-  it.each(
-    MANAGED_PATIENT_LOADER_CONTRACTS,
-  )("authorizes %s before its first patient-data operation", (fileName, firstPatientDataOperation) => {
-    const source = readFileSync(
-      `app/routes/dashboard/managed-patients.$proxyPatientId/${fileName}`,
-      "utf8",
-    );
-    const loaderStart = source.indexOf("export async function loader");
-    const actionStart = source.indexOf(
-      "export async function action",
-      loaderStart,
-    );
-    const loaderSource = source.slice(
-      loaderStart,
-      actionStart === -1 ? undefined : actionStart,
-    );
-    const roleCheckIndex = loaderSource.indexOf("isCaregiverRole(");
-    const authorizationIndex = loaderSource.indexOf("resolveProxyContext(");
-    const dataOperationIndex = loaderSource.indexOf(firstPatientDataOperation);
+  it.each(MANAGED_PATIENT_LOADER_CONTRACTS)(
+    "authorizes %s before its first patient-data operation",
+    (fileName, firstPatientDataOperation) => {
+      const source = readFileSync(
+        `app/routes/dashboard/managed-patients.$proxyPatientId/${fileName}`,
+        "utf8",
+      );
+      const loaderStart = source.indexOf("export async function loader");
+      const actionStart = source.indexOf(
+        "export async function action",
+        loaderStart,
+      );
+      const loaderSource = source.slice(
+        loaderStart,
+        actionStart === -1 ? undefined : actionStart,
+      );
+      const roleCheckIndex = loaderSource.indexOf("isCaregiverRole(");
+      const authorizationIndex = loaderSource.indexOf("resolveProxyContext(");
+      const dataOperationIndex = loaderSource.indexOf(
+        firstPatientDataOperation,
+      );
 
-    expect(loaderStart).toBeGreaterThanOrEqual(0);
-    expect(roleCheckIndex).toBeGreaterThanOrEqual(0);
-    expect(authorizationIndex).toBeGreaterThanOrEqual(0);
-    expect(dataOperationIndex).toBeGreaterThanOrEqual(0);
-    expect(roleCheckIndex).toBeLessThan(authorizationIndex);
-    expect(authorizationIndex).toBeLessThan(dataOperationIndex);
-  });
+      expect(loaderStart).toBeGreaterThanOrEqual(0);
+      expect(roleCheckIndex).toBeGreaterThanOrEqual(0);
+      expect(authorizationIndex).toBeGreaterThanOrEqual(0);
+      expect(dataOperationIndex).toBeGreaterThanOrEqual(0);
+      expect(roleCheckIndex).toBeLessThan(authorizationIndex);
+      expect(authorizationIndex).toBeLessThan(dataOperationIndex);
+    },
+  );
 });

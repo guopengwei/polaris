@@ -50,7 +50,7 @@ export function ConversationItem({
           </AvatarFallback>
         </Avatar>
         {unreadCount > 0 && (
-          <span className="-right-1 -top-1 absolute flex size-3">
+          <span className="absolute -top-1 -right-1 flex size-3">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
             <span className="relative inline-flex size-3 rounded-full bg-primary" />
           </span>

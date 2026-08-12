@@ -120,51 +120,48 @@ describe("document upload saga atomicity", () => {
     context?.dispose();
   });
 
-  it.each(
-    CREATION_FAULTS,
-  )("rolls back every row and R2 for a failed $label", async ({
-    trigger,
-    error,
-    sql,
-  }) => {
-    const patientId = await seedPatient();
-    const idempotencyKey = `creation-fault-${trigger}`;
-    const r2Put = vi.spyOn(context.env.R2, "put");
-    await context.env.DB.exec(sql);
+  it.each(CREATION_FAULTS)(
+    "rolls back every row and R2 for a failed $label",
+    async ({ trigger, error, sql }) => {
+      const patientId = await seedPatient();
+      const idempotencyKey = `creation-fault-${trigger}`;
+      const r2Put = vi.spyOn(context.env.R2, "put");
+      await context.env.DB.exec(sql);
 
-    try {
-      await expect(
-        uploadPatientDocument({
-          patientId,
-          actorId: patientId,
-          env: context.env,
-          file: createPdfFile("creation-fault.pdf"),
-          idempotencyKey,
-        }),
-      ).rejects.toThrow(error);
-    } finally {
-      await context.env.DB.exec(`drop trigger if exists ${trigger}`);
-    }
+      try {
+        await expect(
+          uploadPatientDocument({
+            patientId,
+            actorId: patientId,
+            env: context.env,
+            file: createPdfFile("creation-fault.pdf"),
+            idempotencyKey,
+          }),
+        ).rejects.toThrow(error);
+      } finally {
+        await context.env.DB.exec(`drop trigger if exists ${trigger}`);
+      }
 
-    const storageKey = getStoredR2Key(r2Put);
-    r2Put.mockRestore();
-    await expectFailedUploadWasCleaned({
-      patientId,
-      idempotencyKey,
-      storageKey,
-      error,
-    });
+      const storageKey = getStoredR2Key(r2Put);
+      r2Put.mockRestore();
+      await expectFailedUploadWasCleaned({
+        patientId,
+        idempotencyKey,
+        storageKey,
+        error,
+      });
 
-    const retry = await uploadPatientDocument({
-      patientId,
-      actorId: patientId,
-      env: context.env,
-      file: createPdfFile("creation-fault.pdf"),
-      idempotencyKey,
-    });
-    expect(retry.documentId).toEqual(expect.any(String));
-    expect(context.queues.document.drain()).toHaveLength(1);
-  });
+      const retry = await uploadPatientDocument({
+        patientId,
+        actorId: patientId,
+        env: context.env,
+        file: createPdfFile("creation-fault.pdf"),
+        idempotencyKey,
+      });
+      expect(retry.documentId).toEqual(expect.any(String));
+      expect(context.queues.document.drain()).toHaveLength(1);
+    },
+  );
 
   it("compensates when eligibility becomes a payment denial", async () => {
     const patientId = await seedPatient();

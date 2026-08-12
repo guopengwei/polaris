@@ -3,7 +3,7 @@ import { LLM_JOB_STATUSES } from "~/lib/llm-jobs/fsm";
 
 // Canonical llm_jobs worker IDs. Legacy names like "guideline-worker" and
 // "second-opinion-worker" must be mapped to these identifiers before enqueue.
-export { LLM_JOB_WORKERS, LLM_JOB_STATUSES, type LlmJobWorker };
+export { LLM_JOB_STATUSES, LLM_JOB_WORKERS, type LlmJobWorker };
 
 export type LlmJobStatus = (typeof LLM_JOB_STATUSES)[number];
 
