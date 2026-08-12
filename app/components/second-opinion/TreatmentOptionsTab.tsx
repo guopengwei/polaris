@@ -150,14 +150,14 @@ export function TreatmentOptionsTab({
         report.treatmentReview.emergingTherapies.length === 0 && (
           <SectionCard
             title={t.titles.summary}
-            icon={<CheckCircle2Icon className="size-5 text-success" />}
+            icon={<CheckCircle2Icon className="size-5 text-muted-foreground" />}
           >
-            <div className="rounded-lg border-green-500 border-l-4 bg-success/5 p-4 dark:bg-green-950">
-              <p className="break-words font-semibold text-sm text-success-foreground dark:text-green-100">
-                {t.summary.goodTitle}
+            <div className="rounded-lg border-l-4 bg-muted/40 p-4">
+              <p className="break-words font-semibold text-muted-foreground text-sm">
+                {report.treatmentReview.currentApproachAssessment}
               </p>
-              <p className="mt-2 break-words text-sm text-success-foreground dark:text-green-200">
-                {t.summary.goodDescription}
+              <p className="mt-2 break-words text-muted-foreground text-sm">
+                {report.treatmentReview.alignmentWithStandards}
               </p>
             </div>
           </SectionCard>

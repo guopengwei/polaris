@@ -1,6 +1,10 @@
 /**
- * HIPAA-compliant PHI anonymization utilities.
- * Ported from the legacy Polaris implementation.
+ * Limited pattern-based PHI redaction utilities.
+ *
+ * This helper is not sufficient to claim HIPAA Safe Harbor or expert-
+ * determination de-identification. Keep sponsor export release-gated until
+ * every free-text field and supported language passes an approved leakage
+ * validation process.
  */
 
 export type AnonymizationOptions = {

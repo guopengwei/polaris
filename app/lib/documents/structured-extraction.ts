@@ -13,8 +13,11 @@ import {
   type LabResultCategory,
   type LabResultRelevanceReason,
 } from "~/lib/clinical/lab-results";
+import { parseLocaleAwareFiniteNumber } from "~/lib/clinical/number-parser";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { normalizeLanguage } from "~/lib/i18n/config";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
 const MODEL_NAME = "gemini-3.6-flash";
@@ -258,6 +261,7 @@ export type StructuredEntitySet = {
 
 type StructuredLabResultBase = {
   name: string;
+  abnormalFlag?: boolean;
   observedAt: string;
   observedAtSource: DateSource;
   observedAtConfidence: DateConfidence;
@@ -323,8 +327,8 @@ type GeminiStructuredLabResultEntry = {
   unit?: string;
   date?: string;
   qualitativeValue?: string;
-  referenceMin?: number;
-  referenceMax?: number;
+  referenceMin?: number | string;
+  referenceMax?: number | string;
   category?: string;
   relevanceReasons?: string[];
   abnormalFlag?: boolean;
@@ -437,6 +441,7 @@ export async function extractStructuredInsights(
     options.fallbackDate,
     extractionText,
     options.documentTitle,
+    options.language,
   );
   return normalised;
 }
@@ -520,6 +525,7 @@ Rules:
   3. cancer_care_monitoring: CBC/differential, ANC, hemoglobin, platelets, kidney function, liver function, electrolytes, albumin/protein, bilirubin, LDH, thyroid monitoring, coagulation studies, inflammatory markers, and nutritional markers commonly followed during cancer care.
 - Do NOT extract every normal routine lab row. Normal routine labs should be skipped unless they are oncology-relevant or common cancer-care monitoring labs.
 - For numeric lab results, provide 'value', 'unit', and optionally 'referenceMin' and 'referenceMax' if the document states reference ranges.
+- Set 'abnormalFlag' only when the source explicitly marks the result high, low, critical, or abnormal; never infer it from the test name.
 - For qualitative, IHC, and genetic results, provide 'qualitativeValue' with the finding.
 - Include explicitly stated negative/normal oncology-relevant molecular findings when clinically meaningful.
 - If the report contains a very large gene panel, do not output hundreds of individual negative genes. Summarize long negative lists in clinicalImplications and output only genes called out in the report interpretation/summary.
@@ -610,7 +616,9 @@ function normaliseStructuredPayload(
   fallbackDate?: DateFallbackInput,
   documentText?: string | null,
   documentTitle?: string | null,
+  language?: string,
 ): StructuredExtractionResult {
+  const numberLocale = getIntlLocaleTag(normalizeLanguage(language));
   const fallbackObserved = normaliseFallbackDate(fallbackDate);
   const bodyDateEvidence =
     typeof documentText === "string" && documentText.trim()
@@ -650,13 +658,22 @@ function normaliseStructuredPayload(
   for (const entry of rawLabResults) {
     if (!entry?.name) continue;
 
+    const numericValue = parseLocaleAwareFiniteNumber(
+      entry.value,
+      numberLocale,
+    );
+
     const rawQualitative =
       typeof entry.qualitativeValue === "string" &&
       entry.qualitativeValue.trim().length > 0
         ? entry.qualitativeValue.trim()
         : typeof entry.value === "string" &&
             entry.value.trim().length > 0 &&
-            !isStrictNumericString(entry.value.trim())
+            numericValue === null &&
+            (!/\p{Number}/u.test(entry.value) ||
+              /^[+-]?\p{Number}+(?:[.,]\p{Number}+)?(?:%|\+)$/u.test(
+                entry.value.trim(),
+              ))
           ? entry.value.trim()
           : null;
 
@@ -683,6 +700,9 @@ function normaliseStructuredPayload(
         type: "qualitative",
         name: classification.name,
         value: rawQualitative,
+        ...(typeof entry.abnormalFlag === "boolean"
+          ? { abnormalFlag: entry.abnormalFlag }
+          : {}),
         observedAt: observedAt.value,
         observedAtSource: observedAt.source,
         observedAtConfidence: observedAt.confidence,
@@ -695,28 +715,27 @@ function normaliseStructuredPayload(
       continue;
     }
 
-    const numericValue =
-      typeof entry.value === "number"
-        ? entry.value
-        : Number.parseFloat(String(entry.value ?? ""));
-    if (!Number.isFinite(numericValue)) continue;
+    if (numericValue === null) continue;
 
-    const referenceMin =
-      typeof entry.referenceMin === "number" &&
-      Number.isFinite(entry.referenceMin)
-        ? entry.referenceMin
-        : undefined;
-    const referenceMax =
-      typeof entry.referenceMax === "number" &&
-      Number.isFinite(entry.referenceMax)
-        ? entry.referenceMax
-        : undefined;
+    const unit = (entry.unit ?? "").trim();
+    if (!unit) continue;
+
+    const parsedReferenceMin = parseLocaleAwareFiniteNumber(
+      entry.referenceMin,
+      numberLocale,
+    );
+    const parsedReferenceMax = parseLocaleAwareFiniteNumber(
+      entry.referenceMax,
+      numberLocale,
+    );
+    const referenceMin = parsedReferenceMin ?? undefined;
+    const referenceMax = parsedReferenceMax ?? undefined;
 
     const classification = classifyLabResult({
       name: entry.name,
       resultType: "numeric",
       value: numericValue,
-      unit: (entry.unit ?? "").trim(),
+      unit,
       referenceMin,
       referenceMax,
       abnormalFlag: entry.abnormalFlag,
@@ -739,7 +758,10 @@ function normaliseStructuredPayload(
       type: "numeric",
       name: classification.name,
       value: numericValue,
-      unit: (entry.unit ?? "").trim(),
+      unit,
+      ...(typeof entry.abnormalFlag === "boolean"
+        ? { abnormalFlag: entry.abnormalFlag }
+        : {}),
       observedAt: observedAt.value,
       observedAtSource: observedAt.source,
       observedAtConfidence: observedAt.confidence,
@@ -1549,10 +1571,9 @@ function isDateFallback(value: unknown): value is DateFallback {
   );
 }
 
-function isStrictNumericString(value: string): boolean {
-  // Allow plain numeric strings (incl. decimals/exponents). Anything with
-  // qualifiers like "%" or "<" is treated as qualitative to avoid bad casts.
-  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim());
+function isStrictNumericString(value: string, language?: string): boolean {
+  const locale = getIntlLocaleTag(normalizeLanguage(language));
+  return parseLocaleAwareFiniteNumber(value, locale) !== null;
 }
 
 function normaliseDateOnly(value: unknown): string | null {
@@ -1918,12 +1939,14 @@ function normaliseStructuredPayloadForTests(
   fallbackDate?: DateFallbackInput,
   documentText?: string | null,
   documentTitle?: string | null,
+  language?: string,
 ): StructuredExtractionResult {
   return normaliseStructuredPayload(
     payload as GeminiStructuredPayload,
     fallbackDate,
     documentText,
     documentTitle,
+    language,
   );
 }
 

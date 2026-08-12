@@ -7,6 +7,7 @@ import type {
 } from "react-router";
 import { ServerRouter } from "react-router";
 import { NonceProvider } from "./hooks/use-nonce";
+import { applyDocumentSecurityHeaders } from "./lib/security/http-headers.server";
 import { reportError } from "./lib/utils/error-reporting.server";
 
 export default async function handleRequest(
@@ -22,12 +23,7 @@ export default async function handleRequest(
   // Set a random nonce for CSP.
   const nonce = crypto.randomUUID() ?? undefined;
 
-  // Set CSP headers to prevent 'Prop nonce did not match' error
-  // Without this, browser security policy will clear the nonce attribute on the client side
-  responseHeaders.set(
-    "Content-Security-Policy",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'; object-src 'none'; base-uri 'none';`,
-  );
+  applyDocumentSecurityHeaders({ request, headers: responseHeaders, nonce });
 
   const body = await renderToReadableStream(
     <NonceProvider value={nonce}>

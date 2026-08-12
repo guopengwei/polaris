@@ -601,20 +601,7 @@ async function handleFetch(
   const composed = async () => {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      const db = getWorkerDb(env);
-      const pendingBatches = await db
-        .select({
-          count: paymentBatches.id,
-        })
-        .from(paymentBatches)
-        .where(eq(paymentBatches.status, "pending"))
-        .then((rows) => rows[0]?.count ?? 0);
-
-      return jsonResponse({
-        status: "ok" as const,
-        pendingBatches,
-        queueBound: Boolean(context.bindings.queues.payment),
-      });
+      return jsonResponse({ status: "ok" as const });
     }
     throw new HttpError(404, "Not Found");
   };

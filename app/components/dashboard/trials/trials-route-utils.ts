@@ -11,6 +11,16 @@ export function cn(...classes: (string | boolean | undefined)[]) {
 }
 
 type TrialsCsvCopy = {
+  detailModal: {
+    labels: {
+      decision: string;
+    };
+  };
+  eligibility: {
+    labels: {
+      score: string;
+    };
+  };
   csvHeaders: {
     nctId: string;
     title: string;
@@ -46,9 +56,9 @@ export function generateTrialsCSV(
     h.title,
     h.phase,
     h.location,
-    h.decision,
+    t.detailModal.labels.decision,
     h.rationale,
-    h.score,
+    t.eligibility.labels.score,
   ];
   const rows = trials.map((trial) =>
     [

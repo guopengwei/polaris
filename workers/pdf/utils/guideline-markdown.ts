@@ -153,7 +153,7 @@ function formatStructuredGuidelineAnalysis(input: {
   const lines: string[] = [
     `## ${guidelineT.components.executiveSummary.overallAssessment.title}`,
     `- ${assessmentLabel}: ${formatAssessment(payload.overallAssessment, dictionary)}`,
-    `- ${complianceScoreLabel}: ${payload.complianceScore}%`,
+    `- ${complianceScoreLabel}: ${payload.complianceScore === null ? "—" : `${payload.complianceScore}%`}`,
   ];
 
   if (
@@ -495,7 +495,7 @@ function formatStructuredCaregiverGuidelineAnalysis(input: {
   const lines: string[] = [
     `## ${caregiverT.summaryTitle}`,
     `- ${assessmentLabel}: ${formatAssessment(payload.overallAssessment, dictionary)}`,
-    `- ${complianceScoreLabel}: ${payload.complianceScore}%`,
+    `- ${complianceScoreLabel}: ${payload.complianceScore === null ? "—" : `${payload.complianceScore}%`}`,
   ];
 
   if (

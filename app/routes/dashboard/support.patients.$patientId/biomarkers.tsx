@@ -60,6 +60,10 @@ import {
   isTrendableBiomarker,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
+import {
+  assessLabResult,
+  isOutsideRangeAssessment,
+} from "~/lib/clinical/lab-results";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -155,7 +159,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const dictionary = getMergedDictionary(language);
   const biomarkerToasts = dictionary.dashboard.biomarkers.toasts;
   const submission = parseWithZod(formData, {
-    schema: createBiomarkerEntrySchema(dictionary),
+    schema: createBiomarkerEntrySchema(dictionary, language),
   });
 
   if (submission.status !== "success") {
@@ -378,14 +382,14 @@ function BiomarkerReadingsTable({
         </TableHeader>
         <TableBody>
           {readings.map((reading) => {
-            const isFlagged =
-              reading.isFlagged ||
-              (reading.referenceMin !== null &&
-                reading.value !== null &&
-                reading.value < reading.referenceMin) ||
-              (reading.referenceMax !== null &&
-                reading.value !== null &&
-                reading.value > reading.referenceMax);
+            const assessment = assessLabResult({
+              resultType: reading.resultType,
+              value: reading.value,
+              referenceMin: reading.referenceMin,
+              referenceMax: reading.referenceMax,
+              isFlagged: reading.isFlagged,
+            });
+            const isAbnormal = isOutsideRangeAssessment(assessment);
 
             return (
               <TableRow key={reading.id}>
@@ -400,7 +404,11 @@ function BiomarkerReadingsTable({
                   {reading.referenceMin !== null &&
                   reading.referenceMax !== null
                     ? `${reading.referenceMin}-${reading.referenceMax} ${reading.unit}`
-                    : t.referenceRangeNa}
+                    : reading.referenceMin !== null
+                      ? `≥ ${reading.referenceMin} ${reading.unit}`
+                      : reading.referenceMax !== null
+                        ? `≤ ${reading.referenceMax} ${reading.unit}`
+                        : t.referenceRangeNa}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
                   {formatPatientDateDisplayText(reading, {
@@ -414,13 +422,17 @@ function BiomarkerReadingsTable({
                   })}
                 </TableCell>
                 <TableCell>
-                  {isFlagged ? (
+                  {isAbnormal ? (
                     <Badge variant="destructive">
                       <AlertTriangleIcon className="mr-1 size-3" />
                       {t.status.outOfRange}
                     </Badge>
-                  ) : (
+                  ) : assessment === "within_range" ? (
                     <Badge variant="outline">{t.status.normal}</Badge>
+                  ) : assessment === "qualitative" ? (
+                    <Badge variant="outline">{t.status.qualitative}</Badge>
+                  ) : (
+                    <Badge variant="outline">{t.status.notAssessed}</Badge>
                   )}
                 </TableCell>
               </TableRow>
@@ -437,7 +449,7 @@ function BiomarkerTrendsGrid({
 }: {
   readings: PatientLabResultReading[];
 }) {
-  const dictionary = useTranslations();
+  const { dictionary } = useI18n();
   const trendsCopy = dictionary.supportWorkspace.biomarkers.trendsPanel;
   const historyCopy = dictionary.dashboard.biomarkers.historyDialog;
   const viewLabel = dictionary.common.actions.view;
@@ -613,13 +625,13 @@ function BiomarkerEntryDialog() {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<BiomarkerActionResponse>();
   const revalidator = useRevalidator();
-  const dictionary = useTranslations();
+  const { dictionary, language } = useI18n();
   const { dashboard } = dictionary;
   const dialogCopy = dashboard.biomarkers.dialog;
   const toasts = dashboard.biomarkers.toasts;
   const biomarkerEntrySchema = useMemo(
-    () => createBiomarkerEntrySchema(dictionary),
-    [dictionary],
+    () => createBiomarkerEntrySchema(dictionary, language),
+    [dictionary, language],
   );
 
   const [form, fields] = useForm({
@@ -696,7 +708,8 @@ function BiomarkerEntryDialog() {
                   {dialogCopy.form.valueLabel}
                 </Label>
                 <Input
-                  {...getInputProps(fields.value, { type: "number" })}
+                  {...getInputProps(fields.value, { type: "text" })}
+                  inputMode="decimal"
                   placeholder={dialogCopy.form.optionalPlaceholder}
                 />
                 <ErrorList
@@ -724,7 +737,8 @@ function BiomarkerEntryDialog() {
                   {dialogCopy.form.refMinLabel}
                 </Label>
                 <Input
-                  {...getInputProps(fields.referenceMin, { type: "number" })}
+                  {...getInputProps(fields.referenceMin, { type: "text" })}
+                  inputMode="decimal"
                   placeholder={dialogCopy.form.optionalPlaceholder}
                 />
                 <ErrorList
@@ -737,7 +751,8 @@ function BiomarkerEntryDialog() {
                   {dialogCopy.form.refMaxLabel}
                 </Label>
                 <Input
-                  {...getInputProps(fields.referenceMax, { type: "number" })}
+                  {...getInputProps(fields.referenceMax, { type: "text" })}
+                  inputMode="decimal"
                   placeholder={dialogCopy.form.optionalPlaceholder}
                 />
                 <ErrorList

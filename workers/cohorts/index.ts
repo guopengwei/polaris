@@ -4,9 +4,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
-import { sql } from "drizzle-orm";
-
-import { campaignMatches, integrationDeadLetters } from "~/lib/database/schema";
+import { integrationDeadLetters } from "~/lib/database/schema";
 import { refreshCampaignMatches } from "~/lib/services/cohort-matcher.server";
 
 type CohortWorkerEnv = Env;
@@ -97,17 +95,7 @@ async function handleFetch(
   const route = async () => {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      const db = getWorkerDb(env);
-      const [row] = (await db
-        .select({
-          count: sql<number>`COUNT(1)`,
-        })
-        .from(campaignMatches)) satisfies { count: number }[];
-      const matches = row?.count ?? 0;
-      return jsonResponse({
-        status: "ok" as const,
-        matches,
-      });
+      return jsonResponse({ status: "ok" as const });
     }
     throw new HttpError(404, "Not Found");
   };

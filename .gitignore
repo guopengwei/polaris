@@ -12,6 +12,17 @@ package-lock.json
 .mf
 .wrangler/
 
+# Local databases and patient-data work products must never be committed.
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
+/patient_*.json
+/scripts/patient_*.json
+/scripts/documents_raw.json
+/scripts/doc_[0-9]*.md
+
 # Legacy Next.js export
 /old_system/
 

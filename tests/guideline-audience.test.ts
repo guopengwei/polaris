@@ -140,8 +140,12 @@ describe("guideline audience separation", () => {
     expect(capturedPrompt).toContain("Caregiver guide excerpt");
     expect(capturedPrompt).toContain("Disease-specific NCCN patient guideline");
     expect(capturedPrompt).toContain("# CAREGIVER SUPPORTIVE CARE GUIDE");
-    expect(capturedPrompt).toContain("Caregiver Support");
     expect(capturedPrompt).toContain("notice changes early");
+    expect(capturedPrompt).not.toContain(
+      "Senior Oncology Caregiver Support Coordinator",
+    );
+    expect(capturedPrompt).not.toContain("at least 5");
+    expect(capturedPrompt).toContain("insufficient_evidence");
     expect(capturedPrompt).not.toContain("360-Degree Patient Strategy Report");
   });
 
@@ -179,7 +183,31 @@ describe("guideline audience separation", () => {
     expect(capturedPrompt).toContain("# CLINICIAN NCCN GUIDELINE SECTIONS");
     expect(capturedPrompt).toContain("Disease Scope");
     expect(capturedPrompt).toContain("Biomarkers");
+    expect(capturedPrompt).not.toContain(
+      "Senior Precision Medicine Consultant",
+    );
+    expect(capturedPrompt).not.toContain(
+      "access to the world's leading oncology databases",
+    );
+    expect(capturedPrompt).not.toContain("drug names, doses, or procedures");
+    expect(capturedPrompt).not.toContain("at least 3");
+    expect(capturedPrompt).toContain("complianceScore` to null");
     expect(capturedPrompt).not.toContain("# PATIENT-FACING GUIDELINE SECTIONS");
     expect(capturedPrompt).not.toContain("NCCN patient guide");
+  });
+
+  it("rejects missing model sections instead of returning a completed fallback", async () => {
+    const generateContent = vi.fn(async () => ({ text: "{}" }));
+
+    await expect(
+      performGuidelineAnalysis(
+        { models: { generateContent } } as never,
+        "Partial patient record.",
+        "current-care-plan",
+        "Partial reference.",
+        { warn: vi.fn(), info: vi.fn() } as never,
+        "en",
+      ),
+    ).rejects.toThrow("malformed or incomplete output");
   });
 });

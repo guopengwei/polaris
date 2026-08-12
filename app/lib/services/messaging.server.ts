@@ -332,20 +332,21 @@ export async function sendMessage({
     updatedAt: now,
   });
 
-  const preview = buildMessagePreview(sanitizedContent);
-
   await syncThreadUnreadCounts(threadId, now);
   await syncThreadPreview(threadId, now);
 
-  // Queue email notification (fire-and-forget — don't block the send)
-  queueMessageNotification({
-    threadId,
-    senderId,
-    senderRole,
-    messagePreview: preview,
-  }).catch(() => {
-    // Notification failure should never break message sending
-  });
+  // Await the durable notification insert so the Worker cannot terminate the
+  // task after the response. Notification failure does not roll back a message
+  // that was already stored.
+  try {
+    await queueMessageNotification({
+      threadId,
+      senderId,
+      senderRole,
+    });
+  } catch (_error) {
+    console.warn("Secure message notification could not be queued");
+  }
 
   const message = await db.query.messages.findFirst({
     where: eq(messages.id, messageId),
@@ -800,12 +801,10 @@ export async function queueMessageNotification({
   threadId,
   senderId,
   senderRole,
-  messagePreview,
 }: {
   threadId: string;
   senderId: string;
   senderRole: "patient" | "caregiver";
-  messagePreview: string;
 }): Promise<void> {
   const thread = await db.query.messageThreads.findFirst({
     where: eq(messageThreads.id, threadId),
@@ -842,14 +841,12 @@ export async function queueMessageNotification({
   await db.insert(emailNotifications).values({
     id: crypto.randomUUID(),
     to: recipient.email,
-    subject: `New Message from ${sender.name}`,
+    subject: "New secure message in Polaris",
     template: "message_received",
     data: JSON.stringify({
-      firstName: recipient.name,
-      senderName: sender.name,
       sentTime: now.toISOString(),
-      message: messagePreview,
       messageUrl,
+      language: recipient.preferredLanguage ?? "en",
     }),
     priority: "normal",
     scheduledAt: null,

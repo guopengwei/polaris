@@ -1,5 +1,14 @@
 import { and, eq } from "drizzle-orm";
-import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  ArchiveIcon,
+  MessageSquareIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SparklesIcon,
+  SquareIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -13,6 +22,7 @@ import {
   redirect,
   useNavigate,
   useParams,
+  useRevalidator,
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
@@ -38,9 +48,10 @@ import { getAssistantMessageContentClassName } from "~/lib/assistant/message-sty
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type AssistantPromptSuggestion,
@@ -49,6 +60,7 @@ import {
   type AssistantWorkspaceContext,
   archiveAssistantSession,
   createAssistantSessionRecord,
+  deleteAssistantSession,
   ensureAssistantSession,
   extractAssistantSnapshotSignals,
   findNextTimelineEvent,
@@ -70,6 +82,9 @@ type DashboardLayoutLoaderData = {
   } | null;
 };
 
+export const ASSISTANT_INITIAL_RESPONSE_DEADLINE_MS = 45_000;
+export const ASSISTANT_STREAM_IDLE_DEADLINE_MS = 30_000;
+
 type AssistantWorkspaceInsights = {
   flaggedBiomarkers: number;
   upcomingEvent: {
@@ -81,7 +96,7 @@ type AssistantWorkspaceInsights = {
     id: string;
     title: string | null;
     status: string;
-    uploadedAt: string;
+    uploadedAt: string | null;
   } | null;
 };
 
@@ -150,11 +165,14 @@ export async function loader({
   const metaTitle = t.metaTitle;
 
   const ensuredSession = await ensureAssistantSession(user.id, {
+    actorId: user.id,
+    actorRole: "patient",
     language,
   });
   const [threads, snapshot] = await Promise.all([
     listAssistantThreads(user.id, {
       language,
+      access: { actorId: user.id, actorRole: "patient" },
       copy: {
         threadFallbackTitle: t.threadFallbackTitle,
         sessionFromTemplate: t.sessionFromTemplate,
@@ -193,7 +211,10 @@ export async function loader({
     ensuredSession.id;
 
   const messages = activeSessionId
-    ? await getAssistantThreadMessages(user.id, activeSessionId, { limit: 200 })
+    ? await getAssistantThreadMessages(user.id, activeSessionId, {
+        limit: 200,
+        access: { actorId: user.id, actorRole: "patient" },
+      })
     : [];
 
   return data<LoaderData>({
@@ -223,6 +244,8 @@ export async function action({
 
   if (intent === "create-session") {
     const session = await createAssistantSessionRecord(user.id, {
+      actorId: user.id,
+      actorRole: "patient",
       language,
     });
     return redirect(getAssistantSessionPath(session.id));
@@ -238,7 +261,22 @@ export async function action({
         { status: 400 },
       );
     }
-    await archiveAssistantSession(user.id, sessionId);
+    await archiveAssistantSession(user.id, sessionId, {
+      actorId: user.id,
+      actorRole: "patient",
+    });
+    return redirect(ASSISTANT_ROUTE);
+  }
+
+  if (intent === "delete-session") {
+    const sessionId = formData.get("sessionId");
+    if (typeof sessionId !== "string" || !sessionId) {
+      return data({ error: t.actions.missingSessionId }, { status: 400 });
+    }
+    await deleteAssistantSession(user.id, sessionId, {
+      actorId: user.id,
+      actorRole: "patient",
+    });
     return redirect(ASSISTANT_ROUTE);
   }
 
@@ -274,6 +312,7 @@ export default function AssistantWorkspaceRoute({
   const thinkingLabel = uiStrings.thinking;
   const sendLabel = uiStrings.send;
   const navigate = useNavigate();
+  const revalidator = useRevalidator();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
@@ -285,9 +324,15 @@ export default function AssistantWorkspaceRoute({
     id: string;
     role: "user" | "assistant";
     parts: Array<{ type: "text"; text: string }>;
+    responseState?: "complete" | "streaming" | "incomplete";
   };
 
   type ChatStatus = "idle" | "submitted" | "streaming";
+  type SendIssue = {
+    kind: "failed" | "incomplete";
+    prompt: string;
+    assistantMessageId?: string;
+  };
 
   // Convert initial messages (filter out system messages)
   const convertedInitialMessages: ChatMessage[] = useMemo(() => {
@@ -297,6 +342,7 @@ export default function AssistantWorkspaceRoute({
         id: msg.id,
         role: msg.role as "user" | "assistant",
         parts: [{ type: "text" as const, text: msg.content }],
+        responseState: msg.role === "assistant" ? "complete" : undefined,
       }));
   }, [initialMessages]);
 
@@ -307,16 +353,30 @@ export default function AssistantWorkspaceRoute({
     convertedInitialMessages,
   );
   const [status, setStatus] = useState<ChatStatus>("idle");
+  const [sendIssue, setSendIssue] = useState<SendIssue | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const abortReasonRef = useRef<
+    "user" | "reset" | "initial-timeout" | "idle-timeout" | null
+  >(null);
 
   useEffect(() => {
     if (abortControllerRef.current) {
+      abortReasonRef.current = "reset";
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
     setStatus("idle");
     setMessages(convertedInitialMessages);
     setInput("");
+    setSendIssue(null);
+
+    return () => {
+      if (abortControllerRef.current) {
+        abortReasonRef.current = "reset";
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+    };
   }, [convertedInitialMessages]);
 
   // Ensure input has a default value to prevent undefined errors
@@ -357,7 +417,10 @@ export default function AssistantWorkspaceRoute({
   }, [isStreaming, messages]);
 
   const sendPrompt = useCallback(
-    async (prompt: string) => {
+    async (
+      prompt: string,
+      { appendUserMessage = true }: { appendUserMessage?: boolean } = {},
+    ) => {
       const trimmed = prompt.trim();
       if (!trimmed) {
         return;
@@ -381,18 +444,72 @@ export default function AssistantWorkspaceRoute({
       };
 
       const userMessageId = makeId();
-      setMessages((previous) => [
-        ...previous,
-        {
-          id: userMessageId,
-          role: "user",
-          parts: [{ type: "text" as const, text: trimmed }],
-        },
-      ]);
+      setSendIssue(null);
+      if (appendUserMessage) {
+        setMessages((previous) => [
+          ...previous,
+          {
+            id: userMessageId,
+            role: "user",
+            parts: [{ type: "text" as const, text: trimmed }],
+          },
+        ]);
+      }
       setStatus("submitted");
 
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      abortReasonRef.current = null;
+      let assistantMessageId: string | null = null;
+      let assistantText = "";
+      let responseDeadline: ReturnType<typeof setTimeout> | null = null;
+
+      const clearResponseDeadline = () => {
+        if (responseDeadline !== null) {
+          clearTimeout(responseDeadline);
+          responseDeadline = null;
+        }
+      };
+
+      const armResponseDeadline = (
+        delay: number,
+        reason: "initial-timeout" | "idle-timeout",
+      ) => {
+        clearResponseDeadline();
+        responseDeadline = setTimeout(() => {
+          responseDeadline = null;
+          if (
+            abortControllerRef.current !== controller ||
+            controller.signal.aborted
+          ) {
+            return;
+          }
+          abortReasonRef.current = reason;
+          controller.abort();
+        }, delay);
+      };
+
+      const restoreDraft = () => {
+        setInput((current) => (current.trim() ? current : trimmed));
+      };
+
+      const markIncompleteResponse = () => {
+        if (!assistantMessageId) {
+          return;
+        }
+        setMessages((previous) =>
+          previous.map((message) =>
+            message.id === assistantMessageId
+              ? { ...message, responseState: "incomplete" as const }
+              : message,
+          ),
+        );
+      };
+
+      armResponseDeadline(
+        ASSISTANT_INITIAL_RESPONSE_DEADLINE_MS,
+        "initial-timeout",
+      );
 
       try {
         const response = await fetch("/api/chat", {
@@ -427,18 +544,20 @@ export default function AssistantWorkspaceRoute({
             // Fall back to the default error copy.
           }
           toast.error(errorMessage);
+          setSendIssue({ kind: "failed", prompt: trimmed });
+          restoreDraft();
           return;
         }
 
         if (!response.body) {
           toast.error(t.toasts.sendFailed);
+          setSendIssue({ kind: "failed", prompt: trimmed });
+          restoreDraft();
           return;
         }
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let assistantMessageId: string | null = null;
-        let assistantText = "";
         let flushScheduled = false;
 
         const flushAssistant = () => {
@@ -482,6 +601,7 @@ export default function AssistantWorkspaceRoute({
         while (true) {
           const { value, done } = await reader.read();
           if (done) {
+            clearResponseDeadline();
             break;
           }
 
@@ -489,6 +609,11 @@ export default function AssistantWorkspaceRoute({
           if (!chunk) {
             continue;
           }
+
+          armResponseDeadline(
+            ASSISTANT_STREAM_IDLE_DEADLINE_MS,
+            "idle-timeout",
+          );
 
           if (!assistantMessageId) {
             const newAssistantId = makeId();
@@ -500,6 +625,7 @@ export default function AssistantWorkspaceRoute({
                 id: newAssistantId,
                 role: "assistant",
                 parts: [{ type: "text" as const, text: assistantText }],
+                responseState: "streaming",
               },
             ]);
             setStatus("streaming");
@@ -508,6 +634,10 @@ export default function AssistantWorkspaceRoute({
 
           assistantText += chunk;
           scheduleFlush();
+        }
+
+        if (controller.signal.aborted) {
+          throw new DOMException("Assistant response aborted", "AbortError");
         }
 
         const tail = decoder.decode();
@@ -522,6 +652,7 @@ export default function AssistantWorkspaceRoute({
                 id: newAssistantId,
                 role: "assistant",
                 parts: [{ type: "text" as const, text: assistantText }],
+                responseState: "streaming",
               },
             ]);
           } else {
@@ -530,24 +661,82 @@ export default function AssistantWorkspaceRoute({
         }
 
         flushAssistant();
+        if (!assistantMessageId) {
+          setSendIssue({ kind: "failed", prompt: trimmed });
+          restoreDraft();
+          toast.error(t.toasts.sendFailed);
+          return;
+        }
+        setMessages((previous) =>
+          previous.map((message) =>
+            message.id === assistantMessageId
+              ? { ...message, responseState: "complete" as const }
+              : message,
+          ),
+        );
+        void revalidator.revalidate();
       } catch (error) {
         const errorName =
           error && typeof error === "object" && "name" in error
             ? String(error.name)
             : "";
-        if (errorName === "AbortError") {
+        const abortReason = abortReasonRef.current;
+        if (errorName === "AbortError" || controller.signal.aborted) {
+          if (abortReason === "user") {
+            markIncompleteResponse();
+            setSendIssue({
+              kind: "incomplete",
+              prompt: trimmed,
+              assistantMessageId: assistantMessageId ?? undefined,
+            });
+            if (!assistantMessageId) {
+              restoreDraft();
+            }
+          } else if (
+            abortReason === "initial-timeout" ||
+            abortReason === "idle-timeout"
+          ) {
+            if (assistantMessageId) {
+              markIncompleteResponse();
+              setSendIssue({
+                kind: "incomplete",
+                prompt: trimmed,
+                assistantMessageId,
+              });
+            } else {
+              setSendIssue({ kind: "failed", prompt: trimmed });
+            }
+            restoreDraft();
+            toast.error(t.toasts.sendFailed);
+          }
           return;
+        }
+        if (assistantMessageId) {
+          markIncompleteResponse();
+          setSendIssue({
+            kind: "incomplete",
+            prompt: trimmed,
+            assistantMessageId,
+          });
+        } else {
+          setSendIssue({ kind: "failed", prompt: trimmed });
+          restoreDraft();
         }
         toast.error(t.toasts.sendFailed);
       } finally {
-        abortControllerRef.current = null;
-        setStatus("idle");
+        clearResponseDeadline();
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+          abortReasonRef.current = null;
+          setStatus("idle");
+        }
       }
     },
     [
       activeSessionId,
       status,
       proxyPatientId,
+      revalidator,
       t.toasts.selectConversation,
       t.toasts.sendFailed,
       t.toasts.waitStreaming,
@@ -556,10 +745,36 @@ export default function AssistantWorkspaceRoute({
 
   const handleSuggestion = useCallback(
     (prompt: string) => {
-      void sendPrompt(prompt);
+      if (!isBusy) {
+        setInput(prompt);
+      }
     },
-    [sendPrompt],
+    [isBusy],
   );
+
+  const handleStop = useCallback(() => {
+    if (!abortControllerRef.current) {
+      return;
+    }
+    abortReasonRef.current = "user";
+    abortControllerRef.current.abort();
+  }, []);
+
+  const handleRetry = useCallback(() => {
+    if (!sendIssue || isBusy) {
+      return;
+    }
+    const prompt = sendIssue.prompt;
+    const incompleteMessageId = sendIssue.assistantMessageId;
+    setInput((current) => (current.trim() === prompt.trim() ? "" : current));
+    if (incompleteMessageId) {
+      setMessages((previous) =>
+        previous.filter((message) => message.id !== incompleteMessageId),
+      );
+    }
+    setSendIssue(null);
+    void sendPrompt(prompt, { appendUserMessage: false });
+  }, [isBusy, sendIssue, sendPrompt]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -655,7 +870,7 @@ export default function AssistantWorkspaceRoute({
         </Card>
 
         {/* Main Chat Area */}
-        <section className="order-1 flex min-h-[55svh] flex-col rounded-2xl border border-border/60 bg-background shadow-sm lg:order-2 lg:min-h-0">
+        <section className="order-1 flex h-[calc(100dvh-8rem)] max-h-[52rem] min-h-[28rem] flex-col rounded-2xl border border-border/60 bg-background shadow-sm lg:order-2 lg:h-auto lg:max-h-none lg:min-h-0">
           {/* Chat Header */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-border/60 border-b bg-muted/10 px-6 py-4">
             <div className="flex items-center gap-3">
@@ -688,6 +903,17 @@ export default function AssistantWorkspaceRoute({
             ) : null}
           </header>
 
+          <div
+            role="note"
+            className="flex items-start gap-2 border-amber-200/80 border-b bg-amber-50/80 px-4 py-3 text-amber-950 text-sm dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-100"
+          >
+            <AlertTriangleIcon
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p className="leading-relaxed">{t.reliability.safetyNotice}</p>
+          </div>
+
           {/* Messages Area */}
           <div className="flex flex-1 flex-col overflow-hidden bg-background">
             <Conversation>
@@ -697,7 +923,11 @@ export default function AssistantWorkspaceRoute({
                 ) : (
                   <>
                     {messages.map((message) => (
-                      <Message key={message.id} from={message.role}>
+                      <Message
+                        key={message.id}
+                        from={message.role}
+                        data-response-state={message.responseState}
+                      >
                         {/* Avatar */}
                         {message.role === "assistant" && (
                           <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -719,6 +949,9 @@ export default function AssistantWorkspaceRoute({
                                   className="text-slate-700 dark:text-slate-200"
                                   isAnimating={
                                     streamingAssistantMessageId === message.id
+                                  }
+                                  aria-busy={
+                                    message.responseState === "streaming"
                                   }
                                 >
                                   {part.text}
@@ -745,15 +978,47 @@ export default function AssistantWorkspaceRoute({
                       </Message>
                     ))}
 
+                    {sendIssue ? (
+                      <div
+                        role="alert"
+                        data-response-state={sendIssue.kind}
+                        className="ml-10 flex max-w-xl flex-col gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-amber-950 text-sm dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-100"
+                      >
+                        <p>
+                          {sendIssue.kind === "incomplete"
+                            ? t.reliability.incompleteResponse
+                            : t.toasts.sendFailed}
+                        </p>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="w-fit gap-2"
+                          disabled={isBusy}
+                          onClick={handleRetry}
+                        >
+                          <RefreshCwIcon
+                            className="size-4"
+                            aria-hidden="true"
+                          />
+                          {t.reliability.retry}
+                        </Button>
+                      </div>
+                    ) : null}
+
                     {/* Thinking indicator */}
                     {status === "submitted" && (
-                      <Message from="assistant">
+                      <Message
+                        from="assistant"
+                        role="status"
+                        aria-live="polite"
+                      >
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                           <SparklesIcon className="size-4" />
                         </div>
                         <MessageContent className="rounded-2xl bg-card px-5 py-3.5 shadow-sm ring-1 ring-border/60">
                           <div className="flex items-center gap-2 text-muted-foreground">
-                            <div className="flex gap-1">
+                            <div className="flex gap-1" aria-hidden="true">
                               <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.3s] motion-reduce:animate-none" />
                               <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.15s] motion-reduce:animate-none" />
                               <span className="size-2 animate-bounce rounded-full bg-sky-500 motion-reduce:animate-none" />
@@ -782,7 +1047,7 @@ export default function AssistantWorkspaceRoute({
               <Suggestions className="mt-3">
                 {topSuggestions.map((suggestion) => (
                   <Suggestion
-                    className="min-w-[11rem] max-w-[16rem] truncate rounded-xl border border-border/60 bg-background px-4 py-2.5 text-left text-foreground shadow-sm transition-colors hover:bg-muted/30"
+                    className="min-w-[11rem] max-w-[16rem] whitespace-normal rounded-xl border border-border/60 bg-background px-4 py-2.5 text-left text-foreground shadow-sm transition-colors hover:bg-muted/30"
                     disabled={isBusy}
                     key={suggestion.id}
                     onClick={() => handleSuggestion(suggestion.prompt)}
@@ -790,7 +1055,7 @@ export default function AssistantWorkspaceRoute({
                     title={suggestion.prompt}
                     variant="outline"
                   >
-                    <span className="block truncate font-medium text-sm">
+                    <span className="line-clamp-3 block font-medium text-sm">
                       {suggestion.prompt}
                     </span>
                   </Suggestion>
@@ -800,7 +1065,7 @@ export default function AssistantWorkspaceRoute({
           ) : null}
 
           {/* Input Area */}
-          <div className="border-border/60 border-t bg-background px-6 pt-6 pb-8">
+          <div className="sticky bottom-0 z-10 shrink-0 border-border/60 border-t bg-background px-4 pt-4 pb-5 sm:px-6 sm:pt-6 sm:pb-8">
             <form
               onSubmit={handleSubmit}
               className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-muted/20 px-4 py-4 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-ring/20 sm:flex-row sm:items-end"
@@ -809,6 +1074,7 @@ export default function AssistantWorkspaceRoute({
                 value={safeInput}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.input.placeholder}
+                aria-label={t.reliability.inputLabel}
                 disabled={isBusy}
                 className="max-h-40 min-h-[3.25rem] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-0 text-base text-foreground leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 sm:pr-4"
                 onKeyDown={(e) => {
@@ -820,28 +1086,41 @@ export default function AssistantWorkspaceRoute({
                   }
                 }}
               />
-              <button
-                type="submit"
-                disabled={!safeInput.trim() || isBusy}
-                className="h-14 w-14 shrink-0 rounded-2xl bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
-              >
-                <span className="sr-only">{sendLabel}</span>
-                <svg
-                  className="mx-auto size-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
+              {isBusy ? (
+                <button
+                  type="button"
+                  onClick={handleStop}
+                  className="h-14 min-w-14 shrink-0 rounded-2xl border border-border bg-background px-4 text-foreground shadow-sm transition-colors hover:bg-muted"
                 >
-                  <title>{sendLabel}</title>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
+                  <span className="flex items-center justify-center gap-2 font-medium text-sm">
+                    <SquareIcon className="size-4" aria-hidden="true" />
+                    {t.reliability.stop}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!safeInput.trim()}
+                  className="h-14 w-14 shrink-0 rounded-2xl bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
+                >
+                  <span className="sr-only">{sendLabel}</span>
+                  <svg
+                    className="mx-auto size-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <title>{sendLabel}</title>
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              )}
             </form>
           </div>
         </section>
@@ -858,6 +1137,7 @@ function AssistantStats({
   insights: AssistantWorkspaceInsights;
 }) {
   const translations = useTranslations();
+  const { language } = useI18n();
   const t = translations.dashboard.assistant;
   const docStatusT = translations.dashboard.documents?.detail?.jobStatus;
 
@@ -952,7 +1232,7 @@ function AssistantStats({
                   {t.stats.onDate}{" "}
                   {new Date(
                     insights.upcomingEvent.eventDate,
-                  ).toLocaleDateString()}
+                  ).toLocaleDateString(getIntlLocaleTag(language))}
                 </span>
               </p>
             </div>
@@ -972,57 +1252,94 @@ function ThreadLink({
   isActive: boolean;
   basePath: string;
 }) {
-  const t = useTranslations().dashboard.assistant;
+  const dashboardTranslations = useTranslations().dashboard;
+  const t = dashboardTranslations.assistant;
+  const archiveLabel = dashboardTranslations.messages.dropdown.archiveThread;
+  const commonActions = useTranslations().common.actions;
   const formatRelativeTime = useRelativeTimeFormatter();
 
   if (!t) {
     throw new Error("Assistant translations not found");
   }
   return (
-    <NavLink
-      to={getAssistantSessionPath(thread.id, { basePath })}
-      prefetch="intent"
-      className={({ isPending }) =>
-        cn(
-          "group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border/60 bg-background px-4 py-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          isActive ? "border-primary/40 bg-muted/20" : "hover:bg-muted/30",
-          isPending ? "opacity-70" : "",
-        )
-      }
-    >
-      <div
-        className={cn(
-          "absolute top-0 left-0 h-full w-1",
-          isActive ? "bg-primary" : "bg-transparent",
-        )}
-      />
-
-      <div className="flex items-start justify-between gap-2">
-        <span
+    <div className="relative">
+      <NavLink
+        to={getAssistantSessionPath(thread.id, { basePath })}
+        prefetch="intent"
+        className={({ isPending }) =>
+          cn(
+            "group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border/60 bg-background py-3 pr-20 pl-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            isActive ? "border-primary/40 bg-muted/20" : "hover:bg-muted/30",
+            isPending ? "opacity-70" : "",
+          )
+        }
+      >
+        <div
           className={cn(
-            "truncate font-medium text-sm leading-snug",
-            isActive ? "text-foreground" : "text-muted-foreground",
+            "absolute top-0 left-0 h-full w-1",
+            isActive ? "bg-primary" : "bg-transparent",
           )}
-        >
-          {thread.title}
-        </span>
-        {isActive && (
-          <div className="size-2 shrink-0 rounded-full bg-primary shadow-sm" />
-        )}
-      </div>
+        />
 
-      <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
-        <MessageSquareIcon className="size-3" />
-        <span>
-          {t.header.messagesCount.replace(
-            "{count}",
-            String(thread.messageCount),
+        <div className="flex items-start justify-between gap-2">
+          <span
+            className={cn(
+              "truncate font-medium text-sm leading-snug",
+              isActive ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {thread.title}
+          </span>
+          {isActive && (
+            <div className="size-2 shrink-0 rounded-full bg-primary shadow-sm" />
           )}
-        </span>
-        <span>·</span>
-        <span>{formatRelativeTime(thread.lastActiveAt)}</span>
-      </div>
-    </NavLink>
+        </div>
+
+        <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+          <MessageSquareIcon className="size-3" aria-hidden />
+          <span>
+            {t.header.messagesCount.replace(
+              "{count}",
+              String(thread.messageCount),
+            )}
+          </span>
+          <span>·</span>
+          <span>{formatRelativeTime(thread.lastActiveAt)}</span>
+        </div>
+      </NavLink>
+      <Form method="post" className="absolute top-1.5 right-11 z-10">
+        <input type="hidden" name="_intent" value="archive-session" />
+        <input type="hidden" name="sessionId" value={thread.id} />
+        <button
+          type="submit"
+          className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          aria-label={`${archiveLabel}: ${thread.title}`}
+          title={archiveLabel}
+        >
+          <ArchiveIcon className="size-4" aria-hidden />
+        </button>
+      </Form>
+      <Form
+        method="post"
+        className="absolute top-1.5 right-1.5 z-10"
+        onSubmit={(event) => {
+          if (!window.confirm(commonActions.deleteConfirmation)) {
+            event.preventDefault();
+          }
+        }}
+      >
+        <input type="hidden" name="_intent" value="delete-session" />
+        <input type="hidden" name="sessionId" value={thread.id} />
+        <button
+          type="submit"
+          className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          aria-label={`${commonActions.delete}: ${thread.title}`}
+          title={commonActions.delete}
+        >
+          <Trash2Icon className="size-4" aria-hidden />
+        </button>
+      </Form>
+    </div>
   );
 }
 
@@ -1074,8 +1391,7 @@ async function resolveLatestDocument(
   if (!document) {
     return null;
   }
-  const uploadedAt =
-    document.uploadedAt ?? document.createdAt ?? new Date().toISOString();
+  const uploadedAt = document.uploadedAt ?? document.createdAt ?? null;
   return {
     id: document.id,
     title: document.title,
@@ -1101,9 +1417,9 @@ function parseDocumentIds(serialised: string | null): string[] {
   return [];
 }
 
-function toIsoString(value: Date | string | number | null): string {
+function toIsoString(value: Date | string | number | null): string | null {
   if (!value) {
-    return new Date().toISOString();
+    return null;
   }
   if (value instanceof Date) {
     return value.toISOString();
@@ -1112,9 +1428,7 @@ function toIsoString(value: Date | string | number | null): string {
     return new Date(value).toISOString();
   }
   const parsed = Date.parse(value);
-  return Number.isNaN(parsed)
-    ? new Date().toISOString()
-    : new Date(parsed).toISOString();
+  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
 }
 
 function EmptyState() {

@@ -25,6 +25,57 @@ const DOCUMENTS_POLL_INTERVAL_MS = 5_000;
 const STATUS_POLL_INTERVAL_MS = 10_000;
 const INFINITE_DOCUMENTS_PAGE_SIZE = 20;
 
+function useForegroundPolling(
+  enabled: boolean,
+  callback: () => unknown,
+  intervalMs: number,
+) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    let timeout: number | undefined;
+    let disposed = false;
+    const canPoll = () =>
+      document.visibilityState === "visible" && navigator.onLine;
+    const clear = () => {
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      timeout = undefined;
+    };
+    const schedule = () => {
+      clear();
+      if (!disposed && canPoll()) {
+        timeout = window.setTimeout(run, intervalMs);
+      }
+    };
+    const run = () => {
+      if (!canPoll()) {
+        schedule();
+        return;
+      }
+      Promise.resolve(callback())
+        .catch(() => undefined)
+        .finally(schedule);
+    };
+    const resume = () => {
+      if (canPoll()) schedule();
+      else clear();
+    };
+
+    schedule();
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
+    window.addEventListener("offline", resume);
+
+    return () => {
+      disposed = true;
+      clear();
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("offline", resume);
+    };
+  }, [callback, enabled, intervalMs]);
+}
+
 function normalizeDocumentQuery(
   input: DocumentQueryInput,
   fallbackLimit?: number,
@@ -135,7 +186,7 @@ export function useDocuments(patientId: string, status?: DocumentQueryInput) {
     staleTime: 2 * 60 * 1000,
     cacheTime: 5 * 60 * 1000,
     retry: 3,
-    refetchIntervalInBackground: true,
+    refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const data = query.state.data as PatientDocumentSummary[] | undefined;
       if (!Array.isArray(data)) {
@@ -207,19 +258,7 @@ export function useInfiniteDocuments(
     ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
   );
 
-  useEffect(() => {
-    if (!shouldPoll) {
-      return undefined;
-    }
-
-    const interval = window.setInterval(() => {
-      refetch();
-    }, DOCUMENTS_POLL_INTERVAL_MS);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [refetch, shouldPoll]);
+  useForegroundPolling(shouldPoll, refetch, DOCUMENTS_POLL_INTERVAL_MS);
 
   return infiniteQuery;
 }
@@ -297,19 +336,7 @@ export function useInfiniteDocumentsWithStatusSummary(
     (statusSummary?.perStatus.processing ?? 0);
   const shouldPoll = hasActiveDocuments || pendingCount > 0;
 
-  useEffect(() => {
-    if (!shouldPoll) {
-      return undefined;
-    }
-
-    const interval = window.setInterval(() => {
-      refetch();
-    }, DOCUMENTS_POLL_INTERVAL_MS);
-
-    return () => {
-      window.clearInterval(interval);
-    };
-  }, [refetch, shouldPoll]);
+  useForegroundPolling(shouldPoll, refetch, DOCUMENTS_POLL_INTERVAL_MS);
 
   const loadMore = async () => {
     if (!hasMore) return;
@@ -337,7 +364,7 @@ export function useDocumentStatusSummary(patientId: string) {
     staleTime: 30 * 1000,
     cacheTime: 2 * 60 * 1000,
     refetchOnWindowFocus: true,
-    refetchIntervalInBackground: true,
+    refetchIntervalInBackground: false,
     refetchInterval: (query) => {
       const summary = query.state.data as DocumentStatusSummary | undefined;
       if (!summary) {

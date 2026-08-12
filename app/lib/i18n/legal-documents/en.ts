@@ -38,7 +38,7 @@ export const legalDocuments = {
         heading: "Caregivers Collaboration",
         content: [
           "Polaris allows you to invite family, friends, or professionals to your 'Caregivers'. You control the specific permissions granted to each member, such as access to documents, biomarkers, or messaging.",
-          "All actions taken by Caregivers within the Support Workspace are recorded in an immutable audit log for compliance and security monitoring. You are responsible for managing who has access to your health data.",
+          "Supported security-sensitive Caregiver actions in the Support Workspace are recorded for audit and security monitoring. Audit coverage must be validated for each workflow. You are responsible for managing who has access to your health data.",
         ],
       },
       {
@@ -110,9 +110,9 @@ export const legalDocuments = {
         content: [
           "We use your data to:",
           "• Provide Core Services: Storing documents, generating health timelines, and facilitating care team messaging.",
-          "• AI Processing: We utilize Google Gemini AI models (provided by Google) to extract structured data from your documents and provide clinical insights. Data sent to these models is processed securely.",
-          "• Improve Services: Aggregated and anonymized data helps us optimize platform performance and user experience.",
-          "• Compliance: Fulfilling regulatory requirements, including HIPAA audit logging.",
+          "• Optional AI Processing: When a feature and its deployment controls are enabled, data may be sent to the processors identified in the applicable notice. Review the feature notice before use.",
+          "• Improve Services: We use operational telemetry that is designed to exclude health-record content. Health records are not authorized for research or model improvement without a separate opt-in.",
+          "• Legal and Security Operations: Meeting applicable obligations and maintaining supported security audit records.",
         ],
       },
       {
@@ -128,9 +128,9 @@ export const legalDocuments = {
         content: [
           "We strictly limit data sharing to:",
           "• Your Care Team: Information is shared only with the specific Caregivers and clinicians you explicitly invite and authorize.",
-          "• Service Providers: We use trusted third-party processors (e.g., Cloudflare, Google, Stripe) who act as Business Associates and are contractually bound to protect your PHI.",
+          "• Service Providers: We use third-party processors such as Cloudflare, Google, and Stripe for disclosed purposes. The operator of each deployment must verify the applicable contracts, regions, retention settings, and any required business-associate agreement before handling regulated health data.",
           "• Legal Requirements: We may disclose information if required by law or to protect the safety of our users.",
-          "• De-identified/Aggregated Data: We may share or publish de-identified or aggregated information that cannot reasonably identify you.",
+          "• Optional Research Data: Research disclosure requires a separate campaign-specific opt-in and an approved release process. De-identification reduces but does not eliminate privacy risk.",
           "We strictly do NOT sell your personal health information or share it for marketing purposes.",
         ],
       },
@@ -151,10 +151,10 @@ export const legalDocuments = {
       {
         heading: "Data Security",
         content: [
-          "Polaris employs industry-leading security measures:",
-          "• Encryption: Data is encrypted in transit (TLS) and at rest (AES-GCM), including cached AI responses.",
+          "Polaris includes layered security controls that must be validated for each deployment:",
+          "• Encryption: TLS protects data in transit. Application-level AES-GCM currently protects selected caches and secrets; other stored data relies on configured infrastructure protections.",
           "• Access Control: Role-based access controls ensure only authorized users can access specific data.",
-          "• Infrastructure: Our platform runs on a secure, HIPAA-ready edge infrastructure with strict isolation.",
+          "• Infrastructure: The platform uses edge infrastructure and logical isolation controls. Infrastructure capability alone does not establish regulatory compliance.",
         ],
       },
       {
@@ -238,8 +238,8 @@ export const legalDocuments = {
       {
         heading: "Data Encryption",
         content: [
-          "All data transmitted to and from Polaris is encrypted using TLS (Transport Layer Security). Your health records and personal information are encrypted at rest using AES-GCM encryption, including cached AI responses.",
-          "Encryption keys are managed securely and rotated regularly to maintain the highest level of protection for your sensitive data.",
+          "Polaris is designed to use TLS for network transport. Application-level AES-GCM protects selected caches and secrets; health records and other stored data rely on the configured storage provider's protections unless a deployment adds application-level envelope encryption.",
+          "Deployment operators must validate key management, storage encryption, access policy, backup, retention, and rotation settings before handling sensitive data.",
         ],
       },
       {
@@ -259,16 +259,16 @@ export const legalDocuments = {
       {
         heading: "Audit Logging",
         content: [
-          "All access to patient data is logged in an immutable audit trail. This includes who accessed what data, when, and what actions were taken.",
-          "Audit logs help ensure accountability and enable you to review activity on your account at any time.",
+          "Polaris records audit events for supported security-sensitive and clinical actions. Coverage varies by workflow and must be validated; we do not claim that every read is currently captured.",
+          "Available audit history supports investigation and accountability, subject to configured retention and access controls.",
         ],
       },
       {
         heading: "Compliance & Standards",
         content: [
-          "Polaris is designed with healthcare compliance in mind. We implement security controls aligned with HIPAA requirements for protecting Protected Health Information (PHI).",
-          "Our security practices follow industry standards and best practices for healthcare data protection.",
-          "In addition, Polaris complies with the Singapore Personal Data Protection Act 2012 (PDPA) and its amendments, which govern the collection, use, disclosure, and care of personal data in Singapore.",
+          "Polaris includes controls that may support regulated deployments, but the software and infrastructure do not by themselves establish HIPAA, GDPR, or PDPA compliance.",
+          "Each operator must complete jurisdiction-specific legal, security, contractual, and configuration review before processing regulated health data.",
+          "Applicable privacy laws may include HIPAA, GDPR, and Singapore's PDPA, depending on the operator, users, purpose, and location.",
         ],
       },
       {

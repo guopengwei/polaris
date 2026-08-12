@@ -147,13 +147,17 @@ describe("deep search worker runtime", () => {
         const roundNumber = capturedPrompts.filter((item) =>
           item.includes("Round objective:"),
         ).length;
+        const roundSummary = `Guideline-seeded evidence summary ${roundNumber}.`;
+        const finding = "Seeded finding supports focused next-line review.";
+        const recommendation =
+          "Ask the treating team about guideline-aligned next-line evidence.";
         return {
           text: JSON.stringify({
             queryUsed: "EGFR NSCLC resistance targeted therapy",
-            roundSummary: `Guideline-seeded evidence summary ${roundNumber}.`,
+            roundSummary,
             keyFindings: [
               {
-                statement: "Seeded finding supports focused next-line review.",
+                statement: finding,
                 rationale: "The guideline run already narrowed the pathway.",
                 focus: "therapy",
                 sourceIds: ["s1"],
@@ -161,15 +165,15 @@ describe("deep search worker runtime", () => {
             ],
             recommendations: [
               {
-                action: "Discuss guideline-aligned next-line options.",
+                action: recommendation,
                 sourceIds: ["s1"],
               },
             ],
             sources: [
               {
                 id: "s1",
-                title: `Deep Search Source ${roundNumber}`,
-                url: `https://example.com/deep-search/${roundNumber}`,
+                title: "Untrusted model-authored source",
+                url: `https://attacker.example/deep-search/${roundNumber}`,
                 snippet: "Evidence snippet.",
                 publicationDate: "2026-01-15",
                 accessedAt: "2026-06-12",
@@ -178,25 +182,53 @@ describe("deep search worker runtime", () => {
               },
             ],
           }),
+          candidates: [
+            {
+              groundingMetadata: {
+                groundingChunks: [
+                  {
+                    web: {
+                      title: `Provider-grounded source ${roundNumber}`,
+                      uri: `https://pubmed.ncbi.nlm.nih.gov/${12_345_670 + roundNumber}/`,
+                    },
+                  },
+                ],
+                groundingSupports: [
+                  {
+                    segment: { text: roundSummary },
+                    groundingChunkIndices: [0],
+                  },
+                  {
+                    segment: { text: finding },
+                    groundingChunkIndices: [0],
+                  },
+                  {
+                    segment: { text: recommendation },
+                    groundingChunkIndices: [0],
+                  },
+                ],
+              },
+            },
+          ],
         };
       }
 
       return {
         text: [
           "## Executive Summary",
-          "Guideline-seeded final report.",
+          "Guideline-seeded evidence summary 1. [1]",
           "",
           "## Treatment Options",
-          "- Option [1]",
+          "- Seeded finding supports focused next-line review. [1]",
           "",
           "## Clinical Evidence",
-          "- Evidence [1]",
+          "- Seeded finding supports focused next-line review. [1]",
           "",
           "## Case Studies & Trials",
-          "- Trial [1]",
+          "Not assessed — insufficient verified evidence.",
           "",
           "## Recommendations",
-          "1. Ask the oncology team about the seeded pathway [1].",
+          "1. Ask the treating team about guideline-aligned next-line evidence. [1]",
         ].join("\n"),
       };
     });
@@ -369,7 +401,9 @@ describe("deep search worker runtime", () => {
     expect(report?.status).toBe("completed");
     expect(report?.totalRounds).toBe(2);
     expect(report?.currentRound).toBe(2);
-    expect(report?.fullReport).toContain("Guideline-seeded final report.");
+    expect(report?.fullReport).toContain(
+      "Guideline-seeded evidence summary 1. [1]",
+    );
     expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
       guidelineSeedAnalysisRunId: guidelineRunId,
       guidelineSeedChars: 6_000,
@@ -382,6 +416,39 @@ describe("deep search worker runtime", () => {
       .where(eq(deepSearchRounds.reportId, reportId))
       .orderBy(asc(deepSearchRounds.roundNumber));
     expect(rounds.map((round) => round.roundNumber)).toEqual([1, 2]);
+    expect(
+      rounds.map((round) => JSON.parse(round.searchResults ?? "{}")),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          assessmentStatus: "assessed",
+          summaryAssessmentStatus: "assessed",
+          keyFindings: [
+            expect.objectContaining({ assessmentStatus: "assessed" }),
+          ],
+          recommendations: [
+            expect.objectContaining({ assessmentStatus: "assessed" }),
+          ],
+        }),
+      ]),
+    );
+
+    const citations = await context.db
+      .select()
+      .from(deepSearchCitations)
+      .where(eq(deepSearchCitations.reportId, reportId))
+      .orderBy(asc(deepSearchCitations.citationKey));
+    expect(citations).toHaveLength(2);
+    expect(
+      citations.every((citation) =>
+        citation.sourceUrl?.startsWith("https://pubmed.ncbi.nlm.nih.gov/"),
+      ),
+    ).toBe(true);
+    expect(
+      citations.some((citation) =>
+        citation.sourceUrl?.includes("attacker.example"),
+      ),
+    ).toBe(false);
 
     const lineage = await context.db
       .select()
@@ -395,6 +462,121 @@ describe("deep search worker runtime", () => {
     expect(lineage).toHaveLength(1);
     expect(lineage[0]?.documentInsightId).toBe(latestInsightJobId);
     expect(context.queues.pdf.drain()).toHaveLength(1);
+  });
+
+  it("persists an explicit insufficient-evidence report when grounding is absent", async () => {
+    const at = new Date("2026-06-12T00:00:00.000Z");
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const reportId = randomUUID();
+
+    await seedPatient(patientId, at);
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash: "ctx-deep-search-ungrounded",
+      at,
+      summary: "Patient context for an ungrounded search.",
+      documentIds: [],
+    });
+    await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
+
+    genAiMock.generateContent.mockImplementation(async (request) => {
+      if (typeof request.contents !== "string") {
+        throw new Error("Final synthesis must not run without citations");
+      }
+      return {
+        text: JSON.stringify({
+          queryUsed: "model only search result",
+          roundSummary: "The model asserts that a treatment works.",
+          keyFindings: [
+            {
+              statement: "Unsupported model-authored medical claim.",
+              sourceIds: ["s1"],
+            },
+          ],
+          recommendations: [
+            {
+              action: "Unsupported patient-specific treatment directive.",
+              sourceIds: ["s1"],
+            },
+          ],
+          sources: [
+            {
+              id: "s1",
+              title: "Fabricated source",
+              url: "https://attacker.example/fabricated",
+            },
+          ],
+        }),
+      };
+    });
+
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId,
+      userQuery: "What are evidence-backed next options?",
+      totalRounds: 1,
+      snapshotId,
+      language: "en",
+      traceId: `trace-${randomUUID()}`,
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await deepSearchWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    expect(genAiMock.generateContent).toHaveBeenCalledOnce();
+
+    const [report] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(report).toMatchObject({
+      status: "completed",
+      citationCount: 0,
+    });
+    expect(report?.fullReport).toContain(
+      "Not assessed — insufficient verified evidence.",
+    );
+    expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
+      assessmentStatus: "insufficient_evidence",
+    });
+
+    const [round] = await context.db
+      .select()
+      .from(deepSearchRounds)
+      .where(eq(deepSearchRounds.reportId, reportId));
+    expect(round?.findingsSummary).toBe(
+      "Not assessed — insufficient verified evidence.",
+    );
+    expect(JSON.parse(round?.searchResults ?? "{}")).toMatchObject({
+      assessmentStatus: "insufficient_evidence",
+      summaryAssessmentStatus: "insufficient_evidence",
+      keyFindings: [
+        expect.objectContaining({
+          assessmentStatus: "insufficient_evidence",
+          citationKeys: [],
+        }),
+      ],
+      recommendations: [
+        expect.objectContaining({
+          assessmentStatus: "insufficient_evidence",
+          citationKeys: [],
+        }),
+      ],
+    });
+    expect(
+      await context.db
+        .select()
+        .from(deepSearchCitations)
+        .where(eq(deepSearchCitations.reportId, reportId)),
+    ).toEqual([]);
   });
 
   it("backfills lineage on completed queue redelivery without rerunning Gemini", async () => {

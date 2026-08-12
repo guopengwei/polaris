@@ -16,7 +16,7 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { softDeleteOwnedProxyPatients } from "~/lib/services/proxy-patient.server";
 import { getAvatarUrl } from "~/lib/utils";
 import { createAccountSchema } from "~/lib/validations/settings";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/account";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -47,6 +47,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
     switch (intent) {
       case "delete-account":
+        await ensureFreshSession(request);
         if (user.role === "admin") {
           return dataWithError(null, errors.adminAccountCannotDelete);
         }
@@ -70,7 +71,6 @@ export async function action({ request, context }: Route.ActionArgs) {
         await Promise.all([
           deleteUserImageFromR2(user.image),
           serverAuth.api.updateUser({
-            // @ts-expect-error - null is valid for image
             body: { image: null },
             asResponse: false,
             headers,

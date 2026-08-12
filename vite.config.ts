@@ -1,20 +1,9 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
-
-const markdownAsText = (): Plugin => ({
-  name: "markdown-as-text",
-  enforce: "pre",
-  transform(code, id) {
-    if (!id.split("?")[0]?.endsWith(".md")) return null;
-    return {
-      code: `export default ${JSON.stringify(code)};`,
-      map: null,
-    };
-  },
-});
+import { markdownAsText } from "./config/markdown-as-text.vite";
 
 export default defineConfig(({ command }) => ({
   plugins: [

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
@@ -81,5 +81,33 @@ describe("landing page feature introductions", () => {
         /advanced clinical review tools remain available through invited caregivers/i,
       ),
     ).toBeTruthy();
+  });
+
+  it("presents fictional workflows without testimonial or rating signals", () => {
+    render(
+      <MemoryRouter>
+        <I18nProvider language="en" dictionary={en}>
+          <LandingRoute />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+
+    const heading = screen.getByRole("heading", {
+      name: en.landing.testimonials.heading,
+    });
+    const examplesSection = heading.closest("section");
+    expect(examplesSection).not.toBeNull();
+
+    const examples = within(examplesSection as HTMLElement);
+    expect(
+      examples.getByText(en.landing.testimonials.description),
+    ).toBeTruthy();
+    expect(examples.getAllByText("Illustrative scenario")).toHaveLength(3);
+    expect(examples.queryByText(/Sarah M\.|David L\.|Jennifer K\./)).toBeNull();
+    expect(examplesSection?.querySelector(".lucide-star")).toBeNull();
+
+    for (const workflow of Object.values(en.landing.testimonials.list)) {
+      expect(examples.getByText(workflow.quote, { exact: true })).toBeTruthy();
+    }
   });
 });

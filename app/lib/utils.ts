@@ -177,11 +177,15 @@ export function getAvatarUrl(
   userName: string | null | undefined,
 ) {
   const seed = userName || "defaultUser";
-  const placeholderUrl = `https://api.dicebear.com/9.x/glass/svg?seed=${seed}&backgroundType=gradientLinear,solid`;
+  let hash = 0;
+  for (const character of seed) {
+    hash = (hash * 31 + (character.codePointAt(0) ?? 0)) | 0;
+  }
+  const hue = Math.abs(hash) % 360;
+  const placeholderSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="hsl(${hue} 55% 88%)"/><circle cx="32" cy="25" r="11" fill="hsl(${hue} 42% 42%)"/><path d="M12 58c2-13 10-20 20-20s18 7 20 20" fill="hsl(${hue} 42% 42%)"/></svg>`;
+  const placeholderUrl = `data:image/svg+xml,${encodeURIComponent(placeholderSvg)}`;
   let avatarUrl = null;
-  if (userImage?.startsWith("http://") || userImage?.startsWith("https://")) {
-    avatarUrl = userImage;
-  } else if (userImage?.startsWith("user-avatar/")) {
+  if (userImage?.startsWith("user-avatar/")) {
     avatarUrl = `/images/${userImage}`;
   }
   return {

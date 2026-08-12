@@ -1,11 +1,10 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { MEDICATION_RECONCILIATION_NOT_ASSESSED_CONTEXT } from "~/lib/clinical/medication-reconciliation";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
-  assistantMessages,
   biomarkerResults,
-  deepSearchReports,
   documentEntities,
   documentInsights,
   documentProcessingJobs,
@@ -78,6 +77,7 @@ type PatientContextData = {
   }>;
   biomarkers: (typeof biomarkerResults.$inferSelect)[];
   events: Array<{
+    documentId: string | null;
     eventType: string | null;
     eventDate: string | null;
     eventDateSource: string | null;
@@ -92,14 +92,6 @@ type PatientContextData = {
     priority: string | null;
     dueDate: Date | string | null;
     completed: number | boolean | null;
-  }>;
-  chatQueries: Array<{
-    content: string;
-    createdAt: Date | string;
-  }>;
-  searchQueries: Array<{
-    userQuery: string;
-    createdAt: Date | string;
   }>;
 };
 
@@ -342,8 +334,6 @@ async function buildPatientContext(
     biomarkers,
     events,
     todos,
-    chatQueries,
-    searchQueries,
   } = contextData;
 
   const language = await resolveSnapshotLanguage(
@@ -380,32 +370,11 @@ async function buildPatientContext(
   appendSection(buildTimelineSection(events, copy));
   appendSection(buildTodoSection(todos, copy));
 
-  const allQueries = [
-    ...chatQueries.map((q) => ({
-      query: q.content,
-      date: q.createdAt,
-      source: "chat" as const,
-    })),
-    ...searchQueries.map((q) => ({
-      query: q.userQuery,
-      date: q.createdAt,
-      source: "search" as const,
-    })),
-  ]
-    .sort((a, b) => {
-      const aTime = a.date instanceof Date ? a.date.getTime() : 0;
-      const bTime = b.date instanceof Date ? b.date.getTime() : 0;
-      return bTime - aTime;
-    })
-    .slice(0, 20);
-
-  appendSection(buildQuestionSection(allQueries, copy), {
-    includeInData: false,
-  });
-
   if (!hasContent) {
     return null;
   }
+
+  appendSection(buildMedicationReconciliationSection());
 
   const rawSummary = summarySections.join("\n").trim();
   const rawDataSummary = dataSummarySections.join("\n").trim();
@@ -504,8 +473,6 @@ async function fetchPatientContextData(
     biomarkerRows,
     events,
     todos,
-    chatQueries,
-    searchQueries,
   ] = await Promise.all([
     client
       .select({
@@ -514,9 +481,14 @@ async function fetchPatientContextData(
         summary: documentInsights.summary,
         clinicalImplications: documentInsights.clinicalImplications,
         insightMetadata: documentInsights.insightMetadata,
+        reviewedAt: documentInsights.reviewedAt,
+        reviewedBy: documentInsights.reviewedBy,
+        reviewerRole: user.role,
+        reviewerIsProfessional: user.isProfessional,
         updatedAt: documentInsights.updatedAt,
       })
       .from(documentInsights)
+      .leftJoin(user, eq(documentInsights.reviewedBy, user.id))
       .where(eq(documentInsights.patientId, patientId))
       .orderBy(desc(documentInsights.updatedAt))
       .limit(50),
@@ -592,6 +564,7 @@ async function fetchPatientContextData(
     }),
     client
       .select({
+        documentId: timelineEvents.documentId,
         eventType: timelineEvents.eventType,
         eventDate: timelineEvents.eventDate,
         eventDateSource: timelineEvents.eventDateSource,
@@ -627,29 +600,6 @@ async function fetchPatientContextData(
       .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
       .orderBy(desc(todo.updatedAt))
       .limit(25),
-    client
-      .select({
-        content: assistantMessages.content,
-        createdAt: assistantMessages.createdAt,
-      })
-      .from(assistantMessages)
-      .where(
-        and(
-          eq(assistantMessages.patientId, patientId),
-          eq(assistantMessages.role, "user"),
-        ),
-      )
-      .orderBy(desc(assistantMessages.createdAt))
-      .limit(25),
-    client
-      .select({
-        userQuery: deepSearchReports.userQuery,
-        createdAt: deepSearchReports.createdAt,
-      })
-      .from(deepSearchReports)
-      .where(eq(deepSearchReports.patientId, patientId))
-      .orderBy(desc(deepSearchReports.createdAt))
-      .limit(10),
   ]);
 
   const latestJobByDocument = new Map<string, string>();
@@ -661,14 +611,20 @@ async function fetchPatientContextData(
 
   const documentMap = new Map(documentRows.map((row) => [row.id, row]));
 
-  const insights = rawInsights
-    .filter((insight) => {
-      const document = documentMap.get(insight.documentId);
-      if (!document || document.status !== "ready") return false;
-      const latestJobId = latestJobByDocument.get(insight.documentId);
-      if (latestJobId && latestJobId !== insight.jobId) return false;
-      return true;
-    })
+  const verifiedInsights = rawInsights.filter((insight) => {
+    const document = documentMap.get(insight.documentId);
+    if (!document || document.status !== "ready") return false;
+    const latestJobId = latestJobByDocument.get(insight.documentId);
+    if (latestJobId && latestJobId !== insight.jobId) return false;
+    return isClinicianVerifiedInsight(insight);
+  });
+  const verifiedJobIds = new Set(
+    verifiedInsights.map((insight) => insight.jobId),
+  );
+  const verifiedDocumentIds = new Set(
+    verifiedInsights.map((insight) => insight.documentId),
+  );
+  const insights = verifiedInsights
     .map((insight) => ({
       documentId: insight.documentId,
       summary: insight.summary,
@@ -688,14 +644,55 @@ async function fetchPatientContextData(
       rawEntities,
       latestJobByDocument,
       documentMap,
+      verifiedJobIds,
     ),
     reports,
-    biomarkers: dedupeBiomarkersByName(biomarkerRows),
-    events,
+    biomarkers: dedupeBiomarkersByName(
+      biomarkerRows.filter(
+        (row) => !row.documentId || verifiedDocumentIds.has(row.documentId),
+      ),
+    ),
+    events: events.filter(
+      (event) => !event.documentId || verifiedDocumentIds.has(event.documentId),
+    ),
     todos,
-    chatQueries,
-    searchQueries,
   };
+}
+
+function isClinicianVerifiedInsight(insight: {
+  reviewedAt: Date | string | number | null;
+  reviewedBy: string | null;
+  reviewerRole: string | null;
+  reviewerIsProfessional: boolean | null;
+  insightMetadata: string | null;
+}) {
+  let verification: unknown;
+  try {
+    const metadata = JSON.parse(insight.insightMetadata ?? "{}") as {
+      clinicalVerification?: unknown;
+    };
+    verification = metadata.clinicalVerification;
+  } catch {
+    return false;
+  }
+  const hasFactByFactVerification =
+    typeof verification === "object" &&
+    verification !== null &&
+    "status" in verification &&
+    verification.status === "clinician_verified" &&
+    "scope" in verification &&
+    verification.scope === "source_fact_by_fact" &&
+    "version" in verification &&
+    verification.version === 1;
+
+  return Boolean(
+    hasFactByFactVerification &&
+      insight.reviewedAt &&
+      insight.reviewedBy &&
+      insight.reviewerIsProfessional &&
+      (insight.reviewerRole === "caregiver_family_doctor" ||
+        insight.reviewerRole === "caregiver_oncologist"),
+  );
 }
 
 function aggregateClinicalEntities(
@@ -712,6 +709,7 @@ function aggregateClinicalEntities(
       status: string;
     }
   >,
+  verifiedJobIds: Set<string>,
 ): ClinicalEntitiesSnapshotData {
   const buckets = {
     diagnosis: [] as string[],
@@ -725,6 +723,7 @@ function aggregateClinicalEntities(
   };
 
   for (const row of rows) {
+    if (!verifiedJobIds.has(row.jobId)) continue;
     const document = documentMap.get(row.documentId);
     if (!document || document.status !== "ready") continue;
     const latestJobId = latestJobByDocument.get(row.documentId);
@@ -737,6 +736,11 @@ function aggregateClinicalEntities(
       continue;
     }
 
+    // The current entity representation is only a free-form string. It cannot
+    // establish active status, dose, route, frequency, source freshness, or a
+    // reconciled list, so it must never enter high-risk clinical context.
+    if (row.entityType === "medication") continue;
+
     const normalizedValue = sanitizeMarkdownText(row.value);
     if (!normalizedValue) continue;
     const dedupeKey = normalizedValue.toLocaleLowerCase("en-US");
@@ -748,7 +752,7 @@ function aggregateClinicalEntities(
   return {
     diagnoses: buckets.diagnosis.slice(0, 30),
     treatments: buckets.treatment.slice(0, 30),
-    medications: buckets.medication.slice(0, 30),
+    medications: [],
   };
 }
 
@@ -962,9 +966,7 @@ function buildEntitiesSection(
   copy: PatientContextSnapshotCopy,
 ): string[] | null {
   const hasContent =
-    entities.diagnoses.length > 0 ||
-    entities.treatments.length > 0 ||
-    entities.medications.length > 0;
+    entities.diagnoses.length > 0 || entities.treatments.length > 0;
 
   if (!hasContent) {
     return null;
@@ -979,7 +981,14 @@ function buildEntitiesSection(
     copy.headings.clinicalEntities,
     `- ${copy.entities.diagnoses}: ${renderValues(entities.diagnoses)}`,
     `- ${copy.entities.treatments}: ${renderValues(entities.treatments)}`,
-    `- ${copy.entities.medications}: ${renderValues(entities.medications)}`,
+    "",
+  ];
+}
+
+function buildMedicationReconciliationSection(): string[] {
+  return [
+    "## Medication Reconciliation Safety",
+    `- ${MEDICATION_RECONCILIATION_NOT_ASSESSED_CONTEXT}`,
     "",
   ];
 }
@@ -1255,32 +1264,6 @@ function buildTodoSection(
     ),
     "",
   ];
-}
-
-function buildQuestionSection(
-  entries: Array<{
-    query: string;
-    date: Date | string | null;
-    source: "chat" | "search";
-  }>,
-  copy: PatientContextSnapshotCopy,
-): string[] | null {
-  if (entries.length === 0) {
-    return null;
-  }
-  const lines = [copy.headings.patientQuestions];
-  entries.forEach((entry) => {
-    const when = formatSnapshotDate(entry.date) ?? copy.defaults.recent;
-    const label =
-      entry.source === "chat"
-        ? copy.defaults.sourceChat
-        : copy.defaults.sourceDeepSearch;
-    lines.push(
-      `- **${label}** (${when}): ${truncateForSnapshot(entry.query, 200)}`,
-    );
-  });
-  lines.push("");
-  return lines;
 }
 
 function buildMarkdownTable(

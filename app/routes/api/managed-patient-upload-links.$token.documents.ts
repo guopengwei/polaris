@@ -6,8 +6,12 @@ import {
   uploadPatientDocument,
 } from "~/lib/services/document-storage.server";
 import {
-  acceptManagedPatientUploadLinkAgreement,
-  markManagedPatientUploadLinkUsed,
+  claimManagedPatientUploadLinkSubmission,
+  completeManagedPatientUploadLinkSubmission,
+  failManagedPatientUploadLinkSubmission,
+  MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES,
+  ManagedPatientPublicUploadRequestError,
+  parseManagedPatientPublicUploadFormData,
   resolveManagedPatientUploadLinkToken,
   UPLOAD_LINK_AGREEMENT_VERSION,
 } from "~/lib/services/managed-patient-upload-link.server";
@@ -56,7 +60,18 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     );
   }
 
-  const formData = await request.formData();
+  let formData: FormData;
+  try {
+    formData = await parseManagedPatientPublicUploadFormData(request);
+  } catch (error) {
+    if (error instanceof ManagedPatientPublicUploadRequestError) {
+      return data<DocumentMutationResponse>(
+        { status: "error", message: error.message },
+        { status: error.statusCode },
+      );
+    }
+    throw error;
+  }
   const fileEntry = formData.get("file");
   if (!isUploadFile(fileEntry)) {
     return data<DocumentMutationResponse>(
@@ -68,31 +83,53 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       { status: 400 },
     );
   }
+  if (
+    fileEntry.size <= 0 ||
+    fileEntry.size > MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES
+  ) {
+    return data<DocumentMutationResponse>(
+      {
+        status: "error",
+        message: uiCopy.dashboard.documents.upload.messages.tooLargeTemplate
+          .replace("{file}", fileEntry.name)
+          .replace(
+            "{size}",
+            String(MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES / 1024 / 1024),
+          ),
+      },
+      { status: 413 },
+    );
+  }
 
-  const agreementAlreadyAccepted = link.agreementAccepted;
-  const agreementAcceptedNow = formData.get("agreementAccepted") === "true";
-  if (!agreementAlreadyAccepted && !agreementAcceptedNow) {
+  if (formData.get("agreementAccepted") !== "true") {
     return data<DocumentMutationResponse>(
       { status: "error", message: copy.agreement.requiredMessage },
       { status: 400 },
     );
   }
 
-  if (!agreementAlreadyAccepted) {
-    await acceptManagedPatientUploadLinkAgreement({
-      linkId: link.id,
-      ipAddress: resolveIpAddress(request),
-      userAgent: request.headers.get("user-agent"),
-    });
+  const agreementAcceptedAt = new Date();
+  const submission = await claimManagedPatientUploadLinkSubmission({
+    linkId: link.id,
+    patientId: link.patient.id,
+    billingUserId: link.billingUserId,
+    byteCount: fileEntry.size,
+    ipAddress: resolveIpAddress(request),
+    userAgent: request.headers.get("user-agent"),
+    acceptedAt: agreementAcceptedAt,
+  });
+  if (!submission) {
+    return data<DocumentMutationResponse>(
+      { status: "error", message: copy.unavailable.message },
+      { status: 410 },
+    );
   }
 
   try {
-    const acceptedAt =
-      link.agreementAcceptedAt?.toISOString() ?? new Date().toISOString();
     const result = await uploadPatientDocument({
       patientId: link.patient.id,
       billingUserId: link.billingUserId,
-      actorId: link.caregiverId,
+      actorId: null,
       userRole: "caregiver_support",
       env: context.cloudflare.env,
       file: fileEntry,
@@ -104,12 +141,16 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       sourceType: "patient_upload_link",
       sourceMetadata: {
         uploadLinkId: link.id,
-        agreementVersion:
-          link.agreementVersion ?? UPLOAD_LINK_AGREEMENT_VERSION,
-        agreementAcceptedAt: acceptedAt,
+        uploadSubmissionId: submission.id,
+        submissionPrincipal: "anonymous_upload_link",
+        agreementVersion: UPLOAD_LINK_AGREEMENT_VERSION,
+        agreementAcceptedAt: agreementAcceptedAt.toISOString(),
       },
     });
-    await markManagedPatientUploadLinkUsed(link.id);
+    await completeManagedPatientUploadLinkSubmission({
+      submissionId: submission.id,
+      documentId: result.documentId,
+    });
 
     return data<DocumentMutationResponse>(
       {
@@ -121,6 +162,11 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       { status: 201 },
     );
   } catch (error) {
+    await failManagedPatientUploadLinkSubmission({
+      submissionId: submission.id,
+      failureCode: resolveFailureCode(error),
+    }).catch(() => undefined);
+
     if (error instanceof PaymentRequiredError) {
       return data<DocumentMutationResponse>(
         {
@@ -198,4 +244,12 @@ function resolveIpAddress(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     null
   );
+}
+
+function resolveFailureCode(error: unknown) {
+  if (error instanceof PaymentRequiredError) return "payment_required";
+  if (error instanceof DocumentStorageError) {
+    return `document_storage_${error.statusCode}`;
+  }
+  return "upload_failed";
 }

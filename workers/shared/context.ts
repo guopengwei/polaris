@@ -14,17 +14,48 @@ export interface WorkerContext<Env> {
   withMeta(meta: LogMeta): WorkerLogger;
 }
 
-function extractTraceId(request: Request, fallback: string): string {
+const TRACE_ID_PATTERN = /^[0-9a-f]{32}$/i;
+const TRACE_PARENT_PATTERN =
+  /^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/i;
+const CF_RAY_PATTERN = /^[0-9a-f]{16,32}(?:-[a-z0-9]{3})?$/i;
+
+function isNonZeroHex(value: string): boolean {
+  return !/^0+$/.test(value);
+}
+
+export function resolveTraceId(request: Request, fallback: string): string {
   const traceParent = request.headers.get("traceparent");
   if (traceParent) {
-    const parts = traceParent.split("-");
-    if (parts.length >= 2 && parts[1]) {
-      return parts[1];
+    const match = TRACE_PARENT_PATTERN.exec(traceParent.trim());
+    if (
+      match &&
+      match[1]?.toLowerCase() !== "ff" &&
+      match[2] &&
+      isNonZeroHex(match[2]) &&
+      match[3] &&
+      isNonZeroHex(match[3])
+    ) {
+      return match[2].toLowerCase();
     }
   }
-  const traceId =
-    request.headers.get("x-trace-id") ?? request.headers.get("trace-id");
-  return traceId ?? fallback;
+
+  for (const header of ["x-trace-id", "trace-id"]) {
+    const candidate = request.headers.get(header)?.trim();
+    if (
+      candidate &&
+      TRACE_ID_PATTERN.test(candidate) &&
+      isNonZeroHex(candidate)
+    ) {
+      return candidate.toLowerCase();
+    }
+  }
+
+  return fallback;
+}
+
+export function resolveRequestId(request: Request, fallback: string): string {
+  const cfRay = request.headers.get("cf-ray")?.trim();
+  return cfRay && CF_RAY_PATTERN.test(cfRay) ? cfRay : fallback;
 }
 
 export function createWorkerContext<RuntimeEnv extends Env>(
@@ -33,11 +64,11 @@ export function createWorkerContext<RuntimeEnv extends Env>(
   env: RuntimeEnv,
   execution: ExecutionContext,
 ): WorkerContext<RuntimeEnv> {
-  const requestId =
-    request.headers.get("cf-ray") ??
-    request.headers.get("x-request-id") ??
-    crypto.randomUUID();
-  const traceId = extractTraceId(request, requestId);
+  const requestId = resolveRequestId(request, crypto.randomUUID());
+  const traceId = resolveTraceId(
+    request,
+    crypto.randomUUID().replaceAll("-", ""),
+  );
   const timestamp = Date.now();
 
   const bindings = getBindingRegistry(env);

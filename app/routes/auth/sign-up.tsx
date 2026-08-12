@@ -42,9 +42,14 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     return submission.reply();
   }
 
+  const { email, name, password, preferredLanguage } = submission.value;
+  const profileFields = { preferredLanguage };
   const { error } = await authClient.signUp.email({
     callbackURL: "/dashboard",
-    ...submission.value,
+    email,
+    name,
+    password,
+    ...profileFields,
   });
 
   if (error) {

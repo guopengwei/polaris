@@ -20,11 +20,16 @@ type LinkDate = Date | string | null;
 export type PatientUploadLinkCardLink = {
   id: string;
   patientId: string;
-  status: "active" | "revoked";
+  status: "active" | "revoked" | "expired" | "consumed";
   url: string | null;
   tokenHint: string;
-  agreementAcceptedAt: LinkDate;
+  expiresAt: Date | string;
+  maxUses: number;
+  useCount: number;
+  maxBytes: number;
+  usedBytes: number;
   lastUsedAt: LinkDate;
+  consumedAt: LinkDate;
   revokedAt: LinkDate;
   createdAt: Date | string;
 };
@@ -51,7 +56,7 @@ export function PatientUploadLinkCard({
   const handledDataRef = useRef<UploadLinkActionData | null>(null);
   const isSubmitting = fetcher.state !== "idle";
   const isActive = link?.status === "active";
-  const isRevoked = link?.status === "revoked";
+  const isInactive = link != null && !isActive;
 
   useEffect(() => {
     if (
@@ -97,7 +102,7 @@ export function PatientUploadLinkCard({
         <CardAction>
           {isActive ? (
             <Badge>{t.activeBadge}</Badge>
-          ) : isRevoked ? (
+          ) : isInactive ? (
             <Badge variant="secondary">{t.revokedBadge}</Badge>
           ) : null}
         </CardAction>
@@ -111,13 +116,6 @@ export function PatientUploadLinkCard({
               {isActive ? t.activeDescription : t.revokedDescription}
             </p>
             <p className="text-muted-foreground text-xs">
-              {link.agreementAcceptedAt
-                ? t.agreementAcceptedTemplate.replace(
-                    "{date}",
-                    formatLinkDate(link.agreementAcceptedAt),
-                  )
-                : t.neverUsed}
-              {" · "}
               {link.lastUsedAt
                 ? t.lastUsedTemplate.replace(
                     "{date}",

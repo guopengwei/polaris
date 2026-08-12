@@ -579,21 +579,21 @@ export const vi: TranslationDictionaryOverride = {
     metaTitle: "Tải lên hồ sơ sức khỏe",
     title: "Tải lên hồ sơ sức khỏe",
     subtitle:
-      "{caregiverName} đã mời bạn tải hồ sơ lên không gian chăm sóc Polaris của bạn. Bạn có thể dùng liên kết này bất cứ khi nào cần thêm tệp.",
-    acceptedNotice: "Thỏa thuận tải lên cho liên kết này đã được chấp nhận.",
+      "{caregiverName} đã mời bạn tải hồ sơ lên không gian chăm sóc Polaris của bạn. Liên kết bảo mật này hết hạn trong vòng 24 giờ và chỉ cho phép một lần gửi.",
+    acceptedNotice: "Thỏa thuận tải lên chỉ áp dụng cho lần gửi này.",
     paymentRequired:
       "Người chăm sóc cần thêm tín dụng trước khi các hồ sơ này có thể được xử lý. Vui lòng liên hệ với họ rồi thử lại sau.",
     unavailable: {
       title: "Liên kết tải lên này không khả dụng",
       message:
-        "Liên kết có thể đã bị thu hồi hoặc được nhập không đúng. Vui lòng yêu cầu người chăm sóc cung cấp liên kết tải lên mới.",
+        "Liên kết có thể đã hết hạn, đã được sử dụng, bị thu hồi hoặc được nhập không đúng. Vui lòng yêu cầu người chăm sóc cung cấp liên kết tải lên mới.",
     },
     agreement: {
       title: "Thỏa thuận tải lên",
       description:
         "Vui lòng xem lại và chấp nhận trước khi tải tài liệu lên qua liên kết này.",
       checkboxLabel:
-        "Tôi xác nhận rằng tôi được phép gửi các tài liệu này. Tôi đồng ý rằng Polaris có thể lưu trữ và phân tích chúng cho không gian chăm sóc của bệnh nhân này, và có thể sử dụng thông tin đã khử định danh từ chúng cho mục đích nghiên cứu đã khử định danh, phân tích, an toàn, chất lượng và cải thiện mô hình. Thỏa thuận này áp dụng cho các lần tải lên sau qua cùng liên kết này, trừ khi người chăm sóc thu hồi.",
+        "Tôi xác nhận rằng tôi được phép gửi các tài liệu này và đồng ý rằng Polaris chỉ có thể lưu trữ, phân tích chúng trong phạm vi cần thiết cho không gian chăm sóc của bệnh nhân này. Thỏa thuận này chỉ áp dụng cho lần gửi này và không cho phép sử dụng cho nghiên cứu hoặc cải thiện mô hình.",
       requiredMessage: "Chấp nhận thỏa thuận tải lên trước khi thêm tệp.",
     },
   },
@@ -618,7 +618,7 @@ export const vi: TranslationDictionaryOverride = {
       trustBadges: [
         "Bắt đầu miễn phí",
         "Tặng điểm khi đăng ký",
-        "Bảo mật tin cậy (HIPAA/GDPR/PDPA)",
+        "Kiểm soát quyền riêng tư và bảo mật với lựa chọn sử dụng dữ liệu minh bạch",
         "Đóng góp R&D tự nguyện (có thể nhận thù lao)",
       ],
     },
@@ -702,35 +702,34 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "Những câu chuyện về hy vọng và sức mạnh",
+      heading: "Ví dụ minh họa hư cấu về hành trình chăm sóc",
       description:
-        "Lắng nghe chia sẻ từ những bệnh nhân và gia đình đã tìm thấy con đường mới cùng Polaris.",
+        "Các ví dụ hư cấu này minh họa quy trình sử dụng dự kiến; đây không phải lời chứng thực của khách hàng đã được xác minh hay tuyên bố về kết quả lâm sàng.",
       list: {
         sarah: {
           quote:
-            "Polaris đã giúp tôi tìm ra một thử nghiệm lâm sàng mà tôi không thể tự tìm thấy. AI giải thích cặn kẽ vì sao nó phù hợp với tôi, và gia đình tôi đã ở đó để ủng hộ quyết định này. Điều đó thực sự mang lại cho chúng tôi rất nhiều hy vọng.",
-          author: "Sarah M.",
-          role: "Bệnh nhân",
+            "Tôi dùng Polaris để sắp xếp các câu hỏi về thử nghiệm, sau đó nhờ nhóm chăm sóc và cơ sở thử nghiệm xác minh các tiêu chí.",
+          author: "Tình huống minh họa",
+          role: "Quy trình của bệnh nhân",
         },
         david: {
           quote:
-            "Phân tích của AI đã phát hiện một hướng điều trị mới mà bác sĩ chưa đề cập đến. Chúng tôi đã mang thông tin này đến cuộc hẹn tiếp theo, và nó đã mở ra một thay đổi tích cực trong phác đồ điều trị của mẹ.",
-          author: "David L.",
-          role: "Con trai & Người hỗ trợ",
+            "Tôi tập hợp các câu hỏi có liên kết nguồn từ hồ sơ của mẹ để cùng nhóm chăm sóc xem lại những điểm chưa chắc chắn.",
+          author: "Tình huống minh họa",
+          role: "Quy trình của người chăm sóc",
         },
         jennifer: {
           quote:
-            "Mỗi tuần, Polaris đều cập nhật những nghiên cứu mới nhất liên quan đến bệnh của bố. Chúng tôi cảm thấy chủ động hơn hẳn khi biết mình không bỏ lỡ cơ hội nào. Trang chủ giúp cả nhà luôn đồng lòng và nắm bắt tình hình.",
-          author: "Jennifer K.",
-          role: "Con gái & Điều phối viên chăm sóc",
+            "Gia đình tôi dùng một không gian làm việc để theo dõi hồ sơ, các câu hỏi còn mở và việc cần theo dõi trước mỗi cuộc hẹn.",
+          author: "Tình huống minh họa",
+          role: "Quy trình điều phối chăm sóc",
         },
       },
     },
     cta: {
-      heading:
-        "Bắt đầu hành trình hướng tới những lựa chọn điều trị tốt hơn ngay hôm nay.",
+      heading: "Bắt đầu sắp xếp hành trình chăm sóc của bạn ngay hôm nay.",
       description:
-        "Tham gia cộng đồng những người đang tìm thấy hy vọng mới thông qua nghiên cứu AI và kết nối thử nghiệm lâm sàng, trong vòng tay yêu thương và hỗ trợ của gia đình, bạn bè.",
+        "Dùng Polaris để sắp xếp hồ sơ, chuẩn bị câu hỏi và tìm hiểu thông tin thử nghiệm lâm sàng cần được xác minh với nhóm chăm sóc và các cơ sở thử nghiệm.",
       primaryCta: "Bắt đầu miễn phí",
       secondaryCta: "Đăng nhập",
       footnote:
@@ -738,7 +737,7 @@ export const vi: TranslationDictionaryOverride = {
     },
     footer: {
       description:
-        "Giúp bạn và người thân điều hướng con đường đến sức khỏe tốt hơn với AI tận tâm và sự hỗ trợ từ cộng đồng.",
+        "Giúp bạn và người thân sắp xếp thông tin sức khỏe, chuẩn bị câu hỏi và phối hợp việc theo dõi với nhóm chăm sóc.",
       product: {
         title: "Sản phẩm",
         links: {
@@ -842,9 +841,9 @@ export const vi: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "Tin nhắn mới từ {{senderName}}",
-        html: '<div><p>Xin chào {{firstName}},</p><p>Bạn có tin nhắn mới từ {{senderName}}.</p><p><strong>Đã gửi:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Xem tin nhắn</a></p><p>Trân trọng,<br/>Nhóm Polaris</p></div>',
-        text: "Xin chào {{firstName}},\nBạn có tin nhắn mới từ {{senderName}} (đã gửi {{sentTime}}):\n{{message}}\nXem: {{messageUrl}}\n\nTrân trọng,\nNhóm Polaris",
+        subject: "Tin nhắn bảo mật mới trong Polaris",
+        html: '<div><p>Một tin nhắn bảo mật mới đang chờ trong Polaris.</p><p><strong>Đã gửi:</strong> {{sentTime}}</p><p>Để bảo vệ quyền riêng tư, nội dung tin nhắn chỉ có sau khi bạn đăng nhập.</p><p><a href="{{messageUrl}}">Xem tin nhắn bảo mật</a></p><p>Trân trọng,<br/>Nhóm Polaris</p></div>',
+        text: "Một tin nhắn bảo mật mới đang chờ trong Polaris (đã gửi {{sentTime}}).\nĐể bảo vệ quyền riêng tư, nội dung tin nhắn chỉ có sau khi bạn đăng nhập.\nXem tin nhắn bảo mật: {{messageUrl}}\n\nTrân trọng,\nNhóm Polaris",
       },
       caregiver_invitation_sent: {
         subject:
@@ -2901,7 +2900,7 @@ export const vi: TranslationDictionaryOverride = {
             to: "#journey",
           },
           reassurance:
-            "Dữ liệu thuộc về bệnh nhân • Phù hợp HIPAA • Xây dựng cùng hướng dẫn của bác sĩ ung bướu",
+            "Quyền truy cập do bệnh nhân kiểm soát • Quy trình liên kết nguồn • Khuyến khích bác sĩ xem xét",
         },
         promises: [
           {
@@ -3620,19 +3619,19 @@ export const vi: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -3944,7 +3943,7 @@ export const vi: TranslationDictionaryOverride = {
           storage: {
             title: "Lưu trữ an toàn",
             description:
-              "Dữ liệu được mã hóa an toàn và lưu trữ riêng biệt trong khu vực Cloudflare của bạn.",
+              "Tệp được lưu trong bucket Cloudflare đã cấu hình. Xử lý AI tùy chọn chỉ có thể dùng nhà cung cấp đã công bố khi được bật rõ ràng.",
           },
         },
         messages: {
@@ -4834,6 +4833,11 @@ export const vi: TranslationDictionaryOverride = {
         dictation: {
           start: "Dùng micrô",
           startAria: "Dùng micrô để đọc báo cáo tự ghi",
+          disclosureTitle: "Trước khi truy cập micrô",
+          disclosureDescription:
+            "Nếu tiếp tục, âm thanh từ micrô sẽ được truyền đến Google Gemini để chép lời trực tiếp cho đến khi bạn dừng hoặc rời khỏi trang này. Polaris không lưu bản ghi âm. Không có nội dung nào được thêm vào hồ sơ sức khỏe của bạn cho đến khi bạn xem lại và lưu báo cáo tự ghi.",
+          disclosureContinue: "Tiếp tục bằng micrô",
+          disclosureCancel: "Để sau",
           stop: "Dừng",
           cancel: "Hủy đọc giọng nói",
           listening: "Đang nghe... hãy nói tự nhiên, rồi dừng lại để xem lại.",
@@ -4973,25 +4977,26 @@ export const vi: TranslationDictionaryOverride = {
       hero: {
         title: "Trình hướng dẫn khám phá thử nghiệm",
         descriptionTemplate:
-          "{name}, các kết quả này kết hợp đề xuất từ Polaris với nghiên cứu chuyên sâu. Xem xét tính đủ điều kiện, áp dụng bộ lọc và tạo tóm tắt để chia sẻ một cách tự tin.",
+          "{name}, các kết quả này xếp thử nghiệm theo mức độ liên quan ước tính. Hãy xem lý do xếp hạng và các tiêu chí chưa rõ cùng đội ngũ chăm sóc.",
       },
       eligibility: {
-        headerTitle: "Các lựa chọn hàng đầu",
+        headerTitle: "Thử nghiệm xếp theo mức độ liên quan",
         headerDescriptionTemplate:
-          "Polaris đã phân tích {total} thử nghiệm và chọn lọc ra những kết quả hứa hẹn nhất dựa trên hồ sơ sức khỏe của bạn.",
+          "Polaris đã phân tích {total} thử nghiệm và xếp hạng bằng thông tin hồ sơ sức khỏe hiện có.",
         continueToFilters: "Tiếp tục: Bộ lọc",
         labels: {
           location: "Địa điểm",
-          score: "Điểm phù hợp",
-          matchedCriteria: "Tiêu chí phù hợp",
+          score: "Điểm liên quan theo phương pháp ước tính",
+          matchedCriteria: "Thông tin hồ sơ đã xem xét",
           noCriteria: "Không có tiêu chí cụ thể",
-          nextSteps: "Bước tiếp theo / Thông tin cần bổ sung",
-          nothingOutstanding: "Đầy đủ thông tin",
+          nextSteps: "Tiêu chí chưa rõ hoặc thông tin còn thiếu",
+          nothingOutstanding:
+            "Không ghi nhận tiêu chí chưa rõ; điều kiện tham gia vẫn chưa được xác nhận",
           matchedOn: "Khớp lúc {time}",
         },
-        infoTitle: "Cách Polaris chấm điểm",
+        infoTitle: "Polaris không quyết định điều kiện tham gia thử nghiệm",
         infoDescription:
-          "Hệ thống đánh giá dựa trên sự tương thích về chỉ số sinh học, giai đoạn bệnh, lịch sử điều trị và vị trí địa lý. Điểm số càng cao, khả năng phù hợp càng lớn.",
+          "Điểm liên quan là phương pháp ước tính để xếp hạng thử nghiệm từ thông tin hiện có, không phải xác suất đủ điều kiện. Chỉ cơ sở thử nghiệm cùng bác sĩ của bạn mới có thể xác nhận sau khi xem toàn bộ tiêu chí nhận và loại trừ.",
         badge: {
           recommendation: "Gợi ý từ Polaris",
           research: "Nghiên cứu chuyên sâu",
@@ -5058,14 +5063,14 @@ export const vi: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "Danh sách rút gọn thử nghiệm lâm sàng cho {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "Điểm {score}/100",
+        scoreTemplate: "Điểm liên quan theo phương pháp ước tính {score}/100",
         statusTemplate: "Trạng thái: {status}.",
         locationTemplate: "Địa điểm: {location}.",
         sponsorTemplate: "Nhà tài trợ: {sponsor}.",
-        matchedTemplate: "Khớp: {criteria}.",
-        missingTemplate: "Thiếu: {items}.",
+        matchedTemplate: "Thông tin hồ sơ đã xem xét: {criteria}.",
+        missingTemplate: "Tiêu chí chưa rõ hoặc còn thiếu: {items}.",
         footer:
-          "Được chuẩn bị qua trình hướng dẫn thử nghiệm của Polaris. Liên hệ nếu bạn cần chi tiết đủ điều kiện mở rộng hoặc bước tiếp theo.",
+          "Polaris xếp hạng thử nghiệm bằng phương pháp ước tính; điểm không phải xác suất đủ điều kiện. Cơ sở thử nghiệm và bác sĩ của bạn phải xác nhận dựa trên toàn bộ tiêu chí.",
       },
       toasts: {
         assessmentStarted: "Đã bắt đầu đánh giá. Kết quả sẽ sớm xuất hiện.",
@@ -5096,7 +5101,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         groups: {
           location: "Địa điểm",
-          decision: "Quyết định",
+          decision: "Nhãn do mô hình tạo",
           status: "Trạng thái",
           all: "Tất cả",
           recruiting: "Đang tuyển",
@@ -5169,7 +5174,7 @@ export const vi: TranslationDictionaryOverride = {
           phase: "Giai đoạn",
           location: "Địa điểm",
           sponsor: "Nhà tài trợ",
-          decision: "Quyết định",
+          decision: "Nhãn do mô hình tạo",
           rationale: "Phân tích",
           matchLevel: "Mức độ phù hợp",
           score: "Điểm số",
@@ -6542,7 +6547,7 @@ export const vi: TranslationDictionaryOverride = {
         privacy: {
           title: "Cam kết bảo mật",
           helper:
-            "Bạn luôn nắm quyền kiểm soát với cơ chế đồng ý chủ động, xuất dữ liệu mã hóa và nhật ký kiểm toán vĩnh viễn (HIPAA/GDPR/PDPA).",
+            "Bạn kiểm soát bằng cơ chế đồng ý theo từng chiến dịch, quyền thu hồi và lịch sử xuất. Việc phát hành bị tắt cho đến khi xác thực quyền riêng tư được phê duyệt.",
           bullets: {
             encrypt: "Dữ liệu xuất được mã hóa với liên kết tải có thời hạn.",
             audit:
@@ -7582,7 +7587,7 @@ export const vi: TranslationDictionaryOverride = {
             {
               title: "Nhắn tin an toàn",
               description:
-                "Trò chuyện theo luồng tuân thủ HIPAA với vòng kết nối chăm sóc và những người chăm sóc chuyên nghiệp của bạn.",
+                "Trò chuyện theo luồng trong cổng thông tin với nhóm chăm sóc được bạn cho phép; thông báo email không chứa nội dung tin nhắn.",
             },
             {
               title: "Vòng kết nối chăm sóc",
@@ -7633,7 +7638,7 @@ export const vi: TranslationDictionaryOverride = {
           {
             title: "Mã hóa",
             description:
-              "Sử dụng mã hóa AES-GCM tiêu chuẩn ngành cho tất cả dữ liệu được lưu trữ và các giao thức truyền tải an toàn.",
+              "TLS bảo vệ dữ liệu khi truyền qua mạng; bảo vệ lưu trữ phụ thuộc vào hạ tầng được cấu hình và phải được xác thực cho từng triển khai.",
           },
           {
             title: "Nhật ký kiểm tra đầy đủ",
@@ -7954,4 +7959,45 @@ Object.assign(vi.dashboard!.biomarkers!.categories!, {
     description:
       "Các kết quả xét nghiệm khác có thể ảnh hưởng đến kế hoạch chăm sóc hoặc tái khám.",
   },
+});
+
+vi.common!.accessibility = {
+  skipToMainContent: "Chuyển đến nội dung chính",
+};
+vi.validation!.patientInsights!.unitRequired =
+  "Kết quả dạng số phải có đơn vị.";
+Object.assign(vi.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "Chưa đánh giá",
+  qualitative: "Định tính",
+});
+vi.dashboard!.explore!.hisExportUnavailable =
+  "Chưa khả dụng cho đến khi có kiểm soát xác minh nguồn và bác sĩ có giấy phép xem xét.";
+vi.dashboard!.assistant!.reliability = {
+  inputLabel: "Nhắn tin cho trợ lý sức khỏe AI",
+  retry: "Thử lại",
+  stop: "Dừng",
+  incompleteResponse:
+    "Phản hồi bị gián đoạn và có thể chưa đầy đủ. Hãy xem xét kỹ hoặc thử lại.",
+  safetyNotice:
+    "Polaris là trợ lý AI, không phải bác sĩ, và cuộc trò chuyện này không được giám sát. Không dùng cho trường hợp khẩn cấp. Nếu có thể là tình huống khẩn cấp, hãy liên hệ dịch vụ cấp cứu địa phương ngay.",
+};
+vi.dashboard!.selfReports!.safetyNotice =
+  "Polaris hoặc nhóm chăm sóc không theo dõi liên tục các ghi chú này. Không dùng cho trường hợp khẩn cấp. Nếu triệu chứng có thể khẩn cấp, hãy liên hệ dịch vụ cấp cứu địa phương hoặc nhóm ung bướu trực ngay.";
+vi.dashboard!.selfReports!.dialog!.urgent = {
+  title: "Nhận trợ giúp khẩn cấp ngay",
+  acknowledge: "Tôi hiểu",
+};
+vi.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "Xuất dữ liệu nghiên cứu đang tạm dừng cho đến khi hoàn tất xác thực khử nhận dạng độc lập và xem xét phát hành.";
+Object.assign(vi.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "Nguồn không cung cấp khoảng tham chiếu, vì vậy Polaris không đánh giá {biomarker} có nằm trong khoảng hay không. Giá trị mới nhất: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "Nguồn không cung cấp khoảng tham chiếu cho {count} kết quả, vì vậy Polaris không đánh giá chúng có nằm trong khoảng hay không. {biomarker} mới nhất: {value}{unit}{dateLabel}.",
+});
+Object.assign(vi.dashboard!.biomarkers!.status!, {
+  notAssessed: "Chưa đánh giá",
+  notAssessedHelper: "Nguồn không cung cấp khoảng tham chiếu",
+  flagged: "Nguồn đánh dấu",
+  flaggedHelper: "Nguồn đánh dấu kết quả này là bất thường",
 });

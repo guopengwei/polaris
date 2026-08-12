@@ -1,6 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
 
-export type GenaiProviderMode = "auto" | "google" | "openai";
+export type GenaiProviderMode = "google" | "openai";
 
 export type OpenAiGenaiConfig = {
   apiKey: string;
@@ -50,6 +50,13 @@ function resolveOpenAiConfig(env: Env): OpenAiGenaiConfig {
     typeof base === "string" && base.length > 0
       ? base
       : DEFAULT_OPENAI_BASE_URL;
+  try {
+    if (new URL(baseUrl).hostname.toLowerCase() === "openrouter.ai") {
+      return null;
+    }
+  } catch {
+    return null;
+  }
   const defaultHeaders = resolveOpenAiDefaultHeaders(env, baseUrl);
   return { apiKey, baseUrl, defaultHeaders };
 }
@@ -63,7 +70,7 @@ function resolveOpenAiModel(env: Env): string | undefined {
 function resolveProviderMode(env: Env): GenaiProviderMode {
   const record = env as unknown as Record<string, unknown>;
   const raw = record.GENAI_PROVIDER_MODE;
-  if (raw === "google" || raw === "openai" || raw === "auto") {
+  if (raw === "google" || raw === "openai") {
     return raw;
   }
   if (typeof raw === "string") {
@@ -72,7 +79,11 @@ function resolveProviderMode(env: Env): GenaiProviderMode {
       return normalised;
     }
   }
-  return "auto";
+  // Fail closed on the approved primary provider. The legacy "auto" value
+  // silently sent medical context to an OpenAI-compatible fallback after a
+  // Google failure, crossing a processor boundary without a per-request
+  // consent or audit decision.
+  return "google";
 }
 
 function resolveOpenAiDefaultHeaders(

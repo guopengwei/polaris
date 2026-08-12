@@ -1,5 +1,11 @@
 import { getR2Binding } from "@workers/shared/bindings";
+import {
+  isAdminRole,
+  isCaregiverRole,
+  isPatientRole,
+} from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
+import { hasCaregiverAccess } from "~/lib/services/caregiver-access.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/images";
@@ -17,8 +23,32 @@ export const loader = async ({
 
   const r2 = getR2Binding(context.cloudflare.env);
 
-  // Allow avatars for any authenticated user; they're not linked to documents.
   if (key.startsWith("user-avatar/")) {
+    const owner = await db.query.user.findFirst({
+      where: (fields, { eq }) => eq(fields.image, key),
+      columns: { id: true, role: true },
+    });
+    if (!owner) {
+      return new Response(null, { status: 404 });
+    }
+
+    let canRead = owner.id === user.id || isAdminRole(user.role);
+    if (!canRead && isCaregiverRole(user.role) && isPatientRole(owner.role)) {
+      canRead = await hasCaregiverAccess({
+        caregiverId: user.id,
+        patientId: owner.id,
+      });
+    }
+    if (!canRead && isPatientRole(user.role) && isCaregiverRole(owner.role)) {
+      canRead = await hasCaregiverAccess({
+        caregiverId: owner.id,
+        patientId: user.id,
+      });
+    }
+    if (!canRead) {
+      return new Response(null, { status: 404 });
+    }
+
     const object = await r2.get(key);
     if (!object) {
       return new Response(null, { status: 404 });
@@ -26,8 +56,10 @@ export const loader = async ({
     const blob = await object.blob();
     return new Response(blob.stream(), {
       headers: {
+        "Cache-Control": "private, no-store, max-age=0",
         "Content-Type":
           object.httpMetadata?.contentType ?? "application/octet-stream",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   }
@@ -56,8 +88,10 @@ export const loader = async ({
   const blob = await object.blob();
   return new Response(blob.stream(), {
     headers: {
+      "Cache-Control": "private, no-store, max-age=0",
       "Content-Type":
         object.httpMetadata?.contentType ?? "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 };

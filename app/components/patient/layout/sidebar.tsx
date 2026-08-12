@@ -74,6 +74,11 @@ function useNavItems(options: NavOptions): NavItem[] {
       end: true,
     },
     {
+      label: t.assistant,
+      to: buildPatientPath(options.basePath, "assistant"),
+      icon: SparklesIcon,
+    },
+    {
       label: t.documents,
       to: buildPatientPath(options.basePath, "documents"),
       icon: FileTextIcon,
@@ -143,12 +148,6 @@ function useNavItems(options: NavOptions): NavItem[] {
       },
     );
   }
-
-  baseItems.push({
-    label: t.assistant,
-    to: buildPatientPath(options.basePath, "assistant"),
-    icon: SparklesIcon,
-  });
 
   return baseItems;
 }

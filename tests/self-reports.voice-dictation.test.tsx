@@ -90,6 +90,12 @@ describe("self-report voice dictation", () => {
 
     await user.click(screen.getByRole("button", { name: /add note/i }));
     await user.click(screen.getByRole("button", { name: /use microphone/i }));
+    expect(start).not.toHaveBeenCalled();
+    expect(screen.getByRole("note").textContent).toContain("Google Gemini");
+    await user.click(
+      screen.getByRole("button", { name: /continue with microphone/i }),
+    );
+    expect(start).toHaveBeenCalledOnce();
     await user.click(screen.getByRole("button", { name: /use transcript/i }));
 
     await waitFor(() => {
@@ -121,5 +127,21 @@ describe("self-report voice dictation", () => {
     expect(
       screen.getByLabelText(en.dashboard.selfReports.dialog.form.notesLabel),
     ).toBeTruthy();
+  });
+
+  it("does not start dictation when the privacy disclosure is declined", async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <SelfReportEntryDialog voiceDictationEnabled />
+      </I18nProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /add note/i }));
+    await user.click(screen.getByRole("button", { name: /use microphone/i }));
+    await user.click(screen.getByRole("button", { name: /not now/i }));
+
+    expect(start).not.toHaveBeenCalled();
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });

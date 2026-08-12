@@ -37,6 +37,12 @@ import {
 } from "./utils/analysis-lineage-fixtures";
 import { createTestContext } from "./utils/test-env";
 
+vi.mock("@workers/shared/guideline-content", () => ({
+  resolveGuidelineContent() {
+    return "mock-guideline-content";
+  },
+}));
+
 function createExecutionContext() {
   const tasks: Promise<unknown>[] = [];
   return {
@@ -64,6 +70,7 @@ function createScheduledEvent(nowMs: number): ScheduledEvent {
 
 function createSecondOpinionPayload(): SecondOpinionPayload {
   return {
+    assessmentStatus: "assessed",
     executiveSummary: "Second-opinion lineage summary.",
     overallConfidence: "moderate",
     diagnosticCertainty: {
@@ -122,11 +129,6 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
   let secondOpinionWorker: typeof import("@workers/second-opinion").default;
 
   beforeAll(async () => {
-    vi.mock("@workers/shared/guideline-content", () => ({
-      resolveGuidelineContent() {
-        return "mock-guideline-content";
-      },
-    }));
     secondOpinionWorker = (await import("@workers/second-opinion")).default;
     context = await createTestContext({ seed: false });
     (
@@ -263,6 +265,28 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
         sourceJobId: latestInsightJobId,
       }),
     ]);
+  });
+
+  it("refuses to persist a partial payload as completed", async () => {
+    const routeContext = createRouteContext();
+    await expect(
+      upsertSecondOpinion(
+        routeContext,
+        {
+          patientId: randomUUID(),
+          guidelineId: "current-care-plan",
+          contextHash: "ctx-invalid",
+          questionHash: "questions-invalid",
+          questions: [],
+          payload: { executiveSummary: "Partial" } as never,
+          latencyMs: 10,
+          language: "en",
+        },
+        routeContext.logger,
+      ),
+    ).rejects.toThrow("Refusing to persist an invalid second-opinion report");
+
+    expect(await context.db.select().from(secondOpinionReports)).toEqual([]);
   });
 
   async function seedLegacyAndCanonicalJob(input: {
@@ -662,10 +686,7 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       questionHash,
       language: "en",
       questions: JSON.stringify([]),
-      report: JSON.stringify({
-        executiveSummary: "Updated second opinion is already available.",
-        candidAssessment: "Updated candid assessment.",
-      }),
+      report: JSON.stringify(createSecondOpinionPayload()),
       status: "completed",
       currentStage: "completed",
       model: "gemini-3.6-flash",

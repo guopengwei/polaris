@@ -55,7 +55,7 @@ export interface GeminiResult {
 }
 
 type GeminiProvider = "google" | "openai";
-type ProviderMode = "auto" | "google" | "openai";
+type ProviderMode = "google" | "openai";
 
 const DEFAULT_GOOGLE_MODEL = "gemini-3.6-flash";
 const DEFAULT_MAX_ATTEMPTS = 3;
@@ -223,38 +223,13 @@ export class GeminiAdapter {
     const prompt = this.buildPromptPayload(config);
     const googleEnabled = this.googleClient && this.providerMode !== "openai";
     const openAiEnabled = this.openAiClient && this.providerMode !== "google";
-    let googleError: unknown;
 
     if (googleEnabled) {
-      try {
-        return await this.invokeGoogleModel(model, config, fingerprint, prompt);
-      } catch (error) {
-        googleError = error;
-        if (!openAiEnabled || !shouldFallbackToOpenAi(error)) {
-          throw error;
-        }
-        this.logger.warn(
-          "Primary Gemini provider unavailable, using fallback",
-          {
-            namespace: config.namespace,
-            model,
-            reason:
-              error instanceof Error
-                ? error.message
-                : typeof error === "string"
-                  ? error
-                  : "unknown_error",
-          },
-        );
-      }
+      return await this.invokeGoogleModel(model, config, fingerprint, prompt);
     }
 
     if (openAiEnabled) {
       return await this.invokeOpenAiModel(model, config, fingerprint, prompt);
-    }
-
-    if (googleError) {
-      throw googleError;
     }
 
     throw new Error("No Gemini providers are available for this request");
@@ -594,24 +569,6 @@ function resolvePositiveInteger(
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function shouldFallbackToOpenAi(error: unknown): boolean {
-  if (error instanceof AiTransportError) {
-    return true;
-  }
-  if (error instanceof Error) {
-    const message = error.message.toLowerCase();
-    if (
-      message.includes("api key") ||
-      message.includes("quota") ||
-      message.includes("unavailable") ||
-      message.includes("timeout")
-    ) {
-      return true;
-    }
-  }
-  return false;
 }
 
 function extractChatCompletionText(

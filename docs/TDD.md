@@ -2,7 +2,7 @@
 
 ## 1. System Topology & Edge Architecture
 
-Polaris is engineered as a highly distributed, serverless monorepo application deployed entirely at the edge on the **Cloudflare Workers** global runtime. By shifting both client rendering and backend business logic to edge nodes, Polaris guarantees sub-100ms response times globally, implements zero-cold-start compute, and prevents centralized server bottlenecks.
+Polaris is a distributed serverless monorepo designed for the **Cloudflare Workers** runtime. Edge execution can reduce network distance, but latency, cold-start behavior, availability, and capacity must be measured against explicit service-level objectives in each deployed region.
 
 ```mermaid
 graph TD
@@ -34,13 +34,13 @@ graph TD
 4. **Gemini Secure Proxy (`wrangler.gemini-proxy.jsonc`)**: A secure middleware layer that shields Google Gemini API keys, normalizes upstream request headers, manages API rate limits, and enforces timing-safe bearer-token validation for internal services.
 5. **Relational Database (`Cloudflare D1`)**: An edge-replicated SQLite-compatible database accessed via **Drizzle ORM**. D1 workflows in this repository do not assume SQL transaction wrappers; multi-step writes rely on idempotency keys, guarded single-row updates, and sweeper recovery.
 6. **Object Storage (`Cloudflare R2`)**: S3-compatible asset store hosting patient document uploads (PDFs, clinical notes), extracted document text/markdown artifacts, generated clinical report PDFs, and user avatars.
-7. **Cloudflare Queues**: An asynchronous message broker that guarantees at-least-once delivery for jobs exceeding the standard 30-second serverless execution limits.
+7. **Cloudflare Queues**: An asynchronous message broker used with at-least-once delivery semantics. Consumers must remain idempotent and tolerate retries, duplicates, delays, and dead-letter handling.
 
 ---
 
 ## 2. Database Schema (D1 + Drizzle ORM)
 
-The relational schema in Polaris is fully normalized, highly indexed, and optimized for edge-native SQLite execution. The following section maps the exact fields, data types, indexes, and custom constraints of the 82 database tables, grouped by domain.
+The relational schema uses D1/SQLite through Drizzle. The following section documents its fields, indexes, and constraints; workload-specific indexing, consistency, and performance still require measurement and review.
 
 **D1 write model:** Do not add manual `BEGIN`/`COMMIT` wrappers or rely on
 `db.batch()` for atomicity. Workflows that span multiple D1 statements, R2
@@ -1228,7 +1228,7 @@ Enables de-identified dataset contribution research campaigns, patient consent t
   * `patient_consents_unique` (Unique index on `patientId` + `campaignId` to prevent duplicate consent configurations)
 
 #### `consent_events`
-* **Purpose**: Immutable history log tracking grant and revocation consent transitions for legal compliance auditing.
+* **Purpose**: Append-oriented history of grant and revocation events. Tamper evidence, retention, completeness, and legal sufficiency require deployment controls beyond this table.
 * **Fields**:
   * `id` (text, primary key)
   * `consentId` (text, not null, references `patientConsents.id` with cascade delete)
@@ -1456,7 +1456,7 @@ Governs joint Careteam Kanban boards, task changes activity logging, and dead-le
   * `createdAt` (integer/timestamp, not null)
 
 #### `support_audit_entries`
-* **Purpose**: HIPAA-compliant audit entries logging support agent reads or actions.
+* **Purpose**: Records supported support-agent reads or actions. This table alone does not establish complete, immutable, or regulation-compliant audit coverage.
 * **Fields**:
   * `id` (text, primary key)
   * `actorId` (text, not null, references `user.id` with cascade delete)
@@ -1552,7 +1552,7 @@ Coordinates the computational billing platform, pay-as-you-go packages, and Stri
   * `updatedAt` (integer/timestamp, not null)
 
 #### `credit_transactions`
-* **Purpose**: Immutable transaction log auditing credit ledger modifications.
+* **Purpose**: Idempotent append-oriented transaction log for credit ledger modifications. It is protected by application/database invariants but is not cryptographically immutable.
 * **Fields**:
   * `id` (text, primary key)
   * `userId` (text, not null, references `user.id` with cascade delete)
@@ -1813,22 +1813,22 @@ Ledger holds are determined by the computational cost of the target service:
 
 ---
 
-## 7. Data Cryptography & Consents Verification
+## 7. Consent receipts and research release controls
 
-To comply with health data privacy standards (e.g., HIPAA), Polaris secures patient data using cryptographic consent receipts and built-in PHI de-identification tools.
+These controls provide workflow evidence and release boundaries. They do not by themselves establish legal consent validity, de-identification, or regulatory compliance.
 
 ### 7.1 Cryptographic Consent Seals
 
-Opting in to a research campaign generates an immutable **`polarisConsentReceipt`** that represents a cryptographically verified agreement:
+Opting in to a research campaign generates a versioned **`polarisConsentReceipt`** that records the application's view of the agreement at that time:
 
 1. **Canonical JSON Serialization**: The consent details are organized into a structured receipt, and the JSON key-value pairs are alphabetically sorted to ensure consistent serialization.
-2. **SHA-256 Hashing**: The canonical JSON string is hashed using SHA-256 to generate a unique payload signature.
-3. **Opt-Out Revocation Guarantee**: Opting out immediately updates the patient's consent status in D1, writes a audit log entry, and cancels any queued or active campaign export jobs using the cancellation code **`CONSENT_REVOKED`**. This halts downstream data assembly queues immediately.
+2. **SHA-256 Hashing**: The canonical JSON string is hashed to create an integrity reference. This is not a digital signature and does not prove identity, authority, comprehension, or legal validity.
+3. **Opt-Out handling**: Opting out updates consent state, records an event, and requests cancellation of related jobs. Research export remains disabled by default; enabling it requires an atomic final-authorization design that has been independently verified against revocation races.
 
 ### 7.2 De-identification & PHI Redaction
 
-Before clinical data is exported to research sponsors, it undergoes a de-identification pipeline:
+Research export is disabled by default. The current transformation code is not sufficient to claim HIPAA Safe Harbor or expert-determination de-identification:
 
-1. **PII Redaction**: Redacts patient names, caregiver details, phone numbers, and addresses using pattern-matching regexes and clinical entity models.
-2. **Date Shifting**: Randomly shifts all medical event dates (e.g. diagnosis, treatment, and discharge dates) by a constant patient-specific offset (between -365 and +365 days), preserving clinical duration intervals while preventing date-based re-identification.
-3. **Data Completeness Validation**: An automated validation job scores the exported dataset for completeness and anonymization quality, blocking the export if any potential PII leaks are detected.
+1. **Pattern-based redaction**: A limited regex pass covers selected English/US identifier formats but does not reliably cover multilingual names, all identifiers, or every free-text field.
+2. **Date shifting**: A deterministic patient-specific offset reduces exact-date reuse but is not sufficient de-identification by itself.
+3. **Validation requirement**: Sponsor release must remain blocked until every free-text field is covered and a multilingual leakage/identifier validation report is generated and passes an approved release threshold.

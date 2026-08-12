@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
+import {
+  assessLabResult,
+  isOutsideRangeAssessment,
+} from "~/lib/clinical/lab-results";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
@@ -130,40 +133,33 @@ export function BiomarkerHistoryChart({
         (reading) =>
           reading.referenceMin != null || reading.referenceMax != null,
       );
-      if (readingWithRange) {
+      const hasConsistentSourceRange =
+        readingWithRange != null &&
+        sortedData.every(
+          (reading) =>
+            reading.referenceMin === readingWithRange.referenceMin &&
+            reading.referenceMax === readingWithRange.referenceMax,
+        );
+      if (readingWithRange && hasConsistentSourceRange) {
         return {
           min: readingWithRange.referenceMin ?? null,
           max: readingWithRange.referenceMax ?? null,
         };
       }
 
-      const biomarkerName = sortedData[0]?.biomarker;
-      if (biomarkerName) {
-        const fallbackRange = getBiomarkerReferenceRange(biomarkerName);
-        if (fallbackRange) {
-          return {
-            min: fallbackRange.min,
-            max: fallbackRange.max,
-          };
-        }
-      }
-
       return null;
     })();
 
     const chartData = sortedData.map((reading, index) => {
-      const effectiveReferenceMin =
-        reading.referenceMin ?? resolvedReferenceRange?.min ?? null;
-      const effectiveReferenceMax =
-        reading.referenceMax ?? resolvedReferenceRange?.max ?? null;
-
-      const isAbnormal =
-        reading.isFlagged ||
-        (reading.value !== null &&
-          ((effectiveReferenceMin != null &&
-            reading.value < effectiveReferenceMin) ||
-            (effectiveReferenceMax != null &&
-              reading.value > effectiveReferenceMax)));
+      const isAbnormal = isOutsideRangeAssessment(
+        assessLabResult({
+          resultType: reading.resultType,
+          value: reading.value,
+          referenceMin: reading.referenceMin,
+          referenceMax: reading.referenceMax,
+          isFlagged: reading.isFlagged,
+        }),
+      );
 
       const parsedDate = parseObservedAt(reading.observedAt);
       const lowConfidenceDateDetail = formatTranslation(
@@ -185,8 +181,6 @@ export function BiomarkerHistoryChart({
       });
       return {
         ...reading,
-        referenceMin: effectiveReferenceMin,
-        referenceMax: effectiveReferenceMax,
         date: plotsClinicalDates ? parsedDate.getTime() : index,
         displayDate,
         axisDateLabel,
@@ -200,6 +194,12 @@ export function BiomarkerHistoryChart({
     const referenceValues = chartData
       .flatMap((d) => [d.referenceMin, d.referenceMax])
       .filter((v): v is number => v !== null);
+    if (resolvedReferenceRange?.min != null) {
+      referenceValues.push(resolvedReferenceRange.min);
+    }
+    if (resolvedReferenceRange?.max != null) {
+      referenceValues.push(resolvedReferenceRange.max);
+    }
     const domainCandidates =
       values.length || referenceValues.length
         ? [...values, ...referenceValues]

@@ -132,12 +132,12 @@ export const rateLimit = sqliteTable(
   "rateLimit",
   {
     id: text("id").primaryKey(),
-    key: text("key"),
-    count: integer("count"),
-    lastRequest: integer("lastRequest"),
+    key: text("key").notNull(),
+    count: integer("count").notNull(),
+    lastRequest: integer("lastRequest").notNull(),
   },
   (table) => [
-    index("rateLimit_key_idx").on(table.key),
+    uniqueIndex("rateLimit_key_unique").on(table.key),
     index("rateLimit_last_request_idx").on(table.lastRequest),
     index("rateLimit_count_idx").on(table.count),
   ],
@@ -585,9 +585,9 @@ export const documentUploadAttempts = sqliteTable(
     billingUserId: text("billing_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
-    actorId: text("actor_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
     idempotencyKey: text("idempotency_key").notNull(),
     documentId: text("document_id").references(() => documents.id, {
       onDelete: "set null",
@@ -925,9 +925,23 @@ export const patientDocumentUploadLinks = sqliteTable(
     tokenHash: text("token_hash").notNull(),
     tokenCiphertext: text("token_ciphertext").notNull(),
     tokenHint: text("token_hint").notNull(),
-    status: text("status", { enum: ["active", "revoked"] })
+    status: text("status", {
+      enum: ["active", "revoked", "expired", "consumed"],
+    })
       .notNull()
       .default("active"),
+    expiresAt: integer("expires_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`0`),
+    maxUses: integer("max_uses").notNull().default(1),
+    useCount: integer("use_count").notNull().default(0),
+    maxBytes: integer("max_bytes")
+      .notNull()
+      .default(20 * 1024 * 1024),
+    usedBytes: integer("used_bytes").notNull().default(0),
+    consumedAt: integer("consumed_at", { mode: "timestamp" }),
+    // Legacy link-level agreement fields. New uploads record agreement per
+    // submission in patient_document_upload_submissions.
     agreementVersion: text("agreement_version"),
     agreementAcceptedAt: integer("agreement_accepted_at", {
       mode: "timestamp",
@@ -952,6 +966,62 @@ export const patientDocumentUploadLinks = sqliteTable(
     index("patient_document_upload_links_patient_idx").on(table.patientId),
     index("patient_document_upload_links_caregiver_idx").on(table.caregiverId),
     index("patient_document_upload_links_status_idx").on(table.status),
+    index("patient_document_upload_links_expiry_idx").on(
+      table.status,
+      table.expiresAt,
+    ),
+  ],
+);
+
+export const patientDocumentUploadSubmissions = sqliteTable(
+  "patient_document_upload_submissions",
+  {
+    id: text("id").primaryKey(),
+    uploadLinkId: text("upload_link_id")
+      .notNull()
+      .references(() => patientDocumentUploadLinks.id, {
+        onDelete: "cascade",
+      }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    billingUserId: text("billing_user_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    principalType: text("principal_type", {
+      enum: ["anonymous_upload_link"],
+    })
+      .notNull()
+      .default("anonymous_upload_link"),
+    agreementVersion: text("agreement_version").notNull(),
+    agreementAcceptedAt: integer("agreement_accepted_at", {
+      mode: "timestamp",
+    }).notNull(),
+    agreementAcceptedIp: text("agreement_accepted_ip"),
+    agreementAcceptedUserAgent: text("agreement_accepted_user_agent"),
+    byteCount: integer("byte_count").notNull(),
+    status: text("status", {
+      enum: ["pending", "claimed", "completed", "failed", "rejected"],
+    })
+      .notNull()
+      .default("pending"),
+    documentId: text("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    failureCode: text("failure_code"),
+    claimedAt: integer("claimed_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("patient_document_upload_submissions_link_idx").on(
+      table.uploadLinkId,
+    ),
+    index("patient_document_upload_submissions_status_idx").on(table.status),
+    index("patient_document_upload_submissions_document_idx").on(
+      table.documentId,
+    ),
   ],
 );
 
@@ -966,6 +1036,17 @@ export const assistantSessions = sqliteTable(
     patientId: text("patient_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    actorRole: text("actor_role", {
+      enum: ["patient", "caregiver", "admin"],
+    })
+      .notNull()
+      .default("patient"),
+    audience: text("audience", { enum: ["private", "careteam"] })
+      .notNull()
+      .default("private"),
     sessionType: text("session_type", {
       enum: ["patient", "careteam", "admin"],
     })
@@ -981,6 +1062,11 @@ export const assistantSessions = sqliteTable(
   },
   (table) => [
     index("assistant_sessions_patient_idx").on(table.patientId),
+    index("assistant_sessions_actor_idx").on(table.actorId),
+    index("assistant_sessions_patient_actor_idx").on(
+      table.patientId,
+      table.actorId,
+    ),
     index("assistant_sessions_status_idx").on(table.status),
   ],
 );
@@ -995,6 +1081,15 @@ export const assistantMessages = sqliteTable(
     patientId: text("patient_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    actorRole: text("actor_role", {
+      enum: ["patient", "caregiver", "assistant", "system"],
+    }),
+    audience: text("audience", { enum: ["private", "careteam"] })
+      .notNull()
+      .default("private"),
     role: text("role", { enum: ["user", "assistant", "system"] }).notNull(),
     content: text("content").notNull(),
     tokenCount: integer("token_count"),
@@ -1004,6 +1099,7 @@ export const assistantMessages = sqliteTable(
   (table) => [
     index("assistant_messages_session_idx").on(table.sessionId),
     index("assistant_messages_patient_idx").on(table.patientId),
+    index("assistant_messages_actor_idx").on(table.actorId),
     index("assistant_messages_role_idx").on(table.role),
   ],
 );

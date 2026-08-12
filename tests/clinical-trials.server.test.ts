@@ -177,7 +177,11 @@ describe("clinical trials service", () => {
     expect(summary).toContain("Clinical trial shortlist for Taylor");
     expect(summary).toContain("Targeted Trial");
     expect(summary).toContain("Supportive Study");
-    expect(summary).toContain("Score 90/100");
+    expect(summary).toContain("Heuristic relevance score 90/100");
+    expect(summary).toContain("the score is not an eligibility probability");
+    expect(summary).toContain(
+      "A trial site and your clinician must confirm eligibility",
+    );
   });
 
   it("resolves trial detail from direct match rows using case-insensitive NCT", async () => {

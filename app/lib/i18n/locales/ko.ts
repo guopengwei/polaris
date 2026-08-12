@@ -575,21 +575,21 @@ export const ko: TranslationDictionaryOverride = {
     metaTitle: "건강 기록 업로드",
     title: "건강 기록 업로드",
     subtitle:
-      "{caregiverName}님이 Polaris 케어 워크스페이스에 기록을 업로드하도록 초대했습니다. 파일을 더 추가해야 할 때 언제든지 이 링크를 사용할 수 있습니다.",
-    acceptedNotice: "이 링크의 업로드 동의는 이미 수락되었습니다.",
+      "{caregiverName}님이 Polaris 케어 워크스페이스에 기록을 업로드하도록 초대했습니다. 이 보안 링크는 24시간 이내에 만료되며 한 번만 제출할 수 있습니다.",
+    acceptedNotice: "업로드 동의는 이번 제출에만 적용됩니다.",
     paymentRequired:
       "이 기록을 처리하려면 돌봄 담당자가 크레딧을 추가해야 합니다. 담당자에게 문의한 후 나중에 다시 시도하세요.",
     unavailable: {
       title: "이 업로드 링크를 사용할 수 없습니다",
       message:
-        "링크가 취소되었거나 잘못 입력되었을 수 있습니다. 돌봄 담당자에게 새 업로드 링크를 요청하세요.",
+        "링크가 만료되었거나 이미 사용되었거나 취소되었거나 잘못 입력되었을 수 있습니다. 돌봄 담당자에게 새 업로드 링크를 요청하세요.",
     },
     agreement: {
       title: "업로드 동의",
       description:
         "이 링크로 문서를 업로드하기 전에 내용을 검토하고 동의하세요.",
       checkboxLabel:
-        "본인은 이 문서를 제출할 권한이 있음을 확인합니다. Polaris가 이 환자의 케어 워크스페이스를 위해 해당 문서를 저장하고 분석할 수 있으며, 문서에서 비식별화된 정보를 비식별 연구, 분석, 안전, 품질 및 모델 개선 목적으로 사용할 수 있음에 동의합니다. 돌봄 담당자가 철회하지 않는 한, 이 동의는 같은 링크를 통한 이후 업로드에도 적용됩니다.",
+        "본인은 이 문서를 제출할 권한이 있음을 확인하며, Polaris가 이 환자의 케어 워크스페이스에 필요한 범위에서만 문서를 저장하고 분석하는 데 동의합니다. 이 동의는 이번 제출에만 적용되며 연구 또는 모델 개선 목적으로의 사용을 허용하지 않습니다.",
       requiredMessage: "파일을 추가하기 전에 업로드 동의를 수락하세요.",
     },
   },
@@ -612,7 +612,7 @@ export const ko: TranslationDictionaryOverride = {
       trustBadges: [
         "무료 시작",
         "가입 시 무료 크레딧",
-        "신뢰할 수 있는 개인정보 보호 (HIPAA/GDPR/PDPA)",
+        "투명한 데이터 사용 선택권을 제공하는 개인정보 보호 및 보안 제어",
         "선택형 R&D 기여 (보상 가능)",
       ],
     },
@@ -695,41 +695,41 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "희망과 용기를 얻은 이야기",
+      heading: "가상의 진료 여정 예시",
       description:
-        "Polaris와 함께 새로운 길을 찾은 환자와 가족들의 실제 후기입니다.",
+        "이 가상 예시는 의도된 사용 흐름을 보여 주며, 검증된 고객 후기나 임상 결과에 대한 주장이 아닙니다.",
       list: {
         sarah: {
           quote:
-            "혼자였다면 절대 찾지 못했을 임상 시험 정보를 Polaris 덕분에 알게 되었습니다. AI가 제 상황에 딱 맞는 정보를 줬고, 가족들과 상의 끝에 희망을 가지고 도전할 수 있었습니다.",
-          author: "Sarah M.",
-          role: "환자",
+            "Polaris로 임상 시험 관련 질문을 정리한 뒤 진료팀과 시험 기관에 기준 확인을 요청했습니다.",
+          author: "가상 예시",
+          role: "환자 이용 흐름",
         },
         david: {
           quote:
-            "어머니의 주치의 선생님도 미처 생각지 못한 치료법을 AI가 제안해 줬습니다. 다음 진료 때 그 정보를 가져가서 상의했고, 덕분에 치료 계획을 긍정적으로 바꿀 수 있었습니다.",
-          author: "David L.",
-          role: "아들 & 보호자",
+            "어머니의 기록에서 출처가 연결된 질문을 모아 불확실한 부분을 진료팀과 검토할 수 있도록 했습니다.",
+          author: "가상 예시",
+          role: "보호자 이용 흐름",
         },
         jennifer: {
           quote:
-            "매주 Polaris는 아버지의 상태와 관련된 최신 연구를 제공합니다. 생명을 바꿀 수도 있는 옵션을 놓치지 않고 있다는 사실을 알게 되어 훨씬 더 큰 힘을 얻습니다. 홈 화면은 우리 가족 모두를 같은 페이지로 안내합니다.",
-          author: "Jennifer K.",
-          role: "딸 & 케어 코디네이터",
+            "가족이 하나의 작업 공간에서 진료 전에 기록, 미해결 질문, 후속 업무를 함께 정리했습니다.",
+          author: "가상 예시",
+          role: "진료 조정 이용 흐름",
         },
       },
     },
     cta: {
-      heading: "더 나은 치료를 향한 여정, 오늘 시작하세요.",
+      heading: "오늘부터 진료 여정을 정리해 보세요.",
       description:
-        "AI 기반의 최신 연구 분석과 임상 시험 매칭을 통해 새로운 희망을 찾으세요. 가족과 친구들의 응원 속에서 함께 나아갈 수 있습니다.",
+        "Polaris로 기록을 정리하고 질문을 준비하며, 진료팀과 시험 기관에서 확인할 임상 시험 정보를 살펴보세요.",
       primaryCta: "무료로 시작하기",
       secondaryCta: "로그인",
       footnote: "무료 시작 • 신용카드 불필요 • 언제든 해지 가능",
     },
     footer: {
       description:
-        "따뜻한 AI 기술과 커뮤니티의 힘으로 환자와 가족이 최선의 건강 여정을 만들어가도록 돕습니다.",
+        "환자와 가족이 건강 정보를 정리하고 질문을 준비하며 진료팀과 후속 조치를 조율하도록 돕습니다.",
       product: {
         title: "제품",
         links: {
@@ -828,9 +828,9 @@ export const ko: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "{{senderName}}님으로부터 새로운 메시지",
-        html: '<div><p>{{firstName}}님, 안녕하세요.</p><p>{{senderName}}님으로부터 새로운 메시지가 도착했습니다.</p><p><strong>보낸 시간:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">메시지 보기</a></p><p>감사합니다.<br/>Polaris 팀 드림</p></div>',
-        text: "{{firstName}}님, 안녕하세요.\n{{senderName}}님으로부터 새로운 메시지가 도착했습니다 (보낸 시간: {{sentTime}}):\n{{message}}\n보기: {{messageUrl}}\n\n감사합니다.\nPolaris 팀 드림",
+        subject: "Polaris에 새 보안 메시지가 있습니다",
+        html: '<div><p>Polaris에서 새 보안 메시지를 확인할 수 있습니다.</p><p><strong>보낸 시간:</strong> {{sentTime}}</p><p>개인정보 보호를 위해 메시지 내용은 로그인한 후에만 제공됩니다.</p><p><a href="{{messageUrl}}">보안 메시지 보기</a></p><p>감사합니다.<br/>Polaris 팀 드림</p></div>',
+        text: "Polaris에서 새 보안 메시지를 확인할 수 있습니다 (보낸 시간: {{sentTime}}).\n개인정보 보호를 위해 메시지 내용은 로그인한 후에만 제공됩니다.\n보안 메시지 보기: {{messageUrl}}\n\n감사합니다.\nPolaris 팀 드림",
       },
       caregiver_invitation_sent: {
         subject: "{{patientName}}님이 돌봄팀에 초대했습니다",
@@ -2858,7 +2858,8 @@ export const ko: TranslationDictionaryOverride = {
             label: "여정 살펴보기",
             to: "#journey",
           },
-          reassurance: "환자 소유 데이터 • HIPAA 준수 • 종양 전문의 자문 기반",
+          reassurance:
+            "환자가 제어하는 접근 권한 • 출처가 연결된 워크플로 • 의료진 검토 권장",
         },
         promises: [
           {
@@ -3517,19 +3518,19 @@ export const ko: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -3832,7 +3833,7 @@ export const ko: TranslationDictionaryOverride = {
           storage: {
             title: "안전한 보관",
             description:
-              "파일은 저장 시 암호화되며, Cloudflare 리전을 벗어나지 않습니다.",
+              "파일은 구성된 Cloudflare 버킷에 저장됩니다. 선택적 AI 처리는 명시적으로 활성화된 경우에만 고지된 제공업체를 사용할 수 있습니다.",
           },
         },
         messages: {
@@ -4680,6 +4681,11 @@ export const ko: TranslationDictionaryOverride = {
         dictation: {
           start: "마이크 사용",
           startAria: "마이크로 자가 보고를 받아쓰기",
+          disclosureTitle: "마이크 접근 전 안내",
+          disclosureDescription:
+            "계속하면 중지하거나 이 페이지를 떠날 때까지 실시간 전사를 위해 마이크 오디오가 Google Gemini로 스트리밍됩니다. Polaris는 오디오 녹음을 저장하지 않습니다. 자가 보고를 검토하고 저장하기 전에는 건강 기록에 아무 내용도 추가되지 않습니다.",
+          disclosureContinue: "마이크로 계속",
+          disclosureCancel: "나중에",
           stop: "중지",
           cancel: "받아쓰기 취소",
           listening: "듣는 중... 자연스럽게 말한 뒤 멈추고 검토하세요.",
@@ -4830,25 +4836,26 @@ export const ko: TranslationDictionaryOverride = {
       hero: {
         title: "임상 시험 탐색 마법사",
         descriptionTemplate:
-          "{name}님, Polaris의 추천과 심층 분석이 결합된 맞춤형 임상 시험입니다. 적합성을 확인하고 필터를 적용하여, 의료진과 상의할 수 있는 요약본을 만들어보세요.",
+          "{name}님, 이 결과는 추정 관련성에 따라 임상 시험을 정렬한 것입니다. 순위 근거와 확인되지 않은 기준을 의료진과 함께 검토하세요.",
       },
       eligibility: {
-        headerTitle: "추천 임상 시험",
+        headerTitle: "관련성 순으로 정렬된 임상 시험",
         headerDescriptionTemplate:
-          "Polaris가 {total}개의 임상 시험을 분석하여 귀하의 건강 프로필에 가장 적합한 결과를 선정했습니다.",
+          "Polaris가 {total}개의 임상 시험을 분석하고 사용 가능한 건강 프로필 정보를 바탕으로 순위를 매겼습니다.",
         continueToFilters: "필터 단계로 이동",
         labels: {
           location: "위치",
-          score: "점수",
-          matchedCriteria: "일치하는 조건",
+          score: "휴리스틱 관련성 점수",
+          matchedCriteria: "순위에 반영된 프로필 정보",
           noCriteria: "조건 정보 없음",
-          nextSteps: "다음 단계 / 필요 정보",
-          nothingOutstanding: "특이사항 없음",
+          nextSteps: "확인되지 않았거나 누락된 기준",
+          nothingOutstanding:
+            "확인되지 않은 기준이 기록되지 않았지만 자격은 아직 확정되지 않았습니다",
           matchedOn: "매칭 일시: {time}",
         },
-        infoTitle: "Polaris 매칭 점수 산정 방식",
+        infoTitle: "Polaris는 임상 시험 참여 자격을 결정하지 않습니다",
         infoDescription:
-          "바이오마커, 병기, 이전 치료 이력, 위치 등을 종합적으로 고려하여 점수를 매깁니다. 점수가 높을수록 귀하에게 적합할 가능성이 높으며, 몇 가지 정보만 더 확인하면 참여 가능성을 알 수 있습니다.",
+          "관련성 점수는 사용 가능한 프로필 정보로 시험의 순위를 정하는 휴리스틱이며 자격 확률이 아닙니다. 모든 포함 및 제외 기준을 검토한 뒤 시험 기관과 담당 의료진만 참여 자격을 확인할 수 있습니다.",
         badge: {
           recommendation: "Polaris 추천",
           research: "심층 분석",
@@ -4916,14 +4923,14 @@ export const ko: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "{name}용 임상시험 후보 목록",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "점수 {score}/100",
+        scoreTemplate: "휴리스틱 관련성 점수 {score}/100",
         statusTemplate: "상태: {status}.",
         locationTemplate: "위치: {location}.",
         sponsorTemplate: "후원자: {sponsor}.",
-        matchedTemplate: "일치: {criteria}.",
-        missingTemplate: "누락: {items}.",
+        matchedTemplate: "순위에 반영된 프로필 정보: {criteria}.",
+        missingTemplate: "확인되지 않았거나 누락된 기준: {items}.",
         footer:
-          "Polaris 임상시험 마법사로 작성됨. 더 자세한 적격성 정보나 다음 단계가 필요하면 문의해 주세요.",
+          "Polaris는 휴리스틱으로 시험 순위를 정하며 점수는 자격 확률이 아닙니다. 시험 기관과 담당 의료진이 모든 기준을 검토해 참여 자격을 확인해야 합니다.",
       },
       toasts: {
         assessmentStarted: "평가가 시작되었습니다. 결과는 곧 표시됩니다.",
@@ -4952,7 +4959,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         groups: {
           location: "위치",
-          decision: "결정",
+          decision: "모델 생성 라벨",
           status: "상태",
           all: "전체",
           recruiting: "모집 중",
@@ -5024,7 +5031,7 @@ export const ko: TranslationDictionaryOverride = {
           phase: "단계",
           location: "위치",
           sponsor: "의뢰자",
-          decision: "결정",
+          decision: "모델 생성 라벨",
           rationale: "근거",
           matchLevel: "일치 수준",
           score: "점수",
@@ -6551,7 +6558,7 @@ export const ko: TranslationDictionaryOverride = {
         privacy: {
           title: "개인정보 보호 보장",
           helper:
-            "옵트인 동의, 암호화된 내보내기, 영구 감사 추적(HIPAA/GDPR/PDPA)으로 항상 통제권을 유지합니다.",
+            "캠페인별 동의, 철회 제어, 내보내기 기록을 통해 통제권을 유지할 수 있습니다. 개인정보 검증이 승인될 때까지 공개는 비활성화됩니다.",
           bullets: {
             encrypt:
               "내보내기는 만료 기한이 있는 다운로드 링크로 암호화됩니다.",
@@ -7426,7 +7433,7 @@ export const ko: TranslationDictionaryOverride = {
             {
               title: "보안 메시징",
               description:
-                "귀하의 케어 서클 및 전문 보호자와 HIPAA 준수 스레드형 대화를 나누세요.",
+                "권한을 부여한 돌봄 네트워크와 포털에서 대화를 나눌 수 있으며, 이메일 알림에는 메시지 내용이 포함되지 않습니다.",
             },
             {
               title: "케어 서클",
@@ -7476,7 +7483,7 @@ export const ko: TranslationDictionaryOverride = {
           {
             title: "암호화",
             description:
-              "저장된 모든 데이터에 업계 표준 AES-GCM 암호화를 적용하고 보안 전송 프로토콜을 사용합니다.",
+              "TLS가 네트워크 전송을 보호합니다. 저장소 보호는 구성된 인프라에 따라 달라지며 각 배포에서 검증해야 합니다.",
           },
           {
             title: "전체 감사 로그",
@@ -7782,4 +7789,45 @@ Object.assign(ko.dashboard!.biomarkers!.categories!, {
     title: "기타 관련 결과",
     description: "치료 계획이나 후속 관리에 영향을 줄 수 있는 검사 결과입니다.",
   },
+});
+
+ko.common!.accessibility = {
+  skipToMainContent: "본문으로 건너뛰기",
+};
+ko.validation!.patientInsights!.unitRequired =
+  "수치 결과에는 단위가 필요합니다.";
+Object.assign(ko.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "평가되지 않음",
+  qualitative: "정성",
+});
+ko.dashboard!.explore!.hisExportUnavailable =
+  "출처 검증과 면허가 있는 의료진의 검토 제어가 마련될 때까지 사용할 수 없습니다.";
+ko.dashboard!.assistant!.reliability = {
+  inputLabel: "AI 건강 도우미에게 메시지 보내기",
+  retry: "다시 시도",
+  stop: "중지",
+  incompleteResponse:
+    "응답이 중단되어 불완전할 수 있습니다. 주의 깊게 검토하거나 다시 시도하세요.",
+  safetyNotice:
+    "Polaris는 의료진이 아닌 AI 도우미이며 이 채팅은 모니터링되지 않습니다. 응급 상황에는 사용하지 마세요. 응급 상황일 수 있다면 지금 지역 응급 서비스에 연락하세요.",
+};
+ko.dashboard!.selfReports!.safetyNotice =
+  "이 메모는 Polaris나 의료팀이 지속적으로 모니터링하지 않습니다. 응급 상황에는 사용하지 마세요. 증상이 긴급할 수 있다면 지금 지역 응급 서비스나 종양내과 당직팀에 연락하세요.";
+ko.dashboard!.selfReports!.dialog!.urgent = {
+  title: "지금 긴급 도움 받기",
+  acknowledge: "이해했습니다",
+};
+ko.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "독립적인 비식별화 검증과 공개 검토가 완료될 때까지 연구 내보내기가 일시 중지됩니다.";
+Object.assign(ko.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "출처에 참고 범위가 없어 Polaris가 {biomarker}의 범위 내 여부를 평가하지 않았습니다. 최신 값: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "{count}개 결과에 출처 참고 범위가 없어 Polaris가 범위 내 여부를 평가하지 않았습니다. 최신 {biomarker}: {value}{unit}{dateLabel}.",
+});
+Object.assign(ko.dashboard!.biomarkers!.status!, {
+  notAssessed: "평가되지 않음",
+  notAssessedHelper: "출처에 참고 범위가 제공되지 않음",
+  flagged: "출처에서 표시",
+  flaggedHelper: "출처가 이 결과를 비정상으로 표시함",
 });

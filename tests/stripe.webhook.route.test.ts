@@ -133,19 +133,27 @@ describe("stripe checkout fulfillment", () => {
       "~/lib/services/stripe.server"
     );
 
-    await expect(
-      fulfillCheckoutSessionPurchase(
-        {
+    await context.env.DB.exec(`
+      create trigger stripe_checkout_completion_fail
+      before update of status on stripe_checkout_sessions
+      when new.status = 'completed'
+      begin
+        select raise(abort, 'db-write-failed');
+      end;
+    `);
+
+    try {
+      await expect(
+        fulfillCheckoutSessionPurchase({
           sessionId,
           paymentIntentId: "pi_test_2",
-        },
-        {
-          markCompleted: async () => {
-            throw new Error("db-write-failed");
-          },
-        },
-      ),
-    ).rejects.toThrow("db-write-failed");
+        }),
+      ).rejects.toThrow("db-write-failed");
+    } finally {
+      await context.env.DB.exec(
+        "drop trigger if exists stripe_checkout_completion_fail",
+      );
+    }
 
     expect(await getBalance(userId)).toBe(0);
     expect(await countPurchaseTransactions(userId, sessionId)).toBe(0);

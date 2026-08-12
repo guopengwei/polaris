@@ -315,11 +315,10 @@ async function main() {
     } catch (error) {
       failures.push({ config, error });
       console.error(`❌ Failed to deploy ${config}:`, error.message, "\n");
-
-      // Ask if we should continue
-      if (!dryRun) {
-        console.log("⚠️  Continuing with remaining workers...\n");
-      }
+      console.error(
+        "Stopping immediately to avoid expanding a partial multi-worker release.\n",
+      );
+      break;
     }
   }
 

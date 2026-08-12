@@ -25,6 +25,7 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   deleteProxyPatient,
   getProxyPatientName,
+  resolveProxyContext,
   updateProxyPatientProfile,
   updateProxyPatientProfileSchema,
 } from "~/lib/services/proxy-patient.server";
@@ -89,11 +90,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
 
   const [profile, proxyPatientName] = await Promise.all([
     db.query.patientProfiles.findFirst({
-      where: eq(patientProfiles.patientId, proxyPatientId),
+      where: eq(patientProfiles.patientId, patientId),
       columns: {
         preferredName: true,
         dateOfBirth: true,
@@ -101,14 +103,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         diagnosisStage: true,
       },
     }),
-    getProxyPatientName(proxyPatientId),
+    getProxyPatientName(patientId),
   ]);
 
   return data<LoaderData>({
     proxyPatientId,
     proxyPatient: {
-      id: proxyPatientId,
-      name: proxyPatientName ?? proxyPatientId,
+      id: patientId,
+      name: proxyPatientName ?? patientId,
     },
     profile: profile ?? null,
   });

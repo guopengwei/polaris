@@ -86,6 +86,10 @@ import {
   claimDocumentJobForProcessing,
   DocumentJobClaimDeferredError,
 } from "./job-claim";
+import {
+  isPhiAiProcessingApproved,
+  PHI_AI_PROCESSING_BLOCKED_DETAIL,
+} from "./phi-processing";
 import { processDocumentRecoveryMessage } from "./recovery";
 import {
   getLatestDocumentJobId,
@@ -519,6 +523,25 @@ async function ingestDocumentContent(
   logger: QueueLogger,
 ): Promise<DocumentIngestionResult> {
   const language = normalizeQueueLanguage(message.language);
+  if (!isPhiAiProcessingApproved(env)) {
+    return {
+      summary:
+        "Automated extraction is unavailable. Review the original document.",
+      extractedText: null,
+      markdown: null,
+      chunkManifest: [],
+      tokenCount: 0,
+      extractionMethod: null,
+      extractionMetadata: {
+        capability: "external_phi_processing",
+        status: "not_approved",
+      },
+      needsManualReview: true,
+      manualReviewReason: "phi_ai_processing_not_approved",
+      manualReviewDetail: PHI_AI_PROCESSING_BLOCKED_DETAIL,
+      errorMessage: PHI_AI_PROCESSING_BLOCKED_DETAIL,
+    };
+  }
   const object = await getR2Binding(env).get(message.storageKey);
   if (!object) {
     throw new HttpError(404, "Document payload missing from R2", {

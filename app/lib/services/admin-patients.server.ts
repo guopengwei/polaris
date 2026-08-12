@@ -1,3 +1,4 @@
+import type { Env } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import {
@@ -16,6 +17,7 @@ import {
   patientProfiles,
   user,
 } from "~/lib/database/schema";
+import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
@@ -382,13 +384,18 @@ export async function updateAdminPatient(
   return detail;
 }
 
-export async function deleteAdminPatient(patientId: string): Promise<void> {
+export async function deleteAdminPatient(
+  patientId: string,
+  env: Env,
+): Promise<void> {
   const row = await fetchPatientRow(patientId);
   if (!row) {
     throw new Error("patient-not-found");
   }
 
   try {
+    await deleteAccountR2Artifacts({ accountId: patientId, env });
+
     // Phase 1: Pre-delete tables with deep cascade chains.
     // These parent tables cascade to many children, causing excessive row
     // reads when deleted via the user-level CASCADE. Removing them first

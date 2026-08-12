@@ -21,6 +21,7 @@ export function ExecutiveSummaryTab({
     high: t.diagnosticReview.assessment.high,
     moderate: t.diagnosticReview.assessment.moderate,
     needs_verification: t.diagnosticReview.assessment.needsVerification,
+    not_assessed: t.diagnosticReview.assessment.unavailable,
   };
 
   return (

@@ -1,7 +1,6 @@
 import {
   Activity,
   AlertCircleIcon,
-  Check,
   ChevronDownIcon,
   ClipboardIcon,
   Dna,
@@ -18,6 +17,7 @@ import type { useFetcher } from "react-router";
 import { formatTemplate } from "~/components/dashboard/trials/trials-route-utils";
 import type { TrialsTranslations } from "~/components/dashboard/trials/use-trials-translations";
 import { PageHeader } from "~/components/layout/page-header";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -51,6 +51,28 @@ import type { TrialMatchingJobSummary } from "~/lib/services/trial-matching.work
 import type { TrialFilters } from "~/lib/services/trials-page.server";
 
 type ButtonCopy = TrialsTranslations["matching"]["buttons"];
+
+export function TrialEligibilityNotice({
+  t,
+  className,
+}: {
+  t: TrialsTranslations;
+  className?: string;
+}) {
+  return (
+    <Alert
+      variant="warning"
+      role="note"
+      className={cn("border-amber-300/70 bg-amber-50/60", className)}
+    >
+      <AlertCircleIcon className="size-4" aria-hidden />
+      <AlertTitle>{t.eligibility.infoTitle}</AlertTitle>
+      <AlertDescription className="text-muted-foreground">
+        {t.eligibility.infoDescription}
+      </AlertDescription>
+    </Alert>
+  );
+}
 
 export function TrialsHero({
   t,
@@ -121,6 +143,7 @@ export function TrialsHero({
             actionsClassName="self-start lg:self-auto"
           />
           <p className="text-muted-foreground text-sm">{jobDescription}</p>
+          <TrialEligibilityNotice t={t} />
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1fr_auto]">
@@ -549,7 +572,7 @@ function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
-function TrialCard({
+export function TrialCard({
   trial,
   isSelected,
   onToggle,
@@ -604,14 +627,15 @@ function TrialCard({
                 variant="secondary"
                 className="h-5 px-1.5 font-medium text-[10px]"
               >
-                {trial.decision}
+                {t.detailModal.labels.decision}: {trial.decision}
               </Badge>
               <Badge
                 variant="outline"
-                className="h-5 gap-1 border-indigo-200 bg-indigo-50 px-1.5 font-medium text-[10px] text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                className="h-5 gap-1 border-slate-300 bg-slate-50 px-1.5 font-medium text-[10px] text-slate-700 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300"
               >
-                <SparklesIcon className="size-2.5" />
-                {Math.round(trial.rankingScore)}%
+                <SparklesIcon className="size-2.5" aria-hidden />
+                {t.eligibility.labels.score} {Math.round(trial.rankingScore)}
+                /100
               </Badge>
               {isJobRunning && needsAssessment && (
                 <Badge variant="outline" className="h-5 gap-1 text-[10px]">
@@ -666,47 +690,22 @@ function TrialCard({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {trial.matchedCriteria.length > 0 && (
-              <div className="space-y-2">
-                <p className="flex items-center gap-1.5 font-semibold text-emerald-600 text-xs dark:text-emerald-500">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {t.card.matchedCriteria}
-                </p>
-                <ul className="space-y-1.5">
-                  {trial.matchedCriteria.slice(0, 4).map((criterion) => (
-                    <li
-                      key={criterion}
-                      className="flex items-start gap-2 text-muted-foreground text-xs"
-                    >
-                      <Check className="mt-0.5 size-3 shrink-0 text-emerald-500" />
-                      <span className="line-clamp-2">{criterion}</span>
-                    </li>
-                  ))}
-                  {trial.matchedCriteria.length > 4 && (
-                    <li className="pl-5 font-medium text-muted-foreground text-xs">
-                      {t.card.moreTemplate.replace(
-                        "{count}",
-                        String(trial.matchedCriteria.length - 4),
-                      )}
-                    </li>
-                  )}
-                </ul>
-              </div>
-            )}
-
-            {trial.missingInformation.length > 0 && (
-              <div className="space-y-2">
-                <p className="flex items-center gap-1.5 font-semibold text-amber-600 text-xs dark:text-amber-500">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                  {t.card.missingInfo}
-                </p>
+            <div className="space-y-2 rounded-lg border border-amber-200/80 bg-amber-50/50 p-3 sm:col-span-2 dark:border-amber-900/70 dark:bg-amber-950/20">
+              <p className="flex items-center gap-1.5 font-semibold text-amber-700 text-xs dark:text-amber-400">
+                <AlertCircleIcon className="size-3.5" aria-hidden />
+                {t.eligibility.labels.nextSteps}
+              </p>
+              {trial.missingInformation.length > 0 ? (
                 <ul className="space-y-1.5">
                   {trial.missingInformation.slice(0, 3).map((info) => (
                     <li
                       key={info}
                       className="flex items-start gap-2 text-muted-foreground text-xs"
                     >
-                      <AlertCircleIcon className="mt-0.5 size-3 shrink-0 text-amber-500" />
+                      <AlertCircleIcon
+                        className="mt-0.5 size-3 shrink-0 text-amber-500"
+                        aria-hidden
+                      />
                       <span className="line-clamp-2">{info}</span>
                     </li>
                   ))}
@@ -715,6 +714,44 @@ function TrialCard({
                       {t.card.moreTemplate.replace(
                         "{count}",
                         String(trial.missingInformation.length - 3),
+                      )}
+                    </li>
+                  )}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  {t.eligibility.labels.nothingOutstanding}
+                </p>
+              )}
+            </div>
+
+            {trial.matchedCriteria.length > 0 && (
+              <div className="space-y-2 sm:col-span-2">
+                <p className="flex items-center gap-1.5 font-semibold text-foreground text-xs">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-sky-500"
+                    aria-hidden
+                  />
+                  {t.eligibility.labels.matchedCriteria}
+                </p>
+                <ul className="grid gap-1.5 sm:grid-cols-2">
+                  {trial.matchedCriteria.slice(0, 4).map((criterion) => (
+                    <li
+                      key={criterion}
+                      className="flex items-start gap-2 text-muted-foreground text-xs"
+                    >
+                      <span
+                        className="mt-1.5 size-1 shrink-0 rounded-full bg-slate-400"
+                        aria-hidden
+                      />
+                      <span className="line-clamp-2">{criterion}</span>
+                    </li>
+                  ))}
+                  {trial.matchedCriteria.length > 4 && (
+                    <li className="pl-3 font-medium text-muted-foreground text-xs">
+                      {t.card.moreTemplate.replace(
+                        "{count}",
+                        String(trial.matchedCriteria.length - 4),
                       )}
                     </li>
                   )}

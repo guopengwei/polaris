@@ -5,6 +5,7 @@ describe("second-opinion markdown composition", () => {
   it("formats JSON report payload into sectioned markdown", () => {
     const markdown = composeSecondOpinionMarkdown({
       report: JSON.stringify({
+        assessmentStatus: "assessed",
         executiveSummary: "Executive summary text.",
         overallConfidence: "high",
         diagnosticCertainty: {
@@ -108,7 +109,7 @@ describe("second-opinion markdown composition", () => {
 
   it("repairs malformed JSON payloads that contain raw newlines", () => {
     const malformed = [
-      '{"executiveSummary":"Line one',
+      '{"assessmentStatus":"assessed","executiveSummary":"Line one',
       'Line two","overallConfidence":"high","diagnosticCertainty":',
       '{"assessment":"high","confidence":"high","explanation":"ok",',
       '"differentialDiagnoses":[],"recommendedTests":[],',
@@ -130,7 +131,7 @@ describe("second-opinion markdown composition", () => {
   it("parses JSON payload wrapped in markdown code fences", () => {
     const fenced = [
       "```json",
-      '{"executiveSummary":"summary","overallConfidence":"high",',
+      '{"assessmentStatus":"assessed","executiveSummary":"summary","overallConfidence":"high",',
       '"diagnosticCertainty":{"assessment":"high","confidence":"high",',
       '"explanation":"ok","differentialDiagnoses":[],',
       '"recommendedTests":[],"diagnosticQuality":"good"},',

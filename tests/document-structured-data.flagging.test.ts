@@ -285,6 +285,38 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.isFlagged).toBe(false);
   });
 
+  it("converts and preserves the reporting laboratory's interval", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "HEMOGLOBIN",
+          value: 13,
+          unit: "g/dL",
+          observedAt: "2025-08-25",
+          referenceMin: 11,
+          referenceMax: 15,
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.value).toBe(130);
+    expect(rows[0]?.unit).toBe("g/L");
+    expect(rows[0]?.referenceMin).toBe(110);
+    expect(rows[0]?.referenceMax).toBe(150);
+    expect(rows[0]?.isFlagged).toBe(false);
+  });
+
   it("does not flag when both reference bounds are null", async () => {
     await persistStructuredData({
       db: ctx.db,
@@ -309,6 +341,35 @@ describe("biomarker is_flagged logic", () => {
 
     expect(rows).toHaveLength(1);
     expect(rows[0]?.isFlagged).toBe(false);
+  });
+
+  it("preserves an explicit source abnormal flag without an interval", async () => {
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured([
+        {
+          type: "numeric",
+          name: "CA 19-9",
+          value: 20,
+          unit: "U/mL",
+          abnormalFlag: true,
+          observedAt: "2025-08-25",
+        },
+      ]),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.referenceMin).toBeNull();
+    expect(rows[0]?.referenceMax).toBeNull();
+    expect(rows[0]?.isFlagged).toBe(true);
   });
 
   it("does not persist microbiology culture findings as biomarkers", async () => {
@@ -1342,7 +1403,7 @@ describe("biomarker is_flagged logic", () => {
     expect(rows).toHaveLength(12);
   });
 
-  it("prefers oncologic diagnoses when backfilling the patient profile", async () => {
+  it("does not mutate the patient profile from unreviewed AI diagnoses", async () => {
     await persistStructuredData({
       db: ctx.db,
       documentId,
@@ -1365,9 +1426,7 @@ describe("biomarker is_flagged logic", () => {
       where: eq(patientProfiles.patientId, patientId),
     });
 
-    expect(profile?.primaryDiagnosis).toBe(
-      "Suspected hepatocellular carcinoma (HCC)",
-    );
+    expect(profile).toBeUndefined();
   });
 
   it("deduplicates extracted document entities before persistence", async () => {

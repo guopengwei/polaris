@@ -1,3 +1,4 @@
+import type { Env } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   CAREGIVER_ROLE_VALUES,
@@ -13,6 +14,7 @@ import {
   retryDbOperation,
 } from "~/lib/database/retry.server";
 import { patientCaregivers, user } from "~/lib/database/schema";
+import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
@@ -324,7 +326,10 @@ export async function updateAdminCaregiver(
   return detail;
 }
 
-export async function deleteAdminCaregiver(caregiverId: string): Promise<void> {
+export async function deleteAdminCaregiver(
+  caregiverId: string,
+  env: Env,
+): Promise<void> {
   const existing = await fetchCaregiverRow(caregiverId);
   if (!existing) {
     throw new Error("caregiver-not-found");
@@ -332,6 +337,7 @@ export async function deleteAdminCaregiver(caregiverId: string): Promise<void> {
 
   try {
     await softDeleteOwnedProxyPatients(caregiverId, "owner_deleted");
+    await deleteAccountR2Artifacts({ accountId: caregiverId, env });
 
     // Pre-delete heavy cascade chains before removing the user.
     await retryDbOperation(() =>

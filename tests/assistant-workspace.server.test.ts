@@ -15,6 +15,7 @@ import { createTestContext } from "./utils/test-env";
 describe("assistant workspace services", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let createAssistantSessionRecord: typeof import("~/lib/services/assistant-workspace.server").createAssistantSessionRecord;
+  let deleteAssistantSession: typeof import("~/lib/services/assistant-workspace.server").deleteAssistantSession;
   let generatePromptSuggestions: typeof import("~/lib/services/assistant-workspace.server").generatePromptSuggestions;
   let updateUsageCounters: typeof import("~/lib/services/assistant-workspace.server").updateUsageCounters;
 
@@ -25,6 +26,7 @@ describe("assistant workspace services", () => {
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/assistant-workspace.server");
     createAssistantSessionRecord = module.createAssistantSessionRecord;
+    deleteAssistantSession = module.deleteAssistantSession;
     generatePromptSuggestions = module.generatePromptSuggestions;
     updateUsageCounters = module.updateUsageCounters;
   });
@@ -100,6 +102,41 @@ describe("assistant workspace services", () => {
       ? (JSON.parse(message.metadata) as Record<string, unknown>)
       : null;
     expect(metadata?.language).toBe("es");
+  });
+
+  it("deletes only a session owned by the requesting actor and cascades its messages", async () => {
+    const { db } = context;
+    const patientId = await seedUser();
+    const otherPatientId = await seedUser();
+    const session = await createAssistantSessionRecord(patientId);
+
+    await deleteAssistantSession(patientId, session.id, {
+      actorId: otherPatientId,
+      actorRole: "patient",
+    });
+
+    expect(
+      await db.query.assistantSessions.findFirst({
+        where: eq(assistantSessions.id, session.id),
+      }),
+    ).toBeDefined();
+
+    await deleteAssistantSession(patientId, session.id, {
+      actorId: patientId,
+      actorRole: "patient",
+    });
+
+    expect(
+      await db.query.assistantSessions.findFirst({
+        where: eq(assistantSessions.id, session.id),
+      }),
+    ).toBeUndefined();
+    expect(
+      await db
+        .select()
+        .from(assistantMessages)
+        .where(eq(assistantMessages.sessionId, session.id)),
+    ).toHaveLength(0);
   });
 
   it("generates contextual prompt suggestions for flagged biomarkers", () => {

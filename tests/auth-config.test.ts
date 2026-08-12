@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { user } from "~/lib/database/schema";
+import { rateLimit, user } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 import "./mocks/cloudflare-workers";
 
@@ -55,5 +55,57 @@ describe("auth config", () => {
     });
 
     expect(session?.user.isProfessional).toBe(true);
+  });
+
+  it("does not allow cross-email account linking", () => {
+    expect(
+      serverAuth.options.account?.accountLinking?.allowDifferentEmails,
+    ).toBe(false);
+  });
+
+  it("does not cache sessions in signed cookies", () => {
+    expect(serverAuth.options.session?.cookieCache?.enabled).toBe(false);
+  });
+
+  it("stores auth rate-limit state in the database", () => {
+    expect(serverAuth.options.rateLimit?.enabled).toBe(true);
+    expect(serverAuth.options.rateLimit?.storage).toBe("database");
+  });
+
+  it("atomically enforces the sign-in limit across concurrent requests", async () => {
+    const clientIp = "203.0.113.44";
+    const requestCount = 8;
+    const responses = await Promise.all(
+      Array.from({ length: requestCount }, () =>
+        serverAuth.handler(
+          new Request("http://localhost:5173/api/auth/sign-in/email", {
+            method: "POST",
+            headers: {
+              "cf-connecting-ip": clientIp,
+              "content-type": "application/json",
+              origin: "http://localhost:5173",
+            },
+            body: JSON.stringify({
+              email: "missing-rate-limit-user@example.com",
+              password: "correct-horse-battery-staple",
+              rememberMe: false,
+            }),
+          }),
+        ),
+      ),
+    );
+
+    const rateLimited = responses.filter((response) => response.status === 429);
+    expect(rateLimited).toHaveLength(5);
+
+    const rows = await db.query.rateLimit.findMany({
+      where: eq(rateLimit.key, `${clientIp}|/sign-in/email`),
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      key: `${clientIp}|/sign-in/email`,
+      count: 3,
+    });
+    expect(rows[0]?.lastRequest).toBeGreaterThan(0);
   });
 });

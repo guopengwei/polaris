@@ -220,6 +220,29 @@ describe("patient caregiver-only Explore tools", () => {
     expect(screen.queryByRole("link", { name: /explore/i })).toBeNull();
   });
 
+  it("places Assistant directly after Home in the patient sidebar", async () => {
+    const { PatientSidebar } = await import(
+      "~/components/patient/layout/sidebar"
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <PatientSidebar />
+      </MemoryRouter>,
+    );
+
+    const labels = screen
+      .getAllByRole("link")
+      .map((link) => link.textContent?.trim());
+    const homeIndex = labels.indexOf("Home");
+
+    expect(homeIndex).toBeGreaterThanOrEqual(0);
+    expect(labels[homeIndex + 1]).toBe("Assistant");
+    expect(labels.indexOf("Assistant")).toBeLessThan(
+      labels.indexOf("My records"),
+    );
+  });
+
   it("redirects the patient Explore route to care guidance", async () => {
     const { loader } = await import("~/routes/dashboard/explore");
 

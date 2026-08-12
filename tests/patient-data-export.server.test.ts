@@ -41,6 +41,22 @@ describe("patient data export service", () => {
     await db.delete(user).run();
   });
 
+  it("fails closed without an approved de-identification release", async () => {
+    await expect(
+      generatePatientDataExport(
+        {
+          patientId: randomUUID(),
+          campaignId: randomUUID(),
+          requestedBy: randomUUID(),
+        },
+        context.db,
+      ),
+    ).rejects.toMatchObject({
+      code: "deidentification_validation_required",
+      statusCode: 503,
+    });
+  });
+
   it("writes an export record and an audit entry", async () => {
     const now = new Date();
     const patientId = randomUUID();
@@ -107,6 +123,7 @@ describe("patient data export service", () => {
         patientId,
         campaignId,
         requestedBy: patientId,
+        releaseApproved: true,
         includeDocuments: true,
         includeBiomarkers: false,
         includeTimeline: false,

@@ -29,10 +29,7 @@ import {
   isLanguageCode,
 } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
-import {
-  fallbackDictionary,
-  getMergedDictionary,
-} from "./lib/i18n/dictionaries.sync.server";
+import { getMergedDictionary } from "./lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage, serializeLanguage } from "./lib/i18n/server";
 import type { LanguageCode } from "./lib/i18n/types";
 import { serializeJsonForScript } from "./lib/security/script";
@@ -41,6 +38,8 @@ import { useTextSize } from "./lib/text-size/components";
 import { parseTextSize } from "./lib/text-size/server";
 import { reportError } from "./lib/utils/error-reporting.server";
 import stylesheet from "./styles/app.css?url";
+
+const FALLBACK_SKIP_TO_MAIN_CONTENT = "Skip to main content";
 
 export const links: Route.LinksFunction = () => [
   {
@@ -73,7 +72,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   } = await resolveRequestLanguage(request);
 
   let language = requestLanguage;
-  let dictionary = fallbackDictionary;
+  let dictionary = getMergedDictionary(DEFAULT_LANGUAGE);
   let sessionLanguageCookie: string | null = null;
 
   // When authenticated, the account-level preference is the source of truth for
@@ -171,13 +170,22 @@ export function Layout({
         <link rel="stylesheet" href={stylesheet} />
       </head>
       <body>
+        <a
+          href="#app-main-content"
+          className="sr-only fixed top-2 left-2 z-[100] rounded-md bg-background px-4 py-2 text-foreground shadow focus:not-sr-only"
+        >
+          {dictionary?.common.accessibility.skipToMainContent ??
+            FALLBACK_SKIP_TO_MAIN_CONTENT}
+        </a>
         <I18nProviderWithSync
           initialLanguage={language}
           initialDictionary={dictionary}
         >
           <TooltipProvider delayDuration={0}>
             <ProgressBar />
-            <div id="app-main-content">{children}</div>
+            <div id="app-main-content" tabIndex={-1}>
+              {children}
+            </div>
             <ScrollRestoration nonce={nonce} />
             <Scripts nonce={nonce} />
             <Toaster position="top-center" theme={colorScheme} />

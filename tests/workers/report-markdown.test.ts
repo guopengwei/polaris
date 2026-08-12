@@ -107,6 +107,7 @@ describe("report markdown composition", () => {
   it("keeps structured second-opinion markdown stable", () => {
     const markdown = composeSecondOpinionMarkdown({
       report: JSON.stringify({
+        assessmentStatus: "assessed",
         executiveSummary: "Executive summary text.",
         overallConfidence: "high",
         diagnosticCertainty: {

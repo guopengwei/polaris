@@ -546,12 +546,14 @@ export function CaregiverGuidelineReport({
             </Markdown>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Badge variant="secondary">
-              {t.readinessTemplate.replace(
-                "{score}",
-                String(report.complianceScore),
-              )}
-            </Badge>
+            {report.complianceScore !== null && (
+              <Badge variant="secondary">
+                {t.readinessTemplate.replace(
+                  "{score}",
+                  String(report.complianceScore),
+                )}
+              </Badge>
+            )}
             <AssessmentBadge
               assessment={report.overallAssessment}
               labels={assessmentT}
@@ -807,6 +809,9 @@ function AssessmentBadge({
     criticalGaps: string;
   };
 }) {
+  if (assessment === "insufficient_evidence" || assessment === "not_assessed") {
+    return null;
+  }
   const variant = assessment === "critical_gaps" ? "destructive" : "outline";
   const label =
     assessment === "compliant"

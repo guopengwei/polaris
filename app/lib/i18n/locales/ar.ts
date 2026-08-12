@@ -596,21 +596,21 @@ export const ar: TranslationDictionaryOverride = {
     metaTitle: "تحميل السجلات الصحية",
     title: "تحميل السجلات الصحية",
     subtitle:
-      "دعاك {caregiverName} إلى تحميل السجلات إلى مساحة رعاية Polaris الخاصة بك. يمكنك استخدام هذا الرابط في أي وقت تحتاج فيه إلى إضافة المزيد من الملفات.",
-    acceptedNotice: "تم قبول اتفاقية التحميل لهذا الرابط بالفعل.",
+      "دعاك {caregiverName} إلى تحميل السجلات إلى مساحة رعاية Polaris الخاصة بك. تنتهي صلاحية هذا الرابط الآمن خلال 24 ساعة ويسمح بإرسال واحد فقط.",
+    acceptedNotice: "تنطبق اتفاقية التحميل على هذا الإرسال فقط.",
     paymentRequired:
       "يحتاج مقدم الرعاية إلى إضافة أرصدة قبل أن يمكن معالجة هذه السجلات. يرجى التواصل معه والمحاولة مرة أخرى لاحقًا.",
     unavailable: {
       title: "رابط التحميل هذا غير متاح",
       message:
-        "ربما تم إلغاء الرابط أو إدخاله بشكل غير صحيح. يرجى طلب رابط تحميل جديد من مقدم الرعاية.",
+        "ربما انتهت صلاحية الرابط أو تم استخدامه بالفعل أو إلغاؤه أو إدخاله بشكل غير صحيح. يرجى طلب رابط تحميل جديد من مقدم الرعاية.",
     },
     agreement: {
       title: "اتفاقية التحميل",
       description:
         "يرجى المراجعة والقبول قبل تحميل المستندات من خلال هذا الرابط.",
       checkboxLabel:
-        "أؤكد أنني مخول بإرسال هذه المستندات. أوافق على أن Polaris قد يخزنها ويحللها لمساحة رعاية هذا المريض، وقد يستخدم المعلومات منزوعة الهوية منها لأغراض البحث منزوع الهوية والتحليلات والسلامة والجودة وتحسين النماذج. تنطبق هذه الاتفاقية على التحميلات اللاحقة عبر الرابط نفسه ما لم يقم مقدم الرعاية بإلغائها.",
+        "أؤكد أنني مخول بإرسال هذه المستندات، وأوافق على أن Polaris قد يخزنها ويحللها فقط بالقدر اللازم لمساحة رعاية هذا المريض. تنطبق هذه الاتفاقية على هذا الإرسال فقط ولا تسمح باستخدامها للبحث أو تحسين النماذج.",
       requiredMessage: "اقبل اتفاقية التحميل قبل إضافة الملفات.",
     },
   },
@@ -633,7 +633,7 @@ export const ar: TranslationDictionaryOverride = {
       trustBadges: [
         "ابدأ مجاناً",
         "رصيد مجاني عند التسجيل",
-        "خصوصية مضمونة (HIPAA/GDPR/PDPA)",
+        "ضوابط للخصوصية والأمان مع خيارات شفافة لاستخدام البيانات",
         "مساهمة بحثية اختيارية (تعويض متاح)",
       ],
     },
@@ -716,41 +716,41 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     testimonials: {
-      heading: "قصص واقعية ملؤها الأمل",
+      heading: "أمثلة توضيحية لمسارات الرعاية",
       description:
-        "استمع إلى تجارب مرضى وعائلات وجدوا مسارات جديدة للأمل مع Polaris.",
+        "هذه أمثلة خيالية توضّح طرق الاستخدام المقصودة، وليست شهادات عملاء موثّقة أو ادعاءات بشأن النتائج السريرية.",
       list: {
         sarah: {
           quote:
-            "وجد لي Polaris تجربة سريرية لم أكن لأعثر عليها وحدي. ساعدني الذكاء الاصطناعي في فهم فائدتها لحالتي، وكانت عائلتي بجانبي لدعم القرار. لقد أعاد لنا الكثير من الأمل.",
-          author: "سارة م.",
-          role: "مريضة",
+            "استخدمت Polaris لتنظيم أسئلتي عن التجارب، ثم طلبت من طبيبي وموقع التجربة التحقق من المعايير.",
+          author: "سيناريو توضيحي",
+          role: "مسار عمل المريض",
         },
         david: {
           quote:
-            "كشف تحليل الذكاء الاصطناعي عن نهج علاجي جديد غاب عن طبيب والدتي. ناقشنا المعلومات في الموعد التالي، مما أدى لتغيير إيجابي جذري في خطة علاجها.",
-          author: "ديفيد ل.",
-          role: "ابن وعضو في فريق مقدمي الرعاية",
+            "جمعت أسئلة مرتبطة بالمصادر من سجلات والدتي لنراجع النقاط غير المؤكدة مع فريق رعايتها.",
+          author: "سيناريو توضيحي",
+          role: "مسار عمل مقدم الرعاية",
         },
         jennifer: {
           quote:
-            "يوافينا Polaris أسبوعيًا بأحدث الأبحاث المرتبطة بحالة والدي. نشعر بالقوة لأننا لا نفوت أي خيار قد يغير حياتنا. والصفحة الرئيسية تجعلنا جميعًا على قلب رجل واحد.",
-          author: "جينيفر ك.",
-          role: "ابنة ومنسقة رعاية",
+            "استخدمت عائلتنا مساحة عمل واحدة لمتابعة السجلات والأسئلة المفتوحة ومهام المتابعة قبل المواعيد.",
+          author: "سيناريو توضيحي",
+          role: "مسار عمل تنسيق الرعاية",
         },
       },
     },
     cta: {
-      heading: "ابدأ رحلتك نحو خيارات علاج أفضل اليوم.",
+      heading: "ابدأ بتنظيم مسار رعايتك اليوم.",
       description:
-        "انضم لمجتمع من المرضى الذين يجدون أملًا جديدًا عبر أبحاث الذكاء الاصطناعي ومطابقة التجارب السريرية، محاطين بحب ودعم العائلة والأصدقاء.",
+        "استخدم Polaris لتنظيم السجلات وإعداد الأسئلة واستكشاف معلومات التجارب السريرية للتحقق منها مع فريق رعايتك ومواقع التجارب.",
       primaryCta: "ابدأ رحلتك مجانًا",
       secondaryCta: "تسجيل الدخول",
       footnote: "البدء مجاني • لا نطلب بطاقة ائتمان • القرار بيدك",
     },
     footer: {
       description:
-        "نساعدك أنت وأحبائك في شق طريق نحو صحة أفضل، بمساندة ذكاء اصطناعي يهتم بك ودعم مجتمعي قوي.",
+        "نساعدك أنت وأحبائك على تنظيم المعلومات الصحية وإعداد الأسئلة وتنسيق المتابعة مع فريق رعايتك.",
       product: {
         title: "المنتج",
         links: {
@@ -851,9 +851,9 @@ export const ar: TranslationDictionaryOverride = {
     },
     templates: {
       message_received: {
-        subject: "رسالة جديدة من {{senderName}}",
-        html: '<div><p>مرحبًا {{firstName}}،</p><p>لديك رسالة جديدة من {{senderName}}.</p><p><strong>تاريخ الإرسال:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">عرض الرسالة</a></p><p>مع أطيب التحيات،<br/>فريق Polaris</p></div>',
-        text: "مرحبًا {{firstName}}،\nلديك رسالة جديدة من {{senderName}} (أُرسلت في {{sentTime}}):\n{{message}}\nعرض: {{messageUrl}}\n\nمع أطيب التحيات،\nفريق Polaris",
+        subject: "رسالة آمنة جديدة في Polaris",
+        html: '<div><p>توجد رسالة آمنة جديدة بانتظارك في Polaris.</p><p><strong>وقت الإرسال:</strong> {{sentTime}}</p><p>لحماية الخصوصية، لا يتوفر محتوى الرسالة إلا بعد تسجيل الدخول.</p><p><a href="{{messageUrl}}">عرض الرسالة الآمنة</a></p><p>مع أطيب التحيات،<br/>فريق Polaris</p></div>',
+        text: "توجد رسالة آمنة جديدة بانتظارك في Polaris (أُرسلت في {{sentTime}}).\nلحماية الخصوصية، لا يتوفر محتوى الرسالة إلا بعد تسجيل الدخول.\nعرض الرسالة الآمنة: {{messageUrl}}\n\nمع أطيب التحيات،\nفريق Polaris",
       },
       caregiver_invitation_sent: {
         subject:
@@ -2904,7 +2904,7 @@ export const ar: TranslationDictionaryOverride = {
             to: "#journey",
           },
           reassurance:
-            "بيانات يملكها المريض • متوافق مع HIPAA • بُني بإرشاد أطباء الأورام",
+            "وصول يتحكم فيه المريض • سير عمل مرتبط بالمصادر • يُنصح بمراجعة الطبيب",
         },
         promises: [
           {
@@ -3756,19 +3756,19 @@ export const ar: TranslationDictionaryOverride = {
       uploadLinks: {
         title: "Patient upload link",
         description:
-          "Share a reusable link so this patient can upload records without signing in.",
+          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
         createButton: "Create upload link",
         creating: "Creating…",
         activeBadge: "Active",
-        revokedBadge: "Revoked",
+        revokedBadge: "Unavailable",
         copyButton: "Copy link",
         revokeButton: "Revoke link",
         revoking: "Revoking…",
         empty: "No upload link has been created for this patient.",
         activeDescription:
-          "Anyone with this URL can upload records for this managed patient until you revoke it.",
+          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
         revokedDescription:
-          "This link has been revoked. Create a new link when uploads are needed again.",
+          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
         agreementAcceptedTemplate: "Agreement accepted {date}",
         lastUsedTemplate: "Last used {date}",
         neverUsed: "Not used yet",
@@ -4074,7 +4074,7 @@ export const ar: TranslationDictionaryOverride = {
           storage: {
             title: "خصوصية وأمان تام",
             description:
-              "تُشفّر جميع ملفاتك وتبقى آمنة تمامًا ضمن بيئة Cloudflare الخاصة بنا.",
+              "تُخزّن الملفات في حاوية Cloudflare المُهيأة. قد تستخدم المعالجة الاختيارية بالذكاء الاصطناعي مزودين مُعلنين فقط عند تفعيلها صراحةً.",
           },
         },
         messages: {
@@ -4923,6 +4923,11 @@ export const ar: TranslationDictionaryOverride = {
         dictation: {
           start: "استخدام الميكروفون",
           startAria: "استخدام الميكروفون لإملاء تقرير ذاتي",
+          disclosureTitle: "قبل الوصول إلى الميكروفون",
+          disclosureDescription:
+            "إذا تابعت، فسيتم بث صوت الميكروفون إلى Google Gemini للنسخ المباشر حتى توقف التسجيل أو تغادر هذه الصفحة. لا يخزن Polaris التسجيل الصوتي. لن تتم إضافة أي شيء إلى سجلك الصحي حتى تراجع التقرير الذاتي وتحفظه.",
+          disclosureContinue: "المتابعة باستخدام الميكروفون",
+          disclosureCancel: "ليس الآن",
           stop: "إيقاف",
           cancel: "إلغاء الإملاء",
           listening:
@@ -5079,25 +5084,26 @@ export const ar: TranslationDictionaryOverride = {
       hero: {
         title: "مكتشف التجارب السريرية",
         descriptionTemplate:
-          "{name}، هذه الأدوات مصممة لتقريب المسافات بينك وبين أحدث العلاجات. افحص أهليتك وشارك النتائج بثقة.",
+          "{name}، ترتّب هذه النتائج الدراسات حسب الصلة التقريبية بملفك. راجع أسباب الترتيب والمعلومات غير المعروفة وناقش القائمة مع فريقك الطبي.",
       },
       eligibility: {
-        headerTitle: "التجارب الأكثر ملاءمة",
+        headerTitle: "دراسات مرتبة حسب الصلة",
         headerDescriptionTemplate:
-          "من بين {total} تجربة، وجدنا هذه المجموعة هي الأقرب لحالتك الصحية.",
+          "حلّل Polaris عدد {total} من التجارب ورتّبها باستخدام المعلومات الصحية المتاحة.",
         continueToFilters: "تصفية النتائج",
         labels: {
           location: "الموقع",
-          score: "نسبة التطابق",
-          matchedCriteria: "معايير متطابقة",
+          score: "درجة صلة تقريبية",
+          matchedCriteria: "تفاصيل الملف المستخدمة",
           noCriteria: "لا توجد شروط محددة",
-          nextSteps: "ما ينقصنا / الخطوة التالية",
-          nothingOutstanding: "الملف مكتمل",
+          nextSteps: "معايير غير معروفة أو معلومات ناقصة",
+          nothingOutstanding:
+            "لم تُسجّل معايير مجهولة؛ الأهلية لا تزال غير مؤكدة",
           matchedOn: "تاريخ المطابقة: {time}",
         },
-        infoTitle: "كيف نحسب التطابق؟",
+        infoTitle: "لا يحدد Polaris أهلية المشاركة في التجربة",
         infoDescription:
-          "نحلل مؤشراتك الحيوية، مرحلة المرض، علاجاتك السابقة، وموقعك الجغرافي. النسبة العالية تعني توافقًا قويًا، وقد نحتاج فقط لبعض التفاصيل البسيطة لتأكيد القبول.",
+          "درجة الصلة مؤشر تقريبي لترتيب الدراسات وفق المعلومات المتاحة، وليست احتمالًا للأهلية. لا يمكن تأكيد الأهلية إلا من موقع التجربة وبالتعاون مع طبيبك بعد مراجعة جميع معايير الإدراج والاستبعاد.",
         badge: {
           recommendation: "توصية Polaris",
           research: "بحث موسع",
@@ -5162,14 +5168,14 @@ export const ar: TranslationDictionaryOverride = {
       shareSummary: {
         titleTemplate: "قائمة مختصرة للتجارب السريرية لـ {name}",
         trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "الدرجة {score}/100",
+        scoreTemplate: "درجة الصلة التقريبية {score}/100",
         statusTemplate: "الحالة: {status}.",
         locationTemplate: "الموقع: {location}.",
         sponsorTemplate: "الجهة الراعية: {sponsor}.",
-        matchedTemplate: "مطابق: {criteria}.",
-        missingTemplate: "مفقود: {items}.",
+        matchedTemplate: "تفاصيل الملف المستخدمة: {criteria}.",
+        missingTemplate: "معايير غير معروفة أو معلومات ناقصة: {items}.",
         footer:
-          "تم إعدادها عبر معالج تجارب Polaris. تواصل معنا إذا كنت بحاجة إلى تفاصيل أهلية موسّعة أو الخطوات التالية.",
+          "يستخدم Polaris مؤشرًا تقريبيًا لترتيب الدراسات؛ والدرجة ليست احتمالًا للأهلية. يجب أن يؤكد موقع التجربة وطبيبك الأهلية بعد مراجعة جميع المعايير.",
       },
       toasts: {
         assessmentStarted: "بدأ التقييم. ستظهر النتائج قريبًا.",
@@ -5266,7 +5272,7 @@ export const ar: TranslationDictionaryOverride = {
           phase: "المرحلة",
           location: "المكان",
           sponsor: "الراعي",
-          decision: "التقييم",
+          decision: "تصنيف أنشأه النموذج",
           rationale: "السبب",
           matchLevel: "مستوى التطابق",
           score: "الدرجة",
@@ -6614,7 +6620,7 @@ export const ar: TranslationDictionaryOverride = {
         privacy: {
           title: "ضمانات الخصوصية",
           helper:
-            "أنت تتحكم بالكامل من خلال الموافقة الاختيارية والتصدير المشفر وسجل مراجعة دائم (HIPAA/GDPR/PDPA).",
+            "تظل مسيطرًا من خلال موافقة مستقلة لكل حملة وإمكانية السحب وسجل التصدير. يظل الإصدار معطّلًا حتى اعتماد التحقق من الخصوصية.",
           bullets: {
             encrypt: "التصديرات مشفرة مع روابط تنزيل محدودة المدة.",
             audit: "يتم تسجيل الموافقة والمدفوعات وسجل التصدير لكل حملة.",
@@ -7491,7 +7497,7 @@ export const ar: TranslationDictionaryOverride = {
             {
               title: "رسائل آمنة",
               description:
-                "محادثات متسلسلة متوافقة مع قانون HIPAA مع دائرة الرعاية ومقدمي الرعاية المحترفين.",
+                "محادثات متسلسلة داخل البوابة مع دائرة الرعاية المصرّح لها؛ ولا تتضمن إشعارات البريد الإلكتروني محتوى الرسائل.",
             },
             {
               title: "دائرة الرعاية",
@@ -7541,7 +7547,7 @@ export const ar: TranslationDictionaryOverride = {
           {
             title: "التشفير",
             description:
-              "تشفير AES-GCM بمعايير الصناعة لجميع البيانات المخزنة وبروتوكولات نقل آمنة.",
+              "يحمي TLS نقل البيانات عبر الشبكة؛ وتعتمد حماية التخزين على البنية التحتية المُهيأة ويجب التحقق منها لكل عملية نشر.",
           },
           {
             title: "سجلات تدقيق كاملة",
@@ -7726,4 +7732,44 @@ Object.assign(ar.dashboard!.biomarkers!.categories!, {
     title: "نتائج أخرى ذات صلة",
     description: "نتائج مختبرية أخرى قد تؤثر في خطة الرعاية أو المتابعة.",
   },
+});
+
+ar.common!.accessibility = {
+  skipToMainContent: "انتقل إلى المحتوى الرئيسي",
+};
+ar.validation!.patientInsights!.unitRequired = "الوحدة مطلوبة للنتائج الرقمية.";
+Object.assign(ar.supportWorkspace!.biomarkers!.table!.status!, {
+  notAssessed: "لم يُقيَّم",
+  qualitative: "وصفي",
+});
+ar.dashboard!.explore!.hisExportUnavailable =
+  "غير متاح حتى تتوفر ضوابط التحقق من المصادر ومراجعة طبيب مرخّص.";
+ar.dashboard!.assistant!.reliability = {
+  inputLabel: "أرسل رسالة إلى مساعد الصحة بالذكاء الاصطناعي",
+  retry: "إعادة المحاولة",
+  stop: "إيقاف",
+  incompleteResponse:
+    "توقفت الإجابة وقد تكون غير مكتملة. راجعها بعناية أو أعد المحاولة.",
+  safetyNotice:
+    "Polaris مساعد ذكاء اصطناعي وليس طبيبًا، وهذه المحادثة غير مراقبة. لا تستخدمها للطوارئ. إذا كانت الحالة طارئة، فاتصل بخدمات الطوارئ المحلية الآن.",
+};
+ar.dashboard!.selfReports!.safetyNotice =
+  "لا يراقب Polaris أو فريق الرعاية هذه الملاحظات باستمرار. لا تستخدمها للطوارئ. إذا كانت الأعراض عاجلة، فاتصل بخدمات الطوارئ المحلية أو بفريق الأورام المناوب الآن.";
+ar.dashboard!.selfReports!.dialog!.urgent = {
+  title: "اطلب مساعدة عاجلة الآن",
+  acknowledge: "أفهم ذلك",
+};
+ar.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
+  "تم إيقاف تصدير البحث مؤقتًا حتى اكتمال تحقق مستقل من إزالة الهوية ومراجعة الإصدار.";
+Object.assign(ar.dashboard!.biomarkers!.assistantSummary!, {
+  notAssessedOneTemplate:
+    "لم يقدّم المصدر نطاقًا مرجعيًا، لذلك لم يقيّم Polaris ما إذا كان {biomarker} ضمن النطاق. أحدث قيمة: {value}{unit}{dateLabel}.",
+  notAssessedManyTemplate:
+    "لم يقدّم المصدر نطاقات مرجعية لعدد {count} من النتائج، لذلك لم يقيّم Polaris ما إذا كانت ضمن النطاق. أحدث {biomarker}: {value}{unit}{dateLabel}.",
+});
+Object.assign(ar.dashboard!.biomarkers!.status!, {
+  notAssessed: "لم يُقيَّم",
+  notAssessedHelper: "لم يقدّم المصدر نطاقًا مرجعيًا",
+  flagged: "علّمه المصدر",
+  flaggedHelper: "وصف المصدر هذه النتيجة بأنها غير طبيعية",
 });

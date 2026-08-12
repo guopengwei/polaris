@@ -37,8 +37,9 @@ const UNIT_CONVERSIONS: Record<string, ConversionRule> = {
   // Urea/BUN
   "BUN:mg/dL": { standardUnit: "mmol/L", conversionFactor: 0.357 },
   "BUN:mg/dl": { standardUnit: "mmol/L", conversionFactor: 0.357 },
-  "UREA:mg/dL": { standardUnit: "mmol/L", conversionFactor: 0.357 },
-  "UREA:mg/dl": { standardUnit: "mmol/L", conversionFactor: 0.357 },
+  // Urea is the whole molecule (MW 60.0553), unlike BUN's nitrogen mass.
+  "UREA:mg/dL": { standardUnit: "mmol/L", conversionFactor: 0.1665 },
+  "UREA:mg/dl": { standardUnit: "mmol/L", conversionFactor: 0.1665 },
 
   // Bilirubin
   "BILIRUBIN:mg/dL": { standardUnit: "µmol/L", conversionFactor: 17.1 },
@@ -126,51 +127,6 @@ const UNIT_CONVERSIONS: Record<string, ConversionRule> = {
   "D-DIMER:ng/ml": { standardUnit: "µg/L", conversionFactor: 1 },
 };
 
-/**
- * Standard reference ranges in standard units.
- * These override the registry when a conversion is applied.
- */
-const STANDARD_REFERENCE_RANGES: Record<
-  string,
-  { min: number; max: number; unit: string }
-> = {
-  // Glucose (SI units)
-  GLUCOSE: { min: 3.9, max: 5.6, unit: "mmol/L" },
-
-  // Cholesterol (SI units)
-  CHOLESTEROL: { min: 0, max: 5.2, unit: "mmol/L" },
-  LDL: { min: 0, max: 3.4, unit: "mmol/L" },
-  HDL: { min: 1.0, max: 999, unit: "mmol/L" }, // Higher is better
-
-  // Triglycerides (SI units)
-  TRIGLYCERIDES: { min: 0, max: 1.7, unit: "mmol/L" },
-
-  // Creatinine (SI units)
-  CREATININE: { min: 62, max: 106, unit: "µmol/L" }, // Male range, female is lower
-
-  // BUN/Urea (SI units)
-  BUN: { min: 2.5, max: 7.1, unit: "mmol/L" },
-  UREA: { min: 2.5, max: 7.1, unit: "mmol/L" },
-
-  // Bilirubin (SI units)
-  BILIRUBIN: { min: 0, max: 21, unit: "µmol/L" },
-  "TOTAL BILIRUBIN": { min: 0, max: 21, unit: "µmol/L" },
-
-  // Calcium (SI units)
-  CALCIUM: { min: 2.2, max: 2.6, unit: "mmol/L" },
-
-  // Hemoglobin (SI units)
-  HEMOGLOBIN: { min: 130, max: 170, unit: "g/L" }, // Male range
-  HGB: { min: 130, max: 170, unit: "g/L" },
-
-  // Albumin (SI units)
-  ALBUMIN: { min: 35, max: 50, unit: "g/L" },
-
-  // Protein (SI units)
-  PROTEIN: { min: 60, max: 80, unit: "g/L" },
-  "TOTAL PROTEIN": { min: 60, max: 80, unit: "g/L" },
-};
-
 export type StandardizedBiomarker = {
   value: number;
   unit: string;
@@ -213,10 +169,13 @@ export function standardizeBiomarker(
   // Apply conversion
   const convertedValue = value * conversion.conversionFactor;
 
-  // Use standard reference range if available
-  const standardRange = STANDARD_REFERENCE_RANGES[normalizedName];
-  const convertedMin = standardRange?.min ?? null;
-  const convertedMax = standardRange?.max ?? null;
+  // The reporting laboratory's interval is part of the source result. Convert
+  // its bounds with the same factor as the value; never replace it with a
+  // generic name-based range (which can vary by lab, age, sex, and method).
+  const convertedMin =
+    referenceMin == null ? null : referenceMin * conversion.conversionFactor;
+  const convertedMax =
+    referenceMax == null ? null : referenceMax * conversion.conversionFactor;
 
   return {
     value: convertedValue,

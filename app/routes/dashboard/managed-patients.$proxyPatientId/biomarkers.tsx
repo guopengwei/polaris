@@ -1,6 +1,7 @@
 import type { SubmissionResult } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
 import { data, href } from "react-router";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -42,22 +43,25 @@ export const handle = {
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  await requireUser(request);
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw new Response("forbidden", { status: 403 });
+  }
   const proxyPatientId = params.proxyPatientId;
   if (!proxyPatientId) {
     throw new Response("proxy_patient_id_required", { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
   const language = await resolveEffectiveAiLanguage({
     request,
-    user: { id: proxyPatientId, role: "patient" },
+    user: proxyPatient,
   });
   const t = getMergedDictionary(language).dashboard.biomarkers;
 
   return data({
     proxyPatientId,
-    biomarkersPromise: getPatientLabResults(proxyPatientId, { limit: 200 }),
+    biomarkersPromise: getPatientLabResults(proxyPatient.id, { limit: 200 }),
     metaTitle: t.metaTitle,
   });
 }
@@ -78,7 +82,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
   const submission = parseWithZod(formData, {
-    schema: createBiomarkerEntrySchema(dictionary),
+    schema: createBiomarkerEntrySchema(dictionary, language),
   });
 
   if (submission.status !== "success") {

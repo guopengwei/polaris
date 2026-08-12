@@ -152,4 +152,28 @@ describe("BiomarkerHistoryChart", () => {
     ).toBeNull();
     expect(screen.queryByText("Date unknown")).toBeNull();
   });
+
+  it("does not infer abnormal status or a range from the biomarker name", async () => {
+    const reading = {
+      ...knownDateReading(),
+      id: "ca19-no-source-range",
+      biomarker: "CA 19-9",
+      value: 45.2,
+      unit: "U/mL",
+      referenceMin: null,
+      referenceMax: null,
+      category: "cancer_biomarker" as const,
+      relevanceReasons: ["oncology_relevant" as const],
+    };
+    const { container } = render(<BiomarkerHistoryChart data={[reading]} />);
+
+    await screen.findByRole("button", { name: /45\.2 U\/mL/ });
+    expect(container.querySelector("polyline")?.classList).toContain(
+      "text-primary",
+    );
+    expect(container.querySelector("polyline")?.classList).not.toContain(
+      "text-destructive",
+    );
+    expect(container.querySelectorAll("line")).toHaveLength(0);
+  });
 });

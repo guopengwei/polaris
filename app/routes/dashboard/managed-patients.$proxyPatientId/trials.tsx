@@ -83,8 +83,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
-  const allTrials = await getPatientTrialMatches(proxyPatientId);
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
+  const allTrials = await getPatientTrialMatches(patientId);
 
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
   const trials = recruitingTrials.slice(0, SURFACE_TRIAL_LIMIT);
@@ -114,8 +115,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   ).sort(phaseComparator);
 
   const [job, patientName] = await Promise.all([
-    getLatestTrialMatchingJob(proxyPatientId),
-    getProxyPatientName(proxyPatientId),
+    getLatestTrialMatchingJob(patientId),
+    getProxyPatientName(patientId),
   ]);
 
   return data<LoaderData>({

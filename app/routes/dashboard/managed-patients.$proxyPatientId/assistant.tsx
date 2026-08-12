@@ -108,28 +108,32 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
-  // Ownership already validated by the parent layout loader via resolveProxyContext.
+  const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const patientId = proxyPatient.id;
 
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
   const aiLanguage = await resolveEffectiveAiLanguage({
     request,
-    user: { id: proxyPatientId, role: "patient" },
+    user: proxyPatient,
   });
   const assistantCopy = getMergedDictionary(aiLanguage).dashboard.assistant;
 
-  const ensuredSession = await ensureAssistantSession(proxyPatientId, {
+  const ensuredSession = await ensureAssistantSession(patientId, {
+    actorId: user.id,
+    actorRole: "caregiver",
     language: aiLanguage,
   });
   const [threads, snapshot] = await Promise.all([
-    listAssistantThreads(proxyPatientId, {
+    listAssistantThreads(patientId, {
       language: aiLanguage,
+      access: { actorId: user.id, actorRole: "caregiver" },
       copy: {
         threadFallbackTitle: assistantCopy.threadFallbackTitle,
         sessionFromTemplate: assistantCopy.sessionFromTemplate,
       },
     }),
-    ensureLatestSnapshot(db, proxyPatientId),
+    ensureLatestSnapshot(db, patientId),
   ]);
 
   const assistantContext: AssistantWorkspaceContext = {
@@ -137,14 +141,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   };
   const suggestions = generatePromptSuggestions(
     assistantContext,
-    "patient",
+    user.role,
     aiLanguage,
   );
   const snapshotSignals = extractAssistantSnapshotSignals(
     assistantContext.summary,
   );
   const insights = await buildAssistantInsights({
-    patientId: proxyPatientId,
+    patientId,
     snapshot,
     signals: snapshotSignals,
   });
@@ -161,8 +165,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ensuredSession.id;
 
   const messages = activeSessionId
-    ? await getAssistantThreadMessages(proxyPatientId, activeSessionId, {
+    ? await getAssistantThreadMessages(patientId, activeSessionId, {
         limit: 200,
+        access: { actorId: user.id, actorRole: "caregiver" },
       })
     : [];
 
@@ -210,6 +215,8 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (intent === "create-session") {
     const session = await createAssistantSessionRecord(proxyPatient.id, {
+      actorId: user.id,
+      actorRole: "caregiver",
       language: aiLanguage,
     });
     return redirect(getAssistantSessionPath(proxyPatientId, session.id));
@@ -225,7 +232,10 @@ export async function action({ request, params }: Route.ActionArgs) {
         { status: 400 },
       );
     }
-    await archiveAssistantSession(proxyPatient.id, sessionId);
+    await archiveAssistantSession(proxyPatient.id, sessionId, {
+      actorId: user.id,
+      actorRole: "caregiver",
+    });
     return redirect(getAssistantBasePath(proxyPatientId));
   }
 
