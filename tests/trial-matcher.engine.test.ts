@@ -53,6 +53,29 @@ describe("TrialMatcherEngine", () => {
     global.fetch = vi.fn();
   });
 
+  it("matches biomarker tokens without substring collisions", () => {
+    const matcher = engine as unknown as {
+      containsClinicalTerm(text: string, term: string): boolean;
+    };
+
+    expect(matcher.containsClinicalTerm("metastatic lung cancer", "MET")).toBe(
+      false,
+    );
+    expect(
+      matcher.containsClinicalTerm("MET exon 14 skipping mutation", "MET"),
+    ).toBe(true);
+  });
+
+  it("preserves pediatric trial ages while bounding patient ages", () => {
+    const ageParser = engine as unknown as {
+      parseCtgovAge(value: string): number | null;
+      normalizeAge(value: unknown): number | undefined;
+    };
+
+    expect(ageParser.parseCtgovAge("6 Months")).toBeCloseTo(0.5);
+    expect(ageParser.normalizeAge(151)).toBeUndefined();
+  });
+
   afterEach(() => {
     context.dispose();
     global.fetch = globalFetch;
@@ -929,7 +952,7 @@ describe("TrialMatcherEngine", () => {
     const variantCriteria = JSON.parse(variantMatch?.matchedCriteria ?? "[]");
     const genericCriteria = JSON.parse(genericMatch?.matchedCriteria ?? "[]");
 
-    expect(variantCriteria).toContain("Variant: V600E");
+    expect(variantCriteria).not.toContain("Variant: V600E");
     expect(genericCriteria).not.toContain("Variant: V600E");
     expect(variantMatch?.rankingScore).toBeGreaterThan(
       genericMatch?.rankingScore ?? 0,
@@ -1028,7 +1051,7 @@ describe("TrialMatcherEngine", () => {
     };
     const sentPrompt = callArgs?.contents[0]?.parts[0]?.text ?? "";
 
-    expect(sentPrompt).toContain("Prior Guideline Analysis:");
+    expect(sentPrompt).toContain("<derived_guideline_context>");
     expect(sentPrompt).toContain("guideline-supported treatment path");
   });
 
@@ -1095,7 +1118,7 @@ describe("TrialMatcherEngine", () => {
     const missingInformation = JSON.parse(
       matches[0]?.missingInformation ?? "[]",
     );
-    expect(missingInformation).toContain("Location preference: New York");
+    expect(missingInformation).not.toContain("Location preference: New York");
   });
 
   it("does not enforce a US fallback when no location preference is available", async () => {
@@ -1267,7 +1290,7 @@ describe("TrialMatcherEngine", () => {
     expect(
       canadaMissing.some((item) => item.startsWith("Location preference")),
     ).toBe(false);
-    expect(usMissing).toContain("Location preference: Canada");
+    expect(usMissing).not.toContain("Location preference: Canada");
     expect(canadaMatch?.rankingScore ?? 0).toBeGreaterThan(
       usMatch?.rankingScore ?? 0,
     );

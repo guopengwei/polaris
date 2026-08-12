@@ -373,7 +373,7 @@ describe("deep search worker runtime", () => {
 
     expect(ack).toHaveBeenCalledOnce();
     expect(retry).not.toHaveBeenCalled();
-    expect(genAiMock.generateContent).toHaveBeenCalledTimes(3);
+    expect(genAiMock.generateContent).toHaveBeenCalledTimes(2);
 
     const roundPrompts = capturedPrompts.filter((prompt) =>
       prompt.includes("Round objective:"),
@@ -381,7 +381,7 @@ describe("deep search worker runtime", () => {
     const finalPrompt = capturedPrompts.find((prompt) =>
       prompt.includes("Round findings:"),
     );
-    expect(roundPrompts).toHaveLength(2);
+    expect(roundPrompts).toHaveLength(1);
     expect(
       roundPrompts.every((prompt) =>
         prompt.includes("Existing Guideline Analysis:"),
@@ -399,15 +399,15 @@ describe("deep search worker runtime", () => {
       .from(deepSearchReports)
       .where(eq(deepSearchReports.id, reportId));
     expect(report?.status).toBe("completed");
-    expect(report?.totalRounds).toBe(2);
-    expect(report?.currentRound).toBe(2);
+    expect(report?.totalRounds).toBe(1);
+    expect(report?.currentRound).toBe(1);
     expect(report?.fullReport).toContain(
       "Guideline-seeded evidence summary 1. [1]",
     );
     expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
       guidelineSeedAnalysisRunId: guidelineRunId,
       guidelineSeedChars: 6_000,
-      lastRoundCount: 2,
+      lastRoundCount: 1,
     });
 
     const rounds = await context.db
@@ -415,7 +415,7 @@ describe("deep search worker runtime", () => {
       .from(deepSearchRounds)
       .where(eq(deepSearchRounds.reportId, reportId))
       .orderBy(asc(deepSearchRounds.roundNumber));
-    expect(rounds.map((round) => round.roundNumber)).toEqual([1, 2]);
+    expect(rounds.map((round) => round.roundNumber)).toEqual([1]);
     expect(
       rounds.map((round) => JSON.parse(round.searchResults ?? "{}")),
     ).toEqual(
@@ -438,7 +438,7 @@ describe("deep search worker runtime", () => {
       .from(deepSearchCitations)
       .where(eq(deepSearchCitations.reportId, reportId))
       .orderBy(asc(deepSearchCitations.citationKey));
-    expect(citations).toHaveLength(2);
+    expect(citations).toHaveLength(1);
     expect(
       citations.every((citation) =>
         citation.sourceUrl?.startsWith("https://pubmed.ncbi.nlm.nih.gov/"),

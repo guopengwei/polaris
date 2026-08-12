@@ -229,6 +229,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     guidelineContent,
     resolvedLanguage,
+    { questions: questionSet },
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -1070,6 +1071,7 @@ async function runSecondOpinionJob(
     guidelineId,
     guidelineContent,
     jobLanguage,
+    { questions: questionSet },
   );
   const guardrailText = [
     secondOpinion.executiveSummary ?? "",
@@ -1104,7 +1106,7 @@ async function runSecondOpinionJob(
       guidelineId,
       guidelineContent,
       jobLanguage,
-      { strictLanguage: true },
+      { strictLanguage: true, questions: questionSet },
     );
 
     const retriedText = [

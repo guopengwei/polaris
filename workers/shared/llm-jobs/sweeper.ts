@@ -149,11 +149,16 @@ export async function sweepStuckLlmJobs(
           and(
             eq(llmJobs.status, "processing"),
             or(
-              lt(llmJobs.claimedAt, staleProcessingThreshold),
+              and(
+                isNull(llmJobs.leaseExpiresAt),
+                lt(llmJobs.claimedAt, staleProcessingThreshold),
+              ),
               and(
                 isNull(llmJobs.claimedAt),
+                isNull(llmJobs.leaseExpiresAt),
                 lt(llmJobs.queuedAt, staleProcessingThreshold),
               ),
+              lt(llmJobs.leaseExpiresAt, now),
             ),
           ),
         ),

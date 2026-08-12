@@ -20,7 +20,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
@@ -47,10 +47,10 @@ import {
   runDeepSearchRound,
 } from "./gemini-grounding";
 
-const FALLBACK_QUERY_USED = "Query unavailable";
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 120;
+const ACTIVE_RUN_STALE_MS = 10 * 60_000;
 const DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS = 6_000;
 const INSUFFICIENT_EVIDENCE_MARKER =
   "Not assessed — insufficient verified evidence.";
@@ -286,6 +286,16 @@ async function processDeepSearchTask(
     return;
   }
 
+  if (existing.status === "failed") {
+    logger.info(
+      "Skipping deep search task because report is terminally failed",
+      {
+        reportId: message.reportId,
+      },
+    );
+    return;
+  }
+
   if (!patientContext) {
     throw new Error("No patient context summary available for deep search");
   }
@@ -296,39 +306,28 @@ async function processDeepSearchTask(
       ? existingMetadata.attempts
       : 0;
 
-  // Backfill legacy tasks: older code paths didn't record attempts in metadata.
-  // If we see the first delivery attempt for an already-processing report, treat
-  // it as an in-flight duplicate and avoid restarting work.
-  if (
-    existing.status === "processing" &&
-    existing.startedAt &&
-    existingAttempts === 0 &&
-    messageAttempts === 1
-  ) {
-    const patchedMetadata: Record<string, unknown> = {
-      ...(existingMetadata ?? {}),
-      attempts: 1,
-    };
-    await db
-      .update(deepSearchReports)
-      .set({ metadata: JSON.stringify(patchedMetadata) })
-      .where(
-        and(
-          eq(deepSearchReports.id, message.reportId),
-          eq(deepSearchReports.patientId, message.patientId),
-          eq(deepSearchReports.status, "processing"),
-        ),
+  if (existing.status === "processing") {
+    const activeAgeMs = now.getTime() - existing.updatedAt.getTime();
+    if (activeAgeMs < ACTIVE_RUN_STALE_MS) {
+      logger.info(
+        "Deferring duplicate delivery while deep-search run is active",
+        {
+          activeRunId: existingMetadata?.activeRunId ?? null,
+          recordedAttempts: existingAttempts,
+          messageAttempts,
+          activeAgeMs,
+        },
       );
-
-    logger.info(
-      "Skipping duplicate queue message for in-flight legacy report",
-      {
-        previousStatus: existing.status,
-        recordedAttempts: existingAttempts,
-        messageAttempts,
-      },
-    );
-    return;
+      throw new DeepSearchWorkerError(
+        "Deep-search report is already owned by an active run",
+        true,
+      );
+    }
+    logger.warn("Reclaiming stale deep-search run", {
+      activeRunId: existingMetadata?.activeRunId ?? null,
+      activeAgeMs,
+      messageAttempts,
+    });
   }
 
   if (messageAttempts <= existingAttempts) {
@@ -411,7 +410,7 @@ async function processDeepSearchTask(
         eq(deepSearchReports.id, message.reportId),
         eq(deepSearchReports.patientId, message.patientId),
         eq(deepSearchReports.updatedAt, existing.updatedAt),
-        inArray(deepSearchReports.status, ["queued", "processing"]),
+        eq(deepSearchReports.status, existing.status),
       ),
     );
 
@@ -494,29 +493,13 @@ async function processDeepSearchTask(
         );
       } catch (error) {
         if (error instanceof GeminiStructuredOutputError) {
-          logger.error(
-            "Gemini round output unparsable; falling back to empty result",
-            {
-              roundNumber,
-              intent,
-              rawResponseChars: error.rawResponse?.length ?? 0,
-            },
-          );
-          result = {
+          logger.error("Gemini round output was not valid structured data", {
             roundNumber,
             intent,
-            queryUsed: FALLBACK_QUERY_USED,
-            summary: INSUFFICIENT_EVIDENCE_MARKER,
-            summarySourceIds: [],
-            assessmentStatus: "not_assessed",
-            keyFindings: [],
-            recommendations: [],
-            sources: [],
-            rawResponse: error.rawResponse ?? null,
-          };
-        } else {
-          throw error;
+            rawResponseChars: error.rawResponse?.length ?? 0,
+          });
         }
+        throw error;
       }
       roundResults.push(result);
 
@@ -823,7 +806,10 @@ export function resolveRoundSequence(
   requestedRounds = DEFAULT_ROUND_SEQUENCE.length,
 ): RoundIntent[] {
   if (hasGuidelineSeed) {
-    return [...GUIDELINE_SEEDED_ROUND_SEQUENCE];
+    return GUIDELINE_SEEDED_ROUND_SEQUENCE.slice(
+      0,
+      Math.min(requestedRounds, GUIDELINE_SEEDED_ROUND_SEQUENCE.length),
+    );
   }
 
   return DEFAULT_ROUND_SEQUENCE.slice(

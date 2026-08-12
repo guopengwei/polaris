@@ -113,7 +113,10 @@ function getCachedLlm(env: Env): Promise<EncryptedLlmCache> {
   if (existing) {
     return existing;
   }
-  const pending = EncryptedLlmCache.fromEnv(env);
+  const pending = EncryptedLlmCache.fromEnv(env).catch((error) => {
+    cacheRegistry.delete(env);
+    throw error;
+  });
   cacheRegistry.set(env, pending);
   return pending;
 }
@@ -122,7 +125,14 @@ async function createGeminiAdapter(
   env: AiWorkerEnv,
   logger: WorkerLogger,
 ): Promise<GeminiAdapter> {
-  const cache = await getCachedLlm(env);
+  let cache: EncryptedLlmCache | undefined;
+  try {
+    cache = await getCachedLlm(env);
+  } catch (error) {
+    logger.warn("LLM cache unavailable; continuing without cache", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
   const breaker = getCircuitBreaker(env);
   return new GeminiAdapter({
     env,
@@ -656,7 +666,7 @@ async function processAiMessage(
         prompt: prompt.prompt,
         context: SYSTEM_CONTEXT,
         language,
-        maxOutputTokens: 1655360,
+        maxOutputTokens: 1200,
         metadata: {
           ...prompt.metadata,
           patientId: message.patientId,

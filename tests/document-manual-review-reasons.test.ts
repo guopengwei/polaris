@@ -9,7 +9,9 @@ describe("manual review metadata", () => {
   it("keeps reason values stable for worker analytics", () => {
     expect(MANUAL_REVIEW_REASONS).toEqual([
       "extraction_error",
+      "empty_structured_results",
       "empty_structured_results_with_prior_data",
+      "missing_clinical_dates",
       "missing_extraction_api_key",
       "phi_ai_processing_not_approved",
     ]);

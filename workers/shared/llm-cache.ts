@@ -201,14 +201,30 @@ export async function hashFingerprint(
 ): Promise<string> {
   const encoder = new TextEncoder();
   const data = parts
-    .map((item) => {
-      if (typeof item === "string") return item;
-      return JSON.stringify(item);
-    })
-    .join("|");
+    .map((item) =>
+      typeof item === "string"
+        ? item
+        : JSON.stringify(canonicalizeFingerprintValue(item)),
+    )
+    .map((item) => `${item.length}:${item}`)
+    .join("");
   const buffer = encoder.encode(data);
   const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(buffer));
   return bytesToBase64(new Uint8Array(digest));
+}
+
+function canonicalizeFingerprintValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeFingerprintValue);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, canonicalizeFingerprintValue(entry)]),
+    );
+  }
+  return value;
 }
 
 function getEnvString(env: Env, key: string, fallback?: string): string {

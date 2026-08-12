@@ -64,7 +64,7 @@ describe("patient dashboard biomarker filtering", () => {
     });
   });
 
-  it("hides auto-extracted culture findings but keeps manual entries", async () => {
+  it("shows clinically relevant extracted and manual culture findings", async () => {
     const now = new Date();
 
     await context.db.insert(biomarkerResults).values([
@@ -125,7 +125,7 @@ describe("patient dashboard biomarker filtering", () => {
         (row) =>
           row.documentId === documentId && row.biomarker === "Aerobic Culture",
       ),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       rows.some(
         (row) => row.documentId === documentId && row.biomarker === "KRAS",

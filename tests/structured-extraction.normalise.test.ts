@@ -3281,7 +3281,7 @@ describe("structured extraction normalization", () => {
     });
   });
 
-  it("drops microbiology culture findings from biomarkers", () => {
+  it("retains microbiology culture findings with their source occurrence", () => {
     const result = __private__.normaliseStructuredPayload(
       {
         biomarkers: [
@@ -3300,7 +3300,15 @@ describe("structured extraction normalization", () => {
       "2025-01-20",
     );
 
-    expect(result.biomarkers).toEqual([
+    expect(result.biomarkers).toMatchObject([
+      {
+        type: "qualitative",
+        name: "AEROBIC CULTURE",
+        value: "Negative",
+        observedAt: "2025-01-15",
+        category: "other_relevant",
+        relevanceReasons: ["cancer_care_monitoring"],
+      },
       {
         type: "qualitative",
         name: "KRAS",

@@ -252,7 +252,7 @@ export async function processDocumentRecoveryMessage(
       language,
       fallbackDate: resolveStructuredDateFallback({
         documentTitle: document.title ?? null,
-        uploadDate: document.uploadedAt,
+        uploadDate: null,
       }),
     });
 

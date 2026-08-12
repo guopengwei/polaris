@@ -8,10 +8,8 @@ import {
 } from "~/lib/guidelines/nccn-data.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
-  buildGuidelineRecommendationFallback,
   extractGuidelineRecommendations,
   type GuidelineRecommendation,
-  mergeGuidelineRecommendations,
 } from "./recommendations";
 import { MODEL_NAME } from "./shared";
 
@@ -53,7 +51,7 @@ Available NCCN Guidelines:
 ${guidelineNames.join(", ")}
 ${aliasHints ? `\nCommon legacy names and abbreviations:\n${aliasHints}` : ""}
 
-Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, ordered by relevance (most relevant first). The output MUST be valid JSON (no markdown, prose, comments, or trailing text) and must contain **exactly ${boundedLimit} objects** even if confidence is low. Format:
+Return ONLY a JSON array with up to ${boundedLimit} relevant guidelines, ordered by relevance (most relevant first). Return an empty array when no guideline is supported by the patient facts. The output MUST be valid JSON (no markdown, prose, comments, or trailing text). Format:
 [
   {
     "guidelineId": "exact guideline name from the list above",
@@ -63,7 +61,7 @@ Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, 
 ]
 
 Output requirements:
-1. Response must be a JSON array with EXACTLY ${boundedLimit} objects. If fewer than ${boundedLimit} strong matches exist, fill the remaining slots with the best available guideline names and set confidence to <= 0.25 while explaining the uncertainty in the rationale.
+1. Response must contain only fact-supported matches. Never fill slots or guess. Use [] when no match reaches confidence 0.55.
 2. Each \`guidelineId\` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
 3. Do not repeat the same \`guidelineId\`. Deduplicate before responding.
 4. The \`rationale\` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
@@ -83,13 +81,24 @@ Important:
       model: MODEL_NAME,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
-        maxOutputTokens: 65536,
+        maxOutputTokens: 4096,
         responseMimeType: "application/json",
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
         },
       },
     });
+
+    const finishReason = response.candidates?.[0]?.finishReason;
+    if (
+      finishReason &&
+      finishReason !== "STOP" &&
+      finishReason !== "FINISH_REASON_UNSPECIFIED"
+    ) {
+      throw new Error(
+        `Guideline recommendation did not complete (${finishReason})`,
+      );
+    }
 
     const raw = getResponseText(response);
     const parsed = parseGeminiJson<unknown>(raw);
@@ -107,21 +116,7 @@ Important:
       });
     }
 
-    const fallback = buildGuidelineRecommendationFallback(
-      summary,
-      guidelineNames,
-      boundedLimit,
-      new Set(validated.map((recommendation) => recommendation.guidelineId)),
-    );
-
-    if (validated.length < boundedLimit) {
-      logger.warn("Guideline recommendation fallback used", {
-        modelCount: validated.length,
-        fallbackCount: Math.max(0, boundedLimit - validated.length),
-      });
-    }
-
-    return mergeGuidelineRecommendations(validated, fallback, boundedLimit);
+    return validated;
   } catch (error) {
     // Log error and return fallback
     logger.error("Error generating guideline recommendations", {
@@ -129,10 +124,6 @@ Important:
       error: error instanceof Error ? error.message : String(error),
     });
 
-    return buildGuidelineRecommendationFallback(
-      summary,
-      guidelineNames,
-      boundedLimit,
-    );
+    return [];
   }
 }

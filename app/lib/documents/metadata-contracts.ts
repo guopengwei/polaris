@@ -43,6 +43,15 @@ export const patientSnapshotMetadataSchema = z
     schemaVersion,
     dataHash: z.string().optional(),
     documentIds: z.array(z.string()).optional(),
+    sourceInsights: z
+      .array(
+        z.object({
+          documentId: z.string(),
+          documentInsightId: z.string(),
+          sourceJobId: z.string(),
+        }),
+      )
+      .optional(),
   })
   .passthrough();
 

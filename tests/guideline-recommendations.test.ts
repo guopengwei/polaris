@@ -14,6 +14,22 @@ const GUIDELINES = [
 ] as const;
 
 describe("extractGuidelineRecommendations", () => {
+  it("rejects low-confidence model selections", () => {
+    const result = extractGuidelineRecommendations(
+      [
+        {
+          guidelineId: "Breast Cancer",
+          rationale: "Weak possible match.",
+          confidence: 0.4,
+        },
+      ],
+      GUIDELINES,
+      5,
+    );
+
+    expect(result).toEqual([]);
+  });
+
   it("accepts wrapped payloads and canonicalizes guideline identifiers", () => {
     const parsed = {
       recommendations: [
@@ -75,6 +91,16 @@ describe("buildGuidelineRecommendationFallback", () => {
     const result = buildGuidelineRecommendationFallback(summary, GUIDELINES, 3);
 
     expect(result[0]?.guidelineId).toBe("Pancreatic Adenocarcinoma");
+  });
+
+  it("does not invent a fallback without clinical overlap", () => {
+    expect(
+      buildGuidelineRecommendationFallback(
+        "The available summary does not identify a diagnosis.",
+        GUIDELINES,
+        3,
+      ),
+    ).toEqual([]);
   });
 });
 

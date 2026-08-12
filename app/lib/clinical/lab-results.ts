@@ -269,7 +269,14 @@ export function classifyLabResult(
   input: LabResultInput,
 ): LabResultClassification {
   const name = normalizeLabResultName(input.name);
-  const category = categorizeLabResultName(name);
+  const renalEgfr =
+    name === "EGFR" &&
+    (/\beGFR\b/u.test(input.name) ||
+      /estimated\s+(?:glomerular\s+filtration\s+rate|GFR)/iu.test(input.name) ||
+      /mL\s*\/\s*min/iu.test(input.unit ?? ""));
+  const category = renalEgfr
+    ? "kidney_electrolytes"
+    : categorizeLabResultName(name);
   const reasons = new Set<LabResultRelevanceReason>();
 
   for (const reason of input.relevanceReasons ?? []) {
@@ -280,7 +287,7 @@ export function classifyLabResult(
     reasons.add("outside_range");
   }
 
-  if (isOncologyRelevantLabResult(name)) {
+  if (!renalEgfr && isOncologyRelevantLabResult(name)) {
     reasons.add("oncology_relevant");
   }
 
@@ -289,11 +296,12 @@ export function classifyLabResult(
   }
 
   if (MICROBIOLOGY_PATTERN.test(name)) {
+    reasons.add("cancer_care_monitoring");
     return {
       name,
       category: "other_relevant",
-      relevanceReasons: [],
-      eligible: false,
+      relevanceReasons: [...reasons],
+      eligible: true,
     };
   }
 

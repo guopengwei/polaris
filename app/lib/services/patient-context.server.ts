@@ -32,6 +32,11 @@ type PolarisDb = DrizzleD1Database<typeof schema>;
 type ContextSnapshot = {
   summary: string;
   documentIds: string[];
+  sourceInsights: Array<{
+    documentId: string;
+    documentInsightId: string;
+    sourceJobId: string;
+  }>;
   hash: string;
   dataHash: string;
 };
@@ -52,6 +57,7 @@ type PatientProfileSnapshotData = {
 
 type ContextDocumentInsight = {
   documentId: string;
+  jobId: string;
   summary: string | null;
   clinicalImplications: string | null;
   updatedAt: Date | string | number | null;
@@ -154,6 +160,7 @@ export async function updatePatientContextSnapshot(
       existingSnapshot.metadata ?? null,
       context.dataHash,
       context.documentIds,
+      context.sourceInsights,
     );
     if (nextMetadata !== existingSnapshot.metadata) {
       await db
@@ -228,6 +235,7 @@ export async function ensureLatestSnapshot(
       existingSnapshot.metadata ?? null,
       context.dataHash,
       context.documentIds,
+      context.sourceInsights,
     );
     const shouldUpdateMetadata = nextMetadata !== existingSnapshot.metadata;
     await db
@@ -256,6 +264,7 @@ export async function ensureLatestSnapshot(
     null,
     context.dataHash,
     context.documentIds,
+    context.sourceInsights,
   );
 
   await db
@@ -362,6 +371,11 @@ async function buildPatientContext(
   };
 
   const uniqueInsights = dedupeInsightsByDocument(insights, 25);
+  const sourceInsights = uniqueInsights.map((insight) => ({
+    documentId: insight.documentId,
+    documentInsightId: insight.jobId,
+    sourceJobId: insight.jobId,
+  }));
   appendSection(buildProfileSection(profile, copy));
   appendSection(buildEntitiesSection(clinicalEntities, copy));
   appendSection(buildDocumentSummarySection(uniqueInsights, documentIds, copy));
@@ -383,12 +397,12 @@ async function buildPatientContext(
   const summary = smartTruncateSummary(rawSummary, 24_000);
 
   const hash = await sha256Hex(
-    JSON.stringify({ summary: rawSummary, documentIds }),
+    JSON.stringify({ summary: rawSummary, sourceInsights }),
   );
   const dataHash = await sha256Hex(
-    JSON.stringify({ summary: rawDataSummary, documentIds }),
+    JSON.stringify({ summary: rawDataSummary, sourceInsights }),
   );
-  return { summary, documentIds, hash, dataHash };
+  return { summary, documentIds, sourceInsights, hash, dataHash };
 }
 
 function smartTruncateSummary(text: string, maxChars: number): string {
@@ -627,6 +641,7 @@ async function fetchPatientContextData(
   const insights = verifiedInsights
     .map((insight) => ({
       documentId: insight.documentId,
+      jobId: insight.jobId,
       summary: insight.summary,
       clinicalImplications: resolveClinicalImplications(
         insight.clinicalImplications,
@@ -796,6 +811,7 @@ async function upsertContextSnapshot(
     null,
     context.dataHash,
     context.documentIds,
+    context.sourceInsights,
   );
   await db
     .insert(patientContextSnapshots)
@@ -848,9 +864,15 @@ function buildSnapshotMetadata(
   metadata: string | null,
   dataHash: string,
   documentIds: string[],
+  sourceInsights: ContextSnapshot["sourceInsights"],
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
-  return serializePatientSnapshotMetadata({ ...parsed, dataHash, documentIds });
+  return serializePatientSnapshotMetadata({
+    ...parsed,
+    dataHash,
+    documentIds,
+    sourceInsights,
+  });
 }
 
 function describeBiomarkerValue(

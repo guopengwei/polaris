@@ -46,7 +46,7 @@ describe("GeminiAdapter", () => {
           "Summarise document",
           "",
           "en",
-          { taskId: "task-1" },
+          {},
         ]),
       ),
       response: "Cached summary",

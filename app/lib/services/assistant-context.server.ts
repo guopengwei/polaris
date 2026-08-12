@@ -4,12 +4,10 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as databaseSchema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
-  deepResearchRequests,
-  deepResearchSections,
-  deepResearchTrials,
   deepSearchReports,
   guidelineAnalysisRuns,
   molecularTumorBoardReports,
+  patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { formatDateLabel } from "~/lib/utils";
@@ -21,13 +19,13 @@ const MAX_SECOND_OPINIONS = 3;
 const MAX_TRIAL_MATCHES = 8;
 const MAX_MOLECULAR_REPORTS = 2;
 const MAX_RESEARCH_REPORTS = 3;
-const MAX_DEEP_RESEARCH_REQUESTS = 2;
 const MAX_LONG_SECTION_CHARS = 2_400;
 const MAX_MEDIUM_SECTION_CHARS = 1_200;
 
 export async function buildAssistantSupplementalContext(
   db: PolarisDb,
   patientId: string,
+  currentContext: { contextHash: string; documentIds: string[] },
 ): Promise<string> {
   const [
     guidelines,
@@ -35,14 +33,12 @@ export async function buildAssistantSupplementalContext(
     trialMatches,
     molecularReports,
     researchReports,
-    deepResearch,
   ] = await Promise.all([
-    fetchGuidelineReports(db, patientId),
-    fetchSecondOpinions(db, patientId),
-    fetchTrialMatches(db, patientId),
-    fetchMolecularReports(db, patientId),
-    fetchResearchReports(db, patientId),
-    fetchDeepResearch(db, patientId),
+    fetchGuidelineReports(db, patientId, currentContext.contextHash),
+    fetchSecondOpinions(db, patientId, currentContext.contextHash),
+    fetchTrialMatches(db, patientId, currentContext.contextHash),
+    fetchMolecularReports(db, patientId, currentContext.documentIds),
+    fetchResearchReports(db, patientId, currentContext.contextHash),
   ]);
 
   const sections = [
@@ -50,7 +46,7 @@ export async function buildAssistantSupplementalContext(
     buildSecondOpinionSection(secondOpinions),
     buildTrialSearchSection(trialMatches),
     buildMolecularSection(molecularReports),
-    buildResearchSection(researchReports, deepResearch),
+    buildResearchSection(researchReports),
   ].filter((section): section is string => Boolean(section));
 
   if (sections.length === 0) return "";
@@ -64,7 +60,11 @@ export async function buildAssistantSupplementalContext(
   ].join("\n");
 }
 
-function fetchGuidelineReports(db: PolarisDb, patientId: string) {
+function fetchGuidelineReports(
+  db: PolarisDb,
+  patientId: string,
+  contextHash: string,
+) {
   return db
     .select({
       id: guidelineAnalysisRuns.id,
@@ -79,13 +79,18 @@ function fetchGuidelineReports(db: PolarisDb, patientId: string) {
       and(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(guidelineAnalysisRuns.status, "completed"),
+        eq(guidelineAnalysisRuns.contextHash, contextHash),
       ),
     )
     .orderBy(desc(guidelineAnalysisRuns.generatedAt))
     .limit(MAX_GUIDELINE_REPORTS);
 }
 
-function fetchSecondOpinions(db: PolarisDb, patientId: string) {
+function fetchSecondOpinions(
+  db: PolarisDb,
+  patientId: string,
+  contextHash: string,
+) {
   return db
     .select({
       id: secondOpinionReports.id,
@@ -100,13 +105,18 @@ function fetchSecondOpinions(db: PolarisDb, patientId: string) {
       and(
         eq(secondOpinionReports.patientId, patientId),
         eq(secondOpinionReports.status, "completed"),
+        eq(secondOpinionReports.contextHash, contextHash),
       ),
     )
     .orderBy(desc(secondOpinionReports.generatedAt))
     .limit(MAX_SECOND_OPINIONS);
 }
 
-function fetchTrialMatches(db: PolarisDb, patientId: string) {
+function fetchTrialMatches(
+  db: PolarisDb,
+  patientId: string,
+  contextHash: string,
+) {
   return db
     .select({
       nctId: clinicalTrialMatches.nctId,
@@ -123,7 +133,12 @@ function fetchTrialMatches(db: PolarisDb, patientId: string) {
       matchedAt: clinicalTrialMatches.matchedAt,
     })
     .from(clinicalTrialMatches)
-    .where(eq(clinicalTrialMatches.patientId, patientId))
+    .where(
+      and(
+        eq(clinicalTrialMatches.patientId, patientId),
+        eq(clinicalTrialMatches.contextHash, contextHash),
+      ),
+    )
     .orderBy(
       desc(clinicalTrialMatches.rankingScore),
       desc(clinicalTrialMatches.matchedAt),
@@ -131,7 +146,12 @@ function fetchTrialMatches(db: PolarisDb, patientId: string) {
     .limit(MAX_TRIAL_MATCHES);
 }
 
-function fetchMolecularReports(db: PolarisDb, patientId: string) {
+function fetchMolecularReports(
+  db: PolarisDb,
+  patientId: string,
+  documentIds: string[],
+) {
+  if (documentIds.length === 0) return Promise.resolve([]);
   return db
     .select({
       id: molecularTumorBoardReports.id,
@@ -148,6 +168,8 @@ function fetchMolecularReports(db: PolarisDb, patientId: string) {
       and(
         eq(molecularTumorBoardReports.patientId, patientId),
         eq(molecularTumorBoardReports.status, "completed"),
+        inArray(molecularTumorBoardReports.pathologyDocumentId, documentIds),
+        inArray(molecularTumorBoardReports.genomicsDocumentId, documentIds),
       ),
     )
     .orderBy(
@@ -157,7 +179,11 @@ function fetchMolecularReports(db: PolarisDb, patientId: string) {
     .limit(MAX_MOLECULAR_REPORTS);
 }
 
-function fetchResearchReports(db: PolarisDb, patientId: string) {
+function fetchResearchReports(
+  db: PolarisDb,
+  patientId: string,
+  contextHash: string,
+) {
   return db
     .select({
       id: deepSearchReports.id,
@@ -169,10 +195,15 @@ function fetchResearchReports(db: PolarisDb, patientId: string) {
       createdAt: deepSearchReports.createdAt,
     })
     .from(deepSearchReports)
+    .innerJoin(
+      patientContextSnapshots,
+      eq(deepSearchReports.patientSnapshotId, patientContextSnapshots.id),
+    )
     .where(
       and(
         eq(deepSearchReports.patientId, patientId),
         eq(deepSearchReports.status, "completed"),
+        eq(patientContextSnapshots.inputHash, contextHash),
       ),
     )
     .orderBy(
@@ -180,70 +211,6 @@ function fetchResearchReports(db: PolarisDb, patientId: string) {
       desc(deepSearchReports.createdAt),
     )
     .limit(MAX_RESEARCH_REPORTS);
-}
-
-async function fetchDeepResearch(db: PolarisDb, patientId: string) {
-  const requests = await db
-    .select({
-      id: deepResearchRequests.id,
-      topic: deepResearchRequests.topic,
-      totalRounds: deepResearchRequests.totalRounds,
-      completedAt: deepResearchRequests.completedAt,
-      updatedAt: deepResearchRequests.updatedAt,
-    })
-    .from(deepResearchRequests)
-    .where(
-      and(
-        eq(deepResearchRequests.patientId, patientId),
-        eq(deepResearchRequests.status, "completed"),
-      ),
-    )
-    .orderBy(
-      desc(deepResearchRequests.completedAt),
-      desc(deepResearchRequests.updatedAt),
-    )
-    .limit(MAX_DEEP_RESEARCH_REQUESTS);
-
-  const requestIds = requests.map((request) => request.id);
-  if (requestIds.length === 0) {
-    return {
-      requests,
-      sectionsByRequest: new Map(),
-      trialsByRequest: new Map(),
-    };
-  }
-
-  const [sections, trials] = await Promise.all([
-    db
-      .select({
-        requestId: deepResearchSections.requestId,
-        title: deepResearchSections.title,
-        content: deepResearchSections.content,
-        ordering: deepResearchSections.ordering,
-      })
-      .from(deepResearchSections)
-      .where(inArray(deepResearchSections.requestId, requestIds))
-      .orderBy(deepResearchSections.ordering),
-    db
-      .select({
-        requestId: deepResearchTrials.requestId,
-        nctId: deepResearchTrials.nctId,
-        title: deepResearchTrials.title,
-        phase: deepResearchTrials.phase,
-        status: deepResearchTrials.status,
-        matchLevel: deepResearchTrials.matchLevel,
-        rationale: deepResearchTrials.rationale,
-      })
-      .from(deepResearchTrials)
-      .where(inArray(deepResearchTrials.requestId, requestIds))
-      .orderBy(desc(deepResearchTrials.createdAt)),
-  ]);
-
-  return {
-    requests,
-    sectionsByRequest: groupBy(sections, (section) => section.requestId),
-    trialsByRequest: groupBy(trials, (trial) => trial.requestId),
-  };
 }
 
 function buildGuidelineSection(
@@ -380,11 +347,9 @@ function buildMolecularSection(
 
 function buildResearchSection(
   reports: Awaited<ReturnType<typeof fetchResearchReports>>,
-  deepResearch: Awaited<ReturnType<typeof fetchDeepResearch>>,
 ) {
   const hasDeepSearch = reports.some((report) => report.fullReport?.trim());
-  const hasDeepResearch = deepResearch.requests.length > 0;
-  if (!hasDeepSearch && !hasDeepResearch) return null;
+  if (!hasDeepSearch) return null;
 
   const lines = ["### Research Results"];
   for (const report of reports) {
@@ -396,30 +361,6 @@ function buildResearchSection(
     );
     appendNamedValue(lines, "Biomarker context", [report.biomarkerContext]);
     lines.push("", truncateText(report.fullReport, MAX_LONG_SECTION_CHARS));
-  }
-
-  for (const request of deepResearch.requests) {
-    const sections = deepResearch.sectionsByRequest.get(request.id) ?? [];
-    const trials = deepResearch.trialsByRequest.get(request.id) ?? [];
-    lines.push(
-      "",
-      `#### Deep Research: ${sanitizeText(request.topic ?? "Untitled research request")} (${formatDateLabel(request.completedAt ?? request.updatedAt)})`,
-      `Rounds completed: ${request.totalRounds}.`,
-    );
-    for (const section of sections.slice(0, 4)) {
-      appendNamedValue(lines, section.title, [
-        truncateText(section.content, MAX_MEDIUM_SECTION_CHARS),
-      ]);
-    }
-    if (trials.length > 0) {
-      lines.push("Related trials:");
-      for (const trial of trials.slice(0, 5)) {
-        lines.push(
-          `- ${trial.nctId}: ${sanitizeText(trial.title)} (${[trial.phase, trial.status, trial.matchLevel].filter(Boolean).join("; ") || "details unavailable"})`,
-        );
-        appendIndentedValue(lines, "Rationale", trial.rationale);
-      }
-    }
   }
 
   return lines.join("\n");
@@ -529,20 +470,6 @@ function truncateText(value: string | null | undefined, maxChars: number) {
 
 function sanitizeText(value: string | null | undefined) {
   return (value ?? "").replace(/\r\n?/g, "\n").trim();
-}
-
-function groupBy<T, K>(items: T[], keyForItem: (item: T) => K) {
-  const grouped = new Map<K, T[]>();
-  for (const item of items) {
-    const key = keyForItem(item);
-    const bucket = grouped.get(key);
-    if (bucket) {
-      bucket.push(item);
-    } else {
-      grouped.set(key, [item]);
-    }
-  }
-  return grouped;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -370,6 +370,6 @@ describe("deep search citations", () => {
     ]);
     expect(resolveRoundSequence(false, 1)).toEqual(["broad"]);
     expect(resolveRoundSequence(true)).toEqual(["deep_dive", "validation"]);
-    expect(resolveRoundSequence(true, 1)).toEqual(["deep_dive", "validation"]);
+    expect(resolveRoundSequence(true, 1)).toEqual(["deep_dive"]);
   });
 });

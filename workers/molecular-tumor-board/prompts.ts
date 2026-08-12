@@ -362,8 +362,14 @@ function extractJsonObjectFromText(value: string): string | null {
 }
 
 function toNullableString(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
+  if (
+    typeof value !== "string" &&
+    typeof value !== "number" &&
+    typeof value !== "boolean"
+  ) {
+    return null;
+  }
+  const trimmed = String(value).trim();
   return trimmed.length > 0 ? trimmed : null;
 }
 
@@ -418,7 +424,7 @@ function coerceStructuredExtraction(
       ? (root.alterations as Record<string, unknown>)
       : {};
 
-  return {
+  const extraction: MolecularTumorBoardStructuredExtraction = {
     tumorContext: {
       tumorType: toNullableString(tumorContext.tumorType),
       histology: toNullableString(tumorContext.histology),
@@ -449,6 +455,26 @@ function coerceStructuredExtraction(
     notReportedOrNotFound: toStringArray(root.notReportedOrNotFound),
     sourceGaps: toStringArray(root.sourceGaps),
   };
+  const hasExtractedFact = Boolean(
+    extraction.tumorContext.tumorType ||
+      extraction.tumorContext.histology ||
+      extraction.tumorContext.stageOrGrade ||
+      extraction.specimen.type ||
+      extraction.specimen.collectionDate ||
+      extraction.assay.platform ||
+      extraction.biomarkers.msi ||
+      extraction.biomarkers.tmb ||
+      extraction.biomarkers.pdl1 ||
+      extraction.biomarkers.er ||
+      extraction.biomarkers.pr ||
+      extraction.biomarkers.her2 ||
+      extraction.biomarkers.other.length > 0 ||
+      extraction.alterations.snvIndel.length > 0 ||
+      extraction.alterations.cnv.length > 0 ||
+      extraction.alterations.fusionRearrangement.length > 0 ||
+      extraction.alterations.signatures.length > 0,
+  );
+  return hasExtractedFact ? extraction : null;
 }
 
 export function summarizeStructuredExtraction(

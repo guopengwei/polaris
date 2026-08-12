@@ -5,12 +5,14 @@ import {
   documentAuditEntries,
   documentInsights,
   documents,
+  user,
 } from "~/lib/database/schema";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
 import { createDocumentAnnotation } from "~/lib/services/document-annotations.server";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
 import {
   getPatientDocumentDetail,
@@ -140,19 +142,44 @@ export async function approveSupportDocumentExtraction({
     throw new Error("document_extraction_not_found");
   }
 
-  if (insight.reviewedAt) {
-    return; // Already reviewed
+  const reviewer = await db.query.user.findFirst({
+    where: eq(user.id, reviewerId),
+    columns: { role: true, isProfessional: true },
+  });
+  const isQualifiedClinicalReviewer = Boolean(
+    reviewer?.isProfessional &&
+      (reviewer.role === "caregiver_family_doctor" ||
+        reviewer.role === "caregiver_oncologist"),
+  );
+  if (!isQualifiedClinicalReviewer) {
+    throw new Error("clinical_reviewer_required");
   }
 
   const now = new Date();
   const uiLanguage = await resolvePatientUiLanguage(patientId);
   const uiCopy = getMergedDictionary(uiLanguage);
   const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
+  const currentMetadata = safeParseMetadata(insight.insightMetadata);
+  const insightMetadata = JSON.stringify({
+    ...currentMetadata,
+    clinicalVerification: {
+      status: "clinician_verified",
+      scope: "source_fact_by_fact",
+      version: 1,
+      verifiedAt: now.toISOString(),
+      reviewerId,
+    },
+  });
   // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
   await db.batch([
     db
       .update(documentInsights)
-      .set({ reviewedAt: now, reviewedBy: reviewerId })
+      .set({
+        reviewedAt: now,
+        reviewedBy: reviewerId,
+        insightMetadata,
+        updatedAt: now,
+      })
       .where(eq(documentInsights.jobId, jobId)),
     db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
@@ -163,6 +190,20 @@ export async function approveSupportDocumentExtraction({
       createdAt: now,
     }),
   ] as const);
+
+  await updatePatientContextSnapshot(db, patientId);
+}
+
+function safeParseMetadata(value: string | null): Record<string, unknown> {
+  if (!value) return {};
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
 }
 
 async function resolvePatientUiLanguage(
