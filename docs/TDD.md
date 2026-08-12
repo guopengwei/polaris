@@ -1624,10 +1624,10 @@ To maintain edge execution boundaries and satisfy compute timeout profiles, Pola
 | **Stripe Payments** | `wrangler.payments.jsonc` | `workers/payments/index.ts` | Integrates Stripe webhooks to manage customer subscriptions. |
 | **Payout Ledger** | `wrangler.payouts.jsonc` | `workers/payouts/index.ts` | Aggregates reward payouts, processing batches to Tango card APIs. |
 | **PDF Renderer** | `wrangler.pdf.jsonc` | `workers/pdf/index.ts` | Standardizes HTML-to-PDF formatting for reports. |
-| **Structured Document Ingest** | `wrangler.doc.jsonc` | `workers/doc/index.ts` | Drives guarded document job claims, OCR/extraction, manual-review outcomes, R2 artifact writes, AI follow-up recovery, and the 5-minute stranded-enqueue sweep. |
+| **Structured Document Ingest** | `wrangler.doc.jsonc` | `workers/doc/index.ts` | Drives guarded document job claims, operator-approved clinical-document AI processing, OCR/extraction, manual-review outcomes, R2 artifact writes, AI follow-up recovery, and the 5-minute stranded-enqueue sweep. The worker still fails closed to manual review when `PHI_AI_PROCESSING_APPROVED` is absent or not exactly `true`. |
 | **Maintenance Cleanups** | `wrangler.cleanup.jsonc` | `workers/cleanup/index.ts` | Cron worker removing old sessions, unlinked documents, and expired link tokens. |
 | **Cohort Filter Search** | `wrangler.cohorts.jsonc` | `workers/cohorts/index.ts` | Evaluates complex campaign filters against de-identified patients. |
-| **Pro Reports Builder** | `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | Summarizes research activity reports for clinicians. |
+| **Pro Reports Builder** | `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | Generates patient-education reports and source-bound HIS/EMR drafts for professional caregivers. HIS/EMR output is schema-validated, stored in R2, and must retain the deterministic clinician-review warning. |
 | **General AI Helper** | `wrangler.ai.jsonc` | `workers/ai/index.ts` | NLP tasks for inline document assistant tools. |
 | **Analytics Monitor Dispatcher** | `wrangler.analytics.jsonc` | `workers/analytics/index.ts` | Canonical monitor worker. Dispatches cost checks hourly, document-ingestion checks every 15 minutes, and queue reliability, smoke, and streaming checks every 30 minutes. Also routes manual fetch checks under `/cost`, `/queue`, `/smoke`, `/stream`, and `/doc-ingestion`. |
 | **Legacy Analytics Monitor Configs** | `wrangler.analytics-{cost,stream,doc-ingestion,queue,smoke}.jsonc` | `workers/analytics/*-monitor.ts` | Temporary overlap deployment targets with the same Analytics Engine and Email bindings as the merged dispatcher. Delete after the merged `polaris-analytics` worker has run through a full observed cron cycle in the target environment. |
@@ -1823,12 +1823,12 @@ Opting in to a research campaign generates a versioned **`polarisConsentReceipt`
 
 1. **Canonical JSON Serialization**: The consent details are organized into a structured receipt, and the JSON key-value pairs are alphabetically sorted to ensure consistent serialization.
 2. **SHA-256 Hashing**: The canonical JSON string is hashed to create an integrity reference. This is not a digital signature and does not prove identity, authority, comprehension, or legal validity.
-3. **Opt-Out handling**: Opting out updates consent state, records an event, and requests cancellation of related jobs. Research export remains disabled by default; enabling it requires an atomic final-authorization design that has been independently verified against revocation races.
+3. **Opt-Out handling**: Opting out updates consent state, records an event, and requests cancellation of related jobs. The approved deployment enables research export explicitly, while the scheduler and worker continue to fail closed without the release flag and recheck consent before persistence.
 
 ### 7.2 De-identification & PHI Redaction
 
-Research export is disabled by default. The current transformation code is not sufficient to claim HIPAA Safe Harbor or expert-determination de-identification:
+Research export is operator-enabled in the checked-in deployment configuration. That activation records release authorization; it does not by itself establish HIPAA Safe Harbor or expert-determination de-identification:
 
 1. **Pattern-based redaction**: A limited regex pass covers selected English/US identifier formats but does not reliably cover multilingual names, all identifiers, or every free-text field.
 2. **Date shifting**: A deterministic patient-specific offset reduces exact-date reuse but is not sufficient de-identification by itself.
-3. **Validation requirement**: Sponsor release must remain blocked until every free-text field is covered and a multilingual leakage/identifier validation report is generated and passes an approved release threshold.
+3. **Validation requirement**: The release flag may be enabled only after the deployment owner approves the multilingual leakage/identifier validation evidence. That evidence remains external to this repository and must be retained with the release record.

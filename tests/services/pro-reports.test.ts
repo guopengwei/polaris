@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { guidelineJobs, llmJobs, user } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import {
+  getHisExportResult,
   getLatestCompletedGuideline,
   scheduleHisExportJob,
   schedulePatientEducationJob,
@@ -131,7 +132,28 @@ describe("pro report scheduling", () => {
     context = null;
   });
 
-  it("keeps HIS export closed before any authorization or billing work", async () => {
+  it("rejects stored HIS exports that lack the clinician-review warning", async () => {
+    const resultRef = `pro-reports/his-export/${randomUUID()}.json`;
+    await context?.env.R2.put(
+      resultRef,
+      JSON.stringify({
+        structured: {
+          diagnosis: "Legacy diagnosis",
+          staging: "Not verified",
+          biomarkers: [],
+          medications: [],
+          treatmentPlan: "Not verified",
+        },
+        narrative: "Legacy draft without a warning.",
+      }),
+    );
+
+    await expect(
+      getHisExportResult(resultRef, context?.env as Env),
+    ).resolves.toBeNull();
+  });
+
+  it("rejects HIS export for non-professional caregivers", async () => {
     const caregiverId = await seedCaregiver(context, {
       isProfessional: false,
     });
@@ -144,10 +166,10 @@ describe("pro report scheduling", () => {
         language: "en",
         guidelineJobId: "guideline-1",
       }),
-    ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+    ).rejects.toThrow("PROFESSIONAL_REQUIRED");
   });
 
-  it("does not reveal guideline existence while HIS export is closed", async () => {
+  it("rejects HIS export when the guideline job is missing", async () => {
     const caregiverId = await seedCaregiver(context, {
       isProfessional: true,
     });
@@ -160,27 +182,35 @@ describe("pro report scheduling", () => {
         language: "en",
         guidelineJobId: "missing-guideline",
       }),
-    ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+    ).rejects.toThrow("GUIDELINE_NOT_FOUND");
   });
 
-  it("does not schedule HIS export for professional caregivers", async () => {
+  it("schedules HIS export for professional caregivers", async () => {
     const caregiverId = await seedCaregiver(context, {
       isProfessional: true,
     });
     const patientId = await seedPatient(context);
     const guidelineJobId = await seedGuidelineJob(context, patientId);
 
-    await expect(
-      scheduleHisExportJob(context?.env as Env, {
-        patientId,
-        userId: caregiverId,
-        userRole: "caregiver_oncologist",
-        language: "en",
-        guidelineJobId,
-      }),
-    ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+    const jobId = await scheduleHisExportJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+      guidelineJobId,
+    });
 
-    expect(context?.queues.proReports.drain()).toHaveLength(0);
+    const canonicalJob = await context?.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, jobId),
+    });
+    expect(canonicalJob).toMatchObject({
+      worker: "pro-reports",
+      jobType: "his_export",
+      patientId,
+      requestedBy: caregiverId,
+      status: "queued",
+    });
+    expect(context?.queues.proReports.drain()).toHaveLength(1);
   });
 
   it("finds completed caregiver guidelines for managed-patient pro reports", async () => {
@@ -194,7 +224,7 @@ describe("pro report scheduling", () => {
     expect(guideline?.id).toBe(guidelineJobId);
   });
 
-  it("keeps caregiver-audience HIS export behind the same release gate", async () => {
+  it("schedules HIS export from a caregiver-audience guideline", async () => {
     const caregiverId = await seedCaregiver(context, {
       isProfessional: true,
     });
@@ -203,16 +233,16 @@ describe("pro report scheduling", () => {
       audience: "caregiver",
     });
 
-    await expect(
-      scheduleHisExportJob(context?.env as Env, {
-        patientId,
-        userId: caregiverId,
-        userRole: "caregiver_oncologist",
-        language: "en",
-        guidelineJobId,
-        audience: "caregiver",
-      }),
-    ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+    const jobId = await scheduleHisExportJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+      guidelineJobId,
+      audience: "caregiver",
+    });
+
+    expect(jobId).toBeTruthy();
   });
 
   it("rejects patient education for non-professional caregivers", async () => {

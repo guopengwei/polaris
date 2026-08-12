@@ -77,21 +77,36 @@ describe("Wrangler config invariants", () => {
     }
   });
 
-  it("keeps Molecular Tumor Board release approval false in deployed environments", () => {
+  it("enables approved user-facing release flags in deployed environments", () => {
     const flag = "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED";
     const workerConfig = readWranglerConfig(
       "wrangler.molecular-tumor-board.jsonc",
     );
     const appConfig = readWranglerConfig("wrangler.jsonc");
 
-    expect(appConfig.vars?.[flag]).toBe("false");
-    expect(workerConfig.vars?.[flag]).toBe("false");
-    expect(workerConfig.env?.staging?.vars?.[flag]).toBe("false");
-    expect(workerConfig.env?.development?.vars?.[flag]).toBe("false");
-  });
+    expect(appConfig.vars?.[flag]).toBe("true");
+    expect(workerConfig.vars?.[flag]).toBe("true");
+    expect(workerConfig.env?.staging?.vars?.[flag]).toBe("true");
+    expect(workerConfig.env?.development?.vars?.[flag]).toBe("true");
+    expect(appConfig.vars?.PATIENT_ASSISTANT_AI_RELEASE_APPROVED).toBe("true");
+    expect(appConfig.vars?.RESEARCH_EXPORT_RELEASE_APPROVED).toBe("true");
 
-  it("keeps patient Assistant generation disabled by default", () => {
-    const appConfig = readWranglerConfig("wrangler.jsonc");
-    expect(appConfig.vars?.PATIENT_ASSISTANT_AI_RELEASE_APPROVED).toBe("false");
+    const exportConfig = readWranglerConfig("wrangler.exports.jsonc");
+    expect(exportConfig.vars?.RESEARCH_EXPORT_RELEASE_APPROVED).toBe("true");
+    expect(
+      exportConfig.env?.staging?.vars?.RESEARCH_EXPORT_RELEASE_APPROVED,
+    ).toBe("true");
+    expect(
+      exportConfig.env?.development?.vars?.RESEARCH_EXPORT_RELEASE_APPROVED,
+    ).toBe("true");
+
+    const documentConfig = readWranglerConfig("wrangler.doc.jsonc");
+    expect(documentConfig.vars?.PHI_AI_PROCESSING_APPROVED).toBe("true");
+    expect(documentConfig.env?.staging?.vars?.PHI_AI_PROCESSING_APPROVED).toBe(
+      "true",
+    );
+    expect(
+      documentConfig.env?.development?.vars?.PHI_AI_PROCESSING_APPROVED,
+    ).toBe("true");
   });
 });

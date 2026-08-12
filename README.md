@@ -19,6 +19,9 @@ Polaris supports:
 - patient and caregiver workspaces with secure messaging
 - AI-driven tools such as guideline analysis, second opinion, deep search,
   trial matching, molecular tumor board, and pro reports
+- operator-approved runtime activation for clinical-document AI processing,
+  Patient Assistant AI, research exports, Molecular Tumor Board generation,
+  patient education, and source-bound HIS/EMR draft exports
 - background processing through Cloudflare Queues and dedicated worker services
 - idempotent document uploads, guarded document status transitions, and
   scheduled recovery for jobs that are persisted but not yet enqueued

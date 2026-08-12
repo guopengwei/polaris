@@ -11,7 +11,10 @@ import {
   vi,
 } from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
-import { PATIENT_EDUCATION_CREDITS } from "~/lib/constants/credits";
+import {
+  HIS_EXPORT_CREDITS,
+  PATIENT_EDUCATION_CREDITS,
+} from "~/lib/constants/credits";
 import {
   creditBalances,
   guidelineJobs,
@@ -133,7 +136,7 @@ describe("professional caregiver explore integration", () => {
     mockListMolecularTumorBoardTasks.mockResolvedValue([]);
   });
 
-  it("blocks HIS export without billing or queue side effects", async () => {
+  it("schedules HIS export, reserves credits, and enqueues a pro-reports job", async () => {
     const caregiver = await seedCaregiver(context, { isProfessional: true });
     const proxyPatientId = await createProxyPatient({
       caregiverId: caregiver.id,
@@ -171,21 +174,34 @@ describe("professional caregiver explore integration", () => {
       params: { proxyPatientId },
       context: { cloudflare: { env: context.env } },
     } as never)) as {
-      data: {
-        success: boolean;
-        error: string;
-      };
+      data: { success: boolean; jobId: string };
     };
 
-    expect(result.data.success).toBe(false);
-    expect(result.data.error).toBe(
-      "HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE",
-    );
+    expect(result.data.success).toBe(true);
 
+    const job = await context.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, result.data.jobId),
+    });
+    expect(job).toMatchObject({
+      worker: "pro-reports",
+      jobType: "his_export",
+      patientId: proxyPatientId,
+      requestedBy: caregiver.id,
+      status: "queued",
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.jobId, result.data.jobId),
+    });
+    expect(payment).toMatchObject({
+      userId: caregiver.id,
+      serviceType: "his_export",
+      paymentStatus: "reserved",
+      creditsCharged: HIS_EXPORT_CREDITS,
+    });
     const balance = await getCreditBalance(caregiver.id);
-    expect(balance.balance).toBe(20);
-    expect(balance.reservedBalance).toBe(0);
-    expect(context.queues.proReports.drain()).toHaveLength(0);
+    expect(balance.balance).toBe(20 - HIS_EXPORT_CREDITS);
+    expect(balance.reservedBalance).toBe(HIS_EXPORT_CREDITS);
+    expect(context.queues.proReports.drain()).toHaveLength(1);
   });
 
   it("schedules patient education, reserves credits, and enqueues a pro-reports job", async () => {
@@ -306,9 +322,7 @@ describe("professional caregiver explore integration", () => {
 
     expect(result.data.success).toBe(false);
     expect(result.data.intent).toBe("scheduleHisExport");
-    expect(result.data.error).toBe(
-      "HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE",
-    );
+    expect(result.data.error).toBe("PROFESSIONAL_REQUIRED");
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 

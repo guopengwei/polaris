@@ -2,13 +2,20 @@ import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq } from "drizzle-orm";
-import { PATIENT_EDUCATION_CREDITS } from "~/lib/constants/credits";
+import {
+  HIS_EXPORT_CREDITS,
+  PATIENT_EDUCATION_CREDITS,
+} from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
   guidelineJobs,
   llmJobs,
   user as userTable,
 } from "~/lib/database/schema";
+import {
+  type HisExportResult,
+  hisExportResultSchema,
+} from "~/lib/pro-reports/his-export";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -37,20 +44,7 @@ export type ProReportStatus = Pick<
   | "updatedAt"
 >;
 
-export type HisExportResult = {
-  structured: {
-    diagnosis: string;
-    staging: string;
-    biomarkers: Array<{
-      name: string;
-      value: string;
-      unit: string;
-    }>;
-    medications: string[];
-    treatmentPlan: string;
-  };
-  narrative: string;
-};
+export type { HisExportResult };
 
 type HisExportInput = {
   patientId: string;
@@ -139,7 +133,8 @@ export async function getHisExportResult(
   }
 
   try {
-    return JSON.parse(raw) as HisExportResult;
+    const parsed = hisExportResultSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
@@ -163,15 +158,43 @@ export async function getPatientEducationResult(
 }
 
 export async function scheduleHisExportJob(
-  _env: EnvWithProReportsQueue,
-  _input: HisExportInput,
+  env: EnvWithProReportsQueue,
+  input: HisExportInput,
 ): Promise<string> {
-  // A generative diagnosis/staging/medication plan must not be presented as
-  // EMR-ready clinical documentation without source-level verification and a
-  // licensed-clinician release workflow. Keep the endpoint closed until that
-  // governed workflow exists; importantly, this happens before credits are
-  // reserved or a job is created.
-  throw new Error("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+  await requireProfessional(input.userId);
+  const audience = input.audience ?? "patient";
+
+  const guidelineJob = await db.query.guidelineJobs.findFirst({
+    where: and(
+      eq(guidelineJobs.id, input.guidelineJobId),
+      eq(guidelineJobs.patientId, input.patientId),
+      eq(guidelineJobs.type, "analysis"),
+      eq(guidelineJobs.audience, audience),
+      eq(guidelineJobs.status, "completed"),
+    ),
+  });
+
+  if (!guidelineJob) {
+    throw new Error("GUIDELINE_NOT_FOUND");
+  }
+
+  return scheduleProReportJob({
+    env,
+    patientId: input.patientId,
+    userId: input.userId,
+    userRole: input.userRole,
+    language: input.language,
+    jobType: "his_export",
+    creditsRequired: HIS_EXPORT_CREDITS,
+    idempotencyKey: `his_export:${input.patientId}:${input.guidelineJobId}`,
+    payload: {
+      patientId: input.patientId,
+      userId: input.userId,
+      language: input.language,
+      guidelineJobId: input.guidelineJobId,
+      audience,
+    },
+  });
 }
 
 export async function schedulePatientEducationJob(

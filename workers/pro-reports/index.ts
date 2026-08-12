@@ -14,8 +14,11 @@ import {
   type LlmJobQueueMessage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { and, eq } from "drizzle-orm";
+import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
 import {
   PATIENT_EDUCATION_GENERATION_CONFIG,
   processPatientEducation,
@@ -100,7 +103,7 @@ export default {
         leaseMs: PRO_REPORTS_LEASE_MS,
       });
 
-      if (!claimed || !claimed.job.traceId) {
+      if (!claimed?.job.traceId) {
         message.ack();
         continue;
       }
@@ -184,17 +187,60 @@ export default {
 };
 
 export async function processHisExportJob(
-  _db: ReturnType<typeof getWorkerDb>,
-  _r2: R2Bucket,
-  _env: ProReportsWorkerEnv,
-  _job: HisExportJob,
-  _payload: HisExportPayload,
-  _options: ProcessHisExportJobOptions = {},
+  db: ReturnType<typeof getWorkerDb>,
+  r2: R2Bucket,
+  env: ProReportsWorkerEnv,
+  job: HisExportJob,
+  payload: HisExportPayload,
+  options: ProcessHisExportJobOptions = {},
 ): Promise<string> {
-  // Defense in depth for already-queued messages. The application scheduler is
-  // also closed, but a stale/replayed queue message must not bypass the clinical
-  // release gate.
-  throw new Error("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+  const guidelineJob = await db.query.guidelineJobs.findFirst({
+    where: and(
+      eq(guidelineJobs.id, payload.guidelineJobId),
+      eq(guidelineJobs.status, "completed"),
+    ),
+  });
+
+  if (!guidelineJob) {
+    throw new Error("GUIDELINE_NOT_FOUND");
+  }
+
+  if (guidelineJob.patientId !== payload.patientId) {
+    throw new Error("CROSS_PATIENT_MISMATCH");
+  }
+
+  if (!guidelineJob.guidelineId) {
+    throw new Error("GUIDELINE_ANALYSIS_NOT_FOUND");
+  }
+
+  const analysis = await loadGuidelineAnalysis(db, {
+    resultId: guidelineJob.resultId,
+    patientId: payload.patientId,
+    guidelineId: guidelineJob.guidelineId,
+    audience: guidelineJob.audience,
+  });
+  if (!analysis) {
+    throw new Error("GUIDELINE_ANALYSIS_NOT_FOUND");
+  }
+
+  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
+  if (!snapshot) {
+    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  }
+
+  const result = await processHisExport({
+    guidelineAnalysis: analysis,
+    patientContext: snapshot,
+    language: payload.language,
+    generateContent:
+      options.generateContent ??
+      ((prompt) =>
+        generateGeminiText(env, prompt, HIS_EXPORT_GENERATION_CONFIG)),
+  });
+
+  const resultKey = `pro-reports/his-export/${job.id}.json`;
+  await r2.put(resultKey, JSON.stringify(result));
+  return resultKey;
 }
 
 export async function processPatientEducationJob(
@@ -276,6 +322,36 @@ function hydrateProReportPayloadFromCanonicalJob(
   }
 
   throw new Error(`UNSUPPORTED_PRO_REPORT_JOB_TYPE:${job.jobType}`);
+}
+
+async function loadGuidelineAnalysis(
+  db: ReturnType<typeof getWorkerDb>,
+  input: {
+    resultId: string | null;
+    patientId: string;
+    guidelineId: string;
+    audience: "patient" | "caregiver";
+  },
+): Promise<string | null> {
+  if (!input.resultId) {
+    return null;
+  }
+
+  const [analysisRun] = await db
+    .select({ analysis: guidelineAnalysisRuns.analysis })
+    .from(guidelineAnalysisRuns)
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.id, input.resultId),
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.audience, input.audience),
+        eq(guidelineAnalysisRuns.status, "completed"),
+      ),
+    )
+    .limit(1);
+
+  return analysisRun?.analysis ?? null;
 }
 
 async function generateGeminiText(

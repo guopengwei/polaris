@@ -17,6 +17,17 @@ Before deploying, ensure your environment variables match the expected manifest.
 pnpm env:check
 ```
 
+For a release intended to expose all approved user-facing capabilities, verify
+the target configuration resolves these values to the exact string `"true"`:
+
+- `PATIENT_ASSISTANT_AI_RELEASE_APPROVED`
+- `RESEARCH_EXPORT_RELEASE_APPROVED`
+- `MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED`
+- `PHI_AI_PROCESSING_APPROVED` in the document-worker configuration
+
+The checked-in production configuration enables all four. Do not substitute
+other truthy values; the runtime release checks are deliberately exact.
+
 If you have added new secrets, push them to the target environment first:
 ```bash
 # For staging
@@ -78,6 +89,7 @@ pnpm deploy:all:production
 6. **Polling checks:** Start or observe a document job and confirm the page updates current stage/status during processing without repeated full revalidation, then revalidates after a terminal status.
 7. **Analysis lineage checks:** For releases touching lineage-writing workers such as guideline, second-opinion, trial-matching, deep-search, or molecular tumor board, confirm completed runs write `analysis_lineage` rows scoped to the expected `context_hash`. For releases touching document manual-review edits, confirm the markdown PATCH response returns `impactedAnalyses` for the exact edited insight when downstream lineage exists.
 8. **Smoke Tests:** Check `polaris-analytics` logs after the deployment, including document-ingestion monitor output. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
+9. **Approved feature checks:** Upload a clinical document and confirm automated extraction completes without the `phi_ai_processing_not_approved` manual-review reason. Send a non-acute Patient Assistant request, schedule an MTB report from explicitly selected compatible sources, schedule a consented research export, and generate both patient-education and HIS/EMR draft reports as a professional caregiver. Confirm the HIS/EMR narrative begins with `UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.`
 
 ## 5. Analytics Monitor Cutover
 

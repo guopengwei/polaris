@@ -12,6 +12,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
+import { HIS_EXPORT_REVIEW_WARNING } from "~/lib/pro-reports/his-export";
 import type { HisExportResult } from "~/lib/services/pro-reports.server";
 import { cn } from "~/lib/utils";
 
@@ -34,6 +35,10 @@ type HisExportCardProps = {
 
 function toTextList(values: string[]) {
   return values.filter(Boolean).join(", ");
+}
+
+export function formatHisExportClipboardValue(value: string) {
+  return `${HIS_EXPORT_REVIEW_WARNING} ${value}`;
 }
 
 function formatResultFields(
@@ -98,11 +103,6 @@ export function HisExportCard({
   const isFailed = job?.status === "failed";
   const fields = result ? formatResultFields(result, fieldLabels) : [];
 
-  // Direct-to-EMR generative output is intentionally fail-closed until a
-  // source-verification and licensed-clinician release workflow exists. Do not
-  // expose previously generated drafts or copy actions while the gate is shut.
-  const clinicalReleaseGateClosed = true;
-
   const handleCopy = async (value: string, field: string) => {
     await navigator.clipboard.writeText(value);
     setCopiedField(field);
@@ -111,22 +111,6 @@ export function HisExportCard({
       setCopiedField((current) => (current === field ? null : current));
     }, 1500);
   };
-
-  if (clinicalReleaseGateClosed) {
-    return (
-      <Card className="border-amber-500/40 bg-amber-500/5">
-        <CardHeader className="space-y-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileTextIcon className="size-5 text-amber-700" aria-hidden />
-            {t.hisExport}
-          </CardTitle>
-          <output className="block text-sm leading-relaxed">
-            {t.hisExportUnavailable}
-          </output>
-        </CardHeader>
-      </Card>
-    );
-  }
 
   return (
     <Card className={cn("border-border/60", isDisabled ? "opacity-80" : null)}>
@@ -175,7 +159,12 @@ export function HisExportCard({
                       size="icon"
                       className="size-9 shrink-0"
                       aria-label={t.copyToClipboard}
-                      onClick={() => handleCopy(field.value, field.key)}
+                      onClick={() =>
+                        handleCopy(
+                          formatHisExportClipboardValue(field.value),
+                          field.key,
+                        )
+                      }
                     >
                       {copiedField === field.key ? (
                         <CheckIcon className="size-4" aria-hidden />

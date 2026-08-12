@@ -1,25 +1,10 @@
 import { ThinkingLevel } from "@google/genai";
-import { z } from "zod";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
-
-const hisExportResultSchema = z.object({
-  structured: z.object({
-    diagnosis: z.string().min(1),
-    staging: z.string().min(1),
-    biomarkers: z.array(
-      z.object({
-        name: z.string().min(1),
-        value: z.string().min(1),
-        unit: z.string(),
-      }),
-    ),
-    medications: z.array(z.string().min(1)),
-    treatmentPlan: z.string().min(1),
-  }),
-  narrative: z.string().min(1),
-});
-
-export type HisExportResult = z.infer<typeof hisExportResultSchema>;
+import {
+  HIS_EXPORT_REVIEW_WARNING,
+  type HisExportResult,
+  hisExportResultSchema,
+} from "~/lib/pro-reports/his-export";
 
 export type HisExportInput = {
   guidelineAnalysis: string;
@@ -64,7 +49,7 @@ ${JSON.stringify(patientContext, null, 2)}
 - Do not infer a diagnosis, ICD code, TNM stage, medication dose, treatment plan, or recommended management.
 - Do not resolve conflicting or missing facts. Write "Not verified" instead.
 - Do not claim guideline concordance or clinician authorship.
-- Begin the narrative with "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.".
+- Begin the narrative with "${HIS_EXPORT_REVIEW_WARNING}".
 
 ## Output Requirements
 Respond in ${language} language. Return valid JSON with exactly this structure:
@@ -76,7 +61,7 @@ Respond in ${language} language. Return valid JSON with exactly this structure:
     "medications": ["Exact source wording only; never infer a dose"],
     "treatmentPlan": "Exact documented plan only, otherwise Not verified"
   },
-  "narrative": "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED. A factual source transcription with all missing or conflicting facts called out. No recommendations."
+  "narrative": "${HIS_EXPORT_REVIEW_WARNING} A factual source transcription with all missing or conflicting facts called out. No recommendations."
 }
 
 Prefer abstention over completion. Never invent content to fill the schema.`;

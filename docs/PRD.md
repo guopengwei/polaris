@@ -8,7 +8,7 @@ Navigating oncology diagnoses, genetic alterations, and treatment pathways is no
 The platform delivers value across three core pillars:
 1. **Clinical Decision Support**: Translating raw genomics, pathology, and clinical summaries into patient-friendly bottom lines, variant interpretations, clinical trial matches, and guideline alignment reports.
 2. **Care Team Empowerment**: Enabling complex proxy relationship management, allowing caregivers and professionals to coordinate care plans, securely upload reports, and interact with clinical assistants on behalf of dependents.
-3. **Real-World Evidence (RWE) Marketplace (release-gated)**: A proposed workflow for purpose-specific patient consent, independently validated de-identification, sponsor release, and idempotent reward ledgers. Sponsor export remains disabled until privacy, consent-race, data-quality, and regulatory release criteria are met.
+3. **Real-World Evidence (RWE) Marketplace**: An operator-approved workflow for purpose-specific patient consent, validated de-identification, sponsor release, and idempotent reward ledgers. Deployed export remains fail-closed unless the explicit release flag is enabled, and each export still requires active campaign consent.
 
 ---
 
@@ -207,10 +207,10 @@ sequenceDiagram
   * The receipt is serialized into canonical JSON and hashed via SHA-256 as an integrity reference; the hash is not a digital signature or proof of legal consent.
 * **Revocation Handling**:
   * Patients can revoke consent at any time.
-  * Revocation updates consent status, records an event, and requests cancellation of related jobs. Sponsor export remains release-gated until final authorization is atomic and verified against revocation races.
+  * Revocation updates consent status, records an event, and requests cancellation of related jobs. The export worker rechecks consent before persisting an export.
 * **De-identification and Export Validation Boundary**:
-  * Current pattern redaction and date shifting are incomplete and are not sufficient to claim legal de-identification.
-  * Sponsor export remains disabled until every free-text field is covered and an approved multilingual identifier-leakage validation report passes.
+  * Sponsor export is activated through the explicit operator-approved release flag after external validation.
+  * Activation is an operational authorization, not a repository-local claim of HIPAA Safe Harbor, expert determination, or regulatory compliance. Purpose-specific consent, revocation checks, deployment evidence, and the approved multilingual leakage assessment remain mandatory controls.
 
 ---
 
@@ -274,7 +274,7 @@ To bridge AI insights with human expertise, Polaris provides a dedicated workspa
 
 ### 7.1 Security and regulated-deployment boundaries
 * **Encryption**: Transport and provider-managed at-rest encryption depend on the deployed Cloudflare configuration. Application-level envelope encryption is not universal and must not be implied.
-* **External AI processing**: Raw clinical-file AI processing is disabled by default and requires an explicit release flag. Before enabling it, the operator must validate the processor contract, region, retention, consent, minimum-necessary data flow, and incident controls.
+* **External AI processing**: Raw clinical-file AI processing is enabled in the checked-in deployment configuration through an explicit operator-approved release flag. Activation records the operator's validation of the processor contract, region, retention, consent, minimum-necessary data flow, and incident controls; it is not itself proof of regulatory compliance.
 * **Auditing**: Polaris records defined security and clinical workflow events, but coverage is not universal and database rows are not inherently immutable. Retention, access review, tamper evidence, and monitoring are deployment responsibilities.
 * **Compliance**: The codebase alone does not establish HIPAA, GDPR, PDPA, medical-device, or other regulatory compliance. Qualified privacy, security, clinical, and regulatory review is required for each intended use and jurisdiction.
 

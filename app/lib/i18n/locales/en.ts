@@ -3619,7 +3619,7 @@ export const en = {
         "Extra tools you can use when you’re ready for more detail.",
       hisExport: "Clinical Input for EMR",
       hisExportDescription:
-        "Generate structured clinical data and narrative notes for HIS/EMR systems.",
+        "Generate a source-bound clinical draft for licensed-clinician review before HIS/EMR use.",
       hisExportRequiresGuideline:
         "Run guideline analysis first to enable this feature.",
       hisExportUnavailable:

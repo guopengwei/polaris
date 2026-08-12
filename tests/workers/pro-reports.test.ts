@@ -2,8 +2,14 @@ import { randomUUID } from "node:crypto";
 import { processHisExport } from "@workers/pro-reports/his-export";
 import { processHisExportJob } from "@workers/pro-reports/index";
 import { processPatientEducation } from "@workers/pro-reports/patient-education";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guidelineJobs, user } from "~/lib/database/schema";
+import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
+  patientContextSnapshots,
+  user,
+} from "~/lib/database/schema";
 import { createTestContext } from "../utils/test-env";
 
 describe("processHisExport", () => {
@@ -41,7 +47,7 @@ describe("processHisExport", () => {
             treatmentPlan: "First-line targeted therapy with osimertinib",
           },
           narrative:
-            "This patient presents with Stage IIIA NSCLC and actionable EGFR mutation.",
+            "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED. This patient presents with Stage IIIA NSCLC and actionable EGFR mutation.",
         }),
       ),
     });
@@ -51,7 +57,29 @@ describe("processHisExport", () => {
     expect(result.narrative).toContain("Stage IIIA NSCLC");
   });
 
-  it("rejects queued HIS export jobs before reading patient data", async () => {
+  it("rejects HIS export output without the clinician-review warning", async () => {
+    await expect(
+      processHisExport({
+        guidelineAnalysis: "Source-backed diagnosis.",
+        patientContext: {},
+        language: "en",
+        generateContent: vi.fn().mockResolvedValue(
+          JSON.stringify({
+            structured: {
+              diagnosis: "Source-backed diagnosis",
+              staging: "Not verified",
+              biomarkers: [],
+              medications: [],
+              treatmentPlan: "Not verified",
+            },
+            narrative: "A draft without the required warning.",
+          }),
+        ),
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("rejects cross-patient guideline mismatches", async () => {
     if (!context) throw new Error("Test context is not initialized");
     const patientA = await seedPatient(context, "Patient A");
     const patientB = await seedPatient(context, "Patient B");
@@ -74,7 +102,73 @@ describe("processHisExport", () => {
           guidelineJobId,
         },
       ),
-    ).rejects.toThrow("HIS_EXPORT_REQUIRES_CLINICIAN_RELEASE_GATE");
+    ).rejects.toThrow("CROSS_PATIENT_MISMATCH");
+  });
+
+  it("rejects analysis runs that belong to another patient", async () => {
+    if (!context) throw new Error("Test context is not initialized");
+    const patientA = await seedPatient(context, "Patient A");
+    const patientB = await seedPatient(context, "Patient B");
+    const now = new Date();
+    const snapshotId = randomUUID();
+    const analysisRunId = randomUUID();
+    const guidelineJobId = await seedGuidelineJob(context, patientA);
+
+    await context.db.insert(patientContextSnapshots).values({
+      id: snapshotId,
+      patientId: patientB,
+      snapshotLevel: "patient",
+      schemaVersion: 1,
+      summary: "Patient B context",
+      documentIds: "[]",
+      documentCount: 0,
+      inputHash: "patient-b-context",
+      metadata: "{}",
+      tokenCount: null,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: analysisRunId,
+      patientId: patientB,
+      guidelineId: "nccn-nsclc",
+      audience: "patient",
+      snapshotId,
+      contextHash: "patient-b-context",
+      language: "en",
+      summary: null,
+      sections: null,
+      analysis: "Patient B analysis",
+      pdfKey: null,
+      status: "completed",
+      currentStage: "completed",
+      model: "test-model",
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db
+      .update(guidelineJobs)
+      .set({ resultId: analysisRunId })
+      .where(eq(guidelineJobs.id, guidelineJobId));
+
+    await expect(
+      processHisExportJob(
+        context.db,
+        context.env.R2,
+        context.env as Env,
+        { id: randomUUID(), attempt: 1, traceId: randomUUID() },
+        {
+          patientId: patientA,
+          userId: randomUUID(),
+          language: "en",
+          guidelineJobId,
+        },
+      ),
+    ).rejects.toThrow("GUIDELINE_ANALYSIS_NOT_FOUND");
   });
 });
 
