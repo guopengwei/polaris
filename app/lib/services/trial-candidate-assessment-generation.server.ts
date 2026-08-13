@@ -9,7 +9,7 @@ import {
   clusterRegistryVersions,
   generateCandidateCorpus,
   type RegistrySourceAdmission,
-  runShadowAssessment,
+  runTrialCandidateAssessment,
   saveTrialCandidateAssessment,
   TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
   type TrialAssessmentJobInput,
@@ -78,13 +78,14 @@ function admittedSource(
   };
 }
 
-export async function createAndSaveShadowTrialCandidateAssessment(
+async function createAndSaveTrialCandidateAssessment(
   db: DrizzleD1Database<typeof schema>,
   input: TrialCandidateAssessmentGenerationInput,
+  mode: "active" | "shadow",
   options: GenerationOptions = {},
-): Promise<TrialCandidateAssessmentGenerationResult> {
+) {
   const startedAt = Date.now();
-  if (!input.releasedAssessmentId) {
+  if (mode === "shadow" && !input.releasedAssessmentId) {
     throw new Error("shadow-released-assessment-required");
   }
   if (input.sources.length === 0) throw new Error("registry-source-required");
@@ -130,64 +131,76 @@ export async function createAndSaveShadowTrialCandidateAssessment(
   ).flatMap((cluster) =>
     cluster.records.map((version) => ({ ...version, clusterId: cluster.id })),
   );
-  const shadow = runShadowAssessment(
-    {
-      ...input,
-      sources: generated.map((result) => result.coverage),
-      registryVersions: clusteredVersions,
-    },
-    { releasedAssessmentId: input.releasedAssessmentId },
+  const assessment = runTrialCandidateAssessment({
+    ...input,
+    sources: generated.map((result) => result.coverage),
+    registryVersions: clusteredVersions,
+  });
+  const candidateCount = assessment.candidates.length;
+  const unknownFindingCount = assessment.candidates.reduce(
+    (total, candidate) =>
+      total +
+      candidate.criterionFindings.filter(
+        (finding) => finding.state === "unknown",
+      ).length,
+    0,
   );
-  const abstentionCount = shadow.assessment.candidates.filter((candidate) =>
+  const sourceFailureCount = assessment.coverage.reduce(
+    (total, manifest) => total + manifest.failures.length,
+    0,
+  );
+  const abstentionCount = assessment.candidates.filter((candidate) =>
     candidate.criterionFindings.every((finding) => finding.state === "unknown"),
   ).length;
-  const partialSourceCount = shadow.assessment.coverage.filter(
+  const partialSourceCount = assessment.coverage.filter(
     (source) => source.status !== "complete",
   ).length;
   const durationMs = Math.max(0, Date.now() - startedAt);
-  const evaluationGap = shadow.assessment.candidates.length === 0;
+  const evaluationGap = assessment.candidates.length === 0;
   const schemaDrift =
     input.contractVersion !== TRIAL_CANDIDATE_ASSESSMENT_CONTRACT;
   const status =
-    schemaDrift || shadow.telemetry.sourceFailureCount > 0
+    schemaDrift || sourceFailureCount > 0
       ? ("shutdown" as const)
       : partialSourceCount > 0 || evaluationGap
         ? ("warning" as const)
         : ("healthy" as const);
   await db.transaction(async (tx) => {
-    await saveTrialCandidateAssessment(tx, shadow.assessment);
-    await tx.insert(trialCandidateShadowRuns).values({
-      id: crypto.randomUUID(),
-      assessmentId: shadow.assessment.id,
-      releasedAssessmentId: shadow.releasedAssessmentId,
-      contractVersion: shadow.telemetry.contractVersion,
-      candidateCount: shadow.telemetry.candidateCount,
-      unknownFindingCount: shadow.telemetry.unknownFindingCount,
-      abstentionCount,
-      sourceFailureCount: shadow.telemetry.sourceFailureCount,
-      partialSourceCount,
-      durationMs,
-      schemaDrift,
-      evaluationGap,
-      incidentCount: status === "shutdown" ? 1 : 0,
-      attemptedConsumptionCount: 0,
-      status,
-      createdAt: new Date(input.createdAt),
-    });
+    await saveTrialCandidateAssessment(tx, assessment);
+    if (mode === "shadow") {
+      await tx.insert(trialCandidateShadowRuns).values({
+        id: crypto.randomUUID(),
+        assessmentId: assessment.id,
+        releasedAssessmentId: input.releasedAssessmentId,
+        contractVersion: assessment.contractVersion,
+        candidateCount,
+        unknownFindingCount,
+        abstentionCount,
+        sourceFailureCount,
+        partialSourceCount,
+        durationMs,
+        schemaDrift,
+        evaluationGap,
+        incidentCount: status === "shutdown" ? 1 : 0,
+        attemptedConsumptionCount: 0,
+        status,
+        createdAt: new Date(input.createdAt),
+      });
+    }
   });
   if (status !== "healthy") {
     await options.notify?.({
       severity: status === "shutdown" ? "critical" : "warning",
       kind: schemaDrift
-        ? "trial-shadow-schema-drift"
+        ? `trial-${mode}-schema-drift`
         : status === "shutdown"
-          ? "trial-shadow-source-degradation"
-          : "trial-shadow-evaluation-gap",
-      message: "Trial Candidate Assessment shadow run requires review",
+          ? `trial-${mode}-source-degradation`
+          : `trial-${mode}-evaluation-gap`,
+      message: `Trial Candidate Assessment ${mode} run requires review`,
       context: {
-        assessmentId: shadow.assessment.id,
-        candidateCount: shadow.telemetry.candidateCount,
-        sourceFailureCount: shadow.telemetry.sourceFailureCount,
+        assessmentId: assessment.id,
+        candidateCount,
+        sourceFailureCount,
         partialSourceCount,
         evaluationGap,
         schemaDrift,
@@ -195,9 +208,15 @@ export async function createAndSaveShadowTrialCandidateAssessment(
     });
   }
   return {
-    ...shadow,
+    assessment,
+    influenceAllowed: mode === "active",
+    releasedAssessmentId:
+      mode === "active" ? assessment.id : input.releasedAssessmentId,
     telemetry: {
-      ...shadow.telemetry,
+      candidateCount,
+      unknownFindingCount,
+      sourceFailureCount,
+      contractVersion: assessment.contractVersion,
       abstentionCount,
       partialSourceCount,
       durationMs,
@@ -205,6 +224,38 @@ export async function createAndSaveShadowTrialCandidateAssessment(
       schemaDrift,
     },
   };
+}
+
+export async function createAndSaveShadowTrialCandidateAssessment(
+  db: DrizzleD1Database<typeof schema>,
+  input: TrialCandidateAssessmentGenerationInput,
+  options: GenerationOptions = {},
+): Promise<TrialCandidateAssessmentGenerationResult> {
+  const result = await createAndSaveTrialCandidateAssessment(
+    db,
+    input,
+    "shadow",
+    options,
+  );
+  return { ...result, influenceAllowed: false };
+}
+
+export async function createAndSaveActiveTrialCandidateAssessment(
+  db: DrizzleD1Database<typeof schema>,
+  input: TrialCandidateAssessmentGenerationInput,
+  options: GenerationOptions = {},
+): Promise<
+  Omit<TrialCandidateAssessmentGenerationResult, "influenceAllowed"> & {
+    influenceAllowed: true;
+  }
+> {
+  const generated = await createAndSaveTrialCandidateAssessment(
+    db,
+    input,
+    "active",
+    options,
+  );
+  return { ...generated, influenceAllowed: true };
 }
 
 export async function listShadowTrialCandidateOperations(

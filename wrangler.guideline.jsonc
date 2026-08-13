@@ -58,8 +58,8 @@
   // Configure API_AUTH_TOKEN via `.dev.vars` or `wrangler secret put`
   "vars": {
     "ENVIRONMENT": "production",
-    "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
-    "ANALYSIS_REPORT_V2_GUIDELINE": "false",
+    "LLM_JOB_RUNTIME_V2_GUIDELINE": "true",
+    "ANALYSIS_REPORT_V2_GUIDELINE": "true",
     "GENAI_PROVIDER_MODE": "google",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3.6-flash",
@@ -76,8 +76,8 @@
       ],
       "vars": {
         "ENVIRONMENT": "staging",
-        "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
-        "ANALYSIS_REPORT_V2_GUIDELINE": "false",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE": "true",
+        "ANALYSIS_REPORT_V2_GUIDELINE": "true",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_MODEL": "gemini-3.6-flash",
@@ -94,8 +94,8 @@
       ],
       "vars": {
         "ENVIRONMENT": "development",
-        "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
-        "ANALYSIS_REPORT_V2_GUIDELINE": "false",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE": "true",
+        "ANALYSIS_REPORT_V2_GUIDELINE": "true",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_MODEL": "gemini-3.6-flash",

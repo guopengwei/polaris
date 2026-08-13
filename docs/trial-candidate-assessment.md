@@ -1,7 +1,8 @@
 # Trial Candidate Assessment replacement
 
-Status: implemented behind a disabled release boundary; not clinically or
-publicly activated.
+Status: active for authenticated, patient-scoped audiences under explicit
+product-owner authorization. This is not an eligibility determination or a
+claim of independent clinical validation.
 
 ## Product and safety boundary
 
@@ -27,9 +28,11 @@ The replacement is isolated under
    patient, managed-patient, caregiver, clinician, support, print, or export
    content. Audience differences affect actions and sensitive-evidence access,
    not clinical conclusions or candidate ordering.
-3. `createAndSaveShadowTrialCandidateAssessment` validates each source's
-   admission artifact, builds coverage and explicit registry clusters, runs a
-   no-influence assessment, and persists its immutable package.
+3. `createAndSaveActiveTrialCandidateAssessment` validates each source's
+   admission artifact, builds coverage and explicit registry clusters, persists
+   the immutable active package without creating a shadow-run marker. The separate
+   `createAndSaveShadowTrialCandidateAssessment` seam remains for prospective
+   validation and fail-closed rollback.
 
 The module separates contracts, recall-first generation, deterministic
 assessment, model-output validation, presentation, conformance, exports,

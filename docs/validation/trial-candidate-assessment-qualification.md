@@ -44,7 +44,7 @@ safe exports, immutable
 persistence, immutable reassessment lineage, idempotent clinician dispositions,
 lifecycle and Legacy Assessment isolation,
 shadow non-influence, PHI-safe monitoring signals, release transitions, and
-the disabled production boundary.
+the active owner-authorized production boundary with fail-closed rollback.
 
 ## Verification results
 
@@ -57,7 +57,7 @@ All commands ran from the repository root.
 | `pnpm check` | Passed with 12 pre-existing optional-chain warnings and one Biome configuration deprecation notice; no errors |
 | `pnpm typecheck` | Passed |
 | `pnpm build` | Passed client and SSR production builds |
-| `pnpm exec vitest run --testTimeout=10000` | Passed after owner activation: 311 files, 1,982 tests; 2 files and 3 tests skipped by existing integration/live-test controls. The default 5-second run previously hit unrelated auth/dashboard load timeouts; all three timed-out files passed when rerun directly. |
+| `pnpm exec vitest run --testTimeout=10000` | Passed after full activation: 311 files, 1,983 tests; 2 files and 3 tests skipped by existing integration/live-test controls. The default 5-second run previously hit unrelated auth/dashboard load timeouts; all three timed-out files passed when rerun directly. |
 
 The first full-suite attempt correctly failed because migration 0039 was not
 yet present in Drizzle's journal. The migration was regenerated through
@@ -79,8 +79,9 @@ or legal validation.
 The creation API is a clinician/administrator boundary. It
 loads source admission from persisted, digest-bound governance evidence, runs
 the deterministic ClinicalTrials.gov adapter itself, builds coverage and
-explicit clusters, runs the assessment in shadow mode, persists the immutable
-package plus aggregate operational evidence, and returns
+explicit clusters, persists the immutable package, and removes the
+no-influence path entirely for active creation: no shadow-run marker is written.
+It returns
 `influenceAllowed: true` only while the exact owner-authorized active
 configuration is present.
 

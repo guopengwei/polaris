@@ -37,7 +37,7 @@ Detailed product and technical documentation can be found in the `docs/` directo
 
 - **[Product Requirements Document (PRD)](./docs/PRD.md):** Target audience, core features, and clinical intelligence mechanisms.
 - **[Technical Design Document (TDD)](./docs/TDD.md):** Architecture, Cloudflare Workers infrastructure, database schema, and queue processing.
-- **[Trial Candidate Assessment replacement](./docs/trial-candidate-assessment.md):** Versioned oncology trial discovery, evidence, Review Tier, portfolio, shadow, release, and rollback contracts. The replacement is default-off pending external gates.
+- **[Trial Candidate Assessment replacement](./docs/trial-candidate-assessment.md):** Active owner-authorized oncology trial discovery with versioned evidence, Review Tiers, portfolio, monitoring, and rollback contracts.
 
 ### Runbooks
 
@@ -137,8 +137,8 @@ Useful follow-ups:
 
 Guideline analysis, second opinion, trial matching, deep search, and molecular
 tumor board reports support a versioned V2 manifest and a shared accessible
-report workspace. Each engine is default-off and requires its own environment
-value to be exactly `"true"`:
+report workspace. All five engines and their runtime-v2 paths are checked in as
+active; each release value must remain exactly `"true"`:
 
 - `ANALYSIS_REPORT_V2_GUIDELINE`
 - `ANALYSIS_REPORT_V2_SECOND_OPINION`
@@ -146,7 +146,7 @@ value to be exactly `"true"`:
 - `ANALYSIS_REPORT_V2_DEEP_SEARCH`
 - `ANALYSIS_REPORT_V2_MTB`
 
-Enable them in that dependency order. Existing release approvals, model
+They were activated in that dependency order. Existing release approvals, model
 configuration, authorization, payment, and PHI-processing gates remain
 independent and fail closed. Legacy output is not adapted into the enhanced
 viewer; eligible authorized users can request one auditable zero-credit rerun.
@@ -155,12 +155,13 @@ for rollout and rollback checks.
 
 ### Trial Candidate Assessment replacement
 
-The evidence-first oncology Trial Candidate Assessment is implemented behind a
-separate default-disabled release boundary. It uses categorical Review Tiers,
-complete candidate accounting, immutable Patient Snapshot and Registry Version
-evidence, and one canonical presentation across authorized audiences. It does
-not replace the legacy score-first path until clinical, governance, legal,
-source-admission, monitoring, rollback, and operations approvals are current.
+The evidence-first oncology Trial Candidate Assessment is active for
+authenticated, patient-scoped audiences under explicit owner authorization. It
+uses categorical Review Tiers, complete candidate accounting, immutable Patient
+Snapshot and Registry Version evidence, and one canonical presentation across
+authorized audiences. The legacy score-first path remains available for
+rollback, and the replacement remains screening support rather than a claim of
+clinical validation or enrollment eligibility.
 See the [replacement architecture and operator procedure](./docs/trial-candidate-assessment.md).
 
 ## Common commands

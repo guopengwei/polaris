@@ -14,7 +14,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     Number.isFinite(requestedLimit) ? requestedLimit : 50,
   );
   return data(
-    { mode: "shadow-no-influence", runs },
+    { mode: "historical-shadow-monitoring", runs },
     {
       headers: {
         "Cache-Control": "private, no-store",

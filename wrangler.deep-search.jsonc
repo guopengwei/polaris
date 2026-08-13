@@ -47,7 +47,7 @@
   // Configure GEMINI_API_KEY via `wrangler secret put GEMINI_API_KEY`
   "vars": {
     "ENVIRONMENT": "production",
-    "ANALYSIS_REPORT_V2_DEEP_SEARCH": "false",
+    "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
     // Deep search uses grounded Gemini only; no OpenAI-compatible fallback.
     "GENAI_PROVIDER_MODE": "google"
   },
@@ -55,14 +55,14 @@
     "staging": {
       "vars": {
         "ENVIRONMENT": "staging",
-        "ANALYSIS_REPORT_V2_DEEP_SEARCH": "false",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
         "GENAI_PROVIDER_MODE": "google"
       }
     },
     "development": {
       "vars": {
         "ENVIRONMENT": "development",
-        "ANALYSIS_REPORT_V2_DEEP_SEARCH": "false",
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
         "GENAI_PROVIDER_MODE": "google"
       }
     }

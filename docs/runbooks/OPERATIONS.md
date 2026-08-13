@@ -130,9 +130,10 @@ If the scanner flags a string that should deliberately NOT be translated (e.g., 
 
 ## Enhanced Analysis Report Rollout
 
-The five enhanced report engines are independently default-off. A flag is
-enabled only when its value is exactly `"true"`; values such as `1`, `yes`, or
-`TRUE` remain off. Activate in order so downstream jobs cannot ingest a legacy
+The five enhanced report engines and their runtime-v2 paths are checked in as
+active. A flag is enabled only when its value is exactly `"true"`; values such
+as `1`, `yes`, or `TRUE` remain off. Preserve this dependency order when
+restoring them after a rollback so downstream jobs cannot ingest a legacy
 guideline report:
 
 1. `ANALYSIS_REPORT_V2_GUIDELINE`

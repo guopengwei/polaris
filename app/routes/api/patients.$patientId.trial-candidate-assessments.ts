@@ -10,6 +10,7 @@ import {
   resolveCurrentAssessmentGenerationAccess,
 } from "~/lib/services/trial-candidate-assessment-access.server";
 import {
+  createAndSaveActiveTrialCandidateAssessment,
   createAndSaveShadowTrialCandidateAssessment,
   type TrialCandidateAssessmentGenerationInput,
 } from "~/lib/services/trial-candidate-assessment-generation.server";
@@ -81,15 +82,20 @@ export async function action({ params, request }: Route.ActionArgs) {
     );
   }
   try {
+    const active = isCurrentAssessmentOwnerActivationApproved();
     const alertDispatcher = createAlertDispatcher(
       getRuntimeEnv(),
-      createLogger("trial-candidate-assessment-shadow"),
-      "trial-candidate-assessment-shadow",
+      createLogger(
+        `trial-candidate-assessment-${active ? "active" : "shadow"}`,
+      ),
+      `trial-candidate-assessment-${active ? "active" : "shadow"}`,
     );
-    const result = await createAndSaveShadowTrialCandidateAssessment(db, body, {
+    const result = await (active
+      ? createAndSaveActiveTrialCandidateAssessment
+      : createAndSaveShadowTrialCandidateAssessment)(db, body, {
       notify: (alert) =>
         alertDispatcher.notify({
-          worker: "trial-candidate-assessment-shadow",
+          worker: `trial-candidate-assessment-${active ? "active" : "shadow"}`,
           ...alert,
         }),
     });
@@ -97,7 +103,7 @@ export async function action({ params, request }: Route.ActionArgs) {
       {
         assessmentId: result.assessment.id,
         lifecycle: result.assessment.lifecycle,
-        influenceAllowed: isCurrentAssessmentOwnerActivationApproved(),
+        influenceAllowed: result.influenceAllowed,
         releasedAssessmentId: result.releasedAssessmentId,
         telemetry: result.telemetry,
       },

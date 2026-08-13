@@ -12,6 +12,7 @@ import {
   validatePersistedReleaseAuthorization,
 } from "~/lib/services/trial-candidate-assessment-access.server";
 import {
+  createAndSaveActiveTrialCandidateAssessment,
   createAndSaveShadowTrialCandidateAssessment,
   listShadowTrialCandidateOperations,
   recordShadowConsumptionAttempt,
@@ -269,6 +270,48 @@ describe("versioned Trial Candidate Assessment persistence", () => {
       incidentCount: 1,
       status: "shutdown",
     });
+
+    const active = await createAndSaveActiveTrialCandidateAssessment(
+      context.db,
+      {
+        assessmentId: "assessment-generated-active",
+        releasedAssessmentId: "assessment-currently-released",
+        createdAt: "2026-08-13T13:00:00.000Z",
+        contractVersion: "trial-candidate-assessment/1",
+        policyVersions: assessment(patientId).policyVersions,
+        snapshot: assessment(patientId).patientSnapshot,
+        sources: [
+          {
+            source: "ClinicalTrials.gov",
+            admissionId: "admission-ctgov-1",
+            discoveryPlan: {
+              diseaseTerms: ["non-small cell lung cancer"],
+              subtypeTerms: [],
+              maxPagesPerLane: 3,
+            },
+          },
+        ],
+      },
+      {
+        fetcher: async () =>
+          new Response(JSON.stringify({ studies: [] }), { status: 200 }),
+      },
+    );
+
+    expect(active.influenceAllowed).toBe(true);
+    expect(active.releasedAssessmentId).toBe("assessment-generated-active");
+    expect(
+      (await context.db.query.trialCandidateShadowRuns.findMany()).some(
+        (run) => run.assessmentId === active.assessment.id,
+      ),
+    ).toBe(false);
+    await expect(
+      getTrialCandidateAssessment(context.db, {
+        assessmentId: active.assessment.id,
+        patientId,
+        enabled: true,
+      }),
+    ).resolves.toEqual(active.assessment);
   });
 
   it("appends clinician dispositions without mutating the assessment", async () => {

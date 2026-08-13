@@ -131,26 +131,93 @@ describe("Wrangler config invariants", () => {
     }
   });
 
-  it("keeps analysis report v2 engines default-off with exact string flags", () => {
+  it("activates analysis report and job runtime v2 with exact string flags", () => {
     const appConfig = readWranglerConfig("wrangler.jsonc");
     const workers = [
-      ["ANALYSIS_REPORT_V2_GUIDELINE", "wrangler.guideline.jsonc"],
-      ["ANALYSIS_REPORT_V2_SECOND_OPINION", "wrangler.second-opinion.jsonc"],
-      ["ANALYSIS_REPORT_V2_TRIAL_MATCHER", "wrangler.trials.jsonc"],
-      ["ANALYSIS_REPORT_V2_DEEP_SEARCH", "wrangler.deep-search.jsonc"],
-      ["ANALYSIS_REPORT_V2_MTB", "wrangler.molecular-tumor-board.jsonc"],
+      [
+        "ANALYSIS_REPORT_V2_GUIDELINE",
+        "wrangler.guideline.jsonc",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE",
+      ],
+      [
+        "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "wrangler.second-opinion.jsonc",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+      ],
+      [
+        "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "wrangler.trials.jsonc",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+      ],
+      [
+        "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "wrangler.deep-search.jsonc",
+        undefined,
+      ],
+      [
+        "ANALYSIS_REPORT_V2_MTB",
+        "wrangler.molecular-tumor-board.jsonc",
+        "LLM_JOB_RUNTIME_V2_MTB",
+      ],
     ] as const;
 
-    for (const [flag, path] of workers) {
+    for (const [flag, path, runtimeFlag] of workers) {
       const worker = readWranglerConfig(path);
-      expect(appConfig.vars?.[flag], flag).toBe("false");
-      expect(worker.vars?.[flag], path).toBe("false");
-      expect(worker.env?.staging?.vars?.[flag], `${path}:staging`).toBe(
-        "false",
-      );
+      expect(appConfig.vars?.[flag], flag).toBe("true");
+      expect(worker.vars?.[flag], path).toBe("true");
+      expect(worker.env?.staging?.vars?.[flag], `${path}:staging`).toBe("true");
       expect(worker.env?.development?.vars?.[flag], `${path}:development`).toBe(
-        "false",
+        "true",
       );
+      if (runtimeFlag) {
+        expect(appConfig.vars?.[runtimeFlag], runtimeFlag).toBe("true");
+        expect(worker.vars?.[runtimeFlag], path).toBe("true");
+        expect(
+          worker.env?.staging?.vars?.[runtimeFlag],
+          `${path}:staging`,
+        ).toBe("true");
+        expect(
+          worker.env?.development?.vars?.[runtimeFlag],
+          `${path}:development`,
+        ).toBe("true");
+      }
+    }
+
+    const aiWorker = readWranglerConfig("wrangler.ai.jsonc");
+    expect(appConfig.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
+    expect(aiWorker.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
+    expect(aiWorker.env?.staging?.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
+    expect(aiWorker.env?.development?.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
+  });
+
+  it("keeps generated environment defaults aligned with active releases", () => {
+    const manifest = JSON.parse(
+      readFileSync("config/env.manifest.json", "utf8"),
+    ) as {
+      vars: Array<{ name: string; default: string }>;
+    };
+    const defaults = new Map(
+      manifest.vars.map(({ name, default: value }) => [name, value]),
+    );
+
+    expect(defaults.get("TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE")).toBe(
+      "active",
+    );
+    for (const flag of [
+      "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+      "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+      "ANALYSIS_REPORT_V2_GUIDELINE",
+      "ANALYSIS_REPORT_V2_SECOND_OPINION",
+      "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+      "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+      "ANALYSIS_REPORT_V2_MTB",
+      "LLM_JOB_RUNTIME_V2_AI",
+      "LLM_JOB_RUNTIME_V2_GUIDELINE",
+      "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+      "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+      "LLM_JOB_RUNTIME_V2_MTB",
+    ]) {
+      expect(defaults.get(flag), flag).toBe("true");
     }
   });
 });
