@@ -687,7 +687,7 @@ export const ms: TranslationDictionaryOverride = {
           step: "1",
           title: "Cipta akaun anda",
           description:
-            "Pendaftaran sebagai pesakit atau ahli pasukan penjaga cepat dan mudah—ambil kurang daripada dua minit.",
+            "Pendaftaran sebagai pesakit atau ahli pasukan penjaga cepat dan mudah. Proses ini mengambil masa kurang daripada dua minit.",
         },
         connect: {
           step: "2",

@@ -845,7 +845,7 @@ export const sw: TranslationDictionaryOverride = {
           step: "1",
           title: "Unda akaunti yako",
           description:
-            "Kujisajili kama mgonjwa au mwanachama wa timu ya watunzaji ni haraka na rahisi—huchukua chini ya dakika mbili.",
+            "Kujisajili kama mgonjwa au mwanachama wa timu ya watunzaji ni haraka na rahisi. Inachukua chini ya dakika mbili.",
         },
         connect: {
           step: "2",

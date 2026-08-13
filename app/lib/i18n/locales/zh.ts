@@ -667,7 +667,7 @@ export const zh: TranslationDictionaryOverride = {
           step: "1",
           title: "创建您的账户",
           description:
-            "注册成为患者或照护团队成员非常快捷——不到两分钟即可完成。",
+            "注册成为患者或照护团队成员非常快捷，不到两分钟即可完成。",
         },
         connect: {
           step: "2",

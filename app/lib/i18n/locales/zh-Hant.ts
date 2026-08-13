@@ -667,7 +667,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           step: "1",
           title: "建立帳戶",
           description:
-            "無論是患者還是照護團隊成員，註冊過程都快速便捷——只需不到兩分鐘。",
+            "無論是患者還是照護團隊成員，註冊過程都快速便捷，只需不到兩分鐘。",
         },
         connect: {
           step: "2",

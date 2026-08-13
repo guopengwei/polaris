@@ -710,7 +710,7 @@ export const de: TranslationDictionaryOverride = {
           step: "1",
           title: "Konto erstellen",
           description:
-            "Die Anmeldung dauert weniger als zwei Minuten – egal ob für Patienten oder Unterstützer.",
+            "Die Anmeldung dauert weniger als zwei Minuten, egal ob für Patienten oder Unterstützer.",
         },
         connect: {
           step: "2",

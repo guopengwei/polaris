@@ -1,13 +1,17 @@
 import {
   ArrowRightIcon,
   BookOpenCheckIcon,
-  CheckCircleIcon,
+  CheckCircle2Icon,
   ClipboardCheckIcon,
   FileTextIcon,
   FlaskConicalIcon,
+  ListChecksIcon,
+  MenuIcon,
   MicroscopeIcon,
   SearchIcon,
   StethoscopeIcon,
+  UserRoundPlusIcon,
+  UsersRoundIcon,
 } from "lucide-react";
 import type React from "react";
 import { href, Link } from "react-router";
@@ -15,19 +19,13 @@ import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { LanguageSwitcher } from "~/components/language-switcher";
 import { Container } from "~/components/layout/container";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  FadeIn,
-  ScaleIn,
-  ScrollReveal,
-  StaggerGrid,
-} from "~/components/ui/reveal";
 import { AppInfo } from "~/lib/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 import { serializeJsonForScript } from "~/lib/security/script";
+import { cn } from "~/lib/utils";
 import type { Route } from "./+types";
 
 type PatientFeatureKey = "aiCompanion" | "supportTeam" | "documentHub";
@@ -59,8 +57,43 @@ const CAREGIVER_FEATURES: Array<{
 ];
 
 const TESTIMONIALS: TestimonialKey[] = ["sarah", "david", "jennifer"];
-const HOW_IT_WORKS_STEPS: HowItWorksKey[] = ["create", "connect", "manage"];
+const HOW_IT_WORKS_STEPS: Array<{
+  key: HowItWorksKey;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { key: "create", icon: UserRoundPlusIcon },
+  { key: "connect", icon: UsersRoundIcon },
+  { key: "manage", icon: ListChecksIcon },
+];
 const HOW_IT_WORKS_ID = "how-it-works" as const;
+const HERO_IMAGE_PATH = "/images/landing/care-conversation-hero.webp";
+const HERO_IMAGE_SRC_SET = [
+  "/images/landing/care-conversation-hero-480.webp 480w",
+  "/images/landing/care-conversation-hero-720.webp 720w",
+  `${HERO_IMAGE_PATH} 900w`,
+].join(", ");
+const HERO_IMAGE_SIZES =
+  "(min-width: 1024px) 34vw, (min-width: 640px) 36rem, " + "calc(100vw - 2rem)";
+const PATIENT_IMAGE_PATH = "/images/landing/records-organized.webp";
+const PATIENT_IMAGE_SRC_SET = [
+  "/images/landing/records-organized-480.webp 480w",
+  "/images/landing/records-organized-800.webp 800w",
+  `${PATIENT_IMAGE_PATH} 1280w`,
+].join(", ");
+const PATIENT_IMAGE_SIZES =
+  "(min-width: 1280px) 41rem, (min-width: 768px) 55vw, " + "calc(100vw - 2rem)";
+const CAREGIVER_IMAGE_PATH = "/images/landing/caregiver-consultation.webp";
+const CAREGIVER_IMAGE_SRC_SET = [
+  "/images/landing/caregiver-consultation-480.webp 480w",
+  "/images/landing/caregiver-consultation-800.webp 800w",
+  `${CAREGIVER_IMAGE_PATH} 1280w`,
+].join(", ");
+const CAREGIVER_IMAGE_SIZES =
+  "(min-width: 1280px) 44rem, (min-width: 1024px) 58vw, " +
+  "(min-width: 768px) calc(100vw - 4rem), calc(100vw - 2rem)";
+const SOCIAL_IMAGE_PATH = "/images/landing/caregiver-consultation-social.webp";
+const SOCIAL_IMAGE_ALT =
+  "Two adults reviewing notes during a care planning conversation.";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const metaT = getMetaDictionary(matches).landing.meta;
@@ -68,7 +101,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   const description = metaT.description.replace("{app}", AppInfo.name);
   const keywords = metaT.keywords?.replace("{app}", AppInfo.name) ?? "";
   const url = "https://polaris.dpath.ai"; // Should ideally come from config or request
-  const ogImage = `${url}/polaris-logo.svg`; // Example OG image
+  const ogImage = url + SOCIAL_IMAGE_PATH;
 
   return [
     { title },
@@ -80,11 +113,16 @@ export const meta: Route.MetaFunction = ({ matches }) => {
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:image", content: ogImage },
+    { property: "og:image:type", content: "image/webp" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: SOCIAL_IMAGE_ALT },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: ogImage },
+    { name: "twitter:image:alt", content: SOCIAL_IMAGE_ALT },
     { tagName: "link", rel: "canonical", href: url },
   ];
 };
@@ -105,12 +143,13 @@ export default function LandingRoute() {
     .replace("{year}", currentYear)
     .replace("{app}", AppInfo.name);
   const topNavLinkClassName =
-    "rounded-full px-3 py-2 text-muted-foreground text-sm transition-colors " +
-    "duration-200 hover:text-foreground focus-visible:outline-none " +
-    "focus-visible:ring-2 focus-visible:ring-ring " +
-    "focus-visible:ring-offset-2";
+    "inline-flex min-h-11 items-center border-transparent border-b-2 px-2 " +
+    "text-muted-foreground text-sm transition-[border-color,color] " +
+    "duration-200 hover:border-primary/40 hover:text-foreground " +
+    "focus-visible:rounded-lg focus-visible:outline-none " +
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
   const footerLinkClassName =
-    "rounded-sm text-muted-foreground transition-colors duration-200 " +
+    "rounded-lg text-muted-foreground transition-colors duration-200 " +
     "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 " +
     "focus-visible:ring-ring focus-visible:ring-offset-2";
 
@@ -136,7 +175,7 @@ export default function LandingRoute() {
   const jsonLdScript = serializeJsonForScript(jsonLd);
 
   return (
-    <div className="relative flex min-h-svh flex-col bg-gradient-to-b from-background via-background to-muted/20">
+    <div className="relative flex min-h-svh flex-col bg-background [--primary:oklch(0.488_0.243_264.376)] dark:[--primary:oklch(0.546_0.245_262.881)]">
       <script type="application/ld+json">{jsonLdScript}</script>
       <LandingHeader
         common={common}
@@ -146,7 +185,9 @@ export default function LandingRoute() {
       />
       <LandingMain
         caregivers={caregivers}
+        common={common}
         cta={cta}
+        footer={footer}
         hero={hero}
         howItWorks={howItWorks}
         language={language}
@@ -178,63 +219,136 @@ function LandingHeader({
   hero,
   topNavLinkClassName,
 }: LandingHeaderProps) {
+  const closeNavigationMenu = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const destinationHash = event.currentTarget.hash;
+    event.currentTarget.closest("details")?.removeAttribute("open");
+
+    if (!destinationHash) {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      const destination = document.getElementById(destinationHash.slice(1));
+      const focusTarget =
+        destination?.querySelector<HTMLElement>("h2, h3") ?? destination;
+      if (!focusTarget) {
+        return;
+      }
+
+      focusTarget.tabIndex = -1;
+      focusTarget.focus({ preventScroll: true });
+      focusTarget.addEventListener(
+        "blur",
+        () => focusTarget.removeAttribute("tabindex"),
+        { once: true },
+      );
+    });
+  };
+
   return (
-    <header className="sticky top-0 z-app-header pt-safe">
-      <Container maxWidth="7xl" className="py-3 sm:py-4">
-        <div className="grid grid-cols-2 items-center gap-x-3 gap-y-3 rounded-2xl border border-border/60 bg-background px-3 py-3 shadow-sm sm:px-4 sm:py-3.5 xl:grid-cols-[auto_1fr_auto]">
-          <Link
-            to="/"
-            className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <AppLogo compact />
+    <header className="sticky top-0 z-app-header border-border/70 border-b bg-background/95 pt-safe backdrop-blur-md">
+      <Container
+        maxWidth="7xl"
+        className="flex min-h-16 items-center justify-between gap-3 py-2"
+      >
+        <Link
+          to="/"
+          className="inline-flex shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <AppLogo compact />
+        </Link>
+        <nav
+          className="hidden min-w-0 items-center justify-center gap-2 xl:flex"
+          aria-label={footer.product.title}
+        >
+          <Link to="#patients" className={topNavLinkClassName}>
+            {footer.product.links.patients}
           </Link>
-          <div className="justify-self-end sm:hidden">
-            <Button asChild size="sm" className="min-h-11 px-4">
-              <Link to={href("/auth/sign-up")}>
-                {common.actions.getStarted}
-              </Link>
-            </Button>
-          </div>
-          <nav
-            className="col-span-2 hidden items-center justify-center gap-1 xl:flex"
-            aria-label={footer.product.title}
-          >
-            <Link to="#patients" className={topNavLinkClassName}>
-              {footer.product.links.patients}
-            </Link>
-            <Link to="#caregivers" className={topNavLinkClassName}>
-              {footer.product.links.support}
-            </Link>
-            <Link to={`#${HOW_IT_WORKS_ID}`} className={topNavLinkClassName}>
-              {hero.secondaryCta}
-            </Link>
-            <Link to="/pricing" className={topNavLinkClassName}>
-              {footer.product.links.pricing}
-            </Link>
-          </nav>
-          <div className="col-span-2 flex items-center justify-between gap-2 xl:col-span-1 xl:justify-end xl:gap-3">
-            <div className="flex items-center gap-2">
-              <ColorSchemeToggle />
-              <LanguageSwitcher size="sm" />
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                asChild
-                size="sm"
-                variant="ghost"
-                className="min-h-11 px-4"
-              >
-                <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
-              </Button>
-              <div className="hidden sm:block">
-                <Button asChild size="sm" className="min-h-11 px-4">
-                  <Link to={href("/auth/sign-up")}>
-                    {common.actions.getStarted}
-                  </Link>
-                </Button>
+          <Link to="#caregivers" className={topNavLinkClassName}>
+            {footer.product.links.support}
+          </Link>
+          <Link to={`#${HOW_IT_WORKS_ID}`} className={topNavLinkClassName}>
+            {hero.secondaryCta}
+          </Link>
+          <Link to="/pricing" className={topNavLinkClassName}>
+            {footer.product.links.pricing}
+          </Link>
+        </nav>
+        <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
+          <details className="group relative xl:hidden">
+            <summary
+              aria-label={footer.product.title}
+              className="flex size-11 list-none items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
+            >
+              <MenuIcon className="size-5" aria-hidden />
+              <span className="sr-only">{footer.product.title}</span>
+            </summary>
+            <nav
+              aria-label={footer.product.title}
+              className="fixed inset-x-4 top-[calc(4.75rem+env(safe-area-inset-top))] max-h-[calc(100dvh-5.75rem-env(safe-area-inset-top))] w-auto overflow-y-auto overscroll-contain rounded-2xl border border-border/70 bg-background p-3 shadow-lg sm:start-auto sm:end-4 sm:w-80"
+            >
+              <div className="grid gap-1">
+                <Link
+                  to="#patients"
+                  className={topNavLinkClassName}
+                  onClick={closeNavigationMenu}
+                >
+                  {footer.product.links.patients}
+                </Link>
+                <Link
+                  to="#caregivers"
+                  className={topNavLinkClassName}
+                  onClick={closeNavigationMenu}
+                >
+                  {footer.product.links.support}
+                </Link>
+                <Link
+                  to={`#${HOW_IT_WORKS_ID}`}
+                  className={topNavLinkClassName}
+                  onClick={closeNavigationMenu}
+                >
+                  {hero.secondaryCta}
+                </Link>
+                <Link
+                  to="/pricing"
+                  className={topNavLinkClassName}
+                  onClick={closeNavigationMenu}
+                >
+                  {footer.product.links.pricing}
+                </Link>
+                <Link
+                  to={href("/auth/sign-in")}
+                  className={topNavLinkClassName}
+                  onClick={closeNavigationMenu}
+                >
+                  {common.actions.signIn}
+                </Link>
               </div>
-            </div>
+              <div className="mt-3 flex items-center justify-between gap-3 border-border/70 border-t pt-3 sm:hidden">
+                <ColorSchemeToggle />
+                <LanguageSwitcher size="sm" />
+              </div>
+            </nav>
+          </details>
+          <div className="hidden items-center gap-1 sm:flex sm:gap-2">
+            <ColorSchemeToggle />
+            <LanguageSwitcher size="sm" />
           </div>
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="hidden min-h-11 rounded-lg px-3 lg:inline-flex"
+          >
+            <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            className="min-h-11 rounded-lg px-3 max-[359px]:hidden sm:px-4"
+          >
+            <Link to={href("/auth/sign-up")}>{hero.primaryCta}</Link>
+          </Button>
         </div>
       </Container>
     </header>
@@ -243,7 +357,9 @@ function LandingHeader({
 
 type LandingMainProps = {
   caregivers: LandingCopy["caregivers"];
+  common: CommonCopy;
   cta: LandingCopy["cta"];
+  footer: LandingCopy["footer"];
   hero: LandingCopy["hero"];
   howItWorks: LandingCopy["howItWorks"];
   language: LanguageCode;
@@ -253,7 +369,9 @@ type LandingMainProps = {
 
 function LandingMain({
   caregivers,
+  common,
   cta,
+  footer,
   hero,
   howItWorks,
   language,
@@ -262,79 +380,123 @@ function LandingMain({
 }: LandingMainProps) {
   return (
     <main id="main-content" className="flex-1">
-      <HeroSection hero={hero} />
+      <HeroSection hero={hero} summary={footer.description} />
+      <TrustSection hero={hero} />
       <PatientsSection language={language} patients={patients} />
       <CaregiversSection caregivers={caregivers} language={language} />
       <HowItWorksSection howItWorks={howItWorks} language={language} />
       <TestimonialsSection language={language} testimonials={testimonials} />
-      <CtaSection cta={cta} />
+      <CtaSection common={common} cta={cta} primaryCta={hero.primaryCta} />
     </main>
   );
 }
 
 type HeroSectionProps = {
   hero: LandingCopy["hero"];
+  summary: string;
 };
 
-function HeroSection({ hero }: HeroSectionProps) {
+function HeroSection({ hero, summary }: HeroSectionProps) {
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-30 dark:opacity-20" />
-      <Container maxWidth="7xl">
-        <div className="mx-auto max-w-4xl rounded-3xl border border-border/60 bg-background p-6 text-center shadow-sm sm:p-10 lg:p-12">
-          <FadeIn delay={0.1}>
-            <Badge
-              variant="outline"
-              className="mb-6 border-primary/50 bg-primary/5 text-primary"
-            >
-              {hero.badge}
-            </Badge>
-          </FadeIn>
-          <ScrollReveal delay={0.2}>
-            <h1 className="mb-6 font-bold text-3xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+    <section className="relative overflow-hidden">
+      <Container
+        maxWidth="7xl"
+        className="grid items-center gap-10 py-10 sm:py-12 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-12 lg:gap-12 lg:py-12"
+      >
+        <div className="lg:col-span-7">
+          <h1>
+            <span className="mb-5 block font-mono font-semibold text-primary text-xs uppercase tracking-[0.16em] dark:text-blue-400">
               {hero.title}
-              <br />
-              <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                {hero.highlight}
-              </span>
-            </h1>
-          </ScrollReveal>
-          <ScrollReveal delay={0.3}>
-            <p className="mb-8 text-base text-muted-foreground leading-relaxed sm:text-xl">
-              {hero.description}
-            </p>
-          </ScrollReveal>
-          <ScrollReveal delay={0.4}>
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button size="lg" asChild className="min-h-11 w-full sm:w-auto">
-                <Link to={href("/auth/sign-up")}>
-                  {hero.primaryCta}
-                  <ArrowRightIcon className="ml-2 size-5" />
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="min-h-11 w-full sm:w-auto"
-              >
-                <Link to={`#${HOW_IT_WORKS_ID}`}>{hero.secondaryCta}</Link>
-              </Button>
-            </div>
-          </ScrollReveal>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {hero.trustBadges.map((badge: string, index: number) => (
-              <ScrollReveal
-                key={badge}
-                delay={0.5 + index * 0.1}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-primary/15 bg-background px-3 py-2.5 text-foreground text-sm shadow-sm"
-              >
-                <CheckCircleIcon className="size-4 text-primary" aria-hidden />
-                <span>{badge}</span>
-              </ScrollReveal>
-            ))}
+            </span>
+            <span className="block max-w-2xl text-balance font-semibold text-[2.75rem] leading-[1.02] tracking-[-0.045em] sm:text-[3.5rem] lg:text-5xl xl:text-[3.5rem]">
+              {hero.highlight}
+            </span>
+          </h1>
+          <p className="mt-6 max-w-xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
+            {summary}
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button
+              size="xl"
+              asChild
+              className="min-h-12 w-full rounded-lg px-6 sm:w-auto"
+            >
+              <Link to={href("/auth/sign-up")}>
+                {hero.primaryCta}
+                <ArrowRightIcon className="size-5 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+            <Button
+              size="xl"
+              variant="outline"
+              asChild
+              className="min-h-12 w-full rounded-lg px-6 sm:w-auto"
+            >
+              <Link to={`#${HOW_IT_WORKS_ID}`}>{hero.secondaryCta}</Link>
+            </Button>
           </div>
         </div>
+        <div className="relative mx-auto w-full max-w-xl lg:col-span-5 lg:max-w-none">
+          <div
+            className="absolute -end-4 -bottom-4 h-2/3 w-2/3 rounded-2xl bg-primary/12 dark:bg-primary/20"
+            aria-hidden
+          />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/70 bg-muted lg:aspect-auto lg:h-[clamp(24rem,60dvh,38rem)]">
+            <img
+              src={HERO_IMAGE_PATH}
+              srcSet={HERO_IMAGE_SRC_SET}
+              sizes={HERO_IMAGE_SIZES}
+              alt=""
+              aria-hidden
+              width={900}
+              height={1142}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-center dark:brightness-[0.82] dark:saturate-[0.88]"
+            />
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+type TrustSectionProps = {
+  hero: LandingCopy["hero"];
+};
+
+function TrustSection({ hero }: TrustSectionProps) {
+  return (
+    <section
+      aria-labelledby="landing-trust-heading"
+      className="border-border/70 border-y"
+    >
+      <Container
+        maxWidth="7xl"
+        className="grid gap-8 py-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-center lg:py-10"
+      >
+        <div>
+          <h2 id="landing-trust-heading" className="sr-only">
+            {hero.badge}
+          </h2>
+          <p className="max-w-2xl text-pretty text-foreground leading-relaxed sm:text-lg">
+            {hero.description}
+          </p>
+        </div>
+        <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          {hero.trustBadges.map((badge: string) => (
+            <li key={badge} className="flex items-start gap-3 text-sm">
+              <CheckCircle2Icon
+                className="mt-0.5 size-5 shrink-0 text-primary"
+                aria-hidden
+              />
+              <span className="text-muted-foreground leading-relaxed">
+                {badge}
+              </span>
+            </li>
+          ))}
+        </ul>
       </Container>
     </section>
   );
@@ -347,54 +509,60 @@ type PatientsSectionProps = {
 
 function PatientsSection({ language, patients }: PatientsSectionProps) {
   return (
-    <section id="patients" className="scroll-mt-28 bg-muted/30 py-20">
+    <section id="patients" className="scroll-mt-20 py-20 sm:py-24 lg:py-28">
       <Container maxWidth="7xl">
-        <ScrollReveal className="mb-12 text-center">
-          <Badge variant="outline" className="mb-4">
-            {patients.badge}
-          </Badge>
-          <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
+        <div className="max-w-3xl">
+          <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
             {patients.heading}
           </h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
+          <p className="mt-5 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
             {patients.description}
           </p>
-        </ScrollReveal>
-        <StaggerGrid
-          id="features"
-          key={language}
-          staggerDelay={0.15}
-          className="grid grid-cols-1 gap-8 md:grid-cols-3"
-        >
-          {PATIENT_FEATURES.map((feature) => {
-            const copy = patients.features[feature.key];
-            const Icon = feature.icon;
-            return (
-              <div
-                key={feature.key}
-                className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
-              >
-                <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                  <Icon className="size-6 text-primary" />
-                </div>
-                <h3 className="font-semibold text-foreground text-lg">
-                  {copy.title}
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {copy.description}
-                </p>
-              </div>
-            );
-          })}
-        </StaggerGrid>
-        <ScrollReveal delay={0.3} className="mt-12 text-center">
-          <Button size="lg" asChild className="min-h-11 shadow-sm">
-            <Link to={href("/auth/sign-up")}>
-              {patients.cta}
-              <ArrowRightIcon className="ml-2 size-4" />
-            </Link>
-          </Button>
-        </ScrollReveal>
+        </div>
+        <div className="mt-12 grid items-start gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+          <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted">
+            <img
+              src={PATIENT_IMAGE_PATH}
+              srcSet={PATIENT_IMAGE_SRC_SET}
+              sizes={PATIENT_IMAGE_SIZES}
+              alt=""
+              aria-hidden
+              width={1280}
+              height={853}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] h-full w-full object-cover dark:brightness-[0.8] dark:saturate-[0.85]"
+            />
+          </div>
+          <div id="features" key={language} className="md:pt-2">
+            {PATIENT_FEATURES.map((feature, index) => {
+              const copy = patients.features[feature.key];
+              const Icon = feature.icon;
+              return (
+                <article
+                  key={feature.key}
+                  className={cn(
+                    "grid grid-cols-[auto_1fr] gap-4 border-border/70 border-t py-6",
+                    index === 0 && "border-t-0 pt-0",
+                    index === PATIENT_FEATURES.length - 1 && "pb-0",
+                  )}
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-foreground text-lg">
+                      {copy.title}
+                    </h3>
+                    <p className="mt-2 text-muted-foreground text-sm leading-relaxed">
+                      {copy.description}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </Container>
     </section>
   );
@@ -406,59 +574,105 @@ type CaregiversSectionProps = {
 };
 
 function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
+  const leadCopy = caregivers.features.guidelineAnalysis;
+  const secondaryFeatures = CAREGIVER_FEATURES.filter(
+    (feature) => feature.key !== "guidelineAnalysis",
+  );
+
   return (
-    <section id="caregivers" className="scroll-mt-28 py-20">
+    <section
+      id="caregivers"
+      className="scroll-mt-20 bg-muted/35 py-20 sm:py-24 lg:py-28"
+    >
       <Container maxWidth="7xl">
-        <ScrollReveal className="mb-12 text-center">
-          <Badge variant="outline" className="mb-4">
+        <div className="max-w-3xl">
+          <p className="mb-4 font-mono font-semibold text-primary text-xs uppercase tracking-[0.16em] dark:text-blue-400">
             {caregivers.badge}
-          </Badge>
-          <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
+          </p>
+          <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
             {caregivers.heading}
           </h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
+          <p className="mt-5 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
             {caregivers.description}
           </p>
-        </ScrollReveal>
-        <StaggerGrid
+        </div>
+        <div
           key={language}
-          staggerDelay={0.15}
-          className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4"
+          className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-12"
         >
-          {CAREGIVER_FEATURES.map((feature) => {
+          <article className="overflow-hidden rounded-2xl border border-border/70 bg-card md:col-span-2 lg:col-span-7 lg:row-span-2">
+            <img
+              src={CAREGIVER_IMAGE_PATH}
+              srcSet={CAREGIVER_IMAGE_SRC_SET}
+              sizes={CAREGIVER_IMAGE_SIZES}
+              alt=""
+              aria-hidden
+              width={1280}
+              height={853}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/9] w-full object-cover dark:brightness-[0.8] dark:saturate-[0.85]"
+            />
+            <div className="p-6 sm:p-8">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <BookOpenCheckIcon className="size-5" aria-hidden />
+              </div>
+              <h3 className="mt-5 font-semibold text-foreground text-xl">
+                {leadCopy.title}
+              </h3>
+              <p className="mt-3 max-w-2xl text-muted-foreground leading-relaxed">
+                {leadCopy.description}
+              </p>
+            </div>
+          </article>
+          {secondaryFeatures.map((feature) => {
             const copy = caregivers.features[feature.key];
             const Icon = feature.icon;
+            const isWide = feature.key === "assistant";
             return (
-              <div
+              <article
                 key={feature.key}
-                className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
+                className={cn(
+                  "rounded-2xl border border-border/70 p-6 sm:p-7",
+                  feature.key === "monitor" && "bg-primary/[0.07]",
+                  feature.key === "coordinate" && "bg-card",
+                  isWide &&
+                    "bg-primary text-primary-foreground md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-[auto_minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-7",
+                  !isWide && "lg:col-span-5",
+                )}
               >
-                <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                  <Icon className="size-6 text-primary" />
+                <div
+                  className={cn(
+                    "flex size-11 items-center justify-center rounded-xl",
+                    isWide
+                      ? "bg-primary-foreground/12 text-primary-foreground"
+                      : "bg-primary/10 text-primary",
+                  )}
+                >
+                  <Icon className="size-5" aria-hidden />
                 </div>
-                <h3 className="font-semibold text-foreground text-lg">
+                <h3
+                  className={cn(
+                    "mt-5 font-semibold text-lg lg:mt-0",
+                    isWide ? "text-primary-foreground" : "text-foreground",
+                  )}
+                >
                   {copy.title}
                 </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+                <p
+                  className={cn(
+                    "mt-3 text-sm leading-relaxed lg:mt-0",
+                    isWide
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground",
+                  )}
+                >
                   {copy.description}
                 </p>
-              </div>
+              </article>
             );
           })}
-        </StaggerGrid>
-        <ScrollReveal delay={0.3} className="mt-12 text-center">
-          <Button
-            size="lg"
-            variant="outline"
-            asChild
-            className="min-h-11 shadow-sm"
-          >
-            <Link to={href("/auth/sign-up")}>
-              {caregivers.cta}
-              <ArrowRightIcon className="ml-2 size-4" />
-            </Link>
-          </Button>
-        </ScrollReveal>
+        </div>
       </Container>
     </section>
   );
@@ -471,45 +685,47 @@ type HowItWorksSectionProps = {
 
 function HowItWorksSection({ howItWorks, language }: HowItWorksSectionProps) {
   return (
-    <section id={HOW_IT_WORKS_ID} className="scroll-mt-28 bg-muted/30 py-20">
+    <section
+      id={HOW_IT_WORKS_ID}
+      className="scroll-mt-20 py-20 sm:py-24 lg:py-28"
+    >
       <Container maxWidth="7xl">
-        <ScrollReveal className="mb-16 text-center">
-          <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
-            {howItWorks.heading}
-          </h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            {howItWorks.description}
-          </p>
-        </ScrollReveal>
-        <StaggerGrid
-          key={language}
-          staggerDelay={0.2}
-          className="grid gap-8 lg:grid-cols-3"
-        >
-          {HOW_IT_WORKS_STEPS.map((stepKey, index) => {
-            const copy = howItWorks.steps[stepKey];
-            return (
-              <div key={stepKey} className="relative">
-                <div className="flex h-full flex-col items-center rounded-2xl border border-border/60 bg-background p-6 text-center shadow-sm">
-                  <ScaleIn delay={0.2 * index}>
-                    <div className="mb-6 flex size-16 items-center justify-center rounded-full border-4 border-primary/20 bg-primary font-bold text-3xl text-primary-foreground">
-                      {copy.step}
-                    </div>
-                  </ScaleIn>
-                  <h3 className="mb-3 font-semibold text-foreground text-xl">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-12">
+          <div className="rounded-2xl bg-primary p-7 text-primary-foreground sm:p-10 lg:p-12">
+            <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl">
+              {howItWorks.heading}
+            </h2>
+            <p className="mt-5 max-w-xl text-pretty text-primary-foreground leading-relaxed sm:text-lg">
+              {howItWorks.description}
+            </p>
+          </div>
+          <ol key={language} className="lg:py-2">
+            {HOW_IT_WORKS_STEPS.map((step, index) => {
+              const copy = howItWorks.steps[step.key];
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.key}
+                  className={cn(
+                    "grid grid-cols-[auto_1fr] gap-4 border-border/70 border-t py-7 sm:grid-cols-[auto_minmax(0,0.75fr)_minmax(0,1.25fr)] sm:gap-6",
+                    index === 0 && "border-t-0 pt-0",
+                    index === HOW_IT_WORKS_STEPS.length - 1 && "pb-0",
+                  )}
+                >
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </div>
+                  <h3 className="font-semibold text-foreground text-lg">
                     {copy.title}
                   </h3>
-                  <p className="text-muted-foreground leading-relaxed">
+                  <p className="col-start-2 text-muted-foreground text-sm leading-relaxed sm:col-start-auto">
                     {copy.description}
                   </p>
-                </div>
-                {index < HOW_IT_WORKS_STEPS.length - 1 && (
-                  <div className="absolute top-8 -right-4 hidden h-0.5 w-8 bg-primary/20 lg:block" />
-                )}
-              </div>
-            );
-          })}
-        </StaggerGrid>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </Container>
     </section>
   );
@@ -525,87 +741,94 @@ function TestimonialsSection({
   testimonials,
 }: TestimonialsSectionProps) {
   return (
-    <section className="py-20">
+    <section className="bg-muted/35 py-20 sm:py-24 lg:py-28">
       <Container maxWidth="7xl">
-        <ScrollReveal className="mb-16 text-center">
-          <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
+        <div className="max-w-3xl">
+          <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
             {testimonials.heading}
           </h2>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
+          <p className="mt-5 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
             {testimonials.description}
           </p>
-        </ScrollReveal>
-        <StaggerGrid
+        </div>
+        <div
           key={language}
-          staggerDelay={0.15}
-          className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-12 grid gap-4 md:grid-cols-2 md:items-stretch"
         >
-          {TESTIMONIALS.map((key) => {
+          {TESTIMONIALS.map((key, index) => {
             const copy = testimonials.list[key];
             return (
               <article
                 key={key}
-                className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-colors duration-200 hover:border-primary/40 hover:bg-primary/[0.02]"
+                className={cn(
+                  "flex min-h-0 flex-col justify-between rounded-2xl border border-border/70 bg-card p-6 sm:p-8",
+                  index === 0 &&
+                    "bg-primary/[0.07] md:row-span-2 md:p-10 lg:min-h-[26rem] lg:justify-center",
+                )}
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{copy.author}</Badge>
-                  <p className="font-medium text-muted-foreground text-sm">
+                <blockquote
+                  className={cn(
+                    "text-pretty text-foreground leading-relaxed",
+                    index === 0 ? "text-lg sm:text-xl" : "text-base",
+                  )}
+                >
+                  {copy.quote}
+                </blockquote>
+                <div className="mt-8">
+                  <p className="font-semibold text-primary text-sm dark:text-blue-400">
+                    {copy.author}
+                  </p>
+                  <p className="mt-1 text-muted-foreground text-sm">
                     {copy.role}
                   </p>
                 </div>
-                <p className="text-foreground leading-relaxed">{copy.quote}</p>
               </article>
             );
           })}
-        </StaggerGrid>
+        </div>
       </Container>
     </section>
   );
 }
 
 type CtaSectionProps = {
+  common: CommonCopy;
   cta: LandingCopy["cta"];
+  primaryCta: string;
 };
 
-function CtaSection({ cta }: CtaSectionProps) {
+function CtaSection({ common, cta, primaryCta }: CtaSectionProps) {
   return (
-    <section
-      id="cta"
-      className="scroll-mt-28 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 py-20"
-    >
+    <section id="cta" className="scroll-mt-20 py-20 sm:py-24">
       <Container maxWidth="7xl">
-        <div className="mx-auto max-w-4xl text-center">
-          <ScrollReveal delay={0.1}>
-            <h2 className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl">
+        <div className="grid gap-8 rounded-2xl border border-primary/20 bg-primary/[0.07] px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-12">
+          <div>
+            <h2 className="max-w-3xl text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
               {cta.heading}
             </h2>
-          </ScrollReveal>
-          <ScrollReveal delay={0.2}>
-            <p className="mb-8 text-lg text-muted-foreground sm:text-xl">
+            <p className="mt-5 max-w-2xl text-pretty text-muted-foreground leading-relaxed sm:text-lg">
               {cta.description}
             </p>
-          </ScrollReveal>
-          <ScrollReveal delay={0.3}>
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button size="lg" asChild className="min-h-11 w-full sm:w-auto">
-                <Link to={href("/auth/sign-up")}>
-                  {cta.primaryCta}
-                  <ArrowRightIcon className="ml-2 size-5" />
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="min-h-11 w-full sm:w-auto"
-              >
-                <Link to={href("/auth/sign-in")}>{cta.secondaryCta}</Link>
-              </Button>
-            </div>
-          </ScrollReveal>
-          <ScrollReveal delay={0.4}>
-            <p className="mt-6 text-muted-foreground text-sm">{cta.footnote}</p>
-          </ScrollReveal>
+            <p className="mt-5 text-muted-foreground text-sm">{cta.footnote}</p>
+          </div>
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
+            <Button
+              size="xl"
+              asChild
+              className="min-h-12 w-full rounded-lg px-6 sm:w-auto"
+            >
+              <Link to={href("/auth/sign-up")}>
+                {primaryCta}
+                <ArrowRightIcon className="size-5 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
+            <Link
+              to={href("/auth/sign-in")}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 font-medium text-foreground text-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              {common.actions.signIn}
+            </Link>
+          </div>
         </div>
       </Container>
     </section>
@@ -624,14 +847,14 @@ function LandingFooter({
   legalText,
 }: LandingFooterProps) {
   return (
-    <footer className="border-border/40 border-t bg-background py-12">
+    <footer className="border-border/70 border-t bg-background py-12 sm:py-16">
       <Container maxWidth="7xl">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div className="max-w-sm">
             <div className="mb-4">
               <AppLogo />
             </div>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               {footer.description}
             </p>
           </div>
@@ -707,8 +930,8 @@ function LandingFooter({
             </ul>
           </div>
         </div>
-        <div className="mt-12 border-border/60 border-t pt-8 text-center text-muted-foreground text-sm">
-          <p>{legalText}</p>
+        <div className="mt-12 border-border/70 border-t pt-8 text-muted-foreground text-sm leading-relaxed">
+          <p className="max-w-5xl">{legalText}</p>
         </div>
       </Container>
     </footer>

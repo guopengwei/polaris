@@ -714,7 +714,7 @@ export const en = {
           step: "1",
           title: "Create Your Account",
           description:
-            "Signing up as a patient or joining caregivers is quick and easy—it takes less than two minutes.",
+            "Signing up as a patient or joining caregivers is quick and easy. It takes less than two minutes.",
         },
         connect: {
           step: "2",

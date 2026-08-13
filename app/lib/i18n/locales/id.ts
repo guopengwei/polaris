@@ -684,7 +684,7 @@ export const id: TranslationDictionaryOverride = {
           step: "1",
           title: "Buat Akun Anda",
           description:
-            "Mendaftar sebagai pasien atau anggota tim pengasuh sangat cepat dan mudah—kurang dari dua menit.",
+            "Mendaftar sebagai pasien atau anggota tim pengasuh sangat cepat dan mudah. Proses ini memerlukan waktu kurang dari dua menit.",
         },
         connect: {
           step: "2",
