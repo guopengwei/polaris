@@ -20,7 +20,6 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.deep-search.jsonc",
   "wrangler.ai.jsonc",
   "wrangler.doc.jsonc",
-  "wrangler.api.jsonc",
   "wrangler.second-opinion.jsonc",
 
   // Phase 2: Main application (depends on services)
@@ -71,7 +70,7 @@ export function resolveDeploymentEnvironment(envName) {
 /**
  * Find all wrangler config files in the project root
  * Workers are deployed in a specific order to respect service bindings:
- * 1. Service workers (guideline, deep-search, ai, doc, api, second-opinion) - deployed first as they're bound to main app
+ * 1. Service workers (guideline, deep-search, ai, doc, second-opinion) - deployed first as they're bound to main app
  * 2. Main app - depends on service workers
  * 3. Queue consumers and scheduled workers - can be deployed in any order
  * 4. Analytics workers - can be deployed in any order

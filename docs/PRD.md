@@ -87,7 +87,7 @@ Matches patients against registered studies via a sophisticated 3-phase heuristi
 
 ```mermaid
 seqDiagram
-    participant API as wrangler.api.jsonc
+    participant API as wrangler.jsonc React Router app
     participant Queue as trials-queue
     participant Worker as wrangler.trials.jsonc
     participant CT as ClinicalTrials.gov API

@@ -574,11 +574,9 @@ export async function createTestContext(options: TestContextOptions = {}) {
     PATIENT_ASSISTANT_AI_RELEASE_APPROVED: "true",
     RESEARCH_EXPORT_RELEASE_APPROVED: "true",
     MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED: "true",
-    INTERNAL_API_HTTP_ENABLED: "true",
     LLM_CACHE_ENCRYPTION_KEYS: "1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
     LLM_CACHE_ACTIVE_KEY_VERSION: "1",
     LLM_CACHE_DEFAULT_TTL_SECONDS: "86400",
-    API_SERVICE: createServiceStub(),
     DOC_SERVICE: createServiceStub(),
     AI_SERVICE: createServiceStub(),
     NOTIFICATION_QUEUE: notificationQueue,
@@ -609,7 +607,6 @@ export async function createTestContext(options: TestContextOptions = {}) {
     PATIENT_ASSISTANT_AI_RELEASE_APPROVED: string;
     RESEARCH_EXPORT_RELEASE_APPROVED: string;
     MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED: string;
-    INTERNAL_API_HTTP_ENABLED: string;
     LLM_CACHE_ENCRYPTION_KEYS: string;
     LLM_CACHE_ACTIVE_KEY_VERSION: string;
     LLM_CACHE_DEFAULT_TTL_SECONDS: string;
@@ -657,7 +654,6 @@ export async function createTestContext(options: TestContextOptions = {}) {
       PATIENT_ASSISTANT_AI_RELEASE_APPROVED: string;
       RESEARCH_EXPORT_RELEASE_APPROVED: string;
       MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED: string;
-      INTERNAL_API_HTTP_ENABLED: string;
       LLM_CACHE_ENCRYPTION_KEYS: string;
       LLM_CACHE_ACTIVE_KEY_VERSION: string;
       LLM_CACHE_DEFAULT_TTL_SECONDS: string;

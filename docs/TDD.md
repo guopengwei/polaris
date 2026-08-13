@@ -6,7 +6,7 @@ Polaris is a distributed serverless monorepo designed for the **Cloudflare Worke
 
 ```mermaid
 graph TD
-    Client[React Router v7 Frontend] -->|HTTP Request / SSE| Gateway[wrangler.api.jsonc API Gateway]
+    Client[React Router v7 Frontend] -->|HTTP Request / SSE| Gateway[wrangler.jsonc React Router App]
     Gateway -->|Read/Write| DB[(Cloudflare D1 SQLite Database)]
     Gateway -->|Cache Lookup| Cache[D1 LLM Cache]
     Gateway -->|Asynchronous Dispatch| Queue[Cloudflare Queues]
@@ -29,7 +29,7 @@ graph TD
 ### 1.1 Edge Infrastructure Components
 
 1. **Client Frontend**: A Vite-compiled **React Router v7** single-page application hosted and rendered dynamically at the edge.
-2. **API Gateway (`wrangler.api.jsonc`)**: The central routing hub that acts as a gatekeeper, processing incoming HTTP and Server-Sent Events (SSE) from clients. It performs user authentication via **Better Auth**, executes rate-limiting checks, reads/writes relational data, and publishes events to asynchronous queues.
+2. **React Router application (`wrangler.jsonc`)**: The authenticated edge boundary processes client HTTP and Server-Sent Events (SSE), applies **Better Auth** authorization and rate limits, reads and writes relational data, and publishes work to asynchronous queues.
 3. **Specialized Intelligence Workers**: Dedicated background micro-workers that execute long-running AI orchestration, compliance mapping, and ledger reconciliation tasks without blocking client-facing execution paths.
 4. **Gemini Secure Proxy (`wrangler.gemini-proxy.jsonc`)**: A secure middleware layer that shields Google Gemini API keys, normalizes upstream request headers, manages API rate limits, and enforces timing-safe bearer-token validation for internal services.
 5. **Relational Database (`Cloudflare D1`)**: An edge-replicated SQLite-compatible database accessed via **Drizzle ORM**. D1 workflows in this repository do not assume SQL transaction wrappers; multi-step writes rely on idempotency keys, guarded single-row updates, and sweeper recovery.
@@ -1608,11 +1608,11 @@ Coordinates the computational billing platform, pay-as-you-go packages, and Stri
 
 ## 3. Specialized Workers Map
 
-To maintain edge execution boundaries and satisfy compute timeout profiles, Polaris isolates functionality across dedicated Wrangler deployment targets. The current repository has 24 `wrangler*.jsonc` configs during the analytics consolidation cutover window: the merged analytics dispatcher is canonical, and the five legacy analytics monitor configs remain only for overlap deployment and rollback until the cutover is complete.
+To maintain edge execution boundaries and satisfy compute timeout profiles, Polaris isolates functionality across dedicated Wrangler deployment targets. The current repository has 23 `wrangler*.jsonc` configs during the analytics consolidation cutover window: the merged analytics dispatcher is canonical, and the five legacy analytics monitor configs remain only for overlap deployment and rollback until the cutover is complete.
 
 | Worker Name / Target | Config File | Entrypoint Path | Purpose & Bound Services |
 | :--- | :--- | :--- | :--- |
-| **Edge API Gateway** | `wrangler.jsonc` / `wrangler.api.jsonc` | `app/entry.server.tsx` | Entrypoint routing client web requests, SSE threads, API updates, and R2 uploads. |
+| **React Router Edge Application** | `wrangler.jsonc` | `app/entry.server.tsx` | Entrypoint routing authenticated client requests, SSE threads, API updates, and R2 uploads. |
 | **Gemini Secure Proxy** | `wrangler.gemini-proxy.jsonc` | `workers/gemini-proxy/index.ts` | Secures upstream `generativelanguage.googleapis.com` API keys, handles token timing audits, and controls query timeouts (exactly 110 seconds). |
 | **Trial Matcher** | `wrangler.trials.jsonc` | `workers/trial-matcher/index.ts` | Consumes matching queues. Executes 3-phase patient parsing against ClinicalTrials.gov with geographic heuristics. |
 | **NCCN Guideline Analyzer** | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | Evaluates clinical files against NCCN structures, mapping abbreviations and calculating confidence metrics. Records lineage for completed analysis runs. |

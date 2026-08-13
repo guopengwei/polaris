@@ -60,7 +60,6 @@ const baseEnv = {
   LLM_CACHE_DEFAULT_TTL_SECONDS: "86400",
   R2: {} as R2Bucket,
   DB: dbStub,
-  API_SERVICE: fetcherStub,
   DOC_SERVICE: fetcherStub,
   AI_SERVICE: fetcherStub,
   METRICS: metricsStub,
@@ -97,7 +96,6 @@ const bindingStub: BindingRegistry = Object.freeze({
     pdf: queueStub,
   }),
   services: Object.freeze({
-    api: baseEnv.API_SERVICE,
     doc: baseEnv.DOC_SERVICE,
     ai: baseEnv.AI_SERVICE,
   }),

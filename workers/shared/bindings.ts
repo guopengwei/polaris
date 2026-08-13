@@ -51,7 +51,6 @@ type WorkerEnv = Cloudflare.Env & {
   PHI_AI_PROCESSING_APPROVED?: string;
   PATIENT_ASSISTANT_AI_RELEASE_APPROVED?: string;
   RESEARCH_EXPORT_RELEASE_APPROVED?: string;
-  INTERNAL_API_HTTP_ENABLED?: string;
   OPENAI_HTTP_REFERER?: string;
   OPENAI_HTTP_TITLE?: string;
   GOOGLE_CLIENT_ID?: string;
@@ -73,7 +72,6 @@ type WorkerEnv = Cloudflare.Env & {
   PRO_REPORTS_QUEUE?: Queue;
   TRIAL_MATCHING_QUEUE?: Queue;
   CAMPAIGN_EXPORT_QUEUE?: Queue;
-  API_SERVICE?: Fetcher;
   DOC_SERVICE?: Fetcher;
   AI_SERVICE?: Fetcher;
   GUIDELINE_SERVICE?: Fetcher;
@@ -96,7 +94,6 @@ export type QueueRegistry = Readonly<{
 }>;
 
 export type ServiceRegistry = Readonly<{
-  api?: Fetcher;
   doc?: Fetcher;
   ai?: Fetcher;
   guideline?: Fetcher;
@@ -143,7 +140,6 @@ function resolveQueueBinding(
 function resolveServiceBinding(
   env: Env,
   key:
-    | "API_SERVICE"
     | "DOC_SERVICE"
     | "AI_SERVICE"
     | "GUIDELINE_SERVICE"
@@ -604,7 +600,6 @@ function createRegistry(env: Env): BindingRegistry {
       campaignExport: resolveQueueBinding(env, "CAMPAIGN_EXPORT_QUEUE"),
     }),
     services: Object.freeze({
-      api: resolveServiceBinding(env, "API_SERVICE"),
       doc: resolveServiceBinding(env, "DOC_SERVICE"),
       ai: resolveServiceBinding(env, "AI_SERVICE"),
       guideline: resolveServiceBinding(env, "GUIDELINE_SERVICE"),

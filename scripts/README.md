@@ -99,7 +99,6 @@ pnpm deploy:all --dry-run     # Preview without deploying
    - `wrangler.deep-search.jsonc`
    - `wrangler.ai.jsonc`
    - `wrangler.doc.jsonc`
-   - `wrangler.api.jsonc`
 
 2. **Main Application** (depends on services):
    - `wrangler.jsonc`
@@ -176,7 +175,6 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 | Worker | Required Secrets |
 |--------|-----------------|
 | `wrangler.jsonc` (Main App) | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, API_AUTH_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET |
-| `wrangler.api.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, API_AUTH_TOKEN |
 | `wrangler.doc.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |
 | `wrangler.ai.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
 | `wrangler.deep-search.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |

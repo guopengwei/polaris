@@ -211,12 +211,6 @@ export const WORKER_SECRETS = {
     "STRIPE_SECRET_KEY",
     "STRIPE_WEBHOOK_SECRET",
   ],
-  "wrangler.api.jsonc": [
-    "BETTER_AUTH_SECRET",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "API_AUTH_TOKEN",
-  ],
   "wrangler.doc.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
   "wrangler.ai.jsonc": [
     "GEMINI_API_KEY",

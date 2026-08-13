@@ -50,7 +50,6 @@ declare namespace Cloudflare {
 		STRIPE_PRODUCT_ID: string;
 		CREDIT_PRICE_CENTS: string;
 		FREE_TRIAL_CREDITS: string;
-		API_SERVICE: Fetcher /* polaris-api */;
 		DOC_SERVICE: Fetcher /* polaris-doc */;
 		AI_SERVICE: Fetcher /* polaris-ai */;
 		GUIDELINE_SERVICE: Fetcher /* polaris-guideline */;
