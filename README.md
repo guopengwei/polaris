@@ -37,6 +37,7 @@ Detailed product and technical documentation can be found in the `docs/` directo
 
 - **[Product Requirements Document (PRD)](./docs/PRD.md):** Target audience, core features, and clinical intelligence mechanisms.
 - **[Technical Design Document (TDD)](./docs/TDD.md):** Architecture, Cloudflare Workers infrastructure, database schema, and queue processing.
+- **[Trial Candidate Assessment replacement](./docs/trial-candidate-assessment.md):** Versioned oncology trial discovery, evidence, Review Tier, portfolio, shadow, release, and rollback contracts. The replacement is default-off pending external gates.
 
 ### Runbooks
 
@@ -151,6 +152,16 @@ independent and fail closed. Legacy output is not adapted into the enhanced
 viewer; eligible authorized users can request one auditable zero-credit rerun.
 See [Operations](./docs/runbooks/OPERATIONS.md#enhanced-analysis-report-rollout)
 for rollout and rollback checks.
+
+### Trial Candidate Assessment replacement
+
+The evidence-first oncology Trial Candidate Assessment is implemented behind a
+separate default-disabled release boundary. It uses categorical Review Tiers,
+complete candidate accounting, immutable Patient Snapshot and Registry Version
+evidence, and one canonical presentation across authorized audiences. It does
+not replace the legacy score-first path until clinical, governance, legal,
+source-admission, monitoring, rollback, and operations approvals are current.
+See the [replacement architecture and operator procedure](./docs/trial-candidate-assessment.md).
 
 ## Common commands
 

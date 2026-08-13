@@ -26,3 +26,19 @@ Commits are checked with Conventional Commits; recent history uses `feat:`, `fix
 
 ## Security & Configuration Tips
 Do not commit secrets. Generate and validate env files with `pnpm env:generate` and `pnpm env:check`, then use the `env:push*` scripts to sync secrets to Cloudflare. Review `scripts/README.md` before production deploys or queue recovery work.
+
+## Agent skills
+
+### Issue tracker
+
+Issues use local Markdown under `.scratch/`. See
+`docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+and `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Polaris uses a single-context domain model. See `docs/agents/domain.md`.

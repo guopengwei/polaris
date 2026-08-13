@@ -1717,6 +1717,63 @@ export const trialMatchingJobs = sqliteTable(
   ],
 );
 
+export const trialCandidateAssessments = sqliteTable(
+  "trial_candidate_assessments",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    snapshotId: text("snapshot_id").notNull(),
+    contractVersion: text("contract_version").notNull(),
+    lifecycle: text("lifecycle", {
+      enum: [
+        "current",
+        "stale",
+        "reassessing",
+        "superseded",
+        "failed",
+        "legacy",
+      ],
+    }).notNull(),
+    payload: text("payload").notNull(),
+    payloadDigest: text("payload_digest").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_candidate_assessments_patient_idx").on(table.patientId),
+    index("trial_candidate_assessments_snapshot_idx").on(table.snapshotId),
+    index("trial_candidate_assessments_lifecycle_idx").on(table.lifecycle),
+  ],
+);
+
+export const trialCandidateReviewDispositions = sqliteTable(
+  "trial_candidate_review_dispositions",
+  {
+    id: text("id").primaryKey(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    assessmentId: text("assessment_id")
+      .notNull()
+      .references(() => trialCandidateAssessments.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    actorRole: text("actor_role").notNull(),
+    candidateId: text("candidate_id"),
+    disposition: text("disposition").notNull(),
+    reason: text("reason").notNull(),
+    priorEventId: text("prior_event_id"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_candidate_dispositions_assessment_idx").on(table.assessmentId),
+    index("trial_candidate_dispositions_patient_idx").on(table.patientId),
+  ],
+);
+
 export const trialSearchPdfs = sqliteTable(
   "trial_search_pdfs",
   {

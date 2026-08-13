@@ -1,0 +1,76 @@
+# Polaris Clinical Decision Support
+
+Polaris helps patients and their care teams understand clinical evidence and
+identify decisions that warrant qualified human review. Its outputs support,
+but do not replace, clinical judgment or enrollment verification.
+
+## Clinical Trial Discovery
+
+**Patient Snapshot**:
+The time-bounded set of patient facts and preferences used for one assessment.
+A later change to those facts creates a different snapshot.
+_Avoid_: Patient profile, current patient
+
+**Trial Candidate**:
+A clinical trial retained as worthy of clinician-assisted screening for a
+Patient Snapshot. It is neither confirmed eligible nor necessarily the best
+option for the patient.
+_Avoid_: Match, best trial, eligible trial
+
+**Trial Candidate Assessment**:
+A snapshot-bound, evidence-linked screening result for one Trial Candidate. It
+expresses support, conflicts, and uncertainty without confirming eligibility.
+_Avoid_: Trial match, eligibility determination
+
+**Criterion Finding**:
+The relationship between one trial criterion and known patient evidence,
+recorded as met, not met, or unknown. Unknown evidence is never positive
+evidence.
+_Avoid_: Eligibility verdict, inferred eligibility
+
+**Verified Conflict**:
+A deterministic incompatibility supported by current patient evidence and the
+applicable trial protocol or registry state. Ambiguity and missing evidence are
+not Verified Conflicts.
+_Avoid_: Likely exclusion, assumed ineligibility
+
+**Review Tier**:
+A clinically governed priority band that indicates when a Trial Candidate
+should receive human review. It is categorical and is not an eligibility
+probability.
+_Avoid_: Confidence band, score range
+
+**Candidate Ranking**:
+A safety-constrained ordering of Trial Candidates for review, balancing
+clinical relevance, eligibility evidence, recruitment actionability, patient
+burden and preferences, and geographic feasibility.
+_Avoid_: Match score, suitability score, best-trial ranking
+
+**Review Portfolio**:
+A shortlist of clinically appropriate Trial Candidates that preserves
+meaningful alternatives across intervention, phase, mechanism, and feasible
+location without overriding Verified Conflicts.
+_Avoid_: Top matches, highest-scoring trials
+
+**Registry Version**:
+The source-registry state, including protocol and recruitment freshness, to
+which a Trial Candidate Assessment is bound.
+_Avoid_: Current trial, live trial record
+
+**Review Disposition**:
+An authorized clinician's append-only interpretation or action after reviewing
+a Trial Candidate Assessment. It does not rewrite the machine assessment or
+constitute Enrollment Verification.
+_Avoid_: Corrected match, final eligibility
+
+**Legacy Assessment**:
+An immutable historical trial-screening result produced under a superseded
+assessment or ranking method. Its original meaning remains bound to that
+method's version.
+_Avoid_: Comparable current result, migrated score
+
+**Enrollment Verification**:
+Confirmation by the responsible trial site and qualified care team that the
+patient meets the protocol and can pursue enrollment. Polaris does not perform
+Enrollment Verification.
+_Avoid_: Polaris eligibility confirmation, guaranteed enrollment

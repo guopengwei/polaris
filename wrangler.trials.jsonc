@@ -54,6 +54,8 @@
     "ENVIRONMENT": "production",
     "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "false",
     "ANALYSIS_REPORT_V2_TRIAL_MATCHER": "false",
+    "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE": "disabled",
+    "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED": "false",
     "GENAI_PROVIDER_MODE": "google",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
   },
@@ -63,6 +65,8 @@
         "ENVIRONMENT": "staging",
         "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "false",
         "ANALYSIS_REPORT_V2_TRIAL_MATCHER": "false",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE": "disabled",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED": "false",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
       }
@@ -72,6 +76,8 @@
         "ENVIRONMENT": "development",
         "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "false",
         "ANALYSIS_REPORT_V2_TRIAL_MATCHER": "false",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE": "disabled",
+        "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED": "false",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
       }

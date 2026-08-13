@@ -13,6 +13,10 @@ const dashboardRoutes = prefix("dashboard", [
     route("explore", "routes/dashboard/explore.tsx"),
     route("trials", "routes/dashboard/trials.tsx"),
     route("trials/:nctId", "routes/dashboard/trials.$nctId.tsx"),
+    route(
+      "trial-candidate-assessments/:assessmentId",
+      "routes/dashboard/trial-candidate-assessments.$assessmentId.tsx",
+    ),
     route("guidelines", "routes/dashboard/guidelines.tsx"),
     route("second-opinion", "routes/dashboard/second-opinion.tsx"),
     route(
@@ -80,6 +84,10 @@ const dashboardRoutes = prefix("dashboard", [
         route(
           "trials",
           "routes/dashboard/support.patients.$patientId/trials.tsx",
+        ),
+        route(
+          "trial-candidate-assessments/:assessmentId",
+          "routes/dashboard/support.patients.$patientId/trial-candidate-assessments.$assessmentId.tsx",
         ),
         route(
           "second-opinion",
@@ -170,6 +178,10 @@ const dashboardManagedPatientRoutes = prefix("dashboard", [
       route(
         "trials/:nctId",
         "routes/dashboard/managed-patients.$proxyPatientId/trials.$nctId.tsx",
+      ),
+      route(
+        "trial-candidate-assessments/:assessmentId",
+        "routes/dashboard/managed-patients.$proxyPatientId/trial-candidate-assessments.$assessmentId.tsx",
       ),
       route(
         "deep-search",
@@ -319,6 +331,14 @@ const apiRoutes = prefix("api", [
     "routes/api/patients.$patientId.documents.status-summary.ts",
   ),
   route("patients/:patientId/todos", "routes/api/patients.$patientId.todos.ts"),
+  route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.ts",
+  ),
+  route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId/dispositions",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.dispositions.ts",
+  ),
   route(
     "deep-search/reports/:reportId",
     "routes/api/deep-search.reports.$reportId.ts",
