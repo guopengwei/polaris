@@ -47,7 +47,10 @@ import {
   getPatientTrialMatchById,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
-import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
+import {
+  getLatestTrialMatchingJob,
+  triggerSingleTrialAssessment,
+} from "~/lib/services/trial-matching.worker.server";
 import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/trials.$nctId";
@@ -93,7 +96,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Response(null, { status: 400 });
   }
 
-  const trial = await getPatientTrialDetail(user.id, nctId);
+  const job = await getLatestTrialMatchingJob(user.id);
+  const trial = await getPatientTrialDetail(
+    user.id,
+    nctId,
+    job
+      ? {
+          contextHash: job.contextHash,
+          promptVersion: job.promptVersion,
+          schemaVersion: job.schemaVersion,
+        }
+      : undefined,
+  );
   if (!trial) {
     throw new Response(null, { status: 404 });
   }
@@ -139,7 +153,18 @@ export async function action({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const match = await getPatientTrialMatchById(user.id, trialId);
+    const latestJob = await getLatestTrialMatchingJob(user.id);
+    const match = await getPatientTrialMatchById(
+      user.id,
+      trialId,
+      latestJob
+        ? {
+            contextHash: latestJob.contextHash,
+            promptVersion: latestJob.promptVersion,
+            schemaVersion: latestJob.schemaVersion,
+          }
+        : undefined,
+    );
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {
       return data({ error: actionsT.trialNotFound }, { status: 404 });

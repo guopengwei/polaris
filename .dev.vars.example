@@ -2,6 +2,22 @@
 # Generated via `pnpm env:generate` from config/env.manifest.json.
 # Copy to ".dev.vars" and update the placeholder values.
 
+# Non-secret configuration
+# Exact-true rollout gate for guideline report schema v2.
+ANALYSIS_REPORT_V2_GUIDELINE="false"
+
+# Exact-true rollout gate for second-opinion report schema v2.
+ANALYSIS_REPORT_V2_SECOND_OPINION="false"
+
+# Exact-true rollout gate for trial-matching report schema v2.
+ANALYSIS_REPORT_V2_TRIAL_MATCHER="false"
+
+# Exact-true rollout gate for deep-search report schema v2.
+ANALYSIS_REPORT_V2_DEEP_SEARCH="false"
+
+# Exact-true rollout gate for molecular tumor board report schema v2.
+ANALYSIS_REPORT_V2_MTB="false"
+
 # Secrets – never commit real credentials to source control.
 # 32+ character secret used by Better Auth to sign and encrypt sessions.
 BETTER_AUTH_SECRET="replace-with-better-auth-secret"

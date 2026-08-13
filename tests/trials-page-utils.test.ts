@@ -30,6 +30,11 @@ function trial(overrides: Partial<TrialMatch>): TrialMatch {
     matchedAt: "2026-06-11T00:00:00.000Z",
     source: "match",
     isRecruiting: true,
+    criteriaAssessments: [],
+    scoreBreakdown: [],
+    registryUpdatedAt: null,
+    promptVersion: 2,
+    schemaVersion: 2,
     ...overrides,
   };
 }

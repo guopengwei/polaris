@@ -23,6 +23,7 @@ import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCar
 import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
 import { PageFeedback } from "~/components/patient/page-feedback";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
@@ -57,6 +58,9 @@ import {
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
@@ -145,6 +149,7 @@ type LoaderData = {
   activeReport: DeepSearchReportView | null;
   startNewSearch: boolean;
   patientName: string | null;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionResult =
@@ -182,6 +187,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const url = new URL(request.url);
   const startNewSearch =
@@ -221,6 +232,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     activeReport,
     startNewSearch,
     patientName: user.name,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "deep_search",
+    ),
   });
 }
 
@@ -348,8 +363,14 @@ export default function DeepSearchDashboardPage() {
   const deepSearchBasePath = proxyPatientId
     ? `/dashboard/managed-patients/${proxyPatientId}/deep-search`
     : DEEP_SEARCH_ROUTE;
-  const { patientId, reports, activeReport, startNewSearch, patientName } =
-    useLoaderData<typeof loader>();
+  const {
+    patientId,
+    reports,
+    activeReport,
+    startNewSearch,
+    patientName,
+    analysisReportV2Enabled,
+  } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
@@ -543,6 +564,14 @@ export default function DeepSearchDashboardPage() {
 
   const reportSummary = viewerProps.report;
   const citations = viewerProps.citations;
+  const reportActionsAllowed = Boolean(
+    reportSummary &&
+      reportSummary.compatibility !== "unsupported" &&
+      (!analysisReportV2Enabled ||
+        (reportSummary.compatibility === "current" &&
+          analysisReportManifestV2Schema.safeParse(reportSummary.reportManifest)
+            .success)),
+  );
   const reportStatus = reportSummary?.status ?? null;
   const pdfState = resolveReportPdfState({
     reportStatus,
@@ -671,6 +700,35 @@ export default function DeepSearchDashboardPage() {
 
   const handleCopyReport = async () => {
     if (!reportSummary?.fullReport) return;
+
+    const parsedManifest = analysisReportManifestV2Schema.safeParse(
+      reportSummary.reportManifest,
+    );
+    if (
+      parsedManifest.success &&
+      parsedManifest.data.engine === "deep_search"
+    ) {
+      const clinicalDetail = citationsMarkdown
+        ? [
+            reportSummary.fullReport.trim(),
+            `## ${t.reportViewer.references.title}`,
+            citationsMarkdown,
+          ].join("\n\n")
+        : reportSummary.fullReport.trim();
+      try {
+        await navigator.clipboard.writeText(
+          buildAnalysisReportMarkdown({
+            manifest: parsedManifest.data,
+            labels: translations.common.analysisReportWorkspace,
+            clinicalDetail,
+          }),
+        );
+        toast.success(t.reportViewer.toasts.copied);
+      } catch {
+        toast.error(t.reportViewer.toasts.copyFailed);
+      }
+      return;
+    }
 
     const generatedAt = reportGeneratedLabel;
     const clinicalQuestion = reportSummary.userQuery?.trim();
@@ -887,7 +945,7 @@ export default function DeepSearchDashboardPage() {
                         </CardDescription>
                       ) : null}
                     </div>
-                    {reportSummary.fullReport ? (
+                    {reportSummary.fullReport && reportActionsAllowed ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           variant="outline"
@@ -937,9 +995,41 @@ export default function DeepSearchDashboardPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0">
-                  <DeepSearchReportViewer
-                    report={viewerProps.report}
-                    citations={viewerProps.citations}
+                  <VersionedAnalysisReportWorkspace
+                    enabled={analysisReportV2Enabled}
+                    artifact={{
+                      id: reportSummary.id,
+                      engine: "deep_search",
+                      promptVersion: reportSummary.promptVersion,
+                      schemaVersion: reportSummary.schemaVersion,
+                      reportManifest: reportSummary.reportManifest,
+                    }}
+                    legacyViewer={
+                      <DeepSearchReportViewer
+                        report={viewerProps.report}
+                        citations={viewerProps.citations}
+                      />
+                    }
+                    title={t.reportViewer.headerTitle}
+                    contextLabel={reportSummary.userQuery}
+                    generationStatus={reportSummary.status}
+                    defaultView="clinical"
+                    hasNewerPatientData={
+                      activeReport?.report.hasNewerPatientSnapshot ?? false
+                    }
+                    productSections={[
+                      {
+                        id: "research-report",
+                        title: t.reportViewer.mainReport.title,
+                        content: (
+                          <DeepSearchReportViewer
+                            report={viewerProps.report}
+                            citations={viewerProps.citations}
+                          />
+                        ),
+                        clinicalOnly: true,
+                      },
+                    ]}
                   />
                 </CardContent>
               </Card>

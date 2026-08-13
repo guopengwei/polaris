@@ -2,6 +2,16 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
 import { and, desc, eq } from "drizzle-orm";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import {
+  type AnalysisReportManifestV2,
+  analysisReportManifestV2Schema,
+} from "~/lib/analysis-report/manifest";
+import {
+  type AnalysisReportEngine,
+  isAnalysisReportV2Enabled,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import {
   clinicalTrialMatches,
   deepSearchReports,
@@ -65,6 +75,49 @@ function assertMarkdownPresent(
   );
 }
 
+function resolveVersionedReportMarkdown(input: {
+  env: PdfWorkerEnv;
+  engine: AnalysisReportEngine;
+  reportId: string;
+  promptVersion: number;
+  schemaVersion: number;
+  reportManifest: string | null;
+  detailMarkdown: string;
+  labels: Parameters<typeof buildAnalysisReportMarkdown>[0]["labels"];
+}): string {
+  const compatibility = resolveAnalysisReportCompatibility(input.engine, input);
+  if (compatibility.compatibility === "unsupported") {
+    throw new PdfWorkerError(
+      `${input.engine} report ${input.reportId} uses an unsupported version`,
+      false,
+    );
+  }
+  if (compatibility.compatibility === "legacy") {
+    if (isAnalysisReportV2Enabled(input.env, input.engine)) {
+      throw new PdfWorkerError("report_upgrade_required", false);
+    }
+    return input.detailMarkdown;
+  }
+
+  let rawManifest: unknown = null;
+  try {
+    rawManifest = input.reportManifest
+      ? (JSON.parse(input.reportManifest) as unknown)
+      : null;
+  } catch {
+    rawManifest = null;
+  }
+  const parsed = analysisReportManifestV2Schema.safeParse(rawManifest);
+  if (!parsed.success || parsed.data.engine !== input.engine) {
+    throw new PdfWorkerError("invalid_report_manifest", false);
+  }
+  return buildAnalysisReportMarkdown({
+    manifest: parsed.data as AnalysisReportManifestV2,
+    labels: input.labels,
+    clinicalDetail: input.detailMarkdown,
+  });
+}
+
 async function loadGuidelineReport(
   env: PdfWorkerEnv,
   message: ReportPdfQueueMessage,
@@ -79,6 +132,9 @@ async function loadGuidelineReport(
       summary: guidelineAnalysisRuns.summary,
       analysis: guidelineAnalysisRuns.analysis,
       language: guidelineAnalysisRuns.language,
+      promptVersion: guidelineAnalysisRuns.promptVersion,
+      schemaVersion: guidelineAnalysisRuns.schemaVersion,
+      reportManifest: guidelineAnalysisRuns.reportManifest,
     })
     .from(guidelineAnalysisRuns)
     .where(
@@ -100,14 +156,24 @@ async function loadGuidelineReport(
   assertCompletedStatus("guideline", row.id, row.status);
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
-  const markdown = composeGuidelineMarkdown({
+  const detailMarkdown = composeGuidelineMarkdown({
     summary: toMarkdown(row.summary),
     analysis: toMarkdown(row.analysis),
     audience: row.audience,
     dictionary: localization.dictionary,
   });
 
-  assertMarkdownPresent("guideline", row.id, markdown);
+  assertMarkdownPresent("guideline", row.id, detailMarkdown);
+  const markdown = resolveVersionedReportMarkdown({
+    env,
+    engine: "guideline",
+    reportId: row.id,
+    promptVersion: row.promptVersion,
+    schemaVersion: row.schemaVersion,
+    reportManifest: row.reportManifest,
+    detailMarkdown,
+    labels: localization.dictionary.common.analysisReportWorkspace,
+  });
   const presentation = resolvePdfPresentation({
     reportType: "guideline",
     reportId: row.id,
@@ -136,6 +202,9 @@ async function loadSecondOpinionReport(
       status: secondOpinionReports.status,
       report: secondOpinionReports.report,
       language: secondOpinionReports.language,
+      promptVersion: secondOpinionReports.promptVersion,
+      schemaVersion: secondOpinionReports.schemaVersion,
+      reportManifest: secondOpinionReports.reportManifest,
     })
     .from(secondOpinionReports)
     .where(
@@ -157,11 +226,21 @@ async function loadSecondOpinionReport(
   assertCompletedStatus("second-opinion", row.id, row.status);
   const localization = resolvePdfLocalization(row.language ?? message.language);
 
-  const markdown = composeSecondOpinionMarkdown({
+  const detailMarkdown = composeSecondOpinionMarkdown({
     report: toMarkdown(row.report),
     dictionary: localization.dictionary,
   });
-  assertMarkdownPresent("second-opinion", row.id, markdown);
+  assertMarkdownPresent("second-opinion", row.id, detailMarkdown);
+  const markdown = resolveVersionedReportMarkdown({
+    env,
+    engine: "second_opinion",
+    reportId: row.id,
+    promptVersion: row.promptVersion,
+    schemaVersion: row.schemaVersion,
+    reportManifest: row.reportManifest,
+    detailMarkdown,
+    labels: localization.dictionary.common.analysisReportWorkspace,
+  });
   const presentation = resolvePdfPresentation({
     reportType: "second-opinion",
     reportId: row.id,
@@ -189,6 +268,9 @@ async function loadDeepSearchReport(
       patientId: deepSearchReports.patientId,
       status: deepSearchReports.status,
       fullReport: deepSearchReports.fullReport,
+      promptVersion: deepSearchReports.promptVersion,
+      schemaVersion: deepSearchReports.schemaVersion,
+      reportManifest: deepSearchReports.reportManifest,
     })
     .from(deepSearchReports)
     .where(
@@ -209,9 +291,19 @@ async function loadDeepSearchReport(
 
   assertCompletedStatus("deep-search", row.id, row.status);
 
-  const markdown = toMarkdown(row.fullReport);
-  assertMarkdownPresent("deep-search", row.id, markdown);
+  const detailMarkdown = toMarkdown(row.fullReport);
+  assertMarkdownPresent("deep-search", row.id, detailMarkdown);
   const localization = resolvePdfLocalization(message.language);
+  const markdown = resolveVersionedReportMarkdown({
+    env,
+    engine: "deep_search",
+    reportId: row.id,
+    promptVersion: row.promptVersion,
+    schemaVersion: row.schemaVersion,
+    reportManifest: row.reportManifest,
+    detailMarkdown,
+    labels: localization.dictionary.common.analysisReportWorkspace,
+  });
   const presentation = resolvePdfPresentation({
     reportType: "deep-search",
     reportId: row.id,
@@ -240,6 +332,9 @@ async function loadMtbReport(
       status: molecularTumorBoardReports.status,
       language: molecularTumorBoardReports.language,
       reportMarkdown: molecularTumorBoardReports.reportMarkdown,
+      promptVersion: molecularTumorBoardReports.promptVersion,
+      schemaVersion: molecularTumorBoardReports.schemaVersion,
+      reportManifest: molecularTumorBoardReports.reportManifest,
     })
     .from(molecularTumorBoardReports)
     .where(
@@ -257,9 +352,19 @@ async function loadMtbReport(
 
   assertCompletedStatus("mtb", row.id, row.status);
 
-  const markdown = toMarkdown(row.reportMarkdown);
-  assertMarkdownPresent("mtb", row.id, markdown);
+  const detailMarkdown = toMarkdown(row.reportMarkdown);
+  assertMarkdownPresent("mtb", row.id, detailMarkdown);
   const localization = resolvePdfLocalization(row.language);
+  const markdown = resolveVersionedReportMarkdown({
+    env,
+    engine: "molecular_tumor_board",
+    reportId: row.id,
+    promptVersion: row.promptVersion,
+    schemaVersion: row.schemaVersion,
+    reportManifest: row.reportManifest,
+    detailMarkdown,
+    labels: localization.dictionary.common.analysisReportWorkspace,
+  });
   const presentation = resolvePdfPresentation({
     reportType: "mtb",
     reportId: row.id,
@@ -373,6 +478,9 @@ async function loadTrialSearchReport(
       status: trialMatchingJobs.status,
       contextHash: trialMatchingJobs.contextHash,
       matchCount: trialMatchingJobs.matchCount,
+      promptVersion: trialMatchingJobs.promptVersion,
+      schemaVersion: trialMatchingJobs.schemaVersion,
+      reportManifest: trialMatchingJobs.reportManifest,
     })
     .from(trialMatchingJobs)
     .where(
@@ -408,6 +516,8 @@ async function loadTrialSearchReport(
       and(
         eq(clinicalTrialMatches.patientId, job.patientId),
         eq(clinicalTrialMatches.contextHash, job.contextHash),
+        eq(clinicalTrialMatches.promptVersion, job.promptVersion),
+        eq(clinicalTrialMatches.schemaVersion, job.schemaVersion),
       ),
     )
     .orderBy(desc(clinicalTrialMatches.rankingScore));
@@ -463,13 +573,23 @@ async function loadTrialSearchReport(
         )
       : dictionary.dashboard.trials.matching.matches.none;
 
-  const markdown = [
+  const detailMarkdown = [
     `# ${dictionary.dashboard.trials.printHeader.subtitle}`,
     summary,
     sections.length > 0
       ? sections.join("\n\n")
       : dictionary.dashboard.trials.matching.matches.none,
   ].join("\n\n");
+  const markdown = resolveVersionedReportMarkdown({
+    env,
+    engine: "trial_matcher",
+    reportId: job.id,
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
+    reportManifest: job.reportManifest,
+    detailMarkdown,
+    labels: localization.dictionary.common.analysisReportWorkspace,
+  });
   const presentation = resolvePdfPresentation({
     reportType: "trial-search",
     reportId: job.id,
@@ -486,6 +606,8 @@ async function loadTrialSearchReport(
     markdown,
     contextHash: job.contextHash,
     matchCount: job.matchCount,
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
   };
 }
 
@@ -582,9 +704,11 @@ export async function persistPdfKey(
       return;
     case "trial-search": {
       const contextHash = data.contextHash;
-      if (!contextHash) {
+      const promptVersion = data.promptVersion;
+      const schemaVersion = data.schemaVersion;
+      if (!contextHash || !promptVersion || !schemaVersion) {
         throw new PdfWorkerError(
-          `trial-search report ${data.reportId} missing context hash`,
+          `trial-search report ${data.reportId} missing versioned context`,
           false,
         );
       }
@@ -595,6 +719,8 @@ export async function persistPdfKey(
           id: data.reportId,
           patientId: data.patientId,
           contextHash,
+          promptVersion,
+          schemaVersion,
           pdfKey,
           matchCount: data.matchCount ?? 0,
           createdAt: now,
@@ -604,6 +730,8 @@ export async function persistPdfKey(
           set: {
             patientId: data.patientId,
             contextHash,
+            promptVersion,
+            schemaVersion,
             pdfKey,
             matchCount: data.matchCount ?? 0,
             createdAt: now,
@@ -691,6 +819,8 @@ export async function markPdfFailed(
           patientId: trialMatchingJobs.patientId,
           contextHash: trialMatchingJobs.contextHash,
           matchCount: trialMatchingJobs.matchCount,
+          promptVersion: trialMatchingJobs.promptVersion,
+          schemaVersion: trialMatchingJobs.schemaVersion,
         })
         .from(trialMatchingJobs)
         .where(
@@ -712,6 +842,8 @@ export async function markPdfFailed(
           id: job.id,
           patientId: job.patientId,
           contextHash: job.contextHash,
+          promptVersion: job.promptVersion,
+          schemaVersion: job.schemaVersion,
           pdfKey: "failed",
           matchCount: job.matchCount,
           createdAt: now,
@@ -723,6 +855,8 @@ export async function markPdfFailed(
             matchCount: job.matchCount,
             contextHash: job.contextHash,
             patientId: job.patientId,
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
             createdAt: now,
           },
         });

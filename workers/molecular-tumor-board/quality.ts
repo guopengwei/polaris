@@ -18,6 +18,7 @@ type MolecularTumorBoardQualityProfile = {
   minWords: number;
   minInlineCitations: number;
   minReferences: number;
+  enforceCitationIntegrity: boolean;
   requiredSections: ReportSectionRequirement[];
 };
 
@@ -25,82 +26,83 @@ const MTB_QUALITY_PROFILE_V5: MolecularTumorBoardQualityProfile = {
   minWords: 700,
   minInlineCitations: 8,
   minReferences: 6,
+  enforceCitationIntegrity: true,
   requiredSections: [
     {
       key: "patient-bottom-line",
-      heading: "Patient-Friendly Bottom Line",
+      heading: "Patient-Friendly Bottom Line", // i18n-scan-ignore -- canonical quality heading
       matchers: ["patient friendly bottom line"],
       minWords: 30,
     },
     {
       key: "case-facts",
-      heading: "What We Read In Your Reports (Facts Only)",
+      heading: "What We Read In Your Reports (Facts Only)", // i18n-scan-ignore -- canonical quality heading
       matchers: ["what we read in your reports", "facts only"],
       minWords: 25,
     },
     {
       key: "takeaways",
-      heading: "Key Takeaways (What matters most right now)",
+      heading: "Key Takeaways (What matters most right now)", // i18n-scan-ignore -- canonical quality heading
       matchers: ["key takeaways", "what matters most right now"],
       minWords: 45,
     },
     {
       key: "variant-interpretation",
-      heading: "Variant-by-Variant Interpretation (Per Alteration)",
+      heading: "Variant-by-Variant Interpretation (Per Alteration)", // i18n-scan-ignore -- canonical quality heading
       matchers: ["variant by variant interpretation", "per alteration"],
       minWords: 90,
     },
     {
       key: "pathways",
-      heading: "Pathways and Tumor Biology",
+      heading: "Pathways and Tumor Biology", // i18n-scan-ignore -- canonical quality heading
       matchers: ["pathways and tumor biology"],
       minWords: 70,
     },
     {
       key: "treatment",
-      heading: "Treatment Implications",
+      heading: "Treatment Implications", // i18n-scan-ignore -- canonical quality heading
       matchers: ["treatment implications"],
       minWords: 90,
     },
     {
       key: "immunotherapy",
-      heading: "Immunotherapy Assessment",
+      heading: "Immunotherapy Assessment", // i18n-scan-ignore -- canonical quality heading
       matchers: ["immunotherapy assessment"],
       minWords: 55,
     },
     {
       key: "cell-therapy",
-      heading: "Cell Therapy Assessment",
+      heading: "Cell Therapy Assessment", // i18n-scan-ignore -- canonical quality heading
       matchers: ["cell therapy assessment"],
       minWords: 45,
     },
     {
       key: "hereditary",
-      heading: "Hereditary / Germline Considerations",
+      heading: "Hereditary / Germline Considerations", // i18n-scan-ignore -- canonical quality heading
       matchers: ["hereditary", "germline considerations"],
       minWords: 45,
     },
     {
       key: "trials",
-      heading: "Clinical Trials",
+      heading: "Clinical Trials", // i18n-scan-ignore -- canonical quality heading
       matchers: ["clinical trials"],
       minWords: 70,
     },
     {
       key: "next-steps",
-      heading: "Suggested Next Steps + Questions for Your Care Team",
+      heading: "Suggested Next Steps + Questions for Your Care Team", // i18n-scan-ignore -- canonical quality heading
       matchers: ["suggested next steps", "questions for your care team"],
       minWords: 55,
     },
     {
       key: "uncertainty",
-      heading: "Missing Data / Uncertainty",
+      heading: "Missing Data / Uncertainty", // i18n-scan-ignore -- canonical quality heading
       matchers: ["missing data", "uncertainty"],
       minWords: 45,
     },
     {
       key: "references",
-      heading: "References",
+      heading: "References", // i18n-scan-ignore -- canonical quality heading
       matchers: ["references"],
       minWords: 0,
     },
@@ -111,52 +113,53 @@ const MTB_QUALITY_PROFILE_V4: MolecularTumorBoardQualityProfile = {
   minWords: 450,
   minInlineCitations: 5,
   minReferences: 4,
+  enforceCitationIntegrity: false,
   requiredSections: [
     {
       key: "executive",
-      heading: "Executive Clinical Summary",
+      heading: "Executive Clinical Summary", // i18n-scan-ignore -- canonical quality heading
       matchers: ["executive clinical summary", "executive summary"],
       minWords: 70,
     },
     {
       key: "variants",
-      heading: "Variant Analysis & Biological Significance",
+      heading: "Variant Analysis & Biological Significance", // i18n-scan-ignore -- canonical quality heading
       matchers: ["variant analysis", "biological significance"],
       minWords: 90,
     },
     {
       key: "pathway",
-      heading: "Pathway Analysis",
+      heading: "Pathway Analysis", // i18n-scan-ignore -- canonical quality heading
       matchers: ["pathway analysis", "pathway"],
       minWords: 70,
     },
     {
       key: "therapeutic",
-      heading: "Therapeutic Implications",
+      heading: "Therapeutic Implications", // i18n-scan-ignore -- canonical quality heading
       matchers: ["therapeutic implications", "treatment implications"],
       minWords: 85,
     },
     {
       key: "immunotherapy",
-      heading: "Immunotherapy Assessment",
+      heading: "Immunotherapy Assessment", // i18n-scan-ignore -- canonical quality heading
       matchers: ["immunotherapy assessment", "immunotherapy"],
       minWords: 50,
     },
     {
       key: "cell-therapy",
-      heading: "Cell Therapy Assessment",
+      heading: "Cell Therapy Assessment", // i18n-scan-ignore -- canonical quality heading
       matchers: ["cell therapy assessment", "cell therapy"],
       minWords: 40,
     },
     {
       key: "hereditary",
-      heading: "Hereditary Cancer Risk",
+      heading: "Hereditary Cancer Risk", // i18n-scan-ignore -- canonical quality heading
       matchers: ["hereditary cancer risk", "hereditary", "germline"],
       minWords: 40,
     },
     {
       key: "references",
-      heading: "References",
+      heading: "References", // i18n-scan-ignore -- canonical quality heading
       matchers: ["references"],
       minWords: 0,
     },
@@ -185,6 +188,9 @@ type MolecularTumorBoardQualityAssessment = {
   wordCount: number;
   inlineCitationCount: number;
   referenceCount: number;
+  unresolvedCitationCount: number;
+  invalidReferenceUrlCount: number;
+  duplicateReferenceCount: number;
   sectionCoverage: ReportSectionCoverage;
 };
 
@@ -275,7 +281,7 @@ function countWords(markdown: string): number {
   return words.length;
 }
 
-function countInlineCitations(markdown: string): number {
+function extractInlineCitations(markdown: string): Set<number> {
   const citationRegex = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
   const seen = new Set<number>();
 
@@ -289,12 +295,21 @@ function countInlineCitations(markdown: string): number {
     }
   }
 
-  return seen.size;
+  return seen;
 }
 
-function countReferences(markdown: string): number {
+type ReferenceDirectory = {
+  ids: Set<number>;
+  count: number;
+  invalidUrlCount: number;
+  duplicateCount: number;
+};
+
+function extractReferenceDirectory(markdown: string): ReferenceDirectory {
   const sections = extractMarkdownSections(markdown);
-  if (sections.length === 0) return 0;
+  if (sections.length === 0) {
+    return { ids: new Set(), count: 0, invalidUrlCount: 0, duplicateCount: 0 };
+  }
 
   const sectionNumbers = sections
     .map((section) => parseMarkdownSectionNumber(section.heading))
@@ -321,11 +336,39 @@ function countReferences(markdown: string): number {
         sectionNumber === expectedReferenceSectionNumber)
     );
   });
-  if (!referenceSection) return 0;
+  if (!referenceSection) {
+    return { ids: new Set(), count: 0, invalidUrlCount: 0, duplicateCount: 0 };
+  }
 
-  const referenceMatches =
-    referenceSection.markdown.match(/^\s*\d+\s*[.)-]\s*\S.*$/gm) ?? [];
-  return referenceMatches.length;
+  const ids = new Set<number>();
+  let count = 0;
+  let invalidUrlCount = 0;
+  let duplicateCount = 0;
+  for (const line of referenceSection.markdown.split(/\r?\n/u)) {
+    const match = /^\s*(\d+)\s*[.)-]\s*(\S.*)$/u.exec(line);
+    if (!match) continue;
+    const id = Number.parseInt(match[1] ?? "", 10);
+    if (!Number.isSafeInteger(id) || id <= 0) continue;
+    count += 1;
+    if (ids.has(id)) duplicateCount += 1;
+    ids.add(id);
+    const urls = (match[2] ?? "").match(/https:\/\/[^\s)>\]]+/gu) ?? [];
+    const hasSafeDirectUrl = urls.some((rawUrl) => {
+      try {
+        const url = new URL(rawUrl.replace(/[.,;:]+$/u, ""));
+        return (
+          url.protocol === "https:" &&
+          url.hostname.length > 0 &&
+          url.hostname !== "localhost" &&
+          !url.hostname.endsWith(".local")
+        );
+      } catch {
+        return false;
+      }
+    });
+    if (!hasSafeDirectUrl) invalidUrlCount += 1;
+  }
+  return { ids, count, invalidUrlCount, duplicateCount };
 }
 
 function resolveQualityProfile(
@@ -403,21 +446,33 @@ export function assessMolecularTumorBoardReportQuality(input: {
   };
 
   const wordCount = countWords(input.reportMarkdown);
-  const inlineCitationCount = countInlineCitations(input.reportMarkdown);
-  const referenceCount = countReferences(input.reportMarkdown);
+  const inlineCitations = extractInlineCitations(input.reportMarkdown);
+  const references = extractReferenceDirectory(input.reportMarkdown);
+  const inlineCitationCount = inlineCitations.size;
+  const referenceCount = references.count;
+  const unresolvedCitationCount = Array.from(inlineCitations).filter(
+    (citation) => !references.ids.has(citation),
+  ).length;
 
   const isValid =
     missingHeadings.length === 0 &&
     underDepthDetails.length === 0 &&
     wordCount >= qualityProfile.minWords &&
     inlineCitationCount >= qualityProfile.minInlineCitations &&
-    referenceCount >= qualityProfile.minReferences;
+    referenceCount >= qualityProfile.minReferences &&
+    (!qualityProfile.enforceCitationIntegrity ||
+      (unresolvedCitationCount === 0 &&
+        references.invalidUrlCount === 0 &&
+        references.duplicateCount === 0));
 
   return {
     isValid,
     wordCount,
     inlineCitationCount,
     referenceCount,
+    unresolvedCitationCount,
+    invalidReferenceUrlCount: references.invalidUrlCount,
+    duplicateReferenceCount: references.duplicateCount,
     sectionCoverage,
   };
 }
@@ -430,7 +485,10 @@ function calculateMolecularTumorBoardQualityScore(
     quality.referenceCount * 100 +
     quality.inlineCitationCount * 50 +
     Math.min(quality.wordCount, 3_000) -
-    quality.sectionCoverage.underDepthDetails.length * 200
+    quality.sectionCoverage.underDepthDetails.length * 200 -
+    quality.unresolvedCitationCount * 2_000 -
+    quality.invalidReferenceUrlCount * 2_000 -
+    quality.duplicateReferenceCount * 2_000
   );
 }
 
@@ -453,6 +511,9 @@ function buildQualityCorrectionPrompt(input: {
     `- Word count: ${quality.wordCount} (required >= ${qualityProfile.minWords})`,
     `- Inline citation count: ${quality.inlineCitationCount} (required >= ${qualityProfile.minInlineCitations})`,
     `- Reference count: ${quality.referenceCount} (required >= ${qualityProfile.minReferences})`,
+    `- Unresolved inline citations: ${quality.unresolvedCitationCount} (required 0)`,
+    `- References without a safe direct HTTPS URL: ${quality.invalidReferenceUrlCount} (required 0)`,
+    `- Duplicate reference numbers: ${quality.duplicateReferenceCount} (required 0)`,
     quality.sectionCoverage.missingHeadings.length > 0
       ? `- Missing required sections: ${quality.sectionCoverage.missingHeadings.join("; ")}`
       : "- Missing required sections: none",
@@ -506,6 +567,9 @@ function recordReportQualityMetrics(
         input.quality.sectionCoverage.underDepthDetails.length,
       inlineCitationCount: input.quality.inlineCitationCount,
       referenceCount: input.quality.referenceCount,
+      unresolvedCitationCount: input.quality.unresolvedCitationCount,
+      invalidReferenceUrlCount: input.quality.invalidReferenceUrlCount,
+      duplicateReferenceCount: input.quality.duplicateReferenceCount,
       wordCount: input.quality.wordCount,
     },
     traceId: input.taskId,
@@ -554,6 +618,8 @@ export async function ensureMolecularTumorBoardReportQuality(input: {
       wordCount: initialQuality.wordCount,
       inlineCitationCount: initialQuality.inlineCitationCount,
       referenceCount: initialQuality.referenceCount,
+      unresolvedCitationCount: initialQuality.unresolvedCitationCount,
+      invalidReferenceUrlCount: initialQuality.invalidReferenceUrlCount,
     },
   );
 
@@ -610,6 +676,8 @@ export async function ensureMolecularTumorBoardReportQuality(input: {
           wordCount: selectedQuality.wordCount,
           inlineCitationCount: selectedQuality.inlineCitationCount,
           referenceCount: selectedQuality.referenceCount,
+          unresolvedCitationCount: selectedQuality.unresolvedCitationCount,
+          invalidReferenceUrlCount: selectedQuality.invalidReferenceUrlCount,
         },
       );
     }

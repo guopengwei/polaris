@@ -129,8 +129,8 @@ export default function ManagedPatientUploadRoute({
           ) : (
             <>
               <header className="flex flex-col gap-2">
+                {/* i18n-scan-ignore-next-line -- product name */}
                 <p className="font-semibold text-primary text-sm">Polaris</p>{" "}
-                {/* i18n-scan-ignore */}
                 <h1 className="font-semibold text-3xl tracking-tight">
                   {copy.title}
                 </h1>

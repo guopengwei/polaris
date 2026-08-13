@@ -7,6 +7,10 @@ import type {
 import { ThinkingLevel } from "@google/genai";
 
 import {
+  buildCommonAnalysisPromptRules,
+  buildEvidencePacket,
+} from "~/lib/analysis-report/prompt-contract";
+import {
   DEEP_SEARCH_FINAL_REPORT_MODEL,
   DEEP_SEARCH_MODEL,
 } from "~/lib/constants/deep-search";
@@ -54,6 +58,7 @@ export type DeepSearchRoundInput = {
   guidelineSeed?: string | null;
   priorInsights?: string[];
   language?: string;
+  promptVersion?: number;
 };
 
 export type RoundFinding = {
@@ -66,6 +71,13 @@ export type RoundFinding = {
 
 export type RoundRecommendation = {
   action: string;
+  sourceIds: string[];
+  assessmentStatus: EvidenceAssessmentStatus;
+};
+
+export type RoundContradiction = {
+  topic: string;
+  statement: string;
   sourceIds: string[];
   assessmentStatus: EvidenceAssessmentStatus;
 };
@@ -92,6 +104,7 @@ export type DeepSearchRoundResult = {
   assessmentStatus: EvidenceAssessmentStatus;
   keyFindings: RoundFinding[];
   recommendations: RoundRecommendation[];
+  contradictions: RoundContradiction[];
   sources: RoundSource[];
   rawResponse: string | null;
 };
@@ -112,6 +125,7 @@ export type DeepSearchReportInput = {
   biomarkerContext?: string;
   guidelineSeed?: string | null;
   language?: string;
+  promptVersion?: number;
   rounds: Array<{
     roundNumber: number;
     goalLabel: string;
@@ -125,6 +139,12 @@ export type DeepSearchReportInput = {
     }>;
     recommendations: Array<{
       action: string;
+      citationKeys: string[];
+      assessmentStatus: EvidenceAssessmentStatus;
+    }>;
+    contradictions: Array<{
+      topic: string;
+      statement: string;
       citationKeys: string[];
       assessmentStatus: EvidenceAssessmentStatus;
     }>;
@@ -150,6 +170,10 @@ type GeminiRoundPayload = {
   recommendations?: Array<{
     action?: string;
   }>;
+  contradictions?: Array<{
+    topic?: string;
+    statement?: string;
+  }>;
 };
 
 export async function runDeepSearchRound(
@@ -170,6 +194,15 @@ export async function runDeepSearchRound(
   if (!parsed) {
     throw new GeminiStructuredOutputError(
       "Gemini did not return structured round output",
+      raw ?? null,
+    );
+  }
+  if (
+    (input.promptVersion ?? 1) >= 2 &&
+    !Array.isArray(parsed.contradictions)
+  ) {
+    throw new GeminiStructuredOutputError(
+      "Enhanced deep-search output omitted contradictions",
       raw ?? null,
     );
   }
@@ -194,6 +227,12 @@ export async function runDeepSearchRound(
     groundingMetadata,
     groundedSources,
   );
+  const contradictions = normaliseContradictions(
+    parsed.contradictions,
+    raw,
+    groundingMetadata,
+    groundedSources,
+  );
   const queryUsed = normaliseQueryUsed(
     groundingMetadata?.webSearchQueries?.join(" | "),
   );
@@ -201,6 +240,7 @@ export async function runDeepSearchRound(
     ...summarySourceIds,
     ...keyFindings.flatMap((finding) => finding.sourceIds),
     ...recommendations.flatMap((recommendation) => recommendation.sourceIds),
+    ...contradictions.flatMap((contradiction) => contradiction.sourceIds),
   ]);
   const normalisedSources = groundedSources.filter((source) =>
     referencedSourceIds.has(source.id),
@@ -220,6 +260,7 @@ export async function runDeepSearchRound(
       : "insufficient_evidence",
     keyFindings,
     recommendations,
+    contradictions,
     sources: normalisedSources,
     rawResponse: raw ?? null,
   };
@@ -261,6 +302,7 @@ export async function generateDeepSearchReport(
 
 function buildRoundPrompt(input: DeepSearchRoundInput): string {
   const objective = ROUND_OBJECTIVES[input.intent];
+  const enhanced = (input.promptVersion ?? 1) >= 2;
   const prior =
     input.priorInsights && input.priorInsights.length > 0
       ? input.priorInsights
@@ -273,21 +315,76 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     input.language && input.language !== "en"
       ? `LANGUAGE: Provide all text content (summaries, statements, rationale, recommendations) in ${getLanguageName(input.language)}. Keep medical terminology (drug names, biomarkers, trial identifiers) in English for clinical accuracy.\n\n`
       : "";
+  const evidencePacket = enhanced
+    ? buildEvidencePacket({
+        engine: "deep_search",
+        maxChars: 64_000,
+        sources: [
+          {
+            type: "patient",
+            safeTitle: "Governed patient scenario",
+            content: input.patientContext?.trim() || "Not provided.",
+            freshness: "current",
+          },
+          {
+            type: "patient",
+            safeTitle: "Governed biomarker and laboratory context",
+            content: input.biomarkerContext?.trim() || "Not provided.",
+            freshness: "current",
+          },
+          {
+            type: "patient",
+            safeTitle: "Submitted research question",
+            content: input.userQuery,
+            freshness: "current",
+          },
+          ...(input.priorInsights ?? [])
+            .slice(-MAX_PRIOR_INSIGHTS)
+            .map((insight, index) => ({
+              type: "external" as const,
+              safeTitle: `Prior grounded finding ${index + 1}`,
+              content: insight,
+              freshness: "unknown" as const,
+            })),
+        ],
+      })
+    : null;
+  if (evidencePacket?.truncated) {
+    throw new Error(
+      "Enhanced deep-search evidence packet exceeded the safe bound",
+    );
+  }
+  const contract = enhanced
+    ? buildCommonAnalysisPromptRules({
+        engine: "deep_search",
+        audience: "patient",
+        languageName: input.language
+          ? getLanguageName(input.language)
+          : "English",
+        promptVersion: 2,
+        schemaVersion: 2,
+      })
+    : "";
 
   return [
+    contract,
     `${languageInstruction}${objective.label}`,
     "",
-    "Context:",
-    `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
-    `- Biomarkers & labs: ${input.biomarkerContext?.trim() || "Not provided."}`,
-    `- User question: ${input.userQuery}`,
-    formatGuidelineSeed(input.guidelineSeed),
+    enhanced ? "Source-tagged evidence packet:" : "Context:",
+    enhanced
+      ? (evidencePacket?.text ?? "")
+      : `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
+    enhanced
+      ? ""
+      : `- Biomarkers & labs: ${input.biomarkerContext?.trim() || "Not provided."}`,
+    enhanced ? "" : `- User question: ${input.userQuery}`,
+    enhanced ? "" : formatGuidelineSeed(input.guidelineSeed),
     "",
     "Round objective:",
     objective.goal,
     "",
-    "Prior findings to build on:",
-    prior,
+    enhanced ? "" : "Prior findings to build on:",
+    enhanced ? "" : prior,
     "",
     "Instructions:",
     "- Use Google Search grounding to pull only reputable clinical sources published within the last 36 months whenever possible.",
@@ -309,9 +406,10 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "   - Explain potential relevance to the supplied context using conditional language.",
     '   - Include the optional `focus` field with values like "therapy", "trial", "safety", or "diagnostic" to aid filtering.',
     "4. `recommendations` are optional evidence-navigation questions for the treating team, not treatment directives. Omit any item that is not grounded.",
-    "5. Do not return a `sources` array. The application reads provider grounding metadata and ignores model-authored source URLs.",
-    "6. Do not force a minimum number of findings or recommendations. Empty arrays are correct when evidence is insufficient.",
-    "7. If evidence is unavailable or grounding is absent, state `Not assessed — insufficient verified evidence` in `roundSummary` and return empty arrays.",
+    "5. `contradictions` must identify materially conflicting grounded claims. Each item needs a concise topic and statement describing both sides. Return an empty array when no grounded contradiction exists; never manufacture one.",
+    "6. Do not return a `sources` array. The application reads provider grounding metadata and ignores model-authored source URLs.",
+    "7. Do not force a minimum number of findings, recommendations, or contradictions. Empty arrays are correct when evidence is insufficient.",
+    "8. If evidence is unavailable or grounding is absent, state `Not assessed — insufficient verified evidence` in `roundSummary` and return empty arrays.",
     "",
     "JSON Schema & Example:",
     "// The following shows the required structure and provides an example.",
@@ -329,7 +427,8 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     {
       "action": "Ask the treating team whether the grounded trial population is comparable after clinical confirmation of biomarker and treatment history."
     }
-  ]
+  ],
+  "contradictions": []
 }`,
   ].join("\n");
 }
@@ -394,24 +493,71 @@ async function callGeminiGroundedRound(
 }
 
 function buildReportPrompt(input: DeepSearchReportInput): string {
+  const enhanced = (input.promptVersion ?? 1) >= 2;
   const languageInstruction =
     input.language && input.language !== "en"
       ? `LANGUAGE: Write the entire report in ${getLanguageName(input.language)}. Keep medical terminology (drug names, biomarkers, trial identifiers) in English for clinical accuracy.\n\n`
       : "";
+  const evidencePacket = enhanced
+    ? buildEvidencePacket({
+        engine: "deep_search",
+        maxChars: 80_000,
+        sources: [
+          {
+            type: "patient",
+            safeTitle: "Governed patient context",
+            content: input.patientContext?.trim() || "Not provided.",
+            freshness: "current",
+          },
+          {
+            type: "patient",
+            safeTitle: "Governed biomarker context",
+            content: input.biomarkerContext?.trim() || "Not provided.",
+            freshness: "current",
+          },
+          {
+            type: "patient",
+            safeTitle: "Submitted research question",
+            content: input.userQuery,
+            freshness: "current",
+          },
+          {
+            type: "external",
+            safeTitle: "Validated grounded round findings",
+            content: formatRoundSummaries(input),
+            freshness: "current",
+          },
+          {
+            type: "external",
+            safeTitle: "Validated citation directory",
+            content: formatCitationDirectory(input.citations),
+            freshness: "current",
+          },
+        ],
+      })
+    : null;
+  if (evidencePacket?.truncated) {
+    throw new Error(
+      "Enhanced deep-search report packet exceeded the safe bound",
+    );
+  }
 
   const sections = [
     `${languageInstruction}You are an AI evidence-synthesis assistant summarizing a ${input.rounds.length}-round oncology research workflow for discussion with a licensed care team.`,
     "",
-    `Patient context: ${input.patientContext?.trim() || "Not provided."}`,
-    `Biomarker context: ${input.biomarkerContext?.trim() || "Not provided."}`,
-    `User question: ${input.userQuery}`,
-    formatGuidelineSeed(input.guidelineSeed),
-    "",
-    "Round findings:",
-    formatRoundSummaries(input),
-    "",
-    "Citation directory:",
-    formatCitationDirectory(input.citations),
+    enhanced ? "Source-tagged evidence packet:" : "",
+    enhanced
+      ? (evidencePacket?.text ?? "")
+      : `Patient context: ${input.patientContext?.trim() || "Not provided."}`,
+    enhanced
+      ? ""
+      : `Biomarker context: ${input.biomarkerContext?.trim() || "Not provided."}`,
+    enhanced ? "" : `User question: ${input.userQuery}`,
+    enhanced ? "" : formatGuidelineSeed(input.guidelineSeed),
+    enhanced ? "" : "Round findings:",
+    enhanced ? "" : formatRoundSummaries(input),
+    enhanced ? "" : "Citation directory:",
+    enhanced ? "" : formatCitationDirectory(input.citations),
     "",
     "Requirements:",
     "1. Output Markdown only, starting immediately with `## Executive Summary` (no preamble text). Use EXACTLY these H2 sections in order: `## Executive Summary`, `## Treatment Options`, `## Clinical Evidence`, `## Case Studies & Trials`, `## Recommendations`.",
@@ -423,6 +569,13 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
     "7. Do not prescribe, recommend a regimen for this patient, supply patient-specific dosing or sequencing, or imply clinician review. Frame supported next steps only as questions to discuss with the licensed treating team.",
     "8. Do not describe an `insufficient_evidence` or `not_assessed` item as a clinical finding. You may state its assessment status without repeating the unsupported claim.",
     "9. Close with a brief statement that the report is informational, may be incomplete, and requires source verification and clinician review before any care decision.",
+    ...(input.promptVersion && input.promptVersion >= 2
+      ? [
+          "10. Prefer direct guidelines, regulators, registries, systematic reviews, and primary trials over summaries; state source-quality limits.",
+          "11. Check publication and registry dates, flag potentially stale evidence, and describe contradictions without resolving them by unsupported inference.",
+          "12. Keep population evidence separate from patient applicability and ensure every clinical claim has same-line citation coverage.",
+        ]
+      : []),
   ];
 
   return sections.join("\n");
@@ -655,6 +808,35 @@ function normaliseRecommendations(
     });
 }
 
+function normaliseContradictions(
+  contradictions: GeminiRoundPayload["contradictions"],
+  rawResponse: string,
+  groundingMetadata: GroundingMetadata | undefined,
+  sources: RoundSource[],
+): RoundContradiction[] {
+  if (!Array.isArray(contradictions)) return [];
+  return contradictions.flatMap((contradiction) => {
+    const topic = contradiction?.topic?.trim() ?? "";
+    const statement = contradiction?.statement?.trim() ?? "";
+    if (!topic || !statement) return [];
+    const sourceIds = resolveGroundedSourceIds(
+      statement,
+      rawResponse,
+      groundingMetadata,
+      sources,
+    );
+    if (sourceIds.length < 2) return [];
+    return [
+      {
+        topic,
+        statement,
+        sourceIds,
+        assessmentStatus: "assessed" as const,
+      },
+    ];
+  });
+}
+
 function formatRoundSummaries(input: DeepSearchReportInput): string {
   if (input.rounds.length === 0) {
     return "- No round data available.";
@@ -681,6 +863,17 @@ function formatRoundSummaries(input: DeepSearchReportInput): string {
         )
         .map((rec) => `    - ${rec.action} (${rec.citationKeys.join("")})`)
         .join("\n");
+      const contradictions = round.contradictions
+        .filter(
+          (contradiction) =>
+            contradiction.assessmentStatus === "assessed" &&
+            contradiction.citationKeys.length > 1,
+        )
+        .map(
+          (contradiction) =>
+            `    - ${contradiction.topic}: ${contradiction.statement} (${contradiction.citationKeys.join("")})`,
+        )
+        .join("\n");
       const supportedSummary =
         round.assessmentStatus === "assessed" &&
         round.summaryCitationKeys.length > 0
@@ -692,6 +885,7 @@ function formatRoundSummaries(input: DeepSearchReportInput): string {
         `  Summary: ${supportedSummary}`,
         keyFindings ? `  Key Findings:\n${keyFindings}` : "",
         recommendations ? `  Suggested Actions:\n${recommendations}` : "",
+        contradictions ? `  Contradictions:\n${contradictions}` : "",
       ]
         .filter(Boolean)
         .join("\n");

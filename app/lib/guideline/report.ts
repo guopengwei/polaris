@@ -4,6 +4,7 @@ import type {
   DataGap,
   DoctorQuestion,
   GuidelineAnalysisPayload,
+  GuidelineEvidenceAssessment,
   HolisticSection,
   MolecularMarker,
   PrehabAction,
@@ -17,6 +18,55 @@ import type {
 } from "@workers/guideline/types";
 
 type UnknownRecord = Record<string, unknown>;
+
+function normaliseEvidenceAssessment(
+  value: unknown,
+): GuidelineEvidenceAssessment | null {
+  if (!isRecord(value) || !Array.isArray(value.findings)) return null;
+  if (!isRecord(value.scoreRationale)) return null;
+  const findings = value.findings.flatMap((entry) => {
+    if (!isRecord(entry)) return [];
+    if (
+      !requiredString(entry.statement) ||
+      !exactString(entry.priority, ["urgent", "high", "standard"]) ||
+      !exactString(entry.certainty, ["high", "moderate", "low", "unknown"]) ||
+      !stringArray(entry.evidenceRefs) ||
+      !stringArray(entry.guidelineSections) ||
+      !requiredString(entry.scoreRationale)
+    ) {
+      return [];
+    }
+    return [
+      {
+        statement: entry.statement.trim(),
+        priority: entry.priority as "urgent" | "high" | "standard",
+        certainty: entry.certainty as "high" | "moderate" | "low" | "unknown",
+        evidenceRefs: entry.evidenceRefs.map((item) => item.trim()),
+        guidelineSections: entry.guidelineSections.map((item) => item.trim()),
+        scoreRationale: entry.scoreRationale.trim(),
+      } satisfies GuidelineEvidenceAssessment["findings"][number],
+    ];
+  });
+  if (findings.length !== value.findings.length) return null;
+  const scoreRationale = value.scoreRationale;
+  if (
+    !requiredString(scoreRationale.explanation) ||
+    !stringArray(scoreRationale.evidenceRefs) ||
+    !stringArray(scoreRationale.guidelineSections)
+  ) {
+    return null;
+  }
+  return {
+    findings,
+    scoreRationale: {
+      explanation: scoreRationale.explanation.trim(),
+      evidenceRefs: scoreRationale.evidenceRefs.map((item) => item.trim()),
+      guidelineSections: scoreRationale.guidelineSections.map((item) =>
+        item.trim(),
+      ),
+    },
+  };
+}
 
 function isRecord(value: unknown): value is UnknownRecord {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -437,6 +487,10 @@ export function normalizeGuidelineAnalysisPayload(
     return null;
   }
 
+  const evidenceAssessment = normaliseEvidenceAssessment(
+    value.evidenceAssessment,
+  );
+
   return {
     diagnosis: normaliseDiagnosisSection(value.diagnosis),
     treatmentStrategy: normaliseTreatmentStrategySection(
@@ -448,6 +502,7 @@ export function normalizeGuidelineAnalysisPayload(
     overallAssessment: assessment,
     complianceScore: isNotAssessed ? null : complianceScore,
     executiveSummary: normaliseString(value.executiveSummary),
+    ...(evidenceAssessment ? { evidenceAssessment } : {}),
   };
 }
 
@@ -464,6 +519,12 @@ export function validateGuidelineAnalysisPayload(
       ? value.complianceScore !== null
       : typeof value.complianceScore !== "number" ||
         value.complianceScore !== normalized.complianceScore)
+  ) {
+    return null;
+  }
+  if (
+    value.evidenceAssessment !== undefined &&
+    !normalized.evidenceAssessment
   ) {
     return null;
   }

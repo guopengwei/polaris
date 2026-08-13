@@ -1,5 +1,13 @@
 import { and, eq } from "drizzle-orm";
 
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import {
+  type AnalysisReportCompatibility,
+  type AnalysisReportEngine,
+  getAnalysisReportVersions,
+  isAnalysisReportV2Enabled,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
 import { db } from "~/lib/database/db.server";
 import {
@@ -25,7 +33,113 @@ export type ReportPdfRecord = {
   state: ReportPdfState;
   fileName: string;
   updatedAt: string | null;
+  analysisEngine: AnalysisReportEngine | null;
+  compatibility: AnalysisReportCompatibility;
+  promptVersion: number;
+  schemaVersion: number;
+  upgradeEligible: boolean;
+  manifestValid: boolean;
 };
+
+const analysisEngineByReportType: Partial<
+  Record<ReportPdfType, AnalysisReportEngine>
+> = {
+  guideline: "guideline",
+  "second-opinion": "second_opinion",
+  "deep-search": "deep_search",
+  mtb: "molecular_tumor_board",
+  "trial-search": "trial_matcher",
+};
+
+function buildVersionState(input: {
+  reportType: ReportPdfType;
+  promptVersion?: unknown;
+  schemaVersion?: unknown;
+  reportManifest?: string | null;
+}) {
+  const analysisEngine = analysisEngineByReportType[input.reportType] ?? null;
+  if (!analysisEngine) {
+    return {
+      analysisEngine,
+      compatibility: "current" as const,
+      promptVersion: 1,
+      schemaVersion: 1,
+      upgradeEligible: false,
+      manifestValid: true,
+    };
+  }
+  const versions = resolveAnalysisReportCompatibility(analysisEngine, input);
+  const parsedManifest = input.reportManifest
+    ? analysisReportManifestV2Schema.safeParse(
+        safeParseJson(input.reportManifest),
+      )
+    : null;
+  return {
+    analysisEngine,
+    compatibility: versions.compatibility,
+    promptVersion: versions.promptVersion,
+    schemaVersion: versions.schemaVersion,
+    upgradeEligible: versions.upgradeEligible,
+    manifestValid:
+      versions.compatibility !== "current" || parsedManifest?.success === true,
+  };
+}
+
+function safeParseJson(value: string): unknown {
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+export function getAnalysisReportDistributionBlock(
+  record: ReportPdfRecord,
+  env: object,
+):
+  | "report_upgrade_required"
+  | "unsupported_report_version"
+  | "invalid_report_manifest"
+  | null {
+  if (!record.analysisEngine) return null;
+  if (record.compatibility === "unsupported") {
+    return "unsupported_report_version";
+  }
+  if (record.compatibility === "current" && !record.manifestValid) {
+    return "invalid_report_manifest";
+  }
+  if (
+    record.compatibility === "legacy" &&
+    isAnalysisReportV2Enabled(env, record.analysisEngine)
+  ) {
+    return "report_upgrade_required";
+  }
+  return null;
+}
+
+export function buildAnalysisReportDistributionError(
+  record: ReportPdfRecord,
+  error:
+    | "report_upgrade_required"
+    | "unsupported_report_version"
+    | "invalid_report_manifest",
+) {
+  const engine = record.analysisEngine;
+  const target = engine ? getAnalysisReportVersions(engine) : null;
+  return {
+    ok: false as const,
+    error,
+    code: error,
+    artifactId: record.reportId,
+    engine,
+    promptVersion: record.promptVersion,
+    schemaVersion: record.schemaVersion,
+    targetPromptVersion: target?.promptVersion ?? record.promptVersion,
+    targetSchemaVersion: target?.schemaVersion ?? record.schemaVersion,
+    upgradeEligible:
+      error === "report_upgrade_required" && record.upgradeEligible,
+  };
+}
 
 const REPORT_FILE_PREFIX: Record<ReportPdfType, string> = {
   guideline: "guideline-analysis",
@@ -108,6 +222,9 @@ export async function resolveReportPdfRecord(input: {
           pdfKey: true,
           status: true,
           updatedAt: true,
+          promptVersion: true,
+          schemaVersion: true,
+          reportManifest: true,
         },
       });
 
@@ -123,6 +240,7 @@ export async function resolveReportPdfRecord(input: {
         }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
+        ...buildVersionState({ reportType: input.reportType, ...row }),
       };
     }
     case "second-opinion": {
@@ -134,6 +252,9 @@ export async function resolveReportPdfRecord(input: {
           pdfKey: true,
           status: true,
           updatedAt: true,
+          promptVersion: true,
+          schemaVersion: true,
+          reportManifest: true,
         },
       });
 
@@ -149,6 +270,7 @@ export async function resolveReportPdfRecord(input: {
         }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
+        ...buildVersionState({ reportType: input.reportType, ...row }),
       };
     }
     case "deep-search": {
@@ -160,6 +282,9 @@ export async function resolveReportPdfRecord(input: {
           pdfKey: true,
           status: true,
           updatedAt: true,
+          promptVersion: true,
+          schemaVersion: true,
+          reportManifest: true,
         },
       });
 
@@ -175,6 +300,7 @@ export async function resolveReportPdfRecord(input: {
         }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
+        ...buildVersionState({ reportType: input.reportType, ...row }),
       };
     }
     case "mtb": {
@@ -186,6 +312,9 @@ export async function resolveReportPdfRecord(input: {
           pdfKey: true,
           status: true,
           updatedAt: true,
+          promptVersion: true,
+          schemaVersion: true,
+          reportManifest: true,
         },
       });
 
@@ -201,6 +330,7 @@ export async function resolveReportPdfRecord(input: {
         }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
+        ...buildVersionState({ reportType: input.reportType, ...row }),
       };
     }
     case "trial-search": {
@@ -211,6 +341,9 @@ export async function resolveReportPdfRecord(input: {
           patientId: true,
           status: true,
           updatedAt: true,
+          promptVersion: true,
+          schemaVersion: true,
+          reportManifest: true,
         },
       });
 
@@ -220,6 +353,8 @@ export async function resolveReportPdfRecord(input: {
         where: and(
           eq(trialSearchPdfs.id, reportId),
           eq(trialSearchPdfs.patientId, job.patientId),
+          eq(trialSearchPdfs.promptVersion, job.promptVersion),
+          eq(trialSearchPdfs.schemaVersion, job.schemaVersion),
         ),
         columns: {
           pdfKey: true,
@@ -238,6 +373,7 @@ export async function resolveReportPdfRecord(input: {
         }),
         fileName: buildReportPdfFileName(input.reportType, job.id),
         updatedAt: toIso(pdfRow?.createdAt ?? job.updatedAt),
+        ...buildVersionState({ reportType: input.reportType, ...job }),
       };
     }
     case "patient-education": {
@@ -268,6 +404,7 @@ export async function resolveReportPdfRecord(input: {
         }),
         fileName: buildReportPdfFileName(input.reportType, row.id),
         updatedAt: toIso(row.updatedAt),
+        ...buildVersionState({ reportType: input.reportType }),
       };
     }
     default:

@@ -3,6 +3,7 @@ export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
 export const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.6-flash" as const;
 export const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 export const PROMPT_VERSION = 5;
+export const ENHANCED_PROMPT_VERSION = 6;
 export const LEGACY_PROMPT_VERSION = 4;
 export const MAX_QUEUE_ATTEMPTS = 5;
 export const RETRY_DELAY_SECONDS = 60;

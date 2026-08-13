@@ -42,18 +42,24 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { ZodError } from "zod";
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
   llmJobs,
   trialMatchingJobs,
 } from "~/lib/database/schema";
+import {
+  completePersistedAnalysisReportUpgradeByJob,
+  releaseFailedAnalysisReportUpgradeJob,
+} from "~/lib/services/analysis-report-upgrade.server";
 
 import { deleteCheckpoint, loadCheckpoint, saveCheckpoint } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
 import { TrialMatcherEngine } from "./engine";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
+  ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string;
   GEMINI_API_KEY?: string;
   LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string;
 };
@@ -78,6 +84,23 @@ type CanonicalRuntimeContext = {
 
 function isTrialMatcherRuntimeV2Enabled(env: TrialMatcherWorkerEnv): boolean {
   return isLlmJobRuntimeV2TrialMatcherEnabled(env);
+}
+
+async function completeTrialUpgrade(
+  db: DrizzleD1Database<typeof schema>,
+  message: TrialMatchingQueueMessage,
+  completedAt: Date,
+) {
+  await completePersistedAnalysisReportUpgradeByJob({
+    database: db,
+    engine: "trial_matcher",
+    jobId: message.jobId,
+    generatedVersions: {
+      promptVersion: message.promptVersion ?? 1,
+      schemaVersion: message.schemaVersion ?? 1,
+    },
+    completedAt: completedAt.toISOString(),
+  });
 }
 
 function toTrialPhase(value: unknown): "search" | "assess" | "finalize" | null {
@@ -127,6 +150,8 @@ function hydrateTrialMatchingMessageFromCanonicalJob(
     snapshotId,
     assessmentLimit,
     language,
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
     traceId: job.traceId ?? crypto.randomUUID(),
     metadata,
   });
@@ -338,7 +363,7 @@ export default {
                 },
               );
 
-              if (!claimed || !claimed.job.traceId) {
+              if (!claimed?.job.traceId) {
                 metrics.record("llm_job.stale_write_skipped", {
                   dims: {
                     worker: "trial-matcher",
@@ -619,6 +644,22 @@ export default {
                   : String(paymentError),
             });
           }
+          try {
+            await releaseFailedAnalysisReportUpgradeJob({
+              database: db,
+              engine: "trial_matcher",
+              jobId,
+              error: failure.message,
+            });
+          } catch (upgradeError) {
+            context.logger.error("Failed to release report upgrade job", {
+              jobId,
+              error:
+                upgradeError instanceof Error
+                  ? upgradeError.message
+                  : String(upgradeError),
+            });
+          }
         }
 
         msg.ack();
@@ -716,6 +757,8 @@ function buildMatchTrialsInput(
     contextHash: message.contextHash,
     language,
     guidelineSeed,
+    promptVersion: message.promptVersion ?? 1,
+    schemaVersion: message.schemaVersion ?? 1,
     searchOverrides: searchOverrides
       ? {
           condition:
@@ -947,7 +990,7 @@ async function processSearchPhase(
   });
 
   const snapshot = await loadSnapshot(db, message);
-  if (!snapshot || !snapshot.summary) {
+  if (!snapshot?.summary) {
     throw new Error("No patient context snapshot available for trial matching");
   }
 
@@ -994,6 +1037,13 @@ async function processSearchPhase(
         updatedAt: completedAt,
       })
       .where(eq(trialMatchingJobs.id, message.jobId));
+    await persistTrialReportManifest(
+      db,
+      message,
+      language,
+      result.provisionalCount,
+    );
+    await completeTrialUpgrade(db, message, completedAt);
     await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 
     await enqueueReportPdfJob({
@@ -1117,6 +1167,7 @@ async function processAssessPhase(
       checkpoint.searchTerms,
       checkpoint.language,
       checkpoint.guidelineSeed,
+      message.promptVersion,
     );
 
     // Merge results into checkpoint
@@ -1192,6 +1243,126 @@ async function processAssessPhase(
   }
 }
 
+async function persistTrialReportManifest(
+  db: DrizzleD1Database<typeof schema>,
+  message: TrialMatchingQueueMessage,
+  language: string,
+  matchCount: number,
+): Promise<void> {
+  if ((message.schemaVersion ?? 1) !== 2) return;
+
+  const matches = await db
+    .select({
+      nctId: clinicalTrialMatches.nctId,
+      title: clinicalTrialMatches.trialTitle,
+      rationale: clinicalTrialMatches.rationale,
+      decision: clinicalTrialMatches.decision,
+      missingInformation: clinicalTrialMatches.missingInformation,
+      matchedAt: clinicalTrialMatches.matchedAt,
+    })
+    .from(clinicalTrialMatches)
+    .where(
+      and(
+        eq(clinicalTrialMatches.patientId, message.patientId),
+        eq(clinicalTrialMatches.contextHash, message.contextHash),
+        eq(clinicalTrialMatches.promptVersion, message.promptVersion ?? 1),
+        eq(clinicalTrialMatches.schemaVersion, message.schemaVersion ?? 1),
+      ),
+    );
+  const parseStrings = (value: string | null): string[] => {
+    if (!value) return [];
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      return Array.isArray(parsed)
+        ? parsed.filter((entry): entry is string => typeof entry === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  };
+  const sources = [
+    {
+      id: "patient:1" as const,
+      type: "patient" as const,
+      title: "Governed patient snapshot",
+      date: null,
+      freshness: "current" as const,
+    },
+    ...matches.slice(0, 30).map((match, index) => ({
+      id: `trial:${index + 1}`,
+      type: "trial" as const,
+      title: `${match.nctId}: ${match.title}`,
+      date: match.matchedAt.toISOString(),
+      freshness: "current" as const,
+      url: `https://clinicaltrials.gov/study/${encodeURIComponent(match.nctId)}`,
+    })),
+  ];
+  const manifest = await buildAnalysisReportManifestV2({
+    engine: "trial_matcher",
+    audience: "patient",
+    language,
+    generatedAt: new Date(),
+    inputSnapshotIdentity: message.contextHash,
+    assessmentStatus: "assessed",
+    bottomLine:
+      matches.length > 0
+        ? `${matchCount} registry records were retained for coordinator discussion; this is not an eligibility determination.`
+        : "No registry records met the current screening threshold; this does not establish ineligibility.",
+    keyFindings: matches.slice(0, 10).map((match, index) => ({
+      statement: `${match.nctId} (${match.decision}): ${match.rationale}`,
+      priority: index < 3 ? ("high" as const) : ("standard" as const),
+      certainty:
+        match.decision === "potential_match"
+          ? ("moderate" as const)
+          : ("low" as const),
+      evidenceRefs: ["patient:1", `trial:${index + 1}`],
+    })),
+    dataGaps: Array.from(
+      new Set(
+        matches.flatMap((match) => parseStrings(match.missingInformation)),
+      ),
+    )
+      .slice(0, 30)
+      .map((details) => ({
+        title: details,
+        details,
+        priority: "high" as const,
+        evidenceRefs: ["patient:1"],
+      })),
+    discussionItems: [
+      {
+        question:
+          "Ask a trial coordinator to verify every inclusion and exclusion criterion.",
+        priority: "high",
+        evidenceRefs: sources.map((source) => source.id),
+      },
+      {
+        question:
+          "Confirm registry status, locations, and contact details before making plans.",
+        priority: "high",
+        evidenceRefs: sources
+          .filter((source) => source.type === "trial")
+          .map((source) => source.id),
+      },
+    ],
+    limitations: [
+      "A trial match is a screening aid and never establishes eligibility.",
+      "Registry status, locations, and criteria can change after generation.",
+    ],
+    sources,
+  });
+  await db
+    .update(trialMatchingJobs)
+    .set({ reportManifest: JSON.stringify(manifest), updatedAt: new Date() })
+    .where(
+      and(
+        eq(trialMatchingJobs.id, message.jobId),
+        eq(trialMatchingJobs.promptVersion, message.promptVersion ?? 1),
+        eq(trialMatchingJobs.schemaVersion, message.schemaVersion ?? 1),
+      ),
+    );
+}
+
 async function processFinalizePhase(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   message: TrialMatchingQueueMessage,
@@ -1239,6 +1410,14 @@ async function processFinalizePhase(
     })
     .where(eq(trialMatchingJobs.id, message.jobId));
 
+  await persistTrialReportManifest(
+    db,
+    message,
+    checkpoint.language,
+    matchCount,
+  );
+
+  await completeTrialUpgrade(db, message, completedAt);
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 
   await enqueueReportPdfJob({
@@ -1277,7 +1456,7 @@ async function processTrialMatchingLegacy(
   });
 
   const snapshot = await loadSnapshot(db, message);
-  if (!snapshot || !snapshot.summary) {
+  if (!snapshot?.summary) {
     throw new Error("No patient context snapshot available for trial matching");
   }
 
@@ -1322,7 +1501,10 @@ async function processTrialMatchingLegacy(
     })
     .where(eq(trialMatchingJobs.id, message.jobId));
 
+  await persistTrialReportManifest(db, message, language, matchCount);
+
   // Finalize payment - confirm credit usage on success
+  await completeTrialUpgrade(db, message, completedAt);
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 
   await enqueueReportPdfJob({
@@ -1363,7 +1545,7 @@ async function processSingleTrialAssessment(
 
   // Load patient context snapshot
   const snapshot = await loadSnapshotForSingleAssessment(db, message);
-  if (!snapshot || !snapshot.summary) {
+  if (!snapshot?.summary) {
     throw new Error(
       "No patient context snapshot available for trial assessment",
     );
@@ -1388,6 +1570,7 @@ async function processSingleTrialAssessment(
     contextHash: message.contextHash,
     language,
     guidelineSeed,
+    promptVersion: message.promptVersion ?? 1,
   });
 
   // Update the trial match record
@@ -1398,6 +1581,8 @@ async function processSingleTrialAssessment(
       rationale: result.rationale,
       matchedCriteria: JSON.stringify(result.matchedCriteria),
       missingInformation: JSON.stringify(result.missingInformation),
+      criteriaAssessments: JSON.stringify(result.criteriaAssessments ?? []),
+      scoreBreakdown: JSON.stringify(result.scoreBreakdown ?? []),
       rankingScore: result.rankingScore,
       matchedAt: new Date(),
     })
@@ -1405,6 +1590,8 @@ async function processSingleTrialAssessment(
       and(
         eq(clinicalTrialMatches.id, message.trialId),
         eq(clinicalTrialMatches.patientId, message.patientId),
+        eq(clinicalTrialMatches.promptVersion, message.promptVersion ?? 1),
+        eq(clinicalTrialMatches.schemaVersion, message.schemaVersion ?? 1),
       ),
     );
 

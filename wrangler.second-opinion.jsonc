@@ -62,6 +62,7 @@
   "vars": {
     "ENVIRONMENT": "production",
     "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
+    "ANALYSIS_REPORT_V2_SECOND_OPINION": "false",
     "GENAI_PROVIDER_MODE": "google",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "EMAIL_SENDER_NAME": "Polaris Health",
@@ -78,6 +79,7 @@
       "vars": {
         "ENVIRONMENT": "staging",
         "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION": "false",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "EMAIL_SENDER_NAME": "Polaris Health",
@@ -94,6 +96,7 @@
       "vars": {
         "ENVIRONMENT": "development",
         "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "false",
+        "ANALYSIS_REPORT_V2_SECOND_OPINION": "false",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "EMAIL_SENDER_NAME": "Polaris Health",

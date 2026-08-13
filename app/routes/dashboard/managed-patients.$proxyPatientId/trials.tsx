@@ -1,4 +1,6 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import { data, href } from "react-router";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -43,6 +45,7 @@ type LoaderData = {
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
   proxyPatientId: string;
+  analysisReportV2Enabled: boolean;
 };
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
@@ -85,7 +88,23 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
   const patientId = proxyPatient.id;
-  const allTrials = await getPatientTrialMatches(patientId);
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
+  const job = await getLatestTrialMatchingJob(patientId);
+  const allTrials = await getPatientTrialMatches(
+    patientId,
+    job
+      ? {
+          contextHash: job.contextHash,
+          promptVersion: job.promptVersion,
+          schemaVersion: job.schemaVersion,
+        }
+      : undefined,
+  );
 
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
   const trials = recruitingTrials.slice(0, SURFACE_TRIAL_LIMIT);
@@ -114,10 +133,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ),
   ).sort(phaseComparator);
 
-  const [job, patientName] = await Promise.all([
-    getLatestTrialMatchingJob(patientId),
-    getProxyPatientName(patientId),
-  ]);
+  const patientName = await getProxyPatientName(patientId);
 
   return data<LoaderData>({
     trials,
@@ -125,6 +141,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     job,
     patientName,
     proxyPatientId,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "trial_matcher",
+    ),
   });
 }
 
@@ -186,7 +206,17 @@ export async function action({
       return data({ error: actionsT.shareSummaryError }, { status: 400 });
     }
 
-    const trials = await getPatientTrialMatches(proxyPatient.id);
+    const job = await getLatestTrialMatchingJob(proxyPatient.id);
+    const trials = await getPatientTrialMatches(
+      proxyPatient.id,
+      job
+        ? {
+            contextHash: job.contextHash,
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
+          }
+        : undefined,
+    );
 
     try {
       const summary = buildTrialShareSummary({
@@ -345,7 +375,18 @@ export async function action({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const match = await getPatientTrialMatchById(proxyPatient.id, trialId);
+    const latestJob = await getLatestTrialMatchingJob(proxyPatient.id);
+    const match = await getPatientTrialMatchById(
+      proxyPatient.id,
+      trialId,
+      latestJob
+        ? {
+            contextHash: latestJob.contextHash,
+            promptVersion: latestJob.promptVersion,
+            schemaVersion: latestJob.schemaVersion,
+          }
+        : undefined,
+    );
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {
       return data({ error: actionsT.trialNotFound }, { status: 404 });

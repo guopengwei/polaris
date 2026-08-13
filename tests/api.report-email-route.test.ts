@@ -9,6 +9,21 @@ vi.mock("~/lib/services/patient-access.server", () => ({
 }));
 
 vi.mock("~/lib/services/report-pdf.server", () => ({
+  buildAnalysisReportDistributionError: vi.fn(
+    (record: { reportId: string }, error: string) => ({
+      ok: false,
+      error,
+      code: error,
+      artifactId: record.reportId,
+      engine: "guideline",
+      promptVersion: 1,
+      schemaVersion: 1,
+      targetPromptVersion: 2,
+      targetSchemaVersion: 2,
+      upgradeEligible: true,
+    }),
+  ),
+  getAnalysisReportDistributionBlock: vi.fn(() => null),
   parseReportPdfType: vi.fn((value: string | null | undefined) =>
     typeof value === "string" ? value : null,
   ),
@@ -21,7 +36,10 @@ vi.mock("~/lib/i18n/server", () => ({
 
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
+import {
+  getAnalysisReportDistributionBlock,
+  resolveReportPdfRecord,
+} from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import {
   action,
@@ -65,6 +83,7 @@ describe("report email route", () => {
       fileName: "guideline-analysis-report-1.pdf",
       updatedAt: "2026-02-28T00:00:00.000Z",
     } as never);
+    vi.mocked(getAnalysisReportDistributionBlock).mockReturnValue(null);
   });
 
   it("returns 405 for GET requests", async () => {
@@ -225,5 +244,39 @@ describe("report email route", () => {
         pdfR2Key: "reports/patient-1/guideline/report-1.pdf",
       }),
     );
+  });
+
+  it("does not email a legacy report that requires an upgrade", async () => {
+    const queue = {
+      send: vi.fn(),
+      sendBatch: vi.fn(),
+    };
+    vi.mocked(getAnalysisReportDistributionBlock).mockReturnValue(
+      "report_upgrade_required",
+    );
+
+    const result = (await action({
+      request: createRequest("doctor@example.com"),
+      params: { reportType: "guideline", reportId: "report-1" },
+      context: {
+        cloudflare: {
+          env: {
+            NOTIFICATION_QUEUE: queue,
+          },
+        },
+      },
+    } as never)) as {
+      init?: { status?: number };
+      data: { ok: boolean; error?: string };
+    };
+
+    expect(result.init?.status).toBe(409);
+    expect(result.data).toMatchObject({
+      ok: false,
+      error: "report_upgrade_required",
+      code: "report_upgrade_required",
+      artifactId: "report-1",
+    });
+    expect(queue.send).not.toHaveBeenCalled();
   });
 });

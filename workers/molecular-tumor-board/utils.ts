@@ -1,5 +1,6 @@
 import { isHttpError } from "@workers/shared/errors";
 import {
+  ENHANCED_PROMPT_VERSION,
   LEGACY_PROMPT_VERSION,
   MTB_PROMPT_V5_FLAG,
   MTB_TWO_PASS_EXTRACTION_FLAG,
@@ -92,9 +93,12 @@ function isFeatureFlagEnabled(
 export function resolvePromptVersionForTask(
   env: MolecularTumorBoardWorkerEnv,
 ): number {
-  return isFeatureFlagEnabled(env[MTB_PROMPT_V5_FLAG], true)
-    ? PROMPT_VERSION
-    : LEGACY_PROMPT_VERSION;
+  if (!isFeatureFlagEnabled(env[MTB_PROMPT_V5_FLAG], true)) {
+    return LEGACY_PROMPT_VERSION;
+  }
+  return env.ANALYSIS_REPORT_V2_MTB === "true"
+    ? ENHANCED_PROMPT_VERSION
+    : PROMPT_VERSION;
 }
 
 export function shouldRunTwoPassExtraction(

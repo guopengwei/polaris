@@ -17,6 +17,12 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import {
+  type AnalysisReportVersions,
+  getRequestedAnalysisReportVersions,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import { guidelineJobs } from "~/lib/database/schema";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
@@ -104,6 +110,7 @@ export async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   const canonicalGuidelineId =
     resolveCanonicalNccnGuidelineId(guidelineId) ?? guidelineId;
   const audience = normalizeGuidelineAudience(rawAudience);
+  const versions = getRequestedAnalysisReportVersions(context.env, "guideline");
 
   const guidelineContent = resolveGuidelineContent(canonicalGuidelineId);
   if (!guidelineContent) {
@@ -132,6 +139,7 @@ export async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     snapshot.inputHash,
     resolvedLanguage,
     audience,
+    versions,
   );
   if (existing?.status === "completed" && !force) {
     return jsonResponse({
@@ -158,6 +166,7 @@ export async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
       audience,
       caregiverGuideContent,
       executiveSummaryLength: "expanded",
+      promptVersion: versions.promptVersion,
     },
   );
   const latencyMs = Date.now() - startedAt;
@@ -172,6 +181,7 @@ export async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
       language: resolvedLanguage,
       payload: analysis,
       latencyMs,
+      versions,
     },
     logger,
   );
@@ -198,6 +208,7 @@ export async function handleGetGuidelineAnalysis(
   const contextHash = url.searchParams.get("contextHash") ?? undefined;
   const language = url.searchParams.get("language") ?? undefined;
   const audience = normalizeGuidelineAudience(url.searchParams.get("audience"));
+  const versions = getRequestedAnalysisReportVersions(context.env, "guideline");
 
   const run = await loadAnalysisRun(
     context,
@@ -206,6 +217,7 @@ export async function handleGetGuidelineAnalysis(
     contextHash,
     language,
     audience,
+    versions,
   );
   if (!run) {
     throw new HttpError(404, "Guideline analysis not found", {
@@ -453,6 +465,7 @@ async function loadLatestInFlightAnalysisJob(
     language?: string;
     force: boolean;
     audience: GuidelineAnalysisAudience;
+    versions: AnalysisReportVersions;
   },
 ): Promise<GuidelineJobRow | null> {
   const db = getWorkerDb(context.env);
@@ -468,6 +481,8 @@ async function loadLatestInFlightAnalysisJob(
         eq(guidelineJobs.contextHash, input.contextHash),
         eq(guidelineJobs.type, "analysis"),
         eq(guidelineJobs.language, resolvedLanguage),
+        eq(guidelineJobs.promptVersion, input.versions.promptVersion),
+        eq(guidelineJobs.schemaVersion, input.versions.schemaVersion),
         inArray(guidelineJobs.status, ["queued", "processing"]),
       ),
     )
@@ -494,6 +509,7 @@ async function loadLatestCompletedAnalysisJob(
     contextHash: string;
     language?: string;
     audience: GuidelineAnalysisAudience;
+    versions: AnalysisReportVersions;
   },
 ): Promise<(GuidelineJobRow & { result: unknown | null }) | null> {
   const db = getWorkerDb(context.env);
@@ -509,6 +525,8 @@ async function loadLatestCompletedAnalysisJob(
         eq(guidelineJobs.contextHash, input.contextHash),
         eq(guidelineJobs.type, "analysis"),
         eq(guidelineJobs.language, resolvedLanguage),
+        eq(guidelineJobs.promptVersion, input.versions.promptVersion),
+        eq(guidelineJobs.schemaVersion, input.versions.schemaVersion),
         eq(guidelineJobs.status, "completed"),
       ),
     )
@@ -625,6 +643,22 @@ async function resolveExistingSuppliedGuidelineJob(
   const existingJob = await loadGuidelineJobById(context, suppliedJobId);
   if (!existingJob) return null;
 
+  if (input.type === "analysis") {
+    const versions = getRequestedAnalysisReportVersions(
+      context.env,
+      "guideline",
+    );
+    if (
+      existingJob.promptVersion !== versions.promptVersion ||
+      existingJob.schemaVersion !== versions.schemaVersion
+    ) {
+      throw new HttpError(409, "Supplied jobId has an incompatible version", {
+        code: "guideline_job_version_conflict",
+        expose: true,
+      });
+    }
+  }
+
   assertSuppliedGuidelineJobMatches(existingJob, input);
   return reuseSuppliedGuidelineJob(context, existingJob);
 }
@@ -690,6 +724,8 @@ async function enqueueGuidelineJobMessage(
       phase: "default",
       priority: "interactive",
       maxAttempts: job.maxAttempts ?? 5,
+      promptVersion: job.promptVersion,
+      schemaVersion: job.schemaVersion,
       payload: {
         type: job.type,
         audience: normalizeGuidelineAudience(job.audience),
@@ -732,6 +768,8 @@ async function enqueueGuidelineJobMessage(
       limit,
       force,
       language: job.language,
+      promptVersion: job.promptVersion,
+      schemaVersion: job.schemaVersion,
       metadata: languageContext ? { languageContext } : undefined,
     }),
   );
@@ -796,6 +834,10 @@ async function createGuidelineJob(
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
+  const versions =
+    input.type === "analysis"
+      ? getRequestedAnalysisReportVersions(context.env, "guideline")
+      : { promptVersion: 1, schemaVersion: 1 };
   const recommendationLimit =
     input.type === "recommendation"
       ? boundRecommendationLimit(input.limit)
@@ -817,6 +859,18 @@ async function createGuidelineJob(
       audience,
       contextHash: snapshot.inputHash,
       language,
+      ...versions,
+      generationKey:
+        input.type === "analysis"
+          ? buildVersionedAnalysisKey({
+              engine: "guideline",
+              ...versions,
+              inputHash: snapshot.inputHash,
+              language,
+              audience,
+              dependencyKey: input.guidelineId,
+            })
+          : null,
       status: "queued",
       attempts: 0,
       maxAttempts: 5,
@@ -865,6 +919,7 @@ async function createGuidelineJob(
       phase: "default",
       priority: "interactive",
       maxAttempts: 5,
+      ...versions,
       payload: {
         type: input.type,
         audience,
@@ -894,6 +949,7 @@ async function createGuidelineJob(
     limit: recommendationLimit,
     force: "force" in input ? input.force : undefined,
     language,
+    ...versions,
     metadata: input.languageContext
       ? { languageContext: input.languageContext }
       : undefined,
@@ -945,6 +1001,8 @@ export function serializeAnalysis(row: GuidelineAnalysisRow) {
     metadata: safeParseJson(row.metadata),
     generatedAt: toIsoString(row.generatedAt),
     updatedAt: toIsoString(row.updatedAt),
+    ...resolveAnalysisReportCompatibility("guideline", row),
+    reportManifest: safeParseJson(row.reportManifest),
   };
 }
 
@@ -1144,6 +1202,7 @@ export async function handleScheduleAnalysisJob(
         } satisfies LanguageContext)
       : undefined;
   const audience = normalizeGuidelineAudience(rawAudience);
+  const versions = getRequestedAnalysisReportVersions(context.env, "guideline");
   if (!resolveGuidelineContent(guidelineId)) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
@@ -1183,6 +1242,7 @@ export async function handleScheduleAnalysisJob(
       contextHash: snapshot.inputHash,
       language,
       audience,
+      versions,
     });
     if (completedJob?.result) {
       return jsonResponse({
@@ -1201,6 +1261,7 @@ export async function handleScheduleAnalysisJob(
       snapshot.inputHash,
       language,
       audience,
+      versions,
     );
     if (existingRun?.status === "completed") {
       return jsonResponse({
@@ -1220,6 +1281,7 @@ export async function handleScheduleAnalysisJob(
     language,
     force: forceFlag,
     audience,
+    versions,
   });
   if (inFlight) {
     return jsonResponse({

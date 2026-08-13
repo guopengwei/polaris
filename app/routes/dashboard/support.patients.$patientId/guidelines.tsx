@@ -7,6 +7,7 @@ import { CaregiverGuidelinesContent } from "~/components/guideline/CaregiverGuid
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Card, CardContent } from "~/components/ui/card";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
 import type {
@@ -53,6 +54,7 @@ type LoaderData = {
   jobs: GuidelineJobView[];
   canManage: boolean;
   guidelineSummaries: NccnGuidelineSummary[];
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionData =
@@ -118,6 +120,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     ]);
   const patientAiLanguage = patientLanguageResolution.language;
   const supportAiLanguage = supportLanguageResolution.language;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   // Get patient's selected guideline
   const selection = await db
@@ -172,6 +180,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     jobs,
     canManage: context.canManage,
     guidelineSummaries,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "guideline",
+    ),
   });
 }
 
@@ -432,6 +444,7 @@ export default function SupportPatientGuidelinesRoute() {
     jobs,
     canManage,
     guidelineSummaries,
+    analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.guidelines;
@@ -469,6 +482,7 @@ export default function SupportPatientGuidelinesRoute() {
             jobs={jobs}
             canManage={canManage}
             guidelineSummaries={guidelineSummaries}
+            analysisReportV2Enabled={analysisReportV2Enabled}
           />
         </CardContent>
       </Card>

@@ -267,6 +267,13 @@
       "when": 1786257123473,
       "tag": "0037_auth_rate_limit_atomicity",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1786591118787,
+      "tag": "0038_analysis_report_v2",
+      "breakpoints": true
     }
   ]
 }

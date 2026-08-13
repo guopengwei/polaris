@@ -1,3 +1,4 @@
+import type { Env } from "@workers/shared/bindings";
 import {
   createReportEmailQueueMessage,
   enqueueReportEmailMessage,
@@ -11,6 +12,8 @@ import {
   reportEmailRequestSchema,
 } from "~/lib/services/report-email.server";
 import {
+  buildAnalysisReportDistributionError,
+  getAnalysisReportDistributionBlock,
   parseReportPdfType,
   resolveReportPdfRecord,
 } from "~/lib/services/report-pdf.server";
@@ -31,7 +34,18 @@ type ReportEmailActionResponse =
         | "not_found"
         | "pdf_generating"
         | "pdf_unavailable"
+        | "report_upgrade_required"
+        | "unsupported_report_version"
+        | "invalid_report_manifest"
         | "notification_queue_unavailable";
+      code?: string;
+      artifactId?: string;
+      engine?: string | null;
+      promptVersion?: number;
+      schemaVersion?: number;
+      targetPromptVersion?: number;
+      targetSchemaVersion?: number;
+      upgradeEligible?: boolean;
     };
 
 function createMethodNotAllowedResponse() {
@@ -99,6 +113,26 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
   await assertPatientAccess(user.id, user.role, record.patientId);
 
+  const runtimeEnv = (
+    context as unknown as {
+      cloudflare?: {
+        env?: Env & { NOTIFICATION_QUEUE?: Queue };
+      };
+    }
+  )?.cloudflare?.env;
+  const distributionBlock = getAnalysisReportDistributionBlock(
+    record,
+    runtimeEnv ?? {},
+  );
+  if (distributionBlock) {
+    return data<ReportEmailActionResponse>(
+      buildAnalysisReportDistributionError(record, distributionBlock),
+      {
+        status: distributionBlock === "report_upgrade_required" ? 409 : 422,
+      },
+    );
+  }
+
   if (record.state === "generating") {
     return data<ReportEmailActionResponse>(
       { ok: false, error: "pdf_generating" },
@@ -119,17 +153,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     "Too many report email requests",
   );
 
-  const queue = (
-    context as
-      | {
-          cloudflare?: {
-            env?: {
-              NOTIFICATION_QUEUE?: Queue;
-            };
-          };
-        }
-      | undefined
-  )?.cloudflare?.env?.NOTIFICATION_QUEUE;
+  const queue = runtimeEnv?.NOTIFICATION_QUEUE;
 
   if (!queue) {
     return data<ReportEmailActionResponse>(

@@ -6,6 +6,7 @@ import {
   aiTasks,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
+import { releaseFailedAnalysisReportUpgradeJob } from "~/lib/services/analysis-report-upgrade.server";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import { MOLECULAR_TUMOR_BOARD_TASK_TYPE } from "./constants";
 import type {
@@ -106,6 +107,12 @@ export async function markMolecularTumorBoardFailure(
     .where(eq(molecularTumorBoardReports.id, input.taskId));
 
   await finalizeJobPayment(db, input.taskId, "molecular_tumor_board", false);
+  await releaseFailedAnalysisReportUpgradeJob({
+    database: db,
+    engine: "molecular_tumor_board",
+    jobId: input.taskId,
+    error: input.error,
+  });
   return true;
 }
 

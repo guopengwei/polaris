@@ -8,6 +8,7 @@ import {
   llmJobs,
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
+import { releaseFailedAnalysisReportUpgradeJob } from "~/lib/services/analysis-report-upgrade.server";
 
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
 const ACTIVE_STATUSES = ["queued", "processing"] as const;
@@ -169,6 +170,12 @@ async function markTaskAndReportFailed(
     .run();
 
   await finalizeJobPayment(db, task.id, "molecular_tumor_board", false);
+  await releaseFailedAnalysisReportUpgradeJob({
+    database: db,
+    engine: "molecular_tumor_board",
+    jobId: task.id,
+    error,
+  });
   return true;
 }
 

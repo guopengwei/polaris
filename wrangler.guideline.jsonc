@@ -59,6 +59,7 @@
   "vars": {
     "ENVIRONMENT": "production",
     "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
+    "ANALYSIS_REPORT_V2_GUIDELINE": "false",
     "GENAI_PROVIDER_MODE": "google",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3.6-flash",
@@ -76,6 +77,7 @@
       "vars": {
         "ENVIRONMENT": "staging",
         "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
+        "ANALYSIS_REPORT_V2_GUIDELINE": "false",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_MODEL": "gemini-3.6-flash",
@@ -93,6 +95,7 @@
       "vars": {
         "ENVIRONMENT": "development",
         "LLM_JOB_RUNTIME_V2_GUIDELINE": "false",
+        "ANALYSIS_REPORT_V2_GUIDELINE": "false",
         "GENAI_PROVIDER_MODE": "google",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_MODEL": "gemini-3.6-flash",

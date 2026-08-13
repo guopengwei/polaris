@@ -51,6 +51,8 @@ export type CreateLlmJobInput = {
   readonly traceId?: string | null;
   readonly idempotencyKey?: string | null;
   readonly payload?: unknown;
+  readonly promptVersion?: number;
+  readonly schemaVersion?: number;
   readonly resultRef?: string | null;
   readonly lastError?: string | null;
   readonly availableAt?: Date;
@@ -348,6 +350,8 @@ export async function createLlmJob(
       traceId: input.traceId ?? null,
       idempotencyKey: input.idempotencyKey ?? null,
       payload,
+      promptVersion: input.promptVersion ?? 1,
+      schemaVersion: input.schemaVersion ?? 1,
       resultRef: input.resultRef ?? null,
       lastError: input.lastError ?? null,
       availableAt,
@@ -424,6 +428,16 @@ async function ensureExistingLlmJobIsClaimable(
         `llm_jobs row ${input.id} belongs to worker ${current.worker}, not ${input.worker}`,
       );
     }
+    if (
+      (input.promptVersion != null &&
+        current.promptVersion !== input.promptVersion) ||
+      (input.schemaVersion != null &&
+        current.schemaVersion !== input.schemaVersion)
+    ) {
+      throw new Error(
+        `llm_jobs row ${input.id} belongs to another prompt or schema version`,
+      );
+    }
 
     if (
       current.status === "processing" ||
@@ -460,6 +474,8 @@ async function ensureExistingLlmJobIsClaimable(
         traceId: input.traceId ?? current.traceId,
         idempotencyKey: input.idempotencyKey ?? current.idempotencyKey,
         payload,
+        promptVersion: input.promptVersion ?? current.promptVersion,
+        schemaVersion: input.schemaVersion ?? current.schemaVersion,
         resultRef: input.resultRef ?? null,
         lastError: input.lastError ?? current.lastError,
         availableAt,

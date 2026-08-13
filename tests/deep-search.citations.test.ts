@@ -27,6 +27,7 @@ function groundedRound(input: {
     assessmentStatus: "assessed",
     keyFindings: [],
     recommendations: [],
+    contradictions: [],
     sources: [
       {
         id: "g1",

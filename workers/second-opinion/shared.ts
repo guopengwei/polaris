@@ -5,6 +5,13 @@ import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
+import {
+  buildCommonAnalysisPromptRules,
+  buildEvidencePacket,
+  buildVersionedAnalysisKey,
+} from "~/lib/analysis-report/prompt-contract";
+import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
 import {
   guidelineAnalysisRuns,
@@ -40,6 +47,7 @@ import {
 } from "./types";
 
 export type SecondOpinionWorkerEnv = Env & {
+  ANALYSIS_REPORT_V2_SECOND_OPINION?: string;
   LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
 };
 export type SecondOpinionRouteContext = RouteContext<SecondOpinionWorkerEnv>;
@@ -107,6 +115,7 @@ export async function loadSecondOpinion(
   contextHash: string | undefined,
   questionHash: string,
   language: string,
+  versions?: AnalysisReportVersions,
 ): Promise<SecondOpinionRow | null> {
   const db = getWorkerDb(context.env);
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
@@ -117,6 +126,12 @@ export async function loadSecondOpinion(
     eq(secondOpinionReports.guidelineId, guidelineId),
     eq(secondOpinionReports.questionHash, questionHash),
     inArray(secondOpinionReports.language, languageCandidates),
+    ...(versions
+      ? [
+          eq(secondOpinionReports.promptVersion, versions.promptVersion),
+          eq(secondOpinionReports.schemaVersion, versions.schemaVersion),
+        ]
+      : []),
   ];
   if (contextHash) {
     filters.push(eq(secondOpinionReports.contextHash, contextHash));
@@ -137,6 +152,7 @@ export async function findAnalysisRun(
     guidelineId: string;
     contextHash?: string;
     language: string;
+    versions?: AnalysisReportVersions;
   },
 ): Promise<GuidelineAnalysisRow | null> {
   const db = getWorkerDb(context.env);
@@ -149,6 +165,18 @@ export async function findAnalysisRun(
         eq(guidelineAnalysisRuns.status, "completed"),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, language),
+        ...(input.versions
+          ? [
+              eq(
+                guidelineAnalysisRuns.promptVersion,
+                input.versions.promptVersion,
+              ),
+              eq(
+                guidelineAnalysisRuns.schemaVersion,
+                input.versions.schemaVersion,
+              ),
+            ]
+          : []),
       )
     : and(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
@@ -156,6 +184,18 @@ export async function findAnalysisRun(
         eq(guidelineAnalysisRuns.audience, "patient"),
         eq(guidelineAnalysisRuns.status, "completed"),
         eq(guidelineAnalysisRuns.language, language),
+        ...(input.versions
+          ? [
+              eq(
+                guidelineAnalysisRuns.promptVersion,
+                input.versions.promptVersion,
+              ),
+              eq(
+                guidelineAnalysisRuns.schemaVersion,
+                input.versions.schemaVersion,
+              ),
+            ]
+          : []),
       );
   const records = await db
     .select()
@@ -183,6 +223,7 @@ export async function upsertSecondOpinion(
       | "loading_analysis"
       | "generating_opinion"
       | "completed";
+    versions?: AnalysisReportVersions;
   },
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
 ): Promise<SecondOpinionRow> {
@@ -194,6 +235,66 @@ export async function upsertSecondOpinion(
   const now = new Date();
   const language = normaliseSecondOpinionLanguage(input.language);
   const currentStage = input.currentStage ?? "completed";
+  const versions = input.versions ?? { promptVersion: 1, schemaVersion: 1 };
+  const reportManifest =
+    versions.schemaVersion === 2
+      ? await buildAnalysisReportManifestV2({
+          engine: "second_opinion",
+          audience: "patient",
+          language,
+          generatedAt: now,
+          inputSnapshotIdentity: input.contextHash,
+          assessmentStatus: payload.assessmentStatus,
+          bottomLine: payload.executiveSummary,
+          keyFindings: payload.keyTakeaways.map((statement, index) => ({
+            statement,
+            priority: index === 0 ? ("high" as const) : ("standard" as const),
+            certainty:
+              payload.assessmentStatus === "assessed"
+                ? ("moderate" as const)
+                : ("low" as const),
+            evidenceRefs: ["patient:1", "guideline:1"],
+          })),
+          dataGaps: payload.gapsIdentified.map((gap) => ({
+            title: gap.gap,
+            details: gap.impact,
+            priority: "high" as const,
+            evidenceRefs: ["patient:1", "guideline:1"],
+          })),
+          discussionItems: [
+            ...input.questions.map((question) => ({
+              question,
+              priority: "high" as const,
+              evidenceRefs: ["patient:1", "guideline:1"],
+            })),
+            ...payload.questionsForOncologist.map((question) => ({
+              question: question.question,
+              priority: "standard" as const,
+              evidenceRefs: ["patient:1", "guideline:1"],
+            })),
+          ],
+          limitations: [
+            "This discussion aid is not a diagnosis, prescription, dosing instruction, or substitute for clinician review.",
+            "Conclusions are limited to the governed patient snapshot and current authorized guideline analysis supplied at generation time.",
+          ],
+          sources: [
+            {
+              id: "patient:1",
+              type: "patient",
+              title: "Governed patient snapshot",
+              date: null,
+              freshness: "current",
+            },
+            {
+              id: "guideline:1",
+              type: "guideline",
+              title: "Current authorized guideline analysis",
+              date: null,
+              freshness: "current",
+            },
+          ],
+        })
+      : null;
   const record = {
     id: crypto.randomUUID(),
     analysisRunId: input.analysisRunId ?? null,
@@ -202,6 +303,19 @@ export async function upsertSecondOpinion(
     contextHash: input.contextHash,
     questionHash: input.questionHash,
     language,
+    ...versions,
+    generationKey:
+      versions.schemaVersion === 2
+        ? buildVersionedAnalysisKey({
+            engine: "second_opinion",
+            ...versions,
+            inputHash: input.contextHash,
+            language,
+            audience: "patient",
+            dependencyKey: `${input.analysisRunId ?? "guideline"}:${input.questionHash}`,
+          })
+        : null,
+    reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
     questions:
       input.questions.length > 0 ? JSON.stringify(input.questions) : null,
     report: JSON.stringify(payload),
@@ -227,6 +341,8 @@ export async function upsertSecondOpinion(
         secondOpinionReports.contextHash,
         secondOpinionReports.questionHash,
         secondOpinionReports.language,
+        secondOpinionReports.promptVersion,
+        secondOpinionReports.schemaVersion,
       ],
       set: {
         analysisRunId: record.analysisRunId,
@@ -240,6 +356,8 @@ export async function upsertSecondOpinion(
         generatedAt: record.generatedAt,
         updatedAt: record.updatedAt,
         language: record.language,
+        generationKey: record.generationKey,
+        reportManifest: record.reportManifest,
       },
     });
 
@@ -252,6 +370,7 @@ export async function upsertSecondOpinion(
     input.contextHash,
     input.questionHash,
     language,
+    versions,
   );
   if (!stored) {
     throw new Error("Failed to load second opinion after upsert");
@@ -273,7 +392,11 @@ export async function performSecondOpinion(
   guidelineId: string,
   guidelineContent: string | null,
   language?: string,
-  options?: { strictLanguage?: boolean; questions?: readonly string[] },
+  options?: {
+    strictLanguage?: boolean;
+    questions?: readonly string[];
+    promptVersion?: number;
+  },
 ): Promise<SecondOpinionPayload> {
   const languageInstruction =
     language && language !== "en"
@@ -285,7 +408,35 @@ export async function performSecondOpinion(
       ? `\n# LANGUAGE VALIDATION\nBefore finalizing the JSON, verify every human-facing string field is written in ${getLanguageName(language)}. Do not translate keys or enum values.\n`
       : "";
 
-  const prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
+  const useEnhancedPrompt = (options?.promptVersion ?? 1) >= 2;
+  const evidencePacket = useEnhancedPrompt
+    ? buildEvidencePacket({
+        engine: "second_opinion",
+        maxChars: 100_000,
+        sources: [
+          {
+            type: "patient",
+            safeTitle: "Governed patient snapshot",
+            content: `${patientSummary}\n\n${analysisJson}`,
+          },
+          {
+            type: "guideline",
+            safeTitle: "Current authorized guideline evidence",
+            content: guidelineContent ?? "No guideline excerpt supplied.",
+          },
+        ],
+      }).text
+    : null;
+  const enhancedPromptRules = useEnhancedPrompt
+    ? `${buildCommonAnalysisPromptRules({
+        engine: "second_opinion",
+        audience: "patient",
+        languageName: getLanguageName(language ?? "en"),
+        promptVersion: 2,
+        schemaVersion: 2,
+      })}\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
+    : "";
+  const prompt = `${enhancedPromptRules}${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are an AI evidence-synthesis assistant, not a clinician and not a substitute for the treating team. Do not claim professional credentials, a clinician-patient relationship, or clinical experience. Your task is to prepare a cautious discussion aid that:
 - Identifies potential diagnostic uncertainties or alternative diagnoses
 - Evaluates documented care only against the supplied record and supplied guideline excerpt
@@ -301,12 +452,12 @@ You are an AI evidence-synthesis assistant, not a clinician and not a substitute
 # PATIENT CONTEXT
 
 ## Patient Clinical Summary
-${patientSummary}
+${useEnhancedPrompt ? "Use patient:* evidence blocks only." : patientSummary}
 
 ${MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS}
 
 ## Current Diagnosis & Treatment Context (if provided)
-${analysisJson}
+${useEnhancedPrompt ? "Use patient:* evidence blocks only." : analysisJson}
 
 ## Condition Tag
 ${guidelineId}
@@ -328,7 +479,12 @@ record is insufficient to answer it. Do not silently omit a question.
 Use only this excerpt as an on-hand reference for care topics for this condition.
 Do NOT summarize the guideline; use it only to assess alignment, gaps, and evidence-based alternatives.
 If it is absent, incomplete, outdated, or unclear, do not fill gaps from memory. Set assessmentStatus to "insufficient_evidence" or "not_assessed", set diagnosticCertainty.assessment to "not_assessed", and explain what evidence is missing.
-${guidelineContent ?? "(No local NCCN excerpt found for this guidelineId.)"}
+${
+  useEnhancedPrompt
+    ? "Use guideline:* evidence blocks only."
+    : (guidelineContent ??
+      "(No local NCCN excerpt found for this guidelineId.)")
+}
 
 ---
 
@@ -640,12 +796,14 @@ export async function updateSecondOpinionStage(
       | "loading_analysis"
       | "generating_opinion"
       | "completed";
+    versions?: AnalysisReportVersions;
   },
 ): Promise<void> {
   const db = getWorkerDb(context.env);
   const now = new Date();
   const language = normaliseSecondOpinionLanguage(input.language);
   const languageCandidates = buildSecondOpinionLanguageCandidates(language);
+  const versions = input.versions;
 
   // Find existing second opinion report
   const existing = await db
@@ -658,6 +816,12 @@ export async function updateSecondOpinionStage(
         eq(secondOpinionReports.contextHash, input.contextHash),
         eq(secondOpinionReports.questionHash, input.questionHash),
         inArray(secondOpinionReports.language, languageCandidates),
+        ...(versions
+          ? [
+              eq(secondOpinionReports.promptVersion, versions.promptVersion),
+              eq(secondOpinionReports.schemaVersion, versions.schemaVersion),
+            ]
+          : []),
       ),
     )
     .limit(1);
@@ -683,6 +847,18 @@ export async function updateSecondOpinionStage(
       contextHash: input.contextHash,
       questionHash: input.questionHash,
       language,
+      ...(versions ?? { promptVersion: 1, schemaVersion: 1 }),
+      generationKey:
+        versions?.schemaVersion === 2
+          ? buildVersionedAnalysisKey({
+              engine: "second_opinion",
+              ...versions,
+              inputHash: input.contextHash,
+              language,
+              audience: "patient",
+              dependencyKey: input.questionHash,
+            })
+          : null,
       questions: null,
       // NOT NULL column — store JSON-encoded null so safeParseJson returns null
       report: JSON.stringify(null),

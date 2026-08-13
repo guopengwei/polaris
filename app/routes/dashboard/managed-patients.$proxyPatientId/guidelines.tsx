@@ -6,6 +6,7 @@ import { data, href, useLoaderData } from "react-router";
 import { CaregiverGuidelinesContent } from "~/components/guideline/CaregiverGuidelinesContent";
 import { PageHeader } from "~/components/layout/page-header";
 import { Card, CardContent } from "~/components/ui/card";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
@@ -53,6 +54,7 @@ type LoaderData = {
   jobs: GuidelineJobView[];
   guidelineSummaries: NccnGuidelineSummary[];
   proxyPatientId: string;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionData =
@@ -147,6 +149,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     await resolveEffectiveAiLanguageResolution({ request, user });
   const patientAiLanguage = caregiverLanguageResolution.language;
   const supportAiLanguage = caregiverLanguageResolution.language;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const {
     getNccnGuidelineReference,
@@ -199,6 +207,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     jobs,
     guidelineSummaries,
     proxyPatientId: proxyPatient.id,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "guideline",
+    ),
   });
 }
 
@@ -480,6 +492,7 @@ export default function ProxyCaregiverGuidelinesPage() {
     jobs,
     guidelineSummaries,
     proxyPatientId,
+    analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.guidelines;
@@ -510,6 +523,7 @@ export default function ProxyCaregiverGuidelinesPage() {
             jobs={jobs}
             canManage
             guidelineSummaries={guidelineSummaries}
+            analysisReportV2Enabled={analysisReportV2Enabled}
           />
         </CardContent>
       </Card>

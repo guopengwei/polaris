@@ -36,10 +36,11 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
-
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { completePersistedAnalysisReportUpgradeByJob } from "~/lib/services/analysis-report-upgrade.server";
 import {
   assertMolecularTumorBoardReleaseApproved,
   isMolecularTumorBoardReleaseNotApprovedError,
@@ -48,6 +49,7 @@ import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular
 import {
   DEFAULT_MAX_PROCESSING_SECONDS,
   DEFAULT_MAX_TOTAL_SECONDS,
+  ENHANCED_PROMPT_VERSION,
   GOOGLE_SEARCH_TOOL,
   LEGACY_PROMPT_VERSION,
   MAX_QUEUE_ATTEMPTS,
@@ -383,7 +385,7 @@ export default {
             },
           );
 
-          if (!claimed || !claimed.job.traceId) {
+          if (!claimed?.job.traceId) {
             metrics.record("llm_job.stale_write_skipped", {
               dims: {
                 worker: "molecular-tumor-board",
@@ -1066,9 +1068,15 @@ async function processTask(
       : PROMPT_VERSION;
   const maxAllowedPromptVersion = resolvePromptVersionForTask(context.env);
   const resolvedPromptVersion =
-    Math.min(requestedPromptVersion, maxAllowedPromptVersion) >= PROMPT_VERSION
-      ? PROMPT_VERSION
-      : LEGACY_PROMPT_VERSION;
+    requestedPromptVersion >= ENHANCED_PROMPT_VERSION &&
+    maxAllowedPromptVersion >= ENHANCED_PROMPT_VERSION
+      ? ENHANCED_PROMPT_VERSION
+      : requestedPromptVersion >= PROMPT_VERSION &&
+          maxAllowedPromptVersion >= PROMPT_VERSION
+        ? PROMPT_VERSION
+        : LEGACY_PROMPT_VERSION;
+  const schemaVersion =
+    resolvedPromptVersion >= ENHANCED_PROMPT_VERSION ? 2 : 1;
 
   // Normalize payload upfront so any retries have consistent agent/language.
   payload = {
@@ -1076,6 +1084,7 @@ async function processTask(
     agent: model,
     language: jobLanguage,
     promptVersion: resolvedPromptVersion,
+    schemaVersion,
   };
 
   // Backfill legacy tasks: older code paths didn't record attempts on ai_tasks.
@@ -1155,6 +1164,7 @@ async function processTask(
       agent: model,
       language: jobLanguage,
       promptVersion: payload.promptVersion,
+      schemaVersion: payload.schemaVersion,
       startedAt: now,
       completedAt: null,
       updatedAt: now,
@@ -1207,6 +1217,7 @@ async function processTask(
     );
     const extractionOutcome = runExtractionPass
       ? await runMolecularTumorBoardExtractionPass({
+          promptVersion: payload.promptVersion,
           language: jobLanguage,
           pathologyReport: pathology,
           genomicsReport: genomics,
@@ -1241,6 +1252,7 @@ async function processTask(
 
     const extractionPromptChars = runExtractionPass
       ? buildMolecularTumorBoardExtractionPrompt({
+          promptVersion: payload.promptVersion,
           language: jobLanguage,
           pathologyReport: pathology,
           genomicsReport: genomics,
@@ -1319,6 +1331,119 @@ async function processTask(
     }
 
     const completedAt = new Date();
+    const directReferences = Array.from(
+      new Set(reportMarkdown.match(/https:\/\/[^\s)\]]+/gu) ?? []),
+    )
+      .slice(0, 30)
+      .flatMap((url, index) => {
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol !== "https:") return [];
+          return [
+            {
+              id: `external:${index + 1}`,
+              type: "external" as const,
+              title: parsed.hostname,
+              date: null,
+              freshness: "unknown" as const,
+              url,
+            },
+          ];
+        } catch {
+          return [];
+        }
+      });
+    const provenanceFindings =
+      extractionOutcome.extraction?.factProvenance?.map((fact) => ({
+        statement: `${fact.fact} (${fact.sourceRef}, ${fact.locator})`,
+        priority: "high" as const,
+        certainty: "high" as const,
+        evidenceRefs: [fact.sourceRef],
+      })) ?? [];
+    const alterationFindings = extractionOutcome.extraction
+      ? [
+          ...extractionOutcome.extraction.alterations.snvIndel,
+          ...extractionOutcome.extraction.alterations.cnv,
+          ...extractionOutcome.extraction.alterations.fusionRearrangement,
+        ]
+          .slice(0, 20)
+          .map((alteration) => ({
+            statement: Object.values(alteration).filter(Boolean).join(" "),
+            priority: "high" as const,
+            certainty: "moderate" as const,
+            evidenceRefs: ["patient:genomics"],
+          }))
+          .filter((finding) => Boolean(finding.statement))
+      : [];
+    const reportManifest =
+      payload.schemaVersion === 2
+        ? await buildAnalysisReportManifestV2({
+            engine: "molecular_tumor_board",
+            audience: "patient",
+            language: jobLanguage,
+            generatedAt: completedAt,
+            inputSnapshotIdentity:
+              task.idempotencyKey ?? `${message.taskId}:${traceId}`,
+            assessmentStatus: extractionOutcome.extraction?.sourceGaps.length
+              ? "partial"
+              : "assessed",
+            bottomLine:
+              provenanceFindings[0]?.statement ??
+              alterationFindings[0]?.statement ??
+              "Molecular findings require clinician review in tumor context.",
+            keyFindings: [...provenanceFindings, ...alterationFindings].slice(
+              0,
+              30,
+            ),
+            dataGaps:
+              extractionOutcome.extraction?.sourceGaps.map((details) => ({
+                title: details,
+                details,
+                priority: "high" as const,
+                evidenceRefs: ["patient:pathology", "patient:genomics"],
+              })) ?? [],
+            discussionItems: [
+              ...(extractionOutcome.extraction?.conflicts?.map((conflict) => ({
+                question: `Resolve conflicting ${conflict.topic} values across source reports.`,
+                priority: "high" as const,
+                evidenceRefs: ["patient:pathology", "patient:genomics"],
+              })) ?? []),
+              {
+                question:
+                  "Which findings are clinically actionable in this tumor type and disease setting?",
+                priority: "high",
+                evidenceRefs: ["patient:pathology", "patient:genomics"],
+              },
+              {
+                question:
+                  "Which regulatory status, resistance mechanisms, and therapy limitations apply?",
+                priority: "high",
+                evidenceRefs: directReferences.map((source) => source.id),
+              },
+            ],
+            limitations: [
+              "This molecular tumor board draft is not a treatment directive or dosing recommendation.",
+              "OCR, assay scope, tumor context, and evolving external evidence can limit interpretation.",
+            ],
+            sources: [
+              {
+                id: "patient:pathology",
+                type: "patient",
+                title: "Pathology report OCR",
+                date: pathology.updatedAt ?? pathology.uploadedAt,
+                freshness: "current",
+              },
+              {
+                id: "patient:genomics",
+                type: "patient",
+                title: "Genomics report OCR",
+                date: genomics.updatedAt ?? genomics.uploadedAt,
+                freshness: "current",
+              },
+              ...directReferences,
+            ],
+          })
+        : null;
 
     const ownsCompletion = await db
       .update(aiTasks)
@@ -1382,6 +1507,8 @@ async function processTask(
       .set({
         status: "completed",
         reportMarkdown,
+        schemaVersion: payload.schemaVersion,
+        reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
         lastError: null,
         completedAt,
         updatedAt: completedAt,
@@ -1415,6 +1542,16 @@ async function processTask(
       return;
     }
 
+    await completePersistedAnalysisReportUpgradeByJob({
+      database: db,
+      engine: "molecular_tumor_board",
+      jobId: message.taskId,
+      generatedVersions: {
+        promptVersion: payload.promptVersion,
+        schemaVersion: payload.schemaVersion,
+      },
+      completedAt: completedAt.toISOString(),
+    });
     await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
 
     await enqueueReportPdfJob({

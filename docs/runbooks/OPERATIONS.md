@@ -128,6 +128,51 @@ pnpm i18n:scan
 ```
 If the scanner flags a string that should deliberately NOT be translated (e.g., an API key or brand name), use `// i18n-scan-ignore` on the same line in the source code.
 
+## Enhanced Analysis Report Rollout
+
+The five enhanced report engines are independently default-off. A flag is
+enabled only when its value is exactly `"true"`; values such as `1`, `yes`, or
+`TRUE` remain off. Activate in order so downstream jobs cannot ingest a legacy
+guideline report:
+
+1. `ANALYSIS_REPORT_V2_GUIDELINE`
+2. `ANALYSIS_REPORT_V2_SECOND_OPINION`
+3. `ANALYSIS_REPORT_V2_TRIAL_MATCHER`
+4. `ANALYSIS_REPORT_V2_DEEP_SEARCH`
+5. `ANALYSIS_REPORT_V2_MTB`
+
+Before each step, apply D1 migration `0038_analysis_report_v2.sql`, validate the
+environment manifest, and confirm the engine's existing release approval and
+PHI-processing gates separately. For molecular tumor board, prompt V6/schema 2
+still requires the existing molecular-tumor-board prompt/release approval; the
+new flag does not bypass it.
+
+Smoke-test one authorized patient and one managed/support context at 375, 768,
+1024, and 1440 pixels. Verify simple/clinical and section deep links, keyboard
+source navigation, light/dark contrast, copy/print/PDF/email parity, the exact
+`UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.` warning, and these states:
+current, outdated, unsupported, newer data, insufficient evidence, no matches,
+retryable failure, and payment failure.
+
+Legacy reports must return `report_upgrade_required` from copy/export/email/PDF
+boundaries while their engine flag is enabled. An upgrade must create one
+`analysis_report_upgrade_grants` row and a `job_payment_records` row with
+`payment_status = 'free_upgrade'` and `credits_charged = 0`. Repeated requests
+reuse the active job. The grant is consumed only after a current-version report
+is persisted; a failed worker retry remains free. Ordinary reruns after the
+grant is consumed use normal billing.
+
+Monitor only PHI-safe counters and timings, segmented by engine and version:
+schema rejection, unknown citation, quality retry, generation failure,
+latency/token change, legacy upgrade state, viewer failure, and export failure.
+Never log prompts, evidence packets, report bodies, patient names, queries, raw
+source identifiers, or source excerpts.
+
+Rollback by setting the affected engine flag to `"false"`; do not delete V2
+artifacts or grants. Rollback does not disable any independent clinical or
+release safeguard. Local tests and deployed health checks establish software
+behavior only and are not clinical validation or public-release approval.
+
 ## 4. Performance Load Testing
 
 Before major infrastructure changes, run a load test against the API to ensure no performance regressions.

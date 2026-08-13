@@ -34,6 +34,30 @@ export type TrialMatch = {
   matchLevel?: string | null;
   isRecruiting: boolean;
   originHint?: string | null;
+  criteriaAssessments: TrialCriterionAssessment[];
+  scoreBreakdown: TrialScoreFactor[];
+  registryUpdatedAt: string | null;
+  promptVersion: number;
+  schemaVersion: number;
+};
+
+export type TrialCriterionAssessment = {
+  criterion: string;
+  result: "met" | "not_met" | "unclear";
+  patientEvidenceRefs: string[];
+  missingInformation: string[];
+};
+
+export type TrialScoreFactor = {
+  factor: string;
+  score: number;
+  evidenceRefs: string[];
+};
+
+export type TrialMatchScope = {
+  contextHash: string;
+  promptVersion: number;
+  schemaVersion: number;
 };
 
 export type TrialEligibilityStats = {
@@ -52,16 +76,25 @@ const DEEP_RESEARCH_DECISION = "Needs review";
 
 export async function getPatientTrialMatches(
   patientId: string,
+  scope?: TrialMatchScope,
 ): Promise<TrialMatch[]> {
+  const recommendationsPromise = db.query.clinicalTrialMatches.findMany({
+    where: scope
+      ? and(
+          eq(clinicalTrialMatches.patientId, patientId),
+          eq(clinicalTrialMatches.contextHash, scope.contextHash),
+          eq(clinicalTrialMatches.promptVersion, scope.promptVersion),
+          eq(clinicalTrialMatches.schemaVersion, scope.schemaVersion),
+        )
+      : eq(clinicalTrialMatches.patientId, patientId),
+    orderBy: (trial, { desc: orderDesc }) => [
+      orderDesc(trial.rankingScore),
+      orderDesc(trial.matchedAt),
+    ],
+  });
   const [recommendations, research] = await Promise.all([
-    db.query.clinicalTrialMatches.findMany({
-      where: eq(clinicalTrialMatches.patientId, patientId),
-      orderBy: (trial, { desc: orderDesc }) => [
-        orderDesc(trial.rankingScore),
-        orderDesc(trial.matchedAt),
-      ],
-    }),
-    fetchDeepResearchTrials(patientId),
+    recommendationsPromise,
+    scope ? Promise.resolve([]) : fetchDeepResearchTrials(patientId),
   ]);
 
   const normalizedRecommendations = recommendations.map((trial) =>
@@ -81,11 +114,19 @@ export async function getPatientTrialMatches(
 export async function getPatientTrialMatchById(
   patientId: string,
   trialId: string,
+  scope?: TrialMatchScope,
 ): Promise<TrialMatch | null> {
   const match = await db.query.clinicalTrialMatches.findFirst({
     where: and(
       eq(clinicalTrialMatches.id, trialId),
       eq(clinicalTrialMatches.patientId, patientId),
+      ...(scope
+        ? [
+            eq(clinicalTrialMatches.contextHash, scope.contextHash),
+            eq(clinicalTrialMatches.promptVersion, scope.promptVersion),
+            eq(clinicalTrialMatches.schemaVersion, scope.schemaVersion),
+          ]
+        : []),
     ),
   });
 
@@ -95,6 +136,7 @@ export async function getPatientTrialMatchById(
 export async function getPatientTrialDetail(
   patientId: string,
   nctId: string,
+  scope?: TrialMatchScope,
 ): Promise<TrialMatch | null> {
   const normalizedNctId = nctId.trim().toUpperCase();
 
@@ -102,6 +144,13 @@ export async function getPatientTrialDetail(
     where: and(
       eq(clinicalTrialMatches.patientId, patientId),
       sql`upper(${clinicalTrialMatches.nctId}) = ${normalizedNctId}`,
+      ...(scope
+        ? [
+            eq(clinicalTrialMatches.contextHash, scope.contextHash),
+            eq(clinicalTrialMatches.promptVersion, scope.promptVersion),
+            eq(clinicalTrialMatches.schemaVersion, scope.schemaVersion),
+          ]
+        : []),
     ),
     orderBy: (table, { desc: orderDesc }) => [
       orderDesc(table.rankingScore),
@@ -111,6 +160,7 @@ export async function getPatientTrialDetail(
   if (match) {
     return normalizeMatch(match);
   }
+  if (scope) return null;
 
   const deepResearchTrial = await db
     .select({
@@ -330,6 +380,11 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     source: "match",
     isRecruiting: isRecruitingStatus(trial.trialStatus),
     originHint,
+    criteriaAssessments: parseCriteriaAssessments(trial.criteriaAssessments),
+    scoreBreakdown: parseScoreBreakdown(trial.scoreBreakdown),
+    registryUpdatedAt: toIsoString(trial.registryUpdatedAt),
+    promptVersion: trial.promptVersion,
+    schemaVersion: trial.schemaVersion,
   };
 }
 
@@ -366,7 +421,80 @@ function normalizeResearchTrial(
     matchLevel: trial.matchLevel ?? null,
     isRecruiting: isRecruitingStatus(trial.status),
     originHint: originHint ?? "Deep research request",
+    criteriaAssessments: [],
+    scoreBreakdown: [],
+    registryUpdatedAt: null,
+    promptVersion: 1,
+    schemaVersion: 1,
   };
+}
+
+function parseCriteriaAssessments(value: string | null) {
+  const parsed = parseJsonRecords(value);
+  return parsed.flatMap((record): TrialCriterionAssessment[] => {
+    const criterion = stringValue(record.criterion);
+    const result = record.result;
+    if (
+      !criterion ||
+      (result !== "met" && result !== "not_met" && result !== "unclear")
+    ) {
+      return [];
+    }
+    return [
+      {
+        criterion,
+        result,
+        patientEvidenceRefs: stringArray(record.patient_evidence_refs),
+        missingInformation: stringArray(record.missing_information),
+      },
+    ];
+  });
+}
+
+function parseScoreBreakdown(value: string | null) {
+  const parsed = parseJsonRecords(value);
+  return parsed.flatMap((record): TrialScoreFactor[] => {
+    const factor = stringValue(record.factor);
+    const score = record.score;
+    if (!factor || typeof score !== "number" || !Number.isFinite(score)) {
+      return [];
+    }
+    return [
+      {
+        factor,
+        score,
+        evidenceRefs: stringArray(record.evidence_refs),
+      },
+    ];
+  });
+}
+
+function parseJsonRecords(value: string | null): Record<string, unknown>[] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (entry): entry is Record<string, unknown> =>
+            entry !== null && typeof entry === "object",
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function stringValue(value: unknown) {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function stringArray(value: unknown) {
+  return Array.isArray(value)
+    ? value.flatMap((entry) => {
+        const normalized = stringValue(entry);
+        return normalized ? [normalized] : [];
+      })
+    : [];
 }
 
 function resolveNeedsAssessment(input: {

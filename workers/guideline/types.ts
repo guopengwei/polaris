@@ -141,4 +141,21 @@ export type GuidelineAnalysisPayload = {
     | "not_assessed";
   complianceScore: number | null;
   executiveSummary: string;
+  evidenceAssessment?: GuidelineEvidenceAssessment;
+};
+
+export type GuidelineEvidenceAssessment = {
+  findings: Array<{
+    statement: string;
+    priority: "urgent" | "high" | "standard";
+    certainty: "high" | "moderate" | "low" | "unknown";
+    evidenceRefs: string[];
+    guidelineSections: string[];
+    scoreRationale: string;
+  }>;
+  scoreRationale: {
+    explanation: string;
+    evidenceRefs: string[];
+    guidelineSections: string[];
+  };
 };

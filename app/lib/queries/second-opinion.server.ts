@@ -1,6 +1,10 @@
 import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  type AnalysisReportCompatibility,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import { db } from "~/lib/database/db.server";
 import {
   guidelineJobs,
@@ -23,6 +27,11 @@ export type SecondOpinionReportView = {
   status: "pending" | "completed" | "failed";
   currentStage: string | null;
   generatedAt: string | null;
+  promptVersion?: number;
+  schemaVersion?: number;
+  compatibility?: AnalysisReportCompatibility;
+  upgradeEligible?: boolean;
+  reportManifest?: Record<string, unknown> | null;
 };
 
 export type SecondOpinionJobView = {
@@ -108,6 +117,10 @@ export async function fetchSecondOpinionReports(
       questions: safeParseJson<string[]>(row.questions) ?? [],
       status,
       currentStage: row.currentStage,
+      ...resolveAnalysisReportCompatibility("second_opinion", row),
+      reportManifest: safeParseJson<Record<string, unknown>>(
+        row.reportManifest,
+      ),
       generatedAt: toIsoString(row.generatedAt),
     };
   });

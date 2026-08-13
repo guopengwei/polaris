@@ -8,6 +8,7 @@ import {
 } from "@workers/shared/llm-jobs/flags";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { resolveAnalysisReportCompatibility } from "~/lib/analysis-report/versioning";
 import { db } from "~/lib/database/db.server";
 import {
   guidelineJobs,
@@ -69,6 +70,8 @@ type CanonicalJobRow = {
   completedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  promptVersion: number;
+  schemaVersion: number;
 };
 
 export type LlmJobPollingFlags = {
@@ -541,6 +544,8 @@ async function selectCanonicalJobs(input: {
       completedAt: llmJobs.completedAt,
       createdAt: llmJobs.createdAt,
       updatedAt: llmJobs.updatedAt,
+      promptVersion: llmJobs.promptVersion,
+      schemaVersion: llmJobs.schemaVersion,
     })
     .from(llmJobs)
     .where(whereClause)
@@ -562,6 +567,8 @@ async function loadTrialSummaryById(
     where: and(
       eq(trialSearchPdfs.patientId, job.patientId),
       eq(trialSearchPdfs.contextHash, job.contextHash),
+      eq(trialSearchPdfs.promptVersion, job.promptVersion),
+      eq(trialSearchPdfs.schemaVersion, job.schemaVersion),
     ),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
@@ -582,6 +589,7 @@ async function loadTrialSummaryById(
     completedAt: toIsoString(job.completedAt),
     updatedAt: toIsoString(job.updatedAt),
     createdAt: toIsoString(job.createdAt),
+    ...resolveAnalysisReportCompatibility("trial_matcher", job),
   };
 }
 
@@ -731,6 +739,7 @@ function buildCanonicalOnlyTrialSummary(
     completedAt: toIsoString(canonical.completedAt),
     updatedAt: toIsoString(canonical.updatedAt),
     createdAt: toIsoString(canonical.createdAt),
+    ...resolveAnalysisReportCompatibility("trial_matcher", canonical),
   };
 }
 

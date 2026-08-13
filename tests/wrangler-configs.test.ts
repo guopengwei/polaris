@@ -109,4 +109,27 @@ describe("Wrangler config invariants", () => {
       documentConfig.env?.development?.vars?.PHI_AI_PROCESSING_APPROVED,
     ).toBe("true");
   });
+
+  it("keeps analysis report v2 engines default-off with exact string flags", () => {
+    const appConfig = readWranglerConfig("wrangler.jsonc");
+    const workers = [
+      ["ANALYSIS_REPORT_V2_GUIDELINE", "wrangler.guideline.jsonc"],
+      ["ANALYSIS_REPORT_V2_SECOND_OPINION", "wrangler.second-opinion.jsonc"],
+      ["ANALYSIS_REPORT_V2_TRIAL_MATCHER", "wrangler.trials.jsonc"],
+      ["ANALYSIS_REPORT_V2_DEEP_SEARCH", "wrangler.deep-search.jsonc"],
+      ["ANALYSIS_REPORT_V2_MTB", "wrangler.molecular-tumor-board.jsonc"],
+    ] as const;
+
+    for (const [flag, path] of workers) {
+      const worker = readWranglerConfig(path);
+      expect(appConfig.vars?.[flag], flag).toBe("false");
+      expect(worker.vars?.[flag], path).toBe("false");
+      expect(worker.env?.staging?.vars?.[flag], `${path}:staging`).toBe(
+        "false",
+      );
+      expect(worker.env?.development?.vars?.[flag], `${path}:development`).toBe(
+        "false",
+      );
+    }
+  });
 });

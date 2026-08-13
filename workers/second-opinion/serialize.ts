@@ -4,6 +4,7 @@ import {
   normaliseEnumInput,
 } from "@workers/shared/normalise";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
+import { resolveAnalysisReportCompatibility } from "~/lib/analysis-report/versioning";
 import type { secondOpinionReports } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { safeParseJson } from "~/lib/json";
@@ -41,6 +42,8 @@ export function serializeSecondOpinion(row: SecondOpinionRow) {
     metadata: safeParseJson<Record<string, unknown>>(row.metadata),
     generatedAt: toIsoString(row.generatedAt),
     updatedAt: toIsoString(row.updatedAt),
+    ...resolveAnalysisReportCompatibility("second_opinion", row),
+    reportManifest: safeParseJson<Record<string, unknown>>(row.reportManifest),
   };
 }
 

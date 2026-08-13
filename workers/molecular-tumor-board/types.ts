@@ -42,6 +42,16 @@ export type MolecularTumorBoardStructuredExtraction = {
   };
   notReportedOrNotFound: string[];
   sourceGaps: string[];
+  factProvenance?: Array<{
+    fact: string;
+    sourceRef: "patient:pathology" | "patient:genomics";
+    locator: string;
+  }>;
+  conflicts?: Array<{
+    topic: string;
+    pathologyValue: string | null;
+    genomicsValue: string | null;
+  }>;
 };
 
 export type MolecularTumorBoardExtractionOutcome = {
@@ -58,6 +68,7 @@ export type MolecularTumorBoardWorkerEnv = Env & {
   MTB_MAX_TOTAL_SECONDS?: string;
   MTB_PROMPT_V5?: string;
   MTB_TWO_PASS_EXTRACTION?: string;
+  ANALYSIS_REPORT_V2_MTB?: string;
   LLM_JOB_RUNTIME_V2_MTB?: string;
 };
 
@@ -65,6 +76,7 @@ export type MolecularTumorBoardPayload = {
   interactionId?: string;
   agent: string;
   promptVersion: number;
+  schemaVersion: number;
   language: LanguageCode;
   sourceDocuments: {
     pathologyDocumentId: string;

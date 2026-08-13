@@ -1,6 +1,7 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { data, href } from "react-router";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -45,6 +46,7 @@ type LoaderData = {
     { documentCount: number; dataHash: string | null }
   >;
   proxyPatientId: string;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionData =
@@ -121,6 +123,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     user,
   });
   const aiLanguage = languageResolution.language;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const [
     reports,
@@ -236,6 +244,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     latestSnapshotDataHash,
     snapshotMetaByHash,
     proxyPatientId,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "second_opinion",
+    ),
   });
 }
 

@@ -9,11 +9,13 @@ import { DeepSearchProgressCard } from "~/components/patient/deep-search/Progres
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -37,6 +39,7 @@ type LoaderData = {
   patientId: string;
   reports: DeepSearchReportSummary[];
   canManage: boolean;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionResult = {
@@ -64,6 +67,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     feature: "deep-search",
     requireManage: false,
   });
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const [reports] = await Promise.all([
     listDeepSearchReports(patientId),
@@ -78,6 +87,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     patientId,
     reports,
     canManage: context.canManage,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "deep_search",
+    ),
   });
 }
 
@@ -163,7 +176,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientDeepSearchRoute() {
-  const { patientId, reports, canManage } = useLoaderData<typeof loader>();
+  const { patientId, reports, canManage, analysisReportV2Enabled } =
+    useLoaderData<typeof loader>();
   const fetcher = useFetcher<ActionResult>();
   const revalidator = useRevalidator();
   const { language } = useI18n();
@@ -297,9 +311,38 @@ export default function SupportPatientDeepSearchRoute() {
               )}
 
               {!showNewSearch && selectedReport && (
-                <DeepSearchReportViewComponent
-                  report={selectedReport}
-                  patientId={patientId}
+                <VersionedAnalysisReportWorkspace
+                  enabled={analysisReportV2Enabled}
+                  artifact={{
+                    id: selectedReport.id,
+                    engine: "deep_search",
+                    promptVersion: selectedReport.promptVersion,
+                    schemaVersion: selectedReport.schemaVersion,
+                    reportManifest: selectedReport.reportManifest,
+                  }}
+                  legacyViewer={
+                    <DeepSearchReportViewComponent
+                      report={selectedReport}
+                      patientId={patientId}
+                    />
+                  }
+                  title={t.cardTitle}
+                  contextLabel={selectedReport.userQuery}
+                  generationStatus={selectedReport.status}
+                  defaultView="clinical"
+                  productSections={[
+                    {
+                      id: "research-report",
+                      title: t.cardTitle,
+                      content: (
+                        <DeepSearchReportViewComponent
+                          report={selectedReport}
+                          patientId={patientId}
+                        />
+                      ),
+                      clinicalOnly: true,
+                    },
+                  ]}
                 />
               )}
 

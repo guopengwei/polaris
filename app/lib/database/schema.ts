@@ -1246,6 +1246,8 @@ export const llmJobs = sqliteTable(
     traceId: text("trace_id"),
     idempotencyKey: text("idempotency_key"),
     payload: text("payload"),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
     resultRef: text("result_ref"),
     pdfKey: text("pdf_key"),
     lastError: text("last_error"),
@@ -1333,6 +1335,9 @@ export const deepSearchReports = sqliteTable(
       { onDelete: "set null" },
     ),
     userQuery: text("user_query").notNull(),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    generationKey: text("generation_key"),
     status: text("status", {
       enum: ["queued", "processing", "completed", "failed"],
     })
@@ -1342,6 +1347,7 @@ export const deepSearchReports = sqliteTable(
     currentRound: integer("current_round").notNull().default(0),
     biomarkerContext: text("biomarker_context"),
     fullReport: text("full_report"),
+    reportManifest: text("report_manifest"),
     pdfKey: text("pdf_key"),
     citationCount: integer("citation_count").notNull().default(0),
     model: text("model").notNull().default("gemini-3.6-flash"),
@@ -1354,6 +1360,9 @@ export const deepSearchReports = sqliteTable(
   (table) => [
     index("deep_search_reports_patient_idx").on(table.patientId),
     index("deep_search_reports_status_idx").on(table.status),
+    uniqueIndex("deep_search_reports_generation_key_unique")
+      .on(table.generationKey)
+      .where(sql`${table.generationKey} IS NOT NULL`),
   ],
 );
 
@@ -1630,6 +1639,11 @@ export const clinicalTrialMatches = sqliteTable(
     rationale: text("rationale"),
     matchedCriteria: text("matched_criteria"),
     missingInformation: text("missing_information"),
+    criteriaAssessments: text("criteria_assessments"),
+    scoreBreakdown: text("score_breakdown"),
+    registryUpdatedAt: integer("registry_updated_at", { mode: "timestamp" }),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
     contextHash: text("context_hash"),
     matchedAt: integer("matched_at", { mode: "timestamp" }).notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
@@ -1638,10 +1652,21 @@ export const clinicalTrialMatches = sqliteTable(
     index("clinical_trial_matches_patient_idx").on(table.patientId),
     index("clinical_trial_matches_decision_idx").on(table.decision),
     index("clinical_trial_matches_ranking_idx").on(table.rankingScore),
-    uniqueIndex("clinical_trial_matches_patient_nct_unique").on(
+    uniqueIndex("clinical_trial_matches_patient_nct_context_version_unique").on(
       table.patientId,
       table.nctId,
+      table.contextHash,
+      table.promptVersion,
+      table.schemaVersion,
     ),
+    uniqueIndex("clinical_trial_matches_legacy_patient_nct_version_unique")
+      .on(
+        table.patientId,
+        table.nctId,
+        table.promptVersion,
+        table.schemaVersion,
+      )
+      .where(sql`${table.contextHash} IS NULL`),
   ],
 );
 
@@ -1660,6 +1685,11 @@ export const trialMatchingJobs = sqliteTable(
       { onDelete: "set null" },
     ),
     contextHash: text("context_hash").notNull(),
+    language: text("language").notNull().default("en"),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    generationKey: text("generation_key"),
+    reportManifest: text("report_manifest"),
     assessmentLimit: integer("assessment_limit").notNull().default(100),
     matchCount: integer("match_count").notNull().default(0),
     status: text("status", {
@@ -1678,9 +1708,12 @@ export const trialMatchingJobs = sqliteTable(
   (table) => [
     index("trial_matching_jobs_patient_idx").on(table.patientId),
     index("trial_matching_jobs_status_idx").on(table.status),
-    uniqueIndex("trial_matching_jobs_active_patient_unique")
-      .on(table.patientId)
+    uniqueIndex("trial_matching_jobs_active_patient_version_unique")
+      .on(table.patientId, table.promptVersion, table.schemaVersion)
       .where(sql`${table.status} in ('pending', 'queued', 'processing')`),
+    uniqueIndex("trial_matching_jobs_generation_key_unique")
+      .on(table.generationKey)
+      .where(sql`${table.generationKey} IS NOT NULL`),
   ],
 );
 
@@ -1692,6 +1725,8 @@ export const trialSearchPdfs = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     contextHash: text("context_hash").notNull(),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
     pdfKey: text("pdf_key").notNull(),
     matchCount: integer("match_count").notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
@@ -1701,6 +1736,8 @@ export const trialSearchPdfs = sqliteTable(
     uniqueIndex("trial_search_pdfs_patient_context_unique").on(
       table.patientId,
       table.contextHash,
+      table.promptVersion,
+      table.schemaVersion,
     ),
   ],
 );
@@ -1721,6 +1758,10 @@ export const guidelineAnalysisRuns = sqliteTable(
       .references(() => patientContextSnapshots.id, { onDelete: "cascade" }),
     contextHash: text("context_hash").notNull(),
     language: text("language").notNull().default("en"),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    generationKey: text("generation_key"),
+    reportManifest: text("report_manifest"),
     summary: text("summary"),
     sections: text("sections"),
     analysis: text("analysis").notNull(),
@@ -1752,10 +1793,15 @@ export const guidelineAnalysisRuns = sqliteTable(
       table.contextHash,
       table.language,
       table.audience,
+      table.promptVersion,
+      table.schemaVersion,
     ),
     index("guideline_analysis_patient_idx").on(table.patientId),
     index("guideline_analysis_guideline_idx").on(table.guidelineId),
     index("guideline_analysis_audience_idx").on(table.audience),
+    uniqueIndex("guideline_analysis_generation_key_unique")
+      .on(table.generationKey)
+      .where(sql`${table.generationKey} IS NOT NULL`),
   ],
 );
 
@@ -1774,6 +1820,10 @@ export const secondOpinionReports = sqliteTable(
     contextHash: text("context_hash").notNull(),
     questionHash: text("question_hash").notNull().default("default"),
     language: text("language").notNull().default("en"),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    generationKey: text("generation_key"),
+    reportManifest: text("report_manifest"),
     questions: text("questions"),
     report: text("report").notNull(),
     pdfKey: text("pdf_key"),
@@ -1804,8 +1854,13 @@ export const secondOpinionReports = sqliteTable(
       table.contextHash,
       table.questionHash,
       table.language,
+      table.promptVersion,
+      table.schemaVersion,
     ),
     index("second_opinion_patient_idx").on(table.patientId),
+    uniqueIndex("second_opinion_generation_key_unique")
+      .on(table.generationKey)
+      .where(sql`${table.generationKey} IS NOT NULL`),
   ],
 );
 
@@ -1841,6 +1896,9 @@ export const guidelineJobs = sqliteTable(
     contextHash: text("context_hash"),
     questionHash: text("question_hash"),
     language: text("language").notNull().default("en"),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    generationKey: text("generation_key"),
     status: text("status", {
       enum: ["queued", "processing", "completed", "failed"],
     })
@@ -1865,6 +1923,9 @@ export const guidelineJobs = sqliteTable(
     index("guideline_jobs_status_idx").on(table.status),
     index("guideline_jobs_guideline_idx").on(table.guidelineId),
     index("guideline_jobs_audience_idx").on(table.audience),
+    uniqueIndex("guideline_jobs_generation_key_unique")
+      .on(table.generationKey)
+      .where(sql`${table.generationKey} IS NOT NULL`),
   ],
 );
 
@@ -2704,6 +2765,7 @@ export const stripeCheckoutSessions = sqliteTable(
 export const JOB_PAYMENT_STATUS = [
   "free_admin", // Admin user, no charge
   "free_trial", // Used free trial credit
+  "free_upgrade", // Versioned one-time upgrade, no charge
   "reserved", // Credit reserved, job in progress
   "charged", // Credit deducted, job completed
   "refunded", // Job failed, credit returned
@@ -2738,6 +2800,58 @@ export const jobPaymentRecords = sqliteTable(
       table.serviceType,
       table.jobId,
     ),
+  ],
+);
+
+export const ANALYSIS_REPORT_UPGRADE_STATUS = ["active", "consumed"] as const;
+
+export const analysisReportUpgradeGrants = sqliteTable(
+  "analysis_report_upgrade_grants",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    engine: text("engine", {
+      enum: [
+        "guideline",
+        "second_opinion",
+        "trial_matcher",
+        "deep_search",
+        "molecular_tumor_board",
+      ],
+    }).notNull(),
+    legacyArtifactId: text("legacy_artifact_id").notNull(),
+    targetPromptVersion: integer("target_prompt_version").notNull(),
+    targetSchemaVersion: integer("target_schema_version").notNull(),
+    status: text("status", { enum: ANALYSIS_REPORT_UPGRADE_STATUS })
+      .notNull()
+      .default("active"),
+    jobId: text("job_id"),
+    paymentRecordId: text("payment_record_id").references(
+      () => jobPaymentRecords.id,
+      { onDelete: "set null" },
+    ),
+    lastError: text("last_error"),
+    consumedAt: integer("consumed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("analysis_report_upgrade_grants_version_unique").on(
+      table.engine,
+      table.legacyArtifactId,
+      table.targetPromptVersion,
+      table.targetSchemaVersion,
+    ),
+    index("analysis_report_upgrade_grants_patient_status_idx").on(
+      table.patientId,
+      table.status,
+    ),
+    index("analysis_report_upgrade_grants_job_idx").on(table.jobId),
   ],
 );
 
@@ -2879,7 +2993,10 @@ export const molecularTumorBoardReports = sqliteTable(
     agent: text("agent").notNull(),
     language: text("language").notNull().default("en"),
     promptVersion: integer("prompt_version").notNull().default(1),
+    schemaVersion: integer("schema_version").notNull().default(1),
+    generationKey: text("generation_key"),
     reportMarkdown: text("report_markdown"),
+    reportManifest: text("report_manifest"),
     pdfKey: text("pdf_key"),
     lastError: text("last_error"),
     metadata: text("metadata"),
@@ -2892,6 +3009,9 @@ export const molecularTumorBoardReports = sqliteTable(
     index("molecular_tumor_board_reports_patient_idx").on(table.patientId),
     index("molecular_tumor_board_reports_status_idx").on(table.status),
     index("molecular_tumor_board_reports_hash_idx").on(table.inputHash),
+    uniqueIndex("molecular_tumor_board_reports_generation_key_unique")
+      .on(table.generationKey)
+      .where(sql`${table.generationKey} IS NOT NULL`),
   ],
 );
 

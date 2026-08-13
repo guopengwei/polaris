@@ -6,11 +6,17 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
+import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import {
   guidelineAnalysisRuns,
   guidelineJobs,
   integrationDeadLetters,
 } from "~/lib/database/schema";
+import {
+  completePersistedAnalysisReportUpgradeByJob,
+  releaseFailedAnalysisReportUpgradeJob,
+} from "~/lib/services/analysis-report-upgrade.server";
 import { computeGuidelineRetryPlan } from "./retry";
 import {
   type GuidelineAnalysisAudience,
@@ -30,6 +36,7 @@ export async function ensureGuidelineAnalysisRunSeed(
     audience: GuidelineAnalysisAudience;
     snapshot: SnapshotRecord;
     language: string;
+    versions: AnalysisReportVersions;
   },
 ): Promise<void> {
   const db = getWorkerDb(context.env);
@@ -44,6 +51,15 @@ export async function ensureGuidelineAnalysisRunSeed(
       snapshotId: input.snapshot.id,
       contextHash: input.snapshot.inputHash,
       language: normalizeQueueLanguage(input.language),
+      ...input.versions,
+      generationKey: buildVersionedAnalysisKey({
+        engine: "guideline",
+        ...input.versions,
+        inputHash: input.snapshot.inputHash,
+        language: normalizeQueueLanguage(input.language),
+        audience: input.audience,
+        dependencyKey: input.guidelineId,
+      }),
       summary: null,
       sections: null,
       analysis: "{}",
@@ -68,6 +84,7 @@ export async function updateGuidelineAnalysisStage(
     contextHash: string;
     language: string;
     stage: "loading_context" | "analyzing_compliance";
+    versions: AnalysisReportVersions;
   },
 ): Promise<void> {
   const db = getWorkerDb(context.env);
@@ -81,6 +98,8 @@ export async function updateGuidelineAnalysisStage(
         eq(guidelineAnalysisRuns.audience, input.audience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.language),
+        eq(guidelineAnalysisRuns.promptVersion, input.versions.promptVersion),
+        eq(guidelineAnalysisRuns.schemaVersion, input.versions.schemaVersion),
       ),
     );
 }
@@ -93,6 +112,7 @@ export async function resetFailedGuidelineAnalysisRun(
     audience: GuidelineAnalysisAudience;
     contextHash: string;
     language: string;
+    versions: AnalysisReportVersions;
   },
 ): Promise<void> {
   const db = getWorkerDb(context.env);
@@ -111,6 +131,8 @@ export async function resetFailedGuidelineAnalysisRun(
         eq(guidelineAnalysisRuns.audience, input.audience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.language),
+        eq(guidelineAnalysisRuns.promptVersion, input.versions.promptVersion),
+        eq(guidelineAnalysisRuns.schemaVersion, input.versions.schemaVersion),
         eq(guidelineAnalysisRuns.status, "failed"),
       ),
     );
@@ -125,6 +147,7 @@ export async function markGuidelineAnalysisRunFailure(
     contextHash: string;
     language: string;
     previous: GuidelineAnalysisRow | null;
+    versions: AnalysisReportVersions;
   },
 ): Promise<void> {
   const db = getWorkerDb(context.env);
@@ -142,6 +165,8 @@ export async function markGuidelineAnalysisRunFailure(
           eq(guidelineAnalysisRuns.audience, input.audience),
           eq(guidelineAnalysisRuns.contextHash, input.contextHash),
           eq(guidelineAnalysisRuns.language, input.language),
+          eq(guidelineAnalysisRuns.promptVersion, input.versions.promptVersion),
+          eq(guidelineAnalysisRuns.schemaVersion, input.versions.schemaVersion),
         ),
       );
     return;
@@ -157,6 +182,8 @@ export async function markGuidelineAnalysisRunFailure(
         eq(guidelineAnalysisRuns.audience, input.audience),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, input.language),
+        eq(guidelineAnalysisRuns.promptVersion, input.versions.promptVersion),
+        eq(guidelineAnalysisRuns.schemaVersion, input.versions.schemaVersion),
       ),
     );
 }
@@ -246,6 +273,18 @@ export async function markGuidelineJobCompleted(
     jobType === "recommendation"
       ? "guideline_recommendation"
       : "guideline_analysis";
+  if (jobType === "analysis") {
+    await completePersistedAnalysisReportUpgradeByJob({
+      database: db,
+      engine: "guideline",
+      jobId: job.id,
+      generatedVersions: {
+        promptVersion: job.promptVersion ?? 1,
+        schemaVersion: job.schemaVersion ?? 1,
+      },
+      completedAt: now.toISOString(),
+    });
+  }
   await finalizeJobPayment(db, job.id, serviceType, true);
 
   return {
@@ -290,6 +329,14 @@ export async function markGuidelineJobFailure(
         ? "guideline_recommendation"
         : "guideline_analysis";
     await finalizeJobPayment(db, job.id, serviceType, false);
+    if (jobType !== "recommendation") {
+      await releaseFailedAnalysisReportUpgradeJob({
+        database: db,
+        engine: "guideline",
+        jobId: job.id,
+        error: error.message,
+      });
+    }
   }
 }
 

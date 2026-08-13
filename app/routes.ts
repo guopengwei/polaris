@@ -342,6 +342,7 @@ const apiRoutes = prefix("api", [
     "reports/:reportType/:reportId/email",
     "routes/api/reports.$reportType.$reportId.email.ts",
   ),
+  route("analysis-reports/upgrade", "routes/api/analysis-reports.upgrade.ts"),
   route(
     "support/translate-ai-report",
     "routes/api/support.translate-ai-report.ts",

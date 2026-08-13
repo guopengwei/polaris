@@ -3,11 +3,16 @@ import type {
   GuidelineAnalysisPayload,
 } from "@workers/guideline/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  type AnalysisReportCompatibility,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { safeParseJson } from "~/lib/json";
 
 // Legacy format (for backward compatibility)
 export type GuidelineSections = {
@@ -32,6 +37,11 @@ export type GuidelineAnalysisView = {
   status: string;
   currentStage: string | null;
   generatedAt: string | null;
+  promptVersion?: number;
+  schemaVersion?: number;
+  compatibility?: AnalysisReportCompatibility;
+  upgradeEligible?: boolean;
+  reportManifest?: Record<string, unknown> | null;
 };
 
 export type GuidelineJobType = "recommendation" | "analysis";
@@ -115,6 +125,10 @@ export async function fetchGuidelineAnalyses(
       status,
       currentStage: run.currentStage,
       generatedAt: toIsoString(run.generatedAt),
+      ...resolveAnalysisReportCompatibility("guideline", run),
+      reportManifest: safeParseJson<Record<string, unknown>>(
+        run.reportManifest,
+      ),
     };
   });
 }
@@ -158,6 +172,8 @@ export async function fetchGuidelineJobs(
         eq(guidelineJobs.guidelineId, guidelineAnalysisRuns.guidelineId),
         eq(guidelineJobs.audience, guidelineAnalysisRuns.audience),
         eq(guidelineJobs.contextHash, guidelineAnalysisRuns.contextHash),
+        eq(guidelineJobs.promptVersion, guidelineAnalysisRuns.promptVersion),
+        eq(guidelineJobs.schemaVersion, guidelineAnalysisRuns.schemaVersion),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
           sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
@@ -233,15 +249,6 @@ function extractAnalysisPayload(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function safeParseJson<T = unknown>(value: string | null): T | null {
-  if (!value) return null;
-  try {
-    return JSON.parse(value) as T;
-  } catch {
-    return null;
-  }
 }
 
 function toIsoString(value: Date | null) {

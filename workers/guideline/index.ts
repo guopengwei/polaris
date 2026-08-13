@@ -137,6 +137,8 @@ function hydrateGuidelineMessageFromCanonicalJob(
     limit,
     force,
     language,
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
     traceId: job.traceId ?? crypto.randomUUID(),
     queuedAt: Date.now(),
     metadata: rawMetadata,
@@ -201,7 +203,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed || !claimed.job.traceId) {
+        if (!claimed?.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "guideline",
@@ -422,6 +424,10 @@ async function handleQueue(
           job.contextHash,
           job.language,
           normalizeGuidelineAudience(payload.audience ?? job.audience),
+          {
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
+          },
         );
         await markGuidelineAnalysisRunFailure(routeContext, {
           patientId: job.patientId,
@@ -432,6 +438,10 @@ async function handleQueue(
           contextHash: job.contextHash,
           language: job.language,
           previous: previousRun,
+          versions: {
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
+          },
         });
       }
 
@@ -715,6 +725,10 @@ async function runAnalysisJob(
   }
 
   const jobLanguage = normalizeQueueLanguage(payload.language);
+  const versions = {
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
+  };
   const existing = await loadAnalysisRun(
     context,
     job.patientId,
@@ -722,6 +736,7 @@ async function runAnalysisJob(
     snapshot.inputHash,
     jobLanguage,
     audience,
+    versions,
   );
   const serializedExisting = existing ? serializeAnalysis(existing) : null;
   if (
@@ -743,6 +758,7 @@ async function runAnalysisJob(
     audience,
     snapshot,
     language: jobLanguage,
+    versions,
   });
 
   // If the last attempt failed permanently, reset to pending so the UI reflects
@@ -754,6 +770,7 @@ async function runAnalysisJob(
       contextHash: snapshot.inputHash,
       language: jobLanguage,
       audience,
+      versions,
     });
   }
 
@@ -767,6 +784,7 @@ async function runAnalysisJob(
     language: jobLanguage,
     audience,
     stage: "loading_context",
+    versions,
   });
 
   await updateGuidelineAnalysisStage(context, {
@@ -776,6 +794,7 @@ async function runAnalysisJob(
     language: jobLanguage,
     audience,
     stage: "analyzing_compliance",
+    versions,
   });
 
   let analysis = await performGuidelineAnalysis(
@@ -789,6 +808,7 @@ async function runAnalysisJob(
       audience,
       caregiverGuideContent,
       executiveSummaryLength: "expanded",
+      promptVersion: versions.promptVersion,
     },
   );
   const guardrailText = [
@@ -832,6 +852,7 @@ async function runAnalysisJob(
         caregiverGuideContent,
         strictLanguage: true,
         executiveSummaryLength: "expanded",
+        promptVersion: versions.promptVersion,
       },
     );
 
@@ -891,6 +912,7 @@ async function runAnalysisJob(
       language: jobLanguage,
       payload: analysis,
       latencyMs: Date.now() - startedAt,
+      versions,
     },
     logger,
   );

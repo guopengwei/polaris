@@ -1,5 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { data, href } from "react-router";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
@@ -40,6 +41,7 @@ type LoaderData = {
   startNewSearch: boolean;
   patientName: string | null;
   proxyPatientId: string;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionResult =
@@ -92,6 +94,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
   const patientId = proxyPatient.id;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const url = new URL(request.url);
   const startNewSearch =
@@ -135,6 +143,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     startNewSearch,
     patientName,
     proxyPatientId,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "deep_search",
+    ),
   });
 }
 

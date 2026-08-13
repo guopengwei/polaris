@@ -14,7 +14,11 @@ import {
   it,
   vi,
 } from "vitest";
-import { llmJobs, user } from "~/lib/database/schema";
+import {
+  analysisReportUpgradeGrants,
+  llmJobs,
+  user,
+} from "~/lib/database/schema";
 
 import { createTestContext } from "../utils/test-env";
 
@@ -36,6 +40,7 @@ describe("shared llm job sweeper", () => {
 
   beforeEach(async () => {
     context.queues.ai.drain();
+    await context.db.delete(analysisReportUpgradeGrants).run();
     await context.db.delete(llmJobs).run();
   });
 
@@ -247,6 +252,54 @@ describe("shared llm job sweeper", () => {
     expect(job?.lastError).toContain(STALE_LLM_JOB_ERROR);
     expect(job?.completedAt).not.toBeNull();
     expect(context.queues.ai.drain()).toHaveLength(0);
+  });
+
+  it("releases a free-upgrade grant after terminal sweep failure", async () => {
+    const now = Date.now();
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const staleTime = new Date(now - 6 * 60_000);
+
+    await seedPatient(patientId);
+    await insertJob({
+      jobId,
+      patientId,
+      worker: "guideline",
+      jobType: "analysis",
+      status: "queued",
+      sweepAttempts: 3,
+      queuedAt: staleTime,
+      availableAt: staleTime,
+    });
+    await context.db.insert(analysisReportUpgradeGrants).values({
+      id: randomUUID(),
+      patientId,
+      actorId: patientId,
+      engine: "guideline",
+      legacyArtifactId: randomUUID(),
+      targetPromptVersion: 2,
+      targetSchemaVersion: 2,
+      status: "active",
+      jobId,
+      createdAt: staleTime,
+      updatedAt: staleTime,
+    });
+
+    const result = await sweepStuckLlmJobs(context.db, context.queues.ai, {
+      worker: "guideline",
+      nowMs: now,
+      maxQueuedStalenessMs: 5 * 60_000,
+      maxSweepAttempts: 3,
+    });
+    const [grant] = await context.db
+      .select()
+      .from(analysisReportUpgradeGrants)
+      .limit(1);
+
+    expect(result.markedFailed).toBe(1);
+    expect(grant?.status).toBe("active");
+    expect(grant?.jobId).toBeNull();
+    expect(grant?.lastError).toContain(STALE_LLM_JOB_ERROR);
   });
 
   it("keeps rows queued for the next sweep when queue send fails", async () => {

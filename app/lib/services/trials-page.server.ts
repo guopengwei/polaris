@@ -1,9 +1,11 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import {
   parseList,
   stringOrNull,
 } from "~/components/dashboard/trials/trials-route-utils";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -50,6 +52,7 @@ export type TrialsLoaderData = {
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
+  analysisReportV2Enabled: boolean;
 };
 
 export type PaymentGateErrorResponse = {
@@ -65,7 +68,17 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
-  const allTrials = await getPatientTrialMatches(user.id);
+  const job = await getLatestTrialMatchingJob(user.id);
+  const allTrials = await getPatientTrialMatches(
+    user.id,
+    job
+      ? {
+          contextHash: job.contextHash,
+          promptVersion: job.promptVersion,
+          schemaVersion: job.schemaVersion,
+        }
+      : undefined,
+  );
 
   // HARD FILTER: Only show recruiting trials
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
@@ -97,13 +110,22 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     ),
   ).sort(phaseComparator);
 
-  const job = await getLatestTrialMatchingJob(user.id);
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   return data<TrialsLoaderData>({
     trials,
     filters: { countries, decisions, phases },
     job,
     patientName: user.name,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "trial_matcher",
+    ),
   });
 }
 
@@ -150,7 +172,17 @@ export async function handleTrialsPageAction({
       return data({ error: actionsT.shareSummaryError }, { status: 400 });
     }
 
-    const trials = await getPatientTrialMatches(user.id);
+    const job = await getLatestTrialMatchingJob(user.id);
+    const trials = await getPatientTrialMatches(
+      user.id,
+      job
+        ? {
+            contextHash: job.contextHash,
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
+          }
+        : undefined,
+    );
 
     try {
       const summary = buildTrialShareSummary({
@@ -309,7 +341,18 @@ export async function handleTrialsPageAction({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const match = await getPatientTrialMatchById(user.id, trialId);
+    const latestJob = await getLatestTrialMatchingJob(user.id);
+    const match = await getPatientTrialMatchById(
+      user.id,
+      trialId,
+      latestJob
+        ? {
+            contextHash: latestJob.contextHash,
+            promptVersion: latestJob.promptVersion,
+            schemaVersion: latestJob.schemaVersion,
+          }
+        : undefined,
+    );
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {
       return data({ error: actionsT.trialNotFound }, { status: 404 });

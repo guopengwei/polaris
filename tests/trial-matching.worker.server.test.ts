@@ -259,6 +259,75 @@ describe("trial matching worker service", () => {
     expect(paymentRecords).toHaveLength(0);
   });
 
+  it("does not let a legacy active job satisfy an enhanced request", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const legacyJobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Versioned Trial Patient",
+      emailVerified: true,
+      image: null,
+      role: "admin",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Cough",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(trialMatchingJobs).values({
+      id: legacyJobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash: "legacy-context",
+      assessmentLimit: 4,
+      matchCount: 0,
+      status: "queued",
+      queuedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    (
+      env as Env & {
+        ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string;
+      }
+    ).ANALYSIS_REPORT_V2_TRIAL_MATCHER = "true";
+
+    const result = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "admin",
+      assessmentLimit: 4,
+    });
+
+    expect(result.jobId).not.toBe(legacyJobId);
+    const enhanced = await db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, result.jobId),
+    });
+    expect(enhanced).toMatchObject({
+      promptVersion: 2,
+      schemaVersion: 2,
+    });
+    const [message] = context.queues.trialMatching.drain() as Array<{
+      promptVersion?: number;
+      schemaVersion?: number;
+    }>;
+    expect(message).toMatchObject({ promptVersion: 2, schemaVersion: 2 });
+  });
+
   it("uses a supplied job id in reserved mode without creating payment", async () => {
     const { db, env } = context;
     const patientId = randomUUID();

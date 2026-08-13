@@ -59,4 +59,21 @@ describe("molecular tumor board helper modules", () => {
     );
     expect(quality.referenceCount).toBe(1);
   });
+
+  it("rejects unresolved citations and references without direct URLs", () => {
+    const quality = assessMolecularTumorBoardReportQuality({
+      promptVersion: 6,
+      reportMarkdown: [
+        "## 1. Patient-Friendly Bottom Line",
+        "A grounded claim is asserted here [2].",
+        "",
+        "## 13. References",
+        "1. Example source without a URL.",
+      ].join("\n"),
+    });
+
+    expect(quality.isValid).toBe(false);
+    expect(quality.unresolvedCitationCount).toBe(1);
+    expect(quality.invalidReferenceUrlCount).toBe(1);
+  });
 });

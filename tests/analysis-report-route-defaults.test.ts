@@ -1,0 +1,34 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+function routeSource(path: string): string {
+  return readFileSync(join(process.cwd(), path), "utf8");
+}
+
+describe("analysis report route audience defaults", () => {
+  it("defaults direct patient guideline and trial workspaces to simple view", () => {
+    expect(routeSource("app/routes/dashboard/guidelines.tsx")).toContain(
+      'defaultView="simple"',
+    );
+    expect(routeSource("app/routes/dashboard/trials.tsx")).toContain(
+      'defaultView={proxyPatientId ? "clinical" : "simple"}',
+    );
+  });
+
+  it("defaults managed and support report workspaces to clinical view", () => {
+    const caregiverWorkspaceSources = [
+      "app/components/guideline/CaregiverGuidelinesContent.tsx",
+      "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
+      "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+      "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+    ];
+
+    for (const sourcePath of caregiverWorkspaceSources) {
+      expect(routeSource(sourcePath), sourcePath).toContain(
+        'defaultView="clinical"',
+      );
+    }
+  });
+});

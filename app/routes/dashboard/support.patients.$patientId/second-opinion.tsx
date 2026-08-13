@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
@@ -24,6 +25,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { useAuthUser } from "~/hooks/use-auth-user";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -71,6 +73,7 @@ type LoaderData = {
   jobs: SecondOpinionJobView[];
   selectedGuidelineId: string | null;
   canManage: boolean;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionData =
@@ -121,6 +124,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     ]);
   const patientAiLanguage = patientLanguageResolution.language;
   const supportAiLanguage = supportLanguageResolution.language;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const [reports, jobs, selectedGuidelineId] = await Promise.all([
     fetchSecondOpinionReports(patientId, {
@@ -142,6 +151,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     jobs,
     selectedGuidelineId,
     canManage: context.canManage,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "second_opinion",
+    ),
   });
 }
 
@@ -320,6 +333,7 @@ export default function SupportPatientSecondOpinionRoute() {
     patientId,
     patientAiLanguage,
     supportAiLanguage,
+    analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
@@ -355,6 +369,7 @@ export default function SupportPatientSecondOpinionRoute() {
             jobs={jobs}
             selectedGuidelineId={selectedGuidelineId}
             canManage={canManage}
+            analysisReportV2Enabled={analysisReportV2Enabled}
           />
         </CardContent>
       </Card>
@@ -370,6 +385,7 @@ function SecondOpinionContent({
   jobs,
   selectedGuidelineId,
   canManage,
+  analysisReportV2Enabled,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
@@ -378,6 +394,7 @@ function SecondOpinionContent({
   jobs: SecondOpinionJobView[];
   selectedGuidelineId: string | null;
   canManage: boolean;
+  analysisReportV2Enabled: boolean;
 }) {
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
@@ -529,7 +546,7 @@ function SecondOpinionContent({
       translations.dashboard.secondOpinionPage.report.fallback,
     );
     const reportId = latestOpinion?.id ?? null;
-    return (
+    const reportView = (
       <SecondOpinionReport
         patientId={patientId}
         patientAiLanguage={patientAiLanguage}
@@ -537,6 +554,34 @@ function SecondOpinionContent({
         reportId={reportId}
         report={normalizedReport}
         reportRecord={selectedReport}
+      />
+    );
+    return (
+      <VersionedAnalysisReportWorkspace
+        enabled={analysisReportV2Enabled}
+        artifact={{
+          id: selectedReport.id,
+          engine: "second_opinion",
+          promptVersion: selectedReport.promptVersion,
+          schemaVersion: selectedReport.schemaVersion,
+          reportManifest: selectedReport.reportManifest,
+        }}
+        legacyViewer={reportView}
+        title={t.report.title}
+        contextLabel={t.report.subtitleTemplate.replace(
+          "{guideline}",
+          selectedReport.guidelineId,
+        )}
+        generationStatus={selectedReport.status}
+        defaultView="clinical"
+        productSections={[
+          {
+            id: "clinical-report",
+            title: t.report.title,
+            content: reportView,
+            clinicalOnly: true,
+          },
+        ]}
       />
     );
   }

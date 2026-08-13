@@ -11,6 +11,13 @@ import {
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import {
+  type AnalysisReportCompatibility,
+  getRequestedAnalysisReportVersions,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
@@ -22,6 +29,7 @@ import {
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { safeParseJson } from "~/lib/json";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
@@ -67,6 +75,11 @@ export type TrialMatchingJobSummary = {
   completedAt: string | null;
   updatedAt: string | null;
   createdAt: string | null;
+  promptVersion: number;
+  schemaVersion: number;
+  compatibility: AnalysisReportCompatibility;
+  upgradeEligible: boolean;
+  reportManifest?: Record<string, unknown> | null;
 };
 
 type EnvWithTrialMatchingQueue = Env & {
@@ -95,6 +108,8 @@ export async function getLatestTrialMatchingJob(
     where: and(
       eq(trialSearchPdfs.patientId, patientId),
       eq(trialSearchPdfs.contextHash, job.contextHash),
+      eq(trialSearchPdfs.promptVersion, job.promptVersion),
+      eq(trialSearchPdfs.schemaVersion, job.schemaVersion),
     ),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
@@ -125,6 +140,7 @@ export async function triggerTrialMatchingJob(
   },
 ): Promise<TrialMatchingJobResult> {
   const runtimeV2Enabled = isTrialMatcherRuntimeV2Enabled(env);
+  const versions = getRequestedAnalysisReportVersions(env, "trial_matcher");
   const suppliedJobId = normalizeSuppliedTrialMatchingJobId(input.jobId);
   const paymentMode = input.paymentMode ?? "charge";
   const resolvedUiLanguage: LanguageCode = isLanguageCode(input.language)
@@ -142,6 +158,7 @@ export async function triggerTrialMatchingJob(
     const activeSuppliedJob = await findActiveTrialMatchingJobById(
       suppliedJobId,
       input.patientId,
+      versions,
     );
     if (activeSuppliedJob) {
       await enqueueTrialMatchingJobForRecord(env, activeSuppliedJob, {
@@ -156,13 +173,14 @@ export async function triggerTrialMatchingJob(
   if (runtimeV2Enabled) {
     const activeCanonicalJob = await findActiveCanonicalTrialMatchingJob(
       input.patientId,
+      versions,
     );
     if (activeCanonicalJob) {
       return { jobId: activeCanonicalJob.id, paymentRecordId: null };
     }
   }
 
-  const activeJob = await findActiveTrialMatchingJob(input.patientId);
+  const activeJob = await findActiveTrialMatchingJob(input.patientId, versions);
   if (activeJob) {
     return { jobId: activeJob.id, paymentRecordId: null };
   }
@@ -175,13 +193,16 @@ export async function triggerTrialMatchingJob(
 
   // Cache check: if the last completed job used the same patient context
   // and search overrides, return it directly — no need to re-run.
-  const cachedJob = await findCachedCompletedJob(
-    input.patientId,
-    snapshot.inputHash,
-    input.searchOverrides,
-    input.strictLocation,
-    limit,
-  );
+  const cachedJob = suppliedJobId
+    ? null
+    : await findCachedCompletedJob(
+        input.patientId,
+        snapshot.inputHash,
+        input.searchOverrides,
+        input.strictLocation,
+        limit,
+        versions,
+      );
   if (cachedJob) {
     return { jobId: cachedJob.id, paymentRecordId: null };
   }
@@ -189,6 +210,13 @@ export async function triggerTrialMatchingJob(
   const now = new Date();
   const jobId = suppliedJobId ?? crypto.randomUUID();
   const traceId = crypto.randomUUID();
+  const requestDependencyHash = await sha256Hex(
+    stableJsonStringify({
+      assessmentLimit: limit,
+      searchOverrides: input.searchOverrides ?? null,
+      strictLocation: input.strictLocation === true,
+    }),
+  );
   let paymentRecordId: string | null = null;
 
   try {
@@ -219,6 +247,17 @@ export async function triggerTrialMatchingJob(
         requestedBy: input.requestedBy,
         snapshotId: snapshot.id,
         contextHash: snapshot.inputHash,
+        language: resolvedUiLanguage,
+        promptVersion: versions.promptVersion,
+        schemaVersion: versions.schemaVersion,
+        generationKey: buildVersionedAnalysisKey({
+          engine: "trial_matcher",
+          ...versions,
+          inputHash: snapshot.inputHash,
+          language: resolvedUiLanguage,
+          audience: input.userRole === "patient" ? "patient" : "support",
+          dependencyKey: requestDependencyHash,
+        }),
         assessmentLimit: limit,
         matchCount: 0,
         status: "queued",
@@ -231,6 +270,7 @@ export async function triggerTrialMatchingJob(
       if (paymentRecordId && isActiveJobUniqueConstraintError(error)) {
         const activeConflict = await findActiveTrialMatchingJob(
           input.patientId,
+          versions,
         );
         if (activeConflict) {
           await refundPaymentRecord(
@@ -244,6 +284,7 @@ export async function triggerTrialMatchingJob(
         const activeConflict = await findActiveTrialMatchingJobById(
           suppliedJobId,
           input.patientId,
+          versions,
         );
         if (activeConflict) {
           if (paymentRecordId) {
@@ -273,6 +314,7 @@ export async function triggerTrialMatchingJob(
         phase: "search",
         priority: "interactive",
         maxAttempts: 5,
+        ...versions,
         payload: {
           patientId: input.patientId,
           requestedBy: input.requestedBy,
@@ -304,6 +346,7 @@ export async function triggerTrialMatchingJob(
       assessmentLimit: limit,
       language: input.language,
       traceId,
+      ...versions,
       metadata: {
         phase: "search",
         assessmentLimit: limit,
@@ -343,6 +386,21 @@ export async function triggerTrialMatchingJob(
   }
 }
 
+function stableJsonStringify(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableJsonStringify(item)).join(",")}]`;
+  }
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(
+        ([key, item]) => `${JSON.stringify(key)}:${stableJsonStringify(item)}`,
+      )
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
 export async function triggerSingleTrialAssessment(
   env: EnvWithTrialMatchingQueue,
   input: {
@@ -358,6 +416,7 @@ export async function triggerSingleTrialAssessment(
     ? input.language
     : DEFAULT_LANGUAGE;
   const uiCopy = getMergedDictionary(resolvedUiLanguage);
+  const versions = getRequestedAnalysisReportVersions(env, "trial_matcher");
   const actionsT = uiCopy.dashboard.trials.actions;
 
   const queue = env.TRIAL_MATCHING_QUEUE;
@@ -430,6 +489,7 @@ export async function triggerSingleTrialAssessment(
         maxAttempts: 5,
         traceId,
         idempotencyKey,
+        ...versions,
         payload: {
           patientId: input.patientId,
           trialId: input.trialId,
@@ -471,6 +531,7 @@ export async function triggerSingleTrialAssessment(
       snapshotId: snapshot.id ?? undefined,
       language: input.language,
       traceId,
+      ...versions,
       metadata: {
         snapshotGeneratedAt: snapshot.generatedAt,
       },
@@ -522,10 +583,13 @@ async function resolveSnapshot(
 
 async function findActiveTrialMatchingJob(
   patientId: string,
+  versions: { promptVersion: number; schemaVersion: number },
 ): Promise<TrialMatchingJobRecord | null> {
   const job = await db.query.trialMatchingJobs.findFirst({
     where: and(
       eq(trialMatchingJobs.patientId, patientId),
+      eq(trialMatchingJobs.promptVersion, versions.promptVersion),
+      eq(trialMatchingJobs.schemaVersion, versions.schemaVersion),
       inArray(trialMatchingJobs.status, Array.from(ACTIVE_TRIAL_JOB_STATUSES)),
     ),
     orderBy: (table, { desc: orderDesc }) => [
@@ -546,11 +610,14 @@ function normalizeSuppliedTrialMatchingJobId(
 async function findActiveTrialMatchingJobById(
   jobId: string,
   patientId: string,
+  versions: { promptVersion: number; schemaVersion: number },
 ): Promise<TrialMatchingJobRecord | null> {
   const job = await db.query.trialMatchingJobs.findFirst({
     where: and(
       eq(trialMatchingJobs.id, jobId),
       eq(trialMatchingJobs.patientId, patientId),
+      eq(trialMatchingJobs.promptVersion, versions.promptVersion),
+      eq(trialMatchingJobs.schemaVersion, versions.schemaVersion),
       inArray(trialMatchingJobs.status, Array.from(ACTIVE_TRIAL_JOB_STATUSES)),
     ),
   });
@@ -581,6 +648,8 @@ async function enqueueTrialMatchingJobForRecord(
       phase: "search",
       priority: "interactive",
       maxAttempts: 5,
+      promptVersion: job.promptVersion,
+      schemaVersion: job.schemaVersion,
       payload: {
         patientId: job.patientId,
         requestedBy: job.requestedBy,
@@ -626,6 +695,8 @@ async function enqueueTrialMatchingJobForRecord(
       snapshotId: job.snapshotId ?? undefined,
       contextHash: job.contextHash,
       assessmentLimit: job.assessmentLimit,
+      promptVersion: job.promptVersion,
+      schemaVersion: job.schemaVersion,
       language: input.language,
       traceId: job.traceId ?? undefined,
       metadata: {
@@ -640,6 +711,7 @@ async function enqueueTrialMatchingJobForRecord(
 
 async function findActiveCanonicalTrialMatchingJob(
   patientId: string,
+  versions: { promptVersion: number; schemaVersion: number },
 ): Promise<{ id: string } | null> {
   const [job] = await db
     .select({
@@ -651,6 +723,8 @@ async function findActiveCanonicalTrialMatchingJob(
         eq(llmJobs.worker, "trial-matcher"),
         eq(llmJobs.jobType, "trial-matching"),
         eq(llmJobs.patientId, patientId),
+        eq(llmJobs.promptVersion, versions.promptVersion),
+        eq(llmJobs.schemaVersion, versions.schemaVersion),
         inArray(llmJobs.status, ACTIVE_CANONICAL_JOB_STATUSES),
       ),
     )
@@ -690,6 +764,7 @@ async function findCachedCompletedJob(
   searchOverrides?: Record<string, unknown>,
   strictLocation?: boolean,
   assessmentLimit?: number,
+  versions?: { promptVersion: number; schemaVersion: number },
 ): Promise<TrialMatchingJobRecord | null> {
   // If the user customized search parameters, skip cache — we can't
   // verify the previous run used the same overrides.
@@ -704,6 +779,12 @@ async function findCachedCompletedJob(
       eq(trialMatchingJobs.patientId, patientId),
       eq(trialMatchingJobs.contextHash, contextHash),
       eq(trialMatchingJobs.status, "completed"),
+      ...(versions
+        ? [
+            eq(trialMatchingJobs.promptVersion, versions.promptVersion),
+            eq(trialMatchingJobs.schemaVersion, versions.schemaVersion),
+          ]
+        : []),
     ),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.completedAt)],
   });
@@ -779,8 +860,12 @@ function isActiveJobUniqueConstraintError(error: unknown): boolean {
   }
   const message = error.message.toLowerCase();
   return (
+    message.includes("trial_matching_jobs_active_patient_version_unique") ||
     message.includes("trial_matching_jobs_active_patient_unique") ||
-    message.includes("unique constraint failed: trial_matching_jobs.patient_id")
+    (message.includes("unique constraint failed") &&
+      message.includes("trial_matching_jobs.patient_id") &&
+      message.includes("trial_matching_jobs.prompt_version") &&
+      message.includes("trial_matching_jobs.schema_version"))
   );
 }
 
@@ -827,6 +912,8 @@ function mapJobRecord(
     completedAt: toIso(job.completedAt),
     updatedAt: toIso(job.updatedAt),
     createdAt: toIso(job.createdAt),
+    ...resolveAnalysisReportCompatibility("trial_matcher", job),
+    reportManifest: safeParseJson<Record<string, unknown>>(job.reportManifest),
   };
 }
 

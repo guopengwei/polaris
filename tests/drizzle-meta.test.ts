@@ -254,4 +254,36 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });
+
+  it("versions analysis artifacts and adds auditable free-upgrade grants", () => {
+    const migration = readFileSync(
+      "drizzle/0038_analysis_report_v2.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain(
+      "CREATE TABLE `analysis_report_upgrade_grants`",
+    );
+    expect(migration).toContain(
+      "analysis_report_upgrade_grants_version_unique",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE `guideline_analysis_runs` ADD `prompt_version` integer DEFAULT 1 NOT NULL",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE `second_opinion_reports` ADD `schema_version` integer DEFAULT 1 NOT NULL",
+    );
+    expect(migration).toContain(
+      "trial_matching_jobs_active_patient_version_unique",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE `trial_matching_jobs` ADD `language` text DEFAULT 'en' NOT NULL",
+    );
+    expect(migration).toContain("deep_search_reports_generation_key_unique");
+    expect(migration).toContain(
+      "molecular_tumor_board_reports_generation_key_unique",
+    );
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
 });

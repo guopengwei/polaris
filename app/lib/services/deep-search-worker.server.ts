@@ -3,10 +3,17 @@ import {
   enqueueDeepSearchMessage,
 } from "@workers/shared/queues";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import {
+  type AnalysisReportCompatibility,
+  getRequestedAnalysisReportVersions,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
 } from "~/lib/constants/deep-search";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   biomarkerResults,
@@ -37,6 +44,7 @@ import {
 } from "./payment-gate.server";
 
 type EnvWithDeepSearchWorker = Env & {
+  ANALYSIS_REPORT_V2_DEEP_SEARCH?: string;
   DEEP_SEARCH_QUEUE?: Queue;
   DEEP_SEARCH_SERVICE?: Fetcher;
 };
@@ -55,6 +63,11 @@ export type DeepSearchReportSummary = {
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  promptVersion?: number;
+  schemaVersion?: number;
+  compatibility?: AnalysisReportCompatibility;
+  upgradeEligible?: boolean;
+  reportManifest?: Record<string, unknown> | null;
 };
 
 export type DeepSearchRoundDetails = {
@@ -148,6 +161,8 @@ export async function listDeepSearchReports(
       completedAt: toIsoString(row.completedAt),
       createdAt: toIsoString(row.createdAt) ?? new Date().toISOString(),
       updatedAt: toIsoString(row.updatedAt) ?? new Date().toISOString(),
+      ...resolveAnalysisReportCompatibility("deep_search", row),
+      reportManifest: safeJson(row.reportManifest),
     };
   });
 }
@@ -247,6 +262,8 @@ export async function getDeepSearchReport(
       contextSummary: snapshot?.summary ?? null,
       fullReport: report.fullReport,
       metadata,
+      ...resolveAnalysisReportCompatibility("deep_search", report),
+      reportManifest: safeJson(report.reportManifest),
     },
     rounds: roundRows.map((round) => {
       const artifacts = parseRoundArtifacts(round.searchResults);
@@ -280,6 +297,8 @@ export type TriggerDeepSearchResult = {
   paymentRecordId: string | null;
 };
 
+type DeepSearchPaymentMode = "charge" | "reserved";
+
 export async function triggerDeepSearch(
   env: EnvWithDeepSearchWorker,
   input: {
@@ -290,6 +309,8 @@ export async function triggerDeepSearch(
     totalRounds?: number;
     context?: DeepSearchContext;
     language?: LanguageCode;
+    paymentMode?: DeepSearchPaymentMode;
+    generationDependencyKey?: string;
   },
 ): Promise<TriggerDeepSearchResult> {
   const queue = env.DEEP_SEARCH_QUEUE;
@@ -299,11 +320,12 @@ export async function triggerDeepSearch(
 
   // Build or refresh snapshot before charging credits
   const snapshot = await ensureLatestSnapshot(db, input.patientId);
+  const versions = getRequestedAnalysisReportVersions(env, "deep_search");
   const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
     ? input.language
     : DEFAULT_LANGUAGE;
   const uiCopy = getMergedDictionary(resolvedLanguage);
-  if (!snapshot || !snapshot.summary) {
+  if (!snapshot?.summary) {
     throw new DeepSearchTriggerError(
       "insufficient_data",
       uiCopy.dashboard.deepSearch.errors.insufficientData,
@@ -323,24 +345,46 @@ export async function triggerDeepSearch(
     }));
   const totalRounds = clampDeepSearchRounds(input.totalRounds);
   const now = new Date();
+  const queryHash = await sha256Hex(input.userQuery.trim());
+  let generationKey = buildVersionedAnalysisKey({
+    engine: "deep_search",
+    ...versions,
+    inputHash: snapshot.inputHash,
+    language: resolvedLanguage,
+    audience: input.userRole === "patient" ? "patient" : "support",
+    dependencyKey: input.generationDependencyKey ?? queryHash,
+  });
+  const paymentMode = input.paymentMode ?? "charge";
+
+  const existing = await db.query.deepSearchReports.findFirst({
+    where: eq(deepSearchReports.generationKey, generationKey),
+  });
+  if (existing && existing.status !== "failed") {
+    return { reportId: existing.id, paymentRecordId: null };
+  }
+  if (existing?.status === "failed") {
+    generationKey = `${generationKey}:retry-${reportId}`;
+  }
 
   try {
     // Payment gate: Check and process payment only after confirming data exists
-    const paymentResult = await processJobPayment(
-      input.requestedBy,
-      input.userRole,
-      reportId,
-      "deep_search",
-    );
-
-    if (!paymentResult.canProceed) {
-      throw new PaymentRequiredError(
-        paymentResult.reason,
-        paymentResult.creditBalance,
-        paymentResult.freeTrialRemaining,
+    if (paymentMode === "charge") {
+      const paymentResult = await processJobPayment(
+        input.requestedBy,
+        input.userRole,
+        reportId,
+        "deep_search",
       );
+
+      if (!paymentResult.canProceed) {
+        throw new PaymentRequiredError(
+          paymentResult.reason,
+          paymentResult.creditBalance,
+          paymentResult.freeTrialRemaining,
+        );
+      }
+      paymentRecordId = paymentResult.paymentRecordId;
     }
-    paymentRecordId = paymentResult.paymentRecordId;
 
     await db.insert(deepSearchReports).values({
       id: reportId,
@@ -352,6 +396,8 @@ export async function triggerDeepSearch(
       biomarkerContext: context.biomarkerContext,
       citationCount: 0,
       model: DEEP_SEARCH_FINAL_REPORT_MODEL,
+      ...versions,
+      generationKey,
       metadata: JSON.stringify({
         requestedBy: input.requestedBy,
         queuedAt: now.toISOString(),
@@ -371,13 +417,14 @@ export async function triggerDeepSearch(
       contextSummary: snapshot.summary ?? context.contextSummary,
       biomarkerContext: context.biomarkerContext,
       language: resolvedLanguage,
+      ...versions,
     });
 
     await enqueueDeepSearchMessage(queue, message);
     enqueued = true;
 
     // Update payment record with the actual job ID
-    if (paymentRecordId) {
+    if (paymentMode === "charge" && paymentRecordId) {
       try {
         await updateJobPaymentRecord(paymentRecordId, {
           jobId: reportId,

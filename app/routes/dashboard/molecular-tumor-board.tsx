@@ -24,7 +24,6 @@ import {
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
-
 import { PageHeader } from "~/components/layout/page-header";
 import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
 import { MtbRawMarkdownFallback } from "~/components/patient/molecular-tumor-board/MtbRawMarkdownFallback";
@@ -34,6 +33,7 @@ import {
   type ReportViewMode,
   ReportViewModeToggle,
 } from "~/components/patient/report-view-mode-toggle";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
@@ -62,6 +62,9 @@ import {
 } from "~/components/ui/table";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import {
   buildReportPdfDownloadPath,
@@ -141,6 +144,7 @@ type LoaderData = {
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionResult =
@@ -259,7 +263,16 @@ export async function loader({
     listMolecularTumorBoardTasks(user.id),
   ]);
 
-  return data({ sources, tasks, patientName: user.name, viewerV2Enabled });
+  return data({
+    sources,
+    tasks,
+    patientName: user.name,
+    viewerV2Enabled,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      env ?? {},
+      "molecular_tumor_board",
+    ),
+  });
 }
 
 export async function action({
@@ -401,6 +414,7 @@ export default function MolecularTumorBoardRoute() {
     tasks: loaderTasks,
     patientName,
     viewerV2Enabled,
+    analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const { proxyPatientId } = useParams();
   const openDocumentsHref = proxyPatientId
@@ -480,6 +494,14 @@ export default function MolecularTumorBoardRoute() {
   const sectionParam = searchParams.get("section");
 
   const selectedTask = tasks[0] ?? null;
+  const reportActionsAllowed = Boolean(
+    selectedTask &&
+      selectedTask.compatibility !== "unsupported" &&
+      (!analysisReportV2Enabled ||
+        (selectedTask.compatibility === "current" &&
+          analysisReportManifestV2Schema.safeParse(selectedTask.reportManifest)
+            .success)),
+  );
   const pdfState = resolveReportPdfState({
     reportStatus: selectedTask?.status ?? null,
     pdfKey: selectedTask?.pdfKey ?? null,
@@ -706,16 +728,27 @@ export default function MolecularTumorBoardRoute() {
 
   const handleCopyReport = async () => {
     if (!selectedTask?.reportMarkdown) return;
-    const formatted = formatMolecularTumorBoardMarkdown({
-      reportMarkdown: selectedTask.reportMarkdown,
-      taskId: selectedTask.taskId,
-      patientName,
-      generatedAt: printDateLabel,
-      status: selectedTask.status,
-      agentLabel: selectedTask.agent || boardT.viewer.deepResearchAgent,
-      reportTitle: boardT.printHeader.title,
-      reportCopy,
-    });
+    const parsedManifest = analysisReportManifestV2Schema.safeParse(
+      selectedTask.reportManifest,
+    );
+    const formatted =
+      parsedManifest.success &&
+      parsedManifest.data.engine === "molecular_tumor_board"
+        ? buildAnalysisReportMarkdown({
+            manifest: parsedManifest.data,
+            labels: t.common.analysisReportWorkspace,
+            clinicalDetail: selectedTask.reportMarkdown,
+          })
+        : formatMolecularTumorBoardMarkdown({
+            reportMarkdown: selectedTask.reportMarkdown,
+            taskId: selectedTask.taskId,
+            patientName,
+            generatedAt: printDateLabel,
+            status: selectedTask.status,
+            agentLabel: selectedTask.agent || boardT.viewer.deepResearchAgent,
+            reportTitle: boardT.printHeader.title,
+            reportCopy,
+          });
     try {
       await navigator.clipboard.writeText(formatted);
       toast.success(boardT.toasts.copied);
@@ -858,6 +891,50 @@ export default function MolecularTumorBoardRoute() {
       : "pending";
 
   const reportPulse = isActiveOrPendingLlmJobStatus(selectedTask?.status);
+  const tumorBoardReportViewer = selectedTask ? (
+    viewerV2Enabled ? (
+      <MtbReportContent
+        reportMarkdown={selectedTask.reportMarkdown}
+        reportStatus={selectedTask.status}
+        reportCompletedAt={selectedTask.completedAt}
+        reportUpdatedAt={selectedTask.updatedAt}
+        tumorBoardDocumentCount={tumorBoardDocumentCount}
+        hasNewerSourceDocuments={hasNewerSourceDocuments}
+        reportTabs={reportTabs}
+        activeReportTab={resolvedActiveReportTab}
+        onSelectReportTab={setActiveReportTab}
+        viewMode={viewMode}
+        onChangeViewMode={setViewMode}
+        reportMarkdownClassName={reportMarkdownClassName}
+        reportMarkdownComponents={reportMarkdownComponents}
+        openReferencesLabel={boardT.patientOverview.openReferences}
+        openSourceLabel={boardT.viewer.references.openSource}
+        emptyReferencesLabel={boardT.viewer.references.empty}
+        backToOverviewLabel={boardT.patientOverview.backToOverview}
+        processingHint={boardT.viewer.processingHint}
+        queuedHint={boardT.viewer.queuedHint}
+        failedHint={boardT.viewer.failedHint}
+        emptyReportHint={boardT.viewer.emptyReportHint}
+        retryLabel={boardT.actions.retry}
+        isRetrying={startFetcher.state !== "idle"}
+        onRetry={handleStartReport}
+      />
+    ) : (
+      <MtbRawMarkdownFallback
+        reportMarkdown={selectedTask.reportMarkdown}
+        reportStatus={selectedTask.status}
+        reportMarkdownClassName={reportMarkdownClassName}
+        reportMarkdownComponents={reportMarkdownComponents}
+        processingHint={boardT.viewer.processingHint}
+        queuedHint={boardT.viewer.queuedHint}
+        failedHint={boardT.viewer.failedHint}
+        emptyReportHint={boardT.viewer.emptyReportHint}
+        retryLabel={boardT.actions.retry}
+        isRetrying={startFetcher.state !== "idle"}
+        onRetry={handleStartReport}
+      />
+    )
+  ) : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -971,7 +1048,7 @@ export default function MolecularTumorBoardRoute() {
                         {boardT.actions.refresh}
                       </Button>
 
-                      {selectedTask.reportMarkdown && (
+                      {selectedTask.reportMarkdown && reportActionsAllowed && (
                         <>
                           <Button
                             variant="outline"
@@ -1032,48 +1109,30 @@ export default function MolecularTumorBoardRoute() {
                   </div>
                 )}
 
-                {viewerV2Enabled ? (
-                  <MtbReportContent
-                    reportMarkdown={selectedTask.reportMarkdown}
-                    reportStatus={selectedTask.status}
-                    reportCompletedAt={selectedTask.completedAt}
-                    reportUpdatedAt={selectedTask.updatedAt}
-                    tumorBoardDocumentCount={tumorBoardDocumentCount}
-                    hasNewerSourceDocuments={hasNewerSourceDocuments}
-                    reportTabs={reportTabs}
-                    activeReportTab={resolvedActiveReportTab}
-                    onSelectReportTab={setActiveReportTab}
-                    viewMode={viewMode}
-                    onChangeViewMode={setViewMode}
-                    reportMarkdownClassName={reportMarkdownClassName}
-                    reportMarkdownComponents={reportMarkdownComponents}
-                    openReferencesLabel={boardT.patientOverview.openReferences}
-                    openSourceLabel={boardT.viewer.references.openSource}
-                    emptyReferencesLabel={boardT.viewer.references.empty}
-                    backToOverviewLabel={boardT.patientOverview.backToOverview}
-                    processingHint={boardT.viewer.processingHint}
-                    queuedHint={boardT.viewer.queuedHint}
-                    failedHint={boardT.viewer.failedHint}
-                    emptyReportHint={boardT.viewer.emptyReportHint}
-                    retryLabel={boardT.actions.retry}
-                    isRetrying={startFetcher.state !== "idle"}
-                    onRetry={handleStartReport}
-                  />
-                ) : (
-                  <MtbRawMarkdownFallback
-                    reportMarkdown={selectedTask.reportMarkdown}
-                    reportStatus={selectedTask.status}
-                    reportMarkdownClassName={reportMarkdownClassName}
-                    reportMarkdownComponents={reportMarkdownComponents}
-                    processingHint={boardT.viewer.processingHint}
-                    queuedHint={boardT.viewer.queuedHint}
-                    failedHint={boardT.viewer.failedHint}
-                    emptyReportHint={boardT.viewer.emptyReportHint}
-                    retryLabel={boardT.actions.retry}
-                    isRetrying={startFetcher.state !== "idle"}
-                    onRetry={handleStartReport}
-                  />
-                )}
+                <VersionedAnalysisReportWorkspace
+                  enabled={analysisReportV2Enabled}
+                  artifact={{
+                    id: selectedTask.taskId,
+                    engine: "molecular_tumor_board",
+                    promptVersion: selectedTask.promptVersion,
+                    schemaVersion: selectedTask.schemaVersion,
+                    reportManifest: selectedTask.reportManifest,
+                  }}
+                  legacyViewer={tumorBoardReportViewer}
+                  title={boardT.viewer.title}
+                  contextLabel={patientName}
+                  generationStatus={selectedTask.status}
+                  defaultView="clinical"
+                  hasNewerPatientData={hasNewerSourceDocuments}
+                  productSections={[
+                    {
+                      id: "tumor-board-report",
+                      title: boardT.viewer.title,
+                      content: tumorBoardReportViewer,
+                      clinicalOnly: true,
+                    },
+                  ]}
+                />
               </Card>
             )}
           </div>

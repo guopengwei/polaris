@@ -22,6 +22,7 @@ import { useRelativeTimeLabel } from "~/components/dashboard/guidelines/use-rela
 import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { PageFeedback } from "~/components/patient/page-feedback";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -93,6 +94,7 @@ export default function GuidelinesPage() {
     jobs,
     guidelineSummaries,
     patient,
+    analysisReportV2Enabled,
   } = loaderData;
   const { language: uiLanguage } = useI18n();
   const t = useTranslations().dashboard.guidelines;
@@ -245,6 +247,26 @@ export default function GuidelinesPage() {
     suggestionsFetcher.data,
     suggestionsPaymentRequired,
   ]);
+
+  const completedAnalysisCard = completedAnalysis ? (
+    <GuidelineAnalysisCard
+      analysis={completedAnalysis}
+      analysisFetcher={analysisFetcher}
+      jobs={jobs}
+      patientName={patient.name}
+      snapshotHash={snapshotHash}
+      latestSnapshotDataHash={latestSnapshotDataHash}
+      analysisSnapshotDataHash={analysisSnapshotDataHash}
+      documentCount={
+        analysisSnapshotDocumentCount ?? latestSnapshotDocumentCount
+      }
+      uiLanguage={uiLanguage}
+      onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
+      optimisticAnalysisPending={optimisticAnalysisPending}
+      guidelineSummary={selectedGuidelineSummary}
+      guidelineReference={selectedGuidelineReference}
+    />
+  ) : null;
 
   useEffect(() => {
     const selectionData = consumeFetcherDataOnce(
@@ -620,22 +642,35 @@ export default function GuidelinesPage() {
 
           {/* Step 2: Analysis */}
           {completedAnalysis ? (
-            <GuidelineAnalysisCard
-              analysis={completedAnalysis}
-              analysisFetcher={analysisFetcher}
-              jobs={jobs}
-              patientName={patient.name}
-              snapshotHash={snapshotHash}
-              latestSnapshotDataHash={latestSnapshotDataHash}
-              analysisSnapshotDataHash={analysisSnapshotDataHash}
-              documentCount={
-                analysisSnapshotDocumentCount ?? latestSnapshotDocumentCount
+            <VersionedAnalysisReportWorkspace
+              enabled={analysisReportV2Enabled}
+              artifact={{
+                id: completedAnalysis.id,
+                engine: "guideline",
+                promptVersion: completedAnalysis.promptVersion,
+                schemaVersion: completedAnalysis.schemaVersion,
+                reportManifest: completedAnalysis.reportManifest,
+              }}
+              legacyViewer={completedAnalysisCard}
+              title={selection.step2Title}
+              contextLabel={
+                selectedGuidelineSummary?.title ?? selectedGuidelineId
               }
-              uiLanguage={uiLanguage}
-              onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
-              optimisticAnalysisPending={optimisticAnalysisPending}
-              guidelineSummary={selectedGuidelineSummary}
-              guidelineReference={selectedGuidelineReference}
+              generationStatus={completedAnalysis.status}
+              defaultView="simple"
+              hasNewerPatientData={Boolean(
+                latestSnapshotDataHash &&
+                  analysisSnapshotDataHash &&
+                  latestSnapshotDataHash !== analysisSnapshotDataHash,
+              )}
+              productSections={[
+                {
+                  id: "clinical-report",
+                  title: selection.step2Title,
+                  content: completedAnalysisCard,
+                  clinicalOnly: true,
+                },
+              ]}
             />
           ) : (
             <Card>

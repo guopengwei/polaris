@@ -3,19 +3,28 @@ import { getR2Binding } from "@workers/shared/bindings";
 import type { LoaderFunctionArgs } from "react-router";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import {
+  buildAnalysisReportDistributionError,
+  getAnalysisReportDistributionBlock,
   parseReportPdfType,
   resolveReportPdfRecord,
 } from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-function createJsonErrorResponse(errorCode: string, status: number) {
-  return new Response(JSON.stringify({ error: errorCode, errorCode }), {
-    status,
-    headers: {
-      "Cache-Control": "no-store",
-      "Content-Type": "application/json; charset=utf-8",
+function createJsonErrorResponse(
+  errorCode: string,
+  status: number,
+  details?: Record<string, unknown>,
+) {
+  return new Response(
+    JSON.stringify(details ?? { error: errorCode, errorCode }),
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        "Content-Type": "application/json; charset=utf-8",
+      },
     },
-  });
+  );
 }
 
 export async function loader({ request, params, context }: LoaderFunctionArgs) {
@@ -38,6 +47,20 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
 
   await assertPatientAccess(user.id, user.role, record.patientId);
 
+  const runtimeEnv = (context as { cloudflare?: { env?: Env } } | undefined)
+    ?.cloudflare?.env;
+  const distributionBlock = getAnalysisReportDistributionBlock(
+    record,
+    runtimeEnv ?? {},
+  );
+  if (distributionBlock) {
+    return createJsonErrorResponse(
+      distributionBlock,
+      distributionBlock === "report_upgrade_required" ? 409 : 422,
+      buildAnalysisReportDistributionError(record, distributionBlock),
+    );
+  }
+
   if (record.state === "generating") {
     return createJsonErrorResponse("pdf_generating", 409);
   }
@@ -50,8 +73,6 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
     return createJsonErrorResponse("pdf_generating", 409);
   }
 
-  const runtimeEnv = (context as { cloudflare?: { env?: Env } } | undefined)
-    ?.cloudflare?.env;
   const r2 = getR2Binding(runtimeEnv);
   const object = await r2.get(record.pdfKey);
 

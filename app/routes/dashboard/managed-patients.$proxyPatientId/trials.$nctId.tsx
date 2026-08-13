@@ -10,7 +10,10 @@ import {
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
-import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
+import {
+  getLatestTrialMatchingJob,
+  triggerSingleTrialAssessment,
+} from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import TrialDetailRoute, { meta } from "~/routes/dashboard/trials.$nctId";
 import type { Route } from "./+types/trials.$nctId";
@@ -59,7 +62,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
-  const trial = await getPatientTrialDetail(proxyPatient.id, nctId);
+  const job = await getLatestTrialMatchingJob(proxyPatient.id);
+  const trial = await getPatientTrialDetail(
+    proxyPatient.id,
+    nctId,
+    job
+      ? {
+          contextHash: job.contextHash,
+          promptVersion: job.promptVersion,
+          schemaVersion: job.schemaVersion,
+        }
+      : undefined,
+  );
 
   if (!trial) {
     throw new Response(uiCopy.dashboard.trials.actions.trialNotFound, {
@@ -121,7 +135,18 @@ export async function action({
   }
 
   const normalizedNctId = nctId.trim().toUpperCase();
-  const match = await getPatientTrialMatchById(proxyPatient.id, trialId);
+  const latestJob = await getLatestTrialMatchingJob(proxyPatient.id);
+  const match = await getPatientTrialMatchById(
+    proxyPatient.id,
+    trialId,
+    latestJob
+      ? {
+          contextHash: latestJob.contextHash,
+          promptVersion: latestJob.promptVersion,
+          schemaVersion: latestJob.schemaVersion,
+        }
+      : undefined,
+  );
   const matchNctId = match?.nctId?.trim().toUpperCase();
 
   if (!match || matchNctId !== normalizedNctId) {

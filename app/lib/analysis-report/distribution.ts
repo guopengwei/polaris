@@ -1,0 +1,94 @@
+import type { AnalysisReportManifestV2 } from "./manifest";
+
+export type AnalysisReportDistributionLabels = {
+  bottomLine: string;
+  keyFindings: string;
+  priority: string;
+  certainty: string;
+  evidence: string;
+  gaps: string;
+  discussionItems: string;
+  limitations: string;
+  provenance: string;
+  generated: string;
+  engine: string;
+  promptVersion: string;
+  schemaVersion: string;
+  inputSnapshot: string;
+  clinicalView: string;
+};
+
+export const ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING =
+  "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.";
+
+function safeLine(value: string): string {
+  return value.replace(/[\r\n]+/gu, " ").trim();
+}
+
+export function buildAnalysisReportMarkdown(input: {
+  manifest: AnalysisReportManifestV2;
+  labels: AnalysisReportDistributionLabels;
+  clinicalDetail?: string | null;
+}): string {
+  const { manifest, labels } = input;
+  const lines = [
+    `> **${ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING}**`,
+    "",
+    `**${labels.generated}:** ${manifest.generatedAt}`,
+    "",
+    `## ${labels.bottomLine}`,
+    "",
+    manifest.bottomLine,
+    "",
+    `## ${labels.keyFindings}`,
+    "",
+    ...manifest.keyFindings.map(
+      (finding) =>
+        `- **${labels.priority}: ${finding.priority}; ${labels.certainty}: ${finding.certainty}.** ${finding.statement} [${finding.evidenceRefs.join(", ")}]`,
+    ),
+    "",
+    `## ${labels.gaps}`,
+    "",
+    ...(manifest.dataGaps.length > 0
+      ? manifest.dataGaps.map(
+          (gap) =>
+            `- **${safeLine(gap.title)}:** ${gap.details}${gap.evidenceRefs.length > 0 ? ` [${gap.evidenceRefs.join(", ")}]` : ""}`,
+        )
+      : ["- —"]),
+    "",
+    `## ${labels.discussionItems}`,
+    "",
+    ...manifest.discussionItems.map(
+      (item) =>
+        `- ${item.question}${item.evidenceRefs.length > 0 ? ` [${item.evidenceRefs.join(", ")}]` : ""}`,
+    ),
+  ];
+
+  const clinicalDetail = input.clinicalDetail?.trim();
+  if (clinicalDetail) {
+    lines.push("", `## ${labels.clinicalView}`, "", clinicalDetail);
+  }
+
+  lines.push(
+    "",
+    `## ${labels.evidence}`,
+    "",
+    ...manifest.sources.map(
+      (source) =>
+        `- **${source.id}: ${safeLine(source.title)}.** ${source.type}; ${source.freshness}${source.date ? `; ${source.date}` : ""}${source.url ? `; ${source.url}` : ""}`,
+    ),
+    "",
+    `## ${labels.limitations}`,
+    "",
+    ...manifest.limitations.map((limitation) => `- ${limitation}`),
+    "",
+    `## ${labels.provenance}`,
+    "",
+    `- **${labels.engine}:** ${manifest.engine}`,
+    `- **${labels.promptVersion}:** ${manifest.promptVersion}`,
+    `- **${labels.schemaVersion}:** ${manifest.schemaVersion}`,
+    `- **${labels.inputSnapshot}:** ${manifest.inputSnapshot.contentHash}`,
+  );
+
+  return lines.join("\n").trim();
+}

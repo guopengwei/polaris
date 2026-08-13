@@ -21,6 +21,7 @@ import {
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, notInArray } from "drizzle-orm";
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
@@ -37,6 +38,10 @@ import {
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  completePersistedAnalysisReportUpgradeByJob,
+  releaseFailedAnalysisReportUpgradeJob,
+} from "~/lib/services/analysis-report-upgrade.server";
 
 import {
   type DeepSearchRoundResult,
@@ -66,7 +71,20 @@ const GUIDELINE_SEEDED_ROUND_SEQUENCE: readonly RoundIntent[] = [
   "validation",
 ];
 
+function resolveSourceFreshness(
+  publicationDate: string | null | undefined,
+): "current" | "possibly_outdated" | "unknown" {
+  if (!publicationDate) return "unknown";
+  const publishedAt = Date.parse(publicationDate);
+  if (Number.isNaN(publishedAt)) return "unknown";
+  const ageMs = Date.now() - publishedAt;
+  return ageMs > 36 * 30.4375 * 24 * 60 * 60 * 1000
+    ? "possibly_outdated"
+    : "current";
+}
+
 export type DeepSearchWorkerEnv = Env & {
+  ANALYSIS_REPORT_V2_DEEP_SEARCH?: string;
   GEMINI_API_KEY?: string;
   DEEP_SEARCH_MODEL?: string;
   DEEP_SEARCH_FINAL_REPORT_MODEL?: string;
@@ -223,6 +241,8 @@ async function processDeepSearchTask(
       metadata: deepSearchReports.metadata,
       startedAt: deepSearchReports.startedAt,
       updatedAt: deepSearchReports.updatedAt,
+      promptVersion: deepSearchReports.promptVersion,
+      schemaVersion: deepSearchReports.schemaVersion,
     })
     .from(deepSearchReports)
     .where(
@@ -235,6 +255,12 @@ async function processDeepSearchTask(
 
   if (!existing) {
     throw new Error("Deep search report not found");
+  }
+  if (
+    existing.promptVersion !== message.promptVersion ||
+    existing.schemaVersion !== message.schemaVersion
+  ) {
+    throw new Error("Deep search message version does not match report");
   }
 
   if (!snapshot && existing.patientSnapshotId) {
@@ -486,6 +512,7 @@ async function processDeepSearchTask(
             guidelineSeed: guidelineSeedText,
             priorInsights,
             language: jobLanguage,
+            promptVersion: message.promptVersion,
           },
           {
             model: roundModel,
@@ -586,6 +613,7 @@ async function processDeepSearchTask(
       biomarkerContext: message.biomarkerContext,
       guidelineSeed: guidelineSeedText,
       language: jobLanguage,
+      promptVersion: message.promptVersion,
       rounds: roundResults.map((round) => {
         const objective = getRoundObjective(round.intent);
         return {
@@ -615,6 +643,18 @@ async function processDeepSearchTask(
             action: rec.action,
             assessmentStatus: rec.assessmentStatus,
             citationKeys: rec.sourceIds
+              .map((id) =>
+                citationDirectory.sourceIdToKey.get(
+                  buildRoundScopedSourceId(round.roundNumber, id),
+                ),
+              )
+              .filter((key): key is string => Boolean(key)),
+          })),
+          contradictions: round.contradictions.map((contradiction) => ({
+            topic: contradiction.topic,
+            statement: contradiction.statement,
+            assessmentStatus: contradiction.assessmentStatus,
+            citationKeys: contradiction.sourceIds
               .map((id) =>
                 citationDirectory.sourceIdToKey.get(
                   buildRoundScopedSourceId(round.roundNumber, id),
@@ -679,6 +719,143 @@ async function processDeepSearchTask(
     }
 
     const completedAt = new Date();
+    const externalSourcesWithKeys = citationDirectory.citations.flatMap(
+      (citation, index) => {
+        if (!citation.url) return [];
+        try {
+          const url = new URL(citation.url);
+          if (url.protocol !== "https:") return [];
+        } catch {
+          return [];
+        }
+        return [
+          {
+            citationKey: citation.citationKey,
+            source: {
+              id: `external:${index + 1}`,
+              type: "external" as const,
+              title: citation.title,
+              date: citation.publicationDate ?? null,
+              freshness: resolveSourceFreshness(citation.publicationDate),
+              url: citation.url,
+            },
+          },
+        ];
+      },
+    );
+    const manifestSources = [
+      {
+        id: "patient:1" as const,
+        type: "patient" as const,
+        title: "Governed patient snapshot",
+        date: snapshot?.generatedAt?.toISOString() ?? null,
+        freshness: "current" as const,
+      },
+      ...externalSourcesWithKeys.map((entry) => entry.source),
+    ];
+    const sourceIdByCitationKey = new Map(
+      externalSourcesWithKeys.map((entry) => [
+        entry.citationKey,
+        entry.source.id,
+      ]),
+    );
+    const assessedFindings = roundResults.flatMap((round) =>
+      round.keyFindings
+        .filter((finding) => finding.assessmentStatus === "assessed")
+        .map((finding) => ({
+          statement: finding.statement,
+          priority: "standard" as const,
+          certainty: "moderate" as const,
+          evidenceRefs: [
+            "patient:1",
+            ...finding.sourceIds.flatMap((id) => {
+              const citationKey = citationDirectory.sourceIdToKey.get(
+                buildRoundScopedSourceId(round.roundNumber, id),
+              );
+              const sourceId = citationKey
+                ? sourceIdByCitationKey.get(citationKey)
+                : null;
+              return sourceId ? [sourceId] : [];
+            }),
+          ],
+        })),
+    );
+    const unresolvedQuestions = roundResults.flatMap((round) =>
+      round.keyFindings
+        .filter((finding) => finding.assessmentStatus !== "assessed")
+        .map((finding) => ({
+          title: finding.statement,
+          details: finding.statement,
+          priority: "standard" as const,
+          evidenceRefs: [
+            "patient:1",
+            ...finding.sourceIds.flatMap((id) => {
+              const citationKey = citationDirectory.sourceIdToKey.get(
+                buildRoundScopedSourceId(round.roundNumber, id),
+              );
+              const sourceId = citationKey
+                ? sourceIdByCitationKey.get(citationKey)
+                : null;
+              return sourceId ? [sourceId] : [];
+            }),
+          ],
+        })),
+    );
+    const contradictions = roundResults.flatMap((round) =>
+      round.contradictions.map((contradiction) => ({
+        topic: contradiction.topic,
+        statement: contradiction.statement,
+        evidenceRefs: contradiction.sourceIds.flatMap((id) => {
+          const citationKey = citationDirectory.sourceIdToKey.get(
+            buildRoundScopedSourceId(round.roundNumber, id),
+          );
+          const sourceId = citationKey
+            ? sourceIdByCitationKey.get(citationKey)
+            : null;
+          return sourceId ? [sourceId] : [];
+        }),
+      })),
+    );
+    const reportManifest =
+      message.schemaVersion === 2
+        ? await buildAnalysisReportManifestV2({
+            engine: "deep_search",
+            audience: "patient",
+            language: jobLanguage,
+            generatedAt: completedAt,
+            inputSnapshotIdentity:
+              snapshot?.inputHash ?? `${message.reportId}:${message.traceId}`,
+            assessmentStatus:
+              finalReportAssessmentStatus === "assessed"
+                ? "assessed"
+                : "insufficient_evidence",
+            bottomLine:
+              assessedFindings[0]?.statement ?? INSUFFICIENT_EVIDENCE_MARKER,
+            keyFindings: assessedFindings.slice(0, 20),
+            dataGaps: unresolvedQuestions.slice(0, 20),
+            discussionItems: [
+              {
+                question:
+                  "Which cited findings apply to this patient's documented context?",
+                priority: "high",
+                evidenceRefs: manifestSources.map((source) => source.id),
+              },
+              {
+                question:
+                  "Which contradictions or stale sources should be resolved before a care discussion?",
+                priority: "high",
+                evidenceRefs: manifestSources
+                  .filter((source) => source.type === "external")
+                  .map((source) => source.id),
+              },
+            ],
+            limitations: [
+              REPORT_DISCLOSURE,
+              "External evidence may be incomplete, contradictory, or updated after generation.",
+            ],
+            sources: manifestSources,
+          })
+        : null;
     await db
       .update(deepSearchReports)
       .set({
@@ -686,6 +863,7 @@ async function processDeepSearchTask(
         currentRound: totalRounds,
         citationCount: citationDirectory.citations.length,
         fullReport: finalReport,
+        reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
         completedAt,
         updatedAt: completedAt,
         metadata: JSON.stringify({
@@ -694,6 +872,13 @@ async function processDeepSearchTask(
           assessmentStatus: finalReportAssessmentStatus,
           lastRoundCount: roundResults.length,
           lastCompletedTraceId: message.traceId,
+          topFindings: assessedFindings.slice(0, 20),
+          contradictions: contradictions.slice(0, 20),
+          unresolvedQuestions: unresolvedQuestions.slice(0, 20),
+          researchCoverage: {
+            rounds: roundResults.length,
+            citations: citationDirectory.citations.length,
+          },
         }),
       })
       .where(
@@ -712,6 +897,16 @@ async function processDeepSearchTask(
     });
 
     // Finalize payment - confirm credit usage on success
+    await completePersistedAnalysisReportUpgradeByJob({
+      database: db,
+      engine: "deep_search",
+      jobId: message.reportId,
+      generatedVersions: {
+        promptVersion: message.promptVersion ?? 1,
+        schemaVersion: message.schemaVersion ?? 1,
+      },
+      completedAt: completedAt.toISOString(),
+    });
     await finalizeJobPayment(db, message.reportId, "deep_search", true);
 
     await enqueueReportPdfJob({
@@ -775,6 +970,12 @@ async function processDeepSearchTask(
     if (!retryable) {
       // Finalize payment - refund credit on terminal failure.
       await finalizeJobPayment(db, message.reportId, "deep_search", false);
+      await releaseFailedAnalysisReportUpgradeJob({
+        database: db,
+        engine: "deep_search",
+        jobId: message.reportId,
+        error: failure.message,
+      });
     }
 
     throw new DeepSearchWorkerError(failure.message, retryable, {
@@ -1107,6 +1308,16 @@ async function persistRoundSummary(
             .filter((key): key is string => Boolean(key))
         : [],
   }));
+  const contradictions = round.contradictions.map((contradiction) => ({
+    topic: contradiction.topic,
+    statement: contradiction.statement,
+    assessmentStatus: contradiction.assessmentStatus,
+    citationKeys: contradiction.sourceIds
+      .map((id) =>
+        sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
+      )
+      .filter((key): key is string => Boolean(key)),
+  }));
   const summaryCitationKeys = round.summarySourceIds
     .map((id) =>
       sourceIdToKey.get(buildRoundScopedSourceId(round.roundNumber, id)),
@@ -1135,6 +1346,7 @@ async function persistRoundSummary(
       summaryCitationKeys,
       keyFindings,
       recommendations,
+      contradictions,
     }),
     rawResponse: round.rawResponse,
     sourceCount: round.sources.length,

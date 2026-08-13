@@ -48,6 +48,8 @@ describe("report PDF database view contracts", () => {
     expect(trialSearchPdfs.id).toBeDefined();
     expect(trialSearchPdfs.patientId).toBeDefined();
     expect(trialSearchPdfs.contextHash).toBeDefined();
+    expect(trialSearchPdfs.promptVersion).toBeDefined();
+    expect(trialSearchPdfs.schemaVersion).toBeDefined();
     expect(trialSearchPdfs.pdfKey).toBeDefined();
     expect(trialSearchPdfs.matchCount).toBeDefined();
   });

@@ -8,6 +8,7 @@ import {
   llmJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { releaseFailedAnalysisReportUpgradeJob } from "~/lib/services/analysis-report-upgrade.server";
 import { MAX_JOB_LATENCY_MS } from "./retry";
 
 export const STALE_SECOND_OPINION_ERROR =
@@ -112,6 +113,12 @@ export async function sweepStaleSecondOpinionJobs(
     }
 
     await finalizeJobPayment(db, job.id, "second_opinion", false);
+    await releaseFailedAnalysisReportUpgradeJob({
+      database: db,
+      engine: "second_opinion",
+      jobId: job.id,
+      error: STALE_SECOND_OPINION_ERROR,
+    });
   }
 
   return { sweptJobs, reportsMarkedFailed };

@@ -6,6 +6,7 @@ import {
   extractRecommendationResultsFromPayload,
   type GuidelineRecommendation,
 } from "~/components/dashboard/guidelines/guideline-report-utils";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -56,6 +57,7 @@ export type GuidelinesLoaderData = {
   allAnalyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   guidelineSummaries: NccnGuidelineSummary[];
+  analysisReportV2Enabled: boolean;
 };
 
 export type GuidelinesActionData =
@@ -118,6 +120,12 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
     user,
   });
   const aiLanguage = languageResolution.language;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const {
     getNccnGuidelineReference,
@@ -247,6 +255,10 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
     allAnalyses,
     jobs,
     guidelineSummaries,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "guideline",
+    ),
   });
 }
 

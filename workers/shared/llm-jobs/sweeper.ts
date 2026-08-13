@@ -3,7 +3,7 @@ import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, eq, isNull, lt, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { llmJobs } from "~/lib/database/schema";
+import { analysisReportUpgradeGrants, llmJobs } from "~/lib/database/schema";
 import {
   applyLlmJobTransition,
   type LlmJobMachineSnapshot,
@@ -17,6 +17,14 @@ export const MAX_LLM_SWEEP_ATTEMPTS = 3;
 
 export const STALE_LLM_JOB_ERROR =
   "LLM job marked as failed by stuck-job sweeper";
+
+const analysisEngineByWorker = {
+  "deep-search": "deep_search",
+  "molecular-tumor-board": "molecular_tumor_board",
+  guideline: "guideline",
+  "second-opinion": "second_opinion",
+  "trial-matcher": "trial_matcher",
+} as const;
 
 type SweepOptions = {
   readonly worker: LlmJobWorker;
@@ -198,6 +206,26 @@ export async function sweepStuckLlmJobs(
 
       if (failed.length > 0) {
         markedFailed += 1;
+        const engine =
+          analysisEngineByWorker[
+            job.worker as keyof typeof analysisEngineByWorker
+          ];
+        if (engine) {
+          await db
+            .update(analysisReportUpgradeGrants)
+            .set({
+              jobId: null,
+              lastError: STALE_LLM_JOB_ERROR,
+              updatedAt: now,
+            })
+            .where(
+              and(
+                eq(analysisReportUpgradeGrants.engine, engine),
+                eq(analysisReportUpgradeGrants.status, "active"),
+                eq(analysisReportUpgradeGrants.jobId, job.id),
+              ),
+            );
+        }
         recordSweepMetric(options, {
           name: "llm_job.failed",
           worker: job.worker,

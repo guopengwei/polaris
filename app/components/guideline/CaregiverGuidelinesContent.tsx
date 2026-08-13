@@ -17,6 +17,7 @@ import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTa
 import { PriorityBadge, UrgencyBadge } from "~/components/guideline/utils";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Badge } from "~/components/ui/badge";
@@ -104,6 +105,7 @@ type CaregiverGuidelinesContentProps = {
   jobs: GuidelineJobView[];
   canManage: boolean;
   guidelineSummaries: NccnGuidelineSummary[];
+  analysisReportV2Enabled?: boolean;
 };
 
 export function CaregiverGuidelinesContent({
@@ -116,6 +118,7 @@ export function CaregiverGuidelinesContent({
   jobs,
   canManage,
   guidelineSummaries,
+  analysisReportV2Enabled = false,
 }: CaregiverGuidelinesContentProps) {
   const [showGuidelineSelector, setShowGuidelineSelector] = useState(false);
   const fetcher = useFetcher<CaregiverGuidelinesActionData>();
@@ -253,6 +256,7 @@ export function CaregiverGuidelinesContent({
       analysisFetcher={fetcher}
       analysis={currentAnalysis}
       guidelineReference={selectedGuidelineReference}
+      analysisReportV2Enabled={analysisReportV2Enabled}
     />
   );
 }
@@ -264,6 +268,7 @@ function CaregiverGuidelineAnalysisView({
   analysisFetcher,
   analysis,
   guidelineReference,
+  analysisReportV2Enabled,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
@@ -271,6 +276,7 @@ function CaregiverGuidelineAnalysisView({
   analysisFetcher: CaregiverGuidelinesFetcher;
   analysis: GuidelineAnalysisView;
   guidelineReference: NccnGuidelineView | null;
+  analysisReportV2Enabled: boolean;
 }) {
   const [displayLanguageMode, setDisplayLanguageMode] = useState<
     "patient" | "my"
@@ -460,21 +466,51 @@ function CaregiverGuidelineAnalysisView({
     ? (translatedReport ?? baseReport)
     : baseReport;
 
-  return (
+  const reportContent =
+    shouldUseTranslated && !translatedReport ? (
+      <div className="text-muted-foreground text-sm">
+        {t.languageToggle.translating}
+      </div>
+    ) : (
+      <CaregiverGuidelineReport
+        report={report}
+        guidelineReference={guidelineReference}
+      />
+    );
+
+  const legacyViewer = (
     <div className="flex flex-col gap-4">
       {header}
+      {reportContent}
+    </div>
+  );
 
-      {shouldUseTranslated && !translatedReport ? (
-        <div className="text-muted-foreground text-sm">
-          {t.languageToggle.translating}
-        </div>
-      ) : (
-        <CaregiverGuidelineReport
-          report={report}
-          guidelineReference={guidelineReference}
-        />
-      )}
-
+  return (
+    <>
+      <VersionedAnalysisReportWorkspace
+        enabled={analysisReportV2Enabled}
+        artifact={{
+          id: analysis.id,
+          engine: "guideline",
+          promptVersion: analysis.promptVersion,
+          schemaVersion: analysis.schemaVersion,
+          reportManifest: analysis.reportManifest,
+        }}
+        legacyViewer={legacyViewer}
+        title={t.caregiverReport.summaryTitle}
+        contextLabel={generatedAtLabel}
+        generationStatus={analysis.status}
+        defaultView="clinical"
+        actions={actions}
+        productSections={[
+          {
+            id: "clinical-report",
+            title: t.caregiverReport.summaryTitle,
+            content: reportContent,
+            clinicalOnly: true,
+          },
+        ]}
+      />
       <ReportEmailDialog
         open={isEmailDialogOpen}
         onOpenChange={setIsEmailDialogOpen}
@@ -501,7 +537,7 @@ function CaregiverGuidelineAnalysisView({
           },
         }}
       />
-    </div>
+    </>
   );
 }
 

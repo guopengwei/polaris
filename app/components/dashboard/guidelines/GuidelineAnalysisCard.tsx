@@ -37,6 +37,8 @@ import {
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useAuthUser } from "~/hooks/use-auth-user";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -176,7 +178,7 @@ export function GuidelineAnalysisCard({
 
   const handleCopyReport = async () => {
     if (!analysis.comprehensiveReport) return;
-    const markdown = formatGuidelineReportMarkdown({
+    const clinicalDetail = formatGuidelineReportMarkdown({
       report: analysis.comprehensiveReport,
       guidelineId: analysis.guidelineId,
       guidelineSummary,
@@ -190,6 +192,17 @@ export function GuidelineAnalysisCard({
       assessmentCopy: t.components.executiveSummary.assessment,
       markdownCopy: t.markdown,
     });
+    const parsedManifest = analysisReportManifestV2Schema.safeParse(
+      analysis.reportManifest,
+    );
+    const markdown =
+      parsedManifest.success && parsedManifest.data.engine === "guideline"
+        ? buildAnalysisReportMarkdown({
+            manifest: parsedManifest.data,
+            labels: dictionary.common.analysisReportWorkspace,
+            clinicalDetail,
+          })
+        : clinicalDetail;
     try {
       await navigator.clipboard.writeText(markdown);
       toast.success(analysisCopy.toasts.copied);

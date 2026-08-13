@@ -112,7 +112,7 @@ Important:
       logger.warn("Guideline recommendation LLM returned empty set", {
         reason: parsed ? "no_valid_recommendations" : "no_parsed_results",
         summaryLength: summary.length,
-        rawResponse: raw ?? null,
+        responseLength: raw?.length ?? 0,
       });
     }
 

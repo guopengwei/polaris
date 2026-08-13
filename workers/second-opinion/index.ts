@@ -38,6 +38,7 @@ import {
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
 import { and, eq, inArray } from "drizzle-orm";
+import { getRequestedAnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   guidelineJobs,
@@ -45,6 +46,10 @@ import {
   type llmJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import {
+  completePersistedAnalysisReportUpgradeByJob,
+  releaseFailedAnalysisReportUpgradeJob,
+} from "~/lib/services/analysis-report-upgrade.server";
 import { computeSecondOpinionRetryPlan } from "./retry";
 import {
   createSecondOpinionClient,
@@ -141,6 +146,8 @@ function hydrateSecondOpinionMessageFromCanonicalJob(
     questions,
     force,
     language,
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
     traceId: job.traceId ?? crypto.randomUUID(),
     queuedAt: Date.now(),
   });
@@ -166,6 +173,10 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     });
 
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
+  const versions = getRequestedAnalysisReportVersions(
+    context.env,
+    "second_opinion",
+  );
   const customQuestions = normaliseQuestionInput(questions);
   const questionSet = buildQuestionSet(customQuestions);
   const questionHash = await deriveQuestionHash(questionSet, resolvedLanguage);
@@ -193,6 +204,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     snapshot.inputHash,
     questionHash,
     resolvedLanguage,
+    versions,
   );
   const serializedExisting = existing ? serializeSecondOpinion(existing) : null;
   if (
@@ -211,7 +223,15 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     contextHash: snapshot.inputHash,
     language: resolvedLanguage,
+    versions,
   });
+  if (versions.schemaVersion === 2 && !analysis) {
+    throw new HttpError(
+      409,
+      "A current guideline analysis is required before second opinion",
+      { code: "report_dependency_upgrade_required", expose: true },
+    );
+  }
 
   const logger = context.logger.child({
     channel: "second-opinion",
@@ -229,7 +249,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     guidelineContent,
     resolvedLanguage,
-    { questions: questionSet },
+    { questions: questionSet, promptVersion: versions.promptVersion },
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -245,6 +265,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       payload,
       latencyMs,
       language: resolvedLanguage,
+      versions,
     },
     logger,
   );
@@ -270,6 +291,10 @@ async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
   const resolvedLanguage = normaliseSecondOpinionLanguage(
     url.searchParams.get("language"),
   );
+  const versions = getRequestedAnalysisReportVersions(
+    context.env,
+    "second_opinion",
+  );
   let questionHash = url.searchParams.get("questionHash");
   if (!questionHash) {
     questionHash =
@@ -285,6 +310,7 @@ async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
     contextHash,
     questionHash,
     resolvedLanguage,
+    versions,
   );
   if (!record) {
     throw new HttpError(404, "Second opinion not found", {
@@ -451,7 +477,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed || !claimed.job.traceId) {
+        if (!claimed?.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "second-opinion",
@@ -665,6 +691,10 @@ async function handleQueue(
           contextHash: job.contextHash,
           questionHash: job.questionHash,
           language: job.language,
+          versions: {
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
+          },
         });
       }
 
@@ -944,6 +974,10 @@ async function recoverCompletedSecondOpinionJob(
     contextHash,
     questionHash,
     language,
+    {
+      promptVersion: job.promptVersion,
+      schemaVersion: job.schemaVersion,
+    },
   );
   const serializedReport = report ? serializeSecondOpinion(report) : null;
 
@@ -978,6 +1012,7 @@ async function markSecondOpinionReportFailure(
     contextHash: string;
     questionHash: string;
     language: string;
+    versions: { promptVersion: number; schemaVersion: number };
   },
 ): Promise<void> {
   const db = getWorkerDb(context.env);
@@ -992,6 +1027,8 @@ async function markSecondOpinionReportFailure(
         eq(secondOpinionReports.contextHash, input.contextHash),
         eq(secondOpinionReports.questionHash, input.questionHash),
         eq(secondOpinionReports.language, input.language),
+        eq(secondOpinionReports.promptVersion, input.versions.promptVersion),
+        eq(secondOpinionReports.schemaVersion, input.versions.schemaVersion),
         inArray(secondOpinionReports.status, ["pending", "failed"]),
       ),
     );
@@ -1022,6 +1059,10 @@ async function runSecondOpinionJob(
   const jobLanguage = normaliseSecondOpinionLanguage(
     payload.language ?? job.language,
   );
+  const versions = {
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
+  };
   const guidelineContent = resolveGuidelineContent(guidelineId);
 
   // Load snapshot first (needed for analysis)
@@ -1039,7 +1080,16 @@ async function runSecondOpinionJob(
     guidelineId,
     contextHash,
     language: jobLanguage,
+    versions:
+      versions.schemaVersion === 2
+        ? { promptVersion: 2, schemaVersion: 2 }
+        : versions,
   });
+  if (versions.schemaVersion === 2 && !analysis) {
+    throw new Error(
+      "Current second-opinion generation requires current guideline analysis",
+    );
+  }
 
   await updateSecondOpinionStage(context, {
     patientId: job.patientId,
@@ -1048,6 +1098,7 @@ async function runSecondOpinionJob(
     questionHash,
     currentStage: "loading_analysis",
     language: jobLanguage,
+    versions,
   });
 
   const questionSet = buildQuestionSet(payload.questions ?? []);
@@ -1060,6 +1111,7 @@ async function runSecondOpinionJob(
     questionHash,
     currentStage: "generating_opinion",
     language: jobLanguage,
+    versions,
   });
 
   const gemini = createSecondOpinionClient(context);
@@ -1071,7 +1123,7 @@ async function runSecondOpinionJob(
     guidelineId,
     guidelineContent,
     jobLanguage,
-    { questions: questionSet },
+    { questions: questionSet, promptVersion: versions.promptVersion },
   );
   const guardrailText = [
     secondOpinion.executiveSummary ?? "",
@@ -1106,7 +1158,11 @@ async function runSecondOpinionJob(
       guidelineId,
       guidelineContent,
       jobLanguage,
-      { strictLanguage: true, questions: questionSet },
+      {
+        strictLanguage: true,
+        questions: questionSet,
+        promptVersion: versions.promptVersion,
+      },
     );
 
     const retriedText = [
@@ -1171,6 +1227,7 @@ async function runSecondOpinionJob(
       latencyMs,
       currentStage: "completed",
       language: jobLanguage,
+      versions,
     },
     logger,
   );
@@ -1262,6 +1319,16 @@ async function markSecondOpinionJobCompleted(
     .where(eq(guidelineJobs.id, job.id));
 
   // Finalize payment - confirm credit usage on success
+  await completePersistedAnalysisReportUpgradeByJob({
+    database: db,
+    engine: "second_opinion",
+    jobId: job.id,
+    generatedVersions: {
+      promptVersion: job.promptVersion ?? 1,
+      schemaVersion: job.schemaVersion ?? 1,
+    },
+    completedAt: now.toISOString(),
+  });
   await finalizeJobPayment(db, job.id, "second_opinion", true);
 
   return {
@@ -1301,6 +1368,12 @@ async function markSecondOpinionJobFailure(
   // Finalize payment - refund credit on actual failure (not retry)
   if (!plan.retry) {
     await finalizeJobPayment(db, job.id, "second_opinion", false);
+    await releaseFailedAnalysisReportUpgradeJob({
+      database: db,
+      engine: "second_opinion",
+      jobId: job.id,
+      error: error.message,
+    });
   }
 }
 

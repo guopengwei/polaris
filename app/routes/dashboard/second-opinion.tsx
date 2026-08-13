@@ -27,6 +27,7 @@ import {
 } from "~/components/patient/report-view-mode-toggle";
 import { SecondOpinionPatientOverview } from "~/components/patient/second-opinion/SecondOpinionPatientOverview";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
@@ -52,6 +53,9 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
@@ -108,6 +112,7 @@ type LoaderData = {
     string,
     { documentCount: number; dataHash: string | null }
   >;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionData =
@@ -179,6 +184,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
     user,
   });
   const aiLanguage = languageResolution.language;
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const [
     reports,
@@ -292,6 +303,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     latestSnapshotHash,
     latestSnapshotDataHash,
     snapshotMetaByHash,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "second_opinion",
+    ),
   });
 }
 
@@ -416,6 +431,7 @@ export default function SecondOpinionPage() {
     selectedGuidelineId,
     hasLanguageMismatchData,
     latestSnapshotHash,
+    analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.secondOpinionPage;
@@ -504,6 +520,7 @@ export default function SecondOpinionPage() {
           report={report}
           jobs={secondOpinionJobs}
           patientName={patient.name}
+          analysisReportV2Enabled={analysisReportV2Enabled}
         />
       ))}
 
@@ -919,10 +936,12 @@ function SecondOpinionSection({
   report,
   jobs,
   patientName,
+  analysisReportV2Enabled,
 }: {
   report: SecondOpinionReportView;
   jobs: SecondOpinionJobView[];
   patientName: string | null;
+  analysisReportV2Enabled: boolean;
 }) {
   const dictionary = useTranslations();
   const t = dictionary.dashboard.secondOpinionPage;
@@ -986,9 +1005,38 @@ function SecondOpinionSection({
       </div>
 
       {shouldShowOpinion ? (
-        <SecondOpinionDisplay
-          reportEntry={latestOpinion}
-          patientName={patientName}
+        <VersionedAnalysisReportWorkspace
+          enabled={analysisReportV2Enabled}
+          artifact={{
+            id: latestOpinion.id,
+            engine: "second_opinion",
+            promptVersion: latestOpinion.promptVersion,
+            schemaVersion: latestOpinion.schemaVersion,
+            reportManifest: latestOpinion.reportManifest,
+          }}
+          legacyViewer={
+            <SecondOpinionDisplay
+              reportEntry={latestOpinion}
+              patientName={patientName}
+            />
+          }
+          title={t.section.cardTitle}
+          contextLabel={latestOpinion.guidelineId}
+          generationStatus={latestOpinion.status}
+          defaultView="clinical"
+          productSections={[
+            {
+              id: "clinical-report",
+              title: t.section.cardTitle,
+              content: (
+                <SecondOpinionDisplay
+                  reportEntry={latestOpinion}
+                  patientName={patientName}
+                />
+              ),
+              clinicalOnly: true,
+            },
+          ]}
         />
       ) : (
         <Card className="print:border-none print:shadow-none">
@@ -1128,7 +1176,7 @@ function SecondOpinionDisplay({
       : diagnosticQualityNote || null;
 
   const handleCopyReport = async () => {
-    const markdown = formatSecondOpinionReportMarkdown({
+    const clinicalDetail = formatSecondOpinionReportMarkdown({
       report,
       referenceId: reportEntry.id,
       patientName,
@@ -1137,6 +1185,17 @@ function SecondOpinionDisplay({
       reportTitle: t.printHeader.title,
       reportCopy: dictionary.common.reports,
     });
+    const parsedManifest = analysisReportManifestV2Schema.safeParse(
+      reportEntry.reportManifest,
+    );
+    const markdown =
+      parsedManifest.success && parsedManifest.data.engine === "second_opinion"
+        ? buildAnalysisReportMarkdown({
+            manifest: parsedManifest.data,
+            labels: dictionary.common.analysisReportWorkspace,
+            clinicalDetail,
+          })
+        : clinicalDetail;
     try {
       await navigator.clipboard.writeText(markdown);
       toast.success(t.toasts.copied);

@@ -132,6 +132,26 @@ Useful follow-ups:
 - `pnpm env:push`: push secrets from `.dev.vars` to local/development workers
 - `pnpm prepare`: install git hooks with Lefthook
 
+### Enhanced analysis reports
+
+Guideline analysis, second opinion, trial matching, deep search, and molecular
+tumor board reports support a versioned V2 manifest and a shared accessible
+report workspace. Each engine is default-off and requires its own environment
+value to be exactly `"true"`:
+
+- `ANALYSIS_REPORT_V2_GUIDELINE`
+- `ANALYSIS_REPORT_V2_SECOND_OPINION`
+- `ANALYSIS_REPORT_V2_TRIAL_MATCHER`
+- `ANALYSIS_REPORT_V2_DEEP_SEARCH`
+- `ANALYSIS_REPORT_V2_MTB`
+
+Enable them in that dependency order. Existing release approvals, model
+configuration, authorization, payment, and PHI-processing gates remain
+independent and fail closed. Legacy output is not adapted into the enhanced
+viewer; eligible authorized users can request one auditable zero-credit rerun.
+See [Operations](./docs/runbooks/OPERATIONS.md#enhanced-analysis-report-rollout)
+for rollout and rollback checks.
+
 ## Common commands
 
 | Command | Purpose |

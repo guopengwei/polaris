@@ -148,6 +148,11 @@ describe("clinical trials service", () => {
         source: "match" as const,
         isRecruiting: true,
         originHint: null,
+        criteriaAssessments: [],
+        scoreBreakdown: [],
+        registryUpdatedAt: null,
+        promptVersion: 2,
+        schemaVersion: 2,
       },
       {
         id: "trial-2",
@@ -165,6 +170,11 @@ describe("clinical trials service", () => {
         source: "deep_research" as const,
         isRecruiting: false,
         originHint: "Deep research request",
+        criteriaAssessments: [],
+        scoreBreakdown: [],
+        registryUpdatedAt: null,
+        promptVersion: 1,
+        schemaVersion: 1,
       },
     ];
 
@@ -210,6 +220,49 @@ describe("clinical trials service", () => {
     expect(detail).not.toBeNull();
     expect(detail?.source).toBe("match");
     expect(detail?.title).toBe("Direct Match Trial");
+  });
+
+  it("isolates enhanced matches by snapshot and report versions", async () => {
+    const { db } = context;
+    const patientId = await seedPatient();
+    const now = new Date();
+    const base = {
+      patientId,
+      nctId: "NCT-SNAPSHOT",
+      trialTitle: "Versioned Match",
+      trialStatus: "Recruiting",
+      decision: "More Information Needed",
+      rankingScore: 70,
+      matchedCriteria: JSON.stringify([]),
+      missingInformation: JSON.stringify([]),
+      promptVersion: 2,
+      schemaVersion: 2,
+      matchedAt: now,
+      createdAt: now,
+    };
+    await db.insert(clinicalTrialMatches).values([
+      {
+        ...base,
+        id: randomUUID(),
+        contextHash: "snapshot-a",
+        rationale: "Snapshot A rationale",
+      },
+      {
+        ...base,
+        id: randomUUID(),
+        contextHash: "snapshot-b",
+        rationale: "Snapshot B rationale",
+      },
+    ]);
+
+    const matches = await getPatientTrialMatches(patientId, {
+      contextHash: "snapshot-b",
+      promptVersion: 2,
+      schemaVersion: 2,
+    });
+
+    expect(matches).toHaveLength(1);
+    expect(matches[0]?.rationale).toBe("Snapshot B rationale");
   });
 
   it("falls back to deep-research trial detail when no direct match exists", async () => {

@@ -7,6 +7,11 @@ import {
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
+import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
+import {
+  type AnalysisReportCompatibility,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
@@ -33,6 +38,7 @@ const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.6-flash" as const;
 
 const PROMPT_VERSION = 5 as const;
+const ENHANCED_PROMPT_VERSION = 6 as const;
 const LEGACY_PROMPT_VERSION = 4 as const;
 const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5" as const;
 
@@ -61,10 +67,21 @@ function readFeatureFlag(env: Env, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-function resolvePromptVersion(env: Env): 4 | 5 {
-  return isFeatureFlagEnabled(readFeatureFlag(env, MTB_PROMPT_V5_FLAG), true)
-    ? PROMPT_VERSION
-    : LEGACY_PROMPT_VERSION;
+function resolveReportVersions(env: Env): {
+  promptVersion: 4 | 5 | 6;
+  schemaVersion: 1 | 2;
+} {
+  const v5Approved = isFeatureFlagEnabled(
+    readFeatureFlag(env, MTB_PROMPT_V5_FLAG),
+    true,
+  );
+  if (!v5Approved) {
+    return { promptVersion: LEGACY_PROMPT_VERSION, schemaVersion: 1 };
+  }
+  if (readFeatureFlag(env, "ANALYSIS_REPORT_V2_MTB") === "true") {
+    return { promptVersion: ENHANCED_PROMPT_VERSION, schemaVersion: 2 };
+  }
+  return { promptVersion: PROMPT_VERSION, schemaVersion: 1 };
 }
 
 function isMtbRuntimeV2Enabled(env: Env): boolean {
@@ -101,6 +118,11 @@ export type MolecularTumorBoardTaskSummary = {
   completedAt: string | null;
   updatedAt: string;
   reportMarkdown: string | null;
+  promptVersion?: number;
+  schemaVersion?: number;
+  compatibility?: AnalysisReportCompatibility;
+  upgradeEligible?: boolean;
+  reportManifest?: Record<string, unknown> | null;
 };
 
 type MolecularTumorBoardPayload = {
@@ -108,6 +130,7 @@ type MolecularTumorBoardPayload = {
   reportId?: string;
   agent: string;
   promptVersion: number;
+  schemaVersion: number;
   language: LanguageCode;
   sourceDocuments: {
     pathologyDocumentId: string;
@@ -401,6 +424,13 @@ export async function listMolecularTumorBoardTasks(
       reportMarkdown: rawReportMarkdown
         ? cleanMolecularTumorBoardReportMarkdown(rawReportMarkdown)
         : null,
+      ...resolveAnalysisReportCompatibility("molecular_tumor_board", {
+        promptVersion: report?.promptVersion ?? payload?.promptVersion,
+        schemaVersion: report?.schemaVersion ?? payload?.schemaVersion,
+      }),
+      reportManifest: safeParseJson<Record<string, unknown>>(
+        report?.reportManifest,
+      ),
     };
   });
 }
@@ -411,6 +441,7 @@ export async function deriveTumorBoardInputHash(input: {
   agent: string;
   language: string;
   promptVersion: number;
+  schemaVersion: number;
 }): Promise<string> {
   const combined = JSON.stringify({
     pathology: input.pathologyText,
@@ -418,6 +449,7 @@ export async function deriveTumorBoardInputHash(input: {
     agent: input.agent,
     language: input.language,
     version: input.promptVersion,
+    schemaVersion: input.schemaVersion,
   });
   return sha256Hex(combined);
 }
@@ -451,6 +483,7 @@ async function enqueueMolecularTumorBoardTaskMessage(
     if (!task) {
       throw new Error(`Molecular tumor board task ${input.taskId} not found`);
     }
+    const taskPayload = safeParseJson<MolecularTumorBoardPayload>(task.payload);
 
     const ensured = await ensureClaimableLlmJob(db, {
       id: input.taskId,
@@ -461,6 +494,8 @@ async function enqueueMolecularTumorBoardTaskMessage(
       phase: "default",
       priority: "interactive",
       maxAttempts: 5,
+      promptVersion: taskPayload?.promptVersion ?? 1,
+      schemaVersion: taskPayload?.schemaVersion ?? 1,
       idempotencyKey: task.idempotencyKey,
       payload: safeParseJson(task.payload),
       availableAt: new Date(),
@@ -523,7 +558,8 @@ export async function startMolecularTumorBoardTask(
   }
 
   const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
-  const promptVersion = resolvePromptVersion(env);
+  const versions = resolveReportVersions(env);
+  const { promptVersion, schemaVersion } = versions;
   const runtimeV2Enabled = isMtbRuntimeV2Enabled(env);
   const suppliedTaskId = normalizeSuppliedMolecularTumorBoardTaskId(
     input.taskId,
@@ -535,6 +571,7 @@ export async function startMolecularTumorBoardTask(
     agent,
     language: input.language,
     promptVersion,
+    schemaVersion,
   });
 
   if (suppliedTaskId) {
@@ -591,6 +628,7 @@ export async function startMolecularTumorBoardTask(
       const cachedPayload: MolecularTumorBoardPayload = {
         agent: existing.agent,
         promptVersion: existing.promptVersion ?? promptVersion,
+        schemaVersion: existing.schemaVersion ?? schemaVersion,
         language: existing.language as LanguageCode,
         sourceDocuments: {
           pathologyDocumentId: existing.pathologyDocumentId,
@@ -660,6 +698,7 @@ export async function startMolecularTumorBoardTask(
       const payload: MolecularTumorBoardPayload = {
         agent,
         promptVersion,
+        schemaVersion,
         language: input.language,
         sourceDocuments: {
           pathologyDocumentId: pathology.documentId,
@@ -677,6 +716,7 @@ export async function startMolecularTumorBoardTask(
             phase: "default",
             priority: "interactive",
             maxAttempts: 5,
+            ...versions,
             idempotencyKey: inputHash,
             payload,
             availableAt: now,
@@ -771,6 +811,7 @@ export async function startMolecularTumorBoardTask(
     const payload: MolecularTumorBoardPayload = {
       agent,
       promptVersion,
+      schemaVersion,
       language: input.language,
       sourceDocuments: {
         pathologyDocumentId: pathology.documentId,
@@ -803,6 +844,14 @@ export async function startMolecularTumorBoardTask(
         agent,
         language: input.language,
         promptVersion,
+        schemaVersion,
+        generationKey: buildVersionedAnalysisKey({
+          engine: "molecular_tumor_board",
+          ...versions,
+          inputHash,
+          language: input.language,
+          audience: input.userRole === "patient" ? "patient" : "support",
+        }),
         createdAt: now,
         updatedAt: now,
       }),
@@ -818,6 +867,7 @@ export async function startMolecularTumorBoardTask(
         phase: "default",
         priority: "interactive",
         maxAttempts: 5,
+        ...versions,
         idempotencyKey: inputHash,
         payload,
         availableAt: now,

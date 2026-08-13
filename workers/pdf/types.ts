@@ -11,6 +11,8 @@ export type LoadedReportData = {
   markdown: string;
   contextHash?: string;
   matchCount?: number;
+  promptVersion?: number;
+  schemaVersion?: number;
 };
 
 export class PdfWorkerError extends Error {

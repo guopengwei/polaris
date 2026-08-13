@@ -10,6 +10,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -28,6 +29,11 @@ import {
 } from "~/components/ui/select";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import {
+  isAnalysisReportV2Enabled,
+  resolveAnalysisReportCompatibility,
+} from "~/lib/analysis-report/versioning";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -75,6 +81,7 @@ type LoaderData = {
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
   canManage: boolean;
+  analysisReportV2Enabled: boolean;
 };
 
 type ActionData = {
@@ -102,9 +109,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     feature: "trials",
     requireManage: false,
   });
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
-  const [allTrials, job] = await Promise.all([
-    getPatientTrialMatches(patientId),
+  const [job] = await Promise.all([
     getLatestTrialMatchingJob(patientId),
     logWorkspaceView({
       actorId: context.user.id,
@@ -112,6 +124,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       tab: "trials",
     }),
   ]);
+  const allTrials = await getPatientTrialMatches(
+    patientId,
+    job
+      ? {
+          contextHash: job.contextHash,
+          promptVersion: job.promptVersion,
+          schemaVersion: job.schemaVersion,
+        }
+      : undefined,
+  );
 
   // Extract unique countries, decisions, and phases for filters
   const countries = Array.from(
@@ -138,6 +160,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     filters: { countries, decisions, phases },
     job,
     canManage: context.canManage,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "trial_matcher",
+    ),
   });
 }
 
@@ -221,6 +247,7 @@ export default function SupportPatientTrialsRoute() {
     filters,
     job,
     canManage,
+    analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
@@ -254,11 +281,37 @@ export default function SupportPatientTrialsRoute() {
             job={job}
             trialsCount={trials.length}
             canManage={canManage}
+            analysisReportV2Enabled={analysisReportV2Enabled}
           />
         </CardContent>
       </Card>
 
-      {trials.length > 0 && <TrialsList trials={trials} filters={filters} />}
+      {job ? (
+        <VersionedAnalysisReportWorkspace
+          enabled={analysisReportV2Enabled}
+          artifact={{
+            id: job.id,
+            engine: "trial_matcher",
+            promptVersion: job.promptVersion,
+            schemaVersion: job.schemaVersion,
+            reportManifest: job.reportManifest,
+          }}
+          legacyViewer={<TrialsList trials={trials} filters={filters} />}
+          title={t.cardTitle}
+          generationStatus={job.status}
+          defaultView="clinical"
+          productSections={[
+            {
+              id: "trial-matches",
+              title: t.cardTitle,
+              content: <TrialsList trials={trials} filters={filters} />,
+              clinicalOnly: true,
+            },
+          ]}
+        />
+      ) : trials.length > 0 ? (
+        <TrialsList trials={trials} filters={filters} />
+      ) : null}
     </div>
   );
 }
@@ -267,10 +320,12 @@ function TrialMatchingSection({
   job,
   trialsCount,
   canManage,
+  analysisReportV2Enabled,
 }: {
   job: TrialMatchingJobSummary | null;
   trialsCount: number;
   canManage: boolean;
+  analysisReportV2Enabled: boolean;
 }) {
   const { user } = useAuthUser();
   const fetcher = useFetcher<ActionData>();
@@ -287,7 +342,25 @@ function TrialMatchingSection({
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
 
   const isRunning = isActiveOrPendingLlmJobStatus(job?.status);
-  const showReportActions = Boolean(job && job.status === "completed");
+  const reportActionsAllowed = useMemo(() => {
+    if (!analysisReportV2Enabled) return true;
+    if (!job) return false;
+    const compatibility = resolveAnalysisReportCompatibility(
+      "trial_matcher",
+      job,
+    );
+    const manifest = analysisReportManifestV2Schema.safeParse(
+      job.reportManifest,
+    );
+    return (
+      compatibility.compatibility === "current" &&
+      manifest.success &&
+      manifest.data.engine === "trial_matcher"
+    );
+  }, [analysisReportV2Enabled, job]);
+  const showReportActions = Boolean(
+    job && job.status === "completed" && reportActionsAllowed,
+  );
   const reportDownloadHref = job
     ? buildReportPdfDownloadPath("trial-search", job.id)
     : null;

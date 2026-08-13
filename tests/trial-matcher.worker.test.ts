@@ -233,6 +233,8 @@ describe("trial matcher worker payment settlement", () => {
     contextHash: string;
     snapshotId?: string | null;
     status?: (typeof trialMatchingJobs.$inferInsert)["status"];
+    promptVersion?: number;
+    schemaVersion?: number;
   }): Promise<void> {
     const now = new Date();
     await context.db.insert(trialMatchingJobs).values({
@@ -241,6 +243,8 @@ describe("trial matcher worker payment settlement", () => {
       requestedBy: input.patientId,
       snapshotId: input.snapshotId ?? null,
       contextHash: input.contextHash,
+      promptVersion: input.promptVersion ?? 1,
+      schemaVersion: input.schemaVersion ?? 1,
       assessmentLimit: 5,
       matchCount: 0,
       status: input.status ?? "queued",
@@ -852,6 +856,93 @@ describe("trial matcher worker payment settlement", () => {
     });
     expect(job?.status).toBe("processing");
     expect(job?.matchCount).toBe(0);
+  });
+
+  it("completes an enhanced no-match report with an assessed manifest", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-enhanced-no-matches";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+      promptVersion: 2,
+      schemaVersion: 2,
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue({
+      searchTerms: {
+        condition: "Rare cancer",
+        biomarkers: [],
+        location: "Any location",
+        conditionKeywords: ["rare cancer"],
+        keywords: [],
+        mutationKeywords: [],
+        negativeKeywords: [],
+        demographics: {},
+      },
+      trials: [],
+      pendingAssessments: [],
+      assessmentBatches: [],
+      provisionalCount: 0,
+      preAssessmentReasons: {},
+    });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      promptVersion: 2,
+      schemaVersion: 2,
+      metadata: { phase: "search" },
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("completed");
+    expect(job?.matchCount).toBe(0);
+    expect(job?.reportManifest).toBeTruthy();
+    expect(JSON.parse(job?.reportManifest ?? "{}")).toMatchObject({
+      schemaVersion: 2,
+      promptVersion: 2,
+      engine: "trial_matcher",
+      assessmentStatus: "assessed",
+      keyFindings: [
+        {
+          statement:
+            "No registry records met the current screening threshold; this does not establish ineligibility.",
+          evidenceRefs: ["patient:1"],
+        },
+      ],
+    });
   });
 
   it("search phase seeds trial matching from completed guideline analysis", async () => {

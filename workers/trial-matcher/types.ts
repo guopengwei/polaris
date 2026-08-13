@@ -29,6 +29,17 @@ export interface TrialAssessment {
   matched_criteria: string[];
   missing_information: string[];
   relevanceScore?: number;
+  criteria_assessments?: Array<{
+    criterion: string;
+    result: "met" | "not_met" | "unclear";
+    patient_evidence_refs: string[];
+    missing_information: string[];
+  }>;
+  score_breakdown?: Array<{
+    factor: string;
+    score: number;
+    evidence_refs: string[];
+  }>;
 }
 
 export interface ClinicalTrial {
@@ -52,6 +63,7 @@ export interface ClinicalTrial {
   warningSignals?: string[];
   diseaseMatchFactor?: number;
   originTag?: string;
+  registryUpdatedAt?: string;
 }
 
 export type MatchTrialsInput = {
@@ -61,6 +73,8 @@ export type MatchTrialsInput = {
   language?: string;
   guidelineSeed?: string | null;
   assessmentLimit?: number;
+  promptVersion?: number;
+  schemaVersion?: number;
   strictLocation?: boolean;
   searchOverrides?: Partial<
     Pick<

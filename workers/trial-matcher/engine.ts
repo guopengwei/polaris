@@ -106,11 +106,13 @@ export class TrialMatcherEngine {
     language?: string,
     overrides?: MatchTrialsInput["searchOverrides"],
     guidelineSeed?: string | null,
+    promptVersion = 1,
+    schemaVersion = 1,
   ): string {
     const normalizedLanguage = normalizeQueueLanguage(language);
     const overrideSignature = overrides ? this.stableStringify(overrides) : "";
 
-    return `${contextHash}:${normalizedLanguage}:${overrideSignature}:${guidelineSeed ?? ""}`;
+    return `${contextHash}:${normalizedLanguage}:prompt-${promptVersion}:schema-${schemaVersion}:${overrideSignature}:${guidelineSeed ?? ""}`;
   }
 
   private stableStringify(value: unknown): string {
@@ -180,6 +182,8 @@ export class TrialMatcherEngine {
       input.language,
       input.searchOverrides,
       input.guidelineSeed,
+      input.promptVersion ?? 1,
+      input.schemaVersion ?? 1,
     );
     const cachedTerms = this.searchTermsCache.get(searchCacheKey);
     const searchTerms =
@@ -189,6 +193,7 @@ export class TrialMatcherEngine {
           input.contextSummary,
           input.language,
           input.guidelineSeed,
+          input.promptVersion,
         ),
         input.searchOverrides,
       );
@@ -200,7 +205,7 @@ export class TrialMatcherEngine {
       input.searchOverrides?.therapyFocus,
     );
     if (trials.length === 0) {
-      await this.replaceTrialMatches(input.patientId, []);
+      await this.replaceTrialMatches(input.patientId, [], input);
       this.logger.warn("Trial search returned no studies", {
         patientId: input.patientId,
       });
@@ -276,11 +281,17 @@ export class TrialMatcherEngine {
           assessment: deferred,
           rankingScore,
           contextHash,
+          promptVersion: input.promptVersion ?? 1,
+          schemaVersion: input.schemaVersion ?? 1,
         });
       },
     );
     if (provisionalRecords.length > 0) {
-      await this.replaceTrialMatches(input.patientId, provisionalRecords);
+      await this.replaceTrialMatches(
+        input.patientId,
+        provisionalRecords,
+        input,
+      );
     }
 
     if (pendingAssessments.length > 0) {
@@ -298,6 +309,7 @@ export class TrialMatcherEngine {
         searchTerms,
         input.language,
         input.guidelineSeed,
+        input.promptVersion,
       );
       for (const pending of pendingAssessments) {
         const assessment =
@@ -346,11 +358,13 @@ export class TrialMatcherEngine {
           assessment: enriched,
           rankingScore,
           contextHash,
+          promptVersion: input.promptVersion ?? 1,
+          schemaVersion: input.schemaVersion ?? 1,
         }),
       );
     }
 
-    await this.replaceTrialMatches(input.patientId, pendingRecords);
+    await this.replaceTrialMatches(input.patientId, pendingRecords, input);
 
     this.logger.info("Stored trial matches", {
       patientId: input.patientId,
@@ -383,6 +397,8 @@ export class TrialMatcherEngine {
       input.language,
       input.searchOverrides,
       input.guidelineSeed,
+      input.promptVersion ?? 1,
+      input.schemaVersion ?? 1,
     );
     const cachedTerms = this.searchTermsCache.get(searchCacheKey);
     const searchTerms =
@@ -392,6 +408,7 @@ export class TrialMatcherEngine {
           input.contextSummary,
           input.language,
           input.guidelineSeed,
+          input.promptVersion,
         ),
         input.searchOverrides,
       );
@@ -404,7 +421,7 @@ export class TrialMatcherEngine {
       input.searchOverrides?.therapyFocus,
     );
     if (trials.length === 0) {
-      await this.replaceTrialMatches(input.patientId, []);
+      await this.replaceTrialMatches(input.patientId, [], input);
       this.logger.warn("Trial search returned no studies", {
         patientId: input.patientId,
       });
@@ -459,11 +476,17 @@ export class TrialMatcherEngine {
           assessment: deferred,
           rankingScore,
           contextHash,
+          promptVersion: input.promptVersion ?? 1,
+          schemaVersion: input.schemaVersion ?? 1,
         });
       },
     );
     if (provisionalRecords.length > 0) {
-      await this.replaceTrialMatches(input.patientId, provisionalRecords);
+      await this.replaceTrialMatches(
+        input.patientId,
+        provisionalRecords,
+        input,
+      );
     }
 
     // Build assessment batches for pending trials
@@ -523,6 +546,7 @@ export class TrialMatcherEngine {
     searchTerms: TrialSearchTerms,
     language?: string,
     guidelineSeed?: string | null,
+    promptVersion?: number,
   ): Promise<Record<string, TrialAssessment>> {
     const results = await this.assessTrialsWithLlm(
       contextSummary,
@@ -530,6 +554,7 @@ export class TrialMatcherEngine {
       searchTerms,
       language,
       guidelineSeed,
+      promptVersion,
     );
     // Convert Map to plain object for KV serialization
     const obj: Record<string, TrialAssessment> = {};
@@ -617,11 +642,13 @@ export class TrialMatcherEngine {
           assessment: enriched,
           rankingScore,
           contextHash,
+          promptVersion: input.promptVersion ?? 1,
+          schemaVersion: input.schemaVersion ?? 1,
         }),
       );
     }
 
-    await this.replaceTrialMatches(input.patientId, pendingRecords);
+    await this.replaceTrialMatches(input.patientId, pendingRecords, input);
 
     this.logger.info("Stored final trial matches", {
       patientId: input.patientId,
@@ -638,12 +665,15 @@ export class TrialMatcherEngine {
     contextHash: string;
     language?: string;
     guidelineSeed?: string | null;
+    promptVersion?: number;
   }): Promise<{
     decision: string;
     rationale: string;
     matchedCriteria: string[];
     missingInformation: string[];
     rankingScore: number;
+    criteriaAssessments?: NonNullable<TrialAssessment["criteria_assessments"]>;
+    scoreBreakdown?: NonNullable<TrialAssessment["score_breakdown"]>;
   }> {
     this.logger.info("Starting single trial assessment", {
       trialId: input.trialId,
@@ -661,6 +691,7 @@ export class TrialMatcherEngine {
       input.contextSummary,
       input.language,
       input.guidelineSeed,
+      input.promptVersion,
     );
 
     // Score the trial for fit
@@ -682,6 +713,7 @@ export class TrialMatcherEngine {
       searchTerms,
       input.language,
       input.guidelineSeed,
+      input.promptVersion,
     );
 
     // Enrich with signals
@@ -708,6 +740,8 @@ export class TrialMatcherEngine {
       matchedCriteria: enriched.matched_criteria,
       missingInformation: enriched.missing_information,
       rankingScore,
+      criteriaAssessments: enriched.criteria_assessments ?? [],
+      scoreBreakdown: enriched.score_breakdown ?? [],
     };
   }
 
@@ -773,6 +807,7 @@ export class TrialMatcherEngine {
     patientContext: string,
     language?: string,
     guidelineSeed?: string | null,
+    promptVersion?: number,
   ): Promise<TrialSearchTerms> {
     let raw: string | null = null;
     const safeContext = this.truncateWithWarning(
@@ -784,6 +819,7 @@ export class TrialMatcherEngine {
       safeContext,
       guidelineSeed,
       language,
+      promptVersion,
     });
 
     try {
@@ -799,6 +835,8 @@ export class TrialMatcherEngine {
             patientContext,
             guidelineSeed ?? "",
             language ?? "en",
+            `prompt-${promptVersion ?? 1}`,
+            `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
           ],
           ttlSeconds: 60 * 60 * 6, // 6h
         },
@@ -1532,6 +1570,7 @@ export class TrialMatcherEngine {
     searchSignals: TrialSearchTerms,
     language?: string,
     guidelineSeed?: string | null,
+    promptVersion?: number,
   ): Promise<TrialAssessment> {
     let raw: string | null = null;
     const safeContext = this.truncateWithWarning(
@@ -1553,6 +1592,7 @@ export class TrialMatcherEngine {
       searchSignals,
       guidelineSeed,
       language,
+      promptVersion,
     });
 
     try {
@@ -1572,6 +1612,8 @@ export class TrialMatcherEngine {
             JSON.stringify(searchSignals),
             guidelineSeed ?? "",
             language ?? "en",
+            `prompt-${promptVersion ?? 1}`,
+            `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
           ],
           ttlSeconds: 60 * 60 * 12, // 12h
         },
@@ -1606,12 +1648,24 @@ export class TrialMatcherEngine {
               ? parsed.relevanceScore
               : undefined;
 
+        const strictEvidence = (promptVersion ?? 1) >= 2;
         return {
           decision,
           rationale,
           matched_criteria: matchedCriteria,
           missing_information: missing,
           relevanceScore,
+          criteria_assessments: this.normalizeCriteriaAssessments(
+            parsed.criteria_assessments,
+            strictEvidence,
+            new Set(["patient:1"]),
+            safeCriteria,
+          ),
+          score_breakdown: this.normalizeScoreBreakdown(
+            parsed.score_breakdown,
+            strictEvidence,
+            new Set(["patient:1", "trial:1"]),
+          ),
         };
       }
 
@@ -1624,6 +1678,9 @@ export class TrialMatcherEngine {
         trial: nctId,
         error: error instanceof Error ? error.message : String(error),
       });
+      if ((promptVersion ?? 1) >= 2) {
+        throw error;
+      }
     }
 
     return {
@@ -1640,6 +1697,7 @@ export class TrialMatcherEngine {
     searchSignals: TrialSearchTerms,
     language?: string,
     guidelineSeed?: string | null,
+    promptVersion?: number,
   ): Promise<Map<string, TrialAssessment>> {
     const results = new Map<string, TrialAssessment>();
     if (trials.length === 0) {
@@ -1677,6 +1735,7 @@ export class TrialMatcherEngine {
           searchSignals,
           language,
           guidelineSeed,
+          promptVersion,
         );
         for (const [trialKey, assessment] of batchResults) {
           results.set(trialKey, assessment);
@@ -1758,6 +1817,7 @@ export class TrialMatcherEngine {
     searchSignals: TrialSearchTerms,
     language?: string,
     guidelineSeed?: string | null,
+    promptVersion?: number,
   ): Promise<Map<string, TrialAssessment>> {
     const results = new Map<string, TrialAssessment>();
     const skippedReasons: { notObject: number; missingTrialKey: number } = {
@@ -1770,6 +1830,8 @@ export class TrialMatcherEngine {
       searchSignalText,
       trials: batch,
       guidelineSeed,
+      promptVersion,
+      language,
     });
 
     try {
@@ -1787,6 +1849,8 @@ export class TrialMatcherEngine {
             JSON.stringify(searchSignals),
             guidelineSeed ?? "",
             language ?? "en",
+            `prompt-${promptVersion ?? 1}`,
+            `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
           ],
           ttlSeconds: 60 * 60 * 6, // 6h
         },
@@ -1824,6 +1888,10 @@ export class TrialMatcherEngine {
           continue;
         }
 
+        const trialIndex = batch.findIndex(
+          (trial) => trial.trialKey === trialKeyValue,
+        );
+        const strictEvidence = (promptVersion ?? 1) >= 2;
         const mapped: TrialAssessment = {
           decision: this.normalizeDecision(
             typeof entry.decision === "string" && entry.decision
@@ -1858,13 +1926,32 @@ export class TrialMatcherEngine {
               : typeof entry.relevanceScore === "number"
                 ? entry.relevanceScore
                 : undefined,
+          criteria_assessments: this.normalizeCriteriaAssessments(
+            entry.criteria_assessments,
+            strictEvidence,
+            new Set(["patient:1"]),
+            batch[trialIndex]?.safeCriteria ?? "",
+          ),
+          score_breakdown: this.normalizeScoreBreakdown(
+            entry.score_breakdown,
+            strictEvidence,
+            new Set(["patient:1", `trial:${trialIndex + 1}`]),
+          ),
         };
         results.set(trialKeyValue, mapped);
+      }
+      if ((promptVersion ?? 1) >= 2 && results.size !== batch.length) {
+        throw new Error(
+          "Enhanced trial output omitted one or more requested trials",
+        );
       }
     } catch (error) {
       this.logger.error("Failed to assess trial batch with LLM", {
         error: error instanceof Error ? error.message : String(error),
       });
+      if ((promptVersion ?? 1) >= 2) {
+        throw error;
+      }
     }
 
     const missingEntries = batch.length - results.size;
@@ -1949,12 +2036,16 @@ export class TrialMatcherEngine {
     assessment,
     rankingScore,
     contextHash,
+    promptVersion,
+    schemaVersion,
   }: {
     patientId: string;
     trial: ClinicalTrial;
     assessment: TrialAssessment;
     rankingScore: number;
     contextHash: string;
+    promptVersion: number;
+    schemaVersion: number;
   }): InsertClinicalTrialMatch {
     return createTrialMatchRecordValue({
       patientId,
@@ -1962,14 +2053,26 @@ export class TrialMatcherEngine {
       assessment,
       rankingScore,
       contextHash,
+      promptVersion,
+      schemaVersion,
     });
   }
 
   private async replaceTrialMatches(
     patientId: string,
     records: InsertClinicalTrialMatch[],
+    versions: {
+      promptVersion?: number;
+      schemaVersion?: number;
+      contextHash?: string;
+    } = {},
   ): Promise<void> {
-    await replaceTrialMatchesValue(this.db, patientId, records);
+    await replaceTrialMatchesValue(this.db, patientId, records, {
+      promptVersion: versions.promptVersion ?? 1,
+      schemaVersion: versions.schemaVersion ?? 1,
+      contextHash:
+        versions.contextHash ?? records[0]?.contextHash ?? DEFAULT_CONTEXT_HASH,
+    });
   }
 
   private normalizeSearchTerms(
@@ -2777,6 +2880,13 @@ export class TrialMatcherEngine {
       minAge: this.parseCtgovAge(eligibility?.minimumAge),
       maxAge: this.parseCtgovAge(eligibility?.maximumAge),
       originTag,
+      registryUpdatedAt:
+        typeof status?.studyFirstSubmitDate === "string" ||
+        typeof status?.studyFirstSubmitDate === "object"
+          ? (status?.lastUpdateSubmitDate ??
+            status?.lastUpdatePostDateStruct?.date ??
+            status?.studyFirstSubmitDate)
+          : undefined,
     };
   }
 
@@ -2853,6 +2963,125 @@ export class TrialMatcherEngine {
         .filter((item) => item.length > 0);
     }
     return [];
+  }
+
+  private normalizeCriteriaAssessments(
+    value: unknown,
+    strict = false,
+    allowedPatientReferences = new Set<string>(),
+    registryCriteria = "",
+  ): NonNullable<TrialAssessment["criteria_assessments"]> {
+    if (!Array.isArray(value) || (strict && value.length === 0)) {
+      if (strict) {
+        throw new Error("Enhanced trial output requires criteria assessments");
+      }
+      return [];
+    }
+    const normalized = value.map((entry) => {
+      if (!entry || typeof entry !== "object") {
+        throw new Error("Trial criterion assessment must be an object");
+      }
+      const record = entry as Record<string, unknown>;
+      const criterion =
+        typeof record.criterion === "string" ? record.criterion.trim() : "";
+      const result = record.result;
+      if (
+        !criterion ||
+        (result !== "met" && result !== "not_met" && result !== "unclear")
+      ) {
+        throw new Error("Trial criterion assessment is malformed");
+      }
+      if (
+        strict &&
+        !normalizeEvidenceText(registryCriteria).includes(
+          normalizeEvidenceText(criterion),
+        )
+      ) {
+        throw new Error("Trial criterion is not present in registry evidence");
+      }
+      const evidenceRefs = this.toStringArray(record.patient_evidence_refs);
+      if (
+        evidenceRefs.some(
+          (reference) => !allowedPatientReferences.has(reference),
+        )
+      ) {
+        throw new Error("Trial criterion uses an unknown patient source ID");
+      }
+      const missingInformation = this.toStringArray(record.missing_information);
+      if (strict && result !== "unclear" && evidenceRefs.length === 0) {
+        throw new Error("Assessed trial criterion lacks patient evidence");
+      }
+      if (strict && result === "unclear" && missingInformation.length === 0) {
+        throw new Error("Unclear trial criterion lacks missing information");
+      }
+      return {
+        criterion,
+        result: result as "met" | "not_met" | "unclear",
+        patient_evidence_refs: evidenceRefs,
+        missing_information: missingInformation,
+      };
+    });
+    if (
+      strict &&
+      new Set(normalized.map((entry) => entry.criterion)).size !==
+        normalized.length
+    ) {
+      throw new Error("Trial criteria assessments contain duplicates");
+    }
+    if (strict) {
+      const assessedCriteria = new Set(
+        normalized.map((entry) => normalizeEvidenceText(entry.criterion)),
+      );
+      const missingRegistryCriteria = extractExplicitRegistryCriteria(
+        registryCriteria,
+      ).filter((criterion) => !assessedCriteria.has(criterion));
+      if (missingRegistryCriteria.length > 0) {
+        throw new Error(
+          "Enhanced trial output omitted one or more registry criteria",
+        );
+      }
+    }
+    return normalized;
+  }
+
+  private normalizeScoreBreakdown(
+    value: unknown,
+    strict = false,
+    allowedReferences = new Set<string>(),
+  ): NonNullable<TrialAssessment["score_breakdown"]> {
+    if (!Array.isArray(value) || (strict && value.length === 0)) {
+      if (strict) {
+        throw new Error("Enhanced trial output requires a score breakdown");
+      }
+      return [];
+    }
+    return value.map((entry) => {
+      if (!entry || typeof entry !== "object") {
+        throw new Error("Trial score factor must be an object");
+      }
+      const record = entry as Record<string, unknown>;
+      const factor =
+        typeof record.factor === "string" ? record.factor.trim() : "";
+      const score = record.score;
+      if (!factor || typeof score !== "number" || !Number.isFinite(score)) {
+        throw new Error("Trial score factor is malformed");
+      }
+      const evidenceRefs = this.toStringArray(record.evidence_refs);
+      if (
+        evidenceRefs.length === 0 ||
+        evidenceRefs.some((reference) => !allowedReferences.has(reference))
+      ) {
+        throw new Error("Trial score factor uses an unknown source ID");
+      }
+      if (strict && (score < 0 || score > 100)) {
+        throw new Error("Trial score factor is outside the allowed range");
+      }
+      return {
+        factor,
+        score: Math.min(100, Math.max(0, score)),
+        evidence_refs: evidenceRefs,
+      };
+    });
   }
 
   private async delay(ms: number): Promise<void> {
@@ -2942,4 +3171,16 @@ export class TrialMatcherEngine {
 
     throw new Error("LLM response was empty");
   }
+}
+
+function normalizeEvidenceText(value: string): string {
+  return value.normalize("NFKC").replace(/\s+/gu, " ").trim().toLowerCase();
+}
+
+function extractExplicitRegistryCriteria(value: string): string[] {
+  return value.split(/\r?\n/u).flatMap((line) => {
+    const match = /^\s*(?:[-*•]|\d+[.)])\s+(.+)$/u.exec(line);
+    const criterion = match?.[1]?.trim();
+    return criterion ? [normalizeEvidenceText(criterion)] : [];
+  });
 }

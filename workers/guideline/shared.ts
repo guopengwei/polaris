@@ -7,6 +7,13 @@ import type { SnapshotRecord } from "@workers/shared/patient-snapshot";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq } from "drizzle-orm";
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
+import {
+  buildCommonAnalysisPromptRules,
+  buildEvidencePacket,
+  buildVersionedAnalysisKey,
+} from "~/lib/analysis-report/prompt-contract";
+import type { AnalysisReportVersions } from "~/lib/analysis-report/versioning";
 import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/medication-reconciliation";
 import { guidelineAnalysisRuns } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
@@ -33,6 +40,7 @@ import type {
 } from "./types";
 
 export type GuidelineWorkerEnv = Env & {
+  ANALYSIS_REPORT_V2_GUIDELINE?: string;
   LLM_JOB_RUNTIME_V2_GUIDELINE?: string;
 };
 
@@ -68,6 +76,7 @@ export async function loadAnalysisRun(
   contextHash?: string,
   language?: string,
   audience: GuidelineAnalysisAudience = "patient",
+  versions?: AnalysisReportVersions,
 ): Promise<GuidelineAnalysisRow | null> {
   const db = getWorkerDb(context.env);
   const resolvedLanguage =
@@ -78,6 +87,12 @@ export async function loadAnalysisRun(
         eq(guidelineAnalysisRuns.guidelineId, guidelineId),
         eq(guidelineAnalysisRuns.contextHash, contextHash),
         eq(guidelineAnalysisRuns.audience, audience),
+        ...(versions
+          ? [
+              eq(guidelineAnalysisRuns.promptVersion, versions.promptVersion),
+              eq(guidelineAnalysisRuns.schemaVersion, versions.schemaVersion),
+            ]
+          : []),
         ...(resolvedLanguage
           ? [eq(guidelineAnalysisRuns.language, resolvedLanguage)]
           : []),
@@ -86,6 +101,12 @@ export async function loadAnalysisRun(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(guidelineAnalysisRuns.guidelineId, guidelineId),
         eq(guidelineAnalysisRuns.audience, audience),
+        ...(versions
+          ? [
+              eq(guidelineAnalysisRuns.promptVersion, versions.promptVersion),
+              eq(guidelineAnalysisRuns.schemaVersion, versions.schemaVersion),
+            ]
+          : []),
         ...(resolvedLanguage
           ? [eq(guidelineAnalysisRuns.language, resolvedLanguage)]
           : []),
@@ -97,6 +118,35 @@ export async function loadAnalysisRun(
     .orderBy(desc(guidelineAnalysisRuns.generatedAt))
     .limit(1);
   return records[0] ?? null;
+}
+
+function isValidEnhancedGuidelineEvidence(
+  payload: GuidelineAnalysisPayload,
+): boolean {
+  const assessment = payload.evidenceAssessment;
+  if (!assessment) return false;
+  const allowedSources = new Set(["patient:1", "guideline:1"]);
+  const assessed =
+    payload.overallAssessment !== "insufficient_evidence" &&
+    payload.overallAssessment !== "not_assessed";
+  if (assessed && assessment.findings.length === 0) return false;
+  const refsAreKnown = (references: string[]) =>
+    references.length > 0 &&
+    references.every((reference) => allowedSources.has(reference));
+  if (
+    !assessment.scoreRationale.explanation.trim() ||
+    !refsAreKnown(assessment.scoreRationale.evidenceRefs) ||
+    assessment.scoreRationale.guidelineSections.length === 0
+  ) {
+    return false;
+  }
+  return assessment.findings.every(
+    (finding) =>
+      finding.statement.trim().length > 0 &&
+      finding.scoreRationale.trim().length > 0 &&
+      finding.guidelineSections.length > 0 &&
+      refsAreKnown(finding.evidenceRefs),
+  );
 }
 
 export async function performGuidelineAnalysis(
@@ -111,6 +161,7 @@ export async function performGuidelineAnalysis(
     executiveSummaryLength?: "standard" | "expanded";
     audience?: GuidelineAnalysisAudience;
     caregiverGuideContent?: string;
+    promptVersion?: number;
   },
 ): Promise<GuidelineAnalysisPayload> {
   const executiveSummaryDescription =
@@ -129,6 +180,40 @@ export async function performGuidelineAnalysis(
       : "";
 
   const audience = options?.audience ?? "patient";
+  const useEnhancedPrompt = (options?.promptVersion ?? 1) >= 2;
+  const evidencePacket = useEnhancedPrompt
+    ? buildEvidencePacket({
+        engine: "guideline",
+        maxChars: 90_000,
+        sources: [
+          {
+            type: "patient",
+            safeTitle: "Governed patient snapshot",
+            content: patientSummary,
+          },
+          {
+            type: "guideline",
+            safeTitle: "Authorized guideline package",
+            content: guidelineContent,
+          },
+        ],
+      }).text
+    : null;
+  const patientEvidence = useEnhancedPrompt
+    ? "See the source-tagged evidence packet below (patient:* sources only)."
+    : patientSummary;
+  const guidelineEvidence = useEnhancedPrompt
+    ? "See the source-tagged evidence packet below (guideline:* sources only)."
+    : guidelineContent;
+  const enhancedPromptRules = useEnhancedPrompt
+    ? `${buildCommonAnalysisPromptRules({
+        engine: "guideline",
+        audience,
+        languageName: getLanguageName(language ?? "en"),
+        promptVersion: 2,
+        schemaVersion: 2,
+      })}\n\n# ENHANCED EVIDENCE SIDECAR\nInclude this mandatory top-level field in addition to the domain schema below:\n"evidenceAssessment": {\n  "findings": [{\n    "statement": "evidence-supported finding",\n    "priority": "urgent|high|standard",\n    "certainty": "high|moderate|low|unknown",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"],\n    "scoreRationale": "how this finding affected the compliance score"\n  }],\n  "scoreRationale": {\n    "explanation": "evidence-based explanation for the score or why no score was possible",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"]\n  }\n}\nEvery assessed finding must have evidenceRefs, certainty, guideline-section alignment, and score rationale. Unknown source IDs are forbidden. For insufficient evidence, keep findings evidence-bound and explain the missing evidence.\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
+    : "";
   let prompt: string;
 
   if (audience === "caregiver") {
@@ -136,17 +221,17 @@ export async function performGuidelineAnalysis(
       ? `\n# CAREGIVER SUPPORTIVE CARE GUIDE\n${options.caregiverGuideContent.trim()}\n`
       : "";
 
-    prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
+    prompt = `${enhancedPromptRules}${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are an AI evidence-synthesis assistant, not a clinician or patient navigator. Help a caregiver understand only what the supplied patient record and reference text support. Do not claim credentials or a clinician-patient relationship. Do not diagnose, prescribe, or ask the caregiver to make treatment decisions.
 
 # INPUT DATA
 Patient Medical Records:
-${patientSummary}
+${patientEvidence}
 
 ${MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS}
 
 Reference Guideline Package: ${guidelineId}
-${guidelineContent}
+${guidelineEvidence}
 ${caregiverGuideSection}
 # OBJECTIVE
 Create a **Caregiver Guideline Analysis** with two layers:
@@ -289,17 +374,17 @@ Return a comprehensive JSON object with this structure and caregiver-specific me
 
 Return ONLY the JSON object, no additional text.`;
   } else {
-    prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
+    prompt = `${enhancedPromptRules}${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are an AI evidence-synthesis and patient-education assistant, not a clinician. Do not claim professional credentials, clinical expertise, database access, or a clinician-patient relationship. Use only the supplied patient record and reference text.
 
 # INPUT DATA
 Patient Medical Records:
-${patientSummary}
+${patientEvidence}
 
 ${MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS}
 
 Reference Guideline Package: ${guidelineId}
-${guidelineContent}
+${guidelineEvidence}
 
 # CLINICIAN NCCN GUIDELINE SECTIONS
 The guideline content is a clinician-oriented NCCN guideline package organized by headings such as **Disease Scope**, **Initial Evaluation/Workup**, **Staging/Risk Stratification**, **Biomarkers/Molecular Testing**, **Treatment Pathways/Systemic Therapy**, **Surveillance**, and **Supportive Care**. Use those sections to:
@@ -498,12 +583,18 @@ Return ONLY the JSON object, no additional text.`;
     logger.warn("Guideline analysis returned empty/invalid JSON", {
       reason: "parse_failure",
       summaryLength: patientSummary.length,
-      rawResponse: raw ?? null,
+      responseLength: raw?.length ?? 0,
       promptFeedback: response.promptFeedback ?? null,
     });
 
     throw new Error(
       "Guideline generation returned malformed or incomplete output",
+    );
+  }
+
+  if (useEnhancedPrompt && !isValidEnhancedGuidelineEvidence(normalized)) {
+    throw new Error(
+      "Guideline generation returned an invalid evidence assessment",
     );
   }
 
@@ -520,6 +611,7 @@ export async function upsertAnalysisRun(
     language: string;
     payload: GuidelineAnalysisPayload;
     latencyMs: number;
+    versions?: AnalysisReportVersions;
   },
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
 ): Promise<GuidelineAnalysisRow> {
@@ -531,6 +623,70 @@ export async function upsertAnalysisRun(
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
+  const versions = input.versions ?? { promptVersion: 1, schemaVersion: 1 };
+  if (
+    versions.schemaVersion === 2 &&
+    !isValidEnhancedGuidelineEvidence(payload)
+  ) {
+    throw new Error(
+      "Refusing to persist guideline output without validated evidence",
+    );
+  }
+  const reportManifest =
+    versions.schemaVersion === 2
+      ? await buildAnalysisReportManifestV2({
+          engine: "guideline",
+          audience,
+          language,
+          generatedAt: now,
+          inputSnapshotIdentity: input.snapshot.inputHash,
+          assessmentStatus:
+            payload.overallAssessment === "insufficient_evidence"
+              ? "insufficient_evidence"
+              : payload.overallAssessment === "not_assessed"
+                ? "not_assessed"
+                : "assessed",
+          bottomLine: payload.executiveSummary,
+          keyFindings:
+            payload.evidenceAssessment?.findings.map((finding) => ({
+              statement: finding.statement,
+              priority: finding.priority,
+              certainty: finding.certainty,
+              evidenceRefs: finding.evidenceRefs,
+            })) ?? [],
+          dataGaps: payload.diagnosis.criticalDataGaps.map((gap) => ({
+            title: gap.missingTest,
+            details: gap.rationale,
+            priority: "high" as const,
+            evidenceRefs: ["patient:1"],
+          })),
+          discussionItems: payload.questionsForDoctor.map((question) => ({
+            question: question.question,
+            priority: "standard" as const,
+            evidenceRefs: ["patient:1", "guideline:1"],
+          })),
+          limitations: [
+            "This evidence synthesis is not a diagnosis, prescription, dosing instruction, or substitute for clinician review.",
+            "The analysis is limited to the governed patient snapshot and authorized guideline package supplied at generation time.",
+          ],
+          sources: [
+            {
+              id: "patient:1",
+              type: "patient",
+              title: "Governed patient snapshot",
+              date: input.snapshot.generatedAt?.toISOString() ?? null,
+              freshness: "current",
+            },
+            {
+              id: "guideline:1",
+              type: "guideline",
+              title: "Authorized guideline package",
+              date: null,
+              freshness: "unknown",
+            },
+          ],
+        })
+      : null;
   const record = {
     id: crypto.randomUUID(),
     patientId: input.patientId,
@@ -539,6 +695,16 @@ export async function upsertAnalysisRun(
     snapshotId: input.snapshot.id,
     contextHash: input.snapshot.inputHash,
     language,
+    ...versions,
+    generationKey: buildVersionedAnalysisKey({
+      engine: "guideline",
+      ...versions,
+      inputHash: input.snapshot.inputHash,
+      language,
+      audience,
+      dependencyKey: input.guidelineId,
+    }),
+    reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
     summary: payload.executiveSummary,
     sections: JSON.stringify({
       overallAssessment: payload.overallAssessment,
@@ -568,6 +734,8 @@ export async function upsertAnalysisRun(
         guidelineAnalysisRuns.contextHash,
         guidelineAnalysisRuns.language,
         guidelineAnalysisRuns.audience,
+        guidelineAnalysisRuns.promptVersion,
+        guidelineAnalysisRuns.schemaVersion,
       ],
       set: {
         summary: record.summary,
@@ -581,6 +749,8 @@ export async function upsertAnalysisRun(
         generatedAt: record.generatedAt,
         updatedAt: record.updatedAt,
         snapshotId: record.snapshotId,
+        generationKey: record.generationKey,
+        reportManifest: record.reportManifest,
       },
     });
 
@@ -593,6 +763,7 @@ export async function upsertAnalysisRun(
     input.snapshot.inputHash,
     language,
     audience,
+    versions,
   );
   if (!stored) {
     throw new Error("Failed to load guideline analysis after upsert");

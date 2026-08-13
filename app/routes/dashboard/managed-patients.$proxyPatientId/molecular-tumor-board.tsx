@@ -1,5 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { data, href } from "react-router";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -31,6 +32,7 @@ type LoaderData = {
   tasks: Awaited<ReturnType<typeof listMolecularTumorBoardTasks>>;
   patientName: string | null;
   viewerV2Enabled: boolean;
+  analysisReportV2Enabled: boolean;
   proxyPatientId: string;
 };
 
@@ -151,6 +153,10 @@ export async function loader({
     tasks,
     patientName,
     viewerV2Enabled,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      env ?? {},
+      "molecular_tumor_board",
+    ),
     proxyPatientId,
   });
 }

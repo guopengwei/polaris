@@ -12,12 +12,16 @@ export function createTrialMatchRecord({
   assessment,
   rankingScore,
   contextHash,
+  promptVersion,
+  schemaVersion,
 }: {
   patientId: string;
   trial: ClinicalTrial;
   assessment: TrialAssessment;
   rankingScore: number;
   contextHash: string;
+  promptVersion: number;
+  schemaVersion: number;
 }): InsertClinicalTrialMatch {
   const now = new Date();
   return {
@@ -34,6 +38,19 @@ export function createTrialMatchRecord({
     rationale: assessment.rationale,
     matchedCriteria: JSON.stringify(assessment.matched_criteria),
     missingInformation: JSON.stringify(assessment.missing_information),
+    criteriaAssessments: assessment.criteria_assessments
+      ? JSON.stringify(assessment.criteria_assessments)
+      : null,
+    scoreBreakdown: assessment.score_breakdown
+      ? JSON.stringify(assessment.score_breakdown)
+      : null,
+    promptVersion,
+    schemaVersion,
+    registryUpdatedAt:
+      trial.registryUpdatedAt &&
+      !Number.isNaN(Date.parse(trial.registryUpdatedAt))
+        ? new Date(trial.registryUpdatedAt)
+        : null,
     contextHash,
     matchedAt: now,
     createdAt: now,
@@ -44,6 +61,11 @@ export async function replaceTrialMatches(
   db: DrizzleD1Database<typeof schema>,
   patientId: string,
   records: InsertClinicalTrialMatch[],
+  versions: {
+    promptVersion: number;
+    schemaVersion: number;
+    contextHash: string;
+  },
 ): Promise<void> {
   const D1_BATCH_SIZE = 5;
   const dedupedByNct = new Map<string, InsertClinicalTrialMatch>();
@@ -70,7 +92,14 @@ export async function replaceTrialMatches(
   if (dedupedRecords.length === 0) {
     await db
       .delete(clinicalTrialMatches)
-      .where(eq(clinicalTrialMatches.patientId, patientId));
+      .where(
+        and(
+          eq(clinicalTrialMatches.patientId, patientId),
+          eq(clinicalTrialMatches.contextHash, versions.contextHash),
+          eq(clinicalTrialMatches.promptVersion, versions.promptVersion),
+          eq(clinicalTrialMatches.schemaVersion, versions.schemaVersion),
+        ),
+      );
     return;
   }
 
@@ -80,7 +109,13 @@ export async function replaceTrialMatches(
       .insert(clinicalTrialMatches)
       .values(batch)
       .onConflictDoUpdate({
-        target: [clinicalTrialMatches.patientId, clinicalTrialMatches.nctId],
+        target: [
+          clinicalTrialMatches.patientId,
+          clinicalTrialMatches.nctId,
+          clinicalTrialMatches.contextHash,
+          clinicalTrialMatches.promptVersion,
+          clinicalTrialMatches.schemaVersion,
+        ],
         set: {
           id: sql`excluded.id`,
           trialTitle: sql`excluded.trial_title`,
@@ -93,6 +128,9 @@ export async function replaceTrialMatches(
           rationale: sql`excluded.rationale`,
           matchedCriteria: sql`excluded.matched_criteria`,
           missingInformation: sql`excluded.missing_information`,
+          criteriaAssessments: sql`excluded.criteria_assessments`,
+          scoreBreakdown: sql`excluded.score_breakdown`,
+          registryUpdatedAt: sql`excluded.registry_updated_at`,
           contextHash: sql`excluded.context_hash`,
           matchedAt: sql`excluded.matched_at`,
           createdAt: sql`excluded.created_at`,
@@ -109,7 +147,14 @@ export async function replaceTrialMatches(
       nctId: clinicalTrialMatches.nctId,
     })
     .from(clinicalTrialMatches)
-    .where(eq(clinicalTrialMatches.patientId, patientId));
+    .where(
+      and(
+        eq(clinicalTrialMatches.patientId, patientId),
+        eq(clinicalTrialMatches.contextHash, versions.contextHash),
+        eq(clinicalTrialMatches.promptVersion, versions.promptVersion),
+        eq(clinicalTrialMatches.schemaVersion, versions.schemaVersion),
+      ),
+    );
   const staleIds = existingRows
     .filter((row) => !incomingNctIds.has(row.nctId.trim().toUpperCase()))
     .map((row) => row.id);

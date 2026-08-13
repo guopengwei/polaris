@@ -28,6 +28,7 @@ import {
 } from "~/components/dashboard/trials/trials-route-utils";
 import { useTrialsTranslations } from "~/components/dashboard/trials/use-trials-translations";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
@@ -37,6 +38,8 @@ import { Button } from "~/components/ui/button";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import { resolveAnalysisReportCompatibility } from "~/lib/analysis-report/versioning";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
@@ -92,7 +95,13 @@ export default function TrialsRoute({
 }: {
   loaderData: TrialsLoaderData;
 }) {
-  const { trials: rawTrials, filters, job, patientName } = loaderData;
+  const {
+    trials: rawTrials,
+    filters,
+    job,
+    patientName,
+    analysisReportV2Enabled,
+  } = loaderData;
   const { proxyPatientId } = useParams();
   const trialsBasePath = proxyPatientId
     ? `/dashboard/managed-patients/${proxyPatientId}/trials`
@@ -171,7 +180,25 @@ export default function TrialsRoute({
     isActive: pendingJobs.length > 0,
     revalidate: revalidator.revalidate,
   });
-  const shouldShowReportActions = Boolean(job && job.status === "completed");
+  const analysisReportActionsAllowed = useMemo(() => {
+    if (!analysisReportV2Enabled) return true;
+    if (!job) return false;
+    const compatibility = resolveAnalysisReportCompatibility(
+      "trial_matcher",
+      job,
+    );
+    const manifest = analysisReportManifestV2Schema.safeParse(
+      job.reportManifest,
+    );
+    return (
+      compatibility.compatibility === "current" &&
+      manifest.success &&
+      manifest.data.engine === "trial_matcher"
+    );
+  }, [analysisReportV2Enabled, job]);
+  const shouldShowReportActions = Boolean(
+    job && job.status === "completed" && analysisReportActionsAllowed,
+  );
   const trialReportDownloadHref = job
     ? buildReportPdfDownloadPath("trial-search", job.id)
     : null;
@@ -619,7 +646,7 @@ export default function TrialsRoute({
       : matchesCopy.none;
   const matchingButtonDisabled = isMatchSubmitting || isJobRunning;
 
-  if (trials.length === 0) {
+  if (trials.length === 0 && !job) {
     return (
       <>
         <div className="flex flex-col gap-8">
@@ -662,6 +689,51 @@ export default function TrialsRoute({
       </>
     );
   }
+
+  const trialResults = (
+    <>
+      {trials.length === 0 && (
+        <WorkspaceActionCard
+          title={t.empty.title}
+          description={t.empty.description}
+          icon={<BeakerIcon className="size-5" aria-hidden />}
+          cta={{ label: t.empty.ctaLabel, to: documentsBasePath }}
+        />
+      )}
+      {trials.length > 0 && (
+        <TrialsFilterBar
+          filters={filters}
+          activeFilters={{
+            country: countryFilter,
+            decision: decisionFilter,
+            phase: phaseFilter,
+          }}
+          onFilterChange={handleFilterChange}
+          selectedCount={selectedTrialIds.size}
+          filteredCount={filteredTrials.length}
+          onCopySelected={handleCopySelected}
+          onExportCsv={handleExportCsv}
+          onExportPdf={handleExportPdf}
+          isCopying={shareFetcher.state !== "idle"}
+          t={t}
+        />
+      )}
+
+      {trials.length > 0 && (
+        <TrialsGroupedGrid
+          key={`${countryFilter}|${decisionFilter}|${phaseFilter}|${filteredTrials.length}`}
+          groupedTrials={groupedTrials}
+          selectedTrialIds={selectedTrialIds}
+          onToggleTrial={handleToggleTrial}
+          onViewDetails={handleViewTrialDetails}
+          onAssessTrial={handleAssessTrial}
+          assessingTrialId={assessingTrialId}
+          isJobRunning={isJobRunning}
+          t={t}
+        />
+      )}
+    </>
+  );
 
   return (
     <>
@@ -861,37 +933,32 @@ export default function TrialsRoute({
 
         {paymentAlert}
 
-        {trials.length > 0 && (
-          <TrialsFilterBar
-            filters={filters}
-            activeFilters={{
-              country: countryFilter,
-              decision: decisionFilter,
-              phase: phaseFilter,
+        {job ? (
+          <VersionedAnalysisReportWorkspace
+            enabled={analysisReportV2Enabled}
+            artifact={{
+              id: job.id,
+              engine: "trial_matcher",
+              promptVersion: job.promptVersion,
+              schemaVersion: job.schemaVersion,
+              reportManifest: job.reportManifest,
             }}
-            onFilterChange={handleFilterChange}
-            selectedCount={selectedTrialIds.size}
-            filteredCount={filteredTrials.length}
-            onCopySelected={handleCopySelected}
-            onExportCsv={handleExportCsv}
-            onExportPdf={handleExportPdf}
-            isCopying={shareFetcher.state !== "idle"}
-            t={t}
+            legacyViewer={trialResults}
+            title={matchingCopy.title}
+            contextLabel={patientName}
+            generationStatus={job.status}
+            defaultView={proxyPatientId ? "clinical" : "simple"}
+            productSections={[
+              {
+                id: "trial-matches",
+                title: matchingCopy.title,
+                content: trialResults,
+                clinicalOnly: true,
+              },
+            ]}
           />
-        )}
-
-        {trials.length > 0 && (
-          <TrialsGroupedGrid
-            key={`${countryFilter}|${decisionFilter}|${phaseFilter}|${filteredTrials.length}`}
-            groupedTrials={groupedTrials}
-            selectedTrialIds={selectedTrialIds}
-            onToggleTrial={handleToggleTrial}
-            onViewDetails={handleViewTrialDetails}
-            onAssessTrial={handleAssessTrial}
-            assessingTrialId={assessingTrialId}
-            isJobRunning={isJobRunning}
-            t={t}
-          />
+        ) : (
+          trialResults
         )}
       </div>
 

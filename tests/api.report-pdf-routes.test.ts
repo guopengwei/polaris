@@ -9,6 +9,21 @@ vi.mock("~/lib/services/patient-access.server", () => ({
 }));
 
 vi.mock("~/lib/services/report-pdf.server", () => ({
+  buildAnalysisReportDistributionError: vi.fn(
+    (record: { reportId: string }, error: string) => ({
+      ok: false,
+      error,
+      code: error,
+      artifactId: record.reportId,
+      engine: "guideline",
+      promptVersion: 1,
+      schemaVersion: 1,
+      targetPromptVersion: 2,
+      targetSchemaVersion: 2,
+      upgradeEligible: true,
+    }),
+  ),
+  getAnalysisReportDistributionBlock: vi.fn(() => null),
   parseReportPdfType: vi.fn((value: string | null | undefined) =>
     typeof value === "string" ? value : null,
   ),
@@ -21,7 +36,10 @@ vi.mock("@workers/shared/bindings", () => ({
 
 import { getR2Binding } from "@workers/shared/bindings";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
+import {
+  getAnalysisReportDistributionBlock,
+  resolveReportPdfRecord,
+} from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { loader } from "~/routes/api/reports.$reportType.$reportId.pdf";
 
@@ -64,6 +82,7 @@ describe("report PDF download route", () => {
 
     vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
     vi.mocked(resolveReportPdfRecord).mockResolvedValue(null as never);
+    vi.mocked(getAnalysisReportDistributionBlock).mockReturnValue(null);
 
     vi.mocked(getR2Binding).mockReturnValue({
       get: vi.fn(),
@@ -144,6 +163,38 @@ describe("report PDF download route", () => {
     } as never);
 
     expect(response.status).toBe(409);
+  });
+
+  it("blocks legacy PDFs when the enhanced viewer requires an upgrade", async () => {
+    vi.mocked(resolveReportPdfRecord).mockResolvedValue({
+      reportType: "guideline",
+      reportId: "report-1",
+      patientId: "patient-1",
+      pdfKey: "reports/patient-1/guideline/report-1.pdf",
+      state: "ready",
+      fileName: "guideline-analysis-report-1.pdf",
+      updatedAt: "2026-02-28T00:00:00.000Z",
+    } as never);
+    vi.mocked(getAnalysisReportDistributionBlock).mockReturnValue(
+      "report_upgrade_required",
+    );
+
+    const response = await loader({
+      request: new Request(
+        "https://polaris.test/api/reports/guideline/report-1/pdf",
+      ),
+      params: { reportType: "guideline", reportId: "report-1" },
+      context: { cloudflare: { env: {} } },
+    } as never);
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      error: "report_upgrade_required",
+      code: "report_upgrade_required",
+      artifactId: "report-1",
+      upgradeEligible: true,
+    });
+    expect(getR2Binding).not.toHaveBeenCalled();
   });
 
   it("returns 410 when pdf generation failed", async () => {

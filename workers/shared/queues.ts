@@ -148,6 +148,8 @@ export type CampaignExportQueueMessage = z.infer<
 
 export const deepSearchQueueMessageSchema = z.object({
   version: z.literal(1),
+  promptVersion: z.number().int().positive().optional().default(1),
+  schemaVersion: z.number().int().positive().optional().default(1),
   reportId: z.string().min(8),
   patientId: z.string().min(8),
   userQuery: z.string().min(3),
@@ -175,6 +177,8 @@ export type ReportPdfQueueMessage = z.infer<typeof reportPdfQueueMessageSchema>;
 
 export const guidelineQueueMessageSchema = z.object({
   version: z.literal(1),
+  promptVersion: z.number().int().positive().optional().default(1),
+  schemaVersion: z.number().int().positive().optional().default(1),
   jobId: z.string().min(8),
   type: z.enum(["recommendation", "analysis"]),
   patientId: z.string().min(8),
@@ -193,6 +197,8 @@ export type GuidelineQueueMessage = z.infer<typeof guidelineQueueMessageSchema>;
 
 export const secondOpinionQueueMessageSchema = z.object({
   version: z.literal(1),
+  promptVersion: z.number().int().positive().optional().default(1),
+  schemaVersion: z.number().int().positive().optional().default(1),
   jobId: z.string().min(8),
   patientId: z.string().min(8),
   guidelineId: z.string().min(1),
@@ -212,6 +218,8 @@ export type SecondOpinionQueueMessage = z.infer<
 
 export const trialMatchingQueueMessageSchema = z.object({
   version: z.literal(1),
+  promptVersion: z.number().int().positive().optional().default(1),
+  schemaVersion: z.number().int().positive().optional().default(1),
   jobId: z.string().min(8),
   patientId: z.string().min(8),
   requestedBy: z.string().min(8),
@@ -250,6 +258,8 @@ export type TrialMatchingQueueMessage = z.infer<
 
 export const singleTrialAssessmentQueueMessageSchema = z.object({
   version: z.literal(1),
+  promptVersion: z.number().int().positive().optional().default(1),
+  schemaVersion: z.number().int().positive().optional().default(1),
   jobId: z.string().min(8),
   patientId: z.string().min(8),
   trialId: z.string().min(8),
@@ -483,12 +493,20 @@ export function createCampaignExportQueueMessage(
 export function createDeepSearchQueueMessage(
   input: Omit<
     DeepSearchQueueMessage,
-    "version" | "queuedAt" | "traceId" | "totalRounds" | "language"
+    | "version"
+    | "queuedAt"
+    | "traceId"
+    | "totalRounds"
+    | "language"
+    | "promptVersion"
+    | "schemaVersion"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly totalRounds?: number;
     readonly language?: string;
+    readonly promptVersion?: number;
+    readonly schemaVersion?: number;
     readonly metadata?: Record<string, unknown>;
   },
 ): DeepSearchQueueMessage {
@@ -562,12 +580,20 @@ export const enqueueSingleTrialAssessmentMessage =
 export function createGuidelineQueueMessage(
   input: Omit<
     GuidelineQueueMessage,
-    "version" | "queuedAt" | "traceId" | "language" | "audience"
+    | "version"
+    | "queuedAt"
+    | "traceId"
+    | "language"
+    | "audience"
+    | "promptVersion"
+    | "schemaVersion"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly language?: string;
     readonly audience?: GuidelineQueueMessage["audience"];
+    readonly promptVersion?: number;
+    readonly schemaVersion?: number;
     readonly metadata?: Record<string, unknown>;
   },
 ): GuidelineQueueMessage {
@@ -583,11 +609,18 @@ export function createGuidelineQueueMessage(
 export function createSecondOpinionQueueMessage(
   input: Omit<
     SecondOpinionQueueMessage,
-    "version" | "queuedAt" | "traceId" | "language"
+    | "version"
+    | "queuedAt"
+    | "traceId"
+    | "language"
+    | "promptVersion"
+    | "schemaVersion"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly language?: string;
+    readonly promptVersion?: number;
+    readonly schemaVersion?: number;
     readonly metadata?: Record<string, unknown>;
   },
 ): SecondOpinionQueueMessage {
@@ -603,12 +636,20 @@ export function createSecondOpinionQueueMessage(
 export function createTrialMatchingQueueMessage(
   input: Omit<
     TrialMatchingQueueMessage,
-    "version" | "queuedAt" | "traceId" | "assessmentLimit" | "language"
+    | "version"
+    | "queuedAt"
+    | "traceId"
+    | "assessmentLimit"
+    | "language"
+    | "promptVersion"
+    | "schemaVersion"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly assessmentLimit?: number;
     readonly language?: string;
+    readonly promptVersion?: number;
+    readonly schemaVersion?: number;
     readonly metadata?: Record<string, unknown>;
   },
 ): TrialMatchingQueueMessage {
@@ -670,11 +711,18 @@ export function extractContinuation(
 export function createSingleTrialAssessmentQueueMessage(
   input: Omit<
     SingleTrialAssessmentQueueMessage,
-    "version" | "queuedAt" | "traceId" | "language"
+    | "version"
+    | "queuedAt"
+    | "traceId"
+    | "language"
+    | "promptVersion"
+    | "schemaVersion"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly language?: string;
+    readonly promptVersion?: number;
+    readonly schemaVersion?: number;
     readonly metadata?: Record<string, unknown>;
   },
 ): SingleTrialAssessmentQueueMessage {

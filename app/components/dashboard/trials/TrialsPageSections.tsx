@@ -758,6 +758,68 @@ export function TrialCard({
                 </ul>
               </div>
             )}
+
+            {trial.criteriaAssessments.length > 0 && (
+              <div className="space-y-2 sm:col-span-2">
+                <p className="font-semibold text-foreground text-xs">
+                  {t.detailModal.sections.eligibility}
+                </p>
+                <ul className="space-y-1.5">
+                  {trial.criteriaAssessments.map((assessment) => (
+                    <li
+                      key={`${assessment.criterion}:${assessment.result}`}
+                      className="rounded-md border border-border/60 p-2 text-xs"
+                    >
+                      <span className="font-medium">
+                        {assessment.result === "met"
+                          ? t.detailModal.labels.criteriaMet
+                          : assessment.result === "not_met"
+                            ? t.detailModal.labels.criteriaNotMet
+                            : t.detailModal.labels.criteriaUnclear}
+                      </span>{" "}
+                      <span className="text-muted-foreground">
+                        {assessment.criterion}
+                      </span>
+                      {assessment.missingInformation.length > 0 && (
+                        <p className="mt-1 text-amber-700 dark:text-amber-300">
+                          {assessment.missingInformation.join("; ")}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {trial.scoreBreakdown.length > 0 && (
+              <div className="space-y-2 sm:col-span-2">
+                <p className="font-semibold text-foreground text-xs">
+                  {t.detailModal.labels.scoreBreakdown}
+                </p>
+                <ul className="grid gap-1.5 sm:grid-cols-2">
+                  {trial.scoreBreakdown.map((factor) => (
+                    <li
+                      key={factor.factor}
+                      className="flex justify-between gap-3 rounded-md bg-muted/40 px-2 py-1.5 text-xs"
+                    >
+                      <span>{factor.factor}</span>
+                      <span className="font-medium tabular-nums">
+                        {factor.score}/100
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {trial.registryUpdatedAt && (
+              <p className="text-muted-foreground text-xs sm:col-span-2">
+                {t.detailModal.labels.registryUpdated.replace(
+                  "{date}",
+                  new Date(trial.registryUpdatedAt).toLocaleDateString(),
+                )}
+              </p>
+            )}
           </div>
         </CardContent>
       </button>

@@ -1,3 +1,4 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import { CopyIcon, MicroscopeIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
@@ -5,6 +6,7 @@ import { data, Link, useLoaderData, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { PageHeader } from "~/components/layout/page-header";
+import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
@@ -25,6 +27,9 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -49,6 +54,7 @@ type LoaderData = {
   sources: TumorBoardSources;
   tasks: MolecularTumorBoardTaskSummary[];
   canManage: boolean;
+  analysisReportV2Enabled: boolean;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -69,6 +75,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     feature: "molecular-tumor-board",
     requireManage: false,
   });
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
 
   const [sources, tasks] = await Promise.all([
     getTumorBoardSources(patientId),
@@ -84,11 +96,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     sources,
     tasks,
     canManage: context.canManage,
+    analysisReportV2Enabled: isAnalysisReportV2Enabled(
+      runtimeEnv ?? {},
+      "molecular_tumor_board",
+    ),
   });
 }
 
 export default function SupportPatientMolecularTumorBoardRoute() {
-  const { sources, tasks, canManage } = useLoaderData<typeof loader>();
+  const { sources, tasks, canManage, analysisReportV2Enabled } =
+    useLoaderData<typeof loader>();
   const { user } = useAuthUser();
   const params = useParams();
   const patientId = params.patientId ?? null;
@@ -107,6 +124,19 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
 
   const selectedTask = tasks[0] ?? null;
+  const parsedManifest = analysisReportManifestV2Schema.safeParse(
+    selectedTask?.reportManifest,
+  );
+  const currentManifest =
+    selectedTask?.compatibility === "current" &&
+    parsedManifest.success &&
+    parsedManifest.data.engine === "molecular_tumor_board"
+      ? parsedManifest.data
+      : null;
+  const reportActionsAllowed = Boolean(
+    selectedTask?.compatibility !== "unsupported" &&
+      (!analysisReportV2Enabled || currentManifest),
+  );
   const pdfState = resolveReportPdfState({
     reportStatus: selectedTask?.status ?? null,
     pdfKey: selectedTask?.pdfKey ?? null,
@@ -145,7 +175,15 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const handleCopyReport = useCallback(async () => {
     if (!selectedTask?.reportMarkdown) return;
     try {
-      await navigator.clipboard.writeText(selectedTask.reportMarkdown);
+      await navigator.clipboard.writeText(
+        currentManifest
+          ? buildAnalysisReportMarkdown({
+              manifest: currentManifest,
+              labels: translations.common.analysisReportWorkspace,
+              clinicalDetail: selectedTask.reportMarkdown,
+            })
+          : selectedTask.reportMarkdown,
+      );
       toast.success(boardT.toasts.copied);
     } catch {
       toast.error(boardT.toasts.failed);
@@ -153,13 +191,43 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   }, [
     boardT.toasts.copied,
     boardT.toasts.failed,
+    currentManifest,
     selectedTask?.reportMarkdown,
+    translations.common.analysisReportWorkspace,
   ]);
 
   const handlePrintReport = useCallback(() => {
     if (typeof window === "undefined") return;
     window.setTimeout(() => window.print(), 0);
   }, []);
+
+  const reportBody = selectedTask ? (
+    selectedTask.reportMarkdown ? (
+      <>
+        <ScrollArea className="h-full print:hidden">
+          <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
+            {selectedTask.reportMarkdown}
+          </Markdown>
+        </ScrollArea>
+        <ReportMedicalNotice className="mt-6" />
+        <div className="hidden space-y-6 print:block print:p-8 print:pt-6">
+          <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
+            {selectedTask.reportMarkdown}
+          </Markdown>
+          <PrintMedicalDisclaimer className="print:mt-8" />
+        </div>
+      </>
+    ) : (
+      <div className="space-y-2 text-muted-foreground text-sm">
+        <p>{boardT.viewer.emptyReportHint}</p>
+        {selectedTask.lastError ? (
+          <p className="text-destructive text-xs">{selectedTask.lastError}</p>
+        ) : null}
+      </div>
+    )
+  ) : (
+    <p className="text-muted-foreground text-sm">{t.empty}</p>
+  );
 
   return (
     <div className="space-y-6">
@@ -255,7 +323,7 @@ export default function SupportPatientMolecularTumorBoardRoute() {
               <StatusBadge status={selectedTask.status}>
                 {selectedTaskStatusLabel}
               </StatusBadge>
-              {selectedTask.reportMarkdown ? (
+              {selectedTask.reportMarkdown && reportActionsAllowed ? (
                 <>
                   <Button
                     type="button"
@@ -289,33 +357,30 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         </CardHeader>
         <CardContent className="min-h-0 flex-1">
           {selectedTask ? (
-            selectedTask.reportMarkdown ? (
-              <>
-                <ScrollArea className="h-full print:hidden">
-                  <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
-                    {selectedTask.reportMarkdown}
-                  </Markdown>
-                </ScrollArea>
-                <ReportMedicalNotice className="mt-6" />
-                <div className="hidden space-y-6 print:block print:p-8 print:pt-6">
-                  <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
-                    {selectedTask.reportMarkdown}
-                  </Markdown>
-                  <PrintMedicalDisclaimer className="print:mt-8" />
-                </div>
-              </>
-            ) : (
-              <div className="space-y-2 text-muted-foreground text-sm">
-                <p>{boardT.viewer.emptyReportHint}</p>
-                {selectedTask.lastError ? (
-                  <p className="text-destructive text-xs">
-                    {selectedTask.lastError}
-                  </p>
-                ) : null}
-              </div>
-            )
+            <VersionedAnalysisReportWorkspace
+              enabled={analysisReportV2Enabled}
+              artifact={{
+                id: selectedTask.taskId,
+                engine: "molecular_tumor_board",
+                promptVersion: selectedTask.promptVersion,
+                schemaVersion: selectedTask.schemaVersion,
+                reportManifest: selectedTask.reportManifest,
+              }}
+              legacyViewer={reportBody}
+              title={t.reportTitle}
+              generationStatus={selectedTask.status}
+              defaultView="clinical"
+              productSections={[
+                {
+                  id: "tumor-board-report",
+                  title: t.reportTitle,
+                  content: reportBody,
+                  clinicalOnly: true,
+                },
+              ]}
+            />
           ) : (
-            <p className="text-muted-foreground text-sm">{t.empty}</p>
+            reportBody
           )}
         </CardContent>
       </Card>
