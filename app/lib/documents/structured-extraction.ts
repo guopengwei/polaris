@@ -408,42 +408,139 @@ export async function extractStructuredInsights(
     return emptyStructuredResult();
   }
 
-  const extractionText = text.slice(0, MAX_CONTEXT_LENGTH);
-  const prompt = buildStructuredPrompt(
-    options.documentTitle,
-    extractionText,
-    options.language,
-    options.existingContext,
-  );
-
   const client = new GoogleGenAI({ apiKey: options.apiKey });
-  const response = await client.models.generateContent({
-    model: MODEL_NAME,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 16000,
-      responseMimeType: "application/json",
-      thinkingConfig: {
-        thinkingLevel: ThinkingLevel.HIGH,
+  const chunks = chunkClinicalDocument(text, MAX_CONTEXT_LENGTH, 1_500);
+  const results: StructuredExtractionResult[] = [];
+  for (const [index, extractionText] of chunks.entries()) {
+    const prompt = buildStructuredPrompt(
+      options.documentTitle,
+      extractionText,
+      options.language,
+      // Cross-document context must never suppress source occurrences.
+      null,
+    );
+    const response = await client.models.generateContent({
+      model: MODEL_NAME,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        maxOutputTokens: 16000,
+        responseMimeType: "application/json",
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.HIGH,
+        },
       },
-    },
-  });
-
-  const rawText = getResponseText(response);
-
-  const parsed = parseGeminiJson<GeminiStructuredPayload>(rawText);
-  if (!parsed) {
-    return emptyStructuredResult();
+    });
+    const finishReason = response.candidates?.[0]?.finishReason;
+    if (
+      finishReason &&
+      finishReason !== "STOP" &&
+      finishReason !== "FINISH_REASON_UNSPECIFIED"
+    ) {
+      throw new Error(
+        `Structured extraction chunk ${index + 1}/${chunks.length} did not complete (${finishReason})`,
+      );
+    }
+    const rawText = getResponseText(response);
+    const parsed = parseGeminiJson<GeminiStructuredPayload>(rawText);
+    if (!parsed) {
+      throw new Error(
+        `Structured extraction chunk ${index + 1}/${chunks.length} returned invalid JSON`,
+      );
+    }
+    results.push(
+      normaliseStructuredPayload(
+        parsed,
+        options.fallbackDate,
+        extractionText,
+        options.documentTitle,
+        options.language,
+      ),
+    );
   }
+  return mergeStructuredExtractionResults(results);
+}
 
-  const normalised = normaliseStructuredPayload(
-    parsed,
-    options.fallbackDate,
-    extractionText,
-    options.documentTitle,
-    options.language,
+function chunkClinicalDocument(
+  text: string,
+  maxLength: number,
+  overlap: number,
+): string[] {
+  if (text.length <= maxLength) return [text];
+  const chunks: string[] = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + maxLength, text.length);
+    if (end < text.length) {
+      const boundary = Math.max(
+        text.lastIndexOf("\n\n", end),
+        text.lastIndexOf("\n", end),
+      );
+      if (boundary > start + Math.floor(maxLength * 0.6)) end = boundary;
+    }
+    chunks.push(text.slice(start, end));
+    if (end >= text.length) break;
+    start = Math.max(start + 1, end - overlap);
+  }
+  return chunks;
+}
+
+function mergeStructuredExtractionResults(
+  results: StructuredExtractionResult[],
+): StructuredExtractionResult {
+  if (results.length === 0) return emptyStructuredResult();
+  const exactUnique = <T>(values: T[]): T[] => {
+    const seen = new Set<string>();
+    return values.filter((value) => {
+      const key = JSON.stringify(value);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  const firstDocumentDate = results.find((result) => result.documentDate);
+  const clinicalImplications = exactUnique(
+    results
+      .map((result) => result.clinicalImplications?.trim())
+      .filter((value): value is string => Boolean(value)),
+  ).join("\n\n");
+  const labResults = exactUnique(
+    results.flatMap((result) => result.labResults),
   );
-  return normalised;
+  return {
+    clinicalImplications: clinicalImplications || null,
+    documentDate: firstDocumentDate?.documentDate ?? null,
+    documentDateSource: firstDocumentDate?.documentDateSource ?? null,
+    documentDateConfidence: firstDocumentDate?.documentDateConfidence ?? null,
+    documentDateNote: firstDocumentDate?.documentDateNote ?? null,
+    entities: {
+      diagnoses: exactUnique(
+        results.flatMap((result) => result.entities.diagnoses),
+      ),
+      treatments: exactUnique(
+        results.flatMap((result) => result.entities.treatments),
+      ),
+      medications: exactUnique(
+        results.flatMap((result) => result.entities.medications),
+      ),
+    },
+    labResults,
+    biomarkers: labResults,
+    timelineEvents: exactUnique(
+      results.flatMap((result) => result.timelineEvents),
+    ),
+    dateReview: {
+      omittedLabResultsMissingDate: results.reduce(
+        (total, result) =>
+          total + result.dateReview.omittedLabResultsMissingDate,
+        0,
+      ),
+      omittedTimelineEventsMissingDate: results.reduce(
+        (total, result) =>
+          total + result.dateReview.omittedTimelineEventsMissingDate,
+        0,
+      ),
+    },
+  };
 }
 
 function buildContextHeader(context?: PatientExtractionContext | null): string {

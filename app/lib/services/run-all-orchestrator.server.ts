@@ -1038,6 +1038,8 @@ async function extractFirstGuidelineIdFromRecommendationChild(
   return findGuidelineIdFromGuidelineJob(child.jobId);
 }
 
+const MIN_RUN_ALL_GUIDELINE_CONFIDENCE = 0.55;
+
 async function findGuidelineIdFromGuidelineJob(
   jobId: string,
 ): Promise<string | null> {
@@ -1066,7 +1068,16 @@ function findGuidelineId(value: unknown): string | null {
 
   const record = value as Record<string, unknown>;
   if (typeof record.guidelineId === "string" && record.guidelineId.trim()) {
-    return record.guidelineId.trim();
+    const confidence =
+      typeof record.confidence === "number"
+        ? record.confidence
+        : typeof record.confidence === "string"
+          ? Number(record.confidence)
+          : Number.NaN;
+    return Number.isFinite(confidence) &&
+      confidence >= MIN_RUN_ALL_GUIDELINE_CONFIDENCE
+      ? record.guidelineId.trim()
+      : null;
   }
 
   for (const key of ["recommendations", "result", "data"]) {

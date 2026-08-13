@@ -30,7 +30,7 @@ describe("structured extraction - context window evidence", () => {
     generateContentMock.mockReset();
   });
 
-  it("does not validate model document dates that only appear after the prompt window", async () => {
+  it("extracts evidence that appears after the first prompt window", async () => {
     const outOfWindowDate = "2025-08-20";
     const documentText = [
       "Clinical document without a current date.",
@@ -56,13 +56,17 @@ describe("structured extraction - context window evidence", () => {
       documentText,
     });
 
-    const prompt = generateContentMock.mock.calls[0]?.[0]?.contents?.[0]
-      ?.parts?.[0]?.text as string;
-    expect(prompt).not.toContain(`Report Date: ${outOfWindowDate}`);
+    const prompts = generateContentMock.mock.calls.map(
+      (call) => call[0]?.contents?.[0]?.parts?.[0]?.text as string,
+    );
+    expect(prompts[0]).not.toContain(`Report Date: ${outOfWindowDate}`);
+    expect(prompts.some((prompt) => prompt.includes(outOfWindowDate))).toBe(
+      true,
+    );
     expect(result).toMatchObject({
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
+      documentDate: outOfWindowDate,
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
     });
   });
 });

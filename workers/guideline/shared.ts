@@ -481,6 +481,15 @@ Return ONLY the JSON object, no additional text.`;
     },
   });
 
+  const finishReason = response.candidates?.[0]?.finishReason;
+  if (
+    finishReason &&
+    finishReason !== "STOP" &&
+    finishReason !== "FINISH_REASON_UNSPECIFIED"
+  ) {
+    throw new Error(`Guideline generation did not complete (${finishReason})`);
+  }
+
   const raw = getResponseText(response);
   const parsed = parseGeminiJson<unknown>(raw);
   const normalized = validateGuidelineAnalysisPayload(parsed);

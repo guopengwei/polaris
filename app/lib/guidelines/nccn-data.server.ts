@@ -335,15 +335,15 @@ export function resolveGuidelinePromptContext(
 ): string | null {
   const guideline = getNccnGuideline(id);
   if (!guideline) return null;
-  const blocks: string[] = [];
-  blocks.push(`# NCCN Guideline Reference: ${guideline.title}`);
+  const headerBlocks: string[] = [];
+  headerBlocks.push(`# NCCN Guideline Reference: ${guideline.title}`);
   const meta = formatGuidelineMetaLabel(guideline);
   if (meta) {
-    blocks.push(`Version details: ${meta}`);
+    headerBlocks.push(`Version details: ${meta}`);
   }
   if (guideline.chapterTitles.length > 0) {
-    blocks.push("Clinician guideline section map:");
-    blocks.push(
+    headerBlocks.push("Clinician guideline section map:");
+    headerBlocks.push(
       guideline.chapterTitles.map((title) => `- ${title}`).join("\n"),
     );
   }
@@ -352,14 +352,53 @@ export function resolveGuidelinePromptContext(
     guideline.referenceSections.length > 0
       ? guideline.referenceSections
       : parseTopLevelSections(guideline.markdown);
-  for (const section of contentSections) {
-    blocks.push(`\n## ${section.heading}`);
-    blocks.push(section.content);
-  }
+  const full = [
+    ...headerBlocks,
+    ...contentSections.flatMap((section) => [
+      `## ${section.heading}`,
+      section.content,
+    ]),
+  ]
+    .join("\n\n")
+    .trim();
+  if (full.length <= maxLength) return full;
 
-  const combined = blocks.join("\n\n").trim();
-  if (combined.length <= maxLength) return combined;
-  return combined.slice(0, maxLength).trim();
+  const header = headerBlocks.join("\n\n").trim();
+  const headingChars = contentSections.reduce(
+    (total, section) => total + section.heading.length + 8,
+    0,
+  );
+  const separators = (headerBlocks.length + contentSections.length * 2) * 2;
+  const contentBudget = Math.max(
+    0,
+    maxLength - header.length - headingChars - separators,
+  );
+  const perSectionBudget = Math.max(
+    120,
+    Math.floor(contentBudget / Math.max(contentSections.length, 1)),
+  );
+  const balanced = [
+    header,
+    ...contentSections.flatMap((section) => [
+      `## ${section.heading}`,
+      balancedClinicalExcerpt(section.content, perSectionBudget),
+    ]),
+  ]
+    .join("\n\n")
+    .trim();
+
+  return balanced.slice(0, maxLength).trim();
+}
+
+function balancedClinicalExcerpt(content: string, maxLength: number): string {
+  if (content.length <= maxLength) return content;
+  const marker = "\n\n[section middle omitted]\n\n";
+  const available = Math.max(0, maxLength - marker.length);
+  const headLength = Math.ceil(available / 2);
+  const tailLength = Math.floor(available / 2);
+  return `${content.slice(0, headLength).trimEnd()}${marker}${content
+    .slice(-tailLength)
+    .trimStart()}`;
 }
 
 export function getNccnGuidelineAliasHints(id: string): string[] {

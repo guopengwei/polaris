@@ -115,10 +115,7 @@ describe("document recovery worker", () => {
     expect(structuredExtractionMock).toHaveBeenCalledWith(
       expect.objectContaining({
         documentTitle: "Recovered report",
-        fallbackDate: {
-          value: seeded.uploadedAt,
-          source: "upload_date",
-        },
+        fallbackDate: null,
       }),
     );
 

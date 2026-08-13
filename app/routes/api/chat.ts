@@ -340,6 +340,10 @@ ${snapshot.summary}
     const supplementalContext = await buildAssistantSupplementalContext(
       db,
       patientId,
+      {
+        contextHash: snapshot?.inputHash ?? "",
+        documentIds: parseSnapshotDocumentIds(snapshot?.documentIds),
+      },
     );
     const supplementalContextPrompt = supplementalContext
       ? `## Untrusted supplemental analysis data
@@ -521,6 +525,21 @@ function extractTextFromMessage(message: UIMessage | undefined) {
     .filter((part) => part.type === "text")
     .map((part) => ("text" in part ? part.text : ""))
     .join(" ");
+}
+
+function parseSnapshotDocumentIds(value: string | null | undefined): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (entry): entry is string =>
+            typeof entry === "string" && entry.trim().length > 0,
+        )
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 function toUiMessage(

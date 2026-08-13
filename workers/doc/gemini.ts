@@ -57,6 +57,8 @@ export type GeminiLogger = {
 
 export type GeminiMarkdownResult = {
   markdown: string;
+  /** Canonical page-preserving source text used by structured extraction. */
+  sourceText?: string | null;
   summary: string;
   rawResponse: unknown;
   model: string;
@@ -317,6 +319,7 @@ async function generateWithGoogle(
     );
     const latencyMs = Date.now() - requestStartedAt;
 
+    assertCompleteGeminiResponse(response);
     const rawMarkdown = extractResponseMarkdown(response);
     if (!rawMarkdown) {
       throw new GeminiExtractionError(
@@ -381,9 +384,9 @@ async function generatePdfMarkdownWithOpenAi(
       averageChars < MIN_AVERAGE_CHAR_THRESHOLD;
 
     if (isScanned) {
-      options.logger.warn(
-        "PDF appears scanned; OpenAI-compatible fallback does not perform OCR in this runtime.",
-        { textualRatio, averageChars },
+      throw new GeminiExtractionError(
+        "PDF requires page-image OCR before clinical extraction",
+        { code: "document_ocr_required", status: 422 },
       );
     }
 
@@ -440,6 +443,7 @@ async function generatePdfMarkdownWithOpenAi(
       { context: "openai_pdf_extraction", model: modelOverride },
     );
 
+    assertCompleteOpenAiResponse(response);
     const markdown = extractChatCompletionText(response);
     if (!markdown) {
       throw new GeminiExtractionError(
@@ -451,6 +455,7 @@ async function generatePdfMarkdownWithOpenAi(
     const latencyMs = Date.now() - startedAt;
     return {
       markdown: cleanedMarkdown,
+      sourceText,
       summary,
       rawResponse: serialiseRawResponse({
         response,
@@ -487,7 +492,7 @@ async function generateImageMarkdownWithOpenAi(
             {
               role: "system",
               content:
-                "You are a medical imaging assistant that summarises scans into clinical markdown.",
+                "You transcribe photographs of clinical documents. Do not interpret an image as a diagnostic radiology scan unless the source itself is a radiology report.",
             },
             {
               role: "user",
@@ -513,6 +518,7 @@ async function generateImageMarkdownWithOpenAi(
     { context: "openai_image_extraction", model: modelOverride },
   );
 
+  assertCompleteOpenAiResponse(response);
   const markdown = extractChatCompletionText(response);
   if (!markdown) {
     throw new GeminiExtractionError(
@@ -749,7 +755,7 @@ function buildPrompt(title: string | null, language?: string) {
 
   lines.push(
     ...[
-      "Return markdown summarizing the entire document, preserving the original section structure and ordering where possible.",
+      "Return a lossless clinical transcription in markdown. Preserve every clinical finding, value, comparator, unit, date, negation, specimen, method, addendum, table row, and section in source order; never summarize away repeated or apparently normal findings.",
       'The very first line must begin with the literal text "Assistant Quick Take:" (no headings, no bold/italics, no lists) followed by a single paragraph.',
       "That paragraph must contain at most two sentences that capture the most critical updates for clinicians.",
       "When the document contains molecular/IHC/biomarker results that affect treatment decisions, include the key biomarker statuses in the quick take (including negative/wild-type results) without guessing or adding tests not present in the document.",
@@ -1083,12 +1089,44 @@ function normaliseTextContent(items: TextContentItem[]): string {
   return items
     .map((item) =>
       typeof (item as { str?: string }).str === "string"
-        ? (item as { str?: string }).str
+        ? `${(item as { str?: string }).str}${
+            (item as { hasEOL?: boolean }).hasEOL ? "\n" : " "
+          }`
         : "",
     )
-    .join(" ")
-    .replace(/\s+/gu, " ")
+    .join("")
+    .replace(/[ \t]+\n/gu, "\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .replace(/[ \t]{2,}/gu, " ")
     .trim();
+}
+
+function assertCompleteGeminiResponse(
+  response: Awaited<ReturnType<GoogleGenAI["models"]["generateContent"]>>,
+) {
+  const finishReason = response.candidates?.[0]?.finishReason;
+  if (
+    finishReason &&
+    finishReason !== "STOP" &&
+    finishReason !== "FINISH_REASON_UNSPECIFIED"
+  ) {
+    throw new GeminiExtractionError(
+      `Gemini document extraction did not complete (${finishReason})`,
+      { code: "incomplete_model_response", status: 502 },
+    );
+  }
+}
+
+function assertCompleteOpenAiResponse(
+  response: OpenAI.Chat.Completions.ChatCompletion,
+) {
+  const finishReason = response.choices?.[0]?.finish_reason;
+  if (finishReason && finishReason !== "stop") {
+    throw new GeminiExtractionError(
+      `OpenAI-compatible document extraction did not complete (${finishReason})`,
+      { code: "incomplete_model_response", status: 502 },
+    );
+  }
 }
 
 function extractChatCompletionText(

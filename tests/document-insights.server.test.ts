@@ -202,7 +202,7 @@ describe("document insights service", () => {
     );
   });
 
-  it("passes upload date fallback during manual review extraction when title has no clear date", async () => {
+  it("does not fabricate a clinical date from the upload timestamp", async () => {
     const uploadedAt = new Date("2025-04-20T09:30:00.000Z");
     const { documentId, patientId } = await seedDocument({
       documentOverrides: {
@@ -221,10 +221,7 @@ describe("document insights service", () => {
     expect(mockedExtractStructuredInsights).toHaveBeenCalledWith(
       expect.objectContaining({
         documentTitle: "Lab Results.pdf",
-        fallbackDate: {
-          value: "2025-04-20",
-          source: "upload_date",
-        },
+        fallbackDate: null,
       }),
     );
   });

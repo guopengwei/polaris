@@ -372,7 +372,7 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.isFlagged).toBe(true);
   });
 
-  it("does not persist microbiology culture findings as biomarkers", async () => {
+  it("preserves microbiology culture findings for cancer-care monitoring", async () => {
     await persistStructuredData({
       db: ctx.db,
       documentId,
@@ -393,7 +393,11 @@ describe("biomarker is_flagged logic", () => {
       .from(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
 
-    expect(rows).toHaveLength(0);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.category).toBe("other_relevant");
+    expect(JSON.parse(rows[0]?.relevanceReasons ?? "[]")).toContain(
+      "cancer_care_monitoring",
+    );
   });
 
   it("flags numeric biomarker above referenceMax with both bounds present", async () => {

@@ -88,7 +88,7 @@ describe("lab result clinical classification", () => {
     expect(result.eligible).toBe(true);
   });
 
-  it("rejects microbiology culture rows", () => {
+  it("retains microbiology culture rows for cancer-care monitoring", () => {
     const result = classifyLabResult({
       name: "Aerobic culture",
       resultType: "qualitative",
@@ -96,9 +96,9 @@ describe("lab result clinical classification", () => {
     });
 
     expect(result.category).toBe("other_relevant");
-    expect(result.relevanceReasons).toEqual([]);
-    expect(result.eligible).toBe(false);
-    expect(isEligibleLabResult(result)).toBe(false);
+    expect(result.relevanceReasons).toContain("cancer_care_monitoring");
+    expect(result.eligible).toBe(true);
+    expect(isEligibleLabResult(result)).toBe(true);
   });
 
   it("normalizes names through existing biomarker aliases", () => {

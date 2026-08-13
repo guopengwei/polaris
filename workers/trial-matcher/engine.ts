@@ -108,19 +108,25 @@ export class TrialMatcherEngine {
     guidelineSeed?: string | null,
   ): string {
     const normalizedLanguage = normalizeQueueLanguage(language);
-    const overrideSignature =
-      overrides && Object.keys(overrides).length > 0
-        ? JSON.stringify({
-            condition: overrides.condition,
-            biomarkers: overrides.biomarkers,
-            mutationKeywords: overrides.mutationKeywords,
-            keywords: overrides.keywords,
-            location: overrides.location,
-            therapyFocus: overrides.therapyFocus,
-          })
-        : "";
+    const overrideSignature = overrides ? this.stableStringify(overrides) : "";
 
     return `${contextHash}:${normalizedLanguage}:${overrideSignature}:${guidelineSeed ?? ""}`;
+  }
+
+  private stableStringify(value: unknown): string {
+    if (Array.isArray(value)) {
+      return `[${value.map((item) => this.stableStringify(item)).join(",")}]`;
+    }
+    if (value && typeof value === "object") {
+      return `{${Object.entries(value)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(
+          ([key, item]) =>
+            `${JSON.stringify(key)}:${this.stableStringify(item)}`,
+        )
+        .join(",")}}`;
+    }
+    return JSON.stringify(value) ?? "null";
   }
 
   private setSearchTermsCache(key: string, terms: TrialSearchTerms): void {
@@ -149,7 +155,22 @@ export class TrialMatcherEngine {
       originalLength: text.length,
       truncatedTo: maxLength,
     });
-    return text.substring(0, maxLength);
+    if (maxLength < 512) {
+      return text.substring(0, maxLength);
+    }
+    const marker =
+      "\n\n[...middle omitted; verify against source criteria...]\n\n";
+    const available = maxLength - marker.length;
+    const headLength = Math.ceil(available / 2);
+    const tailLength = Math.floor(available / 2);
+    return `${text.slice(0, headLength)}${marker}${text.slice(-tailLength)}`;
+  }
+
+  private containsClinicalTerm(text: string, term: string): boolean {
+    const normalizedTerm = this.normalizeTextForOverlap(term).trim();
+    if (!normalizedTerm) return false;
+    const normalizedText = ` ${this.normalizeTextForOverlap(text).trim()} `;
+    return normalizedText.includes(` ${normalizedTerm} `);
   }
 
   async matchTrials(input: MatchTrialsInput): Promise<number> {
@@ -802,23 +823,22 @@ export class TrialMatcherEngine {
     therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any",
   ): Promise<ClinicalTrial[]> {
     const basePlans = this.buildSearchQueries(searchTerms, therapyFocus);
-    const aggregate: ClinicalTrial[] = [];
+    const aggregate = new Map<string, ClinicalTrial>();
     const queue: (QueryPlan & { pageToken?: string; pageDepth: number })[] =
       basePlans.map((plan) => ({ ...plan, pageDepth: 0 }));
 
-    while (queue.length > 0 && aggregate.length < MAX_EXTENDED_RESULTS) {
+    while (queue.length > 0 && aggregate.size < MAX_EXTENDED_RESULTS) {
       const batch = queue.splice(0, CTGOV_BATCH_SIZE);
       if (batch.length === 0) {
         break;
       }
 
-      if (this.globalRateLimiter) {
-        await this.globalRateLimiter.acquire();
-      }
-
       const batchResults = await Promise.allSettled(
         batch.map(async (plan) => {
           try {
+            if (this.globalRateLimiter) {
+              await this.globalRateLimiter.acquire();
+            }
             const { trials, nextPageToken } = await this.fetchTrialsForQuery(
               plan.url,
               searchTerms,
@@ -839,12 +859,17 @@ export class TrialMatcherEngine {
 
       for (const result of batchResults) {
         if (result.status === "fulfilled") {
-          aggregate.push(...result.value.trials);
+          for (const trial of result.value.trials) {
+            const current = aggregate.get(trial.nct_id);
+            if (!current || (trial.fitScore ?? 0) > (current.fitScore ?? 0)) {
+              aggregate.set(trial.nct_id, trial);
+            }
+          }
           const { plan, nextPageToken } = result.value;
           if (
             nextPageToken &&
             plan.pageDepth < MAX_PAGINATED_PAGES &&
-            aggregate.length < MAX_EXTENDED_RESULTS
+            aggregate.size < MAX_EXTENDED_RESULTS
           ) {
             queue.push({
               url: plan.url,
@@ -874,7 +899,7 @@ export class TrialMatcherEngine {
       }
     }
 
-    const deduped = this.dedupeTrials(aggregate);
+    const deduped = this.dedupeTrials(Array.from(aggregate.values()));
     deduped.sort((a, b) => this.compareTrials(a, b));
     return deduped;
   }
@@ -1033,7 +1058,7 @@ export class TrialMatcherEngine {
 
     if (searchTerms.negativeKeywords) {
       for (const neg of searchTerms.negativeKeywords) {
-        if (combinedText.includes(neg.toLowerCase())) {
+        if (this.containsClinicalTerm(combinedText, neg)) {
           score -= 50;
           warnings.add(`Possible exclusion: ${neg}`);
         }
@@ -1041,14 +1066,14 @@ export class TrialMatcherEngine {
     }
 
     for (const biomarker of searchTerms.biomarkers) {
-      if (combinedText.includes(biomarker.toLowerCase())) {
+      if (this.containsClinicalTerm(combinedText, biomarker)) {
         score += WEIGHTS.biomarker;
         matches.add(`Biomarker: ${biomarker}`);
       }
     }
 
     for (const mutation of searchTerms.mutationKeywords) {
-      if (combinedText.includes(mutation.toLowerCase())) {
+      if (this.containsClinicalTerm(combinedText, mutation)) {
         score += WEIGHTS.mutation;
         matches.add(`Mutation: ${mutation}`);
       }
@@ -1056,7 +1081,7 @@ export class TrialMatcherEngine {
 
     for (const variantToken of patientVariantTokens) {
       if (!variantToken) continue;
-      if (combinedText.includes(variantToken.toLowerCase())) {
+      if (this.containsClinicalTerm(combinedText, variantToken)) {
         score += WEIGHTS.exactVariantBonus;
         matches.add(`Variant: ${variantToken}`);
       }
@@ -1449,7 +1474,7 @@ export class TrialMatcherEngine {
       if (normalizedTerm.length < 3) {
         continue;
       }
-      if (combined.includes(normalizedTerm)) {
+      if (this.containsClinicalTerm(combined, normalizedTerm)) {
         overlap += 1;
       }
     }
@@ -1770,6 +1795,9 @@ export class TrialMatcherEngine {
         BatchAssessmentResponseItem | BatchAssessmentResponseItem[]
       >(raw);
       const entries = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
+      const expectedTrials = new Map(
+        batch.map((trial) => [trial.trialKey, trial.nctId.toUpperCase()]),
+      );
       for (const entry of entries) {
         if (!entry || typeof entry !== "object") {
           skippedReasons.notObject += 1;
@@ -1782,6 +1810,16 @@ export class TrialMatcherEngine {
               ? entry.key.trim()
               : undefined;
         if (!trialKeyValue) {
+          skippedReasons.missingTrialKey += 1;
+          continue;
+        }
+        const expectedNctId = expectedTrials.get(trialKeyValue);
+        const returnedNctId =
+          typeof entry.nctId === "string" ? entry.nctId.toUpperCase() : null;
+        if (
+          !expectedNctId ||
+          (returnedNctId !== null && returnedNctId !== expectedNctId)
+        ) {
           skippedReasons.missingTrialKey += 1;
           continue;
         }
@@ -1850,29 +1888,19 @@ export class TrialMatcherEngine {
 
   private enrichAssessmentWithSignals(
     assessment: TrialAssessment,
-    trial: ClinicalTrial,
+    _trial: ClinicalTrial,
     additionalWarnings: string[] = [],
   ): TrialAssessment {
-    const matches = new Set([
-      ...(assessment.matched_criteria ?? []),
-      ...(trial.matchSignals ?? []),
-    ]);
+    const matches = new Set(assessment.matched_criteria ?? []);
 
     const warnings = new Set([
       ...(assessment.missing_information ?? []),
-      ...(trial.warningSignals ?? []),
       ...additionalWarnings,
     ]);
 
     const matchedCriteria = Array.from(matches).filter(Boolean);
     const missingInformation = Array.from(warnings).filter(Boolean);
-    const decision =
-      assessment.decision !== "Likely Ineligible" &&
-      (missingInformation.length > 0 || matchedCriteria.length === 0)
-        ? "More Information Needed"
-        : assessment.decision === "Likely Eligible"
-          ? "Potential Fit"
-          : assessment.decision;
+    const decision = assessment.decision;
 
     return {
       ...assessment,
@@ -2038,7 +2066,7 @@ export class TrialMatcherEngine {
 
   private normalizeAge(value: unknown): number | undefined {
     if (typeof value !== "number") return undefined;
-    if (Number.isNaN(value) || value < 0) return undefined;
+    if (!Number.isFinite(value) || value < 0 || value > 130) return undefined;
     return Math.round(value);
   }
 
@@ -2653,11 +2681,11 @@ export class TrialMatcherEngine {
       case "year":
         return amount;
       case "month":
-        return Math.max(1, Math.round(amount / 12));
+        return amount / 12;
       case "week":
-        return Math.max(1, Math.round(amount / 52));
+        return amount / 52.1429;
       case "day":
-        return Math.max(1, Math.round(amount / 365));
+        return amount / 365.2425;
       default:
         return amount;
     }
@@ -2787,8 +2815,12 @@ export class TrialMatcherEngine {
   }
 
   private getStatusPriority(statusKey?: string): number {
-    if (!statusKey) return 2;
-    return this.isRecruitingStatus(statusKey) ? 0 : 1;
+    if (!statusKey) return 4;
+    if (statusKey === "recruiting") return 0;
+    if (statusKey === "not yet recruiting") return 1;
+    if (statusKey === "enrolling by invitation") return 2;
+    if (statusKey === "active not recruiting") return 3;
+    return 4;
   }
 
   private normalizeDecision(

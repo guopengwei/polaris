@@ -37,7 +37,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import {
   aiTasks,
   biomarkerResults,
@@ -112,6 +112,8 @@ type QueueLogger = ReturnType<typeof contextLoggerFactory>;
 
 type DocumentIngestionResult = {
   summary: string;
+  /** Source-order text for structured extraction; never a narrative summary. */
+  structuredSourceText?: string | null;
   extractedText: string | null;
   markdown: string | null;
   chunkManifest: ChunkManifestEntry[];
@@ -368,104 +370,6 @@ function computeStructuredBackoff(
   return Math.min(maxDelay, Math.max(baseDelay, exponential));
 }
 
-async function hasExistingStructuredData(
-  db: ReturnType<typeof getWorkerDb>,
-  documentId: string,
-): Promise<boolean> {
-  const [timelineCount, biomarkerCount, entityCount] = await Promise.all([
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(timelineEvents)
-      .where(eq(timelineEvents.documentId, documentId))
-      .limit(1),
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(biomarkerResults)
-      .where(eq(biomarkerResults.documentId, documentId))
-      .limit(1),
-    db
-      .select({ count: sql<number>`count(*)` })
-      .from(documentEntities)
-      .where(eq(documentEntities.documentId, documentId))
-      .limit(1),
-  ]);
-
-  return (
-    (timelineCount[0]?.count ?? 0) > 0 ||
-    (biomarkerCount[0]?.count ?? 0) > 0 ||
-    (entityCount[0]?.count ?? 0) > 0
-  );
-}
-
-async function fetchPatientExtractionContext(
-  db: ReturnType<typeof getWorkerDb>,
-  patientId: string,
-): Promise<PatientExtractionContext> {
-  const [existingBiomarkers, existingTimeline] = await Promise.all([
-    db
-      .select({
-        biomarker: biomarkerResults.biomarker,
-        observedAt: biomarkerResults.observedAt,
-        observedAtSource: biomarkerResults.observedAtSource,
-        observedAtConfidence: biomarkerResults.observedAtConfidence,
-      })
-      .from(biomarkerResults)
-      .where(eq(biomarkerResults.patientId, patientId))
-      .orderBy(
-        asc(sql<number>`
-          CASE
-            WHEN ${biomarkerResults.observedAtSource} = 'upload_date'
-              AND ${biomarkerResults.observedAtConfidence} = 'low'
-            THEN 1
-            ELSE 0
-          END
-        `),
-        desc(biomarkerResults.observedAt),
-        desc(biomarkerResults.createdAt),
-      )
-      .limit(100),
-    db
-      .select({
-        eventType: timelineEvents.eventType,
-        eventDate: timelineEvents.eventDate,
-        eventDateSource: timelineEvents.eventDateSource,
-        eventDateConfidence: timelineEvents.eventDateConfidence,
-        title: timelineEvents.title,
-      })
-      .from(timelineEvents)
-      .where(eq(timelineEvents.patientId, patientId))
-      .orderBy(
-        asc(sql<number>`
-          CASE
-            WHEN ${timelineEvents.eventDateSource} = 'upload_date'
-              AND ${timelineEvents.eventDateConfidence} = 'low'
-            THEN 1
-            ELSE 0
-          END
-        `),
-        desc(timelineEvents.eventDate),
-        desc(timelineEvents.createdAt),
-      )
-      .limit(50),
-  ]);
-
-  return {
-    biomarkerSignatures: existingBiomarkers.map((b) => ({
-      name: b.biomarker,
-      date: b.observedAt,
-      dateSource: b.observedAtSource,
-      dateConfidence: b.observedAtConfidence,
-    })),
-    timelineSignatures: existingTimeline.map((t) => ({
-      type: t.eventType,
-      date: t.eventDate,
-      dateSource: t.eventDateSource,
-      dateConfidence: t.eventDateConfidence,
-      title: t.title,
-    })),
-  };
-}
-
 async function extractStructuredInsightsWithRetry(
   params: {
     apiKey: string;
@@ -611,7 +515,8 @@ async function ingestDocumentContent(
     );
     return {
       summary: sanitizedSummary,
-      extractedText: sanitizedMarkdown,
+      structuredSourceText: gemini.sourceText ?? sanitizedMarkdown,
+      extractedText: gemini.sourceText?.trim() || sanitizedMarkdown,
       markdown: sanitizedMarkdown,
       chunkManifest,
       tokenCount,
@@ -1458,10 +1363,11 @@ async function processDocumentMessage(
     let structured: StructuredExtractionResult | null = null;
     if (!ingestion.needsManualReview) {
       const structuredInput =
-        ingestion.markdown ?? ingestion.extractedText ?? "";
+        ingestion.structuredSourceText ?? ingestion.extractedText ?? "";
       const fallbackDate = resolveStructuredDateFallback({
         documentTitle: document.title ?? null,
-        uploadDate: document.uploadedAt ?? document.createdAt ?? null,
+        // Upload time is provenance, never a clinical observation date.
+        uploadDate: null,
       });
       if (structuredInput.trim().length > 0) {
         // Stage: Gemini extraction for structured data
@@ -1500,11 +1406,6 @@ async function processDocumentMessage(
               })
               .where(eq(documentProcessingJobs.id, message.jobId));
 
-            const existingContext = await fetchPatientExtractionContext(
-              db,
-              message.patientId,
-            );
-
             structured = await extractStructuredInsightsWithRetry(
               {
                 apiKey,
@@ -1512,7 +1413,10 @@ async function processDocumentMessage(
                 documentText: structuredInput,
                 language: jobLanguage,
                 fallbackDate,
-                existingContext,
+                // A document must be extracted independently and completely.
+                // Patient-wide context is reconciled only after source facts are
+                // persisted; using it here can suppress amended/repeated facts.
+                existingContext: null,
               },
               jobLogger,
               {
@@ -1530,22 +1434,27 @@ async function processDocumentMessage(
             });
 
             if (
+              structured.dateReview.omittedLabResultsMissingDate > 0 ||
+              structured.dateReview.omittedTimelineEventsMissingDate > 0
+            ) {
+              manualReviewReason = "missing_clinical_dates";
+              manualReviewDetail =
+                "One or more clinical observations had no source-supported date; upload time was not substituted.";
+              structured = null;
+            }
+
+            if (
+              structured &&
               structured.entities.diagnoses.length === 0 &&
               structured.entities.treatments.length === 0 &&
               structured.entities.medications.length === 0 &&
               structured.biomarkers.length === 0 &&
               structured.timelineEvents.length === 0
             ) {
-              const hadExistingStructured = await hasExistingStructuredData(
-                db,
-                message.documentId,
-              );
-              if (hadExistingStructured) {
-                manualReviewReason = "empty_structured_results_with_prior_data";
-                manualReviewDetail =
-                  "Structured extraction returned no structured data; existing timeline/biomarkers preserved for manual review.";
-                structured = null; // Avoid wiping existing structured rows
-              }
+              manualReviewReason = "empty_structured_results";
+              manualReviewDetail =
+                "Structured extraction returned no validated facts; the document was not published as ready.";
+              structured = null; // Never wipe existing rows or publish empty success.
             }
           }
         } catch (error) {

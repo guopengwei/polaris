@@ -1,6 +1,5 @@
 import type { getWorkerDb } from "@workers/shared/database";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import type { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import { documentInsights, documents } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type {
@@ -42,6 +41,7 @@ export async function getTumorBoardSourcesById(
   const docsById = new Map(candidateDocs.map((doc) => [doc.id, doc]));
   const resolveDoc = async (
     documentId: string,
+    expectedRole: "pathology" | "genomics",
   ): Promise<TumorBoardSourceDocument | null> => {
     const doc = docsById.get(documentId);
     if (!doc) return null;
@@ -50,6 +50,8 @@ export async function getTumorBoardSourcesById(
     const text = await readInsightTextArtifacts({ r2, insight });
     const extractedText = text.markdown ?? text.extractedText ?? null;
     if (!extractedText) return null;
+    const roleEvidence = `${doc.documentType ?? ""}\n${doc.title ?? ""}\n${extractedText.slice(0, 2_000)}`;
+    if (!matchesExpectedSourceRole(roleEvidence, expectedRole)) return null;
 
     return {
       documentId: doc.id,
@@ -64,9 +66,30 @@ export async function getTumorBoardSourcesById(
   };
 
   return {
-    pathologyReport: await resolveDoc(sourceDocuments.pathologyDocumentId),
-    genomicsReport: await resolveDoc(sourceDocuments.genomicsDocumentId),
+    pathologyReport: await resolveDoc(
+      sourceDocuments.pathologyDocumentId,
+      "pathology",
+    ),
+    genomicsReport: await resolveDoc(
+      sourceDocuments.genomicsDocumentId,
+      "genomics",
+    ),
   };
+}
+
+function matchesExpectedSourceRole(
+  evidence: string,
+  expectedRole: "pathology" | "genomics",
+): boolean {
+  const pathology =
+    /\b(patholog|histolog|biopsy|resection|carcinoma|adenocarcinoma|tumou?r grade|immunohistochem|\bIHC\b)/iu.test(
+      evidence,
+    );
+  const genomics =
+    /\b(genomic|molecular|sequenc|variant|mutation|fusion|copy number|\bNGS\b|circulating tumor DNA|ctDNA)/iu.test(
+      evidence,
+    );
+  return expectedRole === "pathology" ? pathology : genomics;
 }
 
 async function loadLatestDocumentInsights(
@@ -134,23 +157,4 @@ async function loadLatestDocumentInsights(
       },
     ]),
   );
-}
-
-export function anonymizeTumorBoardDocument(
-  document: TumorBoardSourceDocument,
-  anonymizer: PhiAnonymizer,
-): TumorBoardSourceDocument {
-  const anonymizeField = (value: string | null) =>
-    value ? anonymizer.anonymize(value, { removeAllDates: true }) : value;
-
-  return {
-    ...document,
-    title: anonymizeField(document.title),
-    documentType: anonymizeField(document.documentType),
-    uploadedAt: null,
-    updatedAt: null,
-    extractedText: anonymizer.anonymize(document.extractedText, {
-      removeAllDates: true,
-    }),
-  };
 }

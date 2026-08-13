@@ -10,6 +10,7 @@ import {
   documentProcessingJobs,
   documents,
   timelineEvents,
+  user,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
 import {
@@ -117,7 +118,6 @@ export async function updateDocumentMarkdown({
     jobId: insight.jobId,
     markdown: trimmedMarkdown,
     documentTitle: document.title ?? null,
-    uploadDate: document.uploadedAt ?? document.createdAt ?? null,
     language: document.language ?? "en",
     structuredDataUpdateFailedMessage: messages.structuredDataUpdateFailed,
   });
@@ -171,6 +171,25 @@ export async function updateDocumentMarkdown({
     manualOverride: true,
     needsManualReview: false,
   };
+  const reviewer = await db.query.user.findFirst({
+    where: eq(user.id, actorId),
+    columns: { role: true, isProfessional: true },
+  });
+  if (
+    reviewer?.isProfessional &&
+    (reviewer.role === "caregiver_family_doctor" ||
+      reviewer.role === "caregiver_oncologist")
+  ) {
+    updatedMetadata.clinicalVerification = {
+      status: "clinician_verified",
+      scope: "source_fact_by_fact",
+      version: 1,
+      verifiedAt: now.toISOString(),
+      reviewerId: actorId,
+    };
+  } else {
+    delete updatedMetadata.clinicalVerification;
+  }
   if (clinicalImplications) {
     updatedMetadata.clinicalImplications = clinicalImplications;
   } else {
@@ -276,7 +295,6 @@ async function rebuildStructuredDataFromManualReview({
   jobId,
   markdown,
   documentTitle,
-  uploadDate,
   language,
   structuredDataUpdateFailedMessage,
 }: {
@@ -285,7 +303,6 @@ async function rebuildStructuredDataFromManualReview({
   jobId: string;
   markdown: string;
   documentTitle: string | null;
-  uploadDate: string | Date | number | null;
   language: string;
   structuredDataUpdateFailedMessage: string;
 }) {
@@ -310,7 +327,7 @@ async function rebuildStructuredDataFromManualReview({
       language,
       fallbackDate: resolveStructuredDateFallback({
         documentTitle,
-        uploadDate,
+        uploadDate: null,
       }),
     });
   } catch (error) {

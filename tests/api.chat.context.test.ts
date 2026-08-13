@@ -31,6 +31,7 @@ const mockResolveRequestLanguage = vi.fn();
 const mockResolveEffectiveAiLanguageResolution = vi.fn();
 const mockStreamText = vi.fn();
 const mockCreateGoogleGenerativeAI = vi.fn();
+const mockEnsureLatestSnapshot = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
@@ -58,6 +59,10 @@ vi.mock("@ai-sdk/google", () => ({
 vi.mock("ai", () => ({
   convertToModelMessages: (messages: unknown) => messages,
   streamText: mockStreamText,
+}));
+
+vi.mock("~/lib/services/patient-context.server", () => ({
+  ensureLatestSnapshot: mockEnsureLatestSnapshot,
 }));
 
 describe("chat API model context", () => {
@@ -112,6 +117,7 @@ describe("chat API model context", () => {
     mockStreamText.mockReturnValue({
       toTextStreamResponse: () => new Response("ok"),
     });
+    mockEnsureLatestSnapshot.mockResolvedValue(null);
   });
 
   it("adds available clinical intelligence artifacts to the LLM system prompt", async () => {
@@ -163,8 +169,8 @@ describe("chat API model context", () => {
       patientId,
       snapshotLevel: "patient",
       inputHash: "ctx-snapshot",
-      documentIds: JSON.stringify([]),
-      documentCount: 0,
+      documentIds: JSON.stringify(["path-doc", "genomics-doc"]),
+      documentCount: 2,
       summary: "# Patient Context Snapshot\n\nStage IV lung adenocarcinoma.",
       metadata: null,
       tokenCount: null,
@@ -172,13 +178,18 @@ describe("chat API model context", () => {
       lastAccessedAt: now,
       createdAt: now,
     });
+    const [activeSnapshot] = await db
+      .select()
+      .from(patientContextSnapshots)
+      .limit(1);
+    mockEnsureLatestSnapshot.mockResolvedValue(activeSnapshot ?? null);
     await db.insert(guidelineAnalysisRuns).values({
       id: randomUUID(),
       patientId,
       guidelineId: "nccn_nsclc_v1",
       audience: "patient",
       snapshotId,
-      contextHash: "ctx-guideline",
+      contextHash: "ctx-snapshot",
       language: "en",
       summary: "Guideline summary text",
       sections: null,
@@ -204,7 +215,7 @@ describe("chat API model context", () => {
       analysisRunId: null,
       patientId,
       guidelineId: "nccn_nsclc_v1",
-      contextHash: "ctx-second",
+      contextHash: "ctx-snapshot",
       questionHash: "question-second",
       language: "en",
       questions: JSON.stringify(["What else should we ask?"]),
@@ -237,7 +248,7 @@ describe("chat API model context", () => {
       rationale: "Matches EGFR exon 19 deletion.",
       matchedCriteria: JSON.stringify(["EGFR exon 19 deletion"]),
       missingInformation: JSON.stringify(["ECOG status"]),
-      contextHash: "ctx-trials",
+      contextHash: "ctx-snapshot",
       matchedAt: now,
       createdAt: now,
     });
@@ -264,7 +275,7 @@ describe("chat API model context", () => {
     await db.insert(deepSearchReports).values({
       id: randomUUID(),
       patientId,
-      patientSnapshotId: null,
+      patientSnapshotId: snapshotId,
       userQuery: "EGFR resistance options",
       status: "completed",
       totalRounds: 3,

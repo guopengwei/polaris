@@ -1,7 +1,6 @@
 import {
   type GenerateContentResponse,
   GoogleGenAI,
-  type Part,
   ThinkingLevel,
 } from "@google/genai";
 import { resolveGenaiConfig } from "@workers/lib/genai/config";
@@ -23,7 +22,7 @@ import { AiResponseError, AiTransportError, isRetryableError } from "../errors";
 interface GeminiAdapterOptions {
   readonly env: Env;
   readonly logger: WorkerLogger;
-  readonly cache: EncryptedLlmCache;
+  readonly cache?: EncryptedLlmCache;
   readonly breaker: CircuitBreaker;
   readonly apiKey?: string;
   readonly model?: string;
@@ -65,7 +64,7 @@ const BACKOFF_JITTER_MS = 250;
 
 export class GeminiAdapter {
   private readonly logger: WorkerLogger;
-  private readonly cache: EncryptedLlmCache;
+  private readonly cache?: EncryptedLlmCache;
   private readonly breaker: CircuitBreaker;
   private readonly googleClient?: GoogleGenAI;
   private readonly openAiClient?: OpenAI;
@@ -126,14 +125,23 @@ export class GeminiAdapter {
   async generateText(config: GeminiPromptConfig): Promise<GeminiResult> {
     const model = this.resolveRequestedModel(config.model);
     const language = normalizeQueueLanguage(config.language);
+    const promptMetadata = semanticPromptMetadata(config.metadata);
     const fingerprint = await hashFingerprint([
       model,
       config.prompt,
       config.context ?? "",
       language,
-      config.metadata ?? {},
+      promptMetadata,
     ]);
-    const cacheHit = await this.cache.read(config.namespace, fingerprint);
+    let cacheHit: LlmCacheReadResult | null = null;
+    try {
+      cacheHit =
+        (await this.cache?.read(config.namespace, fingerprint)) ?? null;
+    } catch (error) {
+      this.logger.warn("Gemini cache read failed; generating fresh output", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
     if (cacheHit) {
       this.logger.debug("Gemini cache hit", {
         namespace: config.namespace,
@@ -147,20 +155,26 @@ export class GeminiAdapter {
       const result = await this.breaker.execute(() =>
         this.invokeWithRetry(model, config, fingerprint),
       );
-      await this.cache.write({
-        namespace: config.namespace,
-        fingerprint,
-        response: result.text,
-        metadata: {
-          model,
+      try {
+        await this.cache?.write({
+          namespace: config.namespace,
           fingerprint,
-          language,
-          promptMetadata: config.metadata ?? {},
-          cachedAt: new Date().toISOString(),
-          provider: result.provider,
-        },
-        ttlSeconds: config.ttlSeconds,
-      });
+          response: result.text,
+          metadata: {
+            model,
+            fingerprint,
+            language,
+            promptMetadata,
+            cachedAt: new Date().toISOString(),
+            provider: result.provider,
+          },
+          ttlSeconds: config.ttlSeconds,
+        });
+      } catch (error) {
+        this.logger.warn("Gemini cache write failed; returning fresh output", {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
       return { ...result, cached: false };
     } catch (error) {
       if (error instanceof CircuitBreakerOpenError) {
@@ -312,19 +326,31 @@ export class GeminiAdapter {
               parts: [{ text: prompt.enhancedPrompt }],
             },
           ],
-          ...(config.context && {
-            systemInstruction: {
-              parts: [{ text: config.context }],
-              role: "system",
-            },
-          }),
           config: {
-            maxOutputTokens: config.maxOutputTokens ?? 65536,
+            maxOutputTokens: config.maxOutputTokens ?? 8192,
+            ...(config.context && {
+              systemInstruction: {
+                parts: [{ text: config.context }],
+                role: "system",
+              },
+            }),
             thinkingConfig: {
               thinkingLevel: ThinkingLevel.HIGH,
             },
           },
         });
+
+      const finishReason = response.candidates?.[0]?.finishReason;
+      if (
+        finishReason &&
+        finishReason !== "STOP" &&
+        finishReason !== "FINISH_REASON_UNSPECIFIED"
+      ) {
+        throw new AiResponseError(
+          `Gemini response did not complete. Finish reason: ${finishReason}`,
+          { status: 502, retryable: true },
+        );
+      }
 
       const rawText = (
         response as unknown as {
@@ -342,29 +368,7 @@ export class GeminiAdapter {
       if (!text) {
         const candidates = response.candidates;
         const firstCandidate = candidates?.[0];
-        const finishReason = firstCandidate?.finishReason;
         const safetyRatings = firstCandidate?.safetyRatings;
-
-        // Attempt to recover partial text if truncated by max tokens
-        if (finishReason === "MAX_TOKENS" && firstCandidate?.content?.parts) {
-          const parts = firstCandidate.content.parts;
-          if (Array.isArray(parts)) {
-            text = parts
-              .map((part: Part) =>
-                typeof part.text === "string" ? part.text : "",
-              )
-              .filter((segment) => segment.length > 0)
-              .join("");
-
-            if (text) {
-              this.logger.warn("Gemini response truncated (MAX_TOKENS)", {
-                model,
-                fingerprint,
-                textLength: text.length,
-              });
-            }
-          }
-        }
 
         if (!text) {
           this.logger.error("Gemini response missing text", {
@@ -534,6 +538,23 @@ export class GeminiAdapter {
     const jitter = Math.random() * BACKOFF_JITTER_MS;
     return Math.round(exponential + jitter);
   }
+}
+
+function semanticPromptMetadata(
+  metadata: Record<string, unknown> | undefined,
+): Record<string, unknown> {
+  if (!metadata) return {};
+  const volatile = new Set([
+    "taskId",
+    "traceId",
+    "requestId",
+    "queuedAt",
+    "attempt",
+    "attempts",
+  ]);
+  return Object.fromEntries(
+    Object.entries(metadata).filter(([key]) => !volatile.has(key)),
+  );
 }
 
 function toGeminiResult(

@@ -65,6 +65,14 @@ export async function resolveLatestInsightIdsForContext(input: {
 
   if (!snapshot) return [];
 
+  const snapshotMetadata = parsePatientSnapshotMetadata(snapshot.metadata);
+  if (snapshotMetadata?.sourceInsights?.length) {
+    return snapshotMetadata.sourceInsights.map((insight) => ({
+      ...insight,
+      updatedAt: snapshot.generatedAt,
+    }));
+  }
+
   const documentIds = parseSnapshotDocumentIds(
     snapshot.documentIds,
     snapshot.metadata,

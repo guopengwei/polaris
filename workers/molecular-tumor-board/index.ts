@@ -3,7 +3,6 @@ import {
   type GenerateContentResponse,
   GoogleGenAI,
   ThinkingLevel,
-  type ToolListUnion,
 } from "@google/genai";
 import {
   type AnalysisLineageSourceInsight,
@@ -38,7 +37,6 @@ import {
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
 
-import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -72,11 +70,11 @@ import {
   runMolecularTumorBoardExtractionPass,
   summarizeStructuredExtraction,
 } from "./prompts";
-import { ensureMolecularTumorBoardReportQuality } from "./quality";
 import {
-  anonymizeTumorBoardDocument,
-  getTumorBoardSourcesById,
-} from "./sources";
+  assessMolecularTumorBoardReportQuality,
+  ensureMolecularTumorBoardReportQuality,
+} from "./quality";
+import { getTumorBoardSourcesById } from "./sources";
 import {
   DEFAULT_MAX_MTB_PROCESSING_SECONDS,
   DEFAULT_MAX_MTB_TOTAL_SECONDS,
@@ -120,7 +118,11 @@ function createGeminiClient(env: MolecularTumorBoardWorkerEnv): {
 
 function getResponseText(response: GenerateContentResponse): string | null {
   try {
-    return response.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
+    const text = (response.candidates?.[0]?.content?.parts ?? [])
+      .map((part) => part.text ?? "")
+      .join("")
+      .trim();
+    return text || null;
   } catch {
     return null;
   }
@@ -135,10 +137,8 @@ function resolveTumorBoardModel(agent: unknown): string {
 
 async function generateMolecularTumorBoardReport(
   client: { google: GoogleGenAI },
-  input: { prompt: string; model: string },
+  input: { prompt: string; model: string; enableSearch?: boolean },
 ): Promise<string> {
-  const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
-
   let response: GenerateContentResponse;
   try {
     response = await client.google.models.generateContent({
@@ -146,7 +146,9 @@ async function generateMolecularTumorBoardReport(
       contents: [{ role: "user", parts: [{ text: input.prompt }] }],
       config: {
         maxOutputTokens: 65536,
-        tools,
+        ...(input.enableSearch === false
+          ? {}
+          : { tools: [GOOGLE_SEARCH_TOOL] }),
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
         },
@@ -175,8 +177,14 @@ async function generateMolecularTumorBoardReport(
   }
 
   const firstCandidate = response.candidates?.[0];
-  if (firstCandidate?.finishReason === "MAX_TOKENS") {
-    console.warn("Gemini molecular tumor board report truncated (MAX_TOKENS)");
+  if (
+    firstCandidate?.finishReason &&
+    firstCandidate.finishReason !== "STOP" &&
+    firstCandidate.finishReason !== "FINISH_REASON_UNSPECIFIED"
+  ) {
+    throw new Error(
+      `Gemini molecular tumor board report did not complete (${firstCandidate.finishReason})`,
+    );
   }
 
   const text = getResponseText(response);
@@ -1193,16 +1201,6 @@ async function processTask(
       sourceJobId: source.sourceJobId,
     }));
 
-    const anonymizer = new PhiAnonymizer();
-    const anonymizedPathology = anonymizeTumorBoardDocument(
-      pathology,
-      anonymizer,
-    );
-    const anonymizedGenomics = anonymizeTumorBoardDocument(
-      genomics,
-      anonymizer,
-    );
-
     const runExtractionPass = shouldRunTwoPassExtraction(
       context.env,
       payload.promptVersion,
@@ -1210,13 +1208,14 @@ async function processTask(
     const extractionOutcome = runExtractionPass
       ? await runMolecularTumorBoardExtractionPass({
           language: jobLanguage,
-          pathologyReport: anonymizedPathology,
-          genomicsReport: anonymizedGenomics,
+          pathologyReport: pathology,
+          genomicsReport: genomics,
           logger,
           generateReport: (extractionPrompt) =>
             generateMolecularTumorBoardReport(client, {
               prompt: extractionPrompt,
               model,
+              enableSearch: false,
             }),
         })
       : ({
@@ -1235,24 +1234,24 @@ async function processTask(
     const prompt = buildMolecularTumorBoardPrompt({
       promptVersion: payload.promptVersion,
       language: jobLanguage,
-      pathologyReport: anonymizedPathology,
-      genomicsReport: anonymizedGenomics,
+      pathologyReport: pathology,
+      genomicsReport: genomics,
       extraction: extractionOutcome.extraction,
     });
 
     const extractionPromptChars = runExtractionPass
       ? buildMolecularTumorBoardExtractionPrompt({
           language: jobLanguage,
-          pathologyReport: anonymizedPathology,
-          genomicsReport: anonymizedGenomics,
+          pathologyReport: pathology,
+          genomicsReport: genomics,
         }).length
       : 0;
 
     payload = {
       ...payload,
       inputMetrics: {
-        pathologyChars: anonymizedPathology.extractedText.length,
-        genomicsChars: anonymizedGenomics.extractedText.length,
+        pathologyChars: pathology.extractedText.length,
+        genomicsChars: genomics.extractedText.length,
         totalChars: prompt.length + extractionPromptChars,
       },
     };
@@ -1309,16 +1308,21 @@ async function processTask(
 
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
 
+    const deliveredQuality = assessMolecularTumorBoardReportQuality({
+      reportMarkdown,
+      promptVersion: payload.promptVersion,
+    });
+    if (!deliveredQuality.isValid) {
+      throw new Error(
+        `Molecular tumor board report failed final quality validation: missing=${deliveredQuality.sectionCoverage.missingKeys.join(",")}; underDepth=${deliveredQuality.sectionCoverage.underDepthKeys.join(",")}`,
+      );
+    }
+
     const completedAt = new Date();
 
-    const finalizedTask = await db
+    const ownsCompletion = await db
       .update(aiTasks)
-      .set({
-        status: "completed",
-        lastError: null,
-        completedAt,
-        updatedAt: completedAt,
-      })
+      .set({ updatedAt: completedAt })
       .where(
         buildMolecularTumorBoardTaskWhere({
           taskId: message.taskId,
@@ -1329,7 +1333,7 @@ async function processTask(
       )
       .returning({ id: aiTasks.id });
 
-    if (finalizedTask.length === 0) {
+    if (ownsCompletion.length === 0) {
       logger.warn("Skipping stale completion for reclaimed MTB attempt", {
         taskId: message.taskId,
         patientId: message.patientId,
@@ -1337,17 +1341,6 @@ async function processTask(
       });
       return;
     }
-
-    await db
-      .update(molecularTumorBoardReports)
-      .set({
-        status: "completed",
-        reportMarkdown,
-        lastError: null,
-        completedAt,
-        updatedAt: completedAt,
-      })
-      .where(eq(molecularTumorBoardReports.id, message.taskId));
 
     await upsertTumorBoardOutput(db, {
       taskId: message.taskId,
@@ -1383,6 +1376,44 @@ async function processTask(
         },
       },
     });
+
+    await db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "completed",
+        reportMarkdown,
+        lastError: null,
+        completedAt,
+        updatedAt: completedAt,
+      })
+      .where(eq(molecularTumorBoardReports.id, message.taskId));
+
+    const finalizedTask = await db
+      .update(aiTasks)
+      .set({
+        status: "completed",
+        lastError: null,
+        completedAt,
+        updatedAt: completedAt,
+      })
+      .where(
+        buildMolecularTumorBoardTaskWhere({
+          taskId: message.taskId,
+          patientId: message.patientId,
+          statuses: ["processing"],
+          guard: taskWriteGuard,
+        }),
+      )
+      .returning({ id: aiTasks.id });
+
+    if (finalizedTask.length === 0) {
+      logger.warn("Skipping stale completion for reclaimed MTB attempt", {
+        taskId: message.taskId,
+        patientId: message.patientId,
+        attempts: messageAttempts,
+      });
+      return;
+    }
 
     await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
 

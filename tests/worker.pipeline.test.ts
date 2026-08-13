@@ -146,6 +146,10 @@ describe("worker mesh integration", () => {
           description: "Confirmed invasive ductal carcinoma of the breast.",
         },
       ],
+      dateReview: {
+        omittedLabResultsMissingDate: 0,
+        omittedTimelineEventsMissingDate: 0,
+      },
     };
     structuredExtractionMock.mockReset();
     structuredExtractionMock.mockResolvedValue(structuredSample);
@@ -509,64 +513,9 @@ describe("worker mesh integration", () => {
       expect.objectContaining({
         documentTitle: "Oncology Report 2025-01-14.pdf",
         fallbackDate: { value: "2025-01-14", source: "title_date" },
-        existingContext: expect.objectContaining({
-          biomarkerSignatures: expect.arrayContaining([
-            expect.objectContaining({
-              name: "CEA",
-              date: "2026-03-09",
-              dateSource: "upload_date",
-              dateConfidence: "low",
-            }),
-          ]),
-          timelineSignatures: expect.arrayContaining([
-            expect.objectContaining({
-              type: "test",
-              date: "2026-03-09",
-              dateSource: "upload_date",
-              dateConfidence: "low",
-              title: "Uploaded lab report",
-            }),
-          ]),
-        }),
+        existingContext: null,
       }),
     );
-    const structuredInput = structuredExtractionMock.mock.calls[0]?.[0] as
-      | {
-          existingContext?: {
-            biomarkerSignatures: Array<{
-              name: string | null;
-              date: string | null;
-            }>;
-            timelineSignatures: Array<{
-              title: string | null;
-              date: string | null;
-            }>;
-          };
-        }
-      | undefined;
-    const existingContext = structuredInput?.existingContext;
-    if (!existingContext) {
-      throw new Error("Expected structured extraction context to be passed");
-    }
-    expect(
-      existingContext.biomarkerSignatures
-        .filter(
-          (signature) =>
-            signature.name === "CEA" &&
-            (signature.date === "2025-01-15" ||
-              signature.date === "2026-03-09"),
-        )
-        .map((signature) => signature.date),
-    ).toEqual(["2025-01-15", "2026-03-09"]);
-    expect(
-      existingContext.timelineSignatures
-        .filter(
-          (signature) =>
-            signature.title === "Confirmed clinical scan" ||
-            signature.title === "Uploaded lab report",
-        )
-        .map((signature) => signature.title),
-    ).toEqual(["Confirmed clinical scan", "Uploaded lab report"]);
   });
 
   it("versions API document failure status when enqueue fails", async () => {

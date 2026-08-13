@@ -146,6 +146,7 @@ export async function findAnalysisRun(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.audience, "patient"),
+        eq(guidelineAnalysisRuns.status, "completed"),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, language),
       )
@@ -153,6 +154,7 @@ export async function findAnalysisRun(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.audience, "patient"),
+        eq(guidelineAnalysisRuns.status, "completed"),
         eq(guidelineAnalysisRuns.language, language),
       );
   const records = await db
@@ -271,7 +273,7 @@ export async function performSecondOpinion(
   guidelineId: string,
   guidelineContent: string | null,
   language?: string,
-  options?: { strictLanguage?: boolean },
+  options?: { strictLanguage?: boolean; questions?: readonly string[] },
 ): Promise<SecondOpinionPayload> {
   const languageInstruction =
     language && language !== "en"
@@ -308,6 +310,19 @@ ${analysisJson}
 
 ## Condition Tag
 ${guidelineId}
+
+## Patient Questions To Address
+${
+  options?.questions && options.questions.length > 0
+    ? options.questions
+        .map((question, index) => `${index + 1}. ${question}`)
+        .join("\n")
+    : "No custom questions were supplied."
+}
+
+For every custom question, include a directly responsive entry in
+questionsForOncologist or explain in executiveSummary that the available
+record is insufficient to answer it. Do not silently omit a question.
 
 ## Supplied Guideline Excerpt (may be absent or truncated)
 Use only this excerpt as an on-hand reference for care topics for this condition.

@@ -82,15 +82,31 @@ describe("document worker binary ingest", () => {
     geminiMock.mockReset();
     structuredExtractionMock.mockReset();
     structuredExtractionMock.mockResolvedValue({
-      clinicalImplications: null,
-      documentDate: null,
-      documentDateSource: null,
-      documentDateConfidence: null,
+      clinicalImplications: "Review the dated finding with the care team.",
+      documentDate: "2026-05-01",
+      documentDateSource: "document_date",
+      documentDateConfidence: "high",
       documentDateNote: null,
+      dateReview: {
+        usedFallbackCount: 0,
+        omittedLabResultsMissingDate: 0,
+        omittedTimelineEventsMissingDate: 0,
+        needsDateReview: false,
+      },
       entities: { diagnoses: [], treatments: [], medications: [] },
       labResults: [],
       biomarkers: [],
-      timelineEvents: [],
+      timelineEvents: [
+        {
+          eventType: "test",
+          eventDate: "2026-05-01",
+          eventDateSource: "entry_date",
+          eventDateConfidence: "high",
+          eventDateNote: null,
+          title: "Document finding",
+          description: "Dated clinical finding extracted from the document.",
+        },
+      ],
     });
   });
 
@@ -289,10 +305,7 @@ describe("document worker binary ingest", () => {
     });
     expect(structuredExtractionMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        fallbackDate: expect.objectContaining({
-          source: "upload_date",
-          value: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/u),
-        }),
+        fallbackDate: null,
       }),
     );
 

@@ -132,17 +132,6 @@ function hydrateTrialMatchingMessageFromCanonicalJob(
   });
 }
 
-const THERAPY_FOCUS_NOTE =
-  "Trial matcher scope:\n" +
-  "- Include only INTERVENTIONAL trials with primary purpose TREATMENT.\n" +
-  "- Exclude observational studies, registries, and natural history studies.\n" +
-  "- Exclude diagnostic/screening/prevention studies.\n" +
-  "- Focus on targeted therapy, immunotherapy, or cell therapy.\n" +
-  "- Ignore other modalities unless combined with these therapies.\n" +
-  "- Prefer trials matching the patient's cancer type.\n" +
-  "- Treat basket 'solid tumor' trials as relevant only when a matching " +
-  "biomarker/target is present.";
-
 function computeRetryDelaySeconds(attempts: number): number {
   const exponent = Math.max(attempts - 1, 0);
   const baseDelay = RETRY_DELAY_SECONDS * 2 ** exponent;
@@ -708,7 +697,7 @@ async function processTrialMatchingJob(
 
 function buildMatchTrialsInput(
   message: TrialMatchingQueueMessage,
-  focusedSummary: string,
+  contextSummary: string,
   language: string,
   guidelineSeed?: string | null,
 ) {
@@ -723,7 +712,7 @@ function buildMatchTrialsInput(
 
   return {
     patientId: message.patientId,
-    contextSummary: focusedSummary,
+    contextSummary,
     contextHash: message.contextHash,
     language,
     guidelineSeed,
@@ -977,7 +966,6 @@ async function processSearchPhase(
   const cache = await resolveCache(context);
   const engine = createEngine(context, db, logger, cache);
 
-  const focusedSummary = applyTherapyFocus(snapshot.summary);
   const language = normalizeQueueLanguage(message.language);
   const guidelineSeed = await loadGuidelineSeedText({
     db,
@@ -987,7 +975,7 @@ async function processSearchPhase(
   });
   const input = buildMatchTrialsInput(
     message,
-    focusedSummary,
+    snapshot.summary,
     language,
     guidelineSeed,
   );
@@ -1037,7 +1025,7 @@ async function processSearchPhase(
     assessmentBatches: result.assessmentBatches,
     assessedResults: {},
     currentBatchIndex: 0,
-    contextSummary: focusedSummary,
+    contextSummary: snapshot.summary,
     contextHash: message.contextHash,
     language,
     guidelineSeed,
@@ -1102,7 +1090,20 @@ async function processAssessPhase(
     );
   }
 
-  const batchIndex = cont.assessBatchIndex ?? checkpoint.currentBatchIndex;
+  const expectedBatchIndex = checkpoint.currentBatchIndex;
+  const batchIndex = cont.assessBatchIndex ?? expectedBatchIndex;
+  if (batchIndex < expectedBatchIndex) {
+    logger.info("Ignoring duplicate assessment continuation", {
+      batchIndex,
+      expectedBatchIndex,
+    });
+    return;
+  }
+  if (batchIndex > expectedBatchIndex) {
+    throw new Error(
+      `Out-of-order assessment continuation: expected ${expectedBatchIndex}, received ${batchIndex}`,
+    );
+  }
   const batch = checkpoint.assessmentBatches[batchIndex];
   if (!batch || batch.length === 0) {
     logger.warn("Empty assessment batch, skipping to next", { batchIndex });
@@ -1295,7 +1296,6 @@ async function processTrialMatchingLegacy(
   const cache = await resolveCache(context);
   const engine = createEngine(context, db, logger, cache);
 
-  const focusedSummary = applyTherapyFocus(snapshot.summary);
   const language = normalizeQueueLanguage(message.language);
   const guidelineSeed = await loadGuidelineSeedText({
     db,
@@ -1305,7 +1305,7 @@ async function processTrialMatchingLegacy(
   });
   const input = buildMatchTrialsInput(
     message,
-    focusedSummary,
+    snapshot.summary,
     language,
     guidelineSeed,
   );
@@ -1374,7 +1374,6 @@ async function processSingleTrialAssessment(
   const engine = new TrialMatcherEngine(client.google, db, logger);
 
   // Run assessment
-  const focusedSummary = applyTherapyFocus(snapshot.summary);
   const language = normalizeQueueLanguage(message.language);
   const guidelineSeed = await loadGuidelineSeedText({
     db,
@@ -1385,7 +1384,7 @@ async function processSingleTrialAssessment(
   const result = await engine.assessSingleTrial({
     trialId: message.trialId,
     nctId: message.nctId,
-    contextSummary: focusedSummary,
+    contextSummary: snapshot.summary,
     contextHash: message.contextHash,
     language,
     guidelineSeed,
@@ -1503,7 +1502,9 @@ async function loadSnapshotForSingleAssessment(
     ? await loadSnapshotByIdFromDb(db, message.patientId, message.snapshotId)
     : null;
   if (snapshotFromId) {
-    return snapshotFromId;
+    return snapshotFromId.inputHash === message.contextHash
+      ? snapshotFromId
+      : null;
   }
 
   return loadSnapshotByHashFromDb(db, message.patientId, message.contextHash);
@@ -1517,19 +1518,12 @@ async function loadSnapshot(
     ? await loadSnapshotByIdFromDb(db, message.patientId, message.snapshotId)
     : null;
   if (snapshotFromId) {
-    return snapshotFromId;
+    return snapshotFromId.inputHash === message.contextHash
+      ? snapshotFromId
+      : null;
   }
 
   return loadSnapshotByHashFromDb(db, message.patientId, message.contextHash);
-}
-
-function applyTherapyFocus(summary: string): string {
-  if (summary.includes(THERAPY_FOCUS_NOTE)) {
-    return summary;
-  }
-  const trimmed = summary.trim();
-  if (!trimmed) return THERAPY_FOCUS_NOTE;
-  return `${trimmed}\n\n${THERAPY_FOCUS_NOTE}`;
 }
 
 function createGeminiClient(env: TrialMatcherWorkerEnv): {

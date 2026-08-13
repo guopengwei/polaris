@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import {
   assessLabResult,
@@ -67,30 +67,6 @@ function isLowConfidenceUploadFallbackDate(
   confidence: string | null | undefined,
 ) {
   return source === "upload_date" && confidence === "low";
-}
-
-function isHighConfidenceClinicalDate(
-  source: string | null | undefined,
-  confidence: string | null | undefined,
-) {
-  return confidence === "high" && source !== "upload_date";
-}
-
-function shouldExistingDateDeduplicateIncomingDate({
-  existingSource,
-  existingConfidence,
-  incomingSource,
-  incomingConfidence,
-}: {
-  existingSource: string | null | undefined;
-  existingConfidence: string | null | undefined;
-  incomingSource: string | null | undefined;
-  incomingConfidence: string | null | undefined;
-}) {
-  return !(
-    isLowConfidenceUploadFallbackDate(existingSource, existingConfidence) &&
-    isHighConfidenceClinicalDate(incomingSource, incomingConfidence)
-  );
 }
 
 function isAuthoritativeDocumentDateProvenance(
@@ -438,94 +414,11 @@ export async function persistStructuredData({
     });
   }
 
-  // -----------------------------------------------------------------------
-  // Cross-document dedup: remove biomarkers and timeline events that
-  // already exist from other documents for this patient.
-  // -----------------------------------------------------------------------
-  const [existingBioSigs, existingTimelineSigs] = await Promise.all([
-    db
-      .select({
-        biomarker: biomarkerResults.biomarker,
-        observedAt: biomarkerResults.observedAt,
-        observedAtSource: biomarkerResults.observedAtSource,
-        observedAtConfidence: biomarkerResults.observedAtConfidence,
-      })
-      .from(biomarkerResults)
-      .where(
-        and(
-          eq(biomarkerResults.patientId, patientId),
-          ne(biomarkerResults.documentId, documentId),
-        ),
-      ),
-    db
-      .select({
-        eventType: timelineEvents.eventType,
-        eventDate: timelineEvents.eventDate,
-        eventDateSource: timelineEvents.eventDateSource,
-        eventDateConfidence: timelineEvents.eventDateConfidence,
-        title: timelineEvents.title,
-      })
-      .from(timelineEvents)
-      .where(
-        and(
-          eq(timelineEvents.patientId, patientId),
-          ne(timelineEvents.documentId, documentId),
-        ),
-      ),
-  ]);
-
-  const existingBioKeys = new Map<
-    string,
-    { source: string | null; confidence: string | null }[]
-  >();
-  for (const bio of existingBioSigs) {
-    const key = `${bio.biomarker.toUpperCase()}::${bio.observedAt}`;
-    const signatures = existingBioKeys.get(key) ?? [];
-    signatures.push({
-      source: bio.observedAtSource,
-      confidence: bio.observedAtConfidence,
-    });
-    existingBioKeys.set(key, signatures);
-  }
-
-  const existingTimelineKeys = new Map<
-    string,
-    { source: string | null; confidence: string | null }[]
-  >();
-  for (const timeline of existingTimelineSigs) {
-    const key = `${timeline.eventType}::${timeline.eventDate}::${timeline.title.toUpperCase()}`;
-    const signatures = existingTimelineKeys.get(key) ?? [];
-    signatures.push({
-      source: timeline.eventDateSource,
-      confidence: timeline.eventDateConfidence,
-    });
-    existingTimelineKeys.set(key, signatures);
-  }
-
-  const dedupedLabResultRows = labResultRows.filter((row) => {
-    const key = `${row.biomarker.toUpperCase()}::${row.observedAt}`;
-    const existingSignatures = existingBioKeys.get(key) ?? [];
-    return !existingSignatures.some((existing) =>
-      shouldExistingDateDeduplicateIncomingDate({
-        existingSource: existing.source,
-        existingConfidence: existing.confidence,
-        incomingSource: row.observedAtSource,
-        incomingConfidence: row.observedAtConfidence,
-      }),
-    );
-  });
-  const dedupedTimelineRows = timelineRows.filter((row) => {
-    const key = `${row.eventType}::${row.eventDate}::${row.title.toUpperCase()}`;
-    const existingSignatures = existingTimelineKeys.get(key) ?? [];
-    return !existingSignatures.some((existing) =>
-      shouldExistingDateDeduplicateIncomingDate({
-        existingSource: existing.source,
-        existingConfidence: existing.confidence,
-        incomingSource: row.eventDateSource,
-        incomingConfidence: row.eventDateConfidence,
-      }),
-    );
-  });
+  // Source occurrences are evidence and must never be discarded because a
+  // different document reports a similar name/date. Reconciliation (including
+  // conflicts and supersession) belongs in the derived patient-state layer.
+  const dedupedLabResultRows = labResultRows;
+  const dedupedTimelineRows = timelineRows;
 
   const dateReviewMetadata = buildDateReviewMetadata({
     lowConfidenceTimelineEvents: dedupedTimelineRows.filter(
@@ -539,19 +432,6 @@ export async function persistStructuredData({
     omittedTimelineEventsMissingDate:
       structured.dateReview?.omittedTimelineEventsMissingDate ?? 0,
   });
-
-  if (
-    dedupedLabResultRows.length < labResultRows.length ||
-    dedupedTimelineRows.length < timelineRows.length
-  ) {
-    logger?.info?.("Cross-document dedup filtered existing rows", {
-      documentId,
-      labResultsOriginal: labResultRows.length,
-      labResultsAfterDedup: dedupedLabResultRows.length,
-      timelineOriginal: timelineRows.length,
-      timelineAfterDedup: dedupedTimelineRows.length,
-    });
-  }
 
   const persistRows = async (
     client: Pick<PolarisDb, "delete" | "insert" | "select" | "update">,
@@ -579,7 +459,7 @@ export async function persistStructuredData({
       .where(eq(biomarkerResults.documentId, documentId));
 
     if (dedupedLabResultRows.length > 0) {
-      const BATCH_SIZE = 2;
+      const BATCH_SIZE = 50;
       for (
         let offset = 0;
         offset < dedupedLabResultRows.length;

@@ -194,7 +194,9 @@ export async function runDeepSearchRound(
     groundingMetadata,
     groundedSources,
   );
-  const queryUsed = normaliseQueryUsed(parsed.queryUsed);
+  const queryUsed = normaliseQueryUsed(
+    groundingMetadata?.webSearchQueries?.join(" | "),
+  );
   const referencedSourceIds = new Set([
     ...summarySourceIds,
     ...keyFindings.flatMap((finding) => finding.sourceIds),
@@ -371,8 +373,11 @@ async function callGeminiGroundedRound(
 
   // Check for truncation
   const firstCandidate = response.candidates?.[0];
-  if (firstCandidate?.finishReason === "MAX_TOKENS") {
-    console.warn("Gemini deep search round truncated (MAX_TOKENS)");
+  if (firstCandidate?.finishReason && firstCandidate.finishReason !== "STOP") {
+    throw new GeminiStructuredOutputError(
+      `Google Search grounding ended before completion (${firstCandidate.finishReason})`,
+      getResponseText(response) ?? null,
+    );
   }
 
   const raw = getResponseText(response);
@@ -473,6 +478,7 @@ function normaliseGroundingSources(
             "text" in providerSource
               ? providerSource.text?.trim() || undefined
               : undefined,
+          accessedAt: new Date().toISOString(),
         },
       ];
     },

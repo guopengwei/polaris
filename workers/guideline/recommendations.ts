@@ -11,6 +11,8 @@ export type GuidelineRecommendation = {
   confidence: number;
 };
 
+export const MIN_APPLICABLE_GUIDELINE_CONFIDENCE = 0.55;
+
 const MAX_GUIDELINE_RECOMMENDATIONS = 5;
 const RECOMMENDATION_CONTAINER_KEYS = [
   "recommendations",
@@ -48,6 +50,10 @@ export function extractGuidelineRecommendations(
     )
     .filter(
       (candidate): candidate is RankedRecommendation => candidate !== null,
+    )
+    .filter(
+      (candidate) =>
+        candidate.confidence >= MIN_APPLICABLE_GUIDELINE_CONFIDENCE,
     )
     .sort((left, right) => {
       if (right.confidence !== left.confidence) {
@@ -101,6 +107,7 @@ export function buildGuidelineRecommendationFallback(
       }
       return left.index - right.index;
     })
+    .filter(({ score }) => score > 0)
     .slice(0, boundedLimit)
     .map(({ guidelineId, score }) => ({
       guidelineId,
@@ -108,7 +115,7 @@ export function buildGuidelineRecommendationFallback(
         score > 0
           ? "Fallback recommendation based on patient summary keyword overlap."
           : "Unable to determine relevance from patient summary.",
-      confidence: score > 0 ? 0.2 : 0,
+      confidence: 0.2,
     }));
 }
 
@@ -210,7 +217,7 @@ function normalizeConfidence(value: unknown): number {
       return clampConfidence(parsed);
     }
   }
-  return 0.5;
+  return 0;
 }
 
 function clampConfidence(value: number): number {
