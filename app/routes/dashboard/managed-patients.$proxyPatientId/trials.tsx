@@ -17,6 +17,7 @@ import {
   getProxyPatientName,
   resolveProxyContext,
 } from "~/lib/services/proxy-patient.server";
+import { getLatestAccessibleTrialCandidateAssessmentId } from "~/lib/services/trial-candidate-assessment-read.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -46,6 +47,7 @@ type LoaderData = {
   patientName: string | null;
   proxyPatientId: string;
   analysisReportV2Enabled: boolean;
+  latestCandidateAssessmentId: string | null;
 };
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
@@ -134,6 +136,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   ).sort(phaseComparator);
 
   const patientName = await getProxyPatientName(patientId);
+  const latestCandidateAssessmentId =
+    await getLatestAccessibleTrialCandidateAssessmentId({
+      patientId,
+      actorRole: user.role,
+    });
 
   return data<LoaderData>({
     trials,
@@ -145,6 +152,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       runtimeEnv ?? {},
       "trial_matcher",
     ),
+    latestCandidateAssessmentId,
   });
 }
 

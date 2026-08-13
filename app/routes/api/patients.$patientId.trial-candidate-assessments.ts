@@ -5,11 +5,15 @@ import { data } from "react-router";
 
 import { db } from "~/lib/database/db.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import { resolveCurrentAssessmentGenerationAccess } from "~/lib/services/trial-candidate-assessment-access.server";
+import {
+  isCurrentAssessmentOwnerActivationApproved,
+  resolveCurrentAssessmentGenerationAccess,
+} from "~/lib/services/trial-candidate-assessment-access.server";
 import {
   createAndSaveShadowTrialCandidateAssessment,
   type TrialCandidateAssessmentGenerationInput,
 } from "~/lib/services/trial-candidate-assessment-generation.server";
+import { getLatestAccessibleTrialCandidateAssessmentId } from "~/lib/services/trial-candidate-assessment-read.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments";
 
@@ -27,6 +31,29 @@ function isGenerationInput(
     Boolean(input.policyVersions && typeof input.policyVersions === "object") &&
     Boolean(snapshot && typeof snapshot.patientId === "string") &&
     Array.isArray(input.sources)
+  );
+}
+
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  const patientId = params.patientId;
+  if (!patientId) {
+    return data({ error: "patient identifier required" }, { status: 400 });
+  }
+  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  return data(
+    {
+      latestAssessmentId: await getLatestAccessibleTrialCandidateAssessmentId({
+        patientId,
+        actorRole: user.role,
+      }),
+    },
+    {
+      headers: {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    },
   );
 }
 
@@ -70,7 +97,7 @@ export async function action({ params, request }: Route.ActionArgs) {
       {
         assessmentId: result.assessment.id,
         lifecycle: result.assessment.lifecycle,
-        influenceAllowed: result.influenceAllowed,
+        influenceAllowed: isCurrentAssessmentOwnerActivationApproved(),
         releasedAssessmentId: result.releasedAssessmentId,
         telemetry: result.telemetry,
       },

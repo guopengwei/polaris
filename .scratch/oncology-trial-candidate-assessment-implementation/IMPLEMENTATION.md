@@ -2,8 +2,9 @@
 
 Updated: 2026-08-13
 
-The local replacement implementation is complete behind a default-disabled,
-no-influence release boundary. It is not clinically or publicly activated.
+The local replacement implementation is active for authenticated,
+patient-scoped presentation following explicit product-owner authorization.
+This activation is not represented as independent clinical validation.
 
 ## Local implementation delivered
 
@@ -15,11 +16,12 @@ exports, lifecycle/disposition controls, benchmark and conformance seams,
 persisted source admission, deterministic ClinicalTrials.gov broad-first
 retrieval, PHI-safe shadow monitoring and alerts, tests, and documentation.
 
-Ticket 31's release and rollback state machine is implemented locally, but no
-activation transition has been approved or performed. Its human approval and
-operational evidence remain external. The serving boundary deliberately does
-not accept the release-state environment strings as sufficient evidence and
-stays closed until persisted attributable approvals are integrated.
+Ticket 31's release and rollback state machine is implemented locally. The
+owner-authorized `active` transition is checked in for patients and authorized
+care audiences. Authentication, patient access scoping, clinical warnings,
+immutable provenance, clinician-only review actions, admin-only raw evidence,
+monitoring, and rollback remain enforced. Independent clinical, governance,
+legal, and operations attestations remain separate external evidence.
 
 Ticket 33's local integration, documentation, migration, lint, typecheck,
 tests, and build evidence are recorded in

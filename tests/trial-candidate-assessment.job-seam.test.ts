@@ -10,6 +10,7 @@ import {
   evaluateReleaseTransition,
   evaluateShadowSignals,
   generateCandidateCorpus,
+  resolveAssessmentBoundaryAccess,
   resolveAssessmentGenerationBoundaryAccess,
   runShadowAssessment,
   runTrialCandidateAssessment,
@@ -460,9 +461,50 @@ describe("job-to-assessment seam", () => {
     ).toBe(false);
     expect(
       resolveAssessmentGenerationBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "caregiver_oncologist",
+        ownerActivationApproved: true,
+      }),
+    ).toBe(true);
+    expect(
+      resolveAssessmentGenerationBoundaryAccess({
         environment: "development",
         releaseState: "disabled",
         actorRole: "patient",
+      }),
+    ).toBe(false);
+  });
+
+  it("opens patient-scoped presentation after explicit owner activation", () => {
+    expect(
+      resolveAssessmentBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "patient",
+        patientInLimitedCohort: false,
+        releaseEvidenceVerified: true,
+        ownerActivationApproved: true,
+      }),
+    ).toBe(true);
+    expect(
+      resolveAssessmentBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "patient",
+        patientInLimitedCohort: false,
+        releaseEvidenceVerified: true,
+        ownerActivationApproved: false,
+      }),
+    ).toBe(false);
+    expect(
+      resolveAssessmentBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "patient",
+        patientInLimitedCohort: false,
+        releaseEvidenceVerified: false,
+        ownerActivationApproved: true,
       }),
     ).toBe(false);
   });

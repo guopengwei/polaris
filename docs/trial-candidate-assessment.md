@@ -193,28 +193,39 @@ must never replace the source criterion.
 
 The boundary is governed by:
 
-- `TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE`, default `disabled`;
-- `TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED`, default `false`.
+- `TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE`, checked in as `active`;
+- `TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED`, checked in as
+  `true`;
+- `TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED`, checked in as
+  `true` following explicit product-owner authorization.
 
 Allowed states are `disabled`, `shadow`, `limited`, `active`, `suspended`, and
-`rolled-back`. Production activation fails closed unless fresh attributable
+`rolled-back`. The explicit owner-activation path enables authenticated,
+patient-scoped presentation and exports for patients and their authorized care
+audiences. Raw evidence remains administrator-only, sensitive evidence and
+review mutations remain clinician/administrator-only, and generation remains
+clinician/administrator-only. Every surface retains the screening-only notice.
+
+The independent multi-party release path still fails closed unless attributable
 clinical, governance, legal, and operations approvals, benchmark and
 conformance versions, healthy sources, monitoring readiness, and rollback
 readiness are all present. Environment values alone never constitute release
 evidence: the serving boundary loads a fresh persisted authorization for the
 exact target state and validates its digest, named approvers, required
 versions, monitoring readiness, rollback readiness, and absence of blocking
-reasons. No authorization is seeded by this implementation, so production
-remains closed. Non-production disabled access is administrator-only.
+reasons. Owner activation is recorded as product authorization and must not be
+represented as independent clinical validation or regulatory approval.
 
 Shadow results carry a technical `influenceAllowed: false` guard and retain only
 aggregate counts, contract version, failures, and latency signals. They omit
 patient identity. Contract drift, source degradation, invalid metrics, and
 latency thresholds produce alerts; safety-relevant drift recommends shutdown.
-The authenticated collection API creates packages only for administrators in
-non-production or the explicit production `shadow` state. It requires an
+The authenticated collection API creates packages for administrators and
+oncology clinicians when owner-approved `active` mode is set. It requires an
 admission artifact for every source and returns package identity and aggregate
-telemetry rather than raw clinical evidence. It cannot activate serving.
+telemetry rather than raw clinical evidence. Owner-approved active presentation
+may consume those immutable packages while preserving their operational
+telemetry and audit history.
 Aggregate shadow runs are stored without patient identity and exposed only by
 the authenticated administrator operational endpoint. Schema drift, source
 degradation, and evaluation gaps set warning or shutdown state and dispatch an
@@ -230,8 +241,8 @@ proved the replacement releasable.
 ## Operator procedure
 
 1. Apply migrations 0039 and 0040 in the target environment.
-2. Keep the release state `disabled`; exercise the administrator-only boundary
-   with synthetic, non-PHI fixtures.
+2. Keep the checked-in owner-authorized `active` flags aligned across the app
+   and trial worker. Authentication and patient scoping remain mandatory.
 3. Freeze and run the benchmark and cross-surface conformance seams.
 4. Obtain and record source-admission, clinical, governance, legal, operations,
    monitoring, and rollback evidence outside the codebase.

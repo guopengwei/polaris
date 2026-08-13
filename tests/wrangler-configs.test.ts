@@ -110,6 +110,27 @@ describe("Wrangler config invariants", () => {
     ).toBe("true");
   });
 
+  it("activates owner-approved trial assessment for authenticated audiences", () => {
+    const flag = "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE";
+    const evidenceFlag = "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED";
+    const ownerFlag = "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED";
+    const appConfig = readWranglerConfig("wrangler.jsonc");
+    const workerConfig = readWranglerConfig("wrangler.trials.jsonc");
+
+    expect(appConfig.vars?.[flag]).toBe("active");
+    expect(appConfig.vars?.[evidenceFlag]).toBe("true");
+    expect(appConfig.vars?.[ownerFlag]).toBe("true");
+    for (const vars of [
+      workerConfig.vars,
+      workerConfig.env?.staging?.vars,
+      workerConfig.env?.development?.vars,
+    ]) {
+      expect(vars?.[flag]).toBe("active");
+      expect(vars?.[evidenceFlag]).toBe("true");
+      expect(vars?.[ownerFlag]).toBe("true");
+    }
+  });
+
   it("keeps analysis report v2 engines default-off with exact string flags", () => {
     const appConfig = readWranglerConfig("wrangler.jsonc");
     const workers = [

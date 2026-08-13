@@ -101,6 +101,7 @@ export default function TrialsRoute({
     job,
     patientName,
     analysisReportV2Enabled,
+    latestCandidateAssessmentId,
   } = loaderData;
   const { proxyPatientId } = useParams();
   const trialsBasePath = proxyPatientId
@@ -109,6 +110,11 @@ export default function TrialsRoute({
   const documentsBasePath = proxyPatientId
     ? `/dashboard/managed-patients/${proxyPatientId}/documents`
     : "/dashboard/documents";
+  const candidateAssessmentPath = latestCandidateAssessmentId
+    ? proxyPatientId
+      ? `/dashboard/managed-patients/${proxyPatientId}/trial-candidate-assessments/${latestCandidateAssessmentId}`
+      : `/dashboard/trial-candidate-assessments/${latestCandidateAssessmentId}`
+    : null;
   const trialJobsPollUrl = proxyPatientId
     ? `/api/poll/trial-jobs?patientId=${encodeURIComponent(proxyPatientId)}`
     : "/api/poll/trial-jobs";
@@ -672,6 +678,17 @@ export default function TrialsRoute({
             matchFetcher={matchFetcher}
           />
           {paymentAlert}
+          {candidateAssessmentPath ? (
+            <WorkspaceActionCard
+              title="Trial Candidate Assessment"
+              description="Open the latest evidence-backed assessment, including review tiers, criteria, unknowns, conflicts, sites, contacts, and exports. Screening support only—not an eligibility determination."
+              icon={<BeakerIcon className="size-5" aria-hidden />}
+              cta={{
+                label: "Open latest assessment",
+                to: candidateAssessmentPath,
+              }}
+            />
+          ) : null}
           <WorkspaceActionCard
             title={t.empty.title}
             description={t.empty.description}
@@ -692,6 +709,17 @@ export default function TrialsRoute({
 
   const trialResults = (
     <>
+      {candidateAssessmentPath ? (
+        <WorkspaceActionCard
+          title="Trial Candidate Assessment"
+          description="Open the latest evidence-backed assessment, review tiers, criterion findings, unknowns, conflicts, sites, contacts, and discussion exports. Screening support only—not an eligibility determination."
+          icon={<BeakerIcon className="size-5" aria-hidden />}
+          cta={{
+            label: "Open latest assessment",
+            to: candidateAssessmentPath,
+          }}
+        />
+      ) : null}
       {trials.length === 0 && (
         <WorkspaceActionCard
           title={t.empty.title}

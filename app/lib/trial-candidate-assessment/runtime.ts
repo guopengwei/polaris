@@ -6,6 +6,7 @@ export interface AssessmentBoundaryAccessInput {
   actorRole: string;
   patientInLimitedCohort: boolean;
   releaseEvidenceVerified: boolean;
+  ownerActivationApproved?: boolean;
   releaseAuthorization?: { allowed: boolean; reasons: string[] };
 }
 
@@ -13,7 +14,14 @@ export function resolveAssessmentBoundaryAccess(
   input: AssessmentBoundaryAccessInput,
 ): boolean {
   if (input.environment !== "production") {
-    return input.actorRole === "admin";
+    return input.ownerActivationApproved || input.actorRole === "admin";
+  }
+  if (
+    input.releaseState === "active" &&
+    input.releaseEvidenceVerified &&
+    input.ownerActivationApproved
+  ) {
+    return true;
   }
   if (
     !input.releaseEvidenceVerified ||
@@ -45,10 +53,16 @@ export function resolveAssessmentGenerationBoundaryAccess(input: {
   environment: string;
   releaseState: ReleaseState;
   actorRole: string;
+  ownerActivationApproved?: boolean;
 }): boolean {
+  const clinician =
+    input.actorRole === "admin" || input.actorRole === "caregiver_oncologist";
   return (
-    input.actorRole === "admin" &&
-    (input.environment !== "production" || input.releaseState === "shadow")
+    clinician &&
+    (input.environment !== "production" ||
+      input.releaseState === "shadow" ||
+      (input.releaseState === "active" &&
+        input.ownerActivationApproved === true))
   );
 }
 

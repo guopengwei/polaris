@@ -1,10 +1,13 @@
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { createLogger } from "@workers/shared/logger";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
-import { clinicalTrialMatches } from "~/lib/database/schema";
+import {
+  clinicalTrialMatches,
+  trialCandidateAssessments,
+} from "~/lib/database/schema";
 import {
   type AssessmentAudience,
   type AssessmentPresentation,
@@ -17,8 +20,30 @@ import {
   listReviewDispositions,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
-import { resolveCurrentAssessmentBoundaryAccess } from "./trial-candidate-assessment-access.server";
+import {
+  isCurrentAssessmentOwnerActivationApproved,
+  resolveCurrentAssessmentBoundaryAccess,
+} from "./trial-candidate-assessment-access.server";
 import { recordShadowConsumptionAttempt } from "./trial-candidate-assessment-generation.server";
+
+export async function getLatestAccessibleTrialCandidateAssessmentId(input: {
+  patientId: string;
+  actorRole: string;
+}): Promise<string | null> {
+  if (
+    !(await resolveCurrentAssessmentBoundaryAccess({
+      actorRole: input.actorRole,
+    }))
+  ) {
+    return null;
+  }
+  const assessment = await db.query.trialCandidateAssessments.findFirst({
+    columns: { id: true },
+    where: eq(trialCandidateAssessments.patientId, input.patientId),
+    orderBy: [desc(trialCandidateAssessments.createdAt)],
+  });
+  return assessment?.id ?? null;
+}
 
 async function loadAssessment(input: {
   assessmentId: string;
@@ -27,6 +52,7 @@ async function loadAssessment(input: {
 }): Promise<TrialCandidateAssessment | null> {
   if (
     input.enabled &&
+    !isCurrentAssessmentOwnerActivationApproved() &&
     (await recordShadowConsumptionAttempt(db, input.assessmentId))
   ) {
     const logger = createLogger("trial-candidate-assessment-shadow", {

@@ -52,12 +52,12 @@ All commands ran from the repository root.
 
 | Command | Result |
 | --- | --- |
-| `pnpm exec vitest run tests/trial-candidate-assessment.discovery.test.ts tests/trial-candidate-assessment.job-seam.test.ts tests/trial-candidate-assessment.persistence.test.ts tests/trial-candidate-assessment.presentation-seam.test.ts tests/trial-candidate-assessment.view.test.tsx` | Passed: 5 files, 36 tests |
+| `pnpm exec vitest run tests/trial-candidate-assessment.discovery.test.ts tests/trial-candidate-assessment.job-seam.test.ts tests/trial-candidate-assessment.persistence.test.ts tests/trial-candidate-assessment.presentation-seam.test.ts tests/trial-candidate-assessment.view.test.tsx` | Passed: 5 files, 37 tests |
 | `pnpm exec vitest run tests/drizzle-meta.test.ts tests/trial-candidate-assessment.persistence.test.ts` | Passed: 2 files, 18 tests |
 | `pnpm check` | Passed with 12 pre-existing optional-chain warnings and one Biome configuration deprecation notice; no errors |
 | `pnpm typecheck` | Passed |
 | `pnpm build` | Passed client and SSR production builds |
-| `pnpm exec vitest run --testTimeout=10000` | Passed: 311 files, 1,980 tests; 2 files and 3 tests skipped by existing integration/live-test controls. The default 5-second run hit unrelated auth/dashboard load timeouts; all three timed-out files passed when rerun directly. |
+| `pnpm exec vitest run --testTimeout=10000` | Passed after owner activation: 311 files, 1,982 tests; 2 files and 3 tests skipped by existing integration/live-test controls. The default 5-second run previously hit unrelated auth/dashboard load timeouts; all three timed-out files passed when rerun directly. |
 
 The first full-suite attempt correctly failed because migration 0039 was not
 yet present in Drizzle's journal. The migration was regenerated through
@@ -67,22 +67,22 @@ part of the evidence; the earlier failed run is not represented as success.
 
 ## Release state
 
-The checked-in runtime state is `disabled` and the evidence-verification flag
-is `false` in both application and trial-worker configuration. The new routes
-therefore cannot influence ordinary production users. The legacy path remains
-unchanged and available for rollback. The production serving boundary also
-requires an evaluated approval authorization object; configuration strings
-alone cannot activate it. The runtime loads a fresh, target-state-specific,
-digest-bound authorization with named approvers and exact benchmark,
-conformance, contract, and policy versions from D1. No such approval artifact
-is fabricated or provisioned by this change, so production remains closed.
+The checked-in runtime state is `active`; evidence verification and explicit
+owner activation are exact `true` in application and trial-worker
+configuration. Authenticated patients and authorized care audiences can read
+patient-scoped presentations and exports. Sensitive evidence and review
+changes remain clinician/administrator-only; raw packages remain
+administrator-only. The legacy path remains available for rollback. Owner
+activation records a product release decision and is not independent clinical
+or legal validation.
 
-The creation API is a separate administrator-only qualification boundary. It
+The creation API is a clinician/administrator boundary. It
 loads source admission from persisted, digest-bound governance evidence, runs
 the deterministic ClinicalTrials.gov adapter itself, builds coverage and
 explicit clusters, runs the assessment in shadow mode, persists the immutable
-package plus aggregate operational evidence, and always returns
-`influenceAllowed: false`. It is unavailable in ordinary production states.
+package plus aggregate operational evidence, and returns
+`influenceAllowed: true` only while the exact owner-authorized active
+configuration is present.
 
 ## External and human-owned gates still open
 
@@ -99,10 +99,9 @@ package plus aggregate operational evidence, and always returns
 - obtain fresh attributable clinical, governance, legal, and operations
   approvals bound to exact benchmark, conformance, policy, terminology, model,
   source, and contract versions;
-- activate limited/public release through the governed state machine;
 - only after releasability and rollback proof, contract the score-first legacy
   implementation and complete public-launch qualification.
 
-Until those gates are satisfied, local checks must not be described as proof
-that the system is clinically validated, globally comprehensive, production
-approved, or safe for public activation.
+Owner-authorized activation must not be described as proof that the system is
+clinically validated, globally comprehensive, or independently approved by
+clinical, legal, governance, or operations reviewers.

@@ -154,7 +154,20 @@ export function resolveCurrentAssessmentGenerationAccess(actorRole: string) {
       env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE,
     ),
     actorRole,
+    ownerActivationApproved:
+      env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED === "true",
   });
+}
+
+export function isCurrentAssessmentOwnerActivationApproved(): boolean {
+  const env = getRuntimeEnv() as Env & Record<string, string | undefined>;
+  return (
+    parseAssessmentReleaseState(
+      env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE,
+    ) === "active" &&
+    env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED === "true" &&
+    env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED === "true"
+  );
 }
 
 export async function resolveCurrentAssessmentBoundaryAccess(input: {
@@ -201,6 +214,7 @@ export async function resolveCurrentAssessmentBoundaryAccess(input: {
     patientInLimitedCohort: input.patientInLimitedCohort ?? false,
     releaseEvidenceVerified:
       env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED === "true",
+    ownerActivationApproved: isCurrentAssessmentOwnerActivationApproved(),
     releaseAuthorization: validatedAuthorization,
   };
   return input.raw

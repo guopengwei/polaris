@@ -18,6 +18,7 @@ import {
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
+import { getLatestAccessibleTrialCandidateAssessmentId } from "~/lib/services/trial-candidate-assessment-read.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -53,6 +54,7 @@ export type TrialsLoaderData = {
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
   analysisReportV2Enabled: boolean;
+  latestCandidateAssessmentId: string | null;
 };
 
 export type PaymentGateErrorResponse = {
@@ -69,6 +71,11 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard/support");
   }
   const job = await getLatestTrialMatchingJob(user.id);
+  const latestCandidateAssessmentId =
+    await getLatestAccessibleTrialCandidateAssessmentId({
+      patientId: user.id,
+      actorRole: user.role,
+    });
   const allTrials = await getPatientTrialMatches(
     user.id,
     job
@@ -126,6 +133,7 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
       runtimeEnv ?? {},
       "trial_matcher",
     ),
+    latestCandidateAssessmentId,
   });
 }
 
