@@ -421,11 +421,11 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
           {t.empty}
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-border border-y md:space-y-3 md:divide-y-0 md:border-y-0">
           {filtered.map((report) => (
             <li
               key={report.id}
-              className="rounded-lg border border-border/60 bg-muted/20 p-4"
+              className="py-4 md:rounded-lg md:border md:border-border/60 md:bg-muted/20 md:p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>

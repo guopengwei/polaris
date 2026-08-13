@@ -26,11 +26,15 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <AppHeader />
-        <div className="flex flex-1 flex-col bg-muted/10">
+        <div
+          data-authenticated-surface
+          className="flex flex-1 flex-col bg-background md:bg-muted/10"
+        >
           <Container
             maxWidth="120rem"
             align="start"
-            className="flex min-w-0 flex-1 flex-col gap-6 py-6 md:gap-8 md:py-8"
+            padding="app"
+            className="flex min-w-0 flex-1 flex-col gap-4 py-4 md:gap-8 md:py-8"
           >
             <Outlet />
           </Container>

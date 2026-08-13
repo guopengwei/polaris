@@ -23,6 +23,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { MetricCard } from "~/components/ui/metric-card";
+import { MetricStrip } from "~/components/ui/metric-strip";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
@@ -237,7 +238,7 @@ export default function SupportTeamOverviewRoute({
         <ProfessionalToolsPanel proxyPatients={proxyPatients} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <MetricCard
           title={t.activePatients}
           value={stats.activeCount}
@@ -262,7 +263,7 @@ export default function SupportTeamOverviewRoute({
           }
           icon={CalendarClockIcon}
         />
-      </div>
+      </MetricStrip>
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">

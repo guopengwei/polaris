@@ -1,11 +1,17 @@
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon, MoreVerticalIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
 import { InlineDocumentDate } from "~/components/documents/inline-document-date";
 import { Button } from "~/components/ui/button";
-import { CardField, ResponsiveCard } from "~/components/ui/data-table";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import {
   HoverCard,
   HoverCardContent,
@@ -441,7 +447,7 @@ function DocumentsTable({
         : null;
 
     return (
-      <ResponsiveCard>
+      <MobileRecord>
         <div className="mb-3 flex items-start justify-between">
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold text-foreground">{title}</h3>
@@ -459,7 +465,7 @@ function DocumentsTable({
           </div>
         </div>
 
-        <CardField
+        <MobileRecordField
           label={listStrings.table.documentDate}
           className="items-center"
           value={
@@ -478,7 +484,7 @@ function DocumentsTable({
           }
         />
         {doc.latestJob && (
-          <CardField
+          <MobileRecordField
             label={listStrings.table.aiStatus}
             value={
               <div className="text-right">
@@ -534,9 +540,9 @@ function DocumentsTable({
             </p>
           </div>
         )}
-        <div className="mt-3 flex gap-2">
+        <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">
           {canViewDetails ? (
-            <Button variant="outline" size="sm" className="flex-1" asChild>
+            <Button variant="ghost" size="sm" className="min-h-11" asChild>
               <Link to={`${documentsBasePath}/${doc.id}`}>
                 <span className="flex items-center">
                   {listStrings.table.mobileViewDetails}
@@ -545,24 +551,38 @@ function DocumentsTable({
               </Link>
             </Button>
           ) : null}
-          <Button variant="ghost" size="sm" className="flex-1" asChild>
-            <a
-              href={`/api/documents/${doc.id}/download`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {listStrings.table.mobileDownload}
-            </a>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11 shrink-0"
+                aria-label={translations.common.actions.more}
+              >
+                <MoreVerticalIcon className="size-5" aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <a
+                  href={`/api/documents/${doc.id}/download`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {listStrings.table.mobileDownload}
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      </ResponsiveCard>
+      </MobileRecord>
     );
   };
 
   return (
     <div className="space-y-4">
       {/* Mobile: Card layout */}
-      <div className="sm:hidden">
+      <div className="md:hidden">
         {isLoading ? (
           <div className="flex h-96 items-center justify-center">
             <div className="h-8 w-8 animate-spin rounded-full border-primary border-b-2 motion-reduce:animate-none" />
@@ -587,7 +607,7 @@ function DocumentsTable({
       </div>
 
       {/* Desktop: Virtual table layout */}
-      <div className="hidden sm:block">
+      <div className="hidden md:block">
         <VirtualTable
           data={documents}
           columns={columns}

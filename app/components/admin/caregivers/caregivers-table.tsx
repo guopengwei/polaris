@@ -29,7 +29,7 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
+import { MobileRecord } from "~/components/ui/data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -130,9 +130,9 @@ export function CaregiversTable({
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  const renderCard = useCallback(
+  const renderMobileRow = useCallback(
     (row: Row<AdminCaregiverSummary>) => (
-      <CaregiverMobileCard
+      <CaregiverMobileRecord
         row={row}
         onDelete={onDelete}
         formatCreatedAt={formatCreatedAt}
@@ -167,14 +167,14 @@ export function CaregiversTable({
         columns={columns}
         table={table}
         emptyMessage={t.emptyMessage}
-        renderCard={renderCard}
+        renderMobileRow={renderMobileRow}
       />
       <DataTablePagination table={table} />
     </div>
   );
 }
 
-function CaregiverMobileCard({
+function CaregiverMobileRecord({
   row,
   onDelete,
   formatCreatedAt,
@@ -222,22 +222,17 @@ function CaregiverMobileCard({
   };
 
   return (
-    <Card
-      role="button"
-      tabIndex={0}
-      className="cursor-pointer border-border/60 bg-background shadow-sm transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      onClick={handleOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          handleOpen();
-        }
-      }}
-    >
+    <MobileRecord className="py-0">
       <div className="flex items-start justify-between gap-3 p-4">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-semibold text-sm">{caregiver.name}</p>
+            <button
+              type="button"
+              onClick={handleOpen}
+              className="min-h-11 break-words text-start font-semibold text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {caregiver.name}
+            </button>
             <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
               {roleLabel}
             </Badge>
@@ -362,6 +357,6 @@ function CaregiverMobileCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </MobileRecord>
   );
 }

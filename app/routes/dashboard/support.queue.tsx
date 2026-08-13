@@ -19,6 +19,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardHeader } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { MetricCard } from "~/components/ui/metric-card";
+import { MetricStrip } from "~/components/ui/metric-strip";
 import {
   Select,
   SelectContent,
@@ -53,6 +54,13 @@ type QueueSortOption = "attention" | "severity" | "unread" | "name";
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).supportWorkspace.queue.metaTitle },
 ];
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("supportWorkspace.queue.metaTitle"),
+    to: supportRoutes.queue(),
+  }),
+};
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
@@ -312,7 +320,7 @@ export default function SupportQueueRoute() {
             })}
             description={subtitle}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricStrip>
             <MetricCard
               title={t.stats.patientsInView.label}
               value={pagination.total}
@@ -343,7 +351,7 @@ export default function SupportQueueRoute() {
                 activeFilter === "pending-invite" ? "ring-2 ring-primary" : ""
               }
             />
-          </div>
+          </MetricStrip>
         </CardHeader>
       </Card>
 

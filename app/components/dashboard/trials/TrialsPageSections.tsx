@@ -124,7 +124,7 @@ export function TrialsHero({
     <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
+          <div className="hidden items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 md:inline-flex dark:bg-background/40">
             <SparklesIcon className="h-4 w-4" />
             {t.matching.title}
           </div>
@@ -599,6 +599,7 @@ export function TrialCard({
 
   return (
     <Card
+      mobilePresentation="card"
       className={cn(
         "group relative flex flex-col overflow-hidden transition hover:border-primary/50 hover:shadow-md",
         isSelected && "border-primary ring-1 ring-primary/20",

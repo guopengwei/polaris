@@ -57,6 +57,9 @@ describe("BottomNavigation Assistant shortcut", () => {
     const assistant = screen.getByRole("link", { name: "Assistant" });
     expect(assistant.getAttribute("href")).toBe("/dashboard/assistant");
     expect(assistant.getAttribute("aria-current")).toBe("page");
+    expect(assistant.className).toContain("flex-1");
+    expect(assistant.className).not.toContain("-mt-3");
+    expect(assistant.className).not.toContain("shadow-md");
   });
 
   it("builds the central Assistant shortcut from the managed-patient base path", () => {

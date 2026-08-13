@@ -13,6 +13,7 @@ export function PageHeader({
   titleClassName,
   descriptionClassName,
   actionsClassName,
+  mobilePresentation = "shell",
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
@@ -23,6 +24,7 @@ export function PageHeader({
   titleClassName?: string;
   descriptionClassName?: string;
   actionsClassName?: string;
+  mobilePresentation?: "content" | "shell";
 }) {
   const headerGapClass = size === "sm" ? "gap-2" : "gap-3";
   const titleSizeClass = {
@@ -41,13 +43,21 @@ export function PageHeader({
       )}
     >
       <div className="space-y-2">
-        <Title className={cn("font-semibold", titleSizeClass, titleClassName)}>
+        <Title
+          className={cn(
+            "font-semibold",
+            titleSizeClass,
+            mobilePresentation === "shell" && "sr-only md:not-sr-only",
+            titleClassName,
+          )}
+        >
           {title}
         </Title>
         {description ? (
           <p
             className={cn(
               "text-muted-foreground text-sm",
+              mobilePresentation === "shell" && "sr-only md:not-sr-only",
               descriptionClassName,
             )}
           >

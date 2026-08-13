@@ -31,6 +31,12 @@ export const meta: MetaFunction = ({ matches }) => {
   return [{ title: `${title} – ${receiptTitle}` }];
 };
 
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.marketplace.consent.receipt.title"),
+  }),
+};
+
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {

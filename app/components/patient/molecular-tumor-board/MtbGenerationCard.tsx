@@ -70,7 +70,7 @@ export function MtbGenerationCard({
   onRecheckSources: () => void;
 }) {
   return (
-    <Card>
+    <Card mobilePresentation="card">
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
         <CardDescription>{description}</CardDescription>

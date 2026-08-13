@@ -322,6 +322,40 @@ html.text-size-large {
     -webkit-overflow-scrolling: touch;
   }
 
+  @media (max-width: 767px) {
+    [data-authenticated-surface] {
+      min-width: 0;
+      overflow-x: clip;
+    }
+
+    [data-authenticated-surface]
+      [data-slot="card"][data-mobile-presentation="content"] {
+      gap: 1rem;
+      overflow: visible;
+      border-width: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    [data-authenticated-surface]
+      [data-slot="card"][data-mobile-presentation="content"]
+      > :is(
+        [data-slot="card-header"],
+        [data-slot="card-content"],
+        [data-slot="card-footer"]
+      ) {
+      padding-inline: 0;
+    }
+
+    [data-authenticated-surface] .report-surface {
+      border-inline-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
   /* Report readability helpers */
   .report-rich-text {
     color: color-mix(in oklch, var(--foreground) 94%, transparent);

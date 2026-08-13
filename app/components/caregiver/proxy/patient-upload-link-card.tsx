@@ -92,7 +92,7 @@ export function PatientUploadLinkCard({
   );
 
   return (
-    <Card>
+    <Card mobilePresentation="card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <LinkIcon className="size-5" aria-hidden />

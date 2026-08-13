@@ -479,7 +479,7 @@ export default function SecondOpinionPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 md:space-y-8">
       {hasLanguageMismatchData && reports.length === 0 && jobs.length === 0 && (
         <Alert className="border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
           <AlertCircleIcon className="h-4 w-4" />

@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import {
   AlertTriangleIcon,
   ArchiveIcon,
+  MenuIcon,
   MessageSquareIcon,
   PlusIcon,
   RefreshCwIcon,
@@ -34,6 +35,7 @@ import {
 import { Message, MessageContent } from "~/components/ai-elements/message";
 import { MessageResponse } from "~/components/ai-elements/response";
 import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
+import { MOBILE_CONTENT_CANVAS_CLASS_NAME } from "~/components/layout/mobile-content-canvas";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import {
@@ -43,6 +45,13 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { getAssistantMessageContentClassName } from "~/lib/assistant/message-styles";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -794,8 +803,13 @@ export default function AssistantWorkspaceRoute({
   const formatRelativeTime = useRelativeTimeFormatter();
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card className="border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10">
+    <div
+      className={cn(
+        MOBILE_CONTENT_CANVAS_CLASS_NAME,
+        "flex min-h-0 flex-col gap-0 md:h-auto md:gap-6",
+      )}
+    >
+      <Card className="hidden border border-border/60 bg-muted/20 shadow-sm md:flex dark:bg-muted/10">
         <CardHeader>
           <PageHeader
             size="md"
@@ -820,9 +834,9 @@ export default function AssistantWorkspaceRoute({
         </CardHeader>
       </Card>
 
-      <div className="grid gap-6 lg:h-[70svh] lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 gap-0 lg:h-[70svh] lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-6">
         {/* Sidebar - Conversations */}
-        <Card className="order-2 flex min-h-0 flex-col border-slate-200 shadow-sm lg:order-1 dark:border-slate-800">
+        <Card className="order-2 hidden min-h-0 flex-col border-slate-200 shadow-sm lg:order-1 lg:flex dark:border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-slate-100 border-b pb-4 dark:border-slate-800">
             <div>
               <CardTitle className="font-semibold text-base">
@@ -870,9 +884,9 @@ export default function AssistantWorkspaceRoute({
         </Card>
 
         {/* Main Chat Area */}
-        <section className="order-1 flex h-[calc(100dvh-8rem)] max-h-[52rem] min-h-[28rem] flex-col rounded-2xl border border-border/60 bg-background shadow-sm lg:order-2 lg:h-auto lg:max-h-none lg:min-h-0">
+        <section className="order-1 flex h-full min-h-0 flex-col border-border/60 bg-background lg:order-2 lg:h-auto lg:rounded-2xl lg:border lg:shadow-sm">
           {/* Chat Header */}
-          <header className="flex flex-wrap items-center justify-between gap-4 border-border/60 border-b bg-muted/10 px-6 py-4">
+          <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-border/60 border-b bg-muted/10 px-3 py-2 sm:px-4 lg:px-6 lg:py-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <MessageSquareIcon className="size-5" aria-hidden />
@@ -891,16 +905,34 @@ export default function AssistantWorkspaceRoute({
                 </p>
               </div>
             </div>
-            {activeThread ? (
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
+              <Form method="post" className="lg:hidden">
+                <input type="hidden" name="_intent" value="create-session" />
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="icon"
+                  className="size-11"
+                >
+                  <PlusIcon className="size-4" aria-hidden />
+                  <span className="sr-only">{t.sidebar.newChatAria}</span>
+                </Button>
+              </Form>
+              <AssistantMobileSessions
+                threads={threads}
+                activeSessionId={activeSessionId}
+                basePath={basePath}
+                title={t.sidebar.title}
+              />
+              {activeThread ? (
                 <span className="rounded-full border border-border/60 bg-muted/20 px-3 py-1.5 font-medium text-muted-foreground text-xs">
                   {t.header.messagesCount.replace(
                     "{count}",
                     String(activeThread.messageCount),
                   )}
                 </span>
-              </div>
-            ) : null}
+              ) : null}
+            </div>
           </header>
 
           <div
@@ -917,7 +949,7 @@ export default function AssistantWorkspaceRoute({
           {/* Messages Area */}
           <div className="flex flex-1 flex-col overflow-hidden bg-background">
             <Conversation>
-              <ConversationContent className="gap-6 p-6">
+              <ConversationContent className="gap-4 p-3 sm:p-4 lg:gap-6 lg:p-6">
                 {messages.length === 0 ? (
                   <EmptyState />
                 ) : (
@@ -1039,7 +1071,7 @@ export default function AssistantWorkspaceRoute({
 
           {/* Suggestions Bar */}
           {topSuggestions.length > 0 && messages.length === 0 ? (
-            <div className="border-border/60 border-t bg-muted/10 px-6 py-4">
+            <div className="border-border/60 border-t bg-muted/10 px-3 py-3 sm:px-4 lg:px-6 lg:py-4">
               <p className="mb-3 flex items-center gap-2 font-semibold text-muted-foreground text-sm">
                 <SparklesIcon className="size-3" />
                 {quickPromptsLabel}
@@ -1065,10 +1097,10 @@ export default function AssistantWorkspaceRoute({
           ) : null}
 
           {/* Input Area */}
-          <div className="sticky bottom-0 z-10 shrink-0 border-border/60 border-t bg-background px-4 pt-4 pb-5 sm:px-6 sm:pt-6 sm:pb-8">
+          <div className="sticky bottom-0 z-10 shrink-0 border-border/60 border-t bg-background px-3 py-3 sm:px-4 lg:px-6 lg:pt-6 lg:pb-8">
             <form
               onSubmit={handleSubmit}
-              className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-muted/20 px-4 py-4 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-ring/20 sm:flex-row sm:items-end"
+              className="flex items-end gap-2 rounded-xl border border-border/60 bg-muted/20 p-2 shadow-sm focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-ring/20 lg:rounded-2xl lg:px-4 lg:py-4"
             >
               <textarea
                 value={safeInput}
@@ -1090,7 +1122,7 @@ export default function AssistantWorkspaceRoute({
                 <button
                   type="button"
                   onClick={handleStop}
-                  className="h-14 min-w-14 shrink-0 rounded-2xl border border-border bg-background px-4 text-foreground shadow-sm transition-colors hover:bg-muted"
+                  className="min-h-11 min-w-11 shrink-0 rounded-xl border border-border bg-background px-3 text-foreground shadow-sm transition-colors hover:bg-muted lg:h-14 lg:min-w-14 lg:rounded-2xl lg:px-4"
                 >
                   <span className="flex items-center justify-center gap-2 font-medium text-sm">
                     <SquareIcon className="size-4" aria-hidden="true" />
@@ -1101,7 +1133,7 @@ export default function AssistantWorkspaceRoute({
                 <button
                   type="submit"
                   disabled={!safeInput.trim()}
-                  className="h-14 w-14 shrink-0 rounded-2xl bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
+                  className="size-11 shrink-0 rounded-xl bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50 lg:size-14 lg:rounded-2xl"
                 >
                   <span className="sr-only">{sendLabel}</span>
                   <svg
@@ -1126,6 +1158,44 @@ export default function AssistantWorkspaceRoute({
         </section>
       </div>
     </div>
+  );
+}
+
+function AssistantMobileSessions({
+  threads,
+  activeSessionId,
+  basePath,
+  title,
+}: {
+  threads: AssistantThreadSummary[];
+  activeSessionId: string | null;
+  basePath: string;
+  title: string;
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="size-11 lg:hidden">
+          <MenuIcon className="size-4" aria-hidden />
+          <span className="sr-only">{title}</span>
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" className="w-[min(22rem,90vw)] p-0">
+        <SheetHeader className="border-border border-b p-5">
+          <SheetTitle>{title}</SheetTitle>
+        </SheetHeader>
+        <div className="flex flex-col gap-2 overflow-y-auto p-4">
+          {threads.map((thread) => (
+            <ThreadLink
+              key={thread.id}
+              thread={thread}
+              isActive={thread.id === activeSessionId}
+              basePath={basePath}
+            />
+          ))}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 

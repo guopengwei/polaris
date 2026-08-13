@@ -36,7 +36,7 @@ export function DashboardFeatureHero({
     >
       <CardHeader className="pb-4">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
+          <div className="hidden items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 md:inline-flex dark:bg-background/40">
             {badgeIcon}
             {badgeLabel}
           </div>

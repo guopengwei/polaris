@@ -244,11 +244,12 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         />
         <SidebarInset>
           <SupportTeamHeader />
-          <div className="flex flex-1 flex-col bg-muted/10">
+          <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
             <Container
               maxWidth="120rem"
               align="start"
-              className="flex min-w-0 flex-1 flex-col gap-8 py-8 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8"
+              padding="app"
+              className="flex min-w-0 flex-1 flex-col gap-4 py-4 pb-[calc(4rem+env(safe-area-inset-bottom))] md:gap-8 md:py-8 md:pb-8"
             >
               <Outlet />
             </Container>
@@ -286,11 +287,12 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           careTeamSummary={careTeamSummary}
           quickActions={quickActions}
         />
-        <div className="flex flex-1 flex-col bg-muted/10">
+        <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
           <Container
             maxWidth="120rem"
             align="start"
-            className="flex min-w-0 flex-1 flex-col gap-6 py-6 pb-[calc(5rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
+            padding="app"
+            className="flex min-w-0 flex-1 flex-col gap-4 py-4 pb-[calc(4rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
           >
             <Outlet />
           </Container>

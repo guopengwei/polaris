@@ -5,13 +5,13 @@ import { useIsMobile } from "~/hooks/use-mobile";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
-type RenderCard<TData> = (row: Row<TData>) => ReactNode;
+type RenderMobileRow<TData> = (row: Row<TData>) => ReactNode;
 
 interface ResponsiveDataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   table: Table<TData>;
   emptyMessage?: string;
-  renderCard?: RenderCard<TData>;
+  renderMobileRow?: RenderMobileRow<TData>;
   className?: string;
 }
 
@@ -19,19 +19,19 @@ export function ResponsiveDataTable<TData, TValue>({
   columns,
   table,
   emptyMessage,
-  renderCard,
+  renderMobileRow,
   className,
 }: ResponsiveDataTableProps<TData, TValue>) {
   const { common } = useTranslations();
   const isMobile = useIsMobile();
 
-  if (isMobile && renderCard) {
+  if (isMobile && renderMobileRow) {
     const rows = table.getRowModel().rows;
     if (rows.length === 0) {
       return (
         <div
           className={cn(
-            "rounded-lg border border-border/60 bg-background p-6 text-center text-muted-foreground",
+            "border-border border-y py-8 text-center text-muted-foreground",
             className,
           )}
         >
@@ -41,9 +41,9 @@ export function ResponsiveDataTable<TData, TValue>({
     }
 
     return (
-      <div className={cn("space-y-3", className)}>
+      <div className={cn("divide-y divide-border border-y", className)}>
         {rows.map((row) => (
-          <div key={row.id}>{renderCard(row)}</div>
+          <div key={row.id}>{renderMobileRow(row)}</div>
         ))}
       </div>
     );

@@ -28,7 +28,7 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
+import { MobileRecord } from "~/components/ui/data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -103,9 +103,9 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  const renderCard = useCallback(
+  const renderMobileRow = useCallback(
     (row: Row<AdminPatientSummary>) => (
-      <PatientMobileCard
+      <PatientMobileRecord
         row={row}
         onDelete={onDelete}
         formatRelativeTime={formatRelativeTime}
@@ -125,14 +125,14 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
         columns={columns}
         table={table}
         emptyMessage={t.emptyMessage}
-        renderCard={renderCard}
+        renderMobileRow={renderMobileRow}
       />
       <DataTablePagination table={table} />
     </div>
   );
 }
 
-function PatientMobileCard({
+function PatientMobileRecord({
   row,
   onDelete,
   formatRelativeTime,
@@ -170,22 +170,17 @@ function PatientMobileCard({
   };
 
   return (
-    <Card
-      role="link"
-      tabIndex={0}
-      className="cursor-pointer border-border/60 bg-background shadow-sm transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      onClick={handleOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          handleOpen();
-        }
-      }}
-    >
+    <MobileRecord className="py-0">
       <div className="flex items-start justify-between gap-3 p-4">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-semibold text-sm">{patient.name}</p>
+            <button
+              type="button"
+              onClick={handleOpen}
+              className="min-h-11 break-words text-start font-semibold text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {patient.name}
+            </button>
             <Badge
               variant="outline"
               className={cn(
@@ -286,6 +281,6 @@ function PatientMobileCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </MobileRecord>
   );
 }

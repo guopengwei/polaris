@@ -2,7 +2,7 @@ import type * as React from "react";
 import { cn } from "~/lib/utils";
 
 type ContainerMaxWidth = "120rem" | "7xl" | "none";
-type ContainerPadding = "default" | "none";
+type ContainerPadding = "app" | "default" | "none";
 type ContainerAlign = "center" | "start";
 
 export function Container({
@@ -24,6 +24,7 @@ export function Container({
         maxWidth === "120rem" && "max-w-[120rem]",
         maxWidth !== "none" && align === "center" && "mx-auto",
         padding === "default" && "px-4 sm:px-6 lg:px-8",
+        padding === "app" && "px-3 sm:px-6 lg:px-8",
         className,
       )}
       {...props}

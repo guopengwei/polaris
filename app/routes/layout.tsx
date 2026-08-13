@@ -4,9 +4,11 @@ import { href, Link, Outlet, redirect, useLocation } from "react-router";
 import { toast } from "sonner";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
+import { AuthenticatedAppBar } from "~/components/layout/authenticated-app-bar";
 import { Container } from "~/components/layout/container";
 import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
 import { Button } from "~/components/ui/button";
+import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { PageTransition } from "~/components/ui/page-transition";
 import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
@@ -50,6 +52,20 @@ export default function AuthenticatedLayout({
   const isDashboardRoute = location.pathname.startsWith("/dashboard");
   const isAdminRoute = location.pathname.startsWith("/admin");
   const isFullShellRoute = isDashboardRoute || isAdminRoute;
+  const settingsMenu = dashboardT.settings.menu;
+  const settingsSection = location.pathname.split("/")[2] ?? "account";
+  const settingsTitle =
+    {
+      account: settingsMenu.account,
+      credits: settingsMenu.credits,
+      appearance: settingsMenu.appearance,
+      language: settingsMenu.language,
+      connections: settingsMenu.connections,
+      notifications: settingsMenu.notifications,
+      "email-notifications": settingsMenu.notifications,
+      sessions: settingsMenu.sessions,
+      password: settingsMenu.password,
+    }[settingsSection] ?? settingsMenu.title;
   const userRole = loaderData.user.role;
   const showCreditBalance =
     isPatientRole(userRole) && loaderData.creditSummary !== null;
@@ -145,23 +161,40 @@ export default function AuthenticatedLayout({
         }
       >
         {isFullShellRoute ? null : (
-          <header
-            ref={headerRef}
-            className="sticky top-0 z-app-header border-border/40 border-b bg-background pt-safe"
-          >
-            <Container
-              maxWidth="120rem"
-              className="grid grid-cols-2 items-center gap-x-3 gap-y-2 py-3 sm:flex sm:justify-between sm:gap-3 sm:py-4"
-            >
-              <Link
-                to={href("/dashboard")}
-                discover="none"
-                className="flex items-center gap-2"
-              >
-                <AppLogo compact />
-              </Link>
-              <div className="flex items-center justify-end gap-2 sm:hidden">
-                <Button variant="ghost" size="icon" asChild>
+          <AuthenticatedAppBar
+            headerRef={headerRef}
+            desktopPresentation="flat"
+            leading={
+              <>
+                <MobileBackButton
+                  className="size-11 md:hidden"
+                  fallbackTo={href("/dashboard")}
+                />
+                <Link
+                  to={href("/dashboard")}
+                  discover="none"
+                  className="hidden items-center gap-2 md:flex"
+                >
+                  <AppLogo compact />
+                </Link>
+              </>
+            }
+            title={<span className="truncate">{settingsTitle}</span>}
+            actions={
+              <>
+                {showCreditBalance ? (
+                  <CreditBalanceBadge
+                    balance={paidCredits}
+                    freeTrialCredits={freeTrialCredits}
+                    className="hidden md:inline-flex"
+                  />
+                ) : null}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  asChild
+                  className="hidden md:inline-flex"
+                >
                   <Link
                     to={patientRoutes.tasks()}
                     discover="none"
@@ -170,49 +203,19 @@ export default function AuthenticatedLayout({
                     <CircleFadingPlusIcon />
                   </Link>
                 </Button>
-                <UserNav />
-              </div>
-              <div className="col-span-2 flex flex-wrap items-center gap-2 sm:hidden">
-                {showCreditBalance ? (
-                  <CreditBalanceBadge
-                    balance={paidCredits}
-                    freeTrialCredits={freeTrialCredits}
-                    className="max-w-full flex-wrap gap-x-2 gap-y-1"
-                  />
-                ) : null}
-                <div className="ml-auto flex items-center gap-2">
-                  <ColorSchemeToggle />
-                </div>
-              </div>
-              <div className="hidden items-center gap-4 sm:flex">
-                {showCreditBalance ? (
-                  <CreditBalanceBadge
-                    balance={paidCredits}
-                    freeTrialCredits={freeTrialCredits}
-                  />
-                ) : null}
-                <Button variant="ghost" size="icon" asChild>
-                  <Link
-                    to={patientRoutes.tasks()}
-                    discover="none"
-                    aria-label={todosLabel}
-                  >
-                    <CircleFadingPlusIcon />
-                  </Link>
-                </Button>
-                <ColorSchemeToggle />
-                <UserNav />
-              </div>
-            </Container>
-          </header>
+                <ColorSchemeToggle className="hidden md:inline-flex" />
+              </>
+            }
+            accountAction={<UserNav />}
+          />
         )}
-        <main className="w-full">
+        <main className="w-full" data-authenticated-surface>
           {isFullShellRoute ? (
             <PageTransition type="fade" duration={250}>
               <Outlet />
             </PageTransition>
           ) : (
-            <Container maxWidth="120rem" className="pb-8">
+            <Container maxWidth="120rem" padding="app" className="pb-8">
               <PageTransition type="fade" duration={250}>
                 <Outlet />
               </PageTransition>

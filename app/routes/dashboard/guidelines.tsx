@@ -459,7 +459,7 @@ export default function GuidelinesPage() {
   ]);
 
   return (
-    <div className="min-w-0 space-y-8">
+    <div className="min-w-0 space-y-4 md:space-y-8">
       <MobilePageSummary
         summary={t.mobileSummary.text}
         nextStepLabel={t.mobileSummary.nextStep}
@@ -516,7 +516,7 @@ export default function GuidelinesPage() {
 
       {/* Step 1: Guideline Selection */}
       {!selectedGuidelineId ? (
-        <Card>
+        <Card mobilePresentation="card">
           <CardHeader>
             <CardTitle>{selection.step1Title}</CardTitle>
             <CardDescription>{selection.step1Description}</CardDescription>
@@ -604,7 +604,7 @@ export default function GuidelinesPage() {
       ) : (
         <>
           {/* Selected Guideline Display */}
-          <Card>
+          <Card mobilePresentation="card">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div>
@@ -673,7 +673,7 @@ export default function GuidelinesPage() {
               ]}
             />
           ) : (
-            <Card>
+            <Card mobilePresentation="card">
               <CardHeader>
                 <CardTitle>{selection.step2Title}</CardTitle>
                 <CardDescription>

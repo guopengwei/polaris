@@ -42,7 +42,7 @@ export function UserNav() {
         <Button
           variant="ghost"
           size="icon"
-          className="size-10 rounded-full md:size-9"
+          className="size-11 rounded-full md:size-9"
           aria-label={t.avatarAlt}
         >
           <Avatar className="size-9 md:size-8">

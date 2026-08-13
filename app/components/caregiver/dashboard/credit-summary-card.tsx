@@ -33,7 +33,10 @@ export function CreditSummaryCard({
 
   if (summary.status !== "ready") {
     return (
-      <Card className="border-amber-200/70 bg-amber-50/50 py-5 dark:border-amber-900/70 dark:bg-amber-950/20">
+      <Card
+        mobilePresentation="card"
+        className="border-amber-200/70 bg-amber-50/50 py-5 dark:border-amber-900/70 dark:bg-amber-950/20"
+      >
         <CardContent className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-200">
@@ -65,7 +68,10 @@ export function CreditSummaryCard({
     .replace("{total}", String(summary.freeTrialLimit));
 
   return (
-    <Card className="border-amber-200/70 bg-amber-50/50 py-5 dark:border-amber-900/70 dark:bg-amber-950/20">
+    <Card
+      mobilePresentation="card"
+      className="border-amber-200/70 bg-amber-50/50 py-5 dark:border-amber-900/70 dark:bg-amber-950/20"
+    >
       <CardContent className="space-y-4">
         {/* Header row */}
         <div className="flex items-center justify-between">

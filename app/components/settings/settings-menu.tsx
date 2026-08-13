@@ -81,8 +81,8 @@ export function Menu() {
   const menuItems = useMenuItems();
   const settingsT = useTranslations().dashboard.settings.menu;
   return (
-    <div className="sticky top-[var(--app-header-height)] z-app-header -mx-4 mb-8 px-4 pt-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-      <div className="rounded-2xl border border-border/60 bg-background px-2 py-2 shadow-sm">
+    <div className="sticky top-[var(--app-header-height)] z-app-header -mx-3 mb-4 border-border border-b bg-background px-3 sm:-mx-6 sm:mb-8 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="md:rounded-2xl md:border md:border-border/60 md:px-2 md:py-2 md:shadow-sm">
         <nav
           className="flex gap-2 overflow-x-auto"
           aria-label={settingsT.title}
@@ -95,9 +95,9 @@ export function Menu() {
               prefetch="intent"
               className={({ isActive }) =>
                 cn(
-                  "inline-flex min-h-11 items-center justify-start gap-2 rounded-full border border-transparent px-3 py-2 text-muted-foreground text-sm transition-colors duration-200",
+                  "relative inline-flex min-h-11 items-center justify-start gap-2 border-transparent border-b-2 px-3 py-2 text-muted-foreground text-sm transition-colors duration-200 md:rounded-full md:border",
                   {
-                    "border-border/70 bg-background font-medium text-foreground shadow-sm":
+                    "border-primary font-medium text-primary md:border-border/70 md:bg-background md:text-foreground md:shadow-sm":
                       isActive,
                     "hover:border-border/60 hover:bg-background hover:text-foreground":
                       !isActive,

@@ -25,7 +25,7 @@ import { AssistantSummaryCard } from "~/components/patient/assistant-summary-car
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
-import { CardField, ResponsiveCard } from "~/components/ui/data-table";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import {
   HoverCard,
   HoverCardContent,
@@ -451,7 +451,7 @@ function BiomarkersTable({
       ) : (
         <>
           {/* Mobile: Card layout */}
-          <div className="space-y-6 sm:hidden">
+          <div className="space-y-4 md:hidden">
             {filteredCategories.map((category) => (
               <div key={category.key} className="space-y-3">
                 <div>
@@ -482,7 +482,7 @@ function BiomarkersTable({
             ))}
           </div>
           {/* Desktop: Table layout */}
-          <Table className="hidden sm:table [&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal [&_th]:break-words">
+          <Table className="hidden md:table [&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal [&_th]:break-words">
             <TableHeader>
               <TableRow>
                 <TableHead>{t.table.test}</TableHead>
@@ -591,7 +591,7 @@ function BiomarkerCardView({
   const description = getBiomarkerDescription(biomarker);
 
   return (
-    <ResponsiveCard>
+    <MobileRecord>
       <div className="mb-3 flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -601,7 +601,7 @@ function BiomarkerCardView({
                 <HoverCardTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-muted-foreground/30 text-muted-foreground text-xs transition-colors hover:border-primary hover:text-primary md:size-5"
                     aria-label={t.card.viewDescriptionAria.replace(
                       "{biomarker}",
                       biomarker,
@@ -655,7 +655,7 @@ function BiomarkerCardView({
         </div>
       )}
 
-      <CardField
+      <MobileRecordField
         label={t.card.latestValue}
         value={
           <div className="text-right">
@@ -667,7 +667,7 @@ function BiomarkerCardView({
           </div>
         }
       />
-      <CardField
+      <MobileRecordField
         label={t.card.referenceRange}
         value={renderRange(
           latest.referenceMin,
@@ -675,7 +675,7 @@ function BiomarkerCardView({
           t.status.noRange,
         )}
       />
-      <CardField
+      <MobileRecordField
         label={t.card.date}
         value={
           <div className="text-right">
@@ -705,7 +705,7 @@ function BiomarkerCardView({
           {status.helper}
         </p>
       )}
-    </ResponsiveCard>
+    </MobileRecord>
   );
 }
 

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Link, type UIMatch, useMatches } from "react-router";
+import { Link, type UIMatch, useLocation, useMatches } from "react-router";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,6 +41,7 @@ export const Breadcrumbs: React.FC<{ mobileOnly?: boolean }> = ({
   mobileOnly,
 }) => {
   const matches = useMatches();
+  const { pathname } = useLocation();
   const translations = useTranslations();
 
   const items = useMemo(() => {
@@ -83,8 +84,18 @@ export const Breadcrumbs: React.FC<{ mobileOnly?: boolean }> = ({
   }, [matches, translations]);
 
   if (mobileOnly) {
+    const supportPatientMatch = pathname.match(
+      /^\/dashboard\/support\/patients\/[^/]+(?:\/([^/]+))?/,
+    );
+    const supportTab = supportPatientMatch?.[1] ?? "summary";
+    const supportTabs = translations.supportWorkspace.layout.tabs;
+    const supportTabTitle =
+      supportPatientMatch && supportTab in supportTabs
+        ? supportTabs[supportTab as keyof typeof supportTabs]
+        : null;
     const lastItem = items[items.length - 1];
-    return lastItem ? <span className="truncate">{lastItem.label}</span> : null;
+    const label = supportTabTitle ?? lastItem?.label;
+    return label ? <span className="truncate">{label}</span> : null;
   }
 
   return (

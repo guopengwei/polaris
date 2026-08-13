@@ -18,7 +18,7 @@ import { DataTablePagination } from "~/components/admin/data-table-pagination";
 import { ResponsiveDataTable } from "~/components/admin/mobile-data-cards";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
+import { MobileRecord } from "~/components/ui/data-table";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { cn, formatDate, getAvatarUrl } from "~/lib/utils";
 import { getUsersTableColumns } from "./users-table-columns";
@@ -89,9 +89,9 @@ export function UsersTable({
     },
   });
 
-  const renderCard = useCallback(
+  const renderMobileRow = useCallback(
     (row: Row<UserItem>) => (
-      <UserMobileCard
+      <UserMobileRecord
         row={row}
         t={t}
         language={language}
@@ -111,7 +111,7 @@ export function UsersTable({
         columns={columns}
         table={table}
         emptyMessage={t.emptyMessage}
-        renderCard={renderCard}
+        renderMobileRow={renderMobileRow}
       />
 
       {/* Pagination */}
@@ -120,7 +120,7 @@ export function UsersTable({
   );
 }
 
-function UserMobileCard({
+function UserMobileRecord({
   row,
   t,
   language,
@@ -149,11 +149,8 @@ function UserMobileCard({
       : null;
 
   return (
-    <Card
-      className={cn(
-        "border-border/60 bg-background shadow-sm transition-colors",
-        isSelected && "border-primary/50 bg-primary/5",
-      )}
+    <MobileRecord
+      className={cn("py-0 transition-colors", isSelected && "bg-primary/5")}
     >
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
@@ -244,13 +241,13 @@ function UserMobileCard({
         <Button
           size="sm"
           variant="outline"
-          className="min-h-11 w-full px-4 md:min-h-8 md:px-2.5"
+          className="min-h-11 w-fit px-4 md:min-h-8 md:px-2.5"
           onClick={() => onAdjustCredits?.(user)}
           disabled={!onAdjustCredits}
         >
           {t.actions.adjustCredits}
         </Button>
       </div>
-    </Card>
+    </MobileRecord>
   );
 }

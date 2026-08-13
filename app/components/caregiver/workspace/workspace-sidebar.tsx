@@ -96,14 +96,14 @@ function WorkspaceNavItem({
       to={buildPath(tab)}
       onClick={onSelect}
       className={cn(
-        "flex items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
+        "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
         isActive
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="size-4 shrink-0" />
-      <span className="flex-1 truncate">{labels[tab]}</span>
+      <span className="min-w-0 flex-1 break-words">{labels[tab]}</span>
       {typeof unreadCount === "number" && unreadCount > 0 && (
         <Badge
           variant="default"

@@ -30,7 +30,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { CardField, ResponsiveCard } from "~/components/ui/data-table";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
@@ -336,9 +336,9 @@ function BiomarkersView({ readings }: { readings: PatientLabResultReading[] }) {
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {meta.map((item) => (
-          <ResponsiveCard key={item.label}>
-            <CardField label={item.label} value={item.value} />
-          </ResponsiveCard>
+          <MobileRecord key={item.label}>
+            <MobileRecordField label={item.label} value={item.value} />
+          </MobileRecord>
         ))}
       </div>
 

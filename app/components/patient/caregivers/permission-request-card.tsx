@@ -29,7 +29,10 @@ export function PermissionRequestCard({
   const currentDecision = fetcher.formData?.get("decision");
 
   return (
-    <Card className="overflow-hidden border-border/70 bg-background">
+    <Card
+      mobilePresentation="card"
+      className="overflow-hidden border-border/70 bg-background"
+    >
       <CardHeader className="border-border/50 border-b bg-primary/5">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">

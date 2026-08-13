@@ -90,7 +90,7 @@ export function CreditBalance({
   }
 
   return (
-    <Card>
+    <Card mobilePresentation="card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CoinsIcon className="h-5 w-5 text-amber-500" />
@@ -151,7 +151,7 @@ export function CreditBalance({
 
 export function CreditBalanceSkeleton() {
   return (
-    <Card>
+    <Card mobilePresentation="card">
       <CardHeader>
         <div className="h-6 w-32 animate-pulse rounded bg-muted motion-reduce:animate-none" />
         <div className="h-4 w-48 animate-pulse rounded bg-muted motion-reduce:animate-none" />

@@ -85,7 +85,7 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
   };
 
   return (
-    <Card>
+    <Card mobilePresentation="card">
       <CardHeader className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">

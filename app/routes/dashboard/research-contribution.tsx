@@ -71,14 +71,14 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
-  CardField,
   DataTable,
   DataTableBody,
   DataTableCell,
   DataTableHead,
   DataTableHeader,
   DataTableRow,
-  ResponsiveCard,
+  MobileRecord,
+  MobileRecordField,
 } from "~/components/ui/data-table";
 import { Label } from "~/components/ui/label";
 import type { StatusBadgeProps } from "~/components/ui/status-badge";
@@ -879,8 +879,11 @@ export default function RndContributionRoute({
 
   return (
     <>
-      <div className="flex flex-col gap-6">
-        <Card className="border-primary/40 bg-primary/5">
+      <div className="flex flex-col gap-4 md:gap-6">
+        <Card
+          mobilePresentation="card"
+          className="border-primary/40 bg-primary/5"
+        >
           <CardHeader className="pb-4">
             <PageHeader
               size="lg"
@@ -906,7 +909,7 @@ export default function RndContributionRoute({
             />
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-[220px,1fr]">
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-4 text-center">
+            <div className="flex flex-col items-center gap-3 bg-muted/30 p-4 text-center md:rounded-xl md:border md:border-border/60">
               <SparklesIcon className="size-6 text-primary" aria-hidden />
               <p className="font-medium text-sm">{t.safety.title}</p>
               <ul className="space-y-2 text-muted-foreground text-xs">
@@ -925,7 +928,7 @@ export default function RndContributionRoute({
               </ul>
             </div>
 
-            <div className="rounded-xl border border-border/60 bg-background p-5 shadow-sm">
+            <div className="bg-background p-4 md:rounded-xl md:border md:border-border/60 md:p-5 md:shadow-sm">
               <p className="font-medium text-foreground text-sm">
                 {t.protection.title}
               </p>
@@ -1124,40 +1127,67 @@ export default function RndContributionRoute({
                   {t.cohortMatches.empty}
                 </p>
               ) : (
-                <DataTable>
-                  <DataTableHeader>
-                    <DataTableRow>
-                      <DataTableHead className={patientTableHeadClassName}>
-                        {t.cohortMatches.table.campaign}
-                      </DataTableHead>
-                      <DataTableHead className={patientTableHeadClassName}>
-                        {t.cohortMatches.table.reason}
-                      </DataTableHead>
-                      <DataTableHead className={patientTableHeadClassName}>
-                        {t.cohortMatches.table.matchedAt}
-                      </DataTableHead>
-                    </DataTableRow>
-                  </DataTableHeader>
-                  <DataTableBody>
+                <>
+                  <div className="divide-y divide-border border-y md:hidden">
                     {matches.map((match) => (
-                      <DataTableRow key={match.id}>
-                        <DataTableCell className="font-medium text-foreground">
-                          {resolveCampaignName(
+                      <MobileRecord key={match.id}>
+                        <MobileRecordField
+                          label={t.cohortMatches.table.campaign}
+                          value={resolveCampaignName(
                             match.campaignId,
                             campaignMap,
                             t.cohortMatches.unknownCampaign,
                           )}
-                        </DataTableCell>
-                        <DataTableCell className="text-xs">
-                          {match.matchReason ?? t.cohortMatches.reasonFallback}
-                        </DataTableCell>
-                        <DataTableCell className="text-xs">
-                          {new Date(match.matchedAt).toLocaleDateString()}
-                        </DataTableCell>
-                      </DataTableRow>
+                        />
+                        <MobileRecordField
+                          label={t.cohortMatches.table.reason}
+                          value={
+                            match.matchReason ?? t.cohortMatches.reasonFallback
+                          }
+                        />
+                        <MobileRecordField
+                          label={t.cohortMatches.table.matchedAt}
+                          value={new Date(match.matchedAt).toLocaleDateString()}
+                        />
+                      </MobileRecord>
                     ))}
-                  </DataTableBody>
-                </DataTable>
+                  </div>
+                  <DataTable className="hidden md:block">
+                    <DataTableHeader>
+                      <DataTableRow>
+                        <DataTableHead className={patientTableHeadClassName}>
+                          {t.cohortMatches.table.campaign}
+                        </DataTableHead>
+                        <DataTableHead className={patientTableHeadClassName}>
+                          {t.cohortMatches.table.reason}
+                        </DataTableHead>
+                        <DataTableHead className={patientTableHeadClassName}>
+                          {t.cohortMatches.table.matchedAt}
+                        </DataTableHead>
+                      </DataTableRow>
+                    </DataTableHeader>
+                    <DataTableBody>
+                      {matches.map((match) => (
+                        <DataTableRow key={match.id}>
+                          <DataTableCell className="font-medium text-foreground">
+                            {resolveCampaignName(
+                              match.campaignId,
+                              campaignMap,
+                              t.cohortMatches.unknownCampaign,
+                            )}
+                          </DataTableCell>
+                          <DataTableCell className="text-xs">
+                            {match.matchReason ??
+                              t.cohortMatches.reasonFallback}
+                          </DataTableCell>
+                          <DataTableCell className="text-xs">
+                            {new Date(match.matchedAt).toLocaleDateString()}
+                          </DataTableCell>
+                        </DataTableRow>
+                      ))}
+                    </DataTableBody>
+                  </DataTable>
+                </>
               )}
             </CardContent>
           </Card>
@@ -1283,10 +1313,10 @@ export default function RndContributionRoute({
                     ) : (
                       <>
                         {/* Mobile: Card layout */}
-                        <div className="space-y-3 sm:hidden">
+                        <div className="space-y-3 md:hidden">
                           {selectedRewards.map((entry) => (
-                            <ResponsiveCard key={entry.id}>
-                              <CardField
+                            <MobileRecord key={entry.id}>
+                              <MobileRecordField
                                 label={t.consent.rewardLedger.table.amount}
                                 value={
                                   <span className="font-semibold text-foreground">
@@ -1295,7 +1325,7 @@ export default function RndContributionRoute({
                                   </span>
                                 }
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={t.consent.rewardLedger.table.type}
                                 value={
                                   <span className="capitalize">
@@ -1303,7 +1333,7 @@ export default function RndContributionRoute({
                                   </span>
                                 }
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={t.consent.rewardLedger.table.status}
                                 value={
                                   <StatusBadge
@@ -1311,15 +1341,15 @@ export default function RndContributionRoute({
                                   />
                                 }
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={t.consent.rewardLedger.table.notes}
                                 value={entry.notes ?? "—"}
                               />
-                            </ResponsiveCard>
+                            </MobileRecord>
                           ))}
                         </div>
                         {/* Desktop: Table layout */}
-                        <DataTable className="hidden sm:block">
+                        <DataTable className="hidden md:block">
                           <caption className="sr-only">
                             {t.consent.rewardLedger.title}
                           </caption>
@@ -1402,24 +1432,24 @@ export default function RndContributionRoute({
                     ) : (
                       <>
                         {/* Mobile: Card layout */}
-                        <div className="space-y-3 sm:hidden">
+                        <div className="space-y-3 md:hidden">
                           {selectedExports.map((entry) => (
-                            <ResponsiveCard key={entry.id}>
-                              <CardField
+                            <MobileRecord key={entry.id}>
+                              <MobileRecordField
                                 label={t.consent.exports.table.exported}
                                 value={new Date(
                                   entry.exportDate,
                                 ).toLocaleDateString()}
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={t.consent.exports.table.dataTypes}
                                 value={entry.dataTypes.join(", ")}
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={t.consent.exports.table.records}
                                 value={entry.recordCount.toString()}
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={t.consent.exports.table.paymentStatus}
                                 value={
                                   <span className="capitalize">
@@ -1427,19 +1457,19 @@ export default function RndContributionRoute({
                                   </span>
                                 }
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={exportCopy.table.reference}
                                 value={entry.paymentReference ?? "—"}
                               />
-                              <CardField
+                              <MobileRecordField
                                 label={exportCopy.table.download}
                                 value={renderDownloadAction(entry)}
                               />
-                            </ResponsiveCard>
+                            </MobileRecord>
                           ))}
                         </div>
                         {/* Desktop: Table layout */}
-                        <DataTable className="hidden sm:block">
+                        <DataTable className="hidden md:block">
                           <caption className="sr-only">
                             {exportCopy.caption}
                           </caption>
@@ -1604,10 +1634,10 @@ export default function RndContributionRoute({
             ) : (
               <>
                 {/* Mobile: Card layout */}
-                <div className="space-y-3 sm:hidden">
+                <div className="space-y-3 md:hidden">
                   {paymentBatches.map((batch) => (
-                    <ResponsiveCard key={batch.id}>
-                      <CardField
+                    <MobileRecord key={batch.id}>
+                      <MobileRecordField
                         label={t.consent.batches.table.batch}
                         value={
                           <span className="font-semibold text-foreground">
@@ -1615,15 +1645,15 @@ export default function RndContributionRoute({
                           </span>
                         }
                       />
-                      <CardField
+                      <MobileRecordField
                         label={t.consent.batches.table.processor}
                         value={batch.processor}
                       />
-                      <CardField
+                      <MobileRecordField
                         label={t.consent.batches.table.items}
                         value={batch.itemCount}
                       />
-                      <CardField
+                      <MobileRecordField
                         label={t.consent.batches.table.submitted}
                         value={
                           batch.submittedAt
@@ -1631,7 +1661,7 @@ export default function RndContributionRoute({
                             : "—"
                         }
                       />
-                      <CardField
+                      <MobileRecordField
                         label={t.consent.batches.table.status}
                         value={
                           <StatusBadge
@@ -1639,11 +1669,11 @@ export default function RndContributionRoute({
                           />
                         }
                       />
-                    </ResponsiveCard>
+                    </MobileRecord>
                   ))}
                 </div>
                 {/* Desktop: Table layout */}
-                <DataTable className="hidden sm:block">
+                <DataTable className="hidden md:block">
                   <caption className="sr-only">
                     {t.consent.batches.caption}
                   </caption>

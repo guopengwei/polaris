@@ -87,12 +87,7 @@ export function MessageComposer({
   }, [fetcher.state, fetcherData, onSent]);
 
   return (
-    <div
-      className={cn(
-        "bg-background px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]",
-        className,
-      )}
-    >
+    <div className={cn("bg-background px-3 pt-3 pb-3 sm:px-4", className)}>
       <form
         onSubmit={handleSubmit}
         className="relative flex items-end gap-2 rounded-xl border bg-muted/30 p-2 shadow-sm transition focus-within:border-primary/50 focus-within:bg-background focus-within:ring-1 focus-within:ring-primary/20"

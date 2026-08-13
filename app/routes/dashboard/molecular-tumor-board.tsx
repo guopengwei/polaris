@@ -937,8 +937,8 @@ export default function MolecularTumorBoardRoute() {
   ) : null;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4 md:gap-8">
+      <div className="flex flex-col gap-4 md:gap-8">
         <MobilePageSummary
           className="print:hidden"
           summary={boardT.mobileSummary.text}
@@ -959,7 +959,7 @@ export default function MolecularTumorBoardRoute() {
           }
         />
 
-        <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-[360px,1fr]">
           <div className="space-y-6 print:hidden" ref={generationPanelRef}>
             <MtbGenerationCard
               title={boardT.actions.generate}

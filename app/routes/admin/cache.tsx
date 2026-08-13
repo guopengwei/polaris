@@ -30,6 +30,7 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { MetricStrip, MetricStripItem } from "~/components/ui/metric-strip";
 import {
   Table,
   TableBody,
@@ -379,7 +380,7 @@ export default function AdminCacheRoute() {
         }
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <MetricStrip>
         <MetricCard
           title={cacheT.metrics.namespaces}
           value={totals.namespaceCount.toLocaleString(language)}
@@ -401,7 +402,7 @@ export default function AdminCacheRoute() {
           value={formattedTotalBytes}
           icon={HardDriveIcon}
         />
-      </div>
+      </MetricStrip>
 
       <Card className="border-border/60 shadow-sm">
         <CardHeader>
@@ -630,21 +631,12 @@ function MetricCard({
   trend?: "neutral" | "destructive" | "success";
 }) {
   return (
-    <Card className="border-border/60 shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="font-medium text-sm">{title}</CardTitle>
-        <div className="rounded-md bg-muted p-1.5">
-          <Icon className="h-4 w-4 text-muted-foreground" />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div
-          className={`font-bold text-2xl sm:text-3xl ${trend === "destructive" ? "text-destructive" : ""}`}
-        >
-          {value}
-        </div>
-      </CardContent>
-    </Card>
+    <MetricStripItem
+      label={title}
+      value={value}
+      icon={Icon}
+      className={trend === "destructive" ? "text-destructive" : undefined}
+    />
   );
 }
 

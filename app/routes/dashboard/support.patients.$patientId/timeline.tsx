@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import { Label } from "~/components/ui/label";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
@@ -375,32 +376,55 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
               <h3 className="font-semibold text-foreground/90 text-lg">
                 {period}
               </h3>
-              <div className="space-y-2">
+              <div className="divide-y divide-border border-y md:space-y-2 md:divide-y-0 md:border-y-0">
                 {periodEvents.map((event) => (
-                  <Card key={event.id} className="border-l-4 border-l-primary">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <CardTitle className="text-base">
-                          {event.title}
-                        </CardTitle>
-                        <time className="text-muted-foreground text-xs">
-                          {formatPatientDateDisplayText(event, {
-                            storedDate: event.eventDate,
-                            formattedDate: formatEventDate(event.eventDate),
-                            ...getLocalizedLowConfidenceDateOptions(
-                              event.eventDate,
-                              timelineT,
-                            ),
-                          })}
-                        </time>
-                      </div>
-                      {event.description && (
-                        <CardDescription className="text-sm">
+                  <div key={event.id}>
+                    <MobileRecord>
+                      <h4 className="py-3 font-semibold text-base">
+                        {event.title}
+                      </h4>
+                      <MobileRecordField
+                        label={timelineT.csv.headers.date}
+                        value={formatPatientDateDisplayText(event, {
+                          storedDate: event.eventDate,
+                          formattedDate: formatEventDate(event.eventDate),
+                          ...getLocalizedLowConfidenceDateOptions(
+                            event.eventDate,
+                            timelineT,
+                          ),
+                        })}
+                      />
+                      {event.description ? (
+                        <p className="py-3 text-muted-foreground text-sm">
                           {event.description}
-                        </CardDescription>
-                      )}
-                    </CardHeader>
-                  </Card>
+                        </p>
+                      ) : null}
+                    </MobileRecord>
+                    <Card className="hidden border-l-4 border-l-primary md:flex">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <CardTitle className="text-base">
+                            {event.title}
+                          </CardTitle>
+                          <time className="text-muted-foreground text-xs">
+                            {formatPatientDateDisplayText(event, {
+                              storedDate: event.eventDate,
+                              formattedDate: formatEventDate(event.eventDate),
+                              ...getLocalizedLowConfidenceDateOptions(
+                                event.eventDate,
+                                timelineT,
+                              ),
+                            })}
+                          </time>
+                        </div>
+                        {event.description ? (
+                          <CardDescription className="text-sm">
+                            {event.description}
+                          </CardDescription>
+                        ) : null}
+                      </CardHeader>
+                    </Card>
+                  </div>
                 ))}
               </div>
             </div>

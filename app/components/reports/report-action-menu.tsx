@@ -91,13 +91,18 @@ export function ReportActionMenu({
       <Button
         type="button"
         variant="outline"
-        className="h-11 rounded-r-none px-3 sm:px-4"
+        className="h-11 rounded-e-none px-3 sm:px-4"
         onClick={handleDownload}
         disabled={!canDownload}
         data-testid="report-action-primary"
       >
         {primaryIcon}
-        <span data-testid="report-action-primary-label">{primaryLabel}</span>
+        <span
+          data-testid="report-action-primary-label"
+          className="sr-only sm:not-sr-only"
+        >
+          {primaryLabel}
+        </span>
       </Button>
 
       <DropdownMenu>
@@ -106,7 +111,7 @@ export function ReportActionMenu({
             type="button"
             variant="outline"
             size="icon"
-            className="h-11 rounded-l-none border-l-0"
+            className="h-11 rounded-s-none border-s-0"
             aria-label={labels.menuAriaLabel}
           >
             <ChevronDownIcon className="size-4" aria-hidden />

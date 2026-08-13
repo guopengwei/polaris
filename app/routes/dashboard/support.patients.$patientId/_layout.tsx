@@ -12,9 +12,6 @@ import { WorkspaceMobileNav } from "~/components/caregiver/workspace/workspace-m
 import { WorkspaceSidebar } from "~/components/caregiver/workspace/workspace-sidebar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
-import { MobileBackButton } from "~/components/ui/mobile-back-button";
-import { Separator } from "~/components/ui/separator";
 import { db } from "~/lib/database/db.server";
 import {
   messageThreads,
@@ -26,7 +23,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
+import { supportPatientRoutes } from "~/lib/routes";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import type { Route } from "./+types/_layout";
@@ -162,74 +159,69 @@ export default function SupportPatientWorkspaceLayout() {
   const context: PatientWorkspaceContext = loaderData;
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <MobileBackButton fallbackTo={supportRoutes.queue()} />
-
-        <Card className="overflow-hidden border-border/60 bg-background shadow-sm">
-          <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 flex-1 space-y-3">
-              <div className="space-y-1">
-                <h1 className="break-words font-bold text-3xl tracking-tight">
-                  {displayName}
-                </h1>
-                <div className="flex flex-wrap items-center gap-2.5 text-muted-foreground text-sm">
-                  <Badge
-                    variant="outline"
-                    className="h-5 gap-1 rounded-md px-1.5 font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider"
-                  >
-                    ID{" "}
-                    <span className="text-foreground">
-                      {patient.id.slice(0, 8)}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 md:gap-6">
+      <section className="border-border border-y py-3 md:overflow-hidden md:rounded-xl md:border md:bg-background md:py-0 md:shadow-sm">
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-6 md:p-6">
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="space-y-1">
+              <h1 className="break-words font-semibold text-lg tracking-tight md:font-bold md:text-3xl">
+                {displayName}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2.5 text-muted-foreground text-sm">
+                <Badge
+                  variant="outline"
+                  className="h-5 gap-1 rounded-md px-1.5 font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider"
+                >
+                  ID{" "}
+                  <span className="text-foreground">
+                    {patient.id.slice(0, 8)}
+                  </span>
+                </Badge>
+                {patient.diagnosis && (
+                  <>
+                    <span className="text-border/60" aria-hidden="true">
+                      |
                     </span>
-                  </Badge>
-                  {patient.diagnosis && (
-                    <>
-                      <span className="text-border/60" aria-hidden="true">
-                        |
-                      </span>
-                      <span className="font-medium text-foreground/80">
-                        {patient.diagnosis}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-8 shadow-sm"
-              >
-                <Link to={buildTabPath(patient.id, "access")}>
-                  {t.manageSupportTeam}
-                </Link>
-              </Button>
-            </div>
-          </div>
-          <Separator className="bg-border/60" />
-          <div className="bg-muted/5 px-6 py-2.5">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <span className="font-medium text-foreground/70">
-                  {t.preferredNameLabel}:
-                </span>
-                <span>{patient.preferredName ?? t.preferredNameFallback}</span>
-              </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <span className="font-medium text-foreground/70">
-                  {t.signedInAsLabel}:
-                </span>
-                <span>{caregiver.name ?? t.signedInAsFallback}</span>
+                    <span className="font-medium text-foreground/80">
+                      {patient.diagnosis}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
-        </Card>
-      </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="min-h-11 md:min-h-8 md:shadow-sm"
+            >
+              <Link to={buildTabPath(patient.id, "access")}>
+                {t.manageSupportTeam}
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <div className="mt-3 border-border border-t pt-3 md:mt-0 md:bg-muted/5 md:px-6 md:py-2.5">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span className="font-medium text-foreground/70">
+                {t.preferredNameLabel}:
+              </span>
+              <span>{patient.preferredName ?? t.preferredNameFallback}</span>
+            </div>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span className="font-medium text-foreground/70">
+                {t.signedInAsLabel}:
+              </span>
+              <span>{caregiver.name ?? t.signedInAsFallback}</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-8 lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 md:gap-8 lg:flex-row">
         {/* Sidebar Nav (Desktop) */}
         <aside className="hidden lg:block">
           <div className="sticky top-6">

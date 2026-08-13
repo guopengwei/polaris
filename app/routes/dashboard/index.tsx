@@ -6,7 +6,6 @@ import {
   FileTextIcon,
   ListTodoIcon,
   NotebookPenIcon,
-  SparklesIcon,
 } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import {
@@ -166,24 +165,6 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
           />
         )}
 
-        <Button
-          size="lg"
-          className="h-auto min-h-14 w-full justify-start gap-3 px-4 py-3 text-start shadow-md md:hidden"
-          asChild
-        >
-          <Link to={patientRoutes.assistant()} prefetch="intent">
-            <SparklesIcon className="size-5 shrink-0" aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="block font-semibold">
-                {translations.dashboard.assistant.heroTitle}
-              </span>
-              <span className="block text-wrap font-normal text-xs opacity-90">
-                {translations.dashboard.assistant.heroDescription}
-              </span>
-            </span>
-          </Link>
-        </Button>
-
         <HeroSection
           key={`hero-${language}`}
           metrics={metrics}
@@ -239,6 +220,7 @@ function HeroSection({
         <CardHeader className="px-4">
           <PageHeader
             size="md"
+            mobilePresentation="content"
             title={t.nextSteps.firstTimeTitle}
             description={t.nextSteps.firstTimeDescription}
             titleClassName="text-xl leading-tight sm:text-2xl"
@@ -327,6 +309,7 @@ function HeroSection({
       <CardHeader className="px-4">
         <PageHeader
           size="md"
+          mobilePresentation="content"
           title={isAllDone ? t.nextSteps.allSetTitle : t.nextSteps.title}
           description={
             isAllDone ? t.nextSteps.allSetDescription : t.nextSteps.description

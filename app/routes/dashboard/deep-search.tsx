@@ -791,8 +791,8 @@ export default function DeepSearchDashboardPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-8 print:hidden">
+    <div className="flex flex-col gap-4 md:gap-8">
+      <div className="flex flex-col gap-4 md:gap-8 print:hidden">
         <MobilePageSummary
           summary={t.mobileSummary.text}
           nextStepLabel={t.mobileSummary.nextStep}
@@ -820,7 +820,7 @@ export default function DeepSearchDashboardPage() {
           />
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-[360px,1fr]">
           <div className="space-y-4" ref={searchPanelRef}>
             <Card>
               <CardHeader>

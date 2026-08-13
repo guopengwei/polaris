@@ -655,7 +655,7 @@ export default function TrialsRoute({
   if (trials.length === 0 && !job) {
     return (
       <>
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4 md:gap-8">
           <TrialsHero
             t={t}
             job={job}
@@ -897,7 +897,7 @@ export default function TrialsRoute({
 
       <div
         className={cn(
-          "flex flex-col gap-8",
+          "flex flex-col gap-4 md:gap-8",
           pdfExportTrialIds ? "print:hidden" : undefined,
         )}
       >

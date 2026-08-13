@@ -28,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import {
@@ -295,44 +296,71 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
             .replace("{s}", filteredReports.length !== 1 ? "s" : "")}
         </p>
 
-        <div className="space-y-3">
+        <div className="divide-y divide-border border-y md:space-y-3 md:divide-y-0 md:border-y-0">
           {filteredReports.map((report) => (
-            <Card key={report.id}>
-              <CardHeader>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1">
-                    <CardTitle className="text-base">
-                      {report.symptom || tPage.fallbackTitle}
-                    </CardTitle>
-                    <CardDescription className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="capitalize">{report.category}</span>
-                      {report.severity && (
-                        <>
-                          <span>•</span>
-                          <span className="capitalize">
-                            {tPage.severityLabel.replace(
-                              "{value}",
-                              report.severity,
-                            )}
-                          </span>
-                        </>
-                      )}
-                      <span>•</span>
-                      <span>
-                        {formatSelfReportRecordedDate(report.recordedAt)}
-                      </span>
-                    </CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              {report.notes && (
-                <CardContent>
-                  <p className="text-muted-foreground text-sm">
+            <div key={report.id}>
+              <MobileRecord>
+                <h3 className="py-3 font-semibold text-base">
+                  {report.symptom || tPage.fallbackTitle}
+                </h3>
+                <MobileRecordField
+                  label={tPage.filterLabel}
+                  value={<span className="capitalize">{report.category}</span>}
+                />
+                {report.severity ? (
+                  <MobileRecordField
+                    label={
+                      translations.dashboard.selfReports.dialog.form
+                        .severityLabel
+                    }
+                    value={report.severity}
+                  />
+                ) : null}
+                <MobileRecordField
+                  label={
+                    translations.dashboard.selfReports.dialog.form.recordedLabel
+                  }
+                  value={formatSelfReportRecordedDate(report.recordedAt)}
+                />
+                {report.notes ? (
+                  <p className="py-3 text-muted-foreground text-sm">
                     {report.notes}
                   </p>
-                </CardContent>
-              )}
-            </Card>
+                ) : null}
+              </MobileRecord>
+              <Card className="hidden md:flex">
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {report.symptom || tPage.fallbackTitle}
+                  </CardTitle>
+                  <CardDescription className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="capitalize">{report.category}</span>
+                    {report.severity ? (
+                      <>
+                        <span>•</span>
+                        <span className="capitalize">
+                          {tPage.severityLabel.replace(
+                            "{value}",
+                            report.severity,
+                          )}
+                        </span>
+                      </>
+                    ) : null}
+                    <span>•</span>
+                    <span>
+                      {formatSelfReportRecordedDate(report.recordedAt)}
+                    </span>
+                  </CardDescription>
+                </CardHeader>
+                {report.notes ? (
+                  <CardContent>
+                    <p className="text-muted-foreground text-sm">
+                      {report.notes}
+                    </p>
+                  </CardContent>
+                ) : null}
+              </Card>
+            </div>
           ))}
         </div>
       </div>

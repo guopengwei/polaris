@@ -20,7 +20,6 @@ type NavItem = {
  href?: string;
  match?: string | string[];
  onClick?: () => void;
- featured?: boolean;
 };
 
 const isPathMatch = (pathname: string, match: string) =>
@@ -94,7 +93,6 @@ export function BottomNavigation({
  icon: SparklesIcon,
  href: `${normalizedBase}/assistant`,
  match: `${normalizedBase}/assistant`,
- featured: true,
  },
  {
  id: "todos",
@@ -128,7 +126,6 @@ export function BottomNavigation({
  icon: SparklesIcon,
  href: patientRoutes.assistant(),
  match: patientRoutes.assistant(),
- featured: true,
  },
  {
  id: "todos",
@@ -157,10 +154,10 @@ export function BottomNavigation({
 
  return (
  <nav
- className="fixed inset-x-0 bottom-0 z-app-bottom-nav border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 print:hidden md:hidden"
+ className="fixed inset-x-0 bottom-0 z-app-bottom-nav border-border border-t bg-background print:hidden md:hidden"
  aria-label={t.ariaLabel}
  >
- <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+ <div className="mx-auto flex max-w-lg items-stretch px-1 pt-1 pb-[max(env(safe-area-inset-bottom),0.25rem)]">
  {items.map((item) => {
  const active = isActive(item);
  const Icon = item.icon;
@@ -170,14 +167,13 @@ export function BottomNavigation({
  <>
  <Icon
  className={cn(
- "size-6 transition-transform",
- active && "scale-110",
+ "size-5",
  )}
  aria-hidden="true"
  />
  <span
  className={cn(
- "truncate text-[11px] font-medium leading-none",
+ "line-clamp-2 max-w-full break-words text-center text-[11px] font-medium leading-tight",
  active && "font-semibold",
  )}
  >
@@ -187,14 +183,9 @@ export function BottomNavigation({
  );
 
  const className = cn(
- "flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border border-transparent px-2 py-2.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
- item.featured
- ? cn(
- "relative -mt-3 min-h-14 border-primary/60 bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:text-primary-foreground",
- active && "ring-2 ring-primary/30 ring-offset-2 ring-offset-background",
- )
- : active
- ? "border-primary/30 bg-primary/10 text-primary shadow-sm"
+ "relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 outline-none transition-colors after:absolute after:inset-x-auto after:top-0 after:h-0.5 after:w-6 after:rounded-full after:bg-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60",
+ active
+ ? "text-primary after:bg-primary"
  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
  );
 

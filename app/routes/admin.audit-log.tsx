@@ -12,6 +12,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { MetricStrip, MetricStripItem } from "~/components/ui/metric-strip";
 import {
   Select,
   SelectContent,
@@ -264,57 +266,24 @@ export default function AdminAuditLogRoute() {
         }
       />
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">
-              {t.stats.totalEntries}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">
-              {stats.totalEntries.toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">
-              {t.stats.last24Hours}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">
-              {stats.entriesLast24h.toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">
-              {t.stats.uniqueActors}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">
-              {stats.uniqueActors.toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">
-              {t.stats.uniquePatients}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">
-              {stats.uniquePatients.toLocaleString()}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <MetricStrip>
+        <MetricStripItem
+          label={t.stats.totalEntries}
+          value={stats.totalEntries.toLocaleString()}
+        />
+        <MetricStripItem
+          label={t.stats.last24Hours}
+          value={stats.entriesLast24h.toLocaleString()}
+        />
+        <MetricStripItem
+          label={t.stats.uniqueActors}
+          value={stats.uniqueActors.toLocaleString()}
+        />
+        <MetricStripItem
+          label={t.stats.uniquePatients}
+          value={stats.uniquePatients.toLocaleString()}
+        />
+      </MetricStrip>
 
       {/* Export Dialog */}
       <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
@@ -575,7 +544,65 @@ export default function AdminAuditLogRoute() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
+          <div className="divide-y divide-border border-y md:hidden">
+            {result.entries.length === 0 ? (
+              <p className="py-8 text-center text-muted-foreground">
+                {t.entries.empty}
+              </p>
+            ) : (
+              result.entries.map((entry) => (
+                <MobileRecord key={entry.id}>
+                  <MobileRecordField
+                    label={t.entries.headers.action || "Action"}
+                    value={entry.description}
+                  />
+                  <MobileRecordField
+                    label={t.entries.headers.actor || "Actor"}
+                    value={
+                      <span className="flex flex-col items-end gap-1">
+                        <span className="font-medium">
+                          {entry.actorName ?? t.entries.actorSystem}
+                        </span>
+                        <span className="text-muted-foreground text-xs">
+                          {entry.actorEmail}
+                        </span>
+                        <Badge variant="outline">{entry.actorRole}</Badge>
+                      </span>
+                    }
+                  />
+                  <MobileRecordField
+                    label={t.entries.headers.patient || "Patient"}
+                    value={
+                      entry.patientName ||
+                      entry.patientEmail || (
+                        <span className="text-muted-foreground">-</span>
+                      )
+                    }
+                  />
+                  <MobileRecordField
+                    label={t.entries.headers.resource || "Resource"}
+                    value={
+                      <span className="flex min-w-0 flex-col items-end gap-1">
+                        <Badge variant="secondary">{entry.resourceType}</Badge>
+                        {entry.resourceId ? (
+                          <span className="break-all font-mono text-muted-foreground text-xs">
+                            {entry.resourceId}
+                          </span>
+                        ) : null}
+                      </span>
+                    }
+                  />
+                  <MobileRecordField
+                    label={t.entries.headers.date || "Date"}
+                    value={
+                      formatRelativeTime(entry.createdAt) || t.relativeFallback
+                    }
+                  />
+                </MobileRecord>
+              ))
+            )}
+          </div>
+          <div className="hidden rounded-md border md:block">
             <Table>
               <TableHeader>
                 <TableRow>

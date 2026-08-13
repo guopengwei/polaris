@@ -227,7 +227,10 @@ export function GuidelineAnalysisProgressCard({
   const showRetryInfo = job.attempts > 1 && job.status === "failed";
 
   return (
-    <Card className="border-blue-200 bg-info/5 dark:border-blue-900 dark:bg-blue-950">
+    <Card
+      mobilePresentation="card"
+      className="border-blue-200 bg-info/5 dark:border-blue-900 dark:bg-blue-950"
+    >
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">{t.title}</CardTitle>

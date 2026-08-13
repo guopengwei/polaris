@@ -14,6 +14,12 @@ import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents";
 
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.documents.breadcrumb"),
+  }),
+};
+
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (!isCaregiverRole(user.role)) {

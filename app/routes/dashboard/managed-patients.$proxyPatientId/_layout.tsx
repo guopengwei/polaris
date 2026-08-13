@@ -155,13 +155,14 @@ export default function ProxyDashboardLayout({
             careTeamSummary={{ supportTeamMembers: 1 }}
             quickActions={quickActions}
           />
-          <div className="flex flex-1 flex-col bg-muted/10">
+          <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
             <Container
               maxWidth="120rem"
               align="start"
-              className="flex min-w-0 flex-1 flex-col gap-6 py-6 pb-[calc(5rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
+              padding="app"
+              className="flex min-w-0 flex-1 flex-col gap-4 py-4 pb-[calc(4rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
             >
-              <div className="flex min-h-11 flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 text-sm">
+              <div className="flex min-h-11 flex-wrap items-center gap-x-2 border-border border-y py-2 text-sm md:rounded-lg md:border md:bg-background md:px-3">
                 <span className="font-medium text-foreground">
                   {formatTranslation(t.caregiver.proxy.managingBanner, {
                     patientName: displayName,

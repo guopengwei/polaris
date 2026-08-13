@@ -69,6 +69,13 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   return [{ title: `${title} · ${AppInfo.name}` }];
 };
 
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("todos.title"),
+    to: patientRoutes.tasks(),
+  }),
+};
+
 export async function loader({ request }: Route.LoaderArgs) {
   const { user: currentUser } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);

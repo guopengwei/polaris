@@ -25,6 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import {
   Table,
   TableBody,
@@ -307,54 +308,115 @@ export default function BillingPage() {
               </p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t.transactions.headers.date}</TableHead>
-                  <TableHead>{t.transactions.headers.type}</TableHead>
-                  <TableHead>{t.transactions.headers.service}</TableHead>
-                  <TableHead>{t.transactions.headers.description}</TableHead>
-                  <TableHead className="text-right">
-                    {t.transactions.headers.amount}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {transactions.map((tx: TransactionHistoryEntry) => (
-                  <TableRow key={tx.id}>
-                    <TableCell className="text-muted-foreground">
-                      {formatTransactionDate(tx.createdAt)}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {getTransactionIcon(tx.type)}
-                        {getTransactionBadge(tx.type, badgeLabels)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {getServiceLabel(tx.serviceType, serviceLabels)}
-                    </TableCell>
-                    <TableCell className="max-w-[200px] truncate text-muted-foreground text-sm">
-                      {tx.description}
-                    </TableCell>
-                    <TableCell className="text-right font-medium">
-                      <span
-                        className={
-                          tx.amount > 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : tx.amount < 0
-                              ? "text-destructive dark:text-destructive"
-                              : ""
-                        }
-                      >
-                        {tx.amount > 0 ? "+" : ""}
-                        {tx.amount}
-                      </span>
-                    </TableCell>
-                  </TableRow>
+            <>
+              <div className="divide-y divide-border border-y md:hidden">
+                {transactions.map((transaction: TransactionHistoryEntry) => (
+                  <MobileRecord key={transaction.id}>
+                    <MobileRecordField
+                      label={t.transactions.headers.type}
+                      value={
+                        <span className="flex items-center justify-end gap-2">
+                          {getTransactionIcon(transaction.type)}
+                          {getTransactionBadge(transaction.type, badgeLabels)}
+                        </span>
+                      }
+                    />
+                    <MobileRecordField
+                      label={t.transactions.headers.service}
+                      value={getServiceLabel(
+                        transaction.serviceType,
+                        serviceLabels,
+                      )}
+                    />
+                    <MobileRecordField
+                      label={t.transactions.headers.description}
+                      value={transaction.description}
+                    />
+                    <MobileRecordField
+                      label={t.transactions.headers.date}
+                      value={formatTransactionDate(transaction.createdAt)}
+                    />
+                    <MobileRecordField
+                      label={t.transactions.headers.amount}
+                      value={
+                        <span
+                          className={
+                            transaction.amount > 0
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : transaction.amount < 0
+                                ? "text-destructive dark:text-destructive"
+                                : ""
+                          }
+                        >
+                          {transaction.amount > 0 ? "+" : ""}
+                          {transaction.amount}
+                        </span>
+                      }
+                    />
+                  </MobileRecord>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t.transactions.headers.date}</TableHead>
+                      <TableHead>{t.transactions.headers.type}</TableHead>
+                      <TableHead>{t.transactions.headers.service}</TableHead>
+                      <TableHead>
+                        {t.transactions.headers.description}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t.transactions.headers.amount}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transactions.map(
+                      (transaction: TransactionHistoryEntry) => (
+                        <TableRow key={transaction.id}>
+                          <TableCell className="text-muted-foreground">
+                            {formatTransactionDate(transaction.createdAt)}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {getTransactionIcon(transaction.type)}
+                              {getTransactionBadge(
+                                transaction.type,
+                                badgeLabels,
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {getServiceLabel(
+                              transaction.serviceType,
+                              serviceLabels,
+                            )}
+                          </TableCell>
+                          <TableCell className="max-w-[200px] truncate text-muted-foreground text-sm">
+                            {transaction.description}
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            <span
+                              className={
+                                transaction.amount > 0
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : transaction.amount < 0
+                                    ? "text-destructive dark:text-destructive"
+                                    : ""
+                              }
+                            >
+                              {transaction.amount > 0 ? "+" : ""}
+                              {transaction.amount}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ),
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

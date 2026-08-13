@@ -32,6 +32,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { MetricStrip, MetricStripItem } from "~/components/ui/metric-strip";
 import {
   Select,
   SelectContent,
@@ -222,7 +223,7 @@ export default function AdminIndexRoute({
       <PageHeader size="lg" title={greeting} description={pageDescription} />
 
       <section>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricStrip>
           <MetricCard
             title={metricsCopy.totalCampaigns.title}
             helper={metricsCopy.totalCampaigns.helper}
@@ -251,7 +252,7 @@ export default function AdminIndexRoute({
             value={dashboard.metrics.pendingPayouts}
             locale={numberLocale}
           />
-        </div>
+        </MetricStrip>
       </section>
 
       <section>
@@ -965,20 +966,12 @@ function MetricCard({
   locale?: string;
 }) {
   return (
-    <Card className="border-border/60 shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="font-medium text-sm">{title}</CardTitle>
-        <div className="rounded-md bg-muted p-1.5">
-          <Icon className="h-4 w-4 text-muted-foreground" />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="font-bold text-2xl sm:text-3xl">
-          {value.toLocaleString(locale)}
-        </div>
-        <p className="text-muted-foreground text-xs">{helper}</p>
-      </CardContent>
-    </Card>
+    <MetricStripItem
+      label={title}
+      value={value.toLocaleString(locale)}
+      icon={Icon}
+      detail={helper}
+    />
   );
 }
 
