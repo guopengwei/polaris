@@ -1,13 +1,8 @@
-import { getRuntimeEnv } from "@workers/shared/bindings";
 import { data } from "react-router";
 
-import { db } from "~/lib/database/db.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import {
-  getTrialCandidateAssessment,
-  parseAssessmentReleaseState,
-  resolveAssessmentBoundaryAccess,
-} from "~/lib/trial-candidate-assessment";
+import { loadTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
+import { resolveAssessmentPresentationPermissions } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId";
 
@@ -20,23 +15,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
 
-  const env = getRuntimeEnv() as Env & Record<string, string | undefined>;
-  const enabled = resolveAssessmentBoundaryAccess({
-    environment: env.ENVIRONMENT ?? "production",
-    releaseState: parseAssessmentReleaseState(
-      env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE,
-    ),
-    actorRole: user.role,
-    patientInLimitedCohort: false,
-    releaseEvidenceVerified:
-      env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED === "true",
+  const permissions = resolveAssessmentPresentationPermissions({
+    role: user.role,
+    patientId,
   });
-  if (!enabled) throw new Response(null, { status: 404 });
-
-  const assessment = await getTrialCandidateAssessment(db, {
+  const assessment = await loadTrialCandidateAssessmentPresentation({
     assessmentId,
     patientId,
-    enabled: true,
+    actorRole: user.role,
+    audience: permissions.audience,
+    canViewSensitiveEvidence: permissions.canViewSensitiveEvidence,
+    canAppendDisposition: permissions.canAppendDisposition,
   });
   if (!assessment) throw new Response(null, { status: 404 });
   return data(assessment, {

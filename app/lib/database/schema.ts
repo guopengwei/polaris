@@ -1721,6 +1721,7 @@ export const trialCandidateAssessments = sqliteTable(
   "trial_candidate_assessments",
   {
     id: text("id").primaryKey(),
+    supersedesAssessmentId: text("supersedes_assessment_id"),
     patientId: text("patient_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -1744,6 +1745,112 @@ export const trialCandidateAssessments = sqliteTable(
     index("trial_candidate_assessments_patient_idx").on(table.patientId),
     index("trial_candidate_assessments_snapshot_idx").on(table.snapshotId),
     index("trial_candidate_assessments_lifecycle_idx").on(table.lifecycle),
+    uniqueIndex("trial_candidate_assessments_supersedes_unique")
+      .on(table.supersedesAssessmentId)
+      .where(sql`${table.supersedesAssessmentId} IS NOT NULL`),
+  ],
+);
+
+export const trialRegistrySourceAdmissions = sqliteTable(
+  "trial_registry_source_admissions",
+  {
+    id: text("id").primaryKey(),
+    source: text("source").notNull(),
+    permittedUse: text("permitted_use", { enum: ["trial-discovery"] })
+      .notNull()
+      .default("trial-discovery"),
+    approvedBy: text("approved_by").notNull(),
+    approvedAt: integer("approved_at", { mode: "timestamp" }).notNull(),
+    legalEvidenceId: text("legal_evidence_id").notNull(),
+    evidenceDigest: text("evidence_digest").notNull(),
+    refreshExpectationHours: integer("refresh_expectation_hours").notNull(),
+    accountableOwner: text("accountable_owner").notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_registry_admissions_source_idx").on(table.source),
+    uniqueIndex("trial_registry_admissions_evidence_unique").on(
+      table.legalEvidenceId,
+      table.evidenceDigest,
+    ),
+  ],
+);
+
+export const trialCandidateShadowRuns = sqliteTable(
+  "trial_candidate_shadow_runs",
+  {
+    id: text("id").primaryKey(),
+    assessmentId: text("assessment_id")
+      .notNull()
+      .unique()
+      .references(() => trialCandidateAssessments.id, { onDelete: "cascade" }),
+    releasedAssessmentId: text("released_assessment_id").notNull(),
+    contractVersion: text("contract_version").notNull(),
+    candidateCount: integer("candidate_count").notNull(),
+    unknownFindingCount: integer("unknown_finding_count").notNull(),
+    abstentionCount: integer("abstention_count").notNull(),
+    sourceFailureCount: integer("source_failure_count").notNull(),
+    partialSourceCount: integer("partial_source_count").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    schemaDrift: integer("schema_drift", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    evaluationGap: integer("evaluation_gap", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    incidentCount: integer("incident_count").notNull().default(0),
+    attemptedConsumptionCount: integer("attempted_consumption_count")
+      .notNull()
+      .default(0),
+    status: text("status", { enum: ["healthy", "warning", "shutdown"] })
+      .notNull()
+      .default("healthy"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_candidate_shadow_runs_created_idx").on(table.createdAt),
+    index("trial_candidate_shadow_runs_status_idx").on(table.status),
+  ],
+);
+
+export const trialAssessmentReleaseAuthorizations = sqliteTable(
+  "trial_assessment_release_authorizations",
+  {
+    id: text("id").primaryKey(),
+    targetState: text("target_state", {
+      enum: ["limited", "active"],
+    }).notNull(),
+    allowed: integer("allowed", { mode: "boolean" }).notNull().default(false),
+    reasonsJson: text("reasons_json").notNull().default("[]"),
+    evidenceDigest: text("evidence_digest").notNull(),
+    benchmarkVersion: text("benchmark_version").notNull(),
+    conformanceVersion: text("conformance_version").notNull(),
+    contractVersion: text("contract_version").notNull(),
+    policyBundleVersion: text("policy_bundle_version").notNull(),
+    sourceHealth: text("source_health", {
+      enum: ["healthy", "degraded", "failed"],
+    }).notNull(),
+    approvedByJson: text("approved_by_json").notNull(),
+    approvedAt: integer("approved_at", { mode: "timestamp" }).notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    rollbackReady: integer("rollback_ready", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    monitoringReady: integer("monitoring_ready", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_release_authorizations_state_idx").on(
+      table.targetState,
+      table.expiresAt,
+    ),
+    uniqueIndex("trial_release_authorizations_evidence_unique").on(
+      table.evidenceDigest,
+    ),
   ],
 );
 
@@ -1763,8 +1870,14 @@ export const trialCandidateReviewDispositions = sqliteTable(
       .references(() => user.id, { onDelete: "restrict" }),
     actorRole: text("actor_role").notNull(),
     candidateId: text("candidate_id"),
+    eventType: text("event_type", {
+      enum: ["disposition", "evidence-correction"],
+    })
+      .notNull()
+      .default("disposition"),
     disposition: text("disposition").notNull(),
     reason: text("reason").notNull(),
+    correctionJson: text("correction_json"),
     priorEventId: text("prior_event_id"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },

@@ -1,0 +1,347 @@
+import type {
+  RegistryVersion,
+  RetrievalLaneResult,
+} from "~/lib/trial-candidate-assessment";
+
+const API_URL = "https://clinicaltrials.gov/api/v2/studies";
+const FIELDS = [
+  "protocolSection.identificationModule",
+  "protocolSection.statusModule",
+  "protocolSection.designModule",
+  "protocolSection.armsInterventionsModule",
+  "protocolSection.eligibilityModule",
+  "protocolSection.contactsLocationsModule",
+  "protocolSection.conditionsModule",
+].join(",");
+
+export interface ClinicalTrialsGovDiscoveryPlan {
+  diseaseTerms: string[];
+  subtypeTerms: string[];
+  expansionTerms?: string[];
+  maxPagesPerLane: number;
+  pageSize?: number;
+  maxRetries?: number;
+}
+
+interface QueryLane {
+  id: string;
+  condition: string;
+  term?: string;
+}
+
+type Fetcher = typeof fetch;
+
+function cleanTerms(values: string[]): string[] {
+  return Array.from(
+    new Set(values.map((value) => value.trim()).filter(Boolean)),
+  ).sort((left, right) => left.localeCompare(right));
+}
+
+export function planClinicalTrialsGovLanes(
+  plan: ClinicalTrialsGovDiscoveryPlan,
+): QueryLane[] {
+  const diseaseTerms = cleanTerms(plan.diseaseTerms);
+  const subtypeTerms = cleanTerms(plan.subtypeTerms);
+  if (diseaseTerms.length === 0) throw new Error("broad-disease-lane-required");
+  if (!Number.isInteger(plan.maxPagesPerLane) || plan.maxPagesPerLane < 1) {
+    throw new Error("invalid-lane-page-limit");
+  }
+  return [
+    ...diseaseTerms.map((condition, index) => ({
+      id: `broad-disease-${index + 1}`,
+      condition,
+    })),
+    ...subtypeTerms.map((condition, index) => ({
+      id: `subtype-${index + 1}`,
+      condition,
+    })),
+    ...cleanTerms(plan.expansionTerms ?? []).map((term, index) => ({
+      id: `optional-expansion-${index + 1}`,
+      condition: diseaseTerms[0] ?? "",
+      term,
+    })),
+  ];
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, child]) => `${JSON.stringify(key)}:${stableJson(child)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+async function digest(value: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(stableJson(value));
+  const result = await crypto.subtle.digest("SHA-256", bytes);
+  return `sha256:${Array.from(new Uint8Array(result), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("")}`;
+}
+
+function object(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+function text(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function freshness(updatedAt: string | undefined, retrievedAt: string) {
+  if (!updatedAt) return "unavailable" as const;
+  const ageDays =
+    (Date.parse(retrievedAt) - Date.parse(updatedAt)) / (24 * 60 * 60 * 1000);
+  if (!Number.isFinite(ageDays)) return "unavailable" as const;
+  if (ageDays <= 7) return "current" as const;
+  if (ageDays <= 30) return "aging" as const;
+  return "stale" as const;
+}
+
+export function parseClinicalTrialsGovCriteria(input: {
+  nctId: string;
+  eligibilityText: string | undefined;
+}) {
+  if (!input.eligibilityText) return [];
+  const sourceText = input.eligibilityText.trim();
+  const lines = sourceText.split(/\r?\n/).filter((line) => line.trim());
+  let kind: "inclusion" | "exclusion" = "inclusion";
+  const criteria: Array<{
+    id: string;
+    kind: "inclusion" | "exclusion";
+    text: string;
+    logic: "compound";
+    sourceText: string;
+    groupId: string;
+    groupSourceText: string;
+    logicSourceText: string;
+    sequence: number;
+  }> = [];
+  for (const sourceLine of lines) {
+    const line = sourceLine.replace(/^\s*[-*•]\s*/, "").trim();
+    if (/^inclusion criteria:?$/i.test(line)) {
+      kind = "inclusion";
+      continue;
+    }
+    if (/^exclusion criteria:?$/i.test(line)) {
+      kind = "exclusion";
+      continue;
+    }
+    criteria.push({
+      id: `${input.nctId}:eligibility:${criteria.length + 1}`,
+      kind,
+      text: line,
+      logic: "compound",
+      sourceText: sourceLine,
+      groupId: `${input.nctId}:eligibility:${kind}`,
+      groupSourceText: sourceText,
+      logicSourceText: sourceLine,
+      sequence: criteria.length + 1,
+    });
+  }
+  return criteria.length > 0
+    ? criteria
+    : [
+        {
+          id: `${input.nctId}:eligibility:1`,
+          kind: "inclusion" as const,
+          text: sourceText,
+          logic: "compound" as const,
+          sourceText,
+          groupId: `${input.nctId}:eligibility:inclusion`,
+          groupSourceText: sourceText,
+          logicSourceText: sourceText,
+          sequence: 1,
+        },
+      ];
+}
+
+async function mapStudy(
+  raw: unknown,
+  retrievedAt: string,
+): Promise<RegistryVersion | null> {
+  const study = object(raw);
+  const protocol = object(study.protocolSection);
+  const identification = object(protocol.identificationModule);
+  const nctId = text(identification.nctId);
+  if (!nctId) return null;
+  const status = object(protocol.statusModule);
+  const design = object(protocol.designModule);
+  const arms = object(protocol.armsInterventionsModule);
+  const eligibility = object(protocol.eligibilityModule);
+  const contacts = object(protocol.contactsLocationsModule);
+  const conditions = object(protocol.conditionsModule);
+  const payloadDigest = await digest(study);
+  const sourceUpdatedAt = text(object(status.lastUpdatePostDateStruct).date);
+  const interventions = Array.isArray(arms.interventions)
+    ? arms.interventions.map((rawIntervention) => {
+        const intervention = object(rawIntervention);
+        return {
+          sourceName: text(intervention.name) ?? "Unnamed intervention",
+          type: text(intervention.type) ?? "OTHER",
+          modalities: text(intervention.type)
+            ? [String(intervention.type)]
+            : [],
+          mechanisms: [],
+          targets: [],
+          combination: false,
+          provenance: `${nctId}#protocolSection.armsInterventionsModule.interventions`,
+        };
+      })
+    : [];
+  const sites = Array.isArray(contacts.locations)
+    ? contacts.locations.map((rawLocation, index) => {
+        const location = object(rawLocation);
+        const facility = text(location.facility);
+        const geolocation = object(location.geoPoint);
+        const rawContacts = Array.isArray(location.contacts)
+          ? location.contacts
+          : [];
+        return {
+          id: `${nctId}:site:${index + 1}`,
+          name: facility ?? "Unnamed registry site",
+          status: text(location.status) ?? "UNKNOWN",
+          country: text(location.country),
+          region: text(location.state),
+          city: text(location.city),
+          latitude:
+            typeof geolocation.lat === "number" ? geolocation.lat : undefined,
+          longitude:
+            typeof geolocation.lon === "number" ? geolocation.lon : undefined,
+          precision: facility ? ("exact" as const) : ("city" as const),
+          remoteParticipation: "unknown" as const,
+          contacts: rawContacts.map((rawContact, contactIndex) => {
+            const contact = object(rawContact);
+            return {
+              id: `${nctId}:site:${index + 1}:contact:${contactIndex + 1}`,
+              role: text(contact.role),
+              name: text(contact.name),
+              email: text(contact.email),
+              phone: text(contact.phone),
+              source: "ClinicalTrials.gov",
+              retrievedAt,
+            };
+          }),
+        };
+      })
+    : [];
+  const eligibilityText = text(eligibility.eligibilityCriteria);
+  return {
+    id: `ClinicalTrials.gov:${nctId}:${payloadDigest}`,
+    source: "ClinicalTrials.gov",
+    sourceRecordId: nctId,
+    title:
+      text(identification.briefTitle) ??
+      text(identification.officialTitle) ??
+      nctId,
+    payloadDigest,
+    retrievedAt,
+    sourceUpdatedAt,
+    freshness: freshness(sourceUpdatedAt, retrievedAt),
+    rawDiseaseTerms: strings(conditions.conditions),
+    diseaseAnnotations: strings(conditions.conditions).map((label) => ({
+      label,
+      terminologyVersion: "source-unmapped/1",
+      method: "curated" as const,
+      state: "unmapped" as const,
+      evidence: `${nctId}#protocolSection.conditionsModule.conditions`,
+    })),
+    phases: strings(design.phases),
+    interventions,
+    sites,
+    criteria: parseClinicalTrialsGovCriteria({ nctId, eligibilityText }),
+  };
+}
+
+export async function retrieveClinicalTrialsGovLanes(input: {
+  plan: ClinicalTrialsGovDiscoveryPlan;
+  retrievedAt: string;
+  fetcher?: Fetcher;
+}): Promise<RetrievalLaneResult[]> {
+  const fetcher = input.fetcher ?? fetch;
+  const pageSize = Math.max(1, Math.min(100, input.plan.pageSize ?? 100));
+  const lanes = planClinicalTrialsGovLanes(input.plan);
+  const maxRetries = Math.max(0, Math.min(5, input.plan.maxRetries ?? 2));
+  const results: RetrievalLaneResult[] = [];
+  for (const lane of lanes) {
+    const records: RegistryVersion[] = [];
+    let pageToken: string | undefined;
+    let pagesFetched = 0;
+    let failure: string | null = null;
+    let retries = 0;
+    let stoppingReason: RetrievalLaneResult["stoppingReason"] =
+      "source-exhausted";
+    try {
+      do {
+        const url = new URL(API_URL);
+        url.searchParams.set("format", "json");
+        url.searchParams.set("pageSize", String(pageSize));
+        url.searchParams.set("fields", FIELDS);
+        url.searchParams.set("query.cond", lane.condition);
+        if (lane.term) url.searchParams.set("query.term", lane.term);
+        if (pageToken) url.searchParams.set("pageToken", pageToken);
+        let response: Response | undefined;
+        let lastError: Error | undefined;
+        for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+          try {
+            response = await fetcher(url, {
+              headers: {
+                Accept: "application/json",
+                "User-Agent": "Polaris-TrialCandidateAssessment/1.0",
+              },
+            });
+            if (!response.ok) {
+              throw new Error(`upstream-http-${response.status}`);
+            }
+            break;
+          } catch (error) {
+            lastError =
+              error instanceof Error ? error : new Error("upstream-failure");
+            if (attempt < maxRetries) retries += 1;
+          }
+        }
+        if (!response?.ok) throw lastError ?? new Error("upstream-failure");
+        const payload = object(await response.json());
+        pagesFetched += 1;
+        for (const study of Array.isArray(payload.studies)
+          ? payload.studies
+          : []) {
+          const version = await mapStudy(study, input.retrievedAt);
+          if (version) records.push(version);
+        }
+        pageToken = text(payload.nextPageToken);
+        if (pageToken && pagesFetched >= input.plan.maxPagesPerLane) {
+          stoppingReason = "declared-limit";
+          break;
+        }
+      } while (pageToken);
+    } catch (error) {
+      failure = error instanceof Error ? error.message : "upstream-failure";
+      stoppingReason = "upstream-failure";
+    }
+    results.push({
+      id: lane.id,
+      normalizedQueryDigest: await digest({
+        source: "ClinicalTrials.gov",
+        condition: lane.condition.toLocaleLowerCase("en-US"),
+        term: lane.term?.toLocaleLowerCase("en-US") ?? null,
+      }),
+      pagesFetched,
+      records,
+      retries,
+      stoppingReason,
+      failure,
+    });
+  }
+  return results;
+}

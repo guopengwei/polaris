@@ -58,22 +58,43 @@ function validateInput(input: TrialAssessmentJobInput): void {
 function matchingEvidence(
   criterion: RegistryCriterion,
   evidence: PatientEvidence[],
+  assessedAt: string,
 ): PatientEvidence[] {
   const rule = criterion.deterministicRule;
-  if (!rule) return [];
+  if (
+    !rule?.approvedForVerifiedConflict ||
+    criterion.logic !== "all" ||
+    rule.valueType !== "coded-string" ||
+    rule.requiredPrecision !== "exact" ||
+    !rule.comparisonVersion ||
+    !Number.isFinite(rule.maximumEvidenceAgeDays) ||
+    rule.maximumEvidenceAgeDays < 0 ||
+    rule.allowedProvenancePrefixes.length === 0
+  ) {
+    return [];
+  }
   const target = normalize(rule.value);
+  const assessedAtMs = Date.parse(assessedAt);
   return evidence.filter((fact) => {
+    const observedAtMs = Date.parse(fact.observedAt);
+    const ageDays = (assessedAtMs - observedAtMs) / 86_400_000;
     if (
       fact.kind !== rule.factKind ||
       fact.verification !== "verified" ||
       fact.contradiction !== "none" ||
-      fact.permittedUse !== "trial-screening"
+      fact.permittedUse !== "trial-screening" ||
+      fact.precision !== rule.requiredPrecision ||
+      !Number.isFinite(ageDays) ||
+      ageDays < 0 ||
+      ageDays > rule.maximumEvidenceAgeDays ||
+      !rule.allowedProvenancePrefixes.some((prefix) =>
+        fact.provenance.startsWith(prefix),
+      )
     ) {
       return false;
     }
     const value = normalize(fact.value);
     if (rule.operator === "equals") return value === target;
-    if (rule.operator === "not-contains") return !value.includes(target);
     return value.includes(target);
   });
 }
@@ -83,8 +104,9 @@ function evaluateCriterion(
   criterion: RegistryCriterion,
   evidence: PatientEvidence[],
   conflictVersion: string,
+  assessedAt: string,
 ): { finding: CriterionFinding; conflict?: VerifiedConflict } {
-  const matching = matchingEvidence(criterion, evidence);
+  const matching = matchingEvidence(criterion, evidence, assessedAt);
   const registryEvidenceRef = `${version.id}#${criterion.id}`;
   if (!criterion.deterministicRule || matching.length === 0) {
     return {
@@ -97,7 +119,8 @@ function evaluateCriterion(
         registryEvidenceRef,
         missingEvidence: [`Evidence needed for: ${criterion.text}`],
         method: criterion.deterministicRule ? "deterministic" : "manual-review",
-        methodVersion: conflictVersion,
+        methodVersion:
+          criterion.deterministicRule?.comparisonVersion ?? conflictVersion,
       },
     };
   }
@@ -108,16 +131,16 @@ function evaluateCriterion(
         criterionId: criterion.id,
         criterionText: criterion.text,
         criterionKind: criterion.kind,
-        state: "not_met",
+        state: "met",
         patientEvidenceRefs: refs,
         registryEvidenceRef,
         missingEvidence: [],
         method: "deterministic",
-        methodVersion: conflictVersion,
+        methodVersion: criterion.deterministicRule.comparisonVersion,
       },
       conflict: {
         criterionId: criterion.id,
-        ruleVersion: conflictVersion,
+        ruleVersion: criterion.deterministicRule.comparisonVersion,
         patientEvidenceRefs: refs,
         registryEvidenceRef,
         explanation: `Verified patient evidence conflicts with exclusion criterion: ${criterion.text}`,
@@ -134,7 +157,7 @@ function evaluateCriterion(
       registryEvidenceRef,
       missingEvidence: [],
       method: "deterministic",
-      methodVersion: conflictVersion,
+      methodVersion: criterion.deterministicRule.comparisonVersion,
     },
   };
 }
@@ -201,6 +224,44 @@ function buildOrderingFactors(
   ];
 }
 
+function distanceKm(
+  left: { latitude: number; longitude: number },
+  right: { latitude: number; longitude: number },
+): number {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDelta = radians(right.latitude - left.latitude);
+  const longitudeDelta = radians(right.longitude - left.longitude);
+  const startLatitude = radians(left.latitude);
+  const endLatitude = radians(right.latitude);
+  const haversine =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(startLatitude) *
+      Math.cos(endLatitude) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return Math.round(6371 * 2 * Math.asin(Math.sqrt(haversine)) * 10) / 10;
+}
+
+function enrichSiteFeasibility(
+  version: RegistryVersion,
+  snapshot: TrialAssessmentJobInput["snapshot"],
+): RegistryVersion["sites"] {
+  const origin = snapshot.preferences?.travelOrigin;
+  return version.sites.map((site) => ({
+    ...site,
+    ...(origin &&
+    origin.precision !== "unknown" &&
+    site.latitude !== undefined &&
+    site.longitude !== undefined
+      ? {
+          distanceKm: distanceKm(origin, {
+            latitude: site.latitude,
+            longitude: site.longitude,
+          }),
+        }
+      : {}),
+  }));
+}
+
 function assignTier(
   findings: CriterionFinding[],
   conflicts: VerifiedConflict[],
@@ -211,7 +272,25 @@ function assignTier(
       reasons: ["One or more deterministic Verified Conflicts require review"],
     };
   }
-  if (findings.some((finding) => finding.state === "met")) {
+  if (
+    findings.some(
+      (finding) =>
+        finding.criterionKind === "exclusion" && finding.state === "met",
+    )
+  ) {
+    return {
+      tier: "lower-priority-or-conflicts",
+      reasons: [
+        "An exclusion criterion match requires deterministic or manual review and cannot promote this candidate",
+      ],
+    };
+  }
+  if (
+    findings.some(
+      (finding) =>
+        finding.criterionKind === "inclusion" && finding.state === "met",
+    )
+  ) {
     const unknownCount = findings.filter(
       (finding) => finding.state === "unknown",
     ).length;
@@ -247,6 +326,7 @@ function compareFactors(left: TrialCandidate, right: TrialCandidate): number {
       : leftValue - rightValue;
   }
   return (
+    left.clusterId.localeCompare(right.clusterId) ||
     left.sourceRecordId.localeCompare(right.sourceRecordId) ||
     left.registryVersionId.localeCompare(right.registryVersionId)
   );
@@ -256,7 +336,15 @@ function selectPortfolio(candidates: TrialCandidate[]): TrialCandidate[] {
   const selected: TrialCandidate[] = [];
   const diversity = new Set<string>();
   for (const candidate of candidates) {
-    if (candidate.verifiedConflicts.length > 0) continue;
+    if (
+      candidate.verifiedConflicts.length > 0 ||
+      candidate.criterionFindings.some(
+        (finding) =>
+          finding.criterionKind === "exclusion" && finding.state === "met",
+      )
+    ) {
+      continue;
+    }
     const keys = [
       ...candidate.phases.map((phase) => `phase:${phase}`),
       ...candidate.interventions.flatMap((intervention) => [
@@ -278,14 +366,93 @@ function selectPortfolio(candidates: TrialCandidate[]): TrialCandidate[] {
   const ids = new Set(selected.map((candidate) => candidate.id));
   for (const candidate of candidates) {
     candidate.featured = ids.has(candidate.id);
-    candidate.accountingState = candidate.featured ? "featured" : "retained";
+    candidate.accountingState = candidate.featured
+      ? "featured"
+      : candidate.verifiedConflicts.length > 0
+        ? "excluded"
+        : candidate.criterionFindings.every(
+              (finding) => finding.state === "unknown",
+            )
+          ? "unresolved"
+          : "deferred";
     candidate.accountingReason = candidate.featured
       ? "Selected after safety tiering to preserve meaningful alternatives"
       : candidate.verifiedConflicts.length > 0
-        ? "Retained for audit; Verified Conflict prevents portfolio promotion"
-        : "Retained in the complete candidate view";
+        ? "Excluded from the portfolio; retained for audit because of a Verified Conflict"
+        : candidate.accountingState === "unresolved"
+          ? "Retained for review because all criterion findings remain unknown"
+          : "Deferred from the bounded portfolio and retained in the complete candidate view";
   }
   return selected;
+}
+
+export interface ModelFindingOutput {
+  criterionId: string;
+  state: "met" | "not_met" | "unknown";
+  patientEvidenceRefs: string[];
+  registryEvidenceRef: string;
+}
+
+export function applyModelCriterionFindings(input: {
+  criteria: RegistryCriterion[];
+  patientEvidence: PatientEvidence[];
+  registryVersionId: string;
+  modelVersion: string;
+  outputs: ModelFindingOutput[] | null;
+}): CriterionFinding[] {
+  const evidenceById = new Map(
+    input.patientEvidence.map((evidence) => [evidence.id, evidence]),
+  );
+  const outputs = input.outputs ?? [];
+  return input.criteria.map((criterion) => {
+    const matches = outputs.filter(
+      (output) => output.criterionId === criterion.id,
+    );
+    const expectedRegistryRef = `${input.registryVersionId}#${criterion.id}`;
+    const output = matches[0];
+    const invalid =
+      matches.length !== 1 ||
+      !output ||
+      output.registryEvidenceRef !== expectedRegistryRef ||
+      (output.state !== "unknown" && output.patientEvidenceRefs.length === 0) ||
+      output.patientEvidenceRefs.some((reference) => {
+        const evidence = evidenceById.get(reference);
+        return (
+          evidence?.verification !== "verified" ||
+          evidence.contradiction !== "none" ||
+          evidence.permittedUse !== "trial-screening"
+        );
+      });
+    if (invalid) {
+      return {
+        criterionId: criterion.id,
+        criterionText: criterion.text,
+        criterionKind: criterion.kind,
+        state: "unknown",
+        patientEvidenceRefs: [],
+        registryEvidenceRef: expectedRegistryRef,
+        missingEvidence: [
+          matches.length === 0
+            ? "Model output omitted this criterion"
+            : "Model output failed evidence validation",
+        ],
+        method: "model-assisted",
+        methodVersion: input.modelVersion,
+      };
+    }
+    return {
+      criterionId: criterion.id,
+      criterionText: criterion.text,
+      criterionKind: criterion.kind,
+      state: output.state,
+      patientEvidenceRefs: output.patientEvidenceRefs,
+      registryEvidenceRef: output.registryEvidenceRef,
+      missingEvidence:
+        output.state === "unknown" ? ["Model assessment was inconclusive"] : [],
+      method: "model-assisted",
+      methodVersion: input.modelVersion,
+    };
+  });
 }
 
 export function runTrialCandidateAssessment(
@@ -293,15 +460,33 @@ export function runTrialCandidateAssessment(
 ): TrialCandidateAssessment {
   validateInput(input);
   const candidates = input.registryVersions.map((version) => {
-    const evaluated = version.criteria.map((criterion) =>
+    const sites = enrichSiteFeasibility(version, input.snapshot);
+    const assessedVersion = { ...version, sites };
+    const evaluated = assessedVersion.criteria.map((criterion) =>
       evaluateCriterion(
-        version,
+        assessedVersion,
         criterion,
         input.snapshot.evidence,
         input.policyVersions.conflict,
+        input.createdAt,
       ),
     );
-    const findings = evaluated.map((result) => result.finding);
+    const deterministicFindings = evaluated.map((result) => result.finding);
+    const modelFindings = input.modelAssessment
+      ? applyModelCriterionFindings({
+          criteria: assessedVersion.criteria,
+          patientEvidence: input.snapshot.evidence,
+          registryVersionId: version.id,
+          modelVersion: input.modelAssessment.modelVersion,
+          outputs:
+            input.modelAssessment.outputsByRegistryVersion[version.id] ?? null,
+        })
+      : null;
+    const findings = deterministicFindings.map((finding, index) =>
+      finding.state !== "unknown"
+        ? finding
+        : (modelFindings?.[index] ?? finding),
+    );
     const conflicts = evaluated
       .map((result) => result.conflict)
       .filter((value): value is VerifiedConflict => Boolean(value));
@@ -317,12 +502,12 @@ export function runTrialCandidateAssessment(
       title: version.title ?? version.sourceRecordId,
       reviewTier: tier.tier,
       tierReasons: tier.reasons,
-      orderingFactors: buildOrderingFactors(version, input, findings),
+      orderingFactors: buildOrderingFactors(assessedVersion, input, findings),
       criterionFindings: findings,
       verifiedConflicts: conflicts,
-      interventions: version.interventions,
-      phases: version.phases,
-      sites: version.sites,
+      interventions: assessedVersion.interventions,
+      phases: assessedVersion.phases,
+      sites,
       freshness: version.freshness,
       featured: false,
       accountingState: "retained" as const,
@@ -353,6 +538,6 @@ export function runTrialCandidateAssessment(
     candidates,
     portfolio,
     sourceWarnings,
-    generatedBy: "deterministic",
+    generatedBy: input.modelAssessment ? "mixed" : "deterministic",
   };
 }

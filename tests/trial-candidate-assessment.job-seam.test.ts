@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  adaptLegacyTrialMatch,
   applyModelCriterionFindings,
   buildAssessmentBenchmarkReport,
   clusterRegistryVersions,
+  createReassessmentVersion,
   evaluateAssessmentLifecycle,
   evaluateReleaseTransition,
   evaluateShadowSignals,
   generateCandidateCorpus,
+  resolveAssessmentGenerationBoundaryAccess,
   runShadowAssessment,
   runTrialCandidateAssessment,
   type TrialAssessmentJobInput,
@@ -131,6 +134,12 @@ const input: TrialAssessmentJobInput = {
             factKind: "biomarker",
             operator: "contains",
             value: "EGFR L858R",
+            comparisonVersion: "conflict-policy/1",
+            approvedForVerifiedConflict: true,
+            valueType: "coded-string",
+            requiredPrecision: "exact",
+            maximumEvidenceAgeDays: 365,
+            allowedProvenancePrefixes: ["molecular/"],
           },
         },
         {
@@ -163,6 +172,12 @@ const input: TrialAssessmentJobInput = {
             factKind: "biomarker",
             operator: "contains",
             value: "EGFR L858R",
+            comparisonVersion: "conflict-policy/1",
+            approvedForVerifiedConflict: true,
+            valueType: "coded-string",
+            requiredPrecision: "exact",
+            maximumEvidenceAgeDays: 365,
+            allowedProvenancePrefixes: ["molecular/"],
           },
         },
       ],
@@ -201,6 +216,7 @@ describe("job-to-assessment seam", () => {
       first.candidates[0]?.criterionFindings.map((finding) => finding.state),
     ).toEqual(["met", "unknown"]);
     expect(first.candidates[1]?.verifiedConflicts).toHaveLength(1);
+    expect(first.candidates[1]?.criterionFindings[0]?.state).toBe("met");
     expect(JSON.stringify(first)).not.toContain("rankingScore");
     expect(JSON.stringify(first)).not.toContain("eligibilityProbability");
   });
@@ -255,7 +271,7 @@ describe("job-to-assessment seam", () => {
   it("turns incomplete or hallucinated model output into unknown findings", () => {
     const result = applyModelCriterionFindings({
       criteria: registryVersion(0).criteria,
-      patientEvidenceIds: input.snapshot.evidence.map((fact) => fact.id),
+      patientEvidence: input.snapshot.evidence,
       registryVersionId: "rv-1",
       modelVersion: "model/1",
       outputs: [
@@ -280,6 +296,125 @@ describe("job-to-assessment seam", () => {
     );
   });
 
+  it("integrates complete model findings while failing missing output closed", () => {
+    const result = runTrialCandidateAssessment({
+      ...input,
+      modelAssessment: {
+        modelVersion: "model/1",
+        outputsByRegistryVersion: {
+          "rv-1": [
+            {
+              criterionId: "criterion-1",
+              state: "met",
+              patientEvidenceRefs: ["fact-biomarker"],
+              registryEvidenceRef: "rv-1#criterion-1",
+            },
+            {
+              criterionId: "criterion-2",
+              state: "not_met",
+              patientEvidenceRefs: ["fact-disease"],
+              registryEvidenceRef: "rv-1#criterion-2",
+            },
+          ],
+          "rv-2": null,
+        },
+      },
+    });
+
+    expect(result.generatedBy).toBe("mixed");
+    expect(result.candidates[0]?.criterionFindings[1]).toMatchObject({
+      state: "not_met",
+      method: "model-assisted",
+      methodVersion: "model/1",
+    });
+    expect(result.candidates[1]?.verifiedConflicts).toHaveLength(1);
+  });
+
+  it("never promotes a model-only exclusion match", () => {
+    const exclusionVersion = {
+      ...registryVersion(1),
+      criteria: [
+        {
+          id: "model-exclusion",
+          kind: "exclusion" as const,
+          text: "Prior EGFR therapy",
+          logic: "all" as const,
+        },
+      ],
+    };
+    const result = runTrialCandidateAssessment({
+      ...input,
+      registryVersions: [exclusionVersion],
+      modelAssessment: {
+        modelVersion: "model/1",
+        outputsByRegistryVersion: {
+          "rv-2": [
+            {
+              criterionId: "model-exclusion",
+              state: "met",
+              patientEvidenceRefs: ["fact-egfr"],
+              registryEvidenceRef: "rv-2#model-exclusion",
+            },
+          ],
+        },
+      },
+    });
+
+    expect(result.candidates[0]?.reviewTier).toBe(
+      "lower-priority-or-conflicts",
+    );
+    expect(result.candidates[0]?.verifiedConflicts).toEqual([]);
+    expect(result.portfolio).toEqual([]);
+  });
+
+  it("adapts a legacy score-first row without carrying its score forward", () => {
+    const legacy = adaptLegacyTrialMatch({
+      id: "legacy-row-1",
+      patientId: "patient-1",
+      nctId: "NCT00000001",
+      trialTitle: "Historical trial",
+      phase: "PHASE2",
+      trialStatus: "RECRUITING",
+      location: "Seattle",
+      missingInformation: "Current ECOG status",
+      matchedAt: new Date("2025-01-01T00:00:00.000Z"),
+      promptVersion: 2,
+      schemaVersion: 3,
+    });
+
+    expect(legacy.lifecycle).toBe("legacy");
+    expect(legacy.candidates[0]?.reviewTier).toBe("possible-with-questions");
+    expect(JSON.stringify(legacy)).not.toContain("rankingScore");
+    expect(JSON.stringify(legacy)).not.toContain('"score"');
+  });
+
+  it("refuses to manufacture conflicts from an unapproved comparison", () => {
+    const exclusion = registryVersion(1).criteria[0];
+    if (!exclusion?.deterministicRule) {
+      throw new Error("missing exclusion criterion fixture");
+    }
+    const result = runTrialCandidateAssessment({
+      ...input,
+      registryVersions: [
+        {
+          ...registryVersion(1),
+          criteria: [
+            {
+              ...exclusion,
+              deterministicRule: {
+                ...exclusion.deterministicRule,
+                approvedForVerifiedConflict: false,
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(result.candidates[0]?.verifiedConflicts).toEqual([]);
+    expect(result.candidates[0]?.criterionFindings[0]?.state).toBe("unknown");
+  });
+
   it("reports deterministic benchmarks without treating them as clinical validation", async () => {
     const report = await buildAssessmentBenchmarkReport(input);
 
@@ -299,6 +434,37 @@ describe("job-to-assessment seam", () => {
     expect(shadow.releasedAssessmentId).toBe("legacy-1");
     expect(shadow.telemetry).not.toHaveProperty("patientId");
     expect(shadow.telemetry.candidateCount).toBe(2);
+  });
+
+  it("restricts generation to administrators outside active production use", () => {
+    expect(
+      resolveAssessmentGenerationBoundaryAccess({
+        environment: "development",
+        releaseState: "disabled",
+        actorRole: "admin",
+      }),
+    ).toBe(true);
+    expect(
+      resolveAssessmentGenerationBoundaryAccess({
+        environment: "production",
+        releaseState: "shadow",
+        actorRole: "admin",
+      }),
+    ).toBe(true);
+    expect(
+      resolveAssessmentGenerationBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "admin",
+      }),
+    ).toBe(false);
+    expect(
+      resolveAssessmentGenerationBoundaryAccess({
+        environment: "development",
+        releaseState: "disabled",
+        actorRole: "patient",
+      }),
+    ).toBe(false);
   });
 
   it("requires attributable, fresh human approvals before activation", () => {
@@ -342,6 +508,21 @@ describe("job-to-assessment seam", () => {
     ).toBe("legacy");
   });
 
+  it("creates reassessments under a new immutable identifier", () => {
+    const previous = runTrialCandidateAssessment(input);
+    const reassessment = createReassessmentVersion({
+      previous,
+      nextInput: { ...input, assessmentId: "assessment-2" },
+    });
+
+    expect(reassessment.previousLifecycle).toBe("superseded");
+    expect(reassessment.assessment.id).toBe("assessment-2");
+    expect(previous.lifecycle).toBe("current");
+    expect(() =>
+      createReassessmentVersion({ previous, nextInput: input }),
+    ).toThrow("reassessment-requires-new-immutable-id");
+  });
+
   it("unions every retrieval lane before assessment and accounts for partial failures", () => {
     const generated = generateCandidateCorpus({
       source: "ClinicalTrials.gov",
@@ -350,7 +531,7 @@ describe("job-to-assessment seam", () => {
       lanes: [
         {
           id: "broad-disease",
-          normalizedQueryDigest: "sha256:broad",
+          normalizedQueryDigest: `sha256:${"a".repeat(64)}`,
           pagesFetched: 2,
           records: [registryVersion(0), registryVersion(1)],
           retries: 0,
@@ -359,7 +540,7 @@ describe("job-to-assessment seam", () => {
         },
         {
           id: "biomarker-expansion",
-          normalizedQueryDigest: "sha256:biomarker",
+          normalizedQueryDigest: `sha256:${"b".repeat(64)}`,
           pagesFetched: 1,
           records: [registryVersion(0)],
           retries: 1,
@@ -378,9 +559,27 @@ describe("job-to-assessment seam", () => {
     expect(generated.coverage.recordsSeen).toBe(3);
     expect(generated.coverage.retainedRecords).toBe(2);
     expect(generated.coverage.queries).toEqual([
-      "sha256:broad",
-      "sha256:biomarker",
+      `sha256:${"a".repeat(64)}`,
+      `sha256:${"b".repeat(64)}`,
     ]);
+    expect(() =>
+      generateCandidateCorpus({
+        source: "ClinicalTrials.gov",
+        startedAt: "2026-08-13T10:00:00.000Z",
+        completedAt: "2026-08-13T10:03:00.000Z",
+        lanes: [
+          {
+            id: "unsafe-query",
+            normalizedQueryDigest: "lung cancer EGFR",
+            pagesFetched: 0,
+            records: [],
+            retries: 0,
+            stoppingReason: "source-exhausted",
+            failure: null,
+          },
+        ],
+      }),
+    ).toThrow("coverage-query-must-be-digested");
   });
 
   it("alerts on shadow schema drift and source degradation without PHI", () => {

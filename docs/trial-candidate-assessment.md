@@ -18,7 +18,7 @@ bounded Legacy Assessment path until the external release gates are satisfied.
 ## Architecture
 
 The replacement is isolated under
-`app/lib/trial-candidate-assessment/` and has two tested public seams:
+`app/lib/trial-candidate-assessment/` and has three tested public seams:
 
 1. `runTrialCandidateAssessment` converts one version-frozen Patient Snapshot,
    source Coverage Manifests, Registry Versions, and policy versions into one
@@ -27,6 +27,9 @@ The replacement is isolated under
    patient, managed-patient, caregiver, clinician, support, print, or export
    content. Audience differences affect actions and sensitive-evidence access,
    not clinical conclusions or candidate ordering.
+3. `createAndSaveShadowTrialCandidateAssessment` validates each source's
+   admission artifact, builds coverage and explicit registry clusters, runs a
+   no-influence assessment, and persists its immutable package.
 
 The module separates contracts, recall-first generation, deterministic
 assessment, model-output validation, presentation, conformance, exports,
@@ -62,6 +65,22 @@ Patient Snapshot, protocol-payload, or policy changes make an assessment stale
 and require creation of a new assessment rather than an in-place rewrite.
 Legacy assessments remain non-comparable.
 
+Migration `drizzle/0041_trial_candidate_shadow_operations.sql` adds persisted,
+digest-bound registry-source admissions and patient-identity-free shadow-run
+operations. Admission evidence is provisioned by governance outside the
+generation request; callers cannot self-assert approval.
+
+Migration `drizzle/0042_trial_candidate_review_corrections.sql` adds typed
+disposition versus evidence-correction events. Corrections carry proposed
+evidence values and verification state, preserve prior-event lineage, reject
+competing successors, and never mutate the machine package. Migration 0043
+adds expiring, target-state-specific release authorization artifacts bound to
+evidence, benchmark, conformance, contract, policy, monitoring, rollback, and
+named human approvers. Migration 0044 adds the source-health decision to that
+artifact; activation additionally recomputes its canonical digest and requires
+fresh clinical, governance, legal, and operations approvals bound to the exact
+benchmark, conformance, contract, and policy versions.
+
 ## Discovery and source admission
 
 `generateCandidateCorpus` unions every configured retrieval lane before
@@ -70,6 +89,13 @@ for every page, retry, record, declared limit, stopping reason, and failure,
 and retains partial manifests. Query text must be normalized and represented by
 a digest before it enters a Coverage Manifest; patient-sensitive query text
 must not be logged.
+
+The ClinicalTrials.gov adapter deterministically schedules all broad disease
+lanes before subtype and optional expansion lanes. It fetches and maps source
+pages itself, continues to exhaustion or an explicit per-lane page limit,
+retries within a bounded policy, and records digested query identity, pages,
+records, retries, failures, and stopping reasons. A page limit produces partial
+coverage rather than a completeness claim.
 
 Cross-registration clustering uses explicit source identifiers only. Similar
 titles or clinical text cannot silently merge records, and source-specific
@@ -108,8 +134,9 @@ The public ordering has three categorical tiers:
 
 Safety tier assignment occurs before feasibility or preference ordering.
 Within-tier factors disclose their direction, missing-value treatment, value,
-explanation, and policy version. The final source-record and Registry Version
-identities are deterministic tie-breakers. No eligibility probability or
+explanation, and policy version. The stable Trial Cluster identifier is the
+final clinically meaningful tie-breaker, followed only by source-record and
+Registry Version identity for total ordering. No eligibility probability or
 public suitability score exists in the current contract.
 
 The Review Portfolio is selected only after tiering. It preserves alternatives
@@ -118,26 +145,44 @@ candidate above a Verified Conflict. Every unfeatured, unresolved, deferred,
 or excluded candidate remains available through complete filter-before-cursor
 pagination.
 
+The initial read payload contains the bounded Review Portfolio and first
+10-item candidate page, never the complete collection. Subsequent pages and
+the complete tier, finding, phase, source, freshness, geography, distance,
+site, intervention, modality, mechanism, recruitment, preference, lifecycle,
+and accounting filter vocabulary are resolved by the patient-scoped cursor
+API and exposed in the UI. Historical
+`clinical_trial_matches` rows are available through `legacy:<row-id>` and an
+explicit adapter that omits the old numeric score, labels evidence unknown,
+and renders the artifact as historical and non-comparable.
+
 ## Presentation, accessibility, and exports
 
 The canonical view leads with the safety notice and actual source coverage,
 then the Review Portfolio, followed by all retained candidates. Candidate cards
 foreground Review Tier, freshness, Verified Conflicts, unknowns, and exact
-criteria/evidence. Structured landmarks, headings, articles, live status,
+criteria/evidence. Expanded cards disclose Registry Version and Trial Cluster
+identity, phases, intervention modalities/mechanisms/targets/provenance, site
+precision and distance, plus registry contact channels and freshness
+timestamps. Structured landmarks, headings, articles, live status,
 native disclosures, keyboard focus, non-color labels, responsive grids,
 wrapping identifiers, and untruncated criteria support assistive technology,
 small screens, zoom, and long clinical content.
+
+Clinician Review Dispositions and evidence-correction proposals appear in a
+separate append-only history so they cannot be mistaken for machine findings.
+The authenticated export route produces canonical print HTML, PDF, CSV,
+Markdown/copy, JSON, and email-safe text with private no-store controls. Those
+formats retain safety language, source coverage, criterion evidence, sites,
+contact freshness, provenance, and human review history.
 
 Patient, managed-patient, and support deep links all call the same read service
 and React component. Clinician-sensitive evidence is an explicit permission;
 it does not alter the clinical invariants. The conformance harness compares
 patient, managed-patient, support, clinician, print, and export projections.
 
-Markdown discussion packets and CSV/JSON exports are generated from the same
-package. They preserve safety language, assessment and policy identity,
-coverage, freshness, conflicts, unknowns, and provenance. Output filenames are
-sanitized and responses use private no-store caching, MIME sniffing protection,
-and a sandboxed content policy.
+All outputs are generated from the same package. Output filenames are sanitized
+and responses use private no-store caching, MIME sniffing protection, and a
+sandboxed content policy.
 
 Interface copy in the component is an English fallback. Source-language
 criteria remain exact. Before limited activation, product copy must be added to
@@ -155,12 +200,26 @@ Allowed states are `disabled`, `shadow`, `limited`, `active`, `suspended`, and
 `rolled-back`. Production activation fails closed unless fresh attributable
 clinical, governance, legal, and operations approvals, benchmark and
 conformance versions, healthy sources, monitoring readiness, and rollback
-readiness are all present. Non-production disabled access is administrator-only.
+readiness are all present. Environment values alone never constitute release
+evidence: the serving boundary loads a fresh persisted authorization for the
+exact target state and validates its digest, named approvers, required
+versions, monitoring readiness, rollback readiness, and absence of blocking
+reasons. No authorization is seeded by this implementation, so production
+remains closed. Non-production disabled access is administrator-only.
 
 Shadow results carry a technical `influenceAllowed: false` guard and retain only
 aggregate counts, contract version, failures, and latency signals. They omit
 patient identity. Contract drift, source degradation, invalid metrics, and
 latency thresholds produce alerts; safety-relevant drift recommends shutdown.
+The authenticated collection API creates packages only for administrators in
+non-production or the explicit production `shadow` state. It requires an
+admission artifact for every source and returns package identity and aggregate
+telemetry rather than raw clinical evidence. It cannot activate serving.
+Aggregate shadow runs are stored without patient identity and exposed only by
+the authenticated administrator operational endpoint. Schema drift, source
+degradation, and evaluation gaps set warning or shutdown state and dispatch an
+alert. Any attempt to consume a shadow assessment at a presentation boundary
+is blocked, counted as an incident, moved to shutdown, and alerted.
 
 Rollback changes the release state without deleting the replacement package or
 its audit history. The legacy production path remains intact while the release
@@ -170,7 +229,7 @@ proved the replacement releasable.
 
 ## Operator procedure
 
-1. Apply migration 0039 in the target environment.
+1. Apply migrations 0039 and 0040 in the target environment.
 2. Keep the release state `disabled`; exercise the administrator-only boundary
    with synthetic, non-PHI fixtures.
 3. Freeze and run the benchmark and cross-surface conformance seams.

@@ -1,10 +1,9 @@
 import { runTrialCandidateAssessment } from "./assessment";
 import type {
   AssessmentLifecycle,
-  CriterionFinding,
-  RegistryCriterion,
   RegistryVersion,
   TrialAssessmentJobInput,
+  TrialCandidateAssessment,
 } from "./contracts";
 
 export interface TrialCluster {
@@ -60,68 +59,6 @@ export function clusterRegistryVersions(
         .sort(),
     }))
     .sort((left, right) => left.id.localeCompare(right.id));
-}
-
-export interface ModelFindingOutput {
-  criterionId: string;
-  state: "met" | "not_met" | "unknown";
-  patientEvidenceRefs: string[];
-  registryEvidenceRef: string;
-}
-
-export function applyModelCriterionFindings(input: {
-  criteria: RegistryCriterion[];
-  patientEvidenceIds: string[];
-  registryVersionId: string;
-  modelVersion: string;
-  outputs: ModelFindingOutput[] | null;
-}): CriterionFinding[] {
-  const evidenceIds = new Set(input.patientEvidenceIds);
-  const outputs = input.outputs ?? [];
-  return input.criteria.map((criterion) => {
-    const matches = outputs.filter(
-      (output) => output.criterionId === criterion.id,
-    );
-    const expectedRegistryRef = `${input.registryVersionId}#${criterion.id}`;
-    const output = matches[0];
-    const omitted = matches.length === 0;
-    const invalid =
-      matches.length !== 1 ||
-      !output ||
-      output.registryEvidenceRef !== expectedRegistryRef ||
-      output.patientEvidenceRefs.some(
-        (reference) => !evidenceIds.has(reference),
-      );
-    if (invalid) {
-      return {
-        criterionId: criterion.id,
-        criterionText: criterion.text,
-        criterionKind: criterion.kind,
-        state: "unknown",
-        patientEvidenceRefs: [],
-        registryEvidenceRef: expectedRegistryRef,
-        missingEvidence: [
-          omitted
-            ? "Model output omitted this criterion"
-            : "Model output failed evidence validation",
-        ],
-        method: "model-assisted",
-        methodVersion: input.modelVersion,
-      };
-    }
-    return {
-      criterionId: criterion.id,
-      criterionText: criterion.text,
-      criterionKind: criterion.kind,
-      state: output.state,
-      patientEvidenceRefs: output.patientEvidenceRefs,
-      registryEvidenceRef: output.registryEvidenceRef,
-      missingEvidence:
-        output.state === "unknown" ? ["Model assessment was inconclusive"] : [],
-      method: "model-assisted",
-      methodVersion: input.modelVersion,
-    };
-  });
 }
 
 function stableStringify(value: unknown): string {
@@ -331,4 +268,26 @@ export function evaluateAssessmentLifecycle(input: {
     return "stale";
   }
   return input.current;
+}
+
+export function createReassessmentVersion(input: {
+  previous: TrialCandidateAssessment;
+  nextInput: TrialAssessmentJobInput;
+}): { previousLifecycle: "superseded"; assessment: TrialCandidateAssessment } {
+  if (input.previous.patientId !== input.nextInput.snapshot.patientId) {
+    throw new Error("reassessment-patient-scope-denied");
+  }
+  if (input.previous.id === input.nextInput.assessmentId) {
+    throw new Error("reassessment-requires-new-immutable-id");
+  }
+  if (input.previous.lifecycle === "legacy") {
+    throw new Error("legacy-assessment-isolation");
+  }
+  return {
+    previousLifecycle: "superseded",
+    assessment: {
+      ...runTrialCandidateAssessment(input.nextInput),
+      supersedesAssessmentId: input.previous.id,
+    },
+  };
 }

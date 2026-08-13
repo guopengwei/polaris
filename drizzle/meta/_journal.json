@@ -281,6 +281,41 @@
       "when": 1786611677644,
       "tag": "0039_trial_candidate_assessments",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1786612775470,
+      "tag": "0040_trial_candidate_supersession",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1786614160538,
+      "tag": "0041_trial_candidate_shadow_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1786614875237,
+      "tag": "0042_trial_candidate_review_corrections",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1786615099381,
+      "tag": "0043_trial_assessment_release_authorizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1786615558277,
+      "tag": "0044_trial_release_source_health",
+      "breakpoints": true
     }
   ]
 }

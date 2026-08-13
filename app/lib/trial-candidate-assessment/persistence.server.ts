@@ -17,8 +17,14 @@ export interface ReviewDispositionEvent {
   actorId: string;
   actorRole: "clinician";
   candidateId: string | null;
+  eventType: "disposition" | "evidence-correction";
   disposition: string;
   reason: string;
+  correction: {
+    evidenceId: string;
+    proposedValue: string;
+    proposedVerification: "verified" | "patient-reported" | "unverified";
+  } | null;
   priorEventId: string | null;
   createdAt: string;
 }
@@ -50,14 +56,15 @@ async function digestPayload(payload: string): Promise<string> {
   ).join("");
 }
 
-export async function saveTrialCandidateAssessment(
-  db: DrizzleD1Database<typeof schema>,
+async function persistTrialCandidateAssessment(
+  db: Pick<DrizzleD1Database<typeof schema>, "insert">,
   assessment: TrialCandidateAssessment,
 ): Promise<void> {
   const payload = JSON.stringify(assessment);
   parseAssessment(payload);
   await db.insert(trialCandidateAssessments).values({
     id: assessment.id,
+    supersedesAssessmentId: assessment.supersedesAssessmentId,
     patientId: assessment.patientId,
     snapshotId: assessment.snapshotId,
     contractVersion: assessment.contractVersion,
@@ -66,6 +73,41 @@ export async function saveTrialCandidateAssessment(
     payloadDigest: await digestPayload(payload),
     createdAt: new Date(assessment.createdAt),
   });
+}
+
+export async function saveTrialCandidateAssessment(
+  db: Pick<DrizzleD1Database<typeof schema>, "insert">,
+  assessment: TrialCandidateAssessment,
+): Promise<void> {
+  if (assessment.supersedesAssessmentId) {
+    throw new Error("reassessment-requires-lineage-save");
+  }
+  await persistTrialCandidateAssessment(db, assessment);
+}
+
+export async function saveReassessmentVersion(
+  db: DrizzleD1Database<typeof schema>,
+  input: {
+    previousAssessmentId: string;
+    assessment: TrialCandidateAssessment;
+  },
+): Promise<void> {
+  if (input.assessment.supersedesAssessmentId !== input.previousAssessmentId) {
+    throw new Error("reassessment-lineage-mismatch");
+  }
+  if (input.assessment.id === input.previousAssessmentId) {
+    throw new Error("reassessment-requires-new-immutable-id");
+  }
+  const previous = await getTrialCandidateAssessment(db, {
+    assessmentId: input.previousAssessmentId,
+    patientId: input.assessment.patientId,
+    enabled: true,
+  });
+  if (!previous) throw new Error("superseded-assessment-not-found");
+  if (previous.lifecycle === "legacy") {
+    throw new Error("legacy-assessment-isolation");
+  }
+  await persistTrialCandidateAssessment(db, input.assessment);
 }
 
 export async function getTrialCandidateAssessment(
@@ -93,6 +135,15 @@ export async function getTrialCandidateAssessment(
   ) {
     throw new Error("trial-candidate-assessment-envelope-mismatch");
   }
+  const successor = await db.query.trialCandidateAssessments.findFirst({
+    where: and(
+      eq(trialCandidateAssessments.supersedesAssessmentId, assessment.id),
+      eq(trialCandidateAssessments.patientId, assessment.patientId),
+    ),
+  });
+  if (successor && assessment.lifecycle !== "legacy") {
+    return { ...assessment, lifecycle: "superseded" };
+  }
   return assessment;
 }
 
@@ -110,8 +161,12 @@ function rowToDisposition(
     actorId: row.actorId,
     actorRole: row.actorRole,
     candidateId: row.candidateId,
+    eventType: row.eventType,
     disposition: row.disposition,
     reason: row.reason,
+    correction: row.correctionJson
+      ? (JSON.parse(row.correctionJson) as ReviewDispositionEvent["correction"])
+      : null,
     priorEventId: row.priorEventId,
     createdAt: row.createdAt.toISOString(),
   };
@@ -121,7 +176,13 @@ export async function appendReviewDisposition(
   db: DrizzleD1Database<typeof schema>,
   event: ReviewDispositionEvent,
 ): Promise<ReviewDispositionEvent> {
-  if (!event.reason.trim() || event.actorRole !== "clinician") {
+  if (
+    !event.reason.trim() ||
+    event.actorRole !== "clinician" ||
+    (event.eventType === "evidence-correction" &&
+      (!event.correction?.evidenceId || !event.correction.proposedValue)) ||
+    (event.eventType === "disposition" && event.correction !== null)
+  ) {
     throw new Error("invalid-review-disposition");
   }
   const actor = await db.query.user.findFirst({
@@ -136,6 +197,27 @@ export async function appendReviewDisposition(
     enabled: true,
   });
   if (!assessment) throw new Error("assessment-not-found");
+  if (event.eventType === "evidence-correction" && event.correction) {
+    const evidenceIds = new Set([
+      ...assessment.patientSnapshot.evidence.map((evidence) => evidence.id),
+      ...assessment.registryVersions.flatMap((version) => [
+        version.id,
+        ...version.criteria.map((criterion) => criterion.id),
+        ...version.diseaseAnnotations.map((annotation) => annotation.evidence),
+        ...version.interventions.map((intervention) => intervention.provenance),
+        ...version.sites.flatMap((site) => [
+          site.id,
+          ...(site.remoteEvidence ? [site.remoteEvidence] : []),
+          ...site.contacts.flatMap((contact) =>
+            contact.id ? [contact.id] : [],
+          ),
+        ]),
+      ]),
+    ]);
+    if (!evidenceIds.has(event.correction.evidenceId)) {
+      throw new Error("review-disposition-evidence-invalid");
+    }
+  }
   if (
     event.candidateId &&
     !assessment.candidates.some(
@@ -153,11 +235,35 @@ export async function appendReviewDisposition(
       ),
     });
     if (!prior) throw new Error("review-disposition-lineage-invalid");
+    const successor = await db.query.trialCandidateReviewDispositions.findFirst(
+      {
+        where: and(
+          eq(trialCandidateReviewDispositions.priorEventId, event.priorEventId),
+          eq(trialCandidateReviewDispositions.assessmentId, event.assessmentId),
+        ),
+      },
+    );
+    if (successor && successor.idempotencyKey !== event.idempotencyKey) {
+      throw new Error("review-disposition-concurrency-conflict");
+    }
   }
   await db
     .insert(trialCandidateReviewDispositions)
     .values({
-      ...event,
+      id: event.id,
+      idempotencyKey: event.idempotencyKey,
+      assessmentId: event.assessmentId,
+      patientId: event.patientId,
+      actorId: event.actorId,
+      actorRole: event.actorRole,
+      candidateId: event.candidateId,
+      eventType: event.eventType,
+      disposition: event.disposition,
+      reason: event.reason,
+      correctionJson: event.correction
+        ? JSON.stringify(event.correction)
+        : null,
+      priorEventId: event.priorEventId,
       createdAt: new Date(event.createdAt),
     })
     .onConflictDoNothing({
@@ -175,8 +281,11 @@ export async function appendReviewDisposition(
     persisted.patientId !== event.patientId ||
     persisted.actorId !== event.actorId ||
     persisted.candidateId !== event.candidateId ||
+    persisted.eventType !== event.eventType ||
     persisted.disposition !== event.disposition ||
     persisted.reason !== event.reason ||
+    persisted.correctionJson !==
+      (event.correction ? JSON.stringify(event.correction) : null) ||
     persisted.priorEventId !== event.priorEventId
   ) {
     throw new Error("review-disposition-idempotency-conflict");

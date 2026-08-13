@@ -59,6 +59,37 @@ export async function action({ request, params }: Route.ActionArgs) {
     typeof body.candidateId === "string" ? body.candidateId : null;
   const priorEventId =
     typeof body.priorEventId === "string" ? body.priorEventId : null;
+  const eventType =
+    body.eventType === "evidence-correction"
+      ? ("evidence-correction" as const)
+      : ("disposition" as const);
+  const rawCorrection =
+    body.correction && typeof body.correction === "object"
+      ? (body.correction as Record<string, unknown>)
+      : null;
+  const correction =
+    eventType === "evidence-correction" &&
+    rawCorrection &&
+    typeof rawCorrection.evidenceId === "string" &&
+    typeof rawCorrection.proposedValue === "string" &&
+    ["verified", "patient-reported", "unverified"].includes(
+      String(rawCorrection.proposedVerification),
+    )
+      ? {
+          evidenceId: rawCorrection.evidenceId,
+          proposedValue: rawCorrection.proposedValue,
+          proposedVerification: rawCorrection.proposedVerification as
+            | "verified"
+            | "patient-reported"
+            | "unverified",
+        }
+      : null;
+  if (eventType === "evidence-correction" && !correction) {
+    return data(
+      { error: "valid correction payload required" },
+      { status: 400 },
+    );
+  }
   const event = await appendReviewDisposition(db, {
     id: crypto.randomUUID(),
     idempotencyKey,
@@ -67,8 +98,10 @@ export async function action({ request, params }: Route.ActionArgs) {
     actorId: user.id,
     actorRole: "clinician",
     candidateId,
+    eventType,
     disposition,
     reason,
+    correction,
     priorEventId,
     createdAt: new Date().toISOString(),
   });

@@ -1,0 +1,2 @@
+ALTER TABLE `trial_candidate_review_dispositions` ADD `event_type` text DEFAULT 'disposition' NOT NULL;--> statement-breakpoint
+ALTER TABLE `trial_candidate_review_dispositions` ADD `correction_json` text;

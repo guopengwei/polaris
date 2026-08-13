@@ -1,0 +1,2 @@
+ALTER TABLE `trial_candidate_assessments` ADD `supersedes_assessment_id` text;--> statement-breakpoint
+CREATE UNIQUE INDEX `trial_candidate_assessments_supersedes_unique` ON `trial_candidate_assessments` (`supersedes_assessment_id`) WHERE "trial_candidate_assessments"."supersedes_assessment_id" IS NOT NULL;

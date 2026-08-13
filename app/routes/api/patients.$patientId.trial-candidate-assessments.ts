@@ -1,0 +1,91 @@
+import { createAlertDispatcher } from "@workers/shared/alerts";
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { createLogger } from "@workers/shared/logger";
+import { data } from "react-router";
+
+import { db } from "~/lib/database/db.server";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { resolveCurrentAssessmentGenerationAccess } from "~/lib/services/trial-candidate-assessment-access.server";
+import {
+  createAndSaveShadowTrialCandidateAssessment,
+  type TrialCandidateAssessmentGenerationInput,
+} from "~/lib/services/trial-candidate-assessment-generation.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments";
+
+function isGenerationInput(
+  value: unknown,
+): value is TrialCandidateAssessmentGenerationInput {
+  if (!value || typeof value !== "object") return false;
+  const input = value as Record<string, unknown>;
+  const snapshot = input.snapshot as Record<string, unknown> | undefined;
+  return (
+    typeof input.assessmentId === "string" &&
+    typeof input.createdAt === "string" &&
+    typeof input.contractVersion === "string" &&
+    typeof input.releasedAssessmentId === "string" &&
+    Boolean(input.policyVersions && typeof input.policyVersions === "object") &&
+    Boolean(snapshot && typeof snapshot.patientId === "string") &&
+    Array.isArray(input.sources)
+  );
+}
+
+export async function action({ params, request }: Route.ActionArgs) {
+  if (request.method !== "POST") {
+    return data({ error: "method not allowed" }, { status: 405 });
+  }
+  const { user } = await requireUser(request);
+  const patientId = params.patientId;
+  if (!patientId) {
+    return data({ error: "patient identifier required" }, { status: 400 });
+  }
+  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  if (!resolveCurrentAssessmentGenerationAccess(user.role)) {
+    throw new Response(null, { status: 404 });
+  }
+  if (!request.headers.get("Content-Type")?.includes("application/json")) {
+    return data({ error: "application/json required" }, { status: 415 });
+  }
+  const body: unknown = await request.json();
+  if (!isGenerationInput(body) || body.snapshot.patientId !== patientId) {
+    return data(
+      { error: "invalid assessment generation input" },
+      { status: 400 },
+    );
+  }
+  try {
+    const alertDispatcher = createAlertDispatcher(
+      getRuntimeEnv(),
+      createLogger("trial-candidate-assessment-shadow"),
+      "trial-candidate-assessment-shadow",
+    );
+    const result = await createAndSaveShadowTrialCandidateAssessment(db, body, {
+      notify: (alert) =>
+        alertDispatcher.notify({
+          worker: "trial-candidate-assessment-shadow",
+          ...alert,
+        }),
+    });
+    return data(
+      {
+        assessmentId: result.assessment.id,
+        lifecycle: result.assessment.lifecycle,
+        influenceAllowed: result.influenceAllowed,
+        releasedAssessmentId: result.releasedAssessmentId,
+        telemetry: result.telemetry,
+      },
+      {
+        status: 201,
+        headers: {
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      },
+    );
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("UNIQUE constraint")) {
+      return data({ error: "assessment already exists" }, { status: 409 });
+    }
+    throw error;
+  }
+}

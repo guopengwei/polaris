@@ -1,0 +1,68 @@
+import { data } from "react-router";
+
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { buildTrialCandidateAssessmentPdf } from "~/lib/services/trial-candidate-assessment-pdf.server";
+import { loadTrialCandidateAssessmentForExport } from "~/lib/services/trial-candidate-assessment-read.server";
+import {
+  type AssessmentExportFormat,
+  buildAssessmentExport,
+} from "~/lib/trial-candidate-assessment";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.export";
+
+const FORMATS = new Set<AssessmentExportFormat | "pdf">([
+  "json",
+  "csv",
+  "markdown",
+  "print",
+  "email",
+  "pdf",
+]);
+
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  const patientId = params.patientId;
+  const assessmentId = params.assessmentId;
+  if (!patientId || !assessmentId) {
+    return data({ error: "assessment identifier required" }, { status: 400 });
+  }
+  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  const rawFormat = new URL(request.url).searchParams.get("format") ?? "pdf";
+  if (!FORMATS.has(rawFormat as AssessmentExportFormat | "pdf")) {
+    return data({ error: "unsupported export format" }, { status: 400 });
+  }
+  const loaded = await loadTrialCandidateAssessmentForExport({
+    assessmentId,
+    patientId,
+    actorRole: user.role,
+  });
+  if (!loaded) throw new Response(null, { status: 404 });
+  if (rawFormat === "pdf") {
+    const content = await buildTrialCandidateAssessmentPdf(
+      loaded.assessment,
+      loaded.dispositions,
+    );
+    const pdfBody = new ArrayBuffer(content.byteLength);
+    new Uint8Array(pdfBody).set(content);
+    return new Response(pdfBody, {
+      headers: {
+        "Cache-Control": "private, no-store",
+        "Content-Disposition": `attachment; filename="trial-candidate-assessment-${assessmentId.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 80)}.pdf"`,
+        "Content-Type": "application/pdf",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+  const exported = buildAssessmentExport(loaded.assessment, {
+    patientId,
+    format: rawFormat as AssessmentExportFormat,
+    dispositions: loaded.dispositions,
+  });
+  return new Response(exported.content, {
+    headers: {
+      ...exported.headers,
+      "Content-Disposition": `${rawFormat === "print" ? "inline" : "attachment"}; filename="${exported.filename}"`,
+      "Content-Type": exported.contentType,
+    },
+  });
+}

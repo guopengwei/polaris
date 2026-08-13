@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-
+import { buildTrialCandidateAssessmentPdf } from "~/lib/services/trial-candidate-assessment-pdf.server";
 import {
+  browseCandidatePresentations,
   browseCandidates,
   buildAssessmentExport,
   buildDiscussionPacket,
@@ -8,6 +9,8 @@ import {
   buildPresentationConformanceReport,
   comparePresentationInvariants,
   resolveAssessmentBoundaryAccess,
+  resolveAssessmentPresentationPermissions,
+  resolveRawAssessmentBoundaryAccess,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
 
@@ -116,7 +119,7 @@ describe("assessment-to-presentation seam", () => {
     expect(patient.actions).not.toContain("append-review-disposition");
     expect(patient.safetyNotice).toContain("does not confirm eligibility");
     expect(patient.coverageSummary).toContain("partial");
-    expect(patient.candidates[0]?.unknowns).toEqual([
+    expect(patient.candidatePage.items[0]?.unknowns).toEqual([
       "Current ECOG performance status",
     ]);
     expect(patient.sensitiveEvidence).toBeUndefined();
@@ -146,6 +149,84 @@ describe("assessment-to-presentation seam", () => {
       page.items.every((candidate) => candidate.phases.includes("PHASE2")),
     ).toBe(true);
     expect(page.nextCursor).not.toBeNull();
+
+    const canonicalOrder = [candidates[4], candidates[2], candidates[0]].filter(
+      (candidate): candidate is (typeof candidates)[number] =>
+        Boolean(candidate),
+    );
+    expect(
+      browseCandidates(canonicalOrder, {
+        filters: {},
+        pageSize: 3,
+        cursor: null,
+      }).items.map((candidate) => candidate.id),
+    ).toEqual(["candidate-04", "candidate-02", "candidate-00"]);
+  });
+
+  it("supports the complete structured server filter vocabulary", () => {
+    const candidate = {
+      ...fixtureCandidate,
+      orderingFactors: [
+        ...fixtureCandidate.orderingFactors,
+        {
+          factor: "preference-alignment",
+          direction: "higher-first" as const,
+          value: 2,
+          missingValueTreatment: "neutral" as const,
+          explanation: "Phase and modality preferences align",
+        },
+      ],
+      interventions: [
+        {
+          sourceName: "Osimertinib",
+          type: "drug",
+          modalities: ["targeted-therapy"],
+          mechanisms: ["EGFR inhibitor"],
+          targets: ["EGFR"],
+          combination: false,
+          provenance: "legacy fixture",
+        },
+      ],
+      sites: [
+        {
+          id: "site-1",
+          name: "Seattle Center",
+          status: "recruiting",
+          country: "United States",
+          precision: "city" as const,
+          remoteParticipation: "unknown" as const,
+          contacts: [],
+          distanceKm: 25,
+        },
+      ],
+    };
+    const page = browseCandidates([candidate], {
+      filters: {
+        criterionStates: ["unknown"],
+        countries: ["United States"],
+        siteIds: ["site-1"],
+        maximumDistanceKm: 50,
+        interventionNames: ["Osimertinib"],
+        modalities: ["targeted-therapy"],
+        mechanisms: ["EGFR inhibitor"],
+        recruitmentStatuses: ["recruiting"],
+        preferenceFit: ["aligned"],
+      },
+      pageSize: 10,
+      cursor: null,
+    });
+
+    expect(page.items).toEqual([candidate]);
+    expect(
+      browseCandidatePresentations(
+        { ...assessment, candidates: [candidate] },
+        {
+          filters: { lifecycles: ["legacy"] },
+          pageSize: 10,
+          cursor: null,
+        },
+      ).total,
+    ).toBe(0);
   });
 
   it("keeps safety, provenance, unknowns, and coverage in discussion exports", () => {
@@ -184,17 +265,89 @@ describe("assessment-to-presentation seam", () => {
         patientInLimitedCohort: false,
         releaseEvidenceVerified: true,
       }),
+    ).toBe(false);
+    expect(
+      resolveAssessmentBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "patient",
+        patientInLimitedCohort: false,
+        releaseEvidenceVerified: true,
+        releaseAuthorization: { allowed: true, reasons: [] },
+      }),
     ).toBe(true);
+    expect(
+      resolveRawAssessmentBoundaryAccess({
+        environment: "production",
+        releaseState: "active",
+        actorRole: "patient",
+        patientInLimitedCohort: false,
+        releaseEvidenceVerified: true,
+        releaseAuthorization: { allowed: true, reasons: [] },
+      }),
+    ).toBe(false);
+  });
+
+  it("limits sensitive evidence and dispositions to the explicit clinician matrix", () => {
+    expect(
+      resolveAssessmentPresentationPermissions({
+        role: "caregiver_support",
+        patientId: "patient-1",
+      }),
+    ).toMatchObject({
+      audience: "support",
+      canViewSensitiveEvidence: false,
+      canAppendDisposition: false,
+    });
+    expect(
+      resolveAssessmentPresentationPermissions({
+        role: "caregiver_oncologist",
+        patientId: "patient-1",
+      }),
+    ).toMatchObject({
+      audience: "clinician",
+      canViewSensitiveEvidence: true,
+      canAppendDisposition: true,
+    });
   });
 
   it("generates scoped CSV and JSON exports from the same canonical assessment", () => {
+    const dispositions = [
+      {
+        id: "review-1",
+        idempotencyKey: "review-1",
+        assessmentId: assessment.id,
+        patientId: assessment.patientId,
+        actorId: "clinician-1",
+        actorRole: "clinician" as const,
+        candidateId: assessment.candidates[0]?.id ?? null,
+        eventType: "disposition" as const,
+        disposition: "discuss",
+        reason: "Review unknown criteria",
+        correction: null,
+        priorEventId: null,
+        createdAt: "2026-08-13T13:00:00.000Z",
+      },
+    ];
     const csv = buildAssessmentExport(assessment, {
       patientId: "patient-1",
       format: "csv",
+      dispositions,
     });
     const json = buildAssessmentExport(assessment, {
       patientId: "patient-1",
       format: "json",
+      dispositions,
+    });
+    const print = buildAssessmentExport(assessment, {
+      patientId: "patient-1",
+      format: "print",
+      dispositions,
+    });
+    const email = buildAssessmentExport(assessment, {
+      patientId: "patient-1",
+      format: "email",
+      dispositions,
     });
 
     expect(csv.filename).toBe("trial-candidate-assessment-assessment-1.csv");
@@ -202,12 +355,23 @@ describe("assessment-to-presentation seam", () => {
     expect(csv.content).toContain("possible-with-questions");
     expect(csv.headers["Cache-Control"]).toBe("private, no-store");
     expect(JSON.parse(json.content).assessment.id).toBe("assessment-1");
+    expect(csv.content).toContain("review-event-type");
+    expect(csv.content).toContain("Review unknown criteria");
+    expect(print.contentType).toContain("text/html");
+    expect(print.content).toContain("screening and discussion");
+    expect(email.content).toContain("Clinician review history");
     expect(() =>
       buildAssessmentExport(assessment, {
         patientId: "another-patient",
         format: "json",
       }),
     ).toThrow("assessment-patient-scope-denied");
+  });
+
+  it("renders a scoped PDF discussion packet", async () => {
+    const pdf = await buildTrialCandidateAssessmentPdf(assessment, []);
+
+    expect(new TextDecoder().decode(pdf.slice(0, 4))).toBe("%PDF");
   });
 
   it("reports cross-surface conformance with actionable invariant checks", () => {

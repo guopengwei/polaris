@@ -42,6 +42,13 @@ export function generateCandidateCorpus(input: {
   completedAt?: string;
   lanes: RetrievalLaneResult[];
 }): { registryVersions: RegistryVersion[]; coverage: CoverageManifest } {
+  if (
+    input.lanes.some(
+      (lane) => !/^sha256:[a-f0-9]{64}$/i.test(lane.normalizedQueryDigest),
+    )
+  ) {
+    throw new Error("coverage-query-must-be-digested");
+  }
   const versions = new Map<string, RegistryVersion>();
   for (const lane of input.lanes) {
     for (const version of lane.records) {

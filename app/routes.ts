@@ -332,8 +332,20 @@ const apiRoutes = prefix("api", [
   ),
   route("patients/:patientId/todos", "routes/api/patients.$patientId.todos.ts"),
   route(
+    "patients/:patientId/trial-candidate-assessments",
+    "routes/api/patients.$patientId.trial-candidate-assessments.ts",
+  ),
+  route(
     "patients/:patientId/trial-candidate-assessments/:assessmentId",
     "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.ts",
+  ),
+  route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId/candidates",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.candidates.ts",
+  ),
+  route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId/export",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.export.ts",
   ),
   route(
     "patients/:patientId/trial-candidate-assessments/:assessmentId/dispositions",
@@ -346,6 +358,10 @@ const apiRoutes = prefix("api", [
   route("stripe/checkout", "routes/api/stripe.checkout.ts"),
   route("stripe/webhook", "routes/api/stripe.webhook.ts"),
   route("admin/rnd-contribution", "routes/api/admin.rnd-contribution.ts"),
+  route(
+    "admin/trial-candidate-assessment-shadow-runs",
+    "routes/api/admin.trial-candidate-assessment-shadow-runs.ts",
+  ),
   route("admin/marketplace", "routes/api/admin.marketplace.ts"),
   route("poll/messages", "routes/api/poll.messages.ts"),
   route("poll/document-jobs", "routes/api/poll.document-jobs.ts"),

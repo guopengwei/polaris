@@ -6,6 +6,7 @@ export interface AssessmentBoundaryAccessInput {
   actorRole: string;
   patientInLimitedCohort: boolean;
   releaseEvidenceVerified: boolean;
+  releaseAuthorization?: { allowed: boolean; reasons: string[] };
 }
 
 export function resolveAssessmentBoundaryAccess(
@@ -14,13 +15,41 @@ export function resolveAssessmentBoundaryAccess(
   if (input.environment !== "production") {
     return input.actorRole === "admin";
   }
-  if (!input.releaseEvidenceVerified) return false;
+  if (
+    !input.releaseEvidenceVerified ||
+    !input.releaseAuthorization?.allowed ||
+    input.releaseAuthorization.reasons.length > 0
+  ) {
+    return false;
+  }
   if (input.releaseState === "active") return true;
   if (input.releaseState === "limited") {
     return input.patientInLimitedCohort || input.actorRole === "admin";
   }
   if (input.releaseState === "shadow") return input.actorRole === "admin";
   return false;
+}
+
+export function resolveRawAssessmentBoundaryAccess(
+  input: AssessmentBoundaryAccessInput,
+): boolean {
+  return input.actorRole === "admin" && resolveAssessmentBoundaryAccess(input);
+}
+
+/**
+ * Creation is an internal qualification boundary. It never grants serving or
+ * ranking influence and remains restricted to administrators outside active
+ * production use.
+ */
+export function resolveAssessmentGenerationBoundaryAccess(input: {
+  environment: string;
+  releaseState: ReleaseState;
+  actorRole: string;
+}): boolean {
+  return (
+    input.actorRole === "admin" &&
+    (input.environment !== "production" || input.releaseState === "shadow")
+  );
 }
 
 export function parseAssessmentReleaseState(value: unknown): ReleaseState {

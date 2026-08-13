@@ -46,6 +46,11 @@ export interface PatientEvidence {
 }
 
 export interface PatientPreferences {
+  travelOrigin?: {
+    latitude: number;
+    longitude: number;
+    precision: "exact" | "postal" | "city" | "region" | "unknown";
+  };
   maxTravelKm?: number;
   remote?: "preferred" | "acceptable" | "not-preferred" | "unknown";
   phases?: string[];
@@ -123,12 +128,19 @@ export interface TrialSite {
   remoteParticipation: RemoteParticipation;
   remoteEvidence?: string;
   contacts: SiteContact[];
+  distanceKm?: number;
 }
 
 export interface DeterministicCriterionRule {
   factKind: string;
-  operator: "contains" | "equals" | "not-contains";
+  operator: "contains" | "equals";
   value: string;
+  comparisonVersion: string;
+  approvedForVerifiedConflict: boolean;
+  valueType: "coded-string";
+  requiredPrecision: "exact";
+  maximumEvidenceAgeDays: number;
+  allowedProvenancePrefixes: string[];
 }
 
 export interface RegistryCriterion {
@@ -136,6 +148,14 @@ export interface RegistryCriterion {
   kind: "inclusion" | "exclusion";
   text: string;
   logic: "all" | "any" | "compound";
+  /** Exact registry-authored line before bullet normalization. */
+  sourceText?: string;
+  /** Stable section identity preserving protocol grouping. */
+  groupId?: string;
+  groupSourceText?: string;
+  /** Registry-authored expression retained without clinical reinterpretation. */
+  logicSourceText?: string;
+  sequence?: number;
   deterministicRule?: DeterministicCriterionRule;
 }
 
@@ -231,6 +251,7 @@ export interface AssessmentPolicyVersions {
 
 export interface TrialCandidateAssessment {
   id: string;
+  supersedesAssessmentId?: string;
   patientId: string;
   snapshotId: string;
   createdAt: string;
@@ -255,6 +276,18 @@ export interface TrialAssessmentJobInput {
   snapshot: PatientSnapshot;
   sources: CoverageManifest[];
   registryVersions: RegistryVersion[];
+  modelAssessment?: {
+    modelVersion: string;
+    outputsByRegistryVersion: Record<
+      string,
+      Array<{
+        criterionId: string;
+        state: FindingState;
+        patientEvidenceRefs: string[];
+        registryEvidenceRef: string;
+      }> | null
+    >;
+  };
 }
 
 export type AssessmentAudience =
@@ -275,6 +308,8 @@ export interface PresentationAccess {
 
 export interface CandidatePresentation {
   id: string;
+  clusterId: string;
+  registryVersionId: string;
   title: string;
   sourceLabel: string;
   reviewTier: ReviewTier;
@@ -282,11 +317,15 @@ export interface CandidatePresentation {
   unknowns: string[];
   conflicts: string[];
   criterionFindings: CriterionFinding[];
+  orderingFactors: OrderingFactor[];
   interventions: Intervention[];
   phases: string[];
   sites: TrialSite[];
   freshness: RegistryFreshness;
   featured: boolean;
+  accountingState: TrialCandidate["accountingState"];
+  accountingReason: string;
+  safeNextAction: string;
 }
 
 export interface AssessmentPresentation {
@@ -297,11 +336,26 @@ export interface AssessmentPresentation {
   safetyNotice: string;
   coverageSummary: string;
   sourceWarnings: string[];
-  candidates: CandidatePresentation[];
-  portfolioCandidateIds: string[];
+  portfolio: CandidatePresentation[];
+  candidatePage: CandidatePresentationPage;
   actions: string[];
+  reviewHistory: Array<{
+    id: string;
+    candidateId: string | null;
+    eventType: "disposition" | "evidence-correction";
+    disposition: string;
+    reason: string;
+    correctionSummary: string | null;
+    createdAt: string;
+  }>;
   sensitiveEvidence?: {
     patientEvidence: PatientEvidence[];
     registryVersions: RegistryVersion[];
   };
+}
+
+export interface CandidatePresentationPage {
+  items: CandidatePresentation[];
+  total: number;
+  nextCursor: string | null;
 }

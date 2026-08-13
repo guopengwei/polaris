@@ -1,18 +1,26 @@
 import type {
   AssessmentPresentation,
   CandidatePresentation,
+  CandidatePresentationPage,
   PresentationAccess,
   ReviewTier,
   TrialCandidate,
   TrialCandidateAssessment,
 } from "./contracts";
+import type { ReviewDispositionEvent } from "./persistence.server";
 
 export const SCREENING_ONLY_NOTICE =
   "Polaris supports screening and discussion. It does not confirm eligibility, enrollment, site availability, or complete global coverage. The responsible trial site and qualified care team must verify enrollment.";
+export const LEGACY_ASSESSMENT_NOTICE =
+  "Historical Legacy Assessment. It is non-comparable with current assessments and cannot be reassessed or used as current screening output.";
 
-function presentCandidate(candidate: TrialCandidate): CandidatePresentation {
+export function presentCandidate(
+  candidate: TrialCandidate,
+): CandidatePresentation {
   return {
     id: candidate.id,
+    clusterId: candidate.clusterId,
+    registryVersionId: candidate.registryVersionId,
     title: candidate.title,
     sourceLabel: `${candidate.source} record ${candidate.sourceRecordId}`,
     reviewTier: candidate.reviewTier,
@@ -24,11 +32,16 @@ function presentCandidate(candidate: TrialCandidate): CandidatePresentation {
       (conflict) => conflict.explanation,
     ),
     criterionFindings: candidate.criterionFindings,
+    orderingFactors: candidate.orderingFactors,
     interventions: candidate.interventions,
     phases: candidate.phases,
     sites: candidate.sites,
     freshness: candidate.freshness,
     featured: candidate.featured,
+    accountingState: candidate.accountingState,
+    accountingReason: candidate.accountingReason,
+    safeNextAction:
+      "Prepare questions and confirm the current protocol, site status, and unknown criteria with the qualified care team.",
   };
 }
 
@@ -52,19 +65,26 @@ export function buildPresentation(
         `${manifest.source}: ${manifest.status} (${manifest.retainedRecords} retained from ${manifest.recordsSeen} records)`,
     )
     .join("; ");
+  const candidatePage = browseCandidatePresentations(assessment, {
+    filters: {},
+    pageSize: 10,
+    cursor: null,
+  });
   return {
     assessmentId: assessment.id,
     patientId: assessment.patientId,
     contractVersion: assessment.contractVersion,
     lifecycle: assessment.lifecycle,
-    safetyNotice: SCREENING_ONLY_NOTICE,
+    safetyNotice:
+      assessment.lifecycle === "legacy"
+        ? `${SCREENING_ONLY_NOTICE} ${LEGACY_ASSESSMENT_NOTICE}`
+        : SCREENING_ONLY_NOTICE,
     coverageSummary,
     sourceWarnings: assessment.sourceWarnings,
-    candidates: assessment.candidates.map(presentCandidate),
-    portfolioCandidateIds: assessment.portfolio.map(
-      (candidate) => candidate.id,
-    ),
+    portfolio: assessment.portfolio.map(presentCandidate),
+    candidatePage,
     actions,
+    reviewHistory: [],
     ...(access.canViewSensitiveEvidence
       ? {
           sensitiveEvidence: {
@@ -85,8 +105,8 @@ function invariantValue(presentation: AssessmentPresentation): string {
     safetyNotice: presentation.safetyNotice,
     coverageSummary: presentation.coverageSummary,
     sourceWarnings: presentation.sourceWarnings,
-    candidates: presentation.candidates,
-    portfolioCandidateIds: presentation.portfolioCandidateIds,
+    portfolio: presentation.portfolio,
+    candidatePage: presentation.candidatePage,
   });
 }
 
@@ -101,10 +121,20 @@ export function comparePresentationInvariants(
 
 export interface CandidateFilters {
   tiers?: ReviewTier[];
+  criterionStates?: TrialCandidate["criterionFindings"][number]["state"][];
   phases?: string[];
   sources?: string[];
   freshness?: string[];
   states?: TrialCandidate["accountingState"][];
+  countries?: string[];
+  siteIds?: string[];
+  maximumDistanceKm?: number;
+  interventionNames?: string[];
+  modalities?: string[];
+  mechanisms?: string[];
+  recruitmentStatuses?: string[];
+  preferenceFit?: Array<"aligned" | "partial" | "not-aligned" | "unknown">;
+  lifecycles?: TrialCandidateAssessment["lifecycle"][];
 }
 
 export interface BrowseCandidateInput {
@@ -124,15 +154,64 @@ function matchesFilters(
   candidate: TrialCandidate,
   filters: CandidateFilters,
 ): boolean {
+  const preferenceValue = candidate.orderingFactors.find(
+    (factor) => factor.factor === "preference-alignment",
+  )?.value;
+  const preferenceFit =
+    preferenceValue == null
+      ? "unknown"
+      : preferenceValue >= 2
+        ? "aligned"
+        : preferenceValue === 1
+          ? "partial"
+          : "not-aligned";
   return (
     (!filters.tiers?.length || filters.tiers.includes(candidate.reviewTier)) &&
+    (!filters.criterionStates?.length ||
+      candidate.criterionFindings.some((finding) =>
+        filters.criterionStates?.includes(finding.state),
+      )) &&
     (!filters.phases?.length ||
       candidate.phases.some((phase) => filters.phases?.includes(phase))) &&
     (!filters.sources?.length || filters.sources.includes(candidate.source)) &&
     (!filters.freshness?.length ||
       filters.freshness.includes(candidate.freshness)) &&
     (!filters.states?.length ||
-      filters.states.includes(candidate.accountingState))
+      filters.states.includes(candidate.accountingState)) &&
+    (!filters.countries?.length ||
+      candidate.sites.some(
+        (site) => site.country && filters.countries?.includes(site.country),
+      )) &&
+    (!filters.siteIds?.length ||
+      candidate.sites.some((site) => filters.siteIds?.includes(site.id))) &&
+    (filters.maximumDistanceKm === undefined ||
+      candidate.sites.some(
+        (site) =>
+          site.distanceKm !== undefined &&
+          site.distanceKm <= (filters.maximumDistanceKm ?? 0),
+      )) &&
+    (!filters.interventionNames?.length ||
+      candidate.interventions.some((intervention) =>
+        filters.interventionNames?.includes(intervention.sourceName),
+      )) &&
+    (!filters.modalities?.length ||
+      candidate.interventions.some((intervention) =>
+        intervention.modalities.some((value) =>
+          filters.modalities?.includes(value),
+        ),
+      )) &&
+    (!filters.mechanisms?.length ||
+      candidate.interventions.some((intervention) =>
+        intervention.mechanisms.some((value) =>
+          filters.mechanisms?.includes(value),
+        ),
+      )) &&
+    (!filters.recruitmentStatuses?.length ||
+      candidate.sites.some((site) =>
+        filters.recruitmentStatuses?.includes(site.status),
+      )) &&
+    (!filters.preferenceFit?.length ||
+      filters.preferenceFit.includes(preferenceFit))
   );
 }
 
@@ -141,13 +220,9 @@ export function browseCandidates(
   input: BrowseCandidateInput,
 ): CandidatePage {
   const pageSize = Math.max(1, Math.min(100, Math.floor(input.pageSize)));
-  const filtered = candidates
-    .filter((candidate) => matchesFilters(candidate, input.filters))
-    .sort(
-      (left, right) =>
-        left.id.localeCompare(right.id) ||
-        left.registryVersionId.localeCompare(right.registryVersionId),
-    );
+  const filtered = candidates.filter((candidate) =>
+    matchesFilters(candidate, input.filters),
+  );
   const start = input.cursor
     ? Math.max(
         0,
@@ -165,9 +240,28 @@ export function browseCandidates(
   };
 }
 
+export function browseCandidatePresentations(
+  assessment: TrialCandidateAssessment,
+  input: BrowseCandidateInput,
+): CandidatePresentationPage {
+  if (
+    input.filters.lifecycles?.length &&
+    !input.filters.lifecycles.includes(assessment.lifecycle)
+  ) {
+    return { items: [], total: 0, nextCursor: null };
+  }
+  const page = browseCandidates(assessment.candidates, input);
+  return {
+    items: page.items.map(presentCandidate),
+    total: page.total,
+    nextCursor: page.nextCursor,
+  };
+}
+
 export function buildDiscussionPacket(
   assessment: TrialCandidateAssessment,
   patientId: string,
+  dispositions: ReviewDispositionEvent[] = [],
 ): string {
   if (assessment.patientId !== patientId) {
     throw new Error("assessment-patient-scope-denied");
@@ -199,6 +293,16 @@ export function buildDiscussionPacket(
       `- Unknowns: ${candidate.criterionFindings.flatMap((finding) => finding.missingEvidence).join("; ") || "none recorded"}`,
       "- Discussion questions: confirm current protocol, site recruitment, contact reachability, and every unknown criterion with the clinical team.",
     );
+  }
+  lines.push("", "## Clinician review history");
+  if (dispositions.length === 0) {
+    lines.push("- No Review Dispositions have been recorded.");
+  } else {
+    for (const event of dispositions) {
+      lines.push(
+        `- ${event.createdAt} — ${event.eventType}: ${event.disposition}; ${event.reason}; candidate: ${event.candidateId ?? "assessment"}${event.correction ? `; correction proposed for evidence ${event.correction.evidenceId} (machine finding unchanged)` : ""}`,
+      );
+    }
   }
   return lines.join("\n");
 }
