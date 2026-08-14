@@ -29,7 +29,27 @@ import { createTestContext } from "./utils/test-env";
 
 const geminiMock = vi.fn();
 const structuredExtractionMock = vi.fn();
-class MockGeminiError extends Error {}
+class MockGeminiError extends Error {
+  status?: number;
+  providerDiagnostics?: {
+    provider: "google";
+    operation: "generate_content";
+    status?: number;
+    reason?: string;
+  };
+
+  constructor(
+    message: string,
+    options: {
+      status?: number;
+      providerDiagnostics?: MockGeminiError["providerDiagnostics"];
+    } = {},
+  ) {
+    super(message);
+    this.status = options.status;
+    this.providerDiagnostics = options.providerDiagnostics;
+  }
+}
 
 vi.mock("@workers/doc/gemini", () => ({
   generateGeminiMarkdown: geminiMock,
@@ -1623,7 +1643,19 @@ describe("document worker binary ingest", () => {
     const now = new Date();
 
     await env.R2.put(storageKey, payload);
-    geminiMock.mockRejectedValueOnce(new MockGeminiError("rate limited"));
+    const safeProviderFailure =
+      "Gemini content generation failed (status 429; reason RESOURCE_EXHAUSTED)";
+    geminiMock.mockRejectedValueOnce(
+      new MockGeminiError(safeProviderFailure, {
+        status: 429,
+        providerDiagnostics: {
+          provider: "google",
+          operation: "generate_content",
+          status: 429,
+          reason: "RESOURCE_EXHAUSTED",
+        },
+      }),
+    );
 
     await db.insert(user).values({
       id: patientId,
@@ -1733,6 +1765,7 @@ describe("document worker binary ingest", () => {
       .where(eq(documentProcessingJobs.id, jobId))
       .limit(1);
     expect(jobRecord?.status).toBe("needs_manual_review");
+    expect(jobRecord?.lastError).toBe(safeProviderFailure);
 
     const [docRecord] = await db
       .select()
@@ -1755,7 +1788,7 @@ describe("document worker binary ingest", () => {
       schemaVersion: 1,
       needsManualReview: true,
       manualReviewReason: "extraction_error",
-      manualReviewDetail: "rate limited",
+      manualReviewDetail: safeProviderFailure,
       textual: false,
     });
 
@@ -1764,8 +1797,14 @@ describe("document worker binary ingest", () => {
       : {};
     expect(extractionMetadata).toMatchObject({
       schemaVersion: 1,
-      error: "rate limited",
+      error: safeProviderFailure,
       ingestStrategy: "gemini_pdf",
+      providerError: {
+        provider: "google",
+        operation: "generate_content",
+        status: 429,
+        reason: "RESOURCE_EXHAUSTED",
+      },
     });
 
     const aiMessages = context.queues.ai.drain() as AiQueueMessage[];

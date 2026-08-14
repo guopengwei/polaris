@@ -41,6 +41,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
   getDocumentDateInputState,
@@ -66,6 +67,10 @@ import {
   DocumentAnnotationError,
   type DocumentAnnotationRecord as DocumentAnnotationModel,
 } from "~/lib/services/document-annotations.server";
+import {
+  DocumentInsightError,
+  updateDocumentMarkdown,
+} from "~/lib/services/document-insights.server";
 import {
   type DocumentTextPayload,
   getPatientDocumentDetail,
@@ -330,6 +335,22 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           annotation,
         });
       }
+      case "complete-manual-review": {
+        const markdown = formData.get("markdown");
+        const summary = formData.get("summary");
+        await updateDocumentMarkdown({
+          documentId,
+          patientId: user.id,
+          actorId: user.id,
+          markdown: typeof markdown === "string" ? markdown : "",
+          summary: typeof summary === "string" ? summary : undefined,
+          uiLanguage: language,
+        });
+        return data<DocumentActionResponse>({
+          status: "success",
+          message: messages.documentMarkdownUpdated,
+        });
+      }
       default:
         return data<DocumentActionResponse>(
           { status: "error", message: messages.unsupportedAction },
@@ -345,6 +366,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     }
 
     if (error instanceof DocumentAnnotationError) {
+      return data<DocumentActionResponse>(
+        { status: "error", message: error.message },
+        { status: error.statusCode },
+      );
+    }
+
+    if (error instanceof DocumentInsightError) {
       return data<DocumentActionResponse>(
         { status: "error", message: error.message },
         { status: error.statusCode },
@@ -392,6 +420,9 @@ export default function DocumentDetailRoute({
     [localJobs],
   );
   const hasPendingJobs = pendingJobs.length > 0;
+  const needsManualReview =
+    localDocumentStatus === "manual_review" ||
+    localJobs.some((job) => job.status === "needs_manual_review");
   const handlePollingSignature = usePollingSignatureRevalidation({
     isActive: hasPendingJobs,
     revalidate: revalidator.revalidate,
@@ -543,9 +574,7 @@ export default function DocumentDetailRoute({
         </Button>
         <DocumentStatusBadge
           status={localDocumentStatus}
-          needsManualReview={localJobs.some(
-            (job) => job.status === "needs_manual_review",
-          )}
+          needsManualReview={needsManualReview}
         />
       </div>
 
@@ -571,7 +600,9 @@ export default function DocumentDetailRoute({
         documentTitle={documentTitle}
         uploadedAt={uploadedAt}
         clinicalImplications={insight?.clinicalImplications ?? null}
+        insightSummary={insight?.summary ?? null}
         insightUpdatedAt={insight?.updatedAt ?? null}
+        needsManualReview={needsManualReview}
         sourceType={document.sourceType}
         annotations={annotationList}
         annotationFetcher={annotationFetcher}
@@ -596,7 +627,9 @@ function DocumentPreviewPanel({
   documentTitle,
   uploadedAt,
   clinicalImplications,
+  insightSummary,
   insightUpdatedAt,
+  needsManualReview,
   sourceType,
   annotations,
   annotationFetcher,
@@ -610,7 +643,9 @@ function DocumentPreviewPanel({
   documentTitle: string;
   uploadedAt: string;
   clinicalImplications: string | null;
+  insightSummary: string | null;
   insightUpdatedAt: string | null;
+  needsManualReview: boolean;
   sourceType: string;
   annotations: DocumentAnnotationModel[];
   annotationFetcher: DocumentActionFetcher;
@@ -625,7 +660,14 @@ function DocumentPreviewPanel({
   const common = translations.common;
   const formatRelativeTime = useRelativeTimeFormatter();
   const fullTextFetcher = useFetcher<DocumentTextPayload>();
+  const manualReviewFetcher = useFetcher<DocumentMutationResponse>();
   const [tabValue, setTabValue] = useState("summary");
+  const [reviewDraft, setReviewDraft] = useState("");
+  const reviewDraftDocumentId = useRef<string | null>(null);
+  const reviewDraftTouched = useRef(false);
+  const reviewDraftPrefilledDocumentId = useRef<string | null>(null);
+  const manualReviewWasSubmitting = useRef(false);
+  const reviewInputId = useId();
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
@@ -642,8 +684,9 @@ function DocumentPreviewPanel({
       ? `${path}?patientId=${encodeURIComponent(proxyPatientId)}`
       : path;
   }, [documentId, proxyPatientId]);
+  const documentTextTabValue = tabValue === "review" ? "full-text" : tabValue;
   const shouldLoadFullText = shouldLoadDocumentText({
-    tabValue,
+    tabValue: documentTextTabValue,
     fetcherState: fullTextFetcher.state,
     payload: fullTextFetcher.data,
     documentId,
@@ -669,6 +712,40 @@ function DocumentPreviewPanel({
       setTabValue("summary");
     }
   }, [tabValue, documentUrl]);
+
+  const fullText = getCurrentDocumentFullText(fullTextFetcher.data, documentId);
+
+  useEffect(() => {
+    if (reviewDraftDocumentId.current !== documentId) {
+      reviewDraftDocumentId.current = documentId;
+      reviewDraftTouched.current = false;
+      reviewDraftPrefilledDocumentId.current = null;
+      setReviewDraft("");
+    }
+  }, [documentId]);
+
+  useEffect(() => {
+    if (
+      fullText &&
+      !reviewDraftTouched.current &&
+      reviewDraftPrefilledDocumentId.current !== documentId
+    ) {
+      reviewDraftPrefilledDocumentId.current = documentId;
+      setReviewDraft(fullText);
+    }
+  }, [documentId, fullText]);
+
+  useEffect(() => {
+    const isSubmitting = manualReviewFetcher.state !== "idle";
+    if (manualReviewWasSubmitting.current && !isSubmitting) {
+      if (manualReviewFetcher.data?.status === "success") {
+        toast.success(manualReviewFetcher.data.message);
+      } else if (manualReviewFetcher.data?.status === "error") {
+        toast.error(manualReviewFetcher.data.message);
+      }
+    }
+    manualReviewWasSubmitting.current = isSubmitting;
+  }, [manualReviewFetcher.data, manualReviewFetcher.state]);
 
   useEffect(() => {
     if (shouldLoadFullText) {
@@ -723,10 +800,10 @@ function DocumentPreviewPanel({
       t.actionMessages.noteRequired,
     ],
   );
-  const fullText = getCurrentDocumentFullText(fullTextFetcher.data, documentId);
   const isLoadingFullText =
-    tabValue === "full-text" &&
+    (tabValue === "full-text" || tabValue === "review") &&
     (fullTextFetcher.state !== "idle" || shouldLoadFullText);
+  const isCompletingManualReview = manualReviewFetcher.state !== "idle";
 
   return (
     <Card className="overflow-hidden">
@@ -764,6 +841,14 @@ function DocumentPreviewPanel({
                   className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
                 >
                   {t.tabs.original}
+                </TabsTrigger>
+              ) : null}
+              {needsManualReview ? (
+                <TabsTrigger
+                  value="review"
+                  className="min-w-[110px] flex-shrink-0 whitespace-nowrap text-xs sm:min-w-[140px] sm:text-sm"
+                >
+                  {t.tabs.review}
                 </TabsTrigger>
               ) : null}
             </TabsList>
@@ -817,6 +902,57 @@ function DocumentPreviewPanel({
                   </a>
                 </div>
               </div>
+            </TabsContent>
+          ) : null}
+          {needsManualReview ? (
+            <TabsContent value="review">
+              <manualReviewFetcher.Form
+                method="POST"
+                className="space-y-3 rounded-lg border border-amber-300 bg-amber-50/60 p-4 dark:border-amber-700 dark:bg-amber-950/20"
+              >
+                <input
+                  type="hidden"
+                  name="intent"
+                  value="complete-manual-review"
+                />
+                {insightSummary ? (
+                  <input type="hidden" name="summary" value={insightSummary} />
+                ) : null}
+                <div className="space-y-1">
+                  <Label htmlFor={reviewInputId}>{t.tabs.review}</Label>
+                  <p className="text-muted-foreground text-sm">
+                    {t.reviewInstructions}
+                  </p>
+                </div>
+                {isLoadingFullText ? (
+                  <p className="text-muted-foreground text-sm">
+                    {common.status.loading}
+                  </p>
+                ) : null}
+                <Textarea
+                  id={reviewInputId}
+                  name="markdown"
+                  value={reviewDraft}
+                  onChange={(event) => {
+                    reviewDraftTouched.current = true;
+                    setReviewDraft(event.target.value);
+                  }}
+                  rows={14}
+                  className="resize-y bg-background text-sm"
+                  placeholder={t.reviewPlaceholder}
+                />
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={!reviewDraft.trim() || isCompletingManualReview}
+                  >
+                    {isCompletingManualReview
+                      ? t.status.saving
+                      : t.markAsReviewed}
+                  </Button>
+                </div>
+              </manualReviewFetcher.Form>
             </TabsContent>
           ) : null}
         </Tabs>

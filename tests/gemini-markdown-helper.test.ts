@@ -305,4 +305,120 @@ describe("generateGeminiMarkdown helper", () => {
       expect.objectContaining({ model: "gemini-3.7-flash" }),
     );
   });
+
+  it("preserves only PHI-safe Google provider diagnostics", async () => {
+    const logger = createLogger();
+    const buffer = new TextEncoder().encode("image-bytes").buffer;
+    const providerMessage = JSON.stringify({
+      error: {
+        code: 403,
+        status: "PERMISSION_DENIED",
+        message:
+          "API key AIza-secret rejected for patient@example.com and patient Jane Doe",
+      },
+    });
+    const providerError = Object.assign(new Error(providerMessage), {
+      name: "ApiError",
+      status: 403,
+    });
+
+    generateContentMock.mockRejectedValueOnce(providerError);
+
+    const rejection = await generateGeminiMarkdown({
+      google: { apiKey: "test-key" },
+      providerMode: "google",
+      buffer,
+      documentTitle: "Sensitive patient report",
+      mimeType: "image/png",
+      ingestStrategy: "gemini_image",
+      logger,
+    }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GeminiExtractionError);
+    if (!(rejection instanceof GeminiExtractionError)) {
+      throw new Error("Expected GeminiExtractionError");
+    }
+    expect(rejection).toMatchObject({
+      message:
+        "Gemini content generation failed (status 403; reason PERMISSION_DENIED)",
+      status: 403,
+      providerDiagnostics: {
+        provider: "google",
+        operation: "generate_content",
+        status: 403,
+        reason: "PERMISSION_DENIED",
+      },
+    });
+    expect(rejection.message).not.toContain("AIza-secret");
+    expect(rejection.message).not.toContain("patient@example.com");
+    expect(rejection.message).not.toContain("Jane Doe");
+    expect(logger.warn).toHaveBeenCalledWith(
+      "Gemini generateContent failed",
+      expect.objectContaining({
+        attempt: 1,
+        retryable: false,
+        provider: "google",
+        providerOperation: "generate_content",
+        providerStatus: 403,
+        providerReason: "PERMISSION_DENIED",
+      }),
+    );
+    expect(logger.warn).not.toHaveBeenCalledWith(
+      "Gemini generateContent failed",
+      expect.objectContaining({ error: expect.anything() }),
+    );
+  });
+
+  it("preserves safe response diagnostics when Gemini returns no text", async () => {
+    const logger = createLogger();
+    const buffer = new TextEncoder().encode("image-bytes").buffer;
+
+    generateContentMock.mockResolvedValueOnce({
+      candidates: [],
+      promptFeedback: {
+        blockReason: "PROHIBITED_CONTENT",
+        blockReasonMessage: "Sensitive provider detail must not be persisted",
+      },
+      usageMetadata: {
+        promptTokenCount: 1842,
+        candidatesTokenCount: 0,
+        thoughtsTokenCount: 0,
+        totalTokenCount: 1842,
+      },
+    });
+
+    const rejection = await generateGeminiMarkdown({
+      google: { apiKey: "test-key" },
+      providerMode: "google",
+      buffer,
+      documentTitle: "Sensitive patient report",
+      mimeType: "image/png",
+      ingestStrategy: "gemini_image",
+      logger,
+    }).catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(GeminiExtractionError);
+    if (!(rejection instanceof GeminiExtractionError)) {
+      throw new Error("Expected GeminiExtractionError");
+    }
+    expect(rejection).toMatchObject({
+      message:
+        "Gemini returned an empty response for document extraction (candidates 0; block reason PROHIBITED_CONTENT)",
+      code: "empty_model_response",
+      providerDiagnostics: {
+        provider: "google",
+        operation: "generate_content",
+        reason: "PROHIBITED_CONTENT",
+        blockReason: "PROHIBITED_CONTENT",
+        candidateCount: 0,
+        partCount: 0,
+        textPartCount: 0,
+        promptTokenCount: 1842,
+        candidatesTokenCount: 0,
+        thoughtsTokenCount: 0,
+        totalTokenCount: 1842,
+      },
+    });
+    expect(rejection.message).not.toContain("Sensitive provider detail");
+  });
 });

@@ -31,6 +31,7 @@ function parseArgs(argv) {
   const options = {
     env: undefined,
     dryRun: false,
+    secretNames: [],
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -41,6 +42,13 @@ function parseArgs(argv) {
       index += 1;
     } else if (arg === "--dry-run") {
       options.dryRun = true;
+    } else if (arg === "--secret") {
+      const secretName = argv[index + 1];
+      if (!secretName || secretName.startsWith("--")) {
+        throw new Error("--secret requires a secret name.");
+      }
+      options.secretNames.push(secretName);
+      index += 1;
     } else {
       console.warn(`Unknown argument "${arg}"`);
     }
@@ -149,7 +157,7 @@ async function pushSecret(secretName, value, envName, configPath, dryRun) {
     console.log(
       `ℹ️  [dry-run] pnpm ${args.join(
         " ",
-      )} <<< ${secretName.length} chars (config: ${configPath})`,
+      )} <<< [REDACTED] (config: ${configPath})`,
     );
     return;
   }
@@ -256,8 +264,15 @@ export const WORKER_SECRETS = {
   ],
 };
 
+export function getWorkerSecretTargets(secretName) {
+  return Object.entries(WORKER_SECRETS)
+    .filter(([, secretNames]) => secretNames.includes(secretName))
+    .map(([config]) => config)
+    .sort();
+}
+
 async function main() {
-  const { env, dryRun } = parseArgs(process.argv.slice(2));
+  const { env, dryRun, secretNames } = parseArgs(process.argv.slice(2));
 
   const manifest = await loadManifest();
   const devVars = await loadDevVars();
@@ -272,8 +287,21 @@ async function main() {
     return;
   }
 
+  const selectedSecretNames = new Set(secretNames);
+  const selectedSecrets =
+    selectedSecretNames.size > 0
+      ? secrets.filter((entry) => selectedSecretNames.has(entry.name))
+      : secrets;
+  const manifestSecretNames = new Set(secrets.map((entry) => entry.name));
+  const unknownSecrets = secretNames.filter(
+    (name) => !manifestSecretNames.has(name),
+  );
+  if (unknownSecrets.length > 0) {
+    throw new Error(`Unknown secrets requested: ${unknownSecrets.join(", ")}.`);
+  }
+
   const missing = [];
-  for (const entry of secrets) {
+  for (const entry of selectedSecrets) {
     if (!devVars.has(entry.name) || devVars.get(entry.name) === "") {
       missing.push(entry.name);
     }
@@ -289,7 +317,11 @@ async function main() {
 
   let totalPushed = 0;
   for (const config of wranglerConfigs) {
-    const workerSecrets = WORKER_SECRETS[config] ?? [];
+    const configuredSecrets = WORKER_SECRETS[config] ?? [];
+    const workerSecrets =
+      selectedSecretNames.size > 0
+        ? configuredSecrets.filter((name) => selectedSecretNames.has(name))
+        : configuredSecrets;
 
     if (workerSecrets.length === 0) {
       console.log(`⏭️  Skipping ${config} (no secrets required)\n`);

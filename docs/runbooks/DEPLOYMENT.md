@@ -108,6 +108,9 @@ pnpm staging:seed-qa-users
 
 # Build and deploy the complete Worker graph.
 pnpm deploy:all:staging
+
+# Enable Gemini only after the staging Workers exist.
+pnpm staging:enable-gemini
 ```
 
 The bootstrap state and shared QA password are written with owner-only
@@ -121,10 +124,14 @@ The staging boundary is intentionally fail-closed:
 - no `send_email` binding is configured, so staging cannot send outbound mail;
 - payment-provider and Stripe secrets are absent;
 - Google OAuth uses a disabled sentinel that is normalized before use and hidden
-  from sign-in; Gemini and OpenAI secrets are removed from every staging Worker,
-  so AI provider requests fail before network egress;
+  from sign-in;
+- Gemini is explicitly enabled only on Workers mapped to `GEMINI_API_KEY`, while
+  OpenAI fallback secrets are removed from every staging Worker;
 - the Gemini proxy has no inherited production custom-domain route; and
 - all durable Cloudflare resources use staging-specific names and identifiers.
+
+Gemini-enabled staging processes may send uploaded clinical content to the
+configured Gemini provider. Use synthetic or otherwise authorized staging data.
 
 Analytics monitor cron triggers are disabled in staging until an explicitly
 staging-scoped `ANALYTICS_API_TOKEN` is approved. This prevents incomplete

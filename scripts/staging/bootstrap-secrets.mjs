@@ -55,7 +55,7 @@ export const STAGING_DISABLED_PROVIDER_SECRETS = Object.freeze(
   Object.fromEntries(
     Object.keys(STAGING_SECRET_ASSIGNMENTS).map((config) => [
       config,
-      ["GEMINI_API_KEY", "OPENAI_API_KEY"],
+      ["OPENAI_API_KEY"],
     ]),
   ),
 );
@@ -227,7 +227,7 @@ async function main() {
     await deleteDisabledProviderSecrets(config);
   }
   console.log(
-    "Staging-only secrets are ready. Provider credentials remain deliberately disabled.",
+    "Staging-only secrets are ready. OpenAI fallback credentials remain deliberately disabled.",
   );
 }
 

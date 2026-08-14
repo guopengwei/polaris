@@ -230,6 +230,35 @@ describe("biomarker is_flagged logic", () => {
     expect(rows[0]?.isFlagged).toBe(true);
   });
 
+  it("chunks large biomarker result inserts below the D1 parameter limit", async () => {
+    const labResults: LabResultFixture[] = Array.from(
+      { length: 27 },
+      (_, index) => ({
+        type: "qualitative",
+        name: `GENE${index + 1} mutation`,
+        value: "not detected",
+        unit: "",
+        observedAt: "2026-08-14",
+        relevanceReasons: ["oncology_relevant"],
+      }),
+    );
+
+    await persistStructuredData({
+      db: ctx.db,
+      documentId,
+      patientId,
+      jobId,
+      structured: makeStructured(labResults),
+    });
+
+    const rows = await ctx.db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    expect(rows).toHaveLength(27);
+  });
+
   it("flags numeric biomarker below referenceMin when referenceMax is null", async () => {
     await persistStructuredData({
       db: ctx.db,

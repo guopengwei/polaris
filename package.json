@@ -35,6 +35,7 @@
     "env:push:staging": "node ./scripts/env/push-secrets.mjs --env staging",
     "env:push:production": "node ./scripts/env/push-secrets.mjs --env production",
     "staging:bootstrap-secrets": "node ./scripts/staging/bootstrap-secrets.mjs",
+    "staging:enable-gemini": "node ./scripts/env/push-secrets.mjs --env staging --secret GEMINI_API_KEY",
     "staging:seed-qa-users": "node ./scripts/staging/seed-qa-users.mjs",
     "gemini:scan-pdf": "node ./scripts/gemini/scan-pdf.mjs",
     "loadtest": "node ./scripts/perf/loadtest.mjs",

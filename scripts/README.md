@@ -152,14 +152,20 @@ pnpm db:apply:staging
 pnpm db:seed:staging
 pnpm staging:seed-qa-users
 pnpm deploy:all:staging
+pnpm staging:enable-gemini
 ```
 
 `staging:bootstrap-secrets` creates a gitignored, owner-readable bootstrap file
-under `.wrangler/` and pushes only staging-scoped auth/internal secrets. It also
-removes Gemini and OpenAI secrets from every staging Worker. External AI
-providers, outbound email, analytics monitor schedules, and payments remain
+under `.wrangler/` and pushes only staging-scoped auth/internal secrets. It
+removes OpenAI fallback secrets from every staging Worker while preserving the
+explicitly enabled Gemini provider. `staging:enable-gemini` reads the existing
+`GEMINI_API_KEY` from `.dev.vars` and pushes it only to Workers mapped to that
+secret. Outbound email, analytics monitor schedules, and payments remain
 disabled. The QA seed command uses only remote D1 and prints the synthetic
 account emails; it never prints the shared password.
+
+Gemini-enabled staging processes may send uploaded clinical content to the
+configured Gemini provider. Use synthetic or otherwise authorized staging data.
 
 ---
 

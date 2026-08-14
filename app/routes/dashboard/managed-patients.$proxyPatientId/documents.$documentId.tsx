@@ -14,6 +14,10 @@ import {
   createDocumentAnnotation,
   DocumentAnnotationError,
 } from "~/lib/services/document-annotations.server";
+import {
+  DocumentInsightError,
+  updateDocumentMarkdown,
+} from "~/lib/services/document-insights.server";
 import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -194,6 +198,22 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           annotation,
         });
       }
+      case "complete-manual-review": {
+        const markdown = formData.get("markdown");
+        const summary = formData.get("summary");
+        await updateDocumentMarkdown({
+          documentId,
+          patientId,
+          actorId: user.id,
+          markdown: typeof markdown === "string" ? markdown : "",
+          summary: typeof summary === "string" ? summary : undefined,
+          uiLanguage: language,
+        });
+        return data<DocumentActionResponse>({
+          status: "success",
+          message: messages.documentMarkdownUpdated,
+        });
+      }
       default:
         return data<DocumentActionResponse>(
           { status: "error", message: messages.unsupportedAction },
@@ -209,6 +229,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     }
 
     if (error instanceof DocumentAnnotationError) {
+      return data<DocumentActionResponse>(
+        { status: "error", message: error.message },
+        { status: error.statusCode },
+      );
+    }
+
+    if (error instanceof DocumentInsightError) {
       return data<DocumentActionResponse>(
         { status: "error", message: error.message },
         { status: error.statusCode },

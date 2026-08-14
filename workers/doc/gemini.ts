@@ -67,6 +67,29 @@ export type GeminiMarkdownResult = {
   documentTypeSource?: "inline" | "heuristic" | "none";
 };
 
+export type GeminiProviderOperation =
+  | "file_upload"
+  | "file_processing"
+  | "file_delete"
+  | "generate_content";
+
+export type GeminiProviderDiagnostics = {
+  provider: "google";
+  operation: GeminiProviderOperation;
+  status?: number;
+  code?: string;
+  reason?: string;
+  blockReason?: string;
+  finishReason?: string;
+  candidateCount?: number;
+  partCount?: number;
+  textPartCount?: number;
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+  thoughtsTokenCount?: number;
+  totalTokenCount?: number;
+};
+
 type PdfTextPage = {
   pageNumber: number;
   text: string;
@@ -76,15 +99,22 @@ type PdfTextPage = {
 export class GeminiExtractionError extends Error {
   code?: string;
   status?: number;
+  providerDiagnostics?: GeminiProviderDiagnostics;
 
   constructor(
     message: string,
-    options: { cause?: unknown; code?: string; status?: number } = {},
+    options: {
+      cause?: unknown;
+      code?: string;
+      status?: number;
+      providerDiagnostics?: GeminiProviderDiagnostics;
+    } = {},
   ) {
     super(message, { cause: options.cause });
     this.name = "GeminiExtractionError";
     this.code = options.code;
     this.status = options.status;
+    this.providerDiagnostics = options.providerDiagnostics;
   }
 }
 
@@ -153,9 +183,7 @@ export async function generateGeminiMarkdown(
       }
       options.logger.warn(
         "Google Gemini document extraction failed, attempting OpenAI-compatible fallback",
-        {
-          error: error instanceof Error ? error.message : String(error),
-        },
+        createGoogleProviderLogMeta(error, "generate_content"),
       );
     }
   }
@@ -322,8 +350,13 @@ async function generateWithGoogle(
     assertCompleteGeminiResponse(response);
     const rawMarkdown = extractResponseMarkdown(response);
     if (!rawMarkdown) {
+      const providerDiagnostics = extractGoogleResponseDiagnostics(response);
       throw new GeminiExtractionError(
-        "Gemini returned an empty response for document extraction",
+        formatGeminiEmptyResponse(providerDiagnostics),
+        {
+          code: "empty_model_response",
+          providerDiagnostics,
+        },
       );
     }
     const { summary, markdown } = extractQuickTake(rawMarkdown);
@@ -634,13 +667,18 @@ async function uploadDocumentFile(
     displayName,
   });
 
-  const file = await client.files.upload({
-    file: blob,
-    config: {
-      mimeType,
-      displayName,
-    },
-  });
+  let file: Awaited<ReturnType<GoogleGenAI["files"]["upload"]>>;
+  try {
+    file = await client.files.upload({
+      file: blob,
+      config: {
+        mimeType,
+        displayName,
+      },
+    });
+  } catch (error) {
+    throw toGeminiError("Gemini file upload failed", error, "file_upload");
+  }
 
   const uploadStartedAt = Date.now();
   let currentState = file.state ?? "STATE_UNSPECIFIED";
@@ -650,7 +688,16 @@ async function uploadDocumentFile(
       throw new GeminiExtractionError("Gemini file processing timed out");
     }
     await delay(UPLOAD_POLL_INTERVAL_MS);
-    const refreshed = await client.files.get({ name: file.name ?? "" });
+    let refreshed: Awaited<ReturnType<GoogleGenAI["files"]["get"]>>;
+    try {
+      refreshed = await client.files.get({ name: file.name ?? "" });
+    } catch (error) {
+      throw toGeminiError(
+        "Gemini file processing status check failed",
+        error,
+        "file_processing",
+      );
+    }
     currentState = refreshed.state ?? currentState;
     if (currentState === "FAILED") {
       throw new GeminiExtractionError(
@@ -674,10 +721,10 @@ async function deleteFileQuietly(
   try {
     await client.files.delete({ name });
   } catch (error) {
-    logger.warn("Failed to delete Gemini file", {
-      name,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    logger.warn(
+      "Failed to delete Gemini file",
+      createGoogleProviderLogMeta(error, "file_delete"),
+    );
   }
 }
 
@@ -708,10 +755,14 @@ async function generateWithRetry(
       logger.warn("Gemini generateContent failed", {
         attempt,
         retryable,
-        error: error instanceof Error ? error.message : String(error),
+        ...createGoogleProviderLogMeta(error, "generate_content"),
       });
       if (!retryable || attempt === MAX_GENERATE_ATTEMPTS) {
-        throw toGeminiError("Gemini content generation failed", error);
+        throw toGeminiError(
+          "Gemini content generation failed",
+          error,
+          "generate_content",
+        );
       }
       await delay(computeBackoff(attempt));
     }
@@ -801,6 +852,7 @@ function extractResponseMarkdown(
   if (firstCandidate) {
     const parts = firstCandidate.content?.parts ?? [];
     const segments = parts
+      .filter((part) => part.thought !== true)
       .map((p) => p.text)
       .filter((t): t is string => typeof t === "string" && t.length > 0);
 
@@ -1072,17 +1124,174 @@ async function callOpenAiWithRetry<T>(
   throw lastError ?? new Error("OpenAI-compatible Gemini request failed");
 }
 
-function toGeminiError(message: string, cause: unknown) {
-  const status = extractStatus(cause);
-  const code =
-    typeof cause === "object" && cause && "code" in cause
-      ? String((cause as { code?: string | number }).code)
-      : undefined;
-  return new GeminiExtractionError(message, {
+function toGeminiError(
+  message: string,
+  cause: unknown,
+  operation: GeminiProviderOperation,
+) {
+  const providerDiagnostics = extractGoogleProviderDiagnostics(
     cause,
+    operation,
+  );
+  return new GeminiExtractionError(
+    formatGeminiProviderFailure(message, providerDiagnostics),
+    {
+      cause,
+      status: providerDiagnostics.status,
+      code: providerDiagnostics.code ?? providerDiagnostics.reason,
+      providerDiagnostics,
+    },
+  );
+}
+
+function extractGoogleProviderDiagnostics(
+  error: unknown,
+  operation: GeminiProviderOperation,
+): GeminiProviderDiagnostics {
+  const payload = parseProviderErrorPayload(error);
+  const nestedError = getRecord(payload?.error);
+  const directError = getRecord(error);
+  const status =
+    extractStatus(error) ??
+    extractNumericDiagnostic(nestedError?.code) ??
+    extractNumericDiagnostic(payload?.code);
+  const reason =
+    extractSafeDiagnosticToken(nestedError?.status) ??
+    extractSafeDiagnosticToken(payload?.status);
+  const code = extractSafeDiagnosticToken(directError?.code);
+
+  return {
+    provider: "google",
+    operation,
     status,
     code,
-  });
+    reason,
+  };
+}
+
+function createGoogleProviderLogMeta(
+  error: unknown,
+  operation: GeminiProviderOperation,
+): Record<string, unknown> {
+  const diagnostics =
+    error instanceof GeminiExtractionError && error.providerDiagnostics
+      ? error.providerDiagnostics
+      : extractGoogleProviderDiagnostics(error, operation);
+  return {
+    provider: diagnostics.provider,
+    providerOperation: diagnostics.operation,
+    ...(diagnostics.status === undefined
+      ? {}
+      : { providerStatus: diagnostics.status }),
+    ...(diagnostics.code ? { providerCode: diagnostics.code } : {}),
+    ...(diagnostics.reason ? { providerReason: diagnostics.reason } : {}),
+  };
+}
+
+function formatGeminiProviderFailure(
+  message: string,
+  diagnostics: GeminiProviderDiagnostics,
+): string {
+  const details: string[] = [];
+  if (diagnostics.status !== undefined) {
+    details.push(`status ${diagnostics.status}`);
+  }
+  if (diagnostics.reason) {
+    details.push(`reason ${diagnostics.reason}`);
+  }
+  if (diagnostics.code && diagnostics.code !== diagnostics.reason) {
+    details.push(`code ${diagnostics.code}`);
+  }
+  return details.length > 0 ? `${message} (${details.join("; ")})` : message;
+}
+
+function parseProviderErrorPayload(
+  error: unknown,
+): Record<string, unknown> | undefined {
+  const message = error instanceof Error ? error.message : undefined;
+  if (!message) return undefined;
+
+  const start = message.indexOf("{");
+  const end = message.lastIndexOf("}");
+  if (start < 0 || end <= start) return undefined;
+
+  try {
+    return getRecord(JSON.parse(message.slice(start, end + 1)));
+  } catch {
+    return undefined;
+  }
+}
+
+function getRecord(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+function extractNumericDiagnostic(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value)
+    ? value
+    : undefined;
+}
+
+function extractSafeDiagnosticToken(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const token = value.trim();
+  return /^[A-Z][A-Z0-9_]{0,63}$/u.test(token) ? token : undefined;
+}
+
+type GoogleGenerateContentResponse = Awaited<
+  ReturnType<GoogleGenAI["models"]["generateContent"]>
+>;
+
+function extractGoogleResponseDiagnostics(
+  response: GoogleGenerateContentResponse,
+): GeminiProviderDiagnostics {
+  const candidates = response.candidates ?? [];
+  const parts = candidates.flatMap((candidate) =>
+    candidate.content?.parts ? [...candidate.content.parts] : [],
+  );
+  const blockReason = extractSafeDiagnosticToken(
+    response.promptFeedback?.blockReason,
+  );
+  const finishReason = extractSafeDiagnosticToken(candidates[0]?.finishReason);
+  const usage = response.usageMetadata;
+
+  return {
+    provider: "google",
+    operation: "generate_content",
+    reason: blockReason ?? finishReason,
+    blockReason,
+    finishReason,
+    candidateCount: candidates.length,
+    partCount: parts.length,
+    textPartCount: parts.filter(
+      (part) =>
+        part.thought !== true &&
+        typeof part.text === "string" &&
+        part.text.length > 0,
+    ).length,
+    promptTokenCount: extractNumericDiagnostic(usage?.promptTokenCount),
+    candidatesTokenCount: extractNumericDiagnostic(usage?.candidatesTokenCount),
+    thoughtsTokenCount: extractNumericDiagnostic(usage?.thoughtsTokenCount),
+    totalTokenCount: extractNumericDiagnostic(usage?.totalTokenCount),
+  };
+}
+
+function formatGeminiEmptyResponse(
+  diagnostics: GeminiProviderDiagnostics,
+): string {
+  const details = [`candidates ${diagnostics.candidateCount ?? 0}`];
+  if ((diagnostics.candidateCount ?? 0) > 0) {
+    details.push(`text parts ${diagnostics.textPartCount ?? 0}`);
+  }
+  if (diagnostics.blockReason) {
+    details.push(`block reason ${diagnostics.blockReason}`);
+  }
+  if (diagnostics.finishReason) {
+    details.push(`finish reason ${diagnostics.finishReason}`);
+  }
+  return `Gemini returned an empty response for document extraction (${details.join("; ")})`;
 }
 
 type TextContentItem = TextContent["items"][number];
@@ -1103,18 +1312,21 @@ function normaliseTextContent(items: TextContentItem[]): string {
     .trim();
 }
 
-function assertCompleteGeminiResponse(
-  response: Awaited<ReturnType<GoogleGenAI["models"]["generateContent"]>>,
-) {
+function assertCompleteGeminiResponse(response: GoogleGenerateContentResponse) {
   const finishReason = response.candidates?.[0]?.finishReason;
   if (
     finishReason &&
     finishReason !== "STOP" &&
     finishReason !== "FINISH_REASON_UNSPECIFIED"
   ) {
+    const providerDiagnostics = extractGoogleResponseDiagnostics(response);
     throw new GeminiExtractionError(
       `Gemini document extraction did not complete (${finishReason})`,
-      { code: "incomplete_model_response", status: 502 },
+      {
+        code: "incomplete_model_response",
+        status: 502,
+        providerDiagnostics,
+      },
     );
   }
 }

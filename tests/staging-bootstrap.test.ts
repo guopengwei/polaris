@@ -8,7 +8,7 @@ import {
 } from "../scripts/staging/bootstrap-secrets.mjs";
 
 describe("staging secret bootstrap", () => {
-  it("uses generated staging-only credentials without billing secrets", () => {
+  it("keeps Gemini enabled while fallback and billing secrets stay disabled", () => {
     const state = createBootstrapState((size) => Buffer.alloc(size, 7));
 
     expect(state.secrets.BETTER_AUTH_SECRET).toHaveLength(64);
@@ -35,8 +35,7 @@ describe("staging secret bootstrap", () => {
     for (const [config, secretNames] of Object.entries(
       STAGING_DISABLED_PROVIDER_SECRETS,
     )) {
-      expect(secretNames).toEqual(["GEMINI_API_KEY", "OPENAI_API_KEY"]);
-      expect(assignments[config]).not.toContain("GEMINI_API_KEY");
+      expect(secretNames).toEqual(["OPENAI_API_KEY"]);
       expect(assignments[config]).not.toContain("OPENAI_API_KEY");
     }
     expect(Object.keys(STAGING_DISABLED_PROVIDER_SECRETS).sort()).toEqual(

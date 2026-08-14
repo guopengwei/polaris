@@ -24,6 +24,9 @@ import type { StructuredExtractionResult } from "~/lib/documents/structured-extr
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 const TIMELINE_EVENT_BATCH_SIZE = 7;
+// Each biomarker insert currently binds 22 values. D1 accepts at most 100
+// bound parameters per statement, so four rows leave safe headroom.
+const BIOMARKER_RESULT_BATCH_SIZE = 4;
 
 type PersistLogger = {
   info?: (message: string, meta?: Record<string, unknown>) => void;
@@ -459,13 +462,15 @@ export async function persistStructuredData({
       .where(eq(biomarkerResults.documentId, documentId));
 
     if (dedupedLabResultRows.length > 0) {
-      const BATCH_SIZE = 50;
       for (
         let offset = 0;
         offset < dedupedLabResultRows.length;
-        offset += BATCH_SIZE
+        offset += BIOMARKER_RESULT_BATCH_SIZE
       ) {
-        const chunk = dedupedLabResultRows.slice(offset, offset + BATCH_SIZE);
+        const chunk = dedupedLabResultRows.slice(
+          offset,
+          offset + BIOMARKER_RESULT_BATCH_SIZE,
+        );
         try {
           await client.insert(biomarkerResults).values(chunk);
         } catch (error) {
@@ -791,13 +796,15 @@ async function restoreExistingRows(
   }
 
   if (snapshot.biomarkers.length > 0) {
-    const BATCH_SIZE = 2;
     for (
       let offset = 0;
       offset < snapshot.biomarkers.length;
-      offset += BATCH_SIZE
+      offset += BIOMARKER_RESULT_BATCH_SIZE
     ) {
-      const chunk = snapshot.biomarkers.slice(offset, offset + BATCH_SIZE);
+      const chunk = snapshot.biomarkers.slice(
+        offset,
+        offset + BIOMARKER_RESULT_BATCH_SIZE,
+      );
       await db.insert(biomarkerResults).values(chunk);
     }
   }

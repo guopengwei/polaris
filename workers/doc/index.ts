@@ -552,6 +552,9 @@ async function ingestDocumentContent(
           ingestStrategy: strategy,
           contentType: mimeType,
           error: error.message,
+          ...(error.providerDiagnostics
+            ? { providerError: error.providerDiagnostics }
+            : {}),
         },
         needsManualReview: true,
         manualReviewReason: "extraction_error",
