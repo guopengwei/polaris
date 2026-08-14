@@ -4921,7 +4921,7 @@ export const de: TranslationDictionaryOverride = {
           startAria: "Mikrofon verwenden, um einen Selbstbericht zu diktieren",
           disclosureTitle: "Vor dem Mikrofonzugriff",
           disclosureDescription:
-            "Wenn Sie fortfahren, wird der Mikrofonton für die Live-Transkription an Google Gemini gestreamt, bis Sie die Aufnahme stoppen oder diese Seite verlassen. Polaris speichert die Audioaufnahme nicht. Ihrem Gesundheitsdatensatz wird erst etwas hinzugefügt, wenn Sie den Selbstbericht geprüft und gespeichert haben.",
+            "Wenn Sie fortfahren, wird der Mikrofonton für die Live-Transkription an Google gestreamt, bis Sie die Aufnahme stoppen oder diese Seite verlassen. Polaris speichert die Audioaufnahme nicht. Ihrem Gesundheitsdatensatz wird erst etwas hinzugefügt, wenn Sie den Selbstbericht geprüft und gespeichert haben.",
           disclosureContinue: "Mit Mikrofon fortfahren",
           disclosureCancel: "Nicht jetzt",
           stop: "Stopp",

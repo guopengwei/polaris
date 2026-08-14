@@ -62,6 +62,7 @@ import {
 } from "~/components/ui/table";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
+import { redactAiModelNames } from "~/lib/ai/display";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
@@ -745,7 +746,6 @@ export default function MolecularTumorBoardRoute() {
             patientName,
             generatedAt: printDateLabel,
             status: selectedTask.status,
-            agentLabel: selectedTask.agent || boardT.viewer.deepResearchAgent,
             reportTitle: boardT.printHeader.title,
             reportCopy,
           });
@@ -1191,7 +1191,7 @@ function resolveMolecularTumorBoardLastError(
   ) {
     return t.viewer.failedHint;
   }
-  return lastError;
+  return redactAiModelNames(lastError);
 }
 
 function formatMolecularTumorBoardMarkdown(input: {
@@ -1200,7 +1200,6 @@ function formatMolecularTumorBoardMarkdown(input: {
   patientName: string | null;
   generatedAt: string;
   status: string;
-  agentLabel: string;
   reportTitle: string;
   reportCopy: TranslationDictionary["common"]["reports"];
 }): string {

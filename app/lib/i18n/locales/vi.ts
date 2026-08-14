@@ -4852,7 +4852,7 @@ export const vi: TranslationDictionaryOverride = {
           startAria: "Dùng micrô để đọc báo cáo tự ghi",
           disclosureTitle: "Trước khi truy cập micrô",
           disclosureDescription:
-            "Nếu tiếp tục, âm thanh từ micrô sẽ được truyền đến Google Gemini để chép lời trực tiếp cho đến khi bạn dừng hoặc rời khỏi trang này. Polaris không lưu bản ghi âm. Không có nội dung nào được thêm vào hồ sơ sức khỏe của bạn cho đến khi bạn xem lại và lưu báo cáo tự ghi.",
+            "Nếu tiếp tục, âm thanh từ micrô sẽ được truyền đến Google để chép lời trực tiếp cho đến khi bạn dừng hoặc rời khỏi trang này. Polaris không lưu bản ghi âm. Không có nội dung nào được thêm vào hồ sơ sức khỏe của bạn cho đến khi bạn xem lại và lưu báo cáo tự ghi.",
           disclosureContinue: "Tiếp tục bằng micrô",
           disclosureCancel: "Để sau",
           stop: "Dừng",

@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Matumizi ya Huduma",
         content: [
           "Unakubali kutumia Polaris kwa madhumuni halali tu na kwa mujibu wa masharti haya. Usipakie au kushiriki habari za afya kuhusu mtu mwingine isipokuwa uwe na idhini yake ya wazi. Unawajibika kulinda faragha ya Habari za Afya Zinazolindwa (PHI) na kuheshimu haki za washiriki wa timu yako ya utunzaji.",
-          "Jukwaa linatumia teknolojia za kisasa, ikijumuisha mifano ya Google Gemini AI inayotolewa na Google, kusindika hati na kutoa maarifa. Maudhui yanayotokana na AI yanatolewa kwa madhumuni ya habari tu, yanaweza kuwa hayajakamilika au yasiyo sahihi, na lazima yakaguliwe na kuthibitishwa na wewe na wataalamu wako wa afya.",
+          "Jukwaa linatumia teknolojia za kisasa, ikijumuisha mifano ya Google AI inayotolewa na Google, kusindika hati na kutoa maarifa. Maudhui yanayotokana na AI yanatolewa kwa madhumuni ya habari tu, yanaweza kuwa hayajakamilika au yasiyo sahihi, na lazima yakaguliwe na kuthibitishwa na wewe na wataalamu wako wa afya.",
           "Haupaswi kutumia Huduma vibaya, ikijumuisha kwa kujaribu kupata data ambayo haujaidhinishwa kuiona, kuingilia jukwaa, au kubadilisha uhandisi au kufuta programu, isipokuwa kama inaruhusiwa na sheria.",
         ],
       },
@@ -110,7 +110,7 @@ export const legalDocuments = {
         content: [
           "Tunatumia data yako kwa:",
           "• Kutoa Huduma za Msingi: Kuhifadhi hati, kutoa ratiba za afya, na kuwezesha ujumbe wa timu ya utunzaji.",
-          "• Usindikaji wa AI: Tunatumia mifano ya Google Gemini AI (zinazotolewa na Google) kutoa data iliyopangwa kutoka kwa hati zako na kutoa maarifa ya kliniki. Data inayotumwa kwa mifano hii inasindikwa kwa usalama.",
+          "• Usindikaji wa AI: Tunatumia mifano ya Google AI (zinazotolewa na Google) kutoa data iliyopangwa kutoka kwa hati zako na kutoa maarifa ya kliniki. Data inayotumwa kwa mifano hii inasindikwa kwa usalama.",
           "• Kuboresha Huduma: Data iliyokusanywa na isiyojulikana inatusaidia kuboresha utendaji wa jukwaa na uzoefu wa mtumiaji.",
           "• Uzingatiaji: Kutimiza mahitaji ya kisheria, ikijumuisha ukaguzi wa HIPAA.",
         ],

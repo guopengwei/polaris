@@ -38,6 +38,7 @@ import { Button } from "~/components/ui/button";
 import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { redactAiModelNames } from "~/lib/ai/display";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import { resolveAnalysisReportCompatibility } from "~/lib/analysis-report/versioning";
 import {
@@ -636,7 +637,7 @@ export default function TrialsRoute({
         ? job.lastError
           ? formatTemplate(descriptionCopy.failedWithError, {
               time: relativeTime,
-              error: job.lastError,
+              error: redactAiModelNames(job.lastError),
             })
           : formatTemplate(descriptionCopy.failed, { time: relativeTime })
         : job.status === "processing"

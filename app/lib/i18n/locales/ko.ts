@@ -4700,7 +4700,7 @@ export const ko: TranslationDictionaryOverride = {
           startAria: "마이크로 자가 보고를 받아쓰기",
           disclosureTitle: "마이크 접근 전 안내",
           disclosureDescription:
-            "계속하면 중지하거나 이 페이지를 떠날 때까지 실시간 전사를 위해 마이크 오디오가 Google Gemini로 스트리밍됩니다. Polaris는 오디오 녹음을 저장하지 않습니다. 자가 보고를 검토하고 저장하기 전에는 건강 기록에 아무 내용도 추가되지 않습니다.",
+            "계속하면 중지하거나 이 페이지를 떠날 때까지 실시간 전사를 위해 마이크 오디오가 Google로 스트리밍됩니다. Polaris는 오디오 녹음을 저장하지 않습니다. 자가 보고를 검토하고 저장하기 전에는 건강 기록에 아무 내용도 추가되지 않습니다.",
           disclosureContinue: "마이크로 계속",
           disclosureCancel: "나중에",
           stop: "중지",

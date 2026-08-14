@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Sử dụng dịch vụ",
         content: [
           "Bạn đồng ý sử dụng Polaris chỉ cho các mục đích hợp pháp và theo các điều khoản này. Không tải lên hoặc chia sẻ thông tin sức khỏe của người khác nếu không có sự cho phép rõ ràng của họ. Bạn có trách nhiệm bảo vệ quyền riêng tư của Thông tin Sức khỏe Được Bảo vệ (PHI) và tôn trọng quyền của các thành viên trong nhóm chăm sóc của bạn.",
-          "Nền tảng sử dụng các công nghệ tiên tiến, bao gồm các mô hình AI Google Gemini do Google cung cấp, để xử lý tài liệu và cung cấp thông tin chuyên sâu. Nội dung do AI tạo ra chỉ nhằm mục đích thông tin, có thể không đầy đủ hoặc không chính xác và phải được bạn và các chuyên gia y tế của bạn xem xét, xác minh.",
+          "Nền tảng sử dụng các công nghệ tiên tiến, bao gồm các mô hình AI Google do Google cung cấp, để xử lý tài liệu và cung cấp thông tin chuyên sâu. Nội dung do AI tạo ra chỉ nhằm mục đích thông tin, có thể không đầy đủ hoặc không chính xác và phải được bạn và các chuyên gia y tế của bạn xem xét, xác minh.",
           "Bạn không được lạm dụng Dịch vụ, bao gồm cố gắng truy cập dữ liệu không được phép, can thiệp vào nền tảng hoặc đảo ngược kỹ thuật/thu thập tự động phần mềm, trừ khi pháp luật cho phép.",
         ],
       },
@@ -110,7 +110,7 @@ export const legalDocuments = {
         content: [
           "Chúng tôi sử dụng dữ liệu của bạn để:",
           "• Cung cấp dịch vụ cốt lõi: lưu trữ tài liệu, xây dựng dòng thời gian sức khỏe và hỗ trợ nhắn tin giữa đội chăm sóc.",
-          "• Xử lý bằng AI: sử dụng các mô hình AI Google Gemini (do Google cung cấp) để trích xuất dữ liệu có cấu trúc từ tài liệu và cung cấp thông tin lâm sàng. Dữ liệu gửi đến các mô hình này được xử lý an toàn.",
+          "• Xử lý bằng AI: sử dụng các mô hình AI Google (do Google cung cấp) để trích xuất dữ liệu có cấu trúc từ tài liệu và cung cấp thông tin lâm sàng. Dữ liệu gửi đến các mô hình này được xử lý an toàn.",
           "• Cải thiện dịch vụ: dữ liệu tổng hợp và ẩn danh giúp tối ưu hóa hiệu năng nền tảng và trải nghiệm người dùng.",
           "• Tuân thủ quy định: đáp ứng yêu cầu pháp lý, bao gồm nhật ký kiểm tra HIPAA.",
         ],

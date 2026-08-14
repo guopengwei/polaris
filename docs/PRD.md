@@ -3,7 +3,7 @@
 ## 1. Product Vision & Value Proposition
 Polaris is an enterprise-grade oncology clinical intelligence and research orchestration platform designed to bridge the critical gap between complex medical datasets, patients, proxy caregivers, and scientific research.
 
-Navigating oncology diagnoses, genetic alterations, and treatment pathways is notoriously overwhelming. Polaris solves this by leveraging advanced AI models (Google Gemini 1.5/3.5 Pro and Flash) to process, structure, and synthesize unstructured medical reports (e.g., pathology, genomics, clinical notes) into actionable clinical insights.
+Navigating oncology diagnoses, genetic alterations, and treatment pathways is notoriously overwhelming. Polaris solves this by leveraging `gemini-3.7-flash` to process, structure, and synthesize unstructured medical reports (e.g., pathology, genomics, clinical notes) into actionable clinical insights.
 
 The platform delivers value across three core pillars:
 1. **Clinical Decision Support**: Translating raw genomics, pathology, and clinical summaries into patient-friendly bottom lines, variant interpretations, clinical trial matches, and guideline alignment reports.
@@ -100,25 +100,25 @@ seqDiagram
     Worker->>CT: Search studies using extracted keywords
     Worker->>Worker: Phase 1: Pre-Assessment & Location Check (Heuristics)
     Worker->>D1: Store provisional matches (Provisional Heuristic Scores)
-    Worker->>Worker: Phase 2: Batch LLM Eligibility Review (Gemini)
-    Worker->>Worker: Phase 3: Final Scoring, Signals & Ranking
+    Worker->>Worker: Phase 2: Batch Criterion Findings (AI)
+    Worker->>Worker: Phase 3: Review Signals & Candidate Ranking
     Worker->>D1: Update LLM Job (Status: completed) & replace trial matches
 ```
 
 * **Phase 1: Extract Semantic Search Terms**:
-  * The system processes the aggregated patient context using `gemini-3.6-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers (prioritized by chronological date provenance), genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
-  * When a completed guideline analysis exists for the same context hash, the trial matcher seeds search-term and eligibility prompts with that prior guideline summary instead of re-deriving the same treatment-path context from scratch.
+  * The system processes the aggregated patient context using `gemini-3.7-flash` to extract structured clinical vectors: primary condition, cancer subtype, biomarkers (prioritized by chronological date provenance), genetic mutations/variants, cancer staging, demographics, and negative keywords (exclusion criteria).
+  * When a completed guideline analysis exists for the same context hash, the trial matcher seeds search-term and assessment prompts with that prior guideline summary instead of re-deriving the same treatment-path context from scratch.
   * Synthesizes focused search phrases (e.g., `"olaparib BRCA2 metastatic pancreatic cancer second-line"`).
 * **Phase 1: Heuristic Pre-Assessment**:
   * Executes a REST query against ClinicalTrials.gov.
   * Computes a **Disease Match Factor**: Evaluates how closely the study’s target condition aligns with the patient. Applies a penalty factor (`0.7`) for broad "basket trials" (e.g., "solid tumors" or "advanced malignancies") to prioritize trials targeting their specific cancer subtype (e.g., Non-Small Cell Lung Cancer).
   * Evaluates geographic location tiering: matches patient and trial locations across `city` (tier 1), `region` (tier 2), and `country` (tier 3).
   * Checks basic eligibility parameters (sex, age boundaries) and recruitment status (`RECRUITING`, `ENROLLING_BY_INVITATION`, `NOT_YET_RECRUITING`).
-* **Phase 2: Batch LLM Eligibility Review**:
-  * For trials passing the heuristic pre-assessment, the worker prepares structured batch prompts containing the trial's eligibility criteria and the patient's clinical summary.
-  * `gemini-3.6-flash` assesses eligibility, returning structured JSON containing a decision (`Likely Eligible`, `Potential Fit`, `More Information Needed`, `Likely Ineligible`) and clinical rationale.
-* **Phase 3: Final Heuristic Scoring & Ranking**:
-  * Computes a final ranking score combining the LLM decision weight (`0.7` scaling factor) and heuristic fit factors (`0.3` scaling factor).
+* **Phase 2: Batch Criterion Findings**:
+  * For Trial Candidates passing the heuristic pre-assessment, the worker prepares structured batch prompts containing the trial criteria and Patient Snapshot evidence.
+  * `gemini-3.7-flash` produces structured screening signals for support, conflicts, missing evidence, and rationale. These signals prioritize qualified human review and never confirm eligibility.
+* **Phase 3: Candidate Ranking**:
+  * Computes an internal review-priority score combining assessment signals (`0.7` scaling factor) and heuristic relevance factors (`0.3` scaling factor). The score is not an eligibility probability.
   * Heuristic weight variables:
     * Condition overlap: 40 points
     * Subtype overlap: 30 points

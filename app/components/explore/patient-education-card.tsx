@@ -7,6 +7,7 @@ import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
+import { redactAiModelNames } from "~/lib/ai/display";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -164,7 +165,9 @@ export function PatientEducationCard({
               )}
             </Button>
             {isFailed && job?.lastError ? (
-              <p className="text-destructive text-sm">{job.lastError}</p>
+              <p className="text-destructive text-sm">
+                {redactAiModelNames(job.lastError)}
+              </p>
             ) : null}
           </fetcher.Form>
         )}

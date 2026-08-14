@@ -91,7 +91,7 @@ describe("self-report voice dictation", () => {
     await user.click(screen.getByRole("button", { name: /add note/i }));
     await user.click(screen.getByRole("button", { name: /use microphone/i }));
     expect(start).not.toHaveBeenCalled();
-    expect(screen.getByRole("note").textContent).toContain("Google Gemini");
+    expect(screen.getByRole("note").textContent).toContain("Google");
     await user.click(
       screen.getByRole("button", { name: /continue with microphone/i }),
     );

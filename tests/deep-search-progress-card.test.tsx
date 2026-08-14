@@ -22,7 +22,6 @@ const baseReport: DeepSearchReportView["report"] = {
   totalRounds: 3,
   currentRound: 3,
   citationCount: 0,
-  model: "gemini-test",
   startedAt: "2026-01-01T00:00:00.000Z",
   completedAt: null,
   createdAt: "2026-01-01T00:00:00.000Z",

@@ -27,6 +27,7 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { redactAiModelNames } from "~/lib/ai/display";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
@@ -221,7 +222,9 @@ export default function SupportPatientMolecularTumorBoardRoute() {
       <div className="space-y-2 text-muted-foreground text-sm">
         <p>{boardT.viewer.emptyReportHint}</p>
         {selectedTask.lastError ? (
-          <p className="text-destructive text-xs">{selectedTask.lastError}</p>
+          <p className="text-destructive text-xs">
+            {redactAiModelNames(selectedTask.lastError)}
+          </p>
         ) : null}
       </div>
     )
@@ -300,14 +303,6 @@ export default function SupportPatientMolecularTumorBoardRoute() {
                       {
                         label: reportCopy.fields.status,
                         value: selectedTaskStatusLabel,
-                      },
-                    ]
-                  : []),
-                ...(selectedTask.agent
-                  ? [
-                      {
-                        label: reportCopy.fields.agent,
-                        value: selectedTask.agent,
                       },
                     ]
                   : []),

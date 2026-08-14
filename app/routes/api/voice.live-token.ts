@@ -7,7 +7,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import { requireUser } from "~/middlewares/auth-guard";
 
-const DEFAULT_LIVE_MODEL = "gemini-3.1-flash-live-preview";
+const DEFAULT_LIVE_MODEL = "gemini-3.7-flash";
 
 type VoiceEnv = Env & {
   GEMINI_API_KEY?: string;

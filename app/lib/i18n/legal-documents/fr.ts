@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Utilisation des services",
         content: [
           "Vous vous engagez à utiliser Polaris uniquement à des fins légales et conformément aux présentes conditions. N’importez ni ne partagez d’informations de santé concernant une autre personne sans son autorisation explicite. Il vous incombe de protéger la confidentialité des Informations de santé protégées (PHI) et de respecter les droits des membres de votre équipe de soins.",
-          "La plateforme utilise des technologies avancées, notamment l’IA Google Gemini fournie par Google, pour traiter les documents et générer des informations. Le contenu généré par l’IA est fourni uniquement à titre informatif, peut être incomplet ou inexact et doit être examiné et vérifié par vous et vos professionnels de santé.",
+          "La plateforme utilise des technologies avancées, notamment l’IA Google fournie par Google, pour traiter les documents et générer des informations. Le contenu généré par l’IA est fourni uniquement à titre informatif, peut être incomplet ou inexact et doit être examiné et vérifié par vous et vos professionnels de santé.",
           "Vous ne devez pas détourner l’utilisation du Service, notamment en tentant d’accéder à des données sans autorisation, en perturbant la plateforme ou en procédant à de l’ingénierie inverse ou au scraping automatisé du logiciel, sauf autorisation légale.",
         ],
       },
@@ -110,7 +110,7 @@ export const legalDocuments = {
         content: [
           "Nous utilisons vos données pour :",
           "• Fournir les services essentiels : stockage des documents, génération de chronologies de santé et facilitation de la messagerie d’équipe.",
-          "• Traitement par IA : nous utilisons l’IA Google Gemini (fournie par Google) pour extraire des données structurées de vos documents et fournir des informations cliniques. Les données transmises à ces modèles d’IA sont traitées de manière sécurisée.",
+          "• Traitement par IA : nous utilisons l’IA Google (fournie par Google) pour extraire des données structurées de vos documents et fournir des informations cliniques. Les données transmises à ces modèles d’IA sont traitées de manière sécurisée.",
           "• Améliorer les services : les données agrégées et anonymisées nous aident à optimiser les performances et l’expérience utilisateur de la plateforme.",
           "• Conformité : satisfaire aux exigences réglementaires, y compris le journal d’audit HIPAA.",
         ],

@@ -4575,7 +4575,7 @@ export const zh: TranslationDictionaryOverride = {
           startAria: "使用麦克风口述自我报告",
           disclosureTitle: "访问麦克风之前",
           disclosureDescription:
-            "如果继续，麦克风音频将流式传输到 Google Gemini 进行实时转写，直到你停止或离开此页面。Polaris 不会存储录音。在你查看并保存自我报告之前，不会向你的健康记录添加任何内容。",
+            "如果继续，麦克风音频将流式传输到 Google 进行实时转写，直到你停止或离开此页面。Polaris 不会存储录音。在你查看并保存自我报告之前，不会向你的健康记录添加任何内容。",
           disclosureContinue: "继续使用麦克风",
           disclosureCancel: "暂不",
           stop: "停止",

@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Use of Services",
         content: [
           "You agree to use Polaris solely for lawful purposes and in strict accordance with these terms. Do not upload or share health information about another person unless you have their explicit authorization. You are responsible for protecting the privacy of Protected Health Information (PHI) and respecting the rights of your care team members.",
-          "The platform uses advanced technologies, including Google Gemini AI models provided by Google, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
+          "The platform uses advanced technologies, including Google AI models provided by Google, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
           "You must not misuse the Service, including by attempting to access data you are not authorized to see, interfering with the platform, or reverse engineering or scraping the software, except as permitted by law.",
         ],
       },

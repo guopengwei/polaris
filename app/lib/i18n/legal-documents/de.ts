@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Nutzung der Dienste",
         content: [
           "Sie verpflichten sich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Laden Sie keine Gesundheitsinformationen über andere Personen hoch oder teilen Sie sie, sofern Sie keine ausdrückliche Genehmigung haben. Sie sind dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte Ihres Betreuungsteams zu respektieren.",
-          "Die Plattform nutzt fortschrittliche Technologien, einschließlich der Google-Gemini-KI (bereitgestellt von Google), um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
+          "Die Plattform nutzt fortschrittliche Technologien, einschließlich der Google-KI (bereitgestellt von Google), um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
           "Sie dürfen den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software zu reverse‑engineeren oder automatisiert auszulesen, außer soweit gesetzlich erlaubt.",
         ],
       },
@@ -110,7 +110,7 @@ export const legalDocuments = {
         content: [
           "Wir verwenden deine Daten, um:",
           "• Kerndienste bereitzustellen: Dokumente zu speichern, Gesundheitstimeline zu erstellen und die Kommunikation des Betreuungsteams zu unterstützen.",
-          "• KI-Verarbeitung durchzuführen: Wir nutzen die Google-Gemini-KI (bereitgestellt von Google), um strukturierte Daten aus deinen Dokumenten zu extrahieren und klinische Erkenntnisse zu liefern. An diese Modelle gesendete Daten werden sicher verarbeitet.",
+          "• KI-Verarbeitung durchzuführen: Wir nutzen die Google-KI (bereitgestellt von Google), um strukturierte Daten aus deinen Dokumenten zu extrahieren und klinische Erkenntnisse zu liefern. An diese Modelle gesendete Daten werden sicher verarbeitet.",
           "• Dienste zu verbessern: Aggregierte und anonymisierte Daten helfen uns, die Leistung der Plattform und das Nutzererlebnis zu optimieren.",
           "• Vorschriften einzuhalten: die Erfüllung regulatorischer Anforderungen, einschließlich HIPAA-Audit-Logs.",
         ],

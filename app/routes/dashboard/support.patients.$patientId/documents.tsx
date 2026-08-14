@@ -16,6 +16,7 @@ import {
 } from "~/components/ui/sheet";
 import { Textarea } from "~/components/ui/textarea";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { redactAiModelNames } from "~/lib/ai/display";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -378,7 +379,7 @@ function DocumentPreviewSheet({
                       <p className="mt-2 text-destructive text-xs">
                         {t.processing.lastError.replace(
                           "{error}",
-                          latestJob.lastError,
+                          redactAiModelNames(latestJob.lastError),
                         )}
                       </p>
                     ) : null}

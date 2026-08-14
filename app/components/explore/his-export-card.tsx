@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { redactAiModelNames } from "~/lib/ai/display";
 import { useTranslations } from "~/lib/i18n/context";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { HIS_EXPORT_REVIEW_WARNING } from "~/lib/pro-reports/his-export";
@@ -227,7 +228,9 @@ export function HisExportCard({
               )}
             </Button>
             {isFailed && job?.lastError ? (
-              <p className="text-destructive text-sm">{job.lastError}</p>
+              <p className="text-destructive text-sm">
+                {redactAiModelNames(job.lastError)}
+              </p>
             ) : null}
           </fetcher.Form>
         )}

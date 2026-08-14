@@ -96,7 +96,7 @@ describe("molecular tumor board stuck-job sweeper", () => {
         input.rawPayload === undefined
           ? JSON.stringify(
               input.payload ?? {
-                agent: "gemini-3.6-flash",
+                agent: "gemini-3.7-flash",
                 promptVersion: 5,
                 language: "en",
                 sourceDocuments: {
@@ -120,7 +120,7 @@ describe("molecular tumor board stuck-job sweeper", () => {
       genomicsDocumentId: "genomics-1",
       inputHash: randomUUID(),
       status: input.reportStatus ?? input.status,
-      agent: "gemini-3.6-flash",
+      agent: "gemini-3.7-flash",
       language: "en",
       promptVersion: 5,
       startedAt: input.startedAt ?? null,
@@ -256,7 +256,7 @@ describe("molecular tumor board stuck-job sweeper", () => {
       status: "queued",
       queuedAt: new Date(now - 6 * 60_000),
       payload: {
-        agent: "gemini-3.6-flash",
+        agent: "gemini-3.7-flash",
         promptVersion: 5,
         language: "en",
         sweepAttempts: 3,

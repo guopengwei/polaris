@@ -4901,7 +4901,7 @@ export const fr: TranslationDictionaryOverride = {
           startAria: "Utiliser le micro pour dicter un auto-signalement",
           disclosureTitle: "Avant l’accès au microphone",
           disclosureDescription:
-            "Si vous continuez, le son du microphone est transmis à Google Gemini pour être transcrit en direct jusqu’à ce que vous arrêtiez ou quittiez cette page. Polaris ne stocke pas l’enregistrement audio. Rien n’est ajouté à votre dossier médical tant que vous n’avez pas relu et enregistré l’auto-signalement.",
+            "Si vous continuez, le son du microphone est transmis à Google pour être transcrit en direct jusqu’à ce que vous arrêtiez ou quittiez cette page. Polaris ne stocke pas l’enregistrement audio. Rien n’est ajouté à votre dossier médical tant que vous n’avez pas relu et enregistré l’auto-signalement.",
           disclosureContinue: "Continuer avec le micro",
           disclosureCancel: "Pas maintenant",
           stop: "Arrêter",

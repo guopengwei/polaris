@@ -4748,7 +4748,7 @@ export const ja: TranslationDictionaryOverride = {
           startAria: "マイクを使ってセルフレポートを音声入力",
           disclosureTitle: "マイクへのアクセス前に",
           disclosureDescription:
-            "続行すると、停止するかこのページを離れるまで、ライブ文字起こしのためにマイク音声が Google Gemini にストリーミングされます。Polaris は音声録音を保存しません。セルフレポートを確認して保存するまで、健康記録には何も追加されません。",
+            "続行すると、停止するかこのページを離れるまで、ライブ文字起こしのためにマイク音声が Google にストリーミングされます。Polaris は音声録音を保存しません。セルフレポートを確認して保存するまで、健康記録には何も追加されません。",
           disclosureContinue: "マイクを使用して続行",
           disclosureCancel: "今はしない",
           stop: "停止",

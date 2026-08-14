@@ -334,7 +334,7 @@ describe("i18n locale overrides", () => {
       const dictation = dict.dashboard.selfReports.dialog.dictation;
       expect(dictation.start, code).toBeTruthy();
       expect(dictation.disclosureTitle, code).toBeTruthy();
-      expect(dictation.disclosureDescription, code).toContain("Google Gemini");
+      expect(dictation.disclosureDescription, code).toContain("Google");
       expect(dictation.disclosureContinue, code).toBeTruthy();
       expect(dictation.disclosureCancel, code).toBeTruthy();
       expect(dictation.stop, code).toBeTruthy();

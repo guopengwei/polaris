@@ -77,6 +77,10 @@ handle focused workloads such as:
 
 ## Document processing model
 
+AI inference defaults to `gemini-3.7-flash` across interactive, document,
+analysis, report, and live-dictation workloads. Model identifiers remain
+internal operational metadata and are not rendered in frontend report views.
+
 Document uploads write durable D1 state before queue delivery and use a
 patient-scoped idempotency key to make client retries safe. D1 transactions are
 not assumed in this repo; multi-step document workflows are designed around

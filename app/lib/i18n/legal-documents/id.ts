@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Penggunaan Layanan",
         content: [
           "Anda setuju untuk menggunakan Polaris hanya untuk tujuan yang sah dan sesuai dengan ketentuan ini. Jangan unggah atau bagikan informasi kesehatan orang lain tanpa izin eksplisit dari orang tersebut. Anda bertanggung jawab melindungi privasi Protected Health Information (PHI) dan menghormati hak anggota tim perawatan Anda.",
-          "Platform ini menggunakan teknologi canggih, termasuk model AI Google Gemini yang disediakan oleh Google, untuk memproses dokumen dan memberikan wawasan. Konten yang dihasilkan AI hanya untuk tujuan informasi, dapat tidak lengkap atau tidak akurat, dan harus ditinjau serta diverifikasi oleh Anda dan tenaga kesehatan Anda.",
+          "Platform ini menggunakan teknologi canggih, termasuk model AI Google yang disediakan oleh Google, untuk memproses dokumen dan memberikan wawasan. Konten yang dihasilkan AI hanya untuk tujuan informasi, dapat tidak lengkap atau tidak akurat, dan harus ditinjau serta diverifikasi oleh Anda dan tenaga kesehatan Anda.",
           "Anda tidak boleh menyalahgunakan Layanan, termasuk dengan mencoba mengakses data yang tidak Anda izinkan, mengganggu platform, atau melakukan rekayasa balik atau pengambilan otomatis terhadap perangkat lunak, kecuali diizinkan oleh hukum.",
         ],
       },
@@ -110,7 +110,7 @@ export const legalDocuments = {
         content: [
           "Kami menggunakan data Anda untuk:",
           "• Menyediakan layanan inti: menyimpan dokumen, membuat linimasa kesehatan, dan memfasilitasi pesan tim perawatan.",
-          "• Pemrosesan AI: kami menggunakan model AI Google Gemini (disediakan oleh Google) untuk mengekstrak data terstruktur dari dokumen dan memberikan wawasan klinis. Data yang dikirim ke model ini diproses dengan aman.",
+          "• Pemrosesan AI: kami menggunakan model AI Google (disediakan oleh Google) untuk mengekstrak data terstruktur dari dokumen dan memberikan wawasan klinis. Data yang dikirim ke model ini diproses dengan aman.",
           "• Meningkatkan layanan: data yang diagregasi dan dianonimkan membantu kami mengoptimalkan kinerja platform dan pengalaman pengguna.",
           "• Kepatuhan: memenuhi persyaratan regulasi, termasuk pencatatan audit HIPAA.",
         ],

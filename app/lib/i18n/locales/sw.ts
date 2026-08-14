@@ -2960,7 +2960,7 @@ export const sw: TranslationDictionaryOverride = {
           startAria: "Tumia maikrofoni kutamka ripoti binafsi",
           disclosureTitle: "Kabla ya kufikia maikrofoni",
           disclosureDescription:
-            "Ukiendelea, sauti ya maikrofoni itatumwa moja kwa moja kwa Google Gemini ili inukuliwe hadi usimamishe au uondoke kwenye ukurasa huu. Polaris haihifadhi rekodi ya sauti. Hakuna kinachoongezwa kwenye rekodi yako ya afya hadi ukague na kuhifadhi ripoti binafsi.",
+            "Ukiendelea, sauti ya maikrofoni itatumwa moja kwa moja kwa Google ili inukuliwe hadi usimamishe au uondoke kwenye ukurasa huu. Polaris haihifadhi rekodi ya sauti. Hakuna kinachoongezwa kwenye rekodi yako ya afya hadi ukague na kuhifadhi ripoti binafsi.",
           disclosureContinue: "Endelea kwa maikrofoni",
           disclosureCancel: "Si sasa",
           stop: "Simamisha",

@@ -1,6 +1,3 @@
-import { SparklesIcon } from "lucide-react";
-
-import { Badge } from "~/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -96,18 +93,12 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
               {report.userQuery}
             </CardDescription>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge
-              status={badgeStatus}
-              pulse={isActiveOrPendingLlmJobStatus(report.status)}
-            >
-              {getStatusMessage()}
-            </StatusBadge>
-            <Badge variant="outline">
-              <SparklesIcon className="mr-1 size-3.5" aria-hidden />
-              {report.model}
-            </Badge>
-          </div>
+          <StatusBadge
+            status={badgeStatus}
+            pulse={isActiveOrPendingLlmJobStatus(report.status)}
+          >
+            {getStatusMessage()}
+          </StatusBadge>
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between font-medium text-muted-foreground text-xs">

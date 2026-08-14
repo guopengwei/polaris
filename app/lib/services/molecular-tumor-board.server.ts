@@ -35,7 +35,7 @@ import {
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
 const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 
-export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.6-flash" as const;
+export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.7-flash" as const;
 
 const PROMPT_VERSION = 5 as const;
 const ENHANCED_PROMPT_VERSION = 6 as const;
@@ -108,7 +108,6 @@ export type MolecularTumorBoardTaskSummary = {
   taskId: string;
   status: AiTaskStatus;
   pdfKey: string | null;
-  agent: string | null;
   interactionId: string | null;
   pathologyDocumentId: string | null;
   genomicsDocumentId: string | null;
@@ -405,7 +404,6 @@ export async function listMolecularTumorBoardTasks(
       taskId: task.id,
       status: task.status,
       pdfKey: report?.pdfKey ?? null,
-      agent: payload?.agent ?? report?.agent ?? null,
       interactionId: payload?.interactionId ?? null,
       pathologyDocumentId:
         payload?.sourceDocuments.pathologyDocumentId ??

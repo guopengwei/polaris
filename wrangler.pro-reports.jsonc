@@ -46,7 +46,7 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "GEMINI_MODEL": "gemini-3.6-flash",
+    "GEMINI_MODEL": "gemini-3.7-flash",
     "GENAI_PROVIDER_MODE": "google"
   },
   "env": {
@@ -82,14 +82,14 @@
       },
       "vars": {
         "ENVIRONMENT": "staging",
-        "GEMINI_MODEL": "gemini-3.6-flash",
+        "GEMINI_MODEL": "gemini-3.7-flash",
         "GENAI_PROVIDER_MODE": "google"
       }
     },
     "development": {
       "vars": {
         "ENVIRONMENT": "development",
-        "GEMINI_MODEL": "gemini-3.6-flash",
+        "GEMINI_MODEL": "gemini-3.7-flash",
         "GENAI_PROVIDER_MODE": "google"
       }
     }

@@ -305,7 +305,7 @@ describe("deep search worker runtime", () => {
       fullReport: input.fullReport ?? null,
       pdfKey: null,
       citationCount: input.status === "completed" ? 1 : 0,
-      model: "gemini-3.6-flash",
+      model: "gemini-3.7-flash",
       metadata: input.metadata ? JSON.stringify(input.metadata) : null,
       startedAt: input.status === "completed" ? input.at : null,
       completedAt: input.status === "completed" ? input.at : null,

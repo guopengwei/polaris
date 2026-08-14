@@ -110,7 +110,7 @@ describe("voice live token API", () => {
         cloudflare: {
           env: {
             GEMINI_API_KEY: "long-lived-secret",
-            GEMINI_LIVE_MODEL: "gemini-3.1-flash-live-preview",
+            GEMINI_LIVE_MODEL: "gemini-3.7-flash",
           },
         },
       },
@@ -122,7 +122,7 @@ describe("voice live token API", () => {
         config: expect.objectContaining({
           uses: 1,
           liveConnectConstraints: expect.objectContaining({
-            model: "gemini-3.1-flash-live-preview",
+            model: "gemini-3.7-flash",
           }),
           lockAdditionalFields: expect.arrayContaining([
             "responseModalities",

@@ -23,7 +23,7 @@ export const legalDocuments = {
         heading: "Uso de los Servicios",
         content: [
           "Se compromete a usar Polaris solo para fines legales y de acuerdo con estos términos. No suba ni comparta información de salud de otra persona salvo que cuente con su autorización explícita. Es responsable de proteger la privacidad de la Información de Salud Protegida (PHI) y de respetar los derechos de los miembros de su equipo de atención.",
-          "La plataforma utiliza tecnologías avanzadas, incluida la IA de Google Gemini (proporcionada por Google), para procesar documentos y generar información. El contenido generado por IA se ofrece solo con fines informativos, puede ser incompleto o inexacto y debe ser revisado y verificado por usted y sus profesionales de la salud.",
+          "La plataforma utiliza tecnologías avanzadas, incluida la IA de Google (proporcionada por Google), para procesar documentos y generar información. El contenido generado por IA se ofrece solo con fines informativos, puede ser incompleto o inexacto y debe ser revisado y verificado por usted y sus profesionales de la salud.",
           "No debe hacer un uso indebido del Servicio, por ejemplo intentar acceder a datos para los que no está autorizado, interferir con la plataforma o realizar ingeniería inversa o extracción automatizada del software, salvo que la ley lo permita.",
         ],
       },
@@ -111,7 +111,7 @@ export const legalDocuments = {
         content: [
           "Usamos tus datos para:",
           "• Proveer servicios básicos: almacenar documentos, generar líneas de tiempo de salud y facilitar la mensajería del equipo de atención.",
-          "• Procesamiento con IA: utilizamos los modelos de IA de Google Gemini (proporcionados por Google) para extraer datos estructurados de tus documentos y ofrecer información clínica. Los datos enviados a estos modelos se procesan de forma segura.",
+          "• Procesamiento con IA: utilizamos los modelos de IA de Google (proporcionados por Google) para extraer datos estructurados de tus documentos y ofrecer información clínica. Los datos enviados a estos modelos se procesan de forma segura.",
           "• Mejorar servicios: los datos agregados y anonimizados nos ayudan a optimizar el rendimiento y la experiencia de la plataforma.",
           "• Cumplimiento: cumplir requisitos regulatorios, incluido el registro de auditoría HIPAA.",
         ],

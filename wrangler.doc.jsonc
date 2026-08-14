@@ -58,7 +58,7 @@
     "GENAI_PROVIDER_MODE": "google",
     "PHI_AI_PROCESSING_APPROVED": "true",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
-    "OPENAI_MODEL": "gemini-3.6-flash"
+    "OPENAI_MODEL": "gemini-3.7-flash"
   },
   "env": {
     "staging": {
@@ -101,7 +101,7 @@
         "GENAI_PROVIDER_MODE": "google",
         "PHI_AI_PROCESSING_APPROVED": "true",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
-        "OPENAI_MODEL": "gemini-3.6-flash"
+        "OPENAI_MODEL": "gemini-3.7-flash"
       }
     },
     "development": {
@@ -114,7 +114,7 @@
         "GENAI_PROVIDER_MODE": "google",
         "PHI_AI_PROCESSING_APPROVED": "true",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
-        "OPENAI_MODEL": "gemini-3.6-flash"
+        "OPENAI_MODEL": "gemini-3.7-flash"
       }
     }
   }

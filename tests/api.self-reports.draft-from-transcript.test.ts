@@ -145,7 +145,7 @@ describe("self-report transcript draft API", () => {
         cloudflare: {
           env: {
             GEMINI_API_KEY: "test-key",
-            GEMINI_MODEL: "gemini-3.6-flash",
+            GEMINI_MODEL: "gemini-3.7-flash",
           },
         },
       },
@@ -157,7 +157,7 @@ describe("self-report transcript draft API", () => {
         transcript: "Fatigue after treatment.",
         language: "en",
         recordedAtFallback: "2026-06-01",
-        model: "gemini-3.6-flash",
+        model: "gemini-3.7-flash",
       }),
     );
     expect((result as { data: { status: string } }).data.status).toBe(

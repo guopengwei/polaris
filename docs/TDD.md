@@ -1084,7 +1084,7 @@ Governs multi-round web grounding operations, preserving search iterations, find
   * `fullReport` (text, nullable) - Combined markdown report text
   * `pdfKey` (text, nullable)
   * `citationCount` (integer, not null, default `0`)
-  * `model` (text, not null, default `"gemini-3.6-flash"`)
+  * `model` (text, not null, default `"gemini-3.7-flash"`)
   * `metadata` (text/JSON, nullable)
   * `startedAt` (integer/timestamp, nullable)
   * `completedAt` (integer/timestamp, nullable)
@@ -1666,7 +1666,7 @@ This section defines the exact mechanics, prompting strategies, and mathematical
 ### 5.1 Three-Phase Heuristic & LLM Clinical Trial Matching
 
 1. **Phase 1: Semantic Vector Extraction**:
-   * Patient medical histories aggregated into a unified summary (under 24,000 characters) are parsed by `gemini-3.6-flash` using a strict output JSON schema:
+   * Patient medical histories aggregated into a unified summary (under 24,000 characters) are parsed by `gemini-3.7-flash` using a strict output JSON schema:
      ```typescript
      type TrialSearchTerms = {
        primaryCondition: string;
@@ -1678,16 +1678,16 @@ This section defines the exact mechanics, prompting strategies, and mathematical
        exclusionKeywords: string[];
      };
      ```
-   * If a fresh completed guideline analysis exists for the same `contextHash`, the worker includes a bounded guideline seed in search-term, eligibility, and assessment prompts. Cache fingerprints include the seed so seeded and unseeded LLM responses do not collide.
+   * If a fresh completed guideline analysis exists for the same `contextHash`, the worker includes a bounded guideline seed in search-term and assessment prompts. Cache fingerprints include the seed so seeded and unseeded LLM responses do not collide.
    * Synthesizes search strings to execute REST API queries against ClinicalTrials.gov.
 2. **Phase 1: Pre-Assessment Heuristic Evaluation**:
    * Evaluates retrieved trials. Broad trials (e.g., solid tumors) are penalized by applying a **`BASKET_TRIAL_DISEASE_MATCH_FACTOR` of `0.7`** to prioritize trials matching the patient's specific subtype.
    * If a subtype is present in the patient's file but missing from the trial's target conditions, the system applies a **`SUBTYPE_MISSING_MATCH_FACTOR` penalty of `0.92`**.
    * Geographic tier matching scores locations: `city` (tier 1: 4 points), `region` (tier 2: 3 points), `country` (tier 3: 2 points).
-3. **Phase 2: LLM Batch Eligibility Review**:
-   * Pre-filtered trials are bundled into batch prompts sent to `gemini-3.6-flash` to evaluate complex eligibility strings against patient profiles. The model returns one of: `Likely Eligible`, `Potential Fit`, `More Information Needed`, `Likely Ineligible`.
-4. **Phase 3: Final Hybrid Scoring Heuristic**:
-   * The final rank score merges the LLM review (`0.7` weight) and heuristic matches (`0.3` weight) out of 100 points:
+3. **Phase 2: Batch Criterion Findings**:
+   * Trial Candidates are bundled into prompts sent to `gemini-3.7-flash` to relate protocol criteria to Patient Snapshot evidence. The response records support, conflicts, and unknowns for qualified human review; it does not perform Enrollment Verification.
+4. **Phase 3: Candidate Ranking Heuristic**:
+   * The internal review-priority score merges assessment signals (`0.7` weight) and heuristic relevance (`0.3` weight) out of 100 points. It is not an eligibility probability:
      $$\text{Fit Score} = \text{Condition Match} (40\text{pts}) + \text{Subtype Match} (30\text{pts}) + \text{Biomarker Match} (12\text{pts}) + \text{Mutation Match} (18\text{pts}) + \text{Variant Bonus} (8\text{pts}) + \text{Targeted Therapy Context} (4\text{pts}) + \text{Location match} (\text{up to } 4\text{pts}) + \text{Recruitment Status} (\text{up to } 25\text{pts})$$
 
 ---

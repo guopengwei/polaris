@@ -316,6 +316,13 @@
       "when": 1786615558277,
       "tag": "0044_trial_release_source_health",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1786695019709,
+      "tag": "0045_update_gemini_models_to_gemini_3_7_flash",
+      "breakpoints": true
     }
   ]
 }

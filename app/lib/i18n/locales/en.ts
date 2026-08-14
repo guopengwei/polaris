@@ -5140,7 +5140,7 @@ export const en = {
           startAria: "Use microphone to dictate a self report",
           disclosureTitle: "Before microphone access",
           disclosureDescription:
-            "If you continue, microphone audio is streamed to Google Gemini for live transcription until you stop or leave this page. Polaris does not store the audio recording. Nothing is added to your health record until you review and save the self report.",
+            "If you continue, microphone audio is streamed to Google for live transcription until you stop or leave this page. Polaris does not store the audio recording. Nothing is added to your health record until you review and save the self report.",
           disclosureContinue: "Continue with microphone",
           disclosureCancel: "Not now",
           stop: "Stop",

@@ -4914,7 +4914,7 @@ export const es: TranslationDictionaryOverride = {
           startAria: "Usar el micrófono para dictar un autorreporte",
           disclosureTitle: "Antes de acceder al micrófono",
           disclosureDescription:
-            "Si continúas, el audio del micrófono se transmitirá a Google Gemini para la transcripción en vivo hasta que detengas la grabación o salgas de esta página. Polaris no almacena la grabación de audio. No se añadirá nada a tu historial médico hasta que revises y guardes el autorreporte.",
+            "Si continúas, el audio del micrófono se transmitirá a Google para la transcripción en vivo hasta que detengas la grabación o salgas de esta página. Polaris no almacena la grabación de audio. No se añadirá nada a tu historial médico hasta que revises y guardes el autorreporte.",
           disclosureContinue: "Continuar con el micrófono",
           disclosureCancel: "Ahora no",
           stop: "Detener",

@@ -20,7 +20,7 @@ import { normalizeLanguage } from "~/lib/i18n/config";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
-const MODEL_NAME = "gemini-3.6-flash";
+const MODEL_NAME = "gemini-3.7-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
 const DATE_SEARCH_WINDOW = 120;
 const DATE_CONTEXT_WINDOW = 48;

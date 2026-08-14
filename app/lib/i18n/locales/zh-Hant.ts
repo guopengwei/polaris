@@ -4576,7 +4576,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           startAria: "使用麥克風口述自我報告",
           disclosureTitle: "存取麥克風之前",
           disclosureDescription:
-            "如果繼續，麥克風音訊將串流至 Google Gemini 進行即時轉寫，直到你停止或離開此頁面。Polaris 不會儲存錄音。在你查看並儲存自我報告之前，不會在你的健康記錄中新增任何內容。",
+            "如果繼續，麥克風音訊將串流至 Google 進行即時轉寫，直到你停止或離開此頁面。Polaris 不會儲存錄音。在你查看並儲存自我報告之前，不會在你的健康記錄中新增任何內容。",
           disclosureContinue: "繼續使用麥克風",
           disclosureCancel: "暫時不要",
           stop: "停止",

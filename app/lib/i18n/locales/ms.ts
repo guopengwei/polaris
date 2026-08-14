@@ -4808,7 +4808,7 @@ export const ms: TranslationDictionaryOverride = {
           startAria: "Guna mikrofon untuk mendikte laporan kendiri",
           disclosureTitle: "Sebelum akses mikrofon",
           disclosureDescription:
-            "Jika anda meneruskan, audio mikrofon distrim ke Google Gemini untuk transkripsi langsung sehingga anda berhenti atau meninggalkan halaman ini. Polaris tidak menyimpan rakaman audio. Tiada apa-apa ditambahkan pada rekod kesihatan anda sehingga anda menyemak dan menyimpan laporan kendiri.",
+            "Jika anda meneruskan, audio mikrofon distrim ke Google untuk transkripsi langsung sehingga anda berhenti atau meninggalkan halaman ini. Polaris tidak menyimpan rakaman audio. Tiada apa-apa ditambahkan pada rekod kesihatan anda sehingga anda menyemak dan menyimpan laporan kendiri.",
           disclosureContinue: "Teruskan dengan mikrofon",
           disclosureCancel: "Bukan sekarang",
           stop: "Henti",
