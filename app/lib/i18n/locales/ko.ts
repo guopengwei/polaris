@@ -704,6 +704,11 @@ export const ko: TranslationDictionaryOverride = {
           description:
             "병리 및 유전체 소견을 결합해 해당 사례에 중요할 수 있는 바이오마커, 치료법, 임상시험, 근거를 구조화해 검토합니다.",
         },
+        clinicalTrialMatching: {
+          title: "임상시험 매칭",
+          description:
+            "환자의 진단, 바이오마커, 위치, 치료 이력을 모집 중인 연구와 대조한 후 적합성과 참여 요건을 의료진과 함께 검토합니다.",
+        },
       },
     },
     howItWorks: {

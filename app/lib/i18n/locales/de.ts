@@ -737,6 +737,11 @@ export const de: TranslationDictionaryOverride = {
           description:
             "Führen Sie Pathologie- und Genombefunde zu einer strukturierten Prüfung von Biomarkern, Therapien, Studien und Evidenz zusammen, die für den Fall relevant sein könnten.",
         },
+        clinicalTrialMatching: {
+          title: "Klinische Studienzuordnung",
+          description:
+            "Gleichen Sie Diagnose, Biomarker, Standort und Behandlungsverlauf des Patienten mit rekrutierenden Studien ab und prüfen Sie anschließend Passung und Eignungsdetails mit dem Behandlungsteam.",
+        },
       },
     },
     howItWorks: {

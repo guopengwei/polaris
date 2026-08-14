@@ -740,6 +740,11 @@ export const en = {
           description:
             "Combine pathology and genomic findings into a structured review of biomarkers, therapies, trials, and evidence that may matter for the case.",
         },
+        clinicalTrialMatching: {
+          title: "Clinical Trial Matching",
+          description:
+            "Match the patient's diagnosis, biomarkers, location, and treatment history against recruiting studies, then review fit and eligibility details with the clinical team.",
+        },
       },
     },
     howItWorks: {

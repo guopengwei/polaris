@@ -710,6 +710,11 @@ export const id: TranslationDictionaryOverride = {
           description:
             "Gabungkan temuan patologi dan genomik ke dalam tinjauan terstruktur atas biomarker, terapi, uji klinis, dan bukti yang mungkin penting untuk kasus tersebut.",
         },
+        clinicalTrialMatching: {
+          title: "Pencocokan Uji Klinis",
+          description:
+            "Cocokkan diagnosis, biomarker, lokasi, dan riwayat pengobatan pasien dengan studi yang sedang merekrut, lalu tinjau kecocokan dan rincian kelayakan bersama tim klinis.",
+        },
       },
     },
     howItWorks: {

@@ -88,9 +88,22 @@ describe("landing page feature introductions", () => {
       screen.getByRole("heading", { name: "Second Opinion" }),
     ).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Deep Research" })).toBeTruthy();
-    expect(
-      screen.getByRole("heading", { name: "Molecular Tumor Board" }),
-    ).toBeTruthy();
+    const molecularTumorBoardHeading = screen.getByRole("heading", {
+      name: "Molecular Tumor Board",
+    });
+    const clinicalTrialMatchingHeading = screen.getByRole("heading", {
+      name: "Clinical Trial Matching",
+    });
+    const molecularTumorBoardCard =
+      molecularTumorBoardHeading.closest("article");
+    const clinicalTrialMatchingCard =
+      clinicalTrialMatchingHeading.closest("article");
+    expect(molecularTumorBoardCard?.nextElementSibling).toBe(
+      clinicalTrialMatchingCard,
+    );
+    expect(clinicalTrialMatchingCard?.closest("section")?.id).toBe(
+      "caregivers",
+    );
     expect(
       screen.getByText(
         /advanced clinical review tools remain available through invited caregivers/i,

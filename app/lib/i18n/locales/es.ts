@@ -732,6 +732,11 @@ export const es: TranslationDictionaryOverride = {
           description:
             "Combina hallazgos patológicos y genómicos en una revisión estructurada de biomarcadores, terapias, ensayos y evidencia que podrían ser relevantes para el caso.",
         },
+        clinicalTrialMatching: {
+          title: "Coincidencia con ensayos clínicos",
+          description:
+            "Compara el diagnóstico, los biomarcadores, la ubicación y el historial de tratamiento del paciente con estudios en reclutamiento; luego revisa la compatibilidad y los detalles de elegibilidad con el equipo clínico.",
+        },
       },
     },
     howItWorks: {

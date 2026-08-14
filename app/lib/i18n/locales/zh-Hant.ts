@@ -692,6 +692,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
           description:
             "整合病理與基因組發現，形成對生物標記、療法、試驗與證據的結構化審查，協助判斷其對病例的可能意義。",
         },
+        clinicalTrialMatching: {
+          title: "臨床試驗配對",
+          description:
+            "依患者的診斷、生物標記、地點與治療史，配對正在招募的研究，再與臨床團隊檢視適配程度及資格細節。",
+        },
       },
     },
     howItWorks: {

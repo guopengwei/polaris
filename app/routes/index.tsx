@@ -10,6 +10,7 @@ import {
   MicroscopeIcon,
   SearchIcon,
   StethoscopeIcon,
+  TestTubeDiagonalIcon,
   UserRoundPlusIcon,
   UsersRoundIcon,
 } from "lucide-react";
@@ -33,7 +34,8 @@ type CaregiverFeatureKey =
   | "guidelineAnalysis"
   | "monitor"
   | "coordinate"
-  | "assistant";
+  | "assistant"
+  | "clinicalTrialMatching";
 type TestimonialKey = "sarah" | "david" | "jennifer";
 type HowItWorksKey = "create" | "connect" | "manage";
 
@@ -49,11 +51,24 @@ const PATIENT_FEATURES: Array<{
 const CAREGIVER_FEATURES: Array<{
   key: CaregiverFeatureKey;
   icon: React.ComponentType<{ className?: string }>;
+  layout?: "wide";
+  tone?: "accent" | "plain" | "tinted";
 }> = [
   { key: "guidelineAnalysis", icon: BookOpenCheckIcon },
-  { key: "monitor", icon: FileTextIcon },
-  { key: "coordinate", icon: SearchIcon },
-  { key: "assistant", icon: FlaskConicalIcon },
+  { key: "monitor", icon: FileTextIcon, tone: "tinted" },
+  { key: "coordinate", icon: SearchIcon, tone: "plain" },
+  {
+    key: "assistant",
+    icon: FlaskConicalIcon,
+    layout: "wide",
+    tone: "accent",
+  },
+  {
+    key: "clinicalTrialMatching",
+    icon: TestTubeDiagonalIcon,
+    layout: "wide",
+    tone: "plain",
+  },
 ];
 
 const TESTIMONIALS: TestimonialKey[] = ["sarah", "david", "jennifer"];
@@ -628,23 +643,25 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
           {secondaryFeatures.map((feature) => {
             const copy = caregivers.features[feature.key];
             const Icon = feature.icon;
-            const isWide = feature.key === "assistant";
+            const isAccent = feature.tone === "accent";
+            const isWide = feature.layout === "wide";
             return (
               <article
                 key={feature.key}
                 className={cn(
                   "rounded-2xl border border-border/70 p-6 sm:p-7",
-                  feature.key === "monitor" && "bg-primary/[0.07]",
-                  feature.key === "coordinate" && "bg-card",
+                  feature.tone === "tinted" && "bg-primary/[0.07]",
+                  feature.tone === "plain" && "bg-card",
                   isWide &&
-                    "bg-primary text-primary-foreground md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-[auto_minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-7",
+                    "md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-[auto_minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-7",
+                  isAccent && "bg-primary text-primary-foreground",
                   !isWide && "lg:col-span-5",
                 )}
               >
                 <div
                   className={cn(
                     "flex size-11 items-center justify-center rounded-xl",
-                    isWide
+                    isAccent
                       ? "bg-primary-foreground/12 text-primary-foreground"
                       : "bg-primary/10 text-primary",
                   )}
@@ -654,7 +671,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
                 <h3
                   className={cn(
                     "mt-5 font-semibold text-lg lg:mt-0",
-                    isWide ? "text-primary-foreground" : "text-foreground",
+                    isAccent ? "text-primary-foreground" : "text-foreground",
                   )}
                 >
                   {copy.title}
@@ -662,7 +679,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
                 <p
                   className={cn(
                     "mt-3 text-sm leading-relaxed lg:mt-0",
-                    isWide
+                    isAccent
                       ? "text-primary-foreground"
                       : "text-muted-foreground",
                   )}

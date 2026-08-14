@@ -692,6 +692,11 @@ export const zh: TranslationDictionaryOverride = {
           description:
             "将病理和基因组发现整合为结构化评审，梳理可能与该病例相关的生物标志物、疗法、试验和证据。",
         },
+        clinicalTrialMatching: {
+          title: "临床试验匹配",
+          description:
+            "根据患者的诊断、生物标志物、所在地和治疗史，匹配正在招募的研究，再与临床团队审查匹配度和资格详情。",
+        },
       },
     },
     howItWorks: {

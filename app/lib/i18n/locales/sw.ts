@@ -871,6 +871,11 @@ export const sw: TranslationDictionaryOverride = {
           description:
             "Unganisha matokeo ya patholojia na genomiki katika pitio lenye muundo la biomaka, tiba, majaribio, na ushahidi unaoweza kuwa muhimu kwa kesi.",
         },
+        clinicalTrialMatching: {
+          title: "Ulinganishaji wa Majaribio ya Kliniki",
+          description:
+            "Linganisha utambuzi, biomaka, eneo na historia ya matibabu ya mgonjwa na tafiti zinazoandikisha washiriki, kisha pitia ulinganifu na maelezo ya ustahiki pamoja na timu ya kliniki.",
+        },
       },
     },
     howItWorks: {

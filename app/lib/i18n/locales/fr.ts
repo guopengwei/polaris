@@ -737,6 +737,11 @@ export const fr: TranslationDictionaryOverride = {
           description:
             "Combinez les résultats pathologiques et génomiques dans une revue structurée des biomarqueurs, traitements, essais et preuves pouvant compter pour le dossier.",
         },
+        clinicalTrialMatching: {
+          title: "Mise en correspondance avec des essais cliniques",
+          description:
+            "Comparez le diagnostic, les biomarqueurs, la localisation et les antécédents thérapeutiques du patient aux études en recrutement, puis examinez la pertinence et les critères d’éligibilité avec l’équipe clinique.",
+        },
       },
     },
     howItWorks: {

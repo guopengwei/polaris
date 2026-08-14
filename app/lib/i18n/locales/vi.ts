@@ -711,6 +711,11 @@ export const vi: TranslationDictionaryOverride = {
           description:
             "Kết hợp kết quả bệnh lý và gen học thành một đánh giá có cấu trúc về dấu ấn sinh học, liệu pháp, thử nghiệm và bằng chứng có thể quan trọng với ca bệnh.",
         },
+        clinicalTrialMatching: {
+          title: "Đối chiếu thử nghiệm lâm sàng",
+          description:
+            "Đối chiếu chẩn đoán, dấu ấn sinh học, vị trí và lịch sử điều trị của bệnh nhân với các nghiên cứu đang tuyển, sau đó cùng nhóm lâm sàng xem xét mức độ phù hợp và chi tiết điều kiện tham gia.",
+        },
       },
     },
     howItWorks: {

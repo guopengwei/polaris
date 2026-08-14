@@ -711,6 +711,11 @@ export const ja: TranslationDictionaryOverride = {
           description:
             "病理所見とゲノム所見を統合し、その症例に関係し得るバイオマーカー、治療法、臨床試験、エビデンスを構造化してレビューします。",
         },
+        clinicalTrialMatching: {
+          title: "臨床試験マッチング",
+          description:
+            "患者の診断、バイオマーカー、所在地、治療歴を募集中の試験と照合し、適合性と参加条件の詳細を医療チームと確認します。",
+        },
       },
     },
     howItWorks: {

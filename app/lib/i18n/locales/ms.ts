@@ -714,6 +714,11 @@ export const ms: TranslationDictionaryOverride = {
           description:
             "Gabungkan penemuan patologi dan genomik dalam semakan berstruktur tentang biomarker, terapi, ujian, dan bukti yang mungkin penting untuk kes tersebut.",
         },
+        clinicalTrialMatching: {
+          title: "Pemadanan Ujian Klinikal",
+          description:
+            "Padankan diagnosis, biomarker, lokasi dan sejarah rawatan pesakit dengan kajian yang sedang merekrut, kemudian semak kesesuaian dan butiran kelayakan bersama pasukan klinikal.",
+        },
       },
     },
     howItWorks: {
