@@ -167,13 +167,16 @@ describe("document upload saga atomicity", () => {
     const patientId = await seedPatient();
     const idempotencyKey = "payment-denied-after-create";
     const r2Put = vi.spyOn(context.env.R2, "put");
-    const restoreBatch = afterCreationBatch(async () => {
-      await context.env.DB.exec(`
+    await context.env.DB.exec(`
+      create trigger upload_payment_denied
+      before insert on credit_transactions
+      when new.service_type = 'document_ingestion'
+      begin
         update credit_balances
         set free_trial_used = 200, balance = 0
-        where user_id = '${patientId}'
-      `);
-    });
+        where user_id = new.user_id;
+      end;
+    `);
 
     try {
       await expect(
@@ -189,7 +192,7 @@ describe("document upload saga atomicity", () => {
         reason: "insufficient_credits",
       });
     } finally {
-      restoreBatch();
+      await context.env.DB.exec("drop trigger if exists upload_payment_denied");
     }
 
     const storageKey = getStoredR2Key(r2Put);
@@ -253,7 +256,9 @@ describe("document upload saga atomicity", () => {
       storageKey,
       error: "upload-payment-reservation-fail",
     });
-    expect(await context.db.select().from(jobPaymentRecords)).toHaveLength(0);
+    expect(await context.db.select().from(jobPaymentRecords)).toMatchObject([
+      { paymentStatus: "reservation_failed" },
+    ]);
     expect(await context.db.select().from(creditTransactions)).toHaveLength(0);
 
     const retry = await uploadPatientDocument({
@@ -461,18 +466,18 @@ describe("document upload saga atomicity", () => {
     ).toHaveLength(1);
   });
 
-  it("uses native D1 batch without transaction control in the upload path", () => {
+  it("persists upload dependencies in order without transaction control", () => {
     const source = readFileSync(
       "app/lib/services/document-storage.server.ts",
       "utf8",
     );
-    const start = source.indexOf("async function persistUploadCreationBatch");
+    const start = source.indexOf("async function persistUploadCreation");
     const end = source.indexOf("async function findUploadPaymentRecordId");
     const creationPath = source.slice(start, end);
 
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
-    expect(creationPath).toContain("client.batch([");
+    expect(creationPath).not.toMatch(/\.batch\s*\(/u);
     expect(creationPath).toContain("insert into documents");
     expect(creationPath).toContain("insert into document_processing_jobs");
     expect(creationPath).toContain("insert into document_audit_entries");
@@ -532,25 +537,6 @@ describe("document upload saga atomicity", () => {
     expect(attempts[0]?.lastError).toContain(input.error);
     expect(await context.env.R2.head(input.storageKey)).toBeNull();
     expect(context.queues.document.drain()).toHaveLength(0);
-  }
-
-  function afterCreationBatch(callback: () => Promise<void>): () => void {
-    const database = context.env.DB;
-    const originalBatch = database.batch.bind(database);
-    let intercepted = false;
-    database.batch = (async (statements: D1PreparedStatement[]) => {
-      const results = await originalBatch(statements);
-      const firstSql = (statements[0] as D1PreparedStatement & { sql?: string })
-        ?.sql;
-      if (!intercepted && firstSql?.includes("insert into documents")) {
-        intercepted = true;
-        await callback();
-      }
-      return results;
-    }) as D1Database["batch"];
-    return () => {
-      database.batch = originalBatch;
-    };
   }
 
   async function dropFaultTriggers(): Promise<void> {

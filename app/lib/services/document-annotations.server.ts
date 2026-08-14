@@ -81,29 +81,26 @@ export async function createDocumentAnnotation({
   const now = new Date();
   const annotationId = crypto.randomUUID();
 
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
-  await db.batch([
-    db.insert(documentAnnotations).values({
-      id: annotationId,
-      documentId,
-      patientId,
-      authorId,
-      body: parsed.data.body,
-      excerpt: parsed.data.excerpt,
-      createdAt: now,
-      updatedAt: now,
-    }),
-    db.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: "annotation_added",
-      actorId: authorId,
-      notes: parsed.data.excerpt
-        ? `Annotation added with excerpt: ${parsed.data.excerpt.slice(0, 80)}`
-        : "Annotation added.",
-      createdAt: now,
-    }),
-  ] as const);
+  await db.insert(documentAnnotations).values({
+    id: annotationId,
+    documentId,
+    patientId,
+    authorId,
+    body: parsed.data.body,
+    excerpt: parsed.data.excerpt,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await db.insert(documentAuditEntries).values({
+    id: crypto.randomUUID(),
+    documentId,
+    action: "annotation_added",
+    actorId: authorId,
+    notes: parsed.data.excerpt
+      ? `Annotation added with excerpt: ${parsed.data.excerpt.slice(0, 80)}`
+      : "Annotation added.",
+    createdAt: now,
+  });
 
   return {
     id: annotationId,

@@ -12,11 +12,11 @@ import {
   jobPaymentRecords,
   user,
 } from "~/lib/database/schema";
-import { reserveRunAllPaymentsBatch } from "~/lib/services/run-all-payments.server";
+import { reserveRunAllPayments } from "~/lib/services/run-all-payments.server";
 
 import { createTestContext } from "./utils/test-env";
 
-describe("reserveRunAllPaymentsBatch", () => {
+describe("reserveRunAllPayments", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: unknown;
@@ -46,7 +46,7 @@ describe("reserveRunAllPaymentsBatch", () => {
     context?.dispose();
   });
 
-  it("reserves every child payment in one D1 batch", async () => {
+  it("reserves every child payment sequentially", async () => {
     const now = new Date("2026-06-01T12:00:00.000Z");
     const userId = await seedUserWithBalance({
       balance: CREDITS_PER_ANALYSIS * 2,
@@ -75,60 +75,46 @@ describe("reserveRunAllPaymentsBatch", () => {
       },
     ];
 
-    const dbBinding = context.env.DB;
-    const originalBatch = dbBinding.batch.bind(dbBinding);
-    let batchCalls = 0;
-    const instrumentedBatch: D1Database["batch"] = async (statements) => {
-      batchCalls += 1;
-      return originalBatch(statements);
-    };
-    dbBinding.batch = instrumentedBatch;
+    const result = await reserveRunAllPayments({
+      userId,
+      userRole: "patient",
+      childPlans,
+      now,
+    });
 
-    try {
-      const result = await reserveRunAllPaymentsBatch({
-        userId,
-        userRole: "patient",
-        childPlans,
-        now,
-      });
-
-      expect(result.canProceed).toBe(true);
-      if (!result.canProceed) {
-        throw new Error("Expected run-all payment reservation to proceed");
-      }
-      expect(result.paymentRecords).toEqual([
-        {
-          childId: "child-guideline",
-          paymentRecordId: "payment-guideline",
-          jobId: "job-guideline",
-          serviceType: "guideline_analysis",
-          paymentStatus: "free_trial",
-          reservationTransactionId: "payment-guideline:reservation",
-          creditsCharged: CREDITS_PER_ANALYSIS,
-        },
-        {
-          childId: "child-opinion",
-          paymentRecordId: "payment-opinion",
-          jobId: "job-opinion",
-          serviceType: "second_opinion",
-          paymentStatus: "reserved",
-          reservationTransactionId: "payment-opinion:reservation",
-          creditsCharged: CREDITS_PER_ANALYSIS,
-        },
-        {
-          childId: "child-trials",
-          paymentRecordId: "payment-trials",
-          jobId: "job-trials",
-          serviceType: "trial_matcher",
-          paymentStatus: "reserved",
-          reservationTransactionId: "payment-trials:reservation",
-          creditsCharged: CREDITS_PER_ANALYSIS,
-        },
-      ]);
-      expect(batchCalls).toBe(1);
-    } finally {
-      dbBinding.batch = originalBatch;
+    expect(result.canProceed).toBe(true);
+    if (!result.canProceed) {
+      throw new Error("Expected run-all payment reservation to proceed");
     }
+    expect(result.paymentRecords).toEqual([
+      {
+        childId: "child-guideline",
+        paymentRecordId: "payment-guideline",
+        jobId: "job-guideline",
+        serviceType: "guideline_analysis",
+        paymentStatus: "free_trial",
+        reservationTransactionId: "payment-guideline:reservation",
+        creditsCharged: CREDITS_PER_ANALYSIS,
+      },
+      {
+        childId: "child-opinion",
+        paymentRecordId: "payment-opinion",
+        jobId: "job-opinion",
+        serviceType: "second_opinion",
+        paymentStatus: "reserved",
+        reservationTransactionId: "payment-opinion:reservation",
+        creditsCharged: CREDITS_PER_ANALYSIS,
+      },
+      {
+        childId: "child-trials",
+        paymentRecordId: "payment-trials",
+        jobId: "job-trials",
+        serviceType: "trial_matcher",
+        paymentStatus: "reserved",
+        reservationTransactionId: "payment-trials:reservation",
+        creditsCharged: CREDITS_PER_ANALYSIS,
+      },
+    ]);
 
     const balance = await context.db.query.creditBalances.findFirst({
       where: eq(creditBalances.userId, userId),
@@ -163,7 +149,7 @@ describe("reserveRunAllPaymentsBatch", () => {
         balanceAfter: CREDITS_PER_ANALYSIS * 2,
         serviceType: "guideline_analysis",
         jobId: "job-guideline",
-        metadata: { runAllChildId: "child-guideline" },
+        metadata: { freeTrialLimit: 200, runAllChildId: "child-guideline" },
       },
       {
         id: "payment-opinion:reservation",
@@ -172,7 +158,7 @@ describe("reserveRunAllPaymentsBatch", () => {
         balanceAfter: CREDITS_PER_ANALYSIS,
         serviceType: "second_opinion",
         jobId: "job-opinion",
-        metadata: { runAllChildId: "child-opinion" },
+        metadata: { freeTrialLimit: 200, runAllChildId: "child-opinion" },
       },
       {
         id: "payment-trials:reservation",
@@ -181,7 +167,7 @@ describe("reserveRunAllPaymentsBatch", () => {
         balanceAfter: 0,
         serviceType: "trial_matcher",
         jobId: "job-trials",
-        metadata: { runAllChildId: "child-trials" },
+        metadata: { freeTrialLimit: 200, runAllChildId: "child-trials" },
       },
     ]);
 
@@ -239,7 +225,7 @@ describe("reserveRunAllPaymentsBatch", () => {
       now,
     });
 
-    const result = await reserveRunAllPaymentsBatch({
+    const result = await reserveRunAllPayments({
       userId,
       userRole: "patient",
       childPlans: [
@@ -276,15 +262,79 @@ describe("reserveRunAllPaymentsBatch", () => {
       lifetimeUsed: 0,
       freeTrialUsed: 200 - CREDITS_PER_ANALYSIS,
     });
-    await expect(
-      context.db.query.creditTransactions.findMany(),
-    ).resolves.toEqual([]);
-    await expect(
-      context.db.query.jobPaymentRecords.findMany(),
-    ).resolves.toEqual([]);
+    const transactions = await context.db.query.creditTransactions.findMany();
+    expect(transactions.map((entry) => entry.type).sort()).toEqual([
+      "free_trial",
+      "refund",
+    ]);
+    const payments = await context.db.query.jobPaymentRecords.findMany();
+    expect(payments.map((payment) => payment.paymentStatus).sort()).toEqual([
+      "refunded",
+      "reservation_failed",
+    ]);
   });
 
-  it("does not insert dependent rows when a stale snapshot misses the guarded update", async () => {
+  it("resumes compensation after an earlier refund was interrupted", async () => {
+    const now = new Date("2026-06-01T12:00:00.000Z");
+    const userId = await seedUserWithBalance({
+      balance: CREDITS_PER_ANALYSIS * 3,
+      lifetimePurchased: CREDITS_PER_ANALYSIS * 3,
+      freeTrialUsed: 200,
+      now,
+    });
+    const childPlans = [
+      {
+        childId: "child-one",
+        paymentRecordId: "payment-one",
+        jobId: "job-one",
+        serviceType: "guideline_analysis" as const,
+      },
+      {
+        childId: "child-two",
+        paymentRecordId: "payment-two",
+        jobId: "job-two",
+        serviceType: "second_opinion" as const,
+      },
+      {
+        childId: "child-three",
+        paymentRecordId: "payment-three",
+        jobId: "job-three",
+        serviceType: "trial_matcher" as const,
+      },
+    ];
+    await reserveRunAllPayments({
+      userId,
+      userRole: "patient",
+      childPlans,
+      now,
+    });
+    await refundSharedPaymentRecord(
+      context.db,
+      "payment-one",
+      "interrupted_compensation",
+    );
+
+    const recovered = await reserveRunAllPayments({
+      userId,
+      userRole: "patient",
+      childPlans,
+      now,
+    });
+
+    expect(recovered.canProceed).toBe(false);
+    const payments = await context.db.query.jobPaymentRecords.findMany();
+    expect(payments.map((payment) => payment.paymentStatus).sort()).toEqual([
+      "refunded",
+      "refunded",
+      "refunded",
+    ]);
+    expect(await getBalance(userId)).toMatchObject({
+      balance: CREDITS_PER_ANALYSIS * 3,
+      reservedBalance: 0,
+    });
+  });
+
+  it("rejects a reservation after a competing wallet mutation", async () => {
     const now = new Date("2026-06-01T12:00:00.000Z");
     const userId = await seedUserWithBalance({
       balance: CREDITS_PER_ANALYSIS * 2,
@@ -293,27 +343,16 @@ describe("reserveRunAllPaymentsBatch", () => {
       now,
     });
 
-    const dbBinding = context.env.DB;
-    const originalBatch = dbBinding.batch.bind(dbBinding);
-    let mutatedBeforeBatch = false;
-    const instrumentedBatch: D1Database["batch"] = async (statements) => {
-      if (!mutatedBeforeBatch) {
-        mutatedBeforeBatch = true;
-        await context.db
-          .update(creditBalances)
-          .set({
-            balance: CREDITS_PER_ANALYSIS,
-            reservedBalance: CREDITS_PER_ANALYSIS,
-            updatedAt: now,
-          })
-          .where(eq(creditBalances.userId, userId));
-      }
-      return originalBatch(statements);
-    };
-    dbBinding.batch = instrumentedBatch;
-
+    await context.env.DB.exec(`
+      create trigger run_all_competing_wallet_mutation
+      before insert on credit_transactions
+      when new.job_id = 'job-stale'
+      begin
+        update credit_balances set balance = 0 where user_id = new.user_id;
+      end;
+    `);
     try {
-      const result = await reserveRunAllPaymentsBatch({
+      const result = await reserveRunAllPayments({
         userId,
         userRole: "patient",
         childPlans: [
@@ -331,25 +370,26 @@ describe("reserveRunAllPaymentsBatch", () => {
         canProceed: false,
         reason: "insufficient_credits",
         freeTrialRemaining: 0,
-        creditBalance: CREDITS_PER_ANALYSIS,
+        creditBalance: CREDITS_PER_ANALYSIS * 2,
       });
     } finally {
-      dbBinding.batch = originalBatch;
+      await context.env.DB.exec(
+        "drop trigger if exists run_all_competing_wallet_mutation",
+      );
     }
 
     await expect(
       context.db.query.creditTransactions.findMany(),
     ).resolves.toEqual([]);
-    await expect(
-      context.db.query.jobPaymentRecords.findMany(),
-    ).resolves.toEqual([]);
+    const failedPayment = await context.db.query.jobPaymentRecords.findFirst();
+    expect(failedPayment?.paymentStatus).toBe("reservation_failed");
 
     const balance = await context.db.query.creditBalances.findFirst({
       where: eq(creditBalances.userId, userId),
     });
     expect(balance).toMatchObject({
-      balance: CREDITS_PER_ANALYSIS,
-      reservedBalance: CREDITS_PER_ANALYSIS,
+      balance: CREDITS_PER_ANALYSIS * 2,
+      reservedBalance: 0,
       freeTrialUsed: 200,
     });
   });
@@ -363,7 +403,7 @@ describe("reserveRunAllPaymentsBatch", () => {
       now,
     });
 
-    const result = await reserveRunAllPaymentsBatch({
+    const result = await reserveRunAllPayments({
       userId,
       userRole: "patient",
       childPlans: [
@@ -440,7 +480,7 @@ describe("reserveRunAllPaymentsBatch", () => {
       now,
     });
 
-    const result = await reserveRunAllPaymentsBatch({
+    const result = await reserveRunAllPayments({
       userId,
       userRole: "patient",
       childPlans: [

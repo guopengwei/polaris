@@ -728,7 +728,7 @@ export async function startMolecularTumorBoardTask(
         return { taskId: existingTask.id, status: existingTask.status };
       }
 
-      await db.batch([
+      const retryStatements = [
         db
           .update(aiTasks)
           .set({
@@ -750,7 +750,8 @@ export async function startMolecularTumorBoardTask(
             updatedAt: now,
           })
           .where(eq(molecularTumorBoardReports.id, existingTask.id)),
-      ]);
+      ];
+      for (const statement of retryStatements) await statement;
 
       if (runtimeV2Enabled) {
         if (!ensuredCanonicalJob) {
@@ -817,7 +818,7 @@ export async function startMolecularTumorBoardTask(
       },
     };
 
-    await db.batch([
+    const creationStatements = [
       db.insert(aiTasks).values({
         id: taskId,
         patientId: input.patientId,
@@ -853,7 +854,8 @@ export async function startMolecularTumorBoardTask(
         createdAt: now,
         updatedAt: now,
       }),
-    ]);
+    ];
+    for (const statement of creationStatements) await statement;
 
     if (runtimeV2Enabled) {
       await createLlmJob(db, {

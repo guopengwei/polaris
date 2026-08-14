@@ -149,10 +149,8 @@ class SqlJsD1DatabaseSession {
     );
   }
 
-  batch(statements: SqlJsD1PreparedStatement[]) {
-    return new SqlJsD1Database(this.db, this.maxBoundParameters).batch(
-      statements,
-    );
+  batch(_statements: SqlJsD1PreparedStatement[]) {
+    throw new Error("d1_batch_forbidden");
   }
 
   getBookmark(): string | null {
@@ -175,27 +173,8 @@ class SqlJsD1Database {
     );
   }
 
-  async batch(statements: SqlJsD1PreparedStatement[]): Promise<D1Result[]> {
-    const results: D1Result[] = [];
-    this.db.exec("BEGIN");
-    try {
-      for (const statement of statements) {
-        if (typeof statement.all === "function") {
-          results.push(await statement.all());
-        } else {
-          results.push({
-            results: [],
-            success: true,
-            meta: { duration: 0, changes: 0 },
-          });
-        }
-      }
-      this.db.exec("COMMIT");
-      return results;
-    } catch (error) {
-      this.db.exec("ROLLBACK");
-      throw error;
-    }
+  async batch(_statements: SqlJsD1PreparedStatement[]): Promise<D1Result[]> {
+    throw new Error("d1_batch_forbidden");
   }
 
   async exec(query: string) {

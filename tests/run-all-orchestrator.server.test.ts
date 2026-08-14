@@ -267,7 +267,7 @@ describe("run-all orchestrator", () => {
     expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
   });
 
-  it("does not create a parent run when bundled payment reservation fails", async () => {
+  it("fails the parent and compensates when payment reservation fails", async () => {
     const requests: CapturedWorkerRequest[] = [];
     (
       context.env as Env & {
@@ -300,16 +300,23 @@ describe("run-all orchestrator", () => {
       freeTrialRemaining: 0,
     });
     expect(requests).toEqual([]);
-    await expect(context.db.select().from(runAllRuns)).resolves.toEqual([]);
-    await expect(context.db.select().from(runAllChildJobs)).resolves.toEqual(
-      [],
-    );
-    await expect(context.db.select().from(jobPaymentRecords)).resolves.toEqual(
-      [],
-    );
-    await expect(context.db.select().from(creditTransactions)).resolves.toEqual(
-      [],
-    );
+    const runs = await context.db.select().from(runAllRuns);
+    expect(runs).toMatchObject([
+      { status: "failed", lastError: "payment_required" },
+    ]);
+    const children = await context.db.select().from(runAllChildJobs);
+    expect(children.length).toBeGreaterThan(0);
+    expect(children.every((child) => child.status === "canceled")).toBe(true);
+    const payments = await context.db.select().from(jobPaymentRecords);
+    expect(payments.map((payment) => payment.paymentStatus).sort()).toEqual([
+      "refunded",
+      "reservation_failed",
+    ]);
+    const transactions = await context.db.select().from(creditTransactions);
+    expect(transactions.map((entry) => entry.type).sort()).toEqual([
+      "refund",
+      "reservation",
+    ]);
   });
 
   it("rolls back payment rows when an active run already exists", async () => {
@@ -1376,6 +1383,79 @@ describe("run-all orchestrator", () => {
 
     expect(run?.status).toBe("planning");
     expect(child?.jobId).toBe(jobId);
+  });
+
+  it("resumes payment planning before dispatching a persisted child", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(requests, "worker-job");
+    const now = new Date();
+    const patientId = randomUUID();
+    const runId = randomUUID();
+    const childId = randomUUID();
+    const jobId = randomUUID();
+    const paymentRecordId = randomUUID();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Run All Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllRuns).values({
+      id: runId,
+      patientId,
+      requestedBy: patientId,
+      billingUserId: patientId,
+      audience: "caregiver",
+      language: "en",
+      status: "planning",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllChildJobs).values({
+      id: childId,
+      runId,
+      tool: "guidelineRecommendation",
+      serviceType: "guideline_recommendation",
+      jobId,
+      status: "planned",
+      requiresPayment: true,
+      paymentRecordId: null,
+      creditsRequired: CREDITS_PER_ANALYSIS,
+      payload: JSON.stringify({
+        patientId,
+        language: "en",
+        userRole: "patient",
+        plannedPaymentRecordId: paymentRecordId,
+      }),
+      dispatchAttempts: 0,
+      maxDispatchAttempts: 5,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await dispatchRunAllRun(context.env, runId);
+
+    const child = await context.db.query.runAllChildJobs.findFirst({
+      where: eq(runAllChildJobs.id, childId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.id, paymentRecordId),
+    });
+    expect(payment?.paymentStatus).toBe("free_trial");
+    expect(child?.paymentRecordId).toBe(paymentRecordId);
+    expect(requests).toHaveLength(1);
   });
 
   it("rejects duplicate active run-all rows for one patient", async () => {

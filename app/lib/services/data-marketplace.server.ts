@@ -348,7 +348,9 @@ export async function toggleCampaignConsent({
   );
 
   // Execute batch
-  await db.batch(statements as [(typeof statements)[0], ...typeof statements]);
+  for (const statement of statements) {
+    await statement;
+  }
 
   // Read updated consent
   const updatedConsent = await db.query.patientConsents.findFirst({

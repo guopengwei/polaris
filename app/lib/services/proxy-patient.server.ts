@@ -163,34 +163,32 @@ export async function createProxyPatient({
   const normalizedName = name.trim();
   const normalizedLanguage = normalizeOptional(preferredLanguage);
 
-  await db.batch([
-    db.insert(user).values({
-      id: proxyPatientId,
-      name: normalizedName,
-      email: `proxy-${proxyPatientId}@proxy.polaris.internal`,
-      emailVerified: false,
-      image: null,
-      role: "patient",
-      preferredLanguage: normalizedLanguage,
-      isProxy: true,
-      proxyOwnerId: caregiverId,
-      banned: false,
-      banReason: null,
-      banExpires: null,
-      createdAt: now,
-      updatedAt: now,
-    }),
-    db.insert(patientProfiles).values({
-      patientId: proxyPatientId,
-      preferredName: normalizedName,
-      preferredLanguage: normalizedLanguage,
-      dateOfBirth: normalizeOptional(dateOfBirth),
-      primaryDiagnosis: normalizeOptional(primaryDiagnosis),
-      diagnosisStage: normalizeOptional(diagnosisStage),
-      createdAt: now,
-      updatedAt: now,
-    }),
-  ]);
+  await db.insert(user).values({
+    id: proxyPatientId,
+    name: normalizedName,
+    email: `proxy-${proxyPatientId}@proxy.polaris.internal`,
+    emailVerified: false,
+    image: null,
+    role: "patient",
+    preferredLanguage: normalizedLanguage,
+    isProxy: true,
+    proxyOwnerId: caregiverId,
+    banned: false,
+    banReason: null,
+    banExpires: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await db.insert(patientProfiles).values({
+    patientId: proxyPatientId,
+    preferredName: normalizedName,
+    preferredLanguage: normalizedLanguage,
+    dateOfBirth: normalizeOptional(dateOfBirth),
+    primaryDiagnosis: normalizeOptional(primaryDiagnosis),
+    diagnosisStage: normalizeOptional(diagnosisStage),
+    createdAt: now,
+    updatedAt: now,
+  });
 
   // Post-insert count check to guard against TOCTOU race conditions.
   // If concurrent requests both passed the pre-check, this catches the overshoot.
@@ -248,36 +246,34 @@ export async function updateProxyPatientProfile({
   const now = new Date();
   const normalizedName = name.trim();
 
-  await db.batch([
-    db
-      .update(user)
-      .set({
-        name: normalizedName,
-        updatedAt: now,
-      })
-      .where(eq(user.id, proxyPatientId)),
-    db
-      .insert(patientProfiles)
-      .values({
-        patientId: proxyPatientId,
+  await db
+    .update(user)
+    .set({
+      name: normalizedName,
+      updatedAt: now,
+    })
+    .where(eq(user.id, proxyPatientId));
+  await db
+    .insert(patientProfiles)
+    .values({
+      patientId: proxyPatientId,
+      preferredName: normalizedName,
+      dateOfBirth: normalizeOptional(dateOfBirth),
+      primaryDiagnosis: normalizeOptional(primaryDiagnosis),
+      diagnosisStage: normalizeOptional(diagnosisStage),
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: patientProfiles.patientId,
+      set: {
         preferredName: normalizedName,
         dateOfBirth: normalizeOptional(dateOfBirth),
         primaryDiagnosis: normalizeOptional(primaryDiagnosis),
         diagnosisStage: normalizeOptional(diagnosisStage),
-        createdAt: now,
         updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: patientProfiles.patientId,
-        set: {
-          preferredName: normalizedName,
-          dateOfBirth: normalizeOptional(dateOfBirth),
-          primaryDiagnosis: normalizeOptional(primaryDiagnosis),
-          diagnosisStage: normalizeOptional(diagnosisStage),
-          updatedAt: now,
-        },
-      }),
-  ]);
+      },
+    });
 }
 
 export async function softDeleteOwnedProxyPatients(

@@ -290,6 +290,9 @@ pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=
 
 **Purpose:** Sets up an admin user in the local database for testing and development.
 
+The script performs one idempotent SQL statement per Wrangler invocation and
+finishes with a verification query. Interrupted runs are safe to retry.
+
 **Options:**
 - `--email` - Admin email address
 - `--password` - Admin password (plain text, will be hashed)

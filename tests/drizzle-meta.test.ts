@@ -220,6 +220,20 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("COMMIT");
   });
 
+  it("adds the opt-in trigger credit ledger and payout membership guard", () => {
+    const migration = readFileSync(
+      "drizzle/0046_d1_trigger_credit_ledger.sql",
+      "utf8",
+    );
+    expect(migration).toContain("mutation_mode");
+    expect(migration).toContain("source_transaction_id");
+    expect(migration).toContain("credit_transactions_trigger_v1_validate");
+    expect(migration).toContain("credit_transactions_trigger_v1_apply");
+    expect(migration).toContain("payment_batch_items_ledger_unique");
+    expect(migration).not.toContain("BEGIN TRANSACTION");
+    expect(migration).not.toMatch(/\bCOMMIT\b/u);
+  });
+
   it("hardens public managed-patient upload links and records submissions", () => {
     const migration = readFileSync(
       "drizzle/0036_managed_patient_upload_link_hardening.sql",

@@ -165,7 +165,7 @@ export async function uploadRecoveredReport(
     );
     storedKeys.push(manifestStorageKey);
 
-    await db.batch([
+    const persistenceStatements = [
       db.insert(documents).values({
         id: documentId,
         patientId: options.patientId,
@@ -256,7 +256,10 @@ export async function uploadRecoveredReport(
         notes: `Uploaded recovered report with ${preparedPages.length} pages`,
         createdAt: now,
       }),
-    ]);
+    ];
+    for (const statement of persistenceStatements) {
+      await statement;
+    }
 
     const message = createDocumentRecoveryQueueMessage({
       jobId,

@@ -21,8 +21,11 @@ Preferred patterns:
 - scheduled sweepers for persisted jobs that were not enqueued
 - small, bounded maintenance scripts for backfills
 
-`db.batch()` may reduce round trips, but it must not be used as a correctness
-boundary.
+Application and operational code must not call D1 `batch()`. Run
+`pnpm d1:writes:check` to enforce this rule. Credit mutations are the one
+specialized write model: a `mutation_mode = 'trigger_v1'` ledger insert invokes
+the migration-managed SQLite trigger that validates and applies its wallet
+change within that single statement.
 
 ## 1. Generating & Applying Migrations
 
@@ -82,6 +85,10 @@ pnpm db:create-admin:production
 # Or with custom credentials:
 pnpm db:create-admin --env production --email=admin@polaris.dpath.ai --password=NewPassword123
 ```
+
+The provisioning script executes the idempotent user and credential upserts as
+separate Wrangler invocations, then runs a verification query. A failure can be
+retried safely; the script does not issue SQL transaction-control statements.
 
 ## 4. Emergency Operations
 

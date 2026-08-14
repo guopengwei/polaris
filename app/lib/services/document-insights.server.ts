@@ -382,8 +382,7 @@ async function finalizeManualReview({
   jobId: string;
 }) {
   const now = new Date();
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
-  await db.batch([
+  const persistenceStatements = [
     db
       .update(documents)
       .set(createVersionedDocumentStatusUpdate("ready", now))
@@ -408,7 +407,8 @@ async function finalizeManualReview({
       notes: "Manual review completed and document marked ready.",
       createdAt: now,
     }),
-  ] as const);
+  ] as const;
+  for (const statement of persistenceStatements) await statement;
 
   try {
     await updatePatientContextSnapshot(db, patientId);

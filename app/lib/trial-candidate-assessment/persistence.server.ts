@@ -57,26 +57,36 @@ async function digestPayload(payload: string): Promise<string> {
 }
 
 async function persistTrialCandidateAssessment(
-  db: Pick<DrizzleD1Database<typeof schema>, "insert">,
+  db: DrizzleD1Database<typeof schema>,
   assessment: TrialCandidateAssessment,
 ): Promise<void> {
   const payload = JSON.stringify(assessment);
   parseAssessment(payload);
-  await db.insert(trialCandidateAssessments).values({
-    id: assessment.id,
-    supersedesAssessmentId: assessment.supersedesAssessmentId,
-    patientId: assessment.patientId,
-    snapshotId: assessment.snapshotId,
-    contractVersion: assessment.contractVersion,
-    lifecycle: assessment.lifecycle,
-    payload,
-    payloadDigest: await digestPayload(payload),
-    createdAt: new Date(assessment.createdAt),
+  const payloadDigest = await digestPayload(payload);
+  await db
+    .insert(trialCandidateAssessments)
+    .values({
+      id: assessment.id,
+      supersedesAssessmentId: assessment.supersedesAssessmentId,
+      patientId: assessment.patientId,
+      snapshotId: assessment.snapshotId,
+      contractVersion: assessment.contractVersion,
+      lifecycle: assessment.lifecycle,
+      payload,
+      payloadDigest,
+      createdAt: new Date(assessment.createdAt),
+    })
+    .onConflictDoNothing();
+  const persisted = await db.query.trialCandidateAssessments.findFirst({
+    where: eq(trialCandidateAssessments.id, assessment.id),
   });
+  if (!persisted || persisted.payloadDigest !== payloadDigest) {
+    throw new Error(`trial-assessment-persistence-conflict:${assessment.id}`);
+  }
 }
 
 export async function saveTrialCandidateAssessment(
-  db: Pick<DrizzleD1Database<typeof schema>, "insert">,
+  db: DrizzleD1Database<typeof schema>,
   assessment: TrialCandidateAssessment,
 ): Promise<void> {
   if (assessment.supersedesAssessmentId) {

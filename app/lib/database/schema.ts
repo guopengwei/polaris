@@ -2315,6 +2315,7 @@ export const paymentBatches = sqliteTable(
     processor: text("processor").notNull(),
     status: text("status", {
       enum: [
+        "building",
         "pending",
         "submitting",
         "submitted",
@@ -2371,6 +2372,7 @@ export const paymentBatchItems = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
+    uniqueIndex("payment_batch_items_ledger_unique").on(table.ledgerEntryId),
     index("payment_batch_items_batch_idx").on(table.batchId),
     index("payment_batch_items_status_idx").on(table.status),
   ],
@@ -2876,6 +2878,12 @@ export const creditTransactions = sqliteTable(
     stripePaymentIntentId: text("stripe_payment_intent_id"),
     description: text("description"),
     metadata: text("metadata"), // JSON
+    mutationMode: text("mutation_mode", {
+      enum: ["legacy", "trigger_v1"],
+    })
+      .notNull()
+      .default("legacy"),
+    sourceTransactionId: text("source_transaction_id"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
@@ -2886,6 +2894,9 @@ export const creditTransactions = sqliteTable(
     uniqueIndex("credit_transactions_stripe_session_unique")
       .on(table.stripeSessionId)
       .where(sql`${table.stripeSessionId} is not null`),
+    uniqueIndex("credit_transactions_source_type_unique")
+      .on(table.sourceTransactionId, table.type)
+      .where(sql`${table.sourceTransactionId} is not null`),
   ],
 );
 
@@ -2939,6 +2950,10 @@ export const JOB_PAYMENT_STATUS = [
   "reserved", // Credit reserved, job in progress
   "charged", // Credit deducted, job completed
   "refunded", // Job failed, credit returned
+  "reserving", // Reservation claim is being persisted
+  "charging", // Usage settlement is being persisted
+  "refunding", // Refund settlement is being persisted
+  "reservation_failed", // Reservation could not be completed
 ] as const;
 
 /**

@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
@@ -141,19 +141,7 @@ export type ReservationResult = {
   type: "free_trial" | "paid_credit";
 };
 
-export type CreditReservationBatchPlan = {
-  statements: D1PreparedStatement[];
-  transactionId: string;
-  userId: string;
-  serviceType: ServiceType;
-  jobId: string | null;
-  amount: number;
-  freeTrialLimit: number;
-  ledgerResultIndex: number;
-  balanceResultIndex: number;
-};
-
-export type CreditReservationBatchResult =
+export type CreditReservationResult =
   | {
       canProceed: true;
       transactionId: string;
@@ -172,12 +160,21 @@ export type CreditReservationBatchResult =
 export type CreditMutationOptions = {
   transactionId?: string;
   now?: Date;
+  metadata?: Record<string, unknown>;
 };
 
 type CreditReservationLedgerRow = {
   id: string;
   type: "free_trial" | "reservation";
   balanceAfter: number;
+};
+
+type CreditReservationEvidenceRow = CreditReservationLedgerRow & {
+  userId: string;
+  amount: number;
+  serviceType: ServiceType;
+  jobId: string | null;
+  mutationMode: string;
 };
 
 type CreditReservationBalanceRow = {
@@ -192,10 +189,6 @@ function getCreditD1Client(): D1Database {
     throw new Error("credit_d1_client_unavailable");
   }
   return client;
-}
-
-function getD1BatchRows<T>(results: D1Result[], index: number): T[] {
-  return (results[index]?.results ?? []) as T[];
 }
 
 function toSqlTimestamp(date: Date): number {
@@ -231,7 +224,7 @@ async function readCreditBalanceFromD1(
   };
 }
 
-export function createCreditReservationBatchPlan(input: {
+export async function persistCreditReservation(input: {
   client: D1Database;
   userId: string;
   serviceType: ServiceType;
@@ -239,7 +232,8 @@ export function createCreditReservationBatchPlan(input: {
   amount?: number;
   transactionId?: string;
   now?: Date;
-}): CreditReservationBatchPlan {
+  metadata?: Record<string, unknown>;
+}): Promise<CreditReservationResult> {
   const amount = input.amount ?? CREDITS_PER_ANALYSIS;
   assertPositiveCreditAmount(amount);
 
@@ -249,12 +243,13 @@ export function createCreditReservationBatchPlan(input: {
   const timestamp = toSqlTimestamp(input.now ?? new Date());
   const freeTrialDescription = `Free trial credit used for ${input.serviceType}`;
   const reservationDescription = `Credit reserved for ${input.serviceType}`;
+  const metadata = JSON.stringify({
+    ...input.metadata,
+    freeTrialLimit,
+  });
 
-  // D1's native batch is the transaction boundary. The ledger entry is the
-  // claim, and the wallet update is conditional on that exact claim.
-  const statements = [
-    input.client
-      .prepare(`
+  await input.client
+    .prepare(`
         insert into credit_balances (
           user_id,
           balance,
@@ -267,8 +262,12 @@ export function createCreditReservationBatchPlan(input: {
         ) values (?, 0, 0, 0, 0, 0, ?, ?)
         on conflict(user_id) do nothing
       `)
-      .bind(input.userId, timestamp, timestamp),
-    input.client
+    .bind(input.userId, timestamp, timestamp)
+    .run();
+
+  let ledger: CreditReservationLedgerRow | null = null;
+  try {
+    ledger = await input.client
       .prepare(`
         insert into credit_transactions (
           id,
@@ -279,6 +278,8 @@ export function createCreditReservationBatchPlan(input: {
           service_type,
           job_id,
           description,
+          metadata,
+          mutation_mode,
           created_at
         )
         select
@@ -299,6 +300,8 @@ export function createCreditReservationBatchPlan(input: {
             when balance.free_trial_used <= ? then ?
             else ?
           end,
+          ?,
+          'trigger_v1',
           ?
         from credit_balances as balance
         where balance.user_id = ?
@@ -306,6 +309,7 @@ export function createCreditReservationBatchPlan(input: {
             balance.free_trial_used <= ?
             or balance.balance >= ?
           )
+        on conflict(id) do nothing
         returning id, type, balance_after as balanceAfter
       `)
       .bind(
@@ -319,142 +323,67 @@ export function createCreditReservationBatchPlan(input: {
         freeTrialThreshold,
         freeTrialDescription,
         reservationDescription,
+        metadata,
         timestamp,
         input.userId,
         freeTrialThreshold,
         amount,
-      ),
-    input.client
-      .prepare(`
-        update credit_balances
-        set
-          free_trial_used = free_trial_used + case
-            when (
-              select type from credit_transactions where id = ?
-            ) = 'free_trial' then ?
-            else 0
-          end,
-          balance = balance - case
-            when (
-              select type from credit_transactions where id = ?
-            ) = 'reservation' then ?
-            else 0
-          end,
-          reserved_balance = reserved_balance + case
-            when (
-              select type from credit_transactions where id = ?
-            ) = 'reservation' then ?
-            else 0
-          end,
-          updated_at = ?
-        where user_id = ?
-          and exists (
-            select 1
-            from credit_transactions as reservation
-            where reservation.id = ?
-              and reservation.user_id = ?
-              and reservation.amount = ?
-              and reservation.service_type = ?
-              and reservation.job_id is ?
-              and (
-                (
-                  reservation.type = 'free_trial'
-                  and credit_balances.free_trial_used <= ?
-                )
-                or (
-                  reservation.type = 'reservation'
-                  and credit_balances.balance >= ?
-                )
-              )
-          )
-        returning
-          balance,
-          reserved_balance as reservedBalance,
-          free_trial_used as freeTrialUsed
-      `)
-      .bind(
-        transactionId,
-        amount,
-        transactionId,
-        amount,
-        transactionId,
-        amount,
-        timestamp,
-        input.userId,
-        transactionId,
-        input.userId,
-        -amount,
-        input.serviceType,
-        input.jobId,
-        freeTrialThreshold,
-        amount,
-      ),
-  ];
-
-  return {
-    statements,
-    transactionId,
-    userId: input.userId,
-    serviceType: input.serviceType,
-    jobId: input.jobId,
-    amount,
-    freeTrialLimit,
-    ledgerResultIndex: 1,
-    balanceResultIndex: 2,
-  };
-}
-
-export async function resolveCreditReservationBatchResult(input: {
-  client: D1Database;
-  plan: CreditReservationBatchPlan;
-  results: D1Result[];
-}): Promise<CreditReservationBatchResult> {
-  const ledgerRows = getD1BatchRows<CreditReservationLedgerRow>(
-    input.results,
-    input.plan.ledgerResultIndex,
-  );
-  const balanceRows = getD1BatchRows<CreditReservationBalanceRow>(
-    input.results,
-    input.plan.balanceResultIndex,
-  );
-
-  if (ledgerRows.length === 1 && balanceRows.length === 1) {
-    const ledger = ledgerRows[0];
-    const balance = balanceRows[0];
-    if (!ledger || !balance) {
-      throw new Error("credit_reservation_result_missing");
+      )
+      .first<CreditReservationLedgerRow>();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes("credit_") || !message.includes("insufficient")) {
+      throw error;
     }
+  }
+
+  if (!ledger) {
+    const existing = await input.client
+      .prepare(`
+        select
+          id,
+          user_id as userId,
+          type,
+          amount,
+          balance_after as balanceAfter,
+          service_type as serviceType,
+          job_id as jobId,
+          mutation_mode as mutationMode
+        from credit_transactions where id = ?
+      `)
+      .bind(transactionId)
+      .first<CreditReservationEvidenceRow>();
+    if (existing) {
+      if (
+        existing.userId !== input.userId ||
+        existing.amount !== -amount ||
+        existing.serviceType !== input.serviceType ||
+        existing.jobId !== input.jobId ||
+        existing.mutationMode !== "trigger_v1" ||
+        (existing.type !== "free_trial" && existing.type !== "reservation")
+      ) {
+        throw new Error(`credit_reservation_conflict:${transactionId}`);
+      }
+      ledger = existing;
+    }
+  }
+
+  const balance = await readCreditBalanceFromD1(input.client, input.userId);
+  if (ledger) {
     return {
       canProceed: true,
       transactionId: ledger.id,
       type: ledger.type === "free_trial" ? "free_trial" : "paid_credit",
-      balance: Number(balance.balance),
-      reservedBalance: Number(balance.reservedBalance),
-      freeTrialUsed: Number(balance.freeTrialUsed),
-      freeTrialRemaining: Math.max(
-        0,
-        input.plan.freeTrialLimit - Number(balance.freeTrialUsed),
-      ),
+      balance: balance.balance,
+      reservedBalance: balance.reservedBalance,
+      freeTrialUsed: balance.freeTrialUsed,
+      freeTrialRemaining: Math.max(0, freeTrialLimit - balance.freeTrialUsed),
     };
   }
-
-  if (ledgerRows.length !== 0 || balanceRows.length !== 0) {
-    throw new Error(
-      `credit_reservation_incomplete:${input.plan.transactionId}`,
-    );
-  }
-
-  const balance = await readCreditBalanceFromD1(
-    input.client,
-    input.plan.userId,
-  );
   return {
     canProceed: false,
     balance: balance.balance,
-    freeTrialRemaining: Math.max(
-      0,
-      input.plan.freeTrialLimit - balance.freeTrialUsed,
-    ),
+    freeTrialRemaining: Math.max(0, freeTrialLimit - balance.freeTrialUsed),
   };
 }
 
@@ -470,7 +399,7 @@ export async function reserveCredits(
   options: CreditMutationOptions = {},
 ): Promise<ReservationResult> {
   const client = getCreditD1Client();
-  const plan = createCreditReservationBatchPlan({
+  const reservation = await persistCreditReservation({
     client,
     userId,
     serviceType,
@@ -480,33 +409,6 @@ export async function reserveCredits(
     now: options.now,
   });
 
-  let results: D1Result[];
-  try {
-    results = await client.batch(plan.statements);
-  } catch (error) {
-    const existing = await db.query.creditTransactions.findFirst({
-      where: eq(creditTransactions.id, plan.transactionId),
-    });
-    if (
-      existing?.userId === userId &&
-      existing.amount === -amount &&
-      existing.serviceType === serviceType &&
-      existing.jobId === jobId &&
-      (existing.type === "free_trial" || existing.type === "reservation")
-    ) {
-      return {
-        transactionId: existing.id,
-        type: existing.type === "free_trial" ? "free_trial" : "paid_credit",
-      };
-    }
-    throw error;
-  }
-
-  const reservation = await resolveCreditReservationBatchResult({
-    client,
-    plan,
-    results,
-  });
   if (!reservation.canProceed) {
     throw new Error("insufficient_credits");
   }
@@ -532,59 +434,55 @@ export async function confirmCreditUsage(
     throw new Error(`Transaction not found: ${transactionId}`);
   }
 
-  // Free trial credits don't need confirmation - they're already deducted
-  if (transaction.type === "free_trial") {
-    // Just update the job ID if needed
-    if (!transaction.jobId) {
-      await db
-        .update(creditTransactions)
-        .set({ jobId })
-        .where(eq(creditTransactions.id, transactionId));
-    }
-    return;
-  }
-
   const now = new Date();
   const amount = Math.abs(transaction.amount);
-
-  // Move from reserved to used
-  await db
-    .update(creditBalances)
-    .set({
-      reservedBalance: sql`${creditBalances.reservedBalance} - ${amount}`,
-      lifetimeUsed: sql`${creditBalances.lifetimeUsed} + ${amount}`,
-      updatedAt: now,
-    })
-    .where(eq(creditBalances.userId, transaction.userId));
-
-  // Record the usage transaction
-  const updatedBalance = await getCreditBalance(transaction.userId);
-  await db.insert(creditTransactions).values({
-    id: crypto.randomUUID(),
-    userId: transaction.userId,
-    type: "usage",
-    amount: -amount,
-    balanceAfter: updatedBalance.balance,
-    serviceType: transaction.serviceType,
-    jobId,
-    description: `Credit used for ${transaction.serviceType}`,
-    metadata: JSON.stringify({ reservationId: transactionId }),
-    createdAt: now,
-  });
-
-  // Mark reservation as released
-  await db.insert(creditTransactions).values({
-    id: crypto.randomUUID(),
-    userId: transaction.userId,
-    type: "release",
-    amount: 0, // No balance change, just marks release
-    balanceAfter: updatedBalance.balance,
-    serviceType: transaction.serviceType,
-    jobId,
-    description: `Reservation released for ${transaction.serviceType}`,
-    metadata: JSON.stringify({ reservationId: transactionId }),
-    createdAt: now,
-  });
+  const client = getCreditD1Client();
+  const timestamp = toSqlTimestamp(now);
+  await client
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, service_type, job_id,
+        description, metadata, mutation_mode, source_transaction_id, created_at
+      )
+      select ?, ?, 'usage', ?, balance, ?, ?, ?, ?, 'trigger_v1', ?, ?
+      from credit_balances where user_id = ?
+      on conflict(id) do nothing
+    `)
+    .bind(
+      `${transactionId}:usage`,
+      transaction.userId,
+      -amount,
+      transaction.serviceType,
+      jobId,
+      `Credit used for ${transaction.serviceType}`,
+      JSON.stringify({ reservationId: transactionId }),
+      transactionId,
+      timestamp,
+      transaction.userId,
+    )
+    .run();
+  await client
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, service_type, job_id,
+        description, metadata, mutation_mode, source_transaction_id, created_at
+      )
+      select ?, ?, 'release', 0, balance, ?, ?, ?, ?, 'trigger_v1', ?, ?
+      from credit_balances where user_id = ?
+      on conflict(id) do nothing
+    `)
+    .bind(
+      `${transactionId}:release`,
+      transaction.userId,
+      transaction.serviceType,
+      jobId,
+      `Reservation released for ${transaction.serviceType}`,
+      JSON.stringify({ reservationId: transactionId }),
+      transactionId,
+      timestamp,
+      transaction.userId,
+    )
+    .run();
 }
 
 /**
@@ -606,41 +504,34 @@ export async function refundCredits(
   const now = new Date();
   const amount = Math.abs(transaction.amount);
 
-  if (transaction.type === "free_trial") {
-    // Refund free trial credit
-    await db
-      .update(creditBalances)
-      .set({
-        freeTrialUsed: sql`${creditBalances.freeTrialUsed} - ${amount}`,
-        updatedAt: now,
-      })
-      .where(eq(creditBalances.userId, transaction.userId));
-  } else {
-    // Refund reserved credit
-    await db
-      .update(creditBalances)
-      .set({
-        balance: sql`${creditBalances.balance} + ${amount}`,
-        reservedBalance: sql`${creditBalances.reservedBalance} - ${amount}`,
-        updatedAt: now,
-      })
-      .where(eq(creditBalances.userId, transaction.userId));
-  }
-
-  // Record the refund transaction
-  const updatedBalance = await getCreditBalance(transaction.userId);
-  await db.insert(creditTransactions).values({
-    id: crypto.randomUUID(),
-    userId: transaction.userId,
-    type: "refund",
-    amount: amount, // Positive because we're adding back
-    balanceAfter: updatedBalance.balance,
-    serviceType: transaction.serviceType,
-    jobId,
-    description: reason || `Refund for failed ${transaction.serviceType} job`,
-    metadata: JSON.stringify({ originalTransactionId: transactionId }),
-    createdAt: now,
-  });
+  const client = getCreditD1Client();
+  await client
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, service_type, job_id,
+        description, metadata, mutation_mode, source_transaction_id, created_at
+      )
+      select ?, ?, 'refund', ?,
+        balance + case when ? = 'reservation' then ? else 0 end,
+        ?, ?, ?, ?, 'trigger_v1', ?, ?
+      from credit_balances where user_id = ?
+      on conflict(id) do nothing
+    `)
+    .bind(
+      `${transactionId}:refund`,
+      transaction.userId,
+      amount,
+      transaction.type,
+      amount,
+      transaction.serviceType,
+      jobId,
+      reason || `Refund for failed ${transaction.serviceType} job`,
+      JSON.stringify({ originalTransactionId: transactionId }),
+      transactionId,
+      toSqlTimestamp(now),
+      transaction.userId,
+    )
+    .run();
 }
 
 /**
@@ -652,48 +543,31 @@ export async function addCredits(
   stripeSessionId: string,
   stripePaymentIntentId?: string,
 ): Promise<void> {
-  // Check for idempotency - don't add twice for the same session
-  const existingTransaction = await db.query.creditTransactions.findFirst({
-    where: and(
-      eq(creditTransactions.userId, userId),
-      eq(creditTransactions.stripeSessionId, stripeSessionId),
-      eq(creditTransactions.type, "purchase"),
-    ),
-  });
-
-  if (existingTransaction) {
-    console.log(`Credits already added for session ${stripeSessionId}`);
-    return;
-  }
-
   const now = new Date();
-
-  // Ensure credit balance record exists
   await getCreditBalance(userId);
-
-  // Add credits
-  await db
-    .update(creditBalances)
-    .set({
-      balance: sql`${creditBalances.balance} + ${amount}`,
-      lifetimePurchased: sql`${creditBalances.lifetimePurchased} + ${amount}`,
-      updatedAt: now,
-    })
-    .where(eq(creditBalances.userId, userId));
-
-  // Record the purchase transaction
-  const updatedBalance = await getCreditBalance(userId);
-  await db.insert(creditTransactions).values({
-    id: crypto.randomUUID(),
-    userId,
-    type: "purchase",
-    amount: amount,
-    balanceAfter: updatedBalance.balance,
-    stripeSessionId,
-    stripePaymentIntentId: stripePaymentIntentId ?? null,
-    description: `Purchased ${amount} credit${amount > 1 ? "s" : ""}`,
-    createdAt: now,
-  });
+  const client = getCreditD1Client();
+  await client
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, stripe_session_id,
+        stripe_payment_intent_id, description, mutation_mode, created_at
+      )
+      select ?, ?, 'purchase', ?, balance + ?, ?, ?, ?, 'trigger_v1', ?
+      from credit_balances where user_id = ?
+      on conflict do nothing
+    `)
+    .bind(
+      `purchase:${stripeSessionId}`,
+      userId,
+      amount,
+      amount,
+      stripeSessionId,
+      stripePaymentIntentId ?? null,
+      `Purchased ${amount} credit${amount > 1 ? "s" : ""}`,
+      toSqlTimestamp(now),
+      userId,
+    )
+    .run();
 }
 
 /**
@@ -714,9 +588,8 @@ export async function adjustCredits(
   const transactionId = options.transactionId ?? crypto.randomUUID();
   const timestamp = toSqlTimestamp(options.now ?? new Date());
   const metadata = JSON.stringify({ adjustedBy: adminUserId });
-  const statements = [
-    client
-      .prepare(`
+  await client
+    .prepare(`
         insert into credit_balances (
           user_id,
           balance,
@@ -729,8 +602,12 @@ export async function adjustCredits(
         ) values (?, 0, 0, 0, 0, 0, ?, ?)
         on conflict(user_id) do nothing
       `)
-      .bind(userId, timestamp, timestamp),
-    client
+    .bind(userId, timestamp, timestamp)
+    .run();
+
+  let inserted: { id: string } | null = null;
+  try {
+    inserted = await client
       .prepare(`
         insert into credit_transactions (
           id,
@@ -740,6 +617,7 @@ export async function adjustCredits(
           balance_after,
           description,
           metadata,
+          mutation_mode,
           created_at
         )
         select
@@ -750,11 +628,13 @@ export async function adjustCredits(
           balance.balance + ?,
           ?,
           ?,
+          'trigger_v1',
           ?
         from credit_balances as balance
         where balance.user_id = ?
           and (? > 0 or balance.balance >= abs(?))
-        returning id, balance_after as balanceAfter
+        on conflict(id) do nothing
+        returning id
       `)
       .bind(
         transactionId,
@@ -766,59 +646,28 @@ export async function adjustCredits(
         userId,
         amount,
         amount,
-      ),
-    client
-      .prepare(`
-        update credit_balances
-        set
-          balance = balance + ?,
-          updated_at = ?
-        where user_id = ?
-          and exists (
-            select 1
-            from credit_transactions as adjustment
-            where adjustment.id = ?
-              and adjustment.user_id = ?
-              and adjustment.type = 'adjustment'
-              and adjustment.amount = ?
-              and adjustment.balance_after = credit_balances.balance + ?
-          )
-        returning balance
-      `)
-      .bind(amount, timestamp, userId, transactionId, userId, amount, amount),
-  ];
-
-  let results: D1Result[];
-  try {
-    results = await client.batch(statements);
+      )
+      .first<{ id: string }>();
   } catch (error) {
-    const existing = await db.query.creditTransactions.findFirst({
-      where: eq(creditTransactions.id, transactionId),
-    });
-    if (
-      existing?.userId === userId &&
-      existing.type === "adjustment" &&
-      existing.amount === amount &&
-      existing.description === reason &&
-      existing.metadata === metadata
-    ) {
-      return;
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("credit_balance_insufficient")) {
+      throw new Error("insufficient_balance");
     }
     throw error;
   }
-
-  const ledgerRows = getD1BatchRows<{ id: string; balanceAfter: number }>(
-    results,
-    1,
-  );
-  const balanceRows = getD1BatchRows<{ balance: number }>(results, 2);
-  if (ledgerRows.length === 1 && balanceRows.length === 1) {
-    return;
+  if (inserted) return;
+  const existing = await db.query.creditTransactions.findFirst({
+    where: eq(creditTransactions.id, transactionId),
+  });
+  if (
+    existing?.userId !== userId ||
+    existing.type !== "adjustment" ||
+    existing.amount !== amount ||
+    existing.description !== reason ||
+    existing.metadata !== metadata
+  ) {
+    throw new Error(`credit_adjustment_conflict:${transactionId}`);
   }
-  if (ledgerRows.length !== 0 || balanceRows.length !== 0) {
-    throw new Error(`credit_adjustment_incomplete:${transactionId}`);
-  }
-  throw new Error("insufficient_balance");
 }
 
 export type TransactionHistoryEntry = {

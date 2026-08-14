@@ -197,17 +197,9 @@ export async function refreshCampaignMatches(
     }
   }
 
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
   if (inserts.length || updates.length || removals.length) {
     const statements = [];
 
-    if (removals.length) {
-      statements.push(
-        database
-          .delete(campaignMatches)
-          .where(inArray(campaignMatches.id, removals)),
-      );
-    }
     if (updates.length) {
       for (const update of updates) {
         statements.push(
@@ -225,11 +217,18 @@ export async function refreshCampaignMatches(
     if (inserts.length) {
       statements.push(database.insert(campaignMatches).values(inserts));
     }
+    if (removals.length) {
+      statements.push(
+        database
+          .delete(campaignMatches)
+          .where(inArray(campaignMatches.id, removals)),
+      );
+    }
 
     if (statements.length > 0) {
-      await database.batch(
-        statements as [(typeof statements)[0], ...typeof statements],
-      );
+      for (const statement of statements) {
+        await statement;
+      }
     }
   }
 

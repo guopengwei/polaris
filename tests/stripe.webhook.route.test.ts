@@ -120,7 +120,7 @@ describe("stripe checkout fulfillment", () => {
     expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);
   });
 
-  it("rolls back the balance change if checkout completion cannot finish", async () => {
+  it("repairs checkout completion after the purchase ledger is persisted", async () => {
     const userId = randomUUID();
     const sessionId = "cs_test_2";
     await seedPendingCheckoutSession({
@@ -148,16 +148,24 @@ describe("stripe checkout fulfillment", () => {
           sessionId,
           paymentIntentId: "pi_test_2",
         }),
-      ).rejects.toThrow("db-write-failed");
+      ).rejects.toThrow();
     } finally {
       await context.env.DB.exec(
         "drop trigger if exists stripe_checkout_completion_fail",
       );
     }
 
-    expect(await getBalance(userId)).toBe(0);
-    expect(await countPurchaseTransactions(userId, sessionId)).toBe(0);
+    expect(await getBalance(userId)).toBe(25);
+    expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);
     expect(await getCheckoutStatus(sessionId)).toBe("pending");
+
+    await fulfillCheckoutSessionPurchase({
+      sessionId,
+      paymentIntentId: "pi_test_2",
+    });
+    expect(await getBalance(userId)).toBe(25);
+    expect(await countPurchaseTransactions(userId, sessionId)).toBe(1);
+    expect(await getCheckoutStatus(sessionId)).toBe("completed");
   });
 
   function createWebhookRequest() {

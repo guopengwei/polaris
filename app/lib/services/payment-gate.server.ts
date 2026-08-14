@@ -12,9 +12,8 @@ import {
   jobPaymentRecords,
 } from "~/lib/database/schema";
 import {
-  createCreditReservationBatchPlan,
   getCreditBalance,
-  resolveCreditReservationBatchResult,
+  persistCreditReservation,
   type ServiceType,
 } from "./credits.server";
 
@@ -108,14 +107,6 @@ function getPaymentD1Client(): D1Database {
     throw new Error("payment_d1_client_unavailable");
   }
   return client;
-}
-
-function getD1BatchRows<T>(results: D1Result[], index: number): T[] {
-  return (results[index]?.results ?? []) as T[];
-}
-
-function toSqlTimestamp(date: Date): number {
-  return Math.floor(date.getTime() / 1000);
 }
 
 async function findJobPaymentRecord(
@@ -230,7 +221,11 @@ export async function processJobPayment(
     serviceType,
     provisionalJobId,
   );
-  if (existingPayment) {
+  if (
+    existingPayment &&
+    existingPayment.paymentStatus !== "reserving" &&
+    existingPayment.paymentStatus !== "reservation_failed"
+  ) {
     return resolveExistingJobPayment({
       record: existingPayment,
       userId,
@@ -275,118 +270,97 @@ export async function processJobPayment(
     });
   }
 
-  const client = getPaymentD1Client();
-  const reservationTransactionId = `${paymentRecordId}:reservation`;
-  const reservationPlan = createCreditReservationBatchPlan({
-    client,
-    userId,
-    serviceType,
-    jobId: provisionalJobId,
-    amount: creditsRequired,
-    transactionId: reservationTransactionId,
-    now,
-  });
-
-  const timestamp = toSqlTimestamp(now);
-  const paymentResultIndex = reservationPlan.statements.length;
-  const paymentStatement = client
-    .prepare(`
-      insert into job_payment_records (
-        id,
-        user_id,
-        service_type,
-        job_id,
-        payment_status,
-        reservation_transaction_id,
-        credits_charged,
-        created_at,
-        updated_at
-      )
-      select
-        ?,
-        reservation.user_id,
-        ?,
-        ?,
-        case
-          when reservation.type = 'free_trial' then 'free_trial'
-          else 'reserved'
-        end,
-        reservation.id,
-        ?,
-        ?,
-        ?
-      from credit_transactions as reservation
-      where reservation.id = ?
-        and reservation.user_id = ?
-        and reservation.amount = ?
-        and reservation.service_type = ?
-        and reservation.job_id is ?
-        and reservation.type in ('free_trial', 'reservation')
-      returning id, payment_status as paymentStatus
-    `)
-    .bind(
-      paymentRecordId,
-      serviceType,
-      provisionalJobId,
-      creditsRequired,
-      timestamp,
-      timestamp,
-      reservationTransactionId,
-      userId,
-      -creditsRequired,
-      serviceType,
-      provisionalJobId,
-    );
-
-  let results: D1Result[];
-  try {
-    results = await client.batch([
-      ...reservationPlan.statements,
-      paymentStatement,
-    ]);
-  } catch (error) {
-    const concurrentPayment = await findJobPaymentRecord(
-      serviceType,
-      provisionalJobId,
-    );
-    if (concurrentPayment) {
-      return resolveExistingJobPayment({
-        record: concurrentPayment,
+  const claimedPaymentId = existingPayment?.id ?? paymentRecordId;
+  const reservationTransactionId = `${claimedPaymentId}:reservation`;
+  if (!existingPayment) {
+    await db
+      .insert(jobPaymentRecords)
+      .values({
+        id: claimedPaymentId,
         userId,
-        userRole,
         serviceType,
         jobId: provisionalJobId,
-        creditsRequired,
-      });
+        paymentStatus: "reserving",
+        reservationTransactionId,
+        creditsCharged: creditsRequired,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+  }
+
+  const claimedPayment = await findJobPaymentRecord(
+    serviceType,
+    provisionalJobId,
+  );
+  if (!claimedPayment) {
+    throw new Error(`job_payment_record_create_failed:${provisionalJobId}`);
+  }
+  if (
+    claimedPayment.userId !== userId ||
+    claimedPayment.creditsCharged !== creditsRequired
+  ) {
+    throw new Error(`job_payment_record_conflict:${provisionalJobId}`);
+  }
+  if (claimedPayment.paymentStatus !== "reserving") {
+    if (claimedPayment.paymentStatus === "reservation_failed") {
+      const balance = await getCreditBalance(userId);
+      return {
+        canProceed: false,
+        paymentRecordId: null,
+        paymentStatus: null,
+        transactionId: null,
+        reason: "insufficient_credits",
+        freeTrialRemaining: balance.freeTrialRemaining,
+        creditBalance: balance.balance,
+      };
     }
+    return resolveExistingJobPayment({
+      record: claimedPayment,
+      userId,
+      userRole,
+      serviceType,
+      jobId: provisionalJobId,
+      creditsRequired,
+    });
+  }
+
+  const client = getPaymentD1Client();
+  let reservation: Awaited<ReturnType<typeof persistCreditReservation>>;
+  try {
+    reservation = await persistCreditReservation({
+      client,
+      userId,
+      serviceType,
+      jobId: provisionalJobId,
+      amount: creditsRequired,
+      transactionId:
+        claimedPayment.reservationTransactionId ?? reservationTransactionId,
+      now,
+    });
+  } catch (error) {
+    await db
+      .update(jobPaymentRecords)
+      .set({ paymentStatus: "reservation_failed", updatedAt: now })
+      .where(
+        and(
+          eq(jobPaymentRecords.id, claimedPayment.id),
+          eq(jobPaymentRecords.paymentStatus, "reserving"),
+        ),
+      );
     throw error;
   }
 
-  const reservation = await resolveCreditReservationBatchResult({
-    client,
-    plan: reservationPlan,
-    results,
-  });
-  const paymentRows = getD1BatchRows<{
-    id: string;
-    paymentStatus: "free_trial" | "reserved";
-  }>(results, paymentResultIndex);
-
   if (!reservation.canProceed) {
-    const concurrentPayment = await findJobPaymentRecord(
-      serviceType,
-      provisionalJobId,
-    );
-    if (concurrentPayment) {
-      return resolveExistingJobPayment({
-        record: concurrentPayment,
-        userId,
-        userRole,
-        serviceType,
-        jobId: provisionalJobId,
-        creditsRequired,
-      });
-    }
+    await db
+      .update(jobPaymentRecords)
+      .set({ paymentStatus: "reservation_failed", updatedAt: now })
+      .where(
+        and(
+          eq(jobPaymentRecords.id, claimedPayment.id),
+          eq(jobPaymentRecords.paymentStatus, "reserving"),
+        ),
+      );
     return {
       canProceed: false,
       paymentRecordId: null,
@@ -398,16 +372,21 @@ export async function processJobPayment(
     };
   }
 
-  const paymentRow = paymentRows[0];
-  if (paymentRows.length !== 1 || !paymentRow) {
-    throw new Error(`job_payment_reservation_incomplete:${provisionalJobId}`);
-  }
-
-  const paymentStatus: JobPaymentStatus = paymentRow.paymentStatus;
+  const paymentStatus: JobPaymentStatus =
+    reservation.type === "free_trial" ? "free_trial" : "reserved";
+  await db
+    .update(jobPaymentRecords)
+    .set({ paymentStatus, updatedAt: now })
+    .where(
+      and(
+        eq(jobPaymentRecords.id, claimedPayment.id),
+        eq(jobPaymentRecords.paymentStatus, "reserving"),
+      ),
+    );
 
   return {
     canProceed: true,
-    paymentRecordId: paymentRow.id,
+    paymentRecordId: claimedPayment.id,
     paymentStatus,
     transactionId: reservation.transactionId,
     reason: reservation.type === "free_trial" ? "free_trial" : "has_credits",

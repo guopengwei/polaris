@@ -11,7 +11,7 @@ function sourceSection(source: string, startMarker: string, endMarker: string) {
 }
 
 describe("credit mutation D1 compatibility", () => {
-  it("uses native batches without Drizzle or SQL transaction control", () => {
+  it("uses trigger-backed ledger statements without transaction control", () => {
     const creditSource = readFileSync(
       "app/lib/services/credits.server.ts",
       "utf8",
@@ -37,10 +37,11 @@ describe("credit mutation D1 compatibility", () => {
     );
 
     for (const productionPath of [reservation, adjustment, jobPayment]) {
-      expect(productionPath).toContain("client.batch(");
+      expect(productionPath).not.toMatch(/\.batch\s*\(/u);
       expect(productionPath).not.toMatch(/\.transaction\s*\(/u);
       expect(productionPath).not.toMatch(/\b(?:begin|savepoint)\b/iu);
     }
     expect(creditSource).toContain("on conflict(user_id) do nothing");
+    expect(creditSource).toContain("'trigger_v1'");
   });
 });

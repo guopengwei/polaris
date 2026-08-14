@@ -8,589 +8,240 @@ import {
 } from "~/lib/database/schema";
 
 export type ServiceType = (typeof SERVICE_TYPE_VALUES)[number];
-
 type PaymentDatabase = DrizzleD1Database<typeof schema>;
-type PaymentExecutor = Pick<PaymentDatabase, "query" | "insert" | "update">;
 type PaymentRecord = typeof jobPaymentRecords.$inferSelect;
 type ReservationTransaction = typeof creditTransactions.$inferSelect;
+type SettlementAction = "charge" | "refund";
 
-const FINALIZABLE_PAYMENT_STATUSES = ["reserved", "free_trial"] as const;
+const RESERVATION_STATUSES = ["reserved", "free_trial"] as const;
 
-function getLedgerEntryId(
-  paymentRecordId: string,
-  kind: "refund" | "release" | "usage",
-) {
-  return `${paymentRecordId}:${kind}`;
-}
-
-function isFinalizablePaymentStatus(
-  status: PaymentRecord["paymentStatus"],
-): boolean {
-  return (FINALIZABLE_PAYMENT_STATUSES as readonly string[]).includes(status);
+function getD1Client(db: PaymentDatabase): D1Database {
+  const client = (db as PaymentDatabase & { $client?: D1Database }).$client;
+  if (!client) throw new Error("payment_d1_client_unavailable");
+  return client;
 }
 
 function toSqlTimestamp(date: Date): number {
   return Math.floor(date.getTime() / 1000);
 }
 
-// Cloudflare D1 rejects SQL BEGIN/SAVEPOINT in Workers. Use the native D1
-// batch API for atomic multi-statement settlement instead of db.transaction().
-function getD1Client(db: PaymentDatabase): D1Database {
-  const client = (db as PaymentDatabase & { $client?: D1Database }).$client;
-  if (!client) {
-    throw new Error("D1 client is unavailable on payment database");
-  }
-  return client;
-}
-
-function getBatchRows<T>(results: D1Result[], index: number): T[] {
-  return (results[index]?.results ?? []) as T[];
-}
-
-async function assertPaymentNoLongerFinalizable(
-  db: PaymentExecutor,
+async function claimSettlement(
+  db: PaymentDatabase,
   paymentRecordId: string,
-  action: "charge" | "refund",
-): Promise<void> {
-  const paymentRecord = await db.query.jobPaymentRecords.findFirst({
-    where: eq(jobPaymentRecords.id, paymentRecordId),
-  });
-
-  if (
-    !paymentRecord ||
-    !isFinalizablePaymentStatus(paymentRecord.paymentStatus)
-  ) {
-    return;
-  }
-
-  throw new Error(
-    `Unable to ${action} payment record ${paymentRecordId}: ` +
-      "credit balance update did not apply",
-  );
-}
-
-async function claimTerminalPaymentStatus(
-  db: PaymentExecutor,
-  paymentRecordId: string,
-  targetStatus: "charged" | "refunded",
+  action: SettlementAction,
   now: Date,
-): Promise<boolean> {
-  const updated = await db
+): Promise<PaymentRecord | undefined> {
+  const transition = action === "charge" ? "charging" : "refunding";
+  await db
     .update(jobPaymentRecords)
-    .set({
-      paymentStatus: targetStatus,
-      updatedAt: now,
-    })
+    .set({ paymentStatus: transition, updatedAt: now })
     .where(
       and(
         eq(jobPaymentRecords.id, paymentRecordId),
-        inArray(jobPaymentRecords.paymentStatus, FINALIZABLE_PAYMENT_STATUSES),
+        inArray(jobPaymentRecords.paymentStatus, RESERVATION_STATUSES),
       ),
-    )
-    .returning({ id: jobPaymentRecords.id });
-
-  return updated.length > 0;
+    );
+  return db.query.jobPaymentRecords.findFirst({
+    where: eq(jobPaymentRecords.id, paymentRecordId),
+  });
 }
 
-async function getReservationTransaction(
-  db: PaymentExecutor,
+async function getReservation(
+  db: PaymentDatabase,
   transactionId: string,
 ): Promise<ReservationTransaction> {
   const transaction = await db.query.creditTransactions.findFirst({
     where: eq(creditTransactions.id, transactionId),
   });
-
-  if (!transaction) {
-    throw new Error(`Transaction not found: ${transactionId}`);
+  if (
+    !transaction ||
+    (transaction.type !== "reservation" && transaction.type !== "free_trial")
+  ) {
+    throw new Error(`payment_reservation_invalid:${transactionId}`);
   }
-
   return transaction;
 }
 
-async function confirmCreditUsage(
+async function hasLedgerEntry(
   db: PaymentDatabase,
-  paymentRecord: PaymentRecord,
-  transaction: ReservationTransaction,
+  id: string,
+): Promise<boolean> {
+  return Boolean(
+    await db.query.creditTransactions.findFirst({
+      columns: { id: true },
+      where: eq(creditTransactions.id, id),
+    }),
+  );
+}
+
+async function insertUsage(
+  db: PaymentDatabase,
+  payment: PaymentRecord,
+  reservation: ReservationTransaction,
   now: Date,
 ): Promise<void> {
-  if (transaction.type === "free_trial") {
-    if (paymentRecord.jobId && transaction.jobId !== paymentRecord.jobId) {
-      await db
-        .update(creditTransactions)
-        .set({ jobId: paymentRecord.jobId })
-        .where(eq(creditTransactions.id, transaction.id));
-    }
-    const claimed = await claimTerminalPaymentStatus(
-      db,
-      paymentRecord.id,
-      "charged",
-      now,
+  const id = `${payment.id}:usage`;
+  if (await hasLedgerEntry(db, id)) return;
+  const amount = Math.abs(reservation.amount);
+  await getD1Client(db)
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, service_type, job_id,
+        description, metadata, mutation_mode, source_transaction_id, created_at
+      )
+      select ?, ?, 'usage', ?, balance, ?, ?, ?, ?, 'trigger_v1', ?, ?
+      from credit_balances where user_id = ?
+    `)
+    .bind(
+      id,
+      payment.userId,
+      -amount,
+      payment.serviceType,
+      payment.jobId,
+      `Credit used for ${payment.serviceType}`,
+      JSON.stringify({ reservationId: reservation.id }),
+      reservation.id,
+      toSqlTimestamp(now),
+      payment.userId,
+    )
+    .run();
+}
+
+async function insertRelease(
+  db: PaymentDatabase,
+  payment: PaymentRecord,
+  reservation: ReservationTransaction,
+  now: Date,
+): Promise<void> {
+  const id = `${payment.id}:release`;
+  if (await hasLedgerEntry(db, id)) return;
+  await getD1Client(db)
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, service_type, job_id,
+        description, metadata, mutation_mode, source_transaction_id, created_at
+      )
+      select ?, ?, 'release', 0, balance, ?, ?, ?, ?, 'trigger_v1', ?, ?
+      from credit_balances where user_id = ?
+    `)
+    .bind(
+      id,
+      payment.userId,
+      payment.serviceType,
+      payment.jobId,
+      `Reservation released for ${payment.serviceType}`,
+      JSON.stringify({ reservationId: reservation.id }),
+      reservation.id,
+      toSqlTimestamp(now),
+      payment.userId,
+    )
+    .run();
+}
+
+async function insertRefund(
+  db: PaymentDatabase,
+  payment: PaymentRecord,
+  reservation: ReservationTransaction,
+  now: Date,
+  reason?: string,
+): Promise<void> {
+  const id = `${payment.id}:refund`;
+  if (await hasLedgerEntry(db, id)) return;
+  const amount = Math.abs(reservation.amount);
+  await getD1Client(db)
+    .prepare(`
+      insert into credit_transactions (
+        id, user_id, type, amount, balance_after, service_type, job_id,
+        description, metadata, mutation_mode, source_transaction_id, created_at
+      )
+      select ?, ?, 'refund', ?,
+        balance + case when ? = 'reservation' then ? else 0 end,
+        ?, ?, ?, ?, 'trigger_v1', ?, ?
+      from credit_balances where user_id = ?
+    `)
+    .bind(
+      id,
+      payment.userId,
+      amount,
+      reservation.type,
+      amount,
+      payment.serviceType,
+      payment.jobId,
+      reason ?? `Refund for failed ${payment.serviceType} job`,
+      JSON.stringify({ originalTransactionId: reservation.id }),
+      reservation.id,
+      toSqlTimestamp(now),
+      payment.userId,
+    )
+    .run();
+}
+
+async function settlePayment(
+  db: PaymentDatabase,
+  payment: PaymentRecord,
+  action: SettlementAction,
+  now: Date,
+  reason?: string,
+): Promise<void> {
+  const transition = action === "charge" ? "charging" : "refunding";
+  const terminal = action === "charge" ? "charged" : "refunded";
+  const claimed = await claimSettlement(db, payment.id, action, now);
+  if (!claimed || claimed.paymentStatus === terminal) return;
+  if (claimed.paymentStatus !== transition) return;
+
+  if (!claimed.reservationTransactionId) {
+    await db
+      .update(jobPaymentRecords)
+      .set({ paymentStatus: terminal, updatedAt: now })
+      .where(
+        and(
+          eq(jobPaymentRecords.id, claimed.id),
+          eq(jobPaymentRecords.paymentStatus, transition),
+        ),
+      );
+    return;
+  }
+
+  const reservation = await getReservation(
+    db,
+    claimed.reservationTransactionId,
+  );
+  if (action === "charge") {
+    await insertUsage(db, claimed, reservation, now);
+    await insertRelease(db, claimed, reservation, now);
+  } else {
+    await insertRefund(db, claimed, reservation, now, reason);
+  }
+
+  const evidenceId = `${claimed.id}:${action === "charge" ? "usage" : "refund"}`;
+  if (!(await hasLedgerEntry(db, evidenceId))) {
+    throw new Error(`payment_settlement_evidence_missing:${claimed.id}`);
+  }
+  await db
+    .update(jobPaymentRecords)
+    .set({ paymentStatus: terminal, updatedAt: now })
+    .where(
+      and(
+        eq(jobPaymentRecords.id, claimed.id),
+        eq(jobPaymentRecords.paymentStatus, transition),
+      ),
     );
-    if (!claimed) {
-      await assertPaymentNoLongerFinalizable(db, paymentRecord.id, "charge");
-    }
-    return;
-  }
-
-  await confirmReservedCreditUsage(db, paymentRecord, transaction, now);
 }
 
-async function confirmReservedCreditUsage(
-  db: PaymentDatabase,
-  paymentRecord: PaymentRecord,
-  transaction: ReservationTransaction,
-  now: Date,
-): Promise<void> {
-  const amount = Math.abs(transaction.amount);
-  const usageEntryId = getLedgerEntryId(paymentRecord.id, "usage");
-  const releaseEntryId = getLedgerEntryId(paymentRecord.id, "release");
-  const createdAt = toSqlTimestamp(now);
-  const client = getD1Client(db);
-  const results = await client.batch([
-    client
-      .prepare(`
-        insert into credit_transactions (
-          id,
-          user_id,
-          type,
-          amount,
-          balance_after,
-          service_type,
-          job_id,
-          description,
-          metadata,
-          created_at
-        )
-        select
-          ?,
-          ?,
-          'usage',
-          ?,
-          balance,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?
-        from credit_balances
-        where user_id = ?
-          and reserved_balance >= ?
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        on conflict(id) do nothing
-      `)
-      .bind(
-        usageEntryId,
-        paymentRecord.userId,
-        -amount,
-        paymentRecord.serviceType,
-        paymentRecord.jobId,
-        `Credit used for ${paymentRecord.serviceType}`,
-        JSON.stringify({ reservationId: transaction.id }),
-        createdAt,
-        paymentRecord.userId,
-        amount,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        update credit_balances
-        set
-          reserved_balance = reserved_balance - ?,
-          lifetime_used = lifetime_used + ?,
-          updated_at = ?
-        where user_id = ?
-          and reserved_balance >= ?
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        returning user_id
-      `)
-      .bind(
-        amount,
-        amount,
-        createdAt,
-        paymentRecord.userId,
-        amount,
-        usageEntryId,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        insert into credit_transactions (
-          id,
-          user_id,
-          type,
-          amount,
-          balance_after,
-          service_type,
-          job_id,
-          description,
-          metadata,
-          created_at
-        )
-        select
-          ?,
-          ?,
-          'release',
-          0,
-          balance,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?
-        from credit_balances
-        where user_id = ?
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        on conflict(id) do nothing
-      `)
-      .bind(
-        releaseEntryId,
-        paymentRecord.userId,
-        paymentRecord.serviceType,
-        paymentRecord.jobId,
-        `Reservation released for ${paymentRecord.serviceType}`,
-        JSON.stringify({ reservationId: transaction.id }),
-        createdAt,
-        paymentRecord.userId,
-        usageEntryId,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        update job_payment_records
-        set payment_status = 'charged', updated_at = ?
-        where id = ?
-          and payment_status in ('reserved', 'free_trial')
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-        returning id
-      `)
-      .bind(createdAt, paymentRecord.id, usageEntryId, releaseEntryId),
-  ]);
-
-  const statusRows = getBatchRows<{ id: string }>(results, 3);
-  if (statusRows.length === 0) {
-    await assertPaymentNoLongerFinalizable(db, paymentRecord.id, "charge");
-  }
-}
-
-async function refundCredits(
-  db: PaymentDatabase,
-  paymentRecord: PaymentRecord,
-  transaction: ReservationTransaction,
-  now: Date,
-  reason?: string,
-): Promise<void> {
-  if (transaction.type === "free_trial") {
-    await refundFreeTrialCredits(db, paymentRecord, transaction, now, reason);
-    return;
-  }
-
-  await refundReservedCredits(db, paymentRecord, transaction, now, reason);
-}
-
-async function refundReservedCredits(
-  db: PaymentDatabase,
-  paymentRecord: PaymentRecord,
-  transaction: ReservationTransaction,
-  now: Date,
-  reason?: string,
-): Promise<void> {
-  const amount = Math.abs(transaction.amount);
-  const refundEntryId = getLedgerEntryId(paymentRecord.id, "refund");
-  const createdAt = toSqlTimestamp(now);
-  const client = getD1Client(db);
-  const results = await client.batch([
-    client
-      .prepare(`
-        insert into credit_transactions (
-          id,
-          user_id,
-          type,
-          amount,
-          balance_after,
-          service_type,
-          job_id,
-          description,
-          metadata,
-          created_at
-        )
-        select
-          ?,
-          ?,
-          'refund',
-          ?,
-          balance + ?,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?
-        from credit_balances
-        where user_id = ?
-          and reserved_balance >= ?
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        on conflict(id) do nothing
-      `)
-      .bind(
-        refundEntryId,
-        paymentRecord.userId,
-        amount,
-        amount,
-        paymentRecord.serviceType,
-        paymentRecord.jobId,
-        reason ?? `Refund for failed ${paymentRecord.serviceType} job`,
-        JSON.stringify({ originalTransactionId: transaction.id }),
-        createdAt,
-        paymentRecord.userId,
-        amount,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        update credit_balances
-        set
-          balance = balance + ?,
-          reserved_balance = reserved_balance - ?,
-          updated_at = ?
-        where user_id = ?
-          and reserved_balance >= ?
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        returning user_id
-      `)
-      .bind(
-        amount,
-        amount,
-        createdAt,
-        paymentRecord.userId,
-        amount,
-        refundEntryId,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        update job_payment_records
-        set payment_status = 'refunded', updated_at = ?
-        where id = ?
-          and payment_status in ('reserved', 'free_trial')
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-        returning id
-      `)
-      .bind(createdAt, paymentRecord.id, refundEntryId),
-  ]);
-
-  const statusRows = getBatchRows<{ id: string }>(results, 2);
-  if (statusRows.length === 0) {
-    await assertPaymentNoLongerFinalizable(db, paymentRecord.id, "refund");
-  }
-}
-
-async function refundFreeTrialCredits(
-  db: PaymentDatabase,
-  paymentRecord: PaymentRecord,
-  transaction: ReservationTransaction,
-  now: Date,
-  reason?: string,
-): Promise<void> {
-  const amount = Math.abs(transaction.amount);
-  const refundEntryId = getLedgerEntryId(paymentRecord.id, "refund");
-  const createdAt = toSqlTimestamp(now);
-  const client = getD1Client(db);
-  const results = await client.batch([
-    client
-      .prepare(`
-        insert into credit_transactions (
-          id,
-          user_id,
-          type,
-          amount,
-          balance_after,
-          service_type,
-          job_id,
-          description,
-          metadata,
-          created_at
-        )
-        select
-          ?,
-          ?,
-          'refund',
-          ?,
-          balance,
-          ?,
-          ?,
-          ?,
-          ?,
-          ?
-        from credit_balances
-        where user_id = ?
-          and free_trial_used >= ?
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        on conflict(id) do nothing
-      `)
-      .bind(
-        refundEntryId,
-        paymentRecord.userId,
-        amount,
-        paymentRecord.serviceType,
-        paymentRecord.jobId,
-        reason ?? `Refund for failed ${paymentRecord.serviceType} job`,
-        JSON.stringify({ originalTransactionId: transaction.id }),
-        createdAt,
-        paymentRecord.userId,
-        amount,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        update credit_balances
-        set free_trial_used = free_trial_used - ?, updated_at = ?
-        where user_id = ?
-          and free_trial_used >= ?
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-          and exists (
-            select 1
-            from job_payment_records
-            where id = ?
-              and payment_status in ('reserved', 'free_trial')
-          )
-        returning user_id
-      `)
-      .bind(
-        amount,
-        createdAt,
-        paymentRecord.userId,
-        amount,
-        refundEntryId,
-        paymentRecord.id,
-      ),
-    client
-      .prepare(`
-        update job_payment_records
-        set payment_status = 'refunded', updated_at = ?
-        where id = ?
-          and payment_status in ('reserved', 'free_trial')
-          and exists (
-            select 1
-            from credit_transactions
-            where id = ?
-          )
-        returning id
-      `)
-      .bind(createdAt, paymentRecord.id, refundEntryId),
-  ]);
-
-  const statusRows = getBatchRows<{ id: string }>(results, 2);
-  if (statusRows.length === 0) {
-    await assertPaymentNoLongerFinalizable(db, paymentRecord.id, "refund");
-  }
-}
-
-/**
- * Finalize payment when a job completes or fails
- * This is called from workers after job processing
- */
 export async function finalizeJobPayment(
   db: PaymentDatabase,
   jobId: string,
   serviceType: ServiceType,
   success: boolean,
 ): Promise<void> {
-  const paymentRecord = await db.query.jobPaymentRecords.findFirst({
+  const payment = await db.query.jobPaymentRecords.findFirst({
     where: and(
       eq(jobPaymentRecords.jobId, jobId),
       eq(jobPaymentRecords.serviceType, serviceType),
     ),
   });
-
-  if (!paymentRecord) {
-    console.log(`No payment record found for job ${jobId} (${serviceType})`);
-    return;
-  }
-
-  if (!isFinalizablePaymentStatus(paymentRecord.paymentStatus)) {
-    return;
-  }
-
-  const now = new Date();
-  const targetStatus = success ? "charged" : "refunded";
-
-  if (!paymentRecord.reservationTransactionId) {
-    await claimTerminalPaymentStatus(db, paymentRecord.id, targetStatus, now);
-    return;
-  }
-
-  const transaction = await getReservationTransaction(
-    db,
-    paymentRecord.reservationTransactionId,
-  );
-
-  if (success) {
-    await confirmCreditUsage(db, paymentRecord, transaction, now);
-    return;
-  }
-
-  await refundCredits(db, paymentRecord, transaction, now);
+  if (!payment) return;
+  await settlePayment(db, payment, success ? "charge" : "refund", new Date());
 }
 
 export async function refundJobPaymentRecord(
@@ -598,27 +249,60 @@ export async function refundJobPaymentRecord(
   paymentRecordId: string,
   reason: string,
 ): Promise<void> {
-  const paymentRecord = await db.query.jobPaymentRecords.findFirst({
+  const payment = await db.query.jobPaymentRecords.findFirst({
     where: eq(jobPaymentRecords.id, paymentRecordId),
   });
-  if (!paymentRecord) {
-    return;
+  if (!payment) return;
+  await settlePayment(db, payment, "refund", new Date(), reason);
+}
+
+export async function reconcileTransitionalJobPayments(
+  db: PaymentDatabase,
+  olderThan: Date,
+): Promise<number> {
+  const stale = await db.query.jobPaymentRecords.findMany({
+    where: inArray(jobPaymentRecords.paymentStatus, [
+      "reserving",
+      "charging",
+      "refunding",
+    ]),
+  });
+  let recovered = 0;
+  for (const payment of stale) {
+    if (payment.updatedAt > olderThan) continue;
+    if (payment.paymentStatus === "reserving") {
+      const reservation = payment.reservationTransactionId
+        ? await db.query.creditTransactions.findFirst({
+            where: eq(creditTransactions.id, payment.reservationTransactionId),
+          })
+        : null;
+      await db
+        .update(jobPaymentRecords)
+        .set({
+          paymentStatus:
+            reservation?.type === "free_trial"
+              ? "free_trial"
+              : reservation?.type === "reservation"
+                ? "reserved"
+                : "reservation_failed",
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(jobPaymentRecords.id, payment.id),
+            eq(jobPaymentRecords.paymentStatus, "reserving"),
+          ),
+        );
+      recovered += 1;
+      continue;
+    }
+    await settlePayment(
+      db,
+      payment,
+      payment.paymentStatus === "charging" ? "charge" : "refund",
+      new Date(),
+    );
+    recovered += 1;
   }
-
-  if (!isFinalizablePaymentStatus(paymentRecord.paymentStatus)) {
-    return;
-  }
-
-  const now = new Date();
-
-  if (!paymentRecord.reservationTransactionId) {
-    await claimTerminalPaymentStatus(db, paymentRecord.id, "refunded", now);
-    return;
-  }
-
-  const transaction = await getReservationTransaction(
-    db,
-    paymentRecord.reservationTransactionId,
-  );
-  await refundCredits(db, paymentRecord, transaction, now, reason);
+  return recovered;
 }

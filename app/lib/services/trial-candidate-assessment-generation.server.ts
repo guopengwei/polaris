@@ -165,11 +165,12 @@ async function createAndSaveTrialCandidateAssessment(
       : partialSourceCount > 0 || evaluationGap
         ? ("warning" as const)
         : ("healthy" as const);
-  await db.transaction(async (tx) => {
-    await saveTrialCandidateAssessment(tx, assessment);
-    if (mode === "shadow") {
-      await tx.insert(trialCandidateShadowRuns).values({
-        id: crypto.randomUUID(),
+  await saveTrialCandidateAssessment(db, assessment);
+  if (mode === "shadow") {
+    await db
+      .insert(trialCandidateShadowRuns)
+      .values({
+        id: `${assessment.id}:shadow`,
         assessmentId: assessment.id,
         releasedAssessmentId: input.releasedAssessmentId,
         contractVersion: assessment.contractVersion,
@@ -185,9 +186,9 @@ async function createAndSaveTrialCandidateAssessment(
         attemptedConsumptionCount: 0,
         status,
         createdAt: new Date(input.createdAt),
-      });
-    }
-  });
+      })
+      .onConflictDoNothing();
+  }
   if (status !== "healthy") {
     await options.notify?.({
       severity: status === "shutdown" ? "critical" : "warning",

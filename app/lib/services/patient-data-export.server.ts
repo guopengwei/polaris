@@ -231,9 +231,8 @@ export async function generatePatientDataExport(
   const shouldCreateRewardLedgerEntry = rewardAmountCents > 0;
   const rewardLedgerEntryId = shouldCreateRewardLedgerEntry ? nanoid() : null;
 
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
   if (shouldCreateRewardLedgerEntry && rewardLedgerEntryId) {
-    await database.batch([
+    const persistenceStatements = [
       database.insert(dataExports).values({
         id: exportId,
         patientId,
@@ -302,9 +301,10 @@ export async function generatePatientDataExport(
           updatedAt: now,
         })
         .onConflictDoNothing(),
-    ] as const);
+    ] as const;
+    for (const statement of persistenceStatements) await statement;
   } else {
-    await database.batch([
+    const persistenceStatements = [
       database.insert(dataExports).values({
         id: exportId,
         patientId,
@@ -355,7 +355,8 @@ export async function generatePatientDataExport(
         }),
         createdAt: now,
       }),
-    ] as const);
+    ] as const;
+    for (const statement of persistenceStatements) await statement;
   }
 
   return {

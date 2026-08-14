@@ -85,8 +85,7 @@ export async function updateDocumentPriority(
 
   const queuePriority = priority === "high" ? "high" : "standard";
 
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
-  await db.batch([
+  const persistenceStatements = [
     db
       .update(documents)
       .set({
@@ -119,7 +118,8 @@ export async function updateDocumentPriority(
       }),
       createdAt: now,
     }),
-  ] as const);
+  ] as const;
+  for (const statement of persistenceStatements) await statement;
 }
 
 type RetryOptions = {

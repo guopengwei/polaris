@@ -1,6 +1,8 @@
 import type { BindingRegistry } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
+import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
+import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { recoverRunAllDispatches } from "~/lib/services/run-all-orchestrator.server";
 
@@ -96,6 +98,17 @@ export default {
       recoverRunAllDispatches(env).catch((error) => {
         console.error(
           "Scheduled run-all dispatch recovery failed",
+          normalizeUnknownError(error),
+        );
+      }),
+    );
+    ctx.waitUntil(
+      reconcileTransitionalJobPayments(
+        getWorkerDb(env),
+        new Date(Date.now() - 5 * 60 * 1000),
+      ).catch((error) => {
+        console.error(
+          "Scheduled payment reconciliation failed",
           normalizeUnknownError(error),
         );
       }),

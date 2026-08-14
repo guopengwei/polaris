@@ -24,7 +24,10 @@ import {
   type TumorBoardSources,
 } from "./molecular-tumor-board.server";
 import { refundPaymentRecord } from "./payment-gate.server";
-import { createRunAllPlanWithPaymentsBatch } from "./run-all-payments.server";
+import {
+  createRunAllPlanWithPayments,
+  recoverRunAllPaymentPlanning,
+} from "./run-all-payments.server";
 import { enqueueSecondOpinionJobWithReservedPayment } from "./second-opinion-worker.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "./trial-matching/constants";
 import { triggerTrialMatchingJob } from "./trial-matching.worker.server";
@@ -288,7 +291,7 @@ export async function startProxyPatientRunAll(
   });
 
   try {
-    const created = await createRunAllPlanWithPaymentsBatch({
+    const created = await createRunAllPlanWithPayments({
       run: {
         id: runId,
         patientId: input.patientId,
@@ -373,6 +376,10 @@ export async function dispatchRunAllRun(
     where: eq(runAllRuns.id, runId),
   });
   if (!run) return;
+  if (run.status === "planning") {
+    const paymentPlanComplete = await recoverRunAllPaymentPlanning(runId);
+    if (!paymentPlanComplete) return;
+  }
 
   await reconcileRunAllRun(runId);
   await recoverStaleDispatchingChildren(runId);
@@ -917,32 +924,30 @@ async function saveRecommendedGuidelineAndUnblock(
   guidelineId: string,
 ): Promise<void> {
   const now = new Date();
-  await db.batch([
-    db
-      .update(runAllRuns)
-      .set({
-        recommendedGuidelineId: guidelineId,
-        status: "dispatching",
-        updatedAt: now,
-      })
-      .where(eq(runAllRuns.id, run.id)),
-    db
-      .insert(userGuidelineSelections)
-      .values({
-        patientId: run.patientId,
+  await db
+    .update(runAllRuns)
+    .set({
+      recommendedGuidelineId: guidelineId,
+      status: "dispatching",
+      updatedAt: now,
+    })
+    .where(eq(runAllRuns.id, run.id));
+  await db
+    .insert(userGuidelineSelections)
+    .values({
+      patientId: run.patientId,
+      selectedGuidelineId: guidelineId,
+      selectedAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [userGuidelineSelections.patientId],
+      set: {
         selectedGuidelineId: guidelineId,
         selectedAt: now,
         updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [userGuidelineSelections.patientId],
-        set: {
-          selectedGuidelineId: guidelineId,
-          selectedAt: now,
-          updatedAt: now,
-        },
-      }),
-  ]);
+      },
+    });
 
   await unblockGuidelineDependents(run, guidelineId);
 }
@@ -1291,6 +1296,8 @@ export async function recoverRunAllDispatches(env: Env): Promise<void> {
     .limit(25);
 
   for (const run of retryableRuns) {
+    const paymentPlanComplete = await recoverRunAllPaymentPlanning(run.id);
+    if (!paymentPlanComplete) continue;
     await resolveRecommendationAndUnblock(run.id);
     await dispatchRunAllRun(env, run.id);
   }

@@ -94,7 +94,7 @@ export function resolveAdminConfig(args, defaults, env = process.env) {
   };
 }
 
-export function buildAdminSql({
+export function buildAdminSqlStatements({
   email,
   name,
   userId,
@@ -102,10 +102,7 @@ export function buildAdminSql({
   hashedPassword,
   nowSeconds,
 }) {
-  return `
-BEGIN TRANSACTION;
-
-INSERT INTO "user" (
+  const userStatement = `INSERT INTO "user" (
   id,
   name,
   email,
@@ -138,9 +135,9 @@ ON CONFLICT(id) DO UPDATE SET
   banned = 0,
   banReason = NULL,
   banExpires = NULL,
-  updatedAt = ${nowSeconds};
+  updatedAt = ${nowSeconds};`;
 
-INSERT INTO account (
+  const accountStatement = `INSERT INTO account (
   id,
   accountId,
   providerId,
@@ -173,10 +170,18 @@ ON CONFLICT(id) DO UPDATE SET
   accountId = excluded.accountId,
   userId = excluded.userId,
   password = excluded.password,
-  updatedAt = ${nowSeconds};
+  updatedAt = ${nowSeconds};`;
 
-COMMIT;
-`;
+  const verificationStatement = `SELECT u.id, u.email, u.role, a.providerId
+FROM "user" AS u
+JOIN account AS a ON a.userId = u.id
+WHERE u.id = '${escapeSql(userId)}'
+  AND u.email = '${escapeSql(email)}'
+  AND u.role = 'admin'
+  AND a.id = '${escapeSql(accountRowId)}'
+  AND a.providerId = 'credential';`;
+
+  return [userStatement, accountStatement, verificationStatement];
 }
 
 export function buildWranglerArgs({
@@ -259,7 +264,7 @@ async function main() {
 
   const hashedPassword = await hashPassword(adminConfig.password);
   const nowSeconds = Math.floor(Date.now() / 1000);
-  const sql = buildAdminSql({
+  const statements = buildAdminSqlStatements({
     email: adminConfig.email,
     name: adminConfig.name,
     userId: adminConfig.userId,
@@ -268,34 +273,45 @@ async function main() {
     nowSeconds,
   });
 
-  const { sqlFilePath, cleanup } = await writeSqlFile(sql);
   try {
-    await execFileAsync(
-      "pnpm",
-      buildWranglerArgs({
-        binding: adminConfig.binding,
-        namedEnv: adminConfig.namedEnv,
-        remote: adminConfig.remote,
-        profile: adminConfig.profile,
-        config: adminConfig.config,
-        sqlFilePath,
-      }),
-      {
-        cwd: projectRoot,
-        env: {
-          ...process.env,
-          WRANGLER_LOG_PATH: ".wrangler/logs",
-        },
-        maxBuffer: 10 * 1024 * 1024,
-      },
-    );
+    let verificationOutput = "";
+    for (const [index, statement] of statements.entries()) {
+      const { sqlFilePath, cleanup } = await writeSqlFile(statement);
+      try {
+        const result = await execFileAsync(
+          "pnpm",
+          buildWranglerArgs({
+            binding: adminConfig.binding,
+            namedEnv: adminConfig.namedEnv,
+            remote: adminConfig.remote,
+            profile: adminConfig.profile,
+            config: adminConfig.config,
+            sqlFilePath,
+          }),
+          {
+            cwd: projectRoot,
+            env: {
+              ...process.env,
+              WRANGLER_LOG_PATH: ".wrangler/logs",
+            },
+            maxBuffer: 10 * 1024 * 1024,
+          },
+        );
+        if (index === statements.length - 1) {
+          verificationOutput = result.stdout;
+        }
+      } finally {
+        await cleanup();
+      }
+    }
+    if (!verificationOutput.includes(adminConfig.userId)) {
+      throw new Error("admin_provisioning_verification_failed");
+    }
     console.log(`✅ Admin account ready for ${adminConfig.email}.`);
   } catch (error) {
     console.error("Failed to create admin account.");
     console.error(formatExecError(error));
     process.exitCode = 1;
-  } finally {
-    await cleanup();
   }
 }
 

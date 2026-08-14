@@ -1,11 +1,28 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildAdminSqlStatements,
   buildWranglerArgs,
   resolveAdminConfig,
 } from "../scripts/db/create-admin.mjs";
 
 describe("create-admin script", () => {
+  it("uses one idempotent statement per invocation and verifies the result", () => {
+    const statements = buildAdminSqlStatements({
+      email: "admin@example.com",
+      name: "Admin",
+      userId: "admin-1",
+      accountRowId: "account-1",
+      hashedPassword: "hash",
+      nowSeconds: 1,
+    });
+    expect(statements).toHaveLength(3);
+    expect(statements[0]).toContain('INSERT INTO "user"');
+    expect(statements[1]).toContain("INSERT INTO account");
+    expect(statements[2]).toContain("SELECT u.id");
+    expect(statements.join("\n")).not.toMatch(/BEGIN|COMMIT/u);
+  });
+
   it("does not fall back to the default admin password", () => {
     const config = resolveAdminConfig(
       {},

@@ -340,19 +340,14 @@ export async function deleteAdminCaregiver(
     await deleteAccountR2Artifacts({ accountId: caregiverId, env });
 
     // Pre-delete heavy cascade chains before removing the user.
-    await retryDbOperation(() =>
-      db.batch([
-        db.run(
-          sql`DELETE FROM message_threads WHERE caregiver_id = ${caregiverId}`,
-        ),
-        db.run(
-          sql`DELETE FROM patient_caregivers WHERE caregiver_id = ${caregiverId}`,
-        ),
-        db.run(
-          sql`DELETE FROM todo WHERE user_id = ${caregiverId} OR created_by = ${caregiverId}`,
-        ),
-      ] as const),
-    );
+    const cleanupStatements = [
+      sql`DELETE FROM message_threads WHERE caregiver_id = ${caregiverId}`,
+      sql`DELETE FROM patient_caregivers WHERE caregiver_id = ${caregiverId}`,
+      sql`DELETE FROM todo WHERE user_id = ${caregiverId} OR created_by = ${caregiverId}`,
+    ];
+    for (const statement of cleanupStatements) {
+      await retryDbOperation(() => db.run(statement));
+    }
 
     await retryDbOperation(() =>
       db.delete(user).where(eq(user.id, caregiverId)),

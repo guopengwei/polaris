@@ -160,10 +160,7 @@ describe("analytics bindings instrumentation", () => {
 
     await bindings.db.prepare("SELECT 1").all();
     await bindings.db.exec("SELECT 1");
-    await bindings.db.batch([
-      bindings.db.prepare("SELECT 1"),
-      bindings.db.prepare("SELECT 2"),
-    ]);
+    expect(() => bindings.db.batch([])).toThrow("d1_batch_forbidden");
     await bindings.r2.get("doc/key");
     await bindings.r2.put("doc/key", "payload");
     await bindings.r2.delete("doc/key");
@@ -175,7 +172,7 @@ describe("analytics bindings instrumentation", () => {
       (point) => point.indexes?.[0] === "unknown:r2.operation",
     );
 
-    expect(dbPoints.length).toBeGreaterThanOrEqual(3);
+    expect(dbPoints.length).toBeGreaterThanOrEqual(2);
     expect(
       dbPoints.some((point) => blobToString(point.blobs?.[6]) === "all"),
     ).toBe(true);
@@ -183,10 +180,9 @@ describe("analytics bindings instrumentation", () => {
       dbPoints.some((point) => blobToString(point.blobs?.[6]) === "exec"),
     ).toBe(true);
 
-    const batchPoint = dbPoints.find(
-      (point) => blobToString(point.blobs?.[6]) === "batch",
-    );
-    expect(batchPoint?.doubles?.[0]).toBe(2);
+    expect(
+      dbPoints.some((point) => blobToString(point.blobs?.[6]) === "batch"),
+    ).toBe(false);
 
     expect(r2Points.length).toBeGreaterThanOrEqual(3);
     expect(

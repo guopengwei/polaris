@@ -364,7 +364,7 @@ export async function uploadPatientDocument({
     }
 
     try {
-      await persistUploadCreationBatch({
+      await persistUploadCreation({
         attemptId,
         documentId,
         jobId,
@@ -666,75 +666,64 @@ export async function updatePatientDocumentMetadata({
   });
 
   const preservedRowDateSources = ["entry_date", "title_date"];
-  const updatedRows = dateMetadataChanged
-    ? typeof normalizedDate === "string"
-      ? (
-          await db.batch([
-            documentUpdateQuery,
-            db
-              .update(timelineEvents)
-              .set({
-                eventDate: normalizedDate,
-                eventDateSource: "manual",
-                eventDateConfidence: "high",
-                eventDateNote: null,
-                updatedAt: now,
-              })
-              .where(eq(timelineEvents.documentId, documentId)),
-            db
-              .update(biomarkerResults)
-              .set({
-                observedAt: normalizedDate,
-                observedAtSource: "manual",
-                observedAtConfidence: "high",
-                observedAtNote: null,
-                updatedAt: now,
-              })
-              .where(eq(biomarkerResults.documentId, documentId)),
-            auditInsertQuery,
-          ] as const)
-        )[0]
-      : (
-          await db.batch([
-            documentUpdateQuery,
-            db
-              .update(timelineEvents)
-              .set({
-                eventDateSource: "legacy_unknown",
-                eventDateConfidence: "unknown",
-                eventDateNote: null,
-                updatedAt: now,
-              })
-              .where(
-                and(
-                  eq(timelineEvents.documentId, documentId),
-                  notInArray(
-                    timelineEvents.eventDateSource,
-                    preservedRowDateSources,
-                  ),
-                ),
-              ),
-            db
-              .update(biomarkerResults)
-              .set({
-                observedAtSource: "legacy_unknown",
-                observedAtConfidence: "unknown",
-                observedAtNote: null,
-                updatedAt: now,
-              })
-              .where(
-                and(
-                  eq(biomarkerResults.documentId, documentId),
-                  notInArray(
-                    biomarkerResults.observedAtSource,
-                    preservedRowDateSources,
-                  ),
-                ),
-              ),
-            auditInsertQuery,
-          ] as const)
-        )[0]
-    : (await db.batch([documentUpdateQuery, auditInsertQuery] as const))[0];
+  const updatedRows = await documentUpdateQuery;
+  if (dateMetadataChanged) {
+    if (typeof normalizedDate === "string") {
+      await db
+        .update(timelineEvents)
+        .set({
+          eventDate: normalizedDate,
+          eventDateSource: "manual",
+          eventDateConfidence: "high",
+          eventDateNote: null,
+          updatedAt: now,
+        })
+        .where(eq(timelineEvents.documentId, documentId));
+      await db
+        .update(biomarkerResults)
+        .set({
+          observedAt: normalizedDate,
+          observedAtSource: "manual",
+          observedAtConfidence: "high",
+          observedAtNote: null,
+          updatedAt: now,
+        })
+        .where(eq(biomarkerResults.documentId, documentId));
+    } else {
+      await db
+        .update(timelineEvents)
+        .set({
+          eventDateSource: "legacy_unknown",
+          eventDateConfidence: "unknown",
+          eventDateNote: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(timelineEvents.documentId, documentId),
+            notInArray(timelineEvents.eventDateSource, preservedRowDateSources),
+          ),
+        );
+      await db
+        .update(biomarkerResults)
+        .set({
+          observedAtSource: "legacy_unknown",
+          observedAtConfidence: "unknown",
+          observedAtNote: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(biomarkerResults.documentId, documentId),
+            notInArray(
+              biomarkerResults.observedAtSource,
+              preservedRowDateSources,
+            ),
+          ),
+        );
+    }
+  }
+  await auditInsertQuery;
 
   const updatedRecord = updatedRows.at(0);
   if (!updatedRecord) {
@@ -959,11 +948,7 @@ function toSqlTimestamp(date: Date): number {
   return Math.floor(date.getTime() / 1000);
 }
 
-function getD1BatchRows<T>(results: D1Result[], index: number): T[] {
-  return (results[index]?.results ?? []) as T[];
-}
-
-async function persistUploadCreationBatch(input: {
+async function persistUploadCreation(input: {
   attemptId: string;
   documentId: string;
   jobId: string;
@@ -992,10 +977,7 @@ async function persistUploadCreationBatch(input: {
     ingestStrategy: input.ingestStrategy,
   });
 
-  // D1 rejects transaction control statements in Workers. Native batch makes
-  // the document, queue job, audit entry, and upload-attempt linkage one
-  // all-or-nothing persistence boundary.
-  const results = await client.batch([
+  const statements = [
     client
       .prepare(`
         insert into documents (
@@ -1114,7 +1096,7 @@ async function persistUploadCreationBatch(input: {
         input.attemptId,
         input.patientId,
       ),
-  ]);
+  ];
 
   const expectedIds = [
     input.documentId,
@@ -1123,9 +1105,9 @@ async function persistUploadCreationBatch(input: {
     input.attemptId,
   ];
   for (const [index, expectedId] of expectedIds.entries()) {
-    const rows = getD1BatchRows<{ id: string }>(results, index);
-    if (rows.length !== 1 || rows[0]?.id !== expectedId) {
-      throw new Error(`document_upload_batch_incomplete:${index}`);
+    const row = await statements[index]?.first<{ id: string }>();
+    if (row?.id !== expectedId) {
+      throw new Error(`document_upload_persistence_incomplete:${index}`);
     }
   }
 }
@@ -1189,16 +1171,16 @@ async function compensatePersistedUploadFailure(input: {
     : input.errorMessage;
 
   try {
-    const results = await client.batch([
-      client
-        .prepare(`
+    const deleted = await client
+      .prepare(`
           delete from documents
           where id = ?
           returning id
         `)
-        .bind(input.documentId),
-      client
-        .prepare(`
+      .bind(input.documentId)
+      .first<{ id: string }>();
+    await client
+      .prepare(`
           update document_upload_attempts
           set
             document_id = null,
@@ -1227,20 +1209,19 @@ async function compensatePersistedUploadFailure(input: {
             )
           returning id
         `)
-        .bind(
-          resolvedPaymentRecordId,
-          terminalError,
-          timestamp,
-          input.attemptId,
-          input.documentId,
-          input.jobId,
-          input.storageKey,
-          input.checksum,
-        ),
-    ]);
+      .bind(
+        resolvedPaymentRecordId,
+        terminalError,
+        timestamp,
+        input.attemptId,
+        input.documentId,
+        input.jobId,
+        input.storageKey,
+        input.checksum,
+      )
+      .run();
 
-    const deleted = getD1BatchRows<{ id: string }>(results, 0);
-    if (deleted.length === 0) {
+    if (!deleted) {
       const remainingDocument = await db.query.documents.findFirst({
         where: eq(documents.id, input.documentId),
         columns: { id: true },
@@ -1281,7 +1262,7 @@ async function compensatePersistedUploadFailure(input: {
     }
     return;
   } catch (error) {
-    reportWarning("Failed to delete aborted document upload atomically", {
+    reportWarning("Failed to persist aborted document upload compensation", {
       attemptId: input.attemptId,
       documentId: input.documentId,
       jobId: input.jobId,
@@ -1299,9 +1280,8 @@ async function compensatePersistedUploadFailure(input: {
         `failed-upload:${input.documentId}:${input.checksum}`,
       ),
     );
-    const results = await client.batch([
-      client
-        .prepare(`
+    const retained = await client
+      .prepare(`
           update documents
           set
             checksum = ?,
@@ -1311,9 +1291,10 @@ async function compensatePersistedUploadFailure(input: {
           where id = ?
           returning id
         `)
-        .bind(retainedChecksum, timestamp, input.documentId),
-      client
-        .prepare(`
+      .bind(retainedChecksum, timestamp, input.documentId)
+      .first<{ id: string }>();
+    await client
+      .prepare(`
           update document_processing_jobs
           set
             status = 'canceled',
@@ -1322,9 +1303,10 @@ async function compensatePersistedUploadFailure(input: {
           where id = ?
           returning id
         `)
-        .bind(terminalError, timestamp, input.jobId),
-      client
-        .prepare(`
+      .bind(terminalError, timestamp, input.jobId)
+      .run();
+    await client
+      .prepare(`
           update document_upload_attempts
           set
             payment_record_id = ?,
@@ -1336,17 +1318,16 @@ async function compensatePersistedUploadFailure(input: {
             and job_id = ?
           returning id
         `)
-        .bind(
-          resolvedPaymentRecordId,
-          terminalError,
-          timestamp,
-          input.attemptId,
-          input.documentId,
-          input.jobId,
-        ),
-    ]);
-    const retained = getD1BatchRows<{ id: string }>(results, 0);
-    if (retained.length !== 1 || retained[0]?.id !== input.documentId) {
+      .bind(
+        resolvedPaymentRecordId,
+        terminalError,
+        timestamp,
+        input.attemptId,
+        input.documentId,
+        input.jobId,
+      )
+      .run();
+    if (retained?.id !== input.documentId) {
       throw new Error("document_upload_terminal_state_incomplete");
     }
     reportWarning("Retained aborted document upload for reconciliation", {

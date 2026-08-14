@@ -67,20 +67,14 @@ describe("credit wallet atomicity", () => {
   it("applies a retried adjustment operation only once", async () => {
     const userId = await seedUser({ balance: 10, freeTrialUsed: 200 });
     const transactionId = "adjustment-retry";
-    const restoreBatch = serializeD1Batches();
-
-    try {
-      await Promise.all([
-        adjustCredits(userId, 5, "Support correction", "admin-1", {
-          transactionId,
-        }),
-        adjustCredits(userId, 5, "Support correction", "admin-1", {
-          transactionId,
-        }),
-      ]);
-    } finally {
-      restoreBatch();
-    }
+    await Promise.all([
+      adjustCredits(userId, 5, "Support correction", "admin-1", {
+        transactionId,
+      }),
+      adjustCredits(userId, 5, "Support correction", "admin-1", {
+        transactionId,
+      }),
+    ]);
 
     expect(await readWallet(userId)).toMatchObject({ balance: 15 });
     expect(await countTransactions(transactionId)).toBe(1);
@@ -116,24 +110,18 @@ describe("credit wallet atomicity", () => {
   it("applies a retried standalone reservation only once", async () => {
     const userId = await seedUser({ balance: 40, freeTrialUsed: 200 });
     const transactionId = "reservation-retry";
-    const restoreBatch = serializeD1Batches();
-
-    try {
-      const reservations = await Promise.all([
-        reserveCredits(userId, "trial_matcher", "job-reserve", 20, {
-          transactionId,
-        }),
-        reserveCredits(userId, "trial_matcher", "job-reserve", 20, {
-          transactionId,
-        }),
-      ]);
-      expect(reservations).toEqual([
-        { transactionId, type: "paid_credit" },
-        { transactionId, type: "paid_credit" },
-      ]);
-    } finally {
-      restoreBatch();
-    }
+    const reservations = await Promise.all([
+      reserveCredits(userId, "trial_matcher", "job-reserve", 20, {
+        transactionId,
+      }),
+      reserveCredits(userId, "trial_matcher", "job-reserve", 20, {
+        transactionId,
+      }),
+    ]);
+    expect(reservations).toEqual([
+      { transactionId, type: "paid_credit" },
+      { transactionId, type: "paid_credit" },
+    ]);
 
     expect(await readWallet(userId)).toMatchObject({
       balance: 20,
@@ -142,31 +130,43 @@ describe("credit wallet atomicity", () => {
     expect(await countTransactions(transactionId)).toBe(1);
   });
 
+  it("rejects a colliding reservation id with a different envelope", async () => {
+    const firstUserId = await seedUser({ balance: 40, freeTrialUsed: 200 });
+    const secondUserId = await seedUser({ balance: 40, freeTrialUsed: 200 });
+    const transactionId = "reservation-collision";
+    await reserveCredits(firstUserId, "trial_matcher", "job-first", 20, {
+      transactionId,
+    });
+
+    await expect(
+      reserveCredits(secondUserId, "trial_matcher", "job-second", 20, {
+        transactionId,
+      }),
+    ).rejects.toThrow(`credit_reservation_conflict:${transactionId}`);
+    expect(await readWallet(secondUserId)).toMatchObject({
+      balance: 40,
+      reservedBalance: 0,
+    });
+  });
+
   it("returns one reservation when the same job payment races", async () => {
     const userId = await seedUser({ balance: 40, freeTrialUsed: 200 });
-    const restoreBatch = serializeD1Batches();
-
-    let payments: Awaited<ReturnType<typeof processJobPayment>>[];
-    try {
-      payments = await Promise.all([
-        processJobPayment(
-          userId,
-          "patient",
-          "job-payment-race",
-          "trial_matcher",
-          20,
-        ),
-        processJobPayment(
-          userId,
-          "patient",
-          "job-payment-race",
-          "trial_matcher",
-          20,
-        ),
-      ]);
-    } finally {
-      restoreBatch();
-    }
+    const payments = await Promise.all([
+      processJobPayment(
+        userId,
+        "patient",
+        "job-payment-race",
+        "trial_matcher",
+        20,
+      ),
+      processJobPayment(
+        userId,
+        "patient",
+        "job-payment-race",
+        "trial_matcher",
+        20,
+      ),
+    ]);
 
     expect(payments[0]).toMatchObject({
       canProceed: true,
@@ -200,7 +200,7 @@ describe("credit wallet atomicity", () => {
     expect(paymentRecords).toHaveLength(1);
   });
 
-  it("rolls back a reservation when its payment record insert fails", async () => {
+  it("does not reserve before its payment record claim exists", async () => {
     const userId = await seedUser({ balance: 40, freeTrialUsed: 200 });
     await context.env.DB.exec(`
       create trigger job_payment_record_fail
@@ -220,7 +220,7 @@ describe("credit wallet atomicity", () => {
           "trial_matcher",
           20,
         ),
-      ).rejects.toThrow("payment-record-fail");
+      ).rejects.toThrow();
     } finally {
       await context.env.DB.exec(
         "drop trigger if exists job_payment_record_fail",
@@ -294,23 +294,5 @@ describe("credit wallet atomicity", () => {
       .from(creditTransactions)
       .where(eq(creditTransactions.id, transactionId));
     return rows.length;
-  }
-
-  function serializeD1Batches(): () => void {
-    const database = context.env.DB;
-    const originalBatch = database.batch.bind(database);
-    let tail = Promise.resolve();
-    database.batch = ((statements: D1PreparedStatement[]) => {
-      const result = tail.then(() => originalBatch(statements));
-      tail = result.then(
-        () => undefined,
-        () => undefined,
-      );
-      return result;
-    }) as D1Database["batch"];
-
-    return () => {
-      database.batch = originalBatch;
-    };
   }
 });

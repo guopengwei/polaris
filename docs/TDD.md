@@ -43,7 +43,7 @@ graph TD
 The relational schema uses D1/SQLite through Drizzle. The following section documents its fields, indexes, and constraints; workload-specific indexing, consistency, and performance still require measurement and review.
 
 **D1 write model:** Do not add manual `BEGIN`/`COMMIT` wrappers or rely on
-`db.batch()` for atomicity. Workflows that span multiple D1 statements, R2
+the D1 `batch()` API. Workflows that span multiple D1 statements, R2
 writes, payment reservations, or queue sends must be resumable after any single
 statement through idempotency keys, guarded conditional updates, and scheduled
 sweepers.
@@ -1553,6 +1553,7 @@ Coordinates the computational billing platform, pay-as-you-go packages, and Stri
 
 #### `credit_transactions`
 * **Purpose**: Idempotent append-oriented transaction log for credit ledger modifications. It is protected by application/database invariants but is not cryptographically immutable.
+* **Write mode**: Legacy rows default to `mutation_mode = legacy`. New wallet mutations opt into `trigger_v1`; a single ledger insert validates lineage and balances and applies the wallet mutation through SQLite triggers. Usage, release, and refund rows identify their reservation with `source_transaction_id`.
 * **Fields**:
   * `id` (text, primary key)
   * `userId` (text, not null, references `user.id` with cascade delete)

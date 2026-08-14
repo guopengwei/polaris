@@ -103,34 +103,32 @@ describe("proxy patient service", () => {
     const proxyId = randomUUID();
     const now = new Date();
 
-    await context.db.batch([
-      context.db.insert(user).values({
-        id: proxyId,
-        email: `proxy-${proxyId}@proxy.polaris.internal`,
-        name: "Proxy Patient",
-        emailVerified: false,
-        image: null,
-        role: "patient",
-        preferredLanguage: "en",
-        isProxy: true,
-        proxyOwnerId: caregiverId,
-        banned,
-        banReason: banned ? "proxy_deleted" : null,
-        banExpires: null,
-        createdAt: now,
-        updatedAt: now,
-      }),
-      context.db.insert(patientProfiles).values({
-        patientId: proxyId,
-        preferredName: "Proxy Patient",
-        preferredLanguage: "en",
-        dateOfBirth: "1980-01-01",
-        primaryDiagnosis: "Breast Cancer",
-        diagnosisStage: "Stage II",
-        createdAt: now,
-        updatedAt: now,
-      }),
-    ]);
+    await context.db.insert(user).values({
+      id: proxyId,
+      email: `proxy-${proxyId}@proxy.polaris.internal`,
+      name: "Proxy Patient",
+      emailVerified: false,
+      image: null,
+      role: "patient",
+      preferredLanguage: "en",
+      isProxy: true,
+      proxyOwnerId: caregiverId,
+      banned,
+      banReason: banned ? "proxy_deleted" : null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(patientProfiles).values({
+      patientId: proxyId,
+      preferredName: "Proxy Patient",
+      preferredLanguage: "en",
+      dateOfBirth: "1980-01-01",
+      primaryDiagnosis: "Breast Cancer",
+      diagnosisStage: "Stage II",
+      createdAt: now,
+      updatedAt: now,
+    });
 
     return proxyId;
   }

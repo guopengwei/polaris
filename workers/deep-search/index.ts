@@ -452,14 +452,12 @@ async function processDeepSearchTask(
 
   if (existingAttempts > 0) {
     // Avoid mixing prior attempt rows/citations with new citation key ordering.
-    await db.batch([
-      db
-        .delete(deepSearchRounds)
-        .where(eq(deepSearchRounds.reportId, message.reportId)),
-      db
-        .delete(deepSearchCitations)
-        .where(eq(deepSearchCitations.reportId, message.reportId)),
-    ]);
+    await db
+      .delete(deepSearchRounds)
+      .where(eq(deepSearchRounds.reportId, message.reportId));
+    await db
+      .delete(deepSearchCitations)
+      .where(eq(deepSearchCitations.reportId, message.reportId));
   }
 
   logger.debug("Report marked as processing", {
@@ -1417,7 +1415,7 @@ async function persistCitations(
   });
 
   // Best-effort cleanup after upserts so we avoid wiping citations if a later
-  // insert fails (D1 batches are not transactional).
+  // insert fails. Upserts are durable before stale citations are removed.
   const deleteStale = db
     .delete(deepSearchCitations)
     .where(
@@ -1432,7 +1430,9 @@ async function persistCitations(
     return;
   }
 
-  await db.batch([firstUpsert, ...restUpserts, deleteStale]);
+  await firstUpsert;
+  for (const upsert of restUpserts) await upsert;
+  await deleteStale;
 }
 
 function sanitizeReportMetadata(

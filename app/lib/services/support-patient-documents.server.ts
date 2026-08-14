@@ -97,26 +97,23 @@ export async function updateSupportDocumentStatus({
   const uiCopy = getMergedDictionary(uiLanguage);
   const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
   const now = new Date();
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
-  await db.batch([
-    db
-      .update(documents)
-      .set(createVersionedDocumentStatusUpdate(status, now))
-      .where(
-        and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      ),
-    db.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: status === "ready" ? "status_ready" : "status_follow_up",
-      actorId,
-      notes:
-        status === "ready"
-          ? previewSuccess["status-ready"]
-          : previewSuccess["status-flagged"],
-      createdAt: now,
-    }),
-  ] as const);
+  await db
+    .update(documents)
+    .set(createVersionedDocumentStatusUpdate(status, now))
+    .where(
+      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    );
+  await db.insert(documentAuditEntries).values({
+    id: crypto.randomUUID(),
+    documentId,
+    action: status === "ready" ? "status_ready" : "status_follow_up",
+    actorId,
+    notes:
+      status === "ready"
+        ? previewSuccess["status-ready"]
+        : previewSuccess["status-flagged"],
+    createdAt: now,
+  });
 }
 
 export async function approveSupportDocumentExtraction({
@@ -170,26 +167,23 @@ export async function approveSupportDocumentExtraction({
       reviewerId,
     },
   });
-  // Use batch instead of transaction (Cloudflare basic plan doesn't support transactions)
-  await db.batch([
-    db
-      .update(documentInsights)
-      .set({
-        reviewedAt: now,
-        reviewedBy: reviewerId,
-        insightMetadata,
-        updatedAt: now,
-      })
-      .where(eq(documentInsights.jobId, jobId)),
-    db.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: "extraction_approved",
-      actorId: reviewerId,
-      notes: previewSuccess["extraction-approved"],
-      createdAt: now,
-    }),
-  ] as const);
+  await db
+    .update(documentInsights)
+    .set({
+      reviewedAt: now,
+      reviewedBy: reviewerId,
+      insightMetadata,
+      updatedAt: now,
+    })
+    .where(eq(documentInsights.jobId, jobId));
+  await db.insert(documentAuditEntries).values({
+    id: crypto.randomUUID(),
+    documentId,
+    action: "extraction_approved",
+    actorId: reviewerId,
+    notes: previewSuccess["extraction-approved"],
+    createdAt: now,
+  });
 
   await updatePatientContextSnapshot(db, patientId);
 }

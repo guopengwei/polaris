@@ -11,6 +11,7 @@ import { env } from "~/lib/env.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { addCredits } from "./credits.server";
 
 let stripeClient: Stripe | null = null;
 
@@ -315,153 +316,27 @@ export async function fulfillCheckoutSessionPurchase(
     return;
   }
 
-  const client = getStripeD1Client();
-  const ledgerEntryId = crypto.randomUUID();
-  const timestamp = toSqlTimestamp(now);
-  const description = `Purchased ${creditsPurchased} credit${creditsPurchased > 1 ? "s" : ""}`;
-
-  // D1 rejects explicit transaction control statements from Workers. Native
-  // batch executes these conditional statements atomically and rolls the
-  // entire batch back if any statement fails. The unique stripe_session_id
-  // ledger row is the claim that makes retries and concurrent webhook
-  // deliveries idempotent.
-  const results = await client.batch([
-    client
-      .prepare(`
-        insert into credit_balances (
-          user_id,
-          balance,
-          reserved_balance,
-          lifetime_purchased,
-          lifetime_used,
-          free_trial_used,
-          created_at,
-          updated_at
-        ) values (?, 0, 0, 0, 0, 0, ?, ?)
-        on conflict(user_id) do nothing
-      `)
-      .bind(userId, timestamp, timestamp),
-    client
-      .prepare(`
-        insert into credit_transactions (
-          id,
-          user_id,
-          type,
-          amount,
-          balance_after,
-          stripe_session_id,
-          stripe_payment_intent_id,
-          description,
-          created_at
-        )
-        select
-          ?,
-          checkout.user_id,
-          'purchase',
-          checkout.credits_purchased,
-          balance.balance + checkout.credits_purchased,
-          checkout.id,
-          ?,
-          ?,
-          ?
-        from stripe_checkout_sessions as checkout
-        join credit_balances as balance on balance.user_id = checkout.user_id
-        where checkout.id = ?
-          and checkout.user_id = ?
-          and checkout.credits_purchased = ?
-          and checkout.status <> 'completed'
-          and not exists (
-            select 1
-            from credit_transactions as existing
-            where existing.stripe_session_id = checkout.id
-          )
-        on conflict do nothing
-        returning id
-      `)
-      .bind(
-        ledgerEntryId,
-        args.paymentIntentId ?? null,
-        description,
-        timestamp,
-        args.sessionId,
-        userId,
-        creditsPurchased,
-      ),
-    client
-      .prepare(`
-        update credit_balances
-        set
-          balance = balance + ?,
-          lifetime_purchased = lifetime_purchased + ?,
-          updated_at = ?
-        where user_id = ?
-          and exists (
-            select 1
-            from credit_transactions as purchase
-            where purchase.id = ?
-              and purchase.user_id = ?
-              and purchase.type = 'purchase'
-              and purchase.stripe_session_id = ?
-          )
-        returning balance
-      `)
-      .bind(
-        creditsPurchased,
-        creditsPurchased,
-        timestamp,
-        userId,
-        ledgerEntryId,
-        userId,
-        args.sessionId,
-      ),
-    client
-      .prepare(`
-        update stripe_checkout_sessions
-        set
-          status = 'completed',
-          payment_intent_id = ?,
-          completed_at = ?,
-          updated_at = ?
-        where id = ?
-          and user_id = ?
-          and credits_purchased = ?
-          and status <> 'completed'
-          and exists (
-            select 1
-            from credit_transactions as purchase
-            join credit_balances as balance
-              on balance.user_id = purchase.user_id
-            where purchase.id = ?
-              and purchase.user_id = ?
-              and purchase.type = 'purchase'
-              and purchase.stripe_session_id = ?
-              and balance.balance = purchase.balance_after
-          )
-        returning id
-      `)
-      .bind(
-        args.paymentIntentId ?? null,
-        timestamp,
-        timestamp,
-        args.sessionId,
-        userId,
-        creditsPurchased,
-        ledgerEntryId,
-        userId,
-        args.sessionId,
-      ),
-  ]);
-
-  const insertedLedgerRows = getD1BatchRows<{ id: string }>(results, 1);
-  const updatedBalanceRows = getD1BatchRows<{ balance: number }>(results, 2);
-  const completedSessionRows = getD1BatchRows<{ id: string }>(results, 3);
-  if (
-    insertedLedgerRows.length === 1 &&
-    updatedBalanceRows.length === 1 &&
-    completedSessionRows.length === 1
-  ) {
-    return;
+  await addCredits(
+    userId,
+    creditsPurchased,
+    args.sessionId,
+    args.paymentIntentId,
+  );
+  const persistedPurchase = await db.query.creditTransactions.findFirst({
+    where: and(
+      eq(creditTransactions.userId, userId),
+      eq(creditTransactions.stripeSessionId, args.sessionId),
+      eq(creditTransactions.type, "purchase"),
+    ),
+  });
+  if (!persistedPurchase) {
+    throw new Error(`checkout_purchase_evidence_missing:${args.sessionId}`);
   }
+  await markCheckoutSessionCompletedRecord(db, {
+    sessionId: args.sessionId,
+    paymentIntentId: args.paymentIntentId,
+    now,
+  });
 
   // A concurrent delivery may have won the unique ledger claim and completed
   // the session immediately before this batch. Treat only that verified state
@@ -474,22 +349,6 @@ export async function fulfillCheckoutSessionPurchase(
   }
 
   throw new Error(`checkout_fulfillment_incomplete:${args.sessionId}`);
-}
-
-function getStripeD1Client(): D1Database {
-  const client = (db as typeof db & { $client?: D1Database }).$client;
-  if (!client) {
-    throw new Error("stripe_fulfillment_d1_client_unavailable");
-  }
-  return client;
-}
-
-function getD1BatchRows<T>(results: D1Result[], index: number): T[] {
-  return (results[index]?.results ?? []) as T[];
-}
-
-function toSqlTimestamp(date: Date): number {
-  return Math.floor(date.getTime() / 1000);
 }
 
 /**

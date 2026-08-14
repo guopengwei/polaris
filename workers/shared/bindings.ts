@@ -352,60 +352,13 @@ function wrapD1Session(session: unknown, metrics: MetricsDispatcher): unknown {
         };
       }
 
-      if (methodName !== "batch") {
-        return value.bind(target);
+      if (methodName === "batch") {
+        return () => {
+          throw new Error("d1_batch_forbidden");
+        };
       }
 
-      return (...args: unknown[]) => {
-        const startedAt = Date.now();
-        const statementCount = Array.isArray(args[0]) ? args[0].length : 1;
-        try {
-          const result = Reflect.apply(value, target, args);
-          if (isPromiseLike(result)) {
-            return result
-              .then((resolved) => {
-                recordDbQueryMetric({
-                  metrics,
-                  operation: "batch",
-                  status: "succeeded",
-                  count: statementCount,
-                  startedAt,
-                });
-                return resolved;
-              })
-              .catch((error) => {
-                recordDbQueryMetric({
-                  metrics,
-                  operation: "batch",
-                  status: "failed",
-                  count: statementCount,
-                  startedAt,
-                  error,
-                });
-                throw error;
-              });
-          }
-
-          recordDbQueryMetric({
-            metrics,
-            operation: "batch",
-            status: "succeeded",
-            count: statementCount,
-            startedAt,
-          });
-          return result;
-        } catch (error) {
-          recordDbQueryMetric({
-            metrics,
-            operation: "batch",
-            status: "failed",
-            count: statementCount,
-            startedAt,
-            error,
-          });
-          throw error;
-        }
-      };
+      return value.bind(target);
     },
   });
 }
@@ -436,15 +389,18 @@ function instrumentD1Database(
         };
       }
 
-      if (methodName !== "batch" && methodName !== "exec") {
+      if (methodName === "batch") {
+        return () => {
+          throw new Error("d1_batch_forbidden");
+        };
+      }
+
+      if (methodName !== "exec") {
         return value.bind(target);
       }
 
       return (...args: unknown[]) => {
         const startedAt = Date.now();
-        const statementCount =
-          methodName === "batch" && Array.isArray(args[0]) ? args[0].length : 1;
-
         try {
           const result = Reflect.apply(value, target, args);
           if (isPromiseLike(result)) {
@@ -454,7 +410,7 @@ function instrumentD1Database(
                   metrics,
                   operation: methodName,
                   status: "succeeded",
-                  count: statementCount,
+                  count: 1,
                   startedAt,
                 });
                 return resolved;
@@ -464,7 +420,7 @@ function instrumentD1Database(
                   metrics,
                   operation: methodName,
                   status: "failed",
-                  count: statementCount,
+                  count: 1,
                   startedAt,
                   error,
                 });
@@ -476,7 +432,7 @@ function instrumentD1Database(
             metrics,
             operation: methodName,
             status: "succeeded",
-            count: statementCount,
+            count: 1,
             startedAt,
           });
           return result;
@@ -485,7 +441,7 @@ function instrumentD1Database(
             metrics,
             operation: methodName,
             status: "failed",
-            count: statementCount,
+            count: 1,
             startedAt,
             error,
           });
