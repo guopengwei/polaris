@@ -743,31 +743,6 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "架空のケアジャーニー例",
-      description:
-        "これらは想定される利用手順を示す架空の例であり、確認済みの利用者の体験談や臨床結果に関する主張ではありません。",
-      list: {
-        sarah: {
-          quote:
-            "Polarisで臨床試験についての質問を整理し、その後、担当医療チームと試験実施施設に基準の確認を依頼しました。",
-          author: "架空の例",
-          role: "患者の利用例",
-        },
-        david: {
-          quote:
-            "母の記録から出典にひもづく質問をまとめ、不確かな点を医療チームと確認できるようにしました。",
-          author: "架空の例",
-          role: "介護者の利用例",
-        },
-        jennifer: {
-          quote:
-            "家族で一つのワークスペースを使い、診察前に記録、未解決の質問、フォローアップの予定を整理しました。",
-          author: "架空の例",
-          role: "ケア調整の利用例",
-        },
-      },
-    },
     cta: {
       heading: "今日からケアの歩みを整理しましょう。",
       description:

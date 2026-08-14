@@ -723,31 +723,6 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "虛構的照護流程範例",
-      description:
-        "這些虛構範例用於說明預期工作流程；並非經核實的客戶見證，也不構成臨床結果聲明。",
-      list: {
-        sarah: {
-          quote:
-            "我用 Polaris 整理了有關臨床試驗的問題，接著請照護團隊與試驗機構核實相關標準。",
-          author: "虛構範例",
-          role: "患者工作流程",
-        },
-        david: {
-          quote:
-            "我從母親的病歷中整理出附有來源的問題，以便與她的照護團隊核對不確定之處。",
-          author: "虛構範例",
-          role: "照護者工作流程",
-        },
-        jennifer: {
-          quote:
-            "我們全家使用同一個工作區，在看診前追蹤病歷、待釐清問題與後續任務。",
-          author: "虛構範例",
-          role: "照護協調工作流程",
-        },
-      },
-    },
     cta: {
       heading: "今天就開始整理您的照護歷程。",
       description:

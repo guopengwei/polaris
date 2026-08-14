@@ -769,31 +769,6 @@ export const de: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Illustrative Beispiele für Versorgungsabläufe",
-      description:
-        "Diese fiktiven Beispiele zeigen vorgesehene Arbeitsabläufe; sie sind weder verifizierte Kundenberichte noch Aussagen zu klinischen Ergebnissen.",
-      list: {
-        sarah: {
-          quote:
-            "Ich habe mit Polaris Fragen zu Studien geordnet und anschließend mein Behandlungsteam und das Studienzentrum gebeten, die Kriterien zu prüfen.",
-          author: "Illustratives Szenario",
-          role: "Patientenablauf",
-        },
-        david: {
-          quote:
-            "Ich habe quellenbezogene Fragen aus den Unterlagen meiner Mutter gesammelt, damit wir offene Punkte mit ihrem Behandlungsteam besprechen konnten.",
-          author: "Illustratives Szenario",
-          role: "Ablauf für Angehörige",
-        },
-        jennifer: {
-          quote:
-            "Unsere Familie hat einen gemeinsamen Arbeitsbereich genutzt, um Unterlagen, offene Fragen und Aufgaben vor Terminen zu verfolgen.",
-          author: "Illustratives Szenario",
-          role: "Ablauf zur Versorgungskoordination",
-        },
-      },
-    },
     cta: {
       heading: "Beginnen Sie noch heute, Ihren Versorgungsweg zu organisieren.",
       description:

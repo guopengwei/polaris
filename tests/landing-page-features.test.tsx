@@ -1,9 +1,11 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { I18nProvider } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { en } from "~/lib/i18n/locales/en";
 import LandingRoute, { meta } from "~/routes/index";
 
@@ -19,6 +21,13 @@ const LANDING_ASSETS = [
   "records-organized-800.webp",
   "records-organized.webp",
 ] as const;
+
+const REMOVED_CARE_JOURNEY_COPY = {
+  heading: "Illustrative care-journey examples",
+  scenarioLabel: "Illustrative scenario",
+  patientQuote:
+    "I used Polaris to organize trial questions and then asked my clinician and the trial site to verify the criteria.",
+} as const;
 
 vi.mock("~/components/color-scheme-toggle", () => ({
   ColorSchemeToggle: () => <button type="button">Color scheme</button>,
@@ -111,33 +120,49 @@ describe("landing page feature introductions", () => {
     ).toBeTruthy();
   });
 
-  it("presents fictional workflows without testimonial or rating signals", () => {
-    render(
-      <MemoryRouter>
-        <I18nProvider language="en" dictionary={en}>
-          <LandingRoute />
-        </I18nProvider>
-      </MemoryRouter>,
-    );
+  it.each(SUPPORTED_LANGUAGES)(
+    "omits illustrative care-journey examples in $label",
+    ({ code }) => {
+      const dictionary = getMergedDictionary(code);
+      const { container } = render(
+        <MemoryRouter>
+          <I18nProvider language={code} dictionary={dictionary}>
+            <LandingRoute />
+          </I18nProvider>
+        </MemoryRouter>,
+      );
 
-    const heading = screen.getByRole("heading", {
-      name: en.landing.testimonials.heading,
-    });
-    const examplesSection = heading.closest("section");
-    expect(examplesSection).not.toBeNull();
+      expect(container.querySelector("blockquote"), code).toBeNull();
+      expect(
+        screen
+          .getByRole("heading", {
+            name: dictionary.landing.howItWorks.heading,
+          })
+          .closest("section")?.nextElementSibling,
+        code,
+      ).toBe(
+        screen
+          .getByRole("heading", { name: dictionary.landing.cta.heading })
+          .closest("section"),
+      );
 
-    const examples = within(examplesSection as HTMLElement);
-    expect(
-      examples.getByText(en.landing.testimonials.description),
-    ).toBeTruthy();
-    expect(examples.getAllByText("Illustrative scenario")).toHaveLength(3);
-    expect(examples.queryByText(/Sarah M\.|David L\.|Jennifer K\./)).toBeNull();
-    expect(examplesSection?.querySelector(".lucide-star")).toBeNull();
+      if (code !== "en") {
+        return;
+      }
 
-    for (const workflow of Object.values(en.landing.testimonials.list)) {
-      expect(examples.getByText(workflow.quote, { exact: true })).toBeTruthy();
-    }
-  });
+      expect(
+        screen.queryByRole("heading", {
+          name: REMOVED_CARE_JOURNEY_COPY.heading,
+        }),
+      ).toBeNull();
+      expect(
+        screen.queryByText(REMOVED_CARE_JOURNEY_COPY.scenarioLabel),
+      ).toBeNull();
+      expect(
+        screen.queryByText(REMOVED_CARE_JOURNEY_COPY.patientQuote),
+      ).toBeNull();
+    },
+  );
 
   it("keeps the redesigned hierarchy, imagery, and signup intent coherent", () => {
     const { container } = render(

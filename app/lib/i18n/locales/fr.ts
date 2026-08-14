@@ -769,31 +769,6 @@ export const fr: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Exemples fictifs de parcours de soins",
-      description:
-        "Ces exemples fictifs illustrent les usages prévus ; il ne s’agit ni de témoignages clients vérifiés ni d’allégations de résultats cliniques.",
-      list: {
-        sarah: {
-          quote:
-            "J’ai utilisé Polaris pour organiser mes questions sur les essais, puis j’ai demandé à mon équipe soignante et au centre d’essai de vérifier les critères.",
-          author: "Scénario fictif",
-          role: "Parcours patient",
-        },
-        david: {
-          quote:
-            "J’ai rassemblé, à partir du dossier de ma mère, des questions liées aux sources afin d’examiner les points incertains avec son équipe soignante.",
-          author: "Scénario fictif",
-          role: "Parcours aidant",
-        },
-        jennifer: {
-          quote:
-            "Notre famille a utilisé un espace commun pour suivre les dossiers, les questions ouvertes et les tâches de suivi avant les rendez-vous.",
-          author: "Scénario fictif",
-          role: "Parcours de coordination des soins",
-        },
-      },
-    },
     cta: {
       heading: "Commencez dès aujourd’hui à organiser votre parcours de soins.",
       description:

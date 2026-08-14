@@ -764,31 +764,6 @@ export const es: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Ejemplos ilustrativos del recorrido asistencial",
-      description:
-        "Estos ejemplos ficticios muestran los flujos de trabajo previstos; no son testimonios verificados de clientes ni afirmaciones sobre resultados clínicos.",
-      list: {
-        sarah: {
-          quote:
-            "Usé Polaris para organizar preguntas sobre ensayos y después pedí a mi equipo clínico y al centro del ensayo que verificaran los criterios.",
-          author: "Escenario ilustrativo",
-          role: "Flujo de trabajo del paciente",
-        },
-        david: {
-          quote:
-            "Recopilé preguntas vinculadas a sus fuentes a partir de los registros de mi madre para revisar los puntos inciertos con su equipo asistencial.",
-          author: "Escenario ilustrativo",
-          role: "Flujo de trabajo del cuidador",
-        },
-        jennifer: {
-          quote:
-            "Nuestra familia usó un mismo espacio para seguir los registros, las preguntas pendientes y las tareas de seguimiento antes de las citas.",
-          author: "Escenario ilustrativo",
-          role: "Flujo de coordinación asistencial",
-        },
-      },
-    },
     cta: {
       heading: "Empieza hoy a organizar tu recorrido asistencial.",
       description:

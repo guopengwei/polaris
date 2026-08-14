@@ -723,31 +723,6 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "虚构的照护流程示例",
-      description:
-        "这些虚构示例用于说明预期工作流程；它们并非经核实的客户评价，也不构成临床结果声明。",
-      list: {
-        sarah: {
-          quote:
-            "我用 Polaris 整理了有关临床试验的问题，然后请照护团队和试验机构核实相关标准。",
-          author: "虚构示例",
-          role: "患者工作流程",
-        },
-        david: {
-          quote:
-            "我从母亲的病历中汇总了带有来源的问题，以便和她的照护团队核对不确定之处。",
-          author: "虚构示例",
-          role: "照护者工作流程",
-        },
-        jennifer: {
-          quote:
-            "我们全家使用同一个工作区，在就诊前跟进病历、待解决的问题和后续任务。",
-          author: "虚构示例",
-          role: "照护协调工作流程",
-        },
-      },
-    },
     cta: {
       heading: "今天就开始整理您的照护历程。",
       description:

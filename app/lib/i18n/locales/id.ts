@@ -742,31 +742,6 @@ export const id: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Contoh ilustratif perjalanan perawatan",
-      description:
-        "Contoh fiktif ini menunjukkan alur kerja yang dimaksud; bukan testimoni pelanggan terverifikasi atau klaim hasil klinis.",
-      list: {
-        sarah: {
-          quote:
-            "Saya memakai Polaris untuk menyusun pertanyaan tentang uji klinis, lalu meminta tim perawatan dan lokasi uji klinis memverifikasi kriterianya.",
-          author: "Skenario ilustratif",
-          role: "Alur kerja pasien",
-        },
-        david: {
-          quote:
-            "Saya mengumpulkan pertanyaan yang tertaut ke sumber dari catatan ibu agar kami dapat membahas hal yang belum pasti dengan tim perawatannya.",
-          author: "Skenario ilustratif",
-          role: "Alur kerja pengasuh",
-        },
-        jennifer: {
-          quote:
-            "Keluarga kami memakai satu ruang kerja untuk melacak catatan, pertanyaan terbuka, dan tugas tindak lanjut sebelum janji temu.",
-          author: "Skenario ilustratif",
-          role: "Alur kerja koordinasi perawatan",
-        },
-      },
-    },
     cta: {
       heading: "Mulailah menata perjalanan perawatan Anda hari ini.",
       description:

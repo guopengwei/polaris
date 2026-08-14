@@ -36,7 +36,6 @@ type CaregiverFeatureKey =
   | "coordinate"
   | "assistant"
   | "clinicalTrialMatching";
-type TestimonialKey = "sarah" | "david" | "jennifer";
 type HowItWorksKey = "create" | "connect" | "manage";
 
 const PATIENT_FEATURES: Array<{
@@ -71,7 +70,6 @@ const CAREGIVER_FEATURES: Array<{
   },
 ];
 
-const TESTIMONIALS: TestimonialKey[] = ["sarah", "david", "jennifer"];
 const HOW_IT_WORKS_STEPS: Array<{
   key: HowItWorksKey;
   icon: React.ComponentType<{ className?: string }>;
@@ -151,8 +149,7 @@ export async function loader() {
 export default function LandingRoute() {
   const { landing, common } = useTranslations();
   const { language } = useI18n();
-  const { hero, patients, caregivers, howItWorks, testimonials, cta, footer } =
-    landing;
+  const { hero, patients, caregivers, howItWorks, cta, footer } = landing;
   const currentYear = new Date().getFullYear().toString();
   const legalText = footer.legal
     .replace("{year}", currentYear)
@@ -207,7 +204,6 @@ export default function LandingRoute() {
         howItWorks={howItWorks}
         language={language}
         patients={patients}
-        testimonials={testimonials}
       />
       <LandingFooter
         footer={footer}
@@ -379,7 +375,6 @@ type LandingMainProps = {
   howItWorks: LandingCopy["howItWorks"];
   language: LanguageCode;
   patients: LandingCopy["patients"];
-  testimonials: LandingCopy["testimonials"];
 };
 
 function LandingMain({
@@ -391,7 +386,6 @@ function LandingMain({
   howItWorks,
   language,
   patients,
-  testimonials,
 }: LandingMainProps) {
   return (
     <main id="main-content" className="flex-1">
@@ -400,7 +394,6 @@ function LandingMain({
       <PatientsSection language={language} patients={patients} />
       <CaregiversSection caregivers={caregivers} language={language} />
       <HowItWorksSection howItWorks={howItWorks} language={language} />
-      <TestimonialsSection language={language} testimonials={testimonials} />
       <CtaSection common={common} cta={cta} primaryCta={hero.primaryCta} />
     </main>
   );
@@ -742,66 +735,6 @@ function HowItWorksSection({ howItWorks, language }: HowItWorksSectionProps) {
               );
             })}
           </ol>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-type TestimonialsSectionProps = {
-  language: LanguageCode;
-  testimonials: LandingCopy["testimonials"];
-};
-
-function TestimonialsSection({
-  language,
-  testimonials,
-}: TestimonialsSectionProps) {
-  return (
-    <section className="bg-muted/35 py-20 sm:py-24 lg:py-28">
-      <Container maxWidth="7xl">
-        <div className="max-w-3xl">
-          <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-            {testimonials.heading}
-          </h2>
-          <p className="mt-5 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
-            {testimonials.description}
-          </p>
-        </div>
-        <div
-          key={language}
-          className="mt-12 grid gap-4 md:grid-cols-2 md:items-stretch"
-        >
-          {TESTIMONIALS.map((key, index) => {
-            const copy = testimonials.list[key];
-            return (
-              <article
-                key={key}
-                className={cn(
-                  "flex min-h-0 flex-col justify-between rounded-2xl border border-border/70 bg-card p-6 sm:p-8",
-                  index === 0 &&
-                    "bg-primary/[0.07] md:row-span-2 md:p-10 lg:min-h-[26rem] lg:justify-center",
-                )}
-              >
-                <blockquote
-                  className={cn(
-                    "text-pretty text-foreground leading-relaxed",
-                    index === 0 ? "text-lg sm:text-xl" : "text-base",
-                  )}
-                >
-                  {copy.quote}
-                </blockquote>
-                <div className="mt-8">
-                  <p className="font-semibold text-primary text-sm dark:text-blue-400">
-                    {copy.author}
-                  </p>
-                  <p className="mt-1 text-muted-foreground text-sm">
-                    {copy.role}
-                  </p>
-                </div>
-              </article>
-            );
-          })}
         </div>
       </Container>
     </section>

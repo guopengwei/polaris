@@ -743,31 +743,6 @@ export const vi: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Ví dụ minh họa hư cấu về hành trình chăm sóc",
-      description:
-        "Các ví dụ hư cấu này minh họa quy trình sử dụng dự kiến; đây không phải lời chứng thực của khách hàng đã được xác minh hay tuyên bố về kết quả lâm sàng.",
-      list: {
-        sarah: {
-          quote:
-            "Tôi dùng Polaris để sắp xếp các câu hỏi về thử nghiệm, sau đó nhờ nhóm chăm sóc và cơ sở thử nghiệm xác minh các tiêu chí.",
-          author: "Tình huống minh họa",
-          role: "Quy trình của bệnh nhân",
-        },
-        david: {
-          quote:
-            "Tôi tập hợp các câu hỏi có liên kết nguồn từ hồ sơ của mẹ để cùng nhóm chăm sóc xem lại những điểm chưa chắc chắn.",
-          author: "Tình huống minh họa",
-          role: "Quy trình của người chăm sóc",
-        },
-        jennifer: {
-          quote:
-            "Gia đình tôi dùng một không gian làm việc để theo dõi hồ sơ, các câu hỏi còn mở và việc cần theo dõi trước mỗi cuộc hẹn.",
-          author: "Tình huống minh họa",
-          role: "Quy trình điều phối chăm sóc",
-        },
-      },
-    },
     cta: {
       heading: "Bắt đầu sắp xếp hành trình chăm sóc của bạn ngay hôm nay.",
       description:

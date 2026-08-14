@@ -736,31 +736,6 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "가상의 진료 여정 예시",
-      description:
-        "이 가상 예시는 의도된 사용 흐름을 보여 주며, 검증된 고객 후기나 임상 결과에 대한 주장이 아닙니다.",
-      list: {
-        sarah: {
-          quote:
-            "Polaris로 임상 시험 관련 질문을 정리한 뒤 진료팀과 시험 기관에 기준 확인을 요청했습니다.",
-          author: "가상 예시",
-          role: "환자 이용 흐름",
-        },
-        david: {
-          quote:
-            "어머니의 기록에서 출처가 연결된 질문을 모아 불확실한 부분을 진료팀과 검토할 수 있도록 했습니다.",
-          author: "가상 예시",
-          role: "보호자 이용 흐름",
-        },
-        jennifer: {
-          quote:
-            "가족이 하나의 작업 공간에서 진료 전에 기록, 미해결 질문, 후속 업무를 함께 정리했습니다.",
-          author: "가상 예시",
-          role: "진료 조정 이용 흐름",
-        },
-      },
-    },
     cta: {
       heading: "오늘부터 진료 여정을 정리해 보세요.",
       description:

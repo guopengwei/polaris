@@ -903,31 +903,6 @@ export const sw: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Mifano ya kubuni ya safari za huduma",
-      description:
-        "Mifano hii ya kubuni inaonyesha mtiririko wa matumizi uliokusudiwa; si ushuhuda wa wateja uliothibitishwa wala madai ya matokeo ya kliniki.",
-      list: {
-        sarah: {
-          quote:
-            "Nilitumia Polaris kupanga maswali kuhusu majaribio, kisha nikawaomba timu yangu ya huduma na kituo cha jaribio wathibitishe vigezo.",
-          author: "Hali ya kubuni",
-          role: "Mtiririko wa kazi wa mgonjwa",
-        },
-        david: {
-          quote:
-            "Nilikusanya maswali yaliyounganishwa na vyanzo kutoka kwenye rekodi za mama yangu ili tukague mambo yasiyo na uhakika pamoja na timu yake ya huduma.",
-          author: "Hali ya kubuni",
-          role: "Mtiririko wa kazi wa mlezi",
-        },
-        jennifer: {
-          quote:
-            "Familia yetu ilitumia nafasi moja ya kazi kufuatilia rekodi, maswali yaliyo wazi na kazi za ufuatiliaji kabla ya miadi.",
-          author: "Hali ya kubuni",
-          role: "Mtiririko wa uratibu wa huduma",
-        },
-      },
-    },
     cta: {
       heading: "Anza kupanga safari yako ya huduma leo.",
       description:

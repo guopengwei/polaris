@@ -772,31 +772,6 @@ export const en = {
         },
       },
     },
-    testimonials: {
-      heading: "Illustrative care-journey examples",
-      description:
-        "These fictional examples show intended workflows; they are not verified customer testimonials or clinical outcome claims.",
-      list: {
-        sarah: {
-          quote:
-            "I used Polaris to organize trial questions and then asked my clinician and the trial site to verify the criteria.",
-          author: "Illustrative scenario",
-          role: "Patient workflow",
-        },
-        david: {
-          quote:
-            "I gathered source-linked questions from my mother's records so we could review uncertain points with her care team.",
-          author: "Illustrative scenario",
-          role: "Caregiver workflow",
-        },
-        jennifer: {
-          quote:
-            "Our family used one workspace to track records, open questions, and follow-up tasks before appointments.",
-          author: "Illustrative scenario",
-          role: "Care-coordination workflow",
-        },
-      },
-    },
     cta: {
       heading: "Start organizing your care journey today.",
       description:

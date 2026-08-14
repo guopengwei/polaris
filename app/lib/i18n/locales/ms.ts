@@ -746,31 +746,6 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
     },
-    testimonials: {
-      heading: "Contoh ilustrasi perjalanan penjagaan",
-      description:
-        "Contoh rekaan ini menunjukkan aliran kerja yang dimaksudkan; ia bukan testimoni pelanggan yang disahkan atau dakwaan hasil klinikal.",
-      list: {
-        sarah: {
-          quote:
-            "Saya menggunakan Polaris untuk menyusun soalan tentang ujian klinikal, kemudian meminta pasukan penjagaan dan pusat ujian mengesahkan kriterianya.",
-          author: "Senario ilustrasi",
-          role: "Aliran kerja pesakit",
-        },
-        david: {
-          quote:
-            "Saya mengumpulkan soalan berserta pautan sumber daripada rekod ibu supaya kami dapat meneliti perkara yang belum pasti bersama pasukan penjagaannya.",
-          author: "Senario ilustrasi",
-          role: "Aliran kerja penjaga",
-        },
-        jennifer: {
-          quote:
-            "Keluarga kami menggunakan satu ruang kerja untuk menjejaki rekod, soalan terbuka dan tugas susulan sebelum janji temu.",
-          author: "Senario ilustrasi",
-          role: "Aliran kerja penyelarasan penjagaan",
-        },
-      },
-    },
     cta: {
       heading: "Mula susun perjalanan penjagaan anda hari ini.",
       description:
