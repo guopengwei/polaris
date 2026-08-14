@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { signUpRoleSchema } from "~/lib/constants/roles";
 import { isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
@@ -95,7 +94,6 @@ export function createSignUpSchema(dictionary: TranslationDictionary) {
       .string({ message: nameMessages.required })
       .min(3, nameMessages.minLength)
       .trim(),
-    role: signUpRoleSchema,
     preferredLanguage: z.custom<LanguageCode>((value) => {
       return typeof value === "string" && isLanguageCode(value);
     }, invalidLanguageMessage),

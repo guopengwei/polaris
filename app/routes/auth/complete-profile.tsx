@@ -62,6 +62,7 @@ type LoaderData = {
     email: string;
   };
   defaultRole: SignUpRole;
+  preferredLanguage: LanguageCode | null;
 };
 
 export const meta: MetaFunction = ({ matches }) => {
@@ -81,6 +82,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const defaultRole = isSignUpRole(session.user.role)
     ? session.user.role
     : "patient";
+  const preferredLanguage = isLanguageCode(session.user.preferredLanguage)
+    ? session.user.preferredLanguage
+    : null;
 
   return data<LoaderData>({
     user: {
@@ -88,6 +92,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       email: session.user.email,
     },
     defaultRole,
+    preferredLanguage,
   });
 }
 
@@ -195,7 +200,8 @@ export default function CompleteProfileRoute({
     dashboard,
   } = dictionary;
   const { language } = useI18n();
-  const { user, defaultRole } = loaderData;
+  const { user, defaultRole, preferredLanguage } = loaderData;
+  const defaultLanguage = preferredLanguage ?? language;
   const invalidLanguageMessage =
     dashboard.settings.pages.language.toasts.invalidSelection;
   const completeProfileSchema = useMemo(() => {
@@ -208,7 +214,7 @@ export default function CompleteProfileRoute({
     null,
   );
   const [form, fields] = useForm({
-    defaultValue: { role: defaultRole, preferredLanguage: language },
+    defaultValue: { role: defaultRole, preferredLanguage: defaultLanguage },
     shouldRevalidate: "onInput",
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: completeProfileSchema });
@@ -265,45 +271,53 @@ export default function CompleteProfileRoute({
           </div>
           <ErrorList errors={fields.role.errors} />
         </fieldset>
-        <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
-          <legend className="font-semibold text-sm">
-            {dashboard.settings.pages.language.title}
-          </legend>
-          <p className="-mt-2 text-muted-foreground text-xs">
-            {dashboard.settings.pages.language.description}
-          </p>
-          <div className="grid gap-2 md:grid-cols-2">
-            {SUPPORTED_LANGUAGES.map((lang) => {
-              const inputProps = getInputProps(fields.preferredLanguage, {
-                type: "radio",
-                value: lang.code,
-              });
-              const id = `${inputProps.id}-${lang.code}`;
+        {preferredLanguage ? (
+          <input
+            type="hidden"
+            name={fields.preferredLanguage.name}
+            value={preferredLanguage}
+          />
+        ) : (
+          <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
+            <legend className="font-semibold text-sm">
+              {dashboard.settings.pages.language.title}
+            </legend>
+            <p className="-mt-2 text-muted-foreground text-xs">
+              {dashboard.settings.pages.language.description}
+            </p>
+            <div className="grid gap-2 md:grid-cols-2">
+              {SUPPORTED_LANGUAGES.map((lang) => {
+                const inputProps = getInputProps(fields.preferredLanguage, {
+                  type: "radio",
+                  value: lang.code,
+                });
+                const id = `${inputProps.id}-${lang.code}`;
 
-              return (
-                <label
-                  key={lang.code}
-                  htmlFor={id}
-                  className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
-                >
-                  <input {...inputProps} id={id} className="peer sr-only" />
-                  <div className="flex flex-1 flex-col gap-1">
-                    <span className="font-medium text-sm">
-                      {lang.nativeName}
+                return (
+                  <label
+                    key={lang.code}
+                    htmlFor={id}
+                    className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
+                  >
+                    <input {...inputProps} id={id} className="peer sr-only" />
+                    <div className="flex flex-1 flex-col gap-1">
+                      <span className="font-medium text-sm">
+                        {lang.nativeName}
+                      </span>
+                      <span className="text-muted-foreground text-xs leading-relaxed">
+                        {lang.label}
+                      </span>
+                    </div>
+                    <span className="pointer-events-none mt-1 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
+                      ✓
                     </span>
-                    <span className="text-muted-foreground text-xs leading-relaxed">
-                      {lang.label}
-                    </span>
-                  </div>
-                  <span className="pointer-events-none mt-1 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
-                    ✓
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-          <ErrorList errors={fields.preferredLanguage.errors} />
-        </fieldset>
+                  </label>
+                );
+              })}
+            </div>
+            <ErrorList errors={fields.preferredLanguage.errors} />
+          </fieldset>
+        )}
         <div className="flex items-start gap-3">
           <input
             className="mt-1"

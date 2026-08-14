@@ -1,12 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import {
-  CheckCircle2Icon,
-  CheckIcon,
-  HeartHandshakeIcon,
-  ShieldCheckIcon,
-  UserRoundIcon,
-} from "lucide-react";
+import { CheckCircle2Icon, ShieldCheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Form, Link, redirect } from "react-router";
 import { toast } from "sonner";
@@ -23,7 +17,6 @@ import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
-import { SIGN_UP_ROLE_VALUES } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -109,9 +102,6 @@ export default function SignUpRoute() {
   const isPending = useIsPending({
     formMethod: "POST",
   });
-  const roleDescribedBy = fields.role.errors?.length
-    ? `${fields.role.descriptionId} ${fields.role.errorId}`
-    : fields.role.descriptionId;
   const languageDescribedBy = fields.preferredLanguage.errors?.length
     ? `${fields.preferredLanguage.descriptionId} ${fields.preferredLanguage.errorId}`
     : fields.preferredLanguage.descriptionId;
@@ -176,54 +166,6 @@ export default function SignUpRoute() {
         className="grid gap-6 [&_button[aria-pressed]]:size-11! [&_input:not([type=checkbox]):not([type=radio])]:h-11!"
         {...getFormProps(form)}
       >
-        <fieldset className="grid gap-3" aria-describedby={roleDescribedBy}>
-          <legend className="font-semibold text-base">
-            {signUp.roleLegend}
-          </legend>
-          <p
-            id={fields.role.descriptionId}
-            className="-mt-1 max-w-xl text-muted-foreground text-sm leading-relaxed"
-          >
-            {signUp.roleHelper}
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {SIGN_UP_ROLE_VALUES.map((role) => {
-              const inputProps = getInputProps(fields.role, {
-                type: "radio",
-                value: role,
-              });
-              const id = `${inputProps.id}-${role}`;
-              const copy = signUp.roles[role];
-              const RoleIcon =
-                role === "patient" ? UserRoundIcon : HeartHandshakeIcon;
-
-              return (
-                <label
-                  key={role}
-                  htmlFor={id}
-                  className="group relative flex min-h-28 cursor-pointer items-start gap-3 rounded-xl border border-input bg-background p-4 text-start shadow-xs outline-none transition-[border-color,background-color,box-shadow] focus-within:border-primary/80 focus-within:ring-[3px] focus-within:ring-primary/20 hover:border-primary/60 hover:bg-primary/[0.04] has-[:checked]:border-primary/70 has-[:checked]:bg-primary/[0.06]"
-                >
-                  <input {...inputProps} id={id} className="peer sr-only" />
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-primary-foreground">
-                    <RoleIcon className="size-5" aria-hidden />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-medium text-sm leading-snug">
-                      {copy.label}
-                    </span>
-                    <span className="text-muted-foreground text-xs leading-relaxed">
-                      {copy.description}
-                    </span>
-                  </span>
-                  <span className="pointer-events-none mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-border bg-background text-transparent transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground">
-                    <CheckIcon className="size-3.5" aria-hidden />
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-          <ErrorList id={fields.role.errorId} errors={fields.role.errors} />
-        </fieldset>
         <div className="grid gap-2 border-border/70 border-y py-5">
           <label
             htmlFor={fields.preferredLanguage.id}

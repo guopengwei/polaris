@@ -71,7 +71,7 @@ describe("sign-up page", () => {
     ).toBe("lazy");
   });
 
-  it("keeps the account controls in their established order", () => {
+  it("collects account details without asking for a role before verification", () => {
     const { container } = renderSignUp();
     const form = container.querySelector("form");
 
@@ -82,8 +82,6 @@ describe("sign-up page", () => {
       .filter(Boolean);
 
     expect(orderedNames).toEqual([
-      "role",
-      "role",
       "preferredLanguage",
       "name",
       "email",
@@ -92,10 +90,10 @@ describe("sign-up page", () => {
     ]);
   });
 
-  it("presents roles as choices and language as one compact field", () => {
+  it("presents language as one compact field", () => {
     renderSignUp();
 
-    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
 
     const languageSelect = screen.getByRole("combobox", {
       name: en.dashboard.settings.pages.language.title,
@@ -145,7 +143,7 @@ describe("sign-up page", () => {
         level: 1,
       }),
     ).toBeTruthy();
-    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
 
     const languageSelect = screen.getByRole("combobox", {
       name: arDictionary.dashboard.settings.pages.language.title,

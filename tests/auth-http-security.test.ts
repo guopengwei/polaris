@@ -14,6 +14,7 @@ function createRawAuthRequest(
   path: string,
   body: Record<string, unknown>,
   cookie?: string,
+  clientIp?: string,
 ) {
   const headers = new Headers({
     "content-type": "application/json",
@@ -21,6 +22,9 @@ function createRawAuthRequest(
   });
   if (cookie) {
     headers.set("cookie", cookie);
+  }
+  if (clientIp) {
+    headers.set("cf-connecting-ip", clientIp);
   }
 
   return new Request(`${AUTH_BASE_URL}/api/auth${path}`, {
@@ -141,6 +145,57 @@ describe("raw Better Auth HTTP privilege boundaries", () => {
       isProxy: false,
       proxyOwnerId: null,
     });
+  });
+
+  it("returns the stored signup language for pending profile completion", async () => {
+    const email = "stored-language-user@example.com";
+    const password = "correct-horse-battery-staple";
+    const clientIp = "198.51.100.45";
+    const signUpResponse = await serverAuth.handler(
+      createRawAuthRequest(
+        "/sign-up/email",
+        {
+          name: "Stored Language User",
+          email,
+          password,
+          preferredLanguage: "fr",
+        },
+        undefined,
+        clientIp,
+      ),
+    );
+    expect(signUpResponse.status).toBe(200);
+
+    await db
+      .update(user)
+      .set({ emailVerified: true })
+      .where(eq(user.email, email));
+
+    const signInResponse = await serverAuth.handler(
+      createRawAuthRequest(
+        "/sign-in/email",
+        {
+          email,
+          password,
+          rememberMe: false,
+        },
+        undefined,
+        clientIp,
+      ),
+    );
+    const cookie = signInResponse.headers.get("set-cookie");
+    expect(cookie).toBeTruthy();
+
+    const { loader } = await import("~/routes/auth/complete-profile");
+    const result = (await loader({
+      request: new Request(`${AUTH_BASE_URL}/auth/complete-profile`, {
+        headers: { cookie: cookie ?? "" },
+      }),
+    } as Parameters<typeof loader>[0])) as {
+      data: { preferredLanguage: string | null };
+    };
+
+    expect(result.data.preferredLanguage).toBe("fr");
   });
 
   it("completes a pending profile without honoring a protocol-relative redirect", async () => {
