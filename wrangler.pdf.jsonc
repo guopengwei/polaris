@@ -42,6 +42,29 @@
   },
   "env": {
     "staging": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "polaris-staging-db",
+          "database_id": "f4633917-94b2-44f1-b162-2be74bef6a12",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "r2_buckets": [
+        { "bucket_name": "polaris-staging-storage", "binding": "R2" }
+      ],
+      "analytics_engine_datasets": [
+        { "binding": "METRICS", "dataset": "polaris-staging-metrics" }
+      ],
+      "queues": {
+        "consumers": [
+          {
+            "queue": "polaris-report-pdf-staging",
+            "max_batch_size": 1,
+            "max_concurrency": 10
+          }
+        ]
+      },
       "vars": {
         "ENVIRONMENT": "staging"
       }

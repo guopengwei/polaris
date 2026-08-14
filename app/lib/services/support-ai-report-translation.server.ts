@@ -87,6 +87,9 @@ function buildSecondOpinionTranslationPrompt(options: {
 async function translateJsonWithGemini(
   prompt: string,
 ): Promise<unknown | null> {
+  if (!env.GEMINI_API_KEY) {
+    return null;
+  }
   const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
   const response = await client.models.generateContent({
     model: env.GEMINI_MODEL,

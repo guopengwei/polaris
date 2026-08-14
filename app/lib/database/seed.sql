@@ -1349,7 +1349,7 @@ INSERT INTO data_campaigns (
   'gift_card',
   1000,
   'USD',
-  1764030937000,
+  '2025-11-25',
   'active',
   'Seeded',
   'v1',

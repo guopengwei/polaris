@@ -142,6 +142,25 @@ pnpm deploy:all:staging
 
 **Purpose:** Same as `deploy:all` but targets the staging environment.
 
+The staging stack is remote-only. Create the D1, KV, R2, and Queue resources
+listed in `docs/runbooks/DEPLOYMENT.md`, record the returned IDs in the staging
+bindings, then run:
+
+```bash
+pnpm staging:bootstrap-secrets
+pnpm db:apply:staging
+pnpm db:seed:staging
+pnpm staging:seed-qa-users
+pnpm deploy:all:staging
+```
+
+`staging:bootstrap-secrets` creates a gitignored, owner-readable bootstrap file
+under `.wrangler/` and pushes only staging-scoped auth/internal secrets. It also
+removes Gemini and OpenAI secrets from every staging Worker. External AI
+providers, outbound email, analytics monitor schedules, and payments remain
+disabled. The QA seed command uses only remote D1 and prints the synthetic
+account emails; it never prints the shared password.
+
 ---
 
 ### `deploy:all:production`

@@ -125,20 +125,21 @@ describe("Cloudflare email configuration", () => {
   );
 
   it.each(namedEnvironmentWorkerFiles)(
-    "%s repeats non-inheritable email config in named environments",
+    "%s keeps staging email disabled and development email explicit",
     (path) => {
       const config = readWranglerConfig(path);
 
-      for (const environmentConfig of Object.values(config.env ?? {})) {
-        expect(environmentConfig.send_email).toContainEqual({
-          name: "EMAIL",
-          allowed_sender_addresses: [ALLOWED_SENDER_ADDRESS],
-        });
-        expect(environmentConfig.vars?.EMAIL_SENDER_NAME).toBe(SENDER_NAME);
-        expect(environmentConfig.vars?.EMAIL_SENDER_ADDRESS).toBe(
-          ALLOWED_SENDER_ADDRESS,
-        );
-      }
+      expect(config.env?.staging?.send_email).toBeUndefined();
+      expect(config.env?.development?.send_email).toContainEqual({
+        name: "EMAIL",
+        allowed_sender_addresses: [ALLOWED_SENDER_ADDRESS],
+      });
+      expect(config.env?.development?.vars?.EMAIL_SENDER_NAME).toBe(
+        SENDER_NAME,
+      );
+      expect(config.env?.development?.vars?.EMAIL_SENDER_ADDRESS).toBe(
+        ALLOWED_SENDER_ADDRESS,
+      );
     },
   );
 

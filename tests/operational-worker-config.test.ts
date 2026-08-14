@@ -39,17 +39,16 @@ describe("operational worker config", () => {
     );
   });
 
-  it("repeats non-inheritable email bindings for payment named environments", () => {
+  it("keeps staging email disabled and development email explicit", () => {
     const config = parseJsonc<WranglerConfig>(
       readFileSync("wrangler.payments.jsonc", "utf8"),
     );
 
-    for (const environmentName of ["staging", "development"] as const) {
-      expect(config.env?.[environmentName]?.send_email).toContainEqual({
-        name: "EMAIL",
-        allowed_sender_addresses: ["support@polaris.dpath.ai"],
-      });
-    }
+    expect(config.env?.staging?.send_email).toBeUndefined();
+    expect(config.env?.development?.send_email).toContainEqual({
+      name: "EMAIL",
+      allowed_sender_addresses: ["support@polaris.dpath.ai"],
+    });
   });
 
   it("keeps analytics smoke disabled in production and enabled in non-prod", () => {
@@ -62,19 +61,17 @@ describe("operational worker config", () => {
     expect(config.env?.development?.vars?.ANALYTICS_SMOKE_ENABLED).toBe("true");
   });
 
-  it("repeats analytics smoke email bindings in non-production env blocks", () => {
+  it("keeps staging analytics email disabled and development explicit", () => {
     const config = parseJsonc<WranglerConfig>(
       readFileSync("wrangler.analytics.jsonc", "utf8"),
     );
 
-    for (const environmentName of ["staging", "development"] as const) {
-      expect(config.env?.[environmentName]?.send_email).toContainEqual({
-        name: "EMAIL",
-        allowed_sender_addresses: ["support@polaris.dpath.ai"],
-      });
-      expect(config.env?.[environmentName]?.vars?.ENVIRONMENT).toBe(
-        environmentName,
-      );
-    }
+    expect(config.env?.staging?.send_email).toBeUndefined();
+    expect(config.env?.development?.send_email).toContainEqual({
+      name: "EMAIL",
+      allowed_sender_addresses: ["support@polaris.dpath.ai"],
+    });
+    expect(config.env?.staging?.vars?.ENVIRONMENT).toBe("staging");
+    expect(config.env?.development?.vars?.ENVIRONMENT).toBe("development");
   });
 });

@@ -67,16 +67,42 @@
   },
   "env": {
     "staging": {
-      "send_email": [
+      "kv_namespaces": [
+        { "binding": "APP_KV", "id": "2992c482d64d44a5b3e909e6ee3808bc" }
+      ],
+      "d1_databases": [
         {
-          "name": "EMAIL",
-          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+          "binding": "DB",
+          "database_name": "polaris-staging-db",
+          "database_id": "f4633917-94b2-44f1-b162-2be74bef6a12",
+          "migrations_dir": "drizzle"
         }
       ],
+      "r2_buckets": [
+        { "bucket_name": "polaris-staging-storage", "binding": "R2" }
+      ],
+      "analytics_engine_datasets": [
+        { "binding": "METRICS", "dataset": "polaris-staging-metrics" }
+      ],
+      "queues": {
+        "consumers": [
+          {
+            "queue": "polaris-notifications-staging",
+            "max_batch_size": 1,
+            "max_concurrency": 10
+          }
+        ],
+        "producers": [
+          {
+            "queue": "polaris-notifications-staging",
+            "binding": "NOTIFICATION_QUEUE"
+          }
+        ]
+      },
       "vars": {
         "ENVIRONMENT": "staging",
-        "APP_BASE_URL": "https://polaris.dpath.ai",
-        "BETTER_AUTH_URL": "https://polaris.dpath.ai",
+        "APP_BASE_URL": "https://polaris-app-staging.dpathsg.workers.dev",
+        "BETTER_AUTH_URL": "https://polaris-app-staging.dpathsg.workers.dev",
         "EMAIL_SENDER_NAME": "Polaris Health",
         "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai",
         "GENAI_PROVIDER_MODE": "google",

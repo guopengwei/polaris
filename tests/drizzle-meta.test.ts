@@ -15,6 +15,16 @@ type DrizzleSnapshot = {
 };
 
 describe("drizzle metadata", () => {
+  it("keeps migrations compatible with remote D1 authorization", () => {
+    const migrations = readdirSync("drizzle")
+      .filter((file) => file.endsWith(".sql"))
+      .map((file) => readFileSync(`drizzle/${file}`, "utf8"));
+
+    for (const migration of migrations) {
+      expect(migration).not.toMatch(/CREATE\s+TEMP(?:ORARY)?\s+TABLE/i);
+    }
+  });
+
   it("tracks every checked-in SQL migration in the journal", () => {
     const journal = JSON.parse(
       readFileSync("drizzle/meta/_journal.json", "utf8"),

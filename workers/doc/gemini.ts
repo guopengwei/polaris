@@ -370,6 +370,7 @@ async function generatePdfMarkdownWithOpenAi(
   const loadingTask = getDocument({
     data: options.buffer,
     useWorkerFetch: false,
+    isEvalSupported: false,
     disableFontFace: true,
     worker: undefined,
   });
@@ -471,7 +472,8 @@ async function generatePdfMarkdownWithOpenAi(
     };
   } finally {
     await pdf.cleanup?.();
-    await loadingTask.destroy();
+    await pdf.destroy();
+    await loadingTask.destroy?.();
   }
 }
 

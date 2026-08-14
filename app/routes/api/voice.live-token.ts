@@ -4,6 +4,7 @@ import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const DEFAULT_LIVE_MODEL = "gemini-3.1-flash-live-preview";
@@ -50,7 +51,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
   }
 
   const env = getCloudflareEnv(context);
-  if (!env?.GEMINI_API_KEY) {
+  const apiKey = normalizeProviderCredential(
+    env?.GEMINI_API_KEY,
+    env?.ENVIRONMENT,
+  );
+  if (!apiKey) {
     return data(
       { status: "error", message: "Voice dictation is not configured." },
       { status: 503 },
@@ -62,9 +67,9 @@ export async function action({ request, context }: ActionFunctionArgs) {
     user,
   });
   const language = languageResolution.language;
-  const model = env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL;
+  const model = env?.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL;
   const client = new GoogleGenAI({
-    apiKey: env.GEMINI_API_KEY,
+    apiKey,
     httpOptions: { apiVersion: "v1alpha" },
   });
   const expiresAt = toIsoFromNow(30);

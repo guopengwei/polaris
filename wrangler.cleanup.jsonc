@@ -42,6 +42,22 @@
   ],
   "env": {
     "staging": {
+      "kv_namespaces": [
+        { "binding": "APP_KV", "id": "2992c482d64d44a5b3e909e6ee3808bc" }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "polaris-staging-db",
+          "database_id": "f4633917-94b2-44f1-b162-2be74bef6a12"
+        }
+      ],
+      "r2_buckets": [
+        { "bucket_name": "polaris-staging-storage", "binding": "R2" }
+      ],
+      "analytics_engine_datasets": [
+        { "binding": "METRICS", "dataset": "polaris-staging-metrics" }
+      ],
       "vars": {
         "ENVIRONMENT": "staging"
       }

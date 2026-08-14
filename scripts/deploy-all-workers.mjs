@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -204,6 +204,37 @@ export function resolveDeployConfigPath(configPath) {
   return configPath;
 }
 
+export function mergeAppBuildEnvironment(sourceConfig, buildConfig, envName) {
+  const environmentConfig = sourceConfig.env?.[envName];
+  if (!environmentConfig) {
+    throw new Error(`Source app config does not define env.${envName}`);
+  }
+
+  return {
+    ...buildConfig,
+    env: {
+      ...(buildConfig.env ?? {}),
+      [envName]: environmentConfig,
+    },
+  };
+}
+
+function prepareAppBuildConfig(envName) {
+  if (!envName) return;
+
+  const sourcePath = join(projectRoot, APP_SOURCE_CONFIG);
+  const buildPath = join(projectRoot, APP_BUILD_CONFIG);
+  const sourceConfig = parseJsonc(readFileSync(sourcePath, "utf8"));
+  const buildConfig = parseJsonc(readFileSync(buildPath, "utf8"));
+  const mergedConfig = mergeAppBuildEnvironment(
+    sourceConfig,
+    buildConfig,
+    envName,
+  );
+
+  writeFileSync(buildPath, `${JSON.stringify(mergedConfig, null, 2)}\n`);
+}
+
 async function deployWorker(configPath, envName, dryRun) {
   const args = buildDeployArgs(configPath, envName);
 
@@ -288,6 +319,7 @@ async function main() {
     console.log("\n📦 Building application...");
     if (!dryRun) {
       await execCommand("pnpm", ["build"]);
+      prepareAppBuildConfig(deploymentEnv);
     } else {
       console.log("ℹ️  [dry-run] Would run: pnpm build");
     }

@@ -81,6 +81,26 @@ describe("voice live token API", () => {
     expect((result as { init?: { status?: number } }).init?.status).toBe(503);
   });
 
+  it("rejects the disabled staging provider credential", async () => {
+    const result = await action({
+      request: new Request("https://polaris.test/api/voice/live-token", {
+        method: "POST",
+      }),
+      context: {
+        cloudflare: {
+          env: {
+            ENVIRONMENT: "staging",
+            GEMINI_API_KEY: "staging-disabled-provider-key",
+          },
+        },
+      },
+      params: {},
+    } as never);
+
+    expect((result as { init?: { status?: number } }).init?.status).toBe(503);
+    expect(mockCreateToken).not.toHaveBeenCalled();
+  });
+
   it("creates a constrained one-use Live token without exposing the API key", async () => {
     const result = await action({
       request: new Request("https://polaris.test/api/voice/live-token", {

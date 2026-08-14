@@ -26,7 +26,7 @@ export const PatientHeader = memo(function PatientHeader({
   quickActions = [],
 }: PatientHeaderProps) {
   const auth = useAuthUser();
-  const creditSummary = auth.creditSummary;
+  const creditSummary = "creditSummary" in auth ? auth.creditSummary : null;
   const paidCredits = creditSummary?.balance ?? 0;
   const freeTrialCredits = creditSummary?.freeTrialRemaining ?? 0;
   const showCreditBalance = creditSummary !== null;

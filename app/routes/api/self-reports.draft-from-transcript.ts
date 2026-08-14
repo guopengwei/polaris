@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { isPatientRole } from "~/lib/constants/roles";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import { createSelfReportDraftFromTranscript } from "~/lib/voice/self-report-draft.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -50,7 +51,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
   }
 
   const env = getCloudflareEnv(context);
-  if (!env?.GEMINI_API_KEY) {
+  const apiKey = normalizeProviderCredential(
+    env?.GEMINI_API_KEY,
+    env?.ENVIRONMENT,
+  );
+  if (!apiKey) {
     return data(
       { status: "error", message: "Voice draft is not configured." },
       { status: 503 },
@@ -61,8 +66,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
     request,
     user,
   });
-  const model = env.GEMINI_MODEL || "gemini-3.6-flash";
-  const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
+  const model = env?.GEMINI_MODEL || "gemini-3.6-flash";
+  const client = new GoogleGenAI({ apiKey });
   const draft = await createSelfReportDraftFromTranscript({
     transcript: parsed.data.transcript,
     language: languageResolution.language,

@@ -1,4 +1,6 @@
-CREATE TEMP TABLE IF NOT EXISTS __stripe_session_dedupe_guard (
+DROP TABLE IF EXISTS __stripe_session_dedupe_guard;
+
+CREATE TABLE __stripe_session_dedupe_guard (
   ok INTEGER NOT NULL CHECK (ok = 1)
 );
 

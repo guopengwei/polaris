@@ -54,6 +54,87 @@ analysis lineage. They do not rely on D1 transaction wrappers.
 
 It is highly recommended to deploy to staging before production to catch integration issues.
 
+Polaris staging is a remote-only Cloudflare stack. It does not require or use a
+local D1 database. The checked-in `env.staging` blocks bind every Worker to the
+isolated staging D1, KV, R2, Queue, Analytics Engine, and service resources.
+
+For a new Cloudflare account or a replacement stack, create the remote durable
+resources once. These commands are not rerunnable after the named resource
+exists:
+
+```bash
+pnpm exec wrangler d1 create polaris-staging-db
+pnpm exec wrangler kv namespace create polaris-staging-app-kv
+pnpm exec wrangler r2 bucket create polaris-staging-storage
+
+for queue in \
+  polaris-ai-tasks-staging \
+  polaris-campaign-exports-staging \
+  polaris-deep-search-tasks-staging \
+  polaris-documents-staging \
+  polaris-guideline-staging \
+  polaris-molecular-tumor-board-staging \
+  polaris-notifications-staging \
+  polaris-payments-staging \
+  polaris-pro-reports-queue-staging \
+  polaris-report-pdf-staging \
+  polaris-second-opinion-staging \
+  polaris-second-opinion-dead-letter-staging \
+  polaris-trial-matching-staging; do
+  pnpm exec wrangler queues create "$queue"
+done
+```
+
+Copy the D1 `database_id` and KV namespace `id` returned by Wrangler into every
+matching `env.staging` binding before deployment. R2 and Queue bindings use the
+names above. The `polaris-staging-metrics` Analytics Engine dataset and the
+staging Worker services are created by the first deployment that binds them.
+Do not reuse production identifiers.
+
+Then initialize and deploy the stack in this order:
+
+```bash
+# Generate and upload staging-only authentication and internal-service secrets.
+# Live Google, Gemini, OpenAI, email, and payment credentials are not copied.
+pnpm staging:bootstrap-secrets
+
+# Apply the full migration history and canonical synthetic seed remotely.
+pnpm db:apply:staging
+pnpm db:seed:staging
+
+# Create the synthetic patient, caregiver/support, admin, and managed-patient
+# identities used by the authenticated manual gate.
+pnpm staging:seed-qa-users
+
+# Build and deploy the complete Worker graph.
+pnpm deploy:all:staging
+```
+
+The bootstrap state and shared QA password are written with owner-only
+permissions to `.wrangler/staging-bootstrap.json`, which is gitignored. Never
+copy that file into documentation, tickets, CI logs, or commits. The QA account
+emails printed by `pnpm staging:seed-qa-users` are safe to share; the password
+is not.
+
+The staging boundary is intentionally fail-closed:
+
+- no `send_email` binding is configured, so staging cannot send outbound mail;
+- payment-provider and Stripe secrets are absent;
+- Google OAuth uses a disabled sentinel that is normalized before use and hidden
+  from sign-in; Gemini and OpenAI secrets are removed from every staging Worker,
+  so AI provider requests fail before network egress;
+- the Gemini proxy has no inherited production custom-domain route; and
+- all durable Cloudflare resources use staging-specific names and identifiers.
+
+Analytics monitor cron triggers are disabled in staging until an explicitly
+staging-scoped `ANALYTICS_API_TOKEN` is approved. This prevents incomplete
+scheduled monitors from repeatedly failing or reaching the Cloudflare analytics
+API. Production monitor schedules are unchanged.
+
+If the QA password is rotated, rerun `pnpm staging:seed-qa-users`. This replaces
+the three credential accounts and invalidates their existing sessions without
+touching production.
+
 ```bash
 # Deploy all workers to staging
 pnpm deploy:all:staging
@@ -90,6 +171,17 @@ pnpm deploy:all:production
 7. **Analysis lineage checks:** For releases touching lineage-writing workers such as guideline, second-opinion, trial-matching, deep-search, or molecular tumor board, confirm completed runs write `analysis_lineage` rows scoped to the expected `context_hash`. For releases touching document manual-review edits, confirm the markdown PATCH response returns `impactedAnalyses` for the exact edited insight when downstream lineage exists.
 8. **Smoke Tests:** Check `polaris-analytics` logs after the deployment, including document-ingestion monitor output. In non-production environments, the smoke monitor is enabled through `wrangler.analytics.jsonc`; legacy smoke-worker logs only matter while the overlap configs are still deployed.
 9. **Approved feature checks:** Upload a clinical document and confirm automated extraction completes without the `phi_ai_processing_not_approved` manual-review reason. Send a non-acute Patient Assistant request, schedule an MTB report from explicitly selected compatible sources, schedule a consented research export, and generate both patient-education and HIS/EMR draft reports as a professional caregiver. Confirm the HIS/EMR narrative begins with `UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.`
+
+For the staging mobile manual gate, use the remote QA identities rather than
+Miniflare or a local D1 database. Verify patient, managed-patient/support, and
+admin routes at the target phone sizes, phone landscape, and desktop. Include
+dark mode, large text, a long-label locale, and Arabic RTL. At 320px with large
+text, `document.documentElement.scrollWidth` must not exceed
+`document.documentElement.clientWidth`; the same rule applies at the other
+sampled sizes except within deliberately scrollable clinical tables, code, or
+tab lists. Confirm the Assistant safety warning, composer clearance, bottom
+navigation targets, focus order, and account navigation before closing the
+gate.
 
 ## 5. Analytics Monitor Cutover
 

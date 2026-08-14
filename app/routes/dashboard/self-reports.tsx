@@ -75,6 +75,7 @@ import {
   composeSelfReportSummary,
   formatSelfReportRecordedDate,
 } from "~/lib/patient-insights/self-report-summary";
+import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -163,7 +164,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const env = getCloudflareEnv(context);
   return data({
     reportsPromise: getPatientSelfReports(user.id, { limit: 120 }),
-    voiceDictationEnabled: Boolean(env?.GEMINI_API_KEY),
+    voiceDictationEnabled: Boolean(
+      normalizeProviderCredential(env?.GEMINI_API_KEY, env?.ENVIRONMENT),
+    ),
   });
 }
 

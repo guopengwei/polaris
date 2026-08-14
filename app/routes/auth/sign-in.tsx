@@ -8,6 +8,7 @@ import {
   redirect,
   redirectDocument,
   useNavigation,
+  useRouteLoaderData,
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
@@ -23,10 +24,12 @@ import {
   sanitizeRedirectPath,
 } from "~/lib/auth/redirects";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
+import { env as appEnv } from "~/lib/env.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
 import { createSignInSchema } from "~/lib/validations/auth";
+import type { loader as rootLoader } from "~/root";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -45,6 +48,11 @@ export async function action({ request }: Route.ActionArgs) {
   const postSignInUrl = buildPostSignInRedirectUrl(redirectTo);
 
   if (provider === "google") {
+    if (!appEnv.GOOGLE_CLIENT_ID || !appEnv.GOOGLE_CLIENT_SECRET) {
+      return redirect(
+        `/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`,
+      );
+    }
     const onboardingUrl = `${href(
       "/auth/complete-profile",
     )}?reason=role_required&next=${encodeURIComponent(redirectTo)}`;
@@ -172,6 +180,10 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
 export default function SignInRoute() {
   const dictionary = useTranslations();
+  const rootData = useRouteLoaderData<typeof rootLoader>("root");
+  const socialProviderConfigs = rootData?.ENV.GOOGLE_OAUTH_ENABLED
+    ? SOCIAL_PROVIDER_CONFIGS
+    : [];
   const {
     auth: { common: authCommon, signIn },
   } = dictionary;
@@ -257,9 +269,9 @@ export default function SignInRoute() {
       </div>
 
       {/* Social login */}
-      {SOCIAL_PROVIDER_CONFIGS.length > 0 && (
+      {socialProviderConfigs.length > 0 && (
         <div className="grid gap-2">
-          {SOCIAL_PROVIDER_CONFIGS.map((config) => (
+          {socialProviderConfigs.map((config) => (
             <Form key={config.id} method="post">
               <input type="hidden" name="provider" value={config.id} />
               <input type="hidden" name="redirectTo" value={redirectTarget} />

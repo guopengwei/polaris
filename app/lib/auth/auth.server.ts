@@ -5,7 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { cache } from "react";
 import { PENDING_USER_ROLE, userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import { env as appEnv, isProduction } from "~/lib/env.server";
+import { env as appEnv, isSecureDeployment } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -134,12 +134,15 @@ const options = {
       }
     },
   },
-  socialProviders: {
-    google: {
-      clientId: appEnv.GOOGLE_CLIENT_ID || "",
-      clientSecret: appEnv.GOOGLE_CLIENT_SECRET || "",
-    },
-  },
+  socialProviders:
+    appEnv.GOOGLE_CLIENT_ID && appEnv.GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: appEnv.GOOGLE_CLIENT_ID,
+            clientSecret: appEnv.GOOGLE_CLIENT_SECRET,
+          },
+        }
+      : {},
   account: {
     accountLinking: {
       enabled: true,
@@ -210,12 +213,12 @@ const options = {
   advanced: {
     cookiePrefix: "polaris",
     defaultCookieAttributes: {
-      secure: isProduction,
+      secure: isSecureDeployment,
       sameSite: "lax", // Must be "lax" for OAuth to work (Google redirects)
       path: "/",
       httpOnly: true,
     },
-    useSecureCookies: isProduction,
+    useSecureCookies: isSecureDeployment,
     ipAddress: {
       ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for", "x-real-ip"],
     },

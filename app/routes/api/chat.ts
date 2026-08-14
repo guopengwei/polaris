@@ -87,6 +87,16 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ error: uiCopy.common.messages.forbidden }, { status: 403 });
     }
 
+    if (!env.GEMINI_API_KEY) {
+      return data(
+        { error: errorsT.failedToProcessRequest },
+        {
+          status: 503,
+          headers: { "Cache-Control": "private, no-store, max-age=0" },
+        },
+      );
+    }
+
     const contentLength = Number(request.headers.get("content-length") ?? "0");
     if (
       Number.isFinite(contentLength) &&

@@ -70,12 +70,41 @@
   },
   "env": {
     "staging": {
-      "send_email": [
+      "kv_namespaces": [
+        { "binding": "APP_KV", "id": "2992c482d64d44a5b3e909e6ee3808bc" }
+      ],
+      "d1_databases": [
         {
-          "name": "EMAIL",
-          "allowed_sender_addresses": ["support@polaris.dpath.ai"]
+          "binding": "DB",
+          "database_name": "polaris-staging-db",
+          "database_id": "f4633917-94b2-44f1-b162-2be74bef6a12",
+          "migrations_dir": "drizzle"
         }
       ],
+      "r2_buckets": [
+        { "bucket_name": "polaris-staging-storage", "binding": "R2" }
+      ],
+      "analytics_engine_datasets": [
+        { "binding": "METRICS", "dataset": "polaris-staging-metrics" }
+      ],
+      "queues": {
+        "consumers": [
+          {
+            "queue": "polaris-second-opinion-staging",
+            "max_batch_size": 1,
+            "max_retries": 5,
+            "dead_letter_queue": "polaris-second-opinion-dead-letter-staging",
+            "max_concurrency": 10
+          }
+        ],
+        "producers": [
+          {
+            "queue": "polaris-second-opinion-staging",
+            "binding": "SECOND_OPINION_QUEUE"
+          },
+          { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
+        ]
+      },
       "vars": {
         "ENVIRONMENT": "staging",
         "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "true",

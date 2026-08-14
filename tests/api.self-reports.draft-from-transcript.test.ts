@@ -100,6 +100,34 @@ describe("self-report transcript draft API", () => {
     expect(mockCreateSelfReportDraftFromTranscript).not.toHaveBeenCalled();
   });
 
+  it("rejects the disabled staging provider credential", async () => {
+    const result = await action({
+      request: new Request(
+        "https://polaris.test/api/self-reports/draft-from-transcript",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            transcript: "Fatigue after treatment.",
+            recordedAtFallback: "2026-06-01",
+          }),
+        },
+      ),
+      context: {
+        cloudflare: {
+          env: {
+            ENVIRONMENT: "staging",
+            GEMINI_API_KEY: "staging-disabled-provider-key",
+          },
+        },
+      },
+      params: {},
+    } as never);
+
+    expect((result as { init?: { status?: number } }).init?.status).toBe(503);
+    expect(mockCreateSelfReportDraftFromTranscript).not.toHaveBeenCalled();
+  });
+
   it("returns a draft without persisting a self-report", async () => {
     const result = await action({
       request: new Request(
