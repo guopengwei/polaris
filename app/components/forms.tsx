@@ -19,6 +19,10 @@ export interface FormFieldProps {
   className?: string;
 }
 
+interface PasswordFieldProps extends FormFieldProps {
+  labelAction?: React.ReactNode;
+}
+
 export interface LoadingButtonProps
   extends React.ComponentProps<"button">,
     VariantProps<typeof buttonVariants> {
@@ -74,10 +78,11 @@ export function InputField({
 
 export function PasswordField({
   labelProps,
+  labelAction,
   inputProps,
   errors,
   className,
-}: FormFieldProps) {
+}: PasswordFieldProps) {
   const [isVisible, setIsVisible] = useState(false);
   const {
     common: { passwordField },
@@ -89,7 +94,14 @@ export function PasswordField({
 
   return (
     <div className={cn(className, "flex flex-col gap-2")}>
-      {labelProps && <Label htmlFor={id} {...labelProps} />}
+      {labelProps && labelAction ? (
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={id} {...labelProps} />
+          {labelAction}
+        </div>
+      ) : labelProps ? (
+        <Label htmlFor={id} {...labelProps} />
+      ) : null}
       <div className="relative">
         <Input
           id={id}

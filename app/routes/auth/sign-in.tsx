@@ -212,44 +212,61 @@ export default function SignInRoute() {
   const isSignInPending = isPending("sign-in");
 
   return (
-    <AuthLayout title={signIn.title} description={signIn.description}>
+    <AuthLayout
+      title={signIn.title}
+      description={signIn.description}
+      presentation="signin"
+      aside={
+        <img
+          src="/images/auth/sign-in-workspace.webp"
+          alt=""
+          width={900}
+          height={1125}
+          className="size-full object-cover dark:brightness-75 dark:saturate-75"
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
+      }
+    >
       {requiresReauth && (
-        <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900 text-sm">
+        <div
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 text-sm dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100"
+        >
           {authCommon.sessionExpired}
         </div>
       )}
       {/* Sign in form */}
-      <Form method="post" className="grid gap-4" {...getFormProps(form)}>
+      <Form method="post" className="grid gap-5" {...getFormProps(form)}>
         <InputField
           labelProps={{ children: authCommon.emailLabel }}
           inputProps={{
             ...getInputProps(fields.email, { type: "email" }),
             placeholder: authCommon.emailPlaceholder,
             autoComplete: "email",
+            dir: "ltr",
             enterKeyHint: "next",
+            className: "h-12 rounded-xl px-4 md:h-12 md:px-4",
           }}
           errors={fields.email.errors}
         />
         <PasswordField
-          labelProps={{
-            className: "flex items-center justify-between",
-            children: (
-              <>
-                <span>{authCommon.passwordLabel}</span>
-                <Link
-                  to="/auth/forget-password"
-                  className="font-normal text-muted-foreground hover:underline"
-                >
-                  {authCommon.forgotPasswordLink}
-                </Link>
-              </>
-            ),
-          }}
+          labelProps={{ children: authCommon.passwordLabel }}
+          labelAction={
+            <Link
+              to="/auth/forget-password"
+              className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary text-sm underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {authCommon.forgotPasswordLink}
+            </Link>
+          }
           inputProps={{
             ...getInputProps(fields.password, { type: "password" }),
             placeholder: authCommon.passwordPlaceholder,
             autoComplete: "current-password",
             enterKeyHint: "done",
+            className: "h-12 rounded-xl px-4 pr-11 md:h-12 md:px-4 md:pr-11",
           }}
           errors={fields.password.errors}
         />
@@ -259,44 +276,51 @@ export default function SignInRoute() {
           buttonText={signIn.button}
           loadingText={signIn.buttonLoading}
           isPending={isSignInPending}
+          size="xl"
+          className="w-full rounded-xl shadow-sm"
         />
       </Form>
 
-      <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-border after:border-t">
-        <span className="relative z-10 bg-background px-2 text-muted-foreground">
-          {authCommon.orContinue}
-        </span>
-      </div>
-
       {/* Social login */}
       {socialProviderConfigs.length > 0 && (
-        <div className="grid gap-2">
-          {socialProviderConfigs.map((config) => (
-            <Form key={config.id} method="post">
-              <input type="hidden" name="provider" value={config.id} />
-              <input type="hidden" name="redirectTo" value={redirectTarget} />
-              <Button
-                variant="outline"
-                className="w-full"
-                disabled={isPending(config.id)}
-              >
-                <config.icon className="size-4" />
-                <span>
-                  {authCommon.socialLoginWith.replace(
-                    "{provider}",
-                    config.name,
-                  )}
-                </span>
-              </Button>
-            </Form>
-          ))}
+        <div className="grid gap-4">
+          <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-border after:border-t">
+            <span className="relative z-10 bg-background px-3 text-muted-foreground">
+              {authCommon.orContinue}
+            </span>
+          </div>
+          <div className="grid gap-2">
+            {socialProviderConfigs.map((config) => (
+              <Form key={config.id} method="post">
+                <input type="hidden" name="provider" value={config.id} />
+                <input type="hidden" name="redirectTo" value={redirectTarget} />
+                <Button
+                  variant="outline"
+                  size="xl"
+                  className="w-full rounded-xl"
+                  disabled={isPending(config.id)}
+                >
+                  <config.icon className="size-4" />
+                  <span>
+                    {authCommon.socialLoginWith.replace(
+                      "{provider}",
+                      config.name,
+                    )}
+                  </span>
+                </Button>
+              </Form>
+            ))}
+          </div>
         </div>
       )}
 
       {/* Sign up */}
-      <div className="text-center text-sm">
+      <div className="flex flex-wrap items-center justify-center gap-x-1 text-center text-sm">
         {signIn.noAccount}{" "}
-        <Link to="/auth/sign-up" className="text-primary hover:underline">
+        <Link
+          to="/auth/sign-up"
+          className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
           {signIn.noAccountCta}
         </Link>
       </div>
