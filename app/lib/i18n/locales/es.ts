@@ -8055,3 +8055,10 @@ Object.assign(es.dashboard!.biomarkers!.status!, {
   flagged: "Marcado por la fuente",
   flaggedHelper: "La fuente marcó este resultado como anormal",
 });
+Object.assign(es.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Revise la información extraída",
+    description:
+      "Los datos extraídos por IA pueden estar incompletos o ser incorrectos. Compárelos con el documento original antes de usar estos análisis.",
+  },
+});

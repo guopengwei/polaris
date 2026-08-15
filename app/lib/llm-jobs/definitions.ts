@@ -53,6 +53,7 @@ export const LLM_JOB_DEFINITIONS = {
           "structured_extraction",
           "structured_skipped",
           "entity_persistence",
+          "snapshot_refresh_pending",
           "superseded",
           "completed",
         ],

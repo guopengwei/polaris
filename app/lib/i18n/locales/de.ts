@@ -8034,3 +8034,10 @@ Object.assign(de.dashboard!.biomarkers!.status!, {
   flagged: "Von der Quelle markiert",
   flaggedHelper: "Die Quelle hat dieses Ergebnis als auffällig markiert",
 });
+Object.assign(de.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Extrahierte Angaben prüfen",
+    description:
+      "KI-extrahierte Angaben können unvollständig oder fehlerhaft sein. Vergleichen Sie sie mit dem Originaldokument, bevor Sie diese Analysen verwenden.",
+  },
+});

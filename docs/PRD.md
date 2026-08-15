@@ -79,6 +79,8 @@ Document ingestion converts uploaded clinical files into structured clinical con
   * D1 stores summaries, highlights, structured rows, metadata, artifact references, and legacy fallback text for rows awaiting backfill.
   * Polling responses update local job state during processing and defer full route revalidation until terminal status changes.
 * **Analysis Lineage**:
+  * The latest successful extraction from each ready document automatically refreshes the patient snapshot and is available to analysis features without a separate approval step.
+  * Explore reminds users to compare AI-extracted information with the original record before using an analysis; optional review metadata remains provenance rather than an access gate.
   * Completed analyses record which document insights fed each run. This supports auditability, safer invalidation, and selective reuse across guideline, second-opinion, trial-matching, deep-search, and molecular tumor board workflows.
   * Manual document review edits surface the grouped downstream analyses that used the edited insight revision, giving the product a precise refresh/warning payload instead of a blanket "all analyses may be stale" signal.
 

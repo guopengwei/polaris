@@ -7629,3 +7629,10 @@ Object.assign(zh_Hant.dashboard!.biomarkers!.status!, {
   flagged: "來源標記",
   flaggedHelper: "來源將此結果標記為異常",
 });
+Object.assign(zh_Hant.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "核對擷取的資訊",
+    description:
+      "AI 擷取的資訊可能不完整或不準確。使用這些分析前，請與原始紀錄核對。",
+  },
+});

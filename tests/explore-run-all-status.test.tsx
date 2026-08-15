@@ -59,6 +59,11 @@ vi.mock("~/lib/i18n/context", () => ({
           description: "Start analyses together.",
           button: "Run all",
           running: "Running...",
+          verificationReminder: {
+            title: "Check extracted information",
+            description:
+              "AI-extracted details can be incomplete or incorrect. Compare them with the original record before using these analyses.",
+          },
           toasts: {
             started: "Started all analyses.",
             partialFailureTemplate: "Partial: {tools}",
@@ -310,6 +315,27 @@ describe("Explore run-all status", () => {
         .disabled,
     ).toBe(true);
     expect(screen.getAllByText("Queued").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("reminds users to verify extracted information before Run All", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: null,
+    });
+
+    render(<ExploreRoute />);
+
+    expect(screen.getByText("Check extracted information")).toBeTruthy();
+    expect(
+      screen.getByText(/Compare them with the original record/),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Run all" })
+        .disabled,
+    ).toBe(false);
   });
 
   it("shows completed statuses when the submitted run-all reuses cached results", async () => {

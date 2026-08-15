@@ -7930,3 +7930,10 @@ Object.assign(ja.dashboard!.biomarkers!.status!, {
   flagged: "出典で要注意",
   flaggedHelper: "出典がこの結果を異常として示しています",
 });
+Object.assign(ja.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "抽出された情報を確認してください",
+    description:
+      "AIが抽出した情報は不完全または不正確な場合があります。分析を利用する前に、元の記録と照合してください。",
+  },
+});

@@ -47,6 +47,7 @@ import {
   PHI_AI_PROCESSING_BLOCKED_DETAIL,
 } from "./phi-processing";
 import { recoverMultipageReportMarkdown } from "./recovery-gemini";
+import { refreshPatientSnapshotAfterExtraction } from "./snapshot-refresh";
 import {
   getLatestDocumentJobId,
   writeLatestDocumentStatus,
@@ -350,6 +351,16 @@ export async function processDocumentRecoveryMessage(
         updatedAt: completedAt,
       })
       .where(eq(documentRecoveryBatches.id, message.batchId));
+
+    if (!needsManualReview) {
+      await refreshPatientSnapshotAfterExtraction({
+        db,
+        patientId: message.patientId,
+        jobId: message.jobId,
+        language,
+        logger: jobLogger,
+      });
+    }
 
     await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
     metrics.record("doc.recovery", {

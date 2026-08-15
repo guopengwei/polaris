@@ -7715,3 +7715,10 @@ Object.assign(th.dashboard!.biomarkers!.status!, {
   flagged: "แหล่งข้อมูลทำเครื่องหมาย",
   flaggedHelper: "แหล่งข้อมูลทำเครื่องหมายว่าผลนี้ผิดปกติ",
 });
+Object.assign(th.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "ตรวจสอบข้อมูลที่สกัดแล้ว",
+    description:
+      "ข้อมูลที่ AI สกัดอาจไม่ครบถ้วนหรือไม่ถูกต้อง โปรดเปรียบเทียบกับเอกสารต้นฉบับก่อนใช้การวิเคราะห์เหล่านี้",
+  },
+});

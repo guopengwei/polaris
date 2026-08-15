@@ -495,14 +495,9 @@ async function fetchPatientContextData(
         summary: documentInsights.summary,
         clinicalImplications: documentInsights.clinicalImplications,
         insightMetadata: documentInsights.insightMetadata,
-        reviewedAt: documentInsights.reviewedAt,
-        reviewedBy: documentInsights.reviewedBy,
-        reviewerRole: user.role,
-        reviewerIsProfessional: user.isProfessional,
         updatedAt: documentInsights.updatedAt,
       })
       .from(documentInsights)
-      .leftJoin(user, eq(documentInsights.reviewedBy, user.id))
       .where(eq(documentInsights.patientId, patientId))
       .orderBy(desc(documentInsights.updatedAt))
       .limit(50),
@@ -625,20 +620,20 @@ async function fetchPatientContextData(
 
   const documentMap = new Map(documentRows.map((row) => [row.id, row]));
 
-  const verifiedInsights = rawInsights.filter((insight) => {
+  const latestReadyInsights = rawInsights.filter((insight) => {
     const document = documentMap.get(insight.documentId);
-    if (!document || document.status !== "ready") return false;
+    if (document?.status !== "ready") return false;
     const latestJobId = latestJobByDocument.get(insight.documentId);
     if (latestJobId && latestJobId !== insight.jobId) return false;
-    return isClinicianVerifiedInsight(insight);
+    return true;
   });
-  const verifiedJobIds = new Set(
-    verifiedInsights.map((insight) => insight.jobId),
+  const latestReadyInsightJobIds = new Set(
+    latestReadyInsights.map((insight) => insight.jobId),
   );
-  const verifiedDocumentIds = new Set(
-    verifiedInsights.map((insight) => insight.documentId),
+  const latestReadyInsightDocumentIds = new Set(
+    latestReadyInsights.map((insight) => insight.documentId),
   );
-  const insights = verifiedInsights
+  const insights = latestReadyInsights
     .map((insight) => ({
       documentId: insight.documentId,
       jobId: insight.jobId,
@@ -659,55 +654,22 @@ async function fetchPatientContextData(
       rawEntities,
       latestJobByDocument,
       documentMap,
-      verifiedJobIds,
+      latestReadyInsightJobIds,
     ),
     reports,
     biomarkers: dedupeBiomarkersByName(
       biomarkerRows.filter(
-        (row) => !row.documentId || verifiedDocumentIds.has(row.documentId),
+        (row) =>
+          !row.documentId || latestReadyInsightDocumentIds.has(row.documentId),
       ),
     ),
     events: events.filter(
-      (event) => !event.documentId || verifiedDocumentIds.has(event.documentId),
+      (event) =>
+        !event.documentId ||
+        latestReadyInsightDocumentIds.has(event.documentId),
     ),
     todos,
   };
-}
-
-function isClinicianVerifiedInsight(insight: {
-  reviewedAt: Date | string | number | null;
-  reviewedBy: string | null;
-  reviewerRole: string | null;
-  reviewerIsProfessional: boolean | null;
-  insightMetadata: string | null;
-}) {
-  let verification: unknown;
-  try {
-    const metadata = JSON.parse(insight.insightMetadata ?? "{}") as {
-      clinicalVerification?: unknown;
-    };
-    verification = metadata.clinicalVerification;
-  } catch {
-    return false;
-  }
-  const hasFactByFactVerification =
-    typeof verification === "object" &&
-    verification !== null &&
-    "status" in verification &&
-    verification.status === "clinician_verified" &&
-    "scope" in verification &&
-    verification.scope === "source_fact_by_fact" &&
-    "version" in verification &&
-    verification.version === 1;
-
-  return Boolean(
-    hasFactByFactVerification &&
-      insight.reviewedAt &&
-      insight.reviewedBy &&
-      insight.reviewerIsProfessional &&
-      (insight.reviewerRole === "caregiver_family_doctor" ||
-        insight.reviewerRole === "caregiver_oncologist"),
-  );
 }
 
 function aggregateClinicalEntities(
@@ -724,7 +686,7 @@ function aggregateClinicalEntities(
       status: string;
     }
   >,
-  verifiedJobIds: Set<string>,
+  latestReadyInsightJobIds: Set<string>,
 ): ClinicalEntitiesSnapshotData {
   const buckets = {
     diagnosis: [] as string[],
@@ -738,9 +700,9 @@ function aggregateClinicalEntities(
   };
 
   for (const row of rows) {
-    if (!verifiedJobIds.has(row.jobId)) continue;
+    if (!latestReadyInsightJobIds.has(row.jobId)) continue;
     const document = documentMap.get(row.documentId);
-    if (!document || document.status !== "ready") continue;
+    if (document?.status !== "ready") continue;
     const latestJobId = latestJobByDocument.get(row.documentId);
     if (latestJobId && latestJobId !== row.jobId) continue;
     if (

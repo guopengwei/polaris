@@ -8023,3 +8023,10 @@ Object.assign(vi.dashboard!.biomarkers!.status!, {
   flagged: "Nguồn đánh dấu",
   flaggedHelper: "Nguồn đánh dấu kết quả này là bất thường",
 });
+Object.assign(vi.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Kiểm tra thông tin đã trích xuất",
+    description:
+      "Thông tin do AI trích xuất có thể thiếu hoặc không chính xác. Hãy đối chiếu với hồ sơ gốc trước khi sử dụng các phân tích này.",
+  },
+});

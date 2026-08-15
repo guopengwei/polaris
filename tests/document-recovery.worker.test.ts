@@ -21,6 +21,7 @@ import {
   documentRecoveryPages,
   documents,
   jobPaymentRecords,
+  patientContextSnapshots,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
@@ -64,6 +65,7 @@ describe("document recovery worker", () => {
 
   beforeEach(async () => {
     await context.db.delete(documentInsights).run();
+    await context.db.delete(patientContextSnapshots).run();
     await context.db.delete(timelineEvents).run();
     await context.db.delete(documentRecoveryPages).run();
     await context.db.delete(documentRecoveryBatches).run();
@@ -165,6 +167,41 @@ describe("document recovery worker", () => {
       .from(timelineEvents)
       .where(eq(timelineEvents.documentId, seeded.documentId));
     expect(events).toHaveLength(1);
+
+    const snapshot = await context.db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.patientId, seeded.patientId),
+    });
+    expect(snapshot?.documentCount).toBe(1);
+    expect(snapshot?.summary).toContain(
+      "Recovered report shows stable findings.",
+    );
+
+    await context.db.delete(patientContextSnapshots).run();
+    await context.db
+      .update(documentProcessingJobs)
+      .set({ currentStage: "snapshot_refresh_pending" })
+      .where(eq(documentProcessingJobs.id, seeded.jobId));
+    await docWorker.scheduled(
+      {
+        cron: "*/5 * * * *",
+        scheduledTime: Date.now(),
+        noRetry() {},
+      } as ScheduledEvent,
+      context.env,
+      executionContext(),
+    );
+
+    const repairedSnapshot =
+      await context.db.query.patientContextSnapshots.findFirst({
+        where: eq(patientContextSnapshots.patientId, seeded.patientId),
+      });
+    const repairedJob = await context.db.query.documentProcessingJobs.findFirst(
+      {
+        where: eq(documentProcessingJobs.id, seeded.jobId),
+      },
+    );
+    expect(repairedSnapshot?.documentCount).toBe(1);
+    expect(repairedJob?.currentStage).toBe("completed");
   });
 
   it("marks partial recovery as manual review", async () => {

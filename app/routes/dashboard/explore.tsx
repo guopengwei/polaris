@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import {
   BookOpenCheckIcon,
+  CircleAlertIcon,
   FlaskConicalIcon,
   MessageSquareIcon,
   MicroscopeIcon,
@@ -872,7 +873,23 @@ export default function ExploreRoute() {
             <CardTitle className="text-base">{t.runAll.title}</CardTitle>
             <CardDescription>{t.runAll.description}</CardDescription>
           </CardHeader>
-          <CardFooter>
+          <CardContent className="pb-3">
+            <div className="flex items-start gap-3 border-border/70 border-t pt-3">
+              <CircleAlertIcon
+                className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
+                aria-hidden
+              />
+              <div className="space-y-1">
+                <p className="font-medium text-sm">
+                  {t.runAll.verificationReminder.title}
+                </p>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {t.runAll.verificationReminder.description}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="pt-0">
             <Form method="post">
               <input type="hidden" name="intent" value="run-all" />
               <Button type="submit" size="sm" disabled={isRunAllDisabled}>

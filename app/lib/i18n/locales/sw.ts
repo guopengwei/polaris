@@ -8002,3 +8002,10 @@ Object.assign(sw.dashboard!.biomarkers!.status!, {
   flagged: "Imetiwa alama na chanzo",
   flaggedHelper: "Chanzo kilitia alama matokeo haya kuwa yasiyo ya kawaida",
 });
+Object.assign(sw.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Kagua taarifa zilizotolewa",
+    description:
+      "Taarifa zilizotolewa na AI zinaweza kuwa pungufu au si sahihi. Zilinganishe na rekodi asili kabla ya kutumia uchambuzi huu.",
+  },
+});

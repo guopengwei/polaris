@@ -3664,6 +3664,11 @@ export const en = {
           "Start guideline, second opinion, trials, and molecular analyses together.",
         button: "Run all",
         running: "Starting...",
+        verificationReminder: {
+          title: "Check extracted information",
+          description:
+            "AI-extracted details can be incomplete or incorrect. Compare them with the original record before using these analyses.",
+        },
         toasts: {
           started: "Started all analyses.",
           partialFailureTemplate:

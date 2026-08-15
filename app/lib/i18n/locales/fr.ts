@@ -8010,3 +8010,10 @@ Object.assign(fr.dashboard!.biomarkers!.status!, {
   flagged: "Signalé par la source",
   flaggedHelper: "La source a marqué ce résultat comme anormal",
 });
+Object.assign(fr.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Vérifiez les informations extraites",
+    description:
+      "Les informations extraites par l’IA peuvent être incomplètes ou incorrectes. Comparez-les au document original avant d’utiliser ces analyses.",
+  },
+});

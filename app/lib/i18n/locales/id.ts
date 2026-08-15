@@ -8044,3 +8044,10 @@ Object.assign(id.dashboard!.biomarkers!.status!, {
   flagged: "Ditandai oleh sumber",
   flaggedHelper: "Sumber menandai hasil ini sebagai abnormal",
 });
+Object.assign(id.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Periksa informasi yang diekstrak",
+    description:
+      "Detail yang diekstrak AI dapat tidak lengkap atau keliru. Bandingkan dengan dokumen asli sebelum menggunakan analisis ini.",
+  },
+});

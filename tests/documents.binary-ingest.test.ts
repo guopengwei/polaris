@@ -21,6 +21,7 @@ import {
   documents,
   jobPaymentRecords,
   llmJobs,
+  patientContextSnapshots,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
@@ -91,6 +92,7 @@ describe("document worker binary ingest", () => {
     await context.db.delete(aiTasks).run();
     await context.db.delete(llmJobs).run();
     await context.db.delete(documentInsights).run();
+    await context.db.delete(patientContextSnapshots).run();
     await context.db.delete(jobPaymentRecords).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
@@ -303,6 +305,16 @@ describe("document worker binary ingest", () => {
     ).resolves.toContain("Stable disease noted.");
     expect(insight?.artifactMetadata).toContain('"storage":"r2"');
     expect(insight?.extractionMethod).toBe("gemini_pdf");
+
+    const [snapshot] = await db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.patientId, patientId))
+      .limit(1);
+    expect(snapshot?.documentCount).toBe(1);
+    expect(snapshot?.summary).toContain(
+      "Patient remains stable with current therapy.",
+    );
 
     const metadata = insight?.insightMetadata
       ? (JSON.parse(insight.insightMetadata) as Record<string, unknown>)

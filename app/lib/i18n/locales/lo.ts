@@ -7704,3 +7704,10 @@ Object.assign(lo.dashboard!.biomarkers!.status!, {
   flagged: "ແຫຼ່ງຂໍ້ມູນໝາຍໄວ້",
   flaggedHelper: "ແຫຼ່ງຂໍ້ມູນໝາຍຜົນນີ້ວ່າຜິດປົກກະຕິ",
 });
+Object.assign(lo.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "ກວດສອບຂໍ້ມູນທີ່ສະກັດໄດ້",
+    description:
+      "ຂໍ້ມູນທີ່ AI ສະກັດອາດບໍ່ຄົບ ຫຼື ບໍ່ຖືກຕ້ອງ. ກະລຸນາທຽບກັບເອກະສານຕົ້ນສະບັບກ່ອນໃຊ້ການວິເຄາະເຫຼົ່ານີ້.",
+  },
+});

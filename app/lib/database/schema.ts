@@ -540,6 +540,7 @@ export const documentProcessingJobs = sqliteTable(
         "structured_extraction",
         "entity_persistence",
         "structured_skipped",
+        "snapshot_refresh_pending",
         "superseded",
         "completed",
       ],

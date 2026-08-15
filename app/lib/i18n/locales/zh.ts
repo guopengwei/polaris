@@ -7618,3 +7618,10 @@ Object.assign(zh.dashboard!.biomarkers!.status!, {
   flagged: "来源标记",
   flaggedHelper: "来源将此结果标记为异常",
 });
+Object.assign(zh.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "核对提取的信息",
+    description:
+      "AI 提取的信息可能不完整或不准确。使用这些分析前，请与原始记录进行核对。",
+  },
+});

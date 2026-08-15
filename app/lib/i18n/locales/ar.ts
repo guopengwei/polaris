@@ -7795,3 +7795,10 @@ Object.assign(ar.dashboard!.biomarkers!.status!, {
   flagged: "علّمه المصدر",
   flaggedHelper: "وصف المصدر هذه النتيجة بأنها غير طبيعية",
 });
+Object.assign(ar.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "تحقّق من المعلومات المستخرجة",
+    description:
+      "قد تكون التفاصيل المستخرجة بالذكاء الاصطناعي غير مكتملة أو غير دقيقة. قارنها بالسجل الأصلي قبل استخدام هذه التحليلات.",
+  },
+});

@@ -92,6 +92,10 @@ import {
 } from "./phi-processing";
 import { processDocumentRecoveryMessage } from "./recovery";
 import {
+  refreshPatientSnapshotAfterExtraction,
+  repairPendingPatientSnapshots,
+} from "./snapshot-refresh";
+import {
   getLatestDocumentJobId,
   isLatestJobForDocument,
   writeLatestDocumentStatus,
@@ -1571,6 +1575,13 @@ async function processDocumentMessage(
         terminalDocumentType,
         jobLogger,
       );
+      await refreshPatientSnapshotAfterExtraction({
+        db,
+        patientId: message.patientId,
+        jobId: message.jobId,
+        language: jobLanguage,
+        logger: jobLogger,
+      });
       if (ingestion.chunkManifest.length > 0) {
         await enqueueAiFollowUp(
           env,
@@ -1587,9 +1598,6 @@ async function processDocumentMessage(
         jobId: message.jobId,
       });
     }
-
-    // Patient context snapshot is now built on-demand by LLM services
-    // when they call ensureLatestSnapshot() - no eager generation needed
 
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,
@@ -2128,6 +2136,33 @@ async function handleScheduled(
       stack: failure.stack,
     });
     throw failure;
+  }
+
+  try {
+    const snapshotStartedAt = Date.now();
+    const snapshotSweep = await repairPendingPatientSnapshots(env, logger);
+    metrics.record("doc.snapshot_refresh_sweep", {
+      dims: { status: snapshotSweep.failed > 0 ? "partial" : "succeeded" },
+      values: {
+        durationMs: Date.now() - snapshotStartedAt,
+        ...snapshotSweep,
+      },
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+    logger.info("Patient snapshot refresh sweep completed", snapshotSweep);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    metrics.record("doc.snapshot_refresh_sweep", {
+      dims: { status: "failed" },
+      traceId: context.traceId,
+      requestId: context.requestId,
+      error: failure.message,
+    });
+    logger.error("Patient snapshot refresh sweep failed", {
+      error: failure.message,
+      stack: failure.stack,
+    });
   }
 }
 

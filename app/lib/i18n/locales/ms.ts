@@ -8065,3 +8065,10 @@ Object.assign(ms.dashboard!.biomarkers!.status!, {
   flagged: "Ditanda oleh sumber",
   flaggedHelper: "Sumber menandakan keputusan ini sebagai tidak normal",
 });
+Object.assign(ms.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "Semak maklumat yang diekstrak",
+    description:
+      "Butiran yang diekstrak AI mungkin tidak lengkap atau tidak tepat. Bandingkan dengan rekod asal sebelum menggunakan analisis ini.",
+  },
+});

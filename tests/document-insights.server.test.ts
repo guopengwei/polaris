@@ -566,9 +566,9 @@ describe("document insights service", () => {
       .select()
       .from(patientContextSnapshots)
       .where(eq(patientContextSnapshots.patientId, patientId));
-    // Patient/manual text review is not a fact-by-fact licensed-clinician
-    // verification, so document-derived clinical claims stay out of AI context.
-    expect(snapshots).toHaveLength(0);
+    expect(snapshots).toHaveLength(1);
+    expect(snapshots[0]?.documentCount).toBe(1);
+    expect(snapshots[0]?.summary).toContain("Manual implications");
   });
 
   it("throws when markdown is empty", async () => {
@@ -638,7 +638,9 @@ describe("document insights service", () => {
       .select()
       .from(patientContextSnapshots)
       .where(eq(patientContextSnapshots.patientId, patientId));
-    expect(snapshots).toHaveLength(0);
+    expect(snapshots).toHaveLength(1);
+    expect(snapshots[0]?.documentCount).toBe(1);
+    expect(snapshots[0]?.summary).not.toContain(staleImplications);
   });
 
   async function seedDocument({

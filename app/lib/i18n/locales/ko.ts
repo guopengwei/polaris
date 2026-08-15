@@ -7853,3 +7853,10 @@ Object.assign(ko.dashboard!.biomarkers!.status!, {
   flagged: "출처에서 표시",
   flaggedHelper: "출처가 이 결과를 비정상으로 표시함",
 });
+Object.assign(ko.dashboard!.explore!.runAll!, {
+  verificationReminder: {
+    title: "추출된 정보를 확인하세요",
+    description:
+      "AI가 추출한 정보는 불완전하거나 부정확할 수 있습니다. 이 분석을 사용하기 전에 원본 기록과 비교하세요.",
+  },
+});
