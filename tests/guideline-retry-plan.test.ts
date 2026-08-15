@@ -43,4 +43,17 @@ describe("guideline retry plan", () => {
 
     expect(plan).toEqual({ retry: false });
   });
+
+  it("honors a larger provider retry hint up to five minutes", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+    expect(
+      computeGuidelineRetryPlan({
+        queuedAt: new Date(nowMs - 30_000),
+        attempts: 1,
+        maxAttempts: 3,
+        error: new Error("Retry-After: 480 seconds"),
+        nowMs,
+      }),
+    ).toEqual({ retry: true, delaySeconds: 300 });
+  });
 });

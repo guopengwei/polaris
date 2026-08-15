@@ -1469,6 +1469,8 @@ export const sw: TranslationDictionaryOverride = {
           "Anza uchambuzi wa miongozo, maoni ya pili, majaribio, na molekuli pamoja.",
         button: "Tekeleza yote",
         running: "Inaanza...",
+        earlierSnapshot:
+          "Matokeo haya yanatumia picha ya awali ya taarifa za mgonjwa. Anza uchambuzi mpya ili kujumuisha rekodi za hivi karibuni.",
         toasts: {
           started: "Uchambuzi wote umeanza.",
           partialFailureTemplate:

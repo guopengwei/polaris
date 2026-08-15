@@ -1,3 +1,5 @@
+import { getGovernedRetryDelaySeconds } from "../shared/retry-policy";
+
 export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays
 export const RETRY_SCHEDULE_SECONDS = [15, 60] as const;
 export const SECOND_OPINION_MAX_ATTEMPTS = 3;
@@ -35,14 +37,9 @@ export function computeSecondOpinionRetryPlan(
     return { retry: false };
   }
 
-  const index = Math.min(
-    Math.max(effectiveAttempts - 1, 0),
-    RETRY_SCHEDULE_SECONDS.length - 1,
-  );
-
   return {
     retry: true,
-    delaySeconds: RETRY_SCHEDULE_SECONDS[index],
+    delaySeconds: getGovernedRetryDelaySeconds(effectiveAttempts, input.error),
   };
 }
 

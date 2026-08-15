@@ -3356,6 +3356,8 @@ export const vi: TranslationDictionaryOverride = {
           "Bắt đầu hướng dẫn, ý kiến thứ hai, thử nghiệm lâm sàng và phân tích phân tử cùng lúc.",
         button: "Chạy tất cả",
         running: "Đang bắt đầu...",
+        earlierSnapshot:
+          "Các kết quả này sử dụng bản chụp hồ sơ bệnh nhân trước đó. Hãy bắt đầu phân tích mới để bao gồm các hồ sơ mới hơn.",
         toasts: {
           started: "Đã bắt đầu tất cả các phân tích.",
           partialFailureTemplate:

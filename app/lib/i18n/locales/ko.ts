@@ -3309,6 +3309,8 @@ export const ko: TranslationDictionaryOverride = {
           "가이드라인, 세컨드 오피니언, 임상 시험, 유전자 분석을 한꺼번에 시작합니다.",
         button: "모두 실행",
         running: "시작 중...",
+        earlierSnapshot:
+          "이 결과는 이전 환자 스냅샷을 기준으로 합니다. 최신 기록을 포함하려면 새 분석을 시작하세요.",
         toasts: {
           started: "모든 분석을 시작했습니다.",
           partialFailureTemplate:

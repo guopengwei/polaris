@@ -1,11 +1,12 @@
-export const GUIDELINE_MAX_JOB_LATENCY_MS = 600_000;
+import { getGovernedRetryDelaySeconds } from "../shared/retry-policy";
 
-const GUIDELINE_RETRY_SCHEDULE_SECONDS = [15, 60];
+export const GUIDELINE_MAX_JOB_LATENCY_MS = 600_000;
 
 export type GuidelineRetryPlanInput = {
   queuedAt: Date;
   attempts: number;
   maxAttempts: number;
+  error?: Error;
   nowMs?: number;
 };
 
@@ -21,12 +22,8 @@ export function computeGuidelineRetryPlan(input: GuidelineRetryPlanInput): {
   if (input.attempts >= input.maxAttempts) {
     return { retry: false };
   }
-  const index = Math.min(
-    Math.max(input.attempts - 1, 0),
-    GUIDELINE_RETRY_SCHEDULE_SECONDS.length - 1,
-  );
   return {
     retry: true,
-    delaySeconds: GUIDELINE_RETRY_SCHEDULE_SECONDS[index],
+    delaySeconds: getGovernedRetryDelaySeconds(input.attempts, input.error),
   };
 }

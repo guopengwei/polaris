@@ -188,7 +188,10 @@ export async function markGuidelineAnalysisRunFailure(
     );
 }
 
-export function determineRetryPlan(job: GuidelineJobRow): {
+export function determineRetryPlan(
+  job: GuidelineJobRow,
+  error?: Error,
+): {
   retry: boolean;
   delaySeconds?: number;
 } {
@@ -196,6 +199,7 @@ export function determineRetryPlan(job: GuidelineJobRow): {
     queuedAt: job.queuedAt,
     attempts: job.attempts,
     maxAttempts: job.maxAttempts,
+    error,
   });
 }
 

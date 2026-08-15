@@ -3345,6 +3345,8 @@ export const ja: TranslationDictionaryOverride = {
           "ガイドライン、セカンドオピニオン、治験、分子標的の分析を一括で開始します。",
         button: "すべて実行",
         running: "開始中...",
+        earlierSnapshot:
+          "これらの結果は以前の患者スナップショットに基づいています。新しい記録を含めるには、もう一度実行してください。",
         toasts: {
           started: "すべての分析を開始しました。",
           partialFailureTemplate:

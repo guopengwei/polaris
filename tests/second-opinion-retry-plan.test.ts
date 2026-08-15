@@ -62,4 +62,18 @@ describe("second opinion retry plan", () => {
 
     expect(plan).toEqual({ retry: false });
   });
+
+  it("uses a larger provider retry hint for queue and database scheduling", () => {
+    const nowMs = Date.UTC(2026, 2, 2, 10, 0, 0);
+    expect(
+      computeSecondOpinionRetryPlan({
+        queuedAt: new Date(nowMs - 30_000),
+        attempts: 1,
+        messageAttempts: 1,
+        maxAttempts: 3,
+        error: new Error("retryDelay: 120s"),
+        nowMs,
+      }),
+    ).toEqual({ retry: true, delaySeconds: 120 });
+  });
 });

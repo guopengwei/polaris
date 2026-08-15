@@ -3369,6 +3369,8 @@ export const zh: TranslationDictionaryOverride = {
         description: "同时启动指引、第二诊疗意见、临床试验及分子分析。",
         button: "运行全部",
         running: "启动中…",
+        earlierSnapshot:
+          "这些结果基于较早的患者快照。请开始新的运行以包含更新的记录。",
         toasts: {
           started: "已启动所有分析。",
           partialFailureTemplate: "部分启动成功。以下分析启动失败：{tools}。",

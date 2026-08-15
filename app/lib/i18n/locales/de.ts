@@ -3631,6 +3631,8 @@ export const de: TranslationDictionaryOverride = {
           "Starten Sie Leitlinien-, Zweitmeinungs-, Studien- und Molekularanalysen zusammen.",
         button: "Alle ausführen",
         running: "Wird gestartet...",
+        earlierSnapshot:
+          "Diese Ergebnisse basieren auf einem früheren Patientenstand. Starten Sie einen neuen Lauf, um neuere Unterlagen einzubeziehen.",
         toasts: {
           started: "Alle Analysen wurden gestartet.",
           partialFailureTemplate:

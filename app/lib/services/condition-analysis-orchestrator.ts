@@ -106,6 +106,7 @@ type InternalRun = {
   input: ConditionAnalysisStartInput;
   createdAt: string;
   revision: number;
+  latestPatientSnapshotHash: string;
   events: Set<string>;
   reports: Map<ConditionAnalysisReportKind, InternalReport>;
 };
@@ -241,6 +242,7 @@ export class ConditionAnalysisOrchestrator {
       input,
       createdAt: now,
       revision: 1,
+      latestPatientSnapshotHash: input.patientSnapshotHash,
       events: new Set(),
       reports,
     };
@@ -301,11 +303,22 @@ export class ConditionAnalysisOrchestrator {
   async reconcile(input: {
     runId?: string;
     patientId?: string;
+    currentPatientSnapshotHash?: string;
+    recoveredEvents?: JobTransitionEventV1[];
   }): Promise<void> {
+    for (const event of input.recoveredEvents ?? []) {
+      await this.accept(event);
+    }
     const run = this.#resolveRun(input.runId ?? input.patientId ?? "");
     if (!run) return;
+    if (input.currentPatientSnapshotHash) {
+      run.latestPatientSnapshotHash = input.currentPatientSnapshotHash;
+    }
     const now = this.#now();
     for (const report of run.reports.values()) {
+      if (report.status === "dispatching") {
+        report.status = "ready";
+      }
       if (
         report.status === "retrying" &&
         report.nextRetryAt &&
@@ -365,7 +378,8 @@ export class ConditionAnalysisOrchestrator {
         status: report.status,
         presentation: presentation(report.status),
         attempt: report.status === "retrying" ? report.attempt : null,
-        basedOnEarlierSnapshot: false,
+        basedOnEarlierSnapshot:
+          run.latestPatientSnapshotHash !== run.input.patientSnapshotHash,
       })),
     };
   }
@@ -398,19 +412,24 @@ export class ConditionAnalysisOrchestrator {
       if (report.status !== "ready") continue;
       report.status = "dispatching";
       report.attempt += 1;
-      await this.#dispatches.dispatch({
-        runId: run.id,
-        jobId: report.jobId,
-        kind: report.kind,
-        patientId: run.input.patientId,
-        patientSnapshotId: run.input.patientSnapshotId,
-        patientSnapshotHash: run.input.patientSnapshotHash,
-        conditionKey: run.input.conditionKey,
-        attempt: report.attempt,
-        maximumAttempts: report.maximumAttempts,
-      });
-      report.status = "running";
-      dispatched.push(report.kind);
+      try {
+        await this.#dispatches.dispatch({
+          runId: run.id,
+          jobId: report.jobId,
+          kind: report.kind,
+          patientId: run.input.patientId,
+          patientSnapshotId: run.input.patientSnapshotId,
+          patientSnapshotHash: run.input.patientSnapshotHash,
+          conditionKey: run.input.conditionKey,
+          attempt: report.attempt,
+          maximumAttempts: report.maximumAttempts,
+        });
+        report.status = "running";
+        dispatched.push(report.kind);
+      } catch {
+        report.attempt -= 1;
+        report.sanitizedErrorCode = "dispatch_interrupted";
+      }
     }
     return dispatched;
   }

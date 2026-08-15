@@ -59,6 +59,8 @@ vi.mock("~/lib/i18n/context", () => ({
           description: "Start analyses together.",
           button: "Run all",
           running: "Running...",
+          earlierSnapshot:
+            "These results use an earlier patient snapshot. Start a new run to include newer records.",
           verificationReminder: {
             title: "Check extracted information",
             description:
@@ -410,5 +412,37 @@ describe("Explore run-all status", () => {
         .disabled,
     ).toBe(false);
     expect(screen.getAllByText("Completed").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("marks a v2 run when newer patient records exist", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: {
+        basedOnEarlierSnapshot: true,
+        run: {
+          id: "run-all-stale",
+          status: "completed",
+          orchestrationVersion: 2,
+          conditionLabel: "Non-small cell lung cancer",
+          createdAt: "2026-06-12T11:56:44.000Z",
+          updatedAt: "2026-06-12T11:56:51.000Z",
+          completedAt: "2026-06-12T11:56:51.000Z",
+        },
+        children: [],
+      },
+    });
+
+    render(<ExploreRoute />);
+
+    expect(
+      screen.getByText(/results use an earlier patient snapshot/i),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Run all" })
+        .disabled,
+    ).toBe(false);
   });
 });

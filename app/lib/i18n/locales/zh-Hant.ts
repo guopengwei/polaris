@@ -3220,6 +3220,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description: "同時啟動指引、第二意見、臨床試驗及分子分析。",
         button: "執行全部",
         running: "啟動中...",
+        earlierSnapshot:
+          "這些結果使用較早的患者快照。請開始新的分析以納入較新的紀錄。",
         toasts: {
           started: "已啟動所有分析。",
           partialFailureTemplate: "部分啟動成功。以下分析啟動失敗：{tools}。",

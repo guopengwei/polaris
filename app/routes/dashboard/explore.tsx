@@ -905,6 +905,18 @@ export default function ExploreRoute() {
                 </div>
               </div>
             </CardContent>
+          ) : latestRunAll?.basedOnEarlierSnapshot ? (
+            <CardContent className="pb-3">
+              <div className="flex items-start gap-3 border-border/70 border-t pt-3">
+                <CircleAlertIcon
+                  className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
+                  aria-hidden
+                />
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {t.runAll.earlierSnapshot}
+                </p>
+              </div>
+            </CardContent>
           ) : null}
           <CardFooter className="pt-0">
             <Form method="post">

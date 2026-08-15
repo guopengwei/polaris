@@ -8,6 +8,7 @@ import {
   guidelineJobs,
   jobPaymentRecords,
   molecularTumorBoardReports,
+  patientContextSnapshots,
   patientProfiles,
   runAllChildDependencies,
   runAllChildJobs,
@@ -465,16 +466,32 @@ export async function getLatestRunAllPollingSnapshot(
 ): Promise<{
   run: RunAllRunRow;
   children: RunAllChildRow[];
+  basedOnEarlierSnapshot: boolean;
 } | null> {
   const run = await getLatestRunAllPollingStatus(patientId);
   if (!run) return null;
 
-  const children = await db.query.runAllChildJobs.findMany({
-    where: eq(runAllChildJobs.runId, run.id),
-    orderBy: (table, { asc }) => [asc(table.createdAt)],
-  });
+  const [children, latestSnapshot] = await Promise.all([
+    db.query.runAllChildJobs.findMany({
+      where: eq(runAllChildJobs.runId, run.id),
+      orderBy: (table, { asc }) => [asc(table.createdAt)],
+    }),
+    db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.patientId, patientId),
+      orderBy: (table, { desc }) => [desc(table.generatedAt)],
+    }),
+  ]);
 
-  return { run, children };
+  return {
+    run,
+    children,
+    basedOnEarlierSnapshot: Boolean(
+      run.orchestrationVersion === 2 &&
+        run.patientSnapshotHash &&
+        latestSnapshot?.inputHash &&
+        run.patientSnapshotHash !== latestSnapshot.inputHash,
+    ),
+  };
 }
 
 export async function dispatchRunAllRun(

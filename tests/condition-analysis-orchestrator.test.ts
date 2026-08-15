@@ -213,4 +213,116 @@ describe("ConditionAnalysisOrchestrator", () => {
       ),
     ).rejects.toThrow("condition_analysis_retry_budget_mismatch");
   });
+
+  it("reconciles a lost event and dispatch interruption without changing the pinned snapshot", async () => {
+    const dispatched = new InMemoryAnalysisDispatchAdapter();
+    let interruptRecommendation = true;
+    const orchestrator = createInMemoryConditionAnalysisOrchestrator({
+      dispatches: {
+        async dispatch(job) {
+          if (
+            job.kind === "guidelineRecommendation" &&
+            interruptRecommendation
+          ) {
+            interruptRecommendation = false;
+            throw new Error("dispatch interrupted");
+          }
+          await dispatched.dispatch(job);
+        },
+      },
+      now: () => startedAt,
+    });
+    const input = {
+      patientId: "patient-reconcile",
+      requestedBy: "caregiver-1",
+      billingUserId: "caregiver-1",
+      patientSnapshotId: "snapshot-pinned",
+      patientSnapshotHash: "sha256:pinned",
+      conditionKey: "ovarian-cancer",
+      conditionLabel: "Ovarian cancer",
+      pathologySourceAvailable: false,
+      genomicsSourceAvailable: false,
+    } as const;
+    const started = await orchestrator.start(input);
+
+    await expect(orchestrator.start(input)).rejects.toThrow(
+      "condition_analysis_active_run_exists",
+    );
+    expect(started.dispatchedReports).toEqual(["trials"]);
+
+    await orchestrator.reconcile({
+      runId: started.runId,
+      currentPatientSnapshotHash: "sha256:newer",
+    });
+    const recommendation = dispatched.jobs.find(
+      (job) => job.kind === "guidelineRecommendation",
+    );
+    expect(recommendation).toMatchObject({
+      attempt: 1,
+      patientSnapshotHash: "sha256:pinned",
+    });
+    expect(
+      (await orchestrator.getSnapshot(started.runId)).reports.every(
+        (report) => report.basedOnEarlierSnapshot,
+      ),
+    ).toBe(true);
+
+    await orchestrator.reconcile({
+      runId: started.runId,
+      recoveredEvents: [
+        event({
+          eventId: "lost-recommendation-completion",
+          jobId: recommendation?.jobId ?? "",
+          worker: "guideline",
+          state: "completed",
+          resultReference: "guideline:ovarian",
+        }),
+      ],
+    });
+    const analysis = dispatched.jobs.find(
+      (job) => job.kind === "guidelineAnalysis",
+    );
+    expect(analysis).toBeTruthy();
+
+    await orchestrator.accept(
+      event({
+        eventId: "analysis-complete",
+        jobId: analysis?.jobId ?? "",
+        worker: "guideline",
+        state: "completed",
+        occurredAt: "2026-08-14T12:00:02.000Z",
+        resultReference: "report:analysis",
+      }),
+    );
+    await orchestrator.accept(
+      event({
+        eventId: "late-analysis-running",
+        jobId: analysis?.jobId ?? "",
+        worker: "guideline",
+        state: "running",
+        occurredAt: "2026-08-14T12:00:01.000Z",
+      }),
+    );
+    expect(
+      (await orchestrator.getSnapshot(started.runId)).reports.find(
+        (report) => report.kind === "guidelineAnalysis",
+      )?.status,
+    ).toBe("completed");
+
+    const opinion = dispatched.jobs.find((job) => job.kind === "secondOpinion");
+    const trials = dispatched.jobs.find((job) => job.kind === "trials");
+    for (const job of [opinion, trials]) {
+      await orchestrator.accept(
+        event({
+          jobId: job?.jobId ?? "",
+          worker: job?.kind === "trials" ? "trial-matcher" : "second-opinion",
+          state: "completed",
+          resultReference: `report:${job?.kind ?? "unknown"}`,
+        }),
+      );
+    }
+    expect((await orchestrator.getSnapshot(started.runId)).status).toBe(
+      "completed",
+    );
+  });
 });

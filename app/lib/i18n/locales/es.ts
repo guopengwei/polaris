@@ -3614,6 +3614,8 @@ export const es: TranslationDictionaryOverride = {
           "Inicie juntos los análisis de guías, segunda opinión, ensayos y molecular.",
         button: "Ejecutar todos",
         running: "Iniciando...",
+        earlierSnapshot:
+          "Estos resultados usan una instantánea anterior del paciente. Inicie un nuevo análisis para incluir los registros más recientes.",
         toasts: {
           started: "Se iniciaron todos los análisis.",
           partialFailureTemplate:

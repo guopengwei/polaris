@@ -348,7 +348,7 @@ async function handleQueue(
         continue;
       }
 
-      const retryPlan = determineRetryPlan(job);
+      const retryPlan = determineRetryPlan(job, failure);
       await markGuidelineJobFailure(
         routeContext,
         job,

@@ -491,7 +491,7 @@ export default {
           !isMolecularTumorBoardReleaseNotApprovedError(failure) &&
           isRetryableMolecularTumorBoardError(failure) &&
           msg.attempts < MAX_QUEUE_ATTEMPTS;
-        const retryDelaySeconds = getRetryDelaySeconds(msg.attempts);
+        const retryDelaySeconds = getRetryDelaySeconds(msg.attempts, failure);
         const taskWriteGuard = readTaskWriteGuard(failure);
         context.logger.error("Molecular Tumor Board task failed", {
           taskId: payload.taskId,

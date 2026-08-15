@@ -3625,6 +3625,8 @@ export const fr: TranslationDictionaryOverride = {
           "Lancez ensemble les analyses de directives, de second avis, d'essais et moléculaires.",
         button: "Tout lancer",
         running: "Démarrage...",
+        earlierSnapshot:
+          "Ces résultats utilisent un instantané antérieur du patient. Lancez une nouvelle analyse pour inclure les dossiers plus récents.",
         toasts: {
           started: "Toutes les analyses ont commencé.",
           partialFailureTemplate:

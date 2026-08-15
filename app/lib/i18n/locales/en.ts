@@ -3710,6 +3710,8 @@ export const en = {
           "Start guideline, second opinion, trials, and molecular analyses together.",
         button: "Run all",
         running: "Starting...",
+        earlierSnapshot:
+          "These results use an earlier patient snapshot. Start a new run to include newer records.",
         verificationReminder: {
           title: "Check extracted information",
           description:

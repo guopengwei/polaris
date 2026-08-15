@@ -3365,6 +3365,8 @@ export const id: TranslationDictionaryOverride = {
           "Mulai analisis pedoman, opini kedua, uji klinis, dan molekuler secara bersamaan.",
         button: "Jalankan semua",
         running: "Memulai...",
+        earlierSnapshot:
+          "Hasil ini menggunakan snapshot pasien sebelumnya. Mulai analisis baru untuk menyertakan catatan yang lebih baru.",
         toasts: {
           started: "Semua analisis telah dimulai.",
           partialFailureTemplate:

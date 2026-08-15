@@ -40,6 +40,7 @@ import {
 } from "@workers/shared/queues";
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
+import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
 import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { ZodError } from "zod";
@@ -67,7 +68,6 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
 
 const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
 const MAX_QUEUE_ATTEMPTS = 3;
-const TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS = 15;
 const TRIAL_MATCHER_RUNTIME_V2_LEASE_MS = 15 * 60_000;
 const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
 
@@ -155,10 +155,6 @@ function hydrateTrialMatchingMessageFromCanonicalJob(
     traceId: job.traceId ?? crypto.randomUUID(),
     metadata,
   });
-}
-
-function computeRetryDelaySeconds(attempts: number): number {
-  return attempts <= 1 ? 15 : 60;
 }
 
 function parseStatusCodeFromError(message: string): number | null {
@@ -517,11 +513,12 @@ export default {
         });
 
         if (shouldRetry) {
-          const delaySeconds = computeRetryDelaySeconds(msg.attempts);
+          const delaySeconds = getGovernedRetryDelaySeconds(
+            msg.attempts,
+            failure,
+          );
           if (canonicalRuntime) {
-            const availableAt = new Date(
-              Date.now() + TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS * 1000,
-            );
+            const availableAt = new Date(Date.now() + delaySeconds * 1000);
             const rescheduled = await rescheduleLlmJob(
               db,
               {

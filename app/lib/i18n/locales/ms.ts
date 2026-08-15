@@ -3371,6 +3371,8 @@ export const ms: TranslationDictionaryOverride = {
           "Mulakan analisis garis panduan, pendapat kedua, ujian klinikal, dan molekul bersama-sama.",
         button: "Jalankan semua",
         running: "Memulakan...",
+        earlierSnapshot:
+          "Keputusan ini menggunakan petikan pesakit yang terdahulu. Mulakan analisis baharu untuk memasukkan rekod yang lebih terkini.",
         toasts: {
           started: "Semua analisis telah dimulakan.",
           partialFailureTemplate:
