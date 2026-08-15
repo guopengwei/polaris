@@ -1,6 +1,10 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: translations use curly brace placeholders
 // biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
+import {
+  adminDashboardUiFallback,
+  patientOverviewMobileSummaryFallback,
+} from "./dashboard-ui-fallback";
 
 export const lo: TranslationDictionaryOverride = {
   languageName: "ລາວ",
@@ -2180,6 +2184,7 @@ export const lo: TranslationDictionaryOverride = {
       greetingTemplate: "👋ສະບາຍດີ {name}",
       description:
         "ຕິດຕາມກວດກາການດໍາເນີນງານການປະກອບສ່ວນ R&D, ແຄມເປນ, ການສົ່ງອອກ, ແລະການຈ່າຍເງິນ.",
+      ...adminDashboardUiFallback,
       metrics: {
         totalCampaigns: {
           title: "ແຄມເປນທັງໝົດ",
@@ -3690,6 +3695,7 @@ export const lo: TranslationDictionaryOverride = {
       welcomeBack: "ຍິນດີຕ້ອນຮັບກັບຄືນ",
       healthSummary: "ນີ້ແມ່ນສະຫຼຸບສຸຂະພາບປັດຈຸບັນຂອງທ່ານ.",
       mobileSummary: {
+        ...patientOverviewMobileSummaryFallback,
         withTasks: "ທ່ານມີໜ້າວຽກທີ່ຄ້າງຢູ່ {count} ທີ່ຈະກວດສອບ.",
         withDocuments: "ບັນທຶກຫຼ້າສຸດຂອງທ່ານກຳລັງຖືກປະມວນຜົນ.",
         allClear: "ທຸກຢ່າງເບິ່ງດີ. ກວດເບິ່ງເສັ້ນເວລາຂອງທ່ານສຳລັບການອັບເດດ.",

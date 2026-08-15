@@ -2242,7 +2242,32 @@ export const en = {
       breadcrumb: "Home",
       greetingTemplate: "👋 Hi, {name}",
       description:
-        "Monitor R&D contribution operations, campaigns, exports, and payouts.",
+        "Monitor platform access and governed R&D operations from one workspace.",
+      sectionNavigationLabel: "Dashboard sections",
+      platformOverview: {
+        title: "Platform overview",
+        description: "Account and access health across Polaris.",
+        totalAccounts: {
+          title: "Total accounts",
+          helper: "All registered Polaris identities",
+        },
+        patientAccounts: {
+          title: "Patient accounts",
+          helper: "Patient and managed-patient identities",
+        },
+        caregiverAccounts: {
+          title: "Caregiver accounts",
+          helper: "Support and clinical caregiver identities",
+        },
+        restrictedAccounts: {
+          title: "Restricted accounts",
+          helper: "Accounts requiring access review",
+        },
+      },
+      researchOperations: {
+        title: "Research operations",
+        description: "Campaign, consent, export, and payout workload.",
+      },
       metrics: {
         totalCampaigns: {
           title: "Total campaigns",
@@ -2356,6 +2381,27 @@ export const en = {
           processing: "Processing",
           completed: "Completed",
           failed: "Failed",
+        },
+      },
+      confirmations: {
+        cancel: "Cancel",
+        status: {
+          title: "Change campaign status?",
+          description:
+            "Change {campaign} to {status}. This may alter enrollment and downstream operations.",
+          confirm: "Change status",
+        },
+        payout: {
+          title: "Queue campaign payouts?",
+          description:
+            "Create a payout batch for {campaign} containing {count} pending rewards.",
+          confirm: "Queue payouts",
+        },
+        export: {
+          title: "Request patient data export?",
+          description:
+            "Export consented documents, biomarkers, and timeline data for {patient} in {campaign}.",
+          confirm: "Request export",
         },
       },
       toasts: {
@@ -3784,6 +3830,8 @@ export const en = {
       welcomeBack: "Welcome back",
       healthSummary: "Here's your current health summary.",
       mobileSummary: {
+        withFlaggedBiomarkers:
+          "Your lab results need attention: {count} flagged.",
         withTasks: "You have {count} pending tasks to review.",
         withDocuments: "Your latest records are being processed.",
         allClear: "Everything looks good. Check your timeline for updates.",

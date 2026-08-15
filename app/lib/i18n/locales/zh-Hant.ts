@@ -1,5 +1,9 @@
 // biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
+import {
+  adminDashboardUiFallback,
+  patientOverviewMobileSummaryFallback,
+} from "./dashboard-ui-fallback";
 
 export const zh_Hant: TranslationDictionaryOverride = {
   languageName: "繁體中文",
@@ -1528,6 +1532,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       breadcrumb: "主頁",
       greetingTemplate: "👋 你好，{name}",
       description: "監控研發貢獻方案、活動、匯出與付款。",
+      ...adminDashboardUiFallback,
       metrics: {
         totalCampaigns: {
           title: "活動總數",
@@ -3276,6 +3281,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       welcomeBack: "歡迎回來",
       healthSummary: "您的當前健康摘要。",
       mobileSummary: {
+        ...patientOverviewMobileSummaryFallback,
         withTasks: "你有 {count} 個待處理任務需要查看。",
         withDocuments: "你的最新紀錄正在處理中。",
         allClear: "一切看起來都很好。請到時間線查看更新。",

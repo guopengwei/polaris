@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { Link } from "react-router";
 import { cn } from "~/lib/utils";
 
 export function MetricStrip({
@@ -28,6 +29,7 @@ export function MetricStripItem({
   icon: Icon,
   detail,
   onClick,
+  to,
   className,
 }: {
   label: ReactNode;
@@ -35,6 +37,7 @@ export function MetricStripItem({
   icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   detail?: ReactNode;
   onClick?: () => void;
+  to?: string;
   className?: string;
 }) {
   const content = (
@@ -60,7 +63,14 @@ export function MetricStripItem({
         className,
       )}
     >
-      {onClick ? (
+      {to ? (
+        <Link
+          to={to}
+          className="-m-3 block min-h-11 w-[calc(100%+1.5rem)] rounded-sm p-3 text-start outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 md:-m-4 md:w-[calc(100%+2rem)] md:p-4"
+        >
+          {content}
+        </Link>
+      ) : onClick ? (
         <button
           type="button"
           onClick={onClick}

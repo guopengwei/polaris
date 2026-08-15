@@ -28,6 +28,7 @@ export const SupportTeamHeader = memo(function SupportTeamHeader() {
 
   return (
     <DashboardTopBar
+      mobileRootPaths={[supportRoutes.hub()]}
       mobileContext={
         <div className="flex min-h-14 min-w-full items-center px-3 py-2">
           <div className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2">

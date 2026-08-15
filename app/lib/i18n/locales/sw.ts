@@ -1,5 +1,9 @@
 // biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
+import {
+  adminDashboardUiFallback,
+  patientOverviewMobileSummaryFallback,
+} from "./dashboard-ui-fallback";
 
 export const sw: TranslationDictionaryOverride = {
   languageName: "Kiswahili",
@@ -1732,6 +1736,7 @@ export const sw: TranslationDictionaryOverride = {
       welcomeBack: "Karibu tena",
       healthSummary: "Huu ndio muhtasari wako wa afya kwa sasa.",
       mobileSummary: {
+        ...patientOverviewMobileSummaryFallback,
         withTasks: "Una kazi {count} zinazosubiri kukaguliwa.",
         withDocuments: "Rekodi zako za hivi karibuni zinachakatwa.",
         allClear:
@@ -5726,6 +5731,7 @@ export const sw: TranslationDictionaryOverride = {
       greetingTemplate: "👋 Habari, {name}",
       description:
         "Fuatilia shughuli za michango ya R&D, kampeni, uhamisho, na malipo.",
+      ...adminDashboardUiFallback,
       metrics: {
         totalCampaigns: {
           title: "Jumla ya kampeni",

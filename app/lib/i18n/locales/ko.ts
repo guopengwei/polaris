@@ -1,5 +1,9 @@
 // biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
+import {
+  adminDashboardUiFallback,
+  patientOverviewMobileSummaryFallback,
+} from "./dashboard-ui-fallback";
 
 export const ko: TranslationDictionaryOverride = {
   languageName: "한국어",
@@ -1753,6 +1757,7 @@ export const ko: TranslationDictionaryOverride = {
       breadcrumb: "홈",
       greetingTemplate: "👋 안녕하세요, {name}",
       description: "R&D 기여 운영, 캠페인, 내보내기, 지급을 모니터링합니다.",
+      ...adminDashboardUiFallback,
       metrics: {
         totalCampaigns: {
           title: "전체 캠페인",
@@ -3369,6 +3374,7 @@ export const ko: TranslationDictionaryOverride = {
       welcomeBack: "환영합니다",
       healthSummary: "나의 건강 요약",
       mobileSummary: {
+        ...patientOverviewMobileSummaryFallback,
         withTasks: "검토해야 할 미처리 작업이 {count}개 있습니다.",
         withDocuments: "최신 기록을 처리 중입니다.",
         allClear: "문제가 없어 보입니다. 타임라인에서 업데이트를 확인하세요.",

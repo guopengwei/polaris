@@ -53,6 +53,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveDashboardAttention } from "~/lib/patient-dashboard/attention";
 import {
   formatBiomarkerDate,
   formatSelfReportRecordedDate,
@@ -131,28 +132,47 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
     selfReportHighlights.length === 0;
 
   const { language } = useI18n();
+  const flaggedBiomarkers = biomarkerHighlights.filter(
+    (biomarker) => biomarker.isFlagged,
+  ).length;
   const mobileSummary = useMemo(() => {
-    if (metrics.pendingTodos > 0) {
-      return {
-        summary: formatTranslation(t.mobileSummary.withTasks, {
-          count: metrics.pendingTodos,
-        }),
-        nextStepTo: patientRoutes.tasks(),
-      };
+    const attention = resolveDashboardAttention({
+      flaggedBiomarkers,
+      pendingTodos: metrics.pendingTodos,
+      pendingDocuments: metrics.pendingDocuments,
+    });
+    switch (attention) {
+      case "flagged_biomarker":
+        return {
+          summary: formatTranslation(t.mobileSummary.withFlaggedBiomarkers, {
+            count: flaggedBiomarkers,
+          }),
+          nextStepTo: patientRoutes.biomarkers(),
+        };
+      case "task":
+        return {
+          summary: formatTranslation(t.mobileSummary.withTasks, {
+            count: metrics.pendingTodos,
+          }),
+          nextStepTo: patientRoutes.tasks(),
+        };
+      case "document":
+        return {
+          summary: t.mobileSummary.withDocuments,
+          nextStepTo: href("/dashboard/documents"),
+        };
+      default:
+        return {
+          summary: t.mobileSummary.allClear,
+          nextStepTo: href("/dashboard/timeline"),
+        };
     }
-
-    if (metrics.pendingDocuments > 0) {
-      return {
-        summary: t.mobileSummary.withDocuments,
-        nextStepTo: href("/dashboard/documents"),
-      };
-    }
-
-    return {
-      summary: t.mobileSummary.allClear,
-      nextStepTo: href("/dashboard/timeline"),
-    };
-  }, [metrics.pendingDocuments, metrics.pendingTodos, t.mobileSummary]);
+  }, [
+    flaggedBiomarkers,
+    metrics.pendingDocuments,
+    metrics.pendingTodos,
+    t.mobileSummary,
+  ]);
 
   return (
     <PullToRefresh>
@@ -176,12 +196,12 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 
         {isBrandNew ? null : (
           <>
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-2">
               <RecentDocumentsPanel documents={recentDocuments} />
               <TimelinePanel events={recentTimeline} />
             </div>
 
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-4 md:gap-6 lg:grid-cols-2">
               <TodoPanel todos={todos} />
               <BiomarkerPanel biomarkers={biomarkerHighlights} />
             </div>
@@ -358,31 +378,34 @@ function HeroSection({
           </Button>
         </div>
 
-        <div className="text-muted-foreground text-sm">{progress}</div>
-
-        <div className="grid gap-2">
-          {steps.map((step) => (
-            <div
-              key={step.id}
-              className="flex items-center gap-3 rounded-lg border border-border/60 bg-background p-2 sm:p-3"
-            >
-              {step.done ? (
-                <CheckCircle2Icon
-                  className="size-4 text-emerald-600"
-                  aria-hidden
-                />
-              ) : (
-                <CircleIcon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-sm">{step.title}</p>
-              </div>
+        {!isAllDone ? (
+          <>
+            <div className="text-muted-foreground text-sm">{progress}</div>
+            <div className="grid gap-2">
+              {steps.map((step) => (
+                <div
+                  key={step.id}
+                  className="flex items-center gap-3 rounded-lg border border-border/60 bg-background p-2 sm:p-3"
+                >
+                  {step.done ? (
+                    <CheckCircle2Icon
+                      className="size-4 text-emerald-600"
+                      aria-hidden
+                    />
+                  ) : (
+                    <CircleIcon
+                      className="size-4 text-muted-foreground"
+                      aria-hidden
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-sm">{step.title}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -398,10 +421,10 @@ function RecentDocumentsPanel({
   } = useTranslations();
   const formatRelativeTime = useRelativeTimeFormatter();
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileTextIcon className="size-4" />
+          <FileTextIcon className="size-4" aria-hidden />
           {t.latestDocuments}
         </CardTitle>
         <CardDescription>{t.latestDocumentsDescription}</CardDescription>
@@ -500,10 +523,10 @@ function TimelinePanel({
   };
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarClockIcon className="size-4" />
+          <CalendarClockIcon className="size-4" aria-hidden />
           {t.recentTimelineEvents}
         </CardTitle>
         <CardDescription>{t.recentTimelineEventsDescription}</CardDescription>
@@ -602,10 +625,10 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
   });
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <ListTodoIcon className="size-4" />
+          <ListTodoIcon className="size-4" aria-hidden />
           {todosT.title}
         </CardTitle>
         <CardDescription>
@@ -644,9 +667,15 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
                   className="flex items-start gap-3 rounded-md border border-border/60 p-3"
                 >
                   {todo.completed ? (
-                    <CheckCircle2Icon className="mt-0.5 size-4 text-emerald-600" />
+                    <CheckCircle2Icon
+                      className="mt-0.5 size-4 text-emerald-600"
+                      aria-hidden
+                    />
                   ) : (
-                    <CircleIcon className="mt-0.5 size-4 text-muted-foreground" />
+                    <CircleIcon
+                      className="mt-0.5 size-4 text-muted-foreground"
+                      aria-hidden
+                    />
                   )}
                   <div className="flex-1">
                     <p
@@ -730,10 +759,10 @@ function BiomarkerPanel({
     });
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <ActivityIcon className="size-4" />
+          <ActivityIcon className="size-4" aria-hidden />
 
           {t.biomarkerHighlights}
         </CardTitle>
@@ -866,10 +895,10 @@ function SelfReportPanel({
   const shouldCollapse = isMobile && selfReports.length > 2;
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <NotebookPenIcon className="size-4" />
+          <NotebookPenIcon className="size-4" aria-hidden />
 
           {t.selfReportedNotes}
         </CardTitle>

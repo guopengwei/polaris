@@ -1,5 +1,9 @@
 // biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
+import {
+  adminDashboardUiFallback,
+  patientOverviewMobileSummaryFallback,
+} from "./dashboard-ui-fallback";
 
 export const ja: TranslationDictionaryOverride = {
   languageName: "日本語",
@@ -1777,6 +1781,7 @@ export const ja: TranslationDictionaryOverride = {
       greetingTemplate: "👋 こんにちは、{name}さん",
       description:
         "研究協力プログラムの稼働状況、キャンペーン、エクスポート、支払い状況を監視します。",
+      ...adminDashboardUiFallback,
       metrics: {
         totalCampaigns: {
           title: "総キャンペーン数",
@@ -3407,6 +3412,7 @@ export const ja: TranslationDictionaryOverride = {
       welcomeBack: "おかえりなさい",
       healthSummary: "健康状態のサマリー",
       mobileSummary: {
+        ...patientOverviewMobileSummaryFallback,
         withTasks: "確認が必要な未処理のタスクが{count}件あります。",
         withDocuments: "最新の記録を処理しています。",
         allClear: "問題ありません。更新はタイムラインで確認してください。",

@@ -2,7 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
-import { data, href, Outlet } from "react-router";
+import { data, href, Outlet, useLocation } from "react-router";
 
 import { SupportTeamHeader } from "~/components/caregiver/layout/header";
 import { SupportTeamSidebar } from "~/components/caregiver/layout/sidebar";
@@ -198,6 +198,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const { dashboard: t } = useTranslations();
   const { user } = loaderData;
+  const { pathname } = useLocation();
+  const normalizedPathname = pathname.replace(/\/+$/, "") || "/";
 
   const quickActions = useMemo(
     () => [
@@ -285,7 +287,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         <PatientHeader
           greeting={greeting}
           careTeamSummary={careTeamSummary}
-          quickActions={quickActions}
+          quickActions={normalizedPathname === "/dashboard" ? [] : quickActions}
         />
         <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
           <Container

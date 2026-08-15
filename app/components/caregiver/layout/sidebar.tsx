@@ -3,7 +3,6 @@ import {
   LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareIcon,
-  PlusIcon,
   UserCircleIcon,
   UserPlusIcon,
   UsersIcon,
@@ -25,11 +24,7 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useTranslations } from "~/lib/i18n/context";
-import {
-  patientRoutes,
-  supportPatientRoutes,
-  supportRoutes,
-} from "~/lib/routes";
+import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
 
@@ -167,12 +162,12 @@ export function SupportTeamSidebar({
               asChild
             >
               <Link
-                to={patientRoutes.documents()}
+                to={supportRoutes.queue()}
                 discover="none"
                 prefetch="intent"
               >
-                <PlusIcon className="size-4" />
-                <span>{t.uploadDocument}</span>
+                <ListTodoIcon className="size-4" aria-hidden />
+                <span>{t.caregiver.quickActions.openQueue}</span>
               </Link>
             </Button>
             <Button
@@ -186,7 +181,7 @@ export function SupportTeamSidebar({
                 discover="none"
                 prefetch="intent"
               >
-                <UserPlusIcon className="size-4" />
+                <UserPlusIcon className="size-4" aria-hidden />
                 <span>{t.sidebarCaregiver.items.myPatients}</span>
               </Link>
             </Button>
@@ -201,7 +196,7 @@ export function SupportTeamSidebar({
                 discover="none"
                 prefetch="intent"
               >
-                <MessageSquareIcon className="size-4" />
+                <MessageSquareIcon className="size-4" aria-hidden />
                 <span>{t.sidebarCaregiver.items.messages}</span>
               </Link>
             </Button>
@@ -262,7 +257,10 @@ export function SupportTeamSidebar({
                       prefetch="intent"
                     >
                       <div className="flex w-full items-center gap-2">
-                        <UserCircleIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                        <UserCircleIcon
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                          aria-hidden
+                        />
                         <span className="flex-1 truncate font-medium text-xs">
                           {patient.name}
                         </span>

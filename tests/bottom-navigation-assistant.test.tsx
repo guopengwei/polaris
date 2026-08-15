@@ -96,4 +96,24 @@ describe("BottomNavigation Assistant shortcut", () => {
 
     expect(screen.queryByRole("link", { name: "Assistant" })).toBeNull();
   });
+
+  it("keeps every caregiver destination inside the support workspace", () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard/support"]}>
+        <BottomNavigation userRole="caregiver" />
+      </MemoryRouter>,
+    );
+
+    expect(orderedItemLabels()).toEqual([
+      "Home",
+      "Patients",
+      "Messages",
+      "Tasks",
+      "More",
+    ]);
+    expect(screen.queryByRole("link", { name: "Records" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Home" }).getAttribute("href"),
+    ).toBe("/dashboard/support");
+  });
 });

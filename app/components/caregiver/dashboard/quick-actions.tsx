@@ -12,19 +12,19 @@ export function QuickActions() {
     <div className="flex flex-wrap gap-3">
       <Button asChild size="lg" className="h-12 px-6">
         <Link to={supportRoutes.queue()}>
-          <ListTodoIcon className="mr-2 size-5" />
+          <ListTodoIcon className="mr-2 size-5" aria-hidden />
           {t.openQueue}
         </Link>
       </Button>
       <Button asChild variant="outline" size="lg" className="h-12 px-6">
         <Link to={supportRoutes.messages()}>
-          <MessageSquareIcon className="mr-2 size-5" />
+          <MessageSquareIcon className="mr-2 size-5" aria-hidden />
           {t.newMessage}
         </Link>
       </Button>
       <Button asChild variant="outline" size="lg" className="h-12 px-6">
         <Link to={supportRoutes.patients()}>
-          <UsersIcon className="mr-2 size-5" />
+          <UsersIcon className="mr-2 size-5" aria-hidden />
           {t.viewPatients}
         </Link>
       </Button>

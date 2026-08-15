@@ -39,10 +39,12 @@ vi.mock("react-router", async (importOriginal) => {
     Link: ({
       children,
       to,
+      replace: _replace,
       ...props
     }: {
       children: React.ReactNode;
       to: string;
+      replace?: boolean;
     }) => (
       <a href={to} {...props}>
         {children}
@@ -177,12 +179,13 @@ describe("caregiver overview proxy patients", () => {
     });
   });
 
-  it("renders a direct delete action beside open dashboard for proxy cards", async () => {
+  it("confirms proxy deletion in an accessible dialog", async () => {
+    const user = userEvent.setup();
     const { default: SupportTeamOverviewRoute } = await import(
       "~/routes/dashboard/support"
     );
 
-    const { container } = render(
+    render(
       <I18nProvider language="en" dictionary={en}>
         <SupportTeamOverviewRoute
           loaderData={
@@ -191,6 +194,7 @@ describe("caregiver overview proxy patients", () => {
                 id: "caregiver-1",
                 name: "Ari",
                 email: "ari@example.com",
+                role: "caregiver_support",
                 isProfessional: false,
               },
               patients: [],
@@ -232,7 +236,16 @@ describe("caregiver overview proxy patients", () => {
       "/dashboard/managed-patients/proxy-1/documents",
     );
 
-    const deleteForm = container.querySelector(
+    await user.click(
+      screen.getByRole("button", { name: en.common.actions.delete }),
+    );
+
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    expect(
+      screen.getByText(en.dashboard.caregiver.proxy.deleteConfirm),
+    ).toBeTruthy();
+
+    const deleteForm = document.querySelector(
       'form[action="/dashboard/managed-patients/proxy-1/settings"][method="post"]',
     );
 
@@ -250,9 +263,6 @@ describe("caregiver overview proxy patients", () => {
     });
 
     expect(deleteButton.getAttribute("type")).toBe("submit");
-    expect(
-      screen.queryByText(en.dashboard.caregiver.proxy.deleteButton),
-    ).toBeNull();
   });
 
   it("lets caregivers edit proxy patient details inline", async () => {
@@ -270,6 +280,7 @@ describe("caregiver overview proxy patients", () => {
                 id: "caregiver-1",
                 name: "Ari",
                 email: "ari@example.com",
+                role: "caregiver_support",
                 isProfessional: false,
               },
               patients: [],

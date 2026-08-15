@@ -17,19 +17,23 @@ export function DashboardTopBar({
   beforeActions,
   afterActions,
   mobileContext,
+  mobileRootPaths = ["/dashboard"],
   children,
   className,
 }: {
   beforeActions?: ReactNode;
   afterActions?: ReactNode;
   mobileContext?: ReactNode;
+  mobileRootPaths?: string[];
   children?: ReactNode;
   className?: string;
 }) {
   const location = useLocation();
   const todosLabel = useTranslations().dashboard.bottomNav.items.todos;
-  const isDashboardRoot =
-    location.pathname === "/dashboard" || location.pathname === "/dashboard/";
+  const normalizedPath = location.pathname.replace(/\/$/, "") || "/";
+  const isDashboardRoot = mobileRootPaths.some(
+    (path) => (path.replace(/\/$/, "") || "/") === normalizedPath,
+  );
 
   return (
     <>
@@ -69,7 +73,7 @@ export function DashboardTopBar({
               className="hidden sm:inline-flex sm:size-10"
             >
               <Link to={patientRoutes.tasks()} aria-label={todosLabel}>
-                <CircleFadingPlusIcon />
+                <CircleFadingPlusIcon aria-hidden />
               </Link>
             </Button>
             <ColorSchemeToggle className="hidden sm:inline-flex sm:size-10" />

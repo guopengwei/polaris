@@ -107,8 +107,16 @@ export type AdminMarketplaceMetrics = {
   pendingPayouts: number;
 };
 
+export type AdminPlatformMetrics = {
+  totalAccounts: number;
+  patientAccounts: number;
+  caregiverAccounts: number;
+  restrictedAccounts: number;
+};
+
 export type AdminMarketplaceDashboard = {
   metrics: AdminMarketplaceMetrics;
+  platformMetrics: AdminPlatformMetrics;
   campaigns: AdminCampaignSummary[];
   recentConsents: AdminConsentRecord[];
   exportJobs: AdminExportJobRecord[];
@@ -159,19 +167,26 @@ export async function getAdminMarketplaceDashboard(
   const batchLimit = options.batchLimit ?? DEFAULT_BATCH_LIMIT;
   const auditLimit = options.auditLimit ?? DEFAULT_AUDIT_LIMIT;
 
-  const [campaigns, metrics, consentTotals, exportTotals, payoutTotals] =
-    await Promise.all([
-      db.query.dataCampaigns.findMany({
-        orderBy: (campaign, { desc: orderDesc }) => [
-          orderDesc(campaign.updatedAt),
-        ],
-        limit: campaignLimit,
-      }),
-      fetchCampaignMetrics(),
-      fetchConsentTotals(),
-      fetchPendingExportTotals(),
-      fetchPendingPayoutTotals(),
-    ]);
+  const [
+    campaigns,
+    metrics,
+    platformMetrics,
+    consentTotals,
+    exportTotals,
+    payoutTotals,
+  ] = await Promise.all([
+    db.query.dataCampaigns.findMany({
+      orderBy: (campaign, { desc: orderDesc }) => [
+        orderDesc(campaign.updatedAt),
+      ],
+      limit: campaignLimit,
+    }),
+    fetchCampaignMetrics(),
+    fetchPlatformMetrics(),
+    fetchConsentTotals(),
+    fetchPendingExportTotals(),
+    fetchPendingPayoutTotals(),
+  ]);
 
   const campaignIds = campaigns.map((campaign) => campaign.id);
 
@@ -294,11 +309,30 @@ export async function getAdminMarketplaceDashboard(
 
   return {
     metrics: metricsSummary,
+    platformMetrics,
     campaigns: normalizedCampaigns,
     recentConsents: normalizedConsents,
     exportJobs: normalizedExportJobs,
     paymentBatches: normalizedBatches,
     auditEntries: auditResult.entries,
+  };
+}
+
+async function fetchPlatformMetrics(): Promise<AdminPlatformMetrics> {
+  const rows = await db
+    .select({
+      totalAccounts: sql<number>`count(*)`,
+      patientAccounts: sql<number>`sum(CASE WHEN ${user.role} = 'patient' THEN 1 ELSE 0 END)`,
+      caregiverAccounts: sql<number>`sum(CASE WHEN ${user.role} LIKE 'caregiver_%' THEN 1 ELSE 0 END)`,
+      restrictedAccounts: sql<number>`sum(CASE WHEN ${user.banned} = 1 THEN 1 ELSE 0 END)`,
+    })
+    .from(user);
+  const row = rows.at(0);
+  return {
+    totalAccounts: Number(row?.totalAccounts ?? 0),
+    patientAccounts: Number(row?.patientAccounts ?? 0),
+    caregiverAccounts: Number(row?.caregiverAccounts ?? 0),
+    restrictedAccounts: Number(row?.restrictedAccounts ?? 0),
   };
 }
 

@@ -19,6 +19,17 @@ import { CreateProxyPatientDialog } from "~/components/caregiver/proxy/create-pr
 import { ProxyPatientProfileForm } from "~/components/caregiver/proxy/proxy-patient-profile-form";
 import { PageHeader } from "~/components/layout/page-header";
 import { RecentActivity } from "~/components/patient/recent-activity";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -27,7 +38,11 @@ import { MetricStrip } from "~/components/ui/metric-strip";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { isCaregiverRole } from "~/lib/constants/roles";
+import {
+  type CaregiverRole,
+  getRoleDisplayName,
+  isCaregiverRole,
+} from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
@@ -66,6 +81,7 @@ type LoaderData = {
     name: string;
     email: string;
     isProfessional: boolean;
+    role: CaregiverRole;
   };
   patients: CaregiverRelationshipWithUsers[];
   threads: MessageThreadWithParticipants[];
@@ -78,6 +94,7 @@ type LoaderData = {
   proxyPatients: Awaited<ReturnType<typeof getProxyPatientsWithProfiles>>;
   creditSummary: CaregiverCreditSummary;
   metaTitle: string;
+  patientView: "active" | "pending";
 };
 
 export const meta: Route.MetaFunction = ({ data, matches }) => {
@@ -150,6 +167,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       name: user.name ?? user.email ?? t.dashboard.caregiver.nameFallback,
       email: user.email ?? "",
       isProfessional: Boolean(user.isProfessional),
+      role: user.role,
     },
     patients,
     threads,
@@ -160,6 +178,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     proxyPatients,
     creditSummary,
     metaTitle,
+    patientView:
+      new URL(request.url).searchParams.get("patients") === "pending"
+        ? "pending"
+        : "active",
   });
 }
 
@@ -169,6 +191,7 @@ export default function SupportTeamOverviewRoute({
   loaderData: LoaderData;
 }) {
   const { caregiver: t } = useTranslations().dashboard;
+  const translations = useTranslations();
   const {
     caregiver,
     patients,
@@ -196,6 +219,7 @@ export default function SupportTeamOverviewRoute({
       <div className="flex flex-col gap-6">
         <PageHeader
           size="lg"
+          mobilePresentation="content"
           title={
             <span className="inline-flex flex-wrap items-center gap-2">
               <LayoutDashboardIcon
@@ -219,14 +243,19 @@ export default function SupportTeamOverviewRoute({
                   : t.professionalMembership.disabledDescription}
               </p>
             </div>
-            <Badge
-              variant={caregiver.isProfessional ? "default" : "secondary"}
-              className="w-fit"
-            >
-              {caregiver.isProfessional
-                ? t.professionalMembership.enabledBadge
-                : t.professionalMembership.disabledBadge}
-            </Badge>
+            <div className="flex flex-wrap gap-2">
+              <Badge
+                variant={caregiver.isProfessional ? "default" : "secondary"}
+                className="w-fit"
+              >
+                {caregiver.isProfessional
+                  ? t.professionalMembership.enabledBadge
+                  : t.professionalMembership.disabledBadge}
+              </Badge>
+              <Badge variant="outline" className="w-fit">
+                {getRoleDisplayName(caregiver.role, translations)}
+              </Badge>
+            </div>
           </CardContent>
         </Card>
         <QuickActions />
@@ -273,6 +302,7 @@ export default function SupportTeamOverviewRoute({
             accepted={stats.accepted}
             pending={stats.pending}
             unreadThreads={stats.unreadThreadIds}
+            initialTab={loaderData.patientView ?? "active"}
           />
 
           <ProxyPatientsSection proxyPatients={proxyPatients} />
@@ -299,27 +329,33 @@ function PatientSections({
   accepted,
   pending,
   unreadThreads,
+  initialTab,
 }: {
   accepted: CaregiverRelationshipWithUsers[];
   pending: CaregiverRelationshipWithUsers[];
   unreadThreads: Set<string>;
+  initialTab: "active" | "pending";
 }) {
   const { caregiver: t } = useTranslations().dashboard;
 
   return (
-    <Tabs defaultValue="active" className="w-full">
+    <Tabs value={initialTab} className="w-full">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-semibold text-lg">{t.myPatients}</h2>
         <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="active">
-            {formatTranslation(t.activePatientsCount, {
-              count: accepted.length,
-            })}
+          <TabsTrigger value="active" asChild>
+            <Link to="?patients=active">
+              {formatTranslation(t.activePatientsCount, {
+                count: accepted.length,
+              })}
+            </Link>
           </TabsTrigger>
-          <TabsTrigger value="pending">
-            {formatTranslation(t.pendingInvitationsCount, {
-              count: pending.length,
-            })}
+          <TabsTrigger value="pending" asChild>
+            <Link to="?patients=pending">
+              {formatTranslation(t.pendingInvitationsCount, {
+                count: pending.length,
+              })}
+            </Link>
           </TabsTrigger>
         </TabsList>
       </div>
@@ -616,27 +652,41 @@ function ProxyPatientCard({
               <PencilIcon className="mr-2 size-4" aria-hidden />
               {common.actions.edit}
             </Button>
-            <Form
-              className="w-full sm:w-auto"
-              method="post"
-              action={settingsAction}
-              onSubmit={(event) => {
-                if (typeof window === "undefined") return;
-                const confirmed = window.confirm(proxyT.deleteConfirm);
-                if (!confirmed) {
-                  event.preventDefault();
-                }
-              }}
-            >
-              <input type="hidden" name="intent" value="delete-proxy-patient" />
-              <Button
-                type="submit"
-                variant="destructive"
-                className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
-              >
-                {common.actions.delete}
-              </Button>
-            </Form>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
+                >
+                  {common.actions.delete}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{proxyT.deleteButton}</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {proxyT.deleteConfirm}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{common.actions.cancel}</AlertDialogCancel>
+                  <Form method="post" action={settingsAction}>
+                    <input
+                      type="hidden"
+                      name="intent"
+                      value="delete-proxy-patient"
+                    />
+                    <AlertDialogAction
+                      type="submit"
+                      className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:w-auto"
+                    >
+                      {common.actions.delete}
+                    </AlertDialogAction>
+                  </Form>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         )}
       </CardContent>

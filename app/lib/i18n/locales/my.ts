@@ -1,6 +1,10 @@
 // biome-ignore-all lint/suspicious/noTemplateCurlyInString: translations use curly brace placeholders
 // biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
 import type { TranslationDictionaryOverride } from "../types";
+import {
+  adminDashboardUiFallback,
+  patientOverviewMobileSummaryFallback,
+} from "./dashboard-ui-fallback";
 
 export const my: TranslationDictionaryOverride = {
   languageName: "မြန်မာ",
@@ -2212,6 +2216,7 @@ export const my: TranslationDictionaryOverride = {
       breadcrumb: "ပင်မ",
       greetingTemplate: "👋 မင်္ဂလာပါ {name}",
       description: "R&D ပံ့ပိုးကူညီမှုလုပ်ငန်းများ၊ ကမ်ပိန်း၊ တင်ပို့မှုနှင့် ပေးချေမှုများကို စောင့်ကြည့်ပါ။",
+      ...adminDashboardUiFallback,
       metrics: {
         totalCampaigns: {
           title: "စုစုပေါင်းလှုပ်ရှားမှုများ",
@@ -3732,6 +3737,7 @@ export const my: TranslationDictionaryOverride = {
       welcomeBack: "ပြန်လည် ကြိုဆိုပါတယ်",
       healthSummary: "ဤသည်မှာ သင့်၏ လက်ရှိ ကျန်းမာရေး အနှစ်ချုပ် ဖြစ်ပါသည်",
       mobileSummary: {
+        ...patientOverviewMobileSummaryFallback,
         withTasks: "သင့်တွင် ပြန်လည်သုံးသပ်ရန် ဆိုင်းငံ့ထားသည့် {count} လုပ်ဆောင်စရာများရှိသည်။",
         withDocuments: "သင်၏နောက်ဆုံးမှတ်တမ်းများကို လုပ်ဆောင်နေပါသည်။",
         allClear: "အားလုံးကြည့်ကောင်းတယ်။ အပ်ဒိတ်များအတွက် သင်၏ timeline ကို စစ်ဆေးပါ။",

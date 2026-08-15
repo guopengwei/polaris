@@ -155,7 +155,9 @@ describe("caregiver overview credits", () => {
   it("includes caregiver credit summary in the overview payload", async () => {
     const { loader } = await import("~/routes/dashboard/support");
     const result = (await loader({
-      request: new Request("https://polaris.test/dashboard/support"),
+      request: new Request(
+        "https://polaris.test/dashboard/support?patients=pending",
+      ),
     } as never)) as {
       data: {
         creditSummary?: {
@@ -165,6 +167,7 @@ describe("caregiver overview credits", () => {
           freeTrialLimit?: number;
           lifetimeUsed?: number;
         };
+        patientView?: string;
       };
     };
 
@@ -175,6 +178,7 @@ describe("caregiver overview credits", () => {
       freeTrialLimit: 36,
       lifetimeUsed: 0,
     });
+    expect(result.data.patientView).toBe("pending");
   });
 
   it("includes professional membership in the caregiver overview payload", async () => {
@@ -195,11 +199,13 @@ describe("caregiver overview credits", () => {
       data: {
         caregiver?: {
           isProfessional?: boolean;
+          role?: string;
         };
       };
     };
 
     expect(result.data.caregiver?.isProfessional).toBe(true);
+    expect(result.data.caregiver?.role).toBe("caregiver_support");
   });
 
   it("keeps the overview alive when the credit lookup fails", async () => {
@@ -236,6 +242,7 @@ describe("caregiver overview credits", () => {
                 id: "caregiver-1",
                 name: "Ari",
                 email: "ari@example.com",
+                role: "caregiver_support",
                 isProfessional: true,
               },
               patients: [],
@@ -264,6 +271,16 @@ describe("caregiver overview credits", () => {
     });
 
     expect(manageCreditsLink.getAttribute("href")).toBe("/settings/credits");
+    expect(
+      screen
+        .getByRole("link", {
+          name: en.dashboard.caregiver.pendingInvitationsCount.replace(
+            "{count}",
+            "0",
+          ),
+        })
+        .getAttribute("href"),
+    ).toBe("?patients=pending");
     expect(
       screen.getByText(
         en.dashboard.caregiver.professionalMembership.enabledDescription,
@@ -301,6 +318,7 @@ describe("caregiver overview credits", () => {
                 id: "caregiver-1",
                 name: "Ari",
                 email: "ari@example.com",
+                role: "caregiver_support",
                 isProfessional: false,
               },
               patients: [],

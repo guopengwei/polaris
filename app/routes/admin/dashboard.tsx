@@ -3,6 +3,10 @@ import {
   BadgeDollarSignIcon,
   BarChartBigIcon,
   DownloadIcon,
+  HeartHandshakeIcon,
+  ShieldAlertIcon,
+  StethoscopeIcon,
+  UserRoundIcon,
   UsersIcon,
 } from "lucide-react";
 import {
@@ -22,6 +26,16 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -51,11 +65,16 @@ import {
 import { useAuthAdmin } from "~/hooks/use-auth-user";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
+import {
+  ADMIN_CAMPAIGN_STATUSES,
+  type AdminCampaignStatus,
+} from "~/lib/constants/admin";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import { getAdminMarketplaceDashboard } from "~/lib/services/admin-rnd-contribution.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/dashboard";
@@ -95,6 +114,29 @@ type IntentResponse = {
 
 const ADMIN_API_ROUTE = "/api/admin/rnd-contribution" as const;
 
+type AdminConfirmation =
+  | {
+      kind: "status";
+      campaignId: string;
+      campaignTitle: string;
+      status: AdminCampaignStatus;
+      statusLabel: string;
+    }
+  | {
+      kind: "payout";
+      campaignId: string;
+      campaignTitle: string;
+      pendingRewards: number;
+    }
+  | {
+      kind: "export";
+      campaignId: string;
+      campaignTitle: string;
+      patientId: string;
+      patientName: string;
+      exportKey: string;
+    };
+
 export default function AdminIndexRoute({
   loaderData: { dashboard },
 }: Route.ComponentProps) {
@@ -125,6 +167,9 @@ export default function AdminIndexRoute({
     string | null
   >(null);
   const [pendingExportKey, setPendingExportKey] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<AdminConfirmation | null>(
+    null,
+  );
 
   useFetcherResult(statusFetcher, {
     onComplete: () => {
@@ -175,7 +220,7 @@ export default function AdminIndexRoute({
   const exportJobsCopy = t.exportJobs;
   const paymentCopy = t.paymentBatches;
 
-  const handleCampaignStatusChange = (campaignId: string, value: string) => {
+  const submitCampaignStatusChange = (campaignId: string, value: string) => {
     setPendingStatusCampaignId(campaignId);
     setPendingStatusValue(value);
     const formData = new FormData();
@@ -188,7 +233,7 @@ export default function AdminIndexRoute({
     });
   };
 
-  const handleQueuePayout = (campaignId: string) => {
+  const submitQueuePayout = (campaignId: string) => {
     setPendingPayoutCampaignId(campaignId);
     const formData = new FormData();
     formData.append("intent", "queue-payout");
@@ -199,7 +244,7 @@ export default function AdminIndexRoute({
     });
   };
 
-  const handleRequestExport = (
+  const submitRequestExport = (
     campaignId: string,
     patientId: string,
     exportKey: string,
@@ -218,11 +263,114 @@ export default function AdminIndexRoute({
     });
   };
 
-  return (
-    <div className="space-y-8">
-      <PageHeader size="lg" title={greeting} description={pageDescription} />
+  const confirmAction = () => {
+    if (!confirmation) return;
+    switch (confirmation.kind) {
+      case "status":
+        submitCampaignStatusChange(
+          confirmation.campaignId,
+          confirmation.status,
+        );
+        break;
+      case "payout":
+        submitQueuePayout(confirmation.campaignId);
+        break;
+      case "export":
+        submitRequestExport(
+          confirmation.campaignId,
+          confirmation.patientId,
+          confirmation.exportKey,
+        );
+        break;
+    }
+    setConfirmation(null);
+  };
 
-      <section>
+  const confirmationContent = resolveConfirmationContent(
+    confirmation,
+    t.confirmations,
+  );
+
+  return (
+    <div className="space-y-6 md:space-y-8">
+      <PageHeader
+        size="lg"
+        mobilePresentation="content"
+        title={greeting}
+        description={pageDescription}
+      />
+
+      <nav
+        aria-label={t.sectionNavigationLabel}
+        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+      >
+        {[
+          ["#admin-platform", t.platformOverview.title],
+          ["#admin-campaigns", t.campaignManagement.title],
+          ["#admin-consents", t.recentConsents.title],
+          ["#admin-export-jobs", t.exportJobs.title],
+          ["#admin-payment-batches", t.paymentBatches.title],
+        ].map(([to, label]) => (
+          <Button key={to} variant="outline" size="sm" asChild>
+            <a href={to} className="whitespace-nowrap">
+              {label}
+            </a>
+          </Button>
+        ))}
+      </nav>
+
+      <section id="admin-platform" className="scroll-mt-24 space-y-3">
+        <div>
+          <h2 className="font-semibold text-lg">{t.platformOverview.title}</h2>
+          <p className="text-muted-foreground text-sm">
+            {t.platformOverview.description}
+          </p>
+        </div>
+        <MetricStrip>
+          <MetricCard
+            title={t.platformOverview.totalAccounts.title}
+            helper={t.platformOverview.totalAccounts.helper}
+            icon={UserRoundIcon}
+            value={dashboard.platformMetrics.totalAccounts}
+            locale={numberLocale}
+            to="/admin/users"
+          />
+          <MetricCard
+            title={t.platformOverview.patientAccounts.title}
+            helper={t.platformOverview.patientAccounts.helper}
+            icon={StethoscopeIcon}
+            value={dashboard.platformMetrics.patientAccounts}
+            locale={numberLocale}
+            to="/admin/patients"
+          />
+          <MetricCard
+            title={t.platformOverview.caregiverAccounts.title}
+            helper={t.platformOverview.caregiverAccounts.helper}
+            icon={HeartHandshakeIcon}
+            value={dashboard.platformMetrics.caregiverAccounts}
+            locale={numberLocale}
+            to="/admin/caregivers"
+          />
+          <MetricCard
+            title={t.platformOverview.restrictedAccounts.title}
+            helper={t.platformOverview.restrictedAccounts.helper}
+            icon={ShieldAlertIcon}
+            value={dashboard.platformMetrics.restrictedAccounts}
+            locale={numberLocale}
+            to="/admin/users"
+          />
+        </MetricStrip>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="font-semibold text-lg">
+            {t.researchOperations.title}
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            {t.researchOperations.description}
+          </p>
+        </div>
         <MetricStrip>
           <MetricCard
             title={metricsCopy.totalCampaigns.title}
@@ -255,7 +403,7 @@ export default function AdminIndexRoute({
         </MetricStrip>
       </section>
 
-      <section>
+      <section id="admin-campaigns" className="scroll-mt-24">
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -309,7 +457,7 @@ export default function AdminIndexRoute({
                         </Badge>
                       </div>
 
-                      <div className="mt-3 grid gap-3 text-sm">
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                         <div>
                           <p className="text-muted-foreground text-xs">
                             {campaignCopy.headers.reward}
@@ -370,12 +518,21 @@ export default function AdminIndexRoute({
                               : campaignCopy.lastExportEmpty}
                           </p>
                         </div>
-                        <div className="space-y-2">
+                        <div className="col-span-2 space-y-2">
                           <Select
                             value={selectedStatus}
                             disabled={statusPending}
                             onValueChange={(value) =>
-                              handleCampaignStatusChange(campaign.id, value)
+                              setConfirmation({
+                                kind: "status",
+                                campaignId: campaign.id,
+                                campaignTitle: campaign.title,
+                                status: value as AdminCampaignStatus,
+                                statusLabel:
+                                  campaignCopy.statuses[
+                                    value as keyof typeof campaignCopy.statuses
+                                  ] || value,
+                              })
                             }
                           >
                             <SelectTrigger
@@ -400,7 +557,14 @@ export default function AdminIndexRoute({
                             size="sm"
                             className="min-h-11 w-full px-4 md:min-h-9 md:px-3"
                             disabled={payoutPending || pendingRewards === 0}
-                            onClick={() => handleQueuePayout(campaign.id)}
+                            onClick={() =>
+                              setConfirmation({
+                                kind: "payout",
+                                campaignId: campaign.id,
+                                campaignTitle: campaign.title,
+                                pendingRewards,
+                              })
+                            }
                           >
                             {payoutPending
                               ? campaignCopy.queuePayouts.pending
@@ -518,7 +682,16 @@ export default function AdminIndexRoute({
                                 }
                                 disabled={statusPending}
                                 onValueChange={(value) =>
-                                  handleCampaignStatusChange(campaign.id, value)
+                                  setConfirmation({
+                                    kind: "status",
+                                    campaignId: campaign.id,
+                                    campaignTitle: campaign.title,
+                                    status: value as AdminCampaignStatus,
+                                    statusLabel:
+                                      campaignCopy.statuses[
+                                        value as keyof typeof campaignCopy.statuses
+                                      ] || value,
+                                  })
                                 }
                               >
                                 <SelectTrigger
@@ -545,7 +718,14 @@ export default function AdminIndexRoute({
                                 size="sm"
                                 className="min-h-11 px-4 md:min-h-9 md:px-3"
                                 disabled={payoutPending || pendingRewards === 0}
-                                onClick={() => handleQueuePayout(campaign.id)}
+                                onClick={() =>
+                                  setConfirmation({
+                                    kind: "payout",
+                                    campaignId: campaign.id,
+                                    campaignTitle: campaign.title,
+                                    pendingRewards,
+                                  })
+                                }
                               >
                                 {payoutPending
                                   ? campaignCopy.queuePayouts.pending
@@ -565,7 +745,10 @@ export default function AdminIndexRoute({
       </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
-        <Card className="border-border/60 shadow-sm lg:col-span-2">
+        <Card
+          id="admin-consents"
+          className="scroll-mt-24 border-border/60 shadow-sm lg:col-span-2"
+        >
           <CardHeader>
             <CardTitle>{recentConsentsCopy.title}</CardTitle>
             <CardDescription>{recentConsentsCopy.description}</CardDescription>
@@ -611,7 +794,7 @@ export default function AdminIndexRoute({
                           {statusLabel}
                         </Badge>
                       </div>
-                      <div className="mt-3 grid gap-3 text-sm">
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                         <div>
                           <p className="text-muted-foreground text-xs">
                             {recentConsentsCopy.headers.campaign}
@@ -626,7 +809,7 @@ export default function AdminIndexRoute({
                             {formatRelative(consent.lastUpdatedAt)}
                           </p>
                         </div>
-                        <div className="grid gap-2">
+                        <div className="col-span-2 grid gap-2">
                           <Button
                             asChild
                             size="sm"
@@ -646,11 +829,16 @@ export default function AdminIndexRoute({
                             className="min-h-11 w-full px-4 md:min-h-9 md:px-3"
                             disabled={!consent.consentGiven || exportPending}
                             onClick={() =>
-                              handleRequestExport(
-                                consent.campaignId,
-                                consent.patientId,
+                              setConfirmation({
+                                kind: "export",
+                                campaignId: consent.campaignId,
+                                campaignTitle: consent.campaignTitle,
+                                patientId: consent.patientId,
+                                patientName:
+                                  consent.patientName ??
+                                  recentConsentsCopy.patientUnknown,
                                 exportKey,
-                              )
+                              })
                             }
                           >
                             {exportPending
@@ -665,117 +853,121 @@ export default function AdminIndexRoute({
               </div>
             ) : (
               <div className="overflow-hidden rounded-xl border border-border/60">
-                <div className="overflow-x-auto">
-                  <Table className="min-w-[860px]">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="h-11 bg-muted/40 md:h-9">
-                          {recentConsentsCopy.headers.patient}
-                        </TableHead>
-                        <TableHead className="h-11 bg-muted/40 md:h-9">
-                          {recentConsentsCopy.headers.campaign}
-                        </TableHead>
-                        <TableHead className="h-11 bg-muted/40 md:h-9">
-                          {recentConsentsCopy.headers.status}
-                        </TableHead>
-                        <TableHead className="h-11 bg-muted/40 md:h-9">
-                          {recentConsentsCopy.headers.updated}
-                        </TableHead>
-                        <TableHead className="h-11 bg-muted/40 text-right md:h-9">
-                          {recentConsentsCopy.headers.export}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {dashboard.recentConsents.map((consent) => {
-                        const statusLabel = consent.consentGiven
-                          ? recentConsentsCopy.statusActive
-                          : recentConsentsCopy.statusRevoked;
-                        const exportKey = `${consent.campaignId}:${consent.patientId}`;
-                        const exportPending =
-                          pendingExportKey === exportKey &&
-                          exportFetcher.state !== "idle";
-                        return (
-                          <TableRow
-                            key={consent.id}
-                            className="hover:bg-accent/40"
-                          >
-                            <TableCell>
-                              <div className="font-medium">
-                                {consent.patientName ??
-                                  recentConsentsCopy.patientUnknown}
-                              </div>
-                              <div className="text-muted-foreground text-sm">
-                                {consent.patientEmail ??
-                                  recentConsentsCopy.emailUnknown}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="font-medium">
-                                {consent.campaignTitle}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <Badge
-                                variant={
-                                  consent.consentGiven
-                                    ? "outline"
-                                    : "destructive"
+                <Table className="w-full table-fixed">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="h-11 w-[24%] bg-muted/40 md:h-9">
+                        {recentConsentsCopy.headers.patient}
+                      </TableHead>
+                      <TableHead className="h-11 w-[22%] bg-muted/40 md:h-9">
+                        {recentConsentsCopy.headers.campaign}
+                      </TableHead>
+                      <TableHead className="h-11 w-[12%] bg-muted/40 md:h-9">
+                        {recentConsentsCopy.headers.status}
+                      </TableHead>
+                      <TableHead className="h-11 w-[14%] bg-muted/40 md:h-9">
+                        {recentConsentsCopy.headers.updated}
+                      </TableHead>
+                      <TableHead className="h-11 w-[28%] bg-muted/40 text-right md:h-9">
+                        {recentConsentsCopy.headers.export}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {dashboard.recentConsents.map((consent) => {
+                      const statusLabel = consent.consentGiven
+                        ? recentConsentsCopy.statusActive
+                        : recentConsentsCopy.statusRevoked;
+                      const exportKey = `${consent.campaignId}:${consent.patientId}`;
+                      const exportPending =
+                        pendingExportKey === exportKey &&
+                        exportFetcher.state !== "idle";
+                      return (
+                        <TableRow
+                          key={consent.id}
+                          className="hover:bg-accent/40"
+                        >
+                          <TableCell>
+                            <div className="break-words font-medium">
+                              {consent.patientName ??
+                                recentConsentsCopy.patientUnknown}
+                            </div>
+                            <div className="break-all text-muted-foreground text-xs">
+                              {consent.patientEmail ??
+                                recentConsentsCopy.emailUnknown}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="break-words font-medium">
+                              {consent.campaignTitle}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                consent.consentGiven ? "outline" : "destructive"
+                              }
+                            >
+                              {statusLabel}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {formatRelative(consent.lastUpdatedAt)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex flex-col items-stretch gap-2">
+                              <Button
+                                asChild
+                                size="sm"
+                                variant="outline"
+                                className="min-h-11 px-4 md:min-h-9 md:px-3"
+                              >
+                                <Link
+                                  to={`/admin/consents/${consent.id}/receipt`}
+                                  prefetch="intent"
+                                >
+                                  {commonActions.view}
+                                </Link>
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                className="min-h-11 px-4 md:min-h-9 md:px-3"
+                                disabled={
+                                  !consent.consentGiven || exportPending
+                                }
+                                onClick={() =>
+                                  setConfirmation({
+                                    kind: "export",
+                                    campaignId: consent.campaignId,
+                                    campaignTitle: consent.campaignTitle,
+                                    patientId: consent.patientId,
+                                    patientName:
+                                      consent.patientName ??
+                                      recentConsentsCopy.patientUnknown,
+                                    exportKey,
+                                  })
                                 }
                               >
-                                {statusLabel}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              {formatRelative(consent.lastUpdatedAt)}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex justify-end gap-2">
-                                <Button
-                                  asChild
-                                  size="sm"
-                                  variant="outline"
-                                  className="min-h-11 px-4 md:min-h-9 md:px-3"
-                                >
-                                  <Link
-                                    to={`/admin/consents/${consent.id}/receipt`}
-                                    prefetch="intent"
-                                  >
-                                    {commonActions.view}
-                                  </Link>
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  className="min-h-11 px-4 md:min-h-9 md:px-3"
-                                  disabled={
-                                    !consent.consentGiven || exportPending
-                                  }
-                                  onClick={() =>
-                                    handleRequestExport(
-                                      consent.campaignId,
-                                      consent.patientId,
-                                      exportKey,
-                                    )
-                                  }
-                                >
-                                  {exportPending
-                                    ? recentConsentsCopy.exportButtons.pending
-                                    : recentConsentsCopy.exportButtons.idle}
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+                                {exportPending
+                                  ? recentConsentsCopy.exportButtons.pending
+                                  : recentConsentsCopy.exportButtons.idle}
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               </div>
             )}
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm">
+        <Card
+          id="admin-audit"
+          className="scroll-mt-24 border-border/60 shadow-sm"
+        >
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <CardTitle>{auditCopy.title}</CardTitle>
@@ -785,7 +977,7 @@ export default function AdminIndexRoute({
               variant="outline"
               className="flex h-6 items-center gap-1 px-2 text-[11px]"
             >
-              <ActivityIcon className="size-3" />
+              <ActivityIcon className="size-3" aria-hidden />
               {auditCopy.realtime}
             </Badge>
           </CardHeader>
@@ -825,7 +1017,10 @@ export default function AdminIndexRoute({
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-border/60 shadow-sm">
+        <Card
+          id="admin-export-jobs"
+          className="scroll-mt-24 border-border/60 shadow-sm"
+        >
           <CardHeader>
             <CardTitle>{exportJobsCopy.title}</CardTitle>
             <CardDescription>{exportJobsCopy.description}</CardDescription>
@@ -888,7 +1083,10 @@ export default function AdminIndexRoute({
             ))}
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm">
+        <Card
+          id="admin-payment-batches"
+          className="scroll-mt-24 border-border/60 shadow-sm"
+        >
           <CardHeader>
             <CardTitle>{paymentCopy.title}</CardTitle>
             <CardDescription>{paymentCopy.description}</CardDescription>
@@ -948,6 +1146,28 @@ export default function AdminIndexRoute({
           </CardContent>
         </Card>
       </section>
+
+      <AlertDialog
+        open={confirmation !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmation(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmationContent?.title}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmationContent?.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.confirmations.cancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmAction}>
+              {confirmationContent?.confirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -958,12 +1178,14 @@ function MetricCard({
   value,
   icon: Icon,
   locale = "en-US",
+  to,
 }: {
   title: string;
   helper: string;
   value: number;
   icon: ComponentType<{ className?: string }>;
   locale?: string;
+  to?: string;
 }) {
   return (
     <MetricStripItem
@@ -971,8 +1193,45 @@ function MetricCard({
       value={value.toLocaleString(locale)}
       icon={Icon}
       detail={helper}
+      to={to}
     />
   );
+}
+
+function resolveConfirmationContent(
+  confirmation: AdminConfirmation | null,
+  copy: TranslationDictionary["admin"]["dashboard"]["confirmations"],
+) {
+  if (!confirmation) return null;
+  switch (confirmation.kind) {
+    case "status":
+      return {
+        title: copy.status.title,
+        description: formatTranslation(copy.status.description, {
+          campaign: confirmation.campaignTitle,
+          status: confirmation.statusLabel,
+        }),
+        confirm: copy.status.confirm,
+      };
+    case "payout":
+      return {
+        title: copy.payout.title,
+        description: formatTranslation(copy.payout.description, {
+          campaign: confirmation.campaignTitle,
+          count: confirmation.pendingRewards,
+        }),
+        confirm: copy.payout.confirm,
+      };
+    case "export":
+      return {
+        title: copy.export.title,
+        description: formatTranslation(copy.export.description, {
+          campaign: confirmation.campaignTitle,
+          patient: confirmation.patientName,
+        }),
+        confirm: copy.export.confirm,
+      };
+  }
 }
 
 function StatusPill({

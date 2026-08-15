@@ -52,4 +52,15 @@ describe("DashboardTopBar", () => {
         ?.classList.contains("md:block"),
     ).toBe(true);
   });
+
+  it("treats a role-specific landing page as a mobile navigation root", () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard/support"]}>
+        <DashboardTopBar mobileRootPaths={["/dashboard/support"]} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByRole("button", { name: "Menu" })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  });
 });

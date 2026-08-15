@@ -42,6 +42,12 @@ export function BottomNavigation({
  if (userRole === "caregiver") {
  return [
  {
+ id: "home",
+ icon: HomeIcon,
+ href: supportRoutes.hub(),
+ match: [supportRoutes.hub(), `${supportRoutes.hub()}/`],
+ },
+ {
  id: "patients",
  icon: UsersIcon,
  href: supportRoutes.patients(),
@@ -58,12 +64,6 @@ export function BottomNavigation({
  icon: ListTodoIcon,
  href: supportRoutes.tasks(),
  match: supportRoutes.tasks(),
- },
- {
- id: "documents",
- icon: FileTextIcon,
- href: "/dashboard/documents",
- match: "/dashboard/documents",
  },
  {
  id: "more",

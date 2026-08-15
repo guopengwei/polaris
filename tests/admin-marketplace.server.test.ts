@@ -223,6 +223,10 @@ describe("admin marketplace service", () => {
 
     expect(dashboard.metrics.totalCampaigns).toBe(1);
     expect(dashboard.metrics.totalConsents).toBeGreaterThanOrEqual(1);
+    expect(dashboard.platformMetrics.totalAccounts).toBeGreaterThanOrEqual(2);
+    expect(dashboard.platformMetrics.patientAccounts).toBe(1);
+    expect(dashboard.platformMetrics.caregiverAccounts).toBe(0);
+    expect(dashboard.platformMetrics.restrictedAccounts).toBe(0);
     expect(dashboard.campaigns).toHaveLength(1);
     expect(dashboard.campaigns[0]?.pendingRewards).toBe(1);
     expect(dashboard.recentConsents[0]?.patientId).toBe(patientId);
