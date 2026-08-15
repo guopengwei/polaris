@@ -13,6 +13,7 @@ import {
   enqueueGuidelineAnalysisJobWithReservedPayment,
   scheduleGuidelineAnalysisJob,
 } from "~/lib/services/guideline-worker.server";
+import { refundPaymentRecord } from "~/lib/services/payment-gate.server";
 import {
   enqueueSecondOpinionJobWithReservedPayment,
   scheduleSecondOpinionJob,
@@ -104,6 +105,58 @@ describe("paid guideline and second-opinion worker services", () => {
       jobId as string,
       "guideline_analysis",
     );
+  });
+
+  it("keeps a failed guideline refund isolated from a new forced rerun", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const patientId = await seedPaidPatientWithContext();
+
+    const failed = await scheduleGuidelineAnalysisJob(context.env, {
+      patientId,
+      guidelineId: "current-care-plan",
+      userId: patientId,
+      userRole: "patient",
+      force: true,
+      language: "en",
+    });
+    expect(failed.paymentRecordId).toEqual(expect.any(String));
+    await refundPaymentRecord(
+      failed.paymentRecordId as string,
+      "test_terminal_failure",
+    );
+
+    const rerun = await scheduleGuidelineAnalysisJob(context.env, {
+      patientId,
+      guidelineId: "current-care-plan",
+      userId: patientId,
+      userRole: "patient",
+      force: true,
+      language: "en",
+    });
+
+    expect(rerun.jobId).not.toBe(failed.jobId);
+    expect(rerun.paymentRecordId).not.toBe(failed.paymentRecordId);
+    const payments = await context.db.select().from(jobPaymentRecords);
+    expect(
+      payments.find((payment) => payment.id === failed.paymentRecordId)
+        ?.paymentStatus,
+    ).toBe("refunded");
+    expect(
+      payments.find((payment) => payment.id === rerun.paymentRecordId)
+        ?.paymentStatus,
+    ).toBe("reserved");
+    expect(requests.map((entry) => entry.body.jobId)).toEqual([
+      failed.jobId,
+      rerun.jobId,
+    ]);
   });
 
   it("enqueues guideline analysis with a pre-reserved run-all job id", async () => {

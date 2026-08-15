@@ -887,7 +887,10 @@ async function createGuidelineJob(
               inputHash: snapshot.inputHash,
               language,
               audience,
-              dependencyKey: input.guidelineId,
+              dependencyKey:
+                input.force === true
+                  ? `${input.guidelineId}:forced-job:${jobId}`
+                  : input.guidelineId,
             })
           : null,
       status: "queued",

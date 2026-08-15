@@ -19,6 +19,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
   analysisLineage,
   documentInsights,
@@ -486,6 +487,89 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     const queuedMessages = context.queues.ai.drain();
     expect(queuedMessages).toHaveLength(1);
     expect((queuedMessages[0] as { jobId: string }).jobId).toBe(jobId);
+  });
+
+  it("admits a forced analysis rerun after the prior generation failed", async () => {
+    const patientId = randomUUID();
+    const firstJobId = randomUUID();
+    const rerunJobId = randomUUID();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-guideline-forced-rerun";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+
+    const schedule = async (jobId: string) => {
+      const execution = createExecutionContext();
+      const response = await guidelineWorker.fetch(
+        new Request("https://guideline.internal/v1/guidelines/jobs/analyze", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": "test-token",
+          },
+          body: JSON.stringify({
+            jobId,
+            patientId,
+            guidelineId: "current-care-plan",
+            audience: "caregiver",
+            force: true,
+            language: "en",
+          }),
+        }),
+        context.env as unknown as Env,
+        execution,
+      );
+      await execution.flush();
+      return response;
+    };
+
+    const firstResponse = await schedule(firstJobId);
+    expect(firstResponse.status).toBe(200);
+    context.queues.ai.drain();
+    const canonicalGenerationKey = buildVersionedAnalysisKey({
+      engine: "guideline",
+      promptVersion: 1,
+      schemaVersion: 1,
+      inputHash: contextHash,
+      language: "en",
+      audience: "caregiver",
+      dependencyKey: "current-care-plan",
+    });
+    await context.db
+      .update(guidelineJobs)
+      .set({
+        generationKey: canonicalGenerationKey,
+        status: "failed",
+        completedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(guidelineJobs.id, firstJobId));
+
+    const rerunResponse = await schedule(rerunJobId);
+
+    expect(rerunResponse.status).toBe(200);
+    expect(await rerunResponse.json()).toMatchObject({
+      jobId: rerunJobId,
+      queued: true,
+    });
+    const [rerunJob] = await context.db
+      .select({
+        id: guidelineJobs.id,
+        status: guidelineJobs.status,
+        generationKey: guidelineJobs.generationKey,
+      })
+      .from(guidelineJobs)
+      .where(eq(guidelineJobs.id, rerunJobId));
+    expect(rerunJob).toMatchObject({ id: rerunJobId, status: "queued" });
+    expect(rerunJob?.generationKey).not.toBe(canonicalGenerationKey);
+    expect(rerunJob?.generationKey).toContain(rerunJobId);
+    const [failedJob] = await context.db
+      .select({ generationKey: guidelineJobs.generationKey })
+      .from(guidelineJobs)
+      .where(eq(guidelineJobs.id, firstJobId));
+    expect(failedJob?.generationKey).toBe(canonicalGenerationKey);
   });
 
   it("retries scheduling an analysis job with the same supplied job id", async () => {
