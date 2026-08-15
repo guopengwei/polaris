@@ -98,35 +98,52 @@ WHEN NEW.`mutation_mode` = 'trigger_v1'
 BEGIN
   UPDATE `credit_balances`
   SET
-    `balance` = `balance` + CASE
-      WHEN NEW.`type` IN ('purchase', 'adjustment', 'reservation')
-        THEN NEW.`amount`
-      WHEN NEW.`type` = 'refund' AND (
-        SELECT `type` FROM `credit_transactions`
-        WHERE `id` = NEW.`source_transaction_id`
-      ) = 'reservation' THEN NEW.`amount`
-      ELSE 0
-    END,
-    `reserved_balance` = `reserved_balance` + CASE
-      WHEN NEW.`type` = 'reservation' THEN abs(NEW.`amount`)
-      WHEN NEW.`type` IN ('usage', 'refund') AND (
-        SELECT `type` FROM `credit_transactions`
-        WHERE `id` = NEW.`source_transaction_id`
-      ) = 'reservation' THEN -abs(NEW.`amount`)
-      ELSE 0
-    END,
-    `lifetime_purchased` = `lifetime_purchased` + CASE
-      WHEN NEW.`type` = 'purchase' THEN NEW.`amount` ELSE 0 END,
-    `lifetime_used` = `lifetime_used` + CASE
-      WHEN NEW.`type` = 'usage' THEN abs(NEW.`amount`) ELSE 0 END,
-    `free_trial_used` = `free_trial_used` + CASE
-      WHEN NEW.`type` = 'free_trial' THEN abs(NEW.`amount`)
-      WHEN NEW.`type` = 'refund' AND (
-        SELECT `type` FROM `credit_transactions`
-        WHERE `id` = NEW.`source_transaction_id`
-      ) = 'free_trial' THEN -NEW.`amount`
-      ELSE 0
-    END,
+    `balance` = `balance` + iif(
+      NEW.`type` IN ('purchase', 'adjustment', 'reservation'),
+      NEW.`amount`,
+      iif(
+        NEW.`type` = 'refund' AND (
+          SELECT `type` FROM `credit_transactions`
+          WHERE `id` = NEW.`source_transaction_id`
+        ) = 'reservation',
+        NEW.`amount`,
+        0
+      )
+    ),
+    `reserved_balance` = `reserved_balance` + iif(
+      NEW.`type` = 'reservation',
+      abs(NEW.`amount`),
+      iif(
+        NEW.`type` IN ('usage', 'refund') AND (
+          SELECT `type` FROM `credit_transactions`
+          WHERE `id` = NEW.`source_transaction_id`
+        ) = 'reservation',
+        -abs(NEW.`amount`),
+        0
+      )
+    ),
+    `lifetime_purchased` = `lifetime_purchased` + iif(
+      NEW.`type` = 'purchase',
+      NEW.`amount`,
+      0
+    ),
+    `lifetime_used` = `lifetime_used` + iif(
+      NEW.`type` = 'usage',
+      abs(NEW.`amount`),
+      0
+    ),
+    `free_trial_used` = `free_trial_used` + iif(
+      NEW.`type` = 'free_trial',
+      abs(NEW.`amount`),
+      iif(
+        NEW.`type` = 'refund' AND (
+          SELECT `type` FROM `credit_transactions`
+          WHERE `id` = NEW.`source_transaction_id`
+        ) = 'free_trial',
+        -NEW.`amount`,
+        0
+      )
+    ),
     `updated_at` = NEW.`created_at`
   WHERE `user_id` = NEW.`user_id`;
 END;
