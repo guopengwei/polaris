@@ -202,6 +202,7 @@ export const secondOpinionQueueMessageSchema = z.object({
   jobId: z.string().min(8),
   patientId: z.string().min(8),
   guidelineId: z.string().min(1),
+  analysisRunId: z.string().min(8).optional(),
   contextHash: z.string().min(8),
   questionHash: z.string().min(8),
   questions: z.array(z.string()).optional(),

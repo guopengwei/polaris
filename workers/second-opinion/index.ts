@@ -117,6 +117,7 @@ function hydrateSecondOpinionMessageFromCanonicalJob(
   }
 
   const guidelineId = payload.guidelineId;
+  const analysisRunId = payload.analysisRunId;
   const contextHash = payload.contextHash;
   const questionHash = payload.questionHash;
   if (
@@ -136,11 +137,14 @@ function hydrateSecondOpinionMessageFromCanonicalJob(
   const force = typeof payload.force === "boolean" ? payload.force : undefined;
   const language =
     typeof payload.language === "string" ? payload.language : "en";
+  const pinnedAnalysisRunId =
+    typeof analysisRunId === "string" ? analysisRunId : undefined;
 
   return createSecondOpinionQueueMessage({
     jobId: job.id,
     patientId: job.patientId,
     guidelineId,
+    analysisRunId: pinnedAnalysisRunId,
     contextHash,
     questionHash,
     questions,
@@ -1076,6 +1080,8 @@ async function runSecondOpinionJob(
   }
 
   const analysis = await findAnalysisRun(context, {
+    analysisRunId: payload.analysisRunId,
+    audience: payload.analysisRunId ? undefined : "patient",
     patientId: job.patientId,
     guidelineId,
     contextHash,

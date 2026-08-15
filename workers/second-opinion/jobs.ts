@@ -192,7 +192,6 @@ export async function createSecondOpinionJobImpl(
             eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
             eq(guidelineAnalysisRuns.contextHash, snapshot.inputHash),
             eq(guidelineAnalysisRuns.language, language),
-            eq(guidelineAnalysisRuns.audience, "patient"),
             eq(guidelineAnalysisRuns.status, "completed"),
             eq(guidelineAnalysisRuns.promptVersion, 2),
             eq(guidelineAnalysisRuns.schemaVersion, 2),
@@ -291,6 +290,7 @@ export async function createSecondOpinionJobImpl(
       attempts: 0,
       maxAttempts: SECOND_OPINION_MAX_ATTEMPTS,
       payload: JSON.stringify({
+        analysisRunId: guidelineDependency?.id,
         questions: input.questions,
         force: input.force ?? false,
         language,
@@ -330,6 +330,7 @@ export async function createSecondOpinionJobImpl(
       ...versions,
       payload: {
         guidelineId: input.guidelineId,
+        analysisRunId: guidelineDependency?.id,
         contextHash: snapshot.inputHash,
         questionHash: input.questionHash,
         questions: input.questions,
@@ -347,6 +348,7 @@ export async function createSecondOpinionJobImpl(
     jobId,
     patientId: input.patientId,
     guidelineId: input.guidelineId,
+    analysisRunId: guidelineDependency?.id,
     contextHash: snapshot.inputHash,
     questionHash: input.questionHash,
     questions: input.questions,
@@ -450,6 +452,10 @@ async function enqueueSecondOpinionJobMessage(
       })
     : [];
   const force = typeof payload.force === "boolean" ? payload.force : undefined;
+  const analysisRunId =
+    typeof payload.analysisRunId === "string"
+      ? payload.analysisRunId
+      : undefined;
 
   if (isLlmJobRuntimeV2SecondOpinionEnabled(context.env)) {
     const db = getWorkerDb(context.env);
@@ -466,6 +472,7 @@ async function enqueueSecondOpinionJobMessage(
       schemaVersion: job.schemaVersion,
       payload: {
         guidelineId: job.guidelineId,
+        analysisRunId,
         contextHash: job.contextHash,
         questionHash: job.questionHash,
         questions,
@@ -498,6 +505,7 @@ async function enqueueSecondOpinionJobMessage(
       jobId: job.id,
       patientId: job.patientId,
       guidelineId: job.guidelineId,
+      analysisRunId,
       contextHash: job.contextHash,
       questionHash: job.questionHash,
       questions,

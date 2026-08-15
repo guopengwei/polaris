@@ -148,6 +148,8 @@ export async function loadSecondOpinion(
 export async function findAnalysisRun(
   context: SecondOpinionRouteContext,
   input: {
+    analysisRunId?: string;
+    audience?: "patient" | "caregiver";
     patientId: string;
     guidelineId: string;
     contextHash?: string;
@@ -159,9 +161,14 @@ export async function findAnalysisRun(
   const language = normaliseSecondOpinionLanguage(input.language);
   const whereClause = input.contextHash
     ? and(
+        ...(input.analysisRunId
+          ? [eq(guidelineAnalysisRuns.id, input.analysisRunId)]
+          : []),
+        ...(input.audience
+          ? [eq(guidelineAnalysisRuns.audience, input.audience)]
+          : []),
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
-        eq(guidelineAnalysisRuns.audience, "patient"),
         eq(guidelineAnalysisRuns.status, "completed"),
         eq(guidelineAnalysisRuns.contextHash, input.contextHash),
         eq(guidelineAnalysisRuns.language, language),
@@ -179,9 +186,14 @@ export async function findAnalysisRun(
           : []),
       )
     : and(
+        ...(input.analysisRunId
+          ? [eq(guidelineAnalysisRuns.id, input.analysisRunId)]
+          : []),
+        ...(input.audience
+          ? [eq(guidelineAnalysisRuns.audience, input.audience)]
+          : []),
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
-        eq(guidelineAnalysisRuns.audience, "patient"),
         eq(guidelineAnalysisRuns.status, "completed"),
         eq(guidelineAnalysisRuns.language, language),
         ...(input.versions

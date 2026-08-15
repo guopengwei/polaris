@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
+  createSecondOpinionJobImpl,
+  findAnalysisRun,
   type SecondOpinionPayload,
   type SecondOpinionRouteContext,
   upsertSecondOpinion,
@@ -24,6 +26,7 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  guidelineAnalysisRuns,
   guidelineJobs,
   llmJobs,
   patientContextSnapshots,
@@ -154,10 +157,17 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     await context.db.delete(documents).run();
     await context.db.delete(secondOpinionReports).run();
     await context.db.delete(guidelineJobs).run();
+    await context.db.delete(guidelineAnalysisRuns).run();
     await context.db.delete(patientContextSnapshots).run();
     await context.db.delete(llmJobs).run();
     context.queues.ai.drain();
     context.queues.pdf.drain();
+    (
+      context.env as Env & {
+        ANALYSIS_REPORT_V2_SECOND_OPINION?: string;
+        LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
+      }
+    ).ANALYSIS_REPORT_V2_SECOND_OPINION = "false";
     (
       context.env as Env & {
         LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
@@ -209,6 +219,114 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       summary: "Patient summary for second-opinion scheduling.",
     });
   }
+
+  it("accepts a caregiver guideline report as the clinical dependency", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const analysisRunId = randomUUID();
+    const contextHash = "ctx-caregiver-guideline-dependency";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: analysisRunId,
+      patientId,
+      guidelineId: "current-care-plan",
+      audience: "caregiver",
+      snapshotId,
+      contextHash,
+      language: "en",
+      promptVersion: 2,
+      schemaVersion: 2,
+      summary: "Caregiver-facing presentation of the completed analysis.",
+      sections: JSON.stringify({}),
+      analysis: JSON.stringify({}),
+      model: "test-model",
+      status: "completed",
+      currentStage: "completed",
+      latencyMs: 100,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    (
+      context.env as Env & {
+        ANALYSIS_REPORT_V2_SECOND_OPINION?: string;
+        LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
+      }
+    ).ANALYSIS_REPORT_V2_SECOND_OPINION = "true";
+    (
+      context.env as Env & {
+        LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
+      }
+    ).LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+
+    const routeContext = createRouteContext();
+    const result = await createSecondOpinionJobImpl(routeContext, {
+      patientId,
+      guidelineId: "current-care-plan",
+      contextHash,
+      questions: [],
+      questionHash: "question-hash-caregiver-dependency",
+      language: "en",
+    });
+
+    expect(result).toMatchObject({ queued: true, contextHash });
+    expect(context.queues.ai.drain()).toHaveLength(1);
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, result.id as string),
+    });
+    expect(JSON.parse(canonicalJob?.payload ?? "{}")).toMatchObject({
+      analysisRunId,
+    });
+
+    const laterRunId = randomUUID();
+    const later = new Date(now.getTime() + 1_000);
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: laterRunId,
+      patientId,
+      guidelineId: "current-care-plan",
+      audience: "patient",
+      snapshotId,
+      contextHash,
+      language: "en",
+      promptVersion: 2,
+      schemaVersion: 2,
+      summary: "A later presentation of the same clinical analysis.",
+      sections: JSON.stringify({}),
+      analysis: JSON.stringify({}),
+      model: "test-model",
+      status: "completed",
+      currentStage: "completed",
+      latencyMs: 100,
+      metadata: null,
+      generatedAt: later,
+      createdAt: later,
+      updatedAt: later,
+    });
+
+    const pinnedDependency = await findAnalysisRun(routeContext, {
+      analysisRunId,
+      patientId,
+      guidelineId: "current-care-plan",
+      contextHash,
+      language: "en",
+      versions: { promptVersion: 2, schemaVersion: 2 },
+    });
+    expect(pinnedDependency?.id).toBe(analysisRunId);
+
+    const legacyDependency = await findAnalysisRun(routeContext, {
+      audience: "patient",
+      patientId,
+      guidelineId: "current-care-plan",
+      contextHash,
+      language: "en",
+      versions: { promptVersion: 2, schemaVersion: 2 },
+    });
+    expect(legacyDependency?.id).toBe(laterRunId);
+  });
 
   it("records document insight lineage when storing second opinion", async () => {
     const patientId = randomUUID();
