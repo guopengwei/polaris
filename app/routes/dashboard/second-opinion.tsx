@@ -33,6 +33,7 @@ import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
+import { SecondOpinionDisplayShell } from "~/components/reports/second-opinion-display-shell";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -91,6 +92,7 @@ import {
   type SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
+import { resolveSecondOpinionDisplayLayout } from "~/lib/second-opinion/display-layout";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -1028,11 +1030,12 @@ function SecondOpinionSection({
           productSections={[
             {
               id: "clinical-report",
-              title: t.section.cardTitle,
+              title: dictionary.common.reportViewMode.modes.clinical.label,
               content: (
                 <SecondOpinionDisplay
                   reportEntry={latestOpinion}
                   patientName={patientName}
+                  embeddedInWorkspace
                 />
               ),
               clinicalOnly: true,
@@ -1100,9 +1103,11 @@ function SecondOpinionSection({
 function SecondOpinionDisplay({
   reportEntry,
   patientName,
+  embeddedInWorkspace = false,
 }: {
   reportEntry: SecondOpinionReportView;
   patientName: string | null;
+  embeddedInWorkspace?: boolean;
 }) {
   const [detailsTab, setDetailsTab] = useState("overview");
   const [reportViewMode, setReportViewMode] =
@@ -1240,26 +1245,28 @@ function SecondOpinionDisplay({
     }, 0);
   };
 
+  const displayLayout = resolveSecondOpinionDisplayLayout(
+    embeddedInWorkspace,
+    reportViewMode,
+  );
+
   return (
-    <Card className="report-surface print:border-none print:shadow-none">
-      <CardHeader className="print:hidden">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <CardTitle className="font-semibold text-xl">
-              {t.section.cardTitle}
-            </CardTitle>
-            <CardDescription>
-              {t.section.generatedTemplate.replace(
-                "{time}",
-                formatRelative(
-                  reportEntry.generatedAt,
-                  t.section.unknownTime,
-                  formatRelativeTime,
-                ),
-              )}
-            </CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
+    <>
+      <SecondOpinionDisplayShell
+        embeddedInWorkspace={embeddedInWorkspace}
+        showReportHeader={displayLayout.showReportHeader}
+        showViewModeToggle={displayLayout.showViewModeToggle}
+        title={t.section.cardTitle}
+        generatedLabel={t.section.generatedTemplate.replace(
+          "{time}",
+          formatRelative(
+            reportEntry.generatedAt,
+            t.section.unknownTime,
+            formatRelativeTime,
+          ),
+        )}
+        actions={
+          <>
             <Button
               variant="outline"
               size="sm"
@@ -1285,189 +1292,184 @@ function SecondOpinionDisplay({
                 menuAriaLabel: reportPdfActions.menuAriaLabel,
               }}
             />
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="print:hidden">
-          <div className="space-y-6 pt-4">
-            <ReportViewModeToggle
-              value={reportViewMode}
-              onChange={handleReportViewModeChange}
-            />
+          </>
+        }
+        viewModeToggle={
+          <ReportViewModeToggle
+            value={reportViewMode}
+            onChange={handleReportViewModeChange}
+          />
+        }
+      >
+        <AiDataQualityCard
+          updatedAt={reportEntry.generatedAt}
+          documentCount={snapshotDocumentCount}
+          confidence={<ConfidenceBadge confidence={report.overallConfidence} />}
+          hasNewerData={hasNewerData}
+          notes={
+            trimmedDiagnosticQualityNote
+              ? [trimmedDiagnosticQualityNote]
+              : undefined
+          }
+        />
 
-            <AiDataQualityCard
-              updatedAt={reportEntry.generatedAt}
-              documentCount={snapshotDocumentCount}
-              confidence={
-                <ConfidenceBadge confidence={report.overallConfidence} />
-              }
-              hasNewerData={hasNewerData}
-              notes={
-                trimmedDiagnosticQualityNote
-                  ? [trimmedDiagnosticQualityNote]
-                  : undefined
-              }
-            />
+        {displayLayout.showPatientOverview ? (
+          <SecondOpinionPatientOverview
+            report={report}
+            onViewActionPlan={() => openClinicalDetails("actions")}
+            onViewAllQuestions={() => openClinicalDetails("actions")}
+          />
+        ) : null}
 
-            <SecondOpinionPatientOverview
-              report={report}
-              onViewActionPlan={() => openClinicalDetails("actions")}
-              onViewAllQuestions={() => openClinicalDetails("actions")}
-            />
+        {displayLayout.showClinicalDetails ? (
+          <div
+            ref={clinicalDetailsRef}
+            className="space-y-3 rounded-lg border border-border/60 bg-muted/10 p-4"
+          >
+            <div className="space-y-1">
+              <h3 className="font-semibold text-sm">
+                {patientOverviewCopy.clinicalDetailsTitle}
+              </h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {patientOverviewCopy.clinicalDetailsDescription}
+              </p>
+            </div>
 
-            {reportViewMode === "clinical" ? (
-              <div
-                ref={clinicalDetailsRef}
-                className="space-y-3 rounded-lg border border-border/60 bg-muted/10 p-4"
+            <div className="rounded-lg border border-border/60 bg-background">
+              <Tabs
+                value={detailsTab}
+                onValueChange={(value) => setDetailsTab(value)}
+                className="w-full"
               >
-                <div className="space-y-1">
-                  <h3 className="font-semibold text-sm">
-                    {patientOverviewCopy.clinicalDetailsTitle}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {patientOverviewCopy.clinicalDetailsDescription}
-                  </p>
+                <div className="border-b bg-muted/5 px-4 py-3">
+                  <div className="rounded-lg bg-muted p-1">
+                    <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
+                      <TabsTrigger
+                        value="overview"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={t.tabs.overview}
+                      >
+                        {t.tabs.overview}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="diagnosis"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={t.tabs.diagnosis}
+                      >
+                        {t.tabs.diagnosis}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="treatment"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={t.tabs.treatment}
+                      >
+                        {t.tabs.treatment}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="critical"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={t.tabs.critical}
+                      >
+                        {t.tabs.critical}
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="actions"
+                        className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                        title={t.tabs.actions}
+                      >
+                        {t.tabs.actions}
+                      </TabsTrigger>
+                      {canViewCandid ? (
+                        <TabsTrigger
+                          value="candid"
+                          className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
+                          title={t.tabs.candid}
+                        >
+                          {t.tabs.candid}
+                        </TabsTrigger>
+                      ) : null}
+                    </TabsList>
+                  </div>
                 </div>
 
-                <div className="rounded-lg border border-border/60 bg-background">
-                  <Tabs
-                    value={detailsTab}
-                    onValueChange={(value) => setDetailsTab(value)}
-                    className="w-full"
-                  >
-                    <div className="border-b bg-muted/5 px-4 py-3">
-                      <div className="rounded-lg bg-muted p-1">
-                        <TabsList className="scrollbar-hide scroll-momentum flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-transparent p-0 md:h-auto md:flex-wrap md:overflow-visible">
-                          <TabsTrigger
-                            value="overview"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                            title={t.tabs.overview}
-                          >
-                            {t.tabs.overview}
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="diagnosis"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                            title={t.tabs.diagnosis}
-                          >
-                            {t.tabs.diagnosis}
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="treatment"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                            title={t.tabs.treatment}
-                          >
-                            {t.tabs.treatment}
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="critical"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                            title={t.tabs.critical}
-                          >
-                            {t.tabs.critical}
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="actions"
-                            className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                            title={t.tabs.actions}
-                          >
-                            {t.tabs.actions}
-                          </TabsTrigger>
-                          {canViewCandid ? (
-                            <TabsTrigger
-                              value="candid"
-                              className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 text-sm hover:bg-background data-[state=active]:border-primary/30 data-[state=active]:shadow-none"
-                              title={t.tabs.candid}
-                            >
-                              {t.tabs.candid}
-                            </TabsTrigger>
-                          ) : null}
-                        </TabsList>
-                      </div>
-                    </div>
+                <TabsContent value="overview">
+                  <ExecutiveSummaryTab report={report} />
+                </TabsContent>
 
-                    <TabsContent value="overview">
-                      <ExecutiveSummaryTab report={report} />
-                    </TabsContent>
+                <TabsContent value="diagnosis">
+                  <DiagnosticReviewTab report={report} />
+                </TabsContent>
 
-                    <TabsContent value="diagnosis">
-                      <DiagnosticReviewTab report={report} />
-                    </TabsContent>
+                <TabsContent value="treatment">
+                  <TreatmentOptionsTab report={report} />
+                </TabsContent>
 
-                    <TabsContent value="treatment">
-                      <TreatmentOptionsTab report={report} />
-                    </TabsContent>
+                <TabsContent value="critical">
+                  <CriticalIssuesTab report={report} />
+                </TabsContent>
 
-                    <TabsContent value="critical">
-                      <CriticalIssuesTab report={report} />
-                    </TabsContent>
+                <TabsContent value="actions">
+                  <ActionPlanTab report={report} />
+                </TabsContent>
 
-                    <TabsContent value="actions">
-                      <ActionPlanTab report={report} />
-                    </TabsContent>
-
-                    {canViewCandid ? (
-                      <TabsContent value="candid">
-                        <CandidAssessmentTab report={report} />
-                      </TabsContent>
-                    ) : null}
-                  </Tabs>
-                </div>
-              </div>
-            ) : null}
-
-            <ReportMedicalNotice />
+                {canViewCandid ? (
+                  <TabsContent value="candid">
+                    <CandidAssessmentTab report={report} />
+                  </TabsContent>
+                ) : null}
+              </Tabs>
+            </div>
           </div>
-        </div>
+        ) : null}
 
-        <div className="hidden space-y-10 print:block">
-          <section className="space-y-3">
-            <h2 className="font-semibold text-foreground text-lg">
-              {t.tabs.overview}
-            </h2>
-            <ExecutiveSummaryTab report={report} />
-          </section>
+        {displayLayout.showMedicalNotice ? <ReportMedicalNotice /> : null}
+      </SecondOpinionDisplayShell>
 
+      <div className="hidden space-y-10 print:block">
+        <section className="space-y-3">
+          <h2 className="font-semibold text-foreground text-lg">
+            {t.tabs.overview}
+          </h2>
+          <ExecutiveSummaryTab report={report} />
+        </section>
+
+        <section className="print-break-before-page space-y-3">
+          <h2 className="font-semibold text-foreground text-lg">
+            {t.tabs.diagnosis}
+          </h2>
+          <DiagnosticReviewTab report={report} />
+        </section>
+
+        <section className="print-break-before-page space-y-3">
+          <h2 className="font-semibold text-foreground text-lg">
+            {t.tabs.treatment}
+          </h2>
+          <TreatmentOptionsTab report={report} />
+        </section>
+
+        <section className="print-break-before-page space-y-3">
+          <h2 className="font-semibold text-foreground text-lg">
+            {t.tabs.critical}
+          </h2>
+          <CriticalIssuesTab report={report} />
+        </section>
+
+        <section className="print-break-before-page space-y-3">
+          <h2 className="font-semibold text-foreground text-lg">
+            {t.tabs.actions}
+          </h2>
+          <ActionPlanTab report={report} />
+        </section>
+
+        {canViewCandid ? (
           <section className="print-break-before-page space-y-3">
             <h2 className="font-semibold text-foreground text-lg">
-              {t.tabs.diagnosis}
+              {t.tabs.candid}
             </h2>
-            <DiagnosticReviewTab report={report} />
+            <CandidAssessmentTab report={report} />
           </section>
-
-          <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-foreground text-lg">
-              {t.tabs.treatment}
-            </h2>
-            <TreatmentOptionsTab report={report} />
-          </section>
-
-          <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-foreground text-lg">
-              {t.tabs.critical}
-            </h2>
-            <CriticalIssuesTab report={report} />
-          </section>
-
-          <section className="print-break-before-page space-y-3">
-            <h2 className="font-semibold text-foreground text-lg">
-              {t.tabs.actions}
-            </h2>
-            <ActionPlanTab report={report} />
-          </section>
-
-          {canViewCandid ? (
-            <section className="print-break-before-page space-y-3">
-              <h2 className="font-semibold text-foreground text-lg">
-                {t.tabs.candid}
-              </h2>
-              <CandidAssessmentTab report={report} />
-            </section>
-          ) : null}
-        </div>
-      </CardContent>
-
+        ) : null}
+      </div>
       <ReportEmailDialog
         open={isEmailDialogOpen}
         onOpenChange={setIsEmailDialogOpen}
@@ -1494,7 +1496,7 @@ function SecondOpinionDisplay({
           },
         }}
       />
-    </Card>
+    </>
   );
 }
 
