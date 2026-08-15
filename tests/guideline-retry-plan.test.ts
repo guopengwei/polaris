@@ -1,4 +1,7 @@
-import { computeGuidelineRetryPlan } from "@workers/guideline/retry";
+import {
+  computeGuidelineRetryPlan,
+  GuidelineStructuredOutputError,
+} from "@workers/guideline/retry";
 import { describe, expect, it } from "vitest";
 
 describe("guideline retry plan", () => {
@@ -42,6 +45,23 @@ describe("guideline retry plan", () => {
     });
 
     expect(plan).toEqual({ retry: false });
+  });
+
+  it("does not retry a job after its structured-output repair is exhausted", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+    const error = new GuidelineStructuredOutputError(
+      "Guideline structured output remained invalid",
+    );
+
+    expect(
+      computeGuidelineRetryPlan({
+        queuedAt: new Date(nowMs - 30_000),
+        attempts: 1,
+        maxAttempts: 3,
+        error,
+        nowMs,
+      }),
+    ).toEqual({ retry: false });
   });
 
   it("honors a larger provider retry hint up to five minutes", () => {

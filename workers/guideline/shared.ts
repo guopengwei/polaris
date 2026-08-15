@@ -23,6 +23,7 @@ import {
   validateGuidelineAnalysisPayload,
 } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import { GuidelineStructuredOutputError } from "./retry";
 import type {
   ClinicalTrialMatch,
   ComprehensiveDiagnosisSection,
@@ -51,25 +52,275 @@ export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv>;
 
 export type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
+const GUIDELINE_RESPONSE_REQUIRED_FIELDS = [
+  "diagnosis",
+  "treatmentStrategy",
+  "toxicityManagement",
+  "holisticCare",
+  "questionsForDoctor",
+  "overallAssessment",
+  "complianceScore",
+  "executiveSummary",
+] as const;
+
 const GUIDELINE_RESPONSE_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: [
-    "diagnosis",
-    "treatmentStrategy",
-    "toxicityManagement",
-    "holisticCare",
-    "questionsForDoctor",
-    "overallAssessment",
-    "complianceScore",
-    "executiveSummary",
-  ],
   properties: {
-    diagnosis: { type: "object" },
-    treatmentStrategy: { type: "object" },
-    toxicityManagement: { type: "object" },
-    holisticCare: { type: "object" },
-    questionsForDoctor: { type: "array", items: { type: "object" } },
+    diagnosis: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "oneLineSummary",
+        "tnmStaging",
+        "molecularProfile",
+        "criticalDataGaps",
+      ],
+      properties: {
+        oneLineSummary: { type: "string" },
+        tnmStaging: {
+          type: ["object", "null"],
+          additionalProperties: false,
+          required: [
+            "tumor",
+            "nodes",
+            "metastasis",
+            "clinicalStage",
+            "stageExplanation",
+          ],
+          properties: {
+            tumor: {
+              type: "object",
+              additionalProperties: false,
+              required: ["description", "visualImplication"],
+              properties: {
+                description: { type: "string" },
+                visualImplication: { type: "string" },
+              },
+            },
+            nodes: {
+              type: "object",
+              additionalProperties: false,
+              required: ["description", "prognosticImplication"],
+              properties: {
+                description: { type: "string" },
+                prognosticImplication: { type: "string" },
+              },
+            },
+            metastasis: {
+              type: "object",
+              additionalProperties: false,
+              required: ["description"],
+              properties: { description: { type: "string" } },
+            },
+            clinicalStage: { type: "string" },
+            stageExplanation: { type: "string" },
+          },
+        },
+        molecularProfile: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["biomarker", "result", "significance", "markerType"],
+            properties: {
+              biomarker: { type: "string" },
+              result: { type: "string" },
+              significance: { type: "string" },
+              markerType: {
+                type: "string",
+                enum: ["prognostic", "predictive", "both"],
+              },
+            },
+          },
+        },
+        criticalDataGaps: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["missingTest", "rationale", "urgency"],
+            properties: {
+              missingTest: { type: "string" },
+              rationale: { type: "string" },
+              urgency: {
+                type: "string",
+                enum: ["immediate", "high", "moderate"],
+              },
+            },
+          },
+        },
+      },
+    },
+    treatmentStrategy: {
+      type: "object",
+      additionalProperties: false,
+      required: ["decisionTree", "visualTimeline", "clinicalTrialKeywords"],
+      properties: {
+        decisionTree: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "pathName",
+              "protocol",
+              "mechanism",
+              "evidenceLevel",
+              "nccnCategory",
+              "contraindicationWarnings",
+            ],
+            properties: {
+              pathName: { type: "string" },
+              protocol: { type: "array", items: { type: "string" } },
+              mechanism: { type: "string" },
+              evidenceLevel: { type: "string" },
+              nccnCategory: {
+                type: "string",
+                enum: ["1", "2A", "2B", "3"],
+              },
+              contraindicationWarnings: {
+                type: "array",
+                items: { type: "string" },
+              },
+            },
+          },
+        },
+        visualTimeline: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["phase", "description", "estimatedDuration", "sequence"],
+            properties: {
+              phase: { type: "string" },
+              description: { type: "string" },
+              estimatedDuration: { type: "string" },
+              sequence: { type: "number" },
+            },
+          },
+        },
+        clinicalTrialKeywords: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["mutation", "phase", "keywords"],
+            properties: {
+              mutation: { type: "string" },
+              phase: { type: "string" },
+              keywords: { type: "array", items: { type: "string" } },
+            },
+          },
+        },
+      },
+    },
+    toxicityManagement: {
+      type: "object",
+      additionalProperties: false,
+      required: ["sideEffectMatrix", "prehabilitationPlan"],
+      properties: {
+        sideEffectMatrix: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["drug", "acute", "cumulative", "longTerm"],
+            properties: {
+              drug: { type: "string" },
+              acute: { type: "array", items: { type: "string" } },
+              cumulative: { type: "array", items: { type: "string" } },
+              longTerm: { type: "array", items: { type: "string" } },
+            },
+          },
+        },
+        prehabilitationPlan: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["action", "rationale", "timing"],
+            properties: {
+              action: { type: "string" },
+              rationale: { type: "string" },
+              timing: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    holisticCare: {
+      type: "object",
+      additionalProperties: false,
+      required: ["nutritionalStrategy", "psychosocial"],
+      properties: {
+        nutritionalStrategy: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "dietaryApproach",
+            "specificRecommendations",
+            "supplementInteractions",
+          ],
+          properties: {
+            dietaryApproach: { type: "string" },
+            specificRecommendations: {
+              type: "array",
+              items: { type: "string" },
+            },
+            supplementInteractions: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["supplement", "interaction", "recommendation"],
+                properties: {
+                  supplement: { type: "string" },
+                  interaction: { type: "string" },
+                  recommendation: {
+                    type: "string",
+                    enum: ["avoid", "use_with_caution", "acceptable"],
+                  },
+                },
+              },
+            },
+          },
+        },
+        psychosocial: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "heritableRiskAnalysis",
+            "familialPattern",
+            "caregiverGuidance",
+          ],
+          properties: {
+            heritableRiskAnalysis: { type: "string" },
+            familialPattern: {
+              type: "string",
+              enum: ["likely_familial", "possibly_familial", "likely_sporadic"],
+            },
+            caregiverGuidance: { type: "string" },
+          },
+        },
+      },
+    },
+    questionsForDoctor: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["question", "context", "priority"],
+        properties: {
+          question: { type: "string" },
+          context: { type: "string" },
+          priority: {
+            type: "string",
+            enum: ["critical", "important", "helpful"],
+          },
+        },
+      },
+    },
     overallAssessment: {
       type: "string",
       enum: [
@@ -83,9 +334,70 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
     },
     complianceScore: { type: ["number", "null"], minimum: 0, maximum: 100 },
     executiveSummary: { type: "string" },
-    evidenceAssessment: { type: "object" },
+    evidenceAssessment: {
+      type: "object",
+      additionalProperties: false,
+      required: ["findings", "scoreRationale"],
+      properties: {
+        findings: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "statement",
+              "priority",
+              "certainty",
+              "evidenceRefs",
+              "guidelineSections",
+              "scoreRationale",
+            ],
+            properties: {
+              statement: { type: "string" },
+              priority: {
+                type: "string",
+                enum: ["urgent", "high", "standard"],
+              },
+              certainty: {
+                type: "string",
+                enum: ["high", "moderate", "low", "unknown"],
+              },
+              evidenceRefs: { type: "array", items: { type: "string" } },
+              guidelineSections: {
+                type: "array",
+                items: { type: "string" },
+              },
+              scoreRationale: { type: "string" },
+            },
+          },
+        },
+        scoreRationale: {
+          type: "object",
+          additionalProperties: false,
+          required: ["explanation", "evidenceRefs", "guidelineSections"],
+          properties: {
+            explanation: { type: "string" },
+            evidenceRefs: { type: "array", items: { type: "string" } },
+            guidelineSections: {
+              type: "array",
+              items: { type: "string" },
+            },
+          },
+        },
+      },
+    },
   },
 } as const;
+
+function guidelineResponseJsonSchema(useEnhancedPrompt: boolean) {
+  return {
+    ...GUIDELINE_RESPONSE_JSON_SCHEMA,
+    required: [
+      ...GUIDELINE_RESPONSE_REQUIRED_FIELDS,
+      ...(useEnhancedPrompt ? (["evidenceAssessment"] as const) : []),
+    ],
+  };
+}
 
 export type {
   ClinicalTrialMatch,
@@ -186,6 +498,78 @@ function isValidEnhancedGuidelineEvidence(
       finding.guidelineSections.length > 0 &&
       refsAreKnown(finding.evidenceRefs),
   );
+}
+
+function getEnhancedEvidenceValidationIssues(
+  payload: GuidelineAnalysisPayload,
+): ReturnType<typeof getGuidelineValidationIssues> {
+  const assessment = payload.evidenceAssessment;
+  if (!assessment) {
+    return [{ path: "$.evidenceAssessment", code: "required" }];
+  }
+
+  const issues: ReturnType<typeof getGuidelineValidationIssues> = [];
+  const knownRefs = new Set(["patient:1", "guideline:1"]);
+  const refsAreValid = (references: string[]) =>
+    references.length > 0 &&
+    references.every((reference) => knownRefs.has(reference));
+  const assessed =
+    payload.overallAssessment !== "insufficient_evidence" &&
+    payload.overallAssessment !== "not_assessed";
+
+  if (assessed && assessment.findings.length === 0) {
+    issues.push({
+      path: "$.evidenceAssessment.findings",
+      code: "assessed_finding_required",
+    });
+  }
+  if (!assessment.scoreRationale.explanation.trim()) {
+    issues.push({
+      path: "$.evidenceAssessment.scoreRationale.explanation",
+      code: "required_string",
+    });
+  }
+  if (!refsAreValid(assessment.scoreRationale.evidenceRefs)) {
+    issues.push({
+      path: "$.evidenceAssessment.scoreRationale.evidenceRefs",
+      code: "known_evidence_reference_required",
+    });
+  }
+  if (assessment.scoreRationale.guidelineSections.length === 0) {
+    issues.push({
+      path: "$.evidenceAssessment.scoreRationale.guidelineSections",
+      code: "guideline_section_required",
+    });
+  }
+
+  for (const [index, finding] of assessment.findings.entries()) {
+    const path = `$.evidenceAssessment.findings[${index}]`;
+    if (!finding.statement.trim()) {
+      issues.push({ path: `${path}.statement`, code: "required_string" });
+    }
+    if (!finding.scoreRationale.trim()) {
+      issues.push({
+        path: `${path}.scoreRationale`,
+        code: "required_string",
+      });
+    }
+    if (!refsAreValid(finding.evidenceRefs)) {
+      issues.push({
+        path: `${path}.evidenceRefs`,
+        code: "known_evidence_reference_required",
+      });
+    }
+    if (finding.guidelineSections.length === 0) {
+      issues.push({
+        path: `${path}.guidelineSections`,
+        code: "guideline_section_required",
+      });
+    }
+  }
+
+  return issues.length > 0
+    ? issues
+    : [{ path: "$.evidenceAssessment", code: "evidence_contract_invalid" }];
 }
 
 export async function performGuidelineAnalysis(
@@ -608,7 +992,7 @@ Return ONLY the JSON object, no additional text.`;
       config: {
         maxOutputTokens: 65536,
         responseMimeType: "application/json",
-        responseJsonSchema: GUIDELINE_RESPONSE_JSON_SCHEMA,
+        responseJsonSchema: guidelineResponseJsonSchema(useEnhancedPrompt),
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
         },
@@ -629,8 +1013,15 @@ Return ONLY the JSON object, no additional text.`;
     const raw = getResponseText(response);
     const parsed = parseGeminiJson<unknown>(raw);
     normalized = validateGuidelineAnalysisPayload(parsed);
-    if (normalized) break;
+    const evidenceIsValid =
+      !useEnhancedPrompt ||
+      (normalized !== null && isValidEnhancedGuidelineEvidence(normalized));
+    if (normalized && evidenceIsValid) break;
     repairIssues = getGuidelineValidationIssues(parsed);
+    if (normalized && !evidenceIsValid) {
+      repairIssues = getEnhancedEvidenceValidationIssues(normalized);
+      normalized = null;
+    }
     logger.warn("Guideline analysis returned invalid structured output", {
       errorCode: "structured_output_invalid",
       issues: repairIssues,
@@ -640,14 +1031,8 @@ Return ONLY the JSON object, no additional text.`;
   }
 
   if (!normalized) {
-    throw new Error(
+    throw new GuidelineStructuredOutputError(
       "Guideline generation returned malformed or incomplete output",
-    );
-  }
-
-  if (useEnhancedPrompt && !isValidEnhancedGuidelineEvidence(normalized)) {
-    throw new Error(
-      "Guideline generation returned an invalid evidence assessment",
     );
   }
 

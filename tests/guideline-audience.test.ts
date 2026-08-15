@@ -14,7 +14,7 @@ vi.mock("~/lib/guidelines/nccn-data.server", () => ({
   }),
 }));
 
-function validGuidelinePayload() {
+function validGuidelinePayload(options?: { enhanced?: boolean }) {
   return {
     diagnosis: {
       oneLineSummary: "Caregiver-ready summary.",
@@ -53,6 +53,27 @@ function validGuidelinePayload() {
     overallAssessment: "partially_compliant",
     complianceScore: 72,
     executiveSummary: "Caregiver-ready summary.",
+    ...(options?.enhanced
+      ? {
+          evidenceAssessment: {
+            findings: [
+              {
+                statement: "The supplied records support review.",
+                priority: "standard",
+                certainty: "moderate",
+                evidenceRefs: ["patient:1", "guideline:1"],
+                guidelineSections: ["Disease scope"],
+                scoreRationale: "Both supplied sources support the finding.",
+              },
+            ],
+            scoreRationale: {
+              explanation: "The score uses only supplied evidence.",
+              evidenceRefs: ["patient:1", "guideline:1"],
+              guidelineSections: ["Disease scope"],
+            },
+          },
+        }
+      : {}),
   };
 }
 
@@ -219,6 +240,88 @@ describe("guideline audience separation", () => {
     expect(repairRequest.config?.responseJsonSchema).toBeTruthy();
     expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
       "# SCHEMA REPAIR",
+    );
+  });
+
+  it("supplies a nested response schema matching the governed v2 report contract", async () => {
+    let responseJsonSchema: Record<string, unknown> | undefined;
+    const generateContent = vi.fn(
+      async (request: { config?: { responseJsonSchema?: unknown } }) => {
+        responseJsonSchema = request.config?.responseJsonSchema as
+          | Record<string, unknown>
+          | undefined;
+        return {
+          text: JSON.stringify(validGuidelinePayload({ enhanced: true })),
+        };
+      },
+    );
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(responseJsonSchema?.required).toContain("evidenceAssessment");
+    const properties = responseJsonSchema?.properties as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(properties.diagnosis?.required).toEqual([
+      "oneLineSummary",
+      "tnmStaging",
+      "molecularProfile",
+      "criticalDataGaps",
+    ]);
+    expect(properties.treatmentStrategy?.required).toEqual([
+      "decisionTree",
+      "visualTimeline",
+      "clinicalTrialKeywords",
+    ]);
+    expect(properties.evidenceAssessment?.required).toEqual([
+      "findings",
+      "scoreRationale",
+    ]);
+  });
+
+  it("feeds evidence issue paths into the single v2 repair attempt", async () => {
+    const valid = validGuidelinePayload({ enhanced: true });
+    const invalid = {
+      ...valid,
+      evidenceAssessment: {
+        findings: [],
+        scoreRationale: {
+          explanation: "A rationale was returned without source links.",
+          evidenceRefs: [],
+          guidelineSections: [],
+        },
+      },
+    };
+    const generateContent = vi
+      .fn()
+      .mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    const repairRequest = generateContent.mock.calls[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+    };
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "$.evidenceAssessment.scoreRationale.evidenceRefs",
     );
   });
 });
