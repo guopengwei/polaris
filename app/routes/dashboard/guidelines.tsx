@@ -653,10 +653,7 @@ export default function GuidelinesPage() {
               }}
               legacyViewer={completedAnalysisCard}
               title={selection.step2Title}
-              contextLabel={
-                selectedGuidelineSummary?.title ?? selectedGuidelineId
-              }
-              generationStatus={completedAnalysis.status}
+              conditionContext={selectedGuidelineSummary?.title ?? null}
               defaultView="simple"
               hasNewerPatientData={Boolean(
                 latestSnapshotDataHash &&

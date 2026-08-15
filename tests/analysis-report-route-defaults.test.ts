@@ -7,11 +7,17 @@ function routeSource(path: string): string {
 }
 
 describe("analysis report route audience defaults", () => {
-  it("defaults direct patient guideline and trial workspaces to simple view", () => {
+  it("defaults every direct patient report workspace to simple view", () => {
     expect(routeSource("app/routes/dashboard/guidelines.tsx")).toContain(
       'defaultView="simple"',
     );
     expect(routeSource("app/routes/dashboard/trials.tsx")).toContain(
+      'defaultView={proxyPatientId ? "clinical" : "simple"}',
+    );
+    expect(routeSource("app/routes/dashboard/deep-search.tsx")).toContain(
+      'defaultView={proxyPatientId ? "clinical" : "simple"}',
+    );
+    expect(routeSource("app/routes/dashboard/second-opinion.tsx")).toContain(
       'defaultView={proxyPatientId ? "clinical" : "simple"}',
     );
   });

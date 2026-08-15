@@ -521,6 +521,7 @@ export default function SecondOpinionPage() {
           jobs={secondOpinionJobs}
           patientName={patient.name}
           analysisReportV2Enabled={analysisReportV2Enabled}
+          defaultView={proxyPatientId ? "clinical" : "simple"}
         />
       ))}
 
@@ -937,11 +938,13 @@ function SecondOpinionSection({
   jobs,
   patientName,
   analysisReportV2Enabled,
+  defaultView,
 }: {
   report: SecondOpinionReportView;
   jobs: SecondOpinionJobView[];
   patientName: string | null;
   analysisReportV2Enabled: boolean;
+  defaultView: "simple" | "clinical";
 }) {
   const dictionary = useTranslations();
   const t = dictionary.dashboard.secondOpinionPage;
@@ -1021,9 +1024,7 @@ function SecondOpinionSection({
             />
           }
           title={t.section.cardTitle}
-          contextLabel={latestOpinion.guidelineId}
-          generationStatus={latestOpinion.status}
-          defaultView="clinical"
+          defaultView={defaultView}
           productSections={[
             {
               id: "clinical-report",

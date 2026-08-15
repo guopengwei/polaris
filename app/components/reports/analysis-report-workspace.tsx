@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   BookOpen,
   ClipboardList,
-  Database,
   FileWarning,
   HelpCircle,
   ShieldCheck,
@@ -13,13 +12,9 @@ import { useFetcher, useRevalidator, useSearchParams } from "react-router";
 
 import { ReportViewModeToggle } from "~/components/patient/report-view-mode-toggle";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import {
-  ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING,
-  buildAnalysisReportMarkdown,
-} from "~/lib/analysis-report/distribution";
+import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import type { AnalysisReportManifestV2 } from "~/lib/analysis-report/manifest";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import {
@@ -137,9 +132,16 @@ export function resolveAnalysisWorkspaceUrlState(input: {
     input.view === "simple" || input.view === "clinical"
       ? input.view
       : input.defaultView;
+  const legacySectionAliases: Record<string, string> = {
+    gaps: "discussion",
+    provenance: "evidence",
+  };
+  const requestedSection = input.section
+    ? (legacySectionAliases[input.section] ?? input.section)
+    : null;
   const section =
-    input.section && input.sectionIds.includes(input.section)
-      ? input.section
+    requestedSection && input.sectionIds.includes(requestedSection)
+      ? requestedSection
       : (input.sectionIds[0] ?? "overview");
   return { view, section };
 }
@@ -180,8 +182,7 @@ export function VersionedAnalysisReportWorkspace({
   enabled,
   legacyViewer,
   title,
-  contextLabel,
-  generationStatus,
+  conditionContext,
   defaultView,
   productSections,
   actions,
@@ -192,8 +193,7 @@ export function VersionedAnalysisReportWorkspace({
   enabled: boolean;
   legacyViewer: ReactNode;
   title: string;
-  contextLabel?: string | null;
-  generationStatus: string;
+  conditionContext?: string | null;
   defaultView: AnalysisReportWorkspaceView;
   productSections?: AnalysisReportWorkspaceSection[];
   actions?: ReactNode;
@@ -230,8 +230,7 @@ export function VersionedAnalysisReportWorkspace({
     <div className="space-y-3">
       <AnalysisReportWorkspace
         title={title}
-        contextLabel={contextLabel}
-        generationStatus={generationStatus}
+        conditionContext={conditionContext}
         compatibility={versions.compatibility}
         manifest={manifest}
         defaultView={defaultView}
@@ -267,8 +266,7 @@ export function VersionedAnalysisReportWorkspace({
 
 export function AnalysisReportWorkspace({
   title,
-  contextLabel,
-  generationStatus,
+  conditionContext,
   compatibility,
   manifest,
   defaultView,
@@ -280,8 +278,7 @@ export function AnalysisReportWorkspace({
   labels = DEFAULT_ANALYSIS_REPORT_WORKSPACE_LABELS,
 }: {
   title: string;
-  contextLabel?: string | null;
-  generationStatus: string;
+  conditionContext?: string | null;
   compatibility: AnalysisReportCompatibility;
   manifest: AnalysisReportManifestV2 | null;
   defaultView: AnalysisReportWorkspaceView;
@@ -345,14 +342,12 @@ export function AnalysisReportWorkspace({
       title: section.title,
       clinicalOnly: section.clinicalOnly ?? false,
     })),
-    { id: "evidence", title: labels.evidence, clinicalOnly: false },
-    { id: "gaps", title: labels.gaps, clinicalOnly: false },
     {
       id: "discussion",
       title: labels.discussionItems,
       clinicalOnly: false,
     },
-    { id: "provenance", title: labels.provenance, clinicalOnly: false },
+    { id: "evidence", title: labels.evidence, clinicalOnly: false },
   ];
   const initialState = resolveAnalysisWorkspaceUrlState({
     view: searchParams.get("view"),
@@ -389,31 +384,24 @@ export function AnalysisReportWorkspace({
 
   return (
     <article className="space-y-5" data-testid="analysis-report-workspace">
-      <ReportMedicalNotice className="sticky top-2 z-20" />
+      <ReportMedicalNotice compact className="sticky top-2 z-20" />
 
-      <header className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+      <header className="border-b pb-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{labels.current}</Badge>
-              <Badge variant="secondary">{generationStatus}</Badge>
-              {hasNewerPatientData ? (
-                <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                  {labels.newerData}
-                </Badge>
-              ) : null}
-            </div>
-            <h1 className="mt-3 text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
+            <h1 className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
               {title}
             </h1>
-            {contextLabel ? (
-              <p className="mt-1 text-muted-foreground text-sm">
-                {contextLabel}
+            {conditionContext ? (
+              <p className="mt-1 text-pretty text-muted-foreground text-sm leading-6">
+                {conditionContext}
               </p>
             ) : null}
-            <p className="mt-3 font-semibold text-destructive text-sm">
-              {ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING}
-            </p>
+            {hasNewerPatientData ? (
+              <p className="mt-3 font-medium text-amber-800 text-sm dark:text-amber-200">
+                {labels.newerData}
+              </p>
+            ) : null}
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
             {actions}
@@ -426,121 +414,80 @@ export function AnalysisReportWorkspace({
         />
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav
-          aria-label={labels.sectionSelector}
-          className="hidden self-start rounded-xl border bg-card p-2 lg:sticky lg:top-44 lg:block"
-        >
-          {visibleSections.map((section) => (
-            <button
-              key={section.id}
-              type="button"
-              className={cn(
-                "flex min-h-11 w-full items-center rounded-lg px-3 text-left font-medium text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
-                activeSection === section.id
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-muted",
-              )}
-              aria-current={activeSection === section.id ? "page" : undefined}
-              onClick={() => updateSearchState({ section: section.id })}
-            >
-              {section.title}
-            </button>
-          ))}
-        </nav>
-
-        <div className="min-w-0 space-y-4">
-          <label className="block lg:hidden">
-            <span className="mb-2 block font-medium text-sm">
-              {labels.sectionSelector}
-            </span>
-            <select
-              value={activeSection}
-              onChange={(event) =>
-                updateSearchState({ section: event.currentTarget.value })
-              }
-              className="min-h-11 w-full rounded-lg border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              {visibleSections.map((section) => (
-                <option key={section.id} value={section.id}>
-                  {section.title}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div
+      <nav
+        aria-label={labels.sectionSelector}
+        className="-mx-1 flex gap-1 overflow-x-auto border-b px-1 print:hidden"
+      >
+        {visibleSections.map((section) => (
+          <button
+            key={section.id}
+            type="button"
             className={cn(
-              activeSection === "overview" ? "block" : "hidden",
-              "print:block",
+              "min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
+              activeSection === section.id
+                ? "border-primary text-foreground"
+                : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
             )}
+            aria-current={activeSection === section.id ? "page" : undefined}
+            onClick={() => updateSearchState({ section: section.id })}
           >
-            <OverviewSection
-              manifest={manifest}
-              labels={labels}
-              sourceHref={sourceHref}
-            />
-          </div>
-          {productSections.map((section) =>
-            initialState.view === "clinical" || !section.clinicalOnly ? (
-              <section
-                key={section.id}
-                aria-labelledby={`${section.id}-title`}
-                className={cn(
-                  activeSection === section.id ? "block" : "hidden",
-                  "print:block",
-                )}
-              >
-                <h2
-                  id={`${section.id}-title`}
-                  className="mb-3 font-semibold text-xl"
-                >
-                  {section.title}
-                </h2>
-                {section.content}
-              </section>
-            ) : null,
+            {section.title}
+          </button>
+        ))}
+      </nav>
+
+      <div className="min-w-0">
+        <div
+          className={cn(
+            activeSection === "overview" ? "block" : "hidden",
+            "print:block",
           )}
-          <div
-            className={cn(
-              activeSection === "evidence" ? "block" : "hidden",
-              "print:block",
-            )}
-          >
-            <EvidenceSection manifest={manifest} labels={labels} />
-          </div>
-          <div
-            className={cn(
-              activeSection === "gaps" ? "block" : "hidden",
-              "print:block",
-            )}
-          >
-            <GapsSection
-              manifest={manifest}
-              labels={labels}
-              sourceHref={sourceHref}
-            />
-          </div>
-          <div
-            className={cn(
-              activeSection === "discussion" ? "block" : "hidden",
-              "print:block",
-            )}
-          >
-            <DiscussionSection
-              manifest={manifest}
-              labels={labels}
-              sourceHref={sourceHref}
-            />
-          </div>
-          <div
-            className={cn(
-              activeSection === "provenance" ? "block" : "hidden",
-              "print:block",
-            )}
-          >
-            <ProvenanceSection manifest={manifest} labels={labels} />
-          </div>
+        >
+          <OverviewSection
+            manifest={manifest}
+            labels={labels}
+            sourceHref={sourceHref}
+          />
+        </div>
+        {productSections.map((section) =>
+          initialState.view === "clinical" || !section.clinicalOnly ? (
+            <section
+              key={section.id}
+              aria-labelledby={`${section.id}-title`}
+              className={cn(
+                activeSection === section.id ? "block" : "hidden",
+                "print:block",
+              )}
+            >
+              <h2
+                id={`${section.id}-title`}
+                className="mb-4 font-semibold text-xl"
+              >
+                {section.title}
+              </h2>
+              {section.content}
+            </section>
+          ) : null,
+        )}
+        <div
+          className={cn(
+            activeSection === "discussion" ? "block" : "hidden",
+            "print:block",
+          )}
+        >
+          <DecisionSection
+            manifest={manifest}
+            labels={labels}
+            sourceHref={sourceHref}
+          />
+        </div>
+        <div
+          className={cn(
+            activeSection === "evidence" ? "block" : "hidden",
+            "print:block",
+          )}
+        >
+          <EvidenceSection manifest={manifest} labels={labels} />
         </div>
       </div>
     </article>
@@ -560,125 +507,67 @@ function OverviewSection({
     (item) => item.priority === "urgent" || item.priority === "high",
   );
   return (
-    <section aria-labelledby="overview-title" className="space-y-4">
+    <section aria-labelledby="overview-title" className="space-y-8">
       <h2 id="overview-title" className="sr-only">
         {labels.overview}
       </h2>
-      <Card className="border-primary/30 bg-primary/5">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-            {labels.bottomLine}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="text-base leading-7">
+      <div className="border-b pb-6">
+        <h2 className="flex items-center gap-2 font-semibold text-lg">
+          <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
+          {labels.bottomLine}
+        </h2>
+        <p className="mt-3 max-w-3xl text-pretty text-base leading-7">
           {manifest.bottomLine}
-        </CardContent>
-      </Card>
+        </p>
+      </div>
 
       {urgentItems.length > 0 ? (
-        <Card className="border-amber-300 dark:border-amber-800">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle
-                className="size-5 text-amber-700 dark:text-amber-300"
-                aria-hidden="true"
-              />
-              {labels.urgentDiscussion}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-              {urgentItems.map((item) => (
-                <li key={item.id}>{item.question}</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ClipboardList className="size-5" aria-hidden="true" />
-            {labels.keyFindings}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {manifest.keyFindings.length > 0 ? (
-            <ol className="space-y-4">
-              {manifest.keyFindings.map((finding) => (
-                <li key={finding.id} className="rounded-lg border p-3">
-                  <p className="leading-6">{finding.statement}</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Badge variant="secondary">
-                      {labels.priority}: {finding.priority.replaceAll("_", " ")}
-                    </Badge>
-                    <Badge variant="outline">
-                      {labels.certainty}:{" "}
-                      {finding.certainty.replaceAll("_", " ")}
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <EvidenceReferenceLinks
-                      references={finding.evidenceRefs}
-                      labels={labels}
-                      sourceHref={sourceHref}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p role="status">{labels.insufficientEvidence}</p>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <SummaryCard
-          title={labels.dataCompleteness}
-          icon={<Database className="size-5" aria-hidden="true" />}
-        >
-          <p>{manifest.assessmentStatus.replaceAll("_", " ")}</p>
-          <p className="mt-2 text-muted-foreground text-sm">
-            {manifest.dataGaps.length} {labels.gaps.toLowerCase()}
-          </p>
-        </SummaryCard>
-        <SummaryCard
-          title={labels.limitations}
-          icon={<FileWarning className="size-5" aria-hidden="true" />}
-        >
-          <ul className="space-y-2 text-sm leading-6">
-            {manifest.limitations.map((limitation) => (
-              <li key={limitation}>{limitation}</li>
+        <section className="border-amber-400 border-s-2 ps-4 dark:border-amber-700">
+          <h2 className="flex items-center gap-2 font-semibold text-amber-900 text-base dark:text-amber-100">
+            <AlertTriangle className="size-5" aria-hidden="true" />
+            {labels.urgentDiscussion}
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm leading-6">
+            {urgentItems.map((item) => (
+              <li key={item.id}>{item.question}</li>
             ))}
           </ul>
-        </SummaryCard>
-      </div>
-    </section>
-  );
-}
+        </section>
+      ) : null}
 
-function SummaryCard({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          {icon}
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
+      <section>
+        <h2 className="flex items-center gap-2 font-semibold text-lg">
+          <ClipboardList className="size-5" aria-hidden="true" />
+          {labels.keyFindings}
+        </h2>
+        {manifest.keyFindings.length > 0 ? (
+          <ol className="mt-3 divide-y border-y">
+            {manifest.keyFindings.map((finding) => (
+              <li key={finding.id} className="py-4 first:pt-3 last:pb-3">
+                <p className="max-w-3xl leading-7">{finding.statement}</p>
+                <p className="mt-2 text-muted-foreground text-sm">
+                  {labels.priority}: {finding.priority.replaceAll("_", " ")}
+                  {" · "}
+                  {labels.certainty}: {finding.certainty.replaceAll("_", " ")}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <EvidenceReferenceLinks
+                    references={finding.evidenceRefs}
+                    sources={manifest.sources}
+                    labels={labels}
+                    sourceHref={sourceHref}
+                  />
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-3" role="status">
+            {labels.insufficientEvidence}
+          </p>
+        )}
+      </section>
+    </section>
   );
 }
 
@@ -689,20 +578,29 @@ function EvidenceSection({
   manifest: AnalysisReportManifestV2;
   labels: AnalysisReportWorkspaceLabels;
 }) {
+  const referencedSourceIds = new Set([
+    ...manifest.keyFindings.flatMap((finding) => finding.evidenceRefs),
+    ...manifest.dataGaps.flatMap((gap) => gap.evidenceRefs),
+    ...manifest.discussionItems.flatMap((item) => item.evidenceRefs),
+  ]);
+  const relevantSources = manifest.sources.filter((source) =>
+    referencedSourceIds.has(source.id),
+  );
+
   return (
-    <section aria-labelledby="evidence-title">
-      <h2 id="evidence-title" className="mb-3 font-semibold text-xl">
+    <section aria-labelledby="evidence-title" className="space-y-6">
+      <h2 id="evidence-title" className="font-semibold text-xl">
         {labels.evidence}
       </h2>
-      <div className="space-y-3">
-        {manifest.sources.map((source) => (
-          <Card
-            key={source.id}
-            id={`source-${source.id.replace(/[^a-zA-Z0-9_-]/gu, "-")}`}
-            tabIndex={-1}
-            className="scroll-mt-44 focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <CardContent className="p-4">
+      {relevantSources.length > 0 ? (
+        <ul className="divide-y border-y">
+          {relevantSources.map((source) => (
+            <li
+              key={source.id}
+              id={`source-${source.id.replace(/[^a-zA-Z0-9_-]/gu, "-")}`}
+              tabIndex={-1}
+              className="scroll-mt-44 py-4 outline-none first:pt-3 last:pb-3 focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div className="flex items-start gap-3">
                 <BookOpen className="mt-1 size-5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
@@ -713,7 +611,7 @@ function EvidenceSection({
                   </p>
                   {source.url ? (
                     <a
-                      className="mt-3 inline-flex min-h-11 items-center text-primary underline outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="mt-2 inline-flex min-h-11 items-center font-medium text-primary text-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       href={source.url}
                       target="_blank"
                       rel="noreferrer"
@@ -723,54 +621,19 @@ function EvidenceSection({
                   ) : null}
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function GapsSection({
-  manifest,
-  labels,
-  sourceHref,
-}: {
-  manifest: AnalysisReportManifestV2;
-  labels: AnalysisReportWorkspaceLabels;
-  sourceHref: (reference: string) => string;
-}) {
-  return (
-    <section aria-labelledby="gaps-title">
-      <h2 id="gaps-title" className="mb-3 font-semibold text-xl">
-        {labels.gaps}
-      </h2>
-      {manifest.dataGaps.length > 0 ? (
-        <ul className="space-y-3">
-          {manifest.dataGaps.map((gap) => (
-            <li key={gap.id} className="rounded-xl border bg-card p-4">
-              <p className="font-semibold">{gap.title}</p>
-              <p className="mt-1 text-muted-foreground leading-6">
-                {gap.details}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <EvidenceReferenceLinks
-                  references={gap.evidenceRefs}
-                  labels={labels}
-                  sourceHref={sourceHref}
-                />
-              </div>
             </li>
           ))}
         </ul>
       ) : (
         <p role="status">{labels.insufficientEvidence}</p>
       )}
+
+      <ProvenanceDetails manifest={manifest} labels={labels} />
     </section>
   );
 }
 
-function DiscussionSection({
+function DecisionSection({
   manifest,
   labels,
   sourceHref,
@@ -779,57 +642,122 @@ function DiscussionSection({
   labels: AnalysisReportWorkspaceLabels;
   sourceHref: (reference: string) => string;
 }) {
+  const hasDecisionContent =
+    manifest.dataGaps.length > 0 || manifest.discussionItems.length > 0;
+
   return (
-    <section aria-labelledby="discussion-title">
-      <h2 id="discussion-title" className="mb-3 font-semibold text-xl">
+    <section aria-labelledby="discussion-title" className="space-y-8">
+      <h2 id="discussion-title" className="font-semibold text-xl">
         {labels.discussionItems}
       </h2>
-      <ol className="space-y-3">
-        {manifest.discussionItems.map((item) => (
-          <li key={item.id} className="rounded-xl border bg-card p-4">
-            <div className="flex gap-3">
-              <HelpCircle
-                className="mt-0.5 size-5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{item.question}</span>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2 pl-8">
-              <EvidenceReferenceLinks
-                references={item.evidenceRefs}
-                labels={labels}
-                sourceHref={sourceHref}
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
+      {manifest.dataGaps.length > 0 ? (
+        <section>
+          <h3 className="font-semibold text-base">{labels.gaps}</h3>
+          <ul className="mt-3 divide-y border-y">
+            {manifest.dataGaps.map((gap) => (
+              <li key={gap.id} className="py-4 first:pt-3 last:pb-3">
+                <p className="font-semibold">{gap.title}</p>
+                <p className="mt-1 max-w-3xl text-muted-foreground leading-6">
+                  {gap.details}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <EvidenceReferenceLinks
+                    references={gap.evidenceRefs}
+                    sources={manifest.sources}
+                    labels={labels}
+                    sourceHref={sourceHref}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {manifest.discussionItems.length > 0 ? (
+        <section>
+          <h3 className="font-semibold text-base">{labels.discussionItems}</h3>
+          <ol className="mt-3 divide-y border-y">
+            {manifest.discussionItems.map((item) => (
+              <li key={item.id} className="py-4 first:pt-3 last:pb-3">
+                <div className="flex gap-3">
+                  <HelpCircle
+                    className="mt-0.5 size-5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="leading-6">{item.question}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2 ps-8">
+                  <EvidenceReferenceLinks
+                    references={item.evidenceRefs}
+                    sources={manifest.sources}
+                    labels={labels}
+                    sourceHref={sourceHref}
+                  />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {!hasDecisionContent ? (
+        <p role="status">{labels.insufficientEvidence}</p>
+      ) : null}
+
+      {manifest.limitations.length > 0 ? (
+        <details className="border-y py-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            <FileWarning className="size-4" aria-hidden="true" />
+            {labels.dataCompleteness}
+          </summary>
+          <div className="ps-6 pb-2">
+            <p className="text-muted-foreground">
+              {manifest.assessmentStatus.replaceAll("_", " ")}
+            </p>
+            <h3 className="mt-4 font-semibold">{labels.limitations}</h3>
+            <ul className="mt-2 space-y-2 leading-6">
+              {manifest.limitations.map((limitation) => (
+                <li key={limitation}>{limitation}</li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      ) : null}
     </section>
   );
 }
 
 function EvidenceReferenceLinks({
   references,
+  sources,
   labels,
   sourceHref,
 }: {
   references: string[];
+  sources: AnalysisReportManifestV2["sources"];
   labels: AnalysisReportWorkspaceLabels;
   sourceHref: (reference: string) => string;
 }) {
-  return references.map((reference) => (
-    <a
-      key={reference}
-      href={sourceHref(reference)}
-      className="inline-flex min-h-11 items-center rounded-md border px-3 font-medium text-primary text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      aria-label={`${labels.openSource}: ${reference}`}
-    >
-      {reference}
-    </a>
-  ));
+  const sourceTitles = new Map(
+    sources.map((source) => [source.id, source.title]),
+  );
+  return references.map((reference) => {
+    const sourceTitle = sourceTitles.get(reference) ?? labels.openSource;
+    return (
+      <a
+        key={reference}
+        href={sourceHref(reference)}
+        className="inline-flex min-h-11 items-center rounded-md border px-3 font-medium text-primary text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={`${labels.openSource}: ${sourceTitle}`}
+      >
+        {sourceTitle}
+      </a>
+    );
+  });
 }
 
-function ProvenanceSection({
+function ProvenanceDetails({
   manifest,
   labels,
 }: {
@@ -837,34 +765,32 @@ function ProvenanceSection({
   labels: AnalysisReportWorkspaceLabels;
 }) {
   return (
-    <section aria-labelledby="provenance-title">
-      <h2 id="provenance-title" className="mb-3 font-semibold text-xl">
+    <details className="border-y py-3 text-sm">
+      <summary className="flex min-h-11 cursor-pointer items-center font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {labels.provenance}
-      </h2>
-      <Card>
-        <CardContent className="grid gap-3 p-4 text-sm sm:grid-cols-2">
-          <p>
-            <span className="font-semibold">{labels.generated}:</span>{" "}
-            {manifest.generatedAt}
-          </p>
-          <p>
-            <span className="font-semibold">{labels.engine}:</span>{" "}
-            {manifest.engine}
-          </p>
-          <p>
-            <span className="font-semibold">{labels.promptVersion}:</span>{" "}
-            {manifest.promptVersion}
-          </p>
-          <p>
-            <span className="font-semibold">{labels.schemaVersion}:</span>{" "}
-            {manifest.schemaVersion}
-          </p>
-          <p className="break-all sm:col-span-2">
-            <span className="font-semibold">{labels.inputSnapshot}:</span>{" "}
-            {manifest.inputSnapshot.contentHash}
-          </p>
-        </CardContent>
-      </Card>
-    </section>
+      </summary>
+      <div className="grid gap-3 pb-2 sm:grid-cols-2">
+        <p>
+          <span className="font-semibold">{labels.generated}:</span>{" "}
+          {manifest.generatedAt}
+        </p>
+        <p>
+          <span className="font-semibold">{labels.engine}:</span>{" "}
+          {manifest.engine}
+        </p>
+        <p>
+          <span className="font-semibold">{labels.promptVersion}:</span>{" "}
+          {manifest.promptVersion}
+        </p>
+        <p>
+          <span className="font-semibold">{labels.schemaVersion}:</span>{" "}
+          {manifest.schemaVersion}
+        </p>
+        <p className="break-all sm:col-span-2">
+          <span className="font-semibold">{labels.inputSnapshot}:</span>{" "}
+          {manifest.inputSnapshot.contentHash}
+        </p>
+      </div>
+    </details>
   );
 }

@@ -498,8 +498,7 @@ function CaregiverGuidelineAnalysisView({
         }}
         legacyViewer={legacyViewer}
         title={t.caregiverReport.summaryTitle}
-        contextLabel={generatedAtLabel}
-        generationStatus={analysis.status}
+        conditionContext={guidelineReference?.title ?? null}
         defaultView="clinical"
         actions={actions}
         productSections={[

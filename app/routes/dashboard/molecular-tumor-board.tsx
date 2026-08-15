@@ -1120,8 +1120,6 @@ export default function MolecularTumorBoardRoute() {
                   }}
                   legacyViewer={tumorBoardReportViewer}
                   title={boardT.viewer.title}
-                  contextLabel={patientName}
-                  generationStatus={selectedTask.status}
                   defaultView="clinical"
                   hasNewerPatientData={hasNewerSourceDocuments}
                   productSections={[

@@ -974,8 +974,6 @@ export default function TrialsRoute({
             }}
             legacyViewer={trialResults}
             title={matchingCopy.title}
-            contextLabel={patientName}
-            generationStatus={job.status}
             defaultView={proxyPatientId ? "clinical" : "simple"}
             productSections={[
               {

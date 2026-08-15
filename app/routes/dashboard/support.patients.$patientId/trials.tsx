@@ -298,7 +298,6 @@ export default function SupportPatientTrialsRoute() {
           }}
           legacyViewer={<TrialsList trials={trials} filters={filters} />}
           title={t.cardTitle}
-          generationStatus={job.status}
           defaultView="clinical"
           productSections={[
             {

@@ -568,11 +568,6 @@ function SecondOpinionContent({
         }}
         legacyViewer={reportView}
         title={t.report.title}
-        contextLabel={t.report.subtitleTemplate.replace(
-          "{guideline}",
-          selectedReport.guidelineId,
-        )}
-        generationStatus={selectedReport.status}
         defaultView="clinical"
         productSections={[
           {

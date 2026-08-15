@@ -363,7 +363,6 @@ export default function SupportPatientMolecularTumorBoardRoute() {
               }}
               legacyViewer={reportBody}
               title={t.reportTitle}
-              generationStatus={selectedTask.status}
               defaultView="clinical"
               productSections={[
                 {

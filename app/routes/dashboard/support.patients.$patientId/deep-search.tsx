@@ -327,8 +327,7 @@ export default function SupportPatientDeepSearchRoute() {
                     />
                   }
                   title={t.cardTitle}
-                  contextLabel={selectedReport.userQuery}
-                  generationStatus={selectedReport.status}
+                  conditionContext={selectedReport.userQuery}
                   defaultView="clinical"
                   productSections={[
                     {

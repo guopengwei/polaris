@@ -1011,9 +1011,8 @@ export default function DeepSearchDashboardPage() {
                       />
                     }
                     title={t.reportViewer.headerTitle}
-                    contextLabel={reportSummary.userQuery}
-                    generationStatus={reportSummary.status}
-                    defaultView="clinical"
+                    conditionContext={reportSummary.userQuery}
+                    defaultView={proxyPatientId ? "clinical" : "simple"}
                     hasNewerPatientData={
                       activeReport?.report.hasNewerPatientSnapshot ?? false
                     }
