@@ -47,11 +47,17 @@
       {
         "queue": "polaris-guideline",
         "max_batch_size": 1,
+        "max_retries": 2,
+        "dead_letter_queue": "polaris-guideline-dead-letter",
         "max_concurrency": 10
       }
     ],
     "producers": [
       { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
+      {
+        "queue": "polaris-analysis-orchestration-events",
+        "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+      },
       { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
   },
@@ -90,6 +96,8 @@
           {
             "queue": "polaris-guideline-staging",
             "max_batch_size": 1,
+            "max_retries": 2,
+            "dead_letter_queue": "polaris-guideline-dead-letter-staging",
             "max_concurrency": 10
           }
         ],
@@ -97,6 +105,10 @@
           {
             "queue": "polaris-guideline-staging",
             "binding": "GUIDELINE_QUEUE"
+          },
+          {
+            "queue": "polaris-analysis-orchestration-events-staging",
+            "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
           },
           { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
         ]

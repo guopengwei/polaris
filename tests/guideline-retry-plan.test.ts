@@ -13,7 +13,7 @@ describe("guideline retry plan", () => {
       nowMs,
     });
 
-    expect(plan).toEqual({ retry: true, delaySeconds: 1 });
+    expect(plan).toEqual({ retry: true, delaySeconds: 15 });
   });
 
   it("stops retrying once max latency window is exceeded", () => {

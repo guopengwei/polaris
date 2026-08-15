@@ -98,6 +98,18 @@
       {
         "queue": "polaris-pro-reports-queue",
         "binding": "PRO_REPORTS_QUEUE"
+      },
+      {
+        "queue": "polaris-analysis-orchestration-events",
+        "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "polaris-analysis-orchestration-events",
+        "max_batch_size": 1,
+        "max_retries": 2,
+        "dead_letter_queue": "polaris-analysis-orchestration-events-dead-letter"
       }
     ]
   },
@@ -138,6 +150,7 @@
     "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED": "true",
     "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
     "ANALYSIS_REPORT_V2_MTB": "true",
+    "RUN_ALL_ORCHESTRATION_V2": "false",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3.7-flash",
     "ADMIN_USER_IDS": "admin_ops_prod",
@@ -239,6 +252,18 @@
           {
             "queue": "polaris-pro-reports-queue-staging",
             "binding": "PRO_REPORTS_QUEUE"
+          },
+          {
+            "queue": "polaris-analysis-orchestration-events-staging",
+            "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "polaris-analysis-orchestration-events-staging",
+            "max_batch_size": 1,
+            "max_retries": 2,
+            "dead_letter_queue": "polaris-analysis-orchestration-events-dead-letter-staging"
           }
         ]
       },
@@ -275,6 +300,7 @@
         "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED": "true",
         "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
         "ANALYSIS_REPORT_V2_MTB": "true",
+        "RUN_ALL_ORCHESTRATION_V2": "false",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_MODEL": "gemini-3.7-flash",
         "ADMIN_USER_IDS": "admin_ops_staging",

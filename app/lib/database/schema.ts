@@ -3063,8 +3063,12 @@ export const RUN_ALL_CHILD_TOOL_VALUES = [
 export const RUN_ALL_CHILD_STATUS_VALUES = [
   "planned",
   "blocked",
+  "waiting",
+  "ready",
   "dispatching",
   "queued",
+  "running",
+  "retrying",
   "skipped",
   "completed",
   "failed",
@@ -3088,6 +3092,12 @@ export const runAllRuns = sqliteTable(
       .notNull()
       .default("caregiver"),
     language: text("language").notNull().default("en"),
+    orchestrationVersion: integer("orchestration_version").notNull().default(1),
+    patientSnapshotId: text("patient_snapshot_id"),
+    patientSnapshotHash: text("patient_snapshot_hash"),
+    conditionKey: text("condition_key"),
+    conditionLabel: text("condition_label"),
+    revision: integer("revision").notNull().default(0),
     recommendedGuidelineId: text("recommended_guideline_id"),
     status: text("status", { enum: RUN_ALL_STATUS_VALUES })
       .notNull()
@@ -3137,6 +3147,12 @@ export const runAllChildJobs = sqliteTable(
     payload: text("payload"),
     dispatchAttempts: integer("dispatch_attempts").notNull().default(0),
     maxDispatchAttempts: integer("max_dispatch_attempts").notNull().default(5),
+    executionAttempt: integer("execution_attempt").notNull().default(0),
+    maxExecutionAttempts: integer("max_execution_attempts")
+      .notNull()
+      .default(3),
+    sanitizedErrorCode: text("sanitized_error_code"),
+    resultReference: text("result_reference"),
     nextAttemptAt: integer("next_attempt_at", { mode: "timestamp" }),
     lastError: text("last_error"),
     dispatchedAt: integer("dispatched_at", { mode: "timestamp" }),
@@ -3158,6 +3174,60 @@ export const runAllChildJobs = sqliteTable(
     uniqueIndex("run_all_child_jobs_service_job_unique")
       .on(table.serviceType, table.jobId)
       .where(sql`${table.serviceType} IS NOT NULL`),
+  ],
+);
+
+export const runAllChildDependencies = sqliteTable(
+  "run_all_child_dependencies",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runAllRuns.id, { onDelete: "cascade" }),
+    childJobId: text("child_job_id")
+      .notNull()
+      .references(() => runAllChildJobs.id, { onDelete: "cascade" }),
+    prerequisiteChildJobId: text("prerequisite_child_job_id")
+      .notNull()
+      .references(() => runAllChildJobs.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("run_all_child_dependencies_run_idx").on(table.runId),
+    uniqueIndex("run_all_child_dependencies_edge_unique").on(
+      table.childJobId,
+      table.prerequisiteChildJobId,
+    ),
+  ],
+);
+
+export const runAllEvents = sqliteTable(
+  "run_all_events",
+  {
+    eventId: text("event_id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => runAllRuns.id, { onDelete: "cascade" }),
+    childJobId: text("child_job_id").references(() => runAllChildJobs.id, {
+      onDelete: "set null",
+    }),
+    jobId: text("job_id"),
+    worker: text("worker").notNull(),
+    fromState: text("from_state"),
+    toState: text("to_state").notNull(),
+    phase: text("phase"),
+    attempt: integer("attempt"),
+    maximumAttempts: integer("maximum_attempts"),
+    nextRetryAt: integer("next_retry_at", { mode: "timestamp" }),
+    resultReference: text("result_reference"),
+    sanitizedErrorCode: text("sanitized_error_code"),
+    source: text("source").notNull().default("worker"),
+    occurredAt: integer("occurred_at", { mode: "timestamp" }).notNull(),
+    acceptedAt: integer("accepted_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("run_all_events_run_occurred_idx").on(table.runId, table.occurredAt),
+    index("run_all_events_job_idx").on(table.jobId),
   ],
 );
 

@@ -8,6 +8,7 @@
     "nodejs_compat_populate_process_env"
   ],
   "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",
@@ -40,12 +41,18 @@
         "queue": "polaris-trial-matching",
         "binding": "TRIAL_MATCHING_QUEUE"
       },
-      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" },
+      {
+        "queue": "polaris-analysis-orchestration-events",
+        "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+      }
     ],
     "consumers": [
       {
         "queue": "polaris-trial-matching",
         "max_batch_size": 1,
+        "max_retries": 2,
+        "dead_letter_queue": "polaris-trial-matching-dead-letter",
         "max_concurrency": 10
       }
     ]
@@ -85,12 +92,18 @@
             "queue": "polaris-trial-matching-staging",
             "binding": "TRIAL_MATCHING_QUEUE"
           },
-          { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
+          { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" },
+          {
+            "queue": "polaris-analysis-orchestration-events-staging",
+            "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+          }
         ],
         "consumers": [
           {
             "queue": "polaris-trial-matching-staging",
             "max_batch_size": 1,
+            "max_retries": 2,
+            "dead_letter_queue": "polaris-trial-matching-dead-letter-staging",
             "max_concurrency": 10
           }
         ]

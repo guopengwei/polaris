@@ -5,7 +5,6 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { Progress } from "~/components/ui/progress";
 import {
   StatusBadge,
   type StatusBadgeProps,
@@ -25,23 +24,14 @@ type ProgressCardProps = {
 
 const KNOWN_STATUSES = ["queued", "processing", "completed", "failed"] as const;
 
-export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
+export function DeepSearchProgressCard({ report }: ProgressCardProps) {
   const t = useTranslations().dashboard.deepSearch;
   const helpers = t.reportViewer.helpers;
 
   const totalRounds = report.totalRounds || DEFAULT_DEEP_SEARCH_ROUNDS;
-  const completedRounds = Math.min(rounds.length, totalRounds);
   const currentRound = report.currentRound || 0;
   const phase =
     typeof report.metadata?.phase === "string" ? report.metadata.phase : null;
-
-  // currentRound is the round currently running; completed rounds are persisted.
-  const progressRounds =
-    report.status === "processing" && phase === "finalizing"
-      ? totalRounds
-      : completedRounds;
-  const progressValue =
-    totalRounds > 0 ? Math.min((progressRounds / totalRounds) * 100, 100) : 0;
 
   const badgeStatus: StatusBadgeProps["status"] = KNOWN_STATUSES.includes(
     report.status as (typeof KNOWN_STATUSES)[number],
@@ -100,15 +90,11 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
             {getStatusMessage()}
           </StatusBadge>
         </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between font-medium text-muted-foreground text-xs">
-            <span>{t.reportViewer.progressLabel}</span>
-            <span>
-              {completedRounds}/{totalRounds}
-            </span>
-          </div>
-          <Progress value={progressValue} />
-        </div>
+        {report.status === "processing" ? (
+          <p className="font-medium text-muted-foreground text-xs">
+            {getStatusMessage()}
+          </p>
+        ) : null}
       </CardHeader>
       <CardContent>
         <p className="text-muted-foreground text-sm">

@@ -668,6 +668,34 @@ export function validateGuidelineAnalysisPayload(
   return lengthsMatch ? normalized : null;
 }
 
+export type GuidelineValidationIssue = Readonly<{
+  path: string;
+  code: string;
+}>;
+
+export function getGuidelineValidationIssues(
+  value: unknown,
+): GuidelineValidationIssue[] {
+  if (validateGuidelineAnalysisPayload(value)) return [];
+  if (!isRecord(value)) return [{ path: "$", code: "object_required" }];
+  const required = [
+    "diagnosis",
+    "treatmentStrategy",
+    "toxicityManagement",
+    "holisticCare",
+    "questionsForDoctor",
+    "overallAssessment",
+    "complianceScore",
+    "executiveSummary",
+  ];
+  const missing = required
+    .filter((key) => !(key in value))
+    .map((key) => ({ path: `$.${key}`, code: "required" }));
+  return missing.length > 0
+    ? missing
+    : [{ path: "$", code: "report_contract_invalid" }];
+}
+
 function requiredString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }

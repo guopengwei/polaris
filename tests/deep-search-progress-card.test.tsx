@@ -64,13 +64,11 @@ function renderProgressCard({
 }
 
 describe("DeepSearchProgressCard", () => {
-  it("keeps the bar aligned with completed rounds while the next round is running", () => {
+  it("shows truthful execution state without a synthetic percentage", () => {
     renderProgressCard({ rounds: [makeRound(1), makeRound(2)] });
 
-    expect(screen.getByText("2/3")).toBeTruthy();
-
-    const progressIndicator = screen.getByRole("progressbar")
-      .firstElementChild as HTMLElement | null;
-    expect(progressIndicator?.style.transform).toContain("translateX(-33.33");
+    expect(screen.getAllByText("Round 3: Validation")).toHaveLength(2);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.queryByText(/%/u)).toBeNull();
   });
 });

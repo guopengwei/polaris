@@ -10,7 +10,7 @@
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "observability": { "enabled": true },
   "triggers": {
-    "crons": ["*/10 * * * *"]
+    "crons": ["*/5 * * * *"]
   },
   "kv_namespaces": [
     {
@@ -49,13 +49,17 @@
       {
         "queue": "polaris-second-opinion",
         "max_batch_size": 1,
-        "max_retries": 5,
+        "max_retries": 2,
         "dead_letter_queue": "polaris-second-opinion-dead-letter",
         "max_concurrency": 10
       }
     ],
     "producers": [
       { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" },
+      {
+        "queue": "polaris-analysis-orchestration-events",
+        "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+      },
       { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
   },
@@ -92,7 +96,7 @@
           {
             "queue": "polaris-second-opinion-staging",
             "max_batch_size": 1,
-            "max_retries": 5,
+            "max_retries": 2,
             "dead_letter_queue": "polaris-second-opinion-dead-letter-staging",
             "max_concurrency": 10
           }
@@ -101,6 +105,10 @@
           {
             "queue": "polaris-second-opinion-staging",
             "binding": "SECOND_OPINION_QUEUE"
+          },
+          {
+            "queue": "polaris-analysis-orchestration-events-staging",
+            "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
           },
           { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
         ]

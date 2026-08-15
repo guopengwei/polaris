@@ -51,13 +51,13 @@ import {
   DEFAULT_MAX_TOTAL_SECONDS,
   ENHANCED_PROMPT_VERSION,
   GOOGLE_SEARCH_TOOL,
+  getRetryDelaySeconds,
   LEGACY_PROMPT_VERSION,
   MAX_QUEUE_ATTEMPTS,
   MOLECULAR_TUMOR_BOARD_MODEL,
   MOLECULAR_TUMOR_BOARD_QUEUE_NAME,
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
   PROMPT_VERSION,
-  RETRY_DELAY_SECONDS,
 } from "./constants";
 import {
   attachTaskWriteGuard,
@@ -491,6 +491,7 @@ export default {
           !isMolecularTumorBoardReleaseNotApprovedError(failure) &&
           isRetryableMolecularTumorBoardError(failure) &&
           msg.attempts < MAX_QUEUE_ATTEMPTS;
+        const retryDelaySeconds = getRetryDelaySeconds(msg.attempts);
         const taskWriteGuard = readTaskWriteGuard(failure);
         context.logger.error("Molecular Tumor Board task failed", {
           taskId: payload.taskId,
@@ -511,9 +512,7 @@ export default {
 
         if (canonicalGuard) {
           if (retryable) {
-            const availableAt = new Date(
-              Date.now() + RETRY_DELAY_SECONDS * 1000,
-            );
+            const availableAt = new Date(Date.now() + retryDelaySeconds * 1000);
             const rescheduled = await rescheduleLlmJob(
               db,
               {
@@ -575,14 +574,14 @@ export default {
               }
             }
 
-            msg.retry({ delaySeconds: RETRY_DELAY_SECONDS });
+            msg.retry({ delaySeconds: retryDelaySeconds });
             context.logger.warn(
               "Retrying Molecular Tumor Board task after failure",
               {
                 taskId: payload.taskId,
                 patientId: payload.patientId,
                 attempts: msg.attempts,
-                retryDelaySeconds: RETRY_DELAY_SECONDS,
+                retryDelaySeconds,
               },
             );
             continue;
@@ -683,14 +682,14 @@ export default {
                 ]),
               ),
             );
-          msg.retry({ delaySeconds: RETRY_DELAY_SECONDS });
+          msg.retry({ delaySeconds: retryDelaySeconds });
           context.logger.warn(
             "Retrying Molecular Tumor Board task after failure",
             {
               taskId: payload.taskId,
               patientId: payload.patientId,
               attempts: msg.attempts,
-              retryDelaySeconds: RETRY_DELAY_SECONDS,
+              retryDelaySeconds,
             },
           );
           continue;

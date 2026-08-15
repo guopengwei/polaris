@@ -16,6 +16,7 @@ import {
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
@@ -65,9 +66,8 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
 };
 
 const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
-const MAX_QUEUE_ATTEMPTS = 5;
-const RETRY_DELAY_SECONDS = 120;
-const TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS = 120;
+const MAX_QUEUE_ATTEMPTS = 3;
+const TRIAL_MATCHER_RUNTIME_V2_RETRY_DELAY_SECONDS = 15;
 const TRIAL_MATCHER_RUNTIME_V2_LEASE_MS = 15 * 60_000;
 const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
 
@@ -158,12 +158,7 @@ function hydrateTrialMatchingMessageFromCanonicalJob(
 }
 
 function computeRetryDelaySeconds(attempts: number): number {
-  const exponent = Math.max(attempts - 1, 0);
-  const baseDelay = RETRY_DELAY_SECONDS * 2 ** exponent;
-  const capped = Math.min(baseDelay, 15 * 60);
-  // Add small jitter to avoid synchronized retry spikes.
-  const jittered = Math.round(capped * (0.9 + Math.random() * 0.2));
-  return Math.max(1, jittered);
+  return attempts <= 1 ? 15 : 60;
 }
 
 function parseStatusCodeFromError(message: string): number | null {
@@ -675,6 +670,32 @@ export default {
         );
       }
     }
+  },
+  async scheduled(
+    _event: ScheduledEvent,
+    env: TrialMatcherWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const queue = env.TRIAL_MATCHING_QUEUE;
+    if (!queue || !isTrialMatcherRuntimeV2Enabled(env)) return;
+    const context = createWorkerContext(
+      "trial-matcher-worker",
+      new Request("https://scheduled.internal"),
+      env,
+      execution,
+    );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "trial-matcher",
+      logger: context.logger.child({ channel: "scheduled" }),
+    });
+    await sweepStuckLlmJobs(getWorkerDb(env), queue, {
+      worker: "trial-matcher",
+      maxSweepAttempts: MAX_QUEUE_ATTEMPTS,
+      metrics,
+      requestId: context.requestId,
+      traceId: context.traceId,
+    });
   },
 };
 

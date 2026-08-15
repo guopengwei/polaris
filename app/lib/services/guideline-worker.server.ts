@@ -145,6 +145,8 @@ export async function enqueueGuidelineRecommendationJobWithReservedPayment(
     languageRequestSource?: string;
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
+    snapshotId?: string;
+    snapshotHash?: string;
   },
 ): Promise<GuidelineJobResponse> {
   const requestedLimit = Math.max(
@@ -169,6 +171,8 @@ export async function enqueueGuidelineRecommendationJobWithReservedPayment(
         languageRequestSource: input.languageRequestSource,
         languageStoredPreference: input.languageStoredPreference,
         languageEffectiveSource: input.languageEffectiveSource,
+        snapshotId: input.snapshotId,
+        snapshotHash: input.snapshotHash,
       },
     },
   );
@@ -187,6 +191,8 @@ export async function enqueueGuidelineAnalysisJobWithReservedPayment(
     languageRequestSource?: string;
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
+    snapshotId?: string;
+    snapshotHash?: string;
   },
 ): Promise<GuidelineJobResponse> {
   return requestGuidelineWorker<GuidelineJobResponse>(
@@ -205,6 +211,8 @@ export async function enqueueGuidelineAnalysisJobWithReservedPayment(
         languageRequestSource: input.languageRequestSource,
         languageStoredPreference: input.languageStoredPreference,
         languageEffectiveSource: input.languageEffectiveSource,
+        snapshotId: input.snapshotId,
+        snapshotHash: input.snapshotHash,
       },
     },
   );

@@ -12,10 +12,22 @@ type WranglerConfig = {
     enabled?: boolean;
   };
   vars?: Record<string, unknown>;
+  triggers?: { crons?: string[] };
+  queues?: {
+    producers?: Array<{ queue: string; binding: string }>;
+    consumers?: Array<{
+      queue: string;
+      max_batch_size?: number;
+      max_retries?: number;
+      dead_letter_queue?: string;
+    }>;
+  };
   env?: Record<
     string,
     {
       vars?: Record<string, unknown>;
+      triggers?: { crons?: string[] };
+      queues?: WranglerConfig["queues"];
     }
   >;
 };
@@ -218,6 +230,41 @@ describe("Wrangler config invariants", () => {
       "LLM_JOB_RUNTIME_V2_MTB",
     ]) {
       expect(defaults.get(flag), flag).toBe("true");
+    }
+  });
+
+  it("keeps governed report queues on one-message, three-attempt delivery with recovery schedules", () => {
+    for (const path of [
+      "wrangler.guideline.jsonc",
+      "wrangler.second-opinion.jsonc",
+      "wrangler.trials.jsonc",
+      "wrangler.molecular-tumor-board.jsonc",
+    ]) {
+      const config = readWranglerConfig(path);
+      for (const queues of [config.queues, config.env?.staging?.queues]) {
+        const consumer = queues?.consumers?.[0];
+        expect(consumer?.max_batch_size, path).toBe(1);
+        expect(consumer?.max_retries, path).toBe(2);
+        expect(consumer?.dead_letter_queue, path).toMatch(/dead-letter/);
+        expect(
+          queues?.producers?.some(
+            ({ binding }) => binding === "ANALYSIS_ORCHESTRATION_EVENTS",
+          ),
+          path,
+        ).toBe(true);
+      }
+      expect(config.triggers?.crons, path).toContain("*/5 * * * *");
+    }
+
+    const app = readWranglerConfig("wrangler.jsonc");
+    expect(app.vars?.RUN_ALL_ORCHESTRATION_V2).toBe("false");
+    expect(app.env?.staging?.vars?.RUN_ALL_ORCHESTRATION_V2).toBe("false");
+    for (const queues of [app.queues, app.env?.staging?.queues]) {
+      const consumer = queues?.consumers?.find(({ queue }) =>
+        queue.includes("analysis-orchestration-events"),
+      );
+      expect(consumer).toMatchObject({ max_batch_size: 1, max_retries: 2 });
+      expect(consumer?.dead_letter_queue).toMatch(/dead-letter/);
     }
   });
 });

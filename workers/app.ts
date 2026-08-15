@@ -4,6 +4,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { createRequestHandler, RouterContextProvider } from "react-router";
+import { acceptRunAllJobTransitionEvent } from "~/lib/services/condition-analysis-events.server";
 import { recoverRunAllDispatches } from "~/lib/services/run-all-orchestrator.server";
 
 declare module "react-router" {
@@ -113,5 +114,28 @@ export default {
         );
       }),
     );
+  },
+  async queue(batch, env) {
+    const metrics = createMetricsDispatcher({
+      dataset: env.METRICS,
+      scope: "app",
+    });
+    for (const message of batch.messages) {
+      try {
+        const outcome = await acceptRunAllJobTransitionEvent(env, message.body);
+        metrics.record("analysis.orchestration.event", {
+          dims: { outcome },
+          values: { count: 1 },
+        });
+        message.ack();
+      } catch (error) {
+        metrics.record("analysis.orchestration.event", {
+          dims: { outcome: "delivery_failed" },
+          values: { count: 1 },
+          error: error instanceof Error ? error.message : String(error),
+        });
+        message.retry();
+      }
+    }
   },
 } satisfies ExportedHandler<Env>;

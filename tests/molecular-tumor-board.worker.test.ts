@@ -499,7 +499,7 @@ describe("molecular tumor board worker", () => {
     await molecularTumorBoardWorker.queue(batch, context.env, execution);
     await execution.flush();
 
-    expect(retry).toHaveBeenCalledWith({ delaySeconds: 60 });
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
     expect(ack).not.toHaveBeenCalled();
 
     const [task] = await context.db
@@ -910,7 +910,7 @@ describe("molecular tumor board worker", () => {
     await molecularTumorBoardWorker.queue(firstBatch, context.env, execution);
     await execution.flush();
 
-    expect(firstRetry).toHaveBeenCalledWith({ delaySeconds: 60 });
+    expect(firstRetry).toHaveBeenCalledWith({ delaySeconds: 15 });
     expect(firstAck).not.toHaveBeenCalled();
 
     const secondAck = vi.fn();

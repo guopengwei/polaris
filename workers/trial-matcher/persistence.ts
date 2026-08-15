@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
@@ -67,7 +67,6 @@ export async function replaceTrialMatches(
     contextHash: string;
   },
 ): Promise<void> {
-  const D1_BATCH_SIZE = 5;
   const dedupedByNct = new Map<string, InsertClinicalTrialMatch>();
 
   for (const record of records) {
@@ -103,11 +102,10 @@ export async function replaceTrialMatches(
     return;
   }
 
-  for (let i = 0; i < dedupedRecords.length; i += D1_BATCH_SIZE) {
-    const batch = dedupedRecords.slice(i, i + D1_BATCH_SIZE);
+  for (const record of dedupedRecords) {
     await db
       .insert(clinicalTrialMatches)
-      .values(batch)
+      .values(record)
       .onConflictDoUpdate({
         target: [
           clinicalTrialMatches.patientId,
@@ -159,14 +157,13 @@ export async function replaceTrialMatches(
     .filter((row) => !incomingNctIds.has(row.nctId.trim().toUpperCase()))
     .map((row) => row.id);
 
-  for (let i = 0; i < staleIds.length; i += D1_BATCH_SIZE) {
-    const batch = staleIds.slice(i, i + D1_BATCH_SIZE);
+  for (const staleId of staleIds) {
     await db
       .delete(clinicalTrialMatches)
       .where(
         and(
           eq(clinicalTrialMatches.patientId, patientId),
-          inArray(clinicalTrialMatches.id, batch),
+          eq(clinicalTrialMatches.id, staleId),
         ),
       );
   }

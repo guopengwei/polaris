@@ -37,6 +37,7 @@
     "staging:bootstrap-secrets": "node ./scripts/staging/bootstrap-secrets.mjs",
     "staging:enable-gemini": "node ./scripts/env/push-secrets.mjs --env staging --secret GEMINI_API_KEY",
     "staging:seed-qa-users": "node ./scripts/staging/seed-qa-users.mjs",
+    "staging:repair-run-all": "node ./scripts/staging/repair-run-all-v2.mjs",
     "gemini:scan-pdf": "node ./scripts/gemini/scan-pdf.mjs",
     "loadtest": "node ./scripts/perf/loadtest.mjs",
     "perf:route-budgets": "node ./scripts/perf/check-route-budgets.mjs",

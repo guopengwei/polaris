@@ -1,3 +1,4 @@
+import { getRuntimeBindings } from "@workers/shared/bindings";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, lte, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -9,6 +10,7 @@ import {
   type LlmJobMachineSnapshot,
   type LlmJobMachineStatus,
 } from "~/lib/llm-jobs/fsm";
+import type { JobTransitionEventV1 } from "~/lib/services/condition-analysis-orchestrator";
 
 import {
   invokeLlmJobMirrorHook,
@@ -31,6 +33,62 @@ type RuntimeOptions = {
   readonly requestId?: string;
   readonly traceId?: string;
 };
+
+function sanitizeTransitionError(error: string | null): string | null {
+  if (!error) return null;
+  const value = error.toLowerCase();
+  if (value.includes("timeout") || value.includes("timed out")) {
+    return "provider_timeout";
+  }
+  if (value.includes("rate") || value.includes("429")) {
+    return "provider_rate_limited";
+  }
+  if (value.includes("snapshot")) return "snapshot_missing";
+  if (value.includes("authoriz") || value.includes("forbidden")) {
+    return "authorization_failed";
+  }
+  if (value.includes("config") || value.includes("binding")) {
+    return "configuration_missing";
+  }
+  if (value.includes("schema") || value.includes("structured")) {
+    return "structured_output_invalid";
+  }
+  if (/(?:^|\D)5\d\d(?:\D|$)/u.test(value) || value.includes("network")) {
+    return "provider_transient";
+  }
+  return "analysis_failed";
+}
+
+async function publishOrchestrationTransition(
+  job: LlmJobRow,
+  state: JobTransitionEventV1["state"],
+): Promise<void> {
+  try {
+    const queue = getRuntimeBindings().queues.analysisOrchestrationEvents;
+    if (!queue) return;
+    await queue.send({
+      eventId: crypto.randomUUID(),
+      jobId: job.id,
+      worker: job.worker,
+      state,
+      phase: job.phase,
+      attempt: Math.max(1, job.attempt),
+      maximumAttempts: job.maxAttempts,
+      nextRetryAt:
+        state === "retrying" ? (job.availableAt?.toISOString() ?? null) : null,
+      resultReference: state === "completed" ? job.resultRef : null,
+      sanitizedErrorCode: sanitizeTransitionError(job.lastError),
+      occurredAt: (job.updatedAt ?? new Date()).toISOString(),
+    } satisfies JobTransitionEventV1);
+  } catch (error) {
+    console.error("Analysis orchestration transition delivery failed", {
+      jobId: job.id,
+      worker: job.worker,
+      state,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
 
 export type CreateLlmJobInput = {
   readonly id: string;
@@ -70,6 +128,16 @@ export type EnsureClaimableLlmJobResult = {
   readonly job: LlmJobRow;
   readonly shouldEnqueue: boolean;
 };
+
+export class LlmJobEarlyDeliveryError extends Error {
+  readonly retryDelaySeconds: number;
+
+  constructor(retryDelaySeconds: number) {
+    super("llm_job_not_available_yet");
+    this.name = "LlmJobEarlyDeliveryError";
+    this.retryDelaySeconds = retryDelaySeconds;
+  }
+}
 
 export type ClaimLlmJobInput = {
   readonly jobId: string;
@@ -588,6 +656,12 @@ export async function claimLlmJob(
     .returning();
 
   if (!claimed) {
+    const current = await readLlmJob(db, input.jobId);
+    if (current?.status === "queued" && current.availableAt > now) {
+      throw new LlmJobEarlyDeliveryError(
+        Math.max(1, Math.ceil((current.availableAt.getTime() - nowMs) / 1000)),
+      );
+    }
     return null;
   }
 
@@ -606,6 +680,7 @@ export async function claimLlmJob(
       sweepAttempts: claimed.sweepAttempts,
     },
   });
+  await publishOrchestrationTransition(claimed, "running");
   return { job: claimed };
 }
 
@@ -717,6 +792,7 @@ export async function completeLlmJob(
       sweepAttempts: completed.sweepAttempts,
     },
   });
+  await publishOrchestrationTransition(completed, "completed");
   return true;
 }
 
@@ -773,6 +849,7 @@ export async function failLlmJob(
       sweepAttempts: failed.sweepAttempts,
     },
   });
+  await publishOrchestrationTransition(failed, "failed");
   return true;
 }
 
@@ -838,6 +915,7 @@ export async function rescheduleLlmJob(
       reason: "reschedule",
     },
   });
+  await publishOrchestrationTransition(rescheduled, "retrying");
   return true;
 }
 
@@ -896,5 +974,6 @@ export async function cancelLlmJob(
       sweepAttempts: canceled.sweepAttempts,
     },
   });
+  await publishOrchestrationTransition(canceled, "canceled");
   return true;
 }

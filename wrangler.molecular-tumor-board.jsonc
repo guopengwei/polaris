@@ -40,6 +40,8 @@
       {
         "queue": "polaris-molecular-tumor-board",
         "max_batch_size": 1,
+        "max_retries": 2,
+        "dead_letter_queue": "polaris-molecular-tumor-board-dead-letter",
         "max_concurrency": 5
       }
     ],
@@ -47,6 +49,10 @@
       {
         "queue": "polaris-molecular-tumor-board",
         "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+      },
+      {
+        "queue": "polaris-analysis-orchestration-events",
+        "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
       },
       { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
@@ -81,6 +87,8 @@
           {
             "queue": "polaris-molecular-tumor-board-staging",
             "max_batch_size": 1,
+            "max_retries": 2,
+            "dead_letter_queue": "polaris-molecular-tumor-board-dead-letter-staging",
             "max_concurrency": 5
           }
         ],
@@ -88,6 +96,10 @@
           {
             "queue": "polaris-molecular-tumor-board-staging",
             "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+          },
+          {
+            "queue": "polaris-analysis-orchestration-events-staging",
+            "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
           },
           { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
         ]

@@ -137,6 +137,8 @@ export async function triggerTrialMatchingJob(
     language?: string;
     searchOverrides?: TrialMatchingSearchOverrides;
     strictLocation?: boolean;
+    snapshotId?: string;
+    snapshotHash?: string;
   },
 ): Promise<TrialMatchingJobResult> {
   const runtimeV2Enabled = isTrialMatcherRuntimeV2Enabled(env);
@@ -186,7 +188,11 @@ export async function triggerTrialMatchingJob(
   }
 
   const limit = clampTrialAssessmentLimit(input.assessmentLimit);
-  const snapshot = await resolveSnapshot(input.patientId);
+  const snapshot = await resolveSnapshot(
+    input.patientId,
+    input.snapshotId,
+    input.snapshotHash,
+  );
   if (!snapshot) {
     throw new Error(actionsT.insufficientData);
   }
@@ -313,7 +319,7 @@ export async function triggerTrialMatchingJob(
         requestedBy: input.requestedBy,
         phase: "search",
         priority: "interactive",
-        maxAttempts: 5,
+        maxAttempts: 3,
         ...versions,
         payload: {
           patientId: input.patientId,
@@ -486,7 +492,7 @@ export async function triggerSingleTrialAssessment(
         requestedBy: input.requestedBy,
         phase: "assess",
         priority: "interactive",
-        maxAttempts: 5,
+        maxAttempts: 3,
         traceId,
         idempotencyKey,
         ...versions,
@@ -563,7 +569,19 @@ export async function triggerSingleTrialAssessment(
 
 async function resolveSnapshot(
   patientId: string,
+  snapshotId?: string,
+  snapshotHash?: string,
 ): Promise<SnapshotRecord | null> {
+  if (snapshotId && snapshotHash) {
+    const pinned = await db.query.patientContextSnapshots.findFirst({
+      where: and(
+        eq(patientContextSnapshots.id, snapshotId),
+        eq(patientContextSnapshots.patientId, patientId),
+        eq(patientContextSnapshots.inputHash, snapshotHash),
+      ),
+    });
+    return pinned ?? null;
+  }
   const { hash } = await updatePatientContextSnapshot(db, patientId);
 
   if (!hash) {
@@ -647,7 +665,7 @@ async function enqueueTrialMatchingJobForRecord(
       requestedBy: job.requestedBy,
       phase: "search",
       priority: "interactive",
-      maxAttempts: 5,
+      maxAttempts: 3,
       promptVersion: job.promptVersion,
       schemaVersion: job.schemaVersion,
       payload: {

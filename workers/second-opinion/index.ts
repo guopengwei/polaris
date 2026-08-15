@@ -77,7 +77,7 @@ import {
 
 const router = new Router<SecondOpinionWorkerEnv>();
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
-const SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
+const SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS = 15;
 const SECOND_OPINION_RUNTIME_V2_LEASE_MS = 10 * 60_000;
 
 const composedFetchHandler: Handler<SecondOpinionWorkerEnv> = composeMiddleware(

@@ -20,7 +20,7 @@ export type GuidelineScheduleJobResult = {
 
 export const DEFAULT_RECOMMENDATION_LIMIT = 5;
 export const GUIDELINE_QUEUE_NAME = "polaris-guideline";
-export const GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS = 30;
+export const GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS = 15;
 export const GUIDELINE_RUNTIME_V2_LEASE_MS = 10 * 60_000;
 
 export function normalizeGuidelineAudience(

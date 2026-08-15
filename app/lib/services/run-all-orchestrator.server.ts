@@ -8,6 +8,8 @@ import {
   guidelineJobs,
   jobPaymentRecords,
   molecularTumorBoardReports,
+  patientProfiles,
+  runAllChildDependencies,
   runAllChildJobs,
   runAllRuns,
   trialMatchingJobs,
@@ -23,6 +25,7 @@ import {
   startMolecularTumorBoardTask,
   type TumorBoardSources,
 } from "./molecular-tumor-board.server";
+import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
 import {
   createRunAllPlanWithPayments,
@@ -54,6 +57,9 @@ type ChildPayload = {
   sources?: TumorBoardSources;
   recommendationResult?: unknown;
   linkedJobId?: string | null;
+  patientSnapshotId?: string;
+  patientSnapshotHash?: string;
+  conditionKey?: string;
 };
 
 export type StartRunAllResult =
@@ -78,6 +84,10 @@ type BuildInitialChildPlansInput = {
   includeMolecularTumorBoard: boolean;
   sources: TumorBoardSources;
   now: Date;
+  orchestrationVersion?: 1 | 2;
+  patientSnapshotId?: string;
+  patientSnapshotHash?: string;
+  conditionKey?: string;
 };
 
 type DispatchChildResult =
@@ -104,8 +114,12 @@ const ACTIVE_RUN_STATUSES = [
 const ACTIVE_CHILD_STATUSES = [
   "planned",
   "blocked",
+  "waiting",
+  "ready",
   "dispatching",
   "queued",
+  "running",
+  "retrying",
 ] as const;
 
 const TERMINAL_RUN_STATUSES = [
@@ -152,6 +166,8 @@ function createChildPlan(input: {
   dependencyTool?: RunAllTool | null;
   payload: ChildPayload;
   creditsRequired?: number;
+  requiresPayment?: boolean;
+  paymentRecordId?: string | null;
   now: Date;
 }): typeof runAllChildJobs.$inferInsert {
   return {
@@ -161,8 +177,11 @@ function createChildPlan(input: {
     serviceType: input.serviceType,
     jobId: crypto.randomUUID(),
     status: input.status,
-    requiresPayment: true,
-    paymentRecordId: crypto.randomUUID(),
+    requiresPayment: input.requiresPayment ?? true,
+    paymentRecordId:
+      input.requiresPayment === false
+        ? null
+        : (input.paymentRecordId ?? crypto.randomUUID()),
     creditsRequired: input.creditsRequired ?? CREDITS_PER_ANALYSIS,
     dependencyTool: input.dependencyTool ?? null,
     payload: stringifyPayload(input.payload),
@@ -183,29 +202,38 @@ export function buildInitialChildPlans({
   includeMolecularTumorBoard,
   sources,
   now,
+  orchestrationVersion = 1,
+  patientSnapshotId,
+  patientSnapshotHash,
+  conditionKey,
 }: BuildInitialChildPlansInput): Array<typeof runAllChildJobs.$inferInsert> {
+  const isV2 = orchestrationVersion === 2;
   const basePayload = {
     patientId,
     language,
     userRole,
+    patientSnapshotId,
+    patientSnapshotHash,
+    conditionKey,
   };
   const plans: Array<typeof runAllChildJobs.$inferInsert> = [
     createChildPlan({
       runId,
       tool: "guidelineRecommendation",
       serviceType: "guideline_recommendation",
-      status: "planned",
+      status: isV2 ? "ready" : "planned",
       payload: {
         ...basePayload,
         limit: 1,
       },
       now,
+      ...(isV2 ? { requiresPayment: false, paymentRecordId: null } : {}),
     }),
     createChildPlan({
       runId,
       tool: "guidelineAnalysis",
       serviceType: "guideline_analysis",
-      status: "blocked",
+      status: isV2 ? "waiting" : "blocked",
       dependencyTool: "guidelineRecommendation",
       payload: {
         ...basePayload,
@@ -218,8 +246,8 @@ export function buildInitialChildPlans({
       runId,
       tool: "secondOpinion",
       serviceType: "second_opinion",
-      status: "blocked",
-      dependencyTool: "guidelineRecommendation",
+      status: isV2 ? "waiting" : "blocked",
+      dependencyTool: isV2 ? "guidelineAnalysis" : "guidelineRecommendation",
       payload: {
         ...basePayload,
         guidelineId: null,
@@ -230,8 +258,8 @@ export function buildInitialChildPlans({
       runId,
       tool: "trials",
       serviceType: "trial_matcher",
-      status: "blocked",
-      dependencyTool: "guidelineRecommendation",
+      status: isV2 ? "ready" : "blocked",
+      dependencyTool: isV2 ? null : "guidelineRecommendation",
       payload: {
         ...basePayload,
         guidelineId: null,
@@ -247,8 +275,8 @@ export function buildInitialChildPlans({
         runId,
         tool: "molecularTumorBoard",
         serviceType: "molecular_tumor_board",
-        status: "blocked",
-        dependencyTool: "guidelineRecommendation",
+        status: isV2 ? "ready" : "blocked",
+        dependencyTool: isV2 ? null : "guidelineRecommendation",
         creditsRequired: MOLECULAR_TUMOR_BOARD_CREDITS,
         payload: {
           ...basePayload,
@@ -261,6 +289,32 @@ export function buildInitialChildPlans({
   }
 
   return plans;
+}
+
+async function persistV2Dependencies(
+  runId: string,
+  childPlans: Array<typeof runAllChildJobs.$inferInsert>,
+  now: Date,
+): Promise<void> {
+  const byTool = new Map(childPlans.map((child) => [child.tool, child]));
+  for (const [childTool, prerequisiteTool] of [
+    ["guidelineAnalysis", "guidelineRecommendation"],
+    ["secondOpinion", "guidelineAnalysis"],
+  ] as const) {
+    const child = byTool.get(childTool);
+    const prerequisite = byTool.get(prerequisiteTool);
+    if (!child || !prerequisite) continue;
+    await db
+      .insert(runAllChildDependencies)
+      .values({
+        id: crypto.randomUUID(),
+        runId,
+        childJobId: child.id,
+        prerequisiteChildJobId: prerequisite.id,
+        createdAt: now,
+      })
+      .onConflictDoNothing();
+  }
 }
 
 export async function startProxyPatientRunAll(
@@ -277,6 +331,37 @@ export async function startProxyPatientRunAll(
   const now = new Date();
   const runId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
+  const orchestrationVersion =
+    (env as Env & { RUN_ALL_ORCHESTRATION_V2?: string })
+      .RUN_ALL_ORCHESTRATION_V2 === "true"
+      ? 2
+      : 1;
+  const snapshot =
+    orchestrationVersion === 2
+      ? await ensureLatestSnapshot(db, input.patientId, {
+          language: resolveLanguageCode(input.language),
+        })
+      : null;
+  if (orchestrationVersion === 2 && !snapshot) {
+    return { success: false, error: "server_error" };
+  }
+  const profile =
+    orchestrationVersion === 2
+      ? await db.query.patientProfiles.findFirst({
+          where: eq(patientProfiles.patientId, input.patientId),
+        })
+      : null;
+  const conditionLabel = profile?.primaryDiagnosis?.trim();
+  if (orchestrationVersion === 2 && !conditionLabel) {
+    return { success: false, error: "server_error" };
+  }
+  const resolvedConditionLabel = conditionLabel ?? "";
+  const conditionKey = resolvedConditionLabel
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80);
   const includeMolecularTumorBoard = Boolean(
     input.sources.pathologyReport && input.sources.genomicsReport,
   );
@@ -288,6 +373,10 @@ export async function startProxyPatientRunAll(
     includeMolecularTumorBoard,
     sources: input.sources,
     now,
+    orchestrationVersion,
+    patientSnapshotId: snapshot?.id,
+    patientSnapshotHash: snapshot?.inputHash,
+    conditionKey,
   });
 
   try {
@@ -299,6 +388,13 @@ export async function startProxyPatientRunAll(
         billingUserId: input.billingUserId,
         audience: "caregiver",
         language: input.language,
+        orchestrationVersion,
+        patientSnapshotId: snapshot?.id ?? null,
+        patientSnapshotHash: snapshot?.inputHash ?? null,
+        conditionKey: orchestrationVersion === 2 ? conditionKey : null,
+        conditionLabel:
+          orchestrationVersion === 2 ? resolvedConditionLabel : null,
+        revision: orchestrationVersion === 2 ? 1 : 0,
         status: "planning",
         traceId,
         createdAt: now,
@@ -323,12 +419,25 @@ export async function startProxyPatientRunAll(
       return { success: false, error: "active_run_exists" };
     }
 
+    if (orchestrationVersion === 2) {
+      await persistV2Dependencies(runId, childPlans, now);
+    }
+
     await dispatchRunAllRun(env, runId);
 
     return {
       success: true,
       runId,
-      startedTools: ["guidelineRecommendation"],
+      startedTools:
+        orchestrationVersion === 2
+          ? [
+              "guidelineRecommendation",
+              "trials",
+              ...(includeMolecularTumorBoard
+                ? (["molecularTumorBoard"] as const)
+                : []),
+            ]
+          : ["guidelineRecommendation"],
       skippedTools: includeMolecularTumorBoard ? [] : ["molecularTumorBoard"],
     };
   } catch (error) {
@@ -384,10 +493,12 @@ export async function dispatchRunAllRun(
   await reconcileRunAllRun(runId);
   await recoverStaleDispatchingChildren(runId);
   await resolveRecommendationAndUnblock(runId);
+  await advanceV2Dependencies(runId);
   await dispatchReadyChildren(env, runId);
   await reconcileRunAllRun(runId);
   await recoverStaleDispatchingChildren(runId);
   await resolveRecommendationAndUnblock(runId);
+  await advanceV2Dependencies(runId);
   await dispatchReadyChildren(env, runId);
   await reconcileRunAllRun(runId);
 }
@@ -400,7 +511,7 @@ export async function dispatchReadyChildren(
   const readyChildren = await db.query.runAllChildJobs.findMany({
     where: and(
       eq(runAllChildJobs.runId, runId),
-      eq(runAllChildJobs.status, "planned"),
+      inArray(runAllChildJobs.status, ["planned", "ready"]),
       isNull(runAllChildJobs.dependencyTool),
       or(
         isNull(runAllChildJobs.nextAttemptAt),
@@ -478,7 +589,7 @@ async function claimChildForDispatch(
     .where(
       and(
         eq(runAllChildJobs.id, childId),
-        eq(runAllChildJobs.status, "planned"),
+        inArray(runAllChildJobs.status, ["planned", "ready"]),
         isNull(runAllChildJobs.dependencyTool),
         or(
           isNull(runAllChildJobs.nextAttemptAt),
@@ -589,7 +700,7 @@ async function dispatchClaimedChild(
     const queued = await db
       .update(runAllChildJobs)
       .set({
-        status: "queued",
+        status: run.orchestrationVersion === 2 ? "running" : "queued",
         payload: queuedPayload,
         dispatchAttempts: attempts,
         lastError: null,
@@ -653,6 +764,8 @@ async function dispatchChildByTool(
           patientId: run.patientId,
           limit: payload.limit ?? 1,
           language,
+          snapshotId: payload.patientSnapshotId,
+          snapshotHash: payload.patientSnapshotHash,
         },
       );
       return normalizeRecommendationResponse({
@@ -671,6 +784,8 @@ async function dispatchChildByTool(
         guidelineId,
         audience: payload.audience ?? "caregiver",
         language,
+        snapshotId: payload.patientSnapshotId,
+        snapshotHash: payload.patientSnapshotHash,
       });
       return normalizeQueuedResponse({
         expectedJobId: child.jobId,
@@ -685,6 +800,7 @@ async function dispatchChildByTool(
         jobId: child.jobId,
         patientId: run.patientId,
         guidelineId,
+        contextHash: payload.patientSnapshotHash,
         language,
       });
       return normalizeQueuedResponse({
@@ -704,6 +820,8 @@ async function dispatchChildByTool(
         assessmentLimit:
           payload.assessmentLimit ?? DEFAULT_TRIAL_ASSESSMENT_LIMIT,
         language,
+        snapshotId: payload.patientSnapshotId,
+        snapshotHash: payload.patientSnapshotHash,
       });
       return result.jobId === child.jobId
         ? { status: "queued" }
@@ -890,6 +1008,21 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
         recommendationChild,
       )) ?? null;
     if (!guidelineId) {
+      if (run.orchestrationVersion === 2) {
+        const now = new Date();
+        await db
+          .update(runAllChildJobs)
+          .set({
+            status: "failed",
+            sanitizedErrorCode: "condition_resolution_unavailable",
+            lastError: "condition_resolution_unavailable",
+            completedAt: now,
+            updatedAt: now,
+          })
+          .where(eq(runAllChildJobs.id, recommendationChild.id));
+        await advanceV2Dependencies(runId);
+        return;
+      }
       await failRunAndRefundBlockedChildren(runId, "no_recommendations");
       return;
     }
@@ -902,6 +1035,10 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
     recommendationChild.status === "skipped" ||
     recommendationChild.status === "canceled"
   ) {
+    if (run.orchestrationVersion === 2) {
+      await advanceV2Dependencies(runId);
+      return;
+    }
     await failRunAndRefundBlockedChildren(runId, "recommendation_unavailable");
   }
 }
@@ -984,6 +1121,84 @@ async function unblockGuidelineDependents(
         updatedAt: now,
       })
       .where(eq(runAllChildJobs.id, child.id));
+  }
+}
+
+async function advanceV2Dependencies(runId: string): Promise<void> {
+  const run = await db.query.runAllRuns.findFirst({
+    where: eq(runAllRuns.id, runId),
+  });
+  if (run?.orchestrationVersion !== 2) return;
+  const children = await db.query.runAllChildJobs.findMany({
+    where: eq(runAllChildJobs.runId, runId),
+  });
+  const dependencies = await db.query.runAllChildDependencies.findMany({
+    where: eq(runAllChildDependencies.runId, runId),
+  });
+  const childrenById = new Map(children.map((child) => [child.id, child]));
+  const now = new Date();
+
+  for (const child of children) {
+    if (child.status !== "waiting") continue;
+    const prerequisites = dependencies
+      .filter((edge) => edge.childJobId === child.id)
+      .flatMap((edge) => {
+        const prerequisite = childrenById.get(edge.prerequisiteChildJobId);
+        return prerequisite ? [prerequisite] : [];
+      });
+    if (prerequisites.length === 0) continue;
+    const failedPrerequisite = prerequisites.find((prerequisite) =>
+      ["failed", "skipped", "canceled"].includes(prerequisite.status),
+    );
+    if (failedPrerequisite) {
+      await db
+        .update(runAllChildJobs)
+        .set({
+          status: "skipped",
+          sanitizedErrorCode: "prerequisite_failed",
+          lastError: "prerequisite_failed",
+          completedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(runAllChildJobs.id, child.id),
+            eq(runAllChildJobs.status, "waiting"),
+          ),
+        );
+      await refundChildPayment(child, "prerequisite_failed");
+      continue;
+    }
+    if (
+      !prerequisites.every(
+        (prerequisite) => prerequisite.status === "completed",
+      )
+    ) {
+      continue;
+    }
+    await db
+      .update(runAllChildJobs)
+      .set({
+        status: "ready",
+        dependencyTool: null,
+        payload: stringifyPayload({
+          ...parsePayload(child.payload),
+          patientId: run.patientId,
+          language: run.language,
+          guidelineId: run.recommendedGuidelineId,
+          patientSnapshotId: run.patientSnapshotId ?? undefined,
+          patientSnapshotHash: run.patientSnapshotHash ?? undefined,
+          conditionKey: run.conditionKey ?? undefined,
+        }),
+        nextAttemptAt: null,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(runAllChildJobs.id, child.id),
+          eq(runAllChildJobs.status, "waiting"),
+        ),
+      );
   }
 }
 
@@ -1149,7 +1364,11 @@ async function reconcileChildStatus(child: RunAllChildRow): Promise<void> {
     return;
   }
 
-  if (child.status !== "queued") {
+  if (
+    child.status !== "queued" &&
+    child.status !== "running" &&
+    child.status !== "retrying"
+  ) {
     await db
       .update(runAllChildJobs)
       .set({

@@ -87,8 +87,12 @@ const ACTIVE_RUN_ALL_STATUSES = new Set([
 const ACTIVE_RUN_ALL_CHILD_STATUSES = new Set([
   "planned",
   "blocked",
+  "waiting",
+  "ready",
   "dispatching",
   "queued",
+  "running",
+  "retrying",
 ]);
 const COMPLETED_RUN_ALL_CHILD_REASONS = new Set([
   "cached_result_reused",
@@ -388,6 +392,15 @@ export default function ExploreRoute() {
     revalidate: revalidator.revalidate,
   });
   const latestRunAllRun = latestRunAll?.run ?? null;
+  const isRunAllV2 = latestRunAllRun?.orchestrationVersion === 2;
+  const runAllSnapshotDescription = isRunAllV2
+    ? [
+        latestRunAllRun.conditionLabel,
+        toIsoString(latestRunAllRun.createdAt)?.slice(0, 10),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : t.runAll.description;
   const isRunAllActive = Boolean(
     proxyPatientId &&
       latestRunAllRun?.status &&
@@ -684,7 +697,9 @@ export default function ExploreRoute() {
       };
     }
 
-    const status = child.status === "dispatching" ? "processing" : "queued";
+    const status = ["dispatching", "running", "retrying"].includes(child.status)
+      ? "processing"
+      : "queued";
     return {
       label:
         status === "processing"
@@ -871,24 +886,26 @@ export default function ExploreRoute() {
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">{t.runAll.title}</CardTitle>
-            <CardDescription>{t.runAll.description}</CardDescription>
+            <CardDescription>{runAllSnapshotDescription}</CardDescription>
           </CardHeader>
-          <CardContent className="pb-3">
-            <div className="flex items-start gap-3 border-border/70 border-t pt-3">
-              <CircleAlertIcon
-                className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
-                aria-hidden
-              />
-              <div className="space-y-1">
-                <p className="font-medium text-sm">
-                  {t.runAll.verificationReminder.title}
-                </p>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {t.runAll.verificationReminder.description}
-                </p>
+          {!isRunAllV2 ? (
+            <CardContent className="pb-3">
+              <div className="flex items-start gap-3 border-border/70 border-t pt-3">
+                <CircleAlertIcon
+                  className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
+                  aria-hidden
+                />
+                <div className="space-y-1">
+                  <p className="font-medium text-sm">
+                    {t.runAll.verificationReminder.title}
+                  </p>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {t.runAll.verificationReminder.description}
+                  </p>
+                </div>
               </div>
-            </div>
-          </CardContent>
+            </CardContent>
+          ) : null}
           <CardFooter className="pt-0">
             <Form method="post">
               <input type="hidden" name="intent" value="run-all" />

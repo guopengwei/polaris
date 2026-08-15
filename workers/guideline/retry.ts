@@ -1,6 +1,6 @@
 export const GUIDELINE_MAX_JOB_LATENCY_MS = 600_000;
 
-const GUIDELINE_RETRY_SCHEDULE_SECONDS = [1, 5, 15, 45, 120];
+const GUIDELINE_RETRY_SCHEDULE_SECONDS = [15, 60];
 
 export type GuidelineRetryPlanInput = {
   queuedAt: Date;

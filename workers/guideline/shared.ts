@@ -18,7 +18,10 @@ import { MEDICATION_RECONCILIATION_PROMPT_CONSTRAINTS } from "~/lib/clinical/med
 import { guidelineAnalysisRuns } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
-import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import {
+  getGuidelineValidationIssues,
+  validateGuidelineAnalysisPayload,
+} from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type {
   ClinicalTrialMatch,
@@ -47,6 +50,42 @@ export type GuidelineWorkerEnv = Env & {
 export type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv>;
 
 export type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
+
+const GUIDELINE_RESPONSE_JSON_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "diagnosis",
+    "treatmentStrategy",
+    "toxicityManagement",
+    "holisticCare",
+    "questionsForDoctor",
+    "overallAssessment",
+    "complianceScore",
+    "executiveSummary",
+  ],
+  properties: {
+    diagnosis: { type: "object" },
+    treatmentStrategy: { type: "object" },
+    toxicityManagement: { type: "object" },
+    holisticCare: { type: "object" },
+    questionsForDoctor: { type: "array", items: { type: "object" } },
+    overallAssessment: {
+      type: "string",
+      enum: [
+        "compliant",
+        "partially_compliant",
+        "needs_optimization",
+        "critical_gaps",
+        "insufficient_evidence",
+        "not_assessed",
+      ],
+    },
+    complianceScore: { type: ["number", "null"], minimum: 0, maximum: 100 },
+    executiveSummary: { type: "string" },
+    evidenceAssessment: { type: "object" },
+  },
+} as const;
 
 export type {
   ClinicalTrialMatch,
@@ -554,39 +593,53 @@ Return a comprehensive JSON object with the following structure:
 Return ONLY the JSON object, no additional text.`;
   }
 
-  const response = await client.models.generateContent({
-    model: MODEL_NAME,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      maxOutputTokens: 65536,
-      responseMimeType: "application/json",
-      thinkingConfig: {
-        thinkingLevel: ThinkingLevel.MEDIUM,
+  let repairIssues: ReturnType<typeof getGuidelineValidationIssues> = [];
+  let normalized: GuidelineAnalysisPayload | null = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const repairInstruction =
+      attempt === 0
+        ? ""
+        : `\n\n# SCHEMA REPAIR\nThe previous response was discarded. Return a fresh JSON object correcting only these validation issues: ${JSON.stringify(repairIssues)}.`;
+    const response = await client.models.generateContent({
+      model: MODEL_NAME,
+      contents: [
+        { role: "user", parts: [{ text: `${prompt}${repairInstruction}` }] },
+      ],
+      config: {
+        maxOutputTokens: 65536,
+        responseMimeType: "application/json",
+        responseJsonSchema: GUIDELINE_RESPONSE_JSON_SCHEMA,
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.MEDIUM,
+        },
       },
-    },
-  });
-
-  const finishReason = response.candidates?.[0]?.finishReason;
-  if (
-    finishReason &&
-    finishReason !== "STOP" &&
-    finishReason !== "FINISH_REASON_UNSPECIFIED"
-  ) {
-    throw new Error(`Guideline generation did not complete (${finishReason})`);
-  }
-
-  const raw = getResponseText(response);
-  const parsed = parseGeminiJson<unknown>(raw);
-  const normalized = validateGuidelineAnalysisPayload(parsed);
-
-  if (!normalized) {
-    logger.warn("Guideline analysis returned empty/invalid JSON", {
-      reason: "parse_failure",
-      summaryLength: patientSummary.length,
-      responseLength: raw?.length ?? 0,
-      promptFeedback: response.promptFeedback ?? null,
     });
 
+    const finishReason = response.candidates?.[0]?.finishReason;
+    if (
+      finishReason &&
+      finishReason !== "STOP" &&
+      finishReason !== "FINISH_REASON_UNSPECIFIED"
+    ) {
+      throw new Error(
+        `Guideline generation did not complete (${finishReason})`,
+      );
+    }
+
+    const raw = getResponseText(response);
+    const parsed = parseGeminiJson<unknown>(raw);
+    normalized = validateGuidelineAnalysisPayload(parsed);
+    if (normalized) break;
+    repairIssues = getGuidelineValidationIssues(parsed);
+    logger.warn("Guideline analysis returned invalid structured output", {
+      errorCode: "structured_output_invalid",
+      issues: repairIssues,
+      attempt: attempt + 1,
+      summaryLength: patientSummary.length,
+    });
+  }
+
+  if (!normalized) {
     throw new Error(
       "Guideline generation returned malformed or incomplete output",
     );

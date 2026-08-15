@@ -6,6 +6,7 @@ import {
   completeLlmJob,
   createLlmJob,
   failLlmJob,
+  LlmJobEarlyDeliveryError,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
@@ -136,6 +137,35 @@ describe("shared llm job runtime contract", () => {
     expect(claimed?.job.traceId).toBeTruthy();
     expect(job?.status).toBe("processing");
     expect(job?.attempt).toBe(1);
+  });
+
+  it("rejects early delivery with the canonical remaining retry delay", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const nowMs = Date.parse("2026-08-14T12:00:00.000Z");
+    await seedPatient(patientId);
+    await createLlmJob(context.db, {
+      id: jobId,
+      worker: "ai",
+      jobType: "document_summary",
+      patientId,
+      maxAttempts: 3,
+      availableAt: new Date(nowMs + 60_000),
+      queuedAt: new Date(nowMs),
+    });
+
+    const claim = claimLlmJob(context.db, {
+      jobId,
+      worker: "ai",
+      traceId: randomUUID(),
+      leaseMs: 60_000,
+      nowMs,
+    });
+    await expect(claim).rejects.toMatchObject({
+      name: LlmJobEarlyDeliveryError.name,
+      retryDelaySeconds: 60,
+    });
+    expect((await readJob(jobId))?.status).toBe("queued");
   });
 
   it("completes only when attempt and traceId both match", async () => {

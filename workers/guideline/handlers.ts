@@ -9,6 +9,7 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import {
   loadLatestSnapshot,
+  loadSnapshotByIdFromDb,
   type SnapshotRecord,
 } from "@workers/shared/patient-snapshot";
 import {
@@ -47,6 +48,24 @@ import {
   normalizeSuppliedJobId,
   resolveCaregiverGuideContentForAudience,
 } from "./utils";
+
+async function resolveScheduledSnapshot(
+  context: GuidelineRouteContext,
+  patientId: string,
+  snapshotId?: string,
+  snapshotHash?: string,
+): Promise<SnapshotRecord | null> {
+  if (!snapshotId && !snapshotHash) {
+    return loadLatestSnapshot(context, patientId);
+  }
+  if (!snapshotId || !snapshotHash) return null;
+  const snapshot = await loadSnapshotByIdFromDb(
+    getWorkerDb(context.env),
+    patientId,
+    snapshotId,
+  );
+  return snapshot?.inputHash === snapshotHash ? snapshot : null;
+}
 
 export async function handleRecommendGuidelines(
   context: GuidelineRouteContext,
@@ -873,7 +892,7 @@ async function createGuidelineJob(
           : null,
       status: "queued",
       attempts: 0,
-      maxAttempts: 5,
+      maxAttempts: 3,
       payload: JSON.stringify(payload),
       queuedAt: now,
       createdAt: now,
@@ -918,7 +937,7 @@ async function createGuidelineJob(
       requestedBy: input.patientId,
       phase: "default",
       priority: "interactive",
-      maxAttempts: 5,
+      maxAttempts: 3,
       ...versions,
       payload: {
         type: input.type,
@@ -1052,6 +1071,8 @@ export async function handleScheduleRecommendationJob(
     languageRequestSource,
     languageStoredPreference,
     languageEffectiveSource,
+    snapshotId,
+    snapshotHash,
   } = await parseJsonBody<{
     jobId?: string;
     patientId: string;
@@ -1061,6 +1082,8 @@ export async function handleScheduleRecommendationJob(
     languageRequestSource?: string;
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
+    snapshotId?: string;
+    snapshotHash?: string;
   }>(context.request, {
     jobId: "string?",
     patientId: "string",
@@ -1070,6 +1093,8 @@ export async function handleScheduleRecommendationJob(
     languageRequestSource: "string?",
     languageStoredPreference: "string?",
     languageEffectiveSource: "string?",
+    snapshotId: "string?",
+    snapshotHash: "string?",
   });
   const languageContext =
     languageRequest ||
@@ -1083,7 +1108,12 @@ export async function handleScheduleRecommendationJob(
           languageEffectiveSource: languageEffectiveSource ?? null,
         } satisfies LanguageContext)
       : undefined;
-  const snapshot = await loadLatestSnapshot(context, patientId);
+  const snapshot = await resolveScheduledSnapshot(
+    context,
+    patientId,
+    snapshotId,
+    snapshotHash,
+  );
   if (!snapshot) {
     throw new HttpError(400, "No context snapshot available for patient", {
       code: "snapshot_missing",
@@ -1166,6 +1196,8 @@ export async function handleScheduleAnalysisJob(
     languageRequestSource,
     languageStoredPreference,
     languageEffectiveSource,
+    snapshotId,
+    snapshotHash,
   } = await parseJsonBody<{
     jobId?: string;
     patientId: string;
@@ -1177,6 +1209,8 @@ export async function handleScheduleAnalysisJob(
     languageRequestSource?: string;
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
+    snapshotId?: string;
+    snapshotHash?: string;
   }>(context.request, {
     jobId: "string?",
     patientId: "string",
@@ -1188,6 +1222,8 @@ export async function handleScheduleAnalysisJob(
     languageRequestSource: "string?",
     languageStoredPreference: "string?",
     languageEffectiveSource: "string?",
+    snapshotId: "string?",
+    snapshotHash: "string?",
   });
   const languageContext =
     languageRequest ||
@@ -1210,7 +1246,12 @@ export async function handleScheduleAnalysisJob(
     });
   }
 
-  const snapshot = await loadLatestSnapshot(context, patientId);
+  const snapshot = await resolveScheduledSnapshot(
+    context,
+    patientId,
+    snapshotId,
+    snapshotHash,
+  );
   if (!snapshot) {
     throw new HttpError(400, "No context snapshot available for patient", {
       code: "snapshot_missing",

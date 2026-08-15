@@ -209,5 +209,16 @@ describe("guideline audience separation", () => {
         "en",
       ),
     ).rejects.toThrow("malformed or incomplete output");
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    const repairRequest = (
+      generateContent.mock.calls as unknown[][]
+    )[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+      config?: { responseJsonSchema?: unknown };
+    };
+    expect(repairRequest.config?.responseJsonSchema).toBeTruthy();
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "# SCHEMA REPAIR",
+    );
   });
 });

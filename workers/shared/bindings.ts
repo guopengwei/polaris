@@ -72,6 +72,7 @@ type WorkerEnv = Cloudflare.Env & {
   PRO_REPORTS_QUEUE?: Queue;
   TRIAL_MATCHING_QUEUE?: Queue;
   CAMPAIGN_EXPORT_QUEUE?: Queue;
+  ANALYSIS_ORCHESTRATION_EVENTS?: Queue;
   DOC_SERVICE?: Fetcher;
   AI_SERVICE?: Fetcher;
   GUIDELINE_SERVICE?: Fetcher;
@@ -91,6 +92,7 @@ export type QueueRegistry = Readonly<{
   proReports?: Queue;
   trialMatching?: Queue;
   campaignExport?: Queue;
+  analysisOrchestrationEvents?: Queue;
 }>;
 
 export type ServiceRegistry = Readonly<{
@@ -125,7 +127,8 @@ function resolveQueueBinding(
     | "PDF_QUEUE"
     | "PRO_REPORTS_QUEUE"
     | "TRIAL_MATCHING_QUEUE"
-    | "CAMPAIGN_EXPORT_QUEUE",
+    | "CAMPAIGN_EXPORT_QUEUE"
+    | "ANALYSIS_ORCHESTRATION_EVENTS",
 ): Queue | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -554,6 +557,10 @@ function createRegistry(env: Env): BindingRegistry {
       proReports: resolveQueueBinding(env, "PRO_REPORTS_QUEUE"),
       trialMatching: resolveQueueBinding(env, "TRIAL_MATCHING_QUEUE"),
       campaignExport: resolveQueueBinding(env, "CAMPAIGN_EXPORT_QUEUE"),
+      analysisOrchestrationEvents: resolveQueueBinding(
+        env,
+        "ANALYSIS_ORCHESTRATION_EVENTS",
+      ),
     }),
     services: Object.freeze({
       doc: resolveServiceBinding(env, "DOC_SERVICE"),

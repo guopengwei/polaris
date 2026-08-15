@@ -15,6 +15,22 @@ type DrizzleSnapshot = {
 };
 
 describe("drizzle metadata", () => {
+  it("keeps condition analysis orchestration v2 additive and auditable", () => {
+    const migration = readFileSync(
+      "drizzle/0047_condition_analysis_orchestration_v2.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain("CREATE TABLE `run_all_child_dependencies`");
+    expect(migration).toContain("CREATE TABLE `run_all_events`");
+    expect(migration).toContain(
+      "ALTER TABLE `run_all_runs` ADD `patient_snapshot_id`",
+    );
+    expect(migration).toContain(
+      "ALTER TABLE `run_all_child_jobs` ADD `max_execution_attempts` integer DEFAULT 3 NOT NULL",
+    );
+    expect(migration).not.toMatch(/DROP TABLE|DELETE FROM|UPDATE `run_all_/u);
+  });
   it("keeps migrations compatible with remote D1 authorization", () => {
     const migrations = readdirSync("drizzle")
       .filter((file) => file.endsWith(".sql"))

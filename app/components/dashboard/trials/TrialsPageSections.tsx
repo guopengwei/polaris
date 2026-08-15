@@ -31,7 +31,6 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Markdown } from "~/components/ui/markdown";
-import { Progress } from "~/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -160,24 +159,9 @@ export function TrialsHero({
               </p>
             ) : null}
             {showJobProgress && jobProgress !== null && (
-              <div className="mt-3 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <p className="font-medium text-muted-foreground text-xs">
-                    {progressMessage ?? t.matching.progressLabel}
-                  </p>
-                  <p className="text-muted-foreground text-xs tabular-nums">
-                    {jobProgress}%
-                  </p>
-                </div>
-                <Progress
-                  value={jobProgress}
-                  className="h-2"
-                  aria-label={t.matching.progressLabel}
-                  aria-valuenow={jobProgress}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                />
-              </div>
+              <p className="mt-3 font-medium text-muted-foreground text-xs">
+                {progressMessage ?? t.matching.progressLabel}
+              </p>
             )}
           </div>
         </div>

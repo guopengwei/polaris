@@ -1,5 +1,3 @@
-import { useEffect, useMemo, useState } from "react";
-
 import { Badge } from "~/components/ui/badge";
 import {
   Card,
@@ -8,9 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { Progress } from "~/components/ui/progress";
 import { useTranslations } from "~/lib/i18n/context";
-import { formatTranslation } from "~/lib/i18n/format";
 import type { GuidelineJobView } from "~/lib/queries/guidelines.server";
 
 export type GuidelineAnalysisProgressCardProps = {
@@ -18,279 +14,50 @@ export type GuidelineAnalysisProgressCardProps = {
   guidelineId: string;
 };
 
-// Stage-specific progress bands so the bar keeps moving while work is ongoing
-const STAGE_PROGRESS_BOUNDS = {
-  initializing: { floor: 10, ceiling: 35, expectedMs: 10000 },
-  loading_context: { floor: 35, ceiling: 65, expectedMs: 20000 },
-  analyzing_compliance: { floor: 65, ceiling: 95, expectedMs: 60000 },
-  fallback: { floor: 15, ceiling: 70, expectedMs: 25000 },
-} as const;
-
-const STAGE_ORDER = ["initializing", "loading_context", "analyzing_compliance"];
-
-const MAX_PROCESSING_PROGRESS = 99;
-
-type StageKey = Exclude<keyof typeof STAGE_PROGRESS_BOUNDS, "fallback">;
-
-function easeOutCubic(x: number) {
-  return 1 - (1 - x) ** 3;
-}
-
-function getStageBounds(stage: string | null) {
-  if (stage && stage in STAGE_PROGRESS_BOUNDS && stage !== "fallback") {
-    return STAGE_PROGRESS_BOUNDS[stage as StageKey];
-  }
-  return STAGE_PROGRESS_BOUNDS.fallback;
-}
-
-/**
- * Calculate progress percentage based on current stage
- * Uses stage bands + elapsed time to avoid large jumps and stagnant bars
- */
-function calculateProgress(
-  stage: string | null,
-  status: string,
-  elapsedMs: number,
-): number {
-  if (status === "completed") return 100;
-  if (status === "failed") return 0;
-  if (status === "queued") return 0;
-
-  const bounds = getStageBounds(stage);
-
-  // Approximate how long we've spent in the current stage based on ordering
-  const stageIndex = STAGE_ORDER.indexOf(stage ?? "");
-  const expectedBeforeStage =
-    stageIndex > 0
-      ? STAGE_ORDER.slice(0, stageIndex).reduce((total, key) => {
-          const config =
-            STAGE_PROGRESS_BOUNDS[key as keyof typeof STAGE_PROGRESS_BOUNDS];
-          return total + (config?.expectedMs ?? 0);
-        }, 0)
-      : 0;
-  const stageElapsedMs = Math.max(0, elapsedMs - expectedBeforeStage);
-
-  const progressThroughStage = Math.min(1, stageElapsedMs / bounds.expectedMs);
-
-  const eased = easeOutCubic(progressThroughStage);
-  const interpolated = bounds.floor + (bounds.ceiling - bounds.floor) * eased;
-
-  // Keep a small gap before completion until the server reports completion
-  const cap =
-    status === "processing" ? MAX_PROCESSING_PROGRESS : bounds.ceiling;
-
-  return Math.min(Math.round(interpolated), cap);
-}
-
-/**
- * Get current stage number (1, 2, or 3)
- */
-function getCurrentStageNumber(stage: string | null, status: string): number {
-  if (status === "completed") return 3;
-  if (status === "queued") return 0;
-
-  switch (stage) {
-    case "initializing":
-    case "loading_context":
-      return 1; // Preparing
-    case "analyzing_compliance":
-      return 2; // Analyzing
-    case "completed":
-      return 3; // Complete
-    default:
-      return 1;
-  }
-}
-
-/**
- * Get user-friendly status message based on current stage
- */
-function getStatusMessage(
-  stage: string | null,
-  status: string,
-  t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"]["progress"],
-): string {
-  if (status === "completed") {
-    return t.stages.completed.title;
-  }
-  if (status === "failed") {
-    return t.stages.failed.title;
-  }
-  if (status === "queued") {
-    return t.stages.queued.title;
-  }
-
-  // Map stages to simplified 3-stage model
-  switch (stage) {
-    case "initializing":
-    case "loading_context":
-      return t.stages.preparing.title;
-    case "analyzing_compliance":
-      return t.stages.analyzing.title;
-    case "completed":
-      return t.stages.completed.title;
-    default:
-      return t.stages.queued.title;
-  }
-}
-
-/**
- * Get detailed helper text with time-based warnings
- */
-function getHelperText(
-  stage: string | null,
-  status: string,
-  elapsed: number,
-  t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"]["progress"],
-): string {
-  if (status === "failed") {
-    return t.errors.generic;
-  }
-  if (status === "completed") {
-    return t.stages.completed.description;
-  }
-  if (status === "queued") {
-    return t.stages.queued.description;
-  }
-
-  // Time-based warnings for long-running jobs
-  if (elapsed > 120000) {
-    // >2 minutes
-    return t.canLeave;
-  }
-  if (elapsed > 90000) {
-    // >90 seconds
-    return t.takingLonger;
-  }
-
-  // Stage-specific messages
-  switch (stage) {
-    case "initializing":
-    case "loading_context":
-      return t.stages.preparing.description;
-    case "analyzing_compliance":
-      return t.stages.analyzing.description;
-    case "completed":
-      return t.stages.completed.description;
-    default:
-      return t.estimatedTime;
-  }
-}
-
-/**
- * Get badge variant based on job status
- */
-function getBadgeVariant(
-  status: string,
-): "default" | "secondary" | "destructive" | "outline" {
-  switch (status) {
-    case "completed":
-      return "default";
-    case "failed":
-      return "destructive";
-    case "processing":
-      return "secondary";
-    case "queued":
-      return "outline";
-    default:
-      return "secondary";
-  }
+function executionStatus(job: GuidelineJobView) {
+  if (job.status === "completed") return "Complete";
+  if (job.status === "failed") return "Needs attention";
+  if (job.status === "processing") return "Running";
+  return job.attempts > 1 ? "Retrying" : "Waiting";
 }
 
 export function GuidelineAnalysisProgressCard({
   job,
-  guidelineId,
 }: GuidelineAnalysisProgressCardProps) {
-  const translations = useTranslations();
-  const t = translations.dashboard.guidelines.progress;
-  const [now, setNow] = useState(() => Date.now());
-  const startedAt = useMemo(
-    () => new Date(job.startedAt ?? job.queuedAt).getTime(),
-    [job.startedAt, job.queuedAt],
-  );
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const elapsed = Math.max(0, now - startedAt);
-
-  const percentage = calculateProgress(job.currentStage, job.status, elapsed);
-  const currentStage = getCurrentStageNumber(job.currentStage, job.status);
-  const statusMessage = getStatusMessage(job.currentStage, job.status, t);
-  const helperText = getHelperText(job.currentStage, job.status, elapsed, t);
-
-  // Only show retry info after failures (not preemptively)
-  const showRetryInfo = job.attempts > 1 && job.status === "failed";
+  const t = useTranslations().dashboard.guidelines.progress;
+  const status = executionStatus(job);
+  const retrying = status === "Retrying";
+  const helper =
+    status === "Complete"
+      ? t.stages.completed.description
+      : status === "Needs attention"
+        ? t.errors.generic
+        : status === "Waiting"
+          ? t.stages.queued.description
+          : t.stages.analyzing.description;
 
   return (
-    <Card
-      mobilePresentation="card"
-      className="border-blue-200 bg-info/5 dark:border-blue-900 dark:bg-blue-950"
-    >
+    <Card mobilePresentation="card" className="border-blue-200 bg-info/5">
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <CardTitle className="text-base">{t.title}</CardTitle>
           <Badge
-            variant={getBadgeVariant(job.status)}
-            className={
-              job.status === "processing"
-                ? "animate-pulse motion-reduce:animate-none"
-                : ""
-            }
+            variant={status === "Needs attention" ? "destructive" : "secondary"}
           >
-            {statusMessage}
+            {status}
           </Badge>
         </div>
-        <CardDescription>{guidelineId}</CardDescription>
+        <CardDescription>{helper}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Stage indicator */}
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">{t.stageLabel}</span>
-          <span className="font-medium">
-            {formatTranslation(t.stageCounterTemplate, {
-              current: currentStage,
-              total: STAGE_ORDER.length,
-            })}
-          </span>
-        </div>
-
-        {/* Progress bar with accessibility */}
-        <div className="space-y-2">
-          <Progress
-            value={percentage}
-            className="h-2"
-            aria-label={t.progressAriaLabel}
-            aria-valuenow={percentage}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          />
-          <div className="text-right text-muted-foreground text-xs">
-            {percentage}%
-          </div>
-        </div>
-
-        {/* Status message */}
-        <div className="space-y-1" aria-live="polite" aria-atomic="true">
-          <p className="text-sm">{helperText}</p>
-          {showRetryInfo && (
-            <p className="text-muted-foreground text-xs">
-              {t.retryAttemptTemplate
-                .replace("{current}", String(job.attempts))
-                .replace("{max}", String(job.maxAttempts))}
-            </p>
-          )}
-        </div>
-
-        {/* Show estimated time for processing jobs */}
-        {job.status === "processing" && elapsed < 90000 && (
-          <p className="text-muted-foreground text-xs">{t.estimatedTime}</p>
-        )}
-      </CardContent>
+      {retrying ? (
+        <CardContent aria-live="polite">
+          <p className="text-muted-foreground text-xs">
+            {t.retryAttemptTemplate
+              .replace("{current}", String(job.attempts))
+              .replace("{max}", String(job.maxAttempts))}
+          </p>
+        </CardContent>
+      ) : null}
     </Card>
   );
 }

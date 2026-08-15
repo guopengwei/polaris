@@ -5,8 +5,11 @@ export const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 export const PROMPT_VERSION = 5;
 export const ENHANCED_PROMPT_VERSION = 6;
 export const LEGACY_PROMPT_VERSION = 4;
-export const MAX_QUEUE_ATTEMPTS = 5;
-export const RETRY_DELAY_SECONDS = 60;
+export const MAX_QUEUE_ATTEMPTS = 3;
+export const RETRY_SCHEDULE_SECONDS = [15, 60] as const;
+export function getRetryDelaySeconds(attempts: number): number {
+  return RETRY_SCHEDULE_SECONDS[Math.min(attempts - 1, 1)] ?? 60;
+}
 export const DEFAULT_MAX_PROCESSING_SECONDS = 45 * 60;
 export const DEFAULT_MAX_TOTAL_SECONDS = 6 * 60 * 60;
 export const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5";
