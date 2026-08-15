@@ -351,7 +351,6 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
               "evidenceRefs",
               "guidelineSections",
               "scoreRationale",
-              "reportPaths",
             ],
             properties: {
               statement: { type: "string" },
@@ -497,10 +496,10 @@ function isValidEnhancedGuidelineEvidence(
   return getEnhancedEvidenceValidationIssues(payload).length === 0;
 }
 
-function getEvidenceGovernedReportPaths(
+function getEvidenceGovernedArrayGroups(
   payload: GuidelineAnalysisPayload,
-): string[] {
-  const arrays = [
+): ReadonlyArray<readonly [string, unknown[]]> {
+  return [
     ["$.diagnosis.molecularProfile", payload.diagnosis.molecularProfile],
     ["$.diagnosis.criticalDataGaps", payload.diagnosis.criticalDataGaps],
     [
@@ -533,22 +532,46 @@ function getEvidenceGovernedReportPaths(
     ],
     ["$.questionsForDoctor", payload.questionsForDoctor],
   ] as const;
-  const arrayPaths = arrays.flatMap(([path, entries]) =>
+}
+
+function getEvidenceGovernedReportPaths(
+  payload: GuidelineAnalysisPayload,
+): string[] {
+  return getEvidenceGovernedArrayGroups(payload).flatMap(([path, entries]) =>
     entries.map((_, index) => `${path}[${index}]`),
   );
-  const assessed =
-    payload.overallAssessment !== "insufficient_evidence" &&
-    payload.overallAssessment !== "not_assessed";
-  if (!assessed) return arrayPaths;
-  return [
-    "$.diagnosis.oneLineSummary",
-    ...(payload.diagnosis.tnmStaging ? ["$.diagnosis.tnmStaging"] : []),
-    "$.holisticCare.nutritionalStrategy.dietaryApproach",
-    "$.holisticCare.psychosocial.heritableRiskAnalysis",
-    "$.holisticCare.psychosocial.familialPattern",
-    "$.holisticCare.psychosocial.caregiverGuidance",
-    ...arrayPaths,
-  ];
+}
+
+function dropUnsupportedGuidelineArrayRows(
+  payload: GuidelineAnalysisPayload,
+): GuidelineAnalysisPayload {
+  const sanitized = structuredClone(payload);
+  const linkedPaths = new Set(
+    sanitized.evidenceAssessment?.findings.flatMap(
+      (finding) => finding.reportPaths ?? [],
+    ) ?? [],
+  );
+  const remappedPaths = new Map<string, string>();
+
+  for (const [basePath, rows] of getEvidenceGovernedArrayGroups(sanitized)) {
+    const supportedRows: unknown[] = [];
+    rows.forEach((row, index) => {
+      const originalPath = `${basePath}[${index}]`;
+      if (linkedPaths.has(originalPath)) {
+        remappedPaths.set(originalPath, `${basePath}[${supportedRows.length}]`);
+        supportedRows.push(row);
+      }
+    });
+    rows.splice(0, rows.length, ...supportedRows);
+  }
+
+  for (const finding of sanitized.evidenceAssessment?.findings ?? []) {
+    finding.reportPaths = finding.reportPaths?.map(
+      (path) => remappedPaths.get(path) ?? path,
+    );
+  }
+
+  return sanitized;
 }
 
 function getEnhancedEvidenceValidationIssues(
@@ -572,8 +595,16 @@ function getEnhancedEvidenceValidationIssues(
     payload.overallAssessment !== "insufficient_evidence" &&
     payload.overallAssessment !== "not_assessed";
   const governedPaths = getEvidenceGovernedReportPaths(payload);
-  const allowedReportPaths = new Set([...governedPaths, "$.executiveSummary"]);
-  const linkedReportPaths = new Set<string>();
+  const allowedReportPaths = new Set([
+    ...governedPaths,
+    "$.diagnosis.oneLineSummary",
+    "$.diagnosis.tnmStaging",
+    "$.holisticCare.nutritionalStrategy.dietaryApproach",
+    "$.holisticCare.psychosocial.heritableRiskAnalysis",
+    "$.holisticCare.psychosocial.familialPattern",
+    "$.holisticCare.psychosocial.caregiverGuidance",
+    "$.executiveSummary",
+  ]);
 
   if (assessed && assessment.findings.length === 0) {
     issues.push({
@@ -624,30 +655,13 @@ function getEnhancedEvidenceValidationIssues(
       });
     }
     const reportPaths = finding.reportPaths ?? [];
-    if (reportPaths.length === 0) {
-      issues.push({
-        path: `${path}.reportPaths`,
-        code: "report_path_required",
-      });
-    }
     for (const reportPath of reportPaths) {
       if (!allowedReportPaths.has(reportPath)) {
         issues.push({
           path: `${path}.reportPaths`,
           code: "report_path_invalid",
         });
-      } else {
-        linkedReportPaths.add(reportPath);
       }
-    }
-  }
-
-  for (const governedPath of governedPaths) {
-    if (!linkedReportPaths.has(governedPath)) {
-      issues.push({
-        path: governedPath,
-        code: "evidence_link_required",
-      });
     }
   }
 
@@ -1108,6 +1122,9 @@ Return ONLY the JSON object, no additional text.`;
     const raw = getResponseText(response);
     const parsed = parseGeminiJson<unknown>(raw);
     normalized = validateGuidelineAnalysisPayload(parsed);
+    if (normalized && useEnhancedPrompt) {
+      normalized = dropUnsupportedGuidelineArrayRows(normalized);
+    }
     const evidenceIsValid =
       !useEnhancedPrompt ||
       (normalized !== null && isValidEnhancedGuidelineEvidence(normalized));

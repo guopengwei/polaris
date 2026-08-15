@@ -298,9 +298,11 @@ describe("guideline audience separation", () => {
     const evidenceProperties = properties.evidenceAssessment?.properties as
       | Record<string, Record<string, unknown>>
       | undefined;
-    expect(evidenceProperties?.findings?.items).toMatchObject({
-      required: expect.arrayContaining(["reportPaths"]),
-    });
+    const findingSchema = evidenceProperties?.findings?.items as
+      | { required?: string[]; properties?: Record<string, unknown> }
+      | undefined;
+    expect(findingSchema?.required).not.toContain("reportPaths");
+    expect(findingSchema?.properties).toHaveProperty("reportPaths");
     const diagnosisProperties = properties.diagnosis?.properties as
       | Record<string, unknown>
       | undefined;
@@ -399,21 +401,26 @@ describe("guideline audience separation", () => {
     );
   });
 
-  it("requires every populated clinical array row to have an evidence link", async () => {
+  it("retains clinical array rows when every row has an evidence link", async () => {
     const valid = validGuidelinePayload({ enhanced: true });
-    const invalid = structuredClone(valid) as GuidelineAnalysisPayload;
-    invalid.diagnosis.molecularProfile.push({
+    const response = structuredClone(valid) as GuidelineAnalysisPayload;
+    response.diagnosis.molecularProfile.push({
       biomarker: "BRCA2",
       result: "Pathogenic variant",
       significance: "May affect treatment discussions.",
       markerType: "predictive",
     });
-    const generateContent = vi
-      .fn()
-      .mockResolvedValueOnce({ text: JSON.stringify(invalid) })
-      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+    const firstFinding = response.evidenceAssessment?.findings[0];
+    if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
+    firstFinding.reportPaths = [
+      ...(firstFinding.reportPaths ?? []),
+      "$.diagnosis.molecularProfile[0]",
+    ];
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify(response),
+    }));
 
-    await performGuidelineAnalysis(
+    const result = await performGuidelineAnalysis(
       { models: { generateContent } } as never,
       "Patient-specific oncology record.",
       "Prostate Cancer",
@@ -423,15 +430,84 @@ describe("guideline audience separation", () => {
       { audience: "caregiver", promptVersion: 2 },
     );
 
-    const repairRequest = generateContent.mock.calls[1]?.[0] as {
-      contents?: Array<{ parts?: Array<{ text?: string }> }>;
-    };
-    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+    expect(result.diagnosis.molecularProfile).toHaveLength(1);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops unlinked clinical array rows instead of failing the report", async () => {
+    const response = validGuidelinePayload({
+      enhanced: true,
+    }) as GuidelineAnalysisPayload;
+    response.diagnosis.molecularProfile.push({
+      biomarker: "Unsupported marker",
+      result: "Unverified",
+      significance: "Generic filler without a linked finding.",
+      markerType: "predictive",
+    });
+    const firstFinding = response.evidenceAssessment?.findings[0];
+    if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
+    firstFinding.reportPaths = undefined;
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify(response),
+    }));
+
+    const result = await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(result.diagnosis.molecularProfile).toEqual([]);
+    expect(result.questionsForDoctor).toEqual([]);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("retains and remaps a linked row after removing an unlinked sibling", async () => {
+    const response = validGuidelinePayload({
+      enhanced: true,
+    }) as GuidelineAnalysisPayload;
+    response.diagnosis.molecularProfile.push(
+      {
+        biomarker: "Unsupported marker",
+        result: "Unverified",
+        significance: "Generic filler without a linked finding.",
+        markerType: "predictive",
+      },
+      {
+        biomarker: "BRCA2",
+        result: "Pathogenic variant",
+        significance: "May affect treatment discussions.",
+        markerType: "predictive",
+      },
+    );
+    const firstFinding = response.evidenceAssessment?.findings[0];
+    if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
+    firstFinding.reportPaths = ["$.diagnosis.molecularProfile[1]"];
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify(response),
+    }));
+
+    const result = await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(result.diagnosis.molecularProfile).toEqual([
+      expect.objectContaining({ biomarker: "BRCA2" }),
+    ]);
+    expect(result.evidenceAssessment?.findings[0]?.reportPaths).toEqual([
       "$.diagnosis.molecularProfile[0]",
-    );
-    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
-      "evidence_link_required",
-    );
+    ]);
+    expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
   it("reports conditional compliance-score failures at the field path", async () => {
