@@ -154,6 +154,51 @@ describe("AnalysisReportManifestV2", () => {
     );
   });
 
+  it("allows evidence-backed guideline dose facts without patient direction", () => {
+    const manifest = createManifest();
+    const [finding] = manifest.keyFindings;
+    if (!finding) throw new Error("Expected test finding");
+    manifest.bottomLine =
+      "The guideline describes 1,000 mg once daily for this treatment class.";
+    finding.statement =
+      "The supplied guideline lists 250 mg with food as a regimen option, " +
+      "while the snapshot documents a prior 25 mg dose.";
+    finding.evidenceRefs = ["patient:1", "guideline:1"];
+
+    expect(validateAnalysisReportManifestV2(manifest)).toMatchObject({
+      bottomLine: manifest.bottomLine,
+      keyFindings: [{ statement: finding.statement }],
+    });
+  });
+
+  it("rejects contextual and assigned patient dosing instructions", () => {
+    const directives = [
+      "For this patient, administer 20 mg daily.",
+      "Plan: take 20 mg daily.",
+      "You are advised to take 20 mg daily.",
+      "We recommend that you take 20 mg daily.",
+      "The recommended dose for you is 20 mg daily.",
+    ];
+
+    for (const statement of directives) {
+      const manifest = createManifest();
+      manifest.bottomLine = statement;
+      expect(() => validateAnalysisReportManifestV2(manifest)).toThrow(
+        /dosing is not permitted/i,
+      );
+    }
+  });
+
+  it("keeps unclassified non-English dose text fail-closed", () => {
+    const manifest = createManifest();
+    manifest.language = "es";
+    manifest.bottomLine = "La guía describe 20 mg una vez al día.";
+
+    expect(() => validateAnalysisReportManifestV2(manifest)).toThrow(
+      /dosing is not permitted/i,
+    );
+  });
+
   it("builds one normalized warning, evidence, and provenance payload for distribution", () => {
     const markdown = buildAnalysisReportMarkdown({
       manifest: createManifest(),
