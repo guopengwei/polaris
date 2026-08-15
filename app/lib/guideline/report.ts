@@ -44,6 +44,7 @@ function normaliseEvidenceAssessment(
         evidenceRefs: entry.evidenceRefs.map((item) => item.trim()),
         guidelineSections: entry.guidelineSections.map((item) => item.trim()),
         scoreRationale: entry.scoreRationale.trim(),
+        reportPaths: normaliseStringArray(entry.reportPaths),
       } satisfies GuidelineEvidenceAssessment["findings"][number],
     ];
   });
@@ -92,7 +93,7 @@ function normaliseScore(value: unknown): number | null {
         ? Number(value.trim().replace(/%$/u, ""))
         : Number.NaN;
   if (!Number.isFinite(resolved)) return null;
-  return Math.min(100, Math.max(0, Math.round(resolved)));
+  return Math.min(100, Math.max(0, resolved));
 }
 
 function normaliseEnumInput(value: unknown): string {
@@ -673,11 +674,132 @@ export type GuidelineValidationIssue = Readonly<{
   code: string;
 }>;
 
+type GuidelineResponseSchema = Readonly<{
+  type?: string | readonly string[];
+  enum?: readonly unknown[];
+  minimum?: number;
+  maximum?: number;
+  minLength?: number;
+  required?: readonly string[];
+  properties?: Readonly<Record<string, GuidelineResponseSchema>>;
+  items?: GuidelineResponseSchema;
+}>;
+
+function collectGuidelineSchemaIssues(
+  value: unknown,
+  schema: GuidelineResponseSchema,
+  path: string,
+  issues: GuidelineValidationIssue[],
+): void {
+  const acceptedTypes = Array.isArray(schema.type)
+    ? schema.type
+    : schema.type
+      ? [schema.type]
+      : [];
+  if (value === null) {
+    if (!acceptedTypes.includes("null")) {
+      issues.push({ path, code: "null_not_allowed" });
+    }
+    return;
+  }
+
+  if (acceptedTypes.includes("object")) {
+    if (!isRecord(value)) {
+      issues.push({ path, code: "object_required" });
+      return;
+    }
+    for (const key of schema.required ?? []) {
+      if (!(key in value)) {
+        issues.push({ path: `${path}.${key}`, code: "required" });
+      }
+    }
+    for (const [key, propertySchema] of Object.entries(
+      schema.properties ?? {},
+    )) {
+      if (key in value) {
+        collectGuidelineSchemaIssues(
+          value[key],
+          propertySchema,
+          `${path}.${key}`,
+          issues,
+        );
+      }
+    }
+    return;
+  }
+
+  if (acceptedTypes.includes("array")) {
+    if (!Array.isArray(value)) {
+      issues.push({ path, code: "array_required" });
+      return;
+    }
+    if (schema.items) {
+      value.forEach((entry, index) => {
+        collectGuidelineSchemaIssues(
+          entry,
+          schema.items as GuidelineResponseSchema,
+          `${path}[${index}]`,
+          issues,
+        );
+      });
+    }
+    return;
+  }
+
+  if (acceptedTypes.includes("string")) {
+    if (typeof value !== "string") {
+      issues.push({ path, code: "string_required" });
+      return;
+    }
+    if ((schema.minLength ?? 0) > 0 && value.trim().length === 0) {
+      issues.push({ path, code: "required_string" });
+      return;
+    }
+  }
+
+  if (acceptedTypes.includes("number")) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      issues.push({ path, code: "finite_number_required" });
+      return;
+    }
+    if (schema.minimum !== undefined && value < schema.minimum) {
+      issues.push({ path, code: "number_below_minimum" });
+    }
+    if (schema.maximum !== undefined && value > schema.maximum) {
+      issues.push({ path, code: "number_above_maximum" });
+    }
+  }
+
+  if (schema.enum && !schema.enum.includes(value)) {
+    issues.push({ path, code: "enum_value_invalid" });
+  }
+}
+
 export function getGuidelineValidationIssues(
   value: unknown,
+  responseSchema?: unknown,
 ): GuidelineValidationIssue[] {
   if (validateGuidelineAnalysisPayload(value)) return [];
+  if (isRecord(responseSchema)) {
+    const issues: GuidelineValidationIssue[] = [];
+    collectGuidelineSchemaIssues(
+      value,
+      responseSchema as GuidelineResponseSchema,
+      "$",
+      issues,
+    );
+    if (issues.length > 0) return issues;
+  }
   if (!isRecord(value)) return [{ path: "$", code: "object_required" }];
+  const assessed =
+    value.overallAssessment !== "insufficient_evidence" &&
+    value.overallAssessment !== "not_assessed";
+  if (assessed && value.complianceScore === null) {
+    return [{ path: "$.complianceScore", code: "finite_score_required" }];
+  }
+  if (!assessed && value.complianceScore !== null) {
+    return [{ path: "$.complianceScore", code: "null_score_required" }];
+  }
   const required = [
     "diagnosis",
     "treatmentStrategy",

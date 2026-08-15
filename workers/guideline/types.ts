@@ -152,6 +152,7 @@ export type GuidelineEvidenceAssessment = {
     evidenceRefs: string[];
     guidelineSections: string[];
     scoreRationale: string;
+    reportPaths?: string[];
   }>;
   scoreRationale: {
     explanation: string;

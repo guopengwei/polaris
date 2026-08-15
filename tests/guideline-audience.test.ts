@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { performGuidelineAnalysis } from "@workers/guideline/shared";
+import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import {
   resolveCaregiverGuideContent,
   resolveGuidelineContent,
@@ -64,6 +65,14 @@ function validGuidelinePayload(options?: { enhanced?: boolean }) {
                 evidenceRefs: ["patient:1", "guideline:1"],
                 guidelineSections: ["Disease scope"],
                 scoreRationale: "Both supplied sources support the finding.",
+                reportPaths: [
+                  "$.diagnosis.oneLineSummary",
+                  "$.holisticCare.nutritionalStrategy.dietaryApproach",
+                  "$.holisticCare.psychosocial.heritableRiskAnalysis",
+                  "$.holisticCare.psychosocial.familialPattern",
+                  "$.holisticCare.psychosocial.caregiverGuidance",
+                  "$.questionsForDoctor[0]",
+                ],
               },
             ],
             scoreRationale: {
@@ -286,6 +295,195 @@ describe("guideline audience separation", () => {
       "findings",
       "scoreRationale",
     ]);
+    const evidenceProperties = properties.evidenceAssessment?.properties as
+      | Record<string, Record<string, unknown>>
+      | undefined;
+    expect(evidenceProperties?.findings?.items).toMatchObject({
+      required: expect.arrayContaining(["reportPaths"]),
+    });
+    const diagnosisProperties = properties.diagnosis?.properties as
+      | Record<string, unknown>
+      | undefined;
+    expect(diagnosisProperties?.oneLineSummary).toMatchObject({
+      minLength: 1,
+    });
+  });
+
+  it("uses the single repair attempt for truncated structured output", async () => {
+    const valid = validGuidelinePayload({ enhanced: true });
+    const generateContent = vi
+      .fn()
+      .mockResolvedValueOnce({
+        text: '{"diagnosis":',
+        candidates: [{ finishReason: "MAX_TOKENS" }],
+      })
+      .mockResolvedValueOnce({
+        text: JSON.stringify(valid),
+        candidates: [{ finishReason: "STOP" }],
+      });
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    const repairRequest = generateContent.mock.calls[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+    };
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "output_truncated",
+    );
+  });
+
+  it("reports nested response paths to the repair attempt", async () => {
+    const valid = validGuidelinePayload({ enhanced: true });
+    const invalid = {
+      ...valid,
+      diagnosis: { ...valid.diagnosis, oneLineSummary: " " },
+    };
+    const generateContent = vi
+      .fn()
+      .mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    const repairRequest = generateContent.mock.calls[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+    };
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "$.diagnosis.oneLineSummary",
+    );
+  });
+
+  it("requires both patient and guideline evidence for assessed findings", async () => {
+    const valid = validGuidelinePayload({ enhanced: true });
+    const invalid = structuredClone(valid) as GuidelineAnalysisPayload;
+    const firstFinding = invalid.evidenceAssessment?.findings[0];
+    if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
+    firstFinding.evidenceRefs = ["patient:1"];
+    const generateContent = vi
+      .fn()
+      .mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    const repairRequest = generateContent.mock.calls[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+    };
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "both_evidence_references_required",
+    );
+  });
+
+  it("requires every populated clinical array row to have an evidence link", async () => {
+    const valid = validGuidelinePayload({ enhanced: true });
+    const invalid = structuredClone(valid) as GuidelineAnalysisPayload;
+    invalid.diagnosis.molecularProfile.push({
+      biomarker: "BRCA2",
+      result: "Pathogenic variant",
+      significance: "May affect treatment discussions.",
+      markerType: "predictive",
+    });
+    const generateContent = vi
+      .fn()
+      .mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    const repairRequest = generateContent.mock.calls[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+    };
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "$.diagnosis.molecularProfile[0]",
+    );
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "evidence_link_required",
+    );
+  });
+
+  it("reports conditional compliance-score failures at the field path", async () => {
+    const valid = validGuidelinePayload({ enhanced: true });
+    const invalid = { ...valid, complianceScore: null };
+    const generateContent = vi
+      .fn()
+      .mockResolvedValueOnce({ text: JSON.stringify(invalid) })
+      .mockResolvedValueOnce({ text: JSON.stringify(valid) });
+
+    await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    const repairRequest = generateContent.mock.calls[1]?.[0] as {
+      contents?: Array<{ parts?: Array<{ text?: string }> }>;
+    };
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "$.complianceScore",
+    );
+    expect(repairRequest.contents?.[0]?.parts?.[0]?.text).toContain(
+      "finite_score_required",
+    );
+  });
+
+  it("accepts a finite decimal compliance score", async () => {
+    const valid = {
+      ...validGuidelinePayload({ enhanced: true }),
+      complianceScore: 72.5,
+    };
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify(valid),
+    }));
+
+    const result = await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(result.complianceScore).toBe(72.5);
+    expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
   it("feeds evidence issue paths into the single v2 repair attempt", async () => {

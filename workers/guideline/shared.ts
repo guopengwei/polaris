@@ -351,6 +351,7 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
               "evidenceRefs",
               "guidelineSections",
               "scoreRationale",
+              "reportPaths",
             ],
             properties: {
               statement: { type: "string" },
@@ -368,6 +369,7 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
                 items: { type: "string" },
               },
               scoreRationale: { type: "string" },
+              reportPaths: { type: "array", items: { type: "string" } },
             },
           },
         },
@@ -389,13 +391,31 @@ const GUIDELINE_RESPONSE_JSON_SCHEMA = {
   },
 } as const;
 
+function addSchemaStringConstraints(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(addSchemaStringConstraints);
+  }
+  if (!value || typeof value !== "object") return value;
+  const constrained = Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [
+      key,
+      addSchemaStringConstraints(entry),
+    ]),
+  );
+  if (constrained.type === "string") constrained.minLength = 1;
+  return constrained;
+}
+
 function guidelineResponseJsonSchema(useEnhancedPrompt: boolean) {
-  return {
+  const schema = {
     ...GUIDELINE_RESPONSE_JSON_SCHEMA,
     required: [
       ...GUIDELINE_RESPONSE_REQUIRED_FIELDS,
       ...(useEnhancedPrompt ? (["evidenceAssessment"] as const) : []),
     ],
+  };
+  return addSchemaStringConstraints(schema) as typeof schema & {
+    properties: Record<string, unknown>;
   };
 }
 
@@ -474,30 +494,61 @@ export async function loadAnalysisRun(
 function isValidEnhancedGuidelineEvidence(
   payload: GuidelineAnalysisPayload,
 ): boolean {
-  const assessment = payload.evidenceAssessment;
-  if (!assessment) return false;
-  const allowedSources = new Set(["patient:1", "guideline:1"]);
+  return getEnhancedEvidenceValidationIssues(payload).length === 0;
+}
+
+function getEvidenceGovernedReportPaths(
+  payload: GuidelineAnalysisPayload,
+): string[] {
+  const arrays = [
+    ["$.diagnosis.molecularProfile", payload.diagnosis.molecularProfile],
+    ["$.diagnosis.criticalDataGaps", payload.diagnosis.criticalDataGaps],
+    [
+      "$.treatmentStrategy.decisionTree",
+      payload.treatmentStrategy.decisionTree,
+    ],
+    [
+      "$.treatmentStrategy.visualTimeline",
+      payload.treatmentStrategy.visualTimeline,
+    ],
+    [
+      "$.treatmentStrategy.clinicalTrialKeywords",
+      payload.treatmentStrategy.clinicalTrialKeywords,
+    ],
+    [
+      "$.toxicityManagement.sideEffectMatrix",
+      payload.toxicityManagement.sideEffectMatrix,
+    ],
+    [
+      "$.toxicityManagement.prehabilitationPlan",
+      payload.toxicityManagement.prehabilitationPlan,
+    ],
+    [
+      "$.holisticCare.nutritionalStrategy.specificRecommendations",
+      payload.holisticCare.nutritionalStrategy.specificRecommendations,
+    ],
+    [
+      "$.holisticCare.nutritionalStrategy.supplementInteractions",
+      payload.holisticCare.nutritionalStrategy.supplementInteractions,
+    ],
+    ["$.questionsForDoctor", payload.questionsForDoctor],
+  ] as const;
+  const arrayPaths = arrays.flatMap(([path, entries]) =>
+    entries.map((_, index) => `${path}[${index}]`),
+  );
   const assessed =
     payload.overallAssessment !== "insufficient_evidence" &&
     payload.overallAssessment !== "not_assessed";
-  if (assessed && assessment.findings.length === 0) return false;
-  const refsAreKnown = (references: string[]) =>
-    references.length > 0 &&
-    references.every((reference) => allowedSources.has(reference));
-  if (
-    !assessment.scoreRationale.explanation.trim() ||
-    !refsAreKnown(assessment.scoreRationale.evidenceRefs) ||
-    assessment.scoreRationale.guidelineSections.length === 0
-  ) {
-    return false;
-  }
-  return assessment.findings.every(
-    (finding) =>
-      finding.statement.trim().length > 0 &&
-      finding.scoreRationale.trim().length > 0 &&
-      finding.guidelineSections.length > 0 &&
-      refsAreKnown(finding.evidenceRefs),
-  );
+  if (!assessed) return arrayPaths;
+  return [
+    "$.diagnosis.oneLineSummary",
+    ...(payload.diagnosis.tnmStaging ? ["$.diagnosis.tnmStaging"] : []),
+    "$.holisticCare.nutritionalStrategy.dietaryApproach",
+    "$.holisticCare.psychosocial.heritableRiskAnalysis",
+    "$.holisticCare.psychosocial.familialPattern",
+    "$.holisticCare.psychosocial.caregiverGuidance",
+    ...arrayPaths,
+  ];
 }
 
 function getEnhancedEvidenceValidationIssues(
@@ -509,13 +560,20 @@ function getEnhancedEvidenceValidationIssues(
   }
 
   const issues: ReturnType<typeof getGuidelineValidationIssues> = [];
-  const knownRefs = new Set(["patient:1", "guideline:1"]);
-  const refsAreValid = (references: string[]) =>
-    references.length > 0 &&
-    references.every((reference) => knownRefs.has(reference));
+  const requiredRefs = new Set(["patient:1", "guideline:1"]);
+  const refsAreValid = (references: string[]) => {
+    const actualRefs = new Set(references);
+    return (
+      actualRefs.size === requiredRefs.size &&
+      [...requiredRefs].every((reference) => actualRefs.has(reference))
+    );
+  };
   const assessed =
     payload.overallAssessment !== "insufficient_evidence" &&
     payload.overallAssessment !== "not_assessed";
+  const governedPaths = getEvidenceGovernedReportPaths(payload);
+  const allowedReportPaths = new Set([...governedPaths, "$.executiveSummary"]);
+  const linkedReportPaths = new Set<string>();
 
   if (assessed && assessment.findings.length === 0) {
     issues.push({
@@ -532,7 +590,7 @@ function getEnhancedEvidenceValidationIssues(
   if (!refsAreValid(assessment.scoreRationale.evidenceRefs)) {
     issues.push({
       path: "$.evidenceAssessment.scoreRationale.evidenceRefs",
-      code: "known_evidence_reference_required",
+      code: "both_evidence_references_required",
     });
   }
   if (assessment.scoreRationale.guidelineSections.length === 0) {
@@ -556,7 +614,7 @@ function getEnhancedEvidenceValidationIssues(
     if (!refsAreValid(finding.evidenceRefs)) {
       issues.push({
         path: `${path}.evidenceRefs`,
-        code: "known_evidence_reference_required",
+        code: "both_evidence_references_required",
       });
     }
     if (finding.guidelineSections.length === 0) {
@@ -565,11 +623,35 @@ function getEnhancedEvidenceValidationIssues(
         code: "guideline_section_required",
       });
     }
+    const reportPaths = finding.reportPaths ?? [];
+    if (reportPaths.length === 0) {
+      issues.push({
+        path: `${path}.reportPaths`,
+        code: "report_path_required",
+      });
+    }
+    for (const reportPath of reportPaths) {
+      if (!allowedReportPaths.has(reportPath)) {
+        issues.push({
+          path: `${path}.reportPaths`,
+          code: "report_path_invalid",
+        });
+      } else {
+        linkedReportPaths.add(reportPath);
+      }
+    }
   }
 
-  return issues.length > 0
-    ? issues
-    : [{ path: "$.evidenceAssessment", code: "evidence_contract_invalid" }];
+  for (const governedPath of governedPaths) {
+    if (!linkedReportPaths.has(governedPath)) {
+      issues.push({
+        path: governedPath,
+        code: "evidence_link_required",
+      });
+    }
+  }
+
+  return issues;
 }
 
 export async function performGuidelineAnalysis(
@@ -635,7 +717,7 @@ export async function performGuidelineAnalysis(
         languageName: getLanguageName(language ?? "en"),
         promptVersion: 2,
         schemaVersion: 2,
-      })}\n\n# ENHANCED EVIDENCE SIDECAR\nInclude this mandatory top-level field in addition to the domain schema below:\n"evidenceAssessment": {\n  "findings": [{\n    "statement": "evidence-supported finding",\n    "priority": "urgent|high|standard",\n    "certainty": "high|moderate|low|unknown",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"],\n    "scoreRationale": "how this finding affected the compliance score"\n  }],\n  "scoreRationale": {\n    "explanation": "evidence-based explanation for the score or why no score was possible",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"]\n  }\n}\nEvery assessed finding must have evidenceRefs, certainty, guideline-section alignment, and score rationale. Unknown source IDs are forbidden. For insufficient evidence, keep findings evidence-bound and explain the missing evidence.\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
+      })}\n\n# ENHANCED EVIDENCE SIDECAR\nInclude this mandatory top-level field in addition to the domain schema below:\n"evidenceAssessment": {\n  "findings": [{\n    "statement": "evidence-supported finding",\n    "priority": "urgent|high|standard",\n    "certainty": "high|moderate|low|unknown",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"],\n    "scoreRationale": "how this finding affected the compliance score",\n    "reportPaths": ["$.diagnosis.oneLineSummary", "$.questionsForDoctor[0]"]\n  }],\n  "scoreRationale": {\n    "explanation": "evidence-based explanation for the score or why no score was possible",\n    "evidenceRefs": ["patient:1", "guideline:1"],\n    "guidelineSections": ["exact supplied guideline section heading"]\n  }\n}\nEvery assessed finding must cite both patient:1 and guideline:1, include certainty, guideline-section alignment, score rationale, and exact reportPaths for the fields or rows it supports. All assessed diagnosis, staging, nutritional, psychosocial, and caregiver claims and every populated molecularProfile, criticalDataGaps, decisionTree, visualTimeline, clinicalTrialKeywords, sideEffectMatrix, prehabilitationPlan, specificRecommendations, supplementInteractions, and questionsForDoctor row must be linked by a finding. Unknown source IDs and report paths are forbidden. Keep unsupported domain arrays empty. For insufficient evidence, keep findings evidence-bound and explain the missing evidence.\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
     : "";
   let prompt: string;
 
@@ -1005,9 +1087,22 @@ Return ONLY the JSON object, no additional text.`;
       finishReason !== "STOP" &&
       finishReason !== "FINISH_REASON_UNSPECIFIED"
     ) {
-      throw new Error(
-        `Guideline generation did not complete (${finishReason})`,
-      );
+      repairIssues = [
+        {
+          path: "$",
+          code:
+            finishReason === "MAX_TOKENS"
+              ? "output_truncated"
+              : "generation_incomplete",
+        },
+      ];
+      logger.warn("Guideline analysis generation did not complete", {
+        errorCode: "structured_output_incomplete",
+        issues: repairIssues,
+        attempt: attempt + 1,
+        summaryLength: patientSummary.length,
+      });
+      continue;
     }
 
     const raw = getResponseText(response);
@@ -1017,7 +1112,10 @@ Return ONLY the JSON object, no additional text.`;
       !useEnhancedPrompt ||
       (normalized !== null && isValidEnhancedGuidelineEvidence(normalized));
     if (normalized && evidenceIsValid) break;
-    repairIssues = getGuidelineValidationIssues(parsed);
+    repairIssues = getGuidelineValidationIssues(
+      parsed,
+      guidelineResponseJsonSchema(useEnhancedPrompt),
+    );
     if (normalized && !evidenceIsValid) {
       repairIssues = getEnhancedEvidenceValidationIssues(normalized);
       normalized = null;
