@@ -139,6 +139,32 @@ describe("shared llm job runtime contract", () => {
     expect(job?.attempt).toBe(1);
   });
 
+  it("fails an exhausted queued job without exceeding its attempt budget", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createLlmJob(context.db, {
+      id: jobId,
+      worker: "ai",
+      jobType: "document_summary",
+      patientId,
+      requestedBy: patientId,
+      maxAttempts: 3,
+      attempt: 3,
+      availableAt: new Date(),
+      queuedAt: new Date(),
+    });
+
+    const claimed = await claimJob(jobId);
+    const job = await readJob(jobId);
+
+    expect(claimed).toBeNull();
+    expect(job?.status).toBe("failed");
+    expect(job?.attempt).toBe(3);
+    expect(job?.lastError).toBe("attempt_budget_exhausted");
+  });
+
   it("rejects early delivery with the canonical remaining retry delay", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
@@ -166,6 +192,39 @@ describe("shared llm job runtime contract", () => {
       retryDelaySeconds: 60,
     });
     expect((await readJob(jobId))?.status).toBe("queued");
+  });
+
+  it("rejects early delivery before settling an exhausted queued job", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const nowMs = Date.parse("2026-08-14T12:00:00.000Z");
+    await seedPatient(patientId);
+    await createLlmJob(context.db, {
+      id: jobId,
+      worker: "ai",
+      jobType: "document_summary",
+      patientId,
+      maxAttempts: 3,
+      attempt: 3,
+      availableAt: new Date(nowMs + 60_000),
+      queuedAt: new Date(nowMs),
+    });
+
+    const claim = claimLlmJob(context.db, {
+      jobId,
+      worker: "ai",
+      traceId: randomUUID(),
+      leaseMs: 60_000,
+      nowMs,
+    });
+    await expect(claim).rejects.toMatchObject({
+      name: LlmJobEarlyDeliveryError.name,
+      retryDelaySeconds: 60,
+    });
+    expect(await readJob(jobId)).toMatchObject({
+      status: "queued",
+      attempt: 3,
+    });
   });
 
   it("completes only when attempt and traceId both match", async () => {

@@ -101,7 +101,7 @@ describe("document metadata contracts", () => {
         documentIds: ["doc-1", "doc-2"],
       }),
     ).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       dataHash: "hash-1",
       documentIds: ["doc-1", "doc-2"],
     });
@@ -115,10 +115,26 @@ describe("document metadata contracts", () => {
     });
 
     expect(parsePatientSnapshotMetadata(serialized)).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       dataHash: "hash-1",
       documentIds: ["doc-1", "doc-2"],
       source: "snapshot-builder",
+    });
+  });
+
+  it("continues to parse immutable version 1 patient snapshots", () => {
+    expect(
+      parsePatientSnapshotMetadata(
+        JSON.stringify({
+          schemaVersion: 1,
+          dataHash: "legacy-hash",
+          documentIds: ["legacy-doc"],
+        }),
+      ),
+    ).toMatchObject({
+      schemaVersion: 1,
+      dataHash: "legacy-hash",
+      documentIds: ["legacy-doc"],
     });
   });
 });

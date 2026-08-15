@@ -17,6 +17,8 @@ import {
   user,
 } from "~/lib/database/schema";
 import {
+  PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+  type PatientSnapshotMetadata,
   parsePatientSnapshotMetadata,
   serializePatientSnapshotMetadata,
 } from "~/lib/documents/metadata-contracts";
@@ -32,6 +34,7 @@ type PolarisDb = DrizzleD1Database<typeof schema>;
 type ContextSnapshot = {
   summary: string;
   documentIds: string[];
+  condition: SnapshotConditionEvidence | null;
   sourceInsights: Array<{
     documentId: string;
     documentInsightId: string;
@@ -66,9 +69,18 @@ type ContextDocumentInsight = {
 
 type ClinicalEntitiesSnapshotData = {
   diagnoses: string[];
+  diagnosisEvidence: Array<{
+    label: string;
+    documentId: string;
+    sourceJobId: string;
+  }>;
   treatments: string[];
   medications: string[];
 };
+
+type SnapshotConditionEvidence = NonNullable<
+  PatientSnapshotMetadata["condition"]
+>;
 
 type PatientContextData = {
   profile: PatientProfileSnapshotData | null;
@@ -156,18 +168,6 @@ export async function updatePatientContextSnapshot(
     if (!existingSnapshot) {
       return { hash: context.hash, updated: false };
     }
-    const nextMetadata = buildSnapshotMetadata(
-      existingSnapshot.metadata ?? null,
-      context.dataHash,
-      context.documentIds,
-      context.sourceInsights,
-    );
-    if (nextMetadata !== existingSnapshot.metadata) {
-      await db
-        .update(patientContextSnapshots)
-        .set({ metadata: nextMetadata })
-        .where(eq(patientContextSnapshots.id, existingSnapshot.id));
-    }
     logger?.info?.("Patient context snapshot already up to date", {
       patientId,
       hash: context.hash,
@@ -228,33 +228,12 @@ export async function ensureLatestSnapshot(
     .limit(1);
 
   if (existing.length > 0 && existing[0]) {
-    // Update lastAccessedAt and return existing
-    const now = new Date();
     const existingSnapshot = existing[0];
-    const nextMetadata = buildSnapshotMetadata(
-      existingSnapshot.metadata ?? null,
-      context.dataHash,
-      context.documentIds,
-      context.sourceInsights,
-    );
-    const shouldUpdateMetadata = nextMetadata !== existingSnapshot.metadata;
-    await db
-      .update(patientContextSnapshots)
-      .set({
-        lastAccessedAt: now,
-        ...(shouldUpdateMetadata ? { metadata: nextMetadata } : {}),
-      })
-      .where(eq(patientContextSnapshots.id, existingSnapshot.id));
-
     logger?.info?.("Using existing snapshot (hash unchanged)", {
       patientId,
       hash: context.hash,
     });
-    return {
-      ...existingSnapshot,
-      lastAccessedAt: now,
-      metadata: shouldUpdateMetadata ? nextMetadata : existingSnapshot.metadata,
-    };
+    return existingSnapshot;
   }
 
   // Hash changed or no snapshot exists - create new one
@@ -264,6 +243,7 @@ export async function ensureLatestSnapshot(
     null,
     context.dataHash,
     context.documentIds,
+    context.condition,
     context.sourceInsights,
   );
 
@@ -273,7 +253,7 @@ export async function ensureLatestSnapshot(
       id: snapshotId,
       patientId,
       snapshotLevel: "patient",
-      schemaVersion: 1,
+      schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
       summary: context.summary,
       documentIds: JSON.stringify(context.documentIds),
       documentCount: context.documentIds.length,
@@ -284,21 +264,12 @@ export async function ensureLatestSnapshot(
       lastAccessedAt: now,
       createdAt: now,
     })
-    .onConflictDoUpdate({
+    .onConflictDoNothing({
       target: [
         patientContextSnapshots.patientId,
         patientContextSnapshots.snapshotLevel,
         patientContextSnapshots.inputHash,
       ],
-      set: {
-        summary: context.summary,
-        schemaVersion: 1,
-        documentIds: JSON.stringify(context.documentIds),
-        documentCount: context.documentIds.length,
-        metadata,
-        lastAccessedAt: now,
-        generatedAt: now,
-      },
     });
 
   logger?.info?.("Created new snapshot (content changed)", {
@@ -307,7 +278,7 @@ export async function ensureLatestSnapshot(
     documentCount: context.documentIds.length,
   });
 
-  // Fetch and return the created/updated snapshot
+  // Fetch and return the canonical snapshot, including one created by a race.
   const [snapshot] = await db
     .select()
     .from(patientContextSnapshots)
@@ -397,12 +368,27 @@ async function buildPatientContext(
   const summary = smartTruncateSummary(rawSummary, 24_000);
 
   const hash = await sha256Hex(
-    JSON.stringify({ summary: rawSummary, sourceInsights }),
+    JSON.stringify({
+      schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+      summary: rawSummary,
+      sourceInsights,
+    }),
   );
   const dataHash = await sha256Hex(
-    JSON.stringify({ summary: rawDataSummary, sourceInsights }),
+    JSON.stringify({
+      schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+      summary: rawDataSummary,
+      sourceInsights,
+    }),
   );
-  return { summary, documentIds, sourceInsights, hash, dataHash };
+  return {
+    summary,
+    documentIds,
+    condition: resolveSnapshotConditionEvidence(profile, clinicalEntities),
+    sourceInsights,
+    hash,
+    dataHash,
+  };
 }
 
 function smartTruncateSummary(text: string, maxChars: number): string {
@@ -672,6 +658,57 @@ async function fetchPatientContextData(
   };
 }
 
+const ONCOLOGY_PRIMARY_TERMS =
+  /\b(cancer|carcinoma|adenocarcinoma|sarcoma|lymphoma|leukemia|melanoma|myeloma|malignant|neoplasm|tumou?r)\b|(?:癌|肿瘤|腫瘤|白血病|淋巴瘤|黑色素瘤|骨髓瘤)/giu;
+const NON_PRIMARY_CONDITION_TERMS =
+  /\b(secondary|metastatic|metastases|metastasis|history of|family history|screening|rule out|suspected|therapy|treatment)\b/giu;
+
+function primaryConditionEvidenceScore(label: string): number {
+  const primarySignals = label.match(ONCOLOGY_PRIMARY_TERMS)?.length ?? 0;
+  const nonPrimarySignals =
+    label.match(NON_PRIMARY_CONDITION_TERMS)?.length ?? 0;
+  return primarySignals * 4 - nonPrimarySignals * 12;
+}
+
+function resolveSnapshotConditionEvidence(
+  profile: PatientProfileSnapshotData | null,
+  entities: ClinicalEntitiesSnapshotData,
+): SnapshotConditionEvidence | null {
+  const profileCondition = sanitizeMarkdownText(profile?.primaryDiagnosis);
+  if (profileCondition) {
+    return {
+      label: profileCondition,
+      source: "profile",
+      selectionRule: "explicit_profile",
+    };
+  }
+
+  let selected:
+    | ClinicalEntitiesSnapshotData["diagnosisEvidence"][number]
+    | null = null;
+  let selectedScore = Number.NEGATIVE_INFINITY;
+  let selectionIsTied = false;
+  for (const candidate of entities.diagnosisEvidence) {
+    const score = primaryConditionEvidenceScore(candidate.label);
+    if (score > selectedScore) {
+      selected = candidate;
+      selectedScore = score;
+      selectionIsTied = false;
+    } else if (score === selectedScore) {
+      selectionIsTied = true;
+    }
+  }
+  if (!selected || selectionIsTied || selectedScore <= 0) return null;
+
+  return {
+    label: selected.label,
+    source: "diagnosis_entity",
+    selectionRule: "oncology_primary_diagnosis_v1",
+    sourceDocumentId: selected.documentId,
+    sourceJobId: selected.sourceJobId,
+  };
+}
+
 function aggregateClinicalEntities(
   rows: Array<{
     documentId: string;
@@ -690,6 +727,7 @@ function aggregateClinicalEntities(
 ): ClinicalEntitiesSnapshotData {
   const buckets = {
     diagnosis: [] as string[],
+    diagnosisEvidence: [] as ClinicalEntitiesSnapshotData["diagnosisEvidence"],
     treatment: [] as string[],
     medication: [] as string[],
   };
@@ -724,10 +762,18 @@ function aggregateClinicalEntities(
     if (seenByType[row.entityType].has(dedupeKey)) continue;
     seenByType[row.entityType].add(dedupeKey);
     buckets[row.entityType].push(normalizedValue);
+    if (row.entityType === "diagnosis") {
+      buckets.diagnosisEvidence.push({
+        label: normalizedValue,
+        documentId: row.documentId,
+        sourceJobId: row.jobId,
+      });
+    }
   }
 
   return {
     diagnoses: buckets.diagnosis.slice(0, 30),
+    diagnosisEvidence: buckets.diagnosisEvidence.slice(0, 30),
     treatments: buckets.treatment.slice(0, 30),
     medications: [],
   };
@@ -773,6 +819,7 @@ async function upsertContextSnapshot(
     null,
     context.dataHash,
     context.documentIds,
+    context.condition,
     context.sourceInsights,
   );
   await db
@@ -781,7 +828,7 @@ async function upsertContextSnapshot(
       id: crypto.randomUUID(),
       patientId,
       snapshotLevel: "patient",
-      schemaVersion: 1,
+      schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
       summary: context.summary,
       documentIds: JSON.stringify(context.documentIds),
       documentCount: context.documentIds.length,
@@ -792,22 +839,7 @@ async function upsertContextSnapshot(
       lastAccessedAt: timestamp,
       createdAt: timestamp,
     })
-    .onConflictDoUpdate({
-      target: [
-        patientContextSnapshots.patientId,
-        patientContextSnapshots.snapshotLevel,
-        patientContextSnapshots.inputHash,
-      ],
-      set: {
-        summary: context.summary,
-        schemaVersion: 1,
-        documentIds: JSON.stringify(context.documentIds),
-        documentCount: context.documentIds.length,
-        metadata,
-        lastAccessedAt: timestamp,
-        generatedAt: timestamp,
-      },
-    });
+    .onConflictDoNothing();
 }
 
 function parseSnapshotMetadata(
@@ -826,6 +858,7 @@ function buildSnapshotMetadata(
   metadata: string | null,
   dataHash: string,
   documentIds: string[],
+  condition: SnapshotConditionEvidence | null,
   sourceInsights: ContextSnapshot["sourceInsights"],
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
@@ -833,6 +866,7 @@ function buildSnapshotMetadata(
     ...parsed,
     dataHash,
     documentIds,
+    condition: condition ?? undefined,
     sourceInsights,
   });
 }

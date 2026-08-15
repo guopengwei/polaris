@@ -213,9 +213,12 @@ export function CaregiverGuidelinesContent({
     );
   }
 
-  const activeJob = jobs.find(
-    (j) => j.guidelineId === selectedGuidelineId && isGuidelineJobPending(j),
+  const selectedAnalysisJob = jobs.find(
+    (job) => job.type === "analysis" && job.guidelineId === selectedGuidelineId,
   );
+  const activeJob = isGuidelineJobPending(selectedAnalysisJob)
+    ? selectedAnalysisJob
+    : null;
 
   if (activeJob) {
     return (
@@ -223,6 +226,39 @@ export function CaregiverGuidelinesContent({
         job={activeJob}
         guidelineId={selectedGuidelineId}
       />
+    );
+  }
+
+  const failedJob =
+    selectedAnalysisJob?.status === "failed" ? selectedAnalysisJob : null;
+
+  if (
+    failedJob ||
+    (!selectedAnalysisJob && currentAnalysis?.status === "failed")
+  ) {
+    return (
+      <div className="space-y-4">
+        {failedJob ? (
+          <GuidelineAnalysisProgressCard
+            job={failedJob}
+            guidelineId={selectedGuidelineId}
+          />
+        ) : (
+          <GuidelineAnalysisProgressCard
+            job={null}
+            status="failed"
+            guidelineId={selectedGuidelineId}
+          />
+        )}
+        <fetcher.Form method="post">
+          <input type="hidden" name="intent" value="run-analysis" />
+          <input type="hidden" name="guidelineId" value={selectedGuidelineId} />
+          <input type="hidden" name="force" value="1" />
+          <Button type="submit" disabled={fetcher.state !== "idle"}>
+            {translations.dashboard.guidelines.analysis.rerunButton}
+          </Button>
+        </fetcher.Form>
+      </div>
     );
   }
 

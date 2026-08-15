@@ -46,7 +46,7 @@ describe("clinical summary snapshot metadata", () => {
     );
 
     expect(JSON.parse(nextMetadata ?? "{}")).toEqual({
-      schemaVersion: 1,
+      schemaVersion: 2,
       dataHash: "hash-1",
       documentIds: ["doc-1"],
     });

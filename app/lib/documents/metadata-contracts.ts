@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const DOCUMENT_METADATA_SCHEMA_VERSION = 1;
+export const PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION = 2;
 
 const schemaVersion = z.literal(DOCUMENT_METADATA_SCHEMA_VERSION).default(1);
 
@@ -40,9 +41,26 @@ export const insightMetadataSchema = z
 
 export const patientSnapshotMetadataSchema = z
   .object({
-    schemaVersion,
+    schemaVersion: z
+      .union([
+        z.literal(DOCUMENT_METADATA_SCHEMA_VERSION),
+        z.literal(PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION),
+      ])
+      .default(PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION),
     dataHash: z.string().optional(),
     documentIds: z.array(z.string()).optional(),
+    condition: z
+      .object({
+        label: z.string(),
+        source: z.enum(["profile", "diagnosis_entity"]),
+        selectionRule: z.enum([
+          "explicit_profile",
+          "oncology_primary_diagnosis_v1",
+        ]),
+        sourceDocumentId: z.string().optional(),
+        sourceJobId: z.string().optional(),
+      })
+      .optional(),
     sourceInsights: z
       .array(
         z.object({
@@ -133,6 +151,9 @@ export function serializePatientSnapshotMetadata(
   metadata: Record<string, unknown>,
 ): string {
   return JSON.stringify(
-    patientSnapshotMetadataSchema.parse(stampCurrentSchemaVersion(metadata)),
+    patientSnapshotMetadataSchema.parse({
+      ...metadata,
+      schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+    }),
   );
 }

@@ -5,13 +5,19 @@ import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import {
   creditBalances,
   creditTransactions,
+  documentEntities,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
   guidelineJobs,
   jobPaymentRecords,
+  patientContextSnapshots,
   patientSelfReports,
   runAllChildJobs,
   runAllRuns,
   user,
 } from "~/lib/database/schema";
+import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import {
   dispatchRunAllRun,
   reconcileRunAllRun,
@@ -265,6 +271,158 @@ describe("run-all orchestrator", () => {
     );
     expect(context.queues.trialMatching.drain()).toEqual([]);
     expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+  });
+
+  it("infers the immutable v2 condition from the patient snapshot when the profile condition is missing", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const env = context.env as Env & {
+      RUN_ALL_ORCHESTRATION_V2?: string;
+      GUIDELINE_SERVICE: Fetcher;
+    };
+    const originalFlag = env.RUN_ALL_ORCHESTRATION_V2;
+    env.GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 3,
+    });
+    const now = new Date();
+    const documentId = randomUUID();
+    const processingJobId = randomUUID();
+
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Diagnosis record",
+      documentType: "oncology_note",
+      sourceType: "upload",
+      storageKey: `documents/${documentId}.pdf`,
+      checksum: randomUUID().replaceAll("-", ""),
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      language: "en",
+      status: "ready",
+      priority: "standard",
+      version: 1,
+      uploadedBy: caregiverId,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentProcessingJobs).values({
+      id: processingJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      priority: "standard",
+      attempts: 1,
+      maxAttempts: 3,
+      traceId: randomUUID(),
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId: processingJobId,
+      documentId,
+      patientId,
+      summary: "The oncology record identifies primary lung cancer.",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentEntities).values([
+      {
+        id: randomUUID(),
+        documentId,
+        patientId,
+        jobId: processingJobId,
+        entityType: "diagnosis",
+        value: "Hypertension",
+        createdAt: now,
+        updatedAt: new Date(now.getTime() + 3_000),
+      },
+      {
+        id: randomUUID(),
+        documentId,
+        patientId,
+        jobId: processingJobId,
+        entityType: "diagnosis",
+        value: "Metastatic bone tumor",
+        createdAt: now,
+        updatedAt: new Date(now.getTime() + 2_000),
+      },
+      {
+        id: randomUUID(),
+        documentId,
+        patientId,
+        jobId: processingJobId,
+        entityType: "diagnosis",
+        value: "Bone secondary malignant tumor",
+        createdAt: now,
+        updatedAt: new Date(now.getTime() + 1_000),
+      },
+      {
+        id: randomUUID(),
+        documentId,
+        patientId,
+        jobId: processingJobId,
+        entityType: "diagnosis",
+        value: "肺癌",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    env.RUN_ALL_ORCHESTRATION_V2 = "true";
+    try {
+      const result = await startProxyPatientRunAll(env, {
+        patientId,
+        requestedBy: caregiverId,
+        billingUserId: caregiverId,
+        userRole: "caregiver_support",
+        language: "en",
+        sources: {
+          pathologyReport: null,
+          genomicsReport: null,
+        },
+      });
+
+      expect(result.success).toBe(true);
+      if (!result.success) {
+        throw new Error(`Expected run-all start success, got ${result.error}`);
+      }
+      const run = await context.db.query.runAllRuns.findFirst({
+        where: eq(runAllRuns.id, result.runId),
+      });
+      expect(run).toMatchObject({
+        orchestrationVersion: 2,
+        conditionLabel: "肺癌",
+        conditionKey: "肺癌",
+      });
+      expect(run?.patientSnapshotId).toEqual(expect.any(String));
+      expect(run?.patientSnapshotHash).toEqual(expect.any(String));
+      const snapshot = await context.db.query.patientContextSnapshots.findFirst(
+        {
+          where: eq(patientContextSnapshots.id, run?.patientSnapshotId ?? ""),
+        },
+      );
+      expect(snapshot?.schemaVersion).toBe(2);
+      expect(parsePatientSnapshotMetadata(snapshot?.metadata)).toMatchObject({
+        schemaVersion: 2,
+        condition: {
+          label: "肺癌",
+          source: "diagnosis_entity",
+          selectionRule: "oncology_primary_diagnosis_v1",
+          sourceDocumentId: documentId,
+          sourceJobId: processingJobId,
+        },
+      });
+    } finally {
+      env.RUN_ALL_ORCHESTRATION_V2 = originalFlag;
+    }
   });
 
   it("fails the parent and compensates when payment reservation fails", async () => {

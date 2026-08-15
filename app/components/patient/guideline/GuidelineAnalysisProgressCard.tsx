@@ -10,11 +10,14 @@ import { useTranslations } from "~/lib/i18n/context";
 import type { GuidelineJobView } from "~/lib/queries/guidelines.server";
 
 export type GuidelineAnalysisProgressCardProps = {
-  job: GuidelineJobView;
+  job: GuidelineJobView | null;
   guidelineId: string;
+  status?: "failed";
 };
 
-function executionStatus(job: GuidelineJobView) {
+function executionStatus(job: GuidelineJobView | null, status?: "failed") {
+  if (status === "failed") return "Needs attention";
+  if (!job) return "Waiting";
   if (job.status === "completed") return "Complete";
   if (job.status === "failed") return "Needs attention";
   if (job.status === "processing") return "Running";
@@ -23,9 +26,10 @@ function executionStatus(job: GuidelineJobView) {
 
 export function GuidelineAnalysisProgressCard({
   job,
+  status: statusOverride,
 }: GuidelineAnalysisProgressCardProps) {
   const t = useTranslations().dashboard.guidelines.progress;
-  const status = executionStatus(job);
+  const status = executionStatus(job, statusOverride);
   const retrying = status === "Retrying";
   const helper =
     status === "Complete"
@@ -49,7 +53,7 @@ export function GuidelineAnalysisProgressCard({
         </div>
         <CardDescription>{helper}</CardDescription>
       </CardHeader>
-      {retrying ? (
+      {retrying && job ? (
         <CardContent aria-live="polite">
           <p className="text-muted-foreground text-xs">
             {t.retryAttemptTemplate

@@ -9,13 +9,13 @@ import {
   jobPaymentRecords,
   molecularTumorBoardReports,
   patientContextSnapshots,
-  patientProfiles,
   runAllChildDependencies,
   runAllChildJobs,
   runAllRuns,
   trialMatchingJobs,
   userGuidelineSelections,
 } from "~/lib/database/schema";
+import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
@@ -157,6 +157,24 @@ function stringifyPayload(payload: ChildPayload): string {
 
 function resolveLanguageCode(language: string): LanguageCode {
   return isLanguageCode(language) ? language : DEFAULT_LANGUAGE;
+}
+
+function resolveSnapshotCondition(
+  snapshotMetadata: string | null | undefined,
+): string | null {
+  const metadata = parsePatientSnapshotMetadata(snapshotMetadata);
+  const condition = metadata?.condition?.label.trim();
+  return condition || null;
+}
+
+function createConditionKey(label: string, snapshotHash: string): string {
+  const slug = label
+    .normalize("NFKC")
+    .toLocaleLowerCase("en-US")
+    .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80);
+  return slug || `condition-${snapshotHash.slice(0, 16)}`;
 }
 
 function createChildPlan(input: {
@@ -346,23 +364,15 @@ export async function startProxyPatientRunAll(
   if (orchestrationVersion === 2 && !snapshot) {
     return { success: false, error: "server_error" };
   }
-  const profile =
-    orchestrationVersion === 2
-      ? await db.query.patientProfiles.findFirst({
-          where: eq(patientProfiles.patientId, input.patientId),
-        })
-      : null;
-  const conditionLabel = profile?.primaryDiagnosis?.trim();
+  const conditionLabel = resolveSnapshotCondition(snapshot?.metadata);
   if (orchestrationVersion === 2 && !conditionLabel) {
     return { success: false, error: "server_error" };
   }
   const resolvedConditionLabel = conditionLabel ?? "";
-  const conditionKey = resolvedConditionLabel
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
+  const conditionKey = createConditionKey(
+    resolvedConditionLabel,
+    snapshot?.inputHash ?? "unknown",
+  );
   const includeMolecularTumorBoard = Boolean(
     input.sources.pathologyReport && input.sources.genomicsReport,
   );

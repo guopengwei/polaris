@@ -130,6 +130,163 @@ describe("CaregiverGuidelinesContent", () => {
     expect(screen.getByText("Generated 1 month ago")).toBeTruthy();
   });
 
+  it("shows a terminal failure instead of presenting an empty artifact as generated", () => {
+    render(
+      <I18nProvider dictionary={en} language="en">
+        <CaregiverGuidelinesContent
+          patientId="patient-1"
+          patientAiLanguage="en"
+          supportAiLanguage="en"
+          selectedGuidelineId="Prostate Cancer"
+          selectedGuidelineReference={null}
+          currentAnalysis={
+            {
+              id: "failed-analysis-1",
+              audience: "caregiver",
+              guidelineId: "Prostate Cancer",
+              contextHash: "context-1",
+              language: "en",
+              pdfKey: null,
+              comprehensiveReport: null,
+              executiveSummary: null,
+              overallAssessment: null,
+              complianceScore: null,
+              status: "failed",
+              currentStage: "analyzing_compliance",
+              generatedAt: "2026-08-15T09:42:58.000Z",
+            } satisfies GuidelineAnalysisView
+          }
+          jobs={[
+            {
+              id: "failed-job-1",
+              type: "analysis",
+              guidelineId: "Prostate Cancer",
+              audience: "caregiver",
+              contextHash: "context-1",
+              questionHash: null,
+              language: "en",
+              status: "failed",
+              currentStage: "analyzing_compliance",
+              attempts: 3,
+              maxAttempts: 3,
+              lastError: "sanitized_failure",
+              payload: null,
+              result: null,
+              queuedAt: "2026-08-15T09:42:50.000Z",
+              startedAt: "2026-08-15T09:42:51.000Z",
+              completedAt: "2026-08-15T09:45:00.000Z",
+            } satisfies GuidelineJobView,
+          ]}
+          canManage
+          guidelineSummaries={[
+            {
+              id: "Prostate Cancer",
+              title: "Prostate Cancer",
+              version: "1.2026",
+              updatedAt: "2026-08-01",
+              metaLabel: "NCCN",
+            },
+          ]}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText("Needs attention")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /re-run analysis/i }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Generated /)).toBeNull();
+    expect(
+      screen.queryByText("No comprehensive report data available."),
+    ).toBeNull();
+  });
+
+  it("does not let an older failed job hide a later completed report", () => {
+    render(
+      <I18nProvider dictionary={en} language="en">
+        <CaregiverGuidelinesContent
+          patientId="patient-1"
+          patientAiLanguage="en"
+          supportAiLanguage="en"
+          selectedGuidelineId="Prostate Cancer"
+          selectedGuidelineReference={null}
+          currentAnalysis={
+            {
+              id: "completed-analysis-2",
+              audience: "caregiver",
+              guidelineId: "Prostate Cancer",
+              contextHash: "context-2",
+              language: "en",
+              pdfKey: null,
+              comprehensiveReport: null,
+              executiveSummary: null,
+              overallAssessment: null,
+              complianceScore: null,
+              status: "completed",
+              currentStage: "completed",
+              generatedAt: "2026-08-15T10:05:00.000Z",
+            } satisfies GuidelineAnalysisView
+          }
+          jobs={
+            [
+              {
+                id: "completed-job-2",
+                type: "analysis",
+                guidelineId: "Prostate Cancer",
+                audience: "caregiver",
+                contextHash: "context-2",
+                questionHash: null,
+                language: "en",
+                status: "completed",
+                currentStage: "completed",
+                attempts: 1,
+                maxAttempts: 3,
+                lastError: null,
+                payload: null,
+                result: null,
+                queuedAt: "2026-08-15T10:04:00.000Z",
+                startedAt: "2026-08-15T10:04:01.000Z",
+                completedAt: "2026-08-15T10:05:00.000Z",
+              },
+              {
+                id: "failed-job-1",
+                type: "analysis",
+                guidelineId: "Prostate Cancer",
+                audience: "caregiver",
+                contextHash: "context-1",
+                questionHash: null,
+                language: "en",
+                status: "failed",
+                currentStage: "analyzing_compliance",
+                attempts: 3,
+                maxAttempts: 3,
+                lastError: "sanitized_failure",
+                payload: null,
+                result: null,
+                queuedAt: "2026-08-15T09:42:50.000Z",
+                startedAt: "2026-08-15T09:42:51.000Z",
+                completedAt: "2026-08-15T09:45:00.000Z",
+              },
+            ] satisfies GuidelineJobView[]
+          }
+          canManage
+          guidelineSummaries={[
+            {
+              id: "Prostate Cancer",
+              title: "Prostate Cancer",
+              version: "1.2026",
+              updatedAt: "2026-08-01",
+              metaLabel: "NCCN",
+            },
+          ]}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText(/Generated /)).toBeTruthy();
+    expect(screen.queryByText("Needs attention")).toBeNull();
+  });
+
   it("revalidates on the first active polling signature", () => {
     render(
       <I18nProvider dictionary={en} language="en">

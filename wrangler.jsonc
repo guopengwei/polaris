@@ -300,7 +300,7 @@
         "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED": "true",
         "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
         "ANALYSIS_REPORT_V2_MTB": "true",
-        "RUN_ALL_ORCHESTRATION_V2": "false",
+        "RUN_ALL_ORCHESTRATION_V2": "true",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_MODEL": "gemini-3.7-flash",
         "ADMIN_USER_IDS": "admin_ops_staging",

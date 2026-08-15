@@ -101,8 +101,8 @@ export type CreateLlmJobInput = {
   readonly priority?: LlmJobPriority;
   readonly attempt?: number;
   /**
-   * Advisory only. The runtime stores this for observability and worker-owned
-   * retry strategies, but does not enforce it during reschedule or sweeps.
+   * The runtime enforces this ceiling when claiming work. Worker retry
+   * strategies may stop earlier, but no claim can increment past this value.
    */
   readonly maxAttempts?: number;
   readonly sweepAttempts?: number;
@@ -650,6 +650,7 @@ export async function claimLlmJob(
         eq(llmJobs.id, input.jobId),
         eq(llmJobs.worker, input.worker),
         eq(llmJobs.status, "queued"),
+        sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`,
         lte(llmJobs.availableAt, now),
       ),
     )
@@ -661,6 +662,55 @@ export async function claimLlmJob(
       throw new LlmJobEarlyDeliveryError(
         Math.max(1, Math.ceil((current.availableAt.getTime() - nowMs) / 1000)),
       );
+    }
+    if (
+      current?.worker === input.worker &&
+      current.status === "queued" &&
+      current.attempt >= current.maxAttempts
+    ) {
+      const [exhausted] = await db
+        .update(llmJobs)
+        .set({
+          status: "failed",
+          lastError: "attempt_budget_exhausted",
+          completedAt: now,
+          traceId: null,
+          claimedAt: null,
+          leaseExpiresAt: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(llmJobs.id, input.jobId),
+            eq(llmJobs.worker, input.worker),
+            eq(llmJobs.status, "queued"),
+            eq(llmJobs.attempt, current.attempt),
+            sql`${llmJobs.attempt} >= ${llmJobs.maxAttempts}`,
+          ),
+        )
+        .returning();
+
+      if (exhausted) {
+        await runMirrorHook(options, "onFailed", exhausted);
+        recordLlmJobMetric(options, {
+          name: "llm_job.failed",
+          context: {
+            worker: exhausted.worker,
+            jobType: exhausted.jobType,
+            phase: exhausted.phase,
+            status: exhausted.status,
+            traceId: exhausted.traceId,
+          },
+          values: {
+            attempt: exhausted.attempt,
+            sweepAttempts: exhausted.sweepAttempts,
+          },
+          dims: { reason: "attempt_budget_exhausted" },
+          error: "attempt_budget_exhausted",
+        });
+        await publishOrchestrationTransition(exhausted, "failed");
+      }
+      return null;
     }
     return null;
   }
