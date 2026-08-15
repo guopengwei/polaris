@@ -27,7 +27,18 @@ export const SupportTeamHeader = memo(function SupportTeamHeader() {
   ];
 
   return (
-    <DashboardTopBar>
+    <DashboardTopBar
+      mobileContext={
+        <div className="flex min-h-14 min-w-full items-center px-3 py-2">
+          <div className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2">
+            <UsersIcon className="size-4 text-primary" aria-hidden />
+            <span className="font-semibold text-foreground text-sm">
+              {t.sidebarCaregiver.supportHub}
+            </span>
+          </div>
+        </div>
+      }
+    >
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2">
           <UsersIcon className="size-4 text-primary" aria-hidden />

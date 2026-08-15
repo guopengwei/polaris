@@ -591,31 +591,34 @@ function TaskCard({
               </Button>
             ) : null}
           </div>
-          <updateFetcher.Form
-            method="post"
-            className="flex flex-wrap items-center gap-2"
-          >
+          <updateFetcher.Form method="post" className="grid gap-2">
             <input type="hidden" name="_intent" value="update-task" />
             <input type="hidden" name="taskId" value={task.id} />
-            <Input
-              type="date"
-              name="dueDate"
-              defaultValue={toDateInputValue(task.dueDate)}
-              className="h-8 w-40"
-            />
-            <Button type="submit" size="sm" disabled={isUpdating}>
-              {isUpdating ? t.form.savingDueDate : t.form.saveDueDate}
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              variant="ghost"
-              disabled={isUpdating}
-              name="dueDate"
-              value=""
-            >
-              {t.form.clearDueDate}
-            </Button>
+            <Label htmlFor={`task-${task.id}-due-date`}>
+              {t.form.dueDateLabel}
+            </Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id={`task-${task.id}-due-date`}
+                type="date"
+                name="dueDate"
+                defaultValue={toDateInputValue(task.dueDate)}
+                className="h-9 w-40"
+              />
+              <Button type="submit" size="sm" disabled={isUpdating}>
+                {isUpdating ? t.form.savingDueDate : t.form.saveDueDate}
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                variant="ghost"
+                disabled={isUpdating}
+                name="dueDate"
+                value=""
+              >
+                {t.form.clearDueDate}
+              </Button>
+            </div>
           </updateFetcher.Form>
           <div className="flex flex-wrap gap-2">
             <updateFetcher.Form method="post">

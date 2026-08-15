@@ -92,6 +92,15 @@ export async function action({ request }: Route.ActionArgs) {
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const dictionary = getRuntimeDictionary();
   const authErrors = dictionary.auth.errors;
+  const showCredentialRecoveryError = () =>
+    toast.error(authErrors.signInFailed, {
+      action: {
+        label: dictionary.auth.common.forgotPasswordLink,
+        onClick: () => {
+          window.location.href = "/auth/forget-password";
+        },
+      },
+    });
   const formData = await request.clone().formData();
   const submission = parseWithZod(formData, {
     schema: createSignInSchema(dictionary),
@@ -129,7 +138,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
           });
           return null;
         }
-        return toast.error(error.message || authErrors.signInFailed);
+        return showCredentialRecoveryError();
       }
       shouldRedirectAfterAuth = true;
       break;
@@ -152,7 +161,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
         });
 
         if (error) {
-          return toast.error(error.message || authErrors.signInFailed);
+          return toast.error(authErrors.signInFailed);
         }
 
         if (data?.url) {

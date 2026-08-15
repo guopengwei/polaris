@@ -32,7 +32,25 @@ export const PatientHeader = memo(function PatientHeader({
   const showCreditBalance = creditSummary !== null;
 
   return (
-    <DashboardTopBar>
+    <DashboardTopBar
+      mobileContext={
+        <div className="flex w-max min-w-full items-center gap-2 px-3 py-2">
+          <div className="inline-flex min-h-11 max-w-[70vw] shrink-0 items-center rounded-full border border-primary/20 bg-primary/5 px-4 py-2">
+            <span className="truncate font-semibold text-foreground text-sm">
+              {greeting}
+            </span>
+          </div>
+          <CareTeamSummaryPill summary={careTeamSummary} />
+          {showCreditBalance ? (
+            <CreditBalanceBadge
+              balance={paidCredits}
+              freeTrialCredits={freeTrialCredits}
+              className="min-h-11 shrink-0"
+            />
+          ) : null}
+        </div>
+      }
+    >
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="inline-flex min-h-11 max-w-full items-center rounded-full border border-primary/20 bg-primary/5 px-4 py-2">
           <span className="truncate font-semibold text-foreground text-sm">

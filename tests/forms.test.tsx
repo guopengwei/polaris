@@ -16,7 +16,17 @@ vi.mock("~/lib/i18n/context", () => ({
   }),
 }));
 
-import { PasswordField } from "~/components/forms";
+import { ErrorList, PasswordField } from "~/components/forms";
+
+describe("ErrorList", () => {
+  it("announces validation changes without interrupting the user", () => {
+    render(<ErrorList id="email-error" errors={["Enter a valid email."]} />);
+
+    const errors = screen.getByText("Enter a valid email.").closest("ul");
+    expect(errors?.getAttribute("aria-live")).toBe("polite");
+    expect(errors?.getAttribute("aria-atomic")).toBe("true");
+  });
+});
 
 describe("PasswordField", () => {
   it("keeps the visibility toggle keyboard reachable", async () => {

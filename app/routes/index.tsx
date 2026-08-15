@@ -161,7 +161,8 @@ export default function LandingRoute() {
     "focus-visible:rounded-lg focus-visible:outline-none " +
     "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
   const footerLinkClassName =
-    "rounded-lg text-muted-foreground transition-colors duration-200 " +
+    "inline-flex min-h-11 items-center rounded-lg text-muted-foreground " +
+    "transition-colors duration-200 " +
     "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 " +
     "focus-visible:ring-ring focus-visible:ring-offset-2";
 
@@ -264,7 +265,7 @@ function LandingHeader({
       >
         <Link
           to="/"
-          className="inline-flex shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <AppLogo compact />
         </Link>
@@ -409,7 +410,7 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
     <section className="relative overflow-hidden">
       <Container
         maxWidth="7xl"
-        className="grid items-center gap-10 py-10 sm:py-12 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-12 lg:gap-12 lg:py-12"
+        className="grid items-center gap-7 py-8 sm:gap-10 sm:py-12 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-12 lg:gap-12 lg:py-12"
       >
         <div className="lg:col-span-7">
           <h1>
@@ -420,10 +421,10 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
               {hero.highlight}
             </span>
           </h1>
-          <p className="mt-6 max-w-xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
+          <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground leading-relaxed sm:mt-6 sm:text-lg">
             {summary}
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
             <Button
               size="xl"
               asChild
@@ -449,7 +450,7 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
             className="absolute -end-4 -bottom-4 h-2/3 w-2/3 rounded-2xl bg-primary/12 dark:bg-primary/20"
             aria-hidden
           />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/70 bg-muted lg:aspect-auto lg:h-[clamp(24rem,60dvh,38rem)]">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border/70 bg-muted sm:aspect-[4/5] lg:aspect-auto lg:h-[clamp(24rem,60dvh,38rem)]">
             <img
               src={HERO_IMAGE_PATH}
               srcSet={HERO_IMAGE_SRC_SET}
@@ -459,7 +460,6 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
               width={900}
               height={1142}
               loading="eager"
-              fetchPriority="high"
               decoding="async"
               className="h-full w-full object-cover object-center dark:brightness-[0.82] dark:saturate-[0.88]"
             />
@@ -517,7 +517,7 @@ type PatientsSectionProps = {
 
 function PatientsSection({ language, patients }: PatientsSectionProps) {
   return (
-    <section id="patients" className="scroll-mt-20 py-20 sm:py-24 lg:py-28">
+    <section id="patients" className="scroll-mt-20 py-14 sm:py-24 lg:py-28">
       <Container maxWidth="7xl">
         <div className="max-w-3xl">
           <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
@@ -527,7 +527,7 @@ function PatientsSection({ language, patients }: PatientsSectionProps) {
             {patients.description}
           </p>
         </div>
-        <div className="mt-12 grid items-start gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+        <div className="mt-8 grid items-start gap-8 sm:mt-12 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:gap-10 lg:gap-16">
           <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted">
             <img
               src={PATIENT_IMAGE_PATH}
@@ -550,12 +550,12 @@ function PatientsSection({ language, patients }: PatientsSectionProps) {
                 <article
                   key={feature.key}
                   className={cn(
-                    "grid grid-cols-[auto_1fr] gap-4 border-border/70 border-t py-6",
+                    "grid grid-cols-[auto_1fr] gap-3 border-border/70 border-t py-5 sm:gap-4 sm:py-6",
                     index === 0 && "border-t-0 pt-0",
                     index === PATIENT_FEATURES.length - 1 && "pb-0",
                   )}
                 >
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary sm:size-11 sm:rounded-xl">
                     <Icon className="size-5" aria-hidden />
                   </div>
                   <div>
@@ -590,7 +590,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
   return (
     <section
       id="caregivers"
-      className="scroll-mt-20 bg-muted/35 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-20 bg-muted/35 py-14 sm:py-24 lg:py-28"
     >
       <Container maxWidth="7xl">
         <div className="max-w-3xl">
@@ -606,9 +606,9 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
         </div>
         <div
           key={language}
-          className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-12"
+          className="mt-8 grid gap-0 sm:mt-12 md:grid-cols-2 md:gap-4 lg:grid-cols-12"
         >
-          <article className="overflow-hidden rounded-2xl border border-border/70 bg-card md:col-span-2 lg:col-span-7 lg:row-span-2">
+          <article className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-border/70 border-t py-5 md:col-span-2 md:block md:overflow-hidden md:rounded-2xl md:border md:bg-card md:py-0 lg:col-span-7 lg:row-span-2">
             <img
               src={CAREGIVER_IMAGE_PATH}
               srcSet={CAREGIVER_IMAGE_SRC_SET}
@@ -619,16 +619,16 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
               height={853}
               loading="lazy"
               decoding="async"
-              className="aspect-[16/9] w-full object-cover dark:brightness-[0.8] dark:saturate-[0.85]"
+              className="hidden aspect-[16/9] w-full object-cover md:block dark:brightness-[0.8] dark:saturate-[0.85]"
             />
-            <div className="p-6 sm:p-8">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="contents md:block md:p-8">
+              <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary md:size-11 md:rounded-xl">
                 <BookOpenCheckIcon className="size-5" aria-hidden />
               </div>
-              <h3 className="mt-5 font-semibold text-foreground text-xl">
+              <h3 className="self-center font-semibold text-foreground text-lg md:mt-5 md:text-xl">
                 {leadCopy.title}
               </h3>
-              <p className="mt-3 max-w-2xl text-muted-foreground leading-relaxed">
+              <p className="col-start-2 max-w-2xl text-muted-foreground text-sm leading-relaxed md:mt-3 md:text-base">
                 {leadCopy.description}
               </p>
             </div>
@@ -642,18 +642,19 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
               <article
                 key={feature.key}
                 className={cn(
-                  "rounded-2xl border border-border/70 p-6 sm:p-7",
+                  "grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 border-border/70 border-t py-5 md:block md:rounded-2xl md:border md:p-7",
                   feature.tone === "tinted" && "bg-primary/[0.07]",
                   feature.tone === "plain" && "bg-card",
                   isWide &&
                     "md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-[auto_minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-7",
-                  isAccent && "bg-primary text-primary-foreground",
+                  isAccent &&
+                    "my-2 rounded-xl border-0 bg-primary px-4 text-primary-foreground md:my-0",
                   !isWide && "lg:col-span-5",
                 )}
               >
                 <div
                   className={cn(
-                    "flex size-11 items-center justify-center rounded-xl",
+                    "flex size-9 items-center justify-center rounded-lg md:size-11 md:rounded-xl",
                     isAccent
                       ? "bg-primary-foreground/12 text-primary-foreground"
                       : "bg-primary/10 text-primary",
@@ -663,7 +664,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
                 </div>
                 <h3
                   className={cn(
-                    "mt-5 font-semibold text-lg lg:mt-0",
+                    "self-center font-semibold text-lg md:mt-5 lg:mt-0",
                     isAccent ? "text-primary-foreground" : "text-foreground",
                   )}
                 >
@@ -671,7 +672,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
                 </h3>
                 <p
                   className={cn(
-                    "mt-3 text-sm leading-relaxed lg:mt-0",
+                    "col-start-2 text-sm leading-relaxed md:mt-3 lg:col-start-auto lg:mt-0",
                     isAccent
                       ? "text-primary-foreground"
                       : "text-muted-foreground",
@@ -697,15 +698,15 @@ function HowItWorksSection({ howItWorks, language }: HowItWorksSectionProps) {
   return (
     <section
       id={HOW_IT_WORKS_ID}
-      className="scroll-mt-20 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-20 py-14 sm:py-24 lg:py-28"
     >
       <Container maxWidth="7xl">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-12">
-          <div className="rounded-2xl bg-primary p-7 text-primary-foreground sm:p-10 lg:p-12">
+          <div className="border-primary/25 border-s-4 py-2 ps-5 text-foreground sm:rounded-2xl sm:border-0 sm:bg-primary sm:p-10 sm:text-primary-foreground lg:p-12">
             <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl">
               {howItWorks.heading}
             </h2>
-            <p className="mt-5 max-w-xl text-pretty text-primary-foreground leading-relaxed sm:text-lg">
+            <p className="mt-4 max-w-xl text-pretty text-muted-foreground leading-relaxed sm:mt-5 sm:text-lg sm:text-primary-foreground">
               {howItWorks.description}
             </p>
           </div>
@@ -717,12 +718,12 @@ function HowItWorksSection({ howItWorks, language }: HowItWorksSectionProps) {
                 <li
                   key={step.key}
                   className={cn(
-                    "grid grid-cols-[auto_1fr] gap-4 border-border/70 border-t py-7 sm:grid-cols-[auto_minmax(0,0.75fr)_minmax(0,1.25fr)] sm:gap-6",
+                    "grid grid-cols-[auto_1fr] gap-3 border-border/70 border-t py-5 sm:grid-cols-[auto_minmax(0,0.75fr)_minmax(0,1.25fr)] sm:gap-6 sm:py-7",
                     index === 0 && "border-t-0 pt-0",
                     index === HOW_IT_WORKS_STEPS.length - 1 && "pb-0",
                   )}
                 >
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary sm:size-11 sm:rounded-xl">
                     <Icon className="size-5" aria-hidden />
                   </div>
                   <h3 className="font-semibold text-foreground text-lg">
@@ -749,9 +750,9 @@ type CtaSectionProps = {
 
 function CtaSection({ common, cta, primaryCta }: CtaSectionProps) {
   return (
-    <section id="cta" className="scroll-mt-20 py-20 sm:py-24">
+    <section id="cta" className="scroll-mt-20 py-14 sm:py-24">
       <Container maxWidth="7xl">
-        <div className="grid gap-8 rounded-2xl border border-primary/20 bg-primary/[0.07] px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-12">
+        <div className="grid gap-6 rounded-2xl border border-primary/20 bg-primary/[0.07] px-5 py-8 sm:gap-8 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-12">
           <div>
             <h2 className="max-w-3xl text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
               {cta.heading}
@@ -799,8 +800,8 @@ function LandingFooter({
   return (
     <footer className="border-border/70 border-t bg-background py-12 sm:py-16">
       <Container maxWidth="7xl">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div className="max-w-sm">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div className="col-span-2 max-w-sm lg:col-span-1">
             <div className="mb-4">
               <AppLogo />
             </div>

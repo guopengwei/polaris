@@ -42,7 +42,7 @@ export function ErrorList({
   const errorsToRender = errors?.filter(Boolean);
   if (!errorsToRender?.length) return null;
   return (
-    <ul id={id} className="flex flex-col">
+    <ul id={id} className="flex flex-col" aria-live="polite" aria-atomic="true">
       {errorsToRender.map((e) => (
         <li key={e} className="text-destructive text-xs">
           {e}

@@ -187,12 +187,21 @@ describe("landing page feature introductions", () => {
     expect(landingImages[0]?.getAttribute("srcset")).toContain(
       "care-conversation-hero-480.webp 480w",
     );
+    expect(landingImages[0]?.getAttribute("fetchpriority")).toBeNull();
+    expect(landingImages[0]?.parentElement?.className).toContain(
+      "aspect-[16/10]",
+    );
     expect(landingImages[1]?.getAttribute("srcset")).toContain(
       "records-organized-480.webp 480w",
     );
     expect(landingImages[2]?.getAttribute("srcset")).toContain(
       "caregiver-consultation-480.webp 480w",
     );
+    expect(landingImages[2]?.className).toContain("hidden");
+
+    for (const footerLink of container.querySelectorAll("footer a")) {
+      expect(footerLink.className).toContain("min-h-11");
+    }
 
     for (const asset of LANDING_ASSETS) {
       expect(

@@ -5,6 +5,14 @@ import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 
+const authMocks = vi.hoisted(() => ({
+  email: vi.fn(),
+  social: vi.fn(),
+}));
+const toastMocks = vi.hoisted(() => ({
+  error: vi.fn(() => "toast-id"),
+}));
+
 vi.mock("~/components/color-scheme-toggle", () => ({
   ColorSchemeToggle: () => <button type="button">Color scheme</button>,
 }));
@@ -14,7 +22,16 @@ vi.mock("~/components/language-switcher", () => ({
 }));
 
 vi.mock("~/lib/auth/auth.client", () => ({
-  authClient: {},
+  authClient: {
+    signIn: {
+      email: authMocks.email,
+      social: authMocks.social,
+    },
+  },
+}));
+
+vi.mock("sonner", () => ({
+  toast: toastMocks,
 }));
 
 vi.mock("~/lib/auth/auth.server", () => ({
@@ -25,7 +42,7 @@ vi.mock("~/lib/env.server", () => ({
   env: {},
 }));
 
-import SignInRoute from "~/routes/auth/sign-in";
+import SignInRoute, { clientAction } from "~/routes/auth/sign-in";
 
 function renderSignIn(initialEntry = "/auth/sign-in") {
   const router = createMemoryRouter(
@@ -91,6 +108,44 @@ describe("sign-in page", () => {
 
     expect(screen.getByRole("status").textContent).toBe(
       en.auth.common.sessionExpired,
+    );
+  });
+
+  it("keeps provider details private and offers credential recovery", async () => {
+    Object.assign(window, {
+      __POLARIS_I18N__: {
+        language: "en",
+        direction: "ltr",
+        dictionary: en,
+      },
+    });
+    authMocks.email.mockResolvedValueOnce({
+      error: { status: 401, message: "Provider rejected credential token" },
+    });
+    const body = new URLSearchParams({
+      email: "patient@example.com",
+      password: "correct-horse-battery-staple",
+      provider: "sign-in",
+      redirectTo: "/dashboard",
+    });
+
+    await clientAction({
+      request: new Request("http://localhost/auth/sign-in", {
+        method: "POST",
+        body,
+      }),
+    } as Parameters<typeof clientAction>[0]);
+
+    expect(toastMocks.error).toHaveBeenCalledWith(
+      en.auth.errors.signInFailed,
+      expect.objectContaining({
+        action: expect.objectContaining({
+          label: en.auth.common.forgotPasswordLink,
+        }),
+      }),
+    );
+    expect(toastMocks.error).not.toHaveBeenCalledWith(
+      expect.stringContaining("Provider rejected"),
     );
   });
 });

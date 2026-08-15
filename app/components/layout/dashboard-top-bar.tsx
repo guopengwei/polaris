@@ -16,11 +16,13 @@ import { patientRoutes } from "~/lib/routes";
 export function DashboardTopBar({
   beforeActions,
   afterActions,
+  mobileContext,
   children,
   className,
 }: {
   beforeActions?: ReactNode;
   afterActions?: ReactNode;
+  mobileContext?: ReactNode;
   children?: ReactNode;
   className?: string;
 }) {
@@ -76,8 +78,23 @@ export function DashboardTopBar({
         }
         accountAction={<UserNav />}
       />
+      {mobileContext ? (
+        <div
+          data-slot="dashboard-mobile-context"
+          className="border-border/70 border-b bg-background md:hidden print:hidden"
+        >
+          <Container maxWidth="120rem" align="start" padding="none">
+            <div className="overflow-x-auto overscroll-x-contain">
+              {mobileContext}
+            </div>
+          </Container>
+        </div>
+      ) : null}
       {children ? (
-        <div className="hidden px-4 pb-3 sm:px-6 md:block md:pb-4 lg:px-8 print:hidden">
+        <div
+          data-slot="dashboard-desktop-context"
+          className="hidden px-4 pb-3 sm:px-6 md:block md:pb-4 lg:px-8 print:hidden"
+        >
           <Container maxWidth="120rem" align="start" padding="none">
             <div className="rounded-2xl border border-border/60 bg-background px-3 py-3 shadow-sm sm:px-4">
               <div className="flex flex-col gap-3">{children}</div>
