@@ -542,10 +542,31 @@ function getEvidenceGovernedReportPaths(
   );
 }
 
-function dropUnsupportedGuidelineArrayRows(
+function getAllowedGuidelineReportPaths(
+  payload: GuidelineAnalysisPayload,
+): ReadonlySet<string> {
+  return new Set([
+    ...getEvidenceGovernedReportPaths(payload),
+    "$.diagnosis.oneLineSummary",
+    "$.diagnosis.tnmStaging",
+    "$.holisticCare.nutritionalStrategy.dietaryApproach",
+    "$.holisticCare.psychosocial.heritableRiskAnalysis",
+    "$.holisticCare.psychosocial.familialPattern",
+    "$.holisticCare.psychosocial.caregiverGuidance",
+    "$.executiveSummary",
+  ]);
+}
+
+function sanitizeGuidelineEvidenceBindings(
   payload: GuidelineAnalysisPayload,
 ): GuidelineAnalysisPayload {
   const sanitized = structuredClone(payload);
+  const allowedPaths = getAllowedGuidelineReportPaths(sanitized);
+  for (const finding of sanitized.evidenceAssessment?.findings ?? []) {
+    finding.reportPaths = finding.reportPaths?.filter((path) =>
+      allowedPaths.has(path),
+    );
+  }
   const linkedPaths = new Set(
     sanitized.evidenceAssessment?.findings.flatMap(
       (finding) => finding.reportPaths ?? [],
@@ -594,17 +615,7 @@ function getEnhancedEvidenceValidationIssues(
   const assessed =
     payload.overallAssessment !== "insufficient_evidence" &&
     payload.overallAssessment !== "not_assessed";
-  const governedPaths = getEvidenceGovernedReportPaths(payload);
-  const allowedReportPaths = new Set([
-    ...governedPaths,
-    "$.diagnosis.oneLineSummary",
-    "$.diagnosis.tnmStaging",
-    "$.holisticCare.nutritionalStrategy.dietaryApproach",
-    "$.holisticCare.psychosocial.heritableRiskAnalysis",
-    "$.holisticCare.psychosocial.familialPattern",
-    "$.holisticCare.psychosocial.caregiverGuidance",
-    "$.executiveSummary",
-  ]);
+  const allowedReportPaths = getAllowedGuidelineReportPaths(payload);
 
   if (assessed && assessment.findings.length === 0) {
     issues.push({
@@ -1123,7 +1134,7 @@ Return ONLY the JSON object, no additional text.`;
     const parsed = parseGeminiJson<unknown>(raw);
     normalized = validateGuidelineAnalysisPayload(parsed);
     if (normalized && useEnhancedPrompt) {
-      normalized = dropUnsupportedGuidelineArrayRows(normalized);
+      normalized = sanitizeGuidelineEvidenceBindings(normalized);
     }
     const evidenceIsValid =
       !useEnhancedPrompt ||

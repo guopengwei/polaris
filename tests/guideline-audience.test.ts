@@ -510,6 +510,36 @@ describe("guideline audience separation", () => {
     expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
+  it("drops unknown report paths without rejecting a grounded report", async () => {
+    const response = validGuidelinePayload({
+      enhanced: true,
+    }) as GuidelineAnalysisPayload;
+    const firstFinding = response.evidenceAssessment?.findings[0];
+    if (!firstFinding) throw new Error("Enhanced fixture is missing a finding");
+    firstFinding.reportPaths = [
+      "$.diagnosis.oneLineSummary",
+      "$.diagnosis.unsupportedClaim",
+    ];
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify(response),
+    }));
+
+    const result = await performGuidelineAnalysis(
+      { models: { generateContent } } as never,
+      "Patient-specific oncology record.",
+      "Prostate Cancer",
+      "Disease-specific guideline evidence.",
+      { warn: vi.fn(), info: vi.fn() } as never,
+      "en",
+      { audience: "caregiver", promptVersion: 2 },
+    );
+
+    expect(result.evidenceAssessment?.findings[0]?.reportPaths).toEqual([
+      "$.diagnosis.oneLineSummary",
+    ]);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
   it("reports conditional compliance-score failures at the field path", async () => {
     const valid = validGuidelinePayload({ enhanced: true });
     const invalid = { ...valid, complianceScore: null };
