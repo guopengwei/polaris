@@ -14,6 +14,7 @@ type DashboardFeatureHeroProps = {
   pageHeaderClassName?: string;
   titleClassName?: string;
   descriptionClassName?: string;
+  mobilePresentation?: "content" | "shell";
 };
 
 export function DashboardFeatureHero({
@@ -26,6 +27,7 @@ export function DashboardFeatureHero({
   pageHeaderClassName,
   titleClassName,
   descriptionClassName,
+  mobilePresentation = "shell",
 }: DashboardFeatureHeroProps) {
   return (
     <Card
@@ -45,6 +47,7 @@ export function DashboardFeatureHero({
             title={title}
             description={description}
             actions={actions}
+            mobilePresentation={mobilePresentation}
             className={pageHeaderClassName}
             titleClassName={cn(
               "text-2xl leading-none sm:text-3xl",

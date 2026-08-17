@@ -18,7 +18,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
-import { PageHeader } from "~/components/layout/page-header";
+import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
 import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
 import { PageFeedback } from "~/components/patient/page-feedback";
 import {
@@ -532,7 +532,7 @@ export default function SecondOpinionPage() {
   );
 }
 
-function SecondOpinionHero({
+export function SecondOpinionHero({
   report,
   jobs,
   selectedGuidelineId,
@@ -659,128 +659,44 @@ function SecondOpinionHero({
     null;
 
   return (
-    <Card className="overflow-hidden border border-border/60 bg-muted/20 shadow-sm dark:bg-muted/10 print:hidden">
-      <CardHeader className="pb-4">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 font-semibold text-foreground text-xs shadow-sm ring-1 ring-border/60 dark:bg-background/40">
-            <SparklesIcon className="h-4 w-4" />
-            {t.title}
-          </div>
-          <PageHeader
-            size="lg"
-            title={t.title}
-            description={t.description}
-            actions={
-              pendingJob ? (
-                <Badge variant="outline" className="text-xs">
-                  {formatGuidelineJobStatus(pendingJob, t.statuses)}
-                </Badge>
-              ) : undefined
-            }
-            className="sm:flex-col lg:flex-row"
-            titleClassName="text-2xl leading-none sm:text-3xl"
-            descriptionClassName="max-w-3xl text-base text-muted-foreground leading-relaxed"
-            actionsClassName="self-start lg:self-auto"
-          />
-          <p className="font-medium text-muted-foreground text-sm">
-            {t.section.currentPlanDescription}
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div>
-            <p className="text-muted-foreground text-xs">
-              {t.section.defaultQuestionsIntro}
-            </p>
-          </div>
-          <div className="sm:hidden">
-            <details className="rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900">
-              <summary className="cursor-pointer font-semibold text-foreground">
-                {t.section.viewDefaultQuestions}
-              </summary>
-              <div className="mt-3 space-y-2">
-                <QuestionListItem
-                  title={t.section.defaultQuestionsItems.diagnostic.title}
-                  description={
-                    t.section.defaultQuestionsItems.diagnostic.description
-                  }
-                />
-                <QuestionListItem
-                  title={t.section.defaultQuestionsItems.treatment.title}
-                  description={
-                    t.section.defaultQuestionsItems.treatment.description
-                  }
-                />
-                <QuestionListItem
-                  title={t.section.defaultQuestionsItems.alternatives.title}
-                  description={
-                    t.section.defaultQuestionsItems.alternatives.description
-                  }
-                />
-                <QuestionListItem
-                  title={t.section.defaultQuestionsItems.biomarkers.title}
-                  description={
-                    t.section.defaultQuestionsItems.biomarkers.description
-                  }
-                />
-                <QuestionListItem
-                  title={t.section.defaultQuestionsItems.gaps.title}
-                  description={t.section.defaultQuestionsItems.gaps.description}
-                />
-              </div>
-            </details>
-          </div>
-          <div className="hidden grid-cols-2 gap-3 sm:grid">
-            <QuestionListItem
-              title={t.section.defaultQuestionsItems.diagnostic.title}
-              description={
-                t.section.defaultQuestionsItems.diagnostic.description
-              }
-            />
-            <QuestionListItem
-              title={t.section.defaultQuestionsItems.treatment.title}
-              description={
-                t.section.defaultQuestionsItems.treatment.description
-              }
-            />
-            <QuestionListItem
-              title={t.section.defaultQuestionsItems.alternatives.title}
-              description={
-                t.section.defaultQuestionsItems.alternatives.description
-              }
-            />
-            <QuestionListItem
-              title={t.section.defaultQuestionsItems.biomarkers.title}
-              description={
-                t.section.defaultQuestionsItems.biomarkers.description
-              }
-            />
-            <QuestionListItem
-              title={t.section.defaultQuestionsItems.gaps.title}
-              description={t.section.defaultQuestionsItems.gaps.description}
-            />
-          </div>
-        </div>
-
-        <div className="min-w-0 space-y-4 rounded-xl border border-white/60 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="space-y-1">
-            <p className="font-semibold text-foreground text-sm">
-              {latestAnalysisTimestamp
-                ? t.section.latestAnalysisTemplate.replace(
-                    "{time}",
-                    formatRelative(
-                      latestAnalysisTimestamp,
-                      t.section.unknownTime,
-                      formatRelativeTime,
-                    ),
-                  )
-                : t.section.latestRecordsTitle}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {t.section.latestRecordsSubtitle}
-            </p>
-          </div>
+    <div className="space-y-4 print:hidden">
+      <DashboardFeatureHero
+        badgeIcon={<SparklesIcon className="h-4 w-4" />}
+        badgeLabel={t.title}
+        title={t.title}
+        description={t.description}
+        mobilePresentation="content"
+        actions={
+          pendingJob ? (
+            <Badge variant="outline" className="text-xs">
+              {formatGuidelineJobStatus(pendingJob, t.statuses)}
+            </Badge>
+          ) : undefined
+        }
+        pageHeaderClassName="sm:flex-col lg:flex-row"
+      />
+      <Card mobilePresentation="card">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            {latestAnalysisTimestamp
+              ? t.section.latestAnalysisTemplate.replace(
+                  "{time}",
+                  formatRelative(
+                    latestAnalysisTimestamp,
+                    t.section.unknownTime,
+                    formatRelativeTime,
+                  ),
+                )
+              : t.section.latestRecordsTitle}
+          </CardTitle>
+          <CardDescription className="space-y-1">
+            <span className="block">{t.section.latestRecordsSubtitle}</span>
+            <span className="block font-medium text-foreground">
+              {t.section.currentPlanDescription}
+            </span>
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
           <opinionFetcher.Form method="post" className="space-y-3">
             <input type="hidden" name="intent" value="second-opinion" />
             <input
@@ -910,27 +826,12 @@ function SecondOpinionHero({
               </AlertDescription>
             </Alert>
           )}
-        </div>
-      </CardContent>
+        </CardContent>
+      </Card>
       <PurchaseCreditsDialog
         open={showPurchaseDialog}
         onOpenChange={setShowPurchaseDialog}
       />
-    </Card>
-  );
-}
-
-function QuestionListItem({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="space-y-1 rounded-lg border border-slate-100 bg-white p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900">
-      <p className="font-medium text-foreground">{title}</p>
-      <p className="text-muted-foreground leading-relaxed">{description}</p>
     </div>
   );
 }
