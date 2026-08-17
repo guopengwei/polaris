@@ -14,6 +14,7 @@ import {
   claimLlmJob,
   completeLlmJob,
   failLlmJob,
+  LlmJobEarlyDeliveryError,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
@@ -74,6 +75,7 @@ const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
 type CanonicalGuard = {
   jobId: string;
   attempt: number;
+  maxAttempts: number;
   traceId: string;
 };
 
@@ -84,6 +86,73 @@ type CanonicalRuntimeContext = {
 
 function isTrialMatcherRuntimeV2Enabled(env: TrialMatcherWorkerEnv): boolean {
   return isLlmJobRuntimeV2TrialMatcherEnabled(env);
+}
+
+async function finalizeFailedTrialMatchingJob(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+  error: string,
+): Promise<void> {
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      status: "failed",
+      lastError: error.substring(0, 500),
+      completedAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(trialMatchingJobs.id, jobId),
+        inArray(trialMatchingJobs.status, ["pending", "queued", "processing"]),
+      ),
+    )
+    .run();
+
+  await finalizeJobPayment(db, jobId, "trial_matcher", false);
+  await releaseFailedAnalysisReportUpgradeJob({
+    database: db,
+    engine: "trial_matcher",
+    jobId,
+    error,
+  });
+}
+
+async function synchronizeFailedCanonicalTrialJob(
+  db: DrizzleD1Database<typeof schema>,
+  jobId: string,
+): Promise<"failed_synchronized" | "missing" | "stale"> {
+  const [job] = await db
+    .select({
+      status: llmJobs.status,
+      worker: llmJobs.worker,
+      legacyTable: llmJobs.legacyTable,
+      legacyJobId: llmJobs.legacyJobId,
+      lastError: llmJobs.lastError,
+    })
+    .from(llmJobs)
+    .where(eq(llmJobs.id, jobId))
+    .limit(1);
+
+  if (!job) {
+    return "missing";
+  }
+
+  if (
+    job.status !== "failed" ||
+    job.worker !== "trial-matcher" ||
+    job.legacyTable !== "trial_matching_jobs" ||
+    !job.legacyJobId
+  ) {
+    return "stale";
+  }
+
+  await finalizeFailedTrialMatchingJob(
+    db,
+    job.legacyJobId,
+    job.lastError ?? "analysis_failed",
+  );
+  return "failed_synchronized";
 }
 
 async function completeTrialUpgrade(
@@ -309,34 +378,44 @@ export default {
           traceId = payload.traceId;
           await processSingleTrialAssessment(context, payload);
         } else {
+          let canonicalMessage: ReturnType<
+            typeof assertLlmJobQueueMessage
+          > | null = null;
           if (runtimeV2Enabled) {
             try {
-              const canonicalMessage = assertLlmJobQueueMessage(msg.body);
-              if (canonicalMessage.worker !== "trial-matcher") {
-                msg.ack();
-                context.logger.warn(
-                  "Skipping non-trial-matcher canonical queue message",
-                  {
-                    messageId: msg.id,
-                    worker: canonicalMessage.worker,
-                    jobId: canonicalMessage.jobId,
-                  },
-                );
-                continue;
-              }
-              if (canonicalMessage.jobType !== "trial-matching") {
-                msg.ack();
-                context.logger.warn(
-                  "Skipping unsupported canonical trial matcher job type",
-                  {
-                    messageId: msg.id,
-                    jobId: canonicalMessage.jobId,
-                    jobType: canonicalMessage.jobType,
-                  },
-                );
-                continue;
-              }
+              canonicalMessage = assertLlmJobQueueMessage(msg.body);
+            } catch {
+              // The legacy parser below owns non-canonical payload validation.
+            }
+          }
 
+          if (canonicalMessage) {
+            if (canonicalMessage.worker !== "trial-matcher") {
+              msg.ack();
+              context.logger.warn(
+                "Skipping non-trial-matcher canonical queue message",
+                {
+                  messageId: msg.id,
+                  worker: canonicalMessage.worker,
+                  jobId: canonicalMessage.jobId,
+                },
+              );
+              continue;
+            }
+            if (canonicalMessage.jobType !== "trial-matching") {
+              msg.ack();
+              context.logger.warn(
+                "Skipping unsupported canonical trial matcher job type",
+                {
+                  messageId: msg.id,
+                  jobId: canonicalMessage.jobId,
+                  jobType: canonicalMessage.jobType,
+                },
+              );
+              continue;
+            }
+
+            try {
               const claimed = await claimLlmJob(
                 db,
                 {
@@ -355,6 +434,10 @@ export default {
               );
 
               if (!claimed?.job.traceId) {
+                await synchronizeFailedCanonicalTrialJob(
+                  db,
+                  canonicalMessage.jobId,
+                );
                 metrics.record("llm_job.stale_write_skipped", {
                   dims: {
                     worker: "trial-matcher",
@@ -389,12 +472,25 @@ export default {
                 guard: {
                   jobId: claimed.job.id,
                   attempt: claimed.job.attempt,
+                  maxAttempts: claimed.job.maxAttempts,
                   traceId: claimed.job.traceId,
                 },
                 phase: claimedPhase,
               };
-            } catch {
-              // Fall back to legacy queue payload parsing.
+            } catch (error) {
+              if (error instanceof LlmJobEarlyDeliveryError) {
+                msg.retry({ delaySeconds: error.retryDelaySeconds });
+                context.logger.info(
+                  "Retrying early canonical trial matcher delivery",
+                  {
+                    messageId: msg.id,
+                    jobId: canonicalMessage.jobId,
+                    delaySeconds: error.retryDelaySeconds,
+                  },
+                );
+                continue;
+              }
+              throw error;
             }
           }
 
@@ -402,22 +498,39 @@ export default {
             const payload = assertTrialMatchingMessage(msg.body);
             trialPayload = payload;
             if (runtimeV2Enabled) {
-              const claimed = await claimLlmJob(
-                db,
-                {
-                  jobId: payload.jobId,
-                  worker: "trial-matcher",
-                  traceId: payload.traceId,
-                  leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
-                  nowMs: Date.now(),
-                },
-                {
-                  metrics,
-                  logger: context.logger,
-                  requestId: context.requestId,
-                  traceId: payload.traceId,
-                },
-              );
+              let claimed: Awaited<ReturnType<typeof claimLlmJob>>;
+              try {
+                claimed = await claimLlmJob(
+                  db,
+                  {
+                    jobId: payload.jobId,
+                    worker: "trial-matcher",
+                    traceId: payload.traceId,
+                    leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+                    nowMs: Date.now(),
+                  },
+                  {
+                    metrics,
+                    logger: context.logger,
+                    requestId: context.requestId,
+                    traceId: payload.traceId,
+                  },
+                );
+              } catch (error) {
+                if (error instanceof LlmJobEarlyDeliveryError) {
+                  msg.retry({ delaySeconds: error.retryDelaySeconds });
+                  context.logger.info(
+                    "Retrying early legacy trial matcher delivery",
+                    {
+                      messageId: msg.id,
+                      jobId: payload.jobId,
+                      delaySeconds: error.retryDelaySeconds,
+                    },
+                  );
+                  continue;
+                }
+                throw error;
+              }
               if (claimed?.job.traceId) {
                 const continuationPhase =
                   toTrialPhase(extractContinuation(payload)?.phase) ??
@@ -427,10 +540,20 @@ export default {
                   guard: {
                     jobId: claimed.job.id,
                     attempt: claimed.job.attempt,
+                    maxAttempts: claimed.job.maxAttempts,
                     traceId: claimed.job.traceId,
                   },
                   phase: continuationPhase,
                 };
+              } else {
+                const resolution = await synchronizeFailedCanonicalTrialJob(
+                  db,
+                  payload.jobId,
+                );
+                if (resolution !== "missing") {
+                  msg.ack();
+                  continue;
+                }
               }
             }
           }
@@ -490,7 +613,10 @@ export default {
         const failure =
           error instanceof Error ? error : new Error(String(error));
         const retryable = isRetryableTrialMatcherError(failure);
-        const shouldRetry = retryable && msg.attempts < MAX_QUEUE_ATTEMPTS;
+        const hasAttemptRemaining = canonicalRuntime
+          ? canonicalRuntime.guard.attempt < canonicalRuntime.guard.maxAttempts
+          : msg.attempts < MAX_QUEUE_ATTEMPTS;
+        const shouldRetry = retryable && hasAttemptRemaining;
         const status = shouldRetry ? "processing" : "failed";
         const jobId = typeof body.jobId === "string" ? body.jobId : null;
 
@@ -513,8 +639,10 @@ export default {
         });
 
         if (shouldRetry) {
+          const governedAttempt =
+            canonicalRuntime?.guard.attempt ?? msg.attempts;
           const delaySeconds = getGovernedRetryDelaySeconds(
-            msg.attempts,
+            governedAttempt,
             failure,
           );
           if (canonicalRuntime) {
@@ -594,63 +722,30 @@ export default {
         }
 
         if (jobId) {
-          // Mark job as failed first — this is the critical write that
-          // prevents the job from being stuck in "processing" forever.
           try {
-            await db
-              .update(trialMatchingJobs)
-              .set({
-                status: "failed",
-                lastError: failure.message.substring(0, 500),
-                completedAt: new Date(),
-                updatedAt: new Date(),
-              })
-              .where(
-                and(
-                  eq(trialMatchingJobs.id, jobId),
-                  inArray(trialMatchingJobs.status, [
-                    "pending",
-                    "queued",
-                    "processing",
-                  ]),
-                ),
-              );
-          } catch (statusError) {
-            context.logger.error("Failed to mark trial matcher job as failed", {
-              jobId,
-              error:
-                statusError instanceof Error
-                  ? statusError.message
-                  : String(statusError),
-            });
-          }
-          // Refund credits separately — non-critical, best-effort.
-          try {
-            await finalizeJobPayment(db, jobId, "trial_matcher", false);
-          } catch (paymentError) {
-            context.logger.error("Failed to finalize trial matcher payment", {
-              jobId,
-              error:
-                paymentError instanceof Error
-                  ? paymentError.message
-                  : String(paymentError),
-            });
-          }
-          try {
-            await releaseFailedAnalysisReportUpgradeJob({
-              database: db,
-              engine: "trial_matcher",
-              jobId,
-              error: failure.message,
-            });
-          } catch (upgradeError) {
-            context.logger.error("Failed to release report upgrade job", {
-              jobId,
-              error:
-                upgradeError instanceof Error
-                  ? upgradeError.message
-                  : String(upgradeError),
-            });
+            await finalizeFailedTrialMatchingJob(db, jobId, failure.message);
+          } catch (finalizationError) {
+            const delaySeconds = getGovernedRetryDelaySeconds(
+              msg.attempts,
+              finalizationError instanceof Error
+                ? finalizationError
+                : new Error(String(finalizationError)),
+            );
+            msg.retry({ delaySeconds });
+            context.logger.error(
+              "Retrying trial matcher terminal synchronization",
+              {
+                jobId,
+                patientId: body.patientId,
+                attempts: msg.attempts,
+                delaySeconds,
+                error:
+                  finalizationError instanceof Error
+                    ? finalizationError.message
+                    : String(finalizationError),
+              },
+            );
+            continue;
           }
         }
 

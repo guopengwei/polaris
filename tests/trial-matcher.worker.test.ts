@@ -264,6 +264,9 @@ describe("trial matcher worker payment settlement", () => {
     phase: "search" | "assess" | "finalize";
     traceId?: string | null;
     status?: "queued" | "processing" | "completed" | "failed" | "canceled";
+    attempt?: number;
+    maxAttempts?: number;
+    availableAt?: Date;
     payloadMetadata?: Record<string, unknown>;
   }): Promise<void> {
     const now = new Date();
@@ -276,8 +279,8 @@ describe("trial matcher worker payment settlement", () => {
       status: input.status ?? "queued",
       phase: input.phase,
       priority: "interactive",
-      attempt: 0,
-      maxAttempts: 5,
+      attempt: input.attempt ?? 0,
+      maxAttempts: input.maxAttempts ?? 5,
       sweepAttempts: 0,
       traceId: input.traceId ?? null,
       idempotencyKey: `trial-runtime-v2-${input.jobId}`,
@@ -295,7 +298,7 @@ describe("trial matcher worker payment settlement", () => {
       }),
       resultRef: null,
       lastError: null,
-      availableAt: now,
+      availableAt: input.availableAt ?? now,
       queuedAt: now,
       claimedAt: null,
       leaseExpiresAt: null,
@@ -1641,6 +1644,422 @@ describe("trial matcher worker payment settlement", () => {
       where: (table, { eq }) => eq(table.id, jobId),
     });
     expect(legacyJob?.status).toBe("processing");
+  });
+
+  it("runtime-v2 exhausts the canonical attempt budget without leaving the trial page queued", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-attempt-budget";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "search",
+      attempt: 2,
+      maxAttempts: 3,
+    });
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockRejectedValue(
+      new TypeError("fetch failed"),
+    );
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "search",
+      attempt: 2,
+      traceId: randomUUID(),
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("failed");
+    expect(canonicalJob?.attempt).toBe(3);
+
+    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(legacyJob?.status).toBe("failed");
+  });
+
+  it("runtime-v2 uses the canonical attempt for the retry delay", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-retry-delay";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "search",
+      attempt: 1,
+      maxAttempts: 3,
+    });
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockRejectedValue(
+      new TypeError("fetch failed"),
+    );
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "search",
+      attempt: 1,
+      traceId: randomUUID(),
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 60 });
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(2);
+    expect(canonicalJob?.availableAt.getTime()).toBeGreaterThan(
+      Date.now() + 55_000,
+    );
+  });
+
+  it("runtime-v2 retries canonical early delivery for the remaining delay", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-canonical-early";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "assess",
+      attempt: 1,
+      maxAttempts: 3,
+      availableAt: new Date(Date.now() + 45_000),
+    });
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "assess",
+      attempt: 1,
+      traceId: randomUUID(),
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 3, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+    expect(retry.mock.calls[0]?.[0]?.delaySeconds).toBeGreaterThanOrEqual(44);
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(1);
+
+    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(legacyJob?.status).toBe("queued");
+  });
+
+  it("runtime-v2 retries legacy early delivery for the remaining delay", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-legacy-early";
+    const jobId = randomUUID();
+    const traceId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "assess",
+      attempt: 1,
+      maxAttempts: 3,
+      availableAt: new Date(Date.now() + 45_000),
+    });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      assessmentLimit: 5,
+      traceId,
+      language: "en",
+      metadata: { phase: "assess" },
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 3, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+    expect(retry.mock.calls[0]?.[0]?.delaySeconds).toBeGreaterThanOrEqual(44);
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(1);
+
+    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(legacyJob?.status).toBe("queued");
+  });
+
+  it("runtime-v2 preserves legacy processing when no canonical row exists", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-legacy-only";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    const matchTrials = vi
+      .spyOn(TrialMatcherEngine.prototype, "matchTrials")
+      .mockResolvedValue(0);
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      assessmentLimit: 5,
+      language: "en",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(matchTrials).toHaveBeenCalledOnce();
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(legacyJob?.status).toBe("completed");
+  });
+
+  it("runtime-v2 mirrors claim-time attempt exhaustion before acknowledging delivery", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-exhausted-delivery";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "assess",
+      attempt: 3,
+      maxAttempts: 3,
+    });
+
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "assess",
+      attempt: 3,
+      traceId: randomUUID(),
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("failed");
+    expect(canonicalJob?.lastError).toBe("attempt_budget_exhausted");
+
+    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(legacyJob?.status).toBe("failed");
+    expect(legacyJob?.lastError).toBe("attempt_budget_exhausted");
+
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+  });
+
+  it("runtime-v2 retries instead of acknowledging when terminal mirroring fails", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-mirror-failure";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "assess",
+      attempt: 3,
+      maxAttempts: 3,
+    });
+
+    await context.env.DB.exec(`
+      CREATE TRIGGER fail_trial_terminal_mirror
+      BEFORE UPDATE OF status ON trial_matching_jobs
+      WHEN NEW.status = 'failed'
+      BEGIN
+        SELECT RAISE(FAIL, 'temporarily unavailable');
+      END;
+    `);
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "assess",
+      attempt: 3,
+      traceId: randomUUID(),
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    try {
+      await trialMatcherWorker.queue(
+        createMessageBatch(message, { attempts: 1, ack, retry }),
+        context.env,
+        createExecutionContext(),
+      );
+    } finally {
+      await context.env.DB.exec("DROP TRIGGER fail_trial_terminal_mirror;");
+    }
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("failed");
+
+    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(legacyJob?.status).toBe("queued");
   });
 
   it("runtime-v2 finalize phase completes canonical and legacy jobs", async () => {
