@@ -102,7 +102,7 @@ export function CriticalIssuesTab({
                       className="rounded-lg border-red-500 border-l-4 bg-destructive/5 p-4 dark:bg-red-950"
                     >
                       <div className="flex items-center justify-between gap-4">
-                        <h4 className="break-words font-semibold text-destructive-foreground dark:text-red-100">
+                        <h4 className="break-words font-semibold text-red-950 dark:text-red-100">
                           {flag.flag}
                         </h4>
                         <Badge
@@ -112,7 +112,7 @@ export function CriticalIssuesTab({
                           {severityConfig.label}
                         </Badge>
                       </div>
-                      <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-destructive-foreground text-sm dark:text-red-200">
+                      <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-red-900 text-sm dark:text-red-200">
                         {flag.reasoning}
                       </Markdown>
                     </div>

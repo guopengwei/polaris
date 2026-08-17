@@ -52,6 +52,34 @@ describe("not-assessed second-opinion UI", () => {
     ).toBeTruthy();
   });
 
+  it("uses readable foreground colors on pale red-flag cards", () => {
+    const reportWithRedFlag: SecondOpinionPayload = {
+      ...report,
+      assessmentStatus: "assessed",
+      redFlags: [
+        {
+          flag: "Rapid PSA elevation",
+          severity: "critical",
+          reasoning: "The latest PSA warrants prompt clinical review.",
+        },
+      ],
+    };
+
+    renderWithI18n(<CriticalIssuesTab report={reportWithRedFlag} />);
+
+    const heading = screen.getByRole("heading", {
+      name: "Rapid PSA elevation",
+    });
+    const reasoning = screen.getByText(
+      "The latest PSA warrants prompt clinical review.",
+    );
+
+    expect(heading.className).toContain("text-red-950");
+    expect(heading.className).not.toContain("text-destructive-foreground");
+    expect(reasoning.className).toContain("text-red-900");
+    expect(reasoning.className).not.toContain("text-destructive-foreground");
+  });
+
   it("does not turn missing treatment options into an optimal-care claim", () => {
     renderWithI18n(<TreatmentOptionsTab report={report} />);
 
