@@ -260,4 +260,62 @@ describe("AnalysisReportWorkspace", () => {
     expect(text).toContain("Governed patient snapshot");
     expect(text).toContain("Only the supplied governed snapshot was assessed.");
   });
+
+  it("renders governed report prose eagerly as fluid, structure-safe markdown", () => {
+    renderWorkspace({
+      reportManifest: {
+        ...manifest,
+        bottomLine:
+          "Review **treatment options** and the following steps:\n\n- Confirm staging\n- Discuss timing",
+        keyFindings: [
+          {
+            id: "finding-markdown",
+            statement:
+              "# The **documented finding** needs review.\n- This must stay one finding",
+            priority: "high",
+            certainty: "high",
+            evidenceRefs: ["patient:record-1"],
+          },
+        ],
+        dataGaps: [
+          {
+            id: "gap-markdown",
+            title: "Final stage is missing",
+            details: "The **final stage** is not documented.",
+            priority: "high",
+            evidenceRefs: [],
+          },
+        ],
+        discussionItems: [
+          {
+            id: "question-markdown",
+            question:
+              "<h2>Injected heading</h2>Should **staging information** be confirmed? ![scan](https://example.org/scan.png)",
+            priority: "high",
+            evidenceRefs: ["guideline:section-1"],
+          },
+        ],
+        limitations: ["Only the **governed snapshot** was assessed."],
+      },
+    });
+
+    expect(screen.getByText("treatment options").tagName).toBe("STRONG");
+    expect(screen.getByText("documented finding").tagName).toBe("STRONG");
+    expect(screen.getByText("Confirm staging").closest("ul")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: /documented finding/i })).toBe(
+      null,
+    );
+    expect(screen.queryByRole("heading", { name: /injected heading/i })).toBe(
+      null,
+    );
+    expect(screen.queryByRole("img", { name: "scan" })).toBeNull();
+    expect(
+      screen.getByText(/This must stay one finding/).closest("ul"),
+    ).toBeNull();
+
+    const bottomLine = screen.getByTestId("analysis-report-bottom-line");
+    expect(bottomLine.className).toContain("w-full");
+    expect(bottomLine.className).toContain("max-w-none");
+    expect(bottomLine.className).not.toContain("max-w-3xl");
+  });
 });

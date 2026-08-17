@@ -14,6 +14,10 @@ import { ReportViewModeToggle } from "~/components/patient/report-view-mode-togg
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  InlineMarkdownRenderer,
+  MarkdownRenderer,
+} from "~/components/ui/markdown-renderer";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import type { AnalysisReportManifestV2 } from "~/lib/analysis-report/manifest";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
@@ -520,9 +524,12 @@ function OverviewSection({
           <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
           {labels.bottomLine}
         </h2>
-        <p className="mt-3 max-w-3xl text-pretty text-base leading-7">
+        <ReportMarkdown
+          className="mt-3 w-full max-w-none text-base leading-7"
+          data-testid="analysis-report-bottom-line"
+        >
           {manifest.bottomLine}
-        </p>
+        </ReportMarkdown>
       </div>
 
       {urgentItems.length > 0 ? (
@@ -533,7 +540,9 @@ function OverviewSection({
           </h2>
           <ul className="mt-3 space-y-2 text-sm leading-6">
             {urgentItems.map((item) => (
-              <li key={item.id}>{item.question}</li>
+              <li key={item.id}>
+                <ReportInlineMarkdown>{item.question}</ReportInlineMarkdown>
+              </li>
             ))}
           </ul>
         </section>
@@ -548,7 +557,9 @@ function OverviewSection({
           <ol className="mt-3 divide-y border-y">
             {manifest.keyFindings.map((finding) => (
               <li key={finding.id} className="py-4 first:pt-3 last:pb-3">
-                <p className="max-w-3xl leading-7">{finding.statement}</p>
+                <ReportInlineMarkdown className="w-full max-w-none leading-7">
+                  {finding.statement}
+                </ReportInlineMarkdown>
                 <p className="mt-2 text-muted-foreground text-sm">
                   {labels.priority}: {finding.priority.replaceAll("_", " ")}
                   {" · "}
@@ -660,10 +671,12 @@ function DecisionSection({
           <ul className="mt-3 divide-y border-y">
             {manifest.dataGaps.map((gap) => (
               <li key={gap.id} className="py-4 first:pt-3 last:pb-3">
-                <p className="font-semibold">{gap.title}</p>
-                <p className="mt-1 max-w-3xl text-muted-foreground leading-6">
+                <ReportInlineMarkdown className="font-semibold">
+                  {gap.title}
+                </ReportInlineMarkdown>
+                <ReportMarkdown className="mt-1 w-full max-w-none text-muted-foreground leading-6">
                   {gap.details}
-                </p>
+                </ReportMarkdown>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <EvidenceReferenceLinks
                     references={gap.evidenceRefs}
@@ -689,7 +702,9 @@ function DecisionSection({
                     className="mt-0.5 size-5 shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="leading-6">{item.question}</span>
+                  <ReportInlineMarkdown className="min-w-0 flex-1 leading-6">
+                    {item.question}
+                  </ReportInlineMarkdown>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2 ps-8">
                   <EvidenceReferenceLinks
@@ -722,13 +737,55 @@ function DecisionSection({
             <h3 className="mt-4 font-semibold">{labels.limitations}</h3>
             <ul className="mt-2 space-y-2 leading-6">
               {manifest.limitations.map((limitation) => (
-                <li key={limitation}>{limitation}</li>
+                <li key={limitation}>
+                  <ReportInlineMarkdown>{limitation}</ReportInlineMarkdown>
+                </li>
               ))}
             </ul>
           </div>
         </details>
       ) : null}
     </section>
+  );
+}
+
+function ReportMarkdown({
+  children,
+  className,
+  "data-testid": testId,
+}: {
+  children: string;
+  className?: string;
+  "data-testid"?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "[&>*]:overflow-wrap-anywhere w-full max-w-none text-base",
+        className,
+      )}
+      data-testid={testId}
+    >
+      <MarkdownRenderer className="w-full max-w-none text-inherit">
+        {children}
+      </MarkdownRenderer>
+    </div>
+  );
+}
+
+function ReportInlineMarkdown({
+  children,
+  className,
+}: {
+  children: string;
+  className?: string;
+}) {
+  return (
+    <InlineMarkdownRenderer
+      className={cn("w-full max-w-none break-words text-inherit", className)}
+    >
+      {children}
+    </InlineMarkdownRenderer>
   );
 }
 

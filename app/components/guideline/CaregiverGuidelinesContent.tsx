@@ -612,7 +612,7 @@ export function CaregiverGuidelineReport({
               <HeartHandshakeIcon className="size-4 text-primary" />
               {t.summaryTitle}
             </div>
-            <Markdown className="max-w-3xl text-sm leading-relaxed">
+            <Markdown className="w-full max-w-none text-sm leading-relaxed">
               {report.executiveSummary}
             </Markdown>
           </div>

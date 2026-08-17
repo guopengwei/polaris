@@ -7,6 +7,27 @@ function routeSource(path: string): string {
 }
 
 describe("analysis report route audience defaults", () => {
+  it("routes every governed analysis surface through the shared report workspace", () => {
+    const reportSurfaceSources = [
+      "app/routes/dashboard/guidelines.tsx",
+      "app/routes/dashboard/second-opinion.tsx",
+      "app/routes/dashboard/trials.tsx",
+      "app/routes/dashboard/deep-search.tsx",
+      "app/routes/dashboard/molecular-tumor-board.tsx",
+      "app/components/guideline/CaregiverGuidelinesContent.tsx",
+      "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+      "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
+      "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+    ];
+
+    for (const sourcePath of reportSurfaceSources) {
+      expect(routeSource(sourcePath), sourcePath).toContain(
+        "<VersionedAnalysisReportWorkspace",
+      );
+    }
+  });
+
   it("defaults every direct patient report workspace to simple view", () => {
     expect(routeSource("app/routes/dashboard/guidelines.tsx")).toContain(
       'defaultView="simple"',

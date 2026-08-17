@@ -19,6 +19,8 @@ type MarkdownRendererProps = {
   components?: MarkdownComponents;
 };
 
+type InlineMarkdownRendererProps = MarkdownRendererProps;
+
 const defaultClasses: Partial<Record<MarkdownComponentTag, string>> = {
   a: "underline underline-offset-4 text-primary hover:text-primary/90",
   blockquote:
@@ -80,6 +82,7 @@ function renderInlineTokens(
   tokens: Token[] | undefined,
   components: MarkdownComponents | undefined,
   keyPrefix: string,
+  inlineOnly = false,
 ): ReactNode[] {
   if (!tokens || tokens.length === 0) {
     return [];
@@ -87,7 +90,14 @@ function renderInlineTokens(
 
   const nodes: ReactNode[] = [];
   for (const [index, token] of tokens.entries()) {
-    nodes.push(...renderInlineToken(token, components, `${keyPrefix}-${index}`));
+    nodes.push(
+      ...renderInlineToken(
+        token,
+        components,
+        `${keyPrefix}-${index}`,
+        inlineOnly,
+      ),
+    );
   }
   return nodes;
 }
@@ -96,6 +106,7 @@ function renderInlineToken(
   token: Token,
   components: MarkdownComponents | undefined,
   key: string,
+  inlineOnly = false,
 ): ReactNode[] {
   switch (token.type) {
     case "br":
@@ -128,7 +139,14 @@ function renderInlineToken(
       return [
         renderElement(
           "del",
-          { children: renderInlineTokens(token.tokens, components, key) },
+          {
+            children: renderInlineTokens(
+              token.tokens,
+              components,
+              key,
+              inlineOnly,
+            ),
+          },
           components,
           key,
         ),
@@ -137,7 +155,14 @@ function renderInlineToken(
       return [
         renderElement(
           "em",
-          { children: renderInlineTokens(token.tokens, components, key) },
+          {
+            children: renderInlineTokens(
+              token.tokens,
+              components,
+              key,
+              inlineOnly,
+            ),
+          },
           components,
           key,
         ),
@@ -147,6 +172,7 @@ function renderInlineToken(
     case "html":
       return [];
     case "image": {
+      if (inlineOnly) return token.text ? [token.text] : [];
       const safeSrc = getSafeMarkdownUrl(token.href, "image");
       if (!safeSrc) {
         const alt = token.text.trim();
@@ -179,7 +205,12 @@ function renderInlineToken(
       ];
     }
     case "link": {
-      const children = renderInlineTokens(token.tokens, components, key);
+      const children = renderInlineTokens(
+        token.tokens,
+        components,
+        key,
+        inlineOnly,
+      );
       const safeHref = getSafeMarkdownUrl(token.href, "link");
       if (!safeHref) {
         return [
@@ -209,7 +240,14 @@ function renderInlineToken(
       return [
         renderElement(
           "strong",
-          { children: renderInlineTokens(token.tokens, components, key) },
+          {
+            children: renderInlineTokens(
+              token.tokens,
+              components,
+              key,
+              inlineOnly,
+            ),
+          },
           components,
           key,
         ),
@@ -218,7 +256,7 @@ function renderInlineToken(
       if (token.tokens && token.tokens.length > 0) {
         return [
           <Fragment key={key}>
-            {renderInlineTokens(token.tokens, components, key)}
+            {renderInlineTokens(token.tokens, components, key, inlineOnly)}
           </Fragment>,
         ];
       }
@@ -533,5 +571,19 @@ export function MarkdownRenderer({
     <div className={cn("space-y-3 break-words text-sm", className)}>
       {renderBlockTokens(tokens, components, "markdown")}
     </div>
+  );
+}
+
+export function InlineMarkdownRenderer({
+  children,
+  className,
+  components,
+}: InlineMarkdownRendererProps) {
+  const tokens = marked.Lexer.lexInline(children, { gfm: true });
+
+  return (
+    <span className={cn("break-words", className)}>
+      {renderInlineTokens(tokens, components, "inline-markdown", true)}
+    </span>
   );
 }
