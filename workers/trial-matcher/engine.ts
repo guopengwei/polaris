@@ -33,6 +33,7 @@ import {
   MAX_CONTEXT_CHARS,
   MAX_CRITERIA_CHARS,
   MAX_DECISION_ORDER_VALUE,
+  MAX_ENHANCED_EVIDENCE_SOURCE_CHARS,
   MAX_EXTENDED_RESULTS,
   MAX_LOCATION_SUMMARY_ITEMS,
   MAX_PAGINATED_PAGES,
@@ -56,6 +57,7 @@ import {
   replaceTrialMatches as replaceTrialMatchesValue,
 } from "./persistence";
 import {
+  assessmentBatchFitsEvidencePacket,
   buildAssessmentBatchPrompt,
   buildBatchLanguageInstruction,
   buildEligibilityPrompt,
@@ -499,16 +501,21 @@ export class TrialMatcherEngine {
       }),
     );
 
+    const enhanced = (input.promptVersion ?? 1) >= 2;
     const safeContext = this.truncateWithWarning(
       input.contextSummary,
-      MAX_CONTEXT_CHARS,
+      enhanced ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS : MAX_CONTEXT_CHARS,
       "Patient context for batch assessments",
     );
     const searchSignalText = formatSearchSignals(searchTerms);
-    const assessmentBatches = this.buildAssessmentBatches(batchRequests, {
-      safeContext,
-      searchSignalText,
-    });
+    const assessmentBatches = this.buildAssessmentBatches(
+      batchRequests,
+      {
+        safeContext,
+        searchSignalText,
+      },
+      input.promptVersion,
+    );
 
     // Convert Map to plain object for serialization
     const reasonsObj: Record<number, string[]> = {};
@@ -1704,18 +1711,23 @@ export class TrialMatcherEngine {
       return results;
     }
 
+    const enhanced = (promptVersion ?? 1) >= 2;
     const safeContext = this.truncateWithWarning(
       patientContext,
-      MAX_CONTEXT_CHARS,
+      enhanced ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS : MAX_CONTEXT_CHARS,
       "Patient context for batch assessments",
     );
     const searchSignalText = formatSearchSignals(searchSignals);
     const languageInstruction = buildBatchLanguageInstruction(language);
 
-    const batches = this.buildAssessmentBatches(trials, {
-      safeContext,
-      searchSignalText,
-    });
+    const batches = this.buildAssessmentBatches(
+      trials,
+      {
+        safeContext,
+        searchSignalText,
+      },
+      promptVersion,
+    );
     if (batches.length === 0) {
       return results;
     }
@@ -1752,8 +1764,13 @@ export class TrialMatcherEngine {
   private buildAssessmentBatches(
     trials: TrialAssessmentRequest[],
     context: { safeContext: string; searchSignalText: string },
+    promptVersion?: number,
   ): PreparedTrialAssessment[][] {
     const batches: PreparedTrialAssessment[][] = [];
+    const enhanced = (promptVersion ?? 1) >= 2;
+    const criteriaLimit = enhanced
+      ? MAX_ENHANCED_EVIDENCE_SOURCE_CHARS
+      : MAX_CRITERIA_CHARS;
     let offset = 0;
 
     while (offset < trials.length) {
@@ -1767,21 +1784,27 @@ export class TrialMatcherEngine {
           offset += 1;
           continue;
         }
-        const estimatedChars = (trial.eligibilityCriteria?.length ?? 0) + 500;
-        if (
-          batch.length > 0 &&
-          accumulatedChars + estimatedChars > TARGET_BATCH_CONTEXT_CHARS
-        ) {
-          break;
-        }
-        batch.push({
+        const preparedTrial = {
           ...trial,
           safeCriteria: this.truncateWithWarning(
             trial.eligibilityCriteria,
-            MAX_CRITERIA_CHARS,
+            criteriaLimit,
             `Eligibility criteria for ${trial.nctId}`,
           ),
-        });
+        };
+        const estimatedChars = (trial.eligibilityCriteria?.length ?? 0) + 500;
+        if (
+          batch.length > 0 &&
+          (enhanced
+            ? !assessmentBatchFitsEvidencePacket({
+                safeContext: context.safeContext,
+                trials: [...batch, preparedTrial],
+              })
+            : accumulatedChars + estimatedChars > TARGET_BATCH_CONTEXT_CHARS)
+        ) {
+          break;
+        }
+        batch.push(preparedTrial);
         accumulatedChars += estimatedChars;
         offset += 1;
       }
@@ -1793,7 +1816,7 @@ export class TrialMatcherEngine {
             ...fallbackTrial,
             safeCriteria: this.truncateWithWarning(
               fallbackTrial.eligibilityCriteria,
-              MAX_CRITERIA_CHARS,
+              criteriaLimit,
               `Eligibility criteria for ${fallbackTrial.nctId}`,
             ),
           });

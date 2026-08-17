@@ -563,6 +563,58 @@ describe("trial matcher worker payment settlement", () => {
     expect(balance?.freeTrialUsed).toBe(0);
   });
 
+  it("does not retry evidence packets that cannot satisfy the safe bound", async () => {
+    const patientId = await seedPatient();
+    const trialId = randomUUID();
+    const nctId = "NCT00000005";
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-terminal-evidence-bound";
+    const jobId = randomUUID();
+
+    await seedTrialMatch({ trialId, patientId, nctId });
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(
+      TrialMatcherEngine.prototype,
+      "assessSingleTrial",
+    ).mockRejectedValue(
+      new Error("Enhanced trial evidence packet exceeded the safe bound"),
+    );
+
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId,
+      trialId,
+      nctId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      language: "en",
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await trialMatcherWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const paymentRecord = await context.db.query.jobPaymentRecords.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.jobId, jobId), eq(table.serviceType, "trial_matcher")),
+    });
+    expect(paymentRecord?.paymentStatus).toBe("refunded");
+  });
+
   it("acknowledges invalid queue payloads without retrying", async () => {
     const ack = vi.fn();
     const retry = vi.fn();

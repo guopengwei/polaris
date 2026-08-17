@@ -5,9 +5,11 @@ import type { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import type { WorkerLogger } from "~/../workers/shared/logger";
 import {
   type ClinicalTrial,
+  type TrialAssessmentRequest,
   TrialMatcherEngine,
   type TrialSearchTerms,
 } from "~/../workers/trial-matcher/engine";
+import { buildAssessmentBatchPrompt } from "~/../workers/trial-matcher/prompts";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 
@@ -74,6 +76,53 @@ describe("TrialMatcherEngine", () => {
 
     expect(ageParser.parseCtgovAge("6 Months")).toBeCloseTo(0.5);
     expect(ageParser.normalizeAge(151)).toBeUndefined();
+  });
+
+  it("partitions enhanced assessment batches within the evidence packet bound", () => {
+    const batcher = engine as unknown as {
+      buildAssessmentBatches(
+        trials: TrialAssessmentRequest[],
+        context: { safeContext: string; searchSignalText: string },
+        promptVersion?: number,
+      ): Array<
+        Array<
+          TrialAssessmentRequest & {
+            safeCriteria: string;
+          }
+        >
+      >;
+    };
+    const safeContext = "P".repeat(8_234);
+    const trials = Array.from({ length: 16 }, (_, index) => ({
+      trialKey: `NCT${String(index).padStart(8, "0")}-${index}`,
+      trialTitle: `Registry trial ${index}`,
+      nctId: `NCT${String(index).padStart(8, "0")}`,
+      eligibilityCriteria: "C".repeat(index === 0 ? 16_668 : 5_624),
+    }));
+
+    const batches = batcher.buildAssessmentBatches(
+      trials,
+      {
+        safeContext,
+        searchSignalText: "signals",
+      },
+      2,
+    );
+
+    expect(batches.length).toBeGreaterThan(1);
+    expect(batches.flat()).toHaveLength(trials.length);
+    for (const batch of batches) {
+      expect(() =>
+        buildAssessmentBatchPrompt({
+          languageInstruction: "",
+          safeContext,
+          searchSignalText: "signals",
+          trials: batch,
+          promptVersion: 2,
+          language: "en",
+        }),
+      ).not.toThrow();
+    }
   });
 
   afterEach(() => {

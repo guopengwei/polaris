@@ -169,25 +169,7 @@ export function buildAssessmentBatchPrompt(input: {
     .join("\n\n");
   const enhanced = (input.promptVersion ?? 1) >= 2;
   const evidencePacket = enhanced
-    ? buildEvidencePacket({
-        engine: "trial_matcher",
-        maxChars: 96_000,
-        sources: [
-          {
-            type: "patient",
-            safeTitle: "Governed patient context",
-            content: input.safeContext,
-            freshness: "current",
-          },
-          ...input.trials.map((trial) => ({
-            type: "trial" as const,
-            safeTitle: `${trial.nctId}: ${trial.trialTitle}`,
-            content: `Trial Key: ${trial.trialKey}\n${trial.safeCriteria}`,
-            freshness: "current" as const,
-            url: `https://clinicaltrials.gov/study/${encodeURIComponent(trial.nctId)}`,
-          })),
-        ],
-      })
+    ? buildAssessmentEvidencePacket(input.safeContext, input.trials)
     : null;
   if (evidencePacket?.truncated) {
     throw new Error("Enhanced trial evidence packet exceeded the safe bound");
@@ -203,6 +185,39 @@ export function buildAssessmentBatchPrompt(input: {
     `Return ONLY a JSON array. Each entry must include trialKey, nctId, decision ("Potential Fit", "More Information Needed", or "Likely Ineligible"), rationale, matched_criteria, and missing_information.${(input.promptVersion ?? 1) >= 2 ? ' It must also include criteria_assessments for every exact registry criterion using result "met", "not_met", or "unclear", patient_evidence_refs using patient:* IDs, missing_information, and score_breakdown with evidence_refs using only patient:* and trial:* IDs.' : ""} The trial site makes the final eligibility decision.`;
 
   return { prompt, trialsSection };
+}
+
+export function assessmentBatchFitsEvidencePacket(input: {
+  safeContext: string;
+  trials: PreparedTrialAssessment[];
+}): boolean {
+  return !buildAssessmentEvidencePacket(input.safeContext, input.trials)
+    .truncated;
+}
+
+function buildAssessmentEvidencePacket(
+  safeContext: string,
+  trials: PreparedTrialAssessment[],
+) {
+  return buildEvidencePacket({
+    engine: "trial_matcher",
+    maxChars: 96_000,
+    sources: [
+      {
+        type: "patient",
+        safeTitle: "Governed patient context",
+        content: safeContext,
+        freshness: "current",
+      },
+      ...trials.map((trial) => ({
+        type: "trial" as const,
+        safeTitle: `${trial.nctId}: ${trial.trialTitle}`,
+        content: `Trial Key: ${trial.trialKey}\n${trial.safeCriteria}`,
+        freshness: "current" as const,
+        url: `https://clinicaltrials.gov/study/${encodeURIComponent(trial.nctId)}`,
+      })),
+    ],
+  });
 }
 
 function buildTrialAnalysisContract(language?: string): string {

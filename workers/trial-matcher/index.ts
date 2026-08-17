@@ -243,6 +243,9 @@ function isTerminalTrialMatcherError(error: Error): boolean {
   return (
     message.includes("trial matching job not found") ||
     message.includes("no patient context snapshot available") ||
+    message.includes(
+      "enhanced trial evidence packet exceeded the safe bound",
+    ) ||
     message.includes("gemini_api_key is not configured") ||
     message.includes("binding is not configured")
   );
