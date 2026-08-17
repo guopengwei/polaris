@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -528,6 +529,88 @@ describe("trial matching worker service", () => {
     expect(canonicalJob?.leaseExpiresAt).toBeNull();
     expect(canonicalJob?.legacyTable).toBe("trial_matching_jobs");
     expect(canonicalJob?.legacyJobId).toBe(jobId);
+  });
+
+  it("creates a new generation identity when retrying a failed snapshot-bound job", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Failed Trial Retry Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+    const trialEnv = env as Env & {
+      ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string;
+      LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string;
+    };
+    trialEnv.ANALYSIS_REPORT_V2_TRIAL_MATCHER = "true";
+    trialEnv.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    const first = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 4,
+      paymentMode: "reserved",
+    });
+    context.queues.trialMatching.drain();
+
+    const [firstJob] = await db
+      .select()
+      .from(trialMatchingJobs)
+      .where(eq(trialMatchingJobs.id, first.jobId));
+    expect(firstJob?.generationKey).toBeTruthy();
+
+    await db
+      .update(trialMatchingJobs)
+      .set({ status: "failed", completedAt: now, updatedAt: now })
+      .where(eq(trialMatchingJobs.id, first.jobId));
+    await db
+      .update(llmJobs)
+      .set({
+        status: "failed",
+        attempt: 3,
+        completedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(llmJobs.id, first.jobId));
+
+    const retry = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 4,
+      paymentMode: "reserved",
+    });
+
+    expect(retry.jobId).not.toBe(first.jobId);
+    const [retryJob] = await db
+      .select()
+      .from(trialMatchingJobs)
+      .where(eq(trialMatchingJobs.id, retry.jobId));
+    expect(retryJob?.generationKey).not.toBe(firstJob?.generationKey);
+    expect(retryJob?.generationKey).toContain(`:retry-${retry.jobId}`);
+    expect(context.queues.trialMatching.drain()).toHaveLength(1);
   });
 
   it("returns an active single-trial assessment job without duplicate payment or enqueue", async () => {

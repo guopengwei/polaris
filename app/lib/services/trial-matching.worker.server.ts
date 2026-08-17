@@ -223,6 +223,21 @@ export async function triggerTrialMatchingJob(
       strictLocation: input.strictLocation === true,
     }),
   );
+  let generationKey = buildVersionedAnalysisKey({
+    engine: "trial_matcher",
+    ...versions,
+    inputHash: snapshot.inputHash,
+    language: resolvedUiLanguage,
+    audience: input.userRole === "patient" ? "patient" : "support",
+    dependencyKey: requestDependencyHash,
+  });
+  const existingGeneration = await db.query.trialMatchingJobs.findFirst({
+    where: eq(trialMatchingJobs.generationKey, generationKey),
+    columns: { id: true },
+  });
+  if (existingGeneration) {
+    generationKey = `${generationKey}:retry-${jobId}`;
+  }
   let paymentRecordId: string | null = null;
 
   try {
@@ -256,14 +271,7 @@ export async function triggerTrialMatchingJob(
         language: resolvedUiLanguage,
         promptVersion: versions.promptVersion,
         schemaVersion: versions.schemaVersion,
-        generationKey: buildVersionedAnalysisKey({
-          engine: "trial_matcher",
-          ...versions,
-          inputHash: snapshot.inputHash,
-          language: resolvedUiLanguage,
-          audience: input.userRole === "patient" ? "patient" : "support",
-          dependencyKey: requestDependencyHash,
-        }),
+        generationKey,
         assessmentLimit: limit,
         matchCount: 0,
         status: "queued",
