@@ -32,6 +32,7 @@ export type AnalysisReportWorkspaceSection = {
   title: string;
   content: ReactNode;
   clinicalOnly?: boolean;
+  showTitle?: boolean;
 };
 
 export type AnalysisReportArtifact = {
@@ -461,7 +462,10 @@ export function AnalysisReportWorkspace({
             >
               <h2
                 id={`${section.id}-title`}
-                className="mb-4 font-semibold text-xl"
+                className={cn(
+                  "font-semibold text-xl",
+                  section.showTitle === false ? "sr-only" : "mb-4",
+                )}
               >
                 {section.title}
               </h2>

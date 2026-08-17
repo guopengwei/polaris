@@ -139,11 +139,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   ] = await Promise.all([
     fetchSecondOpinionReports(patientId, {
       language: aiLanguage,
-      includeCandidAssessment: false,
+      includeCandidAssessment: true,
     }),
     fetchSecondOpinionJobs(patientId, {
       language: aiLanguage,
-      includeCandidAssessment: false,
+      includeCandidAssessment: true,
     }),
     fetchSelectedGuidelineId(patientId),
     db

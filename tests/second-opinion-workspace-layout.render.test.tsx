@@ -50,6 +50,7 @@ function renderEmbeddedReport() {
               id: "clinical-report",
               title: en.common.reportViewMode.modes.clinical.label,
               clinicalOnly: true,
+              showTitle: false,
               content: (
                 <SecondOpinionDisplayShell
                   embeddedInWorkspace
@@ -83,8 +84,17 @@ describe("second-opinion rendered workspace layout", () => {
     expect(
       screen.getAllByRole("button", { name: /in plain words/i }),
     ).toHaveLength(1);
+    const clinicalHeading = screen.getByRole("heading", {
+      name: "Clinical details",
+    });
+    expect(clinicalHeading.className).toContain("sr-only");
     expect(
-      screen.getByRole("heading", { name: "Clinical details" }),
+      screen.getByRole("button", { name: "Clinical details" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("region", {
+        name: "Clinical details",
+      }),
     ).toBeTruthy();
     expect(screen.getByText("Generated 15 minutes ago")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy report" })).toBeTruthy();

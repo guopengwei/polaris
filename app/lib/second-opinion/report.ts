@@ -21,7 +21,12 @@ export function normalizeSecondOpinionReport(
   fallbackCopy: SecondOpinionFallbackCopy,
 ): SecondOpinionPayload {
   const fallback = createFallbackSecondOpinionReport(fallbackCopy);
-  const validated = normalizeSecondOpinionPayload(report);
+  const candidAssessmentRedacted = report?.candidAssessment === "";
+  const validated = normalizeSecondOpinionPayload(
+    candidAssessmentRedacted
+      ? { ...report, candidAssessment: "Candid assessment redacted." }
+      : report,
+  );
   if (!validated) {
     return fallback;
   }
@@ -134,7 +139,9 @@ export function normalizeSecondOpinionReport(
           rationale: action?.rationale ?? "",
         }))
       : [],
-    candidAssessment: report.candidAssessment ?? fallback.candidAssessment,
+    candidAssessment: candidAssessmentRedacted
+      ? ""
+      : (report.candidAssessment ?? fallback.candidAssessment),
     keyTakeaways: normaliseStringArray(report.keyTakeaways),
   };
 }

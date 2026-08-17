@@ -13,8 +13,10 @@ import { ConfidenceBadge } from "./utils";
 
 export function ExecutiveSummaryTab({
   report,
+  showAssessmentSummary = true,
 }: {
   report: SecondOpinionPayload;
+  showAssessmentSummary?: boolean;
 }) {
   const t = useTranslations().dashboard.secondOpinionPage.report;
   const assessmentLabels = {
@@ -26,34 +28,35 @@ export function ExecutiveSummaryTab({
 
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
-      {/* Overall Confidence Card */}
-      <Card className="border-primary/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <StethoscopeIcon className="size-5" />
-            {t.executiveSummary.headerTitle}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="mb-2 break-words font-medium text-sm">
-                {t.executiveSummary.labels.overallConfidence}
-              </p>
-              <ConfidenceBadge confidence={report.overallConfidence} />
-            </div>
-            <div className="text-right">
-              <p className="mb-2 break-words font-medium text-sm">
-                {t.executiveSummary.labels.diagnosticCertainty}
-              </p>
-              <div className="inline-block break-words rounded-md border px-3 py-1 font-medium text-sm capitalize">
-                {assessmentLabels[report.diagnosticCertainty.assessment] ??
-                  report.diagnosticCertainty.assessment.replace(/_/g, " ")}
+      {showAssessmentSummary ? (
+        <Card className="border-primary/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <StethoscopeIcon className="size-5" />
+              {t.executiveSummary.headerTitle}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="mb-2 break-words font-medium text-sm">
+                  {t.executiveSummary.labels.overallConfidence}
+                </p>
+                <ConfidenceBadge confidence={report.overallConfidence} />
+              </div>
+              <div className="text-right">
+                <p className="mb-2 break-words font-medium text-sm">
+                  {t.executiveSummary.labels.diagnosticCertainty}
+                </p>
+                <div className="inline-block break-words rounded-md border px-3 py-1 font-medium text-sm capitalize">
+                  {assessmentLabels[report.diagnosticCertainty.assessment] ??
+                    report.diagnosticCertainty.assessment.replace(/_/g, " ")}
+                </div>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Executive Summary */}
       <Card>

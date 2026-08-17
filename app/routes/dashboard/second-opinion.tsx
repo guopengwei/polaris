@@ -1031,6 +1031,7 @@ function SecondOpinionSection({
             {
               id: "clinical-report",
               title: dictionary.common.reportViewMode.modes.clinical.label,
+              showTitle: false,
               content: (
                 <SecondOpinionDisplay
                   reportEntry={latestOpinion}
@@ -1322,20 +1323,25 @@ function SecondOpinionDisplay({
         ) : null}
 
         {displayLayout.showClinicalDetails ? (
-          <div
-            ref={clinicalDetailsRef}
-            className="space-y-3 rounded-lg border border-border/60 bg-muted/10 p-4"
-          >
-            <div className="space-y-1">
-              <h3 className="font-semibold text-sm">
-                {patientOverviewCopy.clinicalDetailsTitle}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {patientOverviewCopy.clinicalDetailsDescription}
-              </p>
-            </div>
+          <div ref={clinicalDetailsRef} className="space-y-3">
+            {embeddedInWorkspace ? null : (
+              <div className="space-y-1">
+                <h3 className="font-semibold text-sm">
+                  {patientOverviewCopy.clinicalDetailsTitle}
+                </h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {patientOverviewCopy.clinicalDetailsDescription}
+                </p>
+              </div>
+            )}
 
-            <div className="rounded-lg border border-border/60 bg-background">
+            <div
+              className={
+                embeddedInWorkspace
+                  ? "min-w-0"
+                  : "rounded-lg border border-border/60 bg-background"
+              }
+            >
               <Tabs
                 value={detailsTab}
                 onValueChange={(value) => setDetailsTab(value)}
@@ -1393,7 +1399,10 @@ function SecondOpinionDisplay({
                 </div>
 
                 <TabsContent value="overview">
-                  <ExecutiveSummaryTab report={report} />
+                  <ExecutiveSummaryTab
+                    report={report}
+                    showAssessmentSummary={!embeddedInWorkspace}
+                  />
                 </TabsContent>
 
                 <TabsContent value="diagnosis">

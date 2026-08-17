@@ -3,6 +3,59 @@ import { describe, expect, it } from "vitest";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 
 describe("normalizeSecondOpinionReport", () => {
+  it("preserves validated clinical detail after candid text is redacted", () => {
+    const report: SecondOpinionPayload = {
+      assessmentStatus: "assessed",
+      executiveSummary: "Patient-specific summary",
+      overallConfidence: "high",
+      diagnosticCertainty: {
+        assessment: "high",
+        confidence: "high",
+        explanation: "The supplied records support this assessment.",
+        diagnosticQuality: "The diagnosis is documented.",
+        differentialDiagnoses: [
+          {
+            condition: "Documented condition",
+            likelihood: "High",
+            rationale: "Supported by the supplied records.",
+          },
+        ],
+        recommendedTests: [],
+      },
+      treatmentReview: {
+        currentApproachAssessment: "The current approach was reviewed.",
+        alignmentWithStandards: "The supplied guideline was reviewed.",
+        alternativeOptions: [],
+        clinicalTrialMatching: [],
+        emergingTherapies: [],
+      },
+      gapsIdentified: [],
+      redFlags: [],
+      questionsForOncologist: [],
+      patientActions: [],
+      candidAssessment: "",
+      keyTakeaways: ["Discuss the findings with the care team."],
+    };
+
+    const normalized = normalizeSecondOpinionReport(report, {
+      executiveSummary: "Fallback summary",
+      diagnosticCertaintyExplanation: "Fallback explanation",
+      diagnosticQuality: "Fallback quality",
+      treatmentAssessment: "Fallback treatment assessment",
+      alignmentWithStandards: "Fallback alignment",
+      candidAssessment: "Fallback candid",
+    });
+
+    expect(normalized.assessmentStatus).toBe("assessed");
+    expect(normalized.executiveSummary).toBe("Patient-specific summary");
+    expect(normalized.overallConfidence).toBe("high");
+    expect(normalized.diagnosticCertainty.assessment).toBe("high");
+    expect(normalized.diagnosticCertainty.differentialDiagnoses).toHaveLength(
+      1,
+    );
+    expect(normalized.candidAssessment).toBe("");
+  });
+
   it("fails closed when generated enums or required status are malformed", () => {
     const report = {
       executiveSummary: "Summary",
