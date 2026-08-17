@@ -125,6 +125,85 @@ describe("TrialMatcherEngine", () => {
     }
   });
 
+  it("resolves enhanced criterion IDs to exact registry wording", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{ criterion: string; result: string }>;
+    };
+
+    const result = normalizer.normalizeCriteriaAssessments(
+      [
+        {
+          criterion_id: "criterion:1",
+          criterion: "Adults are eligible from age 18",
+          result: "unclear",
+          patient_evidence_refs: [],
+          missing_information: ["Confirm age"],
+        },
+      ],
+      true,
+      new Set(["patient:1"]),
+      "- Age 18 years or older",
+    );
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.criterion).toBe("Age 18 years or older");
+  });
+
+  it("rejects enhanced criterion IDs that are absent from registry evidence", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{ criterion: string; result: string }>;
+    };
+
+    expect(() =>
+      normalizer.normalizeCriteriaAssessments(
+        [
+          {
+            criterion_id: "criterion:2",
+            criterion: "Invented criterion",
+            result: "unclear",
+            patient_evidence_refs: [],
+            missing_information: ["Confirm criterion"],
+          },
+        ],
+        true,
+        new Set(["patient:1"]),
+        "- Age 18 years or older",
+      ),
+    ).toThrow("unknown registry criterion ID");
+  });
+
+  it("supplies stable criterion IDs in enhanced assessment prompts", () => {
+    const { prompt } = buildAssessmentBatchPrompt({
+      languageInstruction: "",
+      safeContext: "Patient context",
+      searchSignalText: "signals",
+      trials: [
+        {
+          trialKey: "NCT00000001-0",
+          trialTitle: "Registry trial",
+          nctId: "NCT00000001",
+          eligibilityCriteria: "- Age 18 years or older",
+          safeCriteria: "- Age 18 years or older",
+        },
+      ],
+      promptVersion: 2,
+      language: "en",
+    });
+
+    expect(prompt).toContain("[criterion:1] Age 18 years or older");
+    expect(prompt).toContain("copying its supplied criterion_id exactly");
+  });
+
   afterEach(() => {
     context.dispose();
     global.fetch = globalFetch;

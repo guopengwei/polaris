@@ -52,6 +52,11 @@ import {
   WEIGHTS,
 } from "./constants";
 import {
+  indexExplicitRegistryCriteria,
+  normalizeRegistryCriterionText,
+  TRIAL_CRITERION_REFERENCE_CONTRACT,
+} from "./criteria";
+import {
   createTrialMatchRecord as createTrialMatchRecordValue,
   type InsertClinicalTrialMatch,
   replaceTrialMatches as replaceTrialMatchesValue,
@@ -1621,6 +1626,7 @@ export class TrialMatcherEngine {
             language ?? "en",
             `prompt-${promptVersion ?? 1}`,
             `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
+            TRIAL_CRITERION_REFERENCE_CONTRACT,
           ],
           ttlSeconds: 60 * 60 * 12, // 12h
         },
@@ -1874,6 +1880,7 @@ export class TrialMatcherEngine {
             language ?? "en",
             `prompt-${promptVersion ?? 1}`,
             `schema-${(promptVersion ?? 1) >= 2 ? 2 : 1}`,
+            TRIAL_CRITERION_REFERENCE_CONTRACT,
           ],
           ttlSeconds: 60 * 60 * 6, // 6h
         },
@@ -3000,24 +3007,56 @@ export class TrialMatcherEngine {
       }
       return [];
     }
+    const registryCriterionRecords =
+      indexExplicitRegistryCriteria(registryCriteria);
+    const registryCriteriaById = new Map(
+      registryCriterionRecords.map((criterion) => [criterion.id, criterion]),
+    );
+    const registryCriteriaByText = new Map(
+      registryCriterionRecords.map((criterion) => [
+        criterion.normalizedText,
+        criterion,
+      ]),
+    );
+    const assessedCriterionIds = new Set<string>();
+
     const normalized = value.map((entry) => {
       if (!entry || typeof entry !== "object") {
         throw new Error("Trial criterion assessment must be an object");
       }
       const record = entry as Record<string, unknown>;
-      const criterion =
+      const suppliedCriterion =
         typeof record.criterion === "string" ? record.criterion.trim() : "";
+      const criterionId =
+        typeof record.criterion_id === "string"
+          ? record.criterion_id.trim()
+          : "";
       const result = record.result;
       if (
-        !criterion ||
+        !suppliedCriterion ||
         (result !== "met" && result !== "not_met" && result !== "unclear")
       ) {
         throw new Error("Trial criterion assessment is malformed");
       }
-      if (
+
+      let criterion = suppliedCriterion;
+      if (strict && registryCriterionRecords.length > 0) {
+        const resolvedCriterion = criterionId
+          ? registryCriteriaById.get(criterionId)
+          : registryCriteriaByText.get(
+              normalizeRegistryCriterionText(suppliedCriterion),
+            );
+        if (!resolvedCriterion) {
+          throw new Error(
+            "Trial criterion uses an unknown registry criterion ID",
+          );
+        }
+        criterion = resolvedCriterion.text;
+        assessedCriterionIds.add(resolvedCriterion.id);
+      } else if (
         strict &&
-        !normalizeEvidenceText(registryCriteria).includes(
-          normalizeEvidenceText(criterion),
+        !normalizeRegistryCriterionText(registryCriteria).includes(
+          normalizeRegistryCriterionText(criterion),
         )
       ) {
         throw new Error("Trial criterion is not present in registry evidence");
@@ -3046,18 +3085,17 @@ export class TrialMatcherEngine {
     });
     if (
       strict &&
-      new Set(normalized.map((entry) => entry.criterion)).size !==
+      (registryCriterionRecords.length > 0
+        ? assessedCriterionIds.size
+        : new Set(normalized.map((entry) => entry.criterion)).size) !==
         normalized.length
     ) {
       throw new Error("Trial criteria assessments contain duplicates");
     }
     if (strict) {
-      const assessedCriteria = new Set(
-        normalized.map((entry) => normalizeEvidenceText(entry.criterion)),
+      const missingRegistryCriteria = registryCriterionRecords.filter(
+        (criterion) => !assessedCriterionIds.has(criterion.id),
       );
-      const missingRegistryCriteria = extractExplicitRegistryCriteria(
-        registryCriteria,
-      ).filter((criterion) => !assessedCriteria.has(criterion));
       if (missingRegistryCriteria.length > 0) {
         throw new Error(
           "Enhanced trial output omitted one or more registry criteria",
@@ -3194,16 +3232,4 @@ export class TrialMatcherEngine {
 
     throw new Error("LLM response was empty");
   }
-}
-
-function normalizeEvidenceText(value: string): string {
-  return value.normalize("NFKC").replace(/\s+/gu, " ").trim().toLowerCase();
-}
-
-function extractExplicitRegistryCriteria(value: string): string[] {
-  return value.split(/\r?\n/u).flatMap((line) => {
-    const match = /^\s*(?:[-*•]|\d+[.)])\s+(.+)$/u.exec(line);
-    const criterion = match?.[1]?.trim();
-    return criterion ? [normalizeEvidenceText(criterion)] : [];
-  });
 }
