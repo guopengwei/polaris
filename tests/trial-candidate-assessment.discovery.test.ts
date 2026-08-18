@@ -10,6 +10,13 @@ function study(nctId: string) {
   return {
     protocolSection: {
       identificationModule: { nctId, briefTitle: `Study ${nctId}` },
+      descriptionModule: {
+        briefSummary: "Brief registry summary",
+        detailedDescription: "Detailed registry description",
+      },
+      sponsorCollaboratorsModule: {
+        leadSponsor: { name: "Example sponsor" },
+      },
       statusModule: {
         lastUpdatePostDateStruct: { date: "2026-08-12" },
       },
@@ -129,6 +136,11 @@ describe("ClinicalTrials.gov recall-first source adapter", () => {
     expect(lane?.records[0]?.sites[0]?.contacts[0]?.email).toBe(
       "trials@example.org",
     );
+    expect(lane?.records[0]).toMatchObject({
+      briefSummary: "Brief registry summary",
+      detailedDescription: "Detailed registry description",
+      sponsor: "Example sponsor",
+    });
     expect(lane?.normalizedQueryDigest).toMatch(/^sha256:[a-f0-9]{64}$/);
   });
 

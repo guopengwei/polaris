@@ -23,7 +23,7 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
     (assessment, index): CriterionFinding => ({
       criterionId: `legacy:${trial.id}:criterion:${index}`,
       criterionText: assessment.criterion,
-      criterionKind: "inclusion",
+      criterionKind: "unspecified",
       state: assessment.result === "unclear" ? "unknown" : assessment.result,
       patientEvidenceRefs: assessment.patientEvidenceRefs,
       registryEvidenceRef: `legacy:${trial.id}:registry-criterion:${index}`,
@@ -43,7 +43,7 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
             {
               criterionId: `legacy:${trial.id}:matched:${index}`,
               criterionText: criterion,
-              criterionKind: "inclusion",
+              criterionKind: "unspecified",
               state: "met",
               patientEvidenceRefs: [],
               registryEvidenceRef: `legacy:${trial.id}:matched:${index}`,
@@ -57,7 +57,7 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
     (missing, index): CriterionFinding => ({
       criterionId: `legacy:${trial.id}:unknown:${index}`,
       criterionText: missing,
-      criterionKind: "inclusion",
+      criterionKind: "unspecified",
       state: "unknown",
       patientEvidenceRefs: [],
       registryEvidenceRef: `legacy:${trial.id}:unknown:${index}`,
@@ -92,6 +92,14 @@ function legacyCandidate(trial: TrialMatch): CandidatePresentation {
       : null,
     registryUpdatedAt: trial.registryUpdatedAt,
     sourceLabel: `ClinicalTrials.gov historical record ${trial.nctId}`,
+    briefSummary: null,
+    detailedDescription: null,
+    sponsor: trial.sponsor ?? null,
+    travelInformation: trial.location
+      ? [
+          `Historical location: ${trial.location}; travel distance and remote participation were not recorded.`,
+        ]
+      : [],
     reviewTier: "possible-with-questions",
     tierReasons: trial.rationale?.trim()
       ? [trial.rationale.trim()]

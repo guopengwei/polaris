@@ -92,10 +92,15 @@ export async function buildTrialCandidateAssessmentPdf(
           </Text>
         ))}
         <Text style={styles.heading}>{PDF_COPY.candidates}</Text>
-        {assessment.candidates.map((candidate) => (
+        {assessment.candidates.map((candidate, candidateIndex) => (
           <View key={candidate.id} style={styles.item}>
             <Text>
-              {candidate.title} — {candidate.reviewTier}
+              Rank {candidateIndex + 1}: {candidate.title} —{" "}
+              {candidate.reviewTier}
+            </Text>
+            <Text>
+              Why this trial may be relevant:{" "}
+              {candidate.tierReasons.join("; ") || "not recorded"}
             </Text>
             <Text>
               {PDF_COPY.relevanceScore}{" "}

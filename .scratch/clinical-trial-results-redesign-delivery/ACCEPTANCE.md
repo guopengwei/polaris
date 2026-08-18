@@ -20,7 +20,7 @@ Fixed point: `15131ce3`
 
 ## Repository verification
 
-- `pnpm test`: 337 files passed, 2 skipped; 2168 tests passed, 3 skipped.
+- `pnpm test`: 337 files passed, 2 skipped; 2169 tests passed, 3 skipped.
 - `pnpm typecheck`: passed.
 - `pnpm build`: passed.
 - Focused presentation, view, execution, persistence, migration, locale,
@@ -29,10 +29,10 @@ Fixed point: `15131ce3`
   existing Biome configuration deprecation notice.
 - `pnpm d1:writes:check`: passed; no D1 batch or transaction write model was
   introduced.
-- Focused final gate: 6 files and 48 tests passed, covering migrations,
-  presentation, execution, view behavior, and locale completeness.
-- Post-documentation `pnpm test`: 337 files passed, 2 skipped; 2168 tests
-  passed, 3 skipped.
+- Focused post-review gate: 5 files and 38 tests passed, covering registry
+  source fidelity, presentation/export parity, execution, and view behavior.
+- The final dialog-focused gate passed all 3 tests after the live staging
+  keyboard check.
 
 ## Staging deployment
 
@@ -40,8 +40,8 @@ Fixed point: `15131ce3`
   (`f4633917-94b2-44f1-b162-2be74bef6a12`).
 - Migration `0048_trial_result_set_publication.sql`: applied successfully.
 - Complete Worker graph: 23 successful, 0 failed.
-- Final main-app staging version: `3a5f7bb9-d698-4028-9d17-e1a13192cff7`.
-- Trial matcher staging version: `033ea2c4-2e9a-4dfc-ab46-c3eadb8c5cdf`.
+- Final main-app staging version: `4aebcf8f-ef47-4cab-b08c-f9b327e722c9`.
+- Trial matcher staging version: `040cdcbe-922e-4e47-8d94-6e1cd2acc076`.
 - Staging route:
   `https://polaris-app-staging.dpathsg.workers.dev`.
 - Wrangler output confirmed staging-specific D1, R2, KV, Queue, service, and
@@ -79,12 +79,19 @@ Evidence:
 - Patient results: wide desktop and 320-pixel light.
 - Theme/adaptation: 320-pixel dark with reduced motion and 375-pixel dark RTL.
 - Shared support results: 768 and 1024 pixels, with all 100 retained candidates.
+- The exact support-patient route showed `Stage III colorectal cancer Trial
+  Candidates`, `Results for John`, and `100 of 100 Trial Candidates` against
+  the final staging version.
 - Managed-patient empty state: waiting, no fabricated snapshot date, no legacy
   warning, no result controls, and a focused `Find Trial Candidates` action.
 - Interaction states: filtered result, filtered empty state, expanded criteria,
   study-detail dialog, shortlist stability, and Escape focus restoration.
-- Live post-close focus returned to the originating `Study and logistics
-  details` button.
+- Live staging dialog verification confirmed focus entry, modal containment,
+  Escape close, and focus restoration to the originating `Study and logistics
+  details` button. The detail surface also retained sponsor, description,
+  travel/site, registry-source, version, and freshness metadata.
+- Legacy criteria whose kind was not captured are explicitly labeled as kind
+  unspecified; the adapter does not reinterpret them as inclusion criteria.
 - Print/PDF: candidate hierarchy, screening warning, historical warning,
   heuristic `N/100` wording, findings, and page-break behavior inspected; no
   eligibility percentage was emitted.

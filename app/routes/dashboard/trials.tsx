@@ -105,6 +105,7 @@ export default function TrialsRoute({
     filters,
     job,
     patientName,
+    condition,
     analysisReportV2Enabled,
     latestCandidateAssessmentId,
     candidateAssessment,
@@ -684,6 +685,8 @@ export default function TrialsRoute({
       <>
         <ClinicalTrialResultsExperience
           presentation={trialResultsPresentation}
+          condition={condition}
+          patientName={proxyPatientId ? patientName : null}
           executionState={execution.state}
           attempt={execution.attempt}
           priorSnapshot={priorSnapshot}

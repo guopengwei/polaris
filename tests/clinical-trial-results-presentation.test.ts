@@ -75,6 +75,14 @@ describe("Clinical Trial Results presentation adapters", () => {
     ]);
     expect(presentation.candidatePage.items[0]?.relevanceScore).toBe(91);
     expect(presentation.candidatePage.items[0]?.nctId).toBe("NCT00000001");
+    expect(
+      presentation.candidatePage.items[0]?.criterionFindings.every(
+        (finding) => finding.criterionKind === "unspecified",
+      ),
+    ).toBe(true);
+    expect(presentation.candidatePage.items[0]?.sponsor).toBe(
+      "Example sponsor",
+    );
     expect(presentation.safetyNotice).toContain("Historical Legacy Assessment");
     expect(presentation.actions).toEqual(
       expect.arrayContaining([

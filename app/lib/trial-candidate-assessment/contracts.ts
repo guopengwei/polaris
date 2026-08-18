@@ -164,6 +164,9 @@ export interface RegistryVersion {
   source: string;
   sourceRecordId: string;
   title?: string;
+  briefSummary?: string;
+  detailedDescription?: string;
+  sponsor?: string;
   clusterId?: string;
   linkedIdentifiers?: Array<{
     source: string;
@@ -189,8 +192,12 @@ export interface RegistryVersion {
 
 export interface CriterionFinding {
   criterionId: string;
+  /** Exact registry-authored criterion, including source punctuation. */
+  registryCriterionText?: string;
+  /** Review wording kept distinct from the registry-authored criterion. */
+  plainLanguageExplanation?: string;
   criterionText: string;
-  criterionKind: "inclusion" | "exclusion";
+  criterionKind: "inclusion" | "exclusion" | "unspecified";
   state: FindingState;
   patientEvidenceRefs: string[];
   registryEvidenceRef: string;
@@ -318,6 +325,10 @@ export interface CandidatePresentation {
   relevanceScore: number | null;
   registryUpdatedAt: string | null;
   sourceLabel: string;
+  briefSummary?: string | null;
+  detailedDescription?: string | null;
+  sponsor?: string | null;
+  travelInformation?: string[];
   reviewTier: ReviewTier;
   tierReasons: string[];
   unknowns: string[];

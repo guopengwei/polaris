@@ -237,6 +237,8 @@ describe("assessment-to-presentation seam", () => {
     expect(packet).toContain("Current ECOG performance status");
     expect(packet).toContain("ClinicalTrials.gov: partial");
     expect(packet).toContain("trial-candidate-assessment/1");
+    expect(packet).toContain("## Rank 1:");
+    expect(packet).toContain("Why this trial may be relevant:");
   });
 
   it("keeps the replacement boundary unavailable to ordinary production users", () => {
@@ -365,6 +367,8 @@ describe("assessment-to-presentation seam", () => {
     expect(print.content).toContain("screening and discussion");
     expect(email.content).toContain("Clinician review history");
     expect(email.content).toContain("Relevance Score: 87/100");
+    expect(email.content).toContain("## Rank 1:");
+    expect(email.content).toContain("Why this trial may be relevant:");
     expect(email.content).toContain(
       "https://clinicaltrials.gov/study/NCT00000001",
     );

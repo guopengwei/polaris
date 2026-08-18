@@ -4,10 +4,15 @@ import {
   ExternalLinkIcon,
   InfoIcon,
   SearchIcon,
-  XIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import { useTranslations } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 import type { TranslationDictionary } from "~/lib/i18n/types";
@@ -61,6 +66,7 @@ async function copyText(text: string): Promise<void> {
 export interface ClinicalTrialResultsExperienceProps {
   presentation: AssessmentPresentation;
   condition?: string | null;
+  patientName?: string | null;
   executionState?: TrialResultsExecutionState;
   attempt?: number | null;
   priorSnapshot?: boolean;
@@ -120,7 +126,7 @@ function FindingList({
   presentation,
 }: {
   candidate: CandidatePresentation;
-  kind: "inclusion" | "exclusion";
+  kind: "inclusion" | "exclusion" | "unspecified";
   presentation: AssessmentPresentation;
 }) {
   const copy = useResultsCopy();
@@ -128,7 +134,11 @@ function FindingList({
     (finding) => finding.criterionKind === kind,
   );
   const heading =
-    kind === "inclusion" ? copy.evidence.inclusion : copy.evidence.exclusion;
+    kind === "inclusion"
+      ? copy.evidence.inclusion
+      : kind === "exclusion"
+        ? copy.evidence.exclusion
+        : copy.evidence.unspecified;
   const findingLabels: Record<FindingState, string> = {
     met: copy.evidence.met,
     not_met: copy.evidence.notMet,
@@ -172,7 +182,9 @@ function FindingList({
                   key={finding.criterionId}
                   className="space-y-1 border-t pt-3 first:border-0 first:pt-0"
                 >
-                  <p className="font-medium text-sm">{finding.criterionText}</p>
+                  <p className="font-medium text-sm">
+                    {finding.plainLanguageExplanation ?? finding.criterionText}
+                  </p>
                   <p className="text-sm">
                     <strong>{findingLabels[finding.state]}</strong>
                     {finding.state === "unknown" &&
@@ -193,7 +205,8 @@ function FindingList({
                   ) : null}
                   <p className="text-muted-foreground text-xs">
                     {formatCopy(copy.evidence.exactCriterionTemplate, {
-                      criterion: finding.criterionText,
+                      criterion:
+                        finding.registryCriterionText ?? finding.criterionText,
                     })}
                   </p>
                   {finding.patientEvidenceRefs.length === 0 ? (
@@ -374,6 +387,15 @@ function CandidateCard({
           kind="inclusion"
           presentation={presentation}
         />
+        {candidate.criterionFindings.some(
+          (finding) => finding.criterionKind === "unspecified",
+        ) ? (
+          <FindingList
+            candidate={candidate}
+            kind="unspecified"
+            presentation={presentation}
+          />
+        ) : null}
         <FindingList
           candidate={candidate}
           kind="exclusion"
@@ -398,7 +420,7 @@ function CandidateCard({
           </p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
-          {presentation.actions.includes("create-discussion-packet") ? (
+          {presentation.actions.includes("shortlist-candidate") ? (
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2">
               <input
                 type="checkbox"
@@ -424,6 +446,7 @@ function CandidateCard({
 export function ClinicalTrialResultsExperience({
   presentation,
   condition,
+  patientName,
   executionState = "complete",
   attempt,
   priorSnapshot = false,
@@ -442,33 +465,6 @@ export function ClinicalTrialResultsExperience({
   const [detailCandidate, setDetailCandidate] =
     useState<CandidatePresentation | null>(null);
   const detailReturnFocusRef = useRef<HTMLElement | null>(null);
-  const detailCloseRef = useRef<HTMLButtonElement | null>(null);
-  const restoreDetailFocusRef = useRef(false);
-
-  const closeDetails = useCallback(() => {
-    restoreDetailFocusRef.current = true;
-    setDetailCandidate(null);
-  }, []);
-
-  useEffect(() => {
-    if (!detailCandidate) {
-      if (restoreDetailFocusRef.current) {
-        restoreDetailFocusRef.current = false;
-        const returnFocus = detailReturnFocusRef.current;
-        returnFocus?.focus();
-        requestAnimationFrame(() => returnFocus?.focus());
-      }
-      return;
-    }
-    detailCloseRef.current?.focus();
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeDetails();
-    };
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [closeDetails, detailCandidate]);
 
   const options = useMemo(
     () => ({
@@ -538,7 +534,7 @@ export function ClinicalTrialResultsExperience({
   }
 
   return (
-    <main className="mx-auto w-full min-w-0 max-w-6xl space-y-5 px-3 py-4 sm:px-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-5 px-3 py-4 sm:px-6">
       <header className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -548,6 +544,13 @@ export function ClinicalTrialResultsExperience({
                 ? formatCopy(copy.conditionTitleTemplate, { condition })
                 : copy.title}
             </h1>
+            {patientName ? (
+              <p className="mt-1 font-medium text-sm">
+                {formatCopy(copy.patientContextTemplate, {
+                  patient: patientName,
+                })}
+              </p>
+            ) : null}
             <p className="mt-1 text-muted-foreground text-sm">
               {hasResults
                 ? formatCopy(copy.snapshotTemplate, {
@@ -845,37 +848,55 @@ export function ClinicalTrialResultsExperience({
         )}
       </section>
 
-      {detailCandidate ? (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/40 print:hidden"
-          role="presentation"
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="trial-detail-title"
-            className="h-full w-full overflow-y-auto bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl motion-safe:transition-transform sm:max-w-xl sm:p-6"
+      <Dialog
+        open={Boolean(detailCandidate)}
+        onOpenChange={(open) => {
+          if (!open) {
+            const returnFocus = detailReturnFocusRef.current;
+            setDetailCandidate(null);
+            requestAnimationFrame(() => returnFocus?.focus());
+          }
+        }}
+      >
+        {detailCandidate ? (
+          <DialogContent
+            showCloseButton={false}
+            className="top-0 right-0 left-auto h-svh max-h-svh w-full max-w-full translate-x-0 translate-y-0 overflow-y-auto rounded-none p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-xl sm:p-6"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              const returnFocus = detailReturnFocusRef.current;
+              window.setTimeout(() => returnFocus?.focus(), 0);
+            }}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-muted-foreground text-sm">
                   {copy.details.open}
                 </p>
-                <h2 id="trial-detail-title" className="font-semibold text-xl">
+                <DialogTitle className="text-xl">
                   {detailCandidate.title}
-                </h2>
+                </DialogTitle>
               </div>
-              <button
-                ref={detailCloseRef}
-                type="button"
+              <DialogClose
                 aria-label={copy.details.close}
-                onClick={closeDetails}
                 className="min-h-11 min-w-11 rounded-md border p-2"
               >
-                <XIcon className="mx-auto size-5" aria-hidden />
-              </button>
+                <span aria-hidden>×</span>
+              </DialogClose>
             </div>
             <div className="mt-5 space-y-5">
+              <section>
+                <h3 className="font-semibold">{copy.details.description}</h3>
+                <p className="mt-2">
+                  {detailCandidate.detailedDescription ??
+                    detailCandidate.briefSummary ??
+                    copy.details.descriptionUnavailable}
+                </p>
+                <p className="mt-2 text-sm">
+                  <strong>{copy.details.sponsor}:</strong>{" "}
+                  {detailCandidate.sponsor ?? copy.details.sponsorUnavailable}
+                </p>
+              </section>
               <section>
                 <h3 className="font-semibold">{copy.details.interventions}</h3>
                 <ul className="mt-2 list-disc pl-5">
@@ -885,6 +906,18 @@ export function ClinicalTrialResultsExperience({
                     </li>
                   ))}
                 </ul>
+              </section>
+              <section>
+                <h3 className="font-semibold">{copy.details.travel}</h3>
+                {detailCandidate.travelInformation?.length ? (
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {detailCandidate.travelInformation.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2">{copy.details.travelUnavailable}</p>
+                )}
               </section>
               <section>
                 <h3 className="font-semibold">{copy.details.sites}</h3>
@@ -917,6 +950,7 @@ export function ClinicalTrialResultsExperience({
               <section>
                 <h3 className="font-semibold">{copy.details.registry}</h3>
                 <p>{detailCandidate.sourceLabel}</p>
+                <p>Registry version: {detailCandidate.registryVersionId}</p>
                 <p>
                   {formatCopy(copy.metadata.freshnessTemplate, {
                     freshness: detailCandidate.freshness,
@@ -924,9 +958,9 @@ export function ClinicalTrialResultsExperience({
                 </p>
               </section>
             </div>
-          </section>
-        </div>
-      ) : null}
-    </main>
+          </DialogContent>
+        ) : null}
+      </Dialog>
+    </div>
   );
 }

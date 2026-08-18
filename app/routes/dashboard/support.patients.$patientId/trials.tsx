@@ -7,7 +7,13 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
+import {
+  data,
+  useFetcher,
+  useLoaderData,
+  useOutletContext,
+  useRevalidator,
+} from "react-router";
 import { toast } from "sonner";
 import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { PageHeader } from "~/components/layout/page-header";
@@ -276,6 +282,31 @@ export default function SupportPatientTrialsRoute() {
   // Hide stale results while a new matching run is in progress
   const trials = isRunning && !trialResultsExperienceEnabled ? [] : rawTrials;
   const redesignFetcher = useFetcher<ActionData>();
+  const redesignRevalidator = useRevalidator();
+  const workspace = useOutletContext<{
+    patient: {
+      name: string;
+      preferredName: string | null;
+      diagnosis: string | null;
+    };
+  }>();
+  const wasRedesignSubmitting = useRef(false);
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const interval = window.setInterval(() => {
+      redesignRevalidator.revalidate();
+    }, 5_000);
+    return () => window.clearInterval(interval);
+  }, [isRunning, redesignRevalidator]);
+
+  useEffect(() => {
+    const submitting = redesignFetcher.state !== "idle";
+    if (wasRedesignSubmitting.current && !submitting) {
+      redesignRevalidator.revalidate();
+    }
+    wasRedesignSubmitting.current = submitting;
+  }, [redesignFetcher.state, redesignRevalidator]);
   const trialResultsPresentation = useMemo(
     () =>
       candidateAssessment ??
@@ -300,8 +331,18 @@ export default function SupportPatientTrialsRoute() {
             <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
           </Alert>
         ) : null}
+        {redesignFetcher.data?.error ? (
+          <Alert variant="destructive" role="alert">
+            <AlertTitle>{t.cardTitle}</AlertTitle>
+            <AlertDescription>{redesignFetcher.data.error}</AlertDescription>
+          </Alert>
+        ) : null}
         <ClinicalTrialResultsExperience
           presentation={trialResultsPresentation}
+          patientName={
+            workspace.patient.preferredName ?? workspace.patient.name
+          }
+          condition={workspace.patient.diagnosis}
           executionState={execution.state}
           attempt={execution.attempt}
           priorSnapshot={Boolean(

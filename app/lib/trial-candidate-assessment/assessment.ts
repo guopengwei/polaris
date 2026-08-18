@@ -112,6 +112,8 @@ function evaluateCriterion(
     return {
       finding: {
         criterionId: criterion.id,
+        registryCriterionText: criterion.sourceText ?? criterion.text,
+        plainLanguageExplanation: criterion.text,
         criterionText: criterion.text,
         criterionKind: criterion.kind,
         state: "unknown",
@@ -129,6 +131,8 @@ function evaluateCriterion(
     return {
       finding: {
         criterionId: criterion.id,
+        registryCriterionText: criterion.sourceText ?? criterion.text,
+        plainLanguageExplanation: criterion.text,
         criterionText: criterion.text,
         criterionKind: criterion.kind,
         state: "met",
@@ -150,6 +154,8 @@ function evaluateCriterion(
   return {
     finding: {
       criterionId: criterion.id,
+      registryCriterionText: criterion.sourceText ?? criterion.text,
+      plainLanguageExplanation: criterion.text,
       criterionText: criterion.text,
       criterionKind: criterion.kind,
       state: "met",
@@ -426,6 +432,8 @@ export function applyModelCriterionFindings(input: {
     if (invalid) {
       return {
         criterionId: criterion.id,
+        registryCriterionText: criterion.sourceText ?? criterion.text,
+        plainLanguageExplanation: criterion.text,
         criterionText: criterion.text,
         criterionKind: criterion.kind,
         state: "unknown",
@@ -442,6 +450,8 @@ export function applyModelCriterionFindings(input: {
     }
     return {
       criterionId: criterion.id,
+      registryCriterionText: criterion.sourceText ?? criterion.text,
+      plainLanguageExplanation: criterion.text,
       criterionText: criterion.text,
       criterionKind: criterion.kind,
       state: output.state,

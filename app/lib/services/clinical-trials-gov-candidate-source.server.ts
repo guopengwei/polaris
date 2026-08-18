@@ -6,6 +6,8 @@ import type {
 const API_URL = "https://clinicaltrials.gov/api/v2/studies";
 const FIELDS = [
   "protocolSection.identificationModule",
+  "protocolSection.descriptionModule",
+  "protocolSection.sponsorCollaboratorsModule",
   "protocolSection.statusModule",
   "protocolSection.designModule",
   "protocolSection.armsInterventionsModule",
@@ -173,6 +175,8 @@ async function mapStudy(
   const study = object(raw);
   const protocol = object(study.protocolSection);
   const identification = object(protocol.identificationModule);
+  const description = object(protocol.descriptionModule);
+  const sponsors = object(protocol.sponsorCollaboratorsModule);
   const nctId = text(identification.nctId);
   if (!nctId) return null;
   const status = object(protocol.statusModule);
@@ -244,6 +248,9 @@ async function mapStudy(
       text(identification.briefTitle) ??
       text(identification.officialTitle) ??
       nctId,
+    briefSummary: text(description.briefSummary),
+    detailedDescription: text(description.detailedDescription),
+    sponsor: text(object(sponsors.leadSponsor).name),
     payloadDigest,
     retrievedAt,
     sourceUpdatedAt,

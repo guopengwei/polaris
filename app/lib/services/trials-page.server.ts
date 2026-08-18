@@ -1,4 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { eq } from "drizzle-orm";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import {
@@ -7,6 +8,8 @@ import {
 } from "~/components/dashboard/trials/trials-route-utils";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { patientProfiles } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
@@ -60,6 +63,7 @@ export type TrialsLoaderData = {
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
+  condition: string | null;
   analysisReportV2Enabled: boolean;
   latestCandidateAssessmentId: string | null;
   candidateAssessment: AssessmentPresentation | null;
@@ -79,9 +83,13 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
-  const [job, publishedJob] = await Promise.all([
+  const [job, publishedJob, profile] = await Promise.all([
     getLatestTrialMatchingJob(user.id),
     getLatestCompletedTrialMatchingJob(user.id),
+    db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, user.id),
+      columns: { primaryDiagnosis: true },
+    }),
   ]);
   const latestCandidateAssessmentId =
     await getLatestAccessibleTrialCandidateAssessmentId({
@@ -151,6 +159,7 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     filters: { countries, decisions, phases },
     job,
     patientName: user.name,
+    condition: profile?.primaryDiagnosis ?? null,
     analysisReportV2Enabled: isAnalysisReportV2Enabled(
       runtimeEnv ?? {},
       "trial_matcher",

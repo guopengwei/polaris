@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
@@ -94,7 +94,11 @@ const presentation: AssessmentPresentation = {
   sourceWarnings: ["ClinicalTrials.gov coverage was partial"],
   portfolio: [candidate],
   candidatePage: { items: [candidate], total: 1, nextCursor: null },
-  actions: ["view-candidate", "create-discussion-packet"],
+  actions: [
+    "view-candidate",
+    "create-discussion-packet",
+    "shortlist-candidate",
+  ],
   reviewHistory: [],
   snapshotId: "snapshot-1",
   snapshotCreatedAt: "2026-08-12T09:00:00.000Z",
@@ -147,7 +151,7 @@ describe("Trial Candidate Assessment view", () => {
     expect(screen.queryByText("Evidence and sources")).toBeNull();
   });
 
-  it("keeps shortlist state through filtering and presents retry and detail states truthfully", () => {
+  it("keeps shortlist state through filtering and presents retry and detail states truthfully", async () => {
     render(
       <ClinicalTrialResultsExperience
         presentation={{
@@ -209,6 +213,22 @@ describe("Trial Candidate Assessment view", () => {
     );
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(detailsButton).toBe(document.activeElement);
+    await waitFor(() => expect(detailsButton).toBe(document.activeElement));
+  });
+
+  it("keeps shortlist permission independent from export permission", () => {
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{
+          ...presentation,
+          actions: ["view-candidate", "create-discussion-packet"],
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("navigation", { name: "Results exports" }),
+    ).not.toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Shortlist" })).toBeNull();
   });
 });

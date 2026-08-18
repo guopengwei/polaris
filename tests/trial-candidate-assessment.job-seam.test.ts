@@ -130,6 +130,7 @@ const input: TrialAssessmentJobInput = {
           id: "criterion-1",
           kind: "inclusion",
           text: "EGFR L858R mutation",
+          sourceText: "- EGFR L858R mutation",
           logic: "all",
           deterministicRule: {
             factKind: "biomarker",
@@ -218,6 +219,10 @@ describe("job-to-assessment seam", () => {
     ).toEqual(["met", "unknown"]);
     expect(first.candidates[1]?.verifiedConflicts).toHaveLength(1);
     expect(first.candidates[1]?.criterionFindings[0]?.state).toBe("met");
+    expect(first.candidates[0]?.criterionFindings[0]).toMatchObject({
+      registryCriterionText: "- EGFR L858R mutation",
+      plainLanguageExplanation: "EGFR L858R mutation",
+    });
     expect(JSON.stringify(first)).not.toContain("rankingScore");
     expect(JSON.stringify(first)).not.toContain("eligibilityProbability");
   });

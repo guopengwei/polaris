@@ -1,7 +1,10 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { eq } from "drizzle-orm";
 import { data, href } from "react-router";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { patientProfiles } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
@@ -52,6 +55,7 @@ type LoaderData = {
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
+  condition: string | null;
   proxyPatientId: string;
   analysisReportV2Enabled: boolean;
   latestCandidateAssessmentId: string | null;
@@ -148,7 +152,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ),
   ).sort(phaseComparator);
 
-  const patientName = await getProxyPatientName(patientId);
+  const [patientName, profile] = await Promise.all([
+    getProxyPatientName(patientId),
+    db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, patientId),
+      columns: { primaryDiagnosis: true },
+    }),
+  ]);
   const latestCandidateAssessmentId =
     await getLatestAccessibleTrialCandidateAssessmentId({
       patientId,
@@ -170,6 +180,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     filters: { countries, decisions, phases },
     job,
     patientName,
+    condition: profile?.primaryDiagnosis ?? null,
     proxyPatientId,
     analysisReportV2Enabled: isAnalysisReportV2Enabled(
       runtimeEnv ?? {},

@@ -5230,6 +5230,7 @@ export const en = {
       breadcrumb: "Clinical trials",
       pageTitle: "Find clinical trials",
       resultsExperience: {
+        patientContextTemplate: "Results for {patient}",
         eyebrow: "Clinical trial results",
         title: "Trial Candidates",
         conditionTitleTemplate: "{condition} Trial Candidates",
@@ -5307,6 +5308,7 @@ export const en = {
           noneRecorded: "None recorded; this does not confirm eligibility.",
           inclusion: "Inclusion criteria",
           exclusion: "Exclusion criteria",
+          unspecified: "Legacy criteria (kind not recorded)",
           countsTemplate: "{met} Met · {notMet} Not met · {unknown} Unknown",
           noneTemplate:
             "No {kind} findings were recorded in this assessment format.",
@@ -5330,6 +5332,14 @@ export const en = {
         details: {
           open: "Study and logistics details",
           close: "Close study details",
+          description: "Study description",
+          descriptionUnavailable:
+            "Study description was not recorded in this assessment.",
+          sponsor: "Sponsor",
+          sponsorUnavailable: "Not reported",
+          travel: "Travel information",
+          travelUnavailable:
+            "Travel distance and remote participation were not reported.",
           interventions: "Interventions",
           sites: "Sites and contacts",
           registry: "Registry metadata",

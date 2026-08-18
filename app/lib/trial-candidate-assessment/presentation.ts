@@ -40,6 +40,19 @@ export function presentCandidate(
     registryUpdatedAt:
       registryVersion?.sourceUpdatedAt ?? registryVersion?.retrievedAt ?? null,
     sourceLabel: `${candidate.source} record ${candidate.sourceRecordId}`,
+    briefSummary: registryVersion?.briefSummary ?? null,
+    detailedDescription: registryVersion?.detailedDescription ?? null,
+    sponsor: registryVersion?.sponsor ?? null,
+    travelInformation: candidate.sites.map((site) => {
+      const location = [site.city, site.region, site.country]
+        .filter(Boolean)
+        .join(", ");
+      const distance =
+        site.distanceKm == null
+          ? "distance unavailable"
+          : `${site.distanceKm} km`;
+      return `${site.name}: ${location || "location unavailable"}; ${distance}; remote participation ${site.remoteParticipation}`;
+    }),
     reviewTier: candidate.reviewTier,
     tierReasons: candidate.tierReasons,
     unknowns: candidate.criterionFindings.flatMap((finding) =>
@@ -313,10 +326,10 @@ export function buildDiscussionPacket(
         `- ${manifest.source}: ${manifest.status}; ${manifest.retainedRecords} retained; failures: ${manifest.failures.join(", ") || "none recorded"}`,
     ),
   ];
-  for (const candidate of assessment.candidates) {
+  for (const [candidateIndex, candidate] of assessment.candidates.entries()) {
     lines.push(
       "",
-      `## ${candidate.title}`,
+      `## Rank ${candidateIndex + 1}: ${candidate.title}`,
       `- Relevance Score: ${candidate.relevanceScore == null ? "Not available in this assessment format" : `${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`}`,
       `- Review Tier: ${candidate.reviewTier}`,
       `- Source: ${candidate.source} ${candidate.sourceRecordId}`,

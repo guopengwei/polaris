@@ -23,7 +23,7 @@ export function adaptLegacyTrialMatch(
     criterionId: `legacy-unknown:${legacy.id}`,
     criterionText:
       "Legacy score-first criteria are not comparable with the versioned assessment contract",
-    criterionKind: "inclusion" as const,
+    criterionKind: "unspecified" as const,
     state: "unknown" as const,
     patientEvidenceRefs: [],
     registryEvidenceRef: `${registryVersionId}#legacy-criteria`,
