@@ -229,6 +229,12 @@ describe("Trial Candidate Assessment view", () => {
 
     const shortlist = screen.getByRole("checkbox", { name: "Shortlist" });
     fireEvent.click(shortlist);
+    const emailLink = screen.getByRole("link", { name: "Email shortlist" });
+    expect(emailLink.getAttribute("href")).toContain("mailto:");
+    expect(decodeURIComponent(emailLink.getAttribute("href") ?? "")).toContain(
+      "Long-form evidence study",
+    );
+    expect(emailLink.getAttribute("href")).not.toContain("format=email");
     fireEvent.change(
       screen.getByRole("searchbox", {
         name: "Search title or NCT identifier",

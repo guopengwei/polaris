@@ -1,3 +1,4 @@
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { describe, expect, it } from "vitest";
 import { buildTrialCandidateAssessmentPdf } from "~/lib/services/trial-candidate-assessment-pdf.server";
 import {
@@ -118,6 +119,7 @@ describe("assessment-to-presentation seam", () => {
 
     expect(comparePresentationInvariants(patient, support)).toEqual([]);
     expect(patient.actions).not.toContain("append-review-disposition");
+    expect(patient.actions).toContain("shortlist-candidate");
     expect(patient.safetyNotice).toContain("does not confirm eligibility");
     expect(patient.coverageSummary).toContain("partial");
     expect(patient.candidatePage.items[0]?.unknowns).toEqual([
@@ -397,6 +399,22 @@ describe("assessment-to-presentation seam", () => {
     const pdf = await buildTrialCandidateAssessmentPdf(assessment, []);
 
     expect(new TextDecoder().decode(pdf.slice(0, 4))).toBe("%PDF");
+    const document = await getDocument({ data: pdf }).promise;
+    const pages = await Promise.all(
+      Array.from({ length: document.numPages }, async (_, index) => {
+        const page = await document.getPage(index + 1);
+        const content = await page.getTextContent();
+        return content.items
+          .map((item) => ("str" in item ? item.str : ""))
+          .join(" ");
+      }),
+    );
+    const text = pages.join(" ");
+    expect(text).toMatch(/Rank\s+1\s*:\s*An evidence-first study/);
+    expect(text).toContain("Important criteria remain unknown");
+    expect(text).toContain("NCT00000001");
+    expect(text).toContain("does not confirm eligibility");
+    await document.destroy();
   });
 
   it("reports cross-surface conformance with actionable invariant checks", () => {

@@ -82,7 +82,11 @@ export function buildPresentation(
   if (access.patientId !== assessment.patientId) {
     throw new Error("assessment-patient-scope-denied");
   }
-  const actions = ["view-candidate", "create-discussion-packet"];
+  const actions = [
+    "view-candidate",
+    "create-discussion-packet",
+    "shortlist-candidate",
+  ];
   if (access.canAppendDisposition && access.audience === "clinician") {
     actions.push("append-review-disposition");
   }

@@ -21,6 +21,12 @@ function normalize(value: string): string {
   return value.trim().toLocaleLowerCase("en-US");
 }
 
+function explainCriterion(criterion: RegistryCriterion): string {
+  return criterion.kind === "inclusion"
+    ? `The study requires the trial site to confirm: ${criterion.text}`
+    : `The study may exclude a patient when this applies: ${criterion.text}`;
+}
+
 function validateInput(input: TrialAssessmentJobInput): void {
   if (!input.assessmentId || !input.snapshot.id || !input.snapshot.patientId) {
     throw new Error("invalid-assessment-envelope");
@@ -113,7 +119,7 @@ function evaluateCriterion(
       finding: {
         criterionId: criterion.id,
         registryCriterionText: criterion.sourceText ?? criterion.text,
-        plainLanguageExplanation: criterion.text,
+        plainLanguageExplanation: explainCriterion(criterion),
         criterionText: criterion.text,
         criterionKind: criterion.kind,
         state: "unknown",
@@ -132,7 +138,7 @@ function evaluateCriterion(
       finding: {
         criterionId: criterion.id,
         registryCriterionText: criterion.sourceText ?? criterion.text,
-        plainLanguageExplanation: criterion.text,
+        plainLanguageExplanation: explainCriterion(criterion),
         criterionText: criterion.text,
         criterionKind: criterion.kind,
         state: "met",
@@ -155,7 +161,7 @@ function evaluateCriterion(
     finding: {
       criterionId: criterion.id,
       registryCriterionText: criterion.sourceText ?? criterion.text,
-      plainLanguageExplanation: criterion.text,
+      plainLanguageExplanation: explainCriterion(criterion),
       criterionText: criterion.text,
       criterionKind: criterion.kind,
       state: "met",
@@ -433,7 +439,7 @@ export function applyModelCriterionFindings(input: {
       return {
         criterionId: criterion.id,
         registryCriterionText: criterion.sourceText ?? criterion.text,
-        plainLanguageExplanation: criterion.text,
+        plainLanguageExplanation: explainCriterion(criterion),
         criterionText: criterion.text,
         criterionKind: criterion.kind,
         state: "unknown",
@@ -451,7 +457,7 @@ export function applyModelCriterionFindings(input: {
     return {
       criterionId: criterion.id,
       registryCriterionText: criterion.sourceText ?? criterion.text,
-      plainLanguageExplanation: criterion.text,
+      plainLanguageExplanation: explainCriterion(criterion),
       criterionText: criterion.text,
       criterionKind: criterion.kind,
       state: output.state,

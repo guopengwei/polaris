@@ -120,6 +120,56 @@ function criterionFilterMatches(
   );
 }
 
+function findingSectionCopy(
+  copy: ResultsCopy,
+  hasUnspecifiedFindings: boolean,
+) {
+  return {
+    inclusion: {
+      heading: copy.evidence.inclusion,
+      labels: {
+        met: copy.evidence.inclusionMet,
+        not_met: copy.evidence.inclusionNotMet,
+        unknown: copy.evidence.needsReview,
+      },
+      countsTemplate: copy.evidence.inclusionCountsTemplate,
+      emptyMessage: hasUnspecifiedFindings
+        ? copy.evidence.inclusionKindUnavailable
+        : copy.evidence.inclusionNone,
+    },
+    exclusion: {
+      heading: copy.evidence.exclusion,
+      labels: {
+        met: copy.evidence.exclusionMet,
+        not_met: copy.evidence.exclusionNotMet,
+        unknown: copy.evidence.needsReview,
+      },
+      countsTemplate: copy.evidence.exclusionCountsTemplate,
+      emptyMessage: hasUnspecifiedFindings
+        ? copy.evidence.exclusionKindUnavailable
+        : copy.evidence.exclusionNone,
+    },
+    unspecified: {
+      heading: copy.evidence.unspecified,
+      labels: {
+        met: copy.evidence.met,
+        not_met: copy.evidence.notMet,
+        unknown: copy.evidence.needsReview,
+      },
+      countsTemplate: copy.evidence.unspecifiedCountsTemplate,
+      emptyMessage: copy.evidence.unspecifiedNone,
+    },
+  } satisfies Record<
+    CriterionFinding["criterionKind"],
+    {
+      heading: string;
+      labels: Record<FindingState, string>;
+      countsTemplate: string;
+      emptyMessage: string;
+    }
+  >;
+}
+
 function FindingList({
   candidate,
   kind,
@@ -133,67 +183,30 @@ function FindingList({
   const findings = candidate.criterionFindings.filter(
     (finding) => finding.criterionKind === kind,
   );
-  const heading =
-    kind === "inclusion"
-      ? copy.evidence.inclusion
-      : kind === "exclusion"
-        ? copy.evidence.exclusion
-        : copy.evidence.unspecified;
-  const findingLabels: Record<FindingState, string> =
-    kind === "inclusion"
-      ? {
-          met: copy.evidence.inclusionMet,
-          not_met: copy.evidence.inclusionNotMet,
-          unknown: copy.evidence.needsReview,
-        }
-      : kind === "exclusion"
-        ? {
-            met: copy.evidence.exclusionMet,
-            not_met: copy.evidence.exclusionNotMet,
-            unknown: copy.evidence.needsReview,
-          }
-        : {
-            met: copy.evidence.met,
-            not_met: copy.evidence.notMet,
-            unknown: copy.evidence.needsReview,
-          };
+  const hasUnspecifiedFindings = candidate.criterionFindings.some(
+    (finding) => finding.criterionKind === "unspecified",
+  );
+  const sectionCopy = findingSectionCopy(copy, hasUnspecifiedFindings)[kind];
   const counts = {
     met: findings.filter((finding) => finding.state === "met").length,
     notMet: findings.filter((finding) => finding.state === "not_met").length,
     unknown: findings.filter((finding) => finding.state === "unknown").length,
   };
-  const countsTemplate =
-    kind === "inclusion"
-      ? copy.evidence.inclusionCountsTemplate
-      : kind === "exclusion"
-        ? copy.evidence.exclusionCountsTemplate
-        : copy.evidence.unspecifiedCountsTemplate;
-  const hasUnspecifiedFindings = candidate.criterionFindings.some(
-    (finding) => finding.criterionKind === "unspecified",
-  );
-  const emptyMessage =
-    kind === "inclusion"
-      ? hasUnspecifiedFindings
-        ? copy.evidence.inclusionKindUnavailable
-        : copy.evidence.inclusionNone
-      : kind === "exclusion"
-        ? hasUnspecifiedFindings
-          ? copy.evidence.exclusionKindUnavailable
-          : copy.evidence.exclusionNone
-        : copy.evidence.unspecifiedNone;
   const evidence = presentation.sensitiveEvidence?.patientEvidence ?? [];
 
   return (
     <section className="space-y-2" aria-labelledby={`${candidate.id}-${kind}`}>
       <h4 id={`${candidate.id}-${kind}`} className="font-semibold text-sm">
-        {heading}
+        {sectionCopy.heading}
       </h4>
       {findings.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
+        <p className="text-muted-foreground text-sm">
+          {sectionCopy.emptyMessage}
+        </p>
       ) : (
         <>
           <p className="text-muted-foreground text-xs">
-            {formatCopy(countsTemplate, counts)}
+            {formatCopy(sectionCopy.countsTemplate, counts)}
           </p>
           <details className="rounded-md border bg-background p-3">
             <summary className="min-h-11 cursor-pointer font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -219,7 +232,7 @@ function FindingList({
                         finding.criterionText}
                     </p>
                     <p className="text-sm">
-                      <strong>{findingLabels[finding.state]}</strong>
+                      <strong>{sectionCopy.labels[finding.state]}</strong>
                       {finding.state === "unknown" &&
                       finding.missingEvidence.length > 0
                         ? ` — ${formatCopy(copy.evidence.missingTemplate, {
@@ -793,20 +806,27 @@ export function ClinicalTrialResultsExperience({
               </a>
             </>
           ) : (
-            [
-              [copy.exports.print, "print"],
-              [copy.exports.pdf, "pdf"],
-              [copy.exports.csv, "csv"],
-              [copy.exports.email, "email"],
-            ].map(([label, format]) => (
+            <>
+              {[
+                [copy.exports.print, "print"],
+                [copy.exports.pdf, "pdf"],
+                [copy.exports.csv, "csv"],
+              ].map(([label, format]) => (
+                <a
+                  key={format}
+                  href={`${exportUrl}?format=${format}`}
+                  className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
+                >
+                  {label}
+                </a>
+              ))}
               <a
-                key={format}
-                href={`${exportUrl}?format=${format}`}
+                href={`mailto:?subject=${encodeURIComponent("Clinical Trial Candidates")}&body=${encodeURIComponent(buildPresentationShareText(presentation, shortlist))}`}
                 className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
               >
-                {label}
+                {copy.exports.email}
               </a>
-            ))
+            </>
           )}
           {shortlist.size > 0 ? (
             <button

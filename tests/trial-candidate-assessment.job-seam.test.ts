@@ -221,7 +221,8 @@ describe("job-to-assessment seam", () => {
     expect(first.candidates[1]?.criterionFindings[0]?.state).toBe("met");
     expect(first.candidates[0]?.criterionFindings[0]).toMatchObject({
       registryCriterionText: "- EGFR L858R mutation",
-      plainLanguageExplanation: "EGFR L858R mutation",
+      plainLanguageExplanation:
+        "The study requires the trial site to confirm: EGFR L858R mutation",
     });
     expect(JSON.stringify(first)).not.toContain("rankingScore");
     expect(JSON.stringify(first)).not.toContain("eligibilityProbability");

@@ -20,7 +20,7 @@ Fixed point: `15131ce3`
 
 ## Repository verification
 
-- `pnpm test`: 337 files passed, 2 skipped; 2169 tests passed, 3 skipped.
+- `pnpm test`: 337 files passed, 2 skipped; 2177 tests passed, 3 skipped.
 - `pnpm typecheck`: passed.
 - `pnpm build`: passed.
 - Focused presentation, view, execution, persistence, migration, locale,

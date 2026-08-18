@@ -5278,7 +5278,7 @@ export const en = {
           print: "Print",
           pdf: "PDF",
           csv: "CSV",
-          email: "Email-safe text",
+          email: "Email shortlist",
           copyShortlist: "Copy shortlist ({count})",
           copied: "Shortlist copied safely.",
           copyFailed: "Shortlist could not be copied.",
