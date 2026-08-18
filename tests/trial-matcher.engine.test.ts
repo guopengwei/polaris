@@ -256,6 +256,81 @@ describe("TrialMatcherEngine", () => {
     ).toEqual([]);
   });
 
+  it("falls back to grounded unclear assessments when criteria output is omitted", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{
+        criterion: string;
+        result: string;
+        patient_evidence_refs: string[];
+        missing_information: string[];
+      }>;
+    };
+
+    expect(
+      normalizer.normalizeCriteriaAssessments(
+        undefined,
+        true,
+        new Set(["patient:1"]),
+        [
+          "Inclusion Criteria:",
+          "- Age 18 years or older",
+          "- Confirmed metastatic disease",
+        ].join("\n"),
+      ),
+    ).toEqual([
+      {
+        criterion: "Age 18 years or older",
+        result: "unclear",
+        patient_evidence_refs: [],
+        missing_information: ["Trial site must verify: Age 18 years or older"],
+      },
+      {
+        criterion: "Confirmed metastatic disease",
+        result: "unclear",
+        patient_evidence_refs: [],
+        missing_information: [
+          "Trial site must verify: Confirmed metastatic disease",
+        ],
+      },
+    ]);
+  });
+
+  it("fills omitted registry criteria with grounded unclear assessments", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{ criterion: string; result: string }>;
+    };
+
+    const result = normalizer.normalizeCriteriaAssessments(
+      [
+        {
+          criterion_id: "criterion:1",
+          result: "unclear",
+          patient_evidence_refs: [],
+          missing_information: ["Confirm age"],
+        },
+      ],
+      true,
+      new Set(["patient:1"]),
+      "- Age 18 years or older\n- Confirmed metastatic disease",
+    );
+
+    expect(result).toHaveLength(2);
+    expect(result[1]).toMatchObject({
+      criterion: "Confirmed metastatic disease",
+      result: "unclear",
+    });
+  });
+
   afterEach(() => {
     context.dispose();
     global.fetch = globalFetch;

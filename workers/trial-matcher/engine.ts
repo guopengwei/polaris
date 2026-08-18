@@ -3001,14 +3001,22 @@ export class TrialMatcherEngine {
     allowedPatientReferences = new Set<string>(),
     registryCriteria = "",
   ): NonNullable<TrialAssessment["criteria_assessments"]> {
-    if (!Array.isArray(value) || (strict && value.length === 0)) {
+    const registryCriterionRecords =
+      indexExplicitRegistryCriteria(registryCriteria);
+    if (!Array.isArray(value) || value.length === 0) {
+      if (strict && registryCriterionRecords.length > 0) {
+        return registryCriterionRecords.map((criterion) => ({
+          criterion: criterion.text,
+          result: "unclear" as const,
+          patient_evidence_refs: [],
+          missing_information: [`Trial site must verify: ${criterion.text}`],
+        }));
+      }
       if (strict) {
         throw new Error("Enhanced trial output requires criteria assessments");
       }
       return [];
     }
-    const registryCriterionRecords =
-      indexExplicitRegistryCriteria(registryCriteria);
     const registryCriteriaById = new Map(
       registryCriterionRecords.map((criterion) => [criterion.id, criterion]),
     );
@@ -3111,8 +3119,13 @@ export class TrialMatcherEngine {
         (criterion) => !assessedCriterionIds.has(criterion.id),
       );
       if (missingRegistryCriteria.length > 0) {
-        throw new Error(
-          "Enhanced trial output omitted one or more registry criteria",
+        normalized.push(
+          ...missingRegistryCriteria.map((criterion) => ({
+            criterion: criterion.text,
+            result: "unclear" as const,
+            patient_evidence_refs: [],
+            missing_information: [`Trial site must verify: ${criterion.text}`],
+          })),
         );
       }
     }
