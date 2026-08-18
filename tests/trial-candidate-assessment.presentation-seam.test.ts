@@ -14,6 +14,10 @@ import {
   resolveRawAssessmentBoundaryAccess,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
+import {
+  buildPresentationCsv,
+  buildPresentationShareText,
+} from "~/lib/trial-results/client-export";
 
 const assessment: TrialCandidateAssessment = {
   id: "assessment-1",
@@ -101,6 +105,24 @@ const assessment: TrialCandidateAssessment = {
 const fixtureCandidate = assessment.candidates[0];
 if (!fixtureCandidate) throw new Error("candidate fixture missing");
 assessment.portfolio = [fixtureCandidate];
+
+async function extractPdfText(pdf: Uint8Array): Promise<string> {
+  const document = await getDocument({ data: pdf }).promise;
+  try {
+    const pages = await Promise.all(
+      Array.from({ length: document.numPages }, async (_, index) => {
+        const page = await document.getPage(index + 1);
+        const content = await page.getTextContent();
+        return content.items
+          .map((item) => ("str" in item ? item.str : ""))
+          .join(" ");
+      }),
+    );
+    return pages.join(" ");
+  } finally {
+    await document.destroy();
+  }
+}
 
 describe("assessment-to-presentation seam", () => {
   it("preserves canonical clinical content across audiences and limits only actions", () => {
@@ -399,22 +421,61 @@ describe("assessment-to-presentation seam", () => {
     const pdf = await buildTrialCandidateAssessmentPdf(assessment, []);
 
     expect(new TextDecoder().decode(pdf.slice(0, 4))).toBe("%PDF");
-    const document = await getDocument({ data: pdf }).promise;
-    const pages = await Promise.all(
-      Array.from({ length: document.numPages }, async (_, index) => {
-        const page = await document.getPage(index + 1);
-        const content = await page.getTextContent();
-        return content.items
-          .map((item) => ("str" in item ? item.str : ""))
-          .join(" ");
-      }),
-    );
-    const text = pages.join(" ");
+    const text = await extractPdfText(pdf);
     expect(text).toMatch(/Rank\s+1\s*:\s*An evidence-first study/);
     expect(text).toContain("Important criteria remain unknown");
     expect(text).toContain("NCT00000001");
     expect(text).toContain("does not confirm eligibility");
-    await document.destroy();
+  });
+
+  it("keeps score-unavailable, restricted, and shortlist fixtures aligned", async () => {
+    const secondCandidate = {
+      ...fixtureCandidate,
+      id: "candidate-2",
+      title: "A second study",
+      sourceRecordId: "NCT00000002",
+      relevanceScore: undefined,
+    };
+    const scoreUnavailable = {
+      ...assessment,
+      candidates: [
+        { ...fixtureCandidate, relevanceScore: undefined },
+        secondCandidate,
+      ],
+    };
+    const restricted = buildPresentation(scoreUnavailable, {
+      audience: "patient",
+      patientId: "patient-1",
+      canViewSensitiveEvidence: false,
+      canAppendDisposition: false,
+    });
+    const selected = new Set(["candidate-1"]);
+    const shortlistText = buildPresentationShareText(restricted, selected);
+    const shortlistCsv = buildPresentationCsv(restricted, selected);
+    const discussion = buildDiscussionPacket(scoreUnavailable, "patient-1");
+    const email = buildAssessmentExport(scoreUnavailable, {
+      patientId: "patient-1",
+      format: "email",
+    }).content;
+    const print = buildAssessmentExport(scoreUnavailable, {
+      patientId: "patient-1",
+      format: "print",
+    }).content;
+    const pdfText = await extractPdfText(
+      await buildTrialCandidateAssessmentPdf(scoreUnavailable, []),
+    );
+
+    for (const output of [discussion, email, print, pdfText]) {
+      expect(output).toContain("Not available in this assessment format");
+      expect(output).toContain("does not confirm eligibility");
+    }
+    for (const output of [shortlistText, shortlistCsv]) {
+      expect(output).toContain("An evidence-first study");
+      expect(output).not.toContain("A second study");
+      expect(output).toContain("Not available in this assessment format");
+    }
+    expect(restricted.sensitiveEvidence).toBeUndefined();
+    expect(shortlistText).not.toContain("patient evidence");
   });
 
   it("reports cross-surface conformance with actionable invariant checks", () => {

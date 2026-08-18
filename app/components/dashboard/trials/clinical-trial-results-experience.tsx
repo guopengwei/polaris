@@ -798,36 +798,28 @@ export function ClinicalTrialResultsExperience({
               >
                 {copy.exports.csv}
               </button>
-              <a
-                href={`mailto:?subject=${encodeURIComponent("Clinical Trial Candidates")}&body=${encodeURIComponent(buildPresentationShareText(presentation, shortlist))}`}
-                className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
-              >
-                {copy.exports.email}
-              </a>
             </>
           ) : (
-            <>
-              {[
-                [copy.exports.print, "print"],
-                [copy.exports.pdf, "pdf"],
-                [copy.exports.csv, "csv"],
-              ].map(([label, format]) => (
-                <a
-                  key={format}
-                  href={`${exportUrl}?format=${format}`}
-                  className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
-                >
-                  {label}
-                </a>
-              ))}
+            [
+              [copy.exports.print, "print"],
+              [copy.exports.pdf, "pdf"],
+              [copy.exports.csv, "csv"],
+            ].map(([label, format]) => (
               <a
-                href={`mailto:?subject=${encodeURIComponent("Clinical Trial Candidates")}&body=${encodeURIComponent(buildPresentationShareText(presentation, shortlist))}`}
+                key={format}
+                href={`${exportUrl}?format=${format}`}
                 className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
               >
-                {copy.exports.email}
+                {label}
               </a>
-            </>
+            ))
           )}
+          <a
+            href={`mailto:?subject=${encodeURIComponent("Clinical Trial Candidates")}&body=${encodeURIComponent(buildPresentationShareText(presentation, shortlist))}`}
+            className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
+          >
+            {copy.exports.email}
+          </a>
           {shortlist.size > 0 ? (
             <button
               type="button"

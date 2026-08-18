@@ -29,7 +29,7 @@ technology, writing directions, and locales.
 - [x] Exact registry text remains distinguishable from localized explanation.
 - [x] Every new patient-facing string participates in the established locale
       contract with type-complete keys or an intentional governed fallback.
-- [x] Browser QA covers empty, completed, filtered, expanded, detail-open,
+- [ ] Browser QA covers empty, completed, filtered, expanded, detail-open,
       rerunning, retrying, failed, stale-snapshot, score-unavailable, and Legacy
       Assessment states in patient and caregiver contexts.
 - [x] Accessibility tests assert user-visible semantics rather than CSS classes

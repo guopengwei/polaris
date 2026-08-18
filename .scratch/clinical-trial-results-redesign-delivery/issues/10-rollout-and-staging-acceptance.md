@@ -19,13 +19,13 @@ evidence without activating production.
 - [x] Repository lint, typecheck, full test, build, D1-write, and migration
       verification gates pass or any unrelated pre-existing failure is
       reproduced and reported separately.
-- [x] Desktop and mobile browser QA is completed for every state required by
+- [ ] Desktop and mobile browser QA is completed for every state required by
       the specification, including light, dark, and RTL presentation.
 - [x] Print preview and generated PDF are inspected for hierarchy, warnings,
       links, and page breaks.
 - [x] Staging is deployed using the repository runbook with the intended app,
       bindings, and activation value verified from the immutable version.
-- [x] Staging patient, managed-patient, and support paths show the same clinical
+- [ ] Staging patient, managed-patient, and support paths show the same clinical
       content and their correct permitted actions.
 - [x] A fresh staging rerun proves prior-result preservation and atomic
       replacement against one Patient Snapshot.

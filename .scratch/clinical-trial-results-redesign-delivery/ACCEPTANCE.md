@@ -20,7 +20,7 @@ Fixed point: `15131ce3`
 
 ## Repository verification
 
-- `pnpm test`: 337 files passed, 2 skipped; 2177 tests passed, 3 skipped.
+- `pnpm test`: 337 files passed, 2 skipped; 2178 tests passed, 3 skipped.
 - `pnpm typecheck`: passed.
 - `pnpm build`: passed.
 - Focused presentation, view, execution, persistence, migration, locale,
@@ -122,6 +122,16 @@ Evidence:
 - Deterministic tests cover waiting, running, retrying, failed-with-prior,
   failed-without-prior, stale snapshot, score unavailable, canonical, Legacy
   Assessment, and restricted evidence states.
+- Automated export parity now exercises score-unavailable, restricted-evidence,
+  and shortlisted variants across discussion, email, print, PDF, copied text,
+  and CSV outputs.
+
+The complete browser-state matrix remains unqualified. Failed, stale-snapshot,
+score-unavailable, canonical/Legacy, and restricted states have deterministic
+coverage but were not all reproduced in both patient and caregiver browsers.
+The managed-patient evidence is an empty state rather than a result-bearing
+clinical-content parity check. The corresponding ticket criteria remain open;
+this document does not treat automated coverage as browser evidence.
 
 Evidence files are retained under `evidence/`, including:
 
