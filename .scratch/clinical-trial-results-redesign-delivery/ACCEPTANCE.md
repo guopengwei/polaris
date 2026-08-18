@@ -40,8 +40,8 @@ Fixed point: `15131ce3`
   (`f4633917-94b2-44f1-b162-2be74bef6a12`).
 - Migration `0048_trial_result_set_publication.sql`: applied successfully.
 - Complete Worker graph: 23 successful, 0 failed.
-- Final main-app staging version: `e6f2e557-2e96-42d6-a77d-bf6019d9b0c0`.
-- Trial matcher staging version: `e3d078f8-9aea-43f6-bf16-86d3d03ce758`.
+- Final main-app staging version: `6e8260a7-b915-4e9f-8794-e598c7df6850`.
+- Trial matcher staging version: `b15e39a9-6329-44f9-87ca-31c0f22fd82d`.
 - Staging route:
   `https://polaris-app-staging.dpathsg.workers.dev`.
 - Wrangler output confirmed staging-specific D1, R2, KV, Queue, service, and
