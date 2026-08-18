@@ -40,8 +40,8 @@ Fixed point: `15131ce3`
   (`f4633917-94b2-44f1-b162-2be74bef6a12`).
 - Migration `0048_trial_result_set_publication.sql`: applied successfully.
 - Complete Worker graph: 23 successful, 0 failed.
-- Final main-app staging version: `0d87fba3-80f2-4e8e-85e3-cc4e54f69a1d`.
-- Trial matcher staging version: `d766de25-e6cd-4f28-ae69-7ac79211d25a`.
+- Final main-app staging version: `e6f2e557-2e96-42d6-a77d-bf6019d9b0c0`.
+- Trial matcher staging version: `e3d078f8-9aea-43f6-bf16-86d3d03ce758`.
 - Staging route:
   `https://polaris-app-staging.dpathsg.workers.dev`.
 - Wrangler output confirmed staging-specific D1, R2, KV, Queue, service, and
@@ -102,6 +102,10 @@ Evidence:
 - The exact support-patient route showed `Stage III colorectal cancer Trial
   Candidates`, `Results for John`, and `100 of 100 Trial Candidates` against
   the final staging version.
+- The final support-patient browser check confirmed 100 result-bearing cards,
+  independent shortlist controls, and an `Email shortlist` mail link whose
+  body retained only the selected candidate together with rank, reasoning,
+  unknowns, source identity, and the eligibility boundary.
 - Managed-patient empty state: waiting, no fabricated snapshot date, no legacy
   warning, no result controls, and a focused `Find Trial Candidates` action.
 - Interaction states: filtered result, filtered empty state, expanded criteria,
@@ -127,6 +131,7 @@ Evidence files are retained under `evidence/`, including:
 - `patient-mobile-375-dark-rtl.png`
 - `support-results-768.png`
 - `support-results-1024.png`
+- `support-results-final-email-shortlist.png`
 - `caregiver-managed-patient-empty-fixed.png`
 - `patient-filtered-nct.png`
 - `patient-filter-empty.png`
