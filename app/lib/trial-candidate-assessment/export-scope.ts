@@ -1,22 +1,31 @@
 import type { TrialCandidate, TrialCandidateAssessment } from "./contracts";
 
-const canonicalRanks = new WeakMap<TrialCandidate, number>();
+export type ExportScopedCandidate = TrialCandidate & {
+  canonicalExportRank: number;
+};
+
+export type ExportScopedAssessment = Omit<
+  TrialCandidateAssessment,
+  "candidates" | "portfolio"
+> & {
+  candidates: ExportScopedCandidate[];
+  portfolio: ExportScopedCandidate[];
+};
 
 export function getCanonicalExportRank(
   candidate: TrialCandidate,
   fallbackRank: number,
 ): number {
-  return canonicalRanks.get(candidate) ?? fallbackRank;
+  return "canonicalExportRank" in candidate &&
+    typeof candidate.canonicalExportRank === "number"
+    ? candidate.canonicalExportRank
+    : fallbackRank;
 }
 
 export function scopeAssessmentCandidates(
   assessment: TrialCandidateAssessment,
   candidateIds: readonly string[],
-): TrialCandidateAssessment {
-  assessment.candidates.forEach((candidate, index) => {
-    canonicalRanks.set(candidate, index + 1);
-  });
-  if (candidateIds.length === 0) return assessment;
+): ExportScopedAssessment {
   if (candidateIds.length > 100) {
     throw new Error("invalid-candidate-shortlist");
   }
@@ -27,13 +36,24 @@ export function scopeAssessmentCandidates(
   if ([...requested].some((candidateId) => !available.has(candidateId))) {
     throw new Error("invalid-candidate-shortlist");
   }
+  const candidates = assessment.candidates.map((candidate, index) => ({
+    ...candidate,
+    canonicalExportRank: index + 1,
+  }));
+  const scopedCandidates =
+    candidateIds.length === 0
+      ? candidates
+      : candidates.filter((candidate) => requested.has(candidate.id));
+  const candidatesById = new Map(
+    candidates.map((candidate) => [candidate.id, candidate]),
+  );
   return {
     ...assessment,
-    candidates: assessment.candidates.filter((candidate) =>
-      requested.has(candidate.id),
-    ),
-    portfolio: assessment.portfolio.filter((candidate) =>
-      requested.has(candidate.id),
-    ),
+    candidates: scopedCandidates,
+    portfolio: assessment.portfolio.flatMap((candidate) => {
+      if (candidateIds.length > 0 && !requested.has(candidate.id)) return [];
+      const scopedCandidate = candidatesById.get(candidate.id);
+      return scopedCandidate ? [scopedCandidate] : [];
+    }),
   };
 }

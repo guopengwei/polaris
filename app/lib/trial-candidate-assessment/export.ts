@@ -98,10 +98,7 @@ function buildCsv(
         )
         .join("; "),
       candidate.interventions
-        .map(
-          (intervention) =>
-            `${intervention.sourceName}: ${intervention.provenance}`,
-        )
+        .map((intervention) => intervention.sourceName)
         .join("; "),
     ]),
     [],
@@ -222,9 +219,33 @@ export function buildAssessmentExport(
               state: finding.state,
               missingEvidence: finding.missingEvidence,
             })),
-            interventions: candidate.interventions,
+            interventions: candidate.interventions.map((intervention) => ({
+              sourceName: intervention.sourceName,
+              type: intervention.type,
+              modalities: intervention.modalities,
+              mechanisms: intervention.mechanisms,
+              targets: intervention.targets,
+              combination: intervention.combination,
+            })),
             phases: candidate.phases,
-            sites: candidate.sites,
+            sites: candidate.sites.map((site) => ({
+              name: site.name,
+              status: site.status,
+              country: site.country,
+              region: site.region,
+              city: site.city,
+              precision: site.precision,
+              remoteParticipation: site.remoteParticipation,
+              distanceKm: site.distanceKm,
+              contacts: site.contacts.map((contact) => ({
+                role: contact.role,
+                name: contact.name,
+                email: contact.email,
+                phone: contact.phone,
+                retrievedAt: contact.retrievedAt,
+                checkedAt: contact.checkedAt,
+              })),
+            })),
           })),
         },
         reviewDispositions: dispositions.map((event) => ({

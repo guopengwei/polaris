@@ -127,7 +127,7 @@ export async function buildTrialCandidateAssessmentPdf(
               {candidate.interventions
                 .map(
                   (intervention) =>
-                    `${intervention.sourceName} (${intervention.type}; provenance ${intervention.provenance})`,
+                    `${intervention.sourceName} (${intervention.type})`,
                 )
                 .join("; ") || "none reported"}
             </Text>
@@ -140,7 +140,7 @@ export async function buildTrialCandidateAssessmentPdf(
                       site.contacts
                         .map(
                           (contact) =>
-                            `${contact.role ?? "role unavailable"}: ${contact.name ?? "name unavailable"}, ${contact.email ?? contact.phone ?? "details unavailable"} [source ${contact.source}; retrieved ${contact.retrievedAt}; checked ${contact.checkedAt ?? "not independently checked"}]`,
+                            `${contact.role ?? "role unavailable"}: ${contact.name ?? "name unavailable"}, ${contact.email ?? contact.phone ?? "details unavailable"} [retrieved ${contact.retrievedAt}; checked ${contact.checkedAt ?? "not independently checked"}]`,
                         )
                         .join(" | ") || "none reported"
                     })`,

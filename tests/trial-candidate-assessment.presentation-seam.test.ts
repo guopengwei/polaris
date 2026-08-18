@@ -441,6 +441,37 @@ describe("assessment-to-presentation seam", () => {
       title: "A second study",
       sourceRecordId: "NCT00000002",
       relevanceScore: undefined,
+      interventions: [
+        {
+          sourceName: "Public intervention name",
+          type: "DRUG",
+          modalities: ["targeted therapy"],
+          mechanisms: ["inhibition"],
+          targets: ["EGFR"],
+          combination: false,
+          provenance: "private-intervention-provenance-id",
+        },
+      ],
+      sites: [
+        {
+          id: "private-site-id",
+          name: "Public trial site",
+          status: "RECRUITING",
+          country: "United States",
+          precision: "city" as const,
+          remoteParticipation: "unknown" as const,
+          contacts: [
+            {
+              id: "private-contact-id",
+              role: "coordinator",
+              name: "Public contact",
+              email: "trials@example.org",
+              source: "private-contact-source-id",
+              retrievedAt: "2026-08-13T10:00:00.000Z",
+            },
+          ],
+        },
+      ],
     };
     const scoreUnavailable = {
       ...assessment,
@@ -554,6 +585,14 @@ describe("assessment-to-presentation seam", () => {
       expect(output).not.toContain("private-correction-value");
       expect(output).not.toContain("patient-reported");
       expect(output).not.toContain("private-correction-evidence-id");
+      expect(output).not.toContain("private-intervention-provenance-id");
+      expect(output).not.toContain("private-site-id");
+      expect(output).not.toContain("private-contact-id");
+      expect(output).not.toContain("private-contact-source-id");
+    }
+    for (const output of [serverCsv, json, pdfText]) {
+      expect(output).toContain("Public intervention name");
+      expect(output).toContain("Public trial site");
     }
     for (const output of [shortlistText, shortlistCsv]) {
       expect(output).toContain("An evidence-first study");
