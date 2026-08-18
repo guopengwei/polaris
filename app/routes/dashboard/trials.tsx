@@ -109,6 +109,7 @@ export default function TrialsRoute({
     analysisReportV2Enabled,
     latestCandidateAssessmentId,
     candidateAssessment,
+    trialResultsQaView,
     trialResultsExperienceEnabled,
   } = loaderData;
   const { proxyPatientId } = useParams();
@@ -157,6 +158,7 @@ export default function TrialsRoute({
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const trialResultsPresentation = useMemo(
     () =>
+      trialResultsQaView?.presentation ??
       candidateAssessment ??
       buildLegacyTrialResultsPresentation({
         patientId: proxyPatientId ?? user.id,
@@ -166,7 +168,13 @@ export default function TrialsRoute({
         canExport: true,
         canShortlist: true,
       }),
-    [candidateAssessment, proxyPatientId, rawTrials, user.id],
+    [
+      candidateAssessment,
+      proxyPatientId,
+      rawTrials,
+      trialResultsQaView,
+      user.id,
+    ],
   );
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
@@ -676,21 +684,27 @@ export default function TrialsRoute({
 
   if (trialResultsExperienceEnabled) {
     const execution = resolveTrialResultsExecution(job ?? {});
-    const priorSnapshot = Boolean(
-      isJobRunning &&
-        trialResultsPresentation.candidatePage.items.length > 0 &&
-        job?.snapshotId !== trialResultsPresentation.snapshotId,
-    );
+    const qaExecutionActive =
+      trialResultsQaView?.executionState === "running" ||
+      trialResultsQaView?.executionState === "retrying" ||
+      trialResultsQaView?.executionState === "waiting";
+    const priorSnapshot =
+      trialResultsQaView?.priorSnapshot ??
+      Boolean(
+        isJobRunning &&
+          trialResultsPresentation.candidatePage.items.length > 0 &&
+          job?.snapshotId !== trialResultsPresentation.snapshotId,
+      );
     return (
       <>
         <ClinicalTrialResultsExperience
           presentation={trialResultsPresentation}
           condition={condition}
           patientName={proxyPatientId ? patientName : null}
-          executionState={execution.state}
-          attempt={execution.attempt}
+          executionState={trialResultsQaView?.executionState ?? execution.state}
+          attempt={trialResultsQaView?.attempt ?? execution.attempt}
           priorSnapshot={priorSnapshot}
-          canRerun={!isJobRunning && !isMatchSubmitting}
+          canRerun={!isJobRunning && !isMatchSubmitting && !qaExecutionActive}
           onRerun={() => {
             const formData = new FormData();
             formData.append("_intent", "start-trial-matching");

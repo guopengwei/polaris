@@ -40,6 +40,10 @@ import {
 import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment";
 import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
 import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
+import {
+  resolveStagingTrialResultsQaView,
+  type StagingTrialResultsQaView,
+} from "~/lib/trial-results/staging-qa.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import PatientTrialsRoute, { meta } from "~/routes/dashboard/trials";
 import type { Route } from "./+types/trials";
@@ -60,6 +64,7 @@ type LoaderData = {
   analysisReportV2Enabled: boolean;
   latestCandidateAssessmentId: string | null;
   candidateAssessment: AssessmentPresentation | null;
+  trialResultsQaView: StagingTrialResultsQaView | null;
   trialResultsExperienceEnabled: boolean;
 };
 
@@ -174,6 +179,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
           canAppendDisposition: false,
         })
       : null;
+  const trialResultsQaView = resolveStagingTrialResultsQaView({
+    request,
+    environment: runtimeEnv?.ENVIRONMENT,
+    actorId: user.id,
+    patientId,
+    audience: "managed-patient",
+  });
 
   return data<LoaderData>({
     trials,
@@ -188,6 +200,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     ),
     latestCandidateAssessmentId,
     candidateAssessment,
+    trialResultsQaView,
     trialResultsExperienceEnabled,
   });
 }

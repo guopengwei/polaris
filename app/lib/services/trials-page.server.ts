@@ -41,6 +41,10 @@ import {
 import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment";
 import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
 import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
+import {
+  resolveStagingTrialResultsQaView,
+  type StagingTrialResultsQaView,
+} from "~/lib/trial-results/staging-qa.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
@@ -67,6 +71,7 @@ export type TrialsLoaderData = {
   analysisReportV2Enabled: boolean;
   latestCandidateAssessmentId: string | null;
   candidateAssessment: AssessmentPresentation | null;
+  trialResultsQaView: StagingTrialResultsQaView | null;
   trialResultsExperienceEnabled: boolean;
 };
 
@@ -115,6 +120,13 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
           canAppendDisposition: false,
         })
       : null;
+  const trialResultsQaView = resolveStagingTrialResultsQaView({
+    request,
+    environment: runtimeEnv?.ENVIRONMENT,
+    actorId: user.id,
+    patientId: user.id,
+    audience: "patient",
+  });
   const allTrials = await getPublishedPatientTrialMatches(
     user.id,
     publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
@@ -166,6 +178,7 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     ),
     latestCandidateAssessmentId,
     candidateAssessment,
+    trialResultsQaView,
     trialResultsExperienceEnabled,
   });
 }

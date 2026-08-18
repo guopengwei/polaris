@@ -81,6 +81,10 @@ import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment/co
 import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
 import { resolveTrialResultsExecution } from "~/lib/trial-results/execution";
 import { buildLegacyTrialResultsPresentation } from "~/lib/trial-results/presentation";
+import {
+  resolveStagingTrialResultsQaView,
+  type StagingTrialResultsQaView,
+} from "~/lib/trial-results/staging-qa.server";
 
 type TrialFilters = {
   countries: string[];
@@ -96,6 +100,7 @@ type LoaderData = {
   canManage: boolean;
   analysisReportV2Enabled: boolean;
   candidateAssessment: AssessmentPresentation | null;
+  trialResultsQaView: StagingTrialResultsQaView | null;
   trialResultsExperienceEnabled: boolean;
 };
 
@@ -156,6 +161,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         canAppendDisposition: false,
       })
     : null;
+  const trialResultsQaView = resolveStagingTrialResultsQaView({
+    request,
+    environment: runtimeEnv?.ENVIRONMENT,
+    actorId: context.user.id,
+    patientId,
+    audience: "support",
+  });
 
   // Extract unique countries, decisions, and phases for filters
   const countries = Array.from(
@@ -187,6 +199,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       "trial_matcher",
     ),
     candidateAssessment,
+    trialResultsQaView,
     trialResultsExperienceEnabled,
   });
 }
@@ -273,6 +286,7 @@ export default function SupportPatientTrialsRoute() {
     canManage,
     analysisReportV2Enabled,
     candidateAssessment,
+    trialResultsQaView,
     trialResultsExperienceEnabled,
     patientId,
   } = useLoaderData<typeof loader>();
@@ -309,6 +323,7 @@ export default function SupportPatientTrialsRoute() {
   }, [redesignFetcher.state, redesignRevalidator]);
   const trialResultsPresentation = useMemo(
     () =>
+      trialResultsQaView?.presentation ??
       candidateAssessment ??
       buildLegacyTrialResultsPresentation({
         patientId,
@@ -318,11 +333,15 @@ export default function SupportPatientTrialsRoute() {
         canExport: true,
         canShortlist: true,
       }),
-    [candidateAssessment, canManage, patientId, rawTrials],
+    [candidateAssessment, canManage, patientId, rawTrials, trialResultsQaView],
   );
 
   if (trialResultsExperienceEnabled) {
     const execution = resolveTrialResultsExecution(job ?? {});
+    const qaExecutionActive =
+      trialResultsQaView?.executionState === "running" ||
+      trialResultsQaView?.executionState === "retrying" ||
+      trialResultsQaView?.executionState === "waiting";
     return (
       <div className="space-y-4">
         {!canManage ? (
@@ -343,14 +362,22 @@ export default function SupportPatientTrialsRoute() {
             workspace.patient.preferredName ?? workspace.patient.name
           }
           condition={workspace.patient.diagnosis}
-          executionState={execution.state}
-          attempt={execution.attempt}
-          priorSnapshot={Boolean(
-            isRunning &&
-              trialResultsPresentation.candidatePage.items.length > 0 &&
-              job?.snapshotId !== trialResultsPresentation.snapshotId,
-          )}
-          canRerun={canManage && !isRunning && redesignFetcher.state === "idle"}
+          executionState={trialResultsQaView?.executionState ?? execution.state}
+          attempt={trialResultsQaView?.attempt ?? execution.attempt}
+          priorSnapshot={
+            trialResultsQaView?.priorSnapshot ??
+            Boolean(
+              isRunning &&
+                trialResultsPresentation.candidatePage.items.length > 0 &&
+                job?.snapshotId !== trialResultsPresentation.snapshotId,
+            )
+          }
+          canRerun={
+            canManage &&
+            !isRunning &&
+            redesignFetcher.state === "idle" &&
+            !qaExecutionActive
+          }
           onRerun={() => {
             const formData = new FormData();
             formData.append("assessmentLimit", "5");
