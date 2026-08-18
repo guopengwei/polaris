@@ -49,6 +49,7 @@ import {
   TARGET_BATCH_CONTEXT_CHARS,
   THERAPY_THEMES,
   TREATMENT_PRIMARY_PURPOSE,
+  TRIAL_MATCHER_MODEL_TIMEOUT_MS,
   WEIGHTS,
 } from "./constants";
 import {
@@ -457,7 +458,10 @@ export class TrialMatcherEngine {
    * Phase 1: Extract search terms, search ClinicalTrials.gov, pre-assess,
    * store provisional matches, and return data needed for assess batches.
    */
-  async runSearchPhase(input: MatchTrialsInput): Promise<{
+  async runSearchPhase(
+    input: MatchTrialsInput,
+    beforePersist?: () => Promise<void>,
+  ): Promise<{
     searchTerms: TrialSearchTerms;
     trials: ClinicalTrial[];
     pendingAssessments: { index: number; trialKey: string }[];
@@ -495,6 +499,7 @@ export class TrialMatcherEngine {
       input.searchOverrides?.therapyFocus,
     );
     if (trials.length === 0) {
+      await beforePersist?.();
       await this.replaceTrialMatches(input.patientId, [], input);
       this.logger.warn("Trial search returned no studies", {
         patientId: input.patientId,
@@ -557,6 +562,7 @@ export class TrialMatcherEngine {
       },
     );
     if (provisionalRecords.length > 0) {
+      await beforePersist?.();
       await this.replaceTrialMatches(
         input.patientId,
         provisionalRecords,
@@ -654,6 +660,7 @@ export class TrialMatcherEngine {
     allAssessments: Record<string, TrialAssessment>,
     pendingAssessments: { index: number; trialKey: string }[],
     preAssessmentReasons: Record<number, string[]>,
+    beforePersist?: () => Promise<void>,
   ): Promise<number> {
     const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
     const assessmentsByIndex = new Map<number, TrialAssessment>();
@@ -729,6 +736,7 @@ export class TrialMatcherEngine {
       );
     }
 
+    await beforePersist?.();
     await this.replaceTrialMatches(input.patientId, pendingRecords, input);
 
     this.logger.info("Stored final trial matches", {
@@ -3119,7 +3127,7 @@ export class TrialMatcherEngine {
               .toLowerCase()
               .replace(/[\s-]+/gu, "_")
           : "";
-      const result =
+      let result =
         normalizedResult === "unknown" || normalizedResult === "uncertain"
           ? "unclear"
           : normalizedResult;
@@ -3168,10 +3176,13 @@ export class TrialMatcherEngine {
       }
       const missingInformation = this.toStringArray(record.missing_information);
       if (strict && result !== "unclear" && evidenceRefs.length === 0) {
-        throw new Error("Assessed trial criterion lacks patient evidence");
+        result = "unclear";
+        if (missingInformation.length === 0) {
+          missingInformation.push(`Trial site must verify: ${criterion}`);
+        }
       }
       if (strict && result === "unclear" && missingInformation.length === 0) {
-        throw new Error("Unclear trial criterion lacks missing information");
+        missingInformation.push(`Trial site must verify: ${criterion}`);
       }
       return {
         criterion,
@@ -3287,11 +3298,25 @@ export class TrialMatcherEngine {
       }
     }
 
+    const controller = new AbortController();
+    const timeout = setTimeout(
+      () =>
+        controller.abort(
+          new Error(
+            `Trial matcher model request timed out after ${TRIAL_MATCHER_MODEL_TIMEOUT_MS}ms`,
+          ),
+        ),
+      TRIAL_MATCHER_MODEL_TIMEOUT_MS,
+    );
+    let requestError: Error | null = null;
+
     try {
       const response = await this.client.models.generateContent({
         model: SEARCH_MODEL,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
+          abortSignal: controller.signal,
+          httpOptions: { timeout: TRIAL_MATCHER_MODEL_TIMEOUT_MS },
           maxOutputTokens: config.maxTokens,
           ...(config.responseMimeType
             ? { responseMimeType: config.responseMimeType }
@@ -3324,11 +3349,19 @@ export class TrialMatcherEngine {
         return raw;
       }
     } catch (error) {
+      requestError =
+        controller.signal.aborted && controller.signal.reason instanceof Error
+          ? controller.signal.reason
+          : error instanceof Error
+            ? error
+            : new Error(String(error));
       this.logger.warn("Gemini (GenAI) request failed", {
-        error: error instanceof Error ? error.message : String(error),
+        error: requestError.message,
       });
+    } finally {
+      clearTimeout(timeout);
     }
 
-    throw new Error("LLM response was empty");
+    throw requestError ?? new Error("LLM response was empty");
   }
 }

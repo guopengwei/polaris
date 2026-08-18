@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { ensureClaimableLlmJob } from "@workers/shared/llm-jobs/runtime";
+import {
+  ensureClaimableLlmJob,
+  renewLlmJobLease,
+} from "@workers/shared/llm-jobs/runtime";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { llmJobs, user } from "~/lib/database/schema";
@@ -411,6 +414,49 @@ describe("LLM job runtime helpers", () => {
     expect(row?.leaseExpiresAt).toBeInstanceOf(Date);
     expect(row?.leaseExpiresAt?.getTime()).toBeGreaterThan(
       row?.claimedAt?.getTime() ?? 0,
+    );
+  });
+
+  it("renews only the lease owned by the current processing attempt", async () => {
+    const now = new Date(Math.floor(Date.now() / 1000) * 1000);
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    await seedPatient(patientId, now);
+    await seedCanonicalJob({
+      jobId,
+      patientId,
+      status: "processing",
+      at: now,
+      attempt: 2,
+      claimedAt: now,
+      leaseExpiresAt: new Date(now.getTime() + 60_000),
+    });
+
+    await expect(
+      renewLlmJobLease(context.db, {
+        jobId,
+        attempt: 2,
+        traceId: "stale-trace",
+        leaseMs: 15 * 60_000,
+        nowMs: now.getTime() + 1_000,
+      }),
+    ).resolves.toBe(false);
+
+    await expect(
+      renewLlmJobLease(context.db, {
+        jobId,
+        attempt: 2,
+        traceId: "trace-processing",
+        leaseMs: 15 * 60_000,
+        nowMs: now.getTime() + 2_000,
+      }),
+    ).resolves.toBe(true);
+
+    const row = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(row?.leaseExpiresAt).toEqual(
+      new Date(now.getTime() + 2_000 + 15 * 60_000),
     );
   });
 

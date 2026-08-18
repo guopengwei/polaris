@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import type { WorkerLogger } from "~/../workers/shared/logger";
+import { TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "~/../workers/trial-matcher/constants";
 import {
   type ClinicalTrial,
   type TrialAssessmentRequest,
@@ -350,6 +351,45 @@ describe("TrialMatcherEngine", () => {
         missing_information: [
           "Trial site must verify: Confirmed metastatic disease",
         ],
+      },
+    ]);
+  });
+
+  it("downgrades unsupported assessed criteria to grounded unclear findings", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{
+        criterion: string;
+        result: string;
+        patient_evidence_refs: string[];
+        missing_information: string[];
+      }>;
+    };
+
+    expect(
+      normalizer.normalizeCriteriaAssessments(
+        [
+          {
+            criterion_id: "criterion:1",
+            result: "met",
+            patient_evidence_refs: [],
+            missing_information: [],
+          },
+        ],
+        true,
+        new Set(["patient:1"]),
+        "- Age 18 years or older",
+      ),
+    ).toEqual([
+      {
+        criterion: "Age 18 years or older",
+        result: "unclear",
+        patient_evidence_refs: [],
+        missing_information: ["Trial site must verify: Age 18 years or older"],
       },
     ]);
   });
@@ -1376,11 +1416,19 @@ describe("TrialMatcherEngine", () => {
     // Verify the first call to generateContent (extractSearchTerms) contained the full text
     const callArgs = mockGenerateContent.mock.calls[0]?.[0] as {
       contents: { parts: { text: string }[] }[];
+      config: {
+        abortSignal?: AbortSignal;
+        httpOptions?: { timeout?: number };
+      };
     };
     const sentPrompt = callArgs?.contents[0]?.parts[0]?.text ?? "";
 
     expect(sentPrompt).toContain(longContext);
     expect(sentPrompt.length).toBeGreaterThan(5000);
+    expect(callArgs.config.abortSignal).toBeInstanceOf(AbortSignal);
+    expect(callArgs.config.httpOptions?.timeout).toBe(
+      TRIAL_MATCHER_MODEL_TIMEOUT_MS,
+    );
   });
 
   it("includes prior guideline analysis in search term prompts", async () => {

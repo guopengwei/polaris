@@ -175,6 +175,11 @@ export type AdvanceLlmJobPhaseInput = LlmJobWriteGuard & {
   readonly nowMs?: number;
 };
 
+export type RenewLlmJobLeaseInput = LlmJobWriteGuard & {
+  readonly leaseMs: number;
+  readonly nowMs?: number;
+};
+
 type LlmJobMetricName =
   | "llm_job.created"
   | "llm_job.claimed"
@@ -792,6 +797,24 @@ export async function advanceLlmJobPhase(
     },
   });
   return true;
+}
+
+export async function renewLlmJobLease(
+  db: DrizzleD1Database<typeof schema>,
+  input: RenewLlmJobLeaseInput,
+): Promise<boolean> {
+  const nowMs = input.nowMs ?? Date.now();
+  const now = new Date(nowMs);
+  const [renewed] = await db
+    .update(llmJobs)
+    .set({
+      leaseExpiresAt: new Date(nowMs + input.leaseMs),
+      updatedAt: now,
+    })
+    .where(guardedProcessingWrite(input))
+    .returning({ id: llmJobs.id });
+
+  return Boolean(renewed);
 }
 
 export async function completeLlmJob(

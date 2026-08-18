@@ -13,8 +13,8 @@ export function resolveTrialResultsExecution(input: {
     return { state: "waiting", attempt: null };
   }
   if (input.status === "processing") {
-    return input.attempt && input.attempt > 0
-      ? { state: "retrying", attempt: input.attempt + 1 }
+    return input.attempt && input.attempt > 1
+      ? { state: "retrying", attempt: input.attempt }
       : { state: "running", attempt: null };
   }
   if (input.status === "failed") {

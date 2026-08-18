@@ -1810,6 +1810,91 @@ describe("trial matcher worker payment settlement", () => {
     expect(legacyJob?.status).toBe("processing");
   });
 
+  it("runtime-v2 discards a search result after the canonical lease is reclaimed", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-runtime-v2-stale-search";
+    const jobId = randomUUID();
+
+    (
+      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+    await seedCanonicalTrialMatcherJob({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      contextHash,
+      snapshotId,
+      phase: "search",
+    });
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockImplementation(
+      async () => {
+        const reclaimedAt = new Date();
+        await context.db
+          .update(llmJobs)
+          .set({
+            status: "queued",
+            traceId: null,
+            claimedAt: null,
+            leaseExpiresAt: null,
+            sweepAttempts: 1,
+            updatedAt: reclaimedAt,
+          })
+          .where(eq(llmJobs.id, jobId));
+
+        return {
+          searchTerms: {
+            condition: "Lung Cancer",
+            biomarkers: [],
+            location: "Any location",
+            conditionKeywords: ["lung cancer"],
+            keywords: [],
+            mutationKeywords: [],
+            negativeKeywords: [],
+            demographics: {},
+          },
+          trials: [],
+          pendingAssessments: [],
+          assessmentBatches: [],
+          provisionalCount: 0,
+          preAssessmentReasons: {},
+        };
+      },
+    );
+
+    const message = createLlmJobQueueMessage({
+      jobId,
+      worker: "trial-matcher",
+      jobType: "trial-matching",
+      phase: "search",
+      attempt: 0,
+      traceId: randomUUID(),
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    await trialMatcherWorker.queue(
+      createMessageBatch(message, { attempts: 1, ack, retry }),
+      context.env,
+      createExecutionContext(),
+    );
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    expect(context.queues.trialMatching.drain()).toHaveLength(0);
+
+    const canonicalJob = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(canonicalJob?.status).toBe("queued");
+    expect(canonicalJob?.attempt).toBe(1);
+    expect(canonicalJob?.sweepAttempts).toBe(1);
+  });
+
   it("runtime-v2 exhausts the canonical attempt budget without leaving the trial page queued", async () => {
     const patientId = await seedPatient();
     const snapshotId = randomUUID();

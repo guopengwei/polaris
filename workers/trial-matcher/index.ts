@@ -15,6 +15,7 @@ import {
   completeLlmJob,
   failLlmJob,
   LlmJobEarlyDeliveryError,
+  renewLlmJobLease,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
@@ -83,6 +84,32 @@ type CanonicalRuntimeContext = {
   guard: CanonicalGuard;
   phase: "search" | "assess" | "finalize";
 };
+
+class TrialMatcherOwnershipLostError extends Error {
+  constructor() {
+    super("trial_matcher_ownership_lost");
+    this.name = "TrialMatcherOwnershipLostError";
+  }
+}
+
+function createCanonicalOwnershipGuard(
+  db: DrizzleD1Database<typeof schema>,
+  canonicalRuntime: CanonicalRuntimeContext | null,
+): (() => Promise<void>) | undefined {
+  if (!canonicalRuntime) return undefined;
+
+  return async () => {
+    const renewed = await renewLlmJobLease(db, {
+      jobId: canonicalRuntime.guard.jobId,
+      attempt: canonicalRuntime.guard.attempt,
+      traceId: canonicalRuntime.guard.traceId,
+      leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+    });
+    if (!renewed) {
+      throw new TrialMatcherOwnershipLostError();
+    }
+  };
+}
 
 function isTrialMatcherRuntimeV2Enabled(env: TrialMatcherWorkerEnv): boolean {
   return isLlmJobRuntimeV2TrialMatcherEnabled(env);
@@ -621,6 +648,14 @@ export default {
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
+        if (failure instanceof TrialMatcherOwnershipLostError) {
+          msg.ack();
+          context.logger.warn("Discarding stale trial matcher attempt", {
+            jobId: body.jobId,
+            patientId: body.patientId,
+          });
+          continue;
+        }
         const retryable = isRetryableTrialMatcherError(failure);
         const hasAttemptRemaining = canonicalRuntime
           ? canonicalRuntime.guard.attempt < canonicalRuntime.guard.maxAttempts
@@ -852,7 +887,7 @@ async function processTrialMatchingJob(
       canonicalRuntime,
     );
   } else if (phase === "finalize") {
-    await processFinalizePhase(context, message);
+    await processFinalizePhase(context, message, canonicalRuntime);
   } else {
     // Unknown phase — fall back to legacy
     await processTrialMatchingLegacy(context, message);
@@ -1146,8 +1181,10 @@ async function processSearchPhase(
     language,
     guidelineSeed,
   );
+  const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
-  const result = await engine.runSearchPhase(input);
+  const result = await engine.runSearchPhase(input, assertOwned);
+  await assertOwned?.();
 
   if (result.trials.length === 0 || result.assessmentBatches.length === 0) {
     // No trials or nothing to assess — complete immediately
@@ -1293,12 +1330,13 @@ async function processAssessPhase(
       checkpoint.guidelineSeed,
       message.promptVersion,
     );
-
     // Merge results into checkpoint
     for (const [key, value] of Object.entries(batchResults)) {
       checkpoint.assessedResults[key] = value;
     }
   }
+
+  await createCanonicalOwnershipGuard(db, canonicalRuntime)?.();
 
   checkpoint.currentBatchIndex = batchIndex + 1;
   await saveCheckpoint(kv, message.jobId, checkpoint);
@@ -1493,6 +1531,7 @@ async function persistTrialReportManifest(
 async function processFinalizePhase(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   message: TrialMatchingQueueMessage,
+  canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
   const logger = context.logger.child({
@@ -1517,6 +1556,7 @@ async function processFinalizePhase(
     checkpoint.language,
     checkpoint.guidelineSeed,
   );
+  const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
   const matchCount = await engine.runFinalizePhase(
     input,
@@ -1524,7 +1564,9 @@ async function processFinalizePhase(
     checkpoint.assessedResults,
     checkpoint.pendingAssessments,
     checkpoint.preAssessmentReasons,
+    assertOwned,
   );
+  await assertOwned?.();
 
   const completedAt = new Date();
   await persistTrialReportManifest(

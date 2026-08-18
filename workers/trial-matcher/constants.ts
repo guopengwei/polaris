@@ -1,6 +1,7 @@
 import { MAX_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 
 export const SEARCH_MODEL = "gemini-3.7-flash";
+export const TRIAL_MATCHER_MODEL_TIMEOUT_MS = 5 * 60_000;
 export const DEFAULT_CONTEXT_HASH = "unknown";
 export const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
 export const MAX_CONTEXT_CHARS = 50_000;

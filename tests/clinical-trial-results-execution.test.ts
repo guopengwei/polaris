@@ -14,6 +14,10 @@ describe("Clinical Trial Results execution states", () => {
     ],
     [
       { status: "processing", attempt: 1 },
+      { state: "running", attempt: null },
+    ],
+    [
+      { status: "processing", attempt: 2 },
       { state: "retrying", attempt: 2 },
     ],
     [
