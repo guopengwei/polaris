@@ -5060,6 +5060,10 @@ export const zh: TranslationDictionaryOverride = {
           queued: "深度搜索已排队，稍后将开始…",
           processing: "正在检索并分析来源，可能需要几分钟…",
           failed: "搜索过程中出现问题，请重试。",
+          groundingUnavailable:
+            "多次尝试后仍无法验证研究来源。未使用任何积分。请开始新的搜索以重试。",
+          evidenceValidationFailed:
+            "多次尝试后仍无法安全验证研究证据。未使用任何积分。请开始新的搜索以重试。",
         },
         emptyTitle: "深度搜索报告",
         emptyDescription: "选择之前的搜索以查看结果。",

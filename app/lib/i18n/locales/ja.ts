@@ -6325,6 +6325,10 @@ export const ja: TranslationDictionaryOverride = {
           queued: "ディープサーチはキューに入り、まもなく開始します…",
           processing: "ソースを調査・分析しています。数分かかる場合があります…",
           failed: "検索中に問題が発生しました。もう一度お試しください。",
+          groundingUnavailable:
+            "複数回試行しましたが、調査ソースを検証できませんでした。クレジットは使用されていません。新しい検索を開始して再試行してください。",
+          evidenceValidationFailed:
+            "複数回試行しましたが、調査エビデンスを安全に検証できませんでした。クレジットは使用されていません。新しい検索を開始して再試行してください。",
         },
         emptyTitle: "ディープサーチレポート",
         emptyDescription: "過去の検索を選択すると結果を表示します。",

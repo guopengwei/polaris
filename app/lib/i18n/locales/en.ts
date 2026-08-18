@@ -5843,6 +5843,10 @@ export const en = {
           processing:
             "Researching and analyzing sources. This may take a few minutes…",
           failed: "Something went wrong during the search. Please try again.",
+          groundingUnavailable:
+            "Research sources could not be verified after several attempts. No credits were used. Start a new search to try again.",
+          evidenceValidationFailed:
+            "Research evidence could not be safely validated after several attempts. No credits were used. Start a new search to try again.",
         },
         emptyTitle: "Deep Search report",
         emptyDescription: "Select a previous search to review results.",

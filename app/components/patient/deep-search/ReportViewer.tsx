@@ -50,6 +50,24 @@ export function DeepSearchReportViewer({
     );
   }
 
+  if (report.status === "failed") {
+    const failureCode = report.metadata?.failureCode;
+    const failureMessage =
+      failureCode === "grounding_unavailable"
+        ? viewerCopy.helpers.groundingUnavailable
+        : failureCode === "evidence_validation_failed"
+          ? viewerCopy.helpers.evidenceValidationFailed
+          : viewerCopy.helpers.failed;
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{viewerCopy.status.failed}</CardTitle>
+          <CardDescription>{failureMessage}</CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
 

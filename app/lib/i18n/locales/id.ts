@@ -6409,6 +6409,10 @@ export const id: TranslationDictionaryOverride = {
           processing:
             "Meneliti dan menganalisis sumber. Ini mungkin memerlukan beberapa menit…",
           failed: "Terjadi kesalahan saat pencarian. Silakan coba lagi.",
+          groundingUnavailable:
+            "Sumber riset tidak dapat diverifikasi setelah beberapa percobaan. Tidak ada kredit yang digunakan. Mulai pencarian baru untuk mencoba lagi.",
+          evidenceValidationFailed:
+            "Bukti riset tidak dapat divalidasi dengan aman setelah beberapa percobaan. Tidak ada kredit yang digunakan. Mulai pencarian baru untuk mencoba lagi.",
         },
         emptyTitle: "Laporan Pencarian Mendalam",
         emptyDescription: "Pilih pencarian sebelumnya untuk melihat hasil.",

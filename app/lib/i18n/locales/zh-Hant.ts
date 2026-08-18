@@ -6084,6 +6084,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           queued: "深度搜尋已排入佇列，將很快開始…",
           processing: "正在檢索並分析來源，可能需要幾分鐘…",
           failed: "搜尋過程中出現問題，請重試。",
+          groundingUnavailable:
+            "多次嘗試後仍無法驗證研究來源。未使用任何點數。請開始新的搜尋以重試。",
+          evidenceValidationFailed:
+            "多次嘗試後仍無法安全驗證研究證據。未使用任何點數。請開始新的搜尋以重試。",
         },
         emptyTitle: "深度搜尋報告",
         emptyDescription: "請選擇一個歷史搜尋以查看結果。",

@@ -175,7 +175,7 @@ describe("deep search citations", () => {
     expect(result.assessmentStatus).toBe("assessed");
   });
 
-  it("marks model claims insufficient when provider grounding metadata is absent", async () => {
+  it("rejects a round when provider grounding metadata is absent", async () => {
     const generateContent = vi.fn().mockResolvedValue({
       text: JSON.stringify({
         queryUsed: "unverified model answer",
@@ -199,24 +199,59 @@ describe("deep search citations", () => {
       }),
     });
 
-    const result = await runDeepSearchRound(
-      {
-        google: { models: { generateContent } } as never,
-      },
-      { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+    await expect(
+      runDeepSearchRound(
+        {
+          google: { models: { generateContent } } as never,
+        },
+        { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+      ),
+    ).rejects.toThrow(
+      "Google Search returned no verifiable grounding metadata",
     );
+  });
 
-    expect(result.sources).toEqual([]);
-    expect(result.summary).toContain("Not assessed");
-    expect(result.assessmentStatus).toBe("insufficient_evidence");
-    expect(result.keyFindings[0]?.assessmentStatus).toBe(
-      "insufficient_evidence",
+  it("rejects grounding metadata that supports none of the report claims", async () => {
+    const generateContent = vi.fn().mockResolvedValue({
+      text: JSON.stringify({
+        queryUsed: "unmapped evidence",
+        roundSummary: "The model claims a result.",
+        keyFindings: [{ statement: "An unsupported clinical claim." }],
+        recommendations: [],
+        contradictions: [],
+      }),
+      candidates: [
+        {
+          groundingMetadata: {
+            groundingChunks: [
+              {
+                web: {
+                  title: "Provider source",
+                  uri: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                },
+              },
+            ],
+            groundingSupports: [
+              {
+                segment: { text: "Unrelated provider-supported text." },
+                groundingChunkIndices: [0],
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    await expect(
+      runDeepSearchRound(
+        {
+          google: { models: { generateContent } } as never,
+        },
+        { roundNumber: 1, intent: "broad", userQuery: "What next?" },
+      ),
+    ).rejects.toThrow(
+      "Google Search returned no verifiable grounding metadata",
     );
-    expect(result.keyFindings[0]?.statement).toContain("Not assessed");
-    expect(result.recommendations[0]?.assessmentStatus).toBe(
-      "insufficient_evidence",
-    );
-    expect(result.recommendations[0]?.action).toContain("Not assessed");
   });
 
   it("rejects sources without trusted provider provenance at persistence boundary", () => {
@@ -307,14 +342,35 @@ describe("deep search citations", () => {
   });
 
   it("includes guideline context in grounded round prompts", async () => {
+    const roundSummary = "Focused evidence summary.";
     const generateContent = vi.fn().mockResolvedValue({
       text: JSON.stringify({
         queryUsed: "EGFR NSCLC osimertinib resistance",
-        roundSummary: "Focused evidence summary.",
+        roundSummary,
         keyFindings: [],
         recommendations: [],
         sources: [],
       }),
+      candidates: [
+        {
+          groundingMetadata: {
+            groundingChunks: [
+              {
+                web: {
+                  title: "Provider source",
+                  uri: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                },
+              },
+            ],
+            groundingSupports: [
+              {
+                segment: { text: roundSummary },
+                groundingChunkIndices: [0],
+              },
+            ],
+          },
+        },
+      ],
     });
 
     await runDeepSearchRound(

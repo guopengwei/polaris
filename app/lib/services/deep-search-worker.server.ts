@@ -258,7 +258,7 @@ export async function getDeepSearchReport(
       hasNewerPatientSnapshot,
       contextSummary: snapshot?.summary ?? null,
       fullReport: report.fullReport,
-      metadata,
+      metadata: toPublicDeepSearchMetadata(metadata),
       ...resolveAnalysisReportCompatibility("deep_search", report),
       reportManifest: safeJson(report.reportManifest),
     },
@@ -287,6 +287,27 @@ export async function getDeepSearchReport(
       accessedAt: toIsoString(citation.accessedAt),
     })),
   };
+}
+
+function toPublicDeepSearchMetadata(
+  metadata: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!metadata) return null;
+  const publicMetadata: Record<string, unknown> = {};
+  if (metadata.phase === "researching" || metadata.phase === "finalizing") {
+    publicMetadata.phase = metadata.phase;
+  }
+  if (metadata.failureCode === "grounding_unavailable") {
+    publicMetadata.failureCode = "grounding_unavailable";
+    publicMetadata.error = "Research sources could not be verified.";
+  } else if (metadata.failureCode === "search_failed") {
+    publicMetadata.failureCode = "search_failed";
+    publicMetadata.error = "Research could not be completed.";
+  } else if (metadata.failureCode === "evidence_validation_failed") {
+    publicMetadata.failureCode = "evidence_validation_failed";
+    publicMetadata.error = "Research evidence could not be validated.";
+  }
+  return Object.keys(publicMetadata).length > 0 ? publicMetadata : null;
 }
 
 export type TriggerDeepSearchResult = {

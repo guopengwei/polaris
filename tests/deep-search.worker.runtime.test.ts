@@ -21,6 +21,7 @@ import {
   documentProcessingJobs,
   documents,
   guidelineAnalysisRuns,
+  jobPaymentRecords,
   patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
@@ -126,6 +127,7 @@ describe("deep search worker runtime", () => {
     await context.db.delete(deepSearchRounds).run();
     await context.db.delete(deepSearchReports).run();
     await context.db.delete(guidelineAnalysisRuns).run();
+    await context.db.delete(jobPaymentRecords).run();
     await context.db.delete(documentInsights).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
@@ -464,7 +466,7 @@ describe("deep search worker runtime", () => {
     expect(context.queues.pdf.drain()).toHaveLength(1);
   });
 
-  it("persists an explicit insufficient-evidence report when grounding is absent", async () => {
+  it("retries without completing a report when grounding is absent", async () => {
     const at = new Date("2026-06-12T00:00:00.000Z");
     const patientId = randomUUID();
     const snapshotId = randomUUID();
@@ -529,8 +531,9 @@ describe("deep search worker runtime", () => {
     await deepSearchWorker.queue(batch, context.env, execution);
     await execution.flush();
 
-    expect(ack).toHaveBeenCalledOnce();
-    expect(retry).not.toHaveBeenCalled();
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
     expect(genAiMock.generateContent).toHaveBeenCalledOnce();
 
     const [report] = await context.db
@@ -538,45 +541,201 @@ describe("deep search worker runtime", () => {
       .from(deepSearchReports)
       .where(eq(deepSearchReports.id, reportId));
     expect(report).toMatchObject({
-      status: "completed",
+      status: "queued",
       citationCount: 0,
     });
-    expect(report?.fullReport).toContain(
-      "Not assessed — insufficient verified evidence.",
-    );
+    expect(report?.fullReport).toBeNull();
     expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
-      assessmentStatus: "insufficient_evidence",
+      failureCode: "grounding_unavailable",
     });
 
-    const [round] = await context.db
+    const rounds = await context.db
       .select()
       .from(deepSearchRounds)
       .where(eq(deepSearchRounds.reportId, reportId));
-    expect(round?.findingsSummary).toBe(
-      "Not assessed — insufficient verified evidence.",
-    );
-    expect(JSON.parse(round?.searchResults ?? "{}")).toMatchObject({
-      assessmentStatus: "insufficient_evidence",
-      summaryAssessmentStatus: "insufficient_evidence",
-      keyFindings: [
-        expect.objectContaining({
-          assessmentStatus: "insufficient_evidence",
-          citationKeys: [],
-        }),
-      ],
-      recommendations: [
-        expect.objectContaining({
-          assessmentStatus: "insufficient_evidence",
-          citationKeys: [],
-        }),
-      ],
-    });
+    expect(rounds).toEqual([]);
     expect(
       await context.db
         .select()
         .from(deepSearchCitations)
         .where(eq(deepSearchCitations.reportId, reportId)),
     ).toEqual([]);
+    expect(context.queues.pdf.drain()).toEqual([]);
+  });
+
+  it("fails safely and refunds after grounding retries are exhausted", async () => {
+    const at = new Date("2026-06-12T00:00:00.000Z");
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const reportId = randomUUID();
+
+    await seedPatient(patientId, at);
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash: "ctx-deep-search-grounding-exhausted",
+      at,
+      summary: "Patient context for an ungrounded search.",
+      documentIds: [],
+    });
+    await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
+    await context.db.insert(jobPaymentRecords).values({
+      id: randomUUID(),
+      userId: patientId,
+      serviceType: "deep_search",
+      jobId: reportId,
+      paymentStatus: "reserved",
+      reservationTransactionId: null,
+      creditsCharged: 9,
+      metadata: null,
+      createdAt: at,
+      updatedAt: at,
+    });
+
+    genAiMock.generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        queryUsed: "model only search result",
+        roundSummary: "The model asserts that a treatment works.",
+        keyFindings: [
+          { statement: "Unsupported model-authored medical claim." },
+        ],
+        recommendations: [],
+        contradictions: [],
+      }),
+    });
+
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId,
+      userQuery: "What are evidence-backed next options?",
+      totalRounds: 1,
+      snapshotId,
+      language: "en",
+      traceId: `trace-${randomUUID()}`,
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 3, ack, retry });
+    const execution = createExecutionContext();
+
+    await deepSearchWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+    const [report] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(report).toMatchObject({
+      status: "failed",
+      fullReport: null,
+      citationCount: 0,
+    });
+    const metadata = JSON.parse(report?.metadata ?? "{}");
+    expect(metadata).toMatchObject({
+      failureCode: "grounding_unavailable",
+      error: "Research sources could not be verified.",
+    });
+    expect(metadata.error).not.toMatch(/gemini|google|model/iu);
+
+    const [payment] = await context.db
+      .select()
+      .from(jobPaymentRecords)
+      .where(eq(jobPaymentRecords.jobId, reportId));
+    expect(payment?.paymentStatus).toBe("refunded");
+    expect(context.queues.pdf.drain()).toEqual([]);
+  });
+
+  it("retries instead of completing when final citation validation fails", async () => {
+    const at = new Date("2026-06-12T00:00:00.000Z");
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const reportId = randomUUID();
+    const summary = "A grounded evidence summary.";
+    const finding = "A grounded population-level finding.";
+
+    await seedPatient(patientId, at);
+    await seedLineageSnapshot(context.db, {
+      snapshotId,
+      patientId,
+      contextHash: "ctx-deep-search-invalid-final",
+      at,
+      summary: "Patient context for a grounded search.",
+      documentIds: [],
+    });
+    await seedDeepSearchReport({ reportId, patientId, snapshotId, at });
+
+    genAiMock.generateContent
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          queryUsed: "grounded evidence",
+          roundSummary: summary,
+          keyFindings: [{ statement: finding }],
+          recommendations: [],
+          contradictions: [],
+        }),
+        candidates: [
+          {
+            groundingMetadata: {
+              groundingChunks: [
+                {
+                  web: {
+                    title: "Provider source",
+                    uri: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                  },
+                },
+              ],
+              groundingSupports: [
+                {
+                  segment: { text: summary },
+                  groundingChunkIndices: [0],
+                },
+                {
+                  segment: { text: finding },
+                  groundingChunkIndices: [0],
+                },
+              ],
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        text: "## Executive Summary\nAn uncited generated claim.",
+      });
+
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId,
+      userQuery: "What are evidence-backed next options?",
+      totalRounds: 1,
+      snapshotId,
+      language: "en",
+      traceId: `trace-${randomUUID()}`,
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+    const execution = createExecutionContext();
+
+    await deepSearchWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+    const [report] = await context.db
+      .select()
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.id, reportId));
+    expect(report).toMatchObject({
+      status: "queued",
+      fullReport: null,
+    });
+    expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
+      failureCode: "evidence_validation_failed",
+      error: "Research evidence could not be validated.",
+    });
+    expect(context.queues.pdf.drain()).toEqual([]);
   });
 
   it("backfills lineage on completed queue redelivery without rerunning Gemini", async () => {

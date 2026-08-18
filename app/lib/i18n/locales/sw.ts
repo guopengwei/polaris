@@ -3913,6 +3913,10 @@ export const sw: TranslationDictionaryOverride = {
           processing:
             "Inatafiti na kuchambua vyanzo. Huenda ikachukua dakika chache…",
           failed: "Kitu kimekosea wakati wa utafutaji. Tafadhali jaribu tena.",
+          groundingUnavailable:
+            "Vyanzo vya utafiti havikuweza kuthibitishwa baada ya majaribio kadhaa. Hakuna salio lililotumika. Anza utafutaji mpya ili ujaribu tena.",
+          evidenceValidationFailed:
+            "Ushahidi wa utafiti haukuweza kuthibitishwa kwa usalama baada ya majaribio kadhaa. Hakuna salio lililotumika. Anza utafutaji mpya ili ujaribu tena.",
         },
         emptyTitle: "Ripoti ya Utafutaji wa Kina",
         emptyDescription: "Chagua utafutaji uliopita ili kukagua matokeo.",

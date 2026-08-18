@@ -39,6 +39,7 @@
       {
         "queue": "polaris-deep-search-tasks",
         "max_batch_size": 1,
+        "max_retries": 2,
         "max_concurrency": 10
       }
     ],
@@ -75,6 +76,7 @@
           {
             "queue": "polaris-deep-search-tasks-staging",
             "max_batch_size": 1,
+            "max_retries": 2,
             "max_concurrency": 10
           }
         ],

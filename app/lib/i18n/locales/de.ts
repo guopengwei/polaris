@@ -6530,6 +6530,10 @@ export const de: TranslationDictionaryOverride = {
             "Quellen werden recherchiert und analysiert. Das kann ein paar Minuten dauern…",
           failed:
             "Während der Suche ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+          groundingUnavailable:
+            "Die Recherchequellen konnten nach mehreren Versuchen nicht verifiziert werden. Es wurden keine Credits verwendet. Starten Sie eine neue Suche, um es erneut zu versuchen.",
+          evidenceValidationFailed:
+            "Die Recherchebelege konnten nach mehreren Versuchen nicht sicher validiert werden. Es wurden keine Credits verwendet. Starten Sie eine neue Suche, um es erneut zu versuchen.",
         },
         emptyTitle: "Berichtsansicht",
         emptyDescription: "Bitte wählen Sie links eine Suche aus.",

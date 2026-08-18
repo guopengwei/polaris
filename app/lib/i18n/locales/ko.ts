@@ -6267,6 +6267,10 @@ export const ko: TranslationDictionaryOverride = {
           processing:
             "소스를 조사하고 분석하는 중입니다. 몇 분 걸릴 수 있습니다…",
           failed: "검색 중 문제가 발생했습니다. 다시 시도해 주세요.",
+          groundingUnavailable:
+            "여러 번 시도했지만 연구 출처를 확인할 수 없습니다. 크레딧은 사용되지 않았습니다. 새 검색을 시작하여 다시 시도해 주세요.",
+          evidenceValidationFailed:
+            "여러 번 시도했지만 연구 근거를 안전하게 검증할 수 없습니다. 크레딧은 사용되지 않았습니다. 새 검색을 시작하여 다시 시도해 주세요.",
         },
         emptyTitle: "심층 검색 보고서",
         emptyDescription: "결과를 보려면 이전 검색을 선택하세요.",

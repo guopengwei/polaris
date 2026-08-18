@@ -5423,6 +5423,10 @@ export const fr: TranslationDictionaryOverride = {
             "Recherche et analyse des sources. Cela peut prendre quelques minutes…",
           failed:
             "Une erreur s’est produite pendant la recherche. Veuillez réessayer.",
+          groundingUnavailable:
+            "Les sources n’ont pas pu être vérifiées après plusieurs tentatives. Aucun crédit n’a été utilisé. Lancez une nouvelle recherche pour réessayer.",
+          evidenceValidationFailed:
+            "Les preuves n’ont pas pu être validées de manière sûre après plusieurs tentatives. Aucun crédit n’a été utilisé. Lancez une nouvelle recherche pour réessayer.",
         },
         emptyTitle: "Rapport de recherche",
         emptyDescription: "Sélectionnez une recherche pour voir les résultats.",

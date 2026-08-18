@@ -44,6 +44,8 @@ import {
 } from "~/lib/services/analysis-report-upgrade.server";
 
 import {
+  DeepSearchEvidenceValidationError,
+  DeepSearchGroundingUnavailableError,
   type DeepSearchRoundResult,
   GeminiStructuredOutputError,
   generateDeepSearchReport,
@@ -53,8 +55,8 @@ import {
 } from "./gemini-grounding";
 
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
-const MAX_QUEUE_ATTEMPTS = 5;
-const RETRY_DELAY_SECONDS = 120;
+const MAX_QUEUE_ATTEMPTS = 3;
+const RETRY_DELAY_SECONDS = [15, 60] as const;
 const ACTIVE_RUN_STALE_MS = 10 * 60_000;
 const DEEP_SEARCH_GUIDELINE_SEED_MAX_CHARS = 6_000;
 const INSUFFICIENT_EVIDENCE_MARKER =
@@ -91,12 +93,11 @@ export type DeepSearchWorkerEnv = Env & {
 };
 
 function computeRetryDelaySeconds(attempts: number): number {
-  const exponent = Math.max(attempts - 1, 0);
-  const baseDelay = RETRY_DELAY_SECONDS * 2 ** exponent;
-  const capped = Math.min(baseDelay, 15 * 60);
-  // +/-10% jitter to avoid synchronized retries.
-  const jittered = Math.round(capped * (0.9 + Math.random() * 0.2));
-  return Math.max(1, jittered);
+  const delayIndex = Math.min(
+    Math.max(attempts - 1, 0),
+    RETRY_DELAY_SECONDS.length - 1,
+  );
+  return RETRY_DELAY_SECONDS[delayIndex] ?? RETRY_DELAY_SECONDS[0];
 }
 
 function resolveOptionalModel(value: unknown): string | null {
@@ -517,7 +518,13 @@ async function processDeepSearchTask(
           },
         );
       } catch (error) {
-        if (error instanceof GeminiStructuredOutputError) {
+        if (error instanceof DeepSearchGroundingUnavailableError) {
+          logger.warn("Deep search round returned no verifiable grounding", {
+            roundNumber,
+            intent,
+            rawResponseChars: error.rawResponse?.length ?? 0,
+          });
+        } else if (error instanceof GeminiStructuredOutputError) {
           logger.error("Gemini round output was not valid structured data", {
             roundNumber,
             intent,
@@ -673,47 +680,40 @@ async function processDeepSearchTask(
     } satisfies Parameters<typeof generateDeepSearchReport>[1];
     const reportEvidenceByCitationKey =
       buildReportEvidenceByCitationKey(finalReportInput);
-    let finalReportAssessmentStatus: "assessed" | "insufficient_evidence" =
-      "insufficient_evidence";
-    let finalReport = buildInsufficientEvidenceReport();
-
-    if (reportEvidenceByCitationKey.size > 0) {
-      const generatedReport = await generateDeepSearchReport(
-        client,
-        finalReportInput,
-        { model: finalReportModel },
+    if (reportEvidenceByCitationKey.size === 0) {
+      throw new DeepSearchEvidenceValidationError(
+        "Deep search rounds produced no citable report evidence",
+        null,
       );
-      const translatedReport = await applyFinalReportLanguageGuardrail(
-        client,
-        {
-          traceId: message.traceId,
-          expectedLanguage: jobLanguage,
-        },
-        generatedReport,
-        finalReportModel,
-        logger,
-        metrics,
-        context.requestId,
+    }
+    const generatedReport = await generateDeepSearchReport(
+      client,
+      finalReportInput,
+      { model: finalReportModel },
+    );
+    const translatedReport = await applyFinalReportLanguageGuardrail(
+      client,
+      {
+        traceId: message.traceId,
+        expectedLanguage: jobLanguage,
+      },
+      generatedReport,
+      finalReportModel,
+      logger,
+      metrics,
+      context.requestId,
+    );
+    const finalReport = stripDeepSearchFinalReportPreamble(translatedReport);
+    if (
+      !validateDeepSearchReportCitations(
+        finalReport,
+        reportEvidenceByCitationKey,
+      )
+    ) {
+      throw new DeepSearchEvidenceValidationError(
+        "Deep search final report failed citation validation",
+        finalReport,
       );
-      const candidateReport =
-        stripDeepSearchFinalReportPreamble(translatedReport);
-      if (
-        validateDeepSearchReportCitations(
-          candidateReport,
-          reportEvidenceByCitationKey,
-        )
-      ) {
-        finalReport = candidateReport;
-        finalReportAssessmentStatus = "assessed";
-      } else {
-        logger.error(
-          "Deep search final report failed citation validation; using insufficient-evidence report",
-          {
-            reportId: message.reportId,
-            allowedCitationCount: reportEvidenceByCitationKey.size,
-          },
-        );
-      }
     }
 
     const completedAt = new Date();
@@ -778,6 +778,26 @@ async function processDeepSearchTask(
           ],
         })),
     );
+    const manifestBottomLine =
+      assessedFindings[0]?.statement ??
+      roundResults.find(
+        (round) =>
+          round.assessmentStatus === "assessed" &&
+          round.summarySourceIds.length > 0,
+      )?.summary ??
+      roundResults
+        .flatMap((round) => round.recommendations)
+        .find(
+          (recommendation) =>
+            recommendation.assessmentStatus === "assessed" &&
+            recommendation.sourceIds.length > 0,
+        )?.action;
+    if (!manifestBottomLine) {
+      throw new DeepSearchEvidenceValidationError(
+        "Deep search rounds produced no assessed overview statement",
+        null,
+      );
+    }
     const unresolvedQuestions = roundResults.flatMap((round) =>
       round.keyFindings
         .filter((finding) => finding.assessmentStatus !== "assessed")
@@ -823,12 +843,8 @@ async function processDeepSearchTask(
             generatedAt: completedAt,
             inputSnapshotIdentity:
               snapshot?.inputHash ?? `${message.reportId}:${message.traceId}`,
-            assessmentStatus:
-              finalReportAssessmentStatus === "assessed"
-                ? "assessed"
-                : "insufficient_evidence",
-            bottomLine:
-              assessedFindings[0]?.statement ?? INSUFFICIENT_EVIDENCE_MARKER,
+            assessmentStatus: "assessed",
+            bottomLine: manifestBottomLine,
             keyFindings: assessedFindings.slice(0, 20),
             dataGaps: unresolvedQuestions.slice(0, 20),
             discussionItems: [
@@ -867,7 +883,7 @@ async function processDeepSearchTask(
         metadata: JSON.stringify({
           ...metadataBase,
           completedAt: completedAt.toISOString(),
-          assessmentStatus: finalReportAssessmentStatus,
+          assessmentStatus: "assessed",
           lastRoundCount: roundResults.length,
           lastCompletedTraceId: message.traceId,
           topFindings: assessedFindings.slice(0, 20),
@@ -928,6 +944,7 @@ async function processDeepSearchTask(
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
+    const publicFailure = getPublicDeepSearchFailure(failure);
     const retryable =
       isRetryableDeepSearchError(failure) &&
       messageAttempts < MAX_QUEUE_ATTEMPTS;
@@ -952,7 +969,8 @@ async function processDeepSearchTask(
         updatedAt: failureTime,
         metadata: JSON.stringify({
           ...metadataBase,
-          error: failure.message,
+          error: publicFailure.message,
+          failureCode: publicFailure.code,
           failedAt: failureTime.toISOString(),
           lastFailedTraceId: message.traceId,
           lastRoundCount: roundResults.length,
@@ -1445,6 +1463,7 @@ function sanitizeReportMetadata(
   delete metadata.activeRunId;
   delete metadata.lastAttemptAt;
   delete metadata.error;
+  delete metadata.failureCode;
   delete metadata.failedAt;
   delete metadata.lastFailedTraceId;
   return metadata;
@@ -1587,27 +1606,6 @@ function normaliseReportEvidenceText(value: string): string {
     .toLowerCase();
 }
 
-function buildInsufficientEvidenceReport(): string {
-  return [
-    "## Executive Summary",
-    INSUFFICIENT_EVIDENCE_MARKER,
-    "",
-    "## Treatment Options",
-    INSUFFICIENT_EVIDENCE_MARKER,
-    "",
-    "## Clinical Evidence",
-    INSUFFICIENT_EVIDENCE_MARKER,
-    "",
-    "## Case Studies & Trials",
-    INSUFFICIENT_EVIDENCE_MARKER,
-    "",
-    "## Recommendations",
-    INSUFFICIENT_EVIDENCE_MARKER,
-    "",
-    REPORT_DISCLOSURE,
-  ].join("\n");
-}
-
 function isFallbackRoundSummary(summary: string | null | undefined) {
   if (!summary) {
     return true;
@@ -1648,6 +1646,14 @@ function isRetryableDeepSearchError(error: Error): boolean {
     return isRetryableStatus(error.status);
   }
 
+  if (error instanceof DeepSearchGroundingUnavailableError) {
+    return true;
+  }
+
+  if (error instanceof GeminiStructuredOutputError) {
+    return true;
+  }
+
   if (error instanceof TypeError) {
     return true;
   }
@@ -1658,6 +1664,31 @@ function isRetryableDeepSearchError(error: Error): boolean {
   }
 
   return false;
+}
+
+function getPublicDeepSearchFailure(error: Error): {
+  code:
+    | "grounding_unavailable"
+    | "evidence_validation_failed"
+    | "search_failed";
+  message: string;
+} {
+  if (error instanceof DeepSearchGroundingUnavailableError) {
+    return {
+      code: "grounding_unavailable",
+      message: "Research sources could not be verified.",
+    };
+  }
+  if (error instanceof GeminiStructuredOutputError) {
+    return {
+      code: "evidence_validation_failed",
+      message: "Research evidence could not be validated.",
+    };
+  }
+  return {
+    code: "search_failed",
+    message: "Research could not be completed.",
+  };
 }
 
 function resolveD1Changes(result: unknown): number | null {

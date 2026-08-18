@@ -119,6 +119,23 @@ export class GeminiStructuredOutputError extends Error {
   }
 }
 
+export class DeepSearchGroundingUnavailableError extends GeminiStructuredOutputError {
+  constructor(rawResponse: string | null) {
+    super(
+      "Google Search returned no verifiable grounding metadata",
+      rawResponse,
+    );
+    this.name = "DeepSearchGroundingUnavailableError";
+  }
+}
+
+export class DeepSearchEvidenceValidationError extends GeminiStructuredOutputError {
+  constructor(message: string, rawResponse: string | null) {
+    super(message, rawResponse);
+    this.name = "DeepSearchEvidenceValidationError";
+  }
+}
+
 export type DeepSearchReportInput = {
   userQuery: string;
   patientContext?: string;
@@ -190,6 +207,13 @@ export async function runDeepSearchRound(
     model: options?.model ?? ROUND_MODEL,
   });
 
+  if (
+    !groundingMetadata?.groundingChunks?.length ||
+    !groundingMetadata.groundingSupports?.length
+  ) {
+    throw new DeepSearchGroundingUnavailableError(raw ?? null);
+  }
+
   const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
   if (!parsed) {
     throw new GeminiStructuredOutputError(
@@ -242,6 +266,9 @@ export async function runDeepSearchRound(
     ...recommendations.flatMap((recommendation) => recommendation.sourceIds),
     ...contradictions.flatMap((contradiction) => contradiction.sourceIds),
   ]);
+  if (referencedSourceIds.size === 0) {
+    throw new DeepSearchGroundingUnavailableError(raw ?? null);
+  }
   const normalisedSources = groundedSources.filter((source) =>
     referencedSourceIds.has(source.id),
   );

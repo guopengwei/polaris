@@ -275,5 +275,11 @@ describe("Wrangler config invariants", () => {
       expect(consumer).toMatchObject({ max_batch_size: 1, max_retries: 2 });
       expect(consumer?.dead_letter_queue).toMatch(/dead-letter/);
     }
+
+    const deepSearch = readWranglerConfig("wrangler.deep-search.jsonc");
+    for (const queues of [deepSearch.queues, deepSearch.env?.staging?.queues]) {
+      const consumer = queues?.consumers?.[0];
+      expect(consumer).toMatchObject({ max_batch_size: 1, max_retries: 2 });
+    }
   });
 });

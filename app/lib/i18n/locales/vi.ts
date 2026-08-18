@@ -6802,6 +6802,10 @@ export const vi: TranslationDictionaryOverride = {
           processing:
             "Đang nghiên cứu và phân tích nguồn. Quá trình này có thể mất vài phút…",
           failed: "Đã xảy ra lỗi trong quá trình tìm kiếm. Vui lòng thử lại.",
+          groundingUnavailable:
+            "Không thể xác minh các nguồn nghiên cứu sau nhiều lần thử. Không có tín dụng nào được sử dụng. Hãy bắt đầu tìm kiếm mới để thử lại.",
+          evidenceValidationFailed:
+            "Không thể xác thực an toàn bằng chứng nghiên cứu sau nhiều lần thử. Không có tín dụng nào được sử dụng. Hãy bắt đầu tìm kiếm mới để thử lại.",
         },
         emptyTitle: "Báo cáo Tìm kiếm chuyên sâu",
         emptyDescription: "Chọn một tìm kiếm trước đó để xem kết quả.",

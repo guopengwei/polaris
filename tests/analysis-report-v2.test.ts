@@ -297,11 +297,31 @@ describe("analysis report prompt contract", () => {
     const generateContent = vi.fn(async (_request: unknown) => ({
       text: JSON.stringify({
         queryUsed: "focused oncology evidence",
-        roundSummary: "No grounded conclusion available.",
+        roundSummary: "A grounded conclusion is available.",
         keyFindings: [],
         recommendations: [],
         contradictions: [],
       }),
+      candidates: [
+        {
+          groundingMetadata: {
+            groundingChunks: [
+              {
+                web: {
+                  title: "Authoritative oncology source",
+                  uri: "https://pubmed.ncbi.nlm.nih.gov/12345678/",
+                },
+              },
+            ],
+            groundingSupports: [
+              {
+                segment: { text: "A grounded conclusion is available." },
+                groundingChunkIndices: [0],
+              },
+            ],
+          },
+        },
+      ],
     }));
 
     await runDeepSearchRound(

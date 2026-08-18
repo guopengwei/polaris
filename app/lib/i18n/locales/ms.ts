@@ -6426,6 +6426,10 @@ export const ms: TranslationDictionaryOverride = {
           processing:
             "Sedang menyelidik dan menganalisis sumber. Ini mungkin mengambil beberapa minit…",
           failed: "Sesuatu telah berlaku semasa carian. Sila cuba lagi.",
+          groundingUnavailable:
+            "Sumber penyelidikan tidak dapat disahkan selepas beberapa percubaan. Tiada kredit digunakan. Mulakan carian baharu untuk mencuba lagi.",
+          evidenceValidationFailed:
+            "Bukti penyelidikan tidak dapat disahkan dengan selamat selepas beberapa percubaan. Tiada kredit digunakan. Mulakan carian baharu untuk mencuba lagi.",
         },
         emptyTitle: "Laporan carian mendalam",
         emptyDescription: "Pilih carian terdahulu untuk melihat hasil.",

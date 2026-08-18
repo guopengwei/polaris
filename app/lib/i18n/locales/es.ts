@@ -5449,6 +5449,10 @@ export const es: TranslationDictionaryOverride = {
           processing:
             "Investigando y analizando fuentes. Esto puede tardar unos minutos…",
           failed: "Algo salió mal durante la búsqueda. Inténtalo de nuevo.",
+          groundingUnavailable:
+            "No se pudieron verificar las fuentes tras varios intentos. No se utilizó ningún crédito. Inicia una nueva búsqueda para volver a intentarlo.",
+          evidenceValidationFailed:
+            "No se pudo validar de forma segura la evidencia tras varios intentos. No se utilizó ningún crédito. Inicia una nueva búsqueda para volver a intentarlo.",
         },
         emptyTitle: "Informe de Búsqueda Profunda",
         emptyDescription:
