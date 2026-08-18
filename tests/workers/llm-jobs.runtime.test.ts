@@ -165,6 +165,42 @@ describe("shared llm job runtime contract", () => {
     expect(job?.lastError).toBe("attempt_budget_exhausted");
   });
 
+  it("claims a continuation without consuming the attempt budget", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createLlmJob(context.db, {
+      id: jobId,
+      worker: "ai",
+      jobType: "document_summary",
+      patientId,
+      requestedBy: patientId,
+      phase: "continuation",
+      maxAttempts: 3,
+      attempt: 3,
+      availableAt: new Date(),
+      queuedAt: new Date(),
+    });
+
+    const claimed = await claimLlmJob(context.db, {
+      jobId,
+      worker: "ai",
+      traceId: randomUUID(),
+      leaseMs: 60_000,
+      consumeAttempt: false,
+    });
+
+    expect(claimed?.job).toMatchObject({
+      status: "processing",
+      attempt: 3,
+    });
+    expect(await readJob(jobId)).toMatchObject({
+      status: "processing",
+      attempt: 3,
+    });
+  });
+
   it("rejects early delivery with the canonical remaining retry delay", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();
@@ -353,6 +389,31 @@ describe("shared llm job runtime contract", () => {
     expect(
       Math.abs((job?.availableAt?.getTime() ?? 0) - nextAvailableAt.getTime()),
     ).toBeLessThan(1_000);
+  });
+
+  it("advances the attempt when rescheduling a failed continuation", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+    const claimed = await claimJob(jobId);
+    expect(claimed?.job.attempt).toBe(1);
+
+    const rescheduled = await rescheduleLlmJob(context.db, {
+      jobId,
+      attempt: claimed?.job.attempt ?? 0,
+      traceId: claimed?.job.traceId ?? randomUUID(),
+      availableAt: new Date(),
+      error: "retry continuation",
+      incrementAttempt: true,
+    });
+
+    expect(rescheduled).toBe(true);
+    expect(await readJob(jobId)).toMatchObject({
+      status: "queued",
+      attempt: 2,
+    });
   });
 
   it("advances the phase for the current processing attempt only", async () => {

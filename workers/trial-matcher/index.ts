@@ -419,6 +419,8 @@ export default {
             }
 
             try {
+              const requestedPhase =
+                toTrialPhase(canonicalMessage.phase) ?? "search";
               const claimed = await claimLlmJob(
                 db,
                 {
@@ -426,6 +428,7 @@ export default {
                   worker: "trial-matcher",
                   traceId: canonicalMessage.traceId,
                   leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+                  consumeAttempt: requestedPhase === "search",
                   nowMs: Date.now(),
                 },
                 {
@@ -501,6 +504,8 @@ export default {
             const payload = assertTrialMatchingMessage(msg.body);
             trialPayload = payload;
             if (runtimeV2Enabled) {
+              const requestedPhase =
+                toTrialPhase(extractContinuation(payload)?.phase) ?? "search";
               let claimed: Awaited<ReturnType<typeof claimLlmJob>>;
               try {
                 claimed = await claimLlmJob(
@@ -510,6 +515,7 @@ export default {
                     worker: "trial-matcher",
                     traceId: payload.traceId,
                     leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+                    consumeAttempt: requestedPhase === "search",
                     nowMs: Date.now(),
                   },
                   {
@@ -658,6 +664,7 @@ export default {
                 traceId: canonicalRuntime.guard.traceId,
                 availableAt,
                 error: failure.message,
+                incrementAttempt: canonicalRuntime.phase !== "search",
               },
               {
                 metrics,

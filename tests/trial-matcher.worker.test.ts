@@ -1995,7 +1995,7 @@ describe("trial matcher worker payment settlement", () => {
       requestedBy: patientId,
       contextHash,
       snapshotId,
-      phase: "assess",
+      phase: "search",
       attempt: 3,
       maxAttempts: 3,
     });
@@ -2012,7 +2012,7 @@ describe("trial matcher worker payment settlement", () => {
       jobId,
       worker: "trial-matcher",
       jobType: "trial-matching",
-      phase: "assess",
+      phase: "search",
       attempt: 3,
       traceId: randomUUID(),
     });
@@ -2139,6 +2139,8 @@ describe("trial matcher worker payment settlement", () => {
       contextHash,
       snapshotId,
       phase: "finalize",
+      attempt: 3,
+      maxAttempts: 3,
     });
 
     const payment = await processJobPayment(
@@ -2230,6 +2232,7 @@ describe("trial matcher worker payment settlement", () => {
       where: (table, { eq }) => eq(table.id, jobId),
     });
     expect(canonicalJob?.status).toBe("completed");
+    expect(canonicalJob?.attempt).toBe(3);
 
     const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
       where: (table, { eq }) => eq(table.id, jobId),

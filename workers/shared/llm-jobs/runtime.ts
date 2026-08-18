@@ -144,6 +144,7 @@ export type ClaimLlmJobInput = {
   readonly worker: LlmJobWorker;
   readonly traceId: string;
   readonly leaseMs: number;
+  readonly consumeAttempt?: boolean;
   readonly nowMs?: number;
 };
 
@@ -160,6 +161,7 @@ export type FailLlmJobInput = LlmJobWriteGuard & {
 export type RescheduleLlmJobInput = LlmJobWriteGuard & {
   readonly availableAt: Date;
   readonly error?: string | null;
+  readonly incrementAttempt?: boolean;
   readonly nowMs?: number;
 };
 
@@ -622,6 +624,7 @@ export async function claimLlmJob(
 ): Promise<{ job: LlmJobRow } | null> {
   const nowMs = input.nowMs ?? Date.now();
   const now = new Date(nowMs);
+  const consumeAttempt = input.consumeAttempt !== false;
   const leaseExpiresAt = new Date(nowMs + input.leaseMs);
   const next = applyLlmJobTransition(
     createMachineSnapshot({ status: "queued" }),
@@ -637,7 +640,7 @@ export async function claimLlmJob(
     .update(llmJobs)
     .set({
       status: next.status,
-      attempt: sql`${llmJobs.attempt} + 1`,
+      ...(consumeAttempt ? { attempt: sql`${llmJobs.attempt} + 1` } : {}),
       traceId: next.traceId,
       claimedAt: next.claimedAt,
       leaseExpiresAt: next.leaseExpiresAt,
@@ -650,7 +653,9 @@ export async function claimLlmJob(
         eq(llmJobs.id, input.jobId),
         eq(llmJobs.worker, input.worker),
         eq(llmJobs.status, "queued"),
-        sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`,
+        consumeAttempt
+          ? sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`
+          : sql`${llmJobs.attempt} <= ${llmJobs.maxAttempts}`,
         lte(llmJobs.availableAt, now),
       ),
     )
@@ -666,6 +671,7 @@ export async function claimLlmJob(
     if (
       current?.worker === input.worker &&
       current.status === "queued" &&
+      consumeAttempt &&
       current.attempt >= current.maxAttempts
     ) {
       const [exhausted] = await db
@@ -926,6 +932,9 @@ export async function rescheduleLlmJob(
     .update(llmJobs)
     .set({
       status: next.status,
+      ...(input.incrementAttempt
+        ? { attempt: sql`${llmJobs.attempt} + 1` }
+        : {}),
       availableAt: next.availableAt ?? input.availableAt,
       queuedAt: next.queuedAt ?? now,
       traceId: next.traceId,
@@ -936,7 +945,14 @@ export async function rescheduleLlmJob(
       resultRef: next.resultRef,
       updatedAt: next.updatedAt,
     })
-    .where(guardedProcessingWrite(input))
+    .where(
+      input.incrementAttempt
+        ? and(
+            guardedProcessingWrite(input),
+            sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`,
+          )
+        : guardedProcessingWrite(input),
+    )
     .returning();
 
   if (!rescheduled) {
