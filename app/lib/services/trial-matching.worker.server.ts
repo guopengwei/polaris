@@ -11,6 +11,7 @@ import {
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
   type AnalysisReportCompatibility,
@@ -816,6 +817,19 @@ async function findCachedCompletedJob(
   });
   if (!job || job.matchCount === 0) {
     return null;
+  }
+
+  if (versions?.schemaVersion === 2) {
+    const manifest = analysisReportManifestV2Schema.safeParse(
+      safeParseJson<unknown>(job.reportManifest),
+    );
+    if (
+      !manifest.success ||
+      manifest.data.engine !== "trial_matcher" ||
+      manifest.data.inputSnapshot.contentHash !== contextHash
+    ) {
+      return null;
+    }
   }
 
   // Check assessment limit matches (default runs use the same limit)

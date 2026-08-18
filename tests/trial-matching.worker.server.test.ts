@@ -779,6 +779,91 @@ describe("trial matching worker service", () => {
     expect(context.queues.trialMatching.drain()).toHaveLength(1);
   });
 
+  it("does not reuse a completed enhanced job with a missing report manifest", async () => {
+    const { db, env } = context;
+    const patientId = randomUUID();
+    const cachedJobId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Invalid Cached Report Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Fatigue",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const snapshot = await updatePatientContextSnapshot(db, patientId);
+    const trialEnv = env as Env & {
+      ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string;
+    };
+    trialEnv.ANALYSIS_REPORT_V2_TRIAL_MATCHER = "true";
+
+    await db.insert(trialMatchingJobs).values({
+      id: cachedJobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId: null,
+      contextHash: snapshot.hash,
+      assessmentLimit: 5,
+      matchCount: 1,
+      status: "completed",
+      promptVersion: 2,
+      schemaVersion: 2,
+      reportManifest: null,
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      traceId: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+    });
+    await db.insert(clinicalTrialMatches).values({
+      id: randomUUID(),
+      patientId,
+      nctId: "NCT-CACHED-INVALID-MANIFEST",
+      trialTitle: "Current Context Trial",
+      trialStatus: "Recruiting",
+      location: "Toronto, Ontario, Canada",
+      decision: "Potential Fit",
+      rankingScore: 70,
+      rationale: "Coordinator review required.",
+      matchedCriteria: JSON.stringify([]),
+      missingInformation: JSON.stringify([]),
+      contextHash: snapshot.hash,
+      promptVersion: 2,
+      schemaVersion: 2,
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const result = await triggerTrialMatchingJob(env, {
+      patientId,
+      requestedBy: patientId,
+      userRole: "patient",
+      assessmentLimit: 5,
+    });
+
+    expect(result.jobId).not.toBe(cachedJobId);
+    expect(context.queues.trialMatching.drain()).toHaveLength(1);
+  });
+
   it("dual-writes canonical trial matcher jobs and enqueues canonical message when runtime-v2 is on", async () => {
     const { db, env } = context;
     const patientId = randomUUID();
