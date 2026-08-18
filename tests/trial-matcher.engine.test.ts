@@ -300,6 +300,31 @@ describe("TrialMatcherEngine", () => {
     ]);
   });
 
+  it("indexes paragraph-style registry criteria for grounded fallback", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{ criterion: string; result: string }>;
+    };
+
+    const result = normalizer.normalizeCriteriaAssessments(
+      undefined,
+      true,
+      new Set(["patient:1"]),
+      "Eligibility Criteria:\n\nAdults age 18 years or older.",
+    );
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        criterion: "Adults age 18 years or older.",
+        result: "unclear",
+      }),
+    ]);
+  });
+
   it("fills omitted registry criteria with grounded unclear assessments", () => {
     const normalizer = engine as unknown as {
       normalizeCriteriaAssessments(
