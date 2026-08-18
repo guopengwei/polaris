@@ -338,10 +338,6 @@ export default function SupportPatientTrialsRoute() {
 
   if (trialResultsExperienceEnabled) {
     const execution = resolveTrialResultsExecution(job ?? {});
-    const qaExecutionActive =
-      trialResultsQaView?.executionState === "running" ||
-      trialResultsQaView?.executionState === "retrying" ||
-      trialResultsQaView?.executionState === "waiting";
     return (
       <div className="space-y-4">
         {!canManage ? (
@@ -374,9 +370,9 @@ export default function SupportPatientTrialsRoute() {
           }
           canRerun={
             canManage &&
+            !trialResultsQaView &&
             !isRunning &&
-            redesignFetcher.state === "idle" &&
-            !qaExecutionActive
+            redesignFetcher.state === "idle"
           }
           onRerun={() => {
             const formData = new FormData();

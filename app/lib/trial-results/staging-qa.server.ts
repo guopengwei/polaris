@@ -29,6 +29,91 @@ const QA_SCENARIOS = [
 
 export type TrialResultsQaScenario = (typeof QA_SCENARIOS)[number];
 
+type ScenarioConfig = {
+  lifecycle: AssessmentLifecycle;
+  executionState: TrialResultsExecutionState;
+  attempt: number | null;
+  priorSnapshot: boolean;
+  hasCandidates: boolean;
+  stale: boolean;
+  scoreUnavailable: boolean;
+};
+
+const SCENARIO_CONFIG = {
+  empty: {
+    lifecycle: "current",
+    executionState: "complete",
+    attempt: null,
+    priorSnapshot: false,
+    hasCandidates: false,
+    stale: false,
+    scoreUnavailable: false,
+  },
+  completed: {
+    lifecycle: "current",
+    executionState: "complete",
+    attempt: null,
+    priorSnapshot: false,
+    hasCandidates: true,
+    stale: false,
+    scoreUnavailable: false,
+  },
+  rerunning: {
+    lifecycle: "reassessing",
+    executionState: "running",
+    attempt: null,
+    priorSnapshot: true,
+    hasCandidates: true,
+    stale: false,
+    scoreUnavailable: false,
+  },
+  retrying: {
+    lifecycle: "reassessing",
+    executionState: "retrying",
+    attempt: 2,
+    priorSnapshot: true,
+    hasCandidates: true,
+    stale: false,
+    scoreUnavailable: false,
+  },
+  failed: {
+    lifecycle: "failed",
+    executionState: "needs-attention",
+    attempt: null,
+    priorSnapshot: false,
+    hasCandidates: true,
+    stale: false,
+    scoreUnavailable: false,
+  },
+  "stale-snapshot": {
+    lifecycle: "stale",
+    executionState: "running",
+    attempt: null,
+    priorSnapshot: true,
+    hasCandidates: true,
+    stale: true,
+    scoreUnavailable: false,
+  },
+  "score-unavailable": {
+    lifecycle: "current",
+    executionState: "complete",
+    attempt: null,
+    priorSnapshot: false,
+    hasCandidates: true,
+    stale: false,
+    scoreUnavailable: true,
+  },
+  legacy: {
+    lifecycle: "legacy",
+    executionState: "complete",
+    attempt: null,
+    priorSnapshot: false,
+    hasCandidates: true,
+    stale: false,
+    scoreUnavailable: true,
+  },
+} satisfies Record<TrialResultsQaScenario, ScenarioConfig>;
+
 export interface StagingTrialResultsQaView {
   scenario: TrialResultsQaScenario;
   presentation: AssessmentPresentation;
@@ -199,64 +284,51 @@ function candidate(
 
 function scenarioPresentation(
   scenario: TrialResultsQaScenario,
+  config: ScenarioConfig,
   patientId: string,
   audience: AssessmentAudience,
 ): AssessmentPresentation {
-  const stale = scenario === "stale-snapshot";
-  const scoreUnavailable =
-    scenario === "score-unavailable" || scenario === "legacy";
-  const lifecycle: AssessmentLifecycle =
-    scenario === "rerunning" || scenario === "retrying"
-      ? "reassessing"
-      : scenario === "failed"
-        ? "failed"
-        : scenario === "stale-snapshot"
-          ? "stale"
-          : scenario === "legacy"
-            ? "legacy"
-            : "current";
-  const candidates =
-    scenario === "empty"
-      ? []
-      : [
-          candidate(
-            {
-              id: "qa-candidate-1",
-              nctId: "NCT01234567",
-              title: "Biomarker-guided therapy for advanced solid tumors",
-              score: scoreUnavailable ? null : 87,
-              tier: "review-first",
-              city: "Seattle",
-              intervention: "Pathway inhibitor A",
-            },
-            stale,
-          ),
-          candidate(
-            {
-              id: "qa-candidate-2",
-              nctId: "NCT07654321",
-              title: "Precision combination study for refractory cancer",
-              score: scoreUnavailable ? null : 72,
-              tier: "possible-with-questions",
-              city: "Portland",
-              intervention: "Targeted combination B",
-            },
-            stale,
-          ),
-        ];
+  const candidates = !config.hasCandidates
+    ? []
+    : [
+        candidate(
+          {
+            id: "qa-candidate-1",
+            nctId: "NCT01234567",
+            title: "Biomarker-guided therapy for advanced solid tumors",
+            score: config.scoreUnavailable ? null : 87,
+            tier: "review-first",
+            city: "Seattle",
+            intervention: "Pathway inhibitor A",
+          },
+          config.stale,
+        ),
+        candidate(
+          {
+            id: "qa-candidate-2",
+            nctId: "NCT07654321",
+            title: "Precision combination study for refractory cancer",
+            score: config.scoreUnavailable ? null : 72,
+            tier: "possible-with-questions",
+            city: "Portland",
+            intervention: "Targeted combination B",
+          },
+          config.stale,
+        ),
+      ];
 
   return {
     assessmentId: `qa-assessment-${scenario}`,
     patientId,
     contractVersion: "trial-candidate-assessment/1",
-    lifecycle,
+    lifecycle: config.lifecycle,
     snapshotId: `qa-snapshot-${scenario}`,
-    snapshotCreatedAt: stale
+    snapshotCreatedAt: config.stale
       ? "2025-01-10T12:00:00.000Z"
       : "2026-08-17T12:00:00.000Z",
     audience,
     safetyNotice:
-      lifecycle === "legacy"
+      config.lifecycle === "legacy"
         ? `${SCREENING_ONLY_NOTICE} ${LEGACY_ASSESSMENT_NOTICE}`
         : SCREENING_ONLY_NOTICE,
     coverageSummary:
@@ -264,9 +336,9 @@ function scenarioPresentation(
         ? "ClinicalTrials.gov: complete (0 retained from 0 records)"
         : "ClinicalTrials.gov: complete (2 retained from 12 records)",
     sourceWarnings:
-      lifecycle === "legacy"
+      config.lifecycle === "legacy"
         ? ["Historical Legacy Assessment; use a current assessment for review."]
-        : stale
+        : config.stale
           ? ["Registry data and the Patient Snapshot require refresh."]
           : [],
     portfolio: candidates,
@@ -277,7 +349,7 @@ function scenarioPresentation(
     },
     actions: [
       "view-candidate",
-      "create-discussion-packet",
+      "create-client-discussion-packet",
       "shortlist-candidate",
     ],
     reviewHistory: [],
@@ -291,24 +363,18 @@ export function resolveStagingTrialResultsQaView(
     QA_SCENARIO_PARAM,
   );
   if (!hasQaScope(input) || !isQaScenario(scenario)) return null;
-
-  const execution =
-    scenario === "rerunning"
-      ? { executionState: "running" as const, attempt: null }
-      : scenario === "retrying"
-        ? { executionState: "retrying" as const, attempt: 2 }
-        : scenario === "failed"
-          ? { executionState: "needs-attention" as const, attempt: null }
-          : { executionState: "complete" as const, attempt: null };
+  const config = SCENARIO_CONFIG[scenario];
 
   return {
     scenario,
     presentation: scenarioPresentation(
       scenario,
+      config,
       input.patientId,
       input.audience,
     ),
-    ...execution,
-    priorSnapshot: scenario === "rerunning" || scenario === "retrying",
+    executionState: config.executionState,
+    attempt: config.attempt,
+    priorSnapshot: config.priorSnapshot,
   };
 }

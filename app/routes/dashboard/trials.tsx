@@ -684,10 +684,6 @@ export default function TrialsRoute({
 
   if (trialResultsExperienceEnabled) {
     const execution = resolveTrialResultsExecution(job ?? {});
-    const qaExecutionActive =
-      trialResultsQaView?.executionState === "running" ||
-      trialResultsQaView?.executionState === "retrying" ||
-      trialResultsQaView?.executionState === "waiting";
     const priorSnapshot =
       trialResultsQaView?.priorSnapshot ??
       Boolean(
@@ -704,7 +700,7 @@ export default function TrialsRoute({
           executionState={trialResultsQaView?.executionState ?? execution.state}
           attempt={trialResultsQaView?.attempt ?? execution.attempt}
           priorSnapshot={priorSnapshot}
-          canRerun={!isJobRunning && !isMatchSubmitting && !qaExecutionActive}
+          canRerun={!trialResultsQaView && !isJobRunning && !isMatchSubmitting}
           onRerun={() => {
             const formData = new FormData();
             formData.append("_intent", "start-trial-matching");

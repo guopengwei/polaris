@@ -548,6 +548,9 @@ export function ClinicalTrialResultsExperience({
   }, [candidates, country, criterionState, phase, query, recruitment]);
   const hasResults = candidates.length > 0;
   const historical = presentation.lifecycle === "legacy" && hasResults;
+  const useClientDiscussionPacket =
+    historical ||
+    presentation.actions.includes("create-client-discussion-packet");
   const displayedExecutionState =
     !hasResults && executionState === "complete" ? "waiting" : executionState;
   const exportUrl = `/api/patients/${encodeURIComponent(presentation.patientId)}/trial-candidate-assessments/${encodeURIComponent(presentation.assessmentId)}/export`;
@@ -777,12 +780,13 @@ export function ClinicalTrialResultsExperience({
       ) : null}
 
       {hasResults &&
-      presentation.actions.includes("create-discussion-packet") ? (
+      (presentation.actions.includes("create-discussion-packet") ||
+        useClientDiscussionPacket) ? (
         <nav
           aria-label={copy.exports.label}
           className="flex flex-wrap gap-2 print:hidden"
         >
-          {historical ? (
+          {useClientDiscussionPacket ? (
             <>
               <button
                 type="button"

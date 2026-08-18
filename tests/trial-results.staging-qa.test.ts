@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   resolveStagingTrialResultsQaView,
+  TRIAL_RESULTS_QA_CAREGIVER_ID,
   TRIAL_RESULTS_QA_PATIENT_ID,
   TRIAL_RESULTS_QA_PROXY_PATIENT_ID,
 } from "~/lib/trial-results/staging-qa.server";
-
-const caregiverId = "caregiver_123456789";
 
 describe("staging trial-results QA scenarios", () => {
   it("fails closed outside staging and for non-QA identities", () => {
@@ -35,7 +34,7 @@ describe("staging trial-results QA scenarios", () => {
       resolveStagingTrialResultsQaView({
         request,
         environment: "staging",
-        actorId: caregiverId,
+        actorId: TRIAL_RESULTS_QA_CAREGIVER_ID,
         patientId: "real-patient",
         audience: "support",
       }),
@@ -48,7 +47,7 @@ describe("staging trial-results QA scenarios", () => {
     ["rerunning", "running", null, true, 2, "reassessing"],
     ["retrying", "retrying", 2, true, 2, "reassessing"],
     ["failed", "needs-attention", null, false, 2, "failed"],
-    ["stale-snapshot", "complete", null, false, 2, "stale"],
+    ["stale-snapshot", "running", null, true, 2, "stale"],
     ["score-unavailable", "complete", null, false, 2, "current"],
     ["legacy", "complete", null, false, 2, "legacy"],
   ] as const)(
@@ -88,14 +87,14 @@ describe("staging trial-results QA scenarios", () => {
     const managed = resolveStagingTrialResultsQaView({
       request,
       environment: "staging",
-      actorId: caregiverId,
+      actorId: TRIAL_RESULTS_QA_CAREGIVER_ID,
       patientId: TRIAL_RESULTS_QA_PROXY_PATIENT_ID,
       audience: "managed-patient",
     });
     const support = resolveStagingTrialResultsQaView({
       request,
       environment: "staging",
-      actorId: caregiverId,
+      actorId: TRIAL_RESULTS_QA_CAREGIVER_ID,
       patientId: TRIAL_RESULTS_QA_PATIENT_ID,
       audience: "support",
     });
@@ -125,7 +124,7 @@ describe("staging trial-results QA scenarios", () => {
           `https://example.test/trials?trialResultsQaScenario=${scenario}`,
         ),
         environment: "staging",
-        actorId: caregiverId,
+        actorId: TRIAL_RESULTS_QA_CAREGIVER_ID,
         patientId: TRIAL_RESULTS_QA_PATIENT_ID,
         audience: "support",
       });
@@ -145,6 +144,25 @@ describe("staging trial-results QA scenarios", () => {
     );
     expect(load("completed")?.presentation.safetyNotice).toContain(
       "does not confirm eligibility",
+    );
+  });
+
+  it("keeps synthetic actions local and disables non-persisted server exports", () => {
+    const view = resolveStagingTrialResultsQaView({
+      request: new Request(
+        "https://example.test/trials?trialResultsQaScenario=completed",
+      ),
+      environment: "staging",
+      actorId: TRIAL_RESULTS_QA_PATIENT_ID,
+      patientId: TRIAL_RESULTS_QA_PATIENT_ID,
+      audience: "patient",
+    });
+
+    expect(view?.presentation.actions).toContain(
+      "create-client-discussion-packet",
+    );
+    expect(view?.presentation.actions).not.toContain(
+      "create-discussion-packet",
     );
   });
 });
