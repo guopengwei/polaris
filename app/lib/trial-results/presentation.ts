@@ -23,7 +23,7 @@ function legacyFindings(trial: TrialMatch): CriterionFinding[] {
     (assessment, index): CriterionFinding => ({
       criterionId: `legacy:${trial.id}:criterion:${index}`,
       criterionText: assessment.criterion,
-      criterionKind: "unspecified",
+      criterionKind: assessment.criterionKind ?? "unspecified",
       state: assessment.result === "unclear" ? "unknown" : assessment.result,
       patientEvidenceRefs: assessment.patientEvidenceRefs,
       registryEvidenceRef: `legacy:${trial.id}:registry-criterion:${index}`,

@@ -132,6 +132,43 @@ describe("clinical trials service", () => {
     expect(stats.byDecision.reviewing).toBeGreaterThan(0);
   });
 
+  it("preserves registry-authored criterion kinds from matcher persistence", async () => {
+    const patientId = await seedPatient();
+    const now = new Date();
+    await context.db.insert(clinicalTrialMatches).values({
+      id: "typed-criteria-trial",
+      patientId,
+      nctId: "NCT00000009",
+      trialTitle: "Typed criteria trial",
+      decision: "More Information Needed",
+      rankingScore: 70,
+      criteriaAssessments: JSON.stringify([
+        {
+          criterion: "EGFR mutation required",
+          criterion_kind: "inclusion",
+          result: "met",
+          patient_evidence_refs: ["patient:1"],
+          missing_information: [],
+        },
+        {
+          criterion: "Active uncontrolled infection",
+          criterion_kind: "exclusion",
+          result: "unclear",
+          patient_evidence_refs: [],
+          missing_information: ["Confirm infection status"],
+        },
+      ]),
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const matches = await getPatientTrialMatches(patientId);
+    expect(matches[0]?.criteriaAssessments).toEqual([
+      expect.objectContaining({ criterionKind: "inclusion" }),
+      expect.objectContaining({ criterionKind: "exclusion" }),
+    ]);
+  });
+
   it("builds a shareable summary for selected trials", async () => {
     const trials = [
       {

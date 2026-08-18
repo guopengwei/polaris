@@ -43,6 +43,7 @@ export type TrialMatch = {
 
 export type TrialCriterionAssessment = {
   criterion: string;
+  criterionKind?: "inclusion" | "exclusion";
   result: "met" | "not_met" | "unclear";
   patientEvidenceRefs: string[];
   missingInformation: string[];
@@ -497,6 +498,10 @@ function parseCriteriaAssessments(value: string | null) {
     return [
       {
         criterion,
+        ...(record.criterion_kind === "inclusion" ||
+        record.criterion_kind === "exclusion"
+          ? { criterionKind: record.criterion_kind }
+          : {}),
         result,
         patientEvidenceRefs: stringArray(record.patient_evidence_refs),
         missingInformation: stringArray(record.missing_information),

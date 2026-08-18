@@ -18,7 +18,7 @@ export type AnalysisReportVersions = {
 export const ANALYSIS_REPORT_CURRENT_VERSIONS = {
   guideline: { promptVersion: 2, schemaVersion: 2 },
   second_opinion: { promptVersion: 2, schemaVersion: 2 },
-  trial_matcher: { promptVersion: 2, schemaVersion: 2 },
+  trial_matcher: { promptVersion: 3, schemaVersion: 2 },
   deep_search: { promptVersion: 2, schemaVersion: 2 },
   molecular_tumor_board: { promptVersion: 6, schemaVersion: 2 },
 } as const satisfies Record<AnalysisReportEngine, AnalysisReportVersions>;

@@ -337,12 +337,14 @@ describe("TrialMatcherEngine", () => {
     ).toEqual([
       {
         criterion: "Age 18 years or older",
+        criterion_kind: "inclusion",
         result: "unclear",
         patient_evidence_refs: [],
         missing_information: ["Trial site must verify: Age 18 years or older"],
       },
       {
         criterion: "Confirmed metastatic disease",
+        criterion_kind: "inclusion",
         result: "unclear",
         patient_evidence_refs: [],
         missing_information: [
@@ -406,6 +408,46 @@ describe("TrialMatcherEngine", () => {
       criterion: "Confirmed metastatic disease",
       result: "unclear",
     });
+  });
+
+  it("preserves registry-authored inclusion and exclusion sections", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{
+        criterion: string;
+        criterion_kind?: string;
+        result: string;
+      }>;
+    };
+
+    const result = normalizer.normalizeCriteriaAssessments(
+      undefined,
+      true,
+      new Set(["patient:1"]),
+      [
+        "Inclusion Criteria:",
+        "- EGFR mutation required",
+        "Exclusion Criteria:",
+        "- Active uncontrolled infection",
+      ].join("\n"),
+    );
+
+    expect(result).toEqual([
+      expect.objectContaining({
+        criterion: "EGFR mutation required",
+        criterion_kind: "inclusion",
+        result: "unclear",
+      }),
+      expect.objectContaining({
+        criterion: "Active uncontrolled infection",
+        criterion_kind: "exclusion",
+        result: "unclear",
+      }),
+    ]);
   });
 
   afterEach(() => {

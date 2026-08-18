@@ -856,7 +856,8 @@ describe("trial matcher worker payment settlement", () => {
           status: "Recruiting",
           statusKey: "RECRUITING",
           location: "Boston, MA",
-          eligibility_criteria: "EGFR mutation required",
+          eligibility_criteria:
+            "Inclusion Criteria:\nEGFR mutation required\nExclusion Criteria:\nActive uncontrolled infection",
           fitScore: 80,
         },
       ],
@@ -930,7 +931,7 @@ describe("trial matcher worker payment settlement", () => {
       patientId,
       contextHash,
       snapshotId,
-      promptVersion: 2,
+      promptVersion: 3,
       schemaVersion: 2,
     });
 
@@ -968,7 +969,7 @@ describe("trial matcher worker payment settlement", () => {
       contextHash,
       assessmentLimit: 5,
       language: "en",
-      promptVersion: 2,
+      promptVersion: 3,
       schemaVersion: 2,
       metadata: { phase: "search" },
     });
@@ -992,7 +993,7 @@ describe("trial matcher worker payment settlement", () => {
     expect(job?.reportManifest).toBeTruthy();
     expect(JSON.parse(job?.reportManifest ?? "{}")).toMatchObject({
       schemaVersion: 2,
-      promptVersion: 2,
+      promptVersion: 3,
       engine: "trial_matcher",
       assessmentStatus: "assessed",
       keyFindings: [
@@ -1471,6 +1472,22 @@ describe("trial matcher worker payment settlement", () => {
           matched_criteria: ["EGFR mutation"],
           missing_information: [],
           relevanceScore: 90,
+          criteria_assessments: [
+            {
+              criterion: "EGFR mutation required",
+              criterion_kind: "inclusion",
+              result: "met",
+              patient_evidence_refs: ["patient:1"],
+              missing_information: [],
+            },
+            {
+              criterion: "Active uncontrolled infection",
+              criterion_kind: "exclusion",
+              result: "unclear",
+              patient_evidence_refs: [],
+              missing_information: ["Confirm infection status"],
+            },
+          ],
         },
       },
       currentBatchIndex: 1,
@@ -1480,11 +1497,6 @@ describe("trial matcher worker payment settlement", () => {
       patientId,
       preAssessmentReasons: { 0: [] },
     });
-
-    vi.spyOn(
-      TrialMatcherEngine.prototype,
-      "runFinalizePhase",
-    ).mockResolvedValue(1);
 
     const message = createTrialMatchingQueueMessage({
       jobId,
@@ -1516,6 +1528,15 @@ describe("trial matcher worker payment settlement", () => {
     });
     expect(job?.status).toBe("completed");
     expect(job?.matchCount).toBe(1);
+
+    const storedMatch = await context.db.query.clinicalTrialMatches.findFirst({
+      where: (table, { and, eq }) =>
+        and(eq(table.patientId, patientId), eq(table.resultSetId, jobId)),
+    });
+    expect(JSON.parse(storedMatch?.criteriaAssessments ?? "[]")).toEqual([
+      expect.objectContaining({ criterion_kind: "inclusion" }),
+      expect.objectContaining({ criterion_kind: "exclusion" }),
+    ]);
 
     // Verify checkpoint was cleaned up
     const checkpoint = await loadCheckpoint(context.env.APP_KV, jobId);

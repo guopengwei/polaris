@@ -3079,6 +3079,7 @@ export class TrialMatcherEngine {
       if (strict && registryCriterionRecords.length > 0) {
         return registryCriterionRecords.map((criterion) => ({
           criterion: criterion.text,
+          ...(criterion.kind ? { criterion_kind: criterion.kind } : {}),
           result: "unclear" as const,
           patient_evidence_refs: [],
           missing_information: [`Trial site must verify: ${criterion.text}`],
@@ -3127,6 +3128,7 @@ export class TrialMatcherEngine {
       }
 
       let criterion = suppliedCriterion;
+      let criterionKind: "inclusion" | "exclusion" | undefined;
       if (strict && registryCriterionRecords.length > 0) {
         const resolvedCriterion = criterionId
           ? registryCriteriaById.get(criterionId)
@@ -3139,6 +3141,7 @@ export class TrialMatcherEngine {
           );
         }
         criterion = resolvedCriterion.text;
+        criterionKind = resolvedCriterion.kind;
         assessedCriterionIds.add(resolvedCriterion.id);
       } else {
         if (!criterion) {
@@ -3172,6 +3175,7 @@ export class TrialMatcherEngine {
       }
       return {
         criterion,
+        ...(criterionKind ? { criterion_kind: criterionKind } : {}),
         result: result as "met" | "not_met" | "unclear",
         patient_evidence_refs: evidenceRefs,
         missing_information: missingInformation,
@@ -3194,6 +3198,7 @@ export class TrialMatcherEngine {
         normalized.push(
           ...missingRegistryCriteria.map((criterion) => ({
             criterion: criterion.text,
+            ...(criterion.kind ? { criterion_kind: criterion.kind } : {}),
             result: "unclear" as const,
             patient_evidence_refs: [],
             missing_information: [`Trial site must verify: ${criterion.text}`],

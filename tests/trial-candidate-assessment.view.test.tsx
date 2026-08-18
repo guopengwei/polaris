@@ -143,12 +143,62 @@ describe("Trial Candidate Assessment view", () => {
       screen.getAllByRole("heading", { name: /Exclusion criteria/ }),
     ).not.toHaveLength(0);
     expect(
+      screen.getAllByText("0 Supported · 0 Not supported · 1 Need review"),
+    ).not.toHaveLength(0);
+    expect(
+      screen.getAllByText(
+        "No exclusion criteria were assessed for this trial candidate.",
+      ),
+    ).not.toHaveLength(0);
+    expect(screen.queryByText("0 Met · 0 Not met · 0 Unknown")).toBeNull();
+    expect(
       screen.getByText(/Patient Snapshot snapshot-1/).textContent,
     ).toContain("2026-08-12");
     expect(screen.queryByText("Review Portfolio")).toBeNull();
     expect(screen.queryByText("Overview")).toBeNull();
     expect(screen.queryByText("Questions and actions")).toBeNull();
     expect(screen.queryByText("Evidence and sources")).toBeNull();
+  });
+
+  it("describes exclusion findings without reversing their clinical meaning", () => {
+    const sourceFinding = candidate.criterionFindings[0];
+    if (!sourceFinding) throw new Error("Expected criterion fixture");
+
+    render(
+      <TrialCandidateAssessmentView
+        presentation={{
+          ...presentation,
+          candidatePage: {
+            ...presentation.candidatePage,
+            items: [
+              {
+                ...candidate,
+                criterionFindings: [
+                  {
+                    ...sourceFinding,
+                    criterionId: "exclusion-1",
+                    criterionKind: "exclusion",
+                    state: "met",
+                  },
+                  {
+                    ...sourceFinding,
+                    criterionId: "exclusion-2",
+                    criterionKind: "exclusion",
+                    state: "not_met",
+                  },
+                ],
+              },
+            ],
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText("1 Possible exclusions · 1 Ruled out · 0 Need review"),
+    ).not.toBeNull();
+    expect(screen.getByText("Possible exclusion")).not.toBeNull();
+    expect(screen.getByText("Ruled out")).not.toBeNull();
   });
 
   it("keeps shortlist state through filtering and presents retry and detail states truthfully", async () => {

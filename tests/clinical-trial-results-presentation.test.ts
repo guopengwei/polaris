@@ -111,6 +111,42 @@ describe("Clinical Trial Results presentation adapters", () => {
     expect(JSON.stringify(presentation)).not.toMatch(/undefined|NaN/);
   });
 
+  it("uses only explicitly persisted criterion kinds in current matcher output", () => {
+    const presentation = buildLegacyTrialResultsPresentation({
+      patientId: "patient-1",
+      audience: "patient",
+      trials: [
+        legacyTrial({
+          criteriaAssessments: [
+            {
+              criterion: "EGFR mutation required",
+              criterionKind: "inclusion",
+              result: "met",
+              patientEvidenceRefs: ["patient:1"],
+              missingInformation: [],
+            },
+            {
+              criterion: "Active uncontrolled infection",
+              criterionKind: "exclusion",
+              result: "unclear",
+              patientEvidenceRefs: [],
+              missingInformation: ["Confirm infection status"],
+            },
+          ],
+        }),
+      ],
+      canRerun: true,
+      canExport: true,
+      canShortlist: true,
+    });
+
+    expect(
+      presentation.candidatePage.items[0]?.criterionFindings.map(
+        (finding) => finding.criterionKind,
+      ),
+    ).toEqual(["inclusion", "exclusion", "unspecified", "unspecified"]);
+  });
+
   it("keeps legacy warnings, score semantics, and spreadsheet protection in sharing outputs", () => {
     const presentation = buildLegacyTrialResultsPresentation({
       patientId: "patient-1",

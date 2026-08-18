@@ -139,16 +139,48 @@ function FindingList({
       : kind === "exclusion"
         ? copy.evidence.exclusion
         : copy.evidence.unspecified;
-  const findingLabels: Record<FindingState, string> = {
-    met: copy.evidence.met,
-    not_met: copy.evidence.notMet,
-    unknown: copy.evidence.unknown,
-  };
+  const findingLabels: Record<FindingState, string> =
+    kind === "inclusion"
+      ? {
+          met: copy.evidence.inclusionMet,
+          not_met: copy.evidence.inclusionNotMet,
+          unknown: copy.evidence.needsReview,
+        }
+      : kind === "exclusion"
+        ? {
+            met: copy.evidence.exclusionMet,
+            not_met: copy.evidence.exclusionNotMet,
+            unknown: copy.evidence.needsReview,
+          }
+        : {
+            met: copy.evidence.met,
+            not_met: copy.evidence.notMet,
+            unknown: copy.evidence.needsReview,
+          };
   const counts = {
     met: findings.filter((finding) => finding.state === "met").length,
     notMet: findings.filter((finding) => finding.state === "not_met").length,
     unknown: findings.filter((finding) => finding.state === "unknown").length,
   };
+  const countsTemplate =
+    kind === "inclusion"
+      ? copy.evidence.inclusionCountsTemplate
+      : kind === "exclusion"
+        ? copy.evidence.exclusionCountsTemplate
+        : copy.evidence.unspecifiedCountsTemplate;
+  const hasUnspecifiedFindings = candidate.criterionFindings.some(
+    (finding) => finding.criterionKind === "unspecified",
+  );
+  const emptyMessage =
+    kind === "inclusion"
+      ? hasUnspecifiedFindings
+        ? copy.evidence.inclusionKindUnavailable
+        : copy.evidence.inclusionNone
+      : kind === "exclusion"
+        ? hasUnspecifiedFindings
+          ? copy.evidence.exclusionKindUnavailable
+          : copy.evidence.exclusionNone
+        : copy.evidence.unspecifiedNone;
   const evidence = presentation.sensitiveEvidence?.patientEvidence ?? [];
 
   return (
@@ -156,85 +188,88 @@ function FindingList({
       <h4 id={`${candidate.id}-${kind}`} className="font-semibold text-sm">
         {heading}
       </h4>
-      <p className="text-muted-foreground text-xs">
-        {formatCopy(copy.evidence.countsTemplate, counts)}
-      </p>
       {findings.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          {formatCopy(copy.evidence.noneTemplate, { kind })}
-        </p>
+        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
       ) : (
-        <details className="rounded-md border bg-background p-3">
-          <summary className="min-h-11 cursor-pointer font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {formatCopy(copy.evidence.reviewAllTemplate, {
-              kind,
-              count: findings.length,
-            })}
-          </summary>
-          <ol className="mt-3 space-y-3">
-            {findings.map((finding) => {
-              const concern = findingConcern(finding, copy);
-              const permittedEvidence = finding.patientEvidenceRefs.flatMap(
-                (reference) => evidence.filter((item) => item.id === reference),
-              );
-              return (
-                <li
-                  key={finding.criterionId}
-                  className="space-y-1 border-t pt-3 first:border-0 first:pt-0"
-                >
-                  <p className="font-medium text-sm">
-                    {finding.plainLanguageExplanation ?? finding.criterionText}
-                  </p>
-                  <p className="text-sm">
-                    <strong>{findingLabels[finding.state]}</strong>
-                    {finding.state === "unknown" &&
-                    finding.missingEvidence.length > 0
-                      ? ` — ${formatCopy(copy.evidence.missingTemplate, {
-                          items: finding.missingEvidence.join("; "),
-                        })}`
-                      : null}
-                  </p>
-                  {concern ? (
-                    <p className="flex gap-2 text-destructive text-sm">
-                      <AlertTriangleIcon
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden
-                      />
-                      {concern}
+        <>
+          <p className="text-muted-foreground text-xs">
+            {formatCopy(countsTemplate, counts)}
+          </p>
+          <details className="rounded-md border bg-background p-3">
+            <summary className="min-h-11 cursor-pointer font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {formatCopy(copy.evidence.reviewAllTemplate, {
+                kind,
+                count: findings.length,
+              })}
+            </summary>
+            <ol className="mt-3 space-y-3">
+              {findings.map((finding) => {
+                const concern = findingConcern(finding, copy);
+                const permittedEvidence = finding.patientEvidenceRefs.flatMap(
+                  (reference) =>
+                    evidence.filter((item) => item.id === reference),
+                );
+                return (
+                  <li
+                    key={finding.criterionId}
+                    className="space-y-1 border-t pt-3 first:border-0 first:pt-0"
+                  >
+                    <p className="font-medium text-sm">
+                      {finding.plainLanguageExplanation ??
+                        finding.criterionText}
                     </p>
-                  ) : null}
-                  <p className="text-muted-foreground text-xs">
-                    {formatCopy(copy.evidence.exactCriterionTemplate, {
-                      criterion:
-                        finding.registryCriterionText ?? finding.criterionText,
-                    })}
-                  </p>
-                  {finding.patientEvidenceRefs.length === 0 ? (
+                    <p className="text-sm">
+                      <strong>{findingLabels[finding.state]}</strong>
+                      {finding.state === "unknown" &&
+                      finding.missingEvidence.length > 0
+                        ? ` — ${formatCopy(copy.evidence.missingTemplate, {
+                            items: finding.missingEvidence.join("; "),
+                          })}`
+                        : null}
+                    </p>
+                    {concern ? (
+                      <p className="flex gap-2 text-destructive text-sm">
+                        <AlertTriangleIcon
+                          className="mt-0.5 size-4 shrink-0"
+                          aria-hidden
+                        />
+                        {concern}
+                      </p>
+                    ) : null}
                     <p className="text-muted-foreground text-xs">
-                      {copy.evidence.noPatientEvidence}
+                      {formatCopy(copy.evidence.exactCriterionTemplate, {
+                        criterion:
+                          finding.registryCriterionText ??
+                          finding.criterionText,
+                      })}
                     </p>
-                  ) : permittedEvidence.length > 0 ? (
-                    <ul className="space-y-1 text-xs">
-                      {permittedEvidence.map((item) => (
-                        <li key={item.id}>
-                          {formatCopy(copy.evidence.patientEvidenceTemplate, {
-                            value: item.value,
-                            verification: item.verification,
-                            date: item.observedAt,
-                          })}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-muted-foreground text-xs">
-                      {copy.evidence.restrictedEvidence}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </details>
+                    {finding.patientEvidenceRefs.length === 0 ? (
+                      <p className="text-muted-foreground text-xs">
+                        {copy.evidence.noPatientEvidence}
+                      </p>
+                    ) : permittedEvidence.length > 0 ? (
+                      <ul className="space-y-1 text-xs">
+                        {permittedEvidence.map((item) => (
+                          <li key={item.id}>
+                            {formatCopy(copy.evidence.patientEvidenceTemplate, {
+                              value: item.value,
+                              verification: item.verification,
+                              date: item.observedAt,
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-muted-foreground text-xs">
+                        {copy.evidence.restrictedEvidence}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        </>
       )}
     </section>
   );

@@ -5309,9 +5309,27 @@ export const en = {
           inclusion: "Inclusion criteria",
           exclusion: "Exclusion criteria",
           unspecified: "Legacy criteria (kind not recorded)",
-          countsTemplate: "{met} Met · {notMet} Not met · {unknown} Unknown",
-          noneTemplate:
-            "No {kind} findings were recorded in this assessment format.",
+          inclusionCountsTemplate:
+            "{met} Supported · {notMet} Not supported · {unknown} Need review",
+          exclusionCountsTemplate:
+            "{met} Possible exclusions · {notMet} Ruled out · {unknown} Need review",
+          unspecifiedCountsTemplate:
+            "{met} Matched · {notMet} Not matched · {unknown} Need review",
+          inclusionNone:
+            "No inclusion criteria were assessed for this trial candidate.",
+          exclusionNone:
+            "No exclusion criteria were assessed for this trial candidate.",
+          inclusionKindUnavailable:
+            "This historical result did not record which findings were inclusion criteria. Run a current assessment to classify them.",
+          exclusionKindUnavailable:
+            "This historical result did not record which findings were exclusion criteria. Run a current assessment to classify them.",
+          unspecifiedNone:
+            "No legacy criteria were assessed for this trial candidate.",
+          inclusionMet: "Supported",
+          inclusionNotMet: "Not supported",
+          exclusionMet: "Possible exclusion",
+          exclusionNotMet: "Ruled out",
+          needsReview: "Needs review",
           reviewAllTemplate: "Review all {kind} findings ({count})",
           met: "Met",
           notMet: "Not met",

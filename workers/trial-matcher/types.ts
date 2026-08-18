@@ -31,6 +31,7 @@ export interface TrialAssessment {
   relevanceScore?: number;
   criteria_assessments?: Array<{
     criterion: string;
+    criterion_kind?: "inclusion" | "exclusion";
     result: "met" | "not_met" | "unclear";
     patient_evidence_refs: string[];
     missing_information: string[];
