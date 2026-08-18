@@ -125,6 +125,58 @@ describe("TrialMatcherEngine", () => {
     }
   });
 
+  it("keeps a line-dense single-trial assessment within the evidence packet bound", () => {
+    const batcher = engine as unknown as {
+      buildAssessmentBatches(
+        trials: TrialAssessmentRequest[],
+        context: { safeContext: string; searchSignalText: string },
+        promptVersion?: number,
+      ): Array<
+        Array<
+          TrialAssessmentRequest & {
+            safeCriteria: string;
+          }
+        >
+      >;
+    };
+    const eligibilityCriteria = Array.from(
+      { length: 230 },
+      (_, index) => `- Inclusion criterion ${index + 1}: ${"C".repeat(28)}`,
+    ).join("\n");
+
+    const batches = batcher.buildAssessmentBatches(
+      [
+        {
+          trialKey: "NCT00000017-0",
+          trialTitle: "Line-dense registry trial",
+          nctId: "NCT00000017",
+          eligibilityCriteria,
+        },
+      ],
+      {
+        safeContext: "Patient evidence",
+        searchSignalText: "signals",
+      },
+      2,
+    );
+
+    expect(batches).toHaveLength(1);
+    expect(batches[0]?.[0]?.safeCriteria.length).toBeGreaterThan(0);
+    expect(batches[0]?.[0]?.safeCriteria.length).toBeLessThan(
+      eligibilityCriteria.length,
+    );
+    expect(() =>
+      buildAssessmentBatchPrompt({
+        languageInstruction: "",
+        safeContext: "Patient evidence",
+        searchSignalText: "signals",
+        trials: batches[0] ?? [],
+        promptVersion: 2,
+        language: "en",
+      }),
+    ).not.toThrow();
+  });
+
   it("resolves enhanced criterion IDs to exact registry wording", () => {
     const normalizer = engine as unknown as {
       normalizeCriteriaAssessments(

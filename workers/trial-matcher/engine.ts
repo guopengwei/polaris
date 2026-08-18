@@ -164,6 +164,13 @@ export class TrialMatcherEngine {
       originalLength: text.length,
       truncatedTo: maxLength,
     });
+    return this.truncateText(text, maxLength);
+  }
+
+  private truncateText(text: string, maxLength: number): string {
+    if (text.length <= maxLength) {
+      return text;
+    }
     if (maxLength < 512) {
       return text.substring(0, maxLength);
     }
@@ -173,6 +180,64 @@ export class TrialMatcherEngine {
     const headLength = Math.ceil(available / 2);
     const tailLength = Math.floor(available / 2);
     return `${text.slice(0, headLength)}${marker}${text.slice(-tailLength)}`;
+  }
+
+  private prepareTrialAssessment(
+    trial: TrialAssessmentRequest,
+    safeContext: string,
+    criteriaLimit: number,
+    enhanced: boolean,
+  ): PreparedTrialAssessment {
+    const label = `Eligibility criteria for ${trial.nctId}`;
+    if (!enhanced) {
+      return {
+        ...trial,
+        safeCriteria: this.truncateWithWarning(
+          trial.eligibilityCriteria,
+          criteriaLimit,
+          label,
+        ),
+      };
+    }
+
+    const upperBound = Math.min(
+      trial.eligibilityCriteria.length,
+      criteriaLimit,
+    );
+    let lowerBound = 0;
+    let remainingUpperBound = upperBound;
+    let safeLimit = 0;
+
+    while (lowerBound <= remainingUpperBound) {
+      const candidateLimit = Math.floor((lowerBound + remainingUpperBound) / 2);
+      const candidate: PreparedTrialAssessment = {
+        ...trial,
+        safeCriteria: this.truncateText(
+          trial.eligibilityCriteria,
+          candidateLimit,
+        ),
+      };
+      if (
+        assessmentBatchFitsEvidencePacket({
+          safeContext,
+          trials: [candidate],
+        })
+      ) {
+        safeLimit = candidateLimit;
+        lowerBound = candidateLimit + 1;
+      } else {
+        remainingUpperBound = candidateLimit - 1;
+      }
+    }
+
+    return {
+      ...trial,
+      safeCriteria: this.truncateWithWarning(
+        trial.eligibilityCriteria,
+        safeLimit,
+        label,
+      ),
+    };
   }
 
   private containsClinicalTerm(text: string, term: string): boolean {
@@ -1790,14 +1855,12 @@ export class TrialMatcherEngine {
           offset += 1;
           continue;
         }
-        const preparedTrial = {
-          ...trial,
-          safeCriteria: this.truncateWithWarning(
-            trial.eligibilityCriteria,
-            criteriaLimit,
-            `Eligibility criteria for ${trial.nctId}`,
-          ),
-        };
+        const preparedTrial = this.prepareTrialAssessment(
+          trial,
+          context.safeContext,
+          criteriaLimit,
+          enhanced,
+        );
         const estimatedChars = (trial.eligibilityCriteria?.length ?? 0) + 500;
         if (
           batch.length > 0 &&
@@ -1818,14 +1881,14 @@ export class TrialMatcherEngine {
       if (batch.length === 0) {
         const fallbackTrial = trials[offset];
         if (fallbackTrial) {
-          batch.push({
-            ...fallbackTrial,
-            safeCriteria: this.truncateWithWarning(
-              fallbackTrial.eligibilityCriteria,
+          batch.push(
+            this.prepareTrialAssessment(
+              fallbackTrial,
+              context.safeContext,
               criteriaLimit,
-              `Eligibility criteria for ${fallbackTrial.nctId}`,
+              enhanced,
             ),
-          });
+          );
         }
         offset += 1;
       }
