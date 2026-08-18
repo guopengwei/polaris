@@ -1,5 +1,6 @@
 import type {
   AssessmentPresentation,
+  AssessmentPresentationAction,
   CandidatePresentation,
   CandidatePresentationPage,
   PresentationAccess,
@@ -83,7 +84,7 @@ export function buildPresentation(
   if (access.patientId !== assessment.patientId) {
     throw new Error("assessment-patient-scope-denied");
   }
-  const actions = [
+  const actions: AssessmentPresentationAction[] = [
     "view-candidate",
     "create-discussion-packet",
     "shortlist-candidate",

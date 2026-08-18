@@ -2,6 +2,7 @@ import type { TrialMatch } from "~/lib/services/clinical-trials.server";
 import type {
   AssessmentAudience,
   AssessmentPresentation,
+  AssessmentPresentationAction,
   CandidatePresentation,
   CriterionFinding,
 } from "~/lib/trial-candidate-assessment/contracts";
@@ -163,7 +164,7 @@ export function buildLegacyTrialResultsPresentation(input: {
       .filter((value): value is string => Boolean(value))
       .sort()
       .at(-1) ?? new Date(0).toISOString();
-  const actions = ["view-candidate"];
+  const actions: AssessmentPresentationAction[] = ["view-candidate"];
   if (input.canRerun) actions.push("request-reassessment");
   if (input.canExport) actions.push("create-discussion-packet");
   if (input.canShortlist) actions.push("shortlist-candidate");

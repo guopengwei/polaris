@@ -1,6 +1,6 @@
 # Clinical Trial Results Redesign Delivery
 
-Status: incomplete; tickets 09 and 10 remain open
+Status: completed
 
 Canonical specification:
 [Clinical Trial Results Redesign](../clinical-trial-results-redesign/PRD.md)

@@ -20,7 +20,7 @@ Fixed point: `15131ce3`
 
 ## Repository verification
 
-- `pnpm test`: 337 files passed, 2 skipped; 2178 tests passed, 3 skipped.
+- `pnpm test`: 338 files passed, 2 skipped; 2190 tests passed, 3 skipped.
 - `pnpm typecheck`: passed.
 - `pnpm build`: passed.
 - Focused presentation, view, execution, persistence, migration, locale,
@@ -40,7 +40,7 @@ Fixed point: `15131ce3`
   (`f4633917-94b2-44f1-b162-2be74bef6a12`).
 - Migration `0048_trial_result_set_publication.sql`: applied successfully.
 - Complete Worker graph: 23 successful, 0 failed.
-- Final main-app staging version: `6e8260a7-b915-4e9f-8794-e598c7df6850`.
+- Final main-app staging version: `c94c592b-1394-47f8-9982-c00bd38c7f0c`.
 - Trial matcher staging version: `b15e39a9-6329-44f9-87ca-31c0f22fd82d`.
 - Staging route:
   `https://polaris-app-staging.dpathsg.workers.dev`.
@@ -130,12 +130,50 @@ Evidence:
   evidence, correction, registry, rule, method, assessment, and snapshot
   identifiers from shareable output.
 
-The complete browser-state matrix remains unqualified. Failed, stale-snapshot,
-score-unavailable, canonical/Legacy, and restricted states have deterministic
-coverage but were not all reproduced in both patient and caregiver browsers.
-The managed-patient evidence is an empty state rather than a result-bearing
-clinical-content parity check. The corresponding ticket criteria remain open;
-this document does not treat automated coverage as browser evidence.
+### Completed live browser matrix
+
+The final staging release exposes deterministic acceptance scenarios only when
+all three gates match: `ENVIRONMENT=staging`, a seeded QA actor, and a seeded
+QA patient. Production, non-QA users, and non-QA patients fail closed to the
+ordinary persisted result path. This allowed every required state to be
+verified without mutating D1 jobs or real patient data.
+
+Synthetic-state rerun controls are disabled so the acceptance harness cannot
+enqueue matching, reserve payment, or write D1 state. Its print, PDF, and CSV
+controls use the local presentation packet instead of requesting a
+non-persisted assessment ID from the server.
+
+- Patient and caregiver/support contexts were each inspected at 1280 by 900
+  and 320 by 800 for empty, completed, rerunning, retrying, failed,
+  stale-snapshot, score-unavailable, and Legacy Assessment states.
+- Patient and caregiver/support contexts were each inspected at both
+  viewports with a filtered list, expanded exact criteria, and the study-detail
+  modal open.
+- Every 320-pixel state reported document width at or below viewport width;
+  none had horizontal page overflow.
+- In both audience contexts, the detail modal initially focused Close, kept
+  Tab and Shift-Tab inside the dialog, closed with Escape, and restored focus
+  to the originating `Study and logistics details` button.
+- In both audience contexts, a shortlisted candidate remained selected and
+  counted while a no-match filter was active and after filters were reset.
+- The result-bearing patient, managed-patient, and support routes presented the
+  same two clinical candidates, criterion findings, ranks, scores, shortlist,
+  detail, and export controls. Their shells and patient context remained
+  audience-appropriate.
+- Existing current-release checks retain light, dark, reduced-motion, and RTL
+  coverage, including 320- and 375-pixel mobile evidence.
+
+Matrix evidence uses the following complete naming scheme:
+
+- `evidence/matrix-patient-{state}-{desktop|mobile}.png`
+- `evidence/matrix-caregiver-{state}-{desktop|mobile}.png`
+- State values: `empty`, `completed`, `rerunning`, `retrying`, `failed`,
+  `stale-snapshot`, `score-unavailable`, and `legacy`.
+- Interaction values in the same patient/caregiver scheme: `filtered`,
+  `expanded`, and `detail-open`.
+- Result-bearing managed-patient parity:
+  `evidence/matrix-managed-completed-desktop.png` and
+  `evidence/matrix-managed-completed-mobile.png`.
 
 Evidence files are retained under `evidence/`, including:
 
@@ -153,6 +191,10 @@ Evidence files are retained under `evidence/`, including:
 - `patient-study-details-dialog.png`
 - `patient-results-print.pdf`
 - `patient-results-print-page1.png`
+- `matrix-patient-retrying-mobile.png`
+- `matrix-caregiver-failed-desktop.png`
+- `matrix-patient-detail-open-mobile.png`
+- `matrix-managed-completed-desktop.png`
 
 ## Rollback
 

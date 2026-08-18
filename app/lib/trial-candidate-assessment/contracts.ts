@@ -358,7 +358,7 @@ export interface AssessmentPresentation {
   sourceWarnings: string[];
   portfolio: CandidatePresentation[];
   candidatePage: CandidatePresentationPage;
-  actions: string[];
+  actions: AssessmentPresentationAction[];
   reviewHistory: Array<{
     id: string;
     candidateId: string | null;
@@ -373,6 +373,15 @@ export interface AssessmentPresentation {
     registryVersions: RegistryVersion[];
   };
 }
+
+export type AssessmentPresentationAction =
+  | "view-candidate"
+  | "request-reassessment"
+  | "create-discussion-packet"
+  | "create-client-discussion-packet"
+  | "shortlist-candidate"
+  | "append-review-disposition"
+  | "view-patient-evidence";
 
 export interface CandidatePresentationPage {
   items: CandidatePresentation[];
