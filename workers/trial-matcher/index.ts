@@ -1151,6 +1151,12 @@ async function processSearchPhase(
   if (result.trials.length === 0 || result.assessmentBatches.length === 0) {
     // No trials or nothing to assess — complete immediately
     const completedAt = new Date();
+    await persistTrialReportManifest(
+      db,
+      message,
+      language,
+      result.provisionalCount,
+    );
     await db
       .update(trialMatchingJobs)
       .set({
@@ -1160,12 +1166,6 @@ async function processSearchPhase(
         updatedAt: completedAt,
       })
       .where(eq(trialMatchingJobs.id, message.jobId));
-    await persistTrialReportManifest(
-      db,
-      message,
-      language,
-      result.provisionalCount,
-    );
     await completeTrialUpgrade(db, message, completedAt);
     await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 
@@ -1414,7 +1414,10 @@ async function persistTrialReportManifest(
     ...matches.slice(0, 30).map((match, index) => ({
       id: `trial:${index + 1}`,
       type: "trial" as const,
-      title: `${match.nctId}: ${match.title}`,
+      title: `${match.nctId}: ${match.title}`
+        .replace(/\s+/gu, " ")
+        .trim()
+        .slice(0, 240),
       date: match.matchedAt.toISOString(),
       freshness: "current" as const,
       url: `https://clinicaltrials.gov/study/${encodeURIComponent(match.nctId)}`,
@@ -1432,10 +1435,10 @@ async function persistTrialReportManifest(
         ? `${matchCount} registry records were retained for coordinator discussion; this is not an eligibility determination.`
         : "No registry records met the current screening threshold; this does not establish ineligibility.",
     keyFindings: matches.slice(0, 10).map((match, index) => ({
-      statement: `${match.nctId} (${match.decision}): ${match.rationale}`,
+      statement: `${match.nctId} was retained for coordinator review (${match.decision}); trial-site verification is required.`,
       priority: index < 3 ? ("high" as const) : ("standard" as const),
       certainty:
-        match.decision === "potential_match"
+        match.decision === "Potential Fit"
           ? ("moderate" as const)
           : ("low" as const),
       evidenceRefs: ["patient:1", `trial:${index + 1}`],
@@ -1523,6 +1526,12 @@ async function processFinalizePhase(
   );
 
   const completedAt = new Date();
+  await persistTrialReportManifest(
+    db,
+    message,
+    checkpoint.language,
+    matchCount,
+  );
   await db
     .update(trialMatchingJobs)
     .set({
@@ -1532,13 +1541,6 @@ async function processFinalizePhase(
       updatedAt: completedAt,
     })
     .where(eq(trialMatchingJobs.id, message.jobId));
-
-  await persistTrialReportManifest(
-    db,
-    message,
-    checkpoint.language,
-    matchCount,
-  );
 
   await completeTrialUpgrade(db, message, completedAt);
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
@@ -1614,6 +1616,7 @@ async function processTrialMatchingLegacy(
   const matchCount = await engine.matchTrials(input);
 
   const completedAt = new Date();
+  await persistTrialReportManifest(db, message, language, matchCount);
   await db
     .update(trialMatchingJobs)
     .set({
@@ -1623,8 +1626,6 @@ async function processTrialMatchingLegacy(
       updatedAt: completedAt,
     })
     .where(eq(trialMatchingJobs.id, message.jobId));
-
-  await persistTrialReportManifest(db, message, language, matchCount);
 
   // Finalize payment - confirm credit usage on success
   await completeTrialUpgrade(db, message, completedAt);

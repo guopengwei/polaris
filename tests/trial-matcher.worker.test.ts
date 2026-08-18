@@ -7,6 +7,7 @@ import {
   type TrialMatchingQueueMessage,
 } from "@workers/shared/queues";
 import trialMatcherWorker from "@workers/trial-matcher";
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -266,6 +267,8 @@ describe("trial matcher worker payment settlement", () => {
     status?: "queued" | "processing" | "completed" | "failed" | "canceled";
     attempt?: number;
     maxAttempts?: number;
+    promptVersion?: number;
+    schemaVersion?: number;
     availableAt?: Date;
     payloadMetadata?: Record<string, unknown>;
   }): Promise<void> {
@@ -281,6 +284,8 @@ describe("trial matcher worker payment settlement", () => {
       priority: "interactive",
       attempt: input.attempt ?? 0,
       maxAttempts: input.maxAttempts ?? 5,
+      promptVersion: input.promptVersion ?? 1,
+      schemaVersion: input.schemaVersion ?? 1,
       sweepAttempts: 0,
       traceId: input.traceId ?? null,
       idempotencyKey: `trial-runtime-v2-${input.jobId}`,
@@ -998,6 +1003,92 @@ describe("trial matcher worker payment settlement", () => {
         },
       ],
     });
+  });
+
+  it("does not expose an enhanced job as completed when manifest persistence fails", async () => {
+    const patientId = await seedPatient();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-enhanced-manifest-failure";
+    const jobId = randomUUID();
+
+    await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatchingJob({
+      jobId,
+      patientId,
+      contextHash,
+      snapshotId,
+      promptVersion: 2,
+      schemaVersion: 2,
+    });
+    const payment = await processJobPayment(
+      patientId,
+      "patient",
+      jobId,
+      "trial_matcher",
+    );
+    expect(payment.canProceed).toBe(true);
+
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue({
+      searchTerms: {
+        condition: "Rare cancer",
+        biomarkers: [],
+        location: "Any location",
+        conditionKeywords: ["rare cancer"],
+        keywords: [],
+        mutationKeywords: [],
+        negativeKeywords: [],
+        demographics: {},
+      },
+      trials: [],
+      pendingAssessments: [],
+      assessmentBatches: [],
+      provisionalCount: 0,
+      preAssessmentReasons: {},
+    });
+
+    await context.env.DB.exec(`
+      CREATE TRIGGER fail_trial_manifest_persistence
+      BEFORE UPDATE OF report_manifest ON trial_matching_jobs
+      WHEN NEW.report_manifest IS NOT NULL
+      BEGIN
+        SELECT RAISE(FAIL, 'manifest persistence unavailable');
+      END;
+    `);
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId,
+      requestedBy: patientId,
+      snapshotId,
+      contextHash,
+      assessmentLimit: 5,
+      language: "en",
+      promptVersion: 2,
+      schemaVersion: 2,
+      metadata: { phase: "search" },
+    });
+    const ack = vi.fn();
+    const retry = vi.fn();
+
+    try {
+      await trialMatcherWorker.queue(
+        createMessageBatch(message, { attempts: 1, ack, retry }),
+        context.env,
+        createExecutionContext(),
+      );
+    } finally {
+      await context.env.DB.exec(
+        "DROP TRIGGER fail_trial_manifest_persistence;",
+      );
+    }
+
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledOnce();
+    const job = await context.db.query.trialMatchingJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, jobId),
+    });
+    expect(job?.status).toBe("processing");
+    expect(job?.reportManifest).toBeNull();
   });
 
   it("search phase seeds trial matching from completed guideline analysis", async () => {
@@ -2119,18 +2210,36 @@ describe("trial matcher worker payment settlement", () => {
     const snapshotId = randomUUID();
     const contextHash = "ctx-runtime-v2-finalize";
     const jobId = randomUUID();
+    const trialId = randomUUID();
 
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
     ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
 
     await seedSnapshot({ snapshotId, patientId, contextHash });
+    await seedTrialMatch({
+      trialId,
+      patientId,
+      nctId: "NCT00000011",
+    });
+    await context.db
+      .update(clinicalTrialMatches)
+      .set({
+        trialTitle: `Dose-intensive protocol ${"T".repeat(250)}`,
+        rationale: "Consider 10 mg daily based on patient records",
+        contextHash,
+        promptVersion: 2,
+        schemaVersion: 2,
+      })
+      .where(eq(clinicalTrialMatches.id, trialId));
     await seedTrialMatchingJob({
       jobId,
       patientId,
       contextHash,
       snapshotId,
       status: "processing",
+      promptVersion: 2,
+      schemaVersion: 2,
     });
     await seedCanonicalTrialMatcherJob({
       jobId,
@@ -2141,6 +2250,8 @@ describe("trial matcher worker payment settlement", () => {
       phase: "finalize",
       attempt: 3,
       maxAttempts: 3,
+      promptVersion: 2,
+      schemaVersion: 2,
     });
 
     const payment = await processJobPayment(
@@ -2168,7 +2279,7 @@ describe("trial matcher worker payment settlement", () => {
       trials: [
         {
           nct_id: "NCT00000011",
-          title: "Finalize Trial",
+          title: `Dose-intensive protocol ${"T".repeat(250)}`,
           status: "Recruiting",
           statusKey: "RECRUITING",
           location: "Boston, MA",
@@ -2189,7 +2300,7 @@ describe("trial matcher worker payment settlement", () => {
       assessedResults: {
         "NCT00000011-0": {
           decision: "Likely Eligible",
-          rationale: "Patient meets criteria",
+          rationale: "Consider 10 mg daily based on patient records",
           matched_criteria: ["EGFR mutation"],
           missing_information: [],
           relevanceScore: 90,
@@ -2238,6 +2349,14 @@ describe("trial matcher worker payment settlement", () => {
       where: (table, { eq }) => eq(table.id, jobId),
     });
     expect(legacyJob?.status).toBe("completed");
+    const manifest = JSON.parse(legacyJob?.reportManifest ?? "{}") as {
+      sources?: Array<{ title: string }>;
+      keyFindings?: Array<{ statement: string }>;
+    };
+    expect(
+      manifest.sources?.every((source) => source.title.length <= 240),
+    ).toBe(true);
+    expect(manifest.keyFindings?.[0]?.statement).not.toContain("10 mg");
     expect(legacyJob?.matchCount).toBe(1);
   });
 });
