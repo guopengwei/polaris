@@ -1,4 +1,4 @@
-export const TRIAL_CRITERION_REFERENCE_CONTRACT = "criterion-reference-v2";
+export const TRIAL_CRITERION_REFERENCE_CONTRACT = "criterion-reference-v3";
 
 export interface RegistryCriterion {
   id: string;

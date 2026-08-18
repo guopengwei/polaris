@@ -238,6 +238,24 @@ describe("TrialMatcherEngine", () => {
     expect(prompt).toContain("copying its supplied criterion_id exactly");
   });
 
+  it("allows enhanced assessments to omit the optional score breakdown", () => {
+    const normalizer = engine as unknown as {
+      normalizeScoreBreakdown(
+        value: unknown,
+        strict: boolean,
+        allowedReferences: Set<string>,
+      ): Array<{ factor: string; score: number; evidence_refs: string[] }>;
+    };
+
+    expect(
+      normalizer.normalizeScoreBreakdown(
+        undefined,
+        true,
+        new Set(["patient:1", "trial:1"]),
+      ),
+    ).toEqual([]);
+  });
+
   afterEach(() => {
     context.dispose();
     global.fetch = globalFetch;

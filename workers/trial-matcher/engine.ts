@@ -3124,12 +3124,7 @@ export class TrialMatcherEngine {
     strict = false,
     allowedReferences = new Set<string>(),
   ): NonNullable<TrialAssessment["score_breakdown"]> {
-    if (!Array.isArray(value) || (strict && value.length === 0)) {
-      if (strict) {
-        throw new Error("Enhanced trial output requires a score breakdown");
-      }
-      return [];
-    }
+    if (!Array.isArray(value) || value.length === 0) return [];
     return value.map((entry) => {
       if (!entry || typeof entry !== "object") {
         throw new Error("Trial score factor must be an object");
