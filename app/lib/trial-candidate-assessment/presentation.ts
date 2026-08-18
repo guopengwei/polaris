@@ -7,6 +7,7 @@ import type {
   TrialCandidate,
   TrialCandidateAssessment,
 } from "./contracts";
+import { getCanonicalExportRank } from "./export-scope";
 import type { ReviewDispositionEvent } from "./persistence.server";
 
 export const SCREENING_ONLY_NOTICE =
@@ -330,7 +331,7 @@ export function buildDiscussionPacket(
   for (const [candidateIndex, candidate] of assessment.candidates.entries()) {
     lines.push(
       "",
-      `## Rank ${candidateIndex + 1}: ${candidate.title}`,
+      `## Rank ${getCanonicalExportRank(candidate, candidateIndex + 1)}: ${candidate.title}`,
       `- Relevance Score: ${candidate.relevanceScore == null ? "Not available in this assessment format" : `${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`}`,
       `- Review Tier: ${candidate.reviewTier}`,
       `- Source: ${candidate.source} ${candidate.sourceRecordId}`,

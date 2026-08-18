@@ -13,6 +13,7 @@ import {
   resolveAssessmentPresentationPermissions,
   resolveRawAssessmentBoundaryAccess,
   scopeAssessmentCandidates,
+  scopeReviewDispositions,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
 import {
@@ -467,40 +468,92 @@ describe("assessment-to-presentation seam", () => {
     const shortlistText = buildPresentationShareText(restricted, selected);
     const shortlistCsv = buildPresentationCsv(restricted, selected);
     const shortlistedAssessment = scopeAssessmentCandidates(scoreUnavailable, [
-      "candidate-1",
+      "candidate-2",
     ]);
+    const scopedDispositions = scopeReviewDispositions(
+      [
+        {
+          id: "review-unselected",
+          idempotencyKey: "review-unselected",
+          assessmentId: assessment.id,
+          patientId: assessment.patientId,
+          actorId: "clinician-1",
+          actorRole: "clinician",
+          candidateId: "candidate-1",
+          eventType: "disposition",
+          disposition: "do-not-discuss",
+          reason: "unselected-candidate-private-review",
+          correction: null,
+          priorEventId: null,
+          createdAt: "2026-08-13T13:00:00.000Z",
+        },
+        {
+          id: "review-selected",
+          idempotencyKey: "review-selected",
+          assessmentId: assessment.id,
+          patientId: assessment.patientId,
+          actorId: "clinician-1",
+          actorRole: "clinician",
+          candidateId: "candidate-2",
+          eventType: "evidence-correction",
+          disposition: "discuss",
+          reason: "Review selected candidate",
+          correction: {
+            evidenceId: "private-correction-evidence-id",
+            proposedValue: "private-correction-value",
+            proposedVerification: "patient-reported",
+          },
+          priorEventId: null,
+          createdAt: "2026-08-13T14:00:00.000Z",
+        },
+      ],
+      ["candidate-2"],
+    );
     const discussion = buildDiscussionPacket(
       shortlistedAssessment,
       "patient-1",
+      scopedDispositions,
     );
     const email = buildAssessmentExport(shortlistedAssessment, {
       patientId: "patient-1",
       format: "email",
+      dispositions: scopedDispositions,
     }).content;
     const print = buildAssessmentExport(shortlistedAssessment, {
       patientId: "patient-1",
       format: "print",
+      dispositions: scopedDispositions,
     }).content;
     const serverCsv = buildAssessmentExport(shortlistedAssessment, {
       patientId: "patient-1",
       format: "csv",
+      dispositions: scopedDispositions,
     }).content;
     const json = buildAssessmentExport(shortlistedAssessment, {
       patientId: "patient-1",
       format: "json",
+      dispositions: scopedDispositions,
     }).content;
     const pdfText = await extractPdfText(
-      await buildTrialCandidateAssessmentPdf(shortlistedAssessment, []),
+      await buildTrialCandidateAssessmentPdf(
+        shortlistedAssessment,
+        scopedDispositions,
+      ),
     );
 
     for (const output of [discussion, email, print, serverCsv, json, pdfText]) {
       expect(output).toContain("Not available in this assessment format");
       expect(output).toContain("does not confirm eligibility");
-      expect(output).toContain("An evidence-first study");
-      expect(output).not.toContain("A second study");
+      expect(output).toContain("A second study");
+      expect(output).not.toContain("An evidence-first study");
+      expect(output).toMatch(/(?:Rank\s+2|"rank":\s*2|"2")/);
       expect(output).not.toContain("private-patient-evidence-id");
       expect(output).not.toContain("rv-1#criterion-1");
       expect(output).not.toContain("conflict/1");
+      expect(output).not.toContain("unselected-candidate-private-review");
+      expect(output).not.toContain("private-correction-value");
+      expect(output).not.toContain("patient-reported");
+      expect(output).not.toContain("private-correction-evidence-id");
     }
     for (const output of [shortlistText, shortlistCsv]) {
       expect(output).toContain("An evidence-first study");

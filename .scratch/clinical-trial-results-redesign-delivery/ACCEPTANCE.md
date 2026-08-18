@@ -125,6 +125,10 @@ Evidence:
 - Automated export parity now exercises score-unavailable, restricted-evidence,
   and shortlisted variants across discussion, email, print, PDF, copied text,
   and CSV outputs.
+- Shortlisted server exports retain canonical rank, reject unknown candidate
+  identifiers, exclude other candidates' review history, and redact raw
+  evidence, correction, registry, rule, method, assessment, and snapshot
+  identifiers from shareable output.
 
 The complete browser-state matrix remains unqualified. Failed, stale-snapshot,
 score-unavailable, canonical/Legacy, and restricted states have deterministic

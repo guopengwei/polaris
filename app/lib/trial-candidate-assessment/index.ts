@@ -3,6 +3,7 @@ export * from "./assessment";
 export * from "./conformance";
 export * from "./contracts";
 export * from "./export";
+export * from "./export-scope";
 export * from "./generation";
 export * from "./governance";
 export * from "./legacy";

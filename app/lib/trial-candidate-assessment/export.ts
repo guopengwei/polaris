@@ -1,4 +1,5 @@
 import type { TrialCandidateAssessment } from "./contracts";
+import { getCanonicalExportRank } from "./export-scope";
 import type { ReviewDispositionEvent } from "./persistence.server";
 import {
   buildDiscussionPacket,
@@ -13,30 +14,15 @@ export type AssessmentExportFormat =
   | "print"
   | "email";
 
-export function scopeAssessmentCandidates(
-  assessment: TrialCandidateAssessment,
+export function scopeReviewDispositions(
+  dispositions: ReviewDispositionEvent[],
   candidateIds: readonly string[],
-): TrialCandidateAssessment {
-  if (candidateIds.length === 0) return assessment;
-  if (candidateIds.length > 100) {
-    throw new Error("invalid-candidate-shortlist");
-  }
+): ReviewDispositionEvent[] {
+  if (candidateIds.length === 0) return dispositions;
   const requested = new Set(candidateIds);
-  const available = new Set(
-    assessment.candidates.map((candidate) => candidate.id),
+  return dispositions.filter(
+    (event) => event.candidateId == null || requested.has(event.candidateId),
   );
-  if ([...requested].some((candidateId) => !available.has(candidateId))) {
-    throw new Error("invalid-candidate-shortlist");
-  }
-  return {
-    ...assessment,
-    candidates: assessment.candidates.filter((candidate) =>
-      requested.has(candidate.id),
-    ),
-    portfolio: assessment.portfolio.filter((candidate) =>
-      requested.has(candidate.id),
-    ),
-  };
 }
 
 function csvCell(value: unknown): string {
@@ -63,6 +49,7 @@ function buildCsv(
       : []),
     [],
     [
+      "rank",
       "title",
       "source",
       "source-record-id",
@@ -76,7 +63,8 @@ function buildCsv(
       "sites-and-contact-freshness",
       "intervention-provenance",
     ],
-    ...assessment.candidates.map((candidate) => [
+    ...assessment.candidates.map((candidate, index) => [
+      getCanonicalExportRank(candidate, index + 1),
       candidate.title,
       candidate.source,
       candidate.sourceRecordId,
@@ -208,7 +196,7 @@ export function buildAssessmentExport(
             failures: source.failures,
           })),
           candidates: assessment.candidates.map((candidate, index) => ({
-            rank: index + 1,
+            rank: getCanonicalExportRank(candidate, index + 1),
             title: candidate.title,
             source: candidate.source,
             sourceRecordId: candidate.sourceRecordId,

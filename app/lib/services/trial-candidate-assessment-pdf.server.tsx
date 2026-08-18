@@ -8,6 +8,7 @@ import {
 } from "@react-pdf/renderer";
 
 import type { TrialCandidateAssessment } from "~/lib/trial-candidate-assessment/contracts";
+import { getCanonicalExportRank } from "~/lib/trial-candidate-assessment/export-scope";
 import type { ReviewDispositionEvent } from "~/lib/trial-candidate-assessment/persistence.server";
 import {
   LEGACY_ASSESSMENT_NOTICE,
@@ -33,7 +34,6 @@ const PDF_COPY = {
   interventions: "Interventions:",
   sites: "Sites:",
   history: "Clinician review history",
-  correction: "Proposed correction to",
   noDispositions: "No Review Dispositions have been recorded.",
 } as const;
 
@@ -82,8 +82,8 @@ export async function buildTrialCandidateAssessmentPdf(
         {assessment.candidates.map((candidate, candidateIndex) => (
           <View key={candidate.id} style={styles.item}>
             <Text>
-              Rank {candidateIndex + 1}: {candidate.title} —{" "}
-              {candidate.reviewTier}
+              Rank {getCanonicalExportRank(candidate, candidateIndex + 1)}:{" "}
+              {candidate.title} — {candidate.reviewTier}
             </Text>
             <Text>
               Why this trial may be relevant:{" "}
@@ -159,8 +159,8 @@ export async function buildTrialCandidateAssessmentPdf(
               </Text>
               {event.correction ? (
                 <Text style={styles.muted}>
-                  {PDF_COPY.correction}: “{event.correction.proposedValue}” (
-                  {event.correction.proposedVerification})
+                  A correction was proposed; the immutable machine finding was
+                  not changed.
                 </Text>
               ) : null}
             </View>
