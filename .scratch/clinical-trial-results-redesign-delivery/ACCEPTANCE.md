@@ -40,8 +40,8 @@ Fixed point: `15131ce3`
   (`f4633917-94b2-44f1-b162-2be74bef6a12`).
 - Migration `0048_trial_result_set_publication.sql`: applied successfully.
 - Complete Worker graph: 23 successful, 0 failed.
-- Final main-app staging version: `4aebcf8f-ef47-4cab-b08c-f9b327e722c9`.
-- Trial matcher staging version: `040cdcbe-922e-4e47-8d94-6e1cd2acc076`.
+- Final main-app staging version: `0d87fba3-80f2-4e8e-85e3-cc4e54f69a1d`.
+- Trial matcher staging version: `d766de25-e6cd-4f28-ae69-7ac79211d25a`.
 - Staging route:
   `https://polaris-app-staging.dpathsg.workers.dev`.
 - Wrangler output confirmed staging-specific D1, R2, KV, Queue, service, and
@@ -51,6 +51,26 @@ Fixed point: `15131ce3`
 
 Production was not deployed or activated. Repository push, staging release,
 and production release remain separate states.
+
+## Retry incident hardening
+
+The exact managed-patient rerun job
+`5ad26c16-ad75-471e-9ac3-f2f6cb9c2042` exhausted three attempts after a model
+request outlived its lease and a later assessment returned criterion decisions
+without patient evidence. The job is terminally failed and was not silently
+resumed or mutated during remediation.
+
+- Model requests now have a five-minute abort deadline.
+- Active attempts renew ownership with a compare-and-set lease guard before
+  persisting matches, checkpoints, or terminal state.
+- A reclaimed stale attempt cannot overwrite output from the current attempt.
+- Unsupported `met` or `not_met` criterion decisions are downgraded to
+  `unknown` with an explicit site-verification question instead of failing the
+  complete candidate batch.
+- The UI now reports attempt 1 as running and renders a retry using the stored
+  attempt number without the prior off-by-one label.
+- Focused execution, engine, Worker, and runtime tests passed; the full test,
+  lint, typecheck, and D1 write-model gates passed before deployment.
 
 ## Atomic rerun proof
 
