@@ -80,7 +80,7 @@ const MANAGED_PATIENT_LOADER_CONTRACTS = [
   ["tasks.tsx", "db.query.todo.findMany("],
   ["timeline.tsx", "getPatientTimeline("],
   ["trials.$nctId.tsx", "getPatientTrialDetail("],
-  ["trials.tsx", "getPatientTrialMatches("],
+  ["trials.tsx", "getPublishedPatientTrialMatches("],
 ] as const;
 
 describe("managed-patient child-loader authorization", () => {

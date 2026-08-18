@@ -13,6 +13,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
+import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import {
   TrialsFilterBar,
   TrialsGroupedGrid,
@@ -69,8 +70,11 @@ import {
   type TrialsLoaderData,
   type TrialsRouteLoaderContext,
 } from "~/lib/services/trials-page.server";
+import { resolveTrialResultsExecution } from "~/lib/trial-results/execution";
+import { buildLegacyTrialResultsPresentation } from "~/lib/trial-results/presentation";
 
 const TRIALS_ROUTE = "/dashboard/trials" as const;
+const LEGACY_CANDIDATE_ASSESSMENT_TITLE = "Trial Candidate Assessment";
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.trials.pageTitle },
 ];
@@ -103,6 +107,8 @@ export default function TrialsRoute({
     patientName,
     analysisReportV2Enabled,
     latestCandidateAssessmentId,
+    candidateAssessment,
+    trialResultsExperienceEnabled,
   } = loaderData;
   const { proxyPatientId } = useParams();
   const trialsBasePath = proxyPatientId
@@ -121,7 +127,8 @@ export default function TrialsRoute({
     : "/api/poll/trial-jobs";
   const isJobRunning = isActiveOrPendingLlmJobStatus(job?.status);
   // Hide stale results while a new matching run is in progress
-  const trials = isJobRunning ? [] : rawTrials;
+  const trials =
+    isJobRunning && !trialResultsExperienceEnabled ? [] : rawTrials;
   const t = useTrialsTranslations();
   const { user } = useAuthUser();
   const reportCopy = useTranslations().common.reports;
@@ -147,6 +154,19 @@ export default function TrialsRoute({
   );
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+  const trialResultsPresentation = useMemo(
+    () =>
+      candidateAssessment ??
+      buildLegacyTrialResultsPresentation({
+        patientId: proxyPatientId ?? user.id,
+        audience: proxyPatientId ? "managed-patient" : "patient",
+        trials: rawTrials,
+        canRerun: true,
+        canExport: true,
+        canShortlist: true,
+      }),
+    [candidateAssessment, proxyPatientId, rawTrials, user.id],
+  );
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
   const navigate = useNavigate();
@@ -653,6 +673,40 @@ export default function TrialsRoute({
       : matchesCopy.none;
   const matchingButtonDisabled = isMatchSubmitting || isJobRunning;
 
+  if (trialResultsExperienceEnabled) {
+    const execution = resolveTrialResultsExecution(job ?? {});
+    const priorSnapshot = Boolean(
+      isJobRunning &&
+        trialResultsPresentation.candidatePage.items.length > 0 &&
+        job?.snapshotId !== trialResultsPresentation.snapshotId,
+    );
+    return (
+      <>
+        <ClinicalTrialResultsExperience
+          presentation={trialResultsPresentation}
+          executionState={execution.state}
+          attempt={execution.attempt}
+          priorSnapshot={priorSnapshot}
+          canRerun={!isJobRunning && !isMatchSubmitting}
+          onRerun={() => {
+            const formData = new FormData();
+            formData.append("_intent", "start-trial-matching");
+            formData.append("language", language);
+            matchFetcher.submit(formData, {
+              method: "post",
+              action: trialsBasePath,
+            });
+          }}
+        />
+        {paymentAlert}
+        <PurchaseCreditsDialog
+          open={showPurchaseDialog}
+          onOpenChange={setShowPurchaseDialog}
+        />
+      </>
+    );
+  }
+
   if (trials.length === 0 && !job) {
     return (
       <>
@@ -681,7 +735,7 @@ export default function TrialsRoute({
           {paymentAlert}
           {candidateAssessmentPath ? (
             <WorkspaceActionCard
-              title="Trial Candidate Assessment"
+              title={LEGACY_CANDIDATE_ASSESSMENT_TITLE}
               description="Open the latest evidence-backed assessment, including review tiers, criteria, unknowns, conflicts, sites, contacts, and exports. Screening support only—not an eligibility determination."
               icon={<BeakerIcon className="size-5" aria-hidden />}
               cta={{
@@ -712,7 +766,7 @@ export default function TrialsRoute({
     <>
       {candidateAssessmentPath ? (
         <WorkspaceActionCard
-          title="Trial Candidate Assessment"
+          title={LEGACY_CANDIDATE_ASSESSMENT_TITLE}
           description="Open the latest evidence-backed assessment, review tiers, criterion findings, unknowns, conflicts, sites, contacts, and discussion exports. Screening support only—not an eligibility determination."
           icon={<BeakerIcon className="size-5" aria-hidden />}
           cta={{

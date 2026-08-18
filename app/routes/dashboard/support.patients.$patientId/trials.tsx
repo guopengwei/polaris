@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { PageHeader } from "~/components/layout/page-header";
 import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
@@ -48,13 +49,14 @@ import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
-  getPatientTrialMatches,
+  getPublishedPatientTrialMatches,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
 import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+import { loadLatestTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -64,10 +66,15 @@ import {
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
 import {
+  getLatestCompletedTrialMatchingJob,
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
+import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment/contracts";
+import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
+import { resolveTrialResultsExecution } from "~/lib/trial-results/execution";
+import { buildLegacyTrialResultsPresentation } from "~/lib/trial-results/presentation";
 
 type TrialFilters = {
   countries: string[];
@@ -82,6 +89,8 @@ type LoaderData = {
   job: TrialMatchingJobSummary | null;
   canManage: boolean;
   analysisReportV2Enabled: boolean;
+  candidateAssessment: AssessmentPresentation | null;
+  trialResultsExperienceEnabled: boolean;
 };
 
 type ActionData = {
@@ -116,24 +125,31 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     runtimeEnv = undefined;
   }
 
-  const [job] = await Promise.all([
+  const [job, publishedJob] = await Promise.all([
     getLatestTrialMatchingJob(patientId),
+    getLatestCompletedTrialMatchingJob(patientId),
     logWorkspaceView({
       actorId: context.user.id,
       patientId,
       tab: "trials",
     }),
   ]);
-  const allTrials = await getPatientTrialMatches(
+  const allTrials = await getPublishedPatientTrialMatches(
     patientId,
-    job
-      ? {
-          contextHash: job.contextHash,
-          promptVersion: job.promptVersion,
-          schemaVersion: job.schemaVersion,
-        }
-      : undefined,
+    publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
   );
+  const trialResultsExperienceEnabled = isClinicalTrialResultsExperienceEnabled(
+    runtimeEnv ?? {},
+  );
+  const candidateAssessment = trialResultsExperienceEnabled
+    ? await loadLatestTrialCandidateAssessmentPresentation({
+        patientId,
+        actorRole: context.user.role,
+        audience: "support",
+        canViewSensitiveEvidence: context.user.role === "caregiver_oncologist",
+        canAppendDisposition: false,
+      })
+    : null;
 
   // Extract unique countries, decisions, and phases for filters
   const countries = Array.from(
@@ -164,6 +180,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       runtimeEnv ?? {},
       "trial_matcher",
     ),
+    candidateAssessment,
+    trialResultsExperienceEnabled,
   });
 }
 
@@ -248,12 +266,59 @@ export default function SupportPatientTrialsRoute() {
     job,
     canManage,
     analysisReportV2Enabled,
+    candidateAssessment,
+    trialResultsExperienceEnabled,
+    patientId,
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
   const isRunning = isActiveOrPendingLlmJobStatus(job?.status);
   // Hide stale results while a new matching run is in progress
-  const trials = isRunning ? [] : rawTrials;
+  const trials = isRunning && !trialResultsExperienceEnabled ? [] : rawTrials;
+  const redesignFetcher = useFetcher<ActionData>();
+  const trialResultsPresentation = useMemo(
+    () =>
+      candidateAssessment ??
+      buildLegacyTrialResultsPresentation({
+        patientId,
+        audience: "support",
+        trials: rawTrials,
+        canRerun: canManage,
+        canExport: true,
+        canShortlist: true,
+      }),
+    [candidateAssessment, canManage, patientId, rawTrials],
+  );
+
+  if (trialResultsExperienceEnabled) {
+    const execution = resolveTrialResultsExecution(job ?? {});
+    return (
+      <div className="space-y-4">
+        {!canManage ? (
+          <Alert>
+            <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
+            <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
+          </Alert>
+        ) : null}
+        <ClinicalTrialResultsExperience
+          presentation={trialResultsPresentation}
+          executionState={execution.state}
+          attempt={execution.attempt}
+          priorSnapshot={Boolean(
+            isRunning &&
+              trialResultsPresentation.candidatePage.items.length > 0 &&
+              job?.snapshotId !== trialResultsPresentation.snapshotId,
+          )}
+          canRerun={canManage && !isRunning && redesignFetcher.state === "idle"}
+          onRerun={() => {
+            const formData = new FormData();
+            formData.append("assessmentLimit", "5");
+            redesignFetcher.submit(formData, { method: "post" });
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

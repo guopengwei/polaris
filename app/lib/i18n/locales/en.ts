@@ -5229,6 +5229,113 @@ export const en = {
     trials: {
       breadcrumb: "Clinical trials",
       pageTitle: "Find clinical trials",
+      resultsExperience: {
+        eyebrow: "Clinical trial results",
+        title: "Trial Candidates",
+        conditionTitleTemplate: "{condition} Trial Candidates",
+        snapshotTemplate: "Patient Snapshot {id} · {date}",
+        noCompletedSnapshot: "No completed Patient Snapshot yet",
+        reassess: "Reassess Trial Candidates",
+        requestCurrentAssessment: "Run a Current Assessment",
+        runAssessment: "Find Trial Candidates",
+        execution: {
+          waiting: "Waiting",
+          running: "Running",
+          retrying: "Retrying",
+          complete: "Complete",
+          needsAttention: "Needs attention",
+          attemptTemplate: "Attempt {attempt}",
+          priorSnapshotTemplate:
+            "The completed result below uses the earlier Patient Snapshot from {date} while newer records are assessed.",
+          failedWithPrior:
+            "The latest run could not complete. The last valid result remains available.",
+          failedWithoutPrior:
+            "Trial Candidates are unavailable because this run could not complete. You can try again.",
+        },
+        legacyWarning:
+          "Historical Legacy Assessment. This result is non-comparable with current assessments.",
+        filters: {
+          regionLabel: "Filter Trial Candidates",
+          search: "Search title or NCT identifier",
+          recruitment: "Recruiting state",
+          country: "Country or location",
+          phase: "Trial phase",
+          criterionState: "Criterion state",
+          all: "All",
+          allCriterionStates: "All criterion states",
+          noKnownConflicts: "No known conflicts",
+          unresolved: "Unresolved criteria",
+          verifiedConflicts: "Verified Conflicts",
+          countTemplate:
+            "{filtered} of {total} Trial Candidates · {shortlisted} shortlisted",
+          reset: "Reset filters",
+          empty: "No Trial Candidates match the active filters.",
+          noResults: "No completed Trial Candidate results are available yet.",
+        },
+        exports: {
+          label: "Results exports",
+          print: "Print",
+          pdf: "PDF",
+          csv: "CSV",
+          email: "Email-safe text",
+          copyShortlist: "Copy shortlist ({count})",
+          copied: "Shortlist copied safely.",
+          copyFailed: "Shortlist could not be copied.",
+        },
+        rankedTitle: "Ranked Trial Candidates",
+        rankTemplate: "Rank {rank}",
+        score: {
+          label: "Relevance Score",
+          valueTemplate: "Relevance Score {score}/100",
+          unavailable: "Not available in this assessment format",
+          explanation:
+            "Heuristic ordering value, not an eligibility probability.",
+        },
+        metadata: {
+          recruitmentUnavailable: "Recruiting state not reported",
+          phaseUnavailable: "Phase not reported",
+          locationUnavailable: "Location not reported",
+          reviewTierTemplate: "Review Tier: {tier}",
+          freshnessTemplate: "Registry freshness: {freshness}",
+        },
+        evidence: {
+          why: "Why this trial may be relevant",
+          concern: "Important concern",
+          confirmation: "What still needs confirmation",
+          noConflict:
+            "No Verified Conflict is recorded; eligibility is still unconfirmed.",
+          noneRecorded: "None recorded; this does not confirm eligibility.",
+          inclusion: "Inclusion criteria",
+          exclusion: "Exclusion criteria",
+          countsTemplate: "{met} Met · {notMet} Not met · {unknown} Unknown",
+          noneTemplate:
+            "No {kind} findings were recorded in this assessment format.",
+          reviewAllTemplate: "Review all {kind} findings ({count})",
+          met: "Met",
+          notMet: "Not met",
+          unknown: "Unknown",
+          missingTemplate: "Missing: {items}",
+          exclusionConcern:
+            "Important concern: this exclusion criterion appears met and requires qualified review.",
+          inclusionConcern:
+            "Important concern: this inclusion criterion appears not met and requires qualified review.",
+          exactCriterionTemplate: "Exact registry criterion · {criterion}",
+          noPatientEvidence:
+            "Patient evidence: none recorded for this finding.",
+          patientEvidenceTemplate:
+            "Patient evidence: {value} · {verification} · {date}",
+          restrictedEvidence: "Patient evidence: restricted for this audience.",
+        },
+        shortlist: "Shortlist",
+        details: {
+          open: "Study and logistics details",
+          close: "Close study details",
+          interventions: "Interventions",
+          sites: "Sites and contacts",
+          registry: "Registry metadata",
+          contactFallback: "Registry contact",
+        },
+      },
       mobileSummary: {
         text: "Rank current clinical trials by heuristic relevance to your diagnosis and history.",
         nextStep: "Start matching",

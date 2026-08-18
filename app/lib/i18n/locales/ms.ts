@@ -2,6 +2,7 @@
 import type { TranslationDictionaryOverride } from "../types";
 import {
   adminDashboardUiFallback,
+  clinicalTrialResultsExperienceFallback,
   patientOverviewMobileSummaryFallback,
 } from "./dashboard-ui-fallback";
 
@@ -4863,6 +4864,7 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     trials: {
+      resultsExperience: clinicalTrialResultsExperienceFallback,
       breadcrumb: "Ujian",
       pageTitle: "Pencarian Ujian Klinikal",
       pageDescriptionTemplate:

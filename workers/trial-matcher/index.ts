@@ -878,6 +878,7 @@ function buildMatchTrialsInput(
     patientId: message.patientId,
     contextSummary,
     contextHash: message.contextHash,
+    resultSetId: message.jobId,
     language,
     guidelineSeed,
     promptVersion: message.promptVersion ?? 1,

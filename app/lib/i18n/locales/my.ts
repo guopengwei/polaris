@@ -3,6 +3,7 @@
 import type { TranslationDictionaryOverride } from "../types";
 import {
   adminDashboardUiFallback,
+  clinicalTrialResultsExperienceFallback,
   patientOverviewMobileSummaryFallback,
 } from "./dashboard-ui-fallback";
 
@@ -5123,6 +5124,7 @@ export const my: TranslationDictionaryOverride = {
       },
     },
     trials: {
+      resultsExperience: clinicalTrialResultsExperienceFallback,
       breadcrumb: "လက်တွေ့စမ်းသပ်မှုများ",
       pageTitle: "ဆေးဘက်ဆိုင်ရာ စမ်းသပ်မှုများကို ရှာဖွေပါ။",
       mobileSummary: {

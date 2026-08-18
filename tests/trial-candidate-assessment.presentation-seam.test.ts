@@ -58,6 +58,7 @@ const assessment: TrialCandidateAssessment = {
       source: "ClinicalTrials.gov",
       sourceRecordId: "NCT00000001",
       title: "An evidence-first study",
+      relevanceScore: 87,
       reviewTier: "possible-with-questions",
       tierReasons: ["Important criteria remain unknown"],
       orderingFactors: [
@@ -357,9 +358,29 @@ describe("assessment-to-presentation seam", () => {
     expect(JSON.parse(json.content).assessment.id).toBe("assessment-1");
     expect(csv.content).toContain("review-event-type");
     expect(csv.content).toContain("Review unknown criteria");
+    expect(csv.content).toContain("relevance-score-heuristic");
+    expect(csv.content).toContain("87");
+    expect(csv.content).toContain("2026-08-13T10:00:00.000Z");
     expect(print.contentType).toContain("text/html");
     expect(print.content).toContain("screening and discussion");
     expect(email.content).toContain("Clinician review history");
+    expect(email.content).toContain("Relevance Score: 87/100");
+    expect(email.content).toContain(
+      "https://clinicaltrials.gov/study/NCT00000001",
+    );
+    const formulaSafeCsv = buildAssessmentExport(
+      {
+        ...assessment,
+        candidates: [
+          {
+            ...fixtureCandidate,
+            title: '=HYPERLINK("https://unsafe.example")',
+          },
+        ],
+      },
+      { patientId: "patient-1", format: "csv" },
+    );
+    expect(formulaSafeCsv.content).toContain("'=HYPERLINK");
     expect(() =>
       buildAssessmentExport(assessment, {
         patientId: "another-patient",

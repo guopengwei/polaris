@@ -38,6 +38,7 @@ Detailed product and technical documentation can be found in the `docs/` directo
 - **[Product Requirements Document (PRD)](./docs/PRD.md):** Target audience, core features, and clinical intelligence mechanisms.
 - **[Technical Design Document (TDD)](./docs/TDD.md):** Architecture, Cloudflare Workers infrastructure, database schema, and queue processing.
 - **[Trial Candidate Assessment replacement](./docs/trial-candidate-assessment.md):** Active owner-authorized oncology trial discovery with versioned evidence, Review Tiers, portfolio, monitoring, and rollback contracts.
+- **[Clinical Trial Results Experience](./docs/clinical-trial-results-experience.md):** Shared ranked results, legacy fallback, export semantics, staging activation, acceptance, and rollback.
 
 ### Runbooks
 

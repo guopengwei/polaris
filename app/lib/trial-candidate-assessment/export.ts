@@ -1,6 +1,10 @@
 import type { TrialCandidateAssessment } from "./contracts";
 import type { ReviewDispositionEvent } from "./persistence.server";
-import { buildDiscussionPacket, SCREENING_ONLY_NOTICE } from "./presentation";
+import {
+  buildDiscussionPacket,
+  LEGACY_ASSESSMENT_NOTICE,
+  SCREENING_ONLY_NOTICE,
+} from "./presentation";
 
 export type AssessmentExportFormat =
   | "json"
@@ -10,7 +14,8 @@ export type AssessmentExportFormat =
   | "email";
 
 function csvCell(value: unknown): string {
-  const normalized = String(value ?? "").replace(/\r?\n/g, " ");
+  const source = String(value ?? "").replace(/\r?\n/g, " ");
+  const normalized = /^[=+@-]/.test(source.trimStart()) ? `'${source}` : source;
   return `"${normalized.replace(/"/g, '""')}"`;
 }
 
@@ -28,11 +33,19 @@ function buildCsv(
     ["assessment-id", assessment.id],
     ["contract-version", assessment.contractVersion],
     ["lifecycle", assessment.lifecycle],
+    ["patient-snapshot-id", assessment.snapshotId],
+    ["patient-snapshot-date", assessment.patientSnapshot.createdAt],
+    ...(assessment.lifecycle === "legacy"
+      ? [["legacy-warning", LEGACY_ASSESSMENT_NOTICE]]
+      : []),
     [],
     [
       "candidate-id",
+      "title",
       "source",
       "source-record-id",
+      "source-link",
+      "relevance-score-heuristic",
       "review-tier",
       "freshness",
       "verified-conflicts",
@@ -44,8 +57,13 @@ function buildCsv(
     ],
     ...assessment.candidates.map((candidate) => [
       candidate.id,
+      candidate.title,
       candidate.source,
       candidate.sourceRecordId,
+      /^NCT\d{8}$/i.test(candidate.sourceRecordId)
+        ? `https://clinicaltrials.gov/study/${candidate.sourceRecordId}`
+        : "unavailable",
+      candidate.relevanceScore ?? "Not available in this assessment format",
       candidate.reviewTier,
       candidate.freshness,
       candidate.verifiedConflicts
@@ -58,7 +76,7 @@ function buildCsv(
       candidate.criterionFindings
         .map(
           (finding) =>
-            `${finding.criterionText}: ${finding.state}; registry=${finding.registryEvidenceRef}; patient=${finding.patientEvidenceRefs.join("|") || "none"}`,
+            `${finding.criterionKind}: ${finding.criterionText}: ${finding.state}; missing=${finding.missingEvidence.join("|") || "none"}; registry=${finding.registryEvidenceRef}; patient=${finding.patientEvidenceRefs.join("|") || "none"}`,
         )
         .join("; "),
       candidate.sites

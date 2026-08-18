@@ -70,6 +70,8 @@ export type MatchTrialsInput = {
   patientId: string;
   contextSummary: string;
   contextHash?: string;
+  /** Immutable publication scope. Queue-driven runs use the matching job ID. */
+  resultSetId?: string;
   language?: string;
   guidelineSeed?: string | null;
   assessmentLimit?: number;

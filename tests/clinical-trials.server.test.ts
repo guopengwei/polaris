@@ -13,6 +13,7 @@ import { createTestContext } from "./utils/test-env";
 describe("clinical trials service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let getPatientTrialMatches: typeof import("~/lib/services/clinical-trials.server").getPatientTrialMatches;
+  let getPublishedPatientTrialMatches: typeof import("~/lib/services/clinical-trials.server").getPublishedPatientTrialMatches;
   let getPatientTrialDetail: typeof import("~/lib/services/clinical-trials.server").getPatientTrialDetail;
   let computeTrialEligibilityStats: typeof import("~/lib/services/clinical-trials.server").computeTrialEligibilityStats;
   let buildTrialShareSummary: typeof import("~/lib/services/clinical-trials.server").buildTrialShareSummary;
@@ -24,6 +25,7 @@ describe("clinical trials service", () => {
     ).__CLOUDFLARE_ENV__ = context.env;
     const module = await import("~/lib/services/clinical-trials.server");
     getPatientTrialMatches = module.getPatientTrialMatches;
+    getPublishedPatientTrialMatches = module.getPublishedPatientTrialMatches;
     getPatientTrialDetail = module.getPatientTrialDetail;
     computeTrialEligibilityStats = module.computeTrialEligibilityStats;
     buildTrialShareSummary = module.buildTrialShareSummary;
@@ -263,6 +265,66 @@ describe("clinical trials service", () => {
 
     expect(matches).toHaveLength(1);
     expect(matches[0]?.rationale).toBe("Snapshot B rationale");
+  });
+
+  it("publishes exactly one completed result set while a rerun is staged", async () => {
+    const { db } = context;
+    const patientId = await seedPatient();
+    const now = new Date();
+    const base = {
+      patientId,
+      nctId: "NCT-PUBLICATION",
+      trialTitle: "Publication-scoped trial",
+      trialStatus: "Recruiting",
+      decision: "More Information Needed",
+      rankingScore: 70,
+      matchedCriteria: JSON.stringify([]),
+      missingInformation: JSON.stringify([]),
+      promptVersion: 2,
+      schemaVersion: 2,
+      contextHash: "same-patient-snapshot",
+      matchedAt: now,
+      createdAt: now,
+    };
+    await db.insert(clinicalTrialMatches).values([
+      {
+        ...base,
+        id: randomUUID(),
+        resultSetId: "completed-job",
+        rationale: "Published rationale",
+      },
+      {
+        ...base,
+        id: randomUUID(),
+        resultSetId: "active-job",
+        rationale: "Provisional rerun rationale",
+      },
+    ]);
+
+    const published = await getPublishedPatientTrialMatches(patientId, {
+      contextHash: base.contextHash,
+      promptVersion: 2,
+      schemaVersion: 2,
+      resultSetId: "completed-job",
+      matchCount: 1,
+    });
+
+    expect(published).toHaveLength(1);
+    expect(published[0]?.rationale).toBe("Published rationale");
+  });
+
+  it("does not resurrect a legacy result after a completed empty run", async () => {
+    const patientId = await seedPatient();
+
+    const published = await getPublishedPatientTrialMatches(patientId, {
+      contextHash: "empty-snapshot",
+      promptVersion: 2,
+      schemaVersion: 2,
+      resultSetId: "completed-empty-job",
+      matchCount: 0,
+    });
+
+    expect(published).toEqual([]);
   });
 
   it("falls back to deep-research trial detail when no direct match exists", async () => {

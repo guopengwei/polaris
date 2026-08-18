@@ -16,12 +16,29 @@ export const LEGACY_ASSESSMENT_NOTICE =
 
 export function presentCandidate(
   candidate: TrialCandidate,
+  registryVersions: TrialCandidateAssessment["registryVersions"] = [],
 ): CandidatePresentation {
+  const registryVersion = registryVersions.find(
+    (version) => version.id === candidate.registryVersionId,
+  );
+  const nctId = candidate.sourceRecordId.trim();
+  const sourceUrl = /^NCT\d{8}$/i.test(nctId)
+    ? `https://clinicaltrials.gov/study/${encodeURIComponent(nctId)}`
+    : null;
   return {
     id: candidate.id,
     clusterId: candidate.clusterId,
     registryVersionId: candidate.registryVersionId,
     title: candidate.title,
+    nctId,
+    sourceUrl,
+    relevanceScore:
+      typeof candidate.relevanceScore === "number" &&
+      Number.isFinite(candidate.relevanceScore)
+        ? candidate.relevanceScore
+        : null,
+    registryUpdatedAt:
+      registryVersion?.sourceUpdatedAt ?? registryVersion?.retrievedAt ?? null,
     sourceLabel: `${candidate.source} record ${candidate.sourceRecordId}`,
     reviewTier: candidate.reviewTier,
     tierReasons: candidate.tierReasons,
@@ -65,23 +82,30 @@ export function buildPresentation(
         `${manifest.source}: ${manifest.status} (${manifest.retainedRecords} retained from ${manifest.recordsSeen} records)`,
     )
     .join("; ");
-  const candidatePage = browseCandidatePresentations(assessment, {
-    filters: {},
-    pageSize: 10,
-    cursor: null,
-  });
+  const candidatePage: CandidatePresentationPage = {
+    items: assessment.candidates.map((candidate) =>
+      presentCandidate(candidate, assessment.registryVersions),
+    ),
+    total: assessment.candidates.length,
+    nextCursor: null,
+  };
   return {
     assessmentId: assessment.id,
     patientId: assessment.patientId,
     contractVersion: assessment.contractVersion,
     lifecycle: assessment.lifecycle,
+    snapshotId: assessment.snapshotId,
+    snapshotCreatedAt: assessment.patientSnapshot.createdAt,
+    audience: access.audience,
     safetyNotice:
       assessment.lifecycle === "legacy"
         ? `${SCREENING_ONLY_NOTICE} ${LEGACY_ASSESSMENT_NOTICE}`
         : SCREENING_ONLY_NOTICE,
     coverageSummary,
     sourceWarnings: assessment.sourceWarnings,
-    portfolio: assessment.portfolio.map(presentCandidate),
+    portfolio: assessment.portfolio.map((candidate) =>
+      presentCandidate(candidate, assessment.registryVersions),
+    ),
     candidatePage,
     actions,
     reviewHistory: [],
@@ -102,6 +126,8 @@ function invariantValue(presentation: AssessmentPresentation): string {
     patientId: presentation.patientId,
     contractVersion: presentation.contractVersion,
     lifecycle: presentation.lifecycle,
+    snapshotId: presentation.snapshotId,
+    snapshotCreatedAt: presentation.snapshotCreatedAt,
     safetyNotice: presentation.safetyNotice,
     coverageSummary: presentation.coverageSummary,
     sourceWarnings: presentation.sourceWarnings,
@@ -252,7 +278,9 @@ export function browseCandidatePresentations(
   }
   const page = browseCandidates(assessment.candidates, input);
   return {
-    items: page.items.map(presentCandidate),
+    items: page.items.map((candidate) =>
+      presentCandidate(candidate, assessment.registryVersions),
+    ),
     total: page.total,
     nextCursor: page.nextCursor,
   };
@@ -269,11 +297,14 @@ export function buildDiscussionPacket(
   const lines = [
     "# Trial Candidate discussion packet",
     "",
-    SCREENING_ONLY_NOTICE,
+    assessment.lifecycle === "legacy"
+      ? `${SCREENING_ONLY_NOTICE} ${LEGACY_ASSESSMENT_NOTICE}`
+      : SCREENING_ONLY_NOTICE,
     "",
     `Assessment: ${assessment.id}`,
     `Contract: ${assessment.contractVersion}`,
     `Patient Snapshot: ${assessment.snapshotId}`,
+    `Patient Snapshot date: ${assessment.patientSnapshot.createdAt}`,
     `Lifecycle: ${assessment.lifecycle}`,
     "",
     "## Source coverage",
@@ -286,11 +317,26 @@ export function buildDiscussionPacket(
     lines.push(
       "",
       `## ${candidate.title}`,
+      `- Relevance Score: ${candidate.relevanceScore == null ? "Not available in this assessment format" : `${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`}`,
       `- Review Tier: ${candidate.reviewTier}`,
       `- Source: ${candidate.source} ${candidate.sourceRecordId}`,
+      `- Source link: ${/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? `https://clinicaltrials.gov/study/${candidate.sourceRecordId}` : "unavailable"}`,
       `- Freshness: ${candidate.freshness}`,
+      `- Why this trial may be relevant: ${candidate.tierReasons.join("; ") || "not recorded"}`,
       `- Verified Conflicts: ${candidate.verifiedConflicts.map((value) => value.explanation).join("; ") || "none recorded"}`,
       `- Unknowns: ${candidate.criterionFindings.flatMap((finding) => finding.missingEvidence).join("; ") || "none recorded"}`,
+      `- Inclusion findings: ${
+        candidate.criterionFindings
+          .filter((finding) => finding.criterionKind === "inclusion")
+          .map((finding) => `${finding.state}: ${finding.criterionText}`)
+          .join("; ") || "none recorded"
+      }`,
+      `- Exclusion findings: ${
+        candidate.criterionFindings
+          .filter((finding) => finding.criterionKind === "exclusion")
+          .map((finding) => `${finding.state}: ${finding.criterionText}`)
+          .join("; ") || "none recorded"
+      }`,
       "- Discussion questions: confirm current protocol, site recruitment, contact reachability, and every unknown criterion with the clinical team.",
     );
   }

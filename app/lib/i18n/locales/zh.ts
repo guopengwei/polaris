@@ -2,6 +2,7 @@
 import type { TranslationDictionaryOverride } from "../types";
 import {
   adminDashboardUiFallback,
+  clinicalTrialResultsExperienceFallback,
   patientOverviewMobileSummaryFallback,
 } from "./dashboard-ui-fallback";
 
@@ -4625,6 +4626,7 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     trials: {
+      resultsExperience: clinicalTrialResultsExperienceFallback,
       breadcrumb: "临床试验",
       pageTitle: "临床试验发现",
       pageDescriptionTemplate:

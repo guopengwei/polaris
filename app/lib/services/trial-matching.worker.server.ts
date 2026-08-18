@@ -76,6 +76,7 @@ export type TrialMatchingJobSummary = {
   completedAt: string | null;
   updatedAt: string | null;
   createdAt: string | null;
+  attempt: number;
   promptVersion: number;
   schemaVersion: number;
   compatibility: AnalysisReportCompatibility;
@@ -114,11 +115,40 @@ export async function getLatestTrialMatchingJob(
     ),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
+  const runtimeJob = await db.query.llmJobs.findFirst({
+    where: and(
+      eq(llmJobs.id, job.id),
+      eq(llmJobs.worker, "trial-matcher"),
+      eq(llmJobs.jobType, "trial-matching"),
+    ),
+  });
 
   // The worker updates matchCount incrementally per assess batch.
   // Use the job column directly instead of counting rows — row count
   // inflates to 100% immediately after provisional matches are written.
-  return mapJobRecord(job, job.matchCount, trialSearchPdf?.pdfKey ?? null);
+  return {
+    ...mapJobRecord(job, job.matchCount, trialSearchPdf?.pdfKey ?? null),
+    attempt: runtimeJob?.attempt ?? 0,
+  };
+}
+
+/**
+ * Returns the immutable result set currently safe to publish. Active and
+ * failed reruns are deliberately excluded so readers retain the last valid
+ * completed publication until the worker commits a newer terminal success.
+ */
+export async function getLatestCompletedTrialMatchingJob(
+  patientId: string,
+): Promise<TrialMatchingJobSummary | null> {
+  const job = await db.query.trialMatchingJobs.findFirst({
+    where: and(
+      eq(trialMatchingJobs.patientId, patientId),
+      eq(trialMatchingJobs.status, "completed"),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.completedAt)],
+  });
+
+  return job ? mapJobRecord(job, job.matchCount) : null;
 }
 
 export type TrialMatchingJobResult = {
@@ -952,6 +982,7 @@ function mapJobRecord(
     completedAt: toIso(job.completedAt),
     updatedAt: toIso(job.updatedAt),
     createdAt: toIso(job.createdAt),
+    attempt: 0,
     ...resolveAnalysisReportCompatibility("trial_matcher", job),
     reportManifest: safeParseJson<Record<string, unknown>>(job.reportManifest),
   };

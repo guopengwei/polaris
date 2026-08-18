@@ -7,11 +7,47 @@ import {
   View,
 } from "@react-pdf/renderer";
 
-import type {
-  ReviewDispositionEvent,
-  TrialCandidateAssessment,
-} from "~/lib/trial-candidate-assessment";
-import { SCREENING_ONLY_NOTICE } from "~/lib/trial-candidate-assessment";
+import type { TrialCandidateAssessment } from "~/lib/trial-candidate-assessment/contracts";
+import type { ReviewDispositionEvent } from "~/lib/trial-candidate-assessment/persistence.server";
+import {
+  LEGACY_ASSESSMENT_NOTICE,
+  SCREENING_ONLY_NOTICE,
+} from "~/lib/trial-candidate-assessment/presentation";
+
+// Assessment PDFs intentionally use the governed English export vocabulary
+// until the export contract carries an explicit requested locale.
+const PDF_COPY = {
+  title: "Trial Candidate Assessment",
+  assessment: "Assessment:",
+  contract: "Contract:",
+  lifecycle: "Lifecycle:",
+  snapshot: "Patient Snapshot:",
+  coverage: "Source coverage",
+  retainedFailures: "retained; failures:",
+  candidates: "Candidates",
+  relevanceScore: "Relevance Score:",
+  scoreUnavailable: "Not available in this assessment format",
+  registryVersion: "registry version:",
+  freshness: "freshness:",
+  source: "Source:",
+  unknowns: "Unknowns:",
+  conflicts: "Verified conflicts:",
+  criteria: "Criterion evidence and provenance:",
+  registryEvidence: "registry evidence:",
+  patientEvidence: "patient evidence:",
+  method: "method:",
+  interventions: "Interventions:",
+  sites: "Sites:",
+  history: "Clinician review history",
+  correction: "Proposed correction to",
+  noDispositions: "No Review Dispositions have been recorded.",
+} as const;
+
+function formatPdfScore(score: number | undefined): string {
+  return score == null
+    ? PDF_COPY.scoreUnavailable
+    : `${Math.max(0, Math.min(100, Math.round(score)))}/100 (heuristic; not an eligibility probability)`;
+}
 
 const styles = StyleSheet.create({
   page: { padding: 36, fontSize: 9, lineHeight: 1.4 },
@@ -27,38 +63,63 @@ export async function buildTrialCandidateAssessmentPdf(
   dispositions: ReviewDispositionEvent[],
 ): Promise<Uint8Array> {
   const buffer = await renderToBuffer(
-    <Document title="Trial Candidate Assessment">
+    <Document title={PDF_COPY.title}>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>Trial Candidate Assessment</Text>
+        <Text style={styles.title}>{PDF_COPY.title}</Text>
         <Text style={styles.notice}>{SCREENING_ONLY_NOTICE}</Text>
-        <Text>Assessment: {assessment.id}</Text>
-        <Text>Contract: {assessment.contractVersion}</Text>
-        <Text>Lifecycle: {assessment.lifecycle}</Text>
-        <Text style={styles.heading}>Source coverage</Text>
+        {assessment.lifecycle === "legacy" ? (
+          <Text style={styles.notice}>{LEGACY_ASSESSMENT_NOTICE}</Text>
+        ) : null}
+        <Text>
+          {PDF_COPY.assessment} {assessment.id}
+        </Text>
+        <Text>
+          {PDF_COPY.contract} {assessment.contractVersion}
+        </Text>
+        <Text>
+          {PDF_COPY.lifecycle} {assessment.lifecycle}
+        </Text>
+        <Text>
+          {PDF_COPY.snapshot} {assessment.snapshotId} ·{" "}
+          {assessment.patientSnapshot.createdAt}
+        </Text>
+        <Text style={styles.heading}>{PDF_COPY.coverage}</Text>
         {assessment.coverage.map((source) => (
           <Text key={source.source} style={styles.item}>
-            {source.source}: {source.status}; {source.retainedRecords} retained;
-            failures: {source.failures.join(", ") || "none recorded"}
+            {source.source}: {source.status}; {source.retainedRecords}{" "}
+            {PDF_COPY.retainedFailures}{" "}
+            {source.failures.join(", ") || "none recorded"}
           </Text>
         ))}
-        <Text style={styles.heading}>Candidates</Text>
+        <Text style={styles.heading}>{PDF_COPY.candidates}</Text>
         {assessment.candidates.map((candidate) => (
           <View key={candidate.id} style={styles.item}>
             <Text>
               {candidate.title} — {candidate.reviewTier}
             </Text>
-            <Text style={styles.muted}>
-              {candidate.source} {candidate.sourceRecordId}; registry version:{" "}
-              {candidate.registryVersionId}; freshness: {candidate.freshness}
-            </Text>
             <Text>
-              Unknowns:{" "}
+              {PDF_COPY.relevanceScore}{" "}
+              {formatPdfScore(candidate.relevanceScore)}
+            </Text>
+            <Text style={styles.muted}>
+              {candidate.source} {candidate.sourceRecordId};{" "}
+              {PDF_COPY.registryVersion} {candidate.registryVersionId};{" "}
+              {PDF_COPY.freshness} {candidate.freshness}
+            </Text>
+            {/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? (
+              <Text>
+                {PDF_COPY.source} https://clinicaltrials.gov/study/
+                {candidate.sourceRecordId}
+              </Text>
+            ) : null}
+            <Text>
+              {PDF_COPY.unknowns}{" "}
               {candidate.criterionFindings
                 .flatMap((finding) => finding.missingEvidence)
                 .join("; ") || "none recorded"}
             </Text>
             <Text>
-              Verified conflicts:{" "}
+              {PDF_COPY.conflicts}{" "}
               {candidate.verifiedConflicts
                 .map(
                   (conflict) =>
@@ -66,18 +127,18 @@ export async function buildTrialCandidateAssessmentPdf(
                 )
                 .join("; ") || "none recorded"}
             </Text>
-            <Text>Criterion evidence and provenance:</Text>
+            <Text>{PDF_COPY.criteria}</Text>
             {candidate.criterionFindings.map((finding) => (
               <Text key={finding.criterionId} style={styles.muted}>
                 {finding.criterionKind} {finding.criterionId}: {finding.state} —{" "}
-                {finding.criterionText}; registry evidence:{" "}
-                {finding.registryEvidenceRef}; patient evidence:{" "}
-                {finding.patientEvidenceRefs.join(", ") || "none"}; method:{" "}
-                {finding.method} {finding.methodVersion}
+                {finding.criterionText}; {PDF_COPY.registryEvidence}{" "}
+                {finding.registryEvidenceRef}; {PDF_COPY.patientEvidence}{" "}
+                {finding.patientEvidenceRefs.join(", ") || "none"};{" "}
+                {PDF_COPY.method} {finding.method} {finding.methodVersion}
               </Text>
             ))}
             <Text>
-              Interventions:{" "}
+              {PDF_COPY.interventions}{" "}
               {candidate.interventions
                 .map(
                   (intervention) =>
@@ -86,7 +147,7 @@ export async function buildTrialCandidateAssessmentPdf(
                 .join("; ") || "none reported"}
             </Text>
             <Text>
-              Sites:{" "}
+              {PDF_COPY.sites}{" "}
               {candidate.sites
                 .map(
                   (site) =>
@@ -103,7 +164,7 @@ export async function buildTrialCandidateAssessmentPdf(
             </Text>
           </View>
         ))}
-        <Text style={styles.heading}>Clinician review history</Text>
+        <Text style={styles.heading}>{PDF_COPY.history}</Text>
         {dispositions.length > 0 ? (
           dispositions.map((event) => (
             <View key={event.id} style={styles.item}>
@@ -113,7 +174,7 @@ export async function buildTrialCandidateAssessmentPdf(
               </Text>
               {event.correction ? (
                 <Text style={styles.muted}>
-                  Proposed correction to {event.correction.evidenceId}: “
+                  {PDF_COPY.correction} {event.correction.evidenceId}: “
                   {event.correction.proposedValue}” (
                   {event.correction.proposedVerification})
                 </Text>
@@ -121,7 +182,7 @@ export async function buildTrialCandidateAssessmentPdf(
             </View>
           ))
         ) : (
-          <Text>No Review Dispositions have been recorded.</Text>
+          <Text>{PDF_COPY.noDispositions}</Text>
         )}
       </Page>
     </Document>,

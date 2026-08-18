@@ -46,6 +46,12 @@ clinical relevance, eligibility evidence, recruitment actionability, patient
 burden and preferences, and geographic feasibility.
 _Avoid_: Match score, suitability score, best-trial ranking
 
+**Relevance Score**:
+A heuristic display value that explains the relative ordering of Trial
+Candidates from the available evidence. It is not an eligibility probability
+or an Enrollment Verification.
+_Avoid_: Matching score, eligibility score, chance of eligibility
+
 **Review Portfolio**:
 A shortlist of clinically appropriate Trial Candidates that preserves
 meaningful alternatives across intervention, phase, mechanism, and feasible

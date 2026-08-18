@@ -8,8 +8,8 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   buildTrialShareSummary,
-  getPatientTrialMatchById,
-  getPatientTrialMatches,
+  getPublishedPatientTrialMatchById,
+  getPublishedPatientTrialMatches,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -17,7 +17,10 @@ import {
   getProxyPatientName,
   resolveProxyContext,
 } from "~/lib/services/proxy-patient.server";
-import { getLatestAccessibleTrialCandidateAssessmentId } from "~/lib/services/trial-candidate-assessment-read.server";
+import {
+  getLatestAccessibleTrialCandidateAssessmentId,
+  loadLatestTrialCandidateAssessmentPresentation,
+} from "~/lib/services/trial-candidate-assessment-read.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -25,11 +28,15 @@ import {
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
 import {
+  getLatestCompletedTrialMatchingJob,
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
+import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment";
+import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
+import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
 import { requireUser } from "~/middlewares/auth-guard";
 import PatientTrialsRoute, { meta } from "~/routes/dashboard/trials";
 import type { Route } from "./+types/trials";
@@ -48,6 +55,8 @@ type LoaderData = {
   proxyPatientId: string;
   analysisReportV2Enabled: boolean;
   latestCandidateAssessmentId: string | null;
+  candidateAssessment: AssessmentPresentation | null;
+  trialResultsExperienceEnabled: boolean;
 };
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
@@ -96,20 +105,24 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   } catch {
     runtimeEnv = undefined;
   }
-  const job = await getLatestTrialMatchingJob(patientId);
-  const allTrials = await getPatientTrialMatches(
+  const [job, publishedJob] = await Promise.all([
+    getLatestTrialMatchingJob(patientId),
+    getLatestCompletedTrialMatchingJob(patientId),
+  ]);
+  const allTrials = await getPublishedPatientTrialMatches(
     patientId,
-    job
-      ? {
-          contextHash: job.contextHash,
-          promptVersion: job.promptVersion,
-          schemaVersion: job.schemaVersion,
-        }
-      : undefined,
+    publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
   );
 
+  const trialResultsExperienceEnabled = isClinicalTrialResultsExperienceEnabled(
+    runtimeEnv ?? {},
+  );
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
-  const trials = recruitingTrials.slice(0, SURFACE_TRIAL_LIMIT);
+  const trials = selectCandidateResultsForExperience(
+    recruitingTrials,
+    trialResultsExperienceEnabled,
+    SURFACE_TRIAL_LIMIT,
+  );
 
   const countries = Array.from(
     new Set(
@@ -141,6 +154,16 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       patientId,
       actorRole: user.role,
     });
+  const candidateAssessment =
+    trialResultsExperienceEnabled && latestCandidateAssessmentId
+      ? await loadLatestTrialCandidateAssessmentPresentation({
+          patientId,
+          actorRole: user.role,
+          audience: "managed-patient",
+          canViewSensitiveEvidence: user.role === "caregiver_oncologist",
+          canAppendDisposition: false,
+        })
+      : null;
 
   return data<LoaderData>({
     trials,
@@ -153,6 +176,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       "trial_matcher",
     ),
     latestCandidateAssessmentId,
+    candidateAssessment,
+    trialResultsExperienceEnabled,
   });
 }
 
@@ -214,16 +239,12 @@ export async function action({
       return data({ error: actionsT.shareSummaryError }, { status: 400 });
     }
 
-    const job = await getLatestTrialMatchingJob(proxyPatient.id);
-    const trials = await getPatientTrialMatches(
+    const publishedJob = await getLatestCompletedTrialMatchingJob(
       proxyPatient.id,
-      job
-        ? {
-            contextHash: job.contextHash,
-            promptVersion: job.promptVersion,
-            schemaVersion: job.schemaVersion,
-          }
-        : undefined,
+    );
+    const trials = await getPublishedPatientTrialMatches(
+      proxyPatient.id,
+      publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
     );
 
     try {
@@ -383,17 +404,13 @@ export async function action({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const latestJob = await getLatestTrialMatchingJob(proxyPatient.id);
-    const match = await getPatientTrialMatchById(
+    const publishedJob = await getLatestCompletedTrialMatchingJob(
+      proxyPatient.id,
+    );
+    const match = await getPublishedPatientTrialMatchById(
       proxyPatient.id,
       trialId,
-      latestJob
-        ? {
-            contextHash: latestJob.contextHash,
-            promptVersion: latestJob.promptVersion,
-            schemaVersion: latestJob.schemaVersion,
-          }
-        : undefined,
+      publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
     );
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {

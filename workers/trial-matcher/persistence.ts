@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
@@ -14,6 +14,7 @@ export function createTrialMatchRecord({
   contextHash,
   promptVersion,
   schemaVersion,
+  resultSetId,
 }: {
   patientId: string;
   trial: ClinicalTrial;
@@ -22,6 +23,7 @@ export function createTrialMatchRecord({
   contextHash: string;
   promptVersion: number;
   schemaVersion: number;
+  resultSetId?: string;
 }): InsertClinicalTrialMatch {
   const now = new Date();
   return {
@@ -52,6 +54,7 @@ export function createTrialMatchRecord({
         ? new Date(trial.registryUpdatedAt)
         : null,
     contextHash,
+    resultSetId: resultSetId ?? null,
     matchedAt: now,
     createdAt: now,
   };
@@ -65,6 +68,7 @@ export async function replaceTrialMatches(
     promptVersion: number;
     schemaVersion: number;
     contextHash: string;
+    resultSetId?: string;
   },
 ): Promise<void> {
   const dedupedByNct = new Map<string, InsertClinicalTrialMatch>();
@@ -87,6 +91,25 @@ export async function replaceTrialMatches(
   }
 
   const dedupedRecords = Array.from(dedupedByNct.values());
+  const resultSetPredicate = versions.resultSetId
+    ? eq(clinicalTrialMatches.resultSetId, versions.resultSetId)
+    : isNull(clinicalTrialMatches.resultSetId);
+  const conflictTarget = versions.resultSetId
+    ? [
+        clinicalTrialMatches.patientId,
+        clinicalTrialMatches.nctId,
+        clinicalTrialMatches.resultSetId,
+      ]
+    : [
+        clinicalTrialMatches.patientId,
+        clinicalTrialMatches.nctId,
+        clinicalTrialMatches.contextHash,
+        clinicalTrialMatches.promptVersion,
+        clinicalTrialMatches.schemaVersion,
+      ];
+  const conflictTargetWhere = versions.resultSetId
+    ? sql`${clinicalTrialMatches.resultSetId} IS NOT NULL`
+    : sql`${clinicalTrialMatches.resultSetId} IS NULL`;
 
   if (dedupedRecords.length === 0) {
     await db
@@ -97,6 +120,7 @@ export async function replaceTrialMatches(
           eq(clinicalTrialMatches.contextHash, versions.contextHash),
           eq(clinicalTrialMatches.promptVersion, versions.promptVersion),
           eq(clinicalTrialMatches.schemaVersion, versions.schemaVersion),
+          resultSetPredicate,
         ),
       );
     return;
@@ -107,13 +131,8 @@ export async function replaceTrialMatches(
       .insert(clinicalTrialMatches)
       .values(record)
       .onConflictDoUpdate({
-        target: [
-          clinicalTrialMatches.patientId,
-          clinicalTrialMatches.nctId,
-          clinicalTrialMatches.contextHash,
-          clinicalTrialMatches.promptVersion,
-          clinicalTrialMatches.schemaVersion,
-        ],
+        target: conflictTarget,
+        targetWhere: conflictTargetWhere,
         set: {
           id: sql`excluded.id`,
           trialTitle: sql`excluded.trial_title`,
@@ -132,6 +151,7 @@ export async function replaceTrialMatches(
           contextHash: sql`excluded.context_hash`,
           matchedAt: sql`excluded.matched_at`,
           createdAt: sql`excluded.created_at`,
+          resultSetId: sql`excluded.result_set_id`,
         },
       });
   }
@@ -151,6 +171,7 @@ export async function replaceTrialMatches(
         eq(clinicalTrialMatches.contextHash, versions.contextHash),
         eq(clinicalTrialMatches.promptVersion, versions.promptVersion),
         eq(clinicalTrialMatches.schemaVersion, versions.schemaVersion),
+        resultSetPredicate,
       ),
     );
   const staleIds = existingRows

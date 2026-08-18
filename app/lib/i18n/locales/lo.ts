@@ -3,6 +3,7 @@
 import type { TranslationDictionaryOverride } from "../types";
 import {
   adminDashboardUiFallback,
+  clinicalTrialResultsExperienceFallback,
   patientOverviewMobileSummaryFallback,
 } from "./dashboard-ui-fallback";
 
@@ -5054,6 +5055,7 @@ export const lo: TranslationDictionaryOverride = {
       },
     },
     trials: {
+      resultsExperience: clinicalTrialResultsExperienceFallback,
       breadcrumb: "ການທົດລອງທາງຄລີນິກ",
       pageTitle: "ຄົ້ນຫາການທົດລອງທາງຄລີນິກ",
       mobileSummary: {

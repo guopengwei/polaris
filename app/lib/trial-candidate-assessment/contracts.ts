@@ -222,6 +222,8 @@ export interface TrialCandidate {
   source: string;
   sourceRecordId: string;
   title: string;
+  /** Persisted heuristic score from the source artifact, when supplied. */
+  relevanceScore?: number;
   reviewTier: ReviewTier;
   tierReasons: string[];
   orderingFactors: OrderingFactor[];
@@ -311,6 +313,10 @@ export interface CandidatePresentation {
   clusterId: string;
   registryVersionId: string;
   title: string;
+  nctId: string;
+  sourceUrl: string | null;
+  relevanceScore: number | null;
+  registryUpdatedAt: string | null;
   sourceLabel: string;
   reviewTier: ReviewTier;
   tierReasons: string[];
@@ -333,6 +339,9 @@ export interface AssessmentPresentation {
   patientId: string;
   contractVersion: string;
   lifecycle: AssessmentLifecycle;
+  snapshotId: string;
+  snapshotCreatedAt: string;
+  audience: AssessmentAudience;
   safetyNotice: string;
   coverageSummary: string;
   sourceWarnings: string[];

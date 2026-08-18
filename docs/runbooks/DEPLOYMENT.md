@@ -130,6 +130,13 @@ The staging boundary is intentionally fail-closed:
 - the Gemini proxy has no inherited production custom-domain route; and
 - all durable Cloudflare resources use staging-specific names and identifiers.
 
+The Clinical Trial Results Experience is also presentation-gated. The checked-in
+staging value of `CLINICAL_TRIAL_RESULTS_EXPERIENCE` is `"true"`; the production
+and manifest defaults remain `"false"`. After deploying, inspect the immutable
+main-app version with `wrangler versions view <version-id> --env staging` and
+verify that exact value. See `docs/clinical-trial-results-experience.md` for the
+browser acceptance matrix and presentation-only rollback.
+
 Gemini-enabled staging processes may send uploaded clinical content to the
 configured Gemini provider. Use synthetic or otherwise authorized staging data.
 

@@ -2,6 +2,7 @@
 import type { TranslationDictionaryOverride } from "../types";
 import {
   adminDashboardUiFallback,
+  clinicalTrialResultsExperienceFallback,
   patientOverviewMobileSummaryFallback,
 } from "./dashboard-ui-fallback";
 
@@ -4252,6 +4253,7 @@ export const sw: TranslationDictionaryOverride = {
       },
     },
     trials: {
+      resultsExperience: clinicalTrialResultsExperienceFallback,
       mobileSummary: {
         text: "Ulinganishaji wa hali ya juu wa utambuzi na historia yako dhidi ya majaribio ya kliniki yanayopokea washiriki kwa sasa.",
         nextStep: "Anza ulinganishaji",

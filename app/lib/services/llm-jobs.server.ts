@@ -589,6 +589,7 @@ async function loadTrialSummaryById(
     completedAt: toIsoString(job.completedAt),
     updatedAt: toIsoString(job.updatedAt),
     createdAt: toIsoString(job.createdAt),
+    attempt: 0,
     ...resolveAnalysisReportCompatibility("trial_matcher", job),
   };
 }
@@ -709,6 +710,7 @@ function mergeTrialSummaryWithCanonical(
   return {
     ...summary,
     status: canonicalStatus,
+    attempt: canonical.attempt,
     traceId: canonical.traceId ?? summary.traceId,
     lastError: canonical.lastError ?? summary.lastError,
     queuedAt: toIsoString(canonical.queuedAt) ?? summary.queuedAt,
@@ -739,6 +741,7 @@ function buildCanonicalOnlyTrialSummary(
     completedAt: toIsoString(canonical.completedAt),
     updatedAt: toIsoString(canonical.updatedAt),
     createdAt: toIsoString(canonical.createdAt),
+    attempt: canonical.attempt,
     ...resolveAnalysisReportCompatibility("trial_matcher", canonical),
   };
 }

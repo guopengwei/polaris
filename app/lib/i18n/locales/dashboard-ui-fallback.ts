@@ -1,3 +1,5 @@
+import { en } from "./en";
+
 // New dashboard safety and navigation copy falls back to English until each
 // locale receives a reviewed translation. Keeping the keys explicit preserves
 // dictionary-shape checks while existing localized keys override these values.
@@ -52,3 +54,9 @@ export const adminDashboardUiFallback = {
 export const patientOverviewMobileSummaryFallback = {
   withFlaggedBiomarkers: "Your lab results need attention: {count} flagged.",
 } as const;
+
+// Clinical safety wording needs reviewed translation as one indivisible unit.
+// Keep the complete English contract explicit in every locale until that
+// review is complete, rather than mixing partial translations in one result.
+export const clinicalTrialResultsExperienceFallback =
+  en.dashboard.trials.resultsExperience;

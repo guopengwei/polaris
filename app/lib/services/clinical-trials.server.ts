@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -58,6 +58,12 @@ export type TrialMatchScope = {
   contextHash: string;
   promptVersion: number;
   schemaVersion: number;
+  resultSetId?: string | null;
+};
+
+export type PublishedTrialMatchScope = TrialMatchScope & {
+  resultSetId: string;
+  matchCount: number;
 };
 
 export type TrialEligibilityStats = {
@@ -85,6 +91,9 @@ export async function getPatientTrialMatches(
           eq(clinicalTrialMatches.contextHash, scope.contextHash),
           eq(clinicalTrialMatches.promptVersion, scope.promptVersion),
           eq(clinicalTrialMatches.schemaVersion, scope.schemaVersion),
+          scope.resultSetId
+            ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
+            : isNull(clinicalTrialMatches.resultSetId),
         )
       : eq(clinicalTrialMatches.patientId, patientId),
     orderBy: (trial, { desc: orderDesc }) => [
@@ -111,6 +120,45 @@ export async function getPatientTrialMatches(
   ]).sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0));
 }
 
+/**
+ * Reads one completed publication. Pre-result-set jobs are supported through
+ * a scoped legacy fallback, but a completed zero-result run remains empty.
+ */
+export async function getPublishedPatientTrialMatches(
+  patientId: string,
+  publication: PublishedTrialMatchScope | null,
+): Promise<TrialMatch[]> {
+  if (!publication) return getPatientTrialMatches(patientId);
+
+  const matches = await getPatientTrialMatches(patientId, publication);
+  if (matches.length > 0 || publication.matchCount === 0) return matches;
+
+  return getPatientTrialMatches(patientId, {
+    contextHash: publication.contextHash,
+    promptVersion: publication.promptVersion,
+    schemaVersion: publication.schemaVersion,
+    resultSetId: null,
+  });
+}
+
+export async function getPublishedPatientTrialMatchById(
+  patientId: string,
+  trialId: string,
+  publication: PublishedTrialMatchScope | null,
+): Promise<TrialMatch | null> {
+  if (!publication) return getPatientTrialMatchById(patientId, trialId);
+
+  const match = await getPatientTrialMatchById(patientId, trialId, publication);
+  if (match || publication.matchCount === 0) return match;
+
+  return getPatientTrialMatchById(patientId, trialId, {
+    contextHash: publication.contextHash,
+    promptVersion: publication.promptVersion,
+    schemaVersion: publication.schemaVersion,
+    resultSetId: null,
+  });
+}
+
 export async function getPatientTrialMatchById(
   patientId: string,
   trialId: string,
@@ -125,6 +173,9 @@ export async function getPatientTrialMatchById(
             eq(clinicalTrialMatches.contextHash, scope.contextHash),
             eq(clinicalTrialMatches.promptVersion, scope.promptVersion),
             eq(clinicalTrialMatches.schemaVersion, scope.schemaVersion),
+            scope.resultSetId
+              ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
+              : isNull(clinicalTrialMatches.resultSetId),
           ]
         : []),
     ),
@@ -149,6 +200,9 @@ export async function getPatientTrialDetail(
             eq(clinicalTrialMatches.contextHash, scope.contextHash),
             eq(clinicalTrialMatches.promptVersion, scope.promptVersion),
             eq(clinicalTrialMatches.schemaVersion, scope.schemaVersion),
+            scope.resultSetId
+              ? eq(clinicalTrialMatches.resultSetId, scope.resultSetId)
+              : isNull(clinicalTrialMatches.resultSetId),
           ]
         : []),
     ),

@@ -167,6 +167,19 @@ account emails; it never prints the shared password.
 Gemini-enabled staging processes may send uploaded clinical content to the
 configured Gemini provider. Use synthetic or otherwise authorized staging data.
 
+The staging main app enables `CLINICAL_TRIAL_RESULTS_EXPERIENCE` while production
+and the environment-manifest default keep it disabled. Verify the deployed
+staging value from the immutable version with:
+
+```bash
+pnpm exec wrangler versions list --env staging --config wrangler.jsonc
+pnpm exec wrangler versions view <version-id> --env staging --config wrangler.jsonc
+```
+
+Disabling this exact-string flag restores the prior trial-results presentation
+without changing matching, queues, payments, Workers, D1 rows, or other report
+families.
+
 ---
 
 ### `deploy:all:production`

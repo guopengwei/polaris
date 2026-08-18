@@ -355,6 +355,7 @@ export class TrialMatcherEngine {
           contextHash,
           promptVersion: input.promptVersion ?? 1,
           schemaVersion: input.schemaVersion ?? 1,
+          resultSetId: input.resultSetId,
         });
       },
     );
@@ -432,6 +433,7 @@ export class TrialMatcherEngine {
           contextHash,
           promptVersion: input.promptVersion ?? 1,
           schemaVersion: input.schemaVersion ?? 1,
+          resultSetId: input.resultSetId,
         }),
       );
     }
@@ -550,6 +552,7 @@ export class TrialMatcherEngine {
           contextHash,
           promptVersion: input.promptVersion ?? 1,
           schemaVersion: input.schemaVersion ?? 1,
+          resultSetId: input.resultSetId,
         });
       },
     );
@@ -721,6 +724,7 @@ export class TrialMatcherEngine {
           contextHash,
           promptVersion: input.promptVersion ?? 1,
           schemaVersion: input.schemaVersion ?? 1,
+          resultSetId: input.resultSetId,
         }),
       );
     }
@@ -2131,6 +2135,7 @@ export class TrialMatcherEngine {
     contextHash,
     promptVersion,
     schemaVersion,
+    resultSetId,
   }: {
     patientId: string;
     trial: ClinicalTrial;
@@ -2139,6 +2144,7 @@ export class TrialMatcherEngine {
     contextHash: string;
     promptVersion: number;
     schemaVersion: number;
+    resultSetId?: string;
   }): InsertClinicalTrialMatch {
     return createTrialMatchRecordValue({
       patientId,
@@ -2148,6 +2154,7 @@ export class TrialMatcherEngine {
       contextHash,
       promptVersion,
       schemaVersion,
+      resultSetId,
     });
   }
 
@@ -2158,6 +2165,7 @@ export class TrialMatcherEngine {
       promptVersion?: number;
       schemaVersion?: number;
       contextHash?: string;
+      resultSetId?: string;
     } = {},
   ): Promise<void> {
     await replaceTrialMatchesValue(this.db, patientId, records, {
@@ -2165,6 +2173,7 @@ export class TrialMatcherEngine {
       schemaVersion: versions.schemaVersion ?? 1,
       contextHash:
         versions.contextHash ?? records[0]?.contextHash ?? DEFAULT_CONTEXT_HASH,
+      resultSetId: versions.resultSetId,
     });
   }
 

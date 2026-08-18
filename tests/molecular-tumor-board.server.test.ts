@@ -296,7 +296,10 @@ describe("molecular tumor board service", () => {
   });
 
   it("fails closed before validation, payment, persistence, or queueing without exact approval", async () => {
-    const releaseEnv = context.env as Env & {
+    const releaseEnv = context.env as unknown as Omit<
+      Env,
+      "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED"
+    > & {
       MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED?: unknown;
     };
     const unapprovedValues: unknown[] = [

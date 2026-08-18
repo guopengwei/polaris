@@ -13,12 +13,15 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   buildTrialShareSummary,
-  getPatientTrialMatchById,
-  getPatientTrialMatches,
+  getPublishedPatientTrialMatchById,
+  getPublishedPatientTrialMatches,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
-import { getLatestAccessibleTrialCandidateAssessmentId } from "~/lib/services/trial-candidate-assessment-read.server";
+import {
+  getLatestAccessibleTrialCandidateAssessmentId,
+  loadLatestTrialCandidateAssessmentPresentation,
+} from "~/lib/services/trial-candidate-assessment-read.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -26,11 +29,15 @@ import {
   phaseComparator,
 } from "~/lib/services/trial-matching/view-utils";
 import {
+  getLatestCompletedTrialMatchingJob,
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
   triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
+import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment";
+import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
+import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
@@ -55,6 +62,8 @@ export type TrialsLoaderData = {
   patientName: string | null;
   analysisReportV2Enabled: boolean;
   latestCandidateAssessmentId: string | null;
+  candidateAssessment: AssessmentPresentation | null;
+  trialResultsExperienceEnabled: boolean;
 };
 
 export type PaymentGateErrorResponse = {
@@ -70,26 +79,46 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
-  const job = await getLatestTrialMatchingJob(user.id);
+  const [job, publishedJob] = await Promise.all([
+    getLatestTrialMatchingJob(user.id),
+    getLatestCompletedTrialMatchingJob(user.id),
+  ]);
   const latestCandidateAssessmentId =
     await getLatestAccessibleTrialCandidateAssessmentId({
       patientId: user.id,
       actorRole: user.role,
     });
-  const allTrials = await getPatientTrialMatches(
+  let runtimeEnv: Env | undefined;
+  try {
+    runtimeEnv = getRuntimeEnv();
+  } catch {
+    runtimeEnv = undefined;
+  }
+  const trialResultsExperienceEnabled = isClinicalTrialResultsExperienceEnabled(
+    runtimeEnv ?? {},
+  );
+  const candidateAssessment =
+    trialResultsExperienceEnabled && latestCandidateAssessmentId
+      ? await loadLatestTrialCandidateAssessmentPresentation({
+          patientId: user.id,
+          actorRole: user.role,
+          audience: "patient",
+          canViewSensitiveEvidence: false,
+          canAppendDisposition: false,
+        })
+      : null;
+  const allTrials = await getPublishedPatientTrialMatches(
     user.id,
-    job
-      ? {
-          contextHash: job.contextHash,
-          promptVersion: job.promptVersion,
-          schemaVersion: job.schemaVersion,
-        }
-      : undefined,
+    publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
   );
 
   // HARD FILTER: Only show recruiting trials
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
-  const trials = recruitingTrials.slice(0, SURFACE_TRIAL_LIMIT);
+  const trials = selectCandidateResultsForExperience(
+    recruitingTrials,
+    trialResultsExperienceEnabled,
+    SURFACE_TRIAL_LIMIT,
+  );
 
   // Extract countries from locations
   const countries = Array.from(
@@ -117,13 +146,6 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     ),
   ).sort(phaseComparator);
 
-  let runtimeEnv: Env | undefined;
-  try {
-    runtimeEnv = getRuntimeEnv();
-  } catch {
-    runtimeEnv = undefined;
-  }
-
   return data<TrialsLoaderData>({
     trials,
     filters: { countries, decisions, phases },
@@ -134,6 +156,8 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
       "trial_matcher",
     ),
     latestCandidateAssessmentId,
+    candidateAssessment,
+    trialResultsExperienceEnabled,
   });
 }
 
@@ -180,16 +204,10 @@ export async function handleTrialsPageAction({
       return data({ error: actionsT.shareSummaryError }, { status: 400 });
     }
 
-    const job = await getLatestTrialMatchingJob(user.id);
-    const trials = await getPatientTrialMatches(
+    const publishedJob = await getLatestCompletedTrialMatchingJob(user.id);
+    const trials = await getPublishedPatientTrialMatches(
       user.id,
-      job
-        ? {
-            contextHash: job.contextHash,
-            promptVersion: job.promptVersion,
-            schemaVersion: job.schemaVersion,
-          }
-        : undefined,
+      publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
     );
 
     try {
@@ -349,17 +367,11 @@ export async function handleTrialsPageAction({
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
-    const latestJob = await getLatestTrialMatchingJob(user.id);
-    const match = await getPatientTrialMatchById(
+    const publishedJob = await getLatestCompletedTrialMatchingJob(user.id);
+    const match = await getPublishedPatientTrialMatchById(
       user.id,
       trialId,
-      latestJob
-        ? {
-            contextHash: latestJob.contextHash,
-            promptVersion: latestJob.promptVersion,
-            schemaVersion: latestJob.schemaVersion,
-          }
-        : undefined,
+      publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
     );
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {

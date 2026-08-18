@@ -215,6 +215,7 @@ describe("Wrangler config invariants", () => {
     expect(defaults.get("TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE")).toBe(
       "active",
     );
+    expect(defaults.get("CLINICAL_TRIAL_RESULTS_EXPERIENCE")).toBe("false");
     for (const flag of [
       "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
       "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
@@ -231,6 +232,14 @@ describe("Wrangler config invariants", () => {
     ]) {
       expect(defaults.get(flag), flag).toBe("true");
     }
+  });
+
+  it("keeps the trial results redesign staging-only until production approval", () => {
+    const appConfig = readWranglerConfig("wrangler.jsonc");
+    expect(appConfig.vars?.CLINICAL_TRIAL_RESULTS_EXPERIENCE).toBe("false");
+    expect(
+      appConfig.env?.staging?.vars?.CLINICAL_TRIAL_RESULTS_EXPERIENCE,
+    ).toBe("true");
   });
 
   it("keeps governed report queues on one-message, three-attempt delivery with recovery schedules", () => {

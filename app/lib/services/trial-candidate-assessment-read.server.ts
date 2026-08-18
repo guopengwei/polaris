@@ -45,6 +45,25 @@ export async function getLatestAccessibleTrialCandidateAssessmentId(input: {
   return assessment?.id ?? null;
 }
 
+export async function loadLatestTrialCandidateAssessmentPresentation(input: {
+  patientId: string;
+  actorRole: string;
+  audience: AssessmentAudience;
+  canViewSensitiveEvidence: boolean;
+  canAppendDisposition: boolean;
+  patientInLimitedCohort?: boolean;
+}): Promise<AssessmentPresentation | null> {
+  const assessmentId = await getLatestAccessibleTrialCandidateAssessmentId({
+    patientId: input.patientId,
+    actorRole: input.actorRole,
+  });
+  if (!assessmentId) return null;
+  return loadTrialCandidateAssessmentPresentation({
+    ...input,
+    assessmentId,
+  });
+}
+
 async function loadAssessment(input: {
   assessmentId: string;
   patientId: string;

@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-
+import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
 import type {
   AssessmentPresentation,
@@ -23,7 +23,7 @@ const candidate: CandidatePresentation = {
       criterionText: "ECOG performance status 0 or 1",
       criterionKind: "inclusion",
       state: "unknown",
-      patientEvidenceRefs: [],
+      patientEvidenceRefs: ["evidence-1"],
       registryEvidenceRef: "rv-1#criterion-1",
       missingEvidence: ["Current ECOG performance status"],
       method: "manual-review",
@@ -77,6 +77,10 @@ const candidate: CandidatePresentation = {
   accountingState: "featured",
   accountingReason: "Selected for the bounded Review Portfolio",
   safeNextAction: "Prepare questions for the qualified care team.",
+  nctId: "NCT00000001",
+  sourceUrl: "https://clinicaltrials.gov/study/NCT00000001",
+  relevanceScore: null,
+  registryUpdatedAt: "2026-08-13T09:00:00.000Z",
 };
 
 const presentation: AssessmentPresentation = {
@@ -92,6 +96,9 @@ const presentation: AssessmentPresentation = {
   candidatePage: { items: [candidate], total: 1, nextCursor: null },
   actions: ["view-candidate", "create-discussion-packet"],
   reviewHistory: [],
+  snapshotId: "snapshot-1",
+  snapshotCreatedAt: "2026-08-12T09:00:00.000Z",
+  audience: "patient",
 };
 
 describe("Trial Candidate Assessment view", () => {
@@ -99,26 +106,109 @@ describe("Trial Candidate Assessment view", () => {
     render(<TrialCandidateAssessmentView presentation={presentation} />);
 
     expect(
-      screen.getByRole("heading", { name: "Review Portfolio" }),
+      screen.getByRole("heading", { name: "Ranked Trial Candidates" }),
     ).not.toBeNull();
     expect(screen.getByRole("note").textContent).toContain(
       "does not confirm eligibility",
     );
-    expect(screen.getByRole("status").textContent).toContain("partial");
-    expect(screen.getAllByText("Possible with questions")).not.toHaveLength(0);
+    expect(screen.getByRole("status").textContent).toContain("Complete");
     expect(
       screen.getAllByText("Current ECOG performance status"),
     ).not.toHaveLength(0);
-    expect(screen.getAllByText("Stale registry evidence")).not.toHaveLength(0);
+    expect(screen.getAllByText(/Registry freshness: stale/)).not.toHaveLength(
+      0,
+    );
     expect(
       screen.getAllByText("ECOG performance status 0 or 1"),
     ).not.toHaveLength(0);
-    expect(screen.getAllByText("Registry Version")).not.toHaveLength(0);
-    expect(screen.getAllByText(/trials@example.org/)).not.toHaveLength(0);
-    expect(screen.getByText("More candidate filters")).not.toBeNull();
     expect(screen.getByLabelText("Criterion state")).not.toBeNull();
-    expect(screen.getByLabelText("Maximum distance (km)")).not.toBeNull();
-    expect(screen.getByLabelText("Assessment lifecycle")).not.toBeNull();
+    expect(
+      screen.getByLabelText("Search title or NCT identifier"),
+    ).not.toBeNull();
     expect(screen.queryByText(/% eligible/i)).toBeNull();
+    expect(
+      screen.getAllByText("Not available in this assessment format"),
+    ).not.toHaveLength(0);
+    expect(
+      screen.getAllByRole("link", { name: /NCT00000001/ }),
+    ).not.toHaveLength(0);
+    expect(
+      screen.getAllByRole("heading", { name: /Inclusion criteria/ }),
+    ).not.toHaveLength(0);
+    expect(
+      screen.getAllByRole("heading", { name: /Exclusion criteria/ }),
+    ).not.toHaveLength(0);
+    expect(
+      screen.getByText(/Patient Snapshot snapshot-1/).textContent,
+    ).toContain("2026-08-12");
+    expect(screen.queryByText("Review Portfolio")).toBeNull();
+    expect(screen.queryByText("Overview")).toBeNull();
+    expect(screen.queryByText("Questions and actions")).toBeNull();
+    expect(screen.queryByText("Evidence and sources")).toBeNull();
+  });
+
+  it("keeps shortlist state through filtering and presents retry and detail states truthfully", () => {
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{
+          ...presentation,
+          candidatePage: {
+            ...presentation.candidatePage,
+            items: [{ ...candidate, relevanceScore: 88 }],
+          },
+        }}
+        executionState="retrying"
+        attempt={2}
+        priorSnapshot
+      />,
+    );
+
+    expect(screen.getByRole("status").textContent).toContain(
+      "Retrying · Attempt 2",
+    );
+    expect(screen.getByRole("status").textContent).toContain(
+      "earlier Patient Snapshot",
+    );
+    expect(screen.getByText("Relevance Score 88/100")).not.toBeNull();
+    expect(screen.queryByText(/88%/)).toBeNull();
+    expect(screen.getByText(/restricted for this audience/)).not.toBeNull();
+
+    const shortlist = screen.getByRole("checkbox", { name: "Shortlist" });
+    fireEvent.click(shortlist);
+    fireEvent.change(
+      screen.getByRole("searchbox", {
+        name: "Search title or NCT identifier",
+      }),
+      { target: { value: "does not match" } },
+    );
+    expect(screen.getByText(/1 shortlisted/)).not.toBeNull();
+    const resetButtons = screen.getAllByRole("button", {
+      name: "Reset filters",
+    });
+    expect(resetButtons.length).toBeGreaterThan(0);
+    fireEvent.click(resetButtons[0] as HTMLButtonElement);
+    expect(
+      (
+        screen.getByRole("checkbox", {
+          name: "Shortlist",
+        }) as HTMLInputElement
+      ).checked,
+    ).toBe(true);
+
+    const detailsButton = screen.getByRole("button", {
+      name: "Study and logistics details",
+    });
+    detailsButton.focus();
+    fireEvent.click(detailsButton);
+    expect(
+      screen.getByRole("dialog", { name: "Long-form evidence study" }),
+    ).not.toBeNull();
+    expect(screen.getByText(/trials@example.org/)).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Close study details" })).toBe(
+      document.activeElement,
+    );
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(detailsButton).toBe(document.activeElement);
   });
 });

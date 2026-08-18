@@ -1646,6 +1646,7 @@ export const clinicalTrialMatches = sqliteTable(
     promptVersion: integer("prompt_version").notNull().default(1),
     schemaVersion: integer("schema_version").notNull().default(1),
     contextHash: text("context_hash"),
+    resultSetId: text("result_set_id"),
     matchedAt: integer("matched_at", { mode: "timestamp" }).notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
@@ -1653,13 +1654,22 @@ export const clinicalTrialMatches = sqliteTable(
     index("clinical_trial_matches_patient_idx").on(table.patientId),
     index("clinical_trial_matches_decision_idx").on(table.decision),
     index("clinical_trial_matches_ranking_idx").on(table.rankingScore),
-    uniqueIndex("clinical_trial_matches_patient_nct_context_version_unique").on(
+    index("clinical_trial_matches_result_set_idx").on(
       table.patientId,
-      table.nctId,
-      table.contextHash,
-      table.promptVersion,
-      table.schemaVersion,
+      table.resultSetId,
     ),
+    uniqueIndex("clinical_trial_matches_patient_nct_result_set_unique")
+      .on(table.patientId, table.nctId, table.resultSetId)
+      .where(sql`${table.resultSetId} IS NOT NULL`),
+    uniqueIndex("clinical_trial_matches_patient_nct_context_version_unique")
+      .on(
+        table.patientId,
+        table.nctId,
+        table.contextHash,
+        table.promptVersion,
+        table.schemaVersion,
+      )
+      .where(sql`${table.resultSetId} IS NULL`),
     uniqueIndex("clinical_trial_matches_legacy_patient_nct_version_unique")
       .on(
         table.patientId,
