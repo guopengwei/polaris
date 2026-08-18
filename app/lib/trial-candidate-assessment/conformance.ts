@@ -34,13 +34,17 @@ export function buildPresentationConformanceReport(
         ),
       )
     : ["patient: presentation-missing"];
+  const publicSourceIdentity = assessment.candidates[0]?.sourceRecordId;
   for (const format of ["json", "csv", "markdown"] as const) {
     const output = buildAssessmentExport(assessment, {
       patientId: assessment.patientId,
       format,
     });
-    if (!output.content.includes(assessment.id)) {
-      findings.push(`${format}: assessment-identity-missing`);
+    if (
+      publicSourceIdentity &&
+      !output.content.includes(publicSourceIdentity)
+    ) {
+      findings.push(`${format}: source-identity-missing`);
     }
   }
   return {

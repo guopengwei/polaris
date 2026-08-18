@@ -30,7 +30,6 @@ export function buildPresentationCsv(
 ): string {
   const rows: unknown[][] = [
     ["screening-only-notice", presentation.safetyNotice],
-    ["patient-snapshot-id", presentation.snapshotId],
     ["patient-snapshot-date", presentation.snapshotCreatedAt],
     ...(presentation.lifecycle === "legacy"
       ? [["legacy-warning", presentation.sourceWarnings.join(" ")]]
@@ -95,7 +94,7 @@ export function buildPresentationShareText(
     "Clinical Trial Candidates",
     presentation.safetyNotice,
     legacyWarning,
-    `Patient Snapshot: ${presentation.snapshotId} (${presentation.snapshotCreatedAt.slice(0, 10)})`,
+    `Patient Snapshot date: ${presentation.snapshotCreatedAt.slice(0, 10)}`,
     ...candidates.flatMap((candidate) => {
       const rank =
         presentation.candidatePage.items.findIndex(

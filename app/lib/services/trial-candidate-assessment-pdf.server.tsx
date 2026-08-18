@@ -18,24 +18,18 @@ import {
 // until the export contract carries an explicit requested locale.
 const PDF_COPY = {
   title: "Trial Candidate Assessment",
-  assessment: "Assessment:",
-  contract: "Contract:",
   lifecycle: "Lifecycle:",
-  snapshot: "Patient Snapshot:",
+  snapshotDate: "Patient Snapshot date:",
   coverage: "Source coverage",
   retainedFailures: "retained; failures:",
   candidates: "Candidates",
   relevanceScore: "Relevance Score:",
   scoreUnavailable: "Not available in this assessment format",
-  registryVersion: "registry version:",
   freshness: "freshness:",
   source: "Source:",
   unknowns: "Unknowns:",
   conflicts: "Verified conflicts:",
   criteria: "Criterion evidence and provenance:",
-  registryEvidence: "registry evidence:",
-  patientEvidence: "patient evidence:",
-  method: "method:",
   interventions: "Interventions:",
   sites: "Sites:",
   history: "Clinician review history",
@@ -71,17 +65,10 @@ export async function buildTrialCandidateAssessmentPdf(
           <Text style={styles.notice}>{LEGACY_ASSESSMENT_NOTICE}</Text>
         ) : null}
         <Text>
-          {PDF_COPY.assessment} {assessment.id}
-        </Text>
-        <Text>
-          {PDF_COPY.contract} {assessment.contractVersion}
-        </Text>
-        <Text>
           {PDF_COPY.lifecycle} {assessment.lifecycle}
         </Text>
         <Text>
-          {PDF_COPY.snapshot} {assessment.snapshotId} ·{" "}
-          {assessment.patientSnapshot.createdAt}
+          {PDF_COPY.snapshotDate} {assessment.patientSnapshot.createdAt}
         </Text>
         <Text style={styles.heading}>{PDF_COPY.coverage}</Text>
         {assessment.coverage.map((source) => (
@@ -108,7 +95,6 @@ export async function buildTrialCandidateAssessmentPdf(
             </Text>
             <Text style={styles.muted}>
               {candidate.source} {candidate.sourceRecordId};{" "}
-              {PDF_COPY.registryVersion} {candidate.registryVersionId};{" "}
               {PDF_COPY.freshness} {candidate.freshness}
             </Text>
             {/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? (
@@ -126,20 +112,14 @@ export async function buildTrialCandidateAssessmentPdf(
             <Text>
               {PDF_COPY.conflicts}{" "}
               {candidate.verifiedConflicts
-                .map(
-                  (conflict) =>
-                    `${conflict.criterionId}: ${conflict.explanation} [${conflict.registryEvidenceRef}; patient evidence ${conflict.patientEvidenceRefs.join(", ")}; rule ${conflict.ruleVersion}]`,
-                )
+                .map((conflict) => conflict.explanation)
                 .join("; ") || "none recorded"}
             </Text>
             <Text>{PDF_COPY.criteria}</Text>
             {candidate.criterionFindings.map((finding) => (
               <Text key={finding.criterionId} style={styles.muted}>
-                {finding.criterionKind} {finding.criterionId}: {finding.state} —{" "}
-                {finding.criterionText}; {PDF_COPY.registryEvidence}{" "}
-                {finding.registryEvidenceRef}; {PDF_COPY.patientEvidence}{" "}
-                {finding.patientEvidenceRefs.join(", ") || "none"};{" "}
-                {PDF_COPY.method} {finding.method} {finding.methodVersion}
+                {finding.criterionKind}: {finding.state} —{" "}
+                {finding.criterionText}
               </Text>
             ))}
             <Text>
@@ -179,8 +159,7 @@ export async function buildTrialCandidateAssessmentPdf(
               </Text>
               {event.correction ? (
                 <Text style={styles.muted}>
-                  {PDF_COPY.correction} {event.correction.evidenceId}: “
-                  {event.correction.proposedValue}” (
+                  {PDF_COPY.correction}: “{event.correction.proposedValue}” (
                   {event.correction.proposedVerification})
                 </Text>
               ) : null}

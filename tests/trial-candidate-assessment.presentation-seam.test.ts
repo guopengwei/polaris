@@ -12,6 +12,7 @@ import {
   resolveAssessmentBoundaryAccess,
   resolveAssessmentPresentationPermissions,
   resolveRawAssessmentBoundaryAccess,
+  scopeAssessmentCandidates,
   type TrialCandidateAssessment,
 } from "~/lib/trial-candidate-assessment";
 import {
@@ -260,7 +261,8 @@ describe("assessment-to-presentation seam", () => {
     expect(packet).toContain("does not confirm eligibility");
     expect(packet).toContain("Current ECOG performance status");
     expect(packet).toContain("ClinicalTrials.gov: partial");
-    expect(packet).toContain("trial-candidate-assessment/1");
+    expect(packet).not.toContain("trial-candidate-assessment/1");
+    expect(packet).not.toContain("snapshot-1");
     expect(packet).toContain("## Rank 1:");
     expect(packet).toContain("Why this trial may be relevant:");
   });
@@ -381,7 +383,10 @@ describe("assessment-to-presentation seam", () => {
     expect(csv.content).toContain("screening-only-notice");
     expect(csv.content).toContain("possible-with-questions");
     expect(csv.headers["Cache-Control"]).toBe("private, no-store");
-    expect(JSON.parse(json.content).assessment.id).toBe("assessment-1");
+    expect(JSON.parse(json.content).assessment.lifecycle).toBe("current");
+    expect(json.content).not.toContain("assessment-1");
+    expect(json.content).not.toContain("snapshot-1");
+    expect(json.content).not.toContain("rv-1#criterion-1");
     expect(csv.content).toContain("review-event-type");
     expect(csv.content).toContain("Review unknown criteria");
     expect(csv.content).toContain("relevance-score-heuristic");
@@ -439,7 +444,16 @@ describe("assessment-to-presentation seam", () => {
     const scoreUnavailable = {
       ...assessment,
       candidates: [
-        { ...fixtureCandidate, relevanceScore: undefined },
+        {
+          ...fixtureCandidate,
+          relevanceScore: undefined,
+          criterionFindings: fixtureCandidate.criterionFindings.map(
+            (finding) => ({
+              ...finding,
+              patientEvidenceRefs: ["private-patient-evidence-id"],
+            }),
+          ),
+        },
         secondCandidate,
       ],
     };
@@ -452,22 +466,41 @@ describe("assessment-to-presentation seam", () => {
     const selected = new Set(["candidate-1"]);
     const shortlistText = buildPresentationShareText(restricted, selected);
     const shortlistCsv = buildPresentationCsv(restricted, selected);
-    const discussion = buildDiscussionPacket(scoreUnavailable, "patient-1");
-    const email = buildAssessmentExport(scoreUnavailable, {
+    const shortlistedAssessment = scopeAssessmentCandidates(scoreUnavailable, [
+      "candidate-1",
+    ]);
+    const discussion = buildDiscussionPacket(
+      shortlistedAssessment,
+      "patient-1",
+    );
+    const email = buildAssessmentExport(shortlistedAssessment, {
       patientId: "patient-1",
       format: "email",
     }).content;
-    const print = buildAssessmentExport(scoreUnavailable, {
+    const print = buildAssessmentExport(shortlistedAssessment, {
       patientId: "patient-1",
       format: "print",
     }).content;
+    const serverCsv = buildAssessmentExport(shortlistedAssessment, {
+      patientId: "patient-1",
+      format: "csv",
+    }).content;
+    const json = buildAssessmentExport(shortlistedAssessment, {
+      patientId: "patient-1",
+      format: "json",
+    }).content;
     const pdfText = await extractPdfText(
-      await buildTrialCandidateAssessmentPdf(scoreUnavailable, []),
+      await buildTrialCandidateAssessmentPdf(shortlistedAssessment, []),
     );
 
-    for (const output of [discussion, email, print, pdfText]) {
+    for (const output of [discussion, email, print, serverCsv, json, pdfText]) {
       expect(output).toContain("Not available in this assessment format");
       expect(output).toContain("does not confirm eligibility");
+      expect(output).toContain("An evidence-first study");
+      expect(output).not.toContain("A second study");
+      expect(output).not.toContain("private-patient-evidence-id");
+      expect(output).not.toContain("rv-1#criterion-1");
+      expect(output).not.toContain("conflict/1");
     }
     for (const output of [shortlistText, shortlistCsv]) {
       expect(output).toContain("An evidence-first study");
@@ -476,6 +509,9 @@ describe("assessment-to-presentation seam", () => {
     }
     expect(restricted.sensitiveEvidence).toBeUndefined();
     expect(shortlistText).not.toContain("patient evidence");
+    expect(() =>
+      scopeAssessmentCandidates(scoreUnavailable, ["not-a-candidate"]),
+    ).toThrow("invalid-candidate-shortlist");
   });
 
   it("reports cross-surface conformance with actionable invariant checks", () => {

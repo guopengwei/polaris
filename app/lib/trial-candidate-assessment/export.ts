@@ -13,6 +13,32 @@ export type AssessmentExportFormat =
   | "print"
   | "email";
 
+export function scopeAssessmentCandidates(
+  assessment: TrialCandidateAssessment,
+  candidateIds: readonly string[],
+): TrialCandidateAssessment {
+  if (candidateIds.length === 0) return assessment;
+  if (candidateIds.length > 100) {
+    throw new Error("invalid-candidate-shortlist");
+  }
+  const requested = new Set(candidateIds);
+  const available = new Set(
+    assessment.candidates.map((candidate) => candidate.id),
+  );
+  if ([...requested].some((candidateId) => !available.has(candidateId))) {
+    throw new Error("invalid-candidate-shortlist");
+  }
+  return {
+    ...assessment,
+    candidates: assessment.candidates.filter((candidate) =>
+      requested.has(candidate.id),
+    ),
+    portfolio: assessment.portfolio.filter((candidate) =>
+      requested.has(candidate.id),
+    ),
+  };
+}
+
 function csvCell(value: unknown): string {
   const source = String(value ?? "").replace(/\r?\n/g, " ");
   const normalized = /^[=+@-]/.test(source.trimStart()) ? `'${source}` : source;
@@ -30,17 +56,13 @@ function buildCsv(
 ): string {
   const rows = [
     ["screening-only-notice", SCREENING_ONLY_NOTICE],
-    ["assessment-id", assessment.id],
-    ["contract-version", assessment.contractVersion],
     ["lifecycle", assessment.lifecycle],
-    ["patient-snapshot-id", assessment.snapshotId],
     ["patient-snapshot-date", assessment.patientSnapshot.createdAt],
     ...(assessment.lifecycle === "legacy"
       ? [["legacy-warning", LEGACY_ASSESSMENT_NOTICE]]
       : []),
     [],
     [
-      "candidate-id",
       "title",
       "source",
       "source-record-id",
@@ -50,13 +72,11 @@ function buildCsv(
       "freshness",
       "verified-conflicts",
       "unknowns",
-      "registry-version-id",
-      "criterion-findings-and-evidence",
+      "criterion-findings",
       "sites-and-contact-freshness",
       "intervention-provenance",
     ],
     ...assessment.candidates.map((candidate) => [
-      candidate.id,
       candidate.title,
       candidate.source,
       candidate.sourceRecordId,
@@ -72,11 +92,10 @@ function buildCsv(
       candidate.criterionFindings
         .flatMap((finding) => finding.missingEvidence)
         .join("; ") || "none recorded",
-      candidate.registryVersionId,
       candidate.criterionFindings
         .map(
           (finding) =>
-            `${finding.criterionKind}: ${finding.criterionText}: ${finding.state}; missing=${finding.missingEvidence.join("|") || "none"}; registry=${finding.registryEvidenceRef}; patient=${finding.patientEvidenceRefs.join("|") || "none"}`,
+            `${finding.criterionKind}: ${finding.criterionText}: ${finding.state}; missing=${finding.missingEvidence.join("|") || "none"}`,
         )
         .join("; "),
       candidate.sites
@@ -98,16 +117,9 @@ function buildCsv(
         .join("; "),
     ]),
     [],
-    [
-      "review-event-type",
-      "candidate-id",
-      "disposition",
-      "reason",
-      "created-at",
-    ],
+    ["review-event-type", "disposition", "reason", "created-at"],
     ...dispositions.map((event) => [
       event.eventType,
-      event.candidateId ?? "assessment",
       event.disposition,
       event.reason,
       event.createdAt,
@@ -186,8 +198,54 @@ export function buildAssessmentExport(
     content: JSON.stringify(
       {
         notice: SCREENING_ONLY_NOTICE,
-        assessment,
-        reviewDispositions: dispositions,
+        assessment: {
+          lifecycle: assessment.lifecycle,
+          patientSnapshotDate: assessment.patientSnapshot.createdAt,
+          coverage: assessment.coverage.map((source) => ({
+            source: source.source,
+            status: source.status,
+            retainedRecords: source.retainedRecords,
+            failures: source.failures,
+          })),
+          candidates: assessment.candidates.map((candidate, index) => ({
+            rank: index + 1,
+            title: candidate.title,
+            source: candidate.source,
+            sourceRecordId: candidate.sourceRecordId,
+            sourceLink: /^NCT\d{8}$/i.test(candidate.sourceRecordId)
+              ? `https://clinicaltrials.gov/study/${candidate.sourceRecordId}`
+              : null,
+            relevanceScore: candidate.relevanceScore ?? null,
+            relevanceScoreDisplay:
+              candidate.relevanceScore == null
+                ? "Not available in this assessment format"
+                : `${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`,
+            reviewTier: candidate.reviewTier,
+            tierReasons: candidate.tierReasons,
+            freshness: candidate.freshness,
+            verifiedConflicts: candidate.verifiedConflicts.map(
+              (conflict) => conflict.explanation,
+            ),
+            criterionFindings: candidate.criterionFindings.map((finding) => ({
+              criterionText: finding.criterionText,
+              registryCriterionText: finding.registryCriterionText,
+              plainLanguageExplanation: finding.plainLanguageExplanation,
+              criterionKind: finding.criterionKind,
+              state: finding.state,
+              missingEvidence: finding.missingEvidence,
+            })),
+            interventions: candidate.interventions,
+            phases: candidate.phases,
+            sites: candidate.sites,
+          })),
+        },
+        reviewDispositions: dispositions.map((event) => ({
+          eventType: event.eventType,
+          disposition: event.disposition,
+          reason: event.reason,
+          createdAt: event.createdAt,
+          correctionProposed: Boolean(event.correction),
+        })),
       },
       null,
       2,

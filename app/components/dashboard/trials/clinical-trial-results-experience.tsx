@@ -551,6 +551,13 @@ export function ClinicalTrialResultsExperience({
   const displayedExecutionState =
     !hasResults && executionState === "complete" ? "waiting" : executionState;
   const exportUrl = `/api/patients/${encodeURIComponent(presentation.patientId)}/trial-candidate-assessments/${encodeURIComponent(presentation.assessmentId)}/export`;
+  const canonicalExportUrl = (format: string) => {
+    const parameters = new URLSearchParams({ format });
+    for (const candidateId of shortlist) {
+      parameters.append("candidate", candidateId);
+    }
+    return `${exportUrl}?${parameters.toString()}`;
+  };
 
   function resetFilters() {
     setQuery("");
@@ -801,25 +808,27 @@ export function ClinicalTrialResultsExperience({
             </>
           ) : (
             [
-              [copy.exports.print, "print"],
-              [copy.exports.pdf, "pdf"],
-              [copy.exports.csv, "csv"],
-            ].map(([label, format]) => (
+              { label: copy.exports.print, format: "print" },
+              { label: copy.exports.pdf, format: "pdf" },
+              { label: copy.exports.csv, format: "csv" },
+            ].map(({ label, format }) => (
               <a
                 key={format}
-                href={`${exportUrl}?format=${format}`}
+                href={canonicalExportUrl(format)}
                 className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
               >
                 {label}
               </a>
             ))
           )}
-          <a
-            href={`mailto:?subject=${encodeURIComponent("Clinical Trial Candidates")}&body=${encodeURIComponent(buildPresentationShareText(presentation, shortlist))}`}
-            className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
-          >
-            {copy.exports.email}
-          </a>
+          {shortlist.size > 0 ? (
+            <a
+              href={`mailto:?subject=${encodeURIComponent("Clinical Trial Candidates")}&body=${encodeURIComponent(buildPresentationShareText(presentation, shortlist))}`}
+              className="inline-flex min-h-11 items-center rounded-md border px-3 py-2"
+            >
+              {copy.exports.email}
+            </a>
+          ) : null}
           {shortlist.size > 0 ? (
             <button
               type="button"

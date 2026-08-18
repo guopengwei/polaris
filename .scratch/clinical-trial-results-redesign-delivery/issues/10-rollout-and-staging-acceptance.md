@@ -7,7 +7,7 @@ evidence without activating production.
 
 **Blocked by:** 09 — Harden responsive, accessible, and localized behavior
 
-**Status:** resolved
+**Status:** blocked by 09
 
 - [x] The presentation can be enabled independently of matching, assessment,
       worker, payment, queue, and other analysis-report behavior.

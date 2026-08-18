@@ -6,6 +6,7 @@ import { loadTrialCandidateAssessmentForExport } from "~/lib/services/trial-cand
 import {
   type AssessmentExportFormat,
   buildAssessmentExport,
+  scopeAssessmentCandidates,
 } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.export";
@@ -37,9 +38,21 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     actorRole: user.role,
   });
   if (!loaded) throw new Response(null, { status: 404 });
+  const requestedCandidateIds = new URL(request.url).searchParams.getAll(
+    "candidate",
+  );
+  let assessment: typeof loaded.assessment;
+  try {
+    assessment = scopeAssessmentCandidates(
+      loaded.assessment,
+      requestedCandidateIds,
+    );
+  } catch {
+    return data({ error: "invalid candidate shortlist" }, { status: 400 });
+  }
   if (rawFormat === "pdf") {
     const content = await buildTrialCandidateAssessmentPdf(
-      loaded.assessment,
+      assessment,
       loaded.dispositions,
     );
     const pdfBody = new ArrayBuffer(content.byteLength);
@@ -53,7 +66,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       },
     });
   }
-  const exported = buildAssessmentExport(loaded.assessment, {
+  const exported = buildAssessmentExport(assessment, {
     patientId,
     format: rawFormat as AssessmentExportFormat,
     dispositions: loaded.dispositions,

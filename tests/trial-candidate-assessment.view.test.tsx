@@ -226,6 +226,7 @@ describe("Trial Candidate Assessment view", () => {
     expect(screen.getByText("Relevance Score 88/100")).not.toBeNull();
     expect(screen.queryByText(/88%/)).toBeNull();
     expect(screen.getByText(/restricted for this audience/)).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "Email shortlist" })).toBeNull();
 
     const shortlist = screen.getByRole("checkbox", { name: "Shortlist" });
     fireEvent.click(shortlist);
@@ -235,6 +236,9 @@ describe("Trial Candidate Assessment view", () => {
       "Long-form evidence study",
     );
     expect(emailLink.getAttribute("href")).not.toContain("format=email");
+    expect(
+      screen.getByRole("link", { name: "CSV" }).getAttribute("href"),
+    ).toContain("candidate=candidate-1");
     fireEvent.change(
       screen.getByRole("searchbox", {
         name: "Search title or NCT identifier",

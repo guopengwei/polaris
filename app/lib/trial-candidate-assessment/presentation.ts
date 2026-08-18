@@ -318,9 +318,6 @@ export function buildDiscussionPacket(
       ? `${SCREENING_ONLY_NOTICE} ${LEGACY_ASSESSMENT_NOTICE}`
       : SCREENING_ONLY_NOTICE,
     "",
-    `Assessment: ${assessment.id}`,
-    `Contract: ${assessment.contractVersion}`,
-    `Patient Snapshot: ${assessment.snapshotId}`,
     `Patient Snapshot date: ${assessment.patientSnapshot.createdAt}`,
     `Lifecycle: ${assessment.lifecycle}`,
     "",
@@ -363,7 +360,7 @@ export function buildDiscussionPacket(
   } else {
     for (const event of dispositions) {
       lines.push(
-        `- ${event.createdAt} — ${event.eventType}: ${event.disposition}; ${event.reason}; candidate: ${event.candidateId ?? "assessment"}${event.correction ? `; correction proposed for evidence ${event.correction.evidenceId} (machine finding unchanged)` : ""}`,
+        `- ${event.createdAt} — ${event.eventType}: ${event.disposition}; ${event.reason}${event.correction ? "; correction proposed (machine finding unchanged)" : ""}`,
       );
     }
   }

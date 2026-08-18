@@ -7,7 +7,7 @@ technology, writing directions, and locales.
 
 **Blocked by:** 06 — Preserve valid results through reruns and failures; 07 — Adopt capability-safe presentation across every audience; 08 — Align export and sharing with the redesigned results
 
-**Status:** resolved
+**Status:** in progress
 
 - [x] The complete experience works without horizontal page scrolling at 320,
       375, 768, 1024, and wide desktop widths.
