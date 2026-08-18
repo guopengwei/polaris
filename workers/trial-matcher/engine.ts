@@ -3031,12 +3031,19 @@ export class TrialMatcherEngine {
         typeof record.criterion_id === "string"
           ? record.criterion_id.trim()
           : "";
-      const result = record.result;
-      if (
-        !suppliedCriterion ||
-        (result !== "met" && result !== "not_met" && result !== "unclear")
-      ) {
-        throw new Error("Trial criterion assessment is malformed");
+      const normalizedResult =
+        typeof record.result === "string"
+          ? record.result
+              .trim()
+              .toLowerCase()
+              .replace(/[\s-]+/gu, "_")
+          : "";
+      const result =
+        normalizedResult === "unknown" || normalizedResult === "uncertain"
+          ? "unclear"
+          : normalizedResult;
+      if (result !== "met" && result !== "not_met" && result !== "unclear") {
+        throw new Error("Trial criterion assessment has an invalid result");
       }
 
       let criterion = suppliedCriterion;
@@ -3053,13 +3060,20 @@ export class TrialMatcherEngine {
         }
         criterion = resolvedCriterion.text;
         assessedCriterionIds.add(resolvedCriterion.id);
-      } else if (
-        strict &&
-        !normalizeRegistryCriterionText(registryCriteria).includes(
-          normalizeRegistryCriterionText(criterion),
-        )
-      ) {
-        throw new Error("Trial criterion is not present in registry evidence");
+      } else {
+        if (!criterion) {
+          throw new Error("Trial criterion assessment is missing a criterion");
+        }
+        if (
+          strict &&
+          !normalizeRegistryCriterionText(registryCriteria).includes(
+            normalizeRegistryCriterionText(criterion),
+          )
+        ) {
+          throw new Error(
+            "Trial criterion is not present in registry evidence",
+          );
+        }
       }
       const evidenceRefs = this.toStringArray(record.patient_evidence_refs);
       if (

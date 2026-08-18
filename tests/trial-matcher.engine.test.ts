@@ -154,6 +154,40 @@ describe("TrialMatcherEngine", () => {
     expect(result[0]?.criterion).toBe("Age 18 years or older");
   });
 
+  it("does not require duplicated criterion text when a registry ID is supplied", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{ criterion: string; result: string }>;
+    };
+
+    const result = normalizer.normalizeCriteriaAssessments(
+      [
+        {
+          criterion_id: "criterion:1",
+          result: "unknown",
+          patient_evidence_refs: [],
+          missing_information: ["Confirm age"],
+        },
+      ],
+      true,
+      new Set(["patient:1"]),
+      "- Age 18 years or older",
+    );
+
+    expect(result).toEqual([
+      {
+        criterion: "Age 18 years or older",
+        result: "unclear",
+        patient_evidence_refs: [],
+        missing_information: ["Confirm age"],
+      },
+    ]);
+  });
+
   it("rejects enhanced criterion IDs that are absent from registry evidence", () => {
     const normalizer = engine as unknown as {
       normalizeCriteriaAssessments(

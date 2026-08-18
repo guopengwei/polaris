@@ -85,7 +85,7 @@ export function buildEligibilityPrompt(input: {
       : "";
 
   const enhancedFields = enhanced
-    ? ',\n  "criteria_assessments": [{"criterion_id": "criterion:1", "criterion": "exact registry criterion", "result": "met|not_met|unclear", "patient_evidence_refs": ["patient:1"], "missing_information": []}],\n  "score_breakdown": [{"factor": "documented factor", "score": 0, "evidence_refs": ["patient:1", "trial:1"]}]'
+    ? ',\n  "criteria_assessments": [{"criterion_id": "criterion:1", "result": "met|not_met|unclear", "patient_evidence_refs": ["patient:1"], "missing_information": []}],\n  "score_breakdown": [{"factor": "documented factor", "score": 0, "evidence_refs": ["patient:1", "trial:1"]}]'
     : "";
   const evidenceBlock = enhanced
     ? buildEvidencePacket({
