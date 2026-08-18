@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
@@ -199,6 +205,65 @@ describe("Trial Candidate Assessment view", () => {
     ).not.toBeNull();
     expect(screen.getByText("Possible exclusion")).not.toBeNull();
     expect(screen.getByText("Ruled out")).not.toBeNull();
+  });
+
+  it("summarizes repeated exclusion concerns without hiding criterion details", () => {
+    const sourceFinding = candidate.criterionFindings[0];
+    if (!sourceFinding) throw new Error("Expected criterion fixture");
+
+    const exclusionFindings = Array.from({ length: 4 }, (_, index) => ({
+      ...sourceFinding,
+      criterionId: `exclusion-${index + 1}`,
+      criterionText: `Exclusion criterion ${index + 1}`,
+      criterionKind: "exclusion" as const,
+      state: "met" as const,
+    }));
+
+    render(
+      <TrialCandidateAssessmentView
+        presentation={{
+          ...presentation,
+          candidatePage: {
+            ...presentation.candidatePage,
+            items: [{ ...candidate, criterionFindings: exclusionFindings }],
+          },
+        }}
+      />,
+    );
+
+    const concernHeading = screen.getByRole("heading", {
+      name: "Important concern",
+    });
+    const concernSection = concernHeading.closest("section");
+    if (!concernSection) throw new Error("Expected concern section");
+
+    expect(
+      within(concernSection).getByText(
+        "4 exclusion criteria may apply. Review the details with the trial team.",
+      ),
+    ).not.toBeNull();
+    expect(
+      within(concernSection).queryByText(
+        /this exclusion criterion appears met/i,
+      ),
+    ).toBeNull();
+    expect(
+      screen.getByText("4 Possible exclusions · 0 Ruled out · 0 Need review"),
+    ).not.toBeNull();
+
+    const exclusionHeading = screen.getByRole("heading", {
+      name: "Exclusion criteria",
+    });
+    const exclusionSection = exclusionHeading.closest("section");
+    if (!exclusionSection) throw new Error("Expected exclusion section");
+    for (let index = 1; index <= 4; index += 1) {
+      expect(
+        within(exclusionSection).getByText(`Exclusion criterion ${index}`),
+      ).not.toBeNull();
+    }
+    expect(
+      within(exclusionSection).getAllByText("Possible exclusion"),
+    ).toHaveLength(4);
   });
 
   it("keeps shortlist state through filtering and presents retry and detail states truthfully", async () => {

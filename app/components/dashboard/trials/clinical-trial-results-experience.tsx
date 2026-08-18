@@ -87,6 +87,49 @@ function findingConcern(
   return null;
 }
 
+function candidateConcernSummaries(
+  candidate: CandidatePresentation,
+  copy: ResultsCopy,
+): Array<{ id: string; text: string }> {
+  const summaries = Array.from(new Set(candidate.conflicts)).map((text) => ({
+    id: `conflict:${text}`,
+    text,
+  }));
+  const exclusionCount = candidate.criterionFindings.filter(
+    (finding) =>
+      finding.criterionKind === "exclusion" && finding.state === "met",
+  ).length;
+  const inclusionCount = candidate.criterionFindings.filter(
+    (finding) =>
+      finding.criterionKind === "inclusion" && finding.state === "not_met",
+  ).length;
+
+  if (exclusionCount > 0) {
+    summaries.push({
+      id: "criteria:exclusion-met",
+      text:
+        exclusionCount === 1
+          ? copy.evidence.exclusionConcernSummaryOne
+          : formatCopy(copy.evidence.exclusionConcernSummaryMany, {
+              count: exclusionCount,
+            }),
+    });
+  }
+  if (inclusionCount > 0) {
+    summaries.push({
+      id: "criteria:inclusion-not-met",
+      text:
+        inclusionCount === 1
+          ? copy.evidence.inclusionConcernSummaryOne
+          : formatCopy(copy.evidence.inclusionConcernSummaryMany, {
+              count: inclusionCount,
+            }),
+    });
+  }
+
+  return summaries;
+}
+
 function candidateCountries(candidate: CandidatePresentation): string[] {
   return Array.from(
     new Set(
@@ -311,14 +354,7 @@ function CandidateCard({
       : Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)));
   const locations = candidateCountries(candidate);
   const statuses = recruitmentStates(candidate);
-  const concerns = [
-    ...candidate.conflicts,
-    ...candidate.criterionFindings.flatMap((finding) =>
-      findingConcern(finding, copy)
-        ? [findingConcern(finding, copy) as string]
-        : [],
-    ),
-  ];
+  const concerns = candidateConcernSummaries(candidate, copy);
 
   return (
     <article
@@ -396,12 +432,12 @@ function CandidateCard({
           {concerns.length > 0 ? (
             <ul className="mt-2 space-y-1 text-sm">
               {concerns.map((concern) => (
-                <li key={concern} className="flex gap-2">
+                <li key={concern.id} className="flex gap-2">
                   <AlertTriangleIcon
                     className="mt-0.5 size-4 shrink-0 text-destructive"
                     aria-hidden
                   />
-                  {concern}
+                  {concern.text}
                 </li>
               ))}
             </ul>

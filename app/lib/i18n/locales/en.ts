@@ -5339,6 +5339,14 @@ export const en = {
             "Important concern: this exclusion criterion appears met and requires qualified review.",
           inclusionConcern:
             "Important concern: this inclusion criterion appears not met and requires qualified review.",
+          exclusionConcernSummaryOne:
+            "1 exclusion criterion may apply. Review the details with the trial team.",
+          exclusionConcernSummaryMany:
+            "{count} exclusion criteria may apply. Review the details with the trial team.",
+          inclusionConcernSummaryOne:
+            "1 required inclusion criterion may not be met. Review the details with the trial team.",
+          inclusionConcernSummaryMany:
+            "{count} required inclusion criteria may not be met. Review the details with the trial team.",
           exactCriterionTemplate: "Exact registry criterion · {criterion}",
           noPatientEvidence:
             "Patient evidence: none recorded for this finding.",
