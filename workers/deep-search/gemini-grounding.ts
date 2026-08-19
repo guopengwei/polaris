@@ -157,6 +157,7 @@ export type DeepSearchReportInput = {
     assessmentStatus: EvidenceAssessmentStatus;
     keyFindings: Array<{
       statement: string;
+      focus?: string;
       citationKeys: string[];
       assessmentStatus: EvidenceAssessmentStatus;
     }>;

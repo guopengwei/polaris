@@ -676,6 +676,7 @@ async function processDeepSearchTask(
           assessmentStatus: round.assessmentStatus,
           keyFindings: round.keyFindings.map((finding) => ({
             statement: finding.statement,
+            focus: finding.focus,
             assessmentStatus: finding.assessmentStatus,
             citationKeys: finding.sourceIds
               .map((id) =>
@@ -1696,7 +1697,6 @@ export function buildVerifiedEvidenceReport(
   const copy = getDeepSearchDeterministicCopy(
     isLanguageCode(input.language) ? input.language : "en",
   );
-  const seen = new Set<string>();
   const evidenceLine = (text: string, citationKeys: string[]) => {
     const trimmed = text.replace(/\s+/gu, " ").trim();
     const keys = [...new Set(citationKeys)];
@@ -1708,10 +1708,7 @@ export function buildVerifiedEvidenceReport(
     ) {
       return null;
     }
-    const line = `- ${trimmed} ${keys.join("")}`;
-    if (seen.has(line)) return null;
-    seen.add(line);
-    return line;
+    return `- ${trimmed} ${keys.join("")}`;
   };
   const assessedLines = (
     items: Array<{
@@ -1719,12 +1716,16 @@ export function buildVerifiedEvidenceReport(
       assessmentStatus: string;
       citationKeys: string[];
     }>,
-  ) =>
-    items.flatMap((item) => {
+  ) => {
+    const seen = new Set<string>();
+    return items.flatMap((item) => {
       if (item.assessmentStatus !== "assessed") return [];
       const line = evidenceLine(item.text, item.citationKeys);
+      if (!line || seen.has(line)) return [];
+      seen.add(line);
       return line ? [line] : [];
     });
+  };
   const section = (heading: string, lines: string[]) => [
     heading,
     ...(lines.length > 0 ? lines : [copy.notAssessed]),
@@ -1737,14 +1738,27 @@ export function buildVerifiedEvidenceReport(
       citationKeys: round.summaryCitationKeys,
     })),
   );
-  const findings = assessedLines(
-    input.rounds.flatMap((round) =>
-      round.keyFindings.map((finding) => ({
-        text: finding.statement,
-        assessmentStatus: finding.assessmentStatus,
-        citationKeys: finding.citationKeys,
-      })),
+  const findingItems = input.rounds.flatMap((round) =>
+    round.keyFindings.map((finding) => ({
+      text: finding.statement,
+      focus: finding.focus,
+      assessmentStatus: finding.assessmentStatus,
+      citationKeys: finding.citationKeys,
+    })),
+  );
+  const findings = assessedLines(findingItems);
+  const treatmentOptions = assessedLines(
+    findingItems.filter((finding) =>
+      [
+        "treatment_alternative",
+        "emerging_therapy",
+        "guideline",
+        "resistance",
+      ].includes(finding.focus ?? ""),
     ),
+  );
+  const trials = assessedLines(
+    findingItems.filter((finding) => finding.focus === "trial"),
   );
   const recommendations = assessedLines(
     input.rounds.flatMap((round) =>
@@ -1758,9 +1772,9 @@ export function buildVerifiedEvidenceReport(
 
   return [
     ...section(copy.headings[0], summaries),
-    ...section(copy.headings[1], []),
+    ...section(copy.headings[1], treatmentOptions),
     ...section(copy.headings[2], findings),
-    ...section(copy.headings[3], []),
+    ...section(copy.headings[3], trials),
     ...section(copy.headings[4], recommendations),
     copy.disclosure,
   ].join("\n");

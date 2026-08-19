@@ -476,6 +476,62 @@ describe("deep search citations", () => {
     ).toBe(true);
   });
 
+  it("routes verified treatment and trial claims into their report sections", () => {
+    const treatmentEvidence =
+      "Verified treatment evidence compares efficacy and adverse effects.";
+    const trialEvidence =
+      "A verified phase 3 trial reports comparative treatment outcomes.";
+    const report = buildVerifiedEvidenceReport({
+      userQuery: "Compare treatments",
+      language: "en",
+      promptVersion: 3,
+      rounds: [
+        {
+          roundNumber: 1,
+          goalLabel: "Evidence",
+          summary: treatmentEvidence,
+          summaryCitationKeys: ["[1]"],
+          assessmentStatus: "assessed",
+          keyFindings: [
+            {
+              statement: treatmentEvidence,
+              focus: "treatment_alternative",
+              citationKeys: ["[1]"],
+              assessmentStatus: "assessed",
+            },
+            {
+              statement: trialEvidence,
+              focus: "trial",
+              citationKeys: ["[2]"],
+              assessmentStatus: "assessed",
+            },
+          ],
+          recommendations: [],
+          contradictions: [],
+        },
+      ],
+      citations: [
+        {
+          citationKey: "[1]",
+          title: "Treatment source",
+          url: "https://example.org/treatment",
+        },
+        {
+          citationKey: "[2]",
+          title: "Trial source",
+          url: "https://example.org/trial",
+        },
+      ],
+    });
+
+    expect(report).toMatch(
+      /## Treatment Options\n- Verified treatment evidence compares efficacy and adverse effects\. \[1\]/,
+    );
+    expect(report).toMatch(
+      /## Case Studies & Trials\n- A verified phase 3 trial reports comparative treatment outcomes\. \[2\]/,
+    );
+  });
+
   it("includes guideline context in grounded round prompts", async () => {
     const roundSummary = "Focused evidence summary.";
     const generateContent = vi.fn().mockResolvedValue({
