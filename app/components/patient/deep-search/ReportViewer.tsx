@@ -19,6 +19,26 @@ type ReportViewerProps = {
   citations: DeepSearchCitationDetails[];
 };
 
+export function linkDeepSearchInlineCitations(
+  markdown: string,
+  citations: DeepSearchCitationDetails[],
+): string {
+  return citations.reduce((result, citation) => {
+    if (!citation.url || !/^\[\d+\]$/u.test(citation.citationKey)) {
+      return result;
+    }
+    try {
+      const url = new URL(citation.url);
+      if (url.protocol !== "https:") return result;
+      return result
+        .split(citation.citationKey)
+        .join(`[${citation.citationKey.slice(1, -1)}](${url.toString()})`);
+    } catch {
+      return result;
+    }
+  }, markdown);
+}
+
 export function DeepSearchReportViewer({
   report,
   citations,
@@ -74,7 +94,7 @@ export function DeepSearchReportViewer({
         </div>
       ) : (
         <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere">
-          {report.fullReport ?? ""}
+          {linkDeepSearchInlineCitations(report.fullReport ?? "", citations)}
         </Markdown>
       )}
 

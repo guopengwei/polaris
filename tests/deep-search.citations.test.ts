@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
   type DeepSearchRoundResult,
   generateDeepSearchReport,
   runDeepSearchRound,
+  runDeepSearchRoundV3,
 } from "../workers/deep-search/gemini-grounding";
 import {
   buildCitationDirectory,
@@ -10,6 +12,7 @@ import {
   resolveRoundSequence,
   validateDeepSearchReportCitations,
 } from "../workers/deep-search/index";
+import { buildGroundedEvidenceBundle } from "../workers/shared/grounded-evidence";
 
 function groundedRound(input: {
   roundNumber: number;
@@ -42,6 +45,72 @@ function groundedRound(input: {
 }
 
 describe("deep search citations", () => {
+  it("reuses a persisted grounded bundle without repeating Search", async () => {
+    const text = "EGFR evidence was reported.";
+    const bundle = buildGroundedEvidenceBundle({
+      status: "completed",
+      outputs: [
+        { type: "google_search_call", arguments: { queries: ["EGFR"] } },
+        {
+          type: "text",
+          text,
+          annotations: [
+            {
+              type: "url_citation",
+              url: "https://example.org/egfr",
+              start_index: 0,
+              end_index: 27,
+            },
+          ],
+        },
+      ],
+    });
+    const span = bundle.spans[0];
+    const source = bundle.sources[0];
+    if (!span || !source) throw new Error("Expected grounded fixture");
+    const create = vi.fn();
+    const generateContent = vi.fn().mockResolvedValue({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  claims: [
+                    {
+                      id: "claim:egfr",
+                      statement: span.text,
+                      citedText: span.text,
+                      spanRefs: [span.id],
+                      sourceRefs: [source.id],
+                      topic: "treatment_alternative",
+                    },
+                  ],
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    await expect(
+      runDeepSearchRoundV3(
+        {
+          google: { interactions: { create }, models: { generateContent } },
+        } as never,
+        {
+          roundNumber: 1,
+          intent: "broad",
+          userQuery: "EGFR treatment evidence",
+        },
+        { existingBundle: bundle },
+      ),
+    ).resolves.toMatchObject({ summary: text, assessmentStatus: "assessed" });
+    expect(create).not.toHaveBeenCalled();
+    expect(generateContent).toHaveBeenCalledOnce();
+  });
+
   it("scopes source IDs per round to avoid cross-round citation mismatches", () => {
     const directory = buildCitationDirectory([
       groundedRound({
@@ -339,6 +408,34 @@ describe("deep search citations", () => {
         evidenceByCitationKey,
       ),
     ).toBe(false);
+  });
+
+  it("validates deterministic localized grounded report sections", () => {
+    const dictionary = getMergedDictionary("zh");
+    const secondOpinion =
+      dictionary.dashboard.secondOpinionPage.report.executiveSummary;
+    const tumorBoard = dictionary.dashboard.molecularTumorBoard.sections;
+    const evidence = "EGFR 证据摘要";
+    const report = [
+      `## ${secondOpinion.sections.executiveSummaryTitle}`,
+      `${evidence} [1]`,
+      `## ${secondOpinion.sections.treatmentOptionsTitle}`,
+      dictionary.dashboard.biomarkers.status.notAssessed,
+      `## ${tumorBoard.caseFacts}`,
+      `${evidence} [1]`,
+      `## ${tumorBoard.trials}`,
+      dictionary.dashboard.biomarkers.status.notAssessed,
+      `## ${tumorBoard.nextSteps}`,
+      `${evidence} [1]`,
+    ].join("\n");
+
+    expect(
+      validateDeepSearchReportCitations(
+        report,
+        new Map([["[1]", [evidence]]]),
+        "zh",
+      ),
+    ).toBe(true);
   });
 
   it("includes guideline context in grounded round prompts", async () => {

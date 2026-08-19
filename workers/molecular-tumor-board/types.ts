@@ -1,3 +1,4 @@
+import type { GroundedEvidenceBundleV1 } from "@workers/shared/grounded-evidence";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 export interface MolecularTumorBoardQueueMessage {
@@ -69,6 +70,7 @@ export type MolecularTumorBoardWorkerEnv = Env & {
   MTB_PROMPT_V5?: string;
   MTB_TWO_PASS_EXTRACTION?: string;
   ANALYSIS_REPORT_V2_MTB?: string;
+  GROUNDED_EVIDENCE_V1_MTB?: string;
   LLM_JOB_RUNTIME_V2_MTB?: string;
 };
 
@@ -87,6 +89,7 @@ export type MolecularTumorBoardPayload = {
     genomicsChars: number;
     totalChars: number;
   };
+  groundedEvidenceBundle?: GroundedEvidenceBundleV1;
 };
 
 export type TumorBoardSourceDocument = {

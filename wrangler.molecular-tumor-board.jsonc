@@ -61,7 +61,8 @@
     "ENVIRONMENT": "production",
     "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED": "true",
     "LLM_JOB_RUNTIME_V2_MTB": "true",
-    "ANALYSIS_REPORT_V2_MTB": "true"
+    "ANALYSIS_REPORT_V2_MTB": "true",
+    "GROUNDED_EVIDENCE_V1_MTB": "false"
   },
   "env": {
     "staging": {
@@ -108,7 +109,8 @@
         "ENVIRONMENT": "staging",
         "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED": "true",
         "LLM_JOB_RUNTIME_V2_MTB": "true",
-        "ANALYSIS_REPORT_V2_MTB": "true"
+        "ANALYSIS_REPORT_V2_MTB": "true",
+        "GROUNDED_EVIDENCE_V1_MTB": "true"
       }
     },
     "development": {
@@ -116,7 +118,8 @@
         "ENVIRONMENT": "development",
         "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED": "true",
         "LLM_JOB_RUNTIME_V2_MTB": "true",
-        "ANALYSIS_REPORT_V2_MTB": "true"
+        "ANALYSIS_REPORT_V2_MTB": "true",
+        "GROUNDED_EVIDENCE_V1_MTB": "true"
       }
     }
   }

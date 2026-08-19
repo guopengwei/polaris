@@ -2,6 +2,10 @@ import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
+  type AnalysisReportGroundingSidecar,
+  parseAnalysisReportGroundingSidecar,
+} from "~/lib/analysis-report/grounding-sidecar";
+import {
   type AnalysisReportCompatibility,
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
@@ -14,25 +18,26 @@ import {
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 
-export type SecondOpinionReportView = {
-  id: string;
-  patientId: string;
-  guidelineId: string;
-  contextHash: string;
-  questionHash: string;
-  language: string;
-  pdfKey: string | null;
-  report: SecondOpinionPayload | null;
-  questions: string[];
-  status: "pending" | "completed" | "failed";
-  currentStage: string | null;
-  generatedAt: string | null;
-  promptVersion?: number;
-  schemaVersion?: number;
-  compatibility?: AnalysisReportCompatibility;
-  upgradeEligible?: boolean;
-  reportManifest?: Record<string, unknown> | null;
-};
+export type SecondOpinionReportView =
+  Partial<AnalysisReportGroundingSidecar> & {
+    id: string;
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    questionHash: string;
+    language: string;
+    pdfKey: string | null;
+    report: SecondOpinionPayload | null;
+    questions: string[];
+    status: "pending" | "completed" | "failed";
+    currentStage: string | null;
+    generatedAt: string | null;
+    promptVersion?: number;
+    schemaVersion?: number;
+    compatibility?: AnalysisReportCompatibility;
+    upgradeEligible?: boolean;
+    reportManifest?: Record<string, unknown> | null;
+  };
 
 export type SecondOpinionJobView = {
   id: string;
@@ -104,6 +109,7 @@ export async function fetchSecondOpinionReports(
       row.status === "completed" && !report
         ? "failed"
         : (row.status as SecondOpinionReportView["status"]);
+    const metadata = safeParseJson<Record<string, unknown>>(row.metadata);
 
     return {
       id: row.id,
@@ -121,6 +127,7 @@ export async function fetchSecondOpinionReports(
       reportManifest: safeParseJson<Record<string, unknown>>(
         row.reportManifest,
       ),
+      ...parseAnalysisReportGroundingSidecar(metadata),
       generatedAt: toIsoString(row.generatedAt),
     };
   });

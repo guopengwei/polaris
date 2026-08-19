@@ -1,6 +1,7 @@
 import { isHttpError } from "@workers/shared/errors";
 import {
   ENHANCED_PROMPT_VERSION,
+  GROUNDED_PROMPT_VERSION,
   LEGACY_PROMPT_VERSION,
   MTB_PROMPT_V5_FLAG,
   MTB_TWO_PASS_EXTRACTION_FLAG,
@@ -96,9 +97,10 @@ export function resolvePromptVersionForTask(
   if (!isFeatureFlagEnabled(env[MTB_PROMPT_V5_FLAG], true)) {
     return LEGACY_PROMPT_VERSION;
   }
-  return env.ANALYSIS_REPORT_V2_MTB === "true"
-    ? ENHANCED_PROMPT_VERSION
-    : PROMPT_VERSION;
+  if (env.ANALYSIS_REPORT_V2_MTB !== "true") return PROMPT_VERSION;
+  return env.GROUNDED_EVIDENCE_V1_MTB === "true"
+    ? GROUNDED_PROMPT_VERSION
+    : ENHANCED_PROMPT_VERSION;
 }
 
 export function shouldRunTwoPassExtraction(

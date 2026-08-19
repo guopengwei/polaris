@@ -15,6 +15,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import {
   deepSearchReports,
   guidelineAnalysisRuns,
@@ -336,7 +337,7 @@ describe("pdf worker", () => {
     expect(updatedReport?.pdfKey).toBe("failed");
   });
 
-  it("passes the deep-search report directly to PDF rendering", async () => {
+  it("renders grounded deep-search source links into PDF markdown", async () => {
     const patientId = randomUUID();
     const reportId = randomUUID();
     const now = new Date();
@@ -355,22 +356,53 @@ describe("pdf worker", () => {
       updatedAt: now,
     });
 
+    const reportManifest = await buildAnalysisReportManifestV2({
+      engine: "deep_search",
+      audience: "patient",
+      language: "en",
+      generatedAt: now,
+      inputSnapshotIdentity: "deep-search-pdf-snapshot",
+      assessmentStatus: "assessed",
+      bottomLine: "Grounded report summary.",
+      keyFindings: [
+        {
+          statement: "Grounded finding.",
+          evidenceRefs: ["external:source-1"],
+        },
+      ],
+      limitations: ["Discuss the evidence with the treating team."],
+      sources: [
+        {
+          id: "patient:snapshot",
+          type: "patient",
+          title: "Governed patient snapshot",
+          date: null,
+          freshness: "current",
+        },
+        {
+          id: "external:source-1",
+          type: "external",
+          title: "Direct provider source",
+          date: null,
+          freshness: "current",
+          url: "https://example.org/direct-source",
+        },
+      ],
+    });
+
     await context.db.insert(deepSearchReports).values({
       id: reportId,
       patientId,
       patientSnapshotId: null,
       userQuery: "Find options",
-      promptVersion: 2,
+      promptVersion: 3,
       schemaVersion: 2,
       status: "completed",
       totalRounds: 3,
       currentRound: 3,
       biomarkerContext: null,
       fullReport: "# Direct report\n\nReport body.",
-      reportManifest: JSON.stringify({
-        inPlainWords: "This must not be inserted into the PDF.",
-        clinicalDetails: ["This must not be inserted either."],
-      }),
+      reportManifest: JSON.stringify(reportManifest),
       pdfKey: null,
       citationCount: 1,
       model: "gemini-3.7-flash",
@@ -382,7 +414,11 @@ describe("pdf worker", () => {
     });
 
     const loaded = await loadReportData(
-      context.env,
+      {
+        ...context.env,
+        ANALYSIS_REPORT_V2_DEEP_SEARCH: "true",
+        GROUNDED_EVIDENCE_V1_DEEP_SEARCH: "true",
+      },
       createReportPdfQueueMessage({
         reportType: "deep-search",
         reportId,
@@ -391,7 +427,10 @@ describe("pdf worker", () => {
       }),
     );
 
-    expect(loaded.markdown).toBe("# Direct report\n\nReport body.");
+    expect(loaded.markdown).toContain("# Direct report\n\nReport body.");
+    expect(loaded.markdown).toContain(
+      "[Direct provider source](https://example.org/direct-source)",
+    );
     expect(loaded.markdown).not.toContain("In plain words");
     expect(loaded.markdown).not.toContain("Clinical details");
   });

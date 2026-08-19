@@ -3,6 +3,11 @@ import { ThinkingLevel } from "@google/genai";
 import { recordAnalysisLineage } from "@workers/shared/analysis-lineage";
 import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
+import type {
+  GroundedClaimV1,
+  GroundedEvidenceBundleV1,
+  GroundedEvidenceFailureCode,
+} from "@workers/shared/grounded-evidence";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
@@ -48,6 +53,7 @@ import {
 
 export type SecondOpinionWorkerEnv = Env & {
   ANALYSIS_REPORT_V2_SECOND_OPINION?: string;
+  GROUNDED_EVIDENCE_V1_SECOND_OPINION?: string;
   LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;
 };
 export type SecondOpinionRouteContext = RouteContext<SecondOpinionWorkerEnv>;
@@ -236,6 +242,12 @@ export async function upsertSecondOpinion(
       | "generating_opinion"
       | "completed";
     versions?: AnalysisReportVersions;
+    grounding?: {
+      status: "verified" | "partial";
+      failureCode?: GroundedEvidenceFailureCode;
+      bundle?: GroundedEvidenceBundleV1;
+      claims?: GroundedClaimV1[];
+    };
   },
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
 ): Promise<SecondOpinionRow> {
@@ -248,25 +260,39 @@ export async function upsertSecondOpinion(
   const language = normaliseSecondOpinionLanguage(input.language);
   const currentStage = input.currentStage ?? "completed";
   const versions = input.versions ?? { promptVersion: 1, schemaVersion: 1 };
+  const groundedQuestionRefs = new Map(
+    (input.grounding?.claims ?? [])
+      .filter((claim) => claim.topic === "care_team_question")
+      .map((claim) => [claim.statement, claim.sourceRefs]),
+  );
   const reportManifest =
     versions.schemaVersion === 2
       ? await buildAnalysisReportManifestV2({
           engine: "second_opinion",
+          versions,
           audience: "patient",
           language,
           generatedAt: now,
           inputSnapshotIdentity: input.contextHash,
           assessmentStatus: payload.assessmentStatus,
           bottomLine: payload.executiveSummary,
-          keyFindings: payload.keyTakeaways.map((statement, index) => ({
-            statement,
-            priority: index === 0 ? ("high" as const) : ("standard" as const),
-            certainty:
-              payload.assessmentStatus === "assessed"
-                ? ("moderate" as const)
-                : ("low" as const),
-            evidenceRefs: ["patient:1", "guideline:1"],
-          })),
+          keyFindings: [
+            ...payload.keyTakeaways.map((statement, index) => ({
+              statement,
+              priority: index === 0 ? ("high" as const) : ("standard" as const),
+              certainty:
+                payload.assessmentStatus === "assessed"
+                  ? ("moderate" as const)
+                  : ("low" as const),
+              evidenceRefs: ["patient:1", "guideline:1"],
+            })),
+            ...(input.grounding?.claims ?? []).map((claim) => ({
+              statement: claim.statement,
+              priority: "standard" as const,
+              certainty: "moderate" as const,
+              evidenceRefs: claim.sourceRefs,
+            })),
+          ].slice(0, 50),
           dataGaps: payload.gapsIdentified.map((gap) => ({
             title: gap.gap,
             details: gap.impact,
@@ -282,7 +308,10 @@ export async function upsertSecondOpinion(
             ...payload.questionsForOncologist.map((question) => ({
               question: question.question,
               priority: "standard" as const,
-              evidenceRefs: ["patient:1", "guideline:1"],
+              evidenceRefs: groundedQuestionRefs.get(question.question) ?? [
+                "patient:1",
+                "guideline:1",
+              ],
             })),
           ],
           limitations: [
@@ -304,6 +333,14 @@ export async function upsertSecondOpinion(
               date: null,
               freshness: "current",
             },
+            ...(input.grounding?.bundle?.sources.map((source) => ({
+              id: source.id,
+              type: "external" as const,
+              title: source.title,
+              date: null,
+              freshness: "current" as const,
+              url: source.url,
+            })) ?? []),
           ],
         })
       : null;
@@ -335,9 +372,32 @@ export async function upsertSecondOpinion(
     currentStage,
     model: SECOND_OPINION_MODEL,
     latencyMs: input.latencyMs,
-    metadata: input.analysisRunId
-      ? JSON.stringify({ fromAnalysisId: input.analysisRunId })
-      : null,
+    metadata:
+      input.analysisRunId || input.grounding
+        ? JSON.stringify({
+            ...(input.analysisRunId
+              ? { fromAnalysisId: input.analysisRunId }
+              : {}),
+            ...(input.grounding
+              ? {
+                  groundingStatus: input.grounding.status,
+                  failureCode: input.grounding.failureCode,
+                  groundedEvidenceBundle: input.grounding.bundle,
+                  sourceDirectory:
+                    input.grounding.bundle?.sources.map((source) => ({
+                      id: source.id,
+                      title: source.title,
+                      url: source.url,
+                    })) ?? [],
+                  claimReferences:
+                    input.grounding.claims?.map((claim) => ({
+                      claimId: claim.id,
+                      sourceRefs: claim.sourceRefs,
+                    })) ?? [],
+                }
+              : {}),
+          })
+        : null,
     generatedAt: now,
     createdAt: now,
     updatedAt: now,
@@ -444,7 +504,7 @@ export async function performSecondOpinion(
         engine: "second_opinion",
         audience: "patient",
         languageName: getLanguageName(language ?? "en"),
-        promptVersion: 2,
+        promptVersion: options?.promptVersion ?? 2,
         schemaVersion: 2,
       })}\n\n# SOURCE-TAGGED EVIDENCE PACKET\n${evidencePacket}\n`
     : "";

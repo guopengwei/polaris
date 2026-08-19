@@ -3,6 +3,7 @@ import {
   enqueueDeepSearchMessage,
 } from "@workers/shared/queues";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { parseAnalysisReportGroundingSidecar } from "~/lib/analysis-report/grounding-sidecar";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
   type AnalysisReportCompatibility,
@@ -297,7 +298,27 @@ function toPublicDeepSearchMetadata(
   if (metadata.phase === "researching" || metadata.phase === "finalizing") {
     publicMetadata.phase = metadata.phase;
   }
-  if (metadata.failureCode === "grounding_unavailable") {
+  const grounding = parseAnalysisReportGroundingSidecar(metadata);
+  if (grounding.groundingStatus) {
+    publicMetadata.groundingStatus = grounding.groundingStatus;
+    publicMetadata.sourceDirectory = grounding.sourceDirectory;
+    publicMetadata.claimReferences = grounding.claimReferences;
+  }
+  const groundedFailureCodes = new Set([
+    "provider_request_failed",
+    "search_not_executed",
+    "grounding_metadata_missing",
+    "citation_mapping_failed",
+    "grounded_output_invalid",
+    "structured_transform_failed",
+  ]);
+  if (
+    typeof metadata.failureCode === "string" &&
+    groundedFailureCodes.has(metadata.failureCode)
+  ) {
+    publicMetadata.failureCode = metadata.failureCode;
+    publicMetadata.error = "Research evidence could not be verified.";
+  } else if (metadata.failureCode === "grounding_unavailable") {
     publicMetadata.failureCode = "grounding_unavailable";
     publicMetadata.error = "Research sources could not be verified.";
   } else if (metadata.failureCode === "search_failed") {

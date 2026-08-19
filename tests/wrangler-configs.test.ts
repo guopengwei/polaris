@@ -202,6 +202,23 @@ describe("Wrangler config invariants", () => {
     expect(aiWorker.env?.development?.vars?.LLM_JOB_RUNTIME_V2_AI).toBe("true");
   });
 
+  it("keeps grounded evidence off in production and on in non-production", () => {
+    const workers = [
+      ["wrangler.deep-search.jsonc", "GROUNDED_EVIDENCE_V1_DEEP_SEARCH"],
+      ["wrangler.second-opinion.jsonc", "GROUNDED_EVIDENCE_V1_SECOND_OPINION"],
+      ["wrangler.molecular-tumor-board.jsonc", "GROUNDED_EVIDENCE_V1_MTB"],
+    ] as const;
+
+    for (const [path, flag] of workers) {
+      const worker = readWranglerConfig(path);
+      expect(worker.vars?.[flag], `${path}:production`).toBe("false");
+      expect(worker.env?.staging?.vars?.[flag], `${path}:staging`).toBe("true");
+      expect(worker.env?.development?.vars?.[flag], `${path}:development`).toBe(
+        "true",
+      );
+    }
+  });
+
   it("keeps generated environment defaults aligned with active releases", () => {
     const manifest = JSON.parse(
       readFileSync("config/env.manifest.json", "utf8"),
@@ -229,6 +246,9 @@ describe("Wrangler config invariants", () => {
       "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
       "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
       "LLM_JOB_RUNTIME_V2_MTB",
+      "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+      "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+      "GROUNDED_EVIDENCE_V1_MTB",
     ]) {
       expect(defaults.get(flag), flag).toBe("true");
     }

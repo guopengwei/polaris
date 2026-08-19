@@ -1,3 +1,7 @@
+import type {
+  GroundedClaimV1,
+  GroundedEvidenceBundleV1,
+} from "@workers/shared/grounded-evidence";
 import { buildEvidencePacket } from "~/lib/analysis-report/prompt-contract";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -200,6 +204,141 @@ function getMolecularTumorBoardPromptV5Headings(
     uncertainty: sections.uncertainty,
     references: sections.references,
   };
+}
+
+export function buildDeterministicMolecularTumorBoardReport(input: {
+  language: LanguageCode;
+  extraction: MolecularTumorBoardStructuredExtraction | null;
+  groundingStatus: "verified" | "partial";
+  bundle: GroundedEvidenceBundleV1 | null;
+  claims: GroundedClaimV1[];
+}) {
+  const headings = getMolecularTumorBoardPromptV5Headings(input.language);
+  const notAssessedLabel = getMergedDictionary(input.language).dashboard
+    .biomarkers.status.notAssessed;
+  const extraction = input.extraction;
+  const sourceNumber = new Map(
+    (input.bundle?.sources ?? []).map((source, index) => [
+      source.id,
+      index + 1,
+    ]),
+  );
+  const claimLines = (topics: GroundedClaimV1["topic"][]) =>
+    input.claims
+      .filter((claim) => topics.includes(claim.topic))
+      .map((claim) => {
+        const citations = claim.sourceRefs
+          .map((sourceId) => sourceNumber.get(sourceId))
+          .filter((value): value is number => value !== undefined)
+          .map((value) => `[${value}]`)
+          .join("");
+        return `- ${claim.statement} ${citations}`;
+      });
+  const notAssessed = [`- ${notAssessedLabel}`];
+  const externalLines = (topics: GroundedClaimV1["topic"][]) => {
+    if (input.groundingStatus === "partial") return notAssessed;
+    const lines = claimLines(topics);
+    return lines.length > 0 ? lines : [`- ${notAssessedLabel}`];
+  };
+  const values = (record: Record<string, unknown> | null | undefined) =>
+    record
+      ? Object.values(record)
+          .filter(
+            (value): value is string =>
+              typeof value === "string" && value.trim().length > 0,
+          )
+          .join("; ")
+      : "";
+  const alterations = extraction
+    ? [
+        ...extraction.alterations.snvIndel,
+        ...extraction.alterations.cnv,
+        ...extraction.alterations.fusionRearrangement,
+        ...extraction.alterations.signatures,
+      ]
+        .map(values)
+        .filter(Boolean)
+    : [];
+  const caseFacts = [
+    values(extraction?.tumorContext),
+    values(extraction?.specimen),
+    values(extraction?.assay),
+    values(extraction?.biomarkers),
+    ...alterations,
+  ].filter(Boolean);
+  const uncertainty = [
+    ...(extraction?.sourceGaps ?? []),
+    ...(extraction?.notReportedOrNotFound ?? []),
+    ...(extraction?.conflicts ?? []).map(
+      (conflict) =>
+        `${conflict.topic}: pathology=${conflict.pathologyValue ?? notAssessedLabel}; genomics=${conflict.genomicsValue ?? notAssessedLabel}`,
+    ),
+  ];
+  const section = (number: number, heading: string, lines: string[]) => [
+    formatMolecularTumorBoardHeading(number, heading),
+    "",
+    ...(lines.length > 0 ? lines : [`- ${notAssessedLabel}`]),
+  ];
+  const references =
+    input.bundle?.sources.map(
+      (source, index) => `${index + 1}. [${source.title}](${source.url})`,
+    ) ?? [];
+
+  return [
+    ...section(1, headings.patientBottomLine, caseFacts.slice(0, 2)),
+    "",
+    ...section(
+      2,
+      headings.caseFacts,
+      caseFacts.map((fact) => `- ${fact}`),
+    ),
+    "",
+    ...section(
+      3,
+      headings.keyTakeaways,
+      caseFacts.slice(0, 5).map((fact) => `- ${fact}`),
+    ),
+    "",
+    ...section(
+      4,
+      headings.variantInterpretation,
+      alterations.map((fact) => `- ${fact}`),
+    ),
+    "",
+    ...section(5, headings.pathway, externalLines(["guideline", "resistance"])),
+    "",
+    ...section(
+      6,
+      headings.treatment,
+      externalLines(["treatment_alternative", "guideline", "resistance"]),
+    ),
+    "",
+    ...section(
+      7,
+      headings.immunotherapy,
+      externalLines(["emerging_therapy", "guideline"]),
+    ),
+    "",
+    ...section(8, headings.cellTherapy, externalLines(["emerging_therapy"])),
+    "",
+    ...section(9, headings.hereditary, notAssessed),
+    "",
+    ...section(10, headings.trials, externalLines(["trial"])),
+    "",
+    ...section(11, headings.nextSteps, externalLines(["care_team_question"])),
+    "",
+    ...section(
+      12,
+      headings.uncertainty,
+      uncertainty.map((item) => `- ${item}`),
+    ),
+    "",
+    ...section(
+      13,
+      headings.references,
+      references.length > 0 ? references : [`- ${notAssessedLabel}`],
+    ),
+  ].join("\n");
 }
 
 function formatMolecularTumorBoardHeading(

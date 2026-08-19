@@ -647,7 +647,7 @@ describe("deep search worker runtime", () => {
     expect(context.queues.pdf.drain()).toEqual([]);
   });
 
-  it("retries instead of completing when final citation validation fails", async () => {
+  it("completes with verified round evidence when generated report validation fails", async () => {
     const at = new Date("2026-06-12T00:00:00.000Z");
     const patientId = randomUUID();
     const snapshotId = randomUUID();
@@ -721,21 +721,27 @@ describe("deep search worker runtime", () => {
     await deepSearchWorker.queue(batch, context.env, execution);
     await execution.flush();
 
-    expect(ack).not.toHaveBeenCalled();
-    expect(retry).toHaveBeenCalledOnce();
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
     const [report] = await context.db
       .select()
       .from(deepSearchReports)
       .where(eq(deepSearchReports.id, reportId));
     expect(report).toMatchObject({
-      status: "queued",
-      fullReport: null,
+      status: "completed",
+      citationCount: 1,
     });
+    expect(report?.fullReport).toContain(
+      "## Executive Summary\n- A grounded evidence summary. [1]",
+    );
+    expect(report?.fullReport).toContain(
+      "## Clinical Evidence\n- A grounded population-level finding. [1]",
+    );
+    expect(report?.fullReport).not.toContain("An uncited generated claim.");
     expect(JSON.parse(report?.metadata ?? "{}")).toMatchObject({
-      failureCode: "evidence_validation_failed",
-      error: "Research evidence could not be validated.",
+      assessmentStatus: "assessed",
     });
-    expect(context.queues.pdf.drain()).toEqual([]);
+    expect(context.queues.pdf.drain()).toHaveLength(1);
   });
 
   it("backfills lineage on completed queue redelivery without rerunning Gemini", async () => {

@@ -6,6 +6,7 @@ export const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.7-flash" as const;
 export const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 export const PROMPT_VERSION = 5;
 export const ENHANCED_PROMPT_VERSION = 6;
+export const GROUNDED_PROMPT_VERSION = 7;
 export const LEGACY_PROMPT_VERSION = 4;
 export const MAX_QUEUE_ATTEMPTS = 3;
 export function getRetryDelaySeconds(attempts: number, error?: Error): number {

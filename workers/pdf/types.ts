@@ -1,6 +1,10 @@
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
-export type PdfWorkerEnv = Env;
+export type PdfWorkerEnv = Env & {
+  GROUNDED_EVIDENCE_V1_DEEP_SEARCH?: string;
+  GROUNDED_EVIDENCE_V1_SECOND_OPINION?: string;
+  GROUNDED_EVIDENCE_V1_MTB?: string;
+};
 
 export type LoadedReportData = {
   reportType: ReportPdfQueueMessage["reportType"];

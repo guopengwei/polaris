@@ -17,10 +17,10 @@ export type AnalysisReportVersions = {
 
 export const ANALYSIS_REPORT_CURRENT_VERSIONS = {
   guideline: { promptVersion: 2, schemaVersion: 2 },
-  second_opinion: { promptVersion: 2, schemaVersion: 2 },
+  second_opinion: { promptVersion: 3, schemaVersion: 2 },
   trial_matcher: { promptVersion: 3, schemaVersion: 2 },
-  deep_search: { promptVersion: 2, schemaVersion: 2 },
-  molecular_tumor_board: { promptVersion: 6, schemaVersion: 2 },
+  deep_search: { promptVersion: 3, schemaVersion: 2 },
+  molecular_tumor_board: { promptVersion: 7, schemaVersion: 2 },
 } as const satisfies Record<AnalysisReportEngine, AnalysisReportVersions>;
 
 export const ANALYSIS_REPORT_V2_FLAGS = {
@@ -31,8 +31,24 @@ export const ANALYSIS_REPORT_V2_FLAGS = {
   molecular_tumor_board: "ANALYSIS_REPORT_V2_MTB",
 } as const satisfies Record<AnalysisReportEngine, string>;
 
+const GROUNDED_EVIDENCE_FLAGS = {
+  second_opinion: "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+  deep_search: "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+  molecular_tumor_board: "GROUNDED_EVIDENCE_V1_MTB",
+} as const;
+
+const PRE_GROUNDED_PROMPT_VERSIONS = {
+  second_opinion: 2,
+  deep_search: 2,
+  molecular_tumor_board: 6,
+} as const;
+
 export type AnalysisReportFlagEnv = Partial<
-  Record<(typeof ANALYSIS_REPORT_V2_FLAGS)[AnalysisReportEngine], string>
+  Record<
+    | (typeof ANALYSIS_REPORT_V2_FLAGS)[AnalysisReportEngine]
+    | (typeof GROUNDED_EVIDENCE_FLAGS)[keyof typeof GROUNDED_EVIDENCE_FLAGS],
+    string
+  >
 >;
 
 export function getAnalysisReportVersions(
@@ -62,10 +78,17 @@ export function resolveAnalysisReportCompatibility(
   const promptVersion = normalizePersistedVersion(versions.promptVersion);
   const schemaVersion = normalizePersistedVersion(versions.schemaVersion);
   const target = getAnalysisReportVersions(engine);
+  const transitionalPromptVersion =
+    engine in PRE_GROUNDED_PROMPT_VERSIONS
+      ? PRE_GROUNDED_PROMPT_VERSIONS[
+          engine as keyof typeof PRE_GROUNDED_PROMPT_VERSIONS
+        ]
+      : null;
 
   const compatibility: AnalysisReportCompatibility =
-    promptVersion === target.promptVersion &&
-    schemaVersion === target.schemaVersion
+    schemaVersion === target.schemaVersion &&
+    (promptVersion === target.promptVersion ||
+      promptVersion === transitionalPromptVersion)
       ? "current"
       : promptVersion > target.promptVersion ||
           schemaVersion > target.schemaVersion
@@ -99,9 +122,20 @@ export function getRequestedAnalysisReportVersions(
   env: AnalysisReportFlagEnv | object,
   engine: AnalysisReportEngine,
 ): AnalysisReportVersions {
-  return isAnalysisReportV2Enabled(env, engine)
-    ? getAnalysisReportVersions(engine)
-    : { promptVersion: 1, schemaVersion: 1 };
+  if (!isAnalysisReportV2Enabled(env, engine)) {
+    return { promptVersion: 1, schemaVersion: 1 };
+  }
+  if (engine in GROUNDED_EVIDENCE_FLAGS) {
+    const groundedEngine = engine as keyof typeof GROUNDED_EVIDENCE_FLAGS;
+    const flag = GROUNDED_EVIDENCE_FLAGS[groundedEngine];
+    if ((env as Record<string, unknown>)[flag] !== "true") {
+      return {
+        promptVersion: PRE_GROUNDED_PROMPT_VERSIONS[groundedEngine],
+        schemaVersion: 2,
+      };
+    }
+  }
+  return getAnalysisReportVersions(engine);
 }
 
 export function isAnalysisReportEngine(

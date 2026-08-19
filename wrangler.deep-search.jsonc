@@ -49,6 +49,7 @@
   "vars": {
     "ENVIRONMENT": "production",
     "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
+    "GROUNDED_EVIDENCE_V1_DEEP_SEARCH": "false",
     // Deep search uses grounded Gemini only; no OpenAI-compatible fallback.
     "GENAI_PROVIDER_MODE": "google"
   },
@@ -87,6 +88,7 @@
       "vars": {
         "ENVIRONMENT": "staging",
         "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH": "true",
         "GENAI_PROVIDER_MODE": "google"
       }
     },
@@ -94,6 +96,7 @@
       "vars": {
         "ENVIRONMENT": "development",
         "ANALYSIS_REPORT_V2_DEEP_SEARCH": "true",
+        "GROUNDED_EVIDENCE_V1_DEEP_SEARCH": "true",
         "GENAI_PROVIDER_MODE": "google"
       }
     }

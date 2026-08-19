@@ -12,6 +12,9 @@ ANALYSIS_REPORT_V2_SECOND_OPINION="true"
 # Exact-true rollout gate for trial-matching report schema v2.
 ANALYSIS_REPORT_V2_TRIAL_MATCHER="true"
 
+# Exact-true frontend-only rollout gate for the shared Clinical Trial Results Experience.
+CLINICAL_TRIAL_RESULTS_EXPERIENCE="false"
+
 # Governed release state for the versioned Trial Candidate Assessment boundary.
 TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE="active"
 
@@ -26,6 +29,9 @@ ANALYSIS_REPORT_V2_DEEP_SEARCH="true"
 
 # Exact-true rollout gate for molecular tumor board report schema v2.
 ANALYSIS_REPORT_V2_MTB="true"
+
+# Exact-true additive rollout gate for snapshot-bound event-driven run-all orchestration.
+RUN_ALL_ORCHESTRATION_V2="false"
 
 # Exact-true runtime gate for the shared AI job runtime v2.
 LLM_JOB_RUNTIME_V2_AI="true"
@@ -42,6 +48,18 @@ LLM_JOB_RUNTIME_V2_TRIAL_MATCHER="true"
 # Exact-true runtime gate for molecular tumor board jobs on runtime v2.
 LLM_JOB_RUNTIME_V2_MTB="true"
 
+# Gemini Live API model used for voice dictation sessions.
+GEMINI_LIVE_MODEL="gemini-3.7-flash"
+
+# Exact-true rollout gate for Interactions API evidence in Deep Research.
+GROUNDED_EVIDENCE_V1_DEEP_SEARCH="true"
+
+# Exact-true rollout gate for Interactions API evidence in Second Opinion.
+GROUNDED_EVIDENCE_V1_SECOND_OPINION="true"
+
+# Exact-true rollout gate for Interactions API evidence in Molecular Tumor Board.
+GROUNDED_EVIDENCE_V1_MTB="true"
+
 # Secrets – never commit real credentials to source control.
 # 32+ character secret used by Better Auth to sign and encrypt sessions.
 BETTER_AUTH_SECRET="replace-with-better-auth-secret"
@@ -55,14 +73,14 @@ GOOGLE_CLIENT_SECRET="replace-with-google-client-secret"
 # Google AI Studio API key used by the Gemini adapter.
 GEMINI_API_KEY="replace-with-gemini-api-key"
 
+# Fallback API key for the OpenAI-compatible Gemini endpoint.
+OPENAI_API_KEY="replace-with-openai-api-key"
+
 # Comma-separated list of versioned base64 envelope keys (e.g. v1:base64key,v2:base64key).
 LLM_CACHE_ENCRYPTION_KEYS="replace-with-llm-cache-encryption-keys"
 
 # API token granting access to the Analytics Engine query API.
 ANALYTICS_API_TOKEN="replace-with-analytics-api-token"
-
-# API key used to submit payment batches to the external rewards provider.
-PAYMENT_PROVIDER_API_KEY="replace-with-payment-provider-api-key"
 
 # Encryption key identifier or secret used when encrypting export bundles.
 CAMPAIGN_EXPORT_ENCRYPTION_KEY="replace-with-campaign-export-encryption-key"
@@ -73,23 +91,11 @@ API_AUTH_TOKEN="replace-with-api-auth-token"
 # Static bearer token required for calling the Gemini proxy worker.
 PROXY_API_TOKEN="replace-with-proxy-api-token"
 
-# API key for the remote PDF/Word OCR service (sent as X-API-Key).
-OPENAI_OCR_API_KEY="replace-with-remote-ocr-api-key"
-
-# Fallback API key for the OpenAI-compatible Gemini endpoint.
-OPENAI_API_KEY="replace-with-openai-api-key"
+# Bearer token used to authenticate calls to the external payment provider.
+PAYMENT_PROVIDER_API_KEY="replace-with-payment-provider-api-key"
 
 # Stripe secret API key (starts with sk_test_ or sk_live_).
 STRIPE_SECRET_KEY="replace-with-stripe-secret-key"
 
 # Stripe webhook signing secret (starts with whsec_).
 STRIPE_WEBHOOK_SECRET="replace-with-stripe-webhook-secret"
-
-# API key for Kaopu OpenAI-compatible endpoints (medgemma/hunyuanocr).
-KAOPU_API_KEY="replace-with-kaopu-api-key"
-
-# Optional HTTP endpoint for remote PDF OCR when OffscreenCanvas is unavailable.
-OPENAI_OCR_ENDPOINT="https://replace-with-remote-ocr-endpoint"
-
-# Base URL for Kaopu OpenAI-compatible endpoints (medgemma/hunyuanocr).
-KAOPU_BASE_URL="http://157.148.21.100:9000/v1"

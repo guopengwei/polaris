@@ -5,6 +5,7 @@ import {
 } from "./manifest";
 import {
   type AnalysisReportEngine,
+  type AnalysisReportVersions,
   getAnalysisReportVersions,
 } from "./versioning";
 
@@ -65,8 +66,9 @@ export async function buildAnalysisReportManifestV2(input: {
   discussionItems?: readonly DiscussionItemInput[];
   limitations: readonly string[];
   sources: readonly AnalysisReportSourceV2[];
+  versions?: AnalysisReportVersions;
 }): Promise<AnalysisReportManifestV2> {
-  const versions = getAnalysisReportVersions(input.engine);
+  const versions = input.versions ?? getAnalysisReportVersions(input.engine);
   const sourceIds = input.sources.map((source) => source.id);
   if (sourceIds.length === 0) {
     throw new Error("A current analysis report requires governed sources");

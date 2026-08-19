@@ -37,7 +37,6 @@ export function serializeSecondOpinion(row: SecondOpinionRow) {
     questions: safeParseJson<string[]>(row.questions) ?? [],
     report,
     status: invalidCompletedReport ? "failed" : row.status,
-    model: row.model,
     latencyMs: row.latencyMs,
     metadata: safeParseJson<Record<string, unknown>>(row.metadata),
     generatedAt: toIsoString(row.generatedAt),
@@ -94,6 +93,7 @@ export function normalizeSecondOpinionPayload(
 
   const assessmentStatus = exactEnum(value.assessmentStatus, [
     "assessed",
+    "partial",
     "insufficient_evidence",
     "not_assessed",
   ] as const);
@@ -165,6 +165,7 @@ export function normalizeSecondOpinionPayload(
   }
   if (
     assessmentStatus !== "assessed" &&
+    assessmentStatus !== "partial" &&
     diagnosticAssessment !== "not_assessed"
   ) {
     return null;

@@ -17,7 +17,11 @@ export type AnalysisReportSourceType =
 
 const sourceTypesByEngine = {
   guideline: new Set<AnalysisReportSourceType>(["patient", "guideline"]),
-  second_opinion: new Set<AnalysisReportSourceType>(["patient", "guideline"]),
+  second_opinion: new Set<AnalysisReportSourceType>([
+    "patient",
+    "guideline",
+    "external",
+  ]),
   trial_matcher: new Set<AnalysisReportSourceType>(["patient", "trial"]),
   deep_search: new Set<AnalysisReportSourceType>(["patient", "external"]),
   molecular_tumor_board: new Set<AnalysisReportSourceType>([

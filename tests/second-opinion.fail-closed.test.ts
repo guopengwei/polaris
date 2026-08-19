@@ -1,3 +1,4 @@
+import { applySecondOpinionRecordOnlyPartial } from "@workers/second-opinion/index";
 import { performSecondOpinion } from "@workers/second-opinion/shared";
 import { describe, expect, it, vi } from "vitest";
 
@@ -82,5 +83,26 @@ describe("second-opinion generation safety boundary", () => {
         "en",
       ),
     ).rejects.toThrow("malformed or incomplete output");
+  });
+
+  it("delivers record-only partial mode without external evidence arrays", () => {
+    const partial = applySecondOpinionRecordOnlyPartial(
+      insufficientEvidencePayload() as never,
+    );
+
+    expect(partial.assessmentStatus).toBe("partial");
+    expect(partial.treatmentReview.alternativeOptions).toEqual([]);
+    expect(partial.treatmentReview.clinicalTrialMatching).toEqual([]);
+    expect(partial.treatmentReview.emergingTherapies).toEqual([]);
+    expect(partial.executiveSummary).toContain("Not assessed");
+  });
+
+  it("localizes the record-only partial marker", () => {
+    const partial = applySecondOpinionRecordOnlyPartial(
+      insufficientEvidencePayload() as never,
+      "zh",
+    );
+
+    expect(partial.executiveSummary).not.toContain("Not assessed");
   });
 });

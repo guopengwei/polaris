@@ -31,6 +31,16 @@ export function buildAnalysisReportMarkdown(input: {
   clinicalDetail?: string | null;
 }): string {
   const { manifest, labels } = input;
+  const sourceById = new Map(
+    manifest.sources.map((source) => [source.id, source]),
+  );
+  const renderEvidenceRefs = (references: string[]) =>
+    references
+      .map((reference) => {
+        const source = sourceById.get(reference);
+        return source?.url ? `[${reference}](${source.url})` : reference;
+      })
+      .join(", ");
   const lines = [
     `> **${ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING}**`,
     "",
@@ -44,7 +54,7 @@ export function buildAnalysisReportMarkdown(input: {
     "",
     ...manifest.keyFindings.map(
       (finding) =>
-        `- **${labels.priority}: ${finding.priority}; ${labels.certainty}: ${finding.certainty}.** ${finding.statement} [${finding.evidenceRefs.join(", ")}]`,
+        `- **${labels.priority}: ${finding.priority}; ${labels.certainty}: ${finding.certainty}.** ${finding.statement} ${renderEvidenceRefs(finding.evidenceRefs)}`,
     ),
     "",
     `## ${labels.gaps}`,
@@ -52,7 +62,7 @@ export function buildAnalysisReportMarkdown(input: {
     ...(manifest.dataGaps.length > 0
       ? manifest.dataGaps.map(
           (gap) =>
-            `- **${safeLine(gap.title)}:** ${gap.details}${gap.evidenceRefs.length > 0 ? ` [${gap.evidenceRefs.join(", ")}]` : ""}`,
+            `- **${safeLine(gap.title)}:** ${gap.details}${gap.evidenceRefs.length > 0 ? ` ${renderEvidenceRefs(gap.evidenceRefs)}` : ""}`,
         )
       : ["- —"]),
     "",
@@ -60,7 +70,7 @@ export function buildAnalysisReportMarkdown(input: {
     "",
     ...manifest.discussionItems.map(
       (item) =>
-        `- ${item.question}${item.evidenceRefs.length > 0 ? ` [${item.evidenceRefs.join(", ")}]` : ""}`,
+        `- ${item.question}${item.evidenceRefs.length > 0 ? ` ${renderEvidenceRefs(item.evidenceRefs)}` : ""}`,
     ),
   ];
 
@@ -75,7 +85,7 @@ export function buildAnalysisReportMarkdown(input: {
     "",
     ...manifest.sources.map(
       (source) =>
-        `- **${source.id}: ${safeLine(source.title)}.** ${source.type}; ${source.freshness}${source.date ? `; ${source.date}` : ""}${source.url ? `; ${source.url}` : ""}`,
+        `- **${source.id}: ${safeLine(source.title)}.** ${source.type}; ${source.freshness}${source.date ? `; ${source.date}` : ""}${source.url ? `; [${safeLine(source.title)}](${source.url})` : ""}`,
     ),
     "",
     `## ${labels.limitations}`,

@@ -15,6 +15,15 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import {
+  buildDeidentifiedResearchBrief,
+  GoogleGroundedEvidenceTransformer,
+  GoogleInteractionsGroundedEvidenceCollector,
+  type GroundedClaimV1,
+  type GroundedEvidenceBundleV1,
+  GroundedEvidenceError,
+  isGroundedEvidenceBundleV1,
+} from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
@@ -51,6 +60,7 @@ import {
   DEFAULT_MAX_TOTAL_SECONDS,
   ENHANCED_PROMPT_VERSION,
   GOOGLE_SEARCH_TOOL,
+  GROUNDED_PROMPT_VERSION,
   getRetryDelaySeconds,
   LEGACY_PROMPT_VERSION,
   MAX_QUEUE_ATTEMPTS,
@@ -67,6 +77,7 @@ import {
   upsertTumorBoardOutput,
 } from "./persistence";
 import {
+  buildDeterministicMolecularTumorBoardReport,
   buildMolecularTumorBoardExtractionPrompt,
   buildMolecularTumorBoardPrompt,
   runMolecularTumorBoardExtractionPass,
@@ -1067,13 +1078,16 @@ async function processTask(
       : PROMPT_VERSION;
   const maxAllowedPromptVersion = resolvePromptVersionForTask(context.env);
   const resolvedPromptVersion =
-    requestedPromptVersion >= ENHANCED_PROMPT_VERSION &&
-    maxAllowedPromptVersion >= ENHANCED_PROMPT_VERSION
-      ? ENHANCED_PROMPT_VERSION
-      : requestedPromptVersion >= PROMPT_VERSION &&
-          maxAllowedPromptVersion >= PROMPT_VERSION
-        ? PROMPT_VERSION
-        : LEGACY_PROMPT_VERSION;
+    requestedPromptVersion >= GROUNDED_PROMPT_VERSION &&
+    maxAllowedPromptVersion >= GROUNDED_PROMPT_VERSION
+      ? GROUNDED_PROMPT_VERSION
+      : requestedPromptVersion >= ENHANCED_PROMPT_VERSION &&
+          maxAllowedPromptVersion >= ENHANCED_PROMPT_VERSION
+        ? ENHANCED_PROMPT_VERSION
+        : requestedPromptVersion >= PROMPT_VERSION &&
+            maxAllowedPromptVersion >= PROMPT_VERSION
+          ? PROMPT_VERSION
+          : LEGACY_PROMPT_VERSION;
   const schemaVersion =
     resolvedPromptVersion >= ENHANCED_PROMPT_VERSION ? 2 : 1;
 
@@ -1282,46 +1296,134 @@ async function processTask(
         }),
       );
 
-    const initialReport = await generateMolecularTumorBoardReport(client, {
-      prompt,
-      model,
-    });
-
-    const qualityResolution = await ensureMolecularTumorBoardReportQuality({
-      taskId: message.taskId,
-      language: jobLanguage,
-      promptVersion: payload.promptVersion,
-      originalPrompt: prompt,
-      initialReport,
-      logger,
-      metrics,
-      requestId: context.requestId,
-      generateReport: (correctionPrompt) =>
-        generateMolecularTumorBoardReport(client, {
-          prompt: correctionPrompt,
+    const useGroundedEvidenceV1 =
+      context.env.GROUNDED_EVIDENCE_V1_MTB === "true" &&
+      payload.promptVersion >= GROUNDED_PROMPT_VERSION;
+    let groundingStatus: "verified" | "partial" | null = null;
+    let groundingFailureCode: GroundedEvidenceError["code"] | null = null;
+    let groundedEvidenceBundle: GroundedEvidenceBundleV1 | null =
+      isGroundedEvidenceBundleV1(payload.groundedEvidenceBundle)
+        ? payload.groundedEvidenceBundle
+        : null;
+    let groundedClaims: GroundedClaimV1[] = [];
+    if (useGroundedEvidenceV1) {
+      try {
+        if (!groundedEvidenceBundle) {
+          const collector = new GoogleInteractionsGroundedEvidenceCollector(
+            client.google as never,
+          );
+          groundedEvidenceBundle = await collector.collect({
+            model,
+            prompt: buildMolecularTumorBoardExternalEvidencePrompt(
+              extractionOutcome.extraction,
+              jobLanguage,
+            ),
+          });
+          payload = {
+            ...payload,
+            groundedEvidenceBundle,
+          };
+          await db
+            .update(aiTasks)
+            .set({ payload: JSON.stringify(payload), updatedAt: new Date() })
+            .where(
+              buildMolecularTumorBoardTaskWhere({
+                taskId: message.taskId,
+                patientId: message.patientId,
+                statuses: ["processing"],
+                guard: taskWriteGuard,
+              }),
+            );
+        }
+        const transformer = new GoogleGroundedEvidenceTransformer(
+          client.google as never,
+        );
+        groundedClaims = await transformer.transform(groundedEvidenceBundle, {
           model,
-        }),
-    });
+          allowedTopics: [
+            "treatment_alternative",
+            "trial",
+            "emerging_therapy",
+            "care_team_question",
+            "guideline",
+            "resistance",
+          ],
+        });
+        groundingStatus = "verified";
+      } catch (error) {
+        if (!(error instanceof GroundedEvidenceError)) throw error;
+        groundingStatus = "partial";
+        groundingFailureCode = error.code;
+        groundedEvidenceBundle = null;
+        groundedClaims = [];
+        logger.warn("Tumor board external evidence was not assessed", {
+          failureCode: error.code,
+        });
+      }
+    }
 
-    let reportMarkdown = qualityResolution.reportMarkdown;
-
-    reportMarkdown = await applyLanguageGuardrail(
-      client,
-      {
+    let reportMarkdown: string;
+    let qualityResolution: Awaited<
+      ReturnType<typeof ensureMolecularTumorBoardReportQuality>
+    >;
+    if (useGroundedEvidenceV1 && groundingStatus) {
+      reportMarkdown = buildDeterministicMolecularTumorBoardReport({
+        language: jobLanguage,
+        extraction: extractionOutcome.extraction,
+        groundingStatus,
+        bundle: groundedEvidenceBundle,
+        claims: groundedClaims,
+      });
+      const quality = assessMolecularTumorBoardReportQuality({
+        reportMarkdown,
+        promptVersion: payload.promptVersion,
+        groundingStatus,
+      });
+      qualityResolution = {
+        reportMarkdown,
+        quality,
+        retryUsed: false,
+        selectedAttempt: "initial" as const,
+      };
+    } else {
+      const initialReport = await generateMolecularTumorBoardReport(client, {
+        prompt,
+        model,
+      });
+      qualityResolution = await ensureMolecularTumorBoardReportQuality({
         taskId: message.taskId,
-        expectedLanguage: jobLanguage,
-      },
-      reportMarkdown,
-      logger,
-      metrics,
-      context.requestId,
-    );
+        language: jobLanguage,
+        promptVersion: payload.promptVersion,
+        originalPrompt: prompt,
+        initialReport,
+        logger,
+        metrics,
+        requestId: context.requestId,
+        generateReport: (correctionPrompt) =>
+          generateMolecularTumorBoardReport(client, {
+            prompt: correctionPrompt,
+            model,
+          }),
+      });
+      reportMarkdown = await applyLanguageGuardrail(
+        client,
+        {
+          taskId: message.taskId,
+          expectedLanguage: jobLanguage,
+        },
+        qualityResolution.reportMarkdown,
+        logger,
+        metrics,
+        context.requestId,
+      );
+    }
 
     reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
 
     const deliveredQuality = assessMolecularTumorBoardReportQuality({
       reportMarkdown,
       promptVersion: payload.promptVersion,
+      ...(groundingStatus ? { groundingStatus } : {}),
     });
     if (!deliveredQuality.isValid) {
       throw new Error(
@@ -1330,28 +1432,18 @@ async function processTask(
     }
 
     const completedAt = new Date();
-    const directReferences = Array.from(
-      new Set(reportMarkdown.match(/https:\/\/[^\s)\]]+/gu) ?? []),
-    )
-      .slice(0, 30)
-      .flatMap((url, index) => {
-        try {
-          const parsed = new URL(url);
-          if (parsed.protocol !== "https:") return [];
-          return [
-            {
-              id: `external:${index + 1}`,
-              type: "external" as const,
-              title: parsed.hostname,
-              date: null,
-              freshness: "unknown" as const,
-              url,
-            },
-          ];
-        } catch {
-          return [];
-        }
-      });
+    const directReferences = groundedEvidenceBundle
+      ? groundedEvidenceBundle.sources.map((source) => ({
+          id: source.id,
+          type: "external" as const,
+          title: source.title,
+          date: null,
+          freshness: "current" as const,
+          url: source.url,
+        }))
+      : useGroundedEvidenceV1
+        ? []
+        : extractLegacyModelAuthoredReferences(reportMarkdown);
     const provenanceFindings =
       extractionOutcome.extraction?.factProvenance?.map((fact) => ({
         statement: `${fact.fact} (${fact.sourceRef}, ${fact.locator})`,
@@ -1374,26 +1466,39 @@ async function processTask(
           }))
           .filter((finding) => Boolean(finding.statement))
       : [];
+    const groundedFindings = groundedClaims.map((claim) => ({
+      statement: claim.statement,
+      priority: "standard" as const,
+      certainty: "moderate" as const,
+      evidenceRefs: claim.sourceRefs,
+    }));
     const reportManifest =
       payload.schemaVersion === 2
         ? await buildAnalysisReportManifestV2({
             engine: "molecular_tumor_board",
+            versions: {
+              promptVersion: payload.promptVersion,
+              schemaVersion: payload.schemaVersion,
+            },
             audience: "patient",
             language: jobLanguage,
             generatedAt: completedAt,
             inputSnapshotIdentity:
               task.idempotencyKey ?? `${message.taskId}:${traceId}`,
-            assessmentStatus: extractionOutcome.extraction?.sourceGaps.length
-              ? "partial"
-              : "assessed",
+            assessmentStatus:
+              groundingStatus === "partial" ||
+              extractionOutcome.extraction?.sourceGaps.length
+                ? "partial"
+                : "assessed",
             bottomLine:
               provenanceFindings[0]?.statement ??
               alterationFindings[0]?.statement ??
               "Molecular findings require clinician review in tumor context.",
-            keyFindings: [...provenanceFindings, ...alterationFindings].slice(
-              0,
-              30,
-            ),
+            keyFindings: [
+              ...provenanceFindings,
+              ...alterationFindings,
+              ...groundedFindings,
+            ].slice(0, 30),
             dataGaps:
               extractionOutcome.extraction?.sourceGaps.map((details) => ({
                 title: details,
@@ -1476,6 +1581,23 @@ async function processTask(
         generatedAt: completedAt.toISOString(),
         promptVersion: payload.promptVersion,
         searchTool: "googleSearch",
+        ...(groundingStatus
+          ? {
+              groundingStatus,
+              failureCode: groundingFailureCode,
+              groundedEvidenceBundle,
+              sourceDirectory:
+                groundedEvidenceBundle?.sources.map((source) => ({
+                  id: source.id,
+                  title: source.title,
+                  url: source.url,
+                })) ?? [],
+              claimReferences: groundedClaims.map((claim) => ({
+                claimId: claim.id,
+                sourceRefs: claim.sourceRefs,
+              })),
+            }
+          : {}),
         extraction: {
           attempted: extractionOutcome.attempted,
           succeeded: extractionOutcome.succeeded,
@@ -1508,6 +1630,22 @@ async function processTask(
         reportMarkdown,
         schemaVersion: payload.schemaVersion,
         reportManifest: reportManifest ? JSON.stringify(reportManifest) : null,
+        metadata: groundingStatus
+          ? JSON.stringify({
+              groundingStatus,
+              failureCode: groundingFailureCode,
+              sourceDirectory:
+                groundedEvidenceBundle?.sources.map((source) => ({
+                  id: source.id,
+                  title: source.title,
+                  url: source.url,
+                })) ?? [],
+              claimReferences: groundedClaims.map((claim) => ({
+                claimId: claim.id,
+                sourceRefs: claim.sourceRefs,
+              })),
+            })
+          : null,
         lastError: null,
         completedAt,
         updatedAt: completedAt,
@@ -1602,6 +1740,48 @@ async function processTask(
     const failure = error instanceof Error ? error : new Error(String(error));
     throw attachTaskWriteGuard(failure, taskWriteGuard);
   }
+}
+
+export function buildMolecularTumorBoardExternalEvidencePrompt(
+  extraction: MolecularTumorBoardExtractionOutcome["extraction"],
+  language: LanguageCode,
+) {
+  if (!extraction) {
+    throw new Error("Structured source extraction is required for research");
+  }
+  const brief = buildDeidentifiedResearchBrief(extraction);
+  return [
+    "Use Google Search to research current therapy evidence, guidelines, resistance mechanisms, emerging therapies, and clinical trials for this molecular tumor context.",
+    "Answer in natural text and attach a provider citation to every external clinical statement.",
+    "Do not output JSON, URLs, patient identifiers, treatment directives, or dosing instructions.",
+    `Response language: ${language}.`,
+    `De-identified molecular research brief: ${brief}`,
+  ].join("\n\n");
+}
+
+function extractLegacyModelAuthoredReferences(reportMarkdown: string) {
+  return Array.from(
+    new Set(reportMarkdown.match(/https:\/\/[^\s)\]]+/gu) ?? []),
+  )
+    .slice(0, 30)
+    .flatMap((url, index) => {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "https:") return [];
+        return [
+          {
+            id: `external:${index + 1}`,
+            type: "external" as const,
+            title: parsed.hostname,
+            date: null,
+            freshness: "unknown" as const,
+            url,
+          },
+        ];
+      } catch {
+        return [];
+      }
+    });
 }
 
 // ---------------------------------------------------------------------------

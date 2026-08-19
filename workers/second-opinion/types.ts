@@ -74,7 +74,11 @@ export type RedFlag = {
 };
 
 export type SecondOpinionPayload = {
-  assessmentStatus: "assessed" | "insufficient_evidence" | "not_assessed";
+  assessmentStatus:
+    | "assessed"
+    | "partial"
+    | "insufficient_evidence"
+    | "not_assessed";
 
   // Executive Summary
   executiveSummary: string;

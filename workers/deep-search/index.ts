@@ -7,6 +7,11 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { isHttpError } from "@workers/shared/errors";
+import {
+  type GroundedEvidenceBundleV1,
+  GroundedEvidenceError,
+  isGroundedEvidenceBundleV1,
+} from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import {
@@ -36,6 +41,8 @@ import {
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
+import { isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
@@ -52,6 +59,7 @@ import {
   getRoundObjective,
   type RoundIntent,
   runDeepSearchRound,
+  runDeepSearchRoundV3,
 } from "./gemini-grounding";
 
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
@@ -87,6 +95,7 @@ function resolveSourceFreshness(
 
 export type DeepSearchWorkerEnv = Env & {
   ANALYSIS_REPORT_V2_DEEP_SEARCH?: string;
+  GROUNDED_EVIDENCE_V1_DEEP_SEARCH?: string;
   GEMINI_API_KEY?: string;
   DEEP_SEARCH_MODEL?: string;
   DEEP_SEARCH_FINAL_REPORT_MODEL?: string;
@@ -467,6 +476,9 @@ async function processDeepSearchTask(
   });
 
   const roundResults: DeepSearchRoundResult[] = [];
+  const groundedEvidenceBundles = readPersistedGroundedBundles(
+    existingMetadata?.groundedEvidenceBundles,
+  );
   let latestCitationDirectory: ReturnType<
     typeof buildCitationDirectory
   > | null = null;
@@ -500,23 +512,46 @@ async function processDeepSearchTask(
       });
       let result: DeepSearchRoundResult;
       try {
-        result = await runDeepSearchRound(
-          client,
-          {
-            roundNumber,
-            intent,
-            userQuery: message.userQuery,
-            patientContext,
-            biomarkerContext: message.biomarkerContext,
-            guidelineSeed: guidelineSeedText,
-            priorInsights,
-            language: jobLanguage,
-            promptVersion: message.promptVersion,
-          },
-          {
-            model: roundModel,
-          },
-        );
+        const roundInput = {
+          roundNumber,
+          intent,
+          userQuery: message.userQuery,
+          patientContext,
+          biomarkerContext: message.biomarkerContext,
+          guidelineSeed: guidelineSeedText,
+          priorInsights,
+          language: jobLanguage,
+          promptVersion: message.promptVersion,
+        };
+        result =
+          context.env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH === "true" &&
+          message.promptVersion >= 3
+            ? await runDeepSearchRoundV3(client, roundInput, {
+                model: roundModel,
+                existingBundle: groundedEvidenceBundles[index] ?? null,
+                onBundleCollected: async (bundle) => {
+                  groundedEvidenceBundles[index] = bundle;
+                  await db
+                    .update(deepSearchReports)
+                    .set({
+                      metadata: JSON.stringify({
+                        ...processingMetadata,
+                        groundedEvidenceBundles,
+                        groundingStatus: "collecting",
+                      }),
+                      updatedAt: new Date(),
+                    })
+                    .where(
+                      and(
+                        eq(deepSearchReports.id, message.reportId),
+                        eq(deepSearchReports.patientId, message.patientId),
+                      ),
+                    );
+                },
+              })
+            : await runDeepSearchRound(client, roundInput, {
+                model: roundModel,
+              });
       } catch (error) {
         if (error instanceof DeepSearchGroundingUnavailableError) {
           logger.warn("Deep search round returned no verifiable grounding", {
@@ -599,6 +634,12 @@ async function processDeepSearchTask(
           ...processingMetadata,
           phase: "finalizing",
           finalizingAt: new Date().toISOString(),
+          ...(groundedEvidenceBundles.length > 0
+            ? {
+                groundedEvidenceBundles,
+                groundingStatus: "verified",
+              }
+            : {}),
         }),
       })
       .where(
@@ -686,34 +727,65 @@ async function processDeepSearchTask(
         null,
       );
     }
-    const generatedReport = await generateDeepSearchReport(
-      client,
-      finalReportInput,
-      { model: finalReportModel },
-    );
-    const translatedReport = await applyFinalReportLanguageGuardrail(
-      client,
-      {
-        traceId: message.traceId,
-        expectedLanguage: jobLanguage,
-      },
-      generatedReport,
-      finalReportModel,
-      logger,
-      metrics,
-      context.requestId,
-    );
-    const finalReport = stripDeepSearchFinalReportPreamble(translatedReport);
+    const useGroundedEvidenceV1 =
+      context.env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH === "true" &&
+      message.promptVersion >= 3;
+    let finalReport: string;
+    let finalReportSource: string;
+    if (useGroundedEvidenceV1) {
+      finalReport = buildVerifiedEvidenceReport(finalReportInput);
+      finalReportSource = "grounded_claims_v1";
+    } else {
+      const generatedReport = await generateDeepSearchReport(
+        client,
+        finalReportInput,
+        { model: finalReportModel },
+      );
+      const translatedReport = await applyFinalReportLanguageGuardrail(
+        client,
+        {
+          traceId: message.traceId,
+          expectedLanguage: jobLanguage,
+        },
+        generatedReport,
+        finalReportModel,
+        logger,
+        metrics,
+        context.requestId,
+      );
+      finalReport = stripDeepSearchFinalReportPreamble(translatedReport);
+      finalReportSource = "generated";
+    }
     if (
       !validateDeepSearchReportCitations(
         finalReport,
         reportEvidenceByCitationKey,
+        jobLanguage,
       )
     ) {
-      throw new DeepSearchEvidenceValidationError(
-        "Deep search final report failed citation validation",
-        finalReport,
+      const verifiedEvidenceReport =
+        buildVerifiedEvidenceReport(finalReportInput);
+      if (
+        !validateDeepSearchReportCitations(
+          verifiedEvidenceReport,
+          reportEvidenceByCitationKey,
+          jobLanguage,
+        )
+      ) {
+        throw new DeepSearchEvidenceValidationError(
+          "Deep search final report failed citation validation",
+          finalReport,
+        );
+      }
+      logger.warn(
+        "Generated synthesis failed citation validation; using verified evidence report",
+        {
+          generatedReportChars: finalReport.length,
+          verifiedReportChars: verifiedEvidenceReport.length,
+        },
       );
+      finalReport = verifiedEvidenceReport;
+      finalReportSource = "verified_evidence_fallback";
     }
 
     const completedAt = new Date();
@@ -764,18 +836,15 @@ async function processDeepSearchTask(
           statement: finding.statement,
           priority: "standard" as const,
           certainty: "moderate" as const,
-          evidenceRefs: [
-            "patient:1",
-            ...finding.sourceIds.flatMap((id) => {
-              const citationKey = citationDirectory.sourceIdToKey.get(
-                buildRoundScopedSourceId(round.roundNumber, id),
-              );
-              const sourceId = citationKey
-                ? sourceIdByCitationKey.get(citationKey)
-                : null;
-              return sourceId ? [sourceId] : [];
-            }),
-          ],
+          evidenceRefs: finding.sourceIds.flatMap((id) => {
+            const citationKey = citationDirectory.sourceIdToKey.get(
+              buildRoundScopedSourceId(round.roundNumber, id),
+            );
+            const sourceId = citationKey
+              ? sourceIdByCitationKey.get(citationKey)
+              : null;
+            return sourceId ? [sourceId] : [];
+          }),
         })),
     );
     const manifestBottomLine =
@@ -838,6 +907,10 @@ async function processDeepSearchTask(
       message.schemaVersion === 2
         ? await buildAnalysisReportManifestV2({
             engine: "deep_search",
+            versions: {
+              promptVersion: message.promptVersion,
+              schemaVersion: message.schemaVersion,
+            },
             audience: "patient",
             language: jobLanguage,
             generatedAt: completedAt,
@@ -884,6 +957,7 @@ async function processDeepSearchTask(
           ...metadataBase,
           completedAt: completedAt.toISOString(),
           assessmentStatus: "assessed",
+          finalReportSource,
           lastRoundCount: roundResults.length,
           lastCompletedTraceId: message.traceId,
           topFindings: assessedFindings.slice(0, 20),
@@ -893,6 +967,25 @@ async function processDeepSearchTask(
             rounds: roundResults.length,
             citations: citationDirectory.citations.length,
           },
+          ...(groundedEvidenceBundles.length > 0
+            ? {
+                groundedEvidenceBundles,
+                groundingStatus: "verified",
+                sourceDirectory: manifestSources
+                  .filter((source) => source.type === "external")
+                  .map((source) => ({
+                    id: source.id,
+                    title: source.title,
+                    url: source.url,
+                  })),
+                claimReferences: assessedFindings.map((finding, index) => ({
+                  claimId: `claim:${index + 1}`,
+                  sourceRefs: finding.evidenceRefs.filter((reference) =>
+                    reference.startsWith("external:"),
+                  ),
+                })),
+              }
+            : {}),
         }),
       })
       .where(
@@ -974,6 +1067,9 @@ async function processDeepSearchTask(
           failedAt: failureTime.toISOString(),
           lastFailedTraceId: message.traceId,
           lastRoundCount: roundResults.length,
+          ...(groundedEvidenceBundles.length > 0
+            ? { groundedEvidenceBundles, groundingStatus: "failed" }
+            : {}),
         }),
       })
       .where(
@@ -1517,19 +1613,15 @@ function buildReportEvidenceByCitationKey(
 export function validateDeepSearchReportCitations(
   report: string,
   evidenceByCitationKey: ReadonlyMap<string, readonly string[]>,
+  language: LanguageCode = "en",
 ): boolean {
   const allowed = new Set(evidenceByCitationKey.keys());
   if (allowed.size === 0 || /https?:\/\//i.test(report)) {
     return false;
   }
 
-  const requiredHeadings = [
-    "## Executive Summary",
-    "## Treatment Options",
-    "## Clinical Evidence",
-    "## Case Studies & Trials",
-    "## Recommendations",
-  ];
+  const copy = getDeepSearchDeterministicCopy(language);
+  const requiredHeadings = copy.headings;
   const actualHeadings = report.match(/^## .+$/gm) ?? [];
   if (
     actualHeadings.length !== requiredHeadings.length ||
@@ -1560,10 +1652,9 @@ export function validateDeepSearchReportCitations(
 
     const normalisedLine = normaliseReportEvidenceText(line);
     const isAssessmentMarker =
-      normalisedLine ===
-      normaliseReportEvidenceText(INSUFFICIENT_EVIDENCE_MARKER);
+      normalisedLine === normaliseReportEvidenceText(copy.notAssessed);
     const isDisclosure =
-      normalisedLine === normaliseReportEvidenceText(REPORT_DISCLOSURE);
+      normalisedLine === normaliseReportEvidenceText(copy.disclosure);
     const isLabel = /^\*{0,2}key takeaways:?\*{0,2}$/i.test(line);
     const lineCitationKeys = [...allowed].filter((key) => line.includes(key));
     const matchesGroundedEvidence = lineCitationKeys.some((citationKey) =>
@@ -1594,6 +1685,113 @@ export function validateDeepSearchReportCitations(
       (heading) => (contentCountBySection.get(heading) ?? 0) > 0,
     )
   );
+}
+
+function buildVerifiedEvidenceReport(
+  input: Parameters<typeof generateDeepSearchReport>[1],
+): string {
+  const copy = getDeepSearchDeterministicCopy(
+    isLanguageCode(input.language) ? input.language : "en",
+  );
+  const seen = new Set<string>();
+  const evidenceLine = (text: string, citationKeys: string[]) => {
+    const trimmed = text.trim();
+    const keys = [...new Set(citationKeys)];
+    if (
+      !trimmed ||
+      keys.length === 0 ||
+      /https?:\/\//i.test(trimmed) ||
+      /\[\d+\]/.test(trimmed)
+    ) {
+      return null;
+    }
+    const line = `- ${trimmed} ${keys.join("")}`;
+    if (seen.has(line)) return null;
+    seen.add(line);
+    return line;
+  };
+  const assessedLines = (
+    items: Array<{
+      text: string;
+      assessmentStatus: string;
+      citationKeys: string[];
+    }>,
+  ) =>
+    items.flatMap((item) => {
+      if (item.assessmentStatus !== "assessed") return [];
+      const line = evidenceLine(item.text, item.citationKeys);
+      return line ? [line] : [];
+    });
+  const section = (heading: string, lines: string[]) => [
+    heading,
+    ...(lines.length > 0 ? lines : [copy.notAssessed]),
+  ];
+
+  const summaries = assessedLines(
+    input.rounds.map((round) => ({
+      text: round.summary,
+      assessmentStatus: round.assessmentStatus,
+      citationKeys: round.summaryCitationKeys,
+    })),
+  );
+  const findings = assessedLines(
+    input.rounds.flatMap((round) =>
+      round.keyFindings.map((finding) => ({
+        text: finding.statement,
+        assessmentStatus: finding.assessmentStatus,
+        citationKeys: finding.citationKeys,
+      })),
+    ),
+  );
+  const recommendations = assessedLines(
+    input.rounds.flatMap((round) =>
+      round.recommendations.map((recommendation) => ({
+        text: recommendation.action,
+        assessmentStatus: recommendation.assessmentStatus,
+        citationKeys: recommendation.citationKeys,
+      })),
+    ),
+  );
+
+  return [
+    ...section(copy.headings[0], summaries),
+    ...section(copy.headings[1], []),
+    ...section(copy.headings[2], findings),
+    ...section(copy.headings[3], []),
+    ...section(copy.headings[4], recommendations),
+    copy.disclosure,
+  ].join("\n");
+}
+
+function getDeepSearchDeterministicCopy(language: LanguageCode) {
+  if (language === "en") {
+    return {
+      headings: [
+        "## Executive Summary",
+        "## Treatment Options",
+        "## Clinical Evidence",
+        "## Case Studies & Trials",
+        "## Recommendations",
+      ] as [string, string, string, string, string],
+      notAssessed: INSUFFICIENT_EVIDENCE_MARKER,
+      disclosure: REPORT_DISCLOSURE,
+    };
+  }
+  const dictionary = getMergedDictionary(language);
+  const secondOpinion =
+    dictionary.dashboard.secondOpinionPage.report.executiveSummary;
+  const tumorBoard = dictionary.dashboard.molecularTumorBoard.sections;
+  return {
+    headings: [
+      `## ${secondOpinion.sections.executiveSummaryTitle}`,
+      `## ${secondOpinion.sections.treatmentOptionsTitle}`,
+      `## ${tumorBoard.caseFacts}`,
+      `## ${tumorBoard.trials}`,
+      `## ${tumorBoard.nextSteps}`,
+    ] as [string, string, string, string, string],
+    notAssessed: dictionary.dashboard.biomarkers.status.notAssessed,
+    disclosure: secondOpinion.disclaimer.description,
+  };
 }
 
 function normaliseReportEvidenceText(value: string): string {
@@ -1650,6 +1848,8 @@ function isRetryableDeepSearchError(error: Error): boolean {
     return true;
   }
 
+  if (error instanceof GroundedEvidenceError) return true;
+
   if (error instanceof GeminiStructuredOutputError) {
     return true;
   }
@@ -1667,12 +1867,12 @@ function isRetryableDeepSearchError(error: Error): boolean {
 }
 
 function getPublicDeepSearchFailure(error: Error): {
-  code:
-    | "grounding_unavailable"
-    | "evidence_validation_failed"
-    | "search_failed";
+  code: string;
   message: string;
 } {
+  if (error instanceof GroundedEvidenceError) {
+    return { code: error.code, message: error.message };
+  }
   if (error instanceof DeepSearchGroundingUnavailableError) {
     return {
       code: "grounding_unavailable",
@@ -1689,6 +1889,13 @@ function getPublicDeepSearchFailure(error: Error): {
     code: "search_failed",
     message: "Research could not be completed.",
   };
+}
+
+function readPersistedGroundedBundles(
+  value: unknown,
+): GroundedEvidenceBundleV1[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isGroundedEvidenceBundleV1);
 }
 
 function resolveD1Changes(result: unknown): number | null {

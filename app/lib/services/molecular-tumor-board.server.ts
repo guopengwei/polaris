@@ -6,7 +6,10 @@ import {
 } from "@workers/shared/llm-jobs/runtime";
 import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
-
+import {
+  type AnalysisReportGroundingSidecar,
+  parseAnalysisReportGroundingSidecar,
+} from "~/lib/analysis-report/grounding-sidecar";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
   type AnalysisReportCompatibility,
@@ -39,6 +42,7 @@ export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.7-flash" as const;
 
 const PROMPT_VERSION = 5 as const;
 const ENHANCED_PROMPT_VERSION = 6 as const;
+const GROUNDED_PROMPT_VERSION = 7 as const;
 const LEGACY_PROMPT_VERSION = 4 as const;
 const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5" as const;
 
@@ -68,7 +72,7 @@ function readFeatureFlag(env: Env, name: string): string | undefined {
 }
 
 function resolveReportVersions(env: Env): {
-  promptVersion: 4 | 5 | 6;
+  promptVersion: 4 | 5 | 6 | 7;
   schemaVersion: 1 | 2;
 } {
   const v5Approved = isFeatureFlagEnabled(
@@ -79,7 +83,13 @@ function resolveReportVersions(env: Env): {
     return { promptVersion: LEGACY_PROMPT_VERSION, schemaVersion: 1 };
   }
   if (readFeatureFlag(env, "ANALYSIS_REPORT_V2_MTB") === "true") {
-    return { promptVersion: ENHANCED_PROMPT_VERSION, schemaVersion: 2 };
+    return {
+      promptVersion:
+        readFeatureFlag(env, "GROUNDED_EVIDENCE_V1_MTB") === "true"
+          ? GROUNDED_PROMPT_VERSION
+          : ENHANCED_PROMPT_VERSION,
+      schemaVersion: 2,
+    };
   }
   return { promptVersion: PROMPT_VERSION, schemaVersion: 1 };
 }
@@ -104,25 +114,26 @@ export type TumorBoardSources = {
   genomicsReport: TumorBoardSourceDocument | null;
 };
 
-export type MolecularTumorBoardTaskSummary = {
-  taskId: string;
-  status: AiTaskStatus;
-  pdfKey: string | null;
-  interactionId: string | null;
-  pathologyDocumentId: string | null;
-  genomicsDocumentId: string | null;
-  lastError: string | null;
-  queuedAt: string;
-  startedAt: string | null;
-  completedAt: string | null;
-  updatedAt: string;
-  reportMarkdown: string | null;
-  promptVersion?: number;
-  schemaVersion?: number;
-  compatibility?: AnalysisReportCompatibility;
-  upgradeEligible?: boolean;
-  reportManifest?: Record<string, unknown> | null;
-};
+export type MolecularTumorBoardTaskSummary =
+  Partial<AnalysisReportGroundingSidecar> & {
+    taskId: string;
+    status: AiTaskStatus;
+    pdfKey: string | null;
+    interactionId: string | null;
+    pathologyDocumentId: string | null;
+    genomicsDocumentId: string | null;
+    lastError: string | null;
+    queuedAt: string;
+    startedAt: string | null;
+    completedAt: string | null;
+    updatedAt: string;
+    reportMarkdown: string | null;
+    promptVersion?: number;
+    schemaVersion?: number;
+    compatibility?: AnalysisReportCompatibility;
+    upgradeEligible?: boolean;
+    reportManifest?: Record<string, unknown> | null;
+  };
 
 type MolecularTumorBoardPayload = {
   interactionId?: string;
@@ -390,6 +401,9 @@ export async function listMolecularTumorBoardTasks(
     const payload = safeParseJson<MolecularTumorBoardPayload>(task.payload);
     const output = outputByTask.get(task.id);
     const report = reportByTaskId.get(task.id);
+    const reportMetadata = safeParseJson<Record<string, unknown>>(
+      report?.metadata,
+    );
 
     const outputResult = safeParseJson<{ reportMarkdown?: unknown }>(
       output?.result,
@@ -429,6 +443,7 @@ export async function listMolecularTumorBoardTasks(
       reportManifest: safeParseJson<Record<string, unknown>>(
         report?.reportManifest,
       ),
+      ...parseAnalysisReportGroundingSidecar(reportMetadata),
     };
   });
 }

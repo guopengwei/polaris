@@ -166,6 +166,28 @@ const MTB_QUALITY_PROFILE_V4: MolecularTumorBoardQualityProfile = {
   ],
 };
 
+const MTB_QUALITY_PROFILE_V7_GROUNDED: MolecularTumorBoardQualityProfile = {
+  minWords: 0,
+  minInlineCitations: 1,
+  minReferences: 1,
+  enforceCitationIntegrity: true,
+  requiredSections: MTB_QUALITY_PROFILE_V5.requiredSections.map((section) => ({
+    ...section,
+    minWords: 0,
+  })),
+};
+
+const MTB_QUALITY_PROFILE_V7_PARTIAL: MolecularTumorBoardQualityProfile = {
+  minWords: 0,
+  minInlineCitations: 0,
+  minReferences: 0,
+  enforceCitationIntegrity: true,
+  requiredSections: MTB_QUALITY_PROFILE_V5.requiredSections.map((section) => ({
+    ...section,
+    minWords: 0,
+  })),
+};
+
 type ReportSectionDepthIssue = {
   key: string;
   heading: string;
@@ -373,7 +395,14 @@ function extractReferenceDirectory(markdown: string): ReferenceDirectory {
 
 function resolveQualityProfile(
   promptVersion: number,
+  groundingStatus?: "verified" | "partial",
 ): MolecularTumorBoardQualityProfile {
+  if (promptVersion >= 7 && groundingStatus === "verified") {
+    return MTB_QUALITY_PROFILE_V7_GROUNDED;
+  }
+  if (promptVersion >= 7 && groundingStatus === "partial") {
+    return MTB_QUALITY_PROFILE_V7_PARTIAL;
+  }
   return promptVersion >= PROMPT_VERSION
     ? MTB_QUALITY_PROFILE_V5
     : MTB_QUALITY_PROFILE_V4;
@@ -382,8 +411,12 @@ function resolveQualityProfile(
 export function assessMolecularTumorBoardReportQuality(input: {
   reportMarkdown: string;
   promptVersion: number;
+  groundingStatus?: "verified" | "partial";
 }): MolecularTumorBoardQualityAssessment {
-  const qualityProfile = resolveQualityProfile(input.promptVersion);
+  const qualityProfile = resolveQualityProfile(
+    input.promptVersion,
+    input.groundingStatus,
+  );
   const sections = extractMarkdownSections(input.reportMarkdown);
   const matchedIndexes = new Set<number>();
   const missingKeys: string[] = [];

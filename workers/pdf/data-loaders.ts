@@ -9,6 +9,7 @@ import {
 } from "~/lib/analysis-report/manifest";
 import {
   type AnalysisReportEngine,
+  getRequestedAnalysisReportVersions,
   isAnalysisReportV2Enabled,
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
@@ -85,7 +86,13 @@ function resolveVersionedReportMarkdown(input: {
   detailMarkdown: string;
   labels: Parameters<typeof buildAnalysisReportMarkdown>[0]["labels"];
 }): string {
-  const compatibility = resolveAnalysisReportCompatibility(input.engine, input);
+  const requested = getRequestedAnalysisReportVersions(input.env, input.engine);
+  const compatibility =
+    isAnalysisReportV2Enabled(input.env, input.engine) &&
+    input.promptVersion === requested.promptVersion &&
+    input.schemaVersion === requested.schemaVersion
+      ? { compatibility: "current" as const }
+      : resolveAnalysisReportCompatibility(input.engine, input);
   if (compatibility.compatibility === "unsupported") {
     throw new PdfWorkerError(
       `${input.engine} report ${input.reportId} uses an unsupported version`,
@@ -268,6 +275,9 @@ async function loadDeepSearchReport(
       patientId: deepSearchReports.patientId,
       status: deepSearchReports.status,
       fullReport: deepSearchReports.fullReport,
+      promptVersion: deepSearchReports.promptVersion,
+      schemaVersion: deepSearchReports.schemaVersion,
+      reportManifest: deepSearchReports.reportManifest,
     })
     .from(deepSearchReports)
     .where(
@@ -296,6 +306,16 @@ async function loadDeepSearchReport(
     reportId: row.id,
     language: localization.language,
   });
+  const markdown = resolveVersionedReportMarkdown({
+    env,
+    engine: "deep_search",
+    reportId: row.id,
+    promptVersion: row.promptVersion,
+    schemaVersion: row.schemaVersion,
+    reportManifest: row.reportManifest,
+    detailMarkdown,
+    labels: localization.dictionary.common.analysisReportWorkspace,
+  });
 
   return {
     reportType: "deep-search",
@@ -303,7 +323,7 @@ async function loadDeepSearchReport(
     patientId: row.patientId,
     language: localization.language,
     title: presentation.title,
-    markdown: detailMarkdown,
+    markdown,
   };
 }
 

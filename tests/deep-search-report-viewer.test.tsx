@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
+import {
+  DeepSearchReportViewer,
+  linkDeepSearchInlineCitations,
+} from "~/components/patient/deep-search/ReportViewer";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 import type { DeepSearchReportView } from "~/lib/services/deep-search-worker.server";
@@ -40,7 +43,7 @@ const completedReport: DeepSearchReportView["report"] = {
   id: "deep-report-completed",
   status: "completed",
   citationCount: 1,
-  fullReport: "## Findings\n\nThis is the complete research report.",
+  fullReport: "## Findings\n\nThis is the complete research report. [1]",
   metadata: null,
 };
 
@@ -65,6 +68,19 @@ describe("DeepSearchReportViewer", () => {
   });
 
   it("shows the report and references as one linear document", () => {
+    expect(
+      linkDeepSearchInlineCitations("Finding [1]", [
+        {
+          id: "citation-1",
+          citationKey: "[1]",
+          title: "Verified clinical source",
+          url: "https://example.com/source",
+          authors: [],
+          publicationDate: null,
+          accessedAt: null,
+        },
+      ]),
+    ).toBe("Finding [1](https://example.com/source)");
     render(
       <I18nProvider language="en" dictionary={en}>
         <DeepSearchReportViewer
@@ -72,7 +88,7 @@ describe("DeepSearchReportViewer", () => {
           citations={[
             {
               id: "citation-1",
-              citationKey: "citation_1",
+              citationKey: "[1]",
               title: "Verified clinical source",
               url: "https://example.com/source",
               authors: ["Research Group"],

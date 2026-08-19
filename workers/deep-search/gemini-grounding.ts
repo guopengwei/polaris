@@ -5,6 +5,12 @@ import type {
   ToolListUnion,
 } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
+import {
+  buildDeidentifiedResearchBrief,
+  GoogleGroundedEvidenceTransformer,
+  GoogleInteractionsGroundedEvidenceCollector,
+  type GroundedEvidenceBundleV1,
+} from "@workers/shared/grounded-evidence";
 
 import {
   buildCommonAnalysisPromptRules,
@@ -293,6 +299,106 @@ export async function runDeepSearchRound(
   };
 }
 
+export async function runDeepSearchRoundV3(
+  client: { google: GoogleGenAI },
+  input: DeepSearchRoundInput,
+  options?: {
+    model?: string;
+    existingBundle?: GroundedEvidenceBundleV1 | null;
+    onBundleCollected?: (bundle: GroundedEvidenceBundleV1) => Promise<void>;
+  },
+): Promise<DeepSearchRoundResult> {
+  const model = options?.model ?? ROUND_MODEL;
+  let bundle = options?.existingBundle ?? null;
+  if (!bundle) {
+    const collector = new GoogleInteractionsGroundedEvidenceCollector(
+      client.google as never,
+    );
+    bundle = await collector.collect({
+      model,
+      prompt: buildGroundedRoundCollectionPrompt(input),
+    });
+    await options?.onBundleCollected?.(bundle);
+  }
+
+  const transformer = new GoogleGroundedEvidenceTransformer(
+    client.google as never,
+  );
+  const claims = await transformer.transform(bundle, {
+    model,
+    allowedTopics: [
+      "treatment_alternative",
+      "trial",
+      "emerging_therapy",
+      "care_team_question",
+      "guideline",
+      "resistance",
+    ],
+  });
+  if (claims.length === 0) {
+    throw new DeepSearchGroundingUnavailableError(null);
+  }
+  const evidenceClaims = claims.filter(
+    (claim) => claim.topic !== "care_team_question",
+  );
+  const summaryClaim = evidenceClaims[0] ?? claims[0];
+  if (!summaryClaim) throw new DeepSearchGroundingUnavailableError(null);
+
+  return {
+    roundNumber: input.roundNumber,
+    intent: input.intent,
+    queryUsed: bundle.queries.join(" | ").slice(0, MAX_QUERY_USED_CHARS),
+    summary: summaryClaim.statement,
+    summarySourceIds: summaryClaim.sourceRefs,
+    assessmentStatus: "assessed",
+    keyFindings: evidenceClaims.map((claim) => ({
+      statement: claim.statement,
+      focus: claim.topic,
+      sourceIds: claim.sourceRefs,
+      assessmentStatus: "assessed",
+    })),
+    recommendations: claims
+      .filter((claim) => claim.topic === "care_team_question")
+      .map((claim) => ({
+        action: claim.statement,
+        sourceIds: claim.sourceRefs,
+        assessmentStatus: "assessed",
+      })),
+    contradictions: [],
+    sources: bundle.sources.map((source, index) => ({
+      id: source.id,
+      title: source.title,
+      url: source.url,
+      provenance: "provider_grounding",
+      providerChunkIndex: index,
+      accessedAt: new Date().toISOString(),
+    })),
+    rawResponse: null,
+  };
+}
+
+function buildGroundedRoundCollectionPrompt(input: DeepSearchRoundInput) {
+  const objective = ROUND_OBJECTIVES[input.intent];
+  const brief = buildDeidentifiedResearchBrief({
+    clinicalText: [
+      input.patientContext,
+      input.biomarkerContext,
+      input.guidelineSeed,
+      input.userQuery,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  });
+  return [
+    objective.label,
+    objective.goal,
+    "Use Google Search and answer in natural text with provider citations on every clinical statement.",
+    "Do not output JSON, URLs, patient identifiers, treatment directives, or dosing instructions.",
+    "Describe population-level evidence and care-team discussion questions only.",
+    `De-identified research brief: ${brief}`,
+  ].join("\n\n");
+}
+
 export async function generateDeepSearchReport(
   client: { google: GoogleGenAI },
   input: DeepSearchReportInput,
@@ -388,7 +494,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
         languageName: input.language
           ? getLanguageName(input.language)
           : "English",
-        promptVersion: 2,
+        promptVersion: input.promptVersion ?? 2,
         schemaVersion: 2,
       })
     : "";

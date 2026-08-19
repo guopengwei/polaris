@@ -2,6 +2,15 @@ import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import {
+  buildDeidentifiedResearchBrief,
+  GoogleGroundedEvidenceTransformer,
+  GoogleInteractionsGroundedEvidenceCollector,
+  type GroundedClaimV1,
+  type GroundedEvidenceBundleV1,
+  GroundedEvidenceError,
+  isGroundedEvidenceBundleV1,
+} from "@workers/shared/grounded-evidence";
 import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
@@ -46,6 +55,7 @@ import {
   type llmJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
@@ -62,6 +72,7 @@ import {
   normaliseSecondOpinionLanguage,
   performSecondOpinion,
   SECOND_OPINION_MAX_ATTEMPTS,
+  SECOND_OPINION_MODEL,
   SECOND_OPINION_QUESTIONS,
   SECOND_OPINION_QUEUE_NAME,
   type SecondOpinionRouteContext,
@@ -234,6 +245,16 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       409,
       "A current guideline analysis is required before second opinion",
       { code: "report_dependency_upgrade_required", expose: true },
+    );
+  }
+  if (
+    context.env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true" &&
+    versions.promptVersion >= 3
+  ) {
+    throw new HttpError(
+      409,
+      "Grounded second opinion must use the scheduled report workflow",
+      { code: "grounded_workflow_required", expose: true },
     );
   }
 
@@ -1131,6 +1152,71 @@ async function runSecondOpinionJob(
     jobLanguage,
     { questions: questionSet, promptVersion: versions.promptVersion },
   );
+  let grounding:
+    | {
+        status: "verified" | "partial";
+        failureCode?: GroundedEvidenceError["code"];
+        bundle?: GroundedEvidenceBundleV1;
+        claims?: GroundedClaimV1[];
+      }
+    | undefined;
+  if (
+    context.env.GROUNDED_EVIDENCE_V1_SECOND_OPINION === "true" &&
+    versions.promptVersion >= 3
+  ) {
+    try {
+      const storedPayload = safeParseObject(job.payload) ?? {};
+      let bundle = isGroundedEvidenceBundleV1(
+        storedPayload.groundedEvidenceBundle,
+      )
+        ? storedPayload.groundedEvidenceBundle
+        : null;
+      if (!bundle) {
+        const collector = new GoogleInteractionsGroundedEvidenceCollector(
+          gemini.google as never,
+        );
+        bundle = await collector.collect({
+          model: SECOND_OPINION_MODEL,
+          prompt: buildSecondOpinionExternalEvidencePrompt({
+            analysis: resolveAnalysisPayload(
+              analysis ?? null,
+              snapshot.summary ?? "",
+            ),
+            language: jobLanguage,
+          }),
+        });
+        await getWorkerDb(context.env)
+          .update(guidelineJobs)
+          .set({
+            payload: JSON.stringify({
+              ...storedPayload,
+              groundedEvidenceBundle: bundle,
+            }),
+            updatedAt: new Date(),
+          })
+          .where(eq(guidelineJobs.id, job.id));
+      }
+      const transformer = new GoogleGroundedEvidenceTransformer(
+        gemini.google as never,
+      );
+      const claims = await transformer.transform(bundle, {
+        model: SECOND_OPINION_MODEL,
+        allowedTopics: [
+          "treatment_alternative",
+          "trial",
+          "emerging_therapy",
+          "care_team_question",
+        ],
+      });
+      grounding = { status: "verified", bundle, claims };
+    } catch (error) {
+      if (!(error instanceof GroundedEvidenceError)) throw error;
+      grounding = { status: "partial", failureCode: error.code };
+      logger.warn("Second opinion external evidence was not assessed", {
+        failureCode: error.code,
+      });
+    }
+  }
   const guardrailText = [
     secondOpinion.executiveSummary ?? "",
     secondOpinion.candidAssessment ?? "",
@@ -1217,6 +1303,23 @@ async function runSecondOpinionJob(
     }
   }
 
+  if (
+    grounding?.status === "verified" &&
+    grounding.bundle &&
+    grounding.claims
+  ) {
+    secondOpinion = applySecondOpinionExternalClaims(
+      secondOpinion,
+      grounding.claims,
+      { queries: grounding.bundle.queries, language: jobLanguage },
+    );
+  } else if (grounding?.status === "partial") {
+    secondOpinion = applySecondOpinionRecordOnlyPartial(
+      secondOpinion,
+      jobLanguage,
+    );
+  }
+
   const latencyMs = Date.now() - startedAt;
 
   // Stage: Completed
@@ -1234,9 +1337,93 @@ async function runSecondOpinionJob(
       currentStage: "completed",
       language: jobLanguage,
       versions,
+      grounding,
     },
     logger,
   );
+}
+
+function buildSecondOpinionExternalEvidencePrompt(input: {
+  analysis: string;
+  language: string;
+}) {
+  const brief = buildDeidentifiedResearchBrief(input.analysis);
+  return [
+    "Use Google Search to find current external evidence relevant only to treatment alternatives, trials, emerging therapies, and questions for the treating team.",
+    "Answer in natural text with a provider citation on every clinical statement.",
+    "Do not assess diagnosis, patient facts, or current-care alignment. Do not provide treatment directives or dosing.",
+    `Response language: ${input.language}.`,
+    `De-identified clinical brief: ${brief}`,
+  ].join("\n\n");
+}
+
+export function applySecondOpinionExternalClaims(
+  payload: import("./types").SecondOpinionPayload,
+  claims: GroundedClaimV1[],
+  input: { queries: string[]; language?: string },
+): import("./types").SecondOpinionPayload {
+  const notAssessed = getMergedDictionary(
+    normaliseSecondOpinionLanguage(input.language),
+  ).dashboard.biomarkers.status.notAssessed;
+  const alternatives = claims.filter(
+    (claim) => claim.topic === "treatment_alternative",
+  );
+  const trials = claims.filter((claim) => claim.topic === "trial");
+  const emerging = claims.filter((claim) => claim.topic === "emerging_therapy");
+  const questions = claims.filter(
+    (claim) => claim.topic === "care_team_question",
+  );
+  return {
+    ...payload,
+    treatmentReview: {
+      ...payload.treatmentReview,
+      alternativeOptions: alternatives.map((claim) => ({
+        name: claim.statement,
+        rationale: claim.citedText,
+        evidenceLevel: claim.sourceRefs.join(", "),
+        tradeoffs: notAssessed,
+        confidence: "moderate",
+      })),
+      clinicalTrialMatching: trials.map((claim) => ({
+        indication: claim.statement,
+        biomarkers: [],
+        keywords: input.queries,
+      })),
+      emergingTherapies: emerging.map((claim) => ({
+        therapy: claim.statement,
+        status: claim.sourceRefs.join(", "),
+        relevance: claim.citedText,
+      })),
+    },
+    questionsForOncologist: [
+      ...payload.questionsForOncologist,
+      ...questions.map((claim) => ({
+        question: claim.statement,
+        priority: "important" as const,
+        context: claim.citedText,
+      })),
+    ],
+  };
+}
+
+export function applySecondOpinionRecordOnlyPartial(
+  payload: import("./types").SecondOpinionPayload,
+  language = "en",
+): import("./types").SecondOpinionPayload {
+  const notAssessed = getMergedDictionary(
+    normaliseSecondOpinionLanguage(language),
+  ).dashboard.biomarkers.status.notAssessed;
+  return {
+    ...payload,
+    assessmentStatus: "partial",
+    treatmentReview: {
+      ...payload.treatmentReview,
+      alternativeOptions: [],
+      clinicalTrialMatching: [],
+      emergingTherapies: [],
+    },
+    executiveSummary: `${payload.executiveSummary}\n\n${notAssessed}`,
+  };
 }
 
 function determineRetryPlan(
