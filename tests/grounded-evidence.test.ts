@@ -2,6 +2,7 @@ import {
   buildDeidentifiedResearchBrief,
   buildGroundedEvidenceBundle,
   GoogleGroundedEvidenceTransformer,
+  GoogleInteractionsGroundedEvidenceCollector,
   GroundedEvidenceError,
   InMemoryGroundedEvidenceCollector,
   isGroundedEvidenceBundleV1,
@@ -50,6 +51,106 @@ function firstEvidence(bundle: ReturnType<typeof buildGroundedEvidenceBundle>) {
 }
 
 describe("grounded evidence collection", () => {
+  it("collects provider annotations through the native Interactions REST API", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(interaction()), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const collector = new GoogleInteractionsGroundedEvidenceCollector({
+      apiKey: "test-api-key",
+      fetch: fetcher,
+    });
+
+    await expect(
+      collector.collect({ prompt: "de-identified brief", model: "test-model" }),
+    ).resolves.toMatchObject({ counts: { sourceCount: 1 } });
+    expect(fetcher).toHaveBeenCalledOnce();
+    const [url, request] = fetcher.mock.calls[0] ?? [];
+    expect(url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+    );
+    expect(request).toMatchObject({
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": "test-api-key",
+      },
+    });
+    expect(JSON.parse(String(request?.body))).toEqual({
+      model: "test-model",
+      input: "de-identified brief",
+      tools: [{ type: "google_search" }],
+      store: false,
+    });
+  });
+
+  it("resolves provider citation redirects to direct HTTPS sources", async () => {
+    const response = interaction();
+    const annotation = (
+      (response.steps[1] as { content: Array<Record<string, unknown>> })
+        .content[0] as { annotations: Array<Record<string, unknown>> }
+    ).annotations[0];
+    if (!annotation) throw new Error("Expected annotation fixture");
+    annotation.url =
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/provider-token";
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(response)))
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://journal.example/study#results" },
+        }),
+      );
+    const collector = new GoogleInteractionsGroundedEvidenceCollector({
+      apiKey: "test-api-key",
+      fetch: fetcher,
+    });
+
+    await expect(
+      collector.collect({ prompt: "brief", model: "test-model" }),
+    ).resolves.toMatchObject({
+      sources: [{ url: "https://journal.example/study" }],
+    });
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      "https://vertexaisearch.cloud.google.com/grounding-api-redirect/provider-token",
+      { method: "GET", redirect: "manual" },
+    );
+  });
+
+  it.each([
+    ["network rejection", vi.fn().mockRejectedValue(new Error("secret"))],
+    [
+      "non-success response",
+      vi
+        .fn()
+        .mockResolvedValue(new Response("provider secret", { status: 503 })),
+    ],
+    [
+      "invalid JSON response",
+      vi
+        .fn()
+        .mockResolvedValue(new Response("provider secret", { status: 200 })),
+    ],
+  ])("sanitizes %s as provider_request_failed", async (_label, fetcher) => {
+    const collector = new GoogleInteractionsGroundedEvidenceCollector({
+      apiKey: "test-api-key",
+      fetch: fetcher,
+    });
+
+    const rejection = collector.collect({ prompt: "brief", model: "test" });
+    await expect(rejection).rejects.toMatchObject({
+      code: "provider_request_failed",
+      message: "Grounded evidence processing failed.",
+    });
+    await expect(
+      rejection.catch((error) => JSON.stringify(error)),
+    ).resolves.not.toContain("secret");
+  });
+
   it("builds a bounded bundle with stable direct sources and exact spans", () => {
     const bundle = buildGroundedEvidenceBundle(interaction());
 

@@ -1172,9 +1172,9 @@ async function runSecondOpinionJob(
         ? storedPayload.groundedEvidenceBundle
         : null;
       if (!bundle) {
-        const collector = new GoogleInteractionsGroundedEvidenceCollector(
-          gemini.google as never,
-        );
+        const collector = new GoogleInteractionsGroundedEvidenceCollector({
+          apiKey: context.env.GEMINI_API_KEY,
+        });
         bundle = await collector.collect({
           model: SECOND_OPINION_MODEL,
           prompt: buildSecondOpinionExternalEvidencePrompt({

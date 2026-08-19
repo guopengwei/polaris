@@ -1174,13 +1174,16 @@ async function recordDeepSearchReportLineage(input: {
   }
 }
 
-function createGeminiClient(env: DeepSearchWorkerEnv): { google: GoogleGenAI } {
+function createGeminiClient(env: DeepSearchWorkerEnv): {
+  google: GoogleGenAI;
+  apiKey: string;
+} {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured for deep search worker");
   }
   const google = new GoogleGenAI({ apiKey });
-  return { google };
+  return { google, apiKey };
 }
 
 async function applyFinalReportLanguageGuardrail(

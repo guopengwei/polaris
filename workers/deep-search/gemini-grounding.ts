@@ -300,7 +300,7 @@ export async function runDeepSearchRound(
 }
 
 export async function runDeepSearchRoundV3(
-  client: { google: GoogleGenAI },
+  client: { google: GoogleGenAI; apiKey: string },
   input: DeepSearchRoundInput,
   options?: {
     model?: string;
@@ -311,9 +311,9 @@ export async function runDeepSearchRoundV3(
   const model = options?.model ?? ROUND_MODEL;
   let bundle = options?.existingBundle ?? null;
   if (!bundle) {
-    const collector = new GoogleInteractionsGroundedEvidenceCollector(
-      client.google as never,
-    );
+    const collector = new GoogleInteractionsGroundedEvidenceCollector({
+      apiKey: client.apiKey,
+    });
     bundle = await collector.collect({
       model,
       prompt: buildGroundedRoundCollectionPrompt(input),

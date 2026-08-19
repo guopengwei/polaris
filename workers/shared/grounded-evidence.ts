@@ -3,6 +3,8 @@ const MAX_QUERY_CHARS = 240;
 const MAX_OUTPUT_BYTES = 128_000;
 const MAX_SPANS = 100;
 const MAX_SOURCES = 100;
+const GOOGLE_INTERACTIONS_ENDPOINT =
+  "https://generativelanguage.googleapis.com/v1beta/interactions";
 
 export const GROUNDED_EVIDENCE_FAILURE_CODES = [
   "provider_request_failed",
@@ -482,14 +484,96 @@ export function buildGroundedEvidenceBundle(
   };
 }
 
+function isProviderGroundingRedirect(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      url.hostname === "vertexaisearch.cloud.google.com" &&
+      url.pathname.startsWith("/grounding-api-redirect/")
+    );
+  } catch {
+    return false;
+  }
+}
+
+function collectProviderRedirectAnnotations(
+  value: unknown,
+  annotations: UnknownRecord[] = [],
+): UnknownRecord[] {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectProviderRedirectAnnotations(item, annotations);
+    }
+    return annotations;
+  }
+  if (!isRecord(value)) return annotations;
+  if (
+    value.type === "url_citation" &&
+    typeof value.url === "string" &&
+    isProviderGroundingRedirect(value.url)
+  ) {
+    annotations.push(value);
+  }
+  for (const nested of Object.values(value)) {
+    collectProviderRedirectAnnotations(nested, annotations);
+  }
+  return annotations;
+}
+
+async function resolveProviderCitationRedirects(
+  response: unknown,
+  fetcher: typeof globalThis.fetch,
+): Promise<void> {
+  const annotations = collectProviderRedirectAnnotations(response);
+  const uniqueUrls = [...new Set(annotations.map(({ url }) => String(url)))];
+  if (uniqueUrls.length > MAX_SOURCES) {
+    throw new GroundedEvidenceError("grounded_output_invalid");
+  }
+
+  const directUrls = new Map<string, string>();
+  for (const providerUrl of uniqueUrls) {
+    let currentUrl = providerUrl;
+    for (let redirectCount = 0; redirectCount < 3; redirectCount += 1) {
+      if (!isProviderGroundingRedirect(currentUrl)) break;
+      const redirectResponse = await fetcher(currentUrl, {
+        method: "GET",
+        redirect: "manual",
+      });
+      if (redirectResponse.status < 300 || redirectResponse.status >= 400) {
+        throw new GroundedEvidenceError("grounded_output_invalid");
+      }
+      const location = redirectResponse.headers.get("location");
+      if (!location) {
+        throw new GroundedEvidenceError("grounded_output_invalid");
+      }
+      try {
+        currentUrl = new URL(location, currentUrl).toString();
+      } catch (error) {
+        throw new GroundedEvidenceError("grounded_output_invalid", error);
+      }
+    }
+    directUrls.set(providerUrl, normalizeGroundedSourceUrl(currentUrl));
+  }
+
+  for (const annotation of annotations) {
+    const directUrl = directUrls.get(String(annotation.url));
+    if (!directUrl) {
+      throw new GroundedEvidenceError("grounded_output_invalid");
+    }
+    annotation.url = directUrl;
+  }
+}
+
 export class GoogleInteractionsGroundedEvidenceCollector
   implements GroundedEvidenceCollector
 {
   constructor(
-    private readonly client: {
-      interactions: {
-        create(input: UnknownRecord): Promise<unknown>;
-      };
+    private readonly options: {
+      apiKey: string;
+      fetch?: typeof globalThis.fetch;
     },
   ) {}
 
@@ -498,13 +582,30 @@ export class GoogleInteractionsGroundedEvidenceCollector
   ): Promise<GroundedEvidenceBundleV1> {
     let response: unknown;
     try {
-      response = await this.client.interactions.create({
-        model: input.model,
-        input: input.prompt,
-        tools: [{ type: "google_search" }],
-        store: false,
+      if (!this.options.apiKey.trim()) {
+        throw new GroundedEvidenceError("provider_request_failed");
+      }
+      const fetcher = this.options.fetch ?? globalThis.fetch;
+      const providerResponse = await fetcher(GOOGLE_INTERACTIONS_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": this.options.apiKey,
+        },
+        body: JSON.stringify({
+          model: input.model,
+          input: input.prompt,
+          tools: [{ type: "google_search" }],
+          store: false,
+        }),
       });
+      if (!providerResponse.ok) {
+        throw new GroundedEvidenceError("provider_request_failed");
+      }
+      response = await providerResponse.json();
+      await resolveProviderCitationRedirects(response, fetcher);
     } catch (error) {
+      if (error instanceof GroundedEvidenceError) throw error;
       throw new GroundedEvidenceError("provider_request_failed", error);
     }
     return buildGroundedEvidenceBundle(response);

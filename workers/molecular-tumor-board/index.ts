@@ -118,6 +118,7 @@ export type { MolecularTumorBoardWorkerEnv } from "./types";
 
 function createGeminiClient(env: MolecularTumorBoardWorkerEnv): {
   google: GoogleGenAI;
+  apiKey: string;
 } {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -126,7 +127,7 @@ function createGeminiClient(env: MolecularTumorBoardWorkerEnv): {
     );
   }
   const google = new GoogleGenAI({ apiKey });
-  return { google };
+  return { google, apiKey };
 }
 
 function getResponseText(response: GenerateContentResponse): string | null {
@@ -1309,9 +1310,9 @@ async function processTask(
     if (useGroundedEvidenceV1) {
       try {
         if (!groundedEvidenceBundle) {
-          const collector = new GoogleInteractionsGroundedEvidenceCollector(
-            client.google as never,
-          );
+          const collector = new GoogleInteractionsGroundedEvidenceCollector({
+            apiKey: client.apiKey,
+          });
           groundedEvidenceBundle = await collector.collect({
             model,
             prompt: buildMolecularTumorBoardExternalEvidencePrompt(
