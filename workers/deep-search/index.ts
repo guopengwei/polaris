@@ -1690,7 +1690,7 @@ export function validateDeepSearchReportCitations(
   );
 }
 
-function buildVerifiedEvidenceReport(
+export function buildVerifiedEvidenceReport(
   input: Parameters<typeof generateDeepSearchReport>[1],
 ): string {
   const copy = getDeepSearchDeterministicCopy(
@@ -1698,7 +1698,7 @@ function buildVerifiedEvidenceReport(
   );
   const seen = new Set<string>();
   const evidenceLine = (text: string, citationKeys: string[]) => {
-    const trimmed = text.trim();
+    const trimmed = text.replace(/\s+/gu, " ").trim();
     const keys = [...new Set(citationKeys)];
     if (
       !trimmed ||

@@ -9,6 +9,7 @@ import {
 import {
   buildCitationDirectory,
   buildRoundScopedSourceId,
+  buildVerifiedEvidenceReport,
   resolveRoundSequence,
   validateDeepSearchReportCitations,
 } from "../workers/deep-search/index";
@@ -435,6 +436,43 @@ describe("deep search citations", () => {
         new Map([["[1]", [evidence]]]),
         "zh",
       ),
+    ).toBe(true);
+  });
+
+  it("renders multiline grounded spans as one citation-bearing line", () => {
+    const evidence = "First verified sentence.\nSecond verified sentence.";
+    const input = {
+      userQuery: "Compare treatments",
+      patientContext: "De-identified context",
+      language: "en" as const,
+      promptVersion: 3,
+      rounds: [
+        {
+          roundNumber: 1,
+          goalLabel: "Evidence",
+          summary: evidence,
+          summaryCitationKeys: ["[1]"],
+          assessmentStatus: "assessed" as const,
+          keyFindings: [],
+          recommendations: [],
+          contradictions: [],
+        },
+      ],
+      citations: [
+        {
+          citationKey: "[1]",
+          title: "Verified source",
+          url: "https://example.org/evidence",
+        },
+      ],
+    };
+    const report = buildVerifiedEvidenceReport(input);
+
+    expect(report).toContain(
+      "- First verified sentence. Second verified sentence. [1]",
+    );
+    expect(
+      validateDeepSearchReportCitations(report, new Map([["[1]", [evidence]]])),
     ).toBe(true);
   });
 
