@@ -578,7 +578,9 @@ export default function DeepSearchDashboardPage() {
   const reportSummary = viewerProps.report;
   const citations = viewerProps.citations;
   const reportActionsAllowed = Boolean(
-    reportSummary && reportSummary.compatibility !== "unsupported",
+    reportSummary &&
+      (!reportSummary.compatibility ||
+        reportSummary.compatibility === "current"),
   );
   const reportStatus = reportSummary?.status ?? null;
   const pdfState = resolveReportPdfState({

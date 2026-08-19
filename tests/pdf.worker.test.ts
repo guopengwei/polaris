@@ -395,7 +395,7 @@ describe("pdf worker", () => {
       patientId,
       patientSnapshotId: null,
       userQuery: "Find options",
-      promptVersion: 4,
+      promptVersion: 5,
       schemaVersion: 2,
       status: "completed",
       totalRounds: 3,

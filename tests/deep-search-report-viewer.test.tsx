@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -169,5 +170,34 @@ describe("DeepSearchReportViewer", () => {
     expect(disclosures.every((details) => !details.open)).toBe(true);
     expect(screen.getByText("Evidence details")).not.toBeNull();
     expect(screen.getByText("Relevant trials")).not.toBeNull();
+  });
+
+  it("hides legacy report text and offers a free upgrade", async () => {
+    const legacyReport = {
+      ...completedReport,
+      compatibility: "legacy" as const,
+      upgradeEligible: true,
+      promptVersion: 4,
+      schemaVersion: 2,
+      fullReport: "## What the research found\nLegacy report must stay hidden.",
+    };
+    const router = createMemoryRouter([
+      {
+        path: "/",
+        element: (
+          <I18nProvider language="en" dictionary={en}>
+            <DeepSearchReportViewer report={legacyReport} citations={[]} />
+          </I18nProvider>
+        ),
+      },
+    ]);
+
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByText(/older analysis format/i)).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: /run free upgrade/i }),
+    ).not.toBeNull();
+    expect(screen.queryByText(/legacy report must stay hidden/i)).toBeNull();
   });
 });

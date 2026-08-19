@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useFetcher, useRevalidator } from "react-router";
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardDescription,
@@ -80,6 +83,13 @@ export function DeepSearchReportViewer({
 }: ReportViewerProps) {
   const t = useTranslations().dashboard.deepSearch;
   const viewerCopy = t.reportViewer;
+
+  if (
+    report?.compatibility === "legacy" ||
+    report?.compatibility === "unsupported"
+  ) {
+    return <DeepSearchReportVersionGate report={report} />;
+  }
 
   if (!report) {
     return (
@@ -197,5 +207,52 @@ export function DeepSearchReportViewer({
         </details>
       ) : null}
     </div>
+  );
+}
+
+function DeepSearchReportVersionGate({
+  report,
+}: {
+  report: NonNullable<ReportViewerProps["report"]>;
+}) {
+  const labels = useTranslations().common.analysisReportWorkspace;
+  const upgradeFetcher = useFetcher<{ ok: boolean; error?: string }>();
+  const revalidator = useRevalidator();
+  const isLegacy = report.compatibility === "legacy";
+
+  useEffect(() => {
+    if (upgradeFetcher.data?.ok) revalidator.revalidate();
+  }, [revalidator, upgradeFetcher.data]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          {isLegacy ? labels.upgradeTitle : labels.unsupportedTitle}
+        </CardTitle>
+        <CardDescription>
+          {isLegacy ? labels.upgradeDescription : labels.unsupportedDescription}
+        </CardDescription>
+      </CardHeader>
+      {isLegacy && report.upgradeEligible ? (
+        <div className="space-y-3 px-6 pb-6">
+          <upgradeFetcher.Form
+            method="post"
+            action="/api/analysis-reports/upgrade"
+          >
+            <input type="hidden" name="engine" value="deep_search" />
+            <input type="hidden" name="artifactId" value={report.id} />
+            <Button type="submit" disabled={upgradeFetcher.state !== "idle"}>
+              {labels.upgradeAction}
+            </Button>
+          </upgradeFetcher.Form>
+          {upgradeFetcher.data?.ok === false ? (
+            <p className="text-destructive text-sm" role="alert">
+              {labels.upgradeError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </Card>
   );
 }

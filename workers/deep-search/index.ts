@@ -1637,10 +1637,23 @@ export function validateDeepSearchReportCitations(
   const copy = getDeepSearchDeterministicCopy(language, promptVersion);
   const requiredHeadings = copy.headings;
   const actualHeadings = report.match(/^## .+$/gm) ?? [];
-  if (
-    actualHeadings.length !== requiredHeadings.length ||
-    actualHeadings.some((heading, index) => heading !== requiredHeadings[index])
-  ) {
+  const optionalEmptySections = promptVersion >= 5;
+  const actualHeadingIndexes = actualHeadings.map((heading) =>
+    requiredHeadings.indexOf(heading),
+  );
+  const hasValidHeadingSequence = optionalEmptySections
+    ? actualHeadings[0] === requiredHeadings[0] &&
+      actualHeadingIndexes.every(
+        (headingIndex, index) =>
+          headingIndex >= 0 &&
+          (index === 0 ||
+            headingIndex > (actualHeadingIndexes[index - 1] ?? -1)),
+      )
+    : actualHeadings.length === requiredHeadings.length &&
+      actualHeadings.every(
+        (heading, index) => heading === requiredHeadings[index],
+      );
+  if (!hasValidHeadingSequence) {
     return false;
   }
 
@@ -1695,7 +1708,7 @@ export function validateDeepSearchReportCitations(
 
   return (
     groundedEvidenceLineCount > 0 &&
-    requiredHeadings.every(
+    actualHeadings.every(
       (heading) => (contentCountBySection.get(heading) ?? 0) > 0,
     )
   );
@@ -1709,6 +1722,7 @@ export function buildVerifiedEvidenceReport(
     input.promptVersion ?? 3,
   );
   const readableReport = (input.promptVersion ?? 3) >= 4;
+  const omitEmptyOptionalSections = (input.promptVersion ?? 3) >= 5;
   const globallySeenClaims = new Set<string>();
   const evidenceLine = (text: string, citationKeys: string[]) => {
     const trimmed = text.replace(/\s+/gu, " ").trim();
@@ -1749,10 +1763,12 @@ export function buildVerifiedEvidenceReport(
       return line ? [line] : [];
     });
   };
-  const section = (heading: string, lines: string[]) => [
-    heading,
-    ...(lines.length > 0 ? lines : [copy.notAssessed]),
-  ];
+  const section = (heading: string, lines: string[], required = false) => {
+    if (omitEmptyOptionalSections && !required && lines.length === 0) {
+      return [];
+    }
+    return [heading, ...(lines.length > 0 ? lines : [copy.notAssessed])];
+  };
 
   const summaries = assessedLines(
     input.rounds.map((round) => ({
@@ -1808,7 +1824,7 @@ export function buildVerifiedEvidenceReport(
   );
 
   return [
-    ...section(copy.headings[0], summaries),
+    ...section(copy.headings[0], summaries, true),
     ...section(copy.headings[1], treatmentOptions),
     ...section(copy.headings[2], findings),
     ...section(copy.headings[3], trials),

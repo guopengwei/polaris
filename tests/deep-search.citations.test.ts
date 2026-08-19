@@ -601,6 +601,61 @@ describe("deep search citations", () => {
     ).toBe(true);
   });
 
+  it("omits empty optional sections instead of claiming verified evidence was not assessed", () => {
+    const summary = "Two treatment approaches have comparative evidence.";
+    const option = "Treatment A delayed progression longer than treatment B.";
+    const trial = "One phase 3 trial compared the two treatments directly.";
+    const report = buildVerifiedEvidenceReport({
+      userQuery: "Compare treatments",
+      language: "en",
+      promptVersion: 5,
+      rounds: [
+        {
+          roundNumber: 1,
+          goalLabel: "Evidence",
+          summary,
+          summaryCitationKeys: ["[1]"],
+          assessmentStatus: "assessed",
+          keyFindings: [
+            {
+              statement: option,
+              focus: "treatment_alternative",
+              citationKeys: ["[1]"],
+              assessmentStatus: "assessed",
+            },
+            {
+              statement: trial,
+              focus: "trial",
+              citationKeys: ["[2]"],
+              assessmentStatus: "assessed",
+            },
+          ],
+          recommendations: [],
+          contradictions: [],
+        },
+      ],
+      citations: [
+        { citationKey: "[1]", title: "Comparison", url: "https://one.test" },
+        { citationKey: "[2]", title: "Trial", url: "https://two.test" },
+      ],
+    });
+
+    expect(report).not.toContain("## Evidence details");
+    expect(report).not.toContain("## Questions for your care team");
+    expect(report).not.toContain("Not assessed");
+    expect(
+      validateDeepSearchReportCitations(
+        report,
+        new Map([
+          ["[1]", [summary, option]],
+          ["[2]", [trial]],
+        ]),
+        "en",
+        5,
+      ),
+    ).toBe(true);
+  });
+
   it("includes guideline context in grounded round prompts", async () => {
     const roundSummary = "Focused evidence summary.";
     const generateContent = vi.fn().mockResolvedValue({
