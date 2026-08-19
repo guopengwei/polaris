@@ -657,21 +657,10 @@ const GROUNDED_CLAIMS_RESPONSE_SCHEMA = {
       items: {
         type: "OBJECT",
         properties: {
-          id: { type: "STRING" },
-          statement: { type: "STRING" },
-          citedText: { type: "STRING" },
           spanRefs: { type: "ARRAY", items: { type: "STRING" } },
-          sourceRefs: { type: "ARRAY", items: { type: "STRING" } },
           topic: { type: "STRING" },
         },
-        required: [
-          "id",
-          "statement",
-          "citedText",
-          "spanRefs",
-          "sourceRefs",
-          "topic",
-        ],
+        required: ["spanRefs", "topic"],
       },
     },
   },
@@ -703,10 +692,10 @@ export class GoogleGroundedEvidenceTransformer
             parts: [
               {
                 text: [
-                  "Transform only the cited spans into structured claims.",
-                  "Every statement and citedText must equal the referenced span text verbatim.",
-                  "Use only supplied spanRefs, sourceRefs, and allowed topics.",
-                  "Do not add treatment, trial, guideline, efficacy, safety, or patient claims.",
+                  "Select cited spans for structured claims.",
+                  "Return only spanRefs and one allowed topic per claim.",
+                  "Use only supplied spanRefs and allowed topics.",
+                  "Do not copy, paraphrase, or add clinical text or sources.",
                   `Allowed topics: ${options.allowedTopics.join(", ")}`,
                   JSON.stringify({
                     spans: bundle.spans,
@@ -732,34 +721,49 @@ export class GoogleGroundedEvidenceTransformer
     if (!isRecord(parsed) || !Array.isArray(parsed.claims)) {
       throw new GroundedEvidenceError("structured_transform_failed");
     }
-    const claims = parsed.claims.filter(isRecord).map((claim, index) => ({
-      // Claim IDs are internal references, not clinical content. Assign them
-      // deterministically so provider formatting cannot invalidate an
-      // otherwise exact, fully traceable claim.
-      id: `claim:${index + 1}`,
-      statement: claim.statement,
-      citedText: claim.citedText,
+    const selections = parsed.claims.filter(isRecord).map((claim) => ({
       spanRefs: claim.spanRefs,
-      sourceRefs: claim.sourceRefs,
       topic: claim.topic,
     }));
     if (
-      claims.length !== parsed.claims.length ||
-      claims.some(
-        (claim) =>
-          typeof claim.id !== "string" ||
-          typeof claim.statement !== "string" ||
-          typeof claim.citedText !== "string" ||
-          !Array.isArray(claim.spanRefs) ||
-          claim.spanRefs.some((item) => typeof item !== "string") ||
-          !Array.isArray(claim.sourceRefs) ||
-          claim.sourceRefs.some((item) => typeof item !== "string") ||
-          typeof claim.topic !== "string" ||
-          !options.allowedTopics.includes(claim.topic as GroundedClaimTopic),
+      selections.length !== parsed.claims.length ||
+      selections.some(
+        (selection) =>
+          !Array.isArray(selection.spanRefs) ||
+          selection.spanRefs.some((item) => typeof item !== "string") ||
+          typeof selection.topic !== "string" ||
+          !options.allowedTopics.includes(
+            selection.topic as GroundedClaimTopic,
+          ),
       )
     ) {
       throw new GroundedEvidenceError("structured_transform_failed");
     }
+    const spansById = new Map(bundle.spans.map((span) => [span.id, span]));
+    const claims = selections.map((selection, index) => {
+      const spanRefs = [...new Set(selection.spanRefs as string[])];
+      const spans = spanRefs.map((spanRef) =>
+        spansById.get(spanRef as GroundedEvidenceSpanV1["id"]),
+      );
+      if (spans.some((span) => !span)) {
+        throw new GroundedEvidenceError("grounded_output_invalid");
+      }
+      const citedText = spans
+        .map((span) => span?.text.trim())
+        .filter(Boolean)
+        .join(" ");
+      const sourceRefs = [
+        ...new Set(spans.flatMap((span) => span?.sourceRefs ?? [])),
+      ].sort();
+      return {
+        id: `claim:${index + 1}`,
+        statement: citedText,
+        citedText,
+        spanRefs,
+        sourceRefs,
+        topic: selection.topic,
+      };
+    });
     try {
       return validateGroundedClaims(bundle, claims as GroundedClaimV1[]);
     } catch (error) {

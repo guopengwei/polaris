@@ -452,6 +452,62 @@ describe("grounded claim validation and rendering", () => {
     ).resolves.toEqual([expect.objectContaining({ id: "claim:1" })]);
   });
 
+  it("derives claim text and sources from verified spans", async () => {
+    const bundle = buildGroundedEvidenceBundle(interaction());
+    const { span, source } = firstEvidence(bundle);
+    const generateContent = vi.fn().mockResolvedValue({
+      candidates: [
+        {
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  claims: [
+                    {
+                      id: "provider-id",
+                      statement: "Altered clinical claim",
+                      citedText: "Altered clinical claim",
+                      spanRefs: [span.id, span.id],
+                      sourceRefs: ["external:unknown"],
+                      topic: "treatment_alternative",
+                    },
+                  ],
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const transformer = new GoogleGroundedEvidenceTransformer({
+      models: { generateContent },
+    });
+
+    await expect(
+      transformer.transform(bundle, {
+        model: "test-model",
+        allowedTopics: ["treatment_alternative"],
+      }),
+    ).resolves.toEqual([
+      {
+        id: "claim:1",
+        statement: span.text,
+        citedText: span.text,
+        spanRefs: [span.id],
+        sourceRefs: [source.id],
+        topic: "treatment_alternative",
+      },
+    ]);
+
+    const request = generateContent.mock.calls[0]?.[0];
+    const itemProperties =
+      request?.config.responseSchema.properties.claims.items.properties;
+    expect(itemProperties).toEqual({
+      spanRefs: { type: "ARRAY", items: { type: "STRING" } },
+      topic: { type: "STRING" },
+    });
+  });
+
   it("removes direct identifiers from external research briefs", () => {
     const brief = buildDeidentifiedResearchBrief({
       diagnosis: "lung adenocarcinoma",
