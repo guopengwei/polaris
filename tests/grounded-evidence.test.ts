@@ -405,6 +405,10 @@ describe("grounded claim validation and rendering", () => {
         }),
       }),
     );
+    const request = generateContent.mock.calls[0]?.[0];
+    expect(request?.config.responseSchema.properties.claims).not.toHaveProperty(
+      "maxItems",
+    );
     expect(generateContent.mock.calls[0]?.[0]).not.toHaveProperty("tools");
   });
 

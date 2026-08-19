@@ -654,7 +654,6 @@ const GROUNDED_CLAIMS_RESPONSE_SCHEMA = {
   properties: {
     claims: {
       type: "ARRAY",
-      maxItems: 100,
       items: {
         type: "OBJECT",
         properties: {
