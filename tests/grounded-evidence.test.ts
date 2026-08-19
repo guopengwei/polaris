@@ -412,6 +412,46 @@ describe("grounded claim validation and rendering", () => {
     expect(generateContent.mock.calls[0]?.[0]).not.toHaveProperty("tools");
   });
 
+  it("assigns stable internal claim IDs instead of trusting model IDs", async () => {
+    const bundle = buildGroundedEvidenceBundle(interaction());
+    const { span, source } = firstEvidence(bundle);
+    const transformer = new GoogleGroundedEvidenceTransformer({
+      models: {
+        generateContent: vi.fn().mockResolvedValue({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      claims: [
+                        {
+                          id: "provider_claim_1",
+                          statement: span.text,
+                          citedText: span.text,
+                          spanRefs: [span.id],
+                          sourceRefs: [source.id],
+                          topic: "treatment_alternative",
+                        },
+                      ],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+      },
+    });
+
+    await expect(
+      transformer.transform(bundle, {
+        model: "test-model",
+        allowedTopics: ["treatment_alternative"],
+      }),
+    ).resolves.toEqual([expect.objectContaining({ id: "claim:1" })]);
+  });
+
   it("removes direct identifiers from external research briefs", () => {
     const brief = buildDeidentifiedResearchBrief({
       diagnosis: "lung adenocarcinoma",

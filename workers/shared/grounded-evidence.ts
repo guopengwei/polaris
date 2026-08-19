@@ -732,8 +732,11 @@ export class GoogleGroundedEvidenceTransformer
     if (!isRecord(parsed) || !Array.isArray(parsed.claims)) {
       throw new GroundedEvidenceError("structured_transform_failed");
     }
-    const claims = parsed.claims.filter(isRecord).map((claim) => ({
-      id: claim.id,
+    const claims = parsed.claims.filter(isRecord).map((claim, index) => ({
+      // Claim IDs are internal references, not clinical content. Assign them
+      // deterministically so provider formatting cannot invalidate an
+      // otherwise exact, fully traceable claim.
+      id: `claim:${index + 1}`,
       statement: claim.statement,
       citedText: claim.citedText,
       spanRefs: claim.spanRefs,
