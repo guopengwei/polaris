@@ -600,13 +600,19 @@ describe("analysis report compatibility", () => {
         },
         "deep_search",
       ),
-    ).toEqual({ promptVersion: 3, schemaVersion: 2 });
+    ).toEqual({ promptVersion: 4, schemaVersion: 2 });
     expect(
       resolveAnalysisReportCompatibility("deep_search", {
         promptVersion: 2,
         schemaVersion: 2,
       }).compatibility,
     ).toBe("current");
+    expect(
+      resolveAnalysisReportCompatibility("deep_search", {
+        promptVersion: 3,
+        schemaVersion: 2,
+      }).compatibility,
+    ).toBe("legacy");
   });
 
   it("blocks legacy detail from the enhanced viewer", () => {

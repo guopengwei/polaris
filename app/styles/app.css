@@ -452,6 +452,47 @@ html.text-size-large {
     padding-inline-end: 1rem;
   }
 
+  .deep-research-details {
+    border-bottom: 1px solid var(--border);
+    padding-block: 0.875rem;
+  }
+
+  .deep-research-details > summary {
+    display: flex;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--foreground);
+    font-weight: 650;
+    text-wrap: balance;
+  }
+
+  .deep-research-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .deep-research-details > summary::after {
+    content: "+";
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: 1.125rem;
+    font-weight: 450;
+    line-height: 1;
+  }
+
+  .deep-research-details[open] > summary::after {
+    content: "−";
+  }
+
+  .deep-research-details > summary:focus-visible {
+    border-radius: 0.25rem;
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+
   .report-surface {
     border: 1px solid
       color-mix(in oklch, var(--border) 86%, var(--primary) 14%);

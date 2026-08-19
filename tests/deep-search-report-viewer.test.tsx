@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   DeepSearchReportViewer,
   linkDeepSearchInlineCitations,
+  splitDeepSearchReportSections,
 } from "~/components/patient/deep-search/ReportViewer";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
@@ -49,6 +50,25 @@ const completedReport: DeepSearchReportView["report"] = {
 };
 
 describe("DeepSearchReportViewer", () => {
+  it("separates a report into readable sections", () => {
+    const sections = splitDeepSearchReportSections(
+      "## Answer\nShort answer.\n\n## Evidence details\nDense evidence.",
+    );
+
+    expect(sections).toEqual([
+      {
+        title: "Answer",
+        markdown: "## Answer\nShort answer.",
+        bodyMarkdown: "Short answer.",
+      },
+      {
+        title: "Evidence details",
+        markdown: "## Evidence details\nDense evidence.",
+        bodyMarkdown: "Dense evidence.",
+      },
+    ]);
+  });
+
   it("normalizes common research Markdown artifacts", () => {
     expect(
       normalizeDeepSearchReportMarkdown(
@@ -76,7 +96,7 @@ describe("DeepSearchReportViewer", () => {
     ).toBeNull();
   });
 
-  it("shows the report and references as one linear document", () => {
+  it("shows a short report and its references", () => {
     expect(
       linkDeepSearchInlineCitations("Finding [1]", [
         {
@@ -118,5 +138,36 @@ describe("DeepSearchReportViewer", () => {
     expect(screen.queryByText("In plain words")).toBeNull();
     expect(screen.queryByText("Clinical details")).toBeNull();
     expect(screen.queryByText("Key sources")).toBeNull();
+  });
+
+  it("keeps the answer and questions visible while disclosing dense detail on demand", () => {
+    const report = {
+      ...completedReport,
+      fullReport: [
+        "## What the research found",
+        "Short answer.",
+        "## Options and trade-offs",
+        "Option comparison.",
+        "## Evidence details",
+        "Dense evidence.",
+        "## Relevant trials",
+        "Trial detail.",
+        "## Questions for your care team",
+        "Question to ask.",
+      ].join("\n"),
+    };
+    const { container } = render(
+      <I18nProvider language="en" dictionary={en}>
+        <DeepSearchReportViewer report={report} citations={[]} />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText(/Short answer\./)).not.toBeNull();
+    expect(screen.getByText(/Question to ask\./)).not.toBeNull();
+    const disclosures = [...container.querySelectorAll("details")];
+    expect(disclosures).toHaveLength(2);
+    expect(disclosures.every((details) => !details.open)).toBe(true);
+    expect(screen.getByText("Evidence details")).not.toBeNull();
+    expect(screen.getByText("Relevant trials")).not.toBeNull();
   });
 });

@@ -532,6 +532,75 @@ describe("deep search citations", () => {
     );
   });
 
+  it("builds a concise non-repeating patient report for prompt version 4", () => {
+    const summary = "Two treatment approaches have comparative evidence.";
+    const option = "Treatment A delayed progression longer than treatment B.";
+    const trial = "One phase 3 trial compared the two treatments directly.";
+    const question = "Ask which trial population is most similar to you.";
+    const report = buildVerifiedEvidenceReport({
+      userQuery: "Compare treatments",
+      language: "en",
+      promptVersion: 4,
+      rounds: [
+        {
+          roundNumber: 1,
+          goalLabel: "Evidence",
+          summary,
+          summaryCitationKeys: ["[1]"],
+          assessmentStatus: "assessed",
+          keyFindings: [
+            {
+              statement: option,
+              focus: "treatment_alternative",
+              citationKeys: ["[1]"],
+              assessmentStatus: "assessed",
+            },
+            {
+              statement: option,
+              focus: "treatment_alternative",
+              citationKeys: ["[1]"],
+              assessmentStatus: "assessed",
+            },
+            {
+              statement: trial,
+              focus: "trial",
+              citationKeys: ["[2]"],
+              assessmentStatus: "assessed",
+            },
+          ],
+          recommendations: [
+            {
+              action: question,
+              citationKeys: ["[1]"],
+              assessmentStatus: "assessed",
+            },
+          ],
+          contradictions: [],
+        },
+      ],
+      citations: [
+        { citationKey: "[1]", title: "Comparison", url: "https://one.test" },
+        { citationKey: "[2]", title: "Trial", url: "https://two.test" },
+      ],
+    });
+
+    expect(report).toContain("## What the research found");
+    expect(report).toContain("## Options and trade-offs");
+    expect(report).toContain("## Questions for your care team");
+    expect(report.match(new RegExp(option, "gu"))).toHaveLength(1);
+    expect(
+      validateDeepSearchReportCitations(
+        report,
+        new Map([
+          ["[1]", [summary, option, question]],
+          ["[2]", [trial]],
+        ]),
+        "en",
+        4,
+      ),
+    ).toBe(true);
+  });
+
   it("includes guideline context in grounded round prompts", async () => {
     const roundSummary = "Focused evidence summary.";
     const generateContent = vi.fn().mockResolvedValue({

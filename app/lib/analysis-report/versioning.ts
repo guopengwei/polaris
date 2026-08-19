@@ -19,7 +19,7 @@ export const ANALYSIS_REPORT_CURRENT_VERSIONS = {
   guideline: { promptVersion: 2, schemaVersion: 2 },
   second_opinion: { promptVersion: 3, schemaVersion: 2 },
   trial_matcher: { promptVersion: 3, schemaVersion: 2 },
-  deep_search: { promptVersion: 3, schemaVersion: 2 },
+  deep_search: { promptVersion: 4, schemaVersion: 2 },
   molecular_tumor_board: { promptVersion: 7, schemaVersion: 2 },
 } as const satisfies Record<AnalysisReportEngine, AnalysisReportVersions>;
 

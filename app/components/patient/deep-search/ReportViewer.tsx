@@ -20,6 +20,35 @@ type ReportViewerProps = {
   citations: DeepSearchCitationDetails[];
 };
 
+export type DeepSearchReportSection = {
+  title: string;
+  markdown: string;
+  bodyMarkdown: string;
+};
+
+export function splitDeepSearchReportSections(
+  markdown: string,
+): DeepSearchReportSection[] {
+  const matches = [...markdown.matchAll(/^##\s+(.+)$/gmu)];
+  if (matches.length === 0) return [];
+
+  return matches.flatMap((match, index) => {
+    const start = match.index;
+    const end = matches[index + 1]?.index ?? markdown.length;
+    if (start === undefined) return [];
+    const title = match[1]?.trim();
+    if (!title) return [];
+    const bodyStart = start + match[0].length;
+    return [
+      {
+        title,
+        markdown: markdown.slice(start, end).trim(),
+        bodyMarkdown: markdown.slice(bodyStart, end).trim(),
+      },
+    ];
+  });
+}
+
 export function linkDeepSearchInlineCitations(
   markdown: string,
   citations: DeepSearchCitationDetails[],
@@ -86,6 +115,14 @@ export function DeepSearchReportViewer({
 
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
+  const normalizedReport = report.fullReport
+    ? linkDeepSearchInlineCitations(
+        normalizeDeepSearchReportMarkdown(report.fullReport),
+        citations,
+      )
+    : "";
+  const reportSections = splitDeepSearchReportSections(normalizedReport);
+  const useProgressiveDisclosure = reportSections.length >= 4;
 
   return (
     <div className="space-y-8">
@@ -100,30 +137,64 @@ export function DeepSearchReportViewer({
         </div>
       ) : (
         <article className="deep-research-report mx-auto w-full max-w-[82ch]">
-          <Markdown
-            className="report-rich-text [&>*]:overflow-wrap-anywhere"
-            forceMarkdown
-          >
-            {linkDeepSearchInlineCitations(
-              normalizeDeepSearchReportMarkdown(report.fullReport ?? ""),
-              citations,
-            )}
-          </Markdown>
+          {useProgressiveDisclosure ? (
+            <div className="space-y-6">
+              {reportSections.map((section, index) => {
+                const showSection =
+                  index <= 1 || index === reportSections.length - 1;
+                if (showSection) {
+                  return (
+                    <Markdown
+                      className="report-rich-text [&>*]:overflow-wrap-anywhere"
+                      forceMarkdown
+                      key={section.title}
+                    >
+                      {section.markdown}
+                    </Markdown>
+                  );
+                }
+
+                return (
+                  <details
+                    className="deep-research-details group"
+                    key={section.title}
+                  >
+                    <summary>{section.title}</summary>
+                    <Markdown
+                      className="report-rich-text [&>*]:overflow-wrap-anywhere mt-4"
+                      forceMarkdown
+                    >
+                      {section.bodyMarkdown}
+                    </Markdown>
+                  </details>
+                );
+              })}
+            </div>
+          ) : (
+            <Markdown
+              className="report-rich-text [&>*]:overflow-wrap-anywhere"
+              forceMarkdown
+            >
+              {normalizedReport}
+            </Markdown>
+          )}
         </article>
       )}
 
       {!awaitingFinalReport && citations.length > 0 ? (
-        <section className="mx-auto w-full max-w-[82ch] space-y-4 border-t pt-6">
-          <div className="space-y-1">
-            <h3 className="font-semibold text-lg">
+        <details className="deep-research-details mx-auto w-full max-w-[82ch] border-t pt-6">
+          <summary>
+            <span className="font-semibold text-lg">
               {viewerCopy.references.title}
-            </h3>
+            </span>
+          </summary>
+          <div className="mt-4 space-y-4">
             <p className="text-muted-foreground text-sm">
               {viewerCopy.references.description}
             </p>
+            <DeepSearchCitationList citations={citations} />
           </div>
-          <DeepSearchCitationList citations={citations} />
-        </section>
+        </details>
       ) : null}
     </div>
   );

@@ -754,7 +754,10 @@ async function processDeepSearchTask(
         metrics,
         context.requestId,
       );
-      finalReport = stripDeepSearchFinalReportPreamble(translatedReport);
+      finalReport = stripDeepSearchFinalReportPreamble(
+        translatedReport,
+        message.promptVersion,
+      );
       finalReportSource = "generated";
     }
     if (
@@ -762,6 +765,7 @@ async function processDeepSearchTask(
         finalReport,
         reportEvidenceByCitationKey,
         jobLanguage,
+        message.promptVersion,
       )
     ) {
       const verifiedEvidenceReport =
@@ -771,6 +775,7 @@ async function processDeepSearchTask(
           verifiedEvidenceReport,
           reportEvidenceByCitationKey,
           jobLanguage,
+          message.promptVersion,
         )
       ) {
         throw new DeepSearchEvidenceValidationError(
@@ -1569,9 +1574,13 @@ function sanitizeReportMetadata(
   return metadata;
 }
 
-function stripDeepSearchFinalReportPreamble(report: string): string {
+function stripDeepSearchFinalReportPreamble(
+  report: string,
+  promptVersion = 3,
+): string {
   const trimmed = report.trimStart();
-  const expectedStart = "## Executive Summary";
+  const expectedStart = getDeepSearchDeterministicCopy("en", promptVersion)
+    .headings[0];
   const markerIndex = trimmed.indexOf(expectedStart);
   if (markerIndex > 0) {
     return trimmed.slice(markerIndex).trimStart();
@@ -1618,13 +1627,14 @@ export function validateDeepSearchReportCitations(
   report: string,
   evidenceByCitationKey: ReadonlyMap<string, readonly string[]>,
   language: LanguageCode = "en",
+  promptVersion = 3,
 ): boolean {
   const allowed = new Set(evidenceByCitationKey.keys());
   if (allowed.size === 0 || /https?:\/\//i.test(report)) {
     return false;
   }
 
-  const copy = getDeepSearchDeterministicCopy(language);
+  const copy = getDeepSearchDeterministicCopy(language, promptVersion);
   const requiredHeadings = copy.headings;
   const actualHeadings = report.match(/^## .+$/gm) ?? [];
   if (
@@ -1696,7 +1706,10 @@ export function buildVerifiedEvidenceReport(
 ): string {
   const copy = getDeepSearchDeterministicCopy(
     isLanguageCode(input.language) ? input.language : "en",
+    input.promptVersion ?? 3,
   );
+  const readableReport = (input.promptVersion ?? 3) >= 4;
+  const globallySeenClaims = new Set<string>();
   const evidenceLine = (text: string, citationKeys: string[]) => {
     const trimmed = text.replace(/\s+/gu, " ").trim();
     const keys = [...new Set(citationKeys)];
@@ -1716,13 +1729,23 @@ export function buildVerifiedEvidenceReport(
       assessmentStatus: string;
       citationKeys: string[];
     }>,
+    limit = Number.POSITIVE_INFINITY,
   ) => {
     const seen = new Set<string>();
     return items.flatMap((item) => {
       if (item.assessmentStatus !== "assessed") return [];
       const line = evidenceLine(item.text, item.citationKeys);
-      if (!line || seen.has(line)) return [];
+      const claimKey = normaliseReportEvidenceText(item.text);
+      if (
+        !line ||
+        seen.has(line) ||
+        (readableReport && globallySeenClaims.has(claimKey)) ||
+        seen.size >= limit
+      ) {
+        return [];
+      }
       seen.add(line);
+      if (readableReport) globallySeenClaims.add(claimKey);
       return line ? [line] : [];
     });
   };
@@ -1737,6 +1760,7 @@ export function buildVerifiedEvidenceReport(
       assessmentStatus: round.assessmentStatus,
       citationKeys: round.summaryCitationKeys,
     })),
+    readableReport ? 2 : Number.POSITIVE_INFINITY,
   );
   const findingItems = input.rounds.flatMap((round) =>
     round.keyFindings.map((finding) => ({
@@ -1746,19 +1770,31 @@ export function buildVerifiedEvidenceReport(
       citationKeys: finding.citationKeys,
     })),
   );
-  const findings = assessedLines(findingItems);
+  const optionTopics = [
+    "treatment_alternative",
+    "emerging_therapy",
+    "guideline",
+    "resistance",
+  ];
   const treatmentOptions = assessedLines(
     findingItems.filter((finding) =>
-      [
-        "treatment_alternative",
-        "emerging_therapy",
-        "guideline",
-        "resistance",
-      ].includes(finding.focus ?? ""),
+      optionTopics.includes(finding.focus ?? ""),
     ),
+    readableReport ? 5 : Number.POSITIVE_INFINITY,
+  );
+  const findings = assessedLines(
+    readableReport
+      ? findingItems.filter(
+          (finding) =>
+            finding.focus !== "trial" &&
+            !optionTopics.includes(finding.focus ?? ""),
+        )
+      : findingItems,
+    readableReport ? 5 : Number.POSITIVE_INFINITY,
   );
   const trials = assessedLines(
     findingItems.filter((finding) => finding.focus === "trial"),
+    readableReport ? 4 : Number.POSITIVE_INFINITY,
   );
   const recommendations = assessedLines(
     input.rounds.flatMap((round) =>
@@ -1768,6 +1804,7 @@ export function buildVerifiedEvidenceReport(
         citationKeys: recommendation.citationKeys,
       })),
     ),
+    readableReport ? 5 : Number.POSITIVE_INFINITY,
   );
 
   return [
@@ -1780,16 +1817,27 @@ export function buildVerifiedEvidenceReport(
   ].join("\n");
 }
 
-function getDeepSearchDeterministicCopy(language: LanguageCode) {
+function getDeepSearchDeterministicCopy(
+  language: LanguageCode,
+  promptVersion = 3,
+) {
   if (language === "en") {
     return {
-      headings: [
-        "## Executive Summary",
-        "## Treatment Options",
-        "## Clinical Evidence",
-        "## Case Studies & Trials",
-        "## Recommendations",
-      ] as [string, string, string, string, string],
+      headings: (promptVersion >= 4
+        ? [
+            "## What the research found",
+            "## Options and trade-offs",
+            "## Evidence details",
+            "## Relevant trials",
+            "## Questions for your care team",
+          ]
+        : [
+            "## Executive Summary",
+            "## Treatment Options",
+            "## Clinical Evidence",
+            "## Case Studies & Trials",
+            "## Recommendations",
+          ]) as [string, string, string, string, string],
       notAssessed: INSUFFICIENT_EVIDENCE_MARKER,
       disclosure: REPORT_DISCLOSURE,
     };
