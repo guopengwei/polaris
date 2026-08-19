@@ -795,7 +795,7 @@ export default function DeepSearchDashboardPage() {
           onValueChange={handleResearchTabChange}
           className="space-y-6"
         >
-          <TabsList className="grid h-auto w-full grid-cols-2 md:max-w-xl">
+          <TabsList className="grid h-auto w-full grid-cols-2">
             <TabsTrigger value="new-search" className="min-h-11">
               {t.newSearch.title}
             </TabsTrigger>
@@ -804,36 +804,34 @@ export default function DeepSearchDashboardPage() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent
-            value="new-search"
-            className="mt-0 max-w-3xl"
-            ref={searchPanelRef}
-          >
+          <TabsContent value="new-search" className="mt-0" ref={searchPanelRef}>
             <Card>
               <CardContent className="space-y-6 pt-6">
                 <p className="text-muted-foreground text-sm">
                   {t.newSearch.description}
                 </p>
-                <div className="space-y-6">
-                  <DeepSearchSearchForm
-                    key={selectedQuery}
-                    fetcher={fetcher}
-                    defaultQuery={selectedQuery}
-                    language={language}
-                  />
-
-                  {paymentRequired && paymentData && (
-                    <PaymentRequiredPrompt
-                      reason={
-                        paymentData.freeTrialRemaining > 0
-                          ? "insufficient_credits"
-                          : "free_trial_expired"
-                      }
-                      freeTrialRemaining={paymentData.freeTrialRemaining}
-                      creditBalance={paymentData.creditBalance}
-                      serviceName={t.pageTitle}
+                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(20rem,2fr)] xl:gap-8">
+                  <div className="space-y-6">
+                    <DeepSearchSearchForm
+                      key={selectedQuery}
+                      fetcher={fetcher}
+                      defaultQuery={selectedQuery}
+                      language={language}
                     />
-                  )}
+
+                    {paymentRequired && paymentData && (
+                      <PaymentRequiredPrompt
+                        reason={
+                          paymentData.freeTrialRemaining > 0
+                            ? "insufficient_credits"
+                            : "free_trial_expired"
+                        }
+                        freeTrialRemaining={paymentData.freeTrialRemaining}
+                        creditBalance={paymentData.creditBalance}
+                        serviceName={t.pageTitle}
+                      />
+                    )}
+                  </div>
 
                   <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
                     <p className="font-medium text-muted-foreground text-sm">
@@ -859,7 +857,7 @@ export default function DeepSearchDashboardPage() {
           </TabsContent>
 
           <TabsContent value="previous-searches" className="mt-0">
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-[360px,1fr]">
+            <div className="grid gap-4 md:gap-6 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
               <div className="space-y-4">
                 <Card>
                   <CardHeader className="space-y-3">

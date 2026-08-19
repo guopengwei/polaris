@@ -247,7 +247,7 @@ export default function SupportPatientDeepSearchRoute() {
         onValueChange={handleResearchTabChange}
         className="space-y-6"
       >
-        <TabsList className="grid h-auto w-full grid-cols-2 md:max-w-xl">
+        <TabsList className="grid h-auto w-full grid-cols-2">
           <TabsTrigger
             value="new-search"
             className="min-h-11"
@@ -260,7 +260,7 @@ export default function SupportPatientDeepSearchRoute() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="new-search" className="mt-0 max-w-3xl">
+        <TabsContent value="new-search" className="mt-0">
           <Card>
             <CardContent className="pt-6">
               <DeepSearchSearchForm fetcher={fetcher} language={language} />

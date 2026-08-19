@@ -55,6 +55,8 @@ describe("analysis report route audience defaults", () => {
       expect(source, sourcePath).toMatch(
         /<TabsContent\s+value="previous-searches"/,
       );
+      expect(source, sourcePath).not.toContain("md:max-w-xl");
+      expect(source, sourcePath).not.toContain("max-w-3xl");
     }
   });
 
