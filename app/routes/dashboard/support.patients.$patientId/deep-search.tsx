@@ -9,13 +9,12 @@ import { DeepSearchProgressCard } from "~/components/patient/deep-search/Progres
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
-import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -39,7 +38,6 @@ type LoaderData = {
   patientId: string;
   reports: DeepSearchReportSummary[];
   canManage: boolean;
-  analysisReportV2Enabled: boolean;
 };
 
 type ActionResult = {
@@ -67,13 +65,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     feature: "deep-search",
     requireManage: false,
   });
-  let runtimeEnv: Env | undefined;
-  try {
-    runtimeEnv = getRuntimeEnv();
-  } catch {
-    runtimeEnv = undefined;
-  }
-
   const [reports] = await Promise.all([
     listDeepSearchReports(patientId),
     logWorkspaceView({
@@ -87,10 +78,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     patientId,
     reports,
     canManage: context.canManage,
-    analysisReportV2Enabled: isAnalysisReportV2Enabled(
-      runtimeEnv ?? {},
-      "deep_search",
-    ),
   });
 }
 
@@ -176,19 +163,21 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientDeepSearchRoute() {
-  const { patientId, reports, canManage, analysisReportV2Enabled } =
-    useLoaderData<typeof loader>();
+  const { patientId, reports, canManage } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<ActionResult>();
   const revalidator = useRevalidator();
   const { language } = useI18n();
   const translations = useTranslations();
   const { supportWorkspace, dashboard } = translations;
   const t = supportWorkspace.deepSearch;
+  const researchTabs = dashboard.deepSearch;
   const statusLabels = dashboard.deepSearch.reportViewer.status;
   const [selectedReportId, setSelectedReportId] = useState<string | null>(
     reports[0]?.id ?? null,
   );
-  const [showNewSearch, setShowNewSearch] = useState(reports.length === 0);
+  const [showNewSearch, setShowNewSearch] = useState(
+    canManage && reports.length === 0,
+  );
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
@@ -219,6 +208,15 @@ export default function SupportPatientDeepSearchRoute() {
     setSelectedReportId(null);
   };
 
+  const handleResearchTabChange = (value: string) => {
+    if (value === "new-search") {
+      handleNewSearch();
+      return;
+    }
+    setShowNewSearch(false);
+    setSelectedReportId((current) => current ?? reports[0]?.id ?? null);
+  };
+
   const selectedReport = useMemo(() => {
     return reports.find((r) => r.id === selectedReportId) ?? null;
   }, [reports, selectedReportId]);
@@ -242,124 +240,94 @@ export default function SupportPatientDeepSearchRoute() {
           </span>
         }
         description={t.cardDescription}
-        actions={
-          canManage ? (
-            <Button onClick={handleNewSearch} disabled={showNewSearch}>
-              {t.actions.newSearch}
-            </Button>
-          ) : null
-        }
       />
 
-      <Card>
-        <CardContent>
-          <div className="flex flex-col gap-6 lg:flex-row">
-            {/* Sidebar */}
-            {reports.length > 0 && (
-              <div className="w-full shrink-0 lg:w-64">
-                <div className="space-y-2">
-                  <h3 className="font-semibold text-sm">{t.history.title}</h3>
-                  <ScrollArea className="h-96">
-                    <div className="space-y-2">
-                      {reports.map((report) => (
-                        <Button
-                          key={report.id}
-                          variant={
-                            selectedReportId === report.id
-                              ? "secondary"
-                              : "ghost"
-                          }
-                          className="w-full justify-start text-left"
-                          onClick={() => {
-                            setSelectedReportId(report.id);
-                            setShowNewSearch(false);
-                          }}
-                        >
-                          <div className="truncate">
-                            <div className="truncate font-medium text-sm">
-                              {report.userQuery}
-                            </div>
-                            <div className="text-muted-foreground text-xs">
-                              {statusLabels[
-                                report.status as keyof typeof statusLabels
-                              ] ?? report.status}
-                            </div>
-                          </div>
-                        </Button>
-                      ))}
+      <Tabs
+        value={showNewSearch ? "new-search" : "previous-searches"}
+        onValueChange={handleResearchTabChange}
+        className="space-y-6"
+      >
+        <TabsList className="grid h-auto w-full grid-cols-2 md:max-w-xl">
+          <TabsTrigger
+            value="new-search"
+            className="min-h-11"
+            disabled={!canManage}
+          >
+            {researchTabs.newSearch.title}
+          </TabsTrigger>
+          <TabsTrigger value="previous-searches" className="min-h-11">
+            {researchTabs.previousSearches.title}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="new-search" className="mt-0 max-w-3xl">
+          <Card>
+            <CardContent className="pt-6">
+              <DeepSearchSearchForm fetcher={fetcher} language={language} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="previous-searches" className="mt-0">
+          <Card>
+            <CardContent>
+              <div className="flex flex-col gap-6 lg:flex-row">
+                {reports.length > 0 ? (
+                  <>
+                    <div className="w-full shrink-0 lg:w-64">
+                      <ScrollArea className="h-96">
+                        <div className="space-y-2">
+                          {reports.map((report) => (
+                            <Button
+                              key={report.id}
+                              variant={
+                                selectedReportId === report.id
+                                  ? "secondary"
+                                  : "ghost"
+                              }
+                              className="w-full justify-start text-left"
+                              onClick={() => setSelectedReportId(report.id)}
+                            >
+                              <div className="truncate">
+                                <div className="truncate font-medium text-sm">
+                                  {report.userQuery}
+                                </div>
+                                <div className="text-muted-foreground text-xs">
+                                  {statusLabels[
+                                    report.status as keyof typeof statusLabels
+                                  ] ?? report.status}
+                                </div>
+                              </div>
+                            </Button>
+                          ))}
+                        </div>
+                      </ScrollArea>
                     </div>
-                  </ScrollArea>
-                </div>
-              </div>
-            )}
-            <Separator orientation="vertical" className="h-auto" />
-            {/* Main Content */}
-            <div className="flex-1">
-              {showNewSearch && canManage && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-lg">
-                    {t.newSearch.heading}
-                  </h3>
-                  <DeepSearchSearchForm fetcher={fetcher} language={language} />
-                </div>
-              )}
+                    <Separator orientation="vertical" className="h-auto" />
+                  </>
+                ) : null}
 
-              {showNewSearch && !canManage && (
-                <div className="text-center text-muted-foreground">
-                  {t.messages.manageRequired}
-                </div>
-              )}
-
-              {!showNewSearch && selectedReport && (
-                <VersionedAnalysisReportWorkspace
-                  enabled={analysisReportV2Enabled}
-                  artifact={{
-                    id: selectedReport.id,
-                    engine: "deep_search",
-                    promptVersion: selectedReport.promptVersion,
-                    schemaVersion: selectedReport.schemaVersion,
-                    reportManifest: selectedReport.reportManifest,
-                  }}
-                  legacyViewer={
+                <div className="min-w-0 flex-1">
+                  {selectedReport ? (
                     <DeepSearchReportViewComponent
                       report={selectedReport}
                       patientId={patientId}
                     />
-                  }
-                  title={t.cardTitle}
-                  conditionContext={selectedReport.userQuery}
-                  defaultView="clinical"
-                  productSections={[
-                    {
-                      id: "research-report",
-                      title: t.cardTitle,
-                      content: (
-                        <DeepSearchReportViewComponent
-                          report={selectedReport}
-                          patientId={patientId}
-                        />
-                      ),
-                      clinicalOnly: true,
-                    },
-                  ]}
-                />
-              )}
-
-              {!showNewSearch && !selectedReport && reports.length === 0 && (
-                <div className="text-center text-muted-foreground">
-                  {t.messages.empty}
+                  ) : reports.length === 0 ? (
+                    <div className="text-center text-muted-foreground">
+                      {t.messages.empty}
+                    </div>
+                  ) : (
+                    <div className="text-center text-muted-foreground">
+                      {t.messages.selectFromHistory}
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {!showNewSearch && !selectedReport && reports.length > 0 && (
-                <div className="text-center text-muted-foreground">
-                  {t.messages.selectFromHistory}
-                </div>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

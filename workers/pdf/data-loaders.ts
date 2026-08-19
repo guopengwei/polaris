@@ -268,9 +268,6 @@ async function loadDeepSearchReport(
       patientId: deepSearchReports.patientId,
       status: deepSearchReports.status,
       fullReport: deepSearchReports.fullReport,
-      promptVersion: deepSearchReports.promptVersion,
-      schemaVersion: deepSearchReports.schemaVersion,
-      reportManifest: deepSearchReports.reportManifest,
     })
     .from(deepSearchReports)
     .where(
@@ -294,16 +291,6 @@ async function loadDeepSearchReport(
   const detailMarkdown = toMarkdown(row.fullReport);
   assertMarkdownPresent("deep-search", row.id, detailMarkdown);
   const localization = resolvePdfLocalization(message.language);
-  const markdown = resolveVersionedReportMarkdown({
-    env,
-    engine: "deep_search",
-    reportId: row.id,
-    promptVersion: row.promptVersion,
-    schemaVersion: row.schemaVersion,
-    reportManifest: row.reportManifest,
-    detailMarkdown,
-    labels: localization.dictionary.common.analysisReportWorkspace,
-  });
   const presentation = resolvePdfPresentation({
     reportType: "deep-search",
     reportId: row.id,
@@ -316,7 +303,7 @@ async function loadDeepSearchReport(
     patientId: row.patientId,
     language: localization.language,
     title: presentation.title,
-    markdown,
+    markdown: detailMarkdown,
   };
 }
 

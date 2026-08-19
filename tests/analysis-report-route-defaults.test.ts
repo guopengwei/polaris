@@ -7,23 +7,53 @@ function routeSource(path: string): string {
 }
 
 describe("analysis report route audience defaults", () => {
-  it("routes every governed analysis surface through the shared report workspace", () => {
+  it("routes governed analysis surfaces through the shared report workspace", () => {
     const reportSurfaceSources = [
       "app/routes/dashboard/guidelines.tsx",
       "app/routes/dashboard/second-opinion.tsx",
       "app/routes/dashboard/trials.tsx",
-      "app/routes/dashboard/deep-search.tsx",
       "app/routes/dashboard/molecular-tumor-board.tsx",
       "app/components/guideline/CaregiverGuidelinesContent.tsx",
       "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
       "app/routes/dashboard/support.patients.$patientId/trials.tsx",
-      "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
       "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
     ];
 
     for (const sourcePath of reportSurfaceSources) {
       expect(routeSource(sourcePath), sourcePath).toContain(
         "<VersionedAnalysisReportWorkspace",
+      );
+    }
+  });
+
+  it("keeps deep search as a standalone report instead of an analysis workspace", () => {
+    const deepSearchSources = [
+      "app/routes/dashboard/deep-search.tsx",
+      "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
+    ];
+
+    for (const sourcePath of deepSearchSources) {
+      expect(routeSource(sourcePath), sourcePath).not.toContain(
+        "VersionedAnalysisReportWorkspace",
+      );
+    }
+  });
+
+  it("organizes deep search into new-search and previous-searches tabs", () => {
+    const deepSearchSources = [
+      "app/routes/dashboard/deep-search.tsx",
+      "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
+    ];
+
+    for (const sourcePath of deepSearchSources) {
+      const source = routeSource(sourcePath);
+      expect(source, sourcePath).toMatch(/<TabsTrigger\s+value="new-search"/);
+      expect(source, sourcePath).toMatch(
+        /<TabsTrigger\s+value="previous-searches"/,
+      );
+      expect(source, sourcePath).toMatch(/<TabsContent\s+value="new-search"/);
+      expect(source, sourcePath).toMatch(
+        /<TabsContent\s+value="previous-searches"/,
       );
     }
   });
@@ -35,9 +65,6 @@ describe("analysis report route audience defaults", () => {
     expect(routeSource("app/routes/dashboard/trials.tsx")).toContain(
       'defaultView={proxyPatientId ? "clinical" : "simple"}',
     );
-    expect(routeSource("app/routes/dashboard/deep-search.tsx")).toContain(
-      'defaultView={proxyPatientId ? "clinical" : "simple"}',
-    );
     expect(routeSource("app/routes/dashboard/second-opinion.tsx")).toContain(
       'defaultView={proxyPatientId ? "clinical" : "simple"}',
     );
@@ -46,7 +73,6 @@ describe("analysis report route audience defaults", () => {
   it("defaults managed and support report workspaces to clinical view", () => {
     const caregiverWorkspaceSources = [
       "app/components/guideline/CaregiverGuidelinesContent.tsx",
-      "app/routes/dashboard/support.patients.$patientId/deep-search.tsx",
       "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
       "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
       "app/routes/dashboard/support.patients.$patientId/trials.tsx",

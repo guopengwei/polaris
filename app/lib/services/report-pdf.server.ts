@@ -105,6 +105,9 @@ export function getAnalysisReportDistributionBlock(
   if (record.compatibility === "unsupported") {
     return "unsupported_report_version";
   }
+  if (record.analysisEngine === "deep_search") {
+    return null;
+  }
   if (record.compatibility === "current" && !record.manifestValid) {
     return "invalid_report_manifest";
   }

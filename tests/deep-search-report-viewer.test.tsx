@@ -35,6 +35,15 @@ const failedReport: DeepSearchReportView["report"] = {
   },
 };
 
+const completedReport: DeepSearchReportView["report"] = {
+  ...failedReport,
+  id: "deep-report-completed",
+  status: "completed",
+  citationCount: 1,
+  fullReport: "## Findings\n\nThis is the complete research report.",
+  metadata: null,
+};
+
 describe("DeepSearchReportViewer", () => {
   it("shows a truthful refunded state when grounding retries are exhausted", () => {
     render(
@@ -53,5 +62,36 @@ describe("DeepSearchReportViewer", () => {
         "Final report will appear once all rounds are complete.",
       ),
     ).toBeNull();
+  });
+
+  it("shows the report and references as one linear document", () => {
+    render(
+      <I18nProvider language="en" dictionary={en}>
+        <DeepSearchReportViewer
+          report={completedReport}
+          citations={[
+            {
+              id: "citation-1",
+              citationKey: "citation_1",
+              title: "Verified clinical source",
+              url: "https://example.com/source",
+              authors: ["Research Group"],
+              publicationDate: "2025",
+              accessedAt: "2026-01-01T00:00:00.000Z",
+            },
+          ]}
+        />
+      </I18nProvider>,
+    );
+
+    expect(
+      screen.getByText(/This is the complete research report\./),
+    ).not.toBeNull();
+    expect(screen.getByText("Verified clinical source")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Answer" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sources" })).toBeNull();
+    expect(screen.queryByText("In plain words")).toBeNull();
+    expect(screen.queryByText("Clinical details")).toBeNull();
+    expect(screen.queryByText("Key sources")).toBeNull();
   });
 });

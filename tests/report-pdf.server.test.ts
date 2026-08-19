@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { llmJobs, user } from "~/lib/database/schema";
-import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
+import {
+  getAnalysisReportDistributionBlock,
+  resolveReportPdfRecord,
+} from "~/lib/services/report-pdf.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("report-pdf.server patient education", () => {
@@ -146,5 +149,30 @@ describe("report-pdf.server patient education", () => {
       pdfKey: null,
       state: "not_requested",
     });
+  });
+});
+
+describe("deep-search PDF distribution", () => {
+  it("does not require an analysis workspace manifest", () => {
+    expect(
+      getAnalysisReportDistributionBlock(
+        {
+          reportType: "deep-search",
+          reportId: "report-1",
+          patientId: "patient-1",
+          pdfKey: null,
+          state: "not_requested",
+          fileName: "deep-search-report-1.pdf",
+          updatedAt: null,
+          analysisEngine: "deep_search",
+          compatibility: "current",
+          promptVersion: 2,
+          schemaVersion: 2,
+          upgradeEligible: false,
+          manifestValid: false,
+        },
+        { ANALYSIS_REPORT_V2_DEEP_SEARCH: "true" },
+      ),
+    ).toBeNull();
   });
 });

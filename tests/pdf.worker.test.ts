@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import pdfWorker from "@workers/pdf";
+import { loadReportData } from "@workers/pdf/data-loaders";
 import {
   createReportPdfQueueMessage,
   type ReportPdfQueueMessage,
@@ -333,5 +334,65 @@ describe("pdf worker", () => {
       .where(eq(deepSearchReports.id, reportId));
 
     expect(updatedReport?.pdfKey).toBe("failed");
+  });
+
+  it("passes the deep-search report directly to PDF rendering", async () => {
+    const patientId = randomUUID();
+    const reportId = randomUUID();
+    const now = new Date();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "PDF Test Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await context.db.insert(deepSearchReports).values({
+      id: reportId,
+      patientId,
+      patientSnapshotId: null,
+      userQuery: "Find options",
+      promptVersion: 2,
+      schemaVersion: 2,
+      status: "completed",
+      totalRounds: 3,
+      currentRound: 3,
+      biomarkerContext: null,
+      fullReport: "# Direct report\n\nReport body.",
+      reportManifest: JSON.stringify({
+        inPlainWords: "This must not be inserted into the PDF.",
+        clinicalDetails: ["This must not be inserted either."],
+      }),
+      pdfKey: null,
+      citationCount: 1,
+      model: "gemini-3.7-flash",
+      metadata: null,
+      startedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const loaded = await loadReportData(
+      context.env,
+      createReportPdfQueueMessage({
+        reportType: "deep-search",
+        reportId,
+        patientId,
+        language: "en",
+      }),
+    );
+
+    expect(loaded.markdown).toBe("# Direct report\n\nReport body.");
+    expect(loaded.markdown).not.toContain("In plain words");
+    expect(loaded.markdown).not.toContain("Clinical details");
   });
 });

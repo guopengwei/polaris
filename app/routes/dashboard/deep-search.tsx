@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { CopyIcon, HistoryIcon, PlusIcon } from "lucide-react";
+import { CopyIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -23,7 +23,6 @@ import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCar
 import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
 import { PageFeedback } from "~/components/patient/page-feedback";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
@@ -55,12 +54,10 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
-import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
-import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
-import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
 import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
@@ -149,7 +146,6 @@ type LoaderData = {
   activeReport: DeepSearchReportView | null;
   startNewSearch: boolean;
   patientName: string | null;
-  analysisReportV2Enabled: boolean;
 };
 
 type ActionResult =
@@ -187,13 +183,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
-  let runtimeEnv: Env | undefined;
-  try {
-    runtimeEnv = getRuntimeEnv();
-  } catch {
-    runtimeEnv = undefined;
-  }
-
   const url = new URL(request.url);
   const startNewSearch =
     url.searchParams.get(DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM) ===
@@ -232,10 +221,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
     activeReport,
     startNewSearch,
     patientName: user.name,
-    analysisReportV2Enabled: isAnalysisReportV2Enabled(
-      runtimeEnv ?? {},
-      "deep_search",
-    ),
   });
 }
 
@@ -363,14 +348,8 @@ export default function DeepSearchDashboardPage() {
   const deepSearchBasePath = proxyPatientId
     ? `/dashboard/managed-patients/${proxyPatientId}/deep-search`
     : DEEP_SEARCH_ROUTE;
-  const {
-    patientId,
-    reports,
-    activeReport,
-    startNewSearch,
-    patientName,
-    analysisReportV2Enabled,
-  } = useLoaderData<typeof loader>();
+  const { patientId, reports, activeReport, startNewSearch, patientName } =
+    useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
@@ -388,6 +367,11 @@ export default function DeepSearchDashboardPage() {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [historyFilter, setHistoryFilter] = useState("");
   const [selectedQuery, setSelectedQuery] = useState("");
+  const [researchTab, setResearchTab] = useState<
+    "new-search" | "previous-searches"
+  >(
+    startNewSearch || reports.length === 0 ? "new-search" : "previous-searches",
+  );
   const filteredReports = useMemo(() => {
     const trimmed = historyFilter.trim().toLowerCase();
     if (!trimmed) {
@@ -456,6 +440,16 @@ export default function DeepSearchDashboardPage() {
     if (!startNewSearch) return;
     scrollToSearchPanel({ focus: true });
   }, [scrollToSearchPanel, startNewSearch]);
+
+  useEffect(() => {
+    if (startNewSearch) {
+      setResearchTab("new-search");
+      return;
+    }
+    if (activeReport) {
+      setResearchTab("previous-searches");
+    }
+  }, [activeReport, startNewSearch]);
 
   useEffect(() => {
     if (!paymentRequired) return;
@@ -544,9 +538,28 @@ export default function DeepSearchDashboardPage() {
   ]);
 
   const handleSelectReport = (reportId: string) => {
+    setResearchTab("previous-searches");
     navigate(`${deepSearchBasePath}?reportId=${reportId}`);
     if (typeof window === "undefined") return;
     window.setTimeout(() => scrollToReportPanel(), 0);
+  };
+
+  const handleResearchTabChange = (value: string) => {
+    if (value === "new-search") {
+      setResearchTab("new-search");
+      navigate(
+        `${deepSearchBasePath}?${DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM}=${DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE}`,
+      );
+      return;
+    }
+
+    setResearchTab("previous-searches");
+    const reportId = selectedReportId ?? reports[0]?.id;
+    navigate(
+      reportId
+        ? `${deepSearchBasePath}?reportId=${reportId}`
+        : deepSearchBasePath,
+    );
   };
 
   const viewerProps = useMemo(() => {
@@ -565,12 +578,7 @@ export default function DeepSearchDashboardPage() {
   const reportSummary = viewerProps.report;
   const citations = viewerProps.citations;
   const reportActionsAllowed = Boolean(
-    reportSummary &&
-      reportSummary.compatibility !== "unsupported" &&
-      (!analysisReportV2Enabled ||
-        (reportSummary.compatibility === "current" &&
-          analysisReportManifestV2Schema.safeParse(reportSummary.reportManifest)
-            .success)),
+    reportSummary && reportSummary.compatibility !== "unsupported",
   );
   const reportStatus = reportSummary?.status ?? null;
   const pdfState = resolveReportPdfState({
@@ -701,35 +709,6 @@ export default function DeepSearchDashboardPage() {
   const handleCopyReport = async () => {
     if (!reportSummary?.fullReport) return;
 
-    const parsedManifest = analysisReportManifestV2Schema.safeParse(
-      reportSummary.reportManifest,
-    );
-    if (
-      parsedManifest.success &&
-      parsedManifest.data.engine === "deep_search"
-    ) {
-      const clinicalDetail = citationsMarkdown
-        ? [
-            reportSummary.fullReport.trim(),
-            `## ${t.reportViewer.references.title}`,
-            citationsMarkdown,
-          ].join("\n\n")
-        : reportSummary.fullReport.trim();
-      try {
-        await navigator.clipboard.writeText(
-          buildAnalysisReportMarkdown({
-            manifest: parsedManifest.data,
-            labels: translations.common.analysisReportWorkspace,
-            clinicalDetail,
-          }),
-        );
-        toast.success(t.reportViewer.toasts.copied);
-      } catch {
-        toast.error(t.reportViewer.toasts.copyFailed);
-      }
-      return;
-    }
-
     const generatedAt = reportGeneratedLabel;
     const clinicalQuestion = reportSummary.userQuery?.trim();
     const contentLines = [
@@ -796,21 +775,12 @@ export default function DeepSearchDashboardPage() {
         <MobilePageSummary
           summary={t.mobileSummary.text}
           nextStepLabel={t.mobileSummary.nextStep}
-          nextStepOnClick={() => scrollToSearchPanel({ focus: true })}
+          nextStepOnClick={() => handleResearchTabChange("new-search")}
         />
         <PageHeader
           size="lg"
           title={t.pageTitle}
           description={t.pageDescription}
-          actions={
-            <Button
-              size="sm"
-              onClick={() => scrollToSearchPanel({ focus: true })}
-            >
-              <PlusIcon className="mr-2 h-4 w-4" />
-              {t.newSearch.button}
-            </Button>
-          }
         />
 
         {isProgressView && activeReport && (
@@ -820,14 +790,30 @@ export default function DeepSearchDashboardPage() {
           />
         )}
 
-        <div className="grid gap-4 md:gap-6 lg:grid-cols-[360px,1fr]">
-          <div className="space-y-4" ref={searchPanelRef}>
+        <Tabs
+          value={researchTab}
+          onValueChange={handleResearchTabChange}
+          className="space-y-6"
+        >
+          <TabsList className="grid h-auto w-full grid-cols-2 md:max-w-xl">
+            <TabsTrigger value="new-search" className="min-h-11">
+              {t.newSearch.title}
+            </TabsTrigger>
+            <TabsTrigger value="previous-searches" className="min-h-11">
+              {t.previousSearches.title}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent
+            value="new-search"
+            className="mt-0 max-w-3xl"
+            ref={searchPanelRef}
+          >
             <Card>
-              <CardHeader>
-                <CardTitle>{t.newSearch.title}</CardTitle>
-                <CardDescription>{t.newSearch.description}</CardDescription>
-              </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-6 pt-6">
+                <p className="text-muted-foreground text-sm">
+                  {t.newSearch.description}
+                </p>
                 <div className="space-y-6">
                   <DeepSearchSearchForm
                     key={selectedQuery}
@@ -870,198 +856,174 @@ export default function DeepSearchDashboardPage() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
 
-            <Card>
-              <CardHeader className="space-y-3">
-                <div className="flex items-center gap-2 font-semibold text-muted-foreground text-sm">
-                  <HistoryIcon className="size-4" aria-hidden />
-                  <span>{t.previousSearches.title}</span>
-                </div>
-                <CardDescription>
-                  {t.previousSearches.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={historyFilter}
-                    onChange={(event) => setHistoryFilter(event.target.value)}
-                    placeholder={previousSearchesCopy.filterPlaceholder}
-                    aria-label={previousSearchesCopy.filterPlaceholder}
-                  />
-                  {historyFilter.length > 0 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setHistoryFilter("")}
-                    >
-                      {previousSearchesCopy.clearFilter}
-                    </Button>
-                  )}
-                </div>
-
-                {emptyState ? (
-                  <p className="text-muted-foreground text-sm">
-                    {previousSearchesCopy.empty}
-                  </p>
-                ) : showHistoryEmptyState ? (
-                  <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-center text-muted-foreground text-sm">
-                    {previousSearchesCopy.noMatches}
-                  </div>
-                ) : (
-                  <ScrollArea className="pr-2 lg:max-h-[min(60svh,28rem)]">
-                    <div className="space-y-3">
-                      {filteredReports.map((report) => (
-                        <DeepSearchReportCard
-                          key={report.id}
-                          report={report}
-                          isActive={report.id === selectedReportId}
-                          onSelect={handleSelectReport}
-                        />
-                      ))}
-                    </div>
-                  </ScrollArea>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="space-y-4" ref={reportPanelRef}>
-            {reportSummary ? (
-              <Card className="report-surface">
-                <CardHeader className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-2">
-                      <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-                        {t.reportViewer.headerTitle}
-                      </p>
-                      <CardTitle className="break-words text-xl leading-snug md:text-2xl">
-                        {reportSummary.userQuery}
-                      </CardTitle>
-                      {reportStatusHelper ? (
-                        <CardDescription className="text-sm">
-                          {reportStatusHelper}
-                        </CardDescription>
-                      ) : null}
-                    </div>
-                    {reportSummary.fullReport && reportActionsAllowed ? (
-                      <div className="flex flex-wrap items-center gap-2">
+          <TabsContent value="previous-searches" className="mt-0">
+            <div className="grid gap-4 md:gap-6 lg:grid-cols-[360px,1fr]">
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader className="space-y-3">
+                    <CardDescription>
+                      {t.previousSearches.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={historyFilter}
+                        onChange={(event) =>
+                          setHistoryFilter(event.target.value)
+                        }
+                        placeholder={previousSearchesCopy.filterPlaceholder}
+                        aria-label={previousSearchesCopy.filterPlaceholder}
+                      />
+                      {historyFilter.length > 0 && (
                         <Button
-                          variant="outline"
+                          type="button"
+                          variant="ghost"
                           size="sm"
-                          onClick={handleCopyReport}
+                          onClick={() => setHistoryFilter("")}
                         >
-                          <CopyIcon className="mr-2 size-3.5" aria-hidden />
-                          {t.reportViewer.actions.copy}
+                          {previousSearchesCopy.clearFilter}
                         </Button>
-                        <ReportActionMenu
-                          downloadHref={reportDownloadHref}
-                          onEmail={() => setIsEmailDialogOpen(true)}
-                          onPrint={handlePrintReport}
-                          isPdfReady={isPdfReady}
-                          isPdfGenerating={isPdfGenerating}
-                          isPdfFailed={isPdfFailed}
-                          labels={{
-                            downloadPdf: reportPdfActions.downloadPdf,
-                            emailReport: reportPdfActions.emailReport,
-                            printFallback: reportPdfActions.printFallback,
-                            generatingPdf: reportPdfActions.generatingPdf,
-                            pdfUnavailable: reportPdfActions.pdfUnavailable,
-                            menuAriaLabel: reportPdfActions.menuAriaLabel,
-                          }}
-                        />
+                      )}
+                    </div>
+
+                    {emptyState ? (
+                      <p className="text-muted-foreground text-sm">
+                        {previousSearchesCopy.empty}
+                      </p>
+                    ) : showHistoryEmptyState ? (
+                      <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-center text-muted-foreground text-sm">
+                        {previousSearchesCopy.noMatches}
                       </div>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
-                    <StatusBadge status={reportBadgeStatus} pulse={reportPulse}>
-                      {reportStatusLabel}
-                    </StatusBadge>
-                    {reportDateRelative ? (
-                      <span
-                        className="rounded-full bg-muted px-2.5 py-1"
-                        title={reportDateAbsolute}
-                      >
-                        {reportDateRelative}
-                      </span>
-                    ) : null}
-                    <span className="rounded-full bg-muted px-2.5 py-1">
-                      {citationCount} {t.reportCard.citationsLabel}
-                    </span>
-                    <span className="rounded-full bg-muted px-2.5 py-1">
-                      {roundProgressLabel}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <VersionedAnalysisReportWorkspace
-                    enabled={analysisReportV2Enabled}
-                    artifact={{
-                      id: reportSummary.id,
-                      engine: "deep_search",
-                      promptVersion: reportSummary.promptVersion,
-                      schemaVersion: reportSummary.schemaVersion,
-                      reportManifest: reportSummary.reportManifest,
-                    }}
-                    legacyViewer={
+                    ) : (
+                      <ScrollArea className="pr-2 lg:max-h-[min(60svh,28rem)]">
+                        <div className="space-y-3">
+                          {filteredReports.map((report) => (
+                            <DeepSearchReportCard
+                              key={report.id}
+                              report={report}
+                              isActive={report.id === selectedReportId}
+                              onSelect={handleSelectReport}
+                            />
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="space-y-4" ref={reportPanelRef}>
+                {reportSummary ? (
+                  <Card className="report-surface">
+                    <CardHeader className="space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-2">
+                          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+                            {t.reportViewer.headerTitle}
+                          </p>
+                          <CardTitle className="break-words text-xl leading-snug md:text-2xl">
+                            {reportSummary.userQuery}
+                          </CardTitle>
+                          {reportStatusHelper ? (
+                            <CardDescription className="text-sm">
+                              {reportStatusHelper}
+                            </CardDescription>
+                          ) : null}
+                        </div>
+                        {reportSummary.fullReport && reportActionsAllowed ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={handleCopyReport}
+                            >
+                              <CopyIcon className="mr-2 size-3.5" aria-hidden />
+                              {t.reportViewer.actions.copy}
+                            </Button>
+                            <ReportActionMenu
+                              downloadHref={reportDownloadHref}
+                              onEmail={() => setIsEmailDialogOpen(true)}
+                              onPrint={handlePrintReport}
+                              isPdfReady={isPdfReady}
+                              isPdfGenerating={isPdfGenerating}
+                              isPdfFailed={isPdfFailed}
+                              labels={{
+                                downloadPdf: reportPdfActions.downloadPdf,
+                                emailReport: reportPdfActions.emailReport,
+                                printFallback: reportPdfActions.printFallback,
+                                generatingPdf: reportPdfActions.generatingPdf,
+                                pdfUnavailable: reportPdfActions.pdfUnavailable,
+                                menuAriaLabel: reportPdfActions.menuAriaLabel,
+                              }}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
+                        <StatusBadge
+                          status={reportBadgeStatus}
+                          pulse={reportPulse}
+                        >
+                          {reportStatusLabel}
+                        </StatusBadge>
+                        {reportDateRelative ? (
+                          <span
+                            className="rounded-full bg-muted px-2.5 py-1"
+                            title={reportDateAbsolute}
+                          >
+                            {reportDateRelative}
+                          </span>
+                        ) : null}
+                        <span className="rounded-full bg-muted px-2.5 py-1">
+                          {citationCount} {t.reportCard.citationsLabel}
+                        </span>
+                        <span className="rounded-full bg-muted px-2.5 py-1">
+                          {roundProgressLabel}
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pt-0">
                       <DeepSearchReportViewer
                         report={viewerProps.report}
                         citations={viewerProps.citations}
                       />
-                    }
-                    title={t.reportViewer.headerTitle}
-                    conditionContext={reportSummary.userQuery}
-                    defaultView={proxyPatientId ? "clinical" : "simple"}
-                    hasNewerPatientData={
-                      activeReport?.report.hasNewerPatientSnapshot ?? false
-                    }
-                    productSections={[
-                      {
-                        id: "research-report",
-                        title: t.reportViewer.mainReport.title,
-                        content: (
-                          <DeepSearchReportViewer
-                            report={viewerProps.report}
-                            citations={viewerProps.citations}
-                          />
-                        ),
-                        clinicalOnly: true,
-                      },
-                    ]}
-                  />
-                </CardContent>
-              </Card>
-            ) : (
-              <Card className="border-dashed bg-muted/20">
-                <CardHeader>
-                  <CardTitle>{t.reportViewer.emptyTitle}</CardTitle>
-                  <CardDescription>
-                    {t.reportViewer.emptyDescription}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-muted-foreground text-sm">
-                  <p>{t.reportViewer.emptyHelper}</p>
-                  {!emptyState && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        const fallbackReportId =
-                          filteredReports[0]?.id ?? reports[0]?.id;
-                        if (fallbackReportId) {
-                          handleSelectReport(fallbackReportId);
-                        }
-                      }}
-                    >
-                      {previousSearchesCopy.viewLatest}
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <Card className="border-dashed bg-muted/20">
+                    <CardHeader>
+                      <CardTitle>{t.reportViewer.emptyTitle}</CardTitle>
+                      <CardDescription>
+                        {t.reportViewer.emptyDescription}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-muted-foreground text-sm">
+                      <p>{t.reportViewer.emptyHelper}</p>
+                      {!emptyState && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            const fallbackReportId =
+                              filteredReports[0]?.id ?? reports[0]?.id;
+                            if (fallbackReportId) {
+                              handleSelectReport(fallbackReportId);
+                            }
+                          }}
+                        >
+                          {previousSearchesCopy.viewLatest}
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
 
         <Separator />
         <ReportMedicalNotice />
