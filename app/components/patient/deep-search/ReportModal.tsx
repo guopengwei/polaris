@@ -30,6 +30,7 @@ import {
 } from "~/lib/constants/report-pdf";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
+import { normalizeDeepSearchReportMarkdown } from "~/lib/markdown/deep-search-report";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type {
   DeepSearchCitationDetails,
@@ -37,7 +38,10 @@ import type {
 } from "~/lib/services/deep-search-worker.server";
 import { cn, formatDate } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
-import { DeepSearchReportViewer } from "./ReportViewer";
+import {
+  DeepSearchReportViewer,
+  linkDeepSearchInlineCitations,
+} from "./ReportViewer";
 
 type DeepSearchReportModalProps = {
   open: boolean;
@@ -164,6 +168,12 @@ export function DeepSearchReportModal({
   }
 
   const citationsMarkdown = buildCitationsMarkdown();
+  const normalizedReportMarkdown = report?.fullReport
+    ? linkDeepSearchInlineCitations(
+        normalizeDeepSearchReportMarkdown(report.fullReport),
+        citations,
+      )
+    : "";
 
   const handleCopyReport = async () => {
     if (!report?.fullReport) return;
@@ -191,7 +201,7 @@ export function DeepSearchReportModal({
 
     contentLines.push(
       `## ${t.reportViewer.mainReport.title}`,
-      report.fullReport.trim(),
+      normalizedReportMarkdown,
     );
 
     if (citationsMarkdown) {
@@ -330,7 +340,7 @@ export function DeepSearchReportModal({
                     components={printMarkdownComponents}
                     forceMarkdown
                   >
-                    {report.fullReport}
+                    {normalizedReportMarkdown}
                   </Markdown>
                 ) : (
                   <p className="text-muted-foreground text-sm">

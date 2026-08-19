@@ -7,6 +7,7 @@ import {
 } from "~/components/patient/deep-search/ReportViewer";
 import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
+import { normalizeDeepSearchReportMarkdown } from "~/lib/markdown/deep-search-report";
 import type { DeepSearchReportView } from "~/lib/services/deep-search-worker.server";
 
 (
@@ -48,6 +49,14 @@ const completedReport: DeepSearchReportView["report"] = {
 };
 
 describe("DeepSearchReportViewer", () => {
+  it("normalizes common research Markdown artifacts", () => {
+    expect(
+      normalizeDeepSearchReportMarkdown(
+        "- • **Eligibility:** TMB-High ($\\ge 10$ mut/Mb) * After progression",
+      ),
+    ).toBe("- **Eligibility:** TMB-High (≥ 10 mut/Mb) — After progression");
+  });
+
   it("shows a truthful refunded state when grounding retries are exhausted", () => {
     render(
       <I18nProvider language="en" dictionary={en}>

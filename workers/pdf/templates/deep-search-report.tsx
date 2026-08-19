@@ -1,4 +1,5 @@
 import { View } from "@react-pdf/renderer";
+import { normalizeDeepSearchReportMarkdown } from "~/lib/markdown/deep-search-report";
 
 import type { LoadedReportData } from "../types";
 import { resolvePdfPresentation } from "../utils/localization";
@@ -22,9 +23,13 @@ export function DeepSearchReportTemplate({
       footerLabel={presentation.footerLabel}
       pageLabelTemplate={presentation.pageLabelTemplate}
       medicalDisclaimer={presentation.medicalDisclaimer}
+      presentation="research"
     >
       <View>
-        <RichText markdown={data.markdown} />
+        <RichText
+          markdown={normalizeDeepSearchReportMarkdown(data.markdown)}
+          variant="research"
+        />
       </View>
     </ReportShell>
   );

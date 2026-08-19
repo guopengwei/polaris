@@ -7,6 +7,7 @@ import {
 import { Markdown } from "~/components/ui/markdown";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useTranslations } from "~/lib/i18n/context";
+import { normalizeDeepSearchReportMarkdown } from "~/lib/markdown/deep-search-report";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
@@ -30,9 +31,14 @@ export function linkDeepSearchInlineCitations(
     try {
       const url = new URL(citation.url);
       if (url.protocol !== "https:") return result;
-      return result
-        .split(citation.citationKey)
-        .join(`[${citation.citationKey.slice(1, -1)}](${url.toString()})`);
+      const escapedKey = citation.citationKey.replace(
+        /[.*+?^${}()|[\]\\]/gu,
+        "\\$&",
+      );
+      return result.replace(
+        new RegExp(`${escapedKey}(?!\\()`, "gu"),
+        `[${citation.citationKey.slice(1, -1)}](${url.toString()})`,
+      );
     } catch {
       return result;
     }
@@ -93,13 +99,21 @@ export function DeepSearchReportViewer({
           </p>
         </div>
       ) : (
-        <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere">
-          {linkDeepSearchInlineCitations(report.fullReport ?? "", citations)}
-        </Markdown>
+        <article className="deep-research-report mx-auto w-full max-w-[82ch]">
+          <Markdown
+            className="report-rich-text [&>*]:overflow-wrap-anywhere"
+            forceMarkdown
+          >
+            {linkDeepSearchInlineCitations(
+              normalizeDeepSearchReportMarkdown(report.fullReport ?? ""),
+              citations,
+            )}
+          </Markdown>
+        </article>
       )}
 
       {!awaitingFinalReport && citations.length > 0 ? (
-        <section className="space-y-4 border-t pt-6">
+        <section className="mx-auto w-full max-w-[82ch] space-y-4 border-t pt-6">
           <div className="space-y-1">
             <h3 className="font-semibold text-lg">
               {viewerCopy.references.title}

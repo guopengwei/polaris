@@ -49,44 +49,49 @@ export function DeepSearchCitationList({
   return (
     <ol className={cn("space-y-3", "text-sm", className)}>
       {sortedCitations.map((citation, index) => (
-        <li key={citation.id} className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-primary">
-              {`[${index + 1}]`}
-            </span>
-            <p className="font-medium text-foreground">{citation.title}</p>
-          </div>
-          <div className="text-muted-foreground text-xs">
-            {citation.authors.length > 0 && (
-              <p>{citation.authors.join(", ")}</p>
+        <li
+          key={citation.id}
+          className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-border/70 border-b pb-3 last:border-b-0 last:pb-0"
+        >
+          <span className="font-semibold text-primary tabular-nums">
+            {`[${index + 1}]`}
+          </span>
+          <div className="min-w-0 space-y-1">
+            <p className="break-words font-medium text-foreground leading-5">
+              {citation.title}
+            </p>
+            <div className="break-words text-muted-foreground text-xs leading-5">
+              {citation.authors.length > 0 && (
+                <p>{citation.authors.join(", ")}</p>
+              )}
+              {(citation.publicationDate || citation.accessedAt) && (
+                <p>
+                  {citation.publicationDate &&
+                    `${t.citations.publishedPrefix}${citation.publicationDate}`}
+                  {citation.publicationDate && citation.accessedAt && " · "}
+                  {citation.accessedAt &&
+                    `${t.citations.accessedPrefix}${
+                      dateFormat === "iso"
+                        ? formatDate(citation.accessedAt, "yyyy-MM-dd")
+                        : new Date(citation.accessedAt).toLocaleDateString(
+                            getIntlLocaleTag(language),
+                          )
+                    }`}
+                </p>
+              )}
+            </div>
+            {citation.url && (
+              <a
+                href={citation.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 font-medium text-primary text-xs underline-offset-2 hover:underline sm:min-h-0"
+              >
+                {t.citations.viewSource}
+                <ExternalLinkIcon className="size-3.5" aria-hidden />
+              </a>
             )}
-            {(citation.publicationDate || citation.accessedAt) && (
-              <p>
-                {citation.publicationDate &&
-                  `${t.citations.publishedPrefix}${citation.publicationDate}`}
-                {citation.publicationDate && citation.accessedAt && " · "}
-                {citation.accessedAt &&
-                  `${t.citations.accessedPrefix}${
-                    dateFormat === "iso"
-                      ? formatDate(citation.accessedAt, "yyyy-MM-dd")
-                      : new Date(citation.accessedAt).toLocaleDateString(
-                          getIntlLocaleTag(language),
-                        )
-                  }`}
-              </p>
-            )}
           </div>
-          {citation.url && (
-            <a
-              href={citation.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary text-xs underline-offset-2 hover:underline"
-            >
-              {t.citations.viewSource}
-              <ExternalLinkIcon className="size-3.5" aria-hidden />
-            </a>
-          )}
         </li>
       ))}
     </ol>

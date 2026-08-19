@@ -8,17 +8,40 @@ const styles = StyleSheet.create({
     rowGap: 4,
     columnGap: 8,
   },
+  researchContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginBottom: 12,
+    paddingBottom: 10,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#e2e8f0",
+    rowGap: 6,
+    columnGap: 12,
+  },
   item: {
     width: "48%",
+  },
+  researchItem: {
+    width: "47%",
   },
   label: {
     fontSize: 9,
     color: "#64748b",
     textTransform: "uppercase",
   },
+  researchLabel: {
+    fontSize: 7.5,
+    color: "#64748b",
+    textTransform: "uppercase",
+  },
   value: {
     marginTop: 2,
     fontSize: 10,
+    color: "#0f172a",
+  },
+  researchValue: {
+    marginTop: 2.5,
+    fontSize: 9,
     color: "#0f172a",
   },
 });
@@ -30,19 +53,31 @@ export type MetadataItem = {
 
 type MetadataBlockProps = {
   items: MetadataItem[];
+  variant?: "standard" | "research";
 };
 
-export function MetadataBlock({ items }: MetadataBlockProps) {
+export function MetadataBlock({
+  items,
+  variant = "standard",
+}: MetadataBlockProps) {
   if (items.length === 0) {
     return null;
   }
 
+  const isResearch = variant === "research";
   return (
-    <View style={styles.container}>
+    <View style={isResearch ? styles.researchContainer : styles.container}>
       {items.map((item) => (
-        <View key={`${item.label}:${item.value}`} style={styles.item}>
-          <Text style={styles.label}>{item.label}</Text>
-          <Text style={styles.value}>{item.value}</Text>
+        <View
+          key={`${item.label}:${item.value}`}
+          style={isResearch ? styles.researchItem : styles.item}
+        >
+          <Text style={isResearch ? styles.researchLabel : styles.label}>
+            {item.label}
+          </Text>
+          <Text style={isResearch ? styles.researchValue : styles.value}>
+            {item.value}
+          </Text>
         </View>
       ))}
     </View>

@@ -5,15 +5,18 @@ export type MarkdownBlock =
       type: "heading";
       depth: number;
       text: string;
+      runs: MarkdownTextRun[];
     }
   | {
       type: "paragraph";
       text: string;
+      runs: MarkdownTextRun[];
     }
   | {
       type: "list";
       ordered: boolean;
       items: string[];
+      itemRuns: MarkdownTextRun[][];
     }
   | {
       type: "table";
@@ -25,6 +28,14 @@ export type MarkdownBlock =
       language: string | null;
       text: string;
     };
+
+export type MarkdownTextRun = {
+  text: string;
+  bold?: boolean;
+  italic?: boolean;
+  code?: boolean;
+  href?: string;
+};
 
 type InlineToken = {
   type: string;
@@ -42,9 +53,6 @@ function flattenInlineTokens(tokens: InlineToken[] | undefined): string {
     .map((token) => {
       if (token.type === "link") {
         const linkText = flattenInlineTokens(token.tokens) || token.text || "";
-        if (token.href) {
-          return `${linkText} (${token.href})`;
-        }
         return linkText;
       }
 
@@ -55,6 +63,58 @@ function flattenInlineTokens(tokens: InlineToken[] | undefined): string {
       return token.text ?? "";
     })
     .join("");
+}
+
+function isSafePdfLink(href: string | undefined): href is string {
+  if (!href) return false;
+  try {
+    return new URL(href).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function collectInlineRuns(
+  tokens: InlineToken[] | undefined,
+  inherited: Omit<MarkdownTextRun, "text"> = {},
+): MarkdownTextRun[] {
+  if (!tokens || tokens.length === 0) return [];
+
+  const runs: MarkdownTextRun[] = [];
+  for (const token of tokens) {
+    const nextStyle = { ...inherited };
+    if (token.type === "strong") nextStyle.bold = true;
+    if (token.type === "em") nextStyle.italic = true;
+    if (token.type === "codespan") nextStyle.code = true;
+    if (token.type === "link" && isSafePdfLink(token.href)) {
+      nextStyle.href = token.href;
+    }
+
+    if (token.tokens && token.tokens.length > 0) {
+      runs.push(...collectInlineRuns(token.tokens, nextStyle));
+      continue;
+    }
+
+    if (token.text) {
+      runs.push({ text: token.text.replace(/\s+/gu, " "), ...nextStyle });
+    }
+  }
+
+  return runs.reduce<MarkdownTextRun[]>((merged, run) => {
+    const previous = merged.at(-1);
+    if (
+      previous &&
+      previous.bold === run.bold &&
+      previous.italic === run.italic &&
+      previous.code === run.code &&
+      previous.href === run.href
+    ) {
+      previous.text += run.text;
+    } else {
+      merged.push({ ...run });
+    }
+    return merged;
+  }, []);
 }
 
 function normalizeText(text: string): string {
@@ -88,6 +148,27 @@ function mergeListItemText(item: {
   }
 
   return inlineText;
+}
+
+function mergeListItemRuns(item: {
+  text?: string;
+  tokens?: InlineToken[];
+}): MarkdownTextRun[] {
+  const runs = collectInlineRuns(item.tokens);
+  const completeText = mergeListItemText(item);
+  const styledText = normalizeText(runs.map((run) => run.text).join(""));
+
+  if (!styledText) return [{ text: completeText }];
+  if (
+    completeText.startsWith(styledText) &&
+    completeText.length > styledText.length
+  ) {
+    return [
+      ...runs,
+      { text: ` ${completeText.slice(styledText.length).trimStart()}` },
+    ];
+  }
+  return runs;
 }
 
 function tableCellText(cell: { text: string; tokens?: InlineToken[] }): string {
@@ -126,6 +207,7 @@ export function parseMarkdownToBlocks(markdown: string): MarkdownBlock[] {
           type: "heading",
           depth: token.depth ?? 1,
           text,
+          runs: collectInlineRuns(token.tokens),
         });
         break;
       }
@@ -136,7 +218,11 @@ export function parseMarkdownToBlocks(markdown: string): MarkdownBlock[] {
         if (!text) {
           continue;
         }
-        blocks.push({ type: "paragraph", text });
+        blocks.push({
+          type: "paragraph",
+          text,
+          runs: collectInlineRuns(token.tokens),
+        });
         break;
       }
       case "list": {
@@ -152,6 +238,7 @@ export function parseMarkdownToBlocks(markdown: string): MarkdownBlock[] {
           type: "list",
           ordered: Boolean(token.ordered),
           items,
+          itemRuns: (token.items ?? []).map(mergeListItemRuns),
         });
         break;
       }
