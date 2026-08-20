@@ -5,6 +5,17 @@ export const en = {
     accessibility: {
       skipToMainContent: "Skip to main content",
     },
+    aiFallbacks: {
+      guidelineKeywordOverlap:
+        "Fallback recommendation based on patient summary keyword overlap.",
+      guidelineRelevanceUnknown:
+        "Unable to determine relevance from the patient summary.",
+      manualReviewRequired: "Manual review required.",
+      manualReviewRequiredTemplate: "Manual review required: {reasons}",
+      eligibilityUnavailable: "Unable to assess eligibility automatically.",
+      rationaleUnavailable: "No rationale was provided.",
+      trialSiteVerificationTemplate: "Trial site must verify: {criterion}",
+    },
     labels: {
       patient: "Patient",
       you: "You",
@@ -130,6 +141,19 @@ export const en = {
       label: "Language",
       placeholder: "Select language",
     },
+    localeAvailability: {
+      title: "Language availability",
+      unavailableTemplate:
+        "{language} is saved as your preference but is not available yet. Polaris is showing the complete English experience until its translations are reviewed.",
+      unsupportedTemplate:
+        'The requested language "{language}" is not supported. Polaris is showing the complete English experience.',
+      dictionaryLoadFailed:
+        "The selected language could not be loaded. Polaris is showing the complete English experience and recorded the failure.",
+      emailNoticeTemplate:
+        "Your saved language preference is {language}. This message is in English because that locale is not available yet.",
+      pdfOriginalArtifactNoticeTemplate:
+        "{language} was requested, but that locale is not available yet. The wrapper labels are in English. The report body below is the original stored artifact and has not been translated.",
+    },
     passwordField: {
       show: "Show password",
       hide: "Hide password",
@@ -229,6 +253,18 @@ export const en = {
       invalidAction: "Invalid action.",
       invalidColorScheme: "Invalid color scheme",
       invalidTextSize: "Invalid text size preference",
+    },
+    trialAssessmentApiErrors: {
+      patientIdentifierRequired: "Patient identifier required",
+      assessmentIdentifierRequired: "Assessment identifier required",
+      methodNotAllowed: "Method not allowed",
+      applicationJsonRequired: "An application/json request is required",
+      invalidGenerationInput: "Invalid assessment generation input",
+      assessmentAlreadyExists: "Assessment already exists",
+      clinicianAuthorizationRequired: "Clinician authorization required",
+      dispositionFieldsRequired:
+        "Disposition, reason, and idempotency key are required",
+      validCorrectionRequired: "A valid correction payload is required",
     },
     pageFeedback: {
       ariaLabel: "Page feedback",
@@ -1240,6 +1276,8 @@ export const en = {
     },
   },
   emails: {
+    testSubjectTemplate: "Test: {subject}",
+    testPlaceholder: "sample",
     footerCopyright: "© 2025 Polaris. All rights reserved.",
     verification: {
       subject: "Verify your Polaris account",
@@ -1310,6 +1348,26 @@ export const en = {
       },
     },
     templates: {
+      appointment_reminder: {
+        subject: "Appointment Reminder: {{title}} on {{date}}",
+        html: "<div><h2>Appointment Reminder</h2><p>Hi {{firstName}},</p><p>This is a reminder about your upcoming appointment.</p><p><strong>{{title}}</strong></p><p>Date: {{date}}</p><p>Time: {{time}}</p><p>Location: {{location}}</p><p>Provider: {{provider}}</p></div>",
+        text: "Appointment Reminder\n\nHi {{firstName}},\n\n{{title}}\nDate: {{date}}\nTime: {{time}}\nLocation: {{location}}\nProvider: {{provider}}",
+      },
+      document_uploaded: {
+        subject: "New Document Available: {{documentTitle}}",
+        html: '<div><h2>New Document Available</h2><p>Hi {{firstName}},</p><p>{{documentTitle}} was added to your health record.</p><p>Type: {{documentType}}</p><p>Uploaded: {{uploadDate}}</p><p>Uploaded by: {{uploadedBy}}</p><p><a href="{{loginUrl}}">View document</a></p></div>',
+        text: "New Document Available\n\nHi {{firstName}},\n\n{{documentTitle}}\nType: {{documentType}}\nUploaded: {{uploadDate}}\nUploaded by: {{uploadedBy}}\nView: {{loginUrl}}",
+      },
+      biomarker_alert: {
+        subject: "Biomarker Alert: {{biomarkerName}} - {{value}} {{unit}}",
+        html: '<div><h2>Biomarker Alert</h2><p>Hi {{firstName}},</p><p>{{biomarkerName}}: {{value}} {{unit}}</p><p>Reference range: {{normalRange}}</p><p>Test date: {{testDate}}</p><p>{{recommendation}}</p><p><a href="{{loginUrl}}">View results</a></p></div>',
+        text: "Biomarker Alert\n\nHi {{firstName}},\n\n{{biomarkerName}}: {{value}} {{unit}}\nReference range: {{normalRange}}\nTest date: {{testDate}}\n{{recommendation}}\nView: {{loginUrl}}",
+      },
+      weekly_digest: {
+        subject: "Your Weekly Health Digest - Week of {{weekOf}}",
+        html: '<div><h2>Your Weekly Health Digest</h2><p>Hi {{firstName}},</p><p>Review your health activity for the week of {{weekOf}}.</p><p><a href="{{dashboardUrl}}">View full dashboard</a></p></div>',
+        text: "Your Weekly Health Digest\n\nHi {{firstName}},\n\nReview your health activity for the week of {{weekOf}}.\nDashboard: {{dashboardUrl}}",
+      },
       message_received: {
         subject: "New secure message in Polaris",
         html: '<div><p>A new secure message is waiting in Polaris.</p><p><strong>Sent:</strong> {{sentTime}}</p><p>For privacy, message content is available only after you sign in.</p><p><a href="{{messageUrl}}">View secure message</a></p><p>Best regards,<br/>The Polaris Team</p></div>',
@@ -2795,6 +2853,8 @@ export const en = {
           my: "My language",
         },
         translating: "Translating…",
+        automatedNotice:
+          "Automated translation — unverified. Compare with the original patient-language report before making decisions.",
         errors: {
           translationFailed: "Couldn't translate report. Please try again.",
         },
@@ -3195,6 +3255,8 @@ export const en = {
           my: "My language",
         },
         translating: "Translating…",
+        automatedNotice:
+          "Automated translation — unverified. Compare with the original patient-language report before making decisions.",
         errors: {
           translationFailed: "Couldn't translate report. Please try again.",
         },
@@ -4305,6 +4367,8 @@ export const en = {
           title: "Multi-page report",
           description: "Add page photos in order.",
           addPages: "Add pages",
+          fallbackName: "Recovered report",
+          pageCountError: "Multi-page reports must include 2 to 15 pages.",
           upload: "Upload recovered report",
           pageLabelTemplate: "Page {page}",
           removePage: "Remove page",
@@ -5208,6 +5272,15 @@ export const en = {
             "This note mentions urgent symptoms. Contact emergency services or your care team if this could be an emergency.",
           draftError:
             "We could not structure the speech automatically. The transcript was placed in notes for review.",
+          apiErrors: {
+            patientOnlyDraft: "Only patients can draft self reports.",
+            patientOnlyVoice: "Only patients can use voice dictation.",
+            methodNotAllowed: "Method not allowed.",
+            transcriptRequired: "Transcript is required.",
+            draftUnavailable: "Voice draft is not configured.",
+            voiceUnavailable: "Voice dictation is not configured.",
+            tokenUnavailable: "Voice dictation token was not issued.",
+          },
           errors: {
             "microphone-unavailable":
               "Microphone access was blocked or unavailable. You can still type the note.",
@@ -5298,6 +5371,7 @@ export const en = {
           locationUnavailable: "Location not reported",
           reviewTierTemplate: "Review Tier: {tier}",
           freshnessTemplate: "Registry freshness: {freshness}",
+          registryVersionTemplate: "Registry version: {version}",
         },
         evidence: {
           why: "Why this trial may be relevant",
@@ -5371,6 +5445,53 @@ export const en = {
           registry: "Registry metadata",
           contactFallback: "Registry contact",
         },
+        latestAssessmentCard: {
+          title: "Trial Candidate Assessment",
+          description:
+            "Open the latest evidence-backed assessment, including review tiers, criterion findings, unknowns, conflicts, sites, contacts, and discussion exports. Screening support only—not an eligibility determination.",
+          action: "Open latest assessment",
+        },
+      },
+      assessmentPdf: {
+        title: "Trial Candidate Assessment",
+        lifecycle: "Lifecycle:",
+        snapshotDate: "Patient Snapshot date:",
+        coverage: "Source coverage",
+        retainedFailures: "retained; failures:",
+        candidates: "Candidates",
+        relevanceScore: "Relevance Score:",
+        scoreUnavailable: "Not available in this assessment format",
+        scoreTemplate:
+          "{score}/100 (heuristic; not an eligibility probability)",
+        freshness: "freshness:",
+        source: "Source:",
+        unknowns: "Unknowns:",
+        conflicts: "Verified conflicts:",
+        criteria: "Criterion evidence and provenance:",
+        interventions: "Interventions:",
+        sites: "Sites:",
+        history: "Clinician review history",
+        noDispositions: "No Review Dispositions have been recorded.",
+        rank: "Rank",
+        whyRelevant: "Why this trial may be relevant:",
+        correctionProposed:
+          "A correction was proposed; the immutable machine finding was not changed.",
+        noneRecorded: "none recorded",
+        noneReported: "none reported",
+        cityUnavailable: "city unavailable",
+        regionUnavailable: "region unavailable",
+        countryUnavailable: "country unavailable",
+        unavailable: "unavailable",
+        roleUnavailable: "role unavailable",
+        nameUnavailable: "name unavailable",
+        detailsUnavailable: "details unavailable",
+        retrieved: "retrieved",
+        checked: "checked",
+        notIndependentlyChecked: "not independently checked",
+        screeningNotice:
+          "Polaris supports screening and discussion. It does not confirm eligibility, enrollment, site availability, or complete global coverage. The responsible trial site and qualified care team must verify enrollment.",
+        legacyNotice:
+          "Historical Legacy Assessment. It is non-comparable with current assessments and cannot be reassessed or used as current screening output.",
       },
       mobileSummary: {
         text: "Rank current clinical trials by heuristic relevance to your diagnosis and history.",

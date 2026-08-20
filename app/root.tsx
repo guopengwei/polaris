@@ -27,11 +27,18 @@ import {
   DEFAULT_LANGUAGE,
   getLanguageMetadata,
   isLanguageCode,
+  resolveKnownLanguageCode,
 } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
 import { getMergedDictionary } from "./lib/i18n/dictionaries.sync.server";
-import { resolveRequestLanguage, serializeLanguage } from "./lib/i18n/server";
-import type { LanguageCode } from "./lib/i18n/types";
+import { formatTranslation } from "./lib/i18n/format";
+import { recordLanguageResolution } from "./lib/i18n/language-observability.server";
+import {
+  resolveLanguagePreference,
+  resolveRequestLanguage,
+  serializeLanguage,
+} from "./lib/i18n/server";
+import type { LanguageCode, LanguageFallbackReason } from "./lib/i18n/types";
 import { serializeJsonForScript } from "./lib/security/script";
 import { setUserLanguage } from "./lib/services/user-language.server";
 import { useTextSize } from "./lib/text-size/components";
@@ -58,20 +65,18 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const [, colorScheme, textSize, { toast, headers }] = await Promise.all([
     requestMiddleware(request),
     parseColorScheme(request),
     parseTextSize(request),
     getToast(request),
   ]);
-  const {
-    language: requestLanguage,
-    setCookie,
-    source: requestLanguageSource,
-  } = await resolveRequestLanguage(request);
+  const requestResolution = await resolveRequestLanguage(request);
+  const { setCookie, source: requestLanguageSource } = requestResolution;
 
-  let language = requestLanguage;
+  let languageResolution = requestResolution;
+  let language = requestResolution.effectiveLanguage;
   let dictionary = getMergedDictionary(DEFAULT_LANGUAGE);
   let sessionLanguageCookie: string | null = null;
 
@@ -84,13 +89,17 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const preferredLanguage = session?.user?.preferredLanguage;
     if (preferredLanguage && isLanguageCode(preferredLanguage)) {
-      language = preferredLanguage;
+      languageResolution = resolveLanguagePreference(
+        preferredLanguage,
+        "stored",
+      );
+      language = languageResolution.effectiveLanguage;
       sessionLanguageCookie = await serializeLanguage(preferredLanguage);
     } else if (session?.user?.id) {
       // Initialize language once for legacy accounts that pre-date
       // preferredLanguage (new sign-ups set it explicitly). URL/cookie
       // overrides are intentionally ignored for this bootstrap value.
-      let bootstrapLanguage = requestLanguage;
+      let bootstrapResolution = requestResolution;
       if (requestLanguageSource === "url") {
         const sanitizedUrl = new URL(request.url);
         sanitizedUrl.searchParams.delete("lang");
@@ -98,12 +107,19 @@ export async function loader({ request }: Route.LoaderArgs) {
         const fallbackResolution = await resolveRequestLanguage(
           new Request(sanitizedUrl.toString(), { headers }),
         );
-        bootstrapLanguage = fallbackResolution.language;
+        bootstrapResolution = fallbackResolution;
       }
 
-      await setUserLanguage(session.user.id, bootstrapLanguage);
-      language = bootstrapLanguage;
-      sessionLanguageCookie = await serializeLanguage(bootstrapLanguage);
+      const bootstrapPreference =
+        resolveKnownLanguageCode(bootstrapResolution.requestedLanguage) ??
+        bootstrapResolution.effectiveLanguage;
+      await setUserLanguage(session.user.id, bootstrapPreference);
+      languageResolution = resolveLanguagePreference(
+        bootstrapPreference,
+        "stored",
+      );
+      language = languageResolution.effectiveLanguage;
+      sessionLanguageCookie = await serializeLanguage(bootstrapPreference);
     }
   } catch {
     // If auth lookup fails, fall back to request-derived language.
@@ -113,9 +129,24 @@ export async function loader({ request }: Route.LoaderArgs) {
     dictionary = getMergedDictionary(language);
   } catch (error) {
     language = DEFAULT_LANGUAGE;
+    languageResolution = {
+      ...languageResolution,
+      effectiveLanguage: DEFAULT_LANGUAGE,
+      language: DEFAULT_LANGUAGE,
+      fallbackReason: "dictionary_load_failed",
+    };
     reportError("Failed to load i18n dictionary", error, {
       operation: "loadI18nDictionary",
-      language,
+      language: languageResolution.requestedLanguage,
+    });
+  }
+
+  if (languageResolution.fallbackReason) {
+    recordLanguageResolution({
+      env: context.cloudflare.env,
+      feature: "root-render",
+      resolution: languageResolution,
+      requestId: request.headers.get("cf-ray"),
     });
   }
 
@@ -127,7 +158,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   return data(
-    { ENV: getPublicEnv(), colorScheme, textSize, toast, language, dictionary },
+    {
+      ENV: getPublicEnv(),
+      colorScheme,
+      textSize,
+      toast,
+      language,
+      dictionary,
+      languageResolution,
+    },
     { headers: responseHeaders },
   );
 }
@@ -183,6 +222,13 @@ export function Layout({
         >
           <TooltipProvider delayDuration={0}>
             <ProgressBar />
+            <LocaleAvailabilityNotice
+              dictionary={dictionary}
+              requestedLanguage={
+                data?.languageResolution?.requestedLanguage ?? language
+              }
+              fallbackReason={data?.languageResolution?.fallbackReason ?? null}
+            />
             <div id="app-main-content" tabIndex={-1}>
               {children}
             </div>
@@ -193,6 +239,46 @@ export function Layout({
         </I18nProviderWithSync>
       </body>
     </html>
+  );
+}
+
+function LocaleAvailabilityNotice({
+  dictionary,
+  requestedLanguage,
+  fallbackReason,
+}: {
+  dictionary: LoaderData["dictionary"];
+  requestedLanguage: string;
+  fallbackReason: LanguageFallbackReason;
+}) {
+  if (!dictionary || !fallbackReason) {
+    return null;
+  }
+
+  const copy = dictionary.common.localeAvailability;
+  const knownLanguage = resolveKnownLanguageCode(requestedLanguage);
+  const languageLabel = knownLanguage
+    ? getLanguageMetadata(knownLanguage).nativeName
+    : requestedLanguage;
+  const message =
+    fallbackReason === "dictionary_load_failed"
+      ? copy.dictionaryLoadFailed
+      : formatTranslation(
+          fallbackReason === "locale_not_released"
+            ? copy.unavailableTemplate
+            : copy.unsupportedTemplate,
+          { language: languageLabel },
+        );
+
+  return (
+    <div
+      role="status"
+      className="border-border border-b bg-muted/70 px-4 py-2 text-foreground text-sm"
+    >
+      <p className="mx-auto max-w-7xl">
+        <span className="font-medium">{copy.title}:</span> {message}
+      </p>
+    </div>
   );
 }
 

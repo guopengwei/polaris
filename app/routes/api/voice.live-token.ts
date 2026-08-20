@@ -3,6 +3,7 @@ import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -35,17 +36,31 @@ function buildSystemInstruction(language: string): string {
 
 export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  const apiErrors = getMergedDictionary(languageResolution.language).dashboard
+    .selfReports.dialog.dictation.apiErrors;
 
   if (!isPatientRole(user.role)) {
     return data(
-      { status: "error", message: "Only patients can use voice dictation." },
+      {
+        status: "error",
+        code: "patient_role_required",
+        message: apiErrors.patientOnlyVoice,
+      },
       { status: 403 },
     );
   }
 
   if (request.method.toUpperCase() !== "POST") {
     return data(
-      { status: "error", message: "Method not allowed." },
+      {
+        status: "error",
+        code: "method_not_allowed",
+        message: apiErrors.methodNotAllowed,
+      },
       { status: 405 },
     );
   }
@@ -57,15 +72,15 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
   if (!apiKey) {
     return data(
-      { status: "error", message: "Voice dictation is not configured." },
+      {
+        status: "error",
+        code: "voice_dictation_unavailable",
+        message: apiErrors.voiceUnavailable,
+      },
       { status: 503 },
     );
   }
 
-  const languageResolution = await resolveEffectiveAiLanguageResolution({
-    request,
-    user,
-  });
   const language = languageResolution.language;
   const model = env?.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL;
   const client = new GoogleGenAI({
@@ -98,7 +113,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
   if (!token.name) {
     return data(
-      { status: "error", message: "Voice dictation token was not issued." },
+      {
+        status: "error",
+        code: "voice_token_unavailable",
+        message: apiErrors.tokenUnavailable,
+      },
       { status: 502 },
     );
   }

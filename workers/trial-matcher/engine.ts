@@ -1,6 +1,10 @@
 import type { GoogleGenAI } from "@google/genai";
 import { ThinkingLevel } from "@google/genai";
 import {
+  assertGeneratedLanguage,
+  shouldApplyLanguageGuardrail,
+} from "@workers/shared/language-guardrail";
+import {
   type EncryptedLlmCache,
   hashFingerprint,
 } from "@workers/shared/llm-cache";
@@ -11,6 +15,9 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
 import {
   clampTrialAssessmentLimit,
   DEFAULT_TRIAL_ASSESSMENT_LIMIT,
@@ -330,6 +337,7 @@ export class TrialMatcherEngine {
             preAssessment.reasons.length > 0
               ? preAssessment.reasons
               : ["Trial does not meet top match criteria"],
+            input.language,
           ),
         );
       }
@@ -341,6 +349,7 @@ export class TrialMatcherEngine {
         const deferred = this.createDeferredAssessment(
           trial,
           preAssessmentReasons.get(index) ?? [],
+          input.language,
         );
         const rankingScore = this.computeRankingScore(
           deferred.decision,
@@ -387,7 +396,8 @@ export class TrialMatcherEngine {
       );
       for (const pending of pendingAssessments) {
         const assessment =
-          batchResults.get(pending.trialKey) ?? this.createAssessmentFallback();
+          batchResults.get(pending.trialKey) ??
+          this.createAssessmentFallback(input.language);
         if (!batchResults.has(pending.trialKey)) {
           fallbackAssessments += 1;
         }
@@ -412,7 +422,8 @@ export class TrialMatcherEngine {
       }
 
       const assessment =
-        assessmentsByIndex.get(index) ?? this.createAssessmentFallback();
+        assessmentsByIndex.get(index) ??
+        this.createAssessmentFallback(input.language);
       const enriched = this.enrichAssessmentWithSignals(
         assessment,
         trial,
@@ -542,6 +553,7 @@ export class TrialMatcherEngine {
         const deferred = this.createDeferredAssessment(
           trial,
           preAssessmentReasons.get(index) ?? [],
+          input.language,
         );
         const rankingScore = this.computeRankingScore(
           deferred.decision,
@@ -676,6 +688,7 @@ export class TrialMatcherEngine {
           this.createDeferredAssessment(
             trial,
             preAssessmentReasons[index] ?? [],
+            input.language,
           ),
         );
       }
@@ -685,7 +698,8 @@ export class TrialMatcherEngine {
     let fallbackAssessments = 0;
     for (const pending of pendingAssessments) {
       const assessment =
-        allAssessments[pending.trialKey] ?? this.createAssessmentFallback();
+        allAssessments[pending.trialKey] ??
+        this.createAssessmentFallback(input.language);
       if (!allAssessments[pending.trialKey]) {
         fallbackAssessments += 1;
       }
@@ -709,7 +723,8 @@ export class TrialMatcherEngine {
       if (!trial) continue;
 
       const assessment =
-        assessmentsByIndex.get(index) ?? this.createAssessmentFallback();
+        assessmentsByIndex.get(index) ??
+        this.createAssessmentFallback(input.language);
       const enriched = this.enrichAssessmentWithSignals(
         assessment,
         trial,
@@ -1371,29 +1386,39 @@ export class TrialMatcherEngine {
   private createDeferredAssessment(
     trial: ClinicalTrial,
     reasons: string[],
+    language?: string,
   ): TrialAssessment {
     const missing = new Set([
       ...(trial.warningSignals ?? []),
       ...reasons.filter(Boolean),
     ]);
 
+    const copy = getMergedDictionary(
+      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
+    ).common.aiFallbacks;
+
     return {
       decision: "More Information Needed",
       rationale:
         reasons.length > 0
-          ? `Manual review required: ${reasons.join("; ")}`
-          : "Manual review required.",
+          ? formatTranslation(copy.manualReviewRequiredTemplate, {
+              reasons: reasons.join("; "),
+            })
+          : copy.manualReviewRequired,
       matched_criteria: trial.matchSignals ?? [],
       missing_information: Array.from(missing),
     };
   }
 
-  private createAssessmentFallback(): TrialAssessment {
+  private createAssessmentFallback(language?: string): TrialAssessment {
+    const copy = getMergedDictionary(
+      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
+    ).common.aiFallbacks;
     return {
       decision: "More Information Needed",
-      rationale: "Unable to assess eligibility automatically",
+      rationale: copy.eligibilityUnavailable,
       matched_criteria: [],
-      missing_information: ["Manual review required"],
+      missing_information: [copy.manualReviewRequired],
     };
   }
 
@@ -1721,7 +1746,10 @@ export class TrialMatcherEngine {
         const rationale =
           typeof parsed.rationale === "string" && parsed.rationale.trim()
             ? parsed.rationale.trim()
-            : "No rationale provided.";
+            : getMergedDictionary(
+                resolveLanguagePreference(language ?? "en", "stored")
+                  .effectiveLanguage,
+              ).common.aiFallbacks.rationaleUnavailable;
 
         const matchedCriteria = this.toStringArray(
           parsed.matched_criteria ?? parsed.matchedCriteria,
@@ -1750,6 +1778,7 @@ export class TrialMatcherEngine {
             strictEvidence,
             new Set(["patient:1"]),
             safeCriteria,
+            language,
           ),
           score_breakdown: this.normalizeScoreBreakdown(
             parsed.score_breakdown,
@@ -1775,9 +1804,16 @@ export class TrialMatcherEngine {
 
     return {
       decision: "More Information Needed",
-      rationale: "Unable to assess eligibility automatically",
+      rationale: getMergedDictionary(
+        resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
+      ).common.aiFallbacks.eligibilityUnavailable,
       matched_criteria: [],
-      missing_information: ["Manual review required"],
+      missing_information: [
+        getMergedDictionary(
+          resolveLanguagePreference(language ?? "en", "stored")
+            .effectiveLanguage,
+        ).common.aiFallbacks.manualReviewRequired,
+      ],
     };
   }
 
@@ -1822,7 +1858,7 @@ export class TrialMatcherEngine {
         cursor += 1;
         const batch = batches[batchIndex];
         if (!batch) continue;
-        const batchResults = await this.runAssessmentBatch(
+        let batchResults = await this.runAssessmentBatch(
           batch,
           safeContext,
           searchSignalText,
@@ -1832,6 +1868,36 @@ export class TrialMatcherEngine {
           guidelineSeed,
           promptVersion,
         );
+        const expectedLanguage = resolveLanguagePreference(
+          language ?? "en",
+          "stored",
+        ).effectiveLanguage;
+        const rationaleText = [...batchResults.values()]
+          .map(({ rationale }) => rationale)
+          .join("\n\n");
+        const guardrail = shouldApplyLanguageGuardrail(
+          rationaleText,
+          expectedLanguage,
+        );
+        if (guardrail.apply) {
+          batchResults = await this.runAssessmentBatch(
+            batch,
+            safeContext,
+            searchSignalText,
+            `${languageInstruction}\nBefore returning JSON, verify every rationale is in the requested language.`,
+            searchSignals,
+            language,
+            guidelineSeed,
+            promptVersion,
+          );
+          assertGeneratedLanguage(
+            [...batchResults.values()]
+              .map(({ rationale }) => rationale)
+              .join("\n\n"),
+            expectedLanguage,
+            "trial-candidate-rationales",
+          );
+        }
         for (const [trialKey, assessment] of batchResults) {
           results.set(trialKey, assessment);
         }
@@ -2006,7 +2072,10 @@ export class TrialMatcherEngine {
           rationale:
             typeof entry.rationale === "string" && entry.rationale
               ? entry.rationale
-              : "LLM did not provide a rationale",
+              : getMergedDictionary(
+                  resolveLanguagePreference(language ?? "en", "stored")
+                    .effectiveLanguage,
+                ).common.aiFallbacks.rationaleUnavailable,
           matched_criteria: Array.isArray(entry.matchedCriteria)
             ? entry.matchedCriteria
                 .map((value) => (typeof value === "string" ? value : ""))
@@ -2036,6 +2105,7 @@ export class TrialMatcherEngine {
             strictEvidence,
             new Set(["patient:1"]),
             batch[trialIndex]?.safeCriteria ?? "",
+            language,
           ),
           score_breakdown: this.normalizeScoreBreakdown(
             entry.score_breakdown,
@@ -3080,7 +3150,11 @@ export class TrialMatcherEngine {
     strict = false,
     allowedPatientReferences = new Set<string>(),
     registryCriteria = "",
+    language?: string,
   ): NonNullable<TrialAssessment["criteria_assessments"]> {
+    const copy = getMergedDictionary(
+      resolveLanguagePreference(language ?? "en", "stored").effectiveLanguage,
+    ).common.aiFallbacks;
     const registryCriterionRecords =
       indexExplicitRegistryCriteria(registryCriteria);
     if (!Array.isArray(value) || value.length === 0) {
@@ -3090,7 +3164,11 @@ export class TrialMatcherEngine {
           ...(criterion.kind ? { criterion_kind: criterion.kind } : {}),
           result: "unclear" as const,
           patient_evidence_refs: [],
-          missing_information: [`Trial site must verify: ${criterion.text}`],
+          missing_information: [
+            formatTranslation(copy.trialSiteVerificationTemplate, {
+              criterion: criterion.text,
+            }),
+          ],
         }));
       }
       if (strict) {
@@ -3212,7 +3290,11 @@ export class TrialMatcherEngine {
             ...(criterion.kind ? { criterion_kind: criterion.kind } : {}),
             result: "unclear" as const,
             patient_evidence_refs: [],
-            missing_information: [`Trial site must verify: ${criterion.text}`],
+            missing_information: [
+              formatTranslation(copy.trialSiteVerificationTemplate, {
+                criterion: criterion.text,
+              }),
+            ],
           })),
         );
       }

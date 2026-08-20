@@ -471,7 +471,7 @@ export default function SupportQueueRoute() {
           <div className="flex flex-col gap-6">
             <SeverityQueueGroup
               severity="critical"
-              label={t.severities?.critical ?? "Critical"}
+              label={t.severities.critical}
               count={groupedQueue.critical.length}
               defaultOpen={true}
             >
@@ -486,7 +486,7 @@ export default function SupportQueueRoute() {
 
             <SeverityQueueGroup
               severity="high"
-              label={t.severities?.high ?? "High"}
+              label={t.severities.high}
               count={groupedQueue.high.length}
               defaultOpen={true}
             >
@@ -501,7 +501,7 @@ export default function SupportQueueRoute() {
 
             <SeverityQueueGroup
               severity="medium"
-              label={t.severities?.medium ?? "Medium"}
+              label={t.severities.medium}
               count={groupedQueue.medium.length}
               defaultOpen={groupedQueue.medium.length <= 5}
             >
@@ -516,7 +516,7 @@ export default function SupportQueueRoute() {
 
             <SeverityQueueGroup
               severity="low"
-              label={t.severities?.low ?? "Low"}
+              label={t.severities.low}
               count={groupedQueue.low.length}
               defaultOpen={false}
             >

@@ -3,13 +3,20 @@ import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { assertGeneratedLanguage } from "@workers/shared/language-guardrail";
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
 import { env } from "~/lib/env.server";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import {
+  createTranslatedDerivative,
+  type TranslatedDerivative,
+  translatedDerivativeCacheKeyParts,
+} from "~/lib/i18n/translated-derivative";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { I18N_TRANSLATION_RULE_VERSION } from "../../../config/i18n-review-manifest";
 
 const PROMPT_VERSION = "support-ai-report-translation:v1" as const;
 
@@ -17,8 +24,34 @@ const GUIDELINE_ANALYSIS_NAMESPACE =
   "support:translate:guideline-analysis:v1" as const;
 const SECOND_OPINION_NAMESPACE = "support:translate:second-opinion:v1" as const;
 
+function collectHumanFacingText(value: unknown, output: string[] = []): string {
+  if (typeof value === "string") {
+    output.push(value);
+  } else if (Array.isArray(value)) {
+    for (const entry of value) collectHumanFacingText(entry, output);
+  } else if (value && typeof value === "object") {
+    for (const entry of Object.values(value)) {
+      collectHumanFacingText(entry, output);
+    }
+  }
+  return output.join("\n");
+}
+
+function assertTranslatedPayloadLanguage(
+  value: unknown,
+  targetLanguage: LanguageCode,
+  artifact: string,
+) {
+  assertGeneratedLanguage(
+    collectHumanFacingText(value),
+    targetLanguage,
+    artifact,
+  );
+}
+
 type TranslationResult<T> = {
   translated: T;
+  derivative: TranslatedDerivative<T>;
   cached: boolean;
 };
 
@@ -49,7 +82,7 @@ function buildGuidelineAnalysisTranslationPrompt(options: {
     ' - urgency: "immediate" | "high" | "moderate"',
     ' - familialPattern: "likely_familial" | "possibly_familial" | "likely_sporadic"',
     ' - priority: "critical" | "important" | "helpful"',
-    "- Keep medical terminology (drug names, biomarkers, diagnoses, staging, NCCN categories) in English.",
+    "- Translate diagnoses, staging, treatments, headings, and explanations; preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.",
     "",
     "JSON:",
     options.sourceJson,
@@ -77,7 +110,7 @@ function buildSecondOpinionTranslationPrompt(options: {
     ' - priority: "critical" | "important" | "helpful"',
     ' - red flag severity: "critical" | "high" | "moderate"',
     ' - NCCN category: "1" | "2A" | "2B" | "3"',
-    "- Keep medical terminology (drug names, biomarkers, diagnoses, staging, trial identifiers, NCCN categories) in English.",
+    "- Translate diagnoses, staging, treatments, headings, and explanations; preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.",
     "",
     "JSON:",
     options.sourceJson,
@@ -240,17 +273,23 @@ function applySecondOpinionEnumOverrides(options: {
 export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: {
   runId: string;
   payload: GuidelineAnalysisPayload;
+  sourceLanguage: LanguageCode;
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<GuidelineAnalysisPayload> | null> {
   const cache = await getTranslationCache();
   const sourceJson = JSON.stringify(input.payload);
+  const sourceRevisionHash = await hashFingerprint([sourceJson]);
   const fingerprint = await hashFingerprint([
-    PROMPT_VERSION,
+    ...translatedDerivativeCacheKeyParts({
+      artifactType: "guideline_analysis",
+      artifactId: input.runId,
+      sourceRevisionHash,
+      sourceLanguage: input.sourceLanguage,
+      targetLanguage: input.targetLanguage,
+      translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
+      promptVersion: PROMPT_VERSION,
+    }),
     env.GEMINI_MODEL,
-    "guideline_analysis",
-    input.runId,
-    input.targetLanguage,
-    sourceJson,
   ]);
 
   const hit = await cache.read(GUIDELINE_ANALYSIS_NAMESPACE, fingerprint);
@@ -259,7 +298,30 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
       const parsed = JSON.parse(hit.response) as unknown;
       const normalized = validateGuidelineAnalysisPayload(parsed);
       if (normalized) {
-        return { translated: normalized, cached: true };
+        assertTranslatedPayloadLanguage(
+          normalized,
+          input.targetLanguage,
+          "guideline analysis translation cache",
+        );
+        const generatedAt =
+          typeof hit.metadata?.generatedAt === "string"
+            ? hit.metadata.generatedAt
+            : new Date().toISOString();
+        return {
+          translated: normalized,
+          derivative: createTranslatedDerivative({
+            artifactType: "guideline_analysis",
+            artifactId: input.runId,
+            sourceRevisionHash,
+            sourceLanguage: input.sourceLanguage,
+            targetLanguage: input.targetLanguage,
+            generatedAt,
+            translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
+            promptVersion: PROMPT_VERSION,
+            content: normalized,
+          }),
+          cached: true,
+        };
       }
     } catch {
       // Ignore cache parse errors and regenerate below.
@@ -270,15 +332,46 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
     sourceJson,
     targetLanguage: input.targetLanguage,
   });
-  const translatedCandidate = await translateJsonWithGemini(prompt);
-  const normalized = validateGuidelineAnalysisPayload(translatedCandidate);
+  let translatedCandidate = await translateJsonWithGemini(prompt);
+  let normalized = validateGuidelineAnalysisPayload(translatedCandidate);
   if (!normalized) {
     return null;
+  }
+
+  try {
+    assertTranslatedPayloadLanguage(
+      normalized,
+      input.targetLanguage,
+      "guideline analysis translation",
+    );
+  } catch {
+    translatedCandidate = await translateJsonWithGemini(
+      `${prompt}\n\nRETRY REQUIREMENT: The prior response used the wrong language. Translate every human-facing value to the requested target language.`,
+    );
+    normalized = validateGuidelineAnalysisPayload(translatedCandidate);
+    if (!normalized) return null;
+    assertTranslatedPayloadLanguage(
+      normalized,
+      input.targetLanguage,
+      "guideline analysis translation retry",
+    );
   }
 
   const translated = applyGuidelineEnumOverrides({
     original: input.payload,
     translated: normalized,
+  });
+  const generatedAt = new Date().toISOString();
+  const derivative = createTranslatedDerivative({
+    artifactType: "guideline_analysis",
+    artifactId: input.runId,
+    sourceRevisionHash,
+    sourceLanguage: input.sourceLanguage,
+    targetLanguage: input.targetLanguage,
+    generatedAt,
+    translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
+    promptVersion: PROMPT_VERSION,
+    content: translated,
   });
 
   await cache.write({
@@ -289,32 +382,41 @@ export async function translateGuidelineAnalysisPayloadForSupportDisplay(input: 
       artifactType: "guideline_analysis",
       artifactId: input.runId,
       targetLanguage: input.targetLanguage,
+      sourceLanguage: input.sourceLanguage,
+      sourceRevisionHash,
+      translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
       model: env.GEMINI_MODEL,
       promptVersion: PROMPT_VERSION,
-      cachedAt: new Date().toISOString(),
+      generatedAt,
     },
     ttlSeconds: null,
   });
 
-  return { translated, cached: false };
+  return { translated, derivative, cached: false };
 }
 
 export async function translateSecondOpinionPayloadForSupportDisplay(input: {
   reportId: string;
   payload: SecondOpinionPayload;
+  sourceLanguage: LanguageCode;
   targetLanguage: LanguageCode;
 }): Promise<TranslationResult<SecondOpinionPayload> | null> {
   const cache = await getTranslationCache();
   const original = normalizeSecondOpinionPayload(input.payload);
   if (!original) return null;
   const sourceJson = JSON.stringify(original);
+  const sourceRevisionHash = await hashFingerprint([sourceJson]);
   const fingerprint = await hashFingerprint([
-    PROMPT_VERSION,
+    ...translatedDerivativeCacheKeyParts({
+      artifactType: "second_opinion",
+      artifactId: input.reportId,
+      sourceRevisionHash,
+      sourceLanguage: input.sourceLanguage,
+      targetLanguage: input.targetLanguage,
+      translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
+      promptVersion: PROMPT_VERSION,
+    }),
     env.GEMINI_MODEL,
-    "second_opinion",
-    input.reportId,
-    input.targetLanguage,
-    sourceJson,
   ]);
 
   const hit = await cache.read(SECOND_OPINION_NAMESPACE, fingerprint);
@@ -323,10 +425,31 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
       const parsed = JSON.parse(hit.response) as unknown;
       const normalized = normalizeSecondOpinionPayload(parsed);
       if (normalized) {
+        const translated = applySecondOpinionEnumOverrides({
+          original,
+          translated: normalized,
+        });
+        assertTranslatedPayloadLanguage(
+          translated,
+          input.targetLanguage,
+          "second opinion translation cache",
+        );
+        const generatedAt =
+          typeof hit.metadata?.generatedAt === "string"
+            ? hit.metadata.generatedAt
+            : new Date().toISOString();
         return {
-          translated: applySecondOpinionEnumOverrides({
-            original,
-            translated: normalized,
+          translated,
+          derivative: createTranslatedDerivative({
+            artifactType: "second_opinion",
+            artifactId: input.reportId,
+            sourceRevisionHash,
+            sourceLanguage: input.sourceLanguage,
+            targetLanguage: input.targetLanguage,
+            generatedAt,
+            translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
+            promptVersion: PROMPT_VERSION,
+            content: translated,
           }),
           cached: true,
         };
@@ -340,17 +463,48 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
     sourceJson,
     targetLanguage: input.targetLanguage,
   });
-  const translatedCandidate = await translateJsonWithGemini(prompt);
+  let translatedCandidate = await translateJsonWithGemini(prompt);
   if (!translatedCandidate || typeof translatedCandidate !== "object") {
     return null;
   }
 
-  const normalized = normalizeSecondOpinionPayload(translatedCandidate);
+  let normalized = normalizeSecondOpinionPayload(translatedCandidate);
   if (!normalized) return null;
+
+  try {
+    assertTranslatedPayloadLanguage(
+      normalized,
+      input.targetLanguage,
+      "second opinion translation",
+    );
+  } catch {
+    translatedCandidate = await translateJsonWithGemini(
+      `${prompt}\n\nRETRY REQUIREMENT: The prior response used the wrong language. Translate every human-facing value to the requested target language.`,
+    );
+    normalized = normalizeSecondOpinionPayload(translatedCandidate);
+    if (!normalized) return null;
+    assertTranslatedPayloadLanguage(
+      normalized,
+      input.targetLanguage,
+      "second opinion translation retry",
+    );
+  }
 
   const translated = applySecondOpinionEnumOverrides({
     original,
     translated: normalized,
+  });
+  const generatedAt = new Date().toISOString();
+  const derivative = createTranslatedDerivative({
+    artifactType: "second_opinion",
+    artifactId: input.reportId,
+    sourceRevisionHash,
+    sourceLanguage: input.sourceLanguage,
+    targetLanguage: input.targetLanguage,
+    generatedAt,
+    translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
+    promptVersion: PROMPT_VERSION,
+    content: translated,
   });
 
   await cache.write({
@@ -361,12 +515,15 @@ export async function translateSecondOpinionPayloadForSupportDisplay(input: {
       artifactType: "second_opinion",
       artifactId: input.reportId,
       targetLanguage: input.targetLanguage,
+      sourceLanguage: input.sourceLanguage,
+      sourceRevisionHash,
+      translationRuleVersion: I18N_TRANSLATION_RULE_VERSION,
       model: env.GEMINI_MODEL,
       promptVersion: PROMPT_VERSION,
-      cachedAt: new Date().toISOString(),
+      generatedAt,
     },
     ttlSeconds: null,
   });
 
-  return { translated, cached: false };
+  return { translated, derivative, cached: false };
 }

@@ -1,18 +1,20 @@
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
+import { LanguageGenerationError } from "@workers/shared/language-guardrail";
 import { and, eq } from "drizzle-orm";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
-
 import { db } from "~/lib/database/db.server";
 import {
   guidelineAnalysisRuns,
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
+import { resolveKnownLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslatedDerivative } from "~/lib/i18n/translated-derivative";
 import {
   translateGuidelineAnalysisPayloadForSupportDisplay,
   translateSecondOpinionPayloadForSupportDisplay,
@@ -34,6 +36,9 @@ export type SupportAiReportTranslationResponse =
       artifactType: TranslateArtifactType;
       artifactId: string;
       translated: GuidelineAnalysisPayload | SecondOpinionPayload;
+      derivative: TranslatedDerivative<
+        GuidelineAnalysisPayload | SecondOpinionPayload
+      >;
       cached: boolean;
     }
   | {
@@ -43,6 +48,7 @@ export type SupportAiReportTranslationResponse =
         | "invalid_json"
         | "invalid_payload"
         | "not_found"
+        | "language_generation_failed"
         | "translation_failed";
     };
 
@@ -118,6 +124,7 @@ export async function action({ request }: ActionFunctionArgs) {
         ),
         columns: {
           analysis: true,
+          language: true,
         },
       });
 
@@ -158,6 +165,7 @@ export async function action({ request }: ActionFunctionArgs) {
           return await translateGuidelineAnalysisPayloadForSupportDisplay({
             runId: artifactId,
             payload: normalized,
+            sourceLanguage: resolveKnownLanguageCode(run.language) ?? "en",
             targetLanguage,
           });
         },
@@ -176,6 +184,7 @@ export async function action({ request }: ActionFunctionArgs) {
           artifactType,
           artifactId,
           translated: result.translated,
+          derivative: result.derivative,
           cached: result.cached,
         },
         { headers: { "Cache-Control": "no-store" } },
@@ -189,6 +198,7 @@ export async function action({ request }: ActionFunctionArgs) {
       ),
       columns: {
         report: true,
+        language: true,
       },
     });
 
@@ -228,6 +238,7 @@ export async function action({ request }: ActionFunctionArgs) {
         return await translateSecondOpinionPayloadForSupportDisplay({
           reportId: artifactId,
           payload: parsed as SecondOpinionPayload,
+          sourceLanguage: resolveKnownLanguageCode(report.language) ?? "en",
           targetLanguage,
         });
       },
@@ -246,6 +257,7 @@ export async function action({ request }: ActionFunctionArgs) {
         artifactType,
         artifactId,
         translated: result.translated,
+        derivative: result.derivative,
         cached: result.cached,
       },
       { headers: { "Cache-Control": "no-store" } },
@@ -253,6 +265,13 @@ export async function action({ request }: ActionFunctionArgs) {
   } catch (_error) {
     if (_error instanceof Response) {
       throw _error;
+    }
+
+    if (_error instanceof LanguageGenerationError) {
+      return data<SupportAiReportTranslationResponse>(
+        { ok: false, error: "language_generation_failed" },
+        { status: 422 },
+      );
     }
 
     // Avoid logging/reporting translated content (PHI). Just return a generic error.

@@ -64,15 +64,29 @@ describe("i18n hardcoded-string scanner", () => {
       export default function Demo() {
         return (
           <>
-            {/* i18n-scan-ignore-next-line */}
+            {/* i18n-scan-ignore-next-line -- reviewed standard identifier */}
             <p>NCCN v1.2026</p>
-            <p>Translate me</p> {/* i18n-scan-ignore */}
+            <p>Translate me</p> {/* i18n-scan-ignore -- scanner fixture */}
           </>
         );
       }
     `);
 
     expect(findings).toEqual([]);
+  });
+
+  it("rejects stale suppression entries", () => {
+    const findings = scanText(`
+      // i18n-scan-ignore-next-line -- no longer needed
+      const internalCode = "machine_code";
+    `);
+
+    expect(findings).toEqual([
+      expect.objectContaining({
+        context: "allowlist",
+        detail: "stale-ignore",
+      }),
+    ]);
   });
 
   it("flags hardcoded email/template properties in ts files", () => {
@@ -112,5 +126,47 @@ describe("i18n hardcoded-string scanner", () => {
     );
 
     expect(findings).toEqual([]);
+  });
+
+  it("flags component copy in props and nullish defaults", () => {
+    const findings = scanText(`
+      export function Empty({ description }: { description?: string }) {
+        return (
+          <EmptyState
+            title={description ?? "No records are available yet"}
+            description="Upload a document to get started"
+          />
+        );
+      }
+    `);
+
+    expect(findings.map(({ text }) => text).sort()).toEqual([
+      "No records are available yet",
+      "Upload a document to get started",
+    ]);
+  });
+
+  it("flags prose API errors while allowing stable machine codes", () => {
+    const findings = scanText(
+      `
+        export function action() {
+          return data({
+            code: "settings_write_failed",
+            error: "Unable to save settings. Please try again.",
+          }, { status: 500 });
+        }
+      `,
+      {
+        sourceFilePath: "virtual.ts",
+        projectRelativePath: "app/routes/api/virtual.ts",
+      },
+    );
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({
+      context: "object-property",
+      detail: "error",
+      text: "Unable to save settings. Please try again.",
+    });
   });
 });

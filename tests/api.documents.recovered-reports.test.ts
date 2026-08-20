@@ -36,8 +36,11 @@ describe("authenticated recovered report upload API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      requestedLanguage: "en",
+      effectiveLanguage: "en",
       language: "en",
       source: "default",
+      fallbackReason: null,
     });
     vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
       language: "en",

@@ -1,6 +1,10 @@
 import { getUserLanguagePreference } from "~/lib/services/user-language.server";
 import type { LanguageSource } from "./server";
-import { resolveRequestLanguage } from "./server";
+import {
+  type LanguageResolution,
+  resolveLanguagePreference,
+  resolveRequestLanguage,
+} from "./server";
 import type { LanguageCode } from "./types";
 
 export type EffectiveLanguageInput = {
@@ -8,10 +12,9 @@ export type EffectiveLanguageInput = {
   user: { id: string; role: unknown };
 };
 
-export type EffectiveAiLanguageSource = LanguageSource | "stored";
+export type EffectiveAiLanguageSource = LanguageSource;
 
-export type EffectiveAiLanguageResolution = {
-  language: LanguageCode;
+export type EffectiveAiLanguageResolution = LanguageResolution & {
   requestLanguage: LanguageCode;
   requestSource: LanguageSource;
   storedPreference: LanguageCode | null;
@@ -36,13 +39,17 @@ export async function resolveEffectiveAiLanguageResolution(
   input: EffectiveLanguageInput,
 ): Promise<EffectiveAiLanguageResolution> {
   const requestResolution = await resolveRequestLanguage(input.request);
-  const requestLanguage = requestResolution.language;
+  const requestLanguage = requestResolution.effectiveLanguage;
   const requestSource = requestResolution.source;
 
   const storedPreference = await getUserLanguagePreference(input.user.id);
   if (storedPreference) {
+    const storedResolution = resolveLanguagePreference(
+      storedPreference,
+      "stored",
+    );
     return {
-      language: storedPreference,
+      ...storedResolution,
       requestLanguage,
       requestSource,
       storedPreference,
@@ -51,7 +58,7 @@ export async function resolveEffectiveAiLanguageResolution(
   }
 
   return {
-    language: requestLanguage,
+    ...requestResolution,
     requestLanguage,
     requestSource,
     storedPreference: null,

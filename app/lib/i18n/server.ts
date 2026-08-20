@@ -3,13 +3,18 @@ import { createCookie } from "react-router";
 import {
   DEFAULT_LANGUAGE,
   getLanguageMetadata,
-  isLanguageCode,
+  isReleasedLanguageCode,
+  resolveKnownLanguageCode,
 } from "./config";
-import type { LanguageCode } from "./types";
+import type { LanguageCode, LanguageFallbackReason } from "./types";
 
-export type LanguageSource = "url" | "cookie" | "header" | "default";
+export type LanguageSource = "url" | "cookie" | "header" | "stored" | "default";
 
-type LanguageResolution = {
+export type LanguageResolution = {
+  requestedLanguage: string;
+  effectiveLanguage: LanguageCode;
+  fallbackReason: LanguageFallbackReason;
+  /** @deprecated Use effectiveLanguage. */
   language: LanguageCode;
   source: LanguageSource;
   setCookie?: string;
@@ -26,30 +31,78 @@ export async function resolveRequestLanguage(
 ): Promise<LanguageResolution> {
   const url = new URL(request.url);
   const urlLang = url.searchParams.get("lang");
-  if (urlLang && isLanguageCode(urlLang)) {
+  if (urlLang) {
+    const resolution = resolveLanguagePreference(urlLang, "url");
+    if (!resolveKnownLanguageCode(urlLang)) {
+      return resolution;
+    }
     return {
-      language: urlLang,
-      source: "url",
-      setCookie: await languageCookie.serialize({ language: urlLang }),
+      ...resolution,
+      setCookie: await languageCookie.serialize({
+        language: resolution.requestedLanguage,
+      }),
     };
   }
 
   const cookieHeader = request.headers.get("Cookie");
   const stored = await languageCookie.parse(cookieHeader);
-  if (isLanguageCode(stored?.language)) {
-    return { language: stored.language, source: "cookie" };
+  if (typeof stored?.language === "string" && stored.language.trim()) {
+    return resolveLanguagePreference(stored.language, "cookie");
   }
 
   const acceptLanguage = request.headers.get("accept-language");
   if (acceptLanguage) {
     const preferred = parseAcceptLanguage(acceptLanguage);
-    const matched = preferred.find((candidate) => isLanguageCode(candidate));
+    const matched = preferred.find((candidate) =>
+      resolveKnownLanguageCode(candidate),
+    );
     if (matched) {
-      return { language: matched, source: "header" };
+      return resolveLanguagePreference(matched, "header");
+    }
+
+    const firstRequested = getFirstAcceptedLocale(acceptLanguage);
+    if (firstRequested) {
+      return resolveLanguagePreference(firstRequested, "header");
     }
   }
 
-  return { language: DEFAULT_LANGUAGE, source: "default" };
+  return resolveLanguagePreference(DEFAULT_LANGUAGE, "default");
+}
+
+export function resolveLanguagePreference(
+  requestedLanguage: string,
+  source: LanguageSource,
+): LanguageResolution {
+  const requested = requestedLanguage.trim().slice(0, 64) || DEFAULT_LANGUAGE;
+  const knownLanguage = resolveKnownLanguageCode(requested);
+
+  if (!knownLanguage) {
+    return {
+      requestedLanguage: requested,
+      effectiveLanguage: DEFAULT_LANGUAGE,
+      language: DEFAULT_LANGUAGE,
+      source,
+      fallbackReason: "unsupported_locale",
+    };
+  }
+
+  if (!isReleasedLanguageCode(knownLanguage)) {
+    return {
+      requestedLanguage: knownLanguage,
+      effectiveLanguage: DEFAULT_LANGUAGE,
+      language: DEFAULT_LANGUAGE,
+      source,
+      fallbackReason: "locale_not_released",
+    };
+  }
+
+  return {
+    requestedLanguage: knownLanguage,
+    effectiveLanguage: knownLanguage,
+    language: knownLanguage,
+    source,
+    fallbackReason: null,
+  };
 }
 
 export function resolveAcceptLanguageHeader(
@@ -60,7 +113,13 @@ export function resolveAcceptLanguageHeader(
   }
 
   const preferred = parseAcceptLanguage(header);
-  return preferred.find((candidate) => isLanguageCode(candidate)) ?? null;
+  for (const candidate of preferred) {
+    const knownLanguage = resolveKnownLanguageCode(candidate);
+    if (knownLanguage) {
+      return knownLanguage;
+    }
+  }
+  return null;
 }
 
 export function getLanguageDirection(language: LanguageCode) {
@@ -143,4 +202,12 @@ function parseAcceptLanguage(header: string) {
       seen.add(locale);
       return true;
     });
+}
+
+function getFirstAcceptedLocale(header: string): string | null {
+  const first = header
+    .split(",")
+    .map((value) => value.split(";")[0]?.trim())
+    .find(Boolean);
+  return first ?? null;
 }

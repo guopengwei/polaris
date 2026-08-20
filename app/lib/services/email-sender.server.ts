@@ -1,8 +1,10 @@
 import { env } from "cloudflare:workers";
 import type { Env, SendEmailBinding } from "@workers/shared/bindings";
 import { sendEmailMessage } from "@workers/shared/email";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { DEFAULT_LANGUAGE, getLanguageMetadata } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 type EmailWorkerEnv = Pick<
@@ -26,7 +28,8 @@ export interface EmailSendResult {
 }
 
 function resolveEmailLanguage(language?: LanguageCode): LanguageCode {
-  return language ?? DEFAULT_LANGUAGE;
+  return resolveLanguagePreference(language ?? DEFAULT_LANGUAGE, "stored")
+    .effectiveLanguage;
 }
 
 function formatName(template: string, name: string) {
@@ -34,7 +37,20 @@ function formatName(template: string, name: string) {
 }
 
 function getEmailCopy(language?: LanguageCode) {
-  return getMergedDictionary(resolveEmailLanguage(language)).emails;
+  const requestedLanguage = language ?? DEFAULT_LANGUAGE;
+  const resolution = resolveLanguagePreference(requestedLanguage, "stored");
+  const dictionary = getMergedDictionary(resolveEmailLanguage(language));
+  return {
+    emails: dictionary.emails,
+    availabilityNotice: resolution.fallbackReason
+      ? formatTranslation(
+          dictionary.common.localeAvailability.emailNoticeTemplate,
+          {
+            language: getLanguageMetadata(requestedLanguage).nativeName,
+          },
+        )
+      : null,
+  };
 }
 
 export async function sendEmail(
@@ -72,7 +88,7 @@ export async function sendVerificationEmail(params: {
   verificationUrl: string;
   language?: LanguageCode;
 }): Promise<EmailSendResult> {
-  const emails = getEmailCopy(params.language);
+  const { availabilityNotice, emails } = getEmailCopy(params.language);
   const copy = emails.verification;
   const greeting = formatName(copy.greeting, params.firstName);
 
@@ -124,6 +140,7 @@ export async function sendVerificationEmail(params: {
  </div>
 
  <div style="text-align: center; padding: 20px 0; color: #6b7280; font-size: 12px;">
+ ${availabilityNotice ? `<p>${availabilityNotice}</p>` : ""}
  <p style="margin: 0;">${emails.footerCopyright}</p>
  </div>
  </div>
@@ -142,6 +159,7 @@ ${copy.expiryLabel} ${copy.expiryDetail}
 
 ${copy.ignore}
 
+${availabilityNotice ? `${availabilityNotice}\n\n` : ""}
 ${emails.footerCopyright}
  `.trim();
 
@@ -162,7 +180,7 @@ export async function sendPasswordResetEmail(params: {
   resetUrl: string;
   language?: LanguageCode;
 }): Promise<EmailSendResult> {
-  const emails = getEmailCopy(params.language);
+  const { availabilityNotice, emails } = getEmailCopy(params.language);
   const copy = emails.passwordReset;
   const greeting = formatName(copy.greeting, params.firstName);
 
@@ -220,6 +238,7 @@ export async function sendPasswordResetEmail(params: {
  </div>
 
  <div style="text-align: center; padding: 20px 0; color: #6b7280; font-size: 12px;">
+ ${availabilityNotice ? `<p>${availabilityNotice}</p>` : ""}
  <p style="margin: 0;">${emails.footerCopyright}</p>
  </div>
  </div>
@@ -240,6 +259,7 @@ ${copy.ignore}
 
 ${copy.supportNote}
 
+${availabilityNotice ? `${availabilityNotice}\n\n` : ""}
 ${emails.footerCopyright}
  `.trim();
 

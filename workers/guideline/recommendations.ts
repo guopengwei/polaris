@@ -4,6 +4,7 @@ import {
   resolveCanonicalGuidelineId,
   tokenizeGuidelineIdentifier,
 } from "~/lib/guidelines/nccn-aliases";
+import { en } from "~/lib/i18n/locales/en";
 
 export type GuidelineRecommendation = {
   guidelineId: string;
@@ -113,8 +114,8 @@ export function buildGuidelineRecommendationFallback(
       guidelineId,
       rationale:
         score > 0
-          ? "Fallback recommendation based on patient summary keyword overlap."
-          : "Unable to determine relevance from patient summary.",
+          ? en.common.aiFallbacks.guidelineKeywordOverlap
+          : en.common.aiFallbacks.guidelineRelevanceUnknown,
       confidence: 0.2,
     }));
 }

@@ -53,8 +53,11 @@ describe("public managed patient upload recovered reports API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      requestedLanguage: "en",
+      effectiveLanguage: "en",
       language: "en",
       source: "default",
+      fallbackReason: null,
     });
     vi.mocked(resolveManagedPatientUploadLinkToken).mockResolvedValue({
       id: "link-1",

@@ -39,7 +39,7 @@ export async function createGuidelineRecommendations(
   const languageName = getLanguageName(resolvedLanguage);
   const languageInstruction =
     resolvedLanguage !== "en"
-      ? `\n# LANGUAGE REQUIREMENT\nWrite the \`rationale\` values in ${languageName}. Do NOT translate \`guidelineId\` values (they must be exact matches from the provided list). Keep medical terminology (diagnoses, biomarkers, drug names) in English for accuracy.\n`
+      ? `\n# LANGUAGE REQUIREMENT\nWrite every human-facing \`rationale\` value in ${languageName}, including diagnoses, staging, treatments, and explanations. Do NOT translate \`guidelineId\` values; preserve immutable identifiers, codes, citation keys, and verbatim source quotations.\n`
       : "";
 
   const prompt = `${languageInstruction}You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.

@@ -200,6 +200,6 @@ describe("Router", () => {
       createContext("POST", "https://polaris.test/unknown"),
     );
     expect(response.status).toBe(404);
-    expect(await response.text()).toBe("Not Found");
+    await expect(response.json()).resolves.toEqual({ code: "not_found" });
   });
 });

@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { DEFAULT_LANGUAGE, getLanguageMetadata } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 export const reportEmailRequestSchema = z.object({
@@ -33,13 +35,23 @@ const REPORT_EMAIL_TITLES: Record<
 };
 
 function getReportEmailCopy(reportType: ReportPdfType, language: LanguageCode) {
-  const dictionary = getMergedDictionary(language);
+  const resolution = resolveLanguagePreference(language, "stored");
+  const dictionary = getMergedDictionary(resolution.effectiveLanguage);
+  const requestedLanguage = resolution.requestedLanguage as LanguageCode;
 
   return {
     title: REPORT_EMAIL_TITLES[reportType](dictionary),
     referenceLabel: dictionary.common.reports.fields.reference,
     tagline: dictionary.common.reports.tagline,
     url: dictionary.common.reports.url,
+    availabilityNotice: resolution.fallbackReason
+      ? formatTranslation(
+          dictionary.common.localeAvailability.emailNoticeTemplate,
+          {
+            language: getLanguageMetadata(requestedLanguage).nativeName,
+          },
+        )
+      : null,
   };
 }
 
@@ -70,6 +82,7 @@ export function buildReportEmailHtml(input: {
     '<div style="font-family: Arial, sans-serif; max-width: 640px;">',
     `<h2>${copy.title}</h2>`,
     `<p>${copy.tagline}</p>`,
+    copy.availabilityNotice ? `<p>${copy.availabilityNotice}</p>` : "",
     `<p><strong>${copy.referenceLabel}:</strong> ${input.reportId}</p>`,
     `<p><a href="${copy.url}">${copy.url}</a></p>`,
     "</div>",
@@ -89,6 +102,7 @@ export function buildReportEmailText(input: {
     copy.title,
     "",
     copy.tagline,
+    ...(copy.availabilityNotice ? ["", copy.availabilityNotice] : []),
     `${copy.referenceLabel}: ${input.reportId}`,
     "",
     copy.url,

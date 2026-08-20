@@ -1,5 +1,7 @@
 import {
+  assertGeneratedLanguage,
   isTextLikelyEnglish,
+  LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import { describe, expect, it } from "vitest";
@@ -41,6 +43,22 @@ const BURMESE_REPORT = Array.from({ length: 10 })
   .join(" ");
 
 describe("Language output guardrails", () => {
+  it("fails explicitly when a retry still returns the wrong language", () => {
+    expect(() =>
+      assertGeneratedLanguage(ENGLISH_REPORT, "ar", "guideline"),
+    ).toThrow(LanguageGenerationError);
+
+    try {
+      assertGeneratedLanguage(ENGLISH_REPORT, "ar", "guideline");
+    } catch (error) {
+      expect(error).toMatchObject({
+        code: "language_generation_failed",
+        expectedLanguage: "ar",
+        artifact: "guideline",
+      });
+    }
+  });
+
   it("detects likely English text", () => {
     expect(isTextLikelyEnglish(ENGLISH_REPORT)).toBe(true);
     expect(isTextLikelyEnglish(SPANISH_REPORT)).toBe(false);
@@ -105,5 +123,17 @@ describe("Language output guardrails", () => {
       apply: false,
       reason: "too_short",
     });
+  });
+
+  it("rejects short English output and short missing-script output", () => {
+    expect(
+      shouldApplyLanguageGuardrail(
+        "This report is for you and your care team.",
+        "es",
+      ),
+    ).toEqual({ apply: true, reason: "likely_english" });
+    expect(
+      shouldApplyLanguageGuardrail("This report explains treatment.", "ar"),
+    ).toEqual({ apply: true, reason: "missing_script" });
   });
 });

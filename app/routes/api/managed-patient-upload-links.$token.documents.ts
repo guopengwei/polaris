@@ -203,22 +203,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 function getPublicUploadCopy(
   uiCopy: ReturnType<typeof getMergedDictionary>,
 ): PublicUploadCopy {
-  const maybeCopy = uiCopy as typeof uiCopy & {
-    publicUpload?: Partial<PublicUploadCopy>;
-  };
   return {
-    paymentRequired:
-      maybeCopy.publicUpload?.paymentRequired ??
-      "The caregiver needs to add credits before these records can be processed.",
+    paymentRequired: uiCopy.publicUpload.paymentRequired,
     unavailable: {
-      message:
-        maybeCopy.publicUpload?.unavailable?.message ??
-        "This upload link is unavailable.",
+      message: uiCopy.publicUpload.unavailable.message,
     },
     agreement: {
-      requiredMessage:
-        maybeCopy.publicUpload?.agreement?.requiredMessage ??
-        "Accept the upload agreement before adding files.",
+      requiredMessage: uiCopy.publicUpload.agreement.requiredMessage,
     },
   };
 }

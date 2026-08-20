@@ -13,7 +13,11 @@ import {
   isGroundedEvidenceBundleV1,
 } from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
-import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  assertGeneratedLanguage,
+  LanguageGenerationError,
+  shouldApplyLanguageGuardrail,
+} from "@workers/shared/language-guardrail";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -132,7 +136,7 @@ export default {
     if (url.pathname === "/health") {
       return jsonResponse({ status: "ok" as const });
     }
-    return new Response("Not found", { status: 404 });
+    return Response.json({ code: "not_found" }, { status: 404 });
   },
 
   async queue(
@@ -1231,6 +1235,11 @@ async function applyFinalReportLanguageGuardrail(
       input.expectedLanguage,
       model,
     );
+    assertGeneratedLanguage(
+      translated,
+      input.expectedLanguage,
+      "deep-search-report",
+    );
     metrics.record("language.guardrail.corrected", {
       dims: {
         worker: "deep-search",
@@ -1262,7 +1271,12 @@ async function applyFinalReportLanguageGuardrail(
       requestId,
       error: failure.message,
     });
-    return report;
+    if (failure instanceof LanguageGenerationError) throw failure;
+    throw new LanguageGenerationError(
+      input.expectedLanguage,
+      "deep-search-report",
+      decision.reason,
+    );
   }
 }
 
@@ -1278,9 +1292,9 @@ async function translateMarkdownReport(
     "",
     "Rules:",
     "- Preserve Markdown structure and formatting.",
-    "- Do NOT translate headings (lines starting with #). Keep them exactly as-is.",
+    "- Translate headings while preserving their Markdown levels and numbering.",
     "- Preserve citation keys like [1], [2][3] exactly.",
-    "- Keep medical terminology (drug names, biomarkers, trial identifiers, guideline categories) in English.",
+    "- Translate diagnoses, staging, treatments, headings, and explanations; preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.",
     "- Output ONLY the translated Markdown. Do not add commentary.",
     "",
     "Report:",

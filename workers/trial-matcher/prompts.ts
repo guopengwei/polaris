@@ -15,7 +15,7 @@ export function buildSearchTermsPrompt(input: {
   const enhanced = (input.promptVersion ?? 1) >= 2;
   const languageNote =
     input.language && input.language !== "en"
-      ? `Note: The patient summary may be in ${getLanguageName(input.language)}, but extract all medical terms in English.\n\n`
+      ? `Note: The patient summary may be in ${getLanguageName(input.language)}. Translate diagnoses, staging, treatments, and explanations for human-facing output; preserve immutable identifiers and verbatim source quotations.\n\n`
       : "";
   const patientBlock = enhanced
     ? buildEvidencePacket({
@@ -81,7 +81,7 @@ export function buildEligibilityPrompt(input: {
   const enhanced = (input.promptVersion ?? 1) >= 2;
   const languageInstruction =
     input.language && input.language !== "en"
-      ? `LANGUAGE: Provide the rationale in ${getLanguageName(input.language)}. Keep medical terminology and trial criteria in English for clinical accuracy.\n\n`
+      ? `LANGUAGE: Provide the complete rationale in ${getLanguageName(input.language)}, including diagnoses, treatments, and criteria explanations. Preserve trial IDs, codes, citation keys, and verbatim registry criteria.\n\n`
       : "";
 
   const enhancedFields = enhanced
@@ -241,7 +241,7 @@ function formatGuidelineSeedBlock(guidelineSeed?: string | null): string {
 
 export function buildBatchLanguageInstruction(language?: string): string {
   return language && language !== "en"
-    ? `LANGUAGE: Provide the rationale in ${getLanguageName(language)}. Keep medical terminology and trial criteria in English for clinical accuracy.
+    ? `LANGUAGE: Provide the complete rationale in ${getLanguageName(language)}, including diagnoses, treatments, and criteria explanations. Preserve trial IDs, codes, citation keys, and verbatim registry criteria.
 
 `
     : "";

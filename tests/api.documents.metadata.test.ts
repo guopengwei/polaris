@@ -55,8 +55,11 @@ describe("documents metadata API", () => {
       user: { id: "patient-1", role: "patient" },
     } as never);
     vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      requestedLanguage: "en",
+      effectiveLanguage: "en",
       language: "en",
       source: "default",
+      fallbackReason: null,
     });
     vi.mocked(updatePatientDocumentMetadata).mockResolvedValue(
       undefined as never,

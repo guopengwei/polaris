@@ -4,6 +4,7 @@ import { createLogger } from "@workers/shared/logger";
 import { data } from "react-router";
 
 import { db } from "~/lib/database/db.server";
+import { trialAssessmentApiError } from "~/lib/i18n/api-errors.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import {
   isCurrentAssessmentOwnerActivationApproved,
@@ -39,7 +40,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   const patientId = params.patientId;
   if (!patientId) {
-    return data({ error: "patient identifier required" }, { status: 400 });
+    return trialAssessmentApiError(request, "patient_identifier_required", 400);
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
   return data(
@@ -60,25 +61,26 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export async function action({ params, request }: Route.ActionArgs) {
   if (request.method !== "POST") {
-    return data({ error: "method not allowed" }, { status: 405 });
+    return trialAssessmentApiError(request, "method_not_allowed", 405);
   }
   const { user } = await requireUser(request);
   const patientId = params.patientId;
   if (!patientId) {
-    return data({ error: "patient identifier required" }, { status: 400 });
+    return trialAssessmentApiError(request, "patient_identifier_required", 400);
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
   if (!resolveCurrentAssessmentGenerationAccess(user.role)) {
     throw new Response(null, { status: 404 });
   }
   if (!request.headers.get("Content-Type")?.includes("application/json")) {
-    return data({ error: "application/json required" }, { status: 415 });
+    return trialAssessmentApiError(request, "application_json_required", 415);
   }
   const body: unknown = await request.json();
   if (!isGenerationInput(body) || body.snapshot.patientId !== patientId) {
-    return data(
-      { error: "invalid assessment generation input" },
-      { status: 400 },
+    return trialAssessmentApiError(
+      request,
+      "invalid_assessment_generation_input",
+      400,
     );
   }
   try {
@@ -117,7 +119,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     );
   } catch (error) {
     if (error instanceof Error && error.message.includes("UNIQUE constraint")) {
-      return data({ error: "assessment already exists" }, { status: 409 });
+      return trialAssessmentApiError(request, "assessment_already_exists", 409);
     }
     throw error;
   }

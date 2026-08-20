@@ -13,7 +13,10 @@ import {
 } from "@workers/shared/grounded-evidence";
 import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
-import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  LanguageGenerationError,
+  shouldApplyLanguageGuardrail,
+} from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   claimLlmJob,
@@ -1300,6 +1303,11 @@ async function runSecondOpinionJob(
         expectedLanguage: jobLanguage,
         reason: retryGuardrail.reason,
       });
+      throw new LanguageGenerationError(
+        jobLanguage,
+        "second-opinion",
+        retryGuardrail.reason,
+      );
     }
   }
 

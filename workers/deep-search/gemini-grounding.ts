@@ -458,7 +458,7 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
 
   const languageInstruction =
     input.language && input.language !== "en"
-      ? `LANGUAGE: Provide all text content (summaries, statements, rationale, recommendations) in ${getLanguageName(input.language)}. Keep medical terminology (drug names, biomarkers, trial identifiers) in English for clinical accuracy.\n\n`
+      ? `LANGUAGE: Provide all human-facing content (summaries, statements, rationale, recommendations, diagnoses, treatments, and headings) in ${getLanguageName(input.language)}. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`
       : "";
   const evidencePacket = enhanced
     ? buildEvidencePacket({
@@ -658,7 +658,7 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
         ];
   const languageInstruction =
     input.language && input.language !== "en"
-      ? `LANGUAGE: Write the entire report in ${getLanguageName(input.language)}. Keep medical terminology (drug names, biomarkers, trial identifiers) in English for clinical accuracy.\n\n`
+      ? `LANGUAGE: Write the entire report in ${getLanguageName(input.language)}, including diagnoses, staging, treatments, headings, and explanations. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`
       : "";
   const evidencePacket = enhanced
     ? buildEvidencePacket({

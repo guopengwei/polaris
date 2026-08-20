@@ -598,7 +598,7 @@ function buildStructuredPrompt(
 ): string {
   const languageInstruction =
     language && language !== "en"
-      ? `IMPORTANT: Provide ALL text content (clinicalImplications, title, description) in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses) in English for clinical accuracy.\n\n`
+      ? `IMPORTANT: Provide ALL human-facing text (clinicalImplications, title, description) in ${getLanguageName(language)}, including diagnoses, staging, treatments, and explanations. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`
       : "";
 
   const contextHeader = buildContextHeader(existingContext);

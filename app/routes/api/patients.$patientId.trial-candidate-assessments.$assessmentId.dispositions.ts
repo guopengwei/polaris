@@ -2,6 +2,7 @@ import { data } from "react-router";
 
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
+import { trialAssessmentApiError } from "~/lib/i18n/api-errors.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import {
   appendReviewDisposition,
@@ -19,7 +20,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const patientId = params.patientId;
   const assessmentId = params.assessmentId;
   if (!patientId || !assessmentId) {
-    return data({ error: "assessment identifier required" }, { status: 400 });
+    return trialAssessmentApiError(
+      request,
+      "assessment_identifier_required",
+      400,
+    );
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
   const events = await listReviewDispositions(db, patientId, assessmentId);
@@ -33,14 +38,22 @@ export async function action({ request, params }: Route.ActionArgs) {
   const patientId = params.patientId;
   const assessmentId = params.assessmentId;
   if (!patientId || !assessmentId) {
-    return data({ error: "assessment identifier required" }, { status: 400 });
+    return trialAssessmentApiError(
+      request,
+      "assessment_identifier_required",
+      400,
+    );
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
   if (!isClinicianRole(user.role)) {
-    return data({ error: "clinician authorization required" }, { status: 403 });
+    return trialAssessmentApiError(
+      request,
+      "clinician_authorization_required",
+      403,
+    );
   }
   if (!request.headers.get("content-type")?.includes("application/json")) {
-    return data({ error: "application/json required" }, { status: 415 });
+    return trialAssessmentApiError(request, "application_json_required", 415);
   }
   const body = (await request.json()) as Record<string, unknown>;
   const disposition =
@@ -50,9 +63,10 @@ export async function action({ request, params }: Route.ActionArgs) {
     request.headers.get("Idempotency-Key")?.trim() ||
     (typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : "");
   if (!disposition || !reason || !idempotencyKey) {
-    return data(
-      { error: "disposition, reason, and idempotency key are required" },
-      { status: 400 },
+    return trialAssessmentApiError(
+      request,
+      "disposition_reason_idempotency_required",
+      400,
     );
   }
   const candidateId =
@@ -85,9 +99,10 @@ export async function action({ request, params }: Route.ActionArgs) {
         }
       : null;
   if (eventType === "evidence-correction" && !correction) {
-    return data(
-      { error: "valid correction payload required" },
-      { status: 400 },
+    return trialAssessmentApiError(
+      request,
+      "valid_correction_payload_required",
+      400,
     );
   }
   const event = await appendReviewDisposition(db, {

@@ -4,6 +4,7 @@ import { data } from "react-router";
 import { z } from "zod";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";
 import { createSelfReportDraftFromTranscript } from "~/lib/voice/self-report-draft.server";
@@ -25,17 +26,31 @@ function getCloudflareEnv(context: ActionFunctionArgs["context"]) {
 
 export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  const apiErrors = getMergedDictionary(languageResolution.language).dashboard
+    .selfReports.dialog.dictation.apiErrors;
 
   if (!isPatientRole(user.role)) {
     return data(
-      { status: "error", message: "Only patients can draft self reports." },
+      {
+        status: "error",
+        code: "patient_role_required",
+        message: apiErrors.patientOnlyDraft,
+      },
       { status: 403 },
     );
   }
 
   if (request.method.toUpperCase() !== "POST") {
     return data(
-      { status: "error", message: "Method not allowed." },
+      {
+        status: "error",
+        code: "method_not_allowed",
+        message: apiErrors.methodNotAllowed,
+      },
       { status: 405 },
     );
   }
@@ -45,7 +60,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
   if (!parsed.success) {
     return data(
-      { status: "error", message: "Transcript is required." },
+      {
+        status: "error",
+        code: "transcript_required",
+        message: apiErrors.transcriptRequired,
+      },
       { status: 400 },
     );
   }
@@ -57,15 +76,15 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
   if (!apiKey) {
     return data(
-      { status: "error", message: "Voice draft is not configured." },
+      {
+        status: "error",
+        code: "voice_draft_unavailable",
+        message: apiErrors.draftUnavailable,
+      },
       { status: 503 },
     );
   }
 
-  const languageResolution = await resolveEffectiveAiLanguageResolution({
-    request,
-    user,
-  });
   const model = env?.GEMINI_MODEL || "gemini-3.7-flash";
   const client = new GoogleGenAI({ apiKey });
   const draft = await createSelfReportDraftFromTranscript({

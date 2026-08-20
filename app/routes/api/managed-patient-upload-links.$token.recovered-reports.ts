@@ -87,7 +87,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     return data<DocumentMutationResponse>(
       {
         status: "error",
-        message: "Multi-page reports must include 2 to 15 pages.",
+        message:
+          uiCopy.dashboard.documents.upload.recoveredReport.pageCountError,
       },
       { status: 400 },
     );
@@ -101,7 +102,11 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       {
         status: "error",
         message: uiCopy.dashboard.documents.upload.messages.tooLargeTemplate
-          .replace("{file}", pages[0]?.name ?? "Recovered report")
+          .replace(
+            "{file}",
+            pages[0]?.name ??
+              uiCopy.dashboard.documents.upload.recoveredReport.fallbackName,
+          )
           .replace(
             "{size}",
             String(MANAGED_PATIENT_UPLOAD_LINK_MAX_BYTES / 1024 / 1024),
@@ -208,22 +213,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 function getPublicUploadCopy(
   uiCopy: ReturnType<typeof getMergedDictionary>,
 ): PublicUploadCopy {
-  const maybeCopy = uiCopy as typeof uiCopy & {
-    publicUpload?: Partial<PublicUploadCopy>;
-  };
   return {
-    paymentRequired:
-      maybeCopy.publicUpload?.paymentRequired ??
-      "The caregiver needs to add credits before these records can be processed.",
+    paymentRequired: uiCopy.publicUpload.paymentRequired,
     unavailable: {
-      message:
-        maybeCopy.publicUpload?.unavailable?.message ??
-        "This upload link is unavailable.",
+      message: uiCopy.publicUpload.unavailable.message,
     },
     agreement: {
-      requiredMessage:
-        maybeCopy.publicUpload?.agreement?.requiredMessage ??
-        "Accept the upload agreement before adding files.",
+      requiredMessage: uiCopy.publicUpload.agreement.requiredMessage,
     },
   };
 }

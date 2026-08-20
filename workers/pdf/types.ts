@@ -1,3 +1,4 @@
+import type { LanguageFallbackReason } from "~/lib/i18n/types";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
 export type PdfWorkerEnv = Env & {
@@ -11,6 +12,8 @@ export type LoadedReportData = {
   reportId: string;
   patientId: string;
   language: string;
+  requestedLanguage?: string;
+  fallbackReason?: LanguageFallbackReason;
   title: string;
   markdown: string;
   contextHash?: string;

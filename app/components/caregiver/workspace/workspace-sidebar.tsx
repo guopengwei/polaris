@@ -172,7 +172,7 @@ export function WorkspaceSidebar({
 
   return (
     <div className="flex w-full max-w-[240px] shrink-0 flex-col gap-6">
-      <WorkspaceNavCategory label={categories?.overview ?? "Overview"}>
+      <WorkspaceNavCategory label={categories.overview}>
         <ConditionalNavItem
           tab="summary"
           tabs={tabs}
@@ -184,7 +184,7 @@ export function WorkspaceSidebar({
         />
       </WorkspaceNavCategory>
 
-      <WorkspaceNavCategory label={categories?.care ?? "Care"}>
+      <WorkspaceNavCategory label={categories.care}>
         <ConditionalNavItem
           tab="documents"
           tabs={tabs}
@@ -232,7 +232,7 @@ export function WorkspaceSidebar({
         />
       </WorkspaceNavCategory>
 
-      <WorkspaceNavCategory label={categories?.clinical ?? "Clinical"}>
+      <WorkspaceNavCategory label={categories.clinical}>
         <ConditionalNavItem
           tab="guidelines"
           tabs={tabs}
@@ -271,7 +271,7 @@ export function WorkspaceSidebar({
         />
       </WorkspaceNavCategory>
 
-      <WorkspaceNavCategory label={categories?.aiTools ?? "AI Tools"}>
+      <WorkspaceNavCategory label={categories.aiTools}>
         <ConditionalNavItem
           tab="assistant"
           tabs={tabs}
@@ -301,7 +301,7 @@ export function WorkspaceSidebar({
         />
       </WorkspaceNavCategory>
 
-      <WorkspaceNavCategory label={categories?.settings ?? "Settings"}>
+      <WorkspaceNavCategory label={categories.settings}>
         <ConditionalNavItem
           tab="access"
           tabs={tabs}

@@ -21,7 +21,10 @@ import {
   resolveEffectiveAiLanguageResolution,
 } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  resolveLanguagePreference,
+  resolveRequestLanguage,
+} from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
   fetchGuidelineAnalyses,
@@ -504,13 +507,14 @@ async function resolveSupportPatientAiLanguage(
     getUserLanguagePreference(patientId),
     getUserLanguage(patientId),
   ]);
+  const effectiveSource = storedPreference ? "stored" : "default";
 
   return {
-    language,
-    requestLanguage: requestResolution.language,
+    ...resolveLanguagePreference(language, effectiveSource),
+    requestLanguage: requestResolution.effectiveLanguage,
     requestSource: requestResolution.source,
     storedPreference,
-    effectiveSource: storedPreference ? "stored" : "default",
+    effectiveSource,
   };
 }
 

@@ -74,7 +74,6 @@ import { resolveTrialResultsExecution } from "~/lib/trial-results/execution";
 import { buildLegacyTrialResultsPresentation } from "~/lib/trial-results/presentation";
 
 const TRIALS_ROUTE = "/dashboard/trials" as const;
-const LEGACY_CANDIDATE_ASSESSMENT_TITLE = "Trial Candidate Assessment";
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.trials.pageTitle },
 ];
@@ -748,11 +747,11 @@ export default function TrialsRoute({
           {paymentAlert}
           {candidateAssessmentPath ? (
             <WorkspaceActionCard
-              title={LEGACY_CANDIDATE_ASSESSMENT_TITLE}
-              description="Open the latest evidence-backed assessment, including review tiers, criteria, unknowns, conflicts, sites, contacts, and exports. Screening support only—not an eligibility determination."
+              title={t.resultsExperience.latestAssessmentCard.title}
+              description={t.resultsExperience.latestAssessmentCard.description}
               icon={<BeakerIcon className="size-5" aria-hidden />}
               cta={{
-                label: "Open latest assessment",
+                label: t.resultsExperience.latestAssessmentCard.action,
                 to: candidateAssessmentPath,
               }}
             />
@@ -779,11 +778,11 @@ export default function TrialsRoute({
     <>
       {candidateAssessmentPath ? (
         <WorkspaceActionCard
-          title={LEGACY_CANDIDATE_ASSESSMENT_TITLE}
-          description="Open the latest evidence-backed assessment, review tiers, criterion findings, unknowns, conflicts, sites, contacts, and discussion exports. Screening support only—not an eligibility determination."
+          title={t.resultsExperience.latestAssessmentCard.title}
+          description={t.resultsExperience.latestAssessmentCard.description}
           icon={<BeakerIcon className="size-5" aria-hidden />}
           cta={{
-            label: "Open latest assessment",
+            label: t.resultsExperience.latestAssessmentCard.action,
             to: candidateAssessmentPath,
           }}
         />

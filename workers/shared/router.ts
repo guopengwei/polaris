@@ -147,7 +147,7 @@ export class Router<RuntimeEnv extends Env> {
       return route.handler(enhancedContext);
     }
 
-    return new Response("Not Found", { status: 404 });
+    return Response.json({ code: "not_found" }, { status: 404 });
   }
 
   #addRoute(

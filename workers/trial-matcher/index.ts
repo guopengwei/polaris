@@ -339,7 +339,7 @@ export default {
               JSON.stringify({ status: "ok", service: "trial-matcher" }),
               { headers: { "content-type": "application/json" } },
             )
-          : new Response("Not found", { status: 404 });
+          : Response.json({ code: "not_found" }, { status: 404 });
 
       metrics.httpRequest({
         method: request.method,
@@ -365,7 +365,7 @@ export default {
         path,
         error: failure.message,
       });
-      return new Response("Internal error", { status: 500 });
+      return Response.json({ code: "internal_server_error" }, { status: 500 });
     }
   },
 

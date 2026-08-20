@@ -701,7 +701,7 @@ export async function performGuidelineAnalysis(
 
   const languageInstruction =
     language && language !== "en"
-      ? `\n# LANGUAGE REQUIREMENT\nProvide ALL text content in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms, NCCN categories) in English for clinical accuracy and safety.\n`
+      ? `\n# LANGUAGE REQUIREMENT\nProvide ALL human-facing text in ${getLanguageName(language)}, including diagnoses, staging, treatments, headings, and explanations. Preserve only immutable identifiers, codes, citation keys, enum values, and verbatim source quotations.\n`
       : "";
 
   const strictLanguageInstruction =

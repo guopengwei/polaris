@@ -5,7 +5,12 @@ import {
   getMergedDictionary,
   type TranslationDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
-import type { LanguageCode, LanguageDirection } from "~/lib/i18n/types";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
+import type {
+  LanguageCode,
+  LanguageDirection,
+  LanguageFallbackReason,
+} from "~/lib/i18n/types";
 
 import type { LoadedReportData } from "../types";
 
@@ -15,6 +20,8 @@ type PdfMetadata = {
 };
 
 export type PdfLocalization = {
+  requestedLanguage: string;
+  fallbackReason: LanguageFallbackReason;
   language: LanguageCode;
   direction: LanguageDirection;
   dictionary: TranslationDictionary;
@@ -44,14 +51,17 @@ export function resolvePdfLocalization(
   language: string | null | undefined,
 ): PdfLocalization {
   const resolvedLanguage = normalizeQueueLanguage(language);
+  const resolution = resolveLanguagePreference(resolvedLanguage, "stored");
   const dictionary =
-    resolvedLanguage === "en"
+    resolution.effectiveLanguage === "en"
       ? fallbackDictionary
-      : getMergedDictionary(resolvedLanguage);
+      : getMergedDictionary(resolution.effectiveLanguage);
 
   return {
-    language: resolvedLanguage,
-    direction: getLanguageMetadata(resolvedLanguage).direction,
+    requestedLanguage: resolution.requestedLanguage,
+    fallbackReason: resolution.fallbackReason,
+    language: resolution.effectiveLanguage,
+    direction: getLanguageMetadata(resolution.effectiveLanguage).direction,
     dictionary,
     languageName: dictionary.languageName,
   };

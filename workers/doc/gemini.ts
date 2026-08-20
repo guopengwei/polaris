@@ -797,9 +797,6 @@ function buildPrompt(title: string | null, language?: string) {
   const lines: string[] = [];
   if (languageInstruction) {
     lines.push(languageInstruction);
-    lines.push(
-      'NOTE: Keep the literal label "Assistant Quick Take:" in English (do not translate that label).',
-    );
   }
 
   if (title) {
@@ -809,14 +806,14 @@ function buildPrompt(title: string | null, language?: string) {
   lines.push(
     ...[
       "Return a lossless clinical transcription in markdown. Preserve every clinical finding, value, comparator, unit, date, negation, specimen, method, addendum, table row, and section in source order; never summarize away repeated or apparently normal findings.",
-      'The very first line must begin with the literal text "Assistant Quick Take:" (no headings, no bold/italics, no lists) followed by a single paragraph.',
+      'The very first line must begin with the internal marker "POLARIS_SUMMARY:" (no headings, no bold/italics, no lists) followed by a single patient-facing paragraph in the requested language. The marker is an immutable parser identifier and is removed before display.',
       "That paragraph must contain at most two sentences that capture the most critical updates for clinicians.",
       "When the document contains molecular/IHC/biomarker results that affect treatment decisions, include the key biomarker statuses in the quick take (including negative/wild-type results) without guessing or adding tests not present in the document.",
       "Follow the quick take with structured markdown that calls out diagnoses, therapies, medications, labs, imaging, and follow-up actions.",
       "If the document includes pathology, IHC, molecular/genomic testing, or mutation profiling, include a dedicated section that lists explicitly reported biomarkers/genes and their results. Do NOT omit negative/normal findings (e.g., wild-type, not detected, negative, retained/intact expression). If a report contains a very large 'genes tested' list, summarize it but still list any clinically important genes called out in the interpretation/summary (e.g., KRAS, BRCA1/BRCA2) even when negative.",
       "If germline testing results are present, include them even when negative (e.g., BRCA1/BRCA2: no pathogenic variant detected) and label germline vs somatic when the document states it.",
       "Use concise sentences and bullet lists for findings.",
-      'At the end of the response, add a single line exactly in the format: "Document Type: <concise clinical label>" (e.g., "Pathology report", "Genomic sequencing report", "MRI radiology report").',
+      'At the end of the response, add a single localized line meaning "Document Type: <concise clinical label>" in the requested language.',
       "PRIVACY: Redact Protected Health Information (PHI) from your output. Replace patient names with [NAME], addresses with [ADDRESS], phone/fax numbers with [PHONE], emails with [EMAIL], SSNs/MRNs/account numbers with [REDACTED]. PRESERVE all clinical terms, biomarker names, lab values, medication names, diagnoses, dates, and medical terminology exactly as written. PRESERVE clinician names in their professional capacity.",
     ],
   );
@@ -867,7 +864,7 @@ function extractResponseMarkdown(
 function extractQuickTake(markdown: string) {
   const lines = markdown.split(/\r?\n/u);
   const labelPattern = /^(?:#{1,6}\s*)?(?:>\s*)?(?:[-*+]\s+)?/iu;
-  const quickTakePattern = /^assistant quick take\b/iu;
+  const quickTakePattern = /^(?:assistant quick take\b|polaris_summary:)/iu;
 
   const stripQuickTakeLabel = (line: string): string | null => {
     const trimmed = line.trim();

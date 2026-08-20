@@ -1,63 +1,38 @@
-# Translation plan
+# Translation and locale release plan
 
-## Goals
+English is the canonical key schema. A non-English locale is selectable only
+when it owns every value in `TranslationDictionary` and all required review
+surfaces in `config/i18n-review-manifest.ts` are approved for the current
+source revision. Pending locale sources are never merged into a released user
+experience.
 
-- Make `app/lib/i18n/locales/en.ts` the single source of truth for keys.
-- Keep non-English locale files as `TranslationDictionaryOverride` (deep-partial),
-  relying on merge+fallback for missing keys.
-- Keep all PHI out of translation strings, examples, and screenshots.
+## Required workflow
 
-## Workflow (repeat per release)
-
-1. Freeze keys
-   - Land UI copy changes in `en.ts` first.
-   - Avoid churn: batch key additions/renames into a single PR when possible.
-2. Audit keys
-   - For each locale, identify:
-     - missing keys (not present in the override)
-     - stale keys (present in override but removed/renamed in `en.ts`)
-     - unsafe translations (medical terms translated when they should stay English)
-   - Run tooling:
-     - Shape + placeholder safety: `pnpm test tests/i18n-locales-audit.test.ts`
-     - Coverage vs `en.ts` (strings only): `node scripts/i18n/audit-locale-coverage.mjs --lang sw`
-3. Translate by product surface (highest impact first)
-   - Auth / onboarding
-   - Navigation + global actions
-   - Upload + document viewing
-    - Reports + disclaimers
-   - Messaging + notifications
-   - Support workspace (tasks, audit log, team management)
-   - Emails (verification, password reset, reminders)
-   - Legal documents
-4. QA pass
-   - Spot-check each surface in the UI in that language.
-   - Verify placeholder tokens are preserved (e.g. `{name}`, `{maxSize}`).
-   - Verify RTL layout only for RTL languages (currently `ar`).
-5. Lock it in
-   - Run `pnpm typecheck` and `pnpm check` before merging.
+1. Add or change canonical copy in `locales/en.ts`.
+2. Translate the complete affected surface in every candidate locale.
+3. Preserve placeholders, Markdown/HTML structure, and immutable identifiers.
+4. Obtain native-language review for all copy and qualified bilingual review
+   for medical and legal content.
+5. Record reviewer evidence in the review manifest. A canonical source or
+   translation-rule change invalidates the revision automatically.
+6. Run `pnpm i18n:check`, focused rendered tests, clinical safety, lint, the
+   full test suite, and the build before marking the locale released.
 
 ## Translation rules
 
-- Keep medical/clinical terms in English (drug names, biomarkers, diagnoses).
-- Keep placeholder tokens verbatim: `{name}`, `{date}`, `{maxFiles}`, etc.
-- Prefer concise UI labels; avoid full sentences for buttons.
-- Use consistent terminology across the app (glossary per language).
+- Translate diagnoses, staging, treatments, headings, explanations, and other
+  clinical terminology for the intended reader.
+- Preserve only immutable identifiers and product names (for example `EGFR`,
+  `p.V600E`, and `NCT...`), codes, citation keys, and verbatim source quotes.
+- Preserve placeholder tokens exactly, including `{name}` and `{maxFiles}`.
+- Preserve authored and source artifacts unchanged. Label automated
+  translations as derivatives and retain access to the original.
+- Keep PHI out of translation source files, examples, review evidence, and
+  observability data.
 
-## Locale status checklist
+## Release rule
 
-For each locale file in `app/lib/i18n/locales/`:
-
-- [ ] `languageName` is correct and native.
-- [ ] `common.actions` is complete for core navigation flows.
-- [ ] `common.messages` covers common errors (auth, validation, network).
-- [ ] `common.reports` disclaimer strings are translated accurately.
-- [ ] `legal.documents` points to the correct `legalDocuments.<lang>`.
-- [ ] No unused keys; no keys outside the `en.ts` dictionary shape.
-
-## Current status (sw)
-
-- Coverage (strings present vs `en.ts`): run `node scripts/i18n/audit-locale-coverage.mjs --lang sw`
-- Next translation targets (based on missing-key list):
-  - `supportWorkspace.biomarkers.*`
-  - `supportWorkspace.deepSearch.*`
-  - Continue iterating down the coverage report until missing count is ~0.
+The locale catalog may contain pending languages, but new selection exposes
+only released locales. A pending stored preference remains stored while the
+effective language is English and an availability notice is shown. Partial
+activation and silent English key fallback are prohibited.

@@ -25,7 +25,11 @@ import {
   isGroundedEvidenceBundleV1,
 } from "@workers/shared/grounded-evidence";
 import { jsonResponse } from "@workers/shared/http";
-import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  assertGeneratedLanguage,
+  LanguageGenerationError,
+  shouldApplyLanguageGuardrail,
+} from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   claimLlmJob,
@@ -246,6 +250,11 @@ async function applyLanguageGuardrail(
       report,
       input.expectedLanguage,
     );
+    assertGeneratedLanguage(
+      translated,
+      input.expectedLanguage,
+      "molecular-tumor-board-report",
+    );
     metrics.record("language.guardrail.corrected", {
       dims: {
         worker: "molecular-tumor-board",
@@ -277,7 +286,12 @@ async function applyLanguageGuardrail(
       requestId,
       error: failure.message,
     });
-    return report;
+    if (failure instanceof LanguageGenerationError) throw failure;
+    throw new LanguageGenerationError(
+      input.expectedLanguage,
+      "molecular-tumor-board-report",
+      decision.reason,
+    );
   }
 }
 
@@ -296,7 +310,7 @@ async function translateMarkdownReport(
     "- Do NOT use tables.",
     "- Preserve inline citation markers exactly (e.g., [1], [2, 3]).",
     "- Preserve reference numbering and URLs exactly as written.",
-    "- Keep medical terminology (drug names, gene symbols, variants, biomarkers, trial identifiers) in English.",
+    "- Translate diagnoses, staging, treatments, headings, and explanations; preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.",
     "- Output ONLY the translated Markdown. Do not add commentary.",
     "",
     "Report:",
@@ -332,7 +346,7 @@ export default {
     if (url.pathname === "/health") {
       return jsonResponse({ status: "ok" as const });
     }
-    return new Response("Not found", { status: 404 });
+    return Response.json({ code: "not_found" }, { status: 404 });
   },
 
   async queue(

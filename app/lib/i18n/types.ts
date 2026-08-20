@@ -20,6 +20,12 @@ export type LanguageCode =
 
 export type LanguageDirection = "ltr" | "rtl";
 
+export type LanguageFallbackReason =
+  | "locale_not_released"
+  | "unsupported_locale"
+  | "dictionary_load_failed"
+  | null;
+
 export type DeepPartial<T> = T extends readonly (infer U)[]
   ? DeepPartial<U>[]
   : T extends object

@@ -8,6 +8,8 @@ import {
   patientCaregivers,
   user,
 } from "~/lib/database/schema";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
 import {
   type CaregiverAccessLevel,
   hasCaregiverCapability,
@@ -837,16 +839,24 @@ export async function queueMessageNotification({
 
   const now = new Date();
   const messageUrl = `/dashboard/messages?threadId=${threadId}`;
+  const requestedLanguage = recipient.preferredLanguage ?? "en";
+  const messageLanguage = resolveLanguagePreference(
+    requestedLanguage,
+    "stored",
+  ).effectiveLanguage;
+  const messageSubject =
+    getMergedDictionary(messageLanguage).emails.templates.message_received
+      .subject;
 
   await db.insert(emailNotifications).values({
     id: crypto.randomUUID(),
     to: recipient.email,
-    subject: "New secure message in Polaris",
+    subject: messageSubject,
     template: "message_received",
     data: JSON.stringify({
       sentTime: now.toISOString(),
       messageUrl,
-      language: recipient.preferredLanguage ?? "en",
+      language: requestedLanguage,
     }),
     priority: "normal",
     scheduledAt: null,

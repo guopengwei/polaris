@@ -40,7 +40,10 @@ import {
 } from "~/lib/i18n/effective-language.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  resolveLanguagePreference,
+  resolveRequestLanguage,
+} from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import {
@@ -181,13 +184,14 @@ async function resolveSupportPatientAiLanguage(
     getUserLanguagePreference(patientId),
     getUserLanguage(patientId),
   ]);
+  const effectiveSource = storedPreference ? "stored" : "default";
 
   return {
-    language,
-    requestLanguage: requestResolution.language,
+    ...resolveLanguagePreference(language, effectiveSource),
+    requestLanguage: requestResolution.effectiveLanguage,
     requestSource: requestResolution.source,
     storedPreference,
-    effectiveSource: storedPreference ? "stored" : "default",
+    effectiveSource,
   };
 }
 
@@ -829,6 +833,12 @@ function SecondOpinionReport({
           />
         </div>
       </div>
+
+      {shouldUseTranslated && translatedReport ? (
+        <p className="rounded-md border bg-muted/50 px-3 py-2 text-muted-foreground text-sm">
+          {t.languageToggle.automatedNotice}
+        </p>
+      ) : null}
 
       {shouldUseTranslated && !translatedReport ? (
         <div className="text-muted-foreground text-sm">

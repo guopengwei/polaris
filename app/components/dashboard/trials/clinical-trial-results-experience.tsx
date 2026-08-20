@@ -1046,7 +1046,11 @@ export function ClinicalTrialResultsExperience({
               <section>
                 <h3 className="font-semibold">{copy.details.registry}</h3>
                 <p>{detailCandidate.sourceLabel}</p>
-                <p>Registry version: {detailCandidate.registryVersionId}</p>
+                <p>
+                  {formatCopy(copy.metadata.registryVersionTemplate, {
+                    version: detailCandidate.registryVersionId,
+                  })}
+                </p>
                 <p>
                   {formatCopy(copy.metadata.freshnessTemplate, {
                     freshness: detailCandidate.freshness,

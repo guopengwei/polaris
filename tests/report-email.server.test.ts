@@ -8,12 +8,12 @@ import {
 } from "~/lib/services/report-email.server";
 
 describe("report email localization", () => {
-  it("uses existing locale dictionaries for report email copy", () => {
+  it("uses released English copy and identifies an unavailable preference", () => {
     expect(getReportEmailLabel("patient-education", "es")).toBe(
-      "Informe de educación para el paciente",
+      "Patient Education Report",
     );
     expect(buildReportEmailSubject("guideline", "es")).toBe(
-      "Informe de análisis de guías de Polaris",
+      "Polaris Guideline Analysis Report",
     );
 
     const html = buildReportEmailHtml({
@@ -27,10 +27,12 @@ describe("report email localization", () => {
       language: "es",
     });
 
-    expect(html).toContain("Referencia");
+    expect(html).toContain("Reference");
+    expect(html).toContain("saved language preference is Español");
     expect(html).toContain("report-123");
     expect(html).toContain("https://polaris.dpath.ai");
-    expect(text).toContain("Referencia: report-123");
+    expect(text).toContain("Reference: report-123");
+    expect(text).toContain("This message is in English");
     expect(text).toContain("https://polaris.dpath.ai");
   });
 });

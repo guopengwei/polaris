@@ -11,7 +11,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const patientId = params.patientId;
   const assessmentId = params.assessmentId;
   if (!patientId || !assessmentId) {
-    return data({ error: "assessment identifier required" }, { status: 400 });
+    return data({ error: "assessment_identifier_required" }, { status: 400 });
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
 

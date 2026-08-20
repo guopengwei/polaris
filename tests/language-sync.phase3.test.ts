@@ -19,9 +19,9 @@ describe("Phase 3 language sync", () => {
   });
 
   describe("/api/language toggle", () => {
-    it("sets language cookie and redirects", async () => {
+    it("sets a released language cookie and redirects", async () => {
       const formData = new FormData();
-      formData.append("language", "es");
+      formData.append("language", "en");
       formData.append("returnTo", "/dashboard");
 
       const request = new Request("https://polaris.test/api/language", {
@@ -36,6 +36,20 @@ describe("Phase 3 language sync", () => {
       expect(response.status).toBe(302);
       expect(response.headers.get("location")).toBe("/dashboard");
       expect(response.headers.get("Set-Cookie")).toContain("__polaris_lang=");
+    });
+
+    it("rejects known languages that are not released", async () => {
+      const formData = new FormData();
+      formData.append("language", "es");
+
+      const request = new Request("https://polaris.test/api/language", {
+        method: "POST",
+        body: formData,
+      });
+
+      await expect(
+        languageToggleAction({ request } as never),
+      ).rejects.toMatchObject({ init: { status: 400 } });
     });
 
     it("rejects invalid selections", async () => {
@@ -62,7 +76,7 @@ describe("Phase 3 language sync", () => {
       } as never);
 
       const formData = new FormData();
-      formData.append("language", "zh");
+      formData.append("language", "en");
 
       const request = new Request("https://polaris.test/settings/language", {
         method: "POST",
@@ -77,11 +91,11 @@ describe("Phase 3 language sync", () => {
         | Headers
         | undefined;
 
-      expect(setUserLanguage).toHaveBeenCalledWith("patient-1", "zh");
+      expect(setUserLanguage).toHaveBeenCalledWith("patient-1", "en");
       expect(headers?.get("Set-Cookie")).toContain("__polaris_lang=");
     });
 
-    it("persists preference for caregivers and sets cookie", async () => {
+    it("rejects unavailable preferences without overwriting stored data", async () => {
       vi.mocked(requireUser).mockResolvedValue({
         user: { id: "caregiver-1", role: "caregiver_support" },
       } as never);
@@ -94,16 +108,9 @@ describe("Phase 3 language sync", () => {
         body: formData,
       });
 
-      const result = await languageSettingsAction({
-        request,
-      } as never);
+      await languageSettingsAction({ request } as never);
 
-      const headers = (result as { init?: ResponseInit }).init?.headers as
-        | Headers
-        | undefined;
-
-      expect(setUserLanguage).toHaveBeenCalledWith("caregiver-1", "ja");
-      expect(headers?.get("Set-Cookie")).toContain("__polaris_lang=");
+      expect(setUserLanguage).not.toHaveBeenCalled();
     });
   });
 });

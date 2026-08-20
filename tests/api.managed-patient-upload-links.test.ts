@@ -25,8 +25,11 @@ describe("managed patient upload link caregiver API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      requestedLanguage: "en",
+      effectiveLanguage: "en",
       language: "en",
       source: "default",
+      fallbackReason: null,
     });
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "caregiver-1", role: "caregiver_support" },

@@ -44,6 +44,9 @@ jobs:
       - name: Check formatting and static analysis
         run: pnpm check
 
+      - name: Enforce internationalization release gate
+        run: pnpm i18n:check
+
       - name: Type-check
         run: pnpm typecheck
 

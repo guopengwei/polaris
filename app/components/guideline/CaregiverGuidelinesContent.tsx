@@ -508,10 +508,17 @@ function CaregiverGuidelineAnalysisView({
         {t.languageToggle.translating}
       </div>
     ) : (
-      <CaregiverGuidelineReport
-        report={report}
-        guidelineReference={guidelineReference}
-      />
+      <>
+        {shouldUseTranslated && translatedReport ? (
+          <p className="rounded-md border bg-muted/50 px-3 py-2 text-muted-foreground text-sm">
+            {t.languageToggle.automatedNotice}
+          </p>
+        ) : null}
+        <CaregiverGuidelineReport
+          report={report}
+          guidelineReference={guidelineReference}
+        />
+      </>
     );
 
   const legacyViewer = (

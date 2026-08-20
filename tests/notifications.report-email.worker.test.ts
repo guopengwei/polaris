@@ -174,7 +174,7 @@ describe("notifications worker report_email queue path", () => {
     expect(emailNotification?.retryCount).toBe(1);
   });
 
-  it("uses the queued language for localized report email copy", async () => {
+  it("uses released English and discloses an unavailable queued locale", async () => {
     const pdfKey = "reports/patient-1/guideline/report-es.pdf";
     await context.env.R2.put(pdfKey, new Uint8Array([37, 80, 68, 70]));
 
@@ -208,9 +208,10 @@ describe("notifications worker report_email queue path", () => {
       text?: string;
     };
 
-    expect(emailArgs.subject).toBe("Informe de análisis de guías de Polaris");
-    expect(emailArgs.html).toContain("<strong>Referencia:</strong> report-es");
-    expect(emailArgs.text).toContain("Referencia: report-es");
+    expect(emailArgs.subject).toBe("Polaris Guideline Analysis Report");
+    expect(emailArgs.html).toContain("<strong>Reference:</strong> report-es");
+    expect(emailArgs.html).toContain("saved language preference is Español");
+    expect(emailArgs.text).toContain("Reference: report-es");
   });
 
   it("retries the message when the PDF object is missing", async () => {

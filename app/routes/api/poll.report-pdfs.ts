@@ -18,7 +18,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!reportType || !reportId) {
     return data(
       {
-        error: "reportType and reportId are required",
+        error: "report_type_and_id_required",
       },
       { status: 400 },
     );

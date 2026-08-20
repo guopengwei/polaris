@@ -13,7 +13,7 @@ export function getLanguageName(code: LanguageCode | string): string {
 /**
  * Builds a language instruction string for AI prompts.
  * Instructs the AI to respond in the specified language while keeping
- * clinical/medical terminology in English.
+ * immutable identifiers and verbatim source quotations unchanged.
  */
 export function buildLanguageInstruction(code: LanguageCode | string): string {
   const languageName = getLanguageName(code);
@@ -22,5 +22,5 @@ export function buildLanguageInstruction(code: LanguageCode | string): string {
     return "";
   }
 
-  return `IMPORTANT: Provide all text content in ${languageName}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms) in English for clinical accuracy and safety.`;
+  return `IMPORTANT: Provide all human-facing text in ${languageName}, including diagnoses, staging, treatments, headings, and explanations. Preserve only immutable identifiers (such as gene symbols, variant notation, trial IDs, product names, codes, citation keys) and verbatim source quotations.`;
 }

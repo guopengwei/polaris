@@ -91,7 +91,7 @@ export default {
         durationMs: Date.now() - start,
         error: failure.message,
       });
-      return new Response("An unexpected error occurred", { status: 500 });
+      return Response.json({ code: "internal_server_error" }, { status: 500 });
     }
   },
   async scheduled(_event, env, ctx) {

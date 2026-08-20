@@ -122,16 +122,14 @@ describe("Multilingual AI Support", () => {
       expect(prompt).not.toContain("Please respond in English");
     });
 
-    it("maintains clinical terminology in English", () => {
+    it("localizes human-facing clinical explanations", () => {
       const prompt = buildRoleAwareSystemPrompt(
         "patient" as UserRole,
         undefined,
         undefined,
         "es",
       );
-      // Check that the system prompt still contains English medical terms
-      expect(prompt).toContain("health data");
-      expect(prompt).toContain("medical information");
+      expect(prompt).toContain("Por favor responde en español.");
     });
   });
 

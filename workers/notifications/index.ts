@@ -839,7 +839,7 @@ export default {
       if (path === "/health") {
         response = jsonResponse({ status: "ok" as const });
       } else {
-        response = new Response("Not found", { status: 404 });
+        response = Response.json({ code: "not_found" }, { status: 404 });
       }
 
       metrics.httpRequest({

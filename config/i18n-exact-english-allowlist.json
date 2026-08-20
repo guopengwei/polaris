@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "path": "common.reports.url",
+      "category": "product_identifier",
+      "reason": "Canonical Polaris URL"
+    },
+    {
+      "path": "common.sources.clinicalTrialsGov",
+      "category": "standard_identifier",
+      "reason": "Registry product name"
+    },
+    {
+      "path": "common.sources.nccn",
+      "category": "standard_identifier",
+      "reason": "Guideline organization acronym"
+    },
+    {
+      "path": "common.patientContextSnapshot.defaults.dash",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "common.brand.google",
+      "category": "product_identifier",
+      "reason": "Product name"
+    },
+    {
+      "path": "common.brand.github",
+      "category": "product_identifier",
+      "reason": "Product name"
+    },
+    {
+      "path": "staticPages.contact.email.address",
+      "category": "immutable_identifier",
+      "reason": "Support email address"
+    },
+    {
+      "path": "staticPages.contact.security.address",
+      "category": "immutable_identifier",
+      "reason": "Security email address"
+    },
+    {
+      "path": "staticPages.contact.company.name",
+      "category": "legal_identifier",
+      "reason": "Registered company name"
+    },
+    {
+      "path": "admin.patients.table.notAvailable",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "admin.caregivers.table.notAvailable",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "admin.dashboard.exportJobs.notAvailable",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "admin.dashboard.paymentBatches.noNotes",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "admin.auditLog.export.formats.csv",
+      "category": "standard_identifier",
+      "reason": "File-format code"
+    },
+    {
+      "path": "admin.auditLog.export.formats.json",
+      "category": "standard_identifier",
+      "reason": "File-format code"
+    },
+    {
+      "path": "supportWorkspace.documents.common.notAvailable",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "supportWorkspace.summary.documents.metaTemplate",
+      "category": "format_token",
+      "reason": "Placeholder-only metadata format"
+    },
+    {
+      "path": "supportWorkspace.patientExperience.landingContent.metrics[1].value",
+      "category": "format_token",
+      "reason": "Language-neutral numeric value"
+    },
+    {
+      "path": "dashboard.billing.transactions.serviceLabels.fallback",
+      "category": "format_token",
+      "reason": "Placeholder-only service fallback"
+    },
+    {
+      "path": "dashboard.messages.composer.charCount",
+      "category": "format_token",
+      "reason": "Placeholder-only count format"
+    },
+    {
+      "path": "dashboard.trials.resultsExperience.exports.pdf",
+      "category": "standard_identifier",
+      "reason": "File-format code"
+    },
+    {
+      "path": "dashboard.trials.resultsExperience.exports.csv",
+      "category": "standard_identifier",
+      "reason": "File-format code"
+    },
+    {
+      "path": "dashboard.trials.card.nctPrefix",
+      "category": "standard_identifier",
+      "reason": "ClinicalTrials.gov identifier prefix"
+    },
+    {
+      "path": "dashboard.trials.detailModal.labels.scoreValueTemplate",
+      "category": "format_token",
+      "reason": "Placeholder-only score format"
+    },
+    {
+      "path": "dashboard.deepSearch.reportViewer.mainReport.description",
+      "category": "format_token",
+      "reason": "Intentionally empty optional description"
+    },
+    {
+      "path": "dashboard.guidelines.analysis.reportDescriptionTemplate",
+      "category": "format_token",
+      "reason": "Placeholder-only metadata format"
+    },
+    {
+      "path": "dashboard.guidelines.progress.stageCounterTemplate",
+      "category": "format_token",
+      "reason": "Placeholder-only count format"
+    },
+    {
+      "path": "dashboard.secondOpinionPage.progress.stageCounterTemplate",
+      "category": "format_token",
+      "reason": "Placeholder-only count format"
+    },
+    {
+      "path": "dashboard.marketplace.summaryCards.consents.valueTemplate",
+      "category": "format_token",
+      "reason": "Placeholder-only count format"
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.upcoming.table.notAvailable",
+      "category": "format_token",
+      "reason": "Language-neutral missing-value glyph"
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
+import {
+  RELEASED_LANGUAGE_CODES,
+  SUPPORTED_LANGUAGES,
+} from "~/lib/i18n/config";
 import {
   dictionaries,
   fallbackDictionary,
@@ -280,12 +283,17 @@ describe("i18n locale overrides", () => {
     expect(errors).toEqual([]);
   });
 
-  it("cover every leaf from en.ts in each non-English locale", () => {
+  it("covers every leaf from en.ts in each released non-English locale", () => {
     const baseDictionary: TranslationDictionary = fallbackDictionary;
     const errors: string[] = [];
 
     for (const [languageCode, override] of Object.entries(dictionaries)) {
-      if (languageCode === "en") {
+      if (
+        languageCode === "en" ||
+        !RELEASED_LANGUAGE_CODES.includes(
+          languageCode as (typeof RELEASED_LANGUAGE_CODES)[number],
+        )
+      ) {
         continue;
       }
 
@@ -394,12 +402,17 @@ describe("i18n locale overrides", () => {
     }
   });
 
-  it("fully localizes the public managed patient upload page copy", () => {
+  it("fully localizes public upload copy in released non-English locales", () => {
     const englishLeaves = collectStringLeaves(en.publicUpload, "publicUpload");
     const errors: string[] = [];
 
     for (const [languageCode, override] of Object.entries(dictionaries)) {
-      if (languageCode === "en") {
+      if (
+        languageCode === "en" ||
+        !RELEASED_LANGUAGE_CODES.includes(
+          languageCode as (typeof RELEASED_LANGUAGE_CODES)[number],
+        )
+      ) {
         continue;
       }
 

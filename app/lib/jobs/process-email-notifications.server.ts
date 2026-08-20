@@ -3,8 +3,14 @@ import { and, eq, isNull, or } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import { emailNotifications } from "~/lib/database/schema";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import {
+  DEFAULT_LANGUAGE,
+  getLanguageMetadata,
+  isLanguageCode,
+} from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 import { sendEmail } from "~/lib/services/email-sender.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
@@ -34,6 +40,39 @@ function renderTemplate(
   result = result.replace(/{{#each.*?}}[\s\S]*?{{\/each}}/g, "");
 
   return result;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+export function appendLocaleAvailabilityNotice(options: {
+  html: string;
+  text?: string;
+  requestedLanguage: LanguageCode;
+  effectiveLanguage: LanguageCode;
+  fallbackReason: ReturnType<
+    typeof resolveLanguagePreference
+  >["fallbackReason"];
+}) {
+  if (!options.fallbackReason) {
+    return { html: options.html, text: options.text };
+  }
+  const dictionary = getMergedDictionary(options.effectiveLanguage);
+  const language = getLanguageMetadata(options.requestedLanguage);
+  const notice = formatTranslation(
+    dictionary.common.localeAvailability.emailNoticeTemplate,
+    { language: language.nativeName },
+  );
+  return {
+    html: [options.html, "<p>", escapeHtml(notice), "</p>"].join(""), // i18n-scan-ignore -- structural HTML wrapper; notice text is localized above.
+    text: options.text ? `${options.text}\n\n${notice}` : notice,
+  };
 }
 
 type TaskReminderCopyBundle = TranslationDictionary["emails"]["taskReminder"];
@@ -227,9 +266,14 @@ export async function processEmailNotifications(_env?: Env) {
         ? (JSON.parse(notification.data) as Record<string, unknown>)
         : {};
 
-      const language: LanguageCode = isLanguageCode(data.language)
+      const requestedLanguage: LanguageCode = isLanguageCode(data.language)
         ? data.language
         : DEFAULT_LANGUAGE;
+      const languageResolution = resolveLanguagePreference(
+        requestedLanguage,
+        "stored",
+      );
+      const language = languageResolution.effectiveLanguage;
 
       // Resolve localized templates at send time using the stored language.
       const template = taskReminderTemplateIds.has(
@@ -257,10 +301,17 @@ export async function processEmailNotifications(_env?: Env) {
 
       // Render subject and body
       const subject = renderTemplate(template.subject, data);
-      const html = renderTemplate(template.htmlBody, data);
-      const text = template.textBody
+      const renderedHtml = renderTemplate(template.htmlBody, data);
+      const renderedText = template.textBody
         ? renderTemplate(template.textBody, data)
         : undefined;
+      const { html, text } = appendLocaleAvailabilityNotice({
+        html: renderedHtml,
+        text: renderedText,
+        requestedLanguage,
+        effectiveLanguage: language,
+        fallbackReason: languageResolution.fallbackReason,
+      });
 
       // Send email using the real email sender
       const result = await sendEmail({

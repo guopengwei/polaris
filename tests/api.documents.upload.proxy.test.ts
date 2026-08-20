@@ -35,8 +35,11 @@ describe("documents upload API proxy billing", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(resolveRequestLanguage).mockResolvedValue({
+      requestedLanguage: "en",
+      effectiveLanguage: "en",
       language: "en",
       source: "default",
+      fallbackReason: null,
     });
     vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
       language: "en",

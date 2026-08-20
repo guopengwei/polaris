@@ -9,8 +9,14 @@ import {
   notificationPreferences,
   user,
 } from "~/lib/database/schema";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import {
+  DEFAULT_LANGUAGE,
+  getLanguageMetadata,
+  isLanguageCode,
+} from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 type EmailWorkerEnv = Pick<
@@ -154,10 +160,10 @@ function resolveLanguage(
   fallback?: LanguageCode,
 ): LanguageCode {
   if (data && isLanguageCode(data.language)) {
-    return data.language;
+    return resolveLanguagePreference(data.language, "stored").effectiveLanguage;
   }
   if (fallback && isLanguageCode(fallback)) {
-    return fallback;
+    return resolveLanguagePreference(fallback, "stored").effectiveLanguage;
   }
   return DEFAULT_LANGUAGE;
 }
@@ -320,11 +326,7 @@ function resolveEmailTemplate(
     );
   }
 
-  return (
-    getLocalizedTemplate(templateId, language) ??
-    fallbackEmailTemplates[templateId] ??
-    null
-  );
+  return getLocalizedTemplate(templateId, language);
 }
 
 // Email template definitions
@@ -534,107 +536,6 @@ const emailTemplateCatalog: Record<string, EmailTemplateMetadata> = {
     name: "Manage Access Request Denied",
     variables: ["caregiverName", "patientName", "supportWorkspaceUrl"],
     category: "transactional",
-  },
-};
-
-const fallbackEmailTemplates: Record<string, ResolvedEmailTemplate> = {
-  appointment_reminder: {
-    subject: "Appointment Reminder: {{title}} on {{date}}",
-    htmlBody: `
- <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
- <h2 style="color: #2563eb;">Appointment Reminder</h2>
- <p>Hi {{firstName}},</p>
- <p>This is a reminder about your upcoming appointment:</p>
- <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
- <h3>{{title}}</h3>
- <p><strong>Date:</strong> {{date}}</p>
- <p><strong>Time:</strong> {{time}}</p>
- <p><strong>Location:</strong> {{location}}</p>
- <p><strong>Provider:</strong> {{provider}}</p>
- </div>
- <p>Please arrive 15 minutes early and bring your insurance card and any relevant medical records.</p>
- <p>Best regards,<br>The Polaris Health Team</p>
- </div>
- `,
-  },
-  document_uploaded: {
-    subject: "New Document Available: {{documentTitle}}",
-    htmlBody: `
- <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
- <h2 style="color: #16a34a;">New Document Available</h2>
- <p>Hi {{firstName}},</p>
- <p>A new document has been added to your health record:</p>
- <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
- <h3>{{documentTitle}}</h3>
- <p><strong>Type:</strong> {{documentType}}</p>
- <p><strong>Uploaded:</strong> {{uploadDate}}</p>
- <p><strong>Uploaded by:</strong> {{uploadedBy}}</p>
- </div>
- <p>You can view this document by logging into your Polaris Health account.</p>
- <p><a href="{{loginUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Document</a></p>
- <p>Best regards,<br>The Polaris Health Team</p>
- </div>
- `,
-  },
-  biomarker_alert: {
-    subject: "Biomarker Alert: {{biomarkerName}} - {{value}} {{unit}}",
-    htmlBody: `
- <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
- <h2 style="color: #dc2626;">Biomarker Alert</h2>
- <p>Hi {{firstName}},</p>
- <p>We've detected a notable result in your recent biomarker test:</p>
- <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
- <h3>{{biomarkerName}}</h3>
- <p><strong>Value:</strong> <span style="font-size: 18px; color: #dc2626;">{{value}} {{unit}}</span></p>
- <p><strong>Normal Range:</strong> {{normalRange}}</p>
- <p><strong>Test Date:</strong> {{testDate}}</p>
- </div>
- <p><strong>Recommendation:</strong> {{recommendation}}</p>
- <p>Please contact your healthcare provider to discuss these results.</p>
- <p><a href="{{loginUrl}}" style="background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Results</a></p>
- <p>Best regards,<br>The Polaris Health Team</p>
- </div>
- `,
-  },
-  weekly_digest: {
-    subject: "Your Weekly Health Digest - Week of {{weekOf}}",
-    htmlBody: `
- <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
- <h2 style="color: #059669;">Your Weekly Health Digest</h2>
- <p>Hi {{firstName}},</p>
- <p>Here's a summary of your health activities for the week of {{weekOf}}:</p>
-
- {{#if appointments}}
- <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0;">
- <h3>Appointments</h3>
- {{#each appointments}}
- <p><strong>{{date}}</strong> - {{title}} with {{provider}}</p>
- {{/each}}
- </div>
- {{/if}}
-
- {{#if documents}}
- <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0;">
- <h3>New Documents</h3>
- {{#each documents}}
- <p><strong>{{title}}</strong> - {{type}} ({{date}})</p>
- {{/each}}
- </div>
- {{/if}}
-
- {{#if biomarkers}}
- <div style="background: #fefce8; padding: 20px; border-radius: 8px; margin: 20px 0;">
- <h3>Biomarker Results</h3>
- {{#each biomarkers}}
- <p><strong>{{name}}</strong>: {{value}} {{unit}} {{#if trend}}({{trend}}){{/if}}</p>
- {{/each}}
- </div>
- {{/if}}
-
- <p><a href="{{dashboardUrl}}" style="background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Full Dashboard</a></p>
- <p>Best regards,<br>The Polaris Health Team</p>
- </div>
- `,
   },
 };
 
@@ -1043,12 +944,16 @@ export async function queueTestEmailForUser(
   if (!template) {
     throw new Error("Unknown email template");
   }
+  const emailCopy = getMergedDictionary(DEFAULT_LANGUAGE).emails;
 
   const now = new Date();
   await db.insert(emailNotifications).values({
     id: crypto.randomUUID(),
     to: emailAddress,
-    subject: `Test: ${template.subject.replace(/{{.*?}}/g, "sample")}`,
+    subject: emailCopy.testSubjectTemplate.replace(
+      "{subject}",
+      template.subject.replace(/{{.*?}}/g, emailCopy.testPlaceholder),
+    ),
     template: payload.template,
     data: payload.data ? JSON.stringify(payload.data) : null,
     priority: "normal",
@@ -1138,13 +1043,16 @@ export class EmailNotificationService {
       language?: LanguageCode;
     } = {},
   ): Promise<string> {
+    const requestedLanguage = isLanguageCode(data.language ?? options.language)
+      ? ((data.language ?? options.language) as LanguageCode)
+      : DEFAULT_LANGUAGE;
     const language = resolveLanguage(data, options.language);
     const template = resolveEmailTemplate(templateId, language, data);
     if (!template) {
       throw new Error(`Email template ${templateId} not found`);
     }
 
-    const dataWithLanguage = { ...data, language };
+    const dataWithLanguage = { ...data, language, requestedLanguage };
     const subject = this.replaceTemplateVariables(
       template.subject,
       dataWithLanguage,
@@ -1284,11 +1192,38 @@ export class EmailNotificationService {
         language,
         notification.data ?? {},
       );
-      const htmlBody = template
+      const requestedLanguage = isLanguageCode(
+        notification.data?.requestedLanguage,
+      )
+        ? notification.data.requestedLanguage
+        : language;
+      const availabilityNotice =
+        requestedLanguage !== language
+          ? formatTranslation(
+              getMergedDictionary(language).common.localeAvailability
+                .emailNoticeTemplate,
+              {
+                language:
+                  getLanguageMetadata(requestedLanguage)?.label ??
+                  requestedLanguage,
+              },
+            )
+          : null;
+      const renderedHtml = template
         ? this.replaceTemplateVariables(
             template.htmlBody,
             notification.data ?? {},
             "html",
+          )
+        : "";
+      const htmlBody = availabilityNotice
+        ? `${renderedHtml}<p>${escapeHtml(availabilityNotice)}</p>`
+        : renderedHtml;
+      const renderedText = template?.textBody
+        ? this.replaceTemplateVariables(
+            template.textBody,
+            notification.data ?? {},
+            "text",
           )
         : "";
 
@@ -1297,13 +1232,9 @@ export class EmailNotificationService {
         to: notification.to,
         subject: notification.subject,
         htmlBody,
-        textBody: template?.textBody
-          ? this.replaceTemplateVariables(
-              template.textBody,
-              notification.data ?? {},
-              "text",
-            )
-          : "",
+        textBody: availabilityNotice
+          ? `${renderedText}\n\n${availabilityNotice}`
+          : renderedText,
       });
 
       if (success) {

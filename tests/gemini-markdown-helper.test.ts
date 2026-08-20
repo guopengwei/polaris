@@ -136,9 +136,9 @@ describe("generateGeminiMarkdown helper", () => {
     const generateArgs = generateContentMock.mock.calls[0]?.[0];
     const promptText = String(generateArgs?.contents?.[0]?.parts?.[0]?.text);
     expect(promptText).toContain("Chinese (Simplified)");
-    expect(promptText).toContain(
-      'Keep the literal label "Assistant Quick Take:"',
-    );
+    expect(promptText).toContain("POLARIS_SUMMARY:");
+    expect(promptText).toContain("including diagnoses, staging, treatments");
+    expect(promptText).not.toContain("do not translate that label");
   });
 
   it("inlines image data without uploading and preserves base64 payloads", async () => {

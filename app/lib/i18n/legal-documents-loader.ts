@@ -1,4 +1,5 @@
 import type { LegalDocument, LegalDocumentsContent } from "./legal-documents";
+import { resolveLanguagePreference } from "./server";
 import type { LanguageCode } from "./types";
 
 export type { LegalDocument, LegalDocumentsContent };
@@ -32,10 +33,14 @@ const legalDocumentLoaders: Record<
 export async function loadLegalDocuments(
   language: LanguageCode,
 ): Promise<LegalDocumentsContent> {
+  const effectiveLanguage = resolveLanguagePreference(
+    language,
+    "stored",
+  ).effectiveLanguage;
   try {
-    return (await legalDocumentLoaders[language]()).legalDocuments;
+    return (await legalDocumentLoaders[effectiveLanguage]()).legalDocuments;
   } catch (error) {
-    if (language === "en") {
+    if (effectiveLanguage === "en") {
       throw error;
     }
 

@@ -100,7 +100,7 @@ describe("sign-up page", () => {
     });
 
     expect(languageSelect.getAttribute("name")).toBe("preferredLanguage");
-    expect(within(languageSelect).getAllByRole("option")).toHaveLength(16);
+    expect(within(languageSelect).getAllByRole("option")).toHaveLength(1);
     expect(screen.getByRole("option", { name: "English" })).toBeTruthy();
     expect(languageSelect).toBeInstanceOf(HTMLSelectElement);
     if (!(languageSelect instanceof HTMLSelectElement)) {
@@ -153,6 +153,6 @@ describe("sign-up page", () => {
     if (!(languageSelect instanceof HTMLSelectElement)) {
       throw new Error("Preferred language control should be a select element");
     }
-    expect(languageSelect.value).toBe("ar");
+    expect(languageSelect.value).toBe("en");
   });
 });

@@ -144,7 +144,7 @@ export default {
     if (url.pathname === "/health") {
       return jsonResponse({ status: "ok" as const });
     }
-    return new Response("Not found", { status: 404 });
+    return Response.json({ code: "not_found" }, { status: 404 });
   },
 
   async queue(

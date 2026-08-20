@@ -23,7 +23,11 @@ import {
   trialMatchingJobs,
   trialSearchPdfs,
 } from "~/lib/database/schema";
-import { formatCountTranslation } from "~/lib/i18n/format";
+import {
+  getLanguageMetadata,
+  resolveKnownLanguageCode,
+} from "~/lib/i18n/config";
+import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 import type { ReportPdfQueueMessage } from "~/lib/validations/report-pdf";
 
 import {
@@ -192,6 +196,8 @@ async function loadGuidelineReport(
     reportId: row.id,
     patientId: row.patientId,
     language: localization.language,
+    requestedLanguage: localization.requestedLanguage,
+    fallbackReason: localization.fallbackReason,
     title: presentation.title,
     markdown,
   };
@@ -259,6 +265,8 @@ async function loadSecondOpinionReport(
     reportId: row.id,
     patientId: row.patientId,
     language: localization.language,
+    requestedLanguage: localization.requestedLanguage,
+    fallbackReason: localization.fallbackReason,
     title: presentation.title,
     markdown,
   };
@@ -322,6 +330,8 @@ async function loadDeepSearchReport(
     reportId: row.id,
     patientId: row.patientId,
     language: localization.language,
+    requestedLanguage: localization.requestedLanguage,
+    fallbackReason: localization.fallbackReason,
     title: presentation.title,
     markdown,
   };
@@ -383,6 +393,8 @@ async function loadMtbReport(
     reportId: row.id,
     patientId: row.patientId,
     language: localization.language,
+    requestedLanguage: localization.requestedLanguage,
+    fallbackReason: localization.fallbackReason,
     title: presentation.title,
     markdown,
   };
@@ -450,6 +462,8 @@ async function loadPatientEducationReport(
     reportId: row.id,
     patientId: row.patientId,
     language: localization.language,
+    requestedLanguage: localization.requestedLanguage,
+    fallbackReason: localization.fallbackReason,
     title: presentation.title,
     markdown,
   };
@@ -609,6 +623,8 @@ async function loadTrialSearchReport(
     reportId: job.id,
     patientId: job.patientId,
     language: localization.language,
+    requestedLanguage: localization.requestedLanguage,
+    fallbackReason: localization.fallbackReason,
     title: presentation.title,
     markdown,
     contextHash: job.contextHash,
@@ -618,29 +634,52 @@ async function loadTrialSearchReport(
   };
 }
 
+export function labelOriginalArtifact(
+  data: LoadedReportData,
+): LoadedReportData {
+  if (!data.fallbackReason || !data.requestedLanguage) return data;
+  const dictionary = resolvePdfLocalization(data.language).dictionary;
+  const metadata = getLanguageMetadata(
+    resolveKnownLanguageCode(data.requestedLanguage) ?? "en",
+  );
+  const notice = formatTranslation(
+    dictionary.common.localeAvailability.pdfOriginalArtifactNoticeTemplate,
+    { language: metadata.nativeName },
+  );
+  return { ...data, markdown: `> ${notice}\n\n${data.markdown}` };
+}
+
 export async function loadReportData(
   env: PdfWorkerEnv,
   message: ReportPdfQueueMessage,
 ): Promise<LoadedReportData> {
+  let loaded: LoadedReportData;
   switch (message.reportType) {
     case "guideline":
-      return loadGuidelineReport(env, message);
+      loaded = await loadGuidelineReport(env, message);
+      break;
     case "second-opinion":
-      return loadSecondOpinionReport(env, message);
+      loaded = await loadSecondOpinionReport(env, message);
+      break;
     case "deep-search":
-      return loadDeepSearchReport(env, message);
+      loaded = await loadDeepSearchReport(env, message);
+      break;
     case "mtb":
-      return loadMtbReport(env, message);
+      loaded = await loadMtbReport(env, message);
+      break;
     case "patient-education":
-      return loadPatientEducationReport(env, message);
+      loaded = await loadPatientEducationReport(env, message);
+      break;
     case "trial-search":
-      return loadTrialSearchReport(env, message);
+      loaded = await loadTrialSearchReport(env, message);
+      break;
     default:
       throw new PdfWorkerError(
         `Unsupported report type: ${message.reportType}`,
         false,
       );
   }
+  return labelOriginalArtifact(loaded);
 }
 
 export async function persistPdfKey(

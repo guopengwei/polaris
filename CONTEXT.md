@@ -4,6 +4,27 @@ Polaris helps patients and their care teams understand clinical evidence and
 identify decisions that warrant qualified human review. Its outputs support,
 but do not replace, clinical judgment or enrollment verification.
 
+## Internationalization
+
+**Requested Language**:
+The locale explicitly requested by a URL, account preference, cookie, header,
+or job. It remains recorded even when that locale cannot currently be served.
+
+**Effective Language**:
+The released locale actually used to render or generate an artifact. It may
+differ from the Requested Language only with an explicit fallback reason and
+user-visible availability notice.
+
+**Released Locale**:
+A complete locale whose UI, communications, artifacts, legal copy, and AI
+surfaces have current native-language and required specialist review evidence.
+Only Released Locales may be newly selected.
+
+**Translated Derivative**:
+A labeled, provenance-bearing translation of an immutable source artifact. It
+records the source revision, language pair, generation time, automation status,
+and translation/prompt versions while preserving access to the original.
+
 ## Clinical Trial Discovery
 
 **Patient Snapshot**:

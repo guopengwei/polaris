@@ -23,6 +23,14 @@ const USER_FACING_JSX_ATTRIBUTES = new Set([
   "title",
   "placeholder",
   "alt",
+  "caption",
+  "description",
+  "emptyMessage",
+  "errorMessage",
+  "helperText",
+  "label",
+  "successMessage",
+  "tooltip",
 ]);
 
 const USER_FACING_CALLS = new Set([
@@ -44,7 +52,16 @@ const USER_FACING_CALLS = new Set([
 ]);
 
 const USER_FACING_META_KEYS = new Set(["title", "description"]);
-const USER_FACING_OBJECT_KEYS = new Set(["subject", "html", "heading"]);
+const USER_FACING_OBJECT_KEYS = new Set([
+  "error",
+  "heading",
+  "html",
+  "message",
+  "missing_information",
+  "rationale",
+  "subject",
+  "text",
+]);
 
 const CODE_LIKE_LITERAL_PATTERNS = [
   /^https?:\/\//i,
@@ -56,6 +73,9 @@ const CODE_LIKE_LITERAL_PATTERNS = [
   /^\d+[hdwm]$/i,
   /^[A-Z0-9_]{2,}$/,
   /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/,
+  /^text-[a-z0-9-]+$/,
+  /^(?:Helvetica|Times|Courier)(?:-[A-Za-z]+)?$/,
+  /^[yMdHhmsSaE.,/\s-]+$/,
 ];
 
 function normalizeText(text) {
@@ -246,19 +266,19 @@ function isLikelyUserFacingText(rawText) {
 }
 
 function getIgnoredLines(sourceText) {
-  const ignoredLines = new Set();
+  const ignoredLines = new Map();
   const lines = sourceText.split(/\r?\n/u);
 
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index] ?? "";
 
     if (line.includes(IGNORE_NEXT_LINE_COMMENT)) {
-      ignoredLines.add(index + 2);
+      ignoredLines.set(index + 2, index + 1);
       continue;
     }
 
     if (line.includes(IGNORE_COMMENT)) {
-      ignoredLines.add(index + 1);
+      ignoredLines.set(index + 1, index + 1);
     }
   }
 
@@ -274,20 +294,6 @@ function shouldSkipSourceFile(filePath) {
   const relativePath = relative(projectRoot, filePath).replaceAll("\\", "/");
 
   if (relativePath.startsWith("app/lib/i18n/")) {
-    return true;
-  }
-
-  if (relativePath === "app/lib/assistant/prompts.ts") {
-    return true;
-  }
-
-  if (
-    relativePath === "app/lib/database/schema.ts" ||
-    relativePath === "app/lib/services/email-notifications.server.ts" ||
-    relativePath === "app/lib/services/messaging.server.ts" ||
-    relativePath === "workers/molecular-tumor-board/index.ts" ||
-    relativePath === "workers/pdf/utils/pdfkit-renderer.ts"
-  ) {
     return true;
   }
 
@@ -320,7 +326,19 @@ async function collectSourceFiles(directory) {
   return files;
 }
 
-function classifyLiteralNode(node, sourceFile) {
+function objectHasTemplateFields(propertyAssignment, sourceFile) {
+  const objectLiteral = findAncestor(propertyAssignment, (ancestor) =>
+    ts.isObjectLiteralExpression(ancestor),
+  );
+  if (!objectLiteral) return false;
+  return objectLiteral.properties.some((property) => {
+    if (!ts.isPropertyAssignment(property)) return false;
+    const key = getPropertyNameText(property.name, sourceFile);
+    return key === "subject" || key === "html";
+  });
+}
+
+function classifyLiteralNode(node, sourceFile, projectRelativePath) {
   const jsxAttribute = isInsideJsxAttribute(node);
   if (jsxAttribute) {
     const attributeName = jsxAttribute.name.getText(sourceFile);
@@ -334,7 +352,7 @@ function classifyLiteralNode(node, sourceFile) {
       return null;
     }
 
-    if (initializer === node) {
+    if (initializer === node || isNodeWithin(node, initializer)) {
       return {
         context: "jsx-attribute",
         detail: attributeName,
@@ -351,6 +369,25 @@ function classifyLiteralNode(node, sourceFile) {
     return null;
   }
 
+  const newExpression = findAncestor(node, (ancestor) =>
+    ts.isNewExpression(ancestor),
+  );
+  if (
+    newExpression &&
+    getCalleeText(newExpression.expression) === "Response" &&
+    newExpression.arguments?.[0] &&
+    isNodeWithin(node, newExpression.arguments[0])
+  ) {
+    const responseText = normalizeText(node.text ?? node.getText(sourceFile));
+    if (/^[a-z][a-z0-9_]*$/u.test(responseText)) {
+      return null;
+    }
+    return {
+      context: "response-body",
+      detail: "Response",
+    };
+  }
+
   const callExpression = findAncestor(node, (ancestor) =>
     ts.isCallExpression(ancestor),
   );
@@ -360,7 +397,10 @@ function classifyLiteralNode(node, sourceFile) {
     if (USER_FACING_CALLS.has(callee)) {
       for (const argument of callExpression.arguments) {
         const unwrappedArgument = unwrapParenthesized(argument);
-        if (unwrappedArgument === node) {
+        if (
+          unwrappedArgument === node ||
+          isNodeWithin(node, unwrappedArgument)
+        ) {
           return {
             context: "call-expression",
             detail: callee,
@@ -449,6 +489,19 @@ function classifyLiteralNode(node, sourceFile) {
       return null;
     }
 
+    if (key === "error" || key === "message") {
+      if (!projectRelativePath.startsWith("app/routes/api")) {
+        return null;
+      }
+    }
+
+    if (
+      key === "text" &&
+      !objectHasTemplateFields(propertyAssignment, sourceFile)
+    ) {
+      return null;
+    }
+
     return {
       context: "object-property",
       detail: key,
@@ -503,6 +556,7 @@ export function scanSourceText({
   );
 
   const ignoredLines = getIgnoredLines(sourceText);
+  const usedIgnoredLines = new Set();
   const findings = [];
   const dedupe = new Set();
 
@@ -512,9 +566,21 @@ export function scanSourceText({
       return;
     }
 
+    if (/^[a-z][a-z0-9]*[_:-][a-z0-9_:-]*$/.test(text)) {
+      return;
+    }
+
+    if (
+      (context === "jsx-attribute" || context === "object-property") &&
+      /^[a-z][a-z0-9-]*$/.test(text)
+    ) {
+      return;
+    }
+
     const { line, column } = getFindingPosition(sourceFile, node);
 
     if (ignoredLines.has(line)) {
+      usedIgnoredLines.add(line);
       return;
     }
 
@@ -545,7 +611,11 @@ export function scanSourceText({
     }
 
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-      const classification = classifyLiteralNode(node, sourceFile);
+      const classification = classifyLiteralNode(
+        node,
+        sourceFile,
+        projectRelativePath,
+      );
       if (classification) {
         pushFinding({
           node,
@@ -557,7 +627,11 @@ export function scanSourceText({
     }
 
     if (ts.isTemplateExpression(node)) {
-      const classification = classifyLiteralNode(node, sourceFile);
+      const classification = classifyLiteralNode(
+        node,
+        sourceFile,
+        projectRelativePath,
+      );
       if (classification) {
         pushFinding({
           node,
@@ -572,6 +646,18 @@ export function scanSourceText({
   }
 
   visit(sourceFile);
+
+  for (const [targetLine, commentLine] of ignoredLines) {
+    if (usedIgnoredLines.has(targetLine)) continue;
+    findings.push({
+      filePath: projectRelativePath,
+      line: commentLine,
+      column: 1,
+      context: "allowlist",
+      detail: "stale-ignore",
+      text: `Unused ${targetLine === commentLine ? IGNORE_COMMENT : IGNORE_NEXT_LINE_COMMENT}`,
+    });
+  }
 
   return findings;
 }

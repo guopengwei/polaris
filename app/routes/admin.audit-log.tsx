@@ -553,11 +553,11 @@ export default function AdminAuditLogRoute() {
               result.entries.map((entry) => (
                 <MobileRecord key={entry.id}>
                   <MobileRecordField
-                    label={t.entries.headers.action || "Action"}
+                    label={t.entries.headers.action}
                     value={entry.description}
                   />
                   <MobileRecordField
-                    label={t.entries.headers.actor || "Actor"}
+                    label={t.entries.headers.actor}
                     value={
                       <span className="flex flex-col items-end gap-1">
                         <span className="font-medium">
@@ -571,7 +571,7 @@ export default function AdminAuditLogRoute() {
                     }
                   />
                   <MobileRecordField
-                    label={t.entries.headers.patient || "Patient"}
+                    label={t.entries.headers.patient}
                     value={
                       entry.patientName ||
                       entry.patientEmail || (
@@ -580,7 +580,7 @@ export default function AdminAuditLogRoute() {
                     }
                   />
                   <MobileRecordField
-                    label={t.entries.headers.resource || "Resource"}
+                    label={t.entries.headers.resource}
                     value={
                       <span className="flex min-w-0 flex-col items-end gap-1">
                         <Badge variant="secondary">{entry.resourceType}</Badge>
@@ -593,7 +593,7 @@ export default function AdminAuditLogRoute() {
                     }
                   />
                   <MobileRecordField
-                    label={t.entries.headers.date || "Date"}
+                    label={t.entries.headers.date}
                     value={
                       formatRelativeTime(entry.createdAt) || t.relativeFallback
                     }

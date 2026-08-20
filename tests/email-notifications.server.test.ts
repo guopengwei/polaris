@@ -138,7 +138,7 @@ describe("email notification recipient resolution", () => {
     expect(email).toBeNull();
   });
 
-  it("sends localized task reminder notifications through the Cloudflare EMAIL binding", async () => {
+  it("uses released English and discloses an unavailable requested locale", async () => {
     const sendMock = vi.fn().mockResolvedValue({ messageId: "email-3" });
     runtime.__CLOUDFLARE_ENV__ = {
       ...context.env,
@@ -164,9 +164,9 @@ describe("email notification recipient resolution", () => {
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "patient@example.com",
-        subject: "Nueva tarea: Book CT",
-        html: expect.stringContaining("Hola Pat,"),
-        text: expect.stringContaining("Ver tareas"),
+        subject: "New Task: Book CT",
+        html: expect.stringContaining("saved language preference is Spanish"),
+        text: expect.stringContaining("View Tasks"),
       }),
     );
 
@@ -182,7 +182,7 @@ describe("email notification recipient resolution", () => {
       .first<{ created_at: unknown }>();
 
     expect(stored?.status).toBe("sent");
-    expect(stored?.subject).toBe("Nueva tarea: Book CT");
+    expect(stored?.subject).toBe("New Task: Book CT");
     expect(stored?.createdAt).toBeInstanceOf(Date);
     expect(rawStored?.created_at).toEqual(expect.any(Number));
   });

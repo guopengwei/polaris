@@ -4,7 +4,10 @@ import { getWorkerDb } from "@workers/shared/database";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
-import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  LanguageGenerationError,
+  shouldApplyLanguageGuardrail,
+} from "@workers/shared/language-guardrail";
 import {
   claimLlmJob,
   completeLlmJob,
@@ -899,6 +902,11 @@ async function runAnalysisJob(
         expectedLanguage: jobLanguage,
         reason: retryGuardrail.reason,
       });
+      throw new LanguageGenerationError(
+        jobLanguage,
+        "guideline-analysis",
+        retryGuardrail.reason,
+      );
     }
   }
 

@@ -6,41 +6,24 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
-
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import type { LanguageCode } from "~/lib/i18n/types";
 import type { TrialCandidateAssessment } from "~/lib/trial-candidate-assessment/contracts";
 import { getCanonicalExportRank } from "~/lib/trial-candidate-assessment/export-scope";
 import type { ReviewDispositionEvent } from "~/lib/trial-candidate-assessment/persistence.server";
-import {
-  LEGACY_ASSESSMENT_NOTICE,
-  SCREENING_ONLY_NOTICE,
-} from "~/lib/trial-candidate-assessment/presentation";
 
-// Assessment PDFs intentionally use the governed English export vocabulary
-// until the export contract carries an explicit requested locale.
-const PDF_COPY = {
-  title: "Trial Candidate Assessment",
-  lifecycle: "Lifecycle:",
-  snapshotDate: "Patient Snapshot date:",
-  coverage: "Source coverage",
-  retainedFailures: "retained; failures:",
-  candidates: "Candidates",
-  relevanceScore: "Relevance Score:",
-  scoreUnavailable: "Not available in this assessment format",
-  freshness: "freshness:",
-  source: "Source:",
-  unknowns: "Unknowns:",
-  conflicts: "Verified conflicts:",
-  criteria: "Criterion evidence and provenance:",
-  interventions: "Interventions:",
-  sites: "Sites:",
-  history: "Clinician review history",
-  noDispositions: "No Review Dispositions have been recorded.",
-} as const;
-
-function formatPdfScore(score: number | undefined): string {
+function formatPdfScore(
+  score: number | undefined,
+  copy: ReturnType<
+    typeof getMergedDictionary
+  >["dashboard"]["trials"]["assessmentPdf"],
+): string {
   return score == null
-    ? PDF_COPY.scoreUnavailable
-    : `${Math.max(0, Math.min(100, Math.round(score)))}/100 (heuristic; not an eligibility probability)`;
+    ? copy.scoreUnavailable
+    : formatTranslation(copy.scoreTemplate, {
+        score: Math.max(0, Math.min(100, Math.round(score))),
+      });
 }
 
 const styles = StyleSheet.create({
@@ -55,67 +38,70 @@ const styles = StyleSheet.create({
 export async function buildTrialCandidateAssessmentPdf(
   assessment: TrialCandidateAssessment,
   dispositions: ReviewDispositionEvent[],
+  language: LanguageCode = "en",
 ): Promise<Uint8Array> {
+  const copy = getMergedDictionary(language).dashboard.trials.assessmentPdf;
   const buffer = await renderToBuffer(
-    <Document title={PDF_COPY.title}>
+    <Document title={copy.title}>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>{PDF_COPY.title}</Text>
-        <Text style={styles.notice}>{SCREENING_ONLY_NOTICE}</Text>
+        <Text style={styles.title}>{copy.title}</Text>
+        <Text style={styles.notice}>{copy.screeningNotice}</Text>
         {assessment.lifecycle === "legacy" ? (
-          <Text style={styles.notice}>{LEGACY_ASSESSMENT_NOTICE}</Text>
+          <Text style={styles.notice}>{copy.legacyNotice}</Text>
         ) : null}
         <Text>
-          {PDF_COPY.lifecycle} {assessment.lifecycle}
+          {copy.lifecycle} {assessment.lifecycle}
         </Text>
         <Text>
-          {PDF_COPY.snapshotDate} {assessment.patientSnapshot.createdAt}
+          {copy.snapshotDate} {assessment.patientSnapshot.createdAt}
         </Text>
-        <Text style={styles.heading}>{PDF_COPY.coverage}</Text>
+        <Text style={styles.heading}>{copy.coverage}</Text>
         {assessment.coverage.map((source) => (
           <Text key={source.source} style={styles.item}>
             {source.source}: {source.status}; {source.retainedRecords}{" "}
-            {PDF_COPY.retainedFailures}{" "}
-            {source.failures.join(", ") || "none recorded"}
+            {copy.retainedFailures}{" "}
+            {source.failures.join(", ") || copy.noneRecorded}
           </Text>
         ))}
-        <Text style={styles.heading}>{PDF_COPY.candidates}</Text>
+        <Text style={styles.heading}>{copy.candidates}</Text>
         {assessment.candidates.map((candidate, candidateIndex) => (
           <View key={candidate.id} style={styles.item}>
             <Text>
-              Rank {getCanonicalExportRank(candidate, candidateIndex + 1)}:{" "}
+              {copy.rank}{" "}
+              {getCanonicalExportRank(candidate, candidateIndex + 1)}:{" "}
               {candidate.title} — {candidate.reviewTier}
             </Text>
             <Text>
-              Why this trial may be relevant:{" "}
-              {candidate.tierReasons.join("; ") || "not recorded"}
+              {copy.whyRelevant}{" "}
+              {candidate.tierReasons.join("; ") || copy.noneRecorded}
             </Text>
             <Text>
-              {PDF_COPY.relevanceScore}{" "}
-              {formatPdfScore(candidate.relevanceScore)}
+              {copy.relevanceScore}{" "}
+              {formatPdfScore(candidate.relevanceScore, copy)}
             </Text>
             <Text style={styles.muted}>
-              {candidate.source} {candidate.sourceRecordId};{" "}
-              {PDF_COPY.freshness} {candidate.freshness}
+              {candidate.source} {candidate.sourceRecordId}; {copy.freshness}{" "}
+              {candidate.freshness}
             </Text>
             {/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? (
               <Text>
-                {PDF_COPY.source} https://clinicaltrials.gov/study/
+                {copy.source} https://clinicaltrials.gov/study/
                 {candidate.sourceRecordId}
               </Text>
             ) : null}
             <Text>
-              {PDF_COPY.unknowns}{" "}
+              {copy.unknowns}{" "}
               {candidate.criterionFindings
                 .flatMap((finding) => finding.missingEvidence)
-                .join("; ") || "none recorded"}
+                .join("; ") || copy.noneRecorded}
             </Text>
             <Text>
-              {PDF_COPY.conflicts}{" "}
+              {copy.conflicts}{" "}
               {candidate.verifiedConflicts
                 .map((conflict) => conflict.explanation)
-                .join("; ") || "none recorded"}
+                .join("; ") || copy.noneRecorded}
             </Text>
-            <Text>{PDF_COPY.criteria}</Text>
+            <Text>{copy.criteria}</Text>
             {candidate.criterionFindings.map((finding) => (
               <Text key={finding.criterionId} style={styles.muted}>
                 {finding.criterionKind}: {finding.state} —{" "}
@@ -123,33 +109,33 @@ export async function buildTrialCandidateAssessmentPdf(
               </Text>
             ))}
             <Text>
-              {PDF_COPY.interventions}{" "}
+              {copy.interventions}{" "}
               {candidate.interventions
                 .map(
                   (intervention) =>
                     `${intervention.sourceName} (${intervention.type})`,
                 )
-                .join("; ") || "none reported"}
+                .join("; ") || copy.noneReported}
             </Text>
             <Text>
-              {PDF_COPY.sites}{" "}
+              {copy.sites}{" "}
               {candidate.sites
                 .map(
                   (site) =>
-                    `${site.name} (${site.status}; ${site.city ?? "city unavailable"}, ${site.region ?? "region unavailable"}, ${site.country ?? "country unavailable"}; distance ${site.distanceKm ?? "unavailable"} km; contacts ${
+                    `${site.name} (${site.status}; ${site.city ?? copy.cityUnavailable}, ${site.region ?? copy.regionUnavailable}, ${site.country ?? copy.countryUnavailable}; distance ${site.distanceKm ?? copy.unavailable} km; contacts ${
                       site.contacts
                         .map(
                           (contact) =>
-                            `${contact.role ?? "role unavailable"}: ${contact.name ?? "name unavailable"}, ${contact.email ?? contact.phone ?? "details unavailable"} [retrieved ${contact.retrievedAt}; checked ${contact.checkedAt ?? "not independently checked"}]`,
+                            `${contact.role ?? copy.roleUnavailable}: ${contact.name ?? copy.nameUnavailable}, ${contact.email ?? contact.phone ?? copy.detailsUnavailable} [${copy.retrieved} ${contact.retrievedAt}; ${copy.checked} ${contact.checkedAt ?? copy.notIndependentlyChecked}]`,
                         )
-                        .join(" | ") || "none reported"
+                        .join(" | ") || copy.noneReported
                     })`,
                 )
-                .join("; ") || "none reported"}
+                .join("; ") || copy.noneReported}
             </Text>
           </View>
         ))}
-        <Text style={styles.heading}>{PDF_COPY.history}</Text>
+        <Text style={styles.heading}>{copy.history}</Text>
         {dispositions.length > 0 ? (
           dispositions.map((event) => (
             <View key={event.id} style={styles.item}>
@@ -158,15 +144,12 @@ export async function buildTrialCandidateAssessmentPdf(
                 {event.reason}
               </Text>
               {event.correction ? (
-                <Text style={styles.muted}>
-                  A correction was proposed; the immutable machine finding was
-                  not changed.
-                </Text>
+                <Text style={styles.muted}>{copy.correctionProposed}</Text>
               ) : null}
             </View>
           ))
         ) : (
-          <Text>{PDF_COPY.noDispositions}</Text>
+          <Text>{copy.noDispositions}</Text>
         )}
       </Page>
     </Document>,

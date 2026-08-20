@@ -21,7 +21,7 @@ export type PromptTemplate = {
 
 /**
  * Language-specific prompt templates.
- * Maps language codes to translated prompts while keeping clinical terms in English.
+ * Maps language codes to localized prompts while preserving only immutable identifiers.
  */
 export type AssistantSuggestion = {
   id: string;

@@ -12,6 +12,21 @@ export type LanguageGuardrailDecision = {
   readonly reason: LanguageGuardrailReason;
 };
 
+export class LanguageGenerationError extends Error {
+  readonly code = "language_generation_failed" as const;
+
+  constructor(
+    readonly expectedLanguage: LanguageCode,
+    readonly artifact: string,
+    readonly reason: LanguageGuardrailReason,
+  ) {
+    super(
+      `Generated ${artifact} did not satisfy the ${expectedLanguage} language contract (${reason}).`,
+    );
+    this.name = "LanguageGenerationError";
+  }
+}
+
 const MAX_SAMPLE_CHARS = 6000;
 const MIN_SAMPLE_CHARS = 200;
 const MAX_WORDS = 5000;
@@ -73,26 +88,31 @@ function textHasExpectedScript(
 ): boolean {
   if (!sample) return false;
 
+  const letterCount = countRegexMatches(sample, /\p{L}/gu);
+  const requiredScriptChars = Math.min(
+    MIN_SCRIPT_CHARS,
+    Math.max(3, Math.ceil(letterCount * 0.2)),
+  );
   switch (language) {
     case "ar":
-      return countRegexMatches(sample, ARABIC_REGEX) >= MIN_SCRIPT_CHARS;
+      return countRegexMatches(sample, ARABIC_REGEX) >= requiredScriptChars;
     case "th":
-      return countRegexMatches(sample, THAI_REGEX) >= MIN_SCRIPT_CHARS;
+      return countRegexMatches(sample, THAI_REGEX) >= requiredScriptChars;
     case "ko":
-      return countRegexMatches(sample, HANGUL_REGEX) >= MIN_SCRIPT_CHARS;
+      return countRegexMatches(sample, HANGUL_REGEX) >= requiredScriptChars;
     case "lo":
-      return countRegexMatches(sample, LAO_REGEX) >= MIN_SCRIPT_CHARS;
+      return countRegexMatches(sample, LAO_REGEX) >= requiredScriptChars;
     case "my":
-      return countRegexMatches(sample, MYANMAR_REGEX) >= MIN_SCRIPT_CHARS;
+      return countRegexMatches(sample, MYANMAR_REGEX) >= requiredScriptChars;
     case "zh":
     case "zh-Hant":
-      return countRegexMatches(sample, HAN_REGEX) >= MIN_SCRIPT_CHARS;
+      return countRegexMatches(sample, HAN_REGEX) >= requiredScriptChars;
     case "ja": {
       const count =
         countRegexMatches(sample, HIRAGANA_REGEX) +
         countRegexMatches(sample, KATAKANA_REGEX) +
         countRegexMatches(sample, HAN_REGEX);
-      return count >= MIN_SCRIPT_CHARS;
+      return count >= requiredScriptChars;
     }
     default:
       return true;
@@ -122,12 +142,11 @@ function countEnglishStopwords(sample: string): {
 
 export function isTextLikelyEnglish(text: string): boolean {
   const sample = sampleText(text);
-  if (sample.length < MIN_SAMPLE_CHARS) {
-    return false;
-  }
   const { wordCount, stopwordCount } = countEnglishStopwords(sample);
-  if (wordCount < 120) {
-    return false;
+  if (sample.length < MIN_SAMPLE_CHARS) {
+    return (
+      wordCount >= 6 && stopwordCount >= 2 && stopwordCount / wordCount >= 0.2
+    );
   }
 
   const ratio = stopwordCount / wordCount;
@@ -143,10 +162,6 @@ export function shouldApplyLanguageGuardrail(
   }
 
   const sample = sampleText(text);
-  if (sample.length < MIN_SAMPLE_CHARS) {
-    return { apply: false, reason: "too_short" };
-  }
-
   if (!textHasExpectedScript(sample, expected)) {
     return { apply: true, reason: "missing_script" };
   }
@@ -155,5 +170,20 @@ export function shouldApplyLanguageGuardrail(
     return { apply: true, reason: "likely_english" };
   }
 
+  if (sample.length < MIN_SAMPLE_CHARS) {
+    return { apply: false, reason: "too_short" };
+  }
+
   return { apply: false, reason: "ok" };
+}
+
+export function assertGeneratedLanguage(
+  text: string,
+  expected: LanguageCode,
+  artifact: string,
+): void {
+  const decision = shouldApplyLanguageGuardrail(text, expected);
+  if (decision.apply) {
+    throw new LanguageGenerationError(expected, artifact, decision.reason);
+  }
 }

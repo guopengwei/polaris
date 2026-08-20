@@ -17,7 +17,7 @@ import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
-import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
+import { RELEASED_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
@@ -190,7 +190,7 @@ export default function SignUpRoute() {
             aria-describedby={languageDescribedBy}
             className="mt-1 h-12 w-full rounded-md border border-input bg-background px-4 text-base shadow-xs outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:px-3 md:text-sm dark:bg-input/30"
           >
-            {SUPPORTED_LANGUAGES.map((lang) => {
+            {RELEASED_LANGUAGES.map((lang) => {
               return (
                 <option key={lang.code} value={lang.code}>
                   {lang.nativeName === lang.label
