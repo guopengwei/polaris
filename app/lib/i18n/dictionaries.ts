@@ -1,10 +1,4 @@
-import { mergeDictionaries } from "./merge";
-import { localePricingOverrides } from "./pricing-locales";
-import type {
-  LanguageCode,
-  TranslationDictionary,
-  TranslationDictionaryOverride,
-} from "./types";
+import type { LanguageCode, TranslationDictionary } from "./types";
 
 export type { TranslationDictionary };
 
@@ -18,7 +12,7 @@ export const fallbackDictionary: TranslationDictionary = en;
  */
 const loaders: Record<
   Exclude<LanguageCode, "en">,
-  () => Promise<Record<string, TranslationDictionaryOverride>>
+  () => Promise<Record<string, TranslationDictionary>>
 > = {
   ar: () => import("./locales/ar"),
   de: () => import("./locales/de"),
@@ -38,7 +32,7 @@ const loaders: Record<
 };
 
 /**
- * Asynchronously load and merge a single locale with the English fallback.
+ * Asynchronously load a complete reviewed locale dictionary.
  * Only the requested locale is fetched over the network.
  */
 export async function loadMergedDictionary(
@@ -48,11 +42,5 @@ export async function loadMergedDictionary(
     return fallbackDictionary;
   }
   const mod = await loaders[language]();
-  const override = Object.values(mod)[0] as TranslationDictionaryOverride;
-  const merged = mergeDictionaries(fallbackDictionary, override);
-  const pricingOverride = localePricingOverrides[language];
-  if (!pricingOverride) {
-    return merged;
-  }
-  return mergeDictionaries(merged, pricingOverride);
+  return Object.values(mod)[0] as TranslationDictionary;
 }

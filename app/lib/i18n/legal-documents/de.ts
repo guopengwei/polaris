@@ -9,36 +9,36 @@ export const legalDocuments = {
       {
         heading: "Annahme der Bedingungen",
         content: [
-          "Durch den Zugriff auf oder die Nutzung von Polaris stimmen Sie diesen Nutzungsbedingungen sowie unserer Datenschutzrichtlinie zu. Polaris ist ein Produkt von DPATH PTE. LTD., einem Unternehmen aus Singapur. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsunterlagen, die Patienten und ihre autorisierten Betreuungspersonen dabei unterstützt, Informationen zu organisieren und mit klinischen sowie Support-Teams zusammenzuarbeiten. Wenn Sie nicht zustimmen, nutzen Sie den Service bitte nicht.",
+          "Durch den Zugriff auf oder die Nutzung von Polaris erklären Sie sich mit diesen Nutzungsbedingungen und unserer Datenschutzrichtlinie einverstanden. Polaris ist ein Produkt von DPATH PTE. LTD., einem Unternehmen aus Singapur. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsakten, die Patienten und ihren autorisierten Betreuungspersonen dabei helfen soll, Informationen zu organisieren und mit medizinischem Personal sowie Betreuungspersonen zusammenzuarbeiten. Wenn Sie diesen Bedingungen nicht zustimmen, ist Ihnen die Nutzung des Dienstes strengstens untersagt.",
         ],
       },
       {
         heading: "Teilnahmeberechtigung und Einhaltung lokaler Gesetze",
         content: [
-          "Sie müssen mindestens 18 Jahre alt sein (oder die Volljährigkeit in Ihrem Wohnsitzland erreicht haben), um ein Konto zu erstellen. Wenn Sie minderjährig sind, muss ein Elternteil oder gesetzlicher Vertreter das Konto erstellen und beaufsichtigen.",
+          "Mit der Erstellung eines Kontos sichern Sie zu und gewährleisten, dass Sie mindestens 18 Jahre alt sind (oder die Volljährigkeit in Ihrer Rechtsordnung erreicht haben). Wenn Sie minderjährig sind, muss ein Elternteil oder gesetzlicher Vormund das Konto erstellen und beaufsichtigen.",
           "Sie dürfen Polaris nur in Rechtsordnungen nutzen, in denen dies rechtmäßig ist, und müssen alle anwendbaren lokalen Gesetze und Vorschriften einhalten, insbesondere solche zum Schutz von Gesundheitsdaten und zum Datenexport.",
         ],
       },
       {
         heading: "Nutzung der Dienste",
         content: [
-          "Sie verpflichten sich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Laden Sie keine Gesundheitsinformationen über andere Personen hoch oder teilen Sie sie, sofern Sie keine ausdrückliche Genehmigung haben. Sie sind dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte Ihres Betreuungsteams zu respektieren.",
-          "Die Plattform nutzt fortschrittliche Technologien, einschließlich der Google-KI (bereitgestellt von Google), um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
-          "Sie dürfen den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software zu reverse‑engineeren oder automatisiert auszulesen, außer soweit gesetzlich erlaubt.",
+          "Sie verpflichten sich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Laden Sie keine Gesundheitsinformationen über eine andere Person hoch und teilen Sie diese nicht, es sei denn, Sie verfügen über deren ausdrückliche Genehmigung. Sie sind dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte Ihres Betreuungsteams zu respektieren.",
+          "Die Plattform nutzt fortschrittliche Technologien, einschließlich von Google bereitgestellter Google-KI-Modelle, um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
+          "Sie dürfen den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software durch Reverse Engineering zurückzuentwickeln oder automatisiert auszulesen (Scraping), außer soweit gesetzlich erlaubt.",
         ],
       },
       {
         heading: "Benutzerkonten & Sicherheit",
         content: [
-          "Sie sind dafür verantwortlich, Ihre Zugangsdaten vertraulich zu behandeln und alle Aktivitäten zu überwachen, die über Ihr Konto erfolgen. Wir setzen strenge Sicherheitsmaßnahmen ein, einschließlich expliziter headerbasierter Authentifizierung und Verschlüsselung, um Ihr Konto zu schützen.",
+          "Sie sind dafür verantwortlich, die Vertraulichkeit Ihrer Zugangsdaten zu wahren, und sind für alle Aktivitäten verantwortlich, die unter Ihrem Konto erfolgen. Wir setzen strenge Sicherheitsmaßnahmen ein, einschließlich expliziter headerbasierter Authentifizierung und Verschlüsselung, um Ihr Konto zu schützen.",
           "Sie müssen den Polaris-Support umgehend über jede unbefugte Nutzung oder vermutete Sicherheitsverletzung informieren. Wir behalten uns das Recht vor, Konten zu suspendieren, die verdächtige Aktivitäten aufweisen oder unsere Sicherheitsrichtlinien verletzen.",
         ],
       },
       {
-        heading: "Zusammenarbeit mit dem Supportteam",
+        heading: "Zusammenarbeit mit Betreuungspersonen",
         content: [
-          "Polaris ermöglicht Ihnen, Familienmitglieder, Freunde oder Fachpersonen in Ihr „Supportteam“ einzuladen. Sie bestimmen die jeweiligen Berechtigungen, wie Zugriff auf Dokumente, Biomarker oder Nachrichten.",
-          "Alle Aktionen von Supportteam-Mitgliedern im Support-Workspace werden in einem unveränderlichen Audit-Log für Compliance- und Sicherheitszwecke aufgezeichnet. Sie sind dafür verantwortlich, wer auf Ihre Gesundheitsdaten zugreifen darf.",
+          "Polaris ermöglicht Ihnen, Familienmitglieder, Freunde oder Fachpersonen zu Ihren „Caregivers“ (Betreuungspersonen) einzuladen. Sie bestimmen die spezifischen Berechtigungen, die jedem Mitglied gewährt werden, wie etwa den Zugriff auf Dokumente, Biomarker oder Nachrichten.",
+          "Unterstützte sicherheitsrelevante Aktionen von Betreuungspersonen im Support-Workspace werden zu Prüf- und Sicherheitsüberwachungszwecken aufgezeichnet. Der Audit-Umfang muss für jeden Workflow validiert werden. Sie sind dafür verantwortlich zu verwalten, wer Zugriff auf Ihre Gesundheitsdaten hat.",
         ],
       },
       {
@@ -51,7 +51,7 @@ export const legalDocuments = {
       {
         heading: "Dateneigentum & Lizenz",
         content: [
-          "Sie behalten das volle Eigentum an den medizinischen Dokumenten und persönlichen Gesundheitsinformationen, die Sie bei Polaris hochladen. Durch das Hochladen erteilen Sie uns eine eingeschränkte, nicht exklusive Lizenz, diese Informationen ausschließlich zur Bereitstellung der Polaris-Dienste für Sie und Ihr Betreuungsteam zu hosten, zu verarbeiten, zu verschlüsseln und anzuzeigen.",
+          "Sie behalten das volle Eigentum an den medizinischen Dokumenten und persönlichen Gesundheitsinformationen, die Sie auf Polaris hochladen. Durch das Hochladen von Inhalten gewähren Sie uns eine beschränkte, nicht-exklusive, weltweite Lizenz, diese Informationen ausschließlich zum Zweck der Bereitstellung der Polaris-Dienste für Sie und Ihr benanntes Betreuungsteam zu hosten, zu verarbeiten, zu verschlüsseln und anzuzeigen.",
         ],
       },
       {
@@ -72,7 +72,7 @@ export const legalDocuments = {
         heading: "Gewährleistungsausschluss und Haftungsbeschränkung",
         content: [
           "Polaris wird „wie besehen“ und „wie verfügbar“ bereitgestellt. Soweit nach anwendbarem Recht zulässig, schließen wir alle ausdrücklichen oder stillschweigenden Gewährleistungen aus, einschließlich der Gewährleistung der Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung von Rechten Dritter.",
-          "Soweit nach anwendbarem Recht zulässig, haften Polaris und seine verbundenen Unternehmen nicht für indirekte, zufällige, besondere, Folge‑ oder Strafschäden oder für den Verlust von Daten, Gewinnen oder Umsätzen. Unsere Gesamthaftung für Ansprüche im Zusammenhang mit dem Service übersteigt nicht die Beträge, die Sie in den 12 Monaten vor dem schadensauslösenden Ereignis an Polaris gezahlt haben, es sei denn, das Gesetz verlangt eine höhere Haftung.",
+          "Soweit nach geltendem Recht maximal zulässig, haften Polaris und seine verbundenen Unternehmen nicht für indirekte, zufällige, besondere Schäden, Folgeschäden oder Strafschadensersatz oder für den Verlust von Daten, Gewinnen oder Einnahmen. Unsere Gesamthaftung für jegliche Ansprüche im Zusammenhang mit dem Dienst übersteigt nicht die Beträge, die Sie in den 12 Monaten vor dem anspruchsbegründenden Ereignis an uns gezahlt haben, es sei denn, das anwendbare Recht schreibt eine weitergehende Haftung vor.",
         ],
       },
       {
@@ -85,7 +85,7 @@ export const legalDocuments = {
       {
         heading: "Kontakt",
         content: [
-          "Wenn du Fragen zu diesen Nutzungsbedingungen hast, kontaktiere uns unter support@polaris.dpath.ai.",
+          "Wenn Sie Fragen zu diesen Nutzungsbedingungen haben, kontaktieren Sie uns bitte unter support@polaris.dpath.ai.",
         ],
       },
     ],
@@ -101,7 +101,7 @@ export const legalDocuments = {
           "Wir erheben nur die Informationen, die für die Bereitstellung unserer Dienste erforderlich sind, darunter:",
           "• Kontoinformationen: Name, E-Mail-Adresse und Authentifizierungsdaten.",
           "• Gesundheitsdaten: medizinische Dokumente, Biomarkerwerte, Ereignisse auf der Zeitachse sowie selbst gemeldete Symptome.",
-          "• Nutzungsdaten: Interaktionen mit der Plattform, Anfragen an den KI-Assistenten und Aktivitäten des Supportteams (zum Zwecke der Auditierung protokolliert).",
+          "• Nutzungsdaten: Interaktionen mit der Plattform, Anfragen an den KI-Assistenten und Aktivitäten von Betreuungspersonen (zu Prüfzwecken protokolliert).",
           "• Gerätedaten: technische Informationen wie Browsertyp und Gerätekennungen für Sicherheit und Analysen.",
         ],
       },
@@ -109,10 +109,10 @@ export const legalDocuments = {
         heading: "Wie wir deine Informationen nutzen",
         content: [
           "Wir verwenden deine Daten, um:",
-          "• Kerndienste bereitzustellen: Dokumente zu speichern, Gesundheitstimeline zu erstellen und die Kommunikation des Betreuungsteams zu unterstützen.",
-          "• KI-Verarbeitung durchzuführen: Wir nutzen die Google-KI (bereitgestellt von Google), um strukturierte Daten aus deinen Dokumenten zu extrahieren und klinische Erkenntnisse zu liefern. An diese Modelle gesendete Daten werden sicher verarbeitet.",
-          "• Dienste zu verbessern: Aggregierte und anonymisierte Daten helfen uns, die Leistung der Plattform und das Nutzererlebnis zu optimieren.",
-          "• Vorschriften einzuhalten: die Erfüllung regulatorischer Anforderungen, einschließlich HIPAA-Audit-Logs.",
+          "• Kerndienste bereitzustellen: Dokumente zu speichern, Gesundheits-Timelines zu erstellen und die Kommunikation des Betreuungsteams zu unterstützen.",
+          "• Optionale KI-Verarbeitung: Wenn eine Funktion und ihre Bereitstellungssteuerungen aktiviert sind, können Daten an die im jeweiligen Hinweis genannten Auftragsverarbeiter übermittelt werden. Bitte prüfe den Funktionshinweis vor der Nutzung.",
+          "• Dienste verbessern: Wir verwenden betriebliche Telemetriedaten, die so ausgelegt sind, dass Inhalte von Gesundheitsakten ausgeschlossen sind. Gesundheitsakten sind ohne gesondertes Opt-in nicht für Forschung oder Modellverbesserungen freigegeben.",
+          "• Rechts- und Sicherheitsbetrieb: Erfüllung geltender Pflichten und Führung unterstützter Sicherheitsüberwachungsprotokolle.",
         ],
       },
       {
@@ -120,17 +120,17 @@ export const legalDocuments = {
         content: [
           "Wir verarbeiten deine personenbezogenen Daten, um den Service bereitzustellen, gesetzlichen Pflichten nachzukommen und, soweit erforderlich, auf Grundlage deiner Einwilligung. Gesundheitsdaten werden nur mit deiner ausdrücklichen Einwilligung oder soweit nach anwendbarem Recht zulässig verarbeitet.",
           "Du kannst deine Einwilligung jederzeit über die Kontoeinstellungen oder durch Kontaktaufnahme widerrufen; dies kann jedoch die Nutzung bestimmter Funktionen einschränken.",
-          "Unsere Verarbeitung personenbezogener Daten unterliegt zudem der Datenschutz-Grundverordnung (DSGVO) der EU sowie dem Bundesdatenschutzgesetz (BDSG), die die Erhebung, Nutzung und Offenlegung personenbezogener Daten regeln.",
+          "Unsere Verarbeitung personenbezogener Daten unterliegt zudem dem Personal Data Protection Act 2012 (PDPA) von Singapur, der Pflichten für die Erhebung, Nutzung und Offenlegung personenbezogener Daten festlegt.",
         ],
       },
       {
-        heading: "Datenteilung und Offenlegung",
+        heading: "Datenweitergabe und Offenlegung",
         content: [
           "Wir beschränken die Weitergabe von Daten strikt auf:",
-          "• Dein Betreuungsteam: Informationen werden nur mit den Supportteam-Mitgliedern und Kliniker*innen geteilt, die du ausdrücklich einlädst und autorisierst.",
-          "• Dienstleister: Wir setzen vertrauenswürdige Drittanbieter (z. B. Cloudflare, Google, Stripe) ein, die als Business Associates vertraglich verpflichtet sind, deine PHI zu schützen.",
+          "• Dein Betreuungsteam: Informationen werden nur mit den jeweiligen Betreuungspersonen und medizinischen Fachkräften geteilt, die du ausdrücklich einlädst und autorisierst.",
+          "• Dienstleister: Wir setzen externe Auftragsverarbeiter wie Cloudflare, Google und Stripe für die offengelegten Zwecke ein. Der Betreiber der jeweiligen Bereitstellung muss die geltenden Verträge, Regionen, Aufbewahrungseinstellungen und etwaig erforderliche Vereinbarungen zur Auftragsverarbeitung (Business Associate Agreements) prüfen, bevor regulierte Gesundheitsdaten verarbeitet werden.",
           "• Gesetzliche Anforderungen: Wir können Informationen offenlegen, wenn dies gesetzlich vorgeschrieben ist oder die Sicherheit unserer Nutzer*innen geschützt werden muss.",
-          "• De‑identifizierte/aggregierte Daten: Wir können de‑identifizierte oder aggregierte Informationen teilen oder veröffentlichen, die dich nicht vernünftigerweise identifizieren.",
+          "• Optionale Forschungsdaten: Die Weitergabe zu Forschungszwecken erfordert ein gesondertes kampagnenspezifisches Opt-in und ein genehmigtes Freigabeverfahren. Eine De-Identifizierung verringert das Datenschutzrisiko, schließt es jedoch nicht vollständig aus.",
           "Wir verkaufen deine persönlichen Gesundheitsdaten nicht und geben sie auch nicht zu Marketingzwecken weiter.",
         ],
       },
@@ -151,16 +151,16 @@ export const legalDocuments = {
       {
         heading: "Datensicherheit",
         content: [
-          "Polaris setzt branchenführende Sicherheitsmaßnahmen ein:",
-          "• Verschlüsselung: Daten werden während der Übertragung (TLS) und im Ruhezustand (AES-GCM) verschlüsselt, einschließlich zwischengespeicherter KI-Antworten.",
+          "Polaris umfasst mehrschichtige Sicherheitskontrollen, die für jede Bereitstellung validiert werden müssen:",
+          "• Verschlüsselung: TLS schützt Daten bei der Übertragung. AES-GCM auf Anwendungsebene schützt derzeit ausgewählte Caches und Geheimnisse; andere gespeicherte Daten stützen sich auf die konfigurierten Schutzmaßnahmen der Infrastruktur.",
           "• Zugriffskontrolle: Rollenbasierte Zugriffskontrollen stellen sicher, dass nur autorisierte Benutzer*innen auf bestimmte Daten zugreifen können.",
-          "• Infrastruktur: Unsere Plattform läuft auf einer sicheren, HIPAA-konformen Edge-Infrastruktur mit strikter Isolation.",
+          "• Infrastruktur: Die Plattform nutzt Edge-Infrastruktur und logische Isolationskontrollen. Die Leistungsfähigkeit der Infrastruktur allein begründet noch keine Einhaltung gesetzlicher Vorschriften (Compliance).",
         ],
       },
       {
         heading: "Datenschutz von Kindern",
         content: [
-          "Polaris richtet sich nicht an Kinder unter 16 (oder dem von Ihrem EU-Mitgliedstaat festgelegten Alter, das bis zu 13 Jahre betragen kann) Jahren und wir erheben deren personenbezogene Daten nicht wissentlich ohne elterliche Einwilligung.",
+          "Polaris richtet sich nicht an Kinder unter 13 Jahren (oder einer anderen Altersgrenze nach lokalem Recht), und wir erheben wissentlich keine personenbezogenen Daten von Kindern ohne elterliche Einwilligung.",
           "Wenn du glaubst, dass ein Kind uns Daten ohne entsprechende Einwilligung bereitgestellt hat, kontaktiere uns, damit wir geeignete Maßnahmen ergreifen können.",
         ],
       },
@@ -170,11 +170,11 @@ export const legalDocuments = {
           "Du hast das Recht:",
           "• auf deine Gesundheitsdaten zuzugreifen und sie zu exportieren,",
           "• deine persönlichen Informationen zu aktualisieren oder zu korrigieren,",
-          "• den Zugriff für Supportteam-Mitglieder jederzeit zu widerrufen,",
+          "• den Zugriff für Betreuungspersonen jederzeit zu widerrufen,",
           "• dein Konto und zugehörige Daten zu löschen, vorbehaltlich gesetzlicher Aufbewahrungspflichten.",
           "• soweit nach lokalem Recht vorgesehen, Einschränkung oder Widerspruch gegen bestimmte Verarbeitungen sowie Datenübertragbarkeit zu verlangen,",
           "• gegebenenfalls eine Beschwerde bei deiner zuständigen Datenschutzbehörde einzureichen.",
-          "Gemäß der DSGVO der EU haben Sie möglicherweise auch das Recht auf: Löschung Ihrer Daten (Recht auf Vergessenwerden), Datenübertragbarkeit, Einschränkung der Verarbeitung und Widerspruch gegen automatisierte Entscheidungen, einschließlich Profiling.",
+          "Abhängig von deiner Rechtsordnung hast du nach den lokalen Datenschutzgesetzen möglicherweise zusätzliche Rechte, wie das Recht auf Löschung, Datenübertragbarkeit, Einschränkung der Verarbeitung oder Widerspruch gegen eine automatisierte Entscheidungsfindung.",
         ],
       },
       {
@@ -199,7 +199,7 @@ export const legalDocuments = {
       {
         heading: "Keine medizinische Beratung",
         content: [
-          "Polaris ist ein Gesundheitsmanagement-Tool und kein medizinischer Dienstleister. Die Inhalte, einschließlich KI-generierter Zusammenfassungen, NCCN-Leitlinienabgleiche, klinischer Studienempfehlungen und Timeline-Extraktionen, dienen ausschließlich Informations- und Bildungszwecken.",
+          "Polaris ist ein Gesundheitsmanagement-Tool und kein medizinischer Leistungserbringer. Die Inhalte, einschließlich KI-generierter Zusammenfassungen, NCCN-Leitlinienabgleiche, Abgleiche klinischer Studien und Timeline-Extraktionen, dienen ausschließlich Informations- und Bildungszwecken.",
           "Die Nutzung von Polaris begründet keine Arzt-Patienten-Beziehung. Die bereitgestellten Informationen ersetzen keine professionelle medizinische Beratung, Diagnose oder Behandlung.",
         ],
       },
@@ -207,7 +207,7 @@ export const legalDocuments = {
         heading: "Grenzen und Genauigkeit der KI",
         content: [
           "Unsere Plattform verwendet fortschrittliche künstliche Intelligenz (KI), um medizinische Dokumente zu verarbeiten. Trotz größter Sorgfalt können KI-Modelle Fehler („Halluzinationen“) machen oder komplexe klinische Daten falsch interpretieren.",
-          "Du musst alle KI-Erkenntnisse, extrahierten Biomarker und Timeline-Ereignisse anhand deiner Originalunterlagen überprüfen und vor Entscheidungen unbedingt deine medizinische Fachperson konsultieren.",
+          "Du musst alle KI-generierten Erkenntnisse, extrahierten Biomarker und Timeline-Ereignisse anhand deiner Originalunterlagen überprüfen und deine medizinische Fachperson konsultieren, bevor du Entscheidungen auf Grundlage dieser Daten triffst.",
         ],
       },
       {
@@ -225,7 +225,7 @@ export const legalDocuments = {
       {
         heading: "Sprich mit deinem Arzt",
         content: [
-          "Wende dich bei Fragen zu einem medizinischen Zustand immer an deinen Arzt oder eine andere qualifizierte medizinische Fachperson. Ignoriere niemals professionelle medizinische Ratschläge oder verzögere sie nicht aufgrund von Informationen auf Polaris.",
+          "Hole bei Fragen zu einem medizinischen Zustand stets den Rat deines Arztes oder einer anderen qualifizierten medizinischen Fachperson ein. Ignoriere niemals professionellen medizinischen Rat und schiebe das Einholen von ärztlichem Rat niemals aufgrund von Informationen auf, die du auf Polaris gelesen hast.",
         ],
       },
     ],
@@ -238,8 +238,8 @@ export const legalDocuments = {
       {
         heading: "Datenverschlüsselung",
         content: [
-          "Alle Daten, die zu und von Polaris übertragen werden, sind mit TLS (Transport Layer Security) verschlüsselt. Ihre Gesundheitsakten und persönlichen Informationen werden im Ruhezustand mit AES-GCM-Verschlüsselung verschlüsselt, einschließlich zwischengespeicherter KI-Antworten.",
-          "Verschlüsselungsschlüssel werden sicher verwaltet und regelmäßig rotiert, um das höchste Schutzniveau für Ihre sensiblen Daten zu gewährleisten.",
+          "Polaris ist für die Verwendung von TLS für den Netzwerktransport ausgelegt. AES-GCM auf Anwendungsebene schützt derzeit ausgewählte Caches und Geheimnisse; Gesundheitsakten und andere gespeicherte Daten stützen sich auf die Schutzmaßnahmen des konfigurierten Speicheranbieters, es sei denn, eine Bereitstellung ergänzt eine Envelope-Verschlüsselung auf Anwendungsebene.",
+          "Bereitstellungsbetreiber müssen Schlüsselverwaltung, Speicherverschlüsselung, Zugriffsrichtlinien, Backups, Aufbewahrungs- und Rotationseinstellungen validieren, bevor sie sensible Daten verarbeiten.",
         ],
       },
       {
@@ -259,16 +259,16 @@ export const legalDocuments = {
       {
         heading: "Audit-Protokollierung",
         content: [
-          "Alle Zugriffe auf Patientendaten werden in einem unveränderlichen Audit-Trail protokolliert. Dies umfasst, wer auf welche Daten zugegriffen hat, wann und welche Aktionen durchgeführt wurden.",
-          "Audit-Protokolle helfen, Verantwortlichkeit sicherzustellen, und ermöglichen es Ihnen, die Aktivitäten auf Ihrem Konto jederzeit zu überprüfen.",
+          "Polaris erfasst Audit-Ereignisse für unterstützte sicherheitsrelevante und klinische Aktionen. Die Abdeckung variiert je nach Workflow und muss validiert werden; wir erheben keinen Anspruch darauf, dass derzeit jeder Lesevorgang erfasst wird.",
+          "Der verfügbare Audit-Verlauf unterstützt Untersuchungen und Nachvollziehbarkeit, vorbehaltlich der konfigurierten Aufbewahrungs- und Zugriffskontrollen.",
         ],
       },
       {
         heading: "Compliance und Standards",
         content: [
-          "Polaris wurde unter Berücksichtigung der Compliance im Gesundheitswesen entwickelt. Wir implementieren Sicherheitskontrollen, die auf die HIPAA-Anforderungen zum Schutz geschützter Gesundheitsinformationen (PHI) abgestimmt sind.",
-          "Unsere Sicherheitspraktiken folgen Branchenstandards und Best Practices für den Schutz von Gesundheitsdaten.",
-          "Darüber hinaus erfüllt Polaris die Anforderungen der Datenschutz-Grundverordnung (DSGVO) der EU und des Bundesdatenschutzgesetzes (BDSG), die die Erhebung, Nutzung, Offenlegung und den Schutz personenbezogener Daten regeln.",
+          "Polaris enthält Kontrollmechanismen, die regulierte Bereitstellungen unterstützen können; die Software und die Infrastruktur begründen jedoch für sich genommen keine HIPAA-, GDPR- oder PDPA-Compliance.",
+          "Jeder Betreiber muss eine für die jeweilige Rechtsordnung spezifische rechtliche, sicherheitstechnische, vertragliche und konfigurationsbezogene Prüfung durchführen, bevor regulierte Gesundheitsdaten verarbeitet werden.",
+          "Zu den anwendbaren Datenschutzgesetzen können je nach Betreiber, Nutzern, Zweck und Standort HIPAA, GDPR und der PDPA von Singapur gehören.",
         ],
       },
       {

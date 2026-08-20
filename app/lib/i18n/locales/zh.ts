@@ -1,15 +1,21 @@
-// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
-import type { TranslationDictionaryOverride } from "../types";
-import {
-  adminDashboardUiFallback,
-  clinicalTrialResultsExperienceFallback,
-  patientOverviewMobileSummaryFallback,
-} from "./dashboard-ui-fallback";
+import type { TranslationDictionary } from "../types";
 
-export const zh: TranslationDictionaryOverride = {
+export const zh: TranslationDictionary = {
   languageName: "简体中文",
   common: {
     home: "首页",
+    accessibility: {
+      skipToMainContent: "跳到主要内容",
+    },
+    aiFallbacks: {
+      guidelineKeywordOverlap: "基于患者摘要关键词重叠的备选建议。",
+      guidelineRelevanceUnknown: "无法根据患者摘要确定相关性。",
+      manualReviewRequired: "需要人工审核。",
+      manualReviewRequiredTemplate: "需要人工审核：{reasons}",
+      eligibilityUnavailable: "无法自动评估资格。",
+      rationaleUnavailable: "未提供理由。",
+      trialSiteVerificationTemplate: "试验中心必须核实：{criterion}",
+    },
     labels: {
       patient: "患者",
       you: "您",
@@ -78,9 +84,11 @@ export const zh: TranslationDictionaryOverride = {
       upload: "上传",
       search: "搜索",
       filter: "筛选",
+      sort: "排序",
       addFilter: "添加筛选",
       export: "导出",
       remove: "移除",
+      clear: "清除",
       more: "更多",
       close: "关闭",
       confirm: "确认",
@@ -88,7 +96,6 @@ export const zh: TranslationDictionaryOverride = {
       continue: "继续",
       back: "返回",
       backToHome: "返回主页",
-      clear: "清除",
       goHome: "返回首页",
       reloadPage: "刷新页面",
       scrollToTop: "回到顶部",
@@ -130,6 +137,19 @@ export const zh: TranslationDictionaryOverride = {
       label: "语言",
       placeholder: "选择语言",
     },
+    localeAvailability: {
+      title: "语言可用性",
+      unavailableTemplate:
+        "{language} 已保存为您的首选语言，但目前尚不可用。在翻译审核完成之前，Polaris 将显示完整的英文界面。",
+      unsupportedTemplate:
+        "请求的语言“{language}”不受支持。Polaris 将显示完整的英文界面。",
+      dictionaryLoadFailed:
+        "无法加载所选语言。Polaris 将显示完整的英文界面并已记录该错误。",
+      emailNoticeTemplate:
+        "您保存的首选语言为 {language}。由于该语言区域版本目前尚不可用，此消息以英文显示。",
+      pdfOriginalArtifactNoticeTemplate:
+        "已请求 {language}，但该语言区域版本目前尚不可用。外层标签以英文显示。下方的报告正文为原始存储的文件，尚未进行翻译。",
+    },
     passwordField: {
       show: "显示密码",
       hide: "隐藏密码",
@@ -151,7 +171,7 @@ export const zh: TranslationDictionaryOverride = {
       removeImage: "删除图片",
       uploadImageFile: "上传图片文件",
       avatarCropperTitle: "头像裁切",
-      avatarCropperDescription: "头像裁切",
+      avatarCropperDescription: "头像裁切对话框",
       zoomSlider: "缩放滑块",
       cancel: "取消",
       setAvatar: "设置头像",
@@ -177,6 +197,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     status: {
       loading: "加载中…",
+      loadingIndicator: "加载中…",
       saving: "保存中…",
       deleting: "删除中…",
       signingOut: "正在退出…",
@@ -195,7 +216,6 @@ export const zh: TranslationDictionaryOverride = {
       open: "未处理",
       snoozed: "稍后处理",
       cleared: "已清除",
-      loadingIndicator: "加载中…",
     },
     priorities: {
       low: "低",
@@ -210,6 +230,7 @@ export const zh: TranslationDictionaryOverride = {
       pleaseTryAgain: "请重试",
       noResultsFound: "未找到结果",
       invalidRequest: "请求无效",
+      failedToLoadImage: "图片加载失败",
       unknown: "未知",
       unauthorized: "未授权",
       forbidden: "禁止访问",
@@ -226,7 +247,17 @@ export const zh: TranslationDictionaryOverride = {
       invalidAction: "操作无效。",
       invalidColorScheme: "配色方案无效",
       invalidTextSize: "文本大小偏好无效",
-      failedToLoadImage: "图片加载失败",
+    },
+    trialAssessmentApiErrors: {
+      patientIdentifierRequired: "需要患者标识符",
+      assessmentIdentifierRequired: "需要评估标识符",
+      methodNotAllowed: "方法不允许",
+      applicationJsonRequired: "需要 application/json 请求",
+      invalidGenerationInput: "评估生成输入无效",
+      assessmentAlreadyExists: "评估已存在",
+      clinicianAuthorizationRequired: "需要临床医生授权",
+      dispositionFieldsRequired: "处置决定、原因和幂等键为必填项",
+      validCorrectionRequired: "需要有效的更正有效载荷",
     },
     pageFeedback: {
       ariaLabel: "页面反馈",
@@ -297,8 +328,12 @@ export const zh: TranslationDictionaryOverride = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# 患者上下文快照",
+        patientDemographics: "## 患者人口学信息",
+        clinicalEntities: "## 临床实体（来自文档）",
         documentSummaries: "## 文档摘要",
-        selfReports: "## 自主报告",
+        selfReports: "## 自我报告",
+        labResults: "## 实验室结果",
+        cancerBiomarkers: "## 癌症生物标志物",
         biomarkers: "## 生物标志物",
         timeline: "## 时间线",
         careTasks: "## 护理任务",
@@ -318,8 +353,20 @@ export const zh: TranslationDictionaryOverride = {
           headers: {
             biomarker: "生物标志物",
             value: "数值",
+            range: "范围",
             flagged: "标记",
             observed: "观察日期",
+          },
+        },
+        labResults: {
+          headers: {
+            test: "检测项目",
+            value: "结果",
+            range: "参考范围",
+            category: "类别",
+            relevance: "相关性",
+            flagged: "异常",
+            observed: "检测日期",
           },
         },
         timeline: {
@@ -362,6 +409,21 @@ export const zh: TranslationDictionaryOverride = {
         lowConfidenceUploadDateTemplate:
           "日期未知（按上传日期 {date} 暂存以供复核）",
       },
+      profile: {
+        primaryDiagnosis: "主要诊断",
+        stage: "分期",
+        dateOfBirth: "出生日期",
+        careFacility: "就诊机构",
+        oncologyLead: "肿瘤科主治医生",
+      },
+      entities: {
+        diagnoses: "诊断",
+        treatments: "治疗",
+        medications: "用药",
+      },
+      labels: {
+        clinicalImplications: "临床意义",
+      },
       documentSummaryUnavailableTemplate: "文档 {id} 的摘要尚不可用",
       updatedTemplate: " _(更新于 {date})_",
     },
@@ -401,24 +463,21 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "分页",
+      pageOfTemplate: "第 {page} 页，共 {total} 页",
       previous: "上一页",
       next: "下一页",
       goToPrevious: "前往上一页",
       goToNext: "前往下一页",
       morePages: "更多页面",
-      ariaLabel: "分页",
-      pageOfTemplate: "第 {page} 页，共 {total} 页",
     },
-    form: {
-      name: "姓名",
-      email: "邮箱",
-      password: "密码",
-      confirmPassword: "确认密码",
-      description: "描述",
+    sidebar: {
+      title: "侧边栏",
+      mobileDescription: "显示移动端侧边栏。",
+      toggleLabel: "切换侧边栏",
     },
-    commandPalette: {
-      title: "命令面板",
-      description: "搜索要运行的命令…",
+    workspace: {
+      viewModeLegend: "工作区视图模式",
     },
     reportViewMode: {
       legend: "报告查看模式",
@@ -494,6 +553,27 @@ export const zh: TranslationDictionaryOverride = {
         addRecords: "添加更多资料",
       },
       caveat: "非医疗建议。AI 可能出错。请将其作为起点，并与医疗团队确认。",
+    },
+    brand: {
+      polarisIconAlt: "Polaris 图标",
+      polarisWordmarkAlt: "Polaris 文字标识",
+      google: "Google",
+      github: "GitHub",
+    },
+    form: {
+      name: "姓名",
+      email: "邮箱",
+      password: "密码",
+      confirmPassword: "确认密码",
+      description: "描述",
+    },
+    search: {
+      quickPlaceholder: "快速搜索…",
+      recent: "最近",
+    },
+    commandPalette: {
+      title: "命令面板",
+      description: "搜索要运行的命令…",
     },
     assistant: {
       breadcrumb: "AI助手",
@@ -583,24 +663,6 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
     },
-    sidebar: {
-      title: "侧边栏",
-      mobileDescription: "显示移动端侧边栏。",
-      toggleLabel: "切换侧边栏",
-    },
-    workspace: {
-      viewModeLegend: "工作区视图模式",
-    },
-    brand: {
-      polarisIconAlt: "Polaris 图标",
-      polarisWordmarkAlt: "Polaris 文字标识",
-      google: "Google",
-      github: "GitHub",
-    },
-    search: {
-      quickPlaceholder: "快速搜索…",
-      recent: "最近",
-    },
   },
   publicUpload: {
     metaTitle: "上传健康记录",
@@ -609,7 +671,7 @@ export const zh: TranslationDictionaryOverride = {
       "{caregiverName} 邀请您将记录上传到您的 Polaris 照护工作区。此安全链接将在 24 小时内到期，且仅允许提交一次。",
     acceptedNotice: "上传协议仅适用于本次提交。",
     paymentRequired:
-      "照护者需要先添加额度，才能处理这些记录。请联系照护者后稍后重试。",
+      "照护者需要先添加额度，才能处理这些记录。请联系照护者并稍后重试。",
     unavailable: {
       title: "此上传链接不可用",
       message:
@@ -632,7 +694,7 @@ export const zh: TranslationDictionaryOverride = {
         "AI 医疗, 照护指导, 临床试验, 第二诊疗意见, 深度研究, 分子肿瘤委员会, 医疗记录管理, 照护者支持, Polaris Health",
     },
     hero: {
-      badge: "获取您想知道的一切",
+      badge: "获取您需要了解的一切",
       title: "AI驱动的个体化诊疗分析",
       highlight: "您的决策，我们全力支持。",
       description:
@@ -641,7 +703,7 @@ export const zh: TranslationDictionaryOverride = {
       secondaryCta: "了解我们如何协助",
       trustBadges: [
         "免费开始使用",
-        "注册免费积分",
+        "注册即送免费积分",
         "提供透明数据使用选择的隐私与安全控制",
         "可选研发贡献（可获补偿）",
       ],
@@ -768,7 +830,414 @@ export const zh: TranslationDictionaryOverride = {
         "© {year} {app}。Polaris 是新加坡公司 DPATH PTE. LTD. 的产品。保留所有权利。本服务仅供参考，不能替代专业医疗建议、诊断或治疗。如果您对医疗状况有任何疑问，请务必咨询您的医生或其他合格医疗服务提供者。",
     },
   },
+  staticPages: {
+    about: {
+      meta: {
+        title: "关于我们 | {app}",
+        description:
+          "了解 Polaris 以及我们利用 AI 驱动的健康管理工具赋能患者和照护者的使命。",
+      },
+      hero: {
+        title: "关于 Polaris",
+        description: "帮助患者和照护者自信地应对医疗旅程。",
+      },
+      mission: {
+        title: "我们的使命",
+        content:
+          "Polaris 的创立源于一个简单而有力的使命：帮助患者及其亲人掌控自己的医疗旅程。我们相信每个人都应该拥有让健康信息管理更轻松、更有条理、更从容的工具。",
+      },
+      story: {
+        title: "我们的故事",
+        content:
+          "Polaris 诞生于在复杂医疗体系中亲身经历的感悟，旨在弥合患者、照护者和医疗专业人员之间的鸿沟。我们深知在困难时期管理医疗记录、协调护理和做出明智决策的挑战。",
+      },
+      values: {
+        title: "我们的价值观",
+        items: [
+          {
+            title: "以患者为中心",
+            description:
+              "我们构建的一切都以患者为核心。您的需求、您的隐私和您的福祉是我们做出每一个决定的核心。",
+          },
+          {
+            title: "隐私第一",
+            description:
+              "您的健康数据受到严格保护。我们采用行业领先的安全措施，绝不出售或共享您的个人信息。",
+          },
+          {
+            title: "触手可及的创新",
+            description:
+              "我们利用尖端的 AI 技术，让复杂的健康信息对每个人来说都易于理解且可操作。",
+          },
+          {
+            title: "富有同情心的支持",
+            description:
+              "我们深知医疗过程可能会让人不堪重负。我们的平台旨在减轻压力，并在您最需要的时候提供清晰的指引。",
+          },
+        ],
+      },
+      team: {
+        title: "我们的团队",
+        content:
+          "Polaris 由医疗专业人员、工程师和设计师组成的专注团队开发，他们共同致力于通过技术改善患者预后。",
+      },
+      cta: {
+        title: "加入我们的旅程",
+        description: "今天就开始自信地管理您的健康信息。",
+        button: "免费开始",
+      },
+    },
+    contact: {
+      meta: {
+        title: "联系我们 | {app}",
+        description:
+          "联系 Polaris 团队。我们随时为您解答问题、接收反馈并提供支持。",
+      },
+      hero: {
+        title: "联系我们",
+        description: "有问题或反馈？我们很乐意听取您的意见。",
+      },
+      email: {
+        title: "邮件支持",
+        description: "用于一般咨询和支持",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "安全问题",
+        description: "报告安全漏洞",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "响应时间",
+        description:
+          "我们通常会在 24-48 个工作小时内回复咨询。如有紧急事项，请在邮件主题中注明。",
+      },
+      company: {
+        title: "公司信息",
+        name: "DPATH PTE. LTD.",
+        location: "新加坡",
+      },
+    },
+    help: {
+      meta: {
+        title: "帮助中心 | {app}",
+        description:
+          "查找有关使用 Polaris 管理健康记录和协调护理的常见问题解答。",
+      },
+      hero: {
+        title: "帮助中心",
+        description: "查找常见问题的解答，了解如何充分利用 Polaris。",
+      },
+      categories: {
+        all: "全部",
+        gettingStarted: "入门指南",
+        documents: "文档与记录",
+        caregivers: "照护者",
+        aiFeatures: "AI 功能",
+        privacy: "隐私与安全",
+        account: "账户管理",
+      },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "什么是 Polaris？",
+          answer:
+            "Polaris 是一个医疗管理平台，利用 AI 技术帮助患者和照护者整理医疗记录、协调护理并从健康文档中获取洞察。",
+        },
+        {
+          category: "gettingStarted",
+          question: "如何创建账户？",
+          answer:
+            "点击首页的“免费开始”，然后使用您的电子邮箱或 Google 账号进行注册。您需要验证邮箱并完善个人资料后即可开始使用。",
+        },
+        {
+          category: "gettingStarted",
+          question: "Polaris 是免费使用的吗？",
+          answer:
+            "Polaris 提供包含核心功能的免费版本。高级功能和额外的 AI 分析积分可通过我们的付费计划获得。",
+        },
+        {
+          category: "documents",
+          question: "我可以上传哪些类型的文档？",
+          answer:
+            "您可以上传各种医疗文档，包括化验结果、影像报告、病理报告、临床记录等。我们支持 PDF、图片（JPG、PNG）和常见的文档格式。",
+        },
+        {
+          category: "documents",
+          question: "Polaris 如何处理我的文档？",
+          answer:
+            "我们的 AI 会分析您上传的文档，提取生物标志物、诊断和治疗详情等关键信息。这些信息会被整理到您的健康时间线中，方便查阅。",
+        },
+        {
+          category: "caregivers",
+          question: "如何邀请照护者加入我的账户？",
+          answer:
+            "进入您的控制面板，导航到“照护者”部分，点击“邀请照护者”。输入他们的邮箱地址并选择权限级别。他们将收到加入您的护理团队的邀请。",
+        },
+        {
+          category: "caregivers",
+          question: "我可以给照护者哪些权限？",
+          answer:
+            "您可以授予“仅查看”权限（查看您的记录）或“管理”权限（上传文档和管理任务）。您可以精确控制每位照护者的查看和操作权限。",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris 提供哪些 AI 功能？",
+          answer:
+            "Polaris 利用 AI 从文档中提取信息、匹配临床指南、寻找相关的临床试验、提供第二诊疗意见，并通过我们的 AI 助手回答有关您健康记录的问题。",
+        },
+        {
+          category: "aiFeatures",
+          question: "AI 分析的准确性如何？",
+          answer:
+            "虽然我们的 AI 能力强大，但它的设计初衷是辅助而非替代医疗专业人员。请务必与您的医疗服务提供者核实 AI 生成的见解，并参考原始医疗记录。",
+        },
+        {
+          category: "privacy",
+          question: "我的健康数据如何受到保护？",
+          answer:
+            "我们采用行业领先的安全措施，包括静态和传输中数据的加密、基于角色的访问控制以及完善的审计日志。您的数据绝不会被出售或用于营销目的。",
+        },
+        {
+          category: "privacy",
+          question: "谁可以看到我的健康信息？",
+          answer:
+            "只有您本人以及您明确邀请的照护者可以访问您的健康信息。您拥有对权限的完全控制权，并可以随时撤销访问权限。",
+        },
+        {
+          category: "account",
+          question: "如何删除我的账户？",
+          answer:
+            "您可以在“设置”页面删除您的账户。这将从我们的系统中永久删除您的数据，但需符合法律规定的保留要求。",
+        },
+        {
+          category: "account",
+          question: "我可以导出我的数据吗？",
+          answer:
+            "是的，您可以从“设置”页面导出您的健康记录和数据。我们支持多种导出格式，确保您始终可以访问自己的信息。",
+        },
+      ],
+      contact: {
+        title: "仍需帮助？",
+        description:
+          "如果您没有找到所需的答案，我们的支持团队随时为您提供帮助。",
+        button: "联系支持",
+      },
+    },
+    features: {
+      meta: {
+        title: "平台功能 | {app}",
+        description:
+          "探索 Polaris 的先进医疗管理功能，从 AI 驱动的病历提取到临床试验匹配。",
+      },
+      hero: {
+        title: "助力健康管理的强大工具",
+        description:
+          "Polaris 融合尖端 AI 与直观设计，帮助您和您的照护者管理医疗旅程的方方面面。",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "智能健康档案",
+          description: "将零散医疗文件转化为结构化、可搜索的健康历史。",
+          items: [
+            {
+              title: "智能 AI 提取",
+              description:
+                "以高准确度自动从 PDF 和图像中提取诊断、治疗和报告日期。",
+            },
+            {
+              title: "生物标志物追踪",
+              description:
+                "通过自动化的单位标准化和参考范围标记，可视化实验室结果随时间的变化。",
+            },
+            {
+              title: "统一时间线",
+              description:
+                "从您的记录中重建单一、按时间顺序排列的完整医疗历史视图。",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "临床决策支持",
+          description: "利用先进的 AI 了解您的诊断并探索治疗方案。",
+          items: [
+            {
+              title: "NCCN 指南匹配",
+              description:
+                "查看您的档案如何与美国国家综合癌症网络的标准治疗方案保持一致。",
+            },
+            {
+              title: "分子肿瘤委员会",
+              description:
+                "结合 Google 搜索溯源，对病理和基因组报告进行深度分析，获取最新研究成果。",
+            },
+            {
+              title: "AI 第二意见",
+              description:
+                "对您的记录进行全面审查，以识别可能遗漏的见解或替代方案。",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "护理团队协作",
+          description: "在您的医疗旅程中，与最关心您的人保持联系。",
+          items: [
+            {
+              title: "权限受控的消息传递",
+              description:
+                "在门户内与您授权的照护团队进行对话；电子邮件通知不包含消息内容。",
+            },
+            {
+              title: "护理圈",
+              description: "邀请家人和朋友实时查看记录、管理任务并协调护理。",
+            },
+            {
+              title: "任务协调",
+              description: "共享用药提醒、预约追踪和协调一致的护理计划。",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "研究与试验",
+          description: "获取最新的医疗进展和临床研究机会。",
+          items: [
+            {
+              title: "试验匹配",
+              description:
+                "自动筛查 ClinicalTrials.gov，为您找到相关的研究匹配方案。",
+            },
+            {
+              title: "深度搜索",
+              description:
+                "利用智能体研究工作流综合分析医学文献，解答复杂的健康问题。",
+            },
+            {
+              title: "奖励计划",
+              description:
+                "向研究贡献去标识化的数据，在助力医学进步的同时赚取奖励。",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "值得信赖的安全保障",
+        description: "您的健康数据非常敏感，我们以最高标准加以保护。",
+        items: [
+          {
+            title: "AI 处理管控",
+            description:
+              "外部文档 AI 处理默认处于禁用状态，除非部署环境已明确批准其隐私和服务商控制设置。",
+          },
+          {
+            title: "加密技术",
+            description:
+              "TLS 保护网络传输；存储保护取决于配置的基础设施，且必须针对每个部署进行验证。",
+          },
+          {
+            title: "完整审计日志",
+            description:
+              "系统会记录涉及安全的操作及受支持的临床操作；每个已部署工作流的审计覆盖范围均应单独验证。",
+          },
+        ],
+      },
+      cta: {
+        title: "准备好掌控全局了吗？",
+        description:
+          "使用 Polaris 整理病历，并为您的照护团队准备带有来源链接的问题。",
+        button: "立即开始",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "定价 | {app}",
+        description: "清晰查看 Polaris 在基础功能和高级功能中的积分收费标准。",
+      },
+      hero: {
+        badge: "积分定价",
+        title: "每项功能的积分成本一目了然",
+        description: "在运行基础或高级 AI 功能前，先知道会扣除多少积分。",
+      },
+      summary: {
+        title: "积分价值",
+        pricePerCreditTemplate: "1 点积分 = {price}",
+        advancedRunTemplate: "{credits} 点积分（高级运行）= {price}",
+        bullets: {
+          cached: "查看缓存结果始终免费",
+          refund: "分析失败可全额返还积分",
+          neverExpire: "购买积分不过期",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 点积分",
+          pluralTemplate: "{count} 点积分",
+        },
+        estimatedCostTemplate: "预计费用：{price}（{unit}）",
+      },
+      tiers: {
+        basic: {
+          title: "基础功能",
+          description: "用于整理病历的核心数据摄取流程。",
+          items: {
+            documentUpload: {
+              title: "文档上传与处理",
+              description: "每份进入 AI 提取流程的文档收取一次积分。",
+              unit: "每份文档",
+            },
+          },
+        },
+        advanced: {
+          title: "高级功能",
+          description: "用于治疗规划与医学研究的高上下文 AI 服务。",
+          items: {
+            guidelineAnalysis: {
+              title: "指南分析",
+              description: "基于您的最新病历运行指南解读。",
+              unit: "每次运行",
+            },
+            guidelineSuggestions: {
+              title: "指南建议",
+              description: "基于您的资料生成 AI 下一步建议。",
+              unit: "每次运行",
+            },
+            secondOpinion: {
+              title: "第二意见",
+              description: "为当前治疗方案生成第二意见摘要。",
+              unit: "每份报告",
+            },
+            trialMatching: {
+              title: "临床试验匹配/评估",
+              description: "匹配试验并评估所选试验的适配度。",
+              unit: "每次运行",
+            },
+            deepSearch: {
+              title: "深度搜索",
+              description: "基于病历与证据执行多阶段医学研究。",
+              unit: "每份报告",
+            },
+            molecularTumorBoard: {
+              title: "分子肿瘤委员会",
+              description: "生成分子/病理解读报告。",
+              unit: "每份报告",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "准备开始了吗？",
+        description: "创建账户即可先使用试用积分，之后可随时充值。",
+        primary: "立即开始",
+        secondary: "联系支持",
+      },
+    },
+  },
   emails: {
+    testSubjectTemplate: "测试：{subject}",
+    testPlaceholder: "示例",
     footerCopyright: "© 2025 Polaris。保留所有权利。",
     verification: {
       subject: "验证您的 Polaris 账户",
@@ -782,7 +1251,7 @@ export const zh: TranslationDictionaryOverride = {
       copyInstruction: "或者将以下链接复制到浏览器：",
       expiryLabel: "重要提示：",
       expiryDetail: "为了您的安全，此验证链接将在 24 小时后失效。",
-      ignore: "如果这不是您本人操作，请忽略此邮件。",
+      ignore: "如果您未在 Polaris 创建账户，请忽略此邮件。",
     },
     passwordReset: {
       subject: "重置您的 Polaris 密码",
@@ -834,6 +1303,26 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     templates: {
+      appointment_reminder: {
+        subject: "预约提醒：{{title}} - {{date}}",
+        html: "<div><h2>预约提醒</h2><p>{{firstName}}，您好：</p><p>这是关于您即将到来的预约的提醒。</p><p><strong>{{title}}</strong></p><p>日期：{{date}}</p><p>时间：{{time}}</p><p>地点：{{location}}</p><p>医疗服务提供者：{{provider}}</p></div>",
+        text: "预约提醒\n\n{{firstName}}，您好：\n\n{{title}}\n日期：{{date}}\n时间：{{time}}\n地点：{{location}}\n医疗服务提供者：{{provider}}",
+      },
+      document_uploaded: {
+        subject: "新文档可用：{{documentTitle}}",
+        html: '<div><h2>新文档可用</h2><p>{{firstName}}，您好：</p><p>{{documentTitle}} 已添加到您的健康档案中。</p><p>类型：{{documentType}}</p><p>上传时间：{{uploadDate}}</p><p>上传者：{{uploadedBy}}</p><p><a href="{{loginUrl}}">查看文档</a></p></div>',
+        text: "新文档可用\n\n{{firstName}}，您好：\n\n{{documentTitle}}\n类型：{{documentType}}\n上传时间：{{uploadDate}}\n上传者：{{uploadedBy}}\n查看：{{loginUrl}}",
+      },
+      biomarker_alert: {
+        subject: "生物标志物提醒：{{biomarkerName}} - {{value}} {{unit}}",
+        html: '<div><h2>生物标志物提醒</h2><p>{{firstName}}，您好：</p><p>{{biomarkerName}}：{{value}} {{unit}}</p><p>参考范围：{{normalRange}}</p><p>检测日期：{{testDate}}</p><p>{{recommendation}}</p><p><a href="{{loginUrl}}">查看结果</a></p></div>',
+        text: "生物标志物提醒\n\n{{firstName}}，您好：\n\n{{biomarkerName}}：{{value}} {{unit}}\n参考范围：{{normalRange}}\n检测日期：{{testDate}}\n{{recommendation}}\n查看：{{loginUrl}}",
+      },
+      weekly_digest: {
+        subject: "您的每周健康摘要 - {{weekOf}} 当周",
+        html: '<div><h2>您的每周健康摘要</h2><p>{{firstName}}，您好：</p><p>查看您在 {{weekOf}} 当周的健康活动。</p><p><a href="{{dashboardUrl}}">查看完整控制台</a></p></div>',
+        text: "您的每周健康摘要\n\n{{firstName}}，您好：\n\n查看您在 {{weekOf}} 当周的健康活动。\n控制台：{{dashboardUrl}}",
+      },
       message_received: {
         subject: "Polaris 中有新的安全消息",
         html: '<div><p>Polaris 中有一条新的安全消息等待查看。</p><p><strong>发送时间：</strong> {{sentTime}}</p><p>为保护隐私，请登录后查看消息内容。</p><p><a href="{{messageUrl}}">查看安全消息</a></p><p>致敬，<br/>Polaris 团队</p></div>',
@@ -865,7 +1354,7 @@ export const zh: TranslationDictionaryOverride = {
         text: "您好，{{caregiverName}}，\n{{patientName}} 更新了您在其账户中的权限。\n之前：{{previousPermission}}\n现在：{{newPermission}}\n工作区：{{supportWorkspaceUrl}}\n\n致敬，\nPolaris 团队",
       },
       caregiver_access_revoked: {
-        subject: "您对 {{patientName}} 的访问已被撤销",
+        subject: "您对 {{patientName}} 的访问权限已被撤销",
         html: "<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 已撤销您对其健康信息的访问权限。</p><p>如有疑问，请直接联系对方。</p><p>致敬，<br/>Polaris 团队</p></div>",
         text: "您好，{{caregiverName}}，\n{{patientName}} 已撤销您对其健康信息的访问权限。如有疑问，请直接联系对方。\n\n致敬，\nPolaris 团队",
       },
@@ -898,7 +1387,7 @@ export const zh: TranslationDictionaryOverride = {
       nameLabel: "姓名",
       newPasswordLabel: "新密码",
       confirmPasswordLabel: "确认新密码",
-      emailPlaceholder: "email@example.com",
+      emailPlaceholder: "your.email@example.com",
       passwordPlaceholder: "请输入密码",
       namePlaceholder: "请输入姓名",
       forgotPasswordLink: "忘记密码？",
@@ -917,7 +1406,7 @@ export const zh: TranslationDictionaryOverride = {
     },
     signUp: {
       title: "创建您的账户",
-      description: "加入 Polaris 社区，获取个性化的健康洞察与支持。完全免费。",
+      description: "加入我们的社区，获取个性化健康洞察与支持。免费开启。",
       roleLegend: "您希望如何加入我们？",
       roleHelper:
         "这有助于我们为您量身定制体验。“照护团队”包括家人、朋友及所有协助护理的人员。",
@@ -967,13 +1456,13 @@ export const zh: TranslationDictionaryOverride = {
         "处理您的请求时遇到问题。请重试；若问题仍然存在，请联系应用所有者。",
       actions: {
         signIn: "前往登录",
-        goHome: "带我回首页",
+        goHome: "返回首页",
       },
       errorCodeTemplate: "错误代码：{code}",
     },
     completeProfile: {
       titleTemplate: "欢迎您，{name}！请完善您的个人资料。",
-      title: "欢迎！让我们设置您的资料。",
+      title: "欢迎！请完善您的个人资料。",
       description:
         "完善信息有助于我们为您提供更精准的服务，并链接到合适的资源。",
       roleLegend: "您的主要角色是什么？",
@@ -1079,6 +1568,8 @@ export const zh: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "请输入有效数字。",
       valueRequired: "数值为必填。",
+      unitRequired: "数值结果必须填写单位。",
+      valueTooLong: "数值过长（最多 500 个字符）。",
       observationDateRequired: "观察日期为必填。",
       dateInvalid: "请输入有效日期。",
       biomarkerNameRequired: "请输入生物标志物名称。",
@@ -1091,6 +1582,11 @@ export const zh: TranslationDictionaryOverride = {
       severityInvalid: "请选择严重程度。",
       noteTooLong: "备注请控制在 2000 个字符以内。",
       noteOrSymptomRequired: "请填写备注或症状以便记录。",
+      idRequired: "ID 为必填项。",
+      eventTypeInvalid: "请选择有效的事件类型。",
+      titleRequired: "标题为必填项。",
+      titleTooLong: "标题过长（最多 200 个字符）。",
+      descriptionTooLong: "描述过长（最多 1000 个字符）。",
     },
     adminPatients: {
       patientNameRequired: "患者姓名为必填。",
@@ -1103,9 +1599,6 @@ export const zh: TranslationDictionaryOverride = {
       dateFormatYyyyMmDd: "请使用 YYYY-MM-DD 格式。",
       permissionLevelRequired: "请选择权限级别。",
       relationshipTooLong: "关系不得超过 120 个字符。",
-    },
-    file: {
-      required: "需要文件。",
     },
     adminCaregivers: {
       caregiverNameRequired: "照护者姓名为必填项。",
@@ -1125,6 +1618,9 @@ export const zh: TranslationDictionaryOverride = {
       amountTooLarge: "金额过大。",
       reasonRequired: "原因为必填项。",
       reasonTooLong: "原因不能超过 190 个字符。",
+    },
+    file: {
+      required: "文件为必填项。",
     },
   },
   todos: {
@@ -1165,6 +1661,8 @@ export const zh: TranslationDictionaryOverride = {
       other: "其他",
     },
     form: {
+      patient: "患者",
+      selectPatient: "选择患者",
       taskTitle: "任务标题",
       taskTitlePlaceholder: "输入任务描述",
       priority: "优先级",
@@ -1176,8 +1674,6 @@ export const zh: TranslationDictionaryOverride = {
       notesPlaceholder: "添加额外的详情或说明",
       addTask: "添加任务",
       addingTask: "添加中…",
-      patient: "患者",
-      selectPatient: "选择患者",
     },
     item: {
       overdueBy: "逾期",
@@ -1205,15 +1701,15 @@ export const zh: TranslationDictionaryOverride = {
   admin: {
     nav: {
       dashboard: "主页",
+      auditLog: "审计日志",
       users: "用户",
       patients: "患者",
+      caregivers: "照护者",
       systemSettings: "系统设置",
       roles: "角色",
       permissions: "权限",
       settings: "设置",
       cache: "缓存管理",
-      auditLog: "审计日志",
-      caregivers: "照护者",
     },
     userMenu: {
       accountSettings: "账户设置",
@@ -1221,7 +1717,7 @@ export const zh: TranslationDictionaryOverride = {
       avatarAlt: "用户头像",
     },
     cache: {
-      description: "管理 LLM 缓存的性能与存储状况",
+      description: "管理和监控 LLM 缓存性能与存储",
       actions: {
         refresh: "刷新",
         clearExpired: "清除过期",
@@ -1278,17 +1774,17 @@ export const zh: TranslationDictionaryOverride = {
         "patient-delete-failed": "删除患者失败。请重试或联系支持团队。",
         "patient-load-failed": "无法加载患者详情。请重试。",
         "patient-not-found": "未找到患者。",
-        "support-email-required": "需要照护团队邮箱。",
-        "support-email-not-caregiver": "该邮箱属于非照护团队成员账号。",
-        "support-member-create-failed": "无法创建照护团队成员。",
-        "support-connection-already-exists": "该照护团队成员已存在连接。",
-        "support-connection-load-failed": "无法加载支持连接。",
-        "support-connection-not-found": "未找到支持连接。",
+        "support-email-required": "需要照护者邮箱。",
+        "support-email-not-caregiver": "该邮箱属于非照护者账号。",
+        "support-member-create-failed": "无法创建照护者。",
+        "support-connection-already-exists": "该照护者已存在关联。",
+        "support-connection-load-failed": "无法加载支持关联。",
+        "support-connection-not-found": "未找到支持关联。",
       },
       detail: {
-        joinedTemplate: "已加入 {relative}",
+        joinedTemplate: "加入于 {relative}",
         lastUpdatedTemplate: "最后更新于 {relative}",
-        supportTeamDescription: "管理照护团队访问权限和邀请。",
+        supportTeamDescription: "管理照护者访问权限和邀请。",
         supportTeamEmpty: "暂无支持成员。",
         deleteRecord: "删除患者记录",
       },
@@ -1319,14 +1815,44 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       edit: {
+        trigger: "编辑资料",
         title: "编辑患者",
-        description: "更新患者信息",
+        description: "更新患者信息。更改将立即对患者的照护者可见。",
         save: "保存更改",
         saving: "正在保存…",
-        trigger: "编辑资料",
         toasts: {
           updated: "患者信息已更新。",
           updateFailed: "无法更新患者信息。",
+        },
+      },
+      table: {
+        emptyMessage: "暂无患者。",
+        notAvailable: "—",
+        search: {
+          placeholder: "按姓名或邮箱搜索",
+          ariaLabel: "搜索患者",
+          clearFilterAriaLabel: "清除筛选",
+        },
+        columns: {
+          patient: "患者",
+          diagnosis: "诊断",
+          supportTeam: "照护者",
+          createdAt: "创建时间",
+          preferredTemplate: "首选：{name}",
+        },
+        supportTeam: {
+          activeTemplate: "活跃：{count}",
+          pendingTemplate: "待处理：{count}",
+        },
+        actions: {
+          open: "打开",
+          remove: "移除",
+        },
+        deleteDialog: {
+          title: "删除患者记录？",
+          description: "这将移除该患者、其文档和支持关联。此操作无法撤销。",
+          cancel: "取消",
+          confirm: "删除",
         },
       },
       support: {
@@ -1336,7 +1862,7 @@ export const zh: TranslationDictionaryOverride = {
             relationship: "关系",
             permissions: "权限",
             status: "状态",
-            invited: "邀请",
+            invited: "邀请时间",
             actions: "操作",
           },
           fallbackSupportMember: "支持成员",
@@ -1415,317 +1941,12 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
       },
-      table: {
-        emptyMessage: "暂无患者。",
-        notAvailable: "—",
-        search: {
-          placeholder: "按姓名或邮箱搜索",
-          ariaLabel: "搜索患者",
-          clearFilterAriaLabel: "清除筛选",
-        },
-        columns: {
-          patient: "患者",
-          diagnosis: "诊断",
-          supportTeam: "照护者",
-          createdAt: "创建时间",
-          preferredTemplate: "首选：{name}",
-        },
-        supportTeam: {
-          activeTemplate: "活跃：{count}",
-          pendingTemplate: "待处理：{count}",
-        },
-        actions: {
-          open: "打开",
-          remove: "移除",
-        },
-        deleteDialog: {
-          title: "删除患者记录？",
-          description: "这将移除该患者、其文档和支持关联。此操作无法撤销。",
-          cancel: "取消",
-          confirm: "删除",
-        },
-      },
-    },
-    users: {
-      table: {
-        reservedTemplate: "{count} 已预留",
-        emptyMessage: "未找到用户。",
-        selection: {
-          selectAllAria: "全选",
-          selectRowAria: "选择行",
-        },
-        search: {
-          placeholder: "按姓名搜索",
-          ariaLabel: "按姓名搜索",
-          clearFilterAriaLabel: "清除筛选",
-        },
-        actions: {
-          adjustCredits: "调整积分",
-        },
-        columns: {
-          user: "用户",
-          id: "ID",
-          role: "角色",
-          proxyOwner: "代理所有者",
-          proxyStatus: "代理状态",
-          status: "状态",
-          emailVerified: "邮箱验证",
-          createdAt: "创建时间",
-          credits: "积分",
-          rowActions: "操作",
-        },
-        roles: {
-          admin: "管理员",
-          user: "用户",
-        },
-        status: {
-          active: "活跃",
-          banned: "已封禁",
-        },
-        proxy: {
-          badge: "代理",
-          ownerLabel: "所有者",
-          noOwner: "无所有者",
-          status: {
-            proxy: "代理",
-            regular: "常规",
-          },
-        },
-        emailVerified: {
-          verified: "已验证",
-          notVerified: "未验证",
-        },
-        deleteDialog: {
-          title: "您确定要执行此操作吗？",
-          descriptionTemplate:
-            "此操作无法撤销。将永久删除 {count} 个所选用户{suffix}。",
-          suffixPlural: "",
-        },
-      },
-      credits: {
-        dialog: {
-          reservedTemplate: "{count} 已预留",
-          titleTemplate: "调整 {name} 的积分",
-          description: "添加或扣除已购积分。此操作不影响免费试用积分。",
-          currentBalance: "当前余额",
-          amountLabel: "调整金额",
-          amountHelper: "正数添加积分，负数扣除积分。",
-          reasonLabel: "原因",
-          reasonPlaceholder: "例如：服务中断补偿积分",
-          submit: "应用调整",
-          submitting: "应用中…",
-        },
-        toasts: {
-          updated: "积分已更新。",
-          updateFailed: "无法更新积分。",
-        },
-        apiErrors: {
-          forbidden: "禁止访问",
-          userNotFound: "未找到用户。",
-          insufficientBalance: "积分余额不足，无法扣除。",
-          unknown: "出了点问题。",
-        },
-      },
-    },
-    dashboard: {
-      metaTitle: "主页",
-      breadcrumb: "主页",
-      greetingTemplate: "👋 你好，{name}",
-      description: "监控研发贡献项目、活动、导出与付款。",
-      ...adminDashboardUiFallback,
-      metrics: {
-        totalCampaigns: {
-          title: "活动总数",
-          helper: "已追踪的研发贡献项目",
-        },
-        activeConsents: {
-          title: "有效同意",
-          helper: "跨活动的患者授权",
-        },
-        pendingExports: {
-          title: "待处理导出",
-          helper: "排队或进行中的任务",
-        },
-        pendingPayouts: {
-          title: "待处理付款",
-          helper: "等待处理的账目",
-        },
-      },
-      campaignManagement: {
-        title: "活动管理",
-        description: "查看状态、同意情况，并按活动触发付款。",
-        headers: {
-          campaign: "活动",
-          reward: "奖励",
-          consents: "同意",
-          pending: "待处理",
-          lastExport: "上次导出",
-          status: "状态",
-          actions: "操作",
-        },
-        rewardTypeFallback: "礼品卡",
-        consentsActive: "有效",
-        consentsRevoked: "已撤回",
-        pendingExportsLabel: "导出",
-        pendingRewardsLabel: "奖励",
-        lastExportEmpty: "暂无导出",
-        statusSelectLabel: "选择活动状态",
-        statuses: {
-          draft: "草稿",
-          active: "活跃",
-          paused: "暂停",
-          archived: "已归档",
-          completed: "已完成",
-        },
-        queuePayouts: {
-          idle: "排队付款",
-          pending: "正在排队…",
-        },
-      },
-      recentConsents: {
-        title: "最新同意",
-        description: "查看患者授权并触发手动导出。",
-        headers: {
-          patient: "患者",
-          campaign: "活动",
-          status: "状态",
-          updated: "更新于",
-          export: "导出",
-        },
-        statusActive: "有效",
-        statusRevoked: "已撤回",
-        patientUnknown: "未知",
-        emailUnknown: "无邮箱",
-        exportButtons: {
-          idle: "请求导出",
-          pending: "请求中…",
-        },
-      },
-      audit: {
-        title: "审计活动",
-        description: "最新的研发贡献事件",
-        realtime: "实时",
-        empty: "暂无审计记录。",
-        actorSystem: "系统",
-        viewFullLog: "查看完整日志",
-      },
-      exportJobs: {
-        title: "导出任务",
-        description: "排队或进行中的活动导出",
-        empty: "未找到导出任务。",
-        requestedByTemplate: "由 {name} 提交",
-        created: "创建时间",
-        completed: "完成时间",
-        notAvailable: "—",
-        statuses: {
-          pending: "待处理",
-          processing: "处理中",
-          completed: "已完成",
-          failed: "失败",
-        },
-        errors: {
-          export_section_required: "必须选择至少一个导出部分。",
-          consent_required: "导出活动数据前需要患者同意。",
-          unexpected_error: "发生意外错误。",
-        },
-      },
-      paymentBatches: {
-        title: "付款批次",
-        description: "最近的付款提交",
-        empty: "尚未创建付款批次。",
-        batchLabelTemplate: "批次 {id}",
-        itemCountTemplate: "{count} 项",
-        submitted: "提交时间",
-        notes: "备注",
-        noNotes: "—",
-        statuses: {
-          pending: "待处理",
-          processing: "处理中",
-          completed: "已完成",
-          failed: "失败",
-        },
-      },
-      toasts: {
-        statusUpdated: "活动状态已更新",
-        statusUpdateFailed: "无法更新状态",
-        payoutQueued: "付款批次已排队",
-        payoutQueueFailed: "无法排队付款",
-        exportRequested: "导出请求已提交",
-        exportRequestFailed: "无法请求导出",
-      },
-      apiErrors: {
-        forbidden: "禁止访问",
-        missingIntent: "缺少意图。",
-        campaignReferenceMissing: "缺少活动引用。",
-        invalidCampaignStatus: "活动状态无效。",
-        campaignNotFound: "未找到活动。",
-        statusRequired: "需要状态。",
-        patientReferenceMissing: "缺少患者引用。",
-        patientConsentRequired: "该活动没有患者的有效同意。",
-        noPendingRewards: "该活动没有待处理的奖励。",
-        unsupportedIntent: "不支持的管理端意图。",
-        internalServerError: "服务器内部错误。",
-      },
-    },
-    auditLog: {
-      metaTitle: "审计日志",
-      breadcrumb: "审计日志",
-      title: "审计日志",
-      description: "用于合规与安全监控的完整审计记录",
-      stats: {
-        totalEntries: "总条目",
-        last24Hours: "过去 24 小时",
-        uniqueActors: "唯一操作方",
-        uniquePatients: "唯一患者",
-      },
-      export: {
-        title: "导出",
-        fields: {
-          format: "格式",
-          actor: "操作方",
-          action: "动作",
-          resourceType: "资源类型",
-          startDate: "开始日期",
-          endDate: "结束日期",
-        },
-        formats: {
-          csv: "CSV",
-          json: "JSON",
-        },
-        download: "下载导出文件",
-      },
-      common: {
-        allActors: "全部操作方",
-        allActions: "全部动作",
-        allResourceTypes: "全部类型",
-      },
-      filters: {
-        title: "筛选",
-        actor: "操作方",
-        action: "动作",
-        resourceType: "资源类型",
-        patientId: "患者 ID",
-        patientIdPlaceholder: "输入患者 ID",
-        clear: "清除筛选",
-      },
-      entries: {
-        titleTemplate: "审计条目（共 {total} 条）",
-        empty: "没有与筛选条件匹配的审计条目。",
-        actorSystem: "系统",
-        patientTemplate: "患者：{name}（{email}）",
-        resourceTemplate: "资源：{resourceId}",
-        headers: {
-          action: "操作",
-          actor: "操作者",
-          patient: "患者",
-          resource: "资源",
-          date: "日期",
-        },
-      },
-      relativeFallback: "最近",
     },
     caregivers: {
       pageTitle: "照护者",
+      professional: "专业",
+      professionalBadge: "专业版",
+      notProfessional: "非专业",
       activeRecordsTemplate: {
         singular: "1 位照护者。",
         pluralTemplate: "{count} 位照护者。",
@@ -1752,6 +1973,8 @@ export const zh: TranslationDictionaryOverride = {
         joinedTemplate: "加入于 {relative}",
         lastUpdatedTemplate: "最后更新于 {relative}",
         roleLabel: "角色",
+        professionalLabel: "会员资格",
+        professionalGrantedByTemplate: "{date} 由 {name} 授予",
         statusLabel: "状态",
         statusActive: "活跃",
         statusBanned: "已封禁",
@@ -1782,6 +2005,9 @@ export const zh: TranslationDictionaryOverride = {
         trigger: "编辑资料",
         title: "编辑照护者",
         description: "更新照护者信息。更改将应用于所有关联患者。",
+        professionalMembership: "专业会员资格",
+        professionalMembershipDescription:
+          "授予专属专业工具的访问权限（HIS/EMR 导出和患者教育报告）。",
         save: "保存更改",
         saving: "保存中…",
         toasts: {
@@ -1799,8 +2025,14 @@ export const zh: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "照护者",
+          professional: "专业",
           patients: "患者",
           createdAt: "创建时间",
+        },
+        filters: {
+          professional: "专业",
+          professionalBadge: "专业版",
+          notProfessional: "非专业",
         },
         patients: {
           activeTemplate: "活跃：{count}",
@@ -1908,13 +2140,336 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
     },
+    users: {
+      table: {
+        emptyMessage: "未找到用户。",
+        selection: {
+          selectAllAria: "全选",
+          selectRowAria: "选择行",
+        },
+        search: {
+          placeholder: "按姓名搜索",
+          ariaLabel: "按姓名搜索",
+          clearFilterAriaLabel: "清除筛选",
+        },
+        actions: {
+          adjustCredits: "调整积分",
+        },
+        columns: {
+          user: "用户",
+          id: "ID",
+          role: "角色",
+          proxyOwner: "代理所有者",
+          proxyStatus: "代理状态",
+          status: "状态",
+          emailVerified: "邮箱验证",
+          createdAt: "创建时间",
+          credits: "积分",
+          rowActions: "操作",
+        },
+        roles: {
+          admin: "管理员",
+          user: "用户",
+        },
+        status: {
+          active: "活跃",
+          banned: "已封禁",
+        },
+        proxy: {
+          badge: "代理",
+          ownerLabel: "所有者",
+          noOwner: "无所有者",
+          status: {
+            proxy: "代理",
+            regular: "常规",
+          },
+        },
+        emailVerified: {
+          verified: "已验证",
+          notVerified: "未验证",
+        },
+        reservedTemplate: "{count} 已预留",
+        deleteDialog: {
+          title: "您确定要执行此操作吗？",
+          descriptionTemplate:
+            "此操作无法撤销。将永久删除 {count} 个所选用户{suffix}。",
+          suffixPlural: "",
+        },
+      },
+      credits: {
+        dialog: {
+          titleTemplate: "调整 {name} 的积分",
+          description: "添加或扣除已购积分。此操作不影响免费试用积分。",
+          currentBalance: "当前余额",
+          reservedTemplate: "{count} 已预留",
+          amountLabel: "调整数额",
+          amountHelper: "正数添加积分，负数扣除积分。",
+          reasonLabel: "原因",
+          reasonPlaceholder: "例如：服务中断补偿积分",
+          submit: "应用调整",
+          submitting: "应用中…",
+        },
+        toasts: {
+          updated: "积分已更新。",
+          updateFailed: "无法更新积分。",
+        },
+        apiErrors: {
+          forbidden: "禁止访问",
+          userNotFound: "未找到用户。",
+          insufficientBalance: "积分余额不足，无法扣除。",
+          unknown: "出了点问题。",
+        },
+      },
+    },
+    dashboard: {
+      metaTitle: "主页",
+      breadcrumb: "主页",
+      greetingTemplate: "👋 你好，{name}",
+      description: "在一个工作区中监控平台访问和受监管的研发运营。",
+      sectionNavigationLabel: "控制台分区",
+      platformOverview: {
+        title: "平台概览",
+        description: "Polaris 全平台的账户与访问健康状况。",
+        totalAccounts: {
+          title: "账户总数",
+          helper: "所有已注册的 Polaris 身份",
+        },
+        patientAccounts: {
+          title: "患者账户",
+          helper: "患者及托管患者身份",
+        },
+        caregiverAccounts: {
+          title: "照护者账户",
+          helper: "支持人员与临床照护者身份",
+        },
+        restrictedAccounts: {
+          title: "受限账户",
+          helper: "需要访问权限审核的账户",
+        },
+      },
+      researchOperations: {
+        title: "研究运营",
+        description: "研究招募、知情同意、数据导出和款项发放工作量。",
+      },
+      metrics: {
+        totalCampaigns: {
+          title: "活动总数",
+          helper: "已追踪的研发贡献项目",
+        },
+        activeConsents: {
+          title: "有效同意",
+          helper: "跨活动的患者授权",
+        },
+        pendingExports: {
+          title: "待处理导出",
+          helper: "排队或进行中的任务",
+        },
+        pendingPayouts: {
+          title: "待处理付款",
+          helper: "等待处理的账目",
+        },
+      },
+      campaignManagement: {
+        title: "活动管理",
+        description: "查看状态、同意情况，并按活动触发付款。",
+        headers: {
+          campaign: "活动",
+          reward: "奖励",
+          consents: "同意",
+          pending: "待处理",
+          lastExport: "上次导出",
+          status: "状态",
+          actions: "操作",
+        },
+        rewardTypeFallback: "礼品卡",
+        consentsActive: "有效",
+        consentsRevoked: "已撤回",
+        pendingExportsLabel: "导出",
+        pendingRewardsLabel: "奖励",
+        lastExportEmpty: "暂无导出",
+        statusSelectLabel: "选择活动状态",
+        statuses: {
+          draft: "草稿",
+          active: "活跃",
+          paused: "暂停",
+          archived: "已归档",
+          completed: "已完成",
+        },
+        queuePayouts: {
+          idle: "加入发放队列",
+          pending: "正在加入队列…",
+        },
+      },
+      recentConsents: {
+        title: "最新同意",
+        description: "查看患者授权并触发手动导出。",
+        headers: {
+          patient: "患者",
+          campaign: "活动",
+          status: "状态",
+          updated: "更新于",
+          export: "导出",
+        },
+        statusActive: "有效",
+        statusRevoked: "已撤回",
+        patientUnknown: "未知",
+        emailUnknown: "无邮箱",
+        exportButtons: {
+          idle: "请求导出",
+          pending: "请求中…",
+        },
+      },
+      audit: {
+        title: "审计活动",
+        description: "最新的研发贡献事件",
+        realtime: "实时",
+        empty: "暂无审计记录。",
+        actorSystem: "系统",
+        viewFullLog: "查看完整审计日志",
+      },
+      exportJobs: {
+        title: "导出任务",
+        description: "排队或进行中的活动导出",
+        empty: "未找到导出任务。",
+        requestedByTemplate: "由 {name} 提交",
+        created: "创建时间",
+        completed: "完成时间",
+        notAvailable: "—",
+        statuses: {
+          pending: "待处理",
+          processing: "处理中",
+          completed: "已完成",
+          failed: "失败",
+        },
+        errors: {
+          export_section_required: "必须选择至少一个导出部分。",
+          consent_required: "导出活动数据前需要患者同意。",
+          unexpected_error: "发生意外错误。",
+        },
+      },
+      paymentBatches: {
+        title: "付款批次",
+        description: "最近的付款提交",
+        empty: "尚未创建付款批次。",
+        batchLabelTemplate: "批次 {id}",
+        itemCountTemplate: "{count} 项",
+        submitted: "提交时间",
+        notes: "备注",
+        noNotes: "—",
+        statuses: {
+          pending: "待处理",
+          processing: "处理中",
+          completed: "已完成",
+          failed: "失败",
+        },
+      },
+      confirmations: {
+        cancel: "取消",
+        status: {
+          title: "更改活动状态？",
+          description:
+            "将 {campaign} 更改为 {status}。这可能会影响招募及后续操作。",
+          confirm: "更改状态",
+        },
+        payout: {
+          title: "将活动款项加入发放队列？",
+          description:
+            "为 {campaign} 创建包含 {count} 个待处理奖励的付款批次。",
+          confirm: "加入发放队列",
+        },
+        export: {
+          title: "请求导出患者数据？",
+          description:
+            "导出 {campaign} 中 {patient} 已同意的文档、生物标志物和时间线数据。",
+          confirm: "请求导出",
+        },
+      },
+      toasts: {
+        statusUpdated: "活动状态已更新",
+        statusUpdateFailed: "无法更新状态",
+        payoutQueued: "付款批次已排队",
+        payoutQueueFailed: "无法将款项加入发放队列",
+        exportRequested: "导出请求已提交",
+        exportRequestFailed: "无法请求导出",
+      },
+      apiErrors: {
+        forbidden: "禁止访问",
+        missingIntent: "缺少意图。",
+        campaignReferenceMissing: "缺少活动引用。",
+        invalidCampaignStatus: "活动状态无效。",
+        campaignNotFound: "未找到活动。",
+        statusRequired: "状态为必填项。",
+        patientReferenceMissing: "缺少患者引用。",
+        patientConsentRequired: "该活动没有患者的有效同意。",
+        noPendingRewards: "该活动没有待处理的奖励。",
+        unsupportedIntent: "不支持的管理端意图。",
+        internalServerError: "服务器内部错误。",
+      },
+    },
+    auditLog: {
+      metaTitle: "审计日志",
+      breadcrumb: "审计日志",
+      title: "审计日志",
+      description: "用于合规与安全监控的完整审计记录",
+      stats: {
+        totalEntries: "总条目",
+        last24Hours: "过去 24 小时",
+        uniqueActors: "唯一操作方",
+        uniquePatients: "唯一患者",
+      },
+      export: {
+        title: "导出",
+        fields: {
+          format: "格式",
+          actor: "操作方",
+          action: "动作",
+          resourceType: "资源类型",
+          startDate: "开始日期",
+          endDate: "结束日期",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "下载导出文件",
+      },
+      common: {
+        allActors: "全部操作方",
+        allActions: "全部动作",
+        allResourceTypes: "全部类型",
+      },
+      filters: {
+        title: "筛选",
+        actor: "操作方",
+        action: "动作",
+        resourceType: "资源类型",
+        patientId: "患者 ID",
+        patientIdPlaceholder: "输入患者 ID",
+        clear: "清除筛选",
+      },
+      entries: {
+        titleTemplate: "审计条目（共 {total} 条）",
+        empty: "没有与筛选条件匹配的审计条目。",
+        actorSystem: "系统",
+        patientTemplate: "患者：{name}（{email}）",
+        resourceTemplate: "资源：{resourceId}",
+        headers: {
+          action: "操作",
+          actor: "操作者",
+          patient: "患者",
+          resource: "资源",
+          date: "日期",
+        },
+      },
+      relativeFallback: "最近",
+    },
   },
   supportWorkspace: {
     queue: {
       metaTitle: "支持工作区",
       subtitle: {
-        caughtUp: "都处理完啦。",
-        trackingTemplate: "正在关注 {count} 位需要关注的患者。",
+        caughtUp: "您已全部处理完毕。",
+        trackingTemplate: "正在跟踪 {count} 位需要关注的患者。",
       },
       welcomeTemplate: "欢迎回来，{name}",
       welcomeFallbackName: "照护团队",
@@ -1944,7 +2499,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         pendingInvites: {
           label: "待处理邀请",
-          help: "需要跟进的访问变更",
+          help: "需要跟进的访问权限变更",
         },
       },
       controls: {
@@ -1976,7 +2531,7 @@ export const zh: TranslationDictionaryOverride = {
           all: "所有当前存在关注信号的患者。",
           unread: "有未读支持消息的患者。",
           high: "仅显示高/严重级别警报。",
-          "pending-invite": "未接受的邀请或需要跟进的访问变更。",
+          "pending-invite": "未接受的邀请或需要跟进的访问权限变更。",
         },
       },
       empty: {
@@ -2066,9 +2621,13 @@ export const zh: TranslationDictionaryOverride = {
       signedInAsLabel: "当前账号",
       signedInAsFallback: "照护团队",
       primaryDiagnosisLabel: "主要诊断",
-      primaryDiagnosisFallback: "未捕获",
+      primaryDiagnosisFallback: "未记录",
       contextPrompt: "需要更多背景信息吗？",
       manageSupportTeam: "管理照护团队",
+      shortcuts: {
+        title: "工作区快捷入口",
+        description: "快速跳转到常用标签页与工具。",
+      },
       categories: {
         overview: "概览",
         care: "护理协调",
@@ -2078,16 +2637,12 @@ export const zh: TranslationDictionaryOverride = {
         navigation: "工作区菜单",
         patientWorkspace: "患者工作区",
       },
-      shortcuts: {
-        title: "工作区快捷入口",
-        description: "快速跳转到常用标签页与工具。",
-      },
       tabs: {
         summary: "摘要",
         documents: "文档",
         messages: "消息",
         tasks: "任务",
-        access: "访问",
+        access: "访问权限",
         "research-contribution": "研发贡献",
         guidelines: "指南解读",
         trials: "临床试验",
@@ -2096,7 +2651,7 @@ export const zh: TranslationDictionaryOverride = {
         assistant: "AI助手",
         "self-reports": "自主报告",
         "deep-search": "深度搜索",
-        "second-opinion": "第二意见",
+        "second-opinion": "第二诊疗意见",
         "molecular-tumor-board": "分子病理学解读",
       },
     },
@@ -2126,10 +2681,10 @@ export const zh: TranslationDictionaryOverride = {
       startedTemplate: "开始于 {distance}",
       selectThread: "选择会话以查看消息",
       noMessages: "此会话暂无消息。",
-      readOnlyNote: "只读视图。照护团队无法在此会话中发送消息。",
+      readOnlyNote: "这是患者会话的只读视图。照护团队无法在此会话中发送消息。",
     },
     messages: {
-      noThreadTitle: "消息线程",
+      noThreadTitle: "消息会话",
       noThreadDescription: "尚未与该患者建立对话。发送第一条消息以开启会话。",
       conversationTitleTemplate: "与 {name} 的对话",
       unreadBadgeTemplate: "{count} 条未读",
@@ -2139,11 +2694,12 @@ export const zh: TranslationDictionaryOverride = {
         you: "我",
       },
       statusLabels: {
+        sending: "发送中",
         read: "已读",
         sent: "已发送",
-        sending: "发送中",
         delivered: "已送达",
       },
+      statusAriaTemplate: "消息 {status}",
       errors: {
         "patient-id-required": "需要患者 ID。",
         "invalid-request": "请求无效",
@@ -2182,11 +2738,8 @@ export const zh: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "开始于 {distance}",
       noConversationSelected: "选择会话查看消息",
-      statusAriaTemplate: "消息 {status}",
     },
     guidelines: {
-      generatedTemplate: "生成于 {time}",
-      unknownTime: "未知",
       viewOnlyTitle: "仅查看权限",
       viewOnlyDescription:
         "您对该患者的指南解读内容只有只读权限，无法触发新的分析或选择指南解读。",
@@ -2199,11 +2752,15 @@ export const zh: TranslationDictionaryOverride = {
           my: "我的语言",
         },
         translating: "正在翻译…",
+        automatedNotice:
+          "自动翻译 — 未经人工验证。在做出决策前，请与患者原始语言报告进行比对。",
         errors: {
           translationFailed: "无法翻译报告。请重试。",
         },
       },
       noReport: "暂无完整报告数据。",
+      generatedTemplate: "生成于 {time}",
+      unknownTime: "未知",
       caregiverReport: {
         summaryTitle: "照护者支持简报",
         readinessTemplate: "准备度 {score}%",
@@ -2213,7 +2770,7 @@ export const zh: TranslationDictionaryOverride = {
         clarifyTitle: "在照护变得更困难前先澄清",
         clarifyWithCareTeam: "与照护团队澄清",
         watchlistTitle: "观察清单和升级处理",
-        watchNow: "现在观察",
+        watchNow: "重点观察",
         trackOverTime: "持续跟踪",
         longerTermConcern: "较长期关注",
         watchlistEmpty:
@@ -2253,7 +2810,8 @@ export const zh: TranslationDictionaryOverride = {
       cardDescription: "按时间查看患者的健康事件与里程碑。",
       viewOnly: {
         title: "仅查看权限",
-        description: "您对时间线只有只读权限，无法新增或修改事件。",
+        description:
+          "您对该患者的时间线只有只读权限，无法新增或修改时间线事件。",
       },
       filters: {
         eventTypeLabel: "事件类型",
@@ -2267,11 +2825,11 @@ export const zh: TranslationDictionaryOverride = {
         },
         bloodWorkResults: {
           title: "血液检查结果",
-          description: "已完成全血细胞计数和代谢面板检查",
+          description: "已完成全血细胞计数和代谢生化检查",
         },
         mriScan: {
           title: "MRI 扫描",
-          description: "做 MRI 以评估关节损伤",
+          description: "进行 MRI 检查以评估关节损伤",
         },
         treatmentPlanStarted: {
           title: "开始治疗计划",
@@ -2307,7 +2865,8 @@ export const zh: TranslationDictionaryOverride = {
       cardTitle: "患者生物标志物",
       cardDescription: "跟踪并监测患者的检验结果与生物标志物趋势。",
       viewOnlyTitle: "仅查看权限",
-      viewOnlyDescription: "您对生物标志物只有只读权限，无法添加新的读数。",
+      viewOnlyDescription:
+        "您对该患者的生物标志物只有只读权限，无法添加新读数。",
       empty: "未找到该患者的生物标志物读数。",
       recentReadings: "近期读数",
       trends: "趋势",
@@ -2324,7 +2883,7 @@ export const zh: TranslationDictionaryOverride = {
       table: {
         empty: "暂无读数。",
         headers: {
-          biomarker: "指标",
+          biomarker: "生物标志物",
           value: "数值",
           referenceRange: "参考范围",
           date: "日期",
@@ -2333,6 +2892,8 @@ export const zh: TranslationDictionaryOverride = {
         status: {
           outOfRange: "超出范围",
           normal: "正常",
+          notAssessed: "尚未评估",
+          qualitative: "定性",
         },
         referenceRangeNa: "不适用",
       },
@@ -2367,7 +2928,7 @@ export const zh: TranslationDictionaryOverride = {
     deepSearch: {
       viewOnly: {
         title: "仅查看权限",
-        description: "您对深度搜索只有只读权限，无法发起新的搜索。",
+        description: "您对该患者的深度搜索只有只读权限，无法发起新搜索。",
       },
       cardTitle: "深度文献检索",
       cardDescription: "检索医学文献，获取与患者相关的洞察。",
@@ -2401,13 +2962,13 @@ export const zh: TranslationDictionaryOverride = {
     },
     marketplace: {
       overview: {
-        title: "数据贡献监管",
+        title: "研发贡献监管",
         descriptionTemplate: "查看 {name} 的活动邀请、同意状态与导出历史。",
         stats: {
           eligibleCampaigns: "符合条件的活动",
           eligibleHint: "基于队列/人群过滤条件",
           activeConsents: "有效同意",
-          activeHint: "不包含待处理或已撤回",
+          activeHint: "不包含待处理或已撤回的同意",
           exportsRecorded: "导出记录",
           exportsHint: "包含排队与完成的导出",
         },
@@ -2427,7 +2988,7 @@ export const zh: TranslationDictionaryOverride = {
       campaigns: {
         title: "活动邀请",
         description:
-          "同意状态由患者在主页中切换。照护团队可在同意有效时触发导出。",
+          "可在患者主页中切换同意状态。同意有效时，支持团队可在下方触发更新导出。",
         empty: "该患者暂无活动邀请。",
         headers: {
           campaign: "活动",
@@ -2440,9 +3001,14 @@ export const zh: TranslationDictionaryOverride = {
         invitePending: "邀请处理中",
         independent: "独立",
       },
+      consentStatus: {
+        pending: "待处理",
+        active: "有效",
+        revoked: "已撤回",
+      },
       exports: {
         title: "导出日志",
-        description: "跟踪匿名化导出与付款状态。",
+        description: "跟踪各个活动的匿名化导出与付款状态。",
         empty: "暂无导出记录。",
         headers: {
           campaign: "活动",
@@ -2467,21 +3033,17 @@ export const zh: TranslationDictionaryOverride = {
       },
       actions: {
         export: "生成导出",
-        exporting: "生成中…",
+        exporting: "正在导出…",
       },
       toasts: {
         exportCreated: "导出已创建",
         exportQueued: "导出任务已排队，请在下方查看进度。",
-        exportQueuedWithCount: "已排队 {count} 条记录，请在下方查看进度。",
-        exportFailed: "导出失败",
+        exportQueuedWithCount:
+          "已将 {count} 条记录加入交付队列。请在下方查看完成进度。",
+        exportFailed: "导出数据失败",
         referenceCopied: "参考号已复制",
         referenceCopyFailed: "无法复制参考号",
         clipboardUnavailable: "无法访问剪贴板",
-      },
-      consentStatus: {
-        pending: "待处理",
-        active: "有效",
-        revoked: "已撤回",
       },
       common: {
         na: "不适用",
@@ -2512,6 +3074,10 @@ export const zh: TranslationDictionaryOverride = {
       empty: "暂无文档。建议患者上传相关记录。",
       goToWorkspace: "前往完整文档工作区",
       untitled: "无标题文档",
+      mobileSummary: {
+        text: "您的安全医疗记录库。AI 自动提取关键数据并为每次上传生成摘要。",
+        nextStep: "查看最新摘要",
+      },
       header: {
         uploadedTemplate: "{relative} 上传 · {type}",
       },
@@ -2562,18 +3128,14 @@ export const zh: TranslationDictionaryOverride = {
       common: {
         notAvailable: "—",
       },
-      mobileSummary: {
-        text: "您的安全医疗记录库。AI 自动提取关键数据并为每次上传生成摘要。",
-        nextStep: "查看最新摘要",
-      },
     },
     secondOpinion: {
       viewOnly: {
         title: "仅查看权限",
-        description: "您对第二诊疗意见只有只读权限，无法生成新报告。",
+        description: "您对该患者的第二诊疗意见只有只读权限，无法生成新报告。",
       },
-      cardTitle: "第二诊疗意见",
-      cardDescription: "查看基于指南分析生成的第二诊疗意见报告。",
+      cardTitle: "AI 第二诊疗意见",
+      cardDescription: "查看基于患者指南解读分析生成的 AI 第二诊疗意见报告。",
       languageToggle: {
         legend: "显示语言",
         modes: {
@@ -2581,6 +3143,8 @@ export const zh: TranslationDictionaryOverride = {
           my: "我的语言",
         },
         translating: "正在翻译…",
+        automatedNotice:
+          "自动翻译 — 未经人工验证。在做出决策前，请与患者原始语言报告进行比对。",
         errors: {
           translationFailed: "无法翻译报告。请重试。",
         },
@@ -2598,11 +3162,12 @@ export const zh: TranslationDictionaryOverride = {
         missing_analysis_context: "缺少分析上下文。",
       },
       messages: {
-        noAnalyses: "未找到指南分析。请先运行指南分析，再请求第二诊疗意见。",
+        noAnalyses:
+          "未找到指南解读分析。请先运行指南解读分析，再请求第二诊疗意见。",
         manageRequired: "需要管理权限才能生成新的第二诊疗意见报告。",
       },
       form: {
-        analysisLabel: "选择指南分析",
+        analysisLabel: "选择指南解读分析",
         notAvailable: "不适用",
         questionLabel: "可选问题",
         questionPlaceholder: "为第二诊疗意见提出一个具体问题…",
@@ -2637,7 +3202,7 @@ export const zh: TranslationDictionaryOverride = {
             requesting: "申请中…",
             sent: "已发送申请",
           },
-          success: "申请已提交，患者将收到通知。",
+          success: "申请已提交，系统将通知患者进行审核。",
           errorFallback: "无法提交申请。",
           errors: {
             "patient-id-required": "需要患者 ID。",
@@ -2684,22 +3249,22 @@ export const zh: TranslationDictionaryOverride = {
           showMore: "显示更多",
           showLess: "收起",
         },
-        resourceTypes: {
-          patient_workspace: "患者工作区",
-          document: "文档",
-          message: "消息",
-          message_thread: "消息线程",
-          task: "任务",
-          caregiver_access: "照护访问",
-          audit_log: "审计日志",
-          data_campaign: "数据活动",
-          credits: "积分",
-        },
         roles: {
           admin: "管理员",
           patient: "患者",
           supportTeam: "照护者",
           unknown: "未知",
+        },
+        resourceTypes: {
+          patient_workspace: "患者工作区",
+          document: "文档",
+          message: "消息",
+          message_thread: "消息会话",
+          task: "任务",
+          caregiver_access: "照护者访问权限",
+          audit_log: "审计日志",
+          data_campaign: "数据活动",
+          credits: "积分",
         },
       },
       relationshipStatus: {
@@ -2788,7 +3353,7 @@ export const zh: TranslationDictionaryOverride = {
         lastRun: "上次匹配",
         completedTemplate: "{distance} 完成",
         failed: "上次尝试失败",
-        processing: "处理中…",
+        processing: "正在处理临床试验…",
       },
       matches: {
         none: "暂无临床试验结果。",
@@ -2886,9 +3451,18 @@ export const zh: TranslationDictionaryOverride = {
           note: "随时在患者模式与照护团队模式之间切换。Polaris 会根据你的角色调整语言、建议与提醒。",
         },
         metrics: [
-          { label: "就诊前节省的分钟数", value: "36" },
-          { label: "已转为通俗语言的文档", value: "1,200+" },
-          { label: "受邀加入 Polaris 工作区的照护团队成员", value: "900+" },
+          {
+            label: "就诊前节省的分钟数",
+            value: "36",
+          },
+          {
+            label: "已转为通俗语言的文档",
+            value: "1,200+",
+          },
+          {
+            label: "受邀加入 Polaris 工作区的照护团队成员",
+            value: "900+",
+          },
         ],
         trust: {
           heading: "为赢得信任而设计",
@@ -2990,323 +3564,11 @@ export const zh: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
-    molecularTumorBoard: {
-      breadcrumb: "基因报告解读",
-      pageTitle: "基因报告解读",
-      mobileSummary: {
-        text: "获取更清晰的病理和基因组报告摘要，帮助您为下一次就诊做好准备。",
-        nextStep: "生成报告",
-      },
-      title: "基因报告解读",
-      description:
-        "更清晰地总结你的病理和基因/突变报告。在查看结果或准备与护理团队讨论的问题时使用。",
-      printHeader: {
-        title: "Polaris 分子肿瘤委员会报告",
-        subtitle: "病理与基因组精准肿瘤学解读",
-      },
-      actions: {
-        generate: "生成报告",
-        refresh: "刷新状态",
-        openDocuments: "打开文档",
-        recheckSources: "重新检查报告",
-        creditCost: "每份报告需 {credits} 个积分。",
-        copy: "复制报告",
-        retry: "重试生成",
-        print: "打印报告",
-      },
-      requirements: {
-        pathology: "病理报告",
-        genomics: "基因/突变报告",
-        found: "已找到",
-        missing: "缺失",
-        updatedLabel: "已更新",
-        missingPathology: "上传病理报告（或将文档类型标记为“pathology”）。",
-        missingGenomics:
-          "上传基因/突变报告（或将文档类型标记为“genomic”、“mutation”或“NGS”）。",
-        hint: "提示：如果已上传但未检测到，请在文档中心打开文档详情（操作 → 查看详情），将标题或“文档类型”更新为包含“pathology”和“genomic”。",
-      },
-      sections: {
-        executive: "执行临床摘要",
-        variants: "变异分析与生物学意义",
-        pathway: "通路分析",
-        therapeutic: "治疗意义",
-        immunotherapy: "免疫治疗评估",
-        cellTherapy: "细胞治疗评估",
-        hereditary: "遗传性癌症风险",
-        references: "参考文献",
-        patientBottomLine: "通俗结论",
-        caseFacts: "我们从你的报告中读到的内容（仅事实）",
-        keyTakeaways: "关键要点（目前最重要的）",
-        variantInterpretation: "逐个变异解读（按每个改变）",
-        trials: "临床试验",
-        nextSteps: "建议的下一步 + 给护理团队的问题",
-        uncertainty: "缺失数据 / 不确定性",
-      },
-      sectionsShort: {
-        executive: "摘要",
-        variants: "变异",
-        pathway: "通路",
-        therapeutic: "治疗",
-        immunotherapy: "免疫",
-        cellTherapy: "细胞",
-        hereditary: "遗传",
-        references: "参考",
-        patientBottomLine: "结论",
-        caseFacts: "事实",
-        keyTakeaways: "要点",
-        variantInterpretation: "变异细节",
-        trials: "试验",
-        nextSteps: "下一步",
-        uncertainty: "不确定",
-      },
-      patientOverview: {
-        backToOverview: "返回概览",
-        disclaimerTitle: "重要",
-        disclaimerDescription:
-          "本报告仅供参考，可能不完整。请在原始报告中核对细节，并与护理团队讨论。",
-        summaryTitle: "通俗解释",
-        summaryDescription: "基于你的病理和基因组报告的简要总结。",
-        summaryEmpty: "本报告中未找到简短总结部分。请打开完整报告查看细节。",
-        factsTitle: "我们从你的报告中读到的内容",
-        factsDescription: "从你上传的病理/基因组文本中直接提取的发现。",
-        factsEmpty: "本报告中未找到仅事实部分。请打开完整报告查看细节。",
-        keyTakeawaysTitle: "目前最重要的内容",
-        keyTakeawaysDescription: "建议下次肿瘤科就诊重点讨论的发现。",
-        keyTakeawaysEmpty:
-          "本报告中未找到关键要点部分。请打开完整报告查看细节。",
-        variantsTitle: "提到的关键基因变化",
-        variantsDescription:
-          "如果有任何不对劲，请以原始基因组报告为准（OCR 可能有错误）。",
-        variantsEmpty: "打开完整报告查看完整的基因/变异明细。",
-        openVariantDetails: "打开基因/变异详情",
-        nextStepsTitle: "接下来做什么",
-        nextStepsDescription: "一些建议，帮助你更安全地使用这份报告。",
-        nextSteps: [
-          "下次就诊时带上这份报告（或分享给您的护理圈）。",
-          "询问哪些基因变化目前最重要，以及是否有不确定的结果。",
-          "询问可能适用于你情况的靶向治疗、免疫治疗和临床试验。",
-          "询问你或家人是否建议做遗传咨询。",
-        ],
-        uncertaintyTitle: "不确定或缺失的内容",
-        uncertaintyDescription: "可能影响解读的数据缺口或模糊之处。",
-        uncertaintyEmpty:
-          "本报告中未找到明确的不确定性部分。请打开完整报告查看细节。",
-        openReferences: "查看参考文献",
-        openClinicalDetails: "查看完整报告",
-        questionsTitle: "要问的问题",
-        questionsDescription: "用这些问题来引导与你的团队讨论。",
-        questions: [
-          "哪些发现对我的治疗决策最重要？",
-          "根据我的报告，是否有不确定或缺失的结果？",
-          "是否有发现提示我应询问靶向治疗或临床试验？",
-          "免疫治疗在我的情况下有可能有帮助吗？为什么？",
-          "我是否应考虑遗传咨询以评估遗传性癌症风险？",
-        ],
-      },
-      history: {
-        title: "历史记录",
-        description: "重新打开之前的肿瘤委员会报告。",
-        empty: "还没有肿瘤委员会报告。",
-        runLabel: "运行",
-        reportReadyLabel: "报告已准备好",
-        runNumberTemplate: "运行 #{id}",
-      },
-      viewer: {
-        title: "报告",
-        description: "刷新以获取最新的分子分析状态。",
-        documentsLabel: "文件",
-        empty: "选择一次运行以查看状态和结果。",
-        emptyDescription:
-          "从历史记录中选择一次运行，或开始新的分析以在此查看结果。",
-        runCreated: "创建时间",
-        deepResearchAgent: "AI 分子肿瘤委员会",
-        processingHint: "分子分析正在运行。稍后刷新获取报告。",
-        queuedHint: "已排队。稍后刷新查看进度。",
-        failedHint: "分析任务失败。验证报告后可重新运行。",
-        emptyReportHint: "尚无报告。刷新以查看是否完成。",
-        references: {
-          openSource: "打开来源",
-          empty: "无法自动解析编号参考文献。下方将显示原始参考文献 Markdown。",
-        },
-      },
-      status: {
-        queued: "排队中",
-        processing: "研究中",
-        completed: "已完成",
-        failed: "失败",
-      },
-      errors: {
-        unknown_intent: "未知操作。",
-        missing_sources: "请上传病理报告和基因/突变报告。",
-        task_id_required: "需要任务 ID。",
-        payment_required: "请充值积分以生成报告。",
-        unknown_error: "发生未知错误。",
-      },
-      toasts: {
-        started: "已启动基因报告解读。",
-        refreshed: "状态已刷新。",
-        alreadyLatest: "最新报告已与当前输入匹配。",
-        failed: "出现问题，请重试。",
-        paymentRequired:
-          "请充值积分以生成报告。本次分析将使用 {credits} 个积分。",
-        copied: "报告已复制到剪贴板。",
-      },
-    },
     title: "主页",
     uploadDocument: "上传记录",
     reviewTimeline: "查看时间线",
     inviteSupportTeam: "邀请他人",
     getSecondOpinion: "第二意见",
-    billing: {
-      breadcrumb: "账单",
-      pageTitle: "账单与积分",
-      pageDescription: "管理积分并查看交易记录",
-      stripeProduct: {
-        name: "分析积分",
-        descriptionTemplate:
-          "AI 驱动分析服务的积分。{creditsPerAnalysis} 积分 = 1 次分析。",
-      },
-      apiErrors: {
-        paymentNotConfigured: "未配置支付处理",
-        invalidJsonBody: "JSON 请求体无效",
-        invalidCreditsTemplate: "积分必须是大于等于 {minCredits} 的整数",
-        checkoutFailed: "创建结账失败",
-      },
-      balance: {
-        title: "积分余额",
-        subtitle: "使用积分运行 AI 分析",
-        availableLabel: "可用积分",
-        readyToUseTemplate: {
-          singular: "1 积分可用",
-          pluralTemplate: "{count} 积分可用",
-        },
-        reservedSuffixTemplate: "，另有 {count} 积分用于进行中的任务",
-        freeTrialRunsTemplate: {
-          singular: "剩余 1 免费积分",
-          pluralTemplate: "剩余 {count} 免费积分",
-        },
-        freeTrialCreditsTemplate: {
-          singular: "可用 1 个免费试用积分",
-          pluralTemplate: "可用 {count} 个免费试用积分",
-        },
-        lifetimePurchased: "累计购买",
-        lifetimeUsed: "累计使用",
-        purchaseCta: "购买积分",
-        compactLabel: {
-          singular: "1 积分",
-          pluralTemplate: "{count} 积分",
-        },
-        freeTrialBadge: {
-          singular: "1 免费积分",
-          pluralTemplate: "{count} 免费积分",
-        },
-        creditDeductedToastTitle: "积分已使用",
-        creditDeductedToastMessage: {
-          singular: "已消耗 1 积分",
-          pluralTemplate: "已消耗 {count} 积分",
-        },
-      },
-      paymentRequired: {
-        titles: {
-          expired: "免费试用已结束",
-          insufficient: "需要积分",
-        },
-        descriptions: {
-          expired: "您已用完免费试用积分。购买积分以继续使用 {serviceName}。",
-          insufficient:
-            "您的积分不足以运行 {serviceName}。每次分析需要 {credits} 积分。",
-        },
-        serviceNameFallback: "该服务",
-        balanceLabel: {
-          singular: "可用 1 积分",
-          pluralTemplate: "可用 {count} 积分",
-        },
-        freeTrialRunsLabel: {
-          singular: "剩余 1 免费积分",
-          pluralTemplate: "剩余 {count} 免费积分",
-        },
-        freeTrialCreditsLabel: {
-          singular: "1 个免费试用积分",
-          pluralTemplate: "{count} 个免费试用积分",
-        },
-        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
-        actions: {
-          purchase: "购买积分",
-          viewBilling: "查看账单",
-        },
-        banner: {
-          title: "运行分析需要积分",
-          purchase: "购买",
-        },
-      },
-      purchaseDialog: {
-        title: "购买积分",
-        descriptionTemplate:
-          "{creditsPerAnalysis} 积分 = 1 次分析。每积分 $" +
-          "{pricePerCredit}（每次分析 $" +
-          "{pricePerAnalysis}）。",
-        quickSelectLabel: "快速选择",
-        popularBadge: "热门",
-        analysisCount: {
-          singular: "1 次分析",
-          pluralTemplate: "{count} 次分析",
-        },
-        customAmountLabel: "或输入自定义数量",
-        customAmountPlaceholder: "至少 {minCredits} 积分",
-        customAmountError: "最低购买 {minCredits} 积分（1 次分析）",
-        summaryLabel: "{count} 积分",
-        summaryAnalysisTemplate: "= {analysisLabel}",
-        submit: {
-          defaultTemplate: "购买 {credits} 积分，支付 $" + "{price}",
-          processing: "处理中…",
-        },
-        stripeNote: "由 Stripe 提供安全支付",
-      },
-      pricing: {
-        title: "价格",
-        description: "面向 AI 服务的简单透明定价",
-        perCredit: "每积分",
-        perCreditHelperTemplate:
-          "{creditsPerAnalysis} 积分 = 1 次分析（每次分析 $" +
-          "{pricePerAnalysis}）",
-        bullets: {
-          cached: "查看缓存结果始终免费",
-          refund: "分析失败可全额退款",
-          neverExpire: "积分永不过期",
-        },
-        purchaseCta: "购买积分",
-      },
-      transactions: {
-        title: "交易记录",
-        description: "您的近期积分交易",
-        empty: "暂无交易记录",
-        headers: {
-          date: "日期",
-          type: "类型",
-          service: "服务",
-          description: "说明",
-          amount: "数量",
-        },
-        badgeLabels: {
-          purchase: "购买",
-          usage: "使用",
-          freeTrial: "免费试用",
-          refund: "退款",
-          reservation: "预留",
-          release: "释放",
-        },
-        serviceLabels: {
-          guideline_analysis: "指南解读分析",
-          guideline_recommendation: "指南解读推荐",
-          second_opinion: "第二意见",
-          deep_search: "深度搜索",
-          trial_matcher: "临床试验匹配",
-          molecular_tumor_board: "分子病理解读",
-          fallback: "{service}",
-          document_ingestion: "文档上传与处理",
-        },
-      },
-    },
     greeting: "您好，{preferredName}！",
     greetingFallback: "你好！",
     header: {
@@ -3364,33 +3626,58 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "探索",
       pageTitle: "探索工具",
       pageDescription: "当您准备了解更多细节时，可以使用这些额外工具。",
+      hisExport: "EMR 临床输入",
+      hisExportDescription:
+        "生成有源可溯的临床草案，供持照临床医生在用于 HIS/EMR 之前进行审查。",
+      hisExportRequiresGuideline: "请先运行指南分析以启用此功能。",
+      hisExportUnavailable: "在来源验证和持照临床医生审查控制到位前不可用。",
+      hisExportGuidelineDate: "基于 {date} 的指南分析",
+      patientEducation: "患者教育报告",
+      patientEducationDescription: "生成便于患者带回家的通俗报告。",
+      proFeatureCost: "{credits} 积分",
+      hisExportFields: {
+        diagnosis: "诊断",
+        staging: "分期",
+        treatmentPlan: "治疗计划",
+        medications: "用药",
+        biomarkers: "生物标志物",
+        narrative: "叙述",
+      },
+      copyToClipboard: "复制到剪贴板",
+      copiedToClipboard: "已复制！",
+      downloadPdf: "下载 PDF",
       openTool: "打开",
       runAll: {
         title: "运行所有分析",
-        description: "同时启动指引、第二诊疗意见、临床试验及分子分析。",
+        description: "同时启动指南、第二诊疗意见、临床试验及分子分析。",
         button: "运行全部",
         running: "启动中…",
         earlierSnapshot:
           "这些结果基于较早的患者快照。请开始新的运行以包含更新的记录。",
+        verificationReminder: {
+          title: "核对提取的信息",
+          description:
+            "AI 提取的信息可能不完整或不准确。使用这些分析前，请与原始记录进行核对。",
+        },
         toasts: {
           started: "已启动所有分析。",
           partialFailureTemplate: "部分启动成功。以下分析启动失败：{tools}。",
           allFailedTemplate: "无法启动分析。启动失败：{tools}。",
-          noRecommendations: "指引建议尚未准备就绪，请稍后再试。",
-          paymentRequired: "余额不足，无法运行所有分析。",
+          noRecommendations: "指南建议尚未准备就绪，请稍后再试。",
+          paymentRequired: "积分不足，无法运行所有分析。",
           failed: "目前无法运行所有分析。",
         },
       },
       tools: {
         guidelines: {
           description:
-            "将您的记录与常见护理指引对照，并获得可向医生提问的问题。",
+            "将您的记录与标准护理指引对照，并获得可向医生提问的问题。",
         },
         secondOpinion: {
           description: "结构化的回顾，帮助您找出值得与医生讨论的重点。",
         },
         deepSearch: {
-          description: "带引用地搜索并总结医学研究。",
+          description: "搜索并总结医学研究，并附带引用来源。",
         },
         trials: {
           description: "探索可能与您的诊断和病史匹配的临床试验。",
@@ -3402,7 +3689,7 @@ export const zh: TranslationDictionaryOverride = {
           description: "记录症状、副作用以及您的感受变化。",
         },
         messages: {
-          description: "与护理圈安全地发送消息。",
+          description: "与您的照护团队安全发送消息。",
         },
         marketplace: {
           description: "可选地在同意后将数据贡献给研究项目。",
@@ -3428,13 +3715,58 @@ export const zh: TranslationDictionaryOverride = {
           "您可以查看共享记录并安全发送消息，具体取决于每个人授予的访问权限。",
       },
     },
+    access: {
+      audit: {
+        title: "近期活动",
+        timeframeLabel: "时间范围",
+        timeframePlaceholder: "时间范围",
+        filterLabel: "筛选",
+        filterPlaceholder: "所有活动",
+        timeframes: {
+          all: "全部时间",
+          "24h": "最近 24 小时",
+          "7d": "最近 7 天",
+          "30d": "最近 30 天",
+        },
+        filters: {
+          all: "所有活动",
+        },
+        empty: {
+          none: "暂无工作区活动记录。",
+          filtered: "没有符合筛选条件的活动。",
+        },
+        actorFallback: "系统",
+        actions: {
+          showMore: "显示更多",
+          showLess: "收起",
+        },
+        roles: {
+          admin: "管理员",
+          patient: "患者",
+          supportTeam: "照护者",
+          unknown: "未知",
+        },
+        resourceTypes: {
+          patient_workspace: "患者工作区",
+          document: "文档",
+          message: "消息",
+          message_thread: "消息会话",
+          task: "任务",
+          caregiver_access: "照护者访问权限",
+          audit_log: "审计日志",
+          data_campaign: "数据活动",
+          credits: "积分",
+        },
+      },
+      relativeFallback: "最近",
+    },
     overview: {
       title: "您的主页",
-      breadcrumb: "概览",
+      breadcrumb: "主页",
       welcomeBack: "欢迎回来",
       healthSummary: "以下是您的健康状况概览。",
       mobileSummary: {
-        ...patientOverviewMobileSummaryFallback,
+        withFlaggedBiomarkers: "您的化验结果需要关注：已标记 {count} 项。",
         withTasks: "您有 {count} 个待处理任务需要查看。",
         withDocuments: "您的最新记录正在处理中。",
         allClear: "一切看起来都很好。请到时间线查看更新。",
@@ -3471,7 +3803,7 @@ export const zh: TranslationDictionaryOverride = {
       latestDocumentsDescription: "您最近上传的文档及其状态。",
       buildYourHealthRecord: "建立您的健康档案",
       buildYourHealthRecordDescription:
-        "从上传您的第一份医疗记录开始。Polaris 将自动整理并为您生成摘要和时间轴条目。",
+        "从上传您的第一份医疗记录开始。Polaris 将自动整理并为您生成摘要和时间线条目。",
       uploadDocumentAction: "上传文档",
       autoExtractTip:
         "Polaris 自动提取诊断、药物和生物标志物，使它们在几秒钟内出现在中心。",
@@ -3479,28 +3811,28 @@ export const zh: TranslationDictionaryOverride = {
       uploaded: "已上传",
       recentTimelineEvents: "最近的时间线事件",
       recentTimelineEventsDescription: "您健康旅程中的关键里程碑和活动。",
-      timelineStartsHere: "您的健康时间轴由此开启",
+      timelineStartsHere: "您的健康时间线由此开启",
       timelineStartsHereDescription:
         "当您添加文档时，关键里程碑将自动出现。您也可以添加自己的事件，如预约或治疗。",
       openTimeline: "打开时间线",
       visitBrief: "需要复诊摘要？",
-      visitBriefDescription: "生成时间轴条目的可打印摘要，用于您的下次预约。",
+      visitBriefDescription: "创建时间线条目即可为您的下次就诊生成可打印摘要。",
       createTimelineEntry: "创建时间线条目",
-      biomarkerHighlights: "生物标志物亮点",
+      biomarkerHighlights: "化验亮点",
       biomarkerHighlightsDescription: "您最新的实验室结果和 AI 驱动的洞察。",
       trackedBiomarker: "跟踪的生物标志物",
       trackedBiomarkers: "跟踪的生物标志物",
       flaggedValue: "异常值",
       flaggedValues: "异常值",
-      trackFirstBiomarker: "开始追踪您的第一个生物标志物",
+      trackFirstBiomarker: "开始追踪您的第一项化验结果",
       trackFirstBiomarkerDescription:
-        "您现在添加的文档将自动填充此处的实验室数据。如果您想记录尚未包含在历史文档中的内容，请手动添加读数。",
-      logBiomarker: "记录生物标志物",
+        "您现在添加的记录将自动填充此处的化验数据。如果您想记录尚未包含在病历中的内容，请手动添加读数。",
+      logBiomarker: "记录化验结果",
       baselineLabsTip:
         "上传过去 90 天的基线实验室数据——Polaris 将立即突出显示超出范围的数值。",
-      observed: "检测日期",
+      observed: "检测值",
       range: "参考范围",
-      selfReportedNotes: "自主报告笔记",
+      selfReportedNotes: "症状笔记",
       selfReportedNotesDescription: "您最近的症状记录和笔记。",
       entryLogged: "条记录",
       entriesLogged: "条记录",
@@ -3520,7 +3852,7 @@ export const zh: TranslationDictionaryOverride = {
       workflowIllustrations: {
         title: "您的 Polaris 之旅",
         description:
-          "只需三步，即可将原始病历转化为结构化的时间轴、生物标志物主页以及清晰的临床指南解读。",
+          "只需三步，即可将原始病历转化为结构化的时间线、生物标志物主页以及清晰的临床指南解读。",
         cta: "开始使用",
         steps: {
           uploadRecords: {
@@ -3575,10 +3907,10 @@ export const zh: TranslationDictionaryOverride = {
     caregiver: {
       title: "照护团队中心",
       metaTitle: "照护团队中心",
+      nameFallback: "照护团队成员",
       breadcrumb: "首页",
       goToQueue: "前往队列",
       myPatients: "我的患者",
-      nameFallback: "照护团队成员",
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
       supportingPatients: "您正在支持 {count} 位患者。",
@@ -3604,14 +3936,14 @@ export const zh: TranslationDictionaryOverride = {
         revoking: "撤销中…",
         empty: "尚未为此患者创建上传链接。",
         activeDescription:
-          "任何持有此 URL 的人都可在链接到期前为该患者提交一次上传。",
+          "任何持有此 URL 的人都可在链接到期前为该代理患者提交一次上传。",
         revokedDescription:
           "此链接已过期、已使用或已被撤销。如需再次上传，请创建新链接。",
         agreementAcceptedTemplate: "协议已接受 {date}",
         lastUsedTemplate: "上次使用 {date}",
         neverUsed: "尚未使用",
         toasts: {
-          created: "上传链接已创建。",
+          created: "上传链接已就绪。",
           revoked: "上传链接已撤销。",
           copied: "上传链接已复制。",
           copyFailed: "无法复制链接，请手动选中并复制。",
@@ -3629,16 +3961,16 @@ export const zh: TranslationDictionaryOverride = {
         patientEducationDescription:
           "为患者及家属创建通俗易懂、可带回家的教育材料。",
         launchTitle: "为代理患者启动",
-        launchLabel: "打开 {name} 的 Explore",
+        launchLabel: "打开 {name} 的探索",
         patientNameFallback: "代理患者",
         noProxyPatients: "创建代理患者后，即可在患者专属工作区中使用这些工具。",
       },
       activePatients: "活跃患者",
-      secureAccess: "安全访问权限",
+      secureAccess: "您拥有安全访问权限",
       pendingInvitations: "待处理邀请",
       waitingResponse: "等待您的回复",
       unreadThreads: "未读对话",
-      newMessages: "条新消息",
+      newMessages: "待查看的新消息",
       activePatientsCount: "活跃患者（{count}）",
       secureAccessDescription: "您拥有以下患者数据的安全访问权限。",
       readyToSupport: "准备好提供支持",
@@ -3650,16 +3982,16 @@ export const zh: TranslationDictionaryOverride = {
       noPendingInvitations: "您目前没有待处理的邀请。",
       relationship: "关系：",
       unreadMessages: "未读消息",
-      upToDate: "已更新",
+      upToDate: "已是最新",
       joined: "加入于",
       invited: "邀请于",
       viewMessages: "查看消息",
-      manageAccess: "管理访问",
+      manageAccess: "管理访问权限",
       invitationPending: "邀请待处理",
       reviewInvitation: "查看邀请",
       justNow: "刚刚",
       priorityInbox: {
-        title: "紧急收件箱",
+        title: "优先收件箱",
         description: "需要您立即处理的紧急事项。",
         viewAll: "查看完整队列",
       },
@@ -3675,7 +4007,6 @@ export const zh: TranslationDictionaryOverride = {
         newMessage: "新消息",
         viewPatients: "查看患者",
       },
-
       creditsCard: {
         title: "积分",
         unavailable: "积分暂时不可用",
@@ -3698,10 +4029,10 @@ export const zh: TranslationDictionaryOverride = {
         nameLabel: "全名",
         dateOfBirthLabel: "出生日期",
         primaryDiagnosisLabel: "主要诊断",
-        diagnosisStageLabel: "诊断阶段",
+        diagnosisStageLabel: "诊断分期",
         namePlaceholder: "全名",
         diagnosisPlaceholder: "例如：乳腺癌",
-        stagePlaceholder: "例如：第二期",
+        stagePlaceholder: "例如：II 期",
         emptyState: "尚无代理患者。请创建一个以代为管理患者记录。",
         managingBanner: "正在代 {patientName} 管理",
         backToOverview: "返回总览",
@@ -3713,14 +4044,161 @@ export const zh: TranslationDictionaryOverride = {
       },
       recentActivity: "近期活动",
     },
+    billing: {
+      breadcrumb: "账单",
+      pageTitle: "账单与积分",
+      pageDescription: "管理积分并查看交易记录",
+      stripeProduct: {
+        name: "分析积分",
+        descriptionTemplate:
+          "AI 驱动分析服务的积分。{creditsPerAnalysis} 积分 = 1 次分析。",
+      },
+      apiErrors: {
+        paymentNotConfigured: "未配置支付处理",
+        invalidJsonBody: "JSON 请求体无效",
+        invalidCreditsTemplate: "积分必须是大于等于 {minCredits} 的整数",
+        checkoutFailed: "创建结账失败",
+      },
+      balance: {
+        title: "积分余额",
+        subtitle: "使用积分运行 AI 分析",
+        availableLabel: "可用积分",
+        readyToUseTemplate: {
+          singular: "1 积分可用",
+          pluralTemplate: "{count} 积分可用",
+        },
+        reservedSuffixTemplate: "，另有 {count} 积分用于进行中的任务",
+        freeTrialRunsTemplate: {
+          singular: "剩余 1 免费积分",
+          pluralTemplate: "剩余 {count} 免费积分",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "可用 1 个免费试用积分",
+          pluralTemplate: "可用 {count} 个免费试用积分",
+        },
+        lifetimePurchased: "累计购买",
+        lifetimeUsed: "累计使用",
+        purchaseCta: "购买积分",
+        compactLabel: {
+          singular: "1 积分",
+          pluralTemplate: "{count} 积分",
+        },
+        freeTrialBadge: {
+          singular: "1 免费积分",
+          pluralTemplate: "{count} 免费积分",
+        },
+        creditDeductedToastTitle: "已使用积分",
+        creditDeductedToastMessage: {
+          singular: "已扣除 1 点积分",
+          pluralTemplate: "已扣除 {count} 点积分",
+        },
+      },
+      paymentRequired: {
+        titles: {
+          expired: "免费试用已结束",
+          insufficient: "需要积分",
+        },
+        descriptions: {
+          expired: "您已用完免费试用积分。购买积分以继续使用 {serviceName}。",
+          insufficient:
+            "您的积分不足以运行 {serviceName}。每次分析需要 {credits} 积分。",
+        },
+        serviceNameFallback: "该服务",
+        balanceLabel: {
+          singular: "可用 1 积分",
+          pluralTemplate: "可用 {count} 积分",
+        },
+        freeTrialRunsLabel: {
+          singular: "剩余 1 次免费运行",
+          pluralTemplate: "剩余 {count} 次免费运行",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 个免费试用积分",
+          pluralTemplate: "{count} 个免费试用积分",
+        },
+        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
+        actions: {
+          purchase: "购买积分",
+          viewBilling: "查看账单",
+        },
+        banner: {
+          title: "运行分析需要积分",
+          purchase: "购买",
+        },
+      },
+      purchaseDialog: {
+        title: "购买积分",
+        descriptionTemplate:
+          "{creditsPerAnalysis} 积分 = 1 次分析。每积分 ${pricePerCredit}（每次分析 ${pricePerAnalysis}）。",
+        quickSelectLabel: "快速选择",
+        popularBadge: "热门",
+        analysisCount: {
+          singular: "1 次分析",
+          pluralTemplate: "{count} 次分析",
+        },
+        customAmountLabel: "或输入自定义数量",
+        customAmountPlaceholder: "至少 {minCredits} 积分",
+        customAmountError: "最低购买 {minCredits} 积分（1 次分析）",
+        summaryLabel: "{count} 积分",
+        summaryAnalysisTemplate: "= {analysisLabel}",
+        submit: {
+          defaultTemplate: "购买 {credits} 积分，支付 ${price}",
+          processing: "处理中…",
+        },
+        stripeNote: "由 Stripe 提供安全支付",
+      },
+      pricing: {
+        title: "价格",
+        description: "面向 AI 服务的简单透明定价",
+        perCredit: "每积分",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} 积分 = 1 次分析（每次分析 ${pricePerAnalysis}）",
+        bullets: {
+          cached: "查看缓存结果始终免费",
+          refund: "分析失败可全额退款",
+          neverExpire: "积分永不过期",
+        },
+        purchaseCta: "购买积分",
+      },
+      transactions: {
+        title: "交易记录",
+        description: "您的近期积分交易",
+        empty: "暂无交易记录",
+        headers: {
+          date: "日期",
+          type: "类型",
+          service: "服务",
+          description: "说明",
+          amount: "数量",
+        },
+        badgeLabels: {
+          purchase: "购买",
+          usage: "使用",
+          freeTrial: "免费试用",
+          refund: "退款",
+          reservation: "预留",
+          release: "释放",
+        },
+        serviceLabels: {
+          document_ingestion: "文档上传与处理",
+          guideline_analysis: "指南解读分析",
+          guideline_recommendation: "指南解读推荐",
+          second_opinion: "第二意见",
+          deep_search: "深度搜索",
+          trial_matcher: "临床试验匹配",
+          molecular_tumor_board: "分子病理解读",
+          fallback: "{service}",
+        },
+      },
+    },
     documents: {
       title: "文档中心",
       breadcrumb: "文档",
       pageTitle: "您的文档中心",
       pageDescription:
-        "这里是您所有健康记录的集中存储空间。您可以追踪文档状态，并查看生成的 AI 洞察。",
+        "上传并整理您的健康记录。Polaris 将在处理记录时生成摘要并突出显示关键信息。",
       mobileSummary: {
-        text: "上传并整理你的健康记录，快速获取 AI 摘要。",
+        text: "上传并整理您的健康记录，快速获取 AI 摘要。",
         nextStep: "上传文件",
       },
       untitledDocument: "无标题文档",
@@ -3736,6 +4214,8 @@ export const zh: TranslationDictionaryOverride = {
           title: "多页报告",
           description: "按顺序添加页面照片。",
           addPages: "添加页面",
+          fallbackName: "已恢复的报告",
+          pageCountError: "多页报告必须包含 2 至 15 页。",
           upload: "上传恢复后的报告",
           pageLabelTemplate: "第 {page} 页",
           removePage: "移除页面",
@@ -3769,6 +4249,7 @@ export const zh: TranslationDictionaryOverride = {
           uploadFailed: "上传失败，请重试。",
           uploadQueuedForRetry:
             "文档已上传，但处理暂时无法开始。我们会自动重试。",
+          paymentRequiredToast: "请充值积分以上传和处理文档。",
           onlyPatientsCanUploadDocuments: "仅患者可以上传文档。",
           documentFileRequired: "需要上传文档文件。",
           processingStarted: "文档已上传，处理已开始。",
@@ -3778,7 +4259,6 @@ export const zh: TranslationDictionaryOverride = {
             alreadyUploadedInline: "已上传。",
             viewDocument: "查看文档",
           },
-          paymentRequiredToast: "请充值积分以上传和处理文档。",
         },
       },
       detail: {
@@ -3792,7 +4272,7 @@ export const zh: TranslationDictionaryOverride = {
         uploaded: "已上传",
         updatedTemplate: "更新于 {relative}",
         source: "来源",
-        notSummarized: "此文档尚未生成摘要。请重试摄入以生成叙述性视图。",
+        notSummarized: "此文档仍在处理中。AI 摘要准备就绪后将在此显示。",
         tokensProcessed: "已处理 {count} 个 token",
         highlightedFindings: "关键发现",
         fullText: "全文",
@@ -3806,6 +4286,7 @@ export const zh: TranslationDictionaryOverride = {
           "请在下方编辑 Markdown 摘要。保存后将替换全文选项卡中显示的 AI 输出。",
         reviewPlaceholder: "添加您希望患者和AI助手看到的清晰摘要。",
         tabs: {
+          summary: "摘要",
           fullText: "全文",
           original: "原文",
           review: "审核",
@@ -3841,7 +4322,7 @@ export const zh: TranslationDictionaryOverride = {
           noMetadataChangesDetected: "未检测到元数据更改。",
           documentNotProcessedYet: "文档尚未处理完成。请稍后重试。",
           structuredDataUpdateFailed:
-            "已保存你的 Markdown，但无法更新结构化数据。请重试。",
+            "已保存您的 Markdown，但无法更新结构化数据。请重试。",
           unsupportedExportFormat: "不支持的导出格式。",
         },
         status: {
@@ -3865,6 +4346,7 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         markAsReviewed: "标记为已审核",
+        saveChanges: "保存更改",
         reviewOptionalLabel: "可选步骤",
         notReviewedYet: "尚未审核。",
         reviewStatusNotReviewed: "未审核",
@@ -3906,7 +4388,6 @@ export const zh: TranslationDictionaryOverride = {
         titlePlaceholder: "例如：MRI 报告",
         documentTypeLabel: "文档类型",
         documentTypePlaceholder: "实验室结果、影像、转诊…",
-        saveChanges: "保存更改",
         retryIngestion: "重试摄入",
         jobStatus: {
           completed: "已完成",
@@ -3990,7 +4471,7 @@ export const zh: TranslationDictionaryOverride = {
           queueStatusNoJobs: "当前没有待处理任务",
           queueStatusWaitingTemplate: "自 {time} 起等待分析",
           queueStatusNotAvailable: "不适用",
-          summaryAwaiting: "正在生成 AI 摘要",
+          summaryAwaiting: "等待 AI 洞察",
           aiInsight: "AI 洞察",
           documentUntitled: "未命名文档",
           documentUnknownType: "未知类型",
@@ -4011,7 +4492,7 @@ export const zh: TranslationDictionaryOverride = {
           delete: "删除",
           confirmTitle: "确认删除此文档？",
           confirmDescription:
-            "这将删除此文档及所有关联数据，包括时间线事件、生物标志物、AI 洞察、注释以及缓存的摘要。此操作无法撤销。",
+            "这将永久删除此文档及所有关联数据，包括时间线事件、生物标志物、AI 洞察、注释以及缓存的摘要。此操作无法撤销。",
           confirmCancel: "取消",
           confirmDelete: "删除",
           confirmDeleting: "正在删除…",
@@ -4058,6 +4539,14 @@ export const zh: TranslationDictionaryOverride = {
       input: {
         placeholder: "向AI助手询问摘要、后续步骤或跟进问题…",
       },
+      reliability: {
+        inputLabel: "向 AI 健康助手发送消息",
+        retry: "重试",
+        stop: "停止",
+        incompleteResponse: "回复已中断，内容可能不完整。请仔细查看或重试。",
+        safetyNotice:
+          "Polaris 是 AI 助手，不是临床医生，且此聊天无人监看。请勿用于紧急情况。如可能为紧急情况，请立即联系当地急救服务。",
+      },
       toasts: {
         sendFailed: "消息发送失败，请重试。",
         selectConversation: "请先选择一个对话再发送消息。",
@@ -4084,7 +4573,7 @@ export const zh: TranslationDictionaryOverride = {
           documentAnalysis: "文档分析",
           visitPreparation: "就诊准备",
           healthSummaries: "健康摘要",
-          biomarkerInsights: "指标解读",
+          biomarkerInsights: "生物标志物洞察",
         },
       },
     },
@@ -4109,10 +4598,10 @@ export const zh: TranslationDictionaryOverride = {
       },
       newMessagesDivider: "新消息",
       actions: {
+        messageActions: "消息操作",
         copy: "复制文本",
         delete: "删除消息",
         deleteConfirm: "确定要删除这条消息吗？",
-        messageActions: "消息操作",
       },
       dropdown: {
         viewProfile: "查看个人资料",
@@ -4132,7 +4621,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       emptyThreads: {
         title: "暂无对话",
-        descriptionPatient: "邀请照护团队成员加入您的护理圈，开始沟通。",
+        descriptionPatient: "邀请照护成员加入您的照护圈，开始沟通。",
         descriptionCaregiver: "等待患者邀请您加入他们的照护团队。",
       },
       selectThread: {
@@ -4146,6 +4635,13 @@ export const zh: TranslationDictionaryOverride = {
         title: "开始对话",
         description: "发送第一条消息开始。",
       },
+      statusLabels: {
+        sending: "发送中",
+        sent: "已发送",
+        delivered: "已送达",
+        read: "已读",
+      },
+      statusAriaTemplate: "消息 {status}",
       input: {
         label: "输入消息",
         placeholder: "输入消息…（Cmd/Ctrl + Enter 发送）",
@@ -4176,13 +4672,6 @@ export const zh: TranslationDictionaryOverride = {
         failedToArchiveThread: "无法归档对话。",
         failedToDeleteMessage: "无法删除消息。",
       },
-      statusLabels: {
-        sending: "发送中",
-        sent: "已发送",
-        delivered: "已送达",
-        read: "已读",
-      },
-      statusAriaTemplate: "消息 {status}",
     },
     caregivers: {
       metaTitle: "我的照护团队",
@@ -4197,7 +4686,7 @@ export const zh: TranslationDictionaryOverride = {
         invalidRequest: "无效的请求。",
         updateError: "无法更新照护团队权限。",
         revokeError: "无法撤销访问权限。",
-        respondErrorRole: "仅患者可解决访问管理请求。",
+        respondErrorRole: "仅患者可处理访问管理请求。",
         respondErrorGeneric: "无法更新此访问请求。",
         resendErrorRole: "仅患者可重新发送邀请。",
         resendErrorGeneric: "无法重新发送邀请。",
@@ -4218,7 +4707,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       pageTitle: "我的照护团队",
       pageDescriptionTemplate:
-        "{name}，邀请家人或朋友安全访问您的健康数据。您完全掌控谁能查看什么内容，并随时可以撤销权限。",
+        "{name}，邀请家人或朋友来协助您管理健康事务。您可以控制他们能查看的内容，并可随时撤销访问权限。",
       invite: {
         title: "邀请照护团队成员",
         description: "发送邀请邮件。他们需要创建账户或登录后才能接受。",
@@ -4260,7 +4749,7 @@ export const zh: TranslationDictionaryOverride = {
           "照护团队成员可以从支持工作区申请管理级权限。请在下方批准或拒绝这些请求。",
         caregiverNameFallback: "照护团队成员",
         emailPending: "邮箱待定",
-        requestedTemplate: "{time} 请求",
+        requestedTemplate: "请求于 {time}",
         pendingReview: "待审核",
         actions: {
           grant: "授予管理权限",
@@ -4301,7 +4790,7 @@ export const zh: TranslationDictionaryOverride = {
           revokeAccess: {
             title: "撤销访问权限？",
             descriptionTemplate:
-              "确定要撤销 {name} 的访问权限吗？他们将立即失去对您健康信息的访问。",
+              "确定要撤销 {name} 的访问权限吗？他们将立即失去对您健康信息的访问权限。",
             cancel: "保留访问权限",
             confirm: "确认撤销访问权限",
           },
@@ -4354,14 +4843,14 @@ export const zh: TranslationDictionaryOverride = {
       toasts: {
         inviteSent: "邀请已发送",
         accessRevoked: "访问权限已撤销",
-        permissionsUpdated: "权限已更新",
+        permissionsUpdated: "照护团队权限已更新",
       },
     },
     patients: {
       breadcrumb: "我的患者",
       pageTitle: "我的患者",
       pageDescriptionTemplate:
-        "{name}，您已获得授权，可安全访问受邀患者的健康数据。您可以查看他们的健康记录，并通过安全消息沟通。",
+        "{name}，您可以安全访问向您发出邀请的患者的健康数据。您可以查看他们的健康记录，并通过安全消息进行沟通。",
       empty: {
         title: "暂无患者",
         description:
@@ -4387,9 +4876,9 @@ export const zh: TranslationDictionaryOverride = {
           accepted: "接受于 {time}",
         },
         actions: {
+          viewWorkspace: "查看工作区",
           message: "消息",
           acceptInvitation: "接受邀请",
-          viewWorkspace: "查看工作区",
         },
         pending: "待处理",
       },
@@ -4400,6 +4889,10 @@ export const zh: TranslationDictionaryOverride = {
     timeline: {
       breadcrumb: "时间线",
       pageTitle: "您的健康时间线",
+      mobileSummary: {
+        text: "基于您的医疗记录自动生成的健康旅程结构化时间线。",
+        nextStep: "查看近期事件",
+      },
       pageDescription:
         "每份处理过的文档都会自动生成一个带日期的里程碑。您可以筛选、导出，或在需要补充细节时手动添加事件。",
       dateRange: {
@@ -4513,15 +5006,26 @@ export const zh: TranslationDictionaryOverride = {
           description: "已更新药物处方",
         },
       },
-      mobileSummary: {
-        text: "基于您的医疗记录自动生成的健康旅程结构化时间线。",
-        nextStep: "查看近期事件",
-      },
     },
     selfReports: {
+      page: {
+        cardTitle: "患者自我报告",
+        cardDescription: "查看患者报告的症状、情绪和体验。",
+        viewOnlyTitle: "仅查看权限",
+        viewOnlyDescription:
+          "您对此患者的自我报告拥有只读权限，无法添加新条目。",
+        filterLabel: "分类：",
+        filterPlaceholder: "按分类筛选",
+        filterAll: "所有分类",
+        countTemplate: "找到 {count} 条报告{s}",
+        fallbackTitle: "自我报告",
+        severityLabel: "{value} 严重程度",
+      },
       breadcrumb: "自主报告",
       pageTitle: "自主报告笔记",
       pageDescription: "记录每日症状、健康状况更新以及个人笔记。",
+      safetyNotice:
+        "Polaris 或您的照护团队不会持续监看这些笔记。请勿用于紧急情况。如果症状可能紧急，请立即联系当地急救服务或肿瘤科值班团队。",
       assistantSummary: {
         empty:
           "还没有记录自主报告。写一条简短备注，AI助手就能为您的照护团队发现模式。",
@@ -4548,7 +5052,11 @@ export const zh: TranslationDictionaryOverride = {
         trigger: "添加笔记",
         title: "添加自主报告",
         description:
-          "记录即时状况，帮助AI助手和您的照护团队监控就诊间隔期间的病情趋势。",
+          "为您的记录保存一份私密健康笔记。Polaris 或您的照护团队不会对其进行持续监看。",
+        urgent: {
+          title: "立即获取紧急帮助",
+          acknowledge: "我明白",
+        },
         form: {
           categoryLabel: "类别",
           categoryPlaceholder: "例如：症状、情绪",
@@ -4584,7 +5092,7 @@ export const zh: TranslationDictionaryOverride = {
           startAria: "使用麦克风口述自我报告",
           disclosureTitle: "访问麦克风之前",
           disclosureDescription:
-            "如果继续，麦克风音频将流式传输到 Google 进行实时转写，直到你停止或离开此页面。Polaris 不会存储录音。在你查看并保存自我报告之前，不会向你的健康记录添加任何内容。",
+            "如果继续，麦克风音频将流式传输到 Google 进行实时转写，直到您停止或离开此页面。Polaris 不会存储录音。在您查看并保存自我报告之前，不会向您的健康记录添加任何内容。",
           disclosureContinue: "继续使用麦克风",
           disclosureCancel: "暂不",
           stop: "停止",
@@ -4594,15 +5102,24 @@ export const zh: TranslationDictionaryOverride = {
           drafting: "正在创建草稿...",
           generated: "已根据语音生成。保存前请先查看。",
           safetyReminder:
-            "这条笔记提到了紧急症状。如果可能是紧急情况，请联系急救服务或你的护理团队。",
+            "此笔记提到了紧急症状。如果可能是紧急情况，请立即联系急救服务或您的照护团队。",
           draftError:
-            "我们无法自动整理这段语音。转写内容已放入备注，供你查看。",
+            "我们无法自动整理这段语音。转写内容已放入笔记，供您查看。",
+          apiErrors: {
+            patientOnlyDraft: "仅患者可起草自我报告。",
+            patientOnlyVoice: "仅患者可使用语音听写。",
+            methodNotAllowed: "方法不允许。",
+            transcriptRequired: "文字记录为必填项。",
+            draftUnavailable: "未配置语音草稿。",
+            voiceUnavailable: "未配置语音听写。",
+            tokenUnavailable: "未签发语音听写令牌。",
+          },
           errors: {
             "microphone-unavailable":
-              "麦克风访问被阻止或不可用。你仍可输入笔记。",
-            "token-unavailable": "语音听写目前不可用。你仍可输入笔记。",
-            "connection-failed": "语音听写已断开连接。你可以重试或输入笔记。",
-            "not-supported": "此浏览器不支持麦克风听写。你仍可输入笔记。",
+              "麦克风访问被阻止或不可用。您仍可输入笔记。",
+            "token-unavailable": "语音听写目前不可用。您仍可输入笔记。",
+            "connection-failed": "语音听写已断开连接。您可以重试或输入笔记。",
+            "not-supported": "此浏览器不支持麦克风听写。您仍可输入笔记。",
           },
         },
       },
@@ -4611,26 +5128,198 @@ export const zh: TranslationDictionaryOverride = {
         saveError: "无法保存该笔记。请重试。",
         invalid: "请检查高亮显示的字段并重试。",
       },
-      page: {
-        cardTitle: "患者自我报告",
-        cardDescription: "查看患者报告的症状、情绪和体验。",
-        viewOnlyTitle: "仅查看权限",
-        viewOnlyDescription:
-          "您对此患者的自我报告拥有只读权限，无法添加新条目。",
-        filterLabel: "分类：",
-        filterPlaceholder: "按分类筛选",
-        filterAll: "所有分类",
-        countTemplate: "找到 {count} 条报告{s}",
-        fallbackTitle: "自我报告",
-        severityLabel: "{value} 严重程度",
-      },
     },
     trials: {
-      resultsExperience: clinicalTrialResultsExperienceFallback,
       breadcrumb: "临床试验",
-      pageTitle: "临床试验发现",
+      pageTitle: "查找临床试验",
+      resultsExperience: {
+        patientContextTemplate: "{patient} 的结果",
+        eyebrow: "临床试验结果",
+        title: "候选临床试验",
+        conditionTitleTemplate: "{condition} 候选临床试验",
+        snapshotTemplate: "患者快照 {id} · {date}",
+        noCompletedSnapshot: "暂无已完成的患者快照",
+        reassess: "重新评估候选临床试验",
+        requestCurrentAssessment: "运行当前评估",
+        runAssessment: "查找候选临床试验",
+        execution: {
+          waiting: "等待中",
+          running: "运行中",
+          retrying: "重试中",
+          complete: "已完成",
+          needsAttention: "需要关注",
+          attemptTemplate: "第 {attempt} 次尝试",
+          priorSnapshotTemplate:
+            "下方已完成的结果使用的是 {date} 的早期患者快照，同时系统正在评估较新的记录。",
+          failedWithPrior: "最新运行未能完成。上一次有效结果仍然可用。",
+          failedWithoutPrior:
+            "由于本次运行未能完成，无法提供候选临床试验。您可以重试。",
+        },
+        legacyWarning: "历史旧版评估。此结果无法与当前评估进行对比。",
+        filters: {
+          regionLabel: "筛选候选临床试验",
+          search: "搜索标题或 NCT 编号",
+          recruitment: "招募状态",
+          country: "国家或地点",
+          phase: "试验分期",
+          criterionState: "标准状态",
+          all: "全部",
+          allCriterionStates: "所有标准状态",
+          noKnownConflicts: "无已知冲突",
+          unresolved: "待确认标准",
+          verifiedConflicts: "已确认的冲突",
+          countTemplate:
+            "{total} 项候选临床试验中的 {filtered} 项 · 已入选 {shortlisted} 项",
+          reset: "重置筛选条件",
+          empty: "没有符合当前筛选条件的候选临床试验。",
+          noResults: "暂无已完成的候选临床试验结果。",
+        },
+        exports: {
+          label: "结果导出",
+          print: "打印",
+          pdf: "PDF",
+          csv: "CSV",
+          email: "通过邮件发送候选清单",
+          copyShortlist: "复制候选清单 ({count})",
+          copied: "已安全复制候选清单。",
+          copyFailed: "无法复制候选清单。",
+        },
+        rankedTitle: "排序后的候选临床试验",
+        rankTemplate: "排名 {rank}",
+        score: {
+          label: "相关性评分",
+          valueTemplate: "相关性评分 {score}/100",
+          unavailable: "此评估格式下不可用",
+          explanation: "启发式排序数值，并非入组资格概率。",
+        },
+        metadata: {
+          recruitmentUnavailable: "未报告招募状态",
+          phaseUnavailable: "未报告试验分期",
+          locationUnavailable: "未报告地点",
+          reviewTierTemplate: "审核层级：{tier}",
+          freshnessTemplate: "注册库更新时效：{freshness}",
+          registryVersionTemplate: "注册库版本：{version}",
+        },
+        evidence: {
+          why: "为何此试验可能相关",
+          concern: "重要疑虑",
+          confirmation: "仍需确认的事项",
+          noConflict: "未记录已确认的冲突；入组资格仍待确认。",
+          noneRecorded: "无记录；这并不代表确认符合入组资格。",
+          inclusion: "纳入标准",
+          exclusion: "排除标准",
+          unspecified: "旧版标准（未记录类别）",
+          inclusionCountsTemplate:
+            "{met} 符合 · {notMet} 不符合 · {unknown} 需审核",
+          exclusionCountsTemplate:
+            "{met} 可能排除 · {notMet} 已排除 · {unknown} 需审核",
+          unspecifiedCountsTemplate:
+            "{met} 匹配 · {notMet} 不匹配 · {unknown} 需审核",
+          inclusionNone: "未针对此候选临床试验评估纳入标准。",
+          exclusionNone: "未针对此候选临床试验评估排除标准。",
+          inclusionKindUnavailable:
+            "此历史结果未记录哪些发现属于纳入标准。请运行当前评估以对其进行分类。",
+          exclusionKindUnavailable:
+            "此历史结果未记录哪些发现属于排除标准。请运行当前评估以对其进行分类。",
+          unspecifiedNone: "未针对此候选临床试验评估旧版标准。",
+          inclusionMet: "符合",
+          inclusionNotMet: "不符合",
+          exclusionMet: "可能排除",
+          exclusionNotMet: "已排除",
+          needsReview: "需审核",
+          reviewAllTemplate: "查看全部 {kind} 结果 ({count})",
+          met: "符合",
+          notMet: "不符合",
+          unknown: "未知",
+          missingTemplate: "缺失：{items}",
+          exclusionConcern: "重要疑虑：该排除标准似乎符合，需要专业人员审核。",
+          inclusionConcern:
+            "重要疑虑：该纳入标准似乎不符合，需要专业人员审核。",
+          exclusionConcernSummaryOne:
+            "可能适用 1 项排除标准。请与试验团队核对详细信息。",
+          exclusionConcernSummaryMany:
+            "可能适用 {count} 项排除标准。请与试验团队核对详细信息。",
+          inclusionConcernSummaryOne:
+            "可能未满足 1 项必要的纳入标准。请与试验团队核对详细信息。",
+          inclusionConcernSummaryMany:
+            "可能未满足 {count} 项必要的纳入标准。请与试验团队核对详细信息。",
+          exactCriterionTemplate: "注册库确切标准 · {criterion}",
+          noPatientEvidence: "患者证据：未针对此项记录任何证据。",
+          patientEvidenceTemplate:
+            "患者证据：{value} · {verification} · {date}",
+          restrictedEvidence: "患者证据：对此受众受限。",
+        },
+        shortlist: "候选清单",
+        details: {
+          open: "研究与后勤详情",
+          close: "关闭研究详情",
+          description: "研究描述",
+          descriptionUnavailable: "本次评估未记录研究描述。",
+          sponsor: "申办方",
+          sponsorUnavailable: "未报告",
+          travel: "出行信息",
+          travelUnavailable: "未报告出行距离和远程参与情况。",
+          interventions: "干预措施",
+          sites: "试验中心与联系人",
+          registry: "注册库元数据",
+          contactFallback: "注册库联系人",
+        },
+        latestAssessmentCard: {
+          title: "候选临床试验评估",
+          description:
+            "打开最新的循证评估，包含审核层级、标准判定结果、未知项、冲突项、试验中心、联系人以及讨论导出内容。仅供筛查支持，不构成入组资格裁定。",
+          action: "打开最新评估",
+        },
+      },
+      assessmentPdf: {
+        title: "候选临床试验评估",
+        lifecycle: "生命周期：",
+        snapshotDate: "患者快照日期：",
+        coverage: "来源覆盖范围",
+        retainedFailures: "已保留；失败：",
+        candidates: "候选试验",
+        relevanceScore: "相关性评分：",
+        scoreUnavailable: "在此评估格式中不可用",
+        scoreTemplate: "{score}/100（启发式评分；非入组概率）",
+        freshness: "时效性：",
+        source: "来源：",
+        unknowns: "未知项：",
+        conflicts: "已核实冲突：",
+        criteria: "标准证据与溯源：",
+        interventions: "干预措施：",
+        sites: "试验中心：",
+        history: "临床医生审核历史",
+        noDispositions: "未记录任何审核处置决定。",
+        rank: "排名",
+        whyRelevant: "该试验可能相关的理由：",
+        correctionProposed: "已提出更正建议；不可变的机器分析结果未被修改。",
+        noneRecorded: "无记录",
+        noneReported: "无报告",
+        cityUnavailable: "城市不可用",
+        regionUnavailable: "地区不可用",
+        countryUnavailable: "国家不可用",
+        unavailable: "不可用",
+        roleUnavailable: "角色不可用",
+        nameUnavailable: "姓名不可用",
+        detailsUnavailable: "详情不可用",
+        retrieved: "已检索",
+        checked: "已核对",
+        notIndependentlyChecked: "未经独立核对",
+        screeningNotice:
+          "Polaris 仅用于支持筛选和讨论。它不确认入组资格、正式入组、试验中心名额或全球完整覆盖。相关试验中心和具备资质的医疗团队必须核实入组条件。",
+        legacyNotice:
+          "历史遗留评估。此评估与当前评估不具可比性，不能重新评估或用作当前的筛选结果。",
+      },
+      mobileSummary: {
+        text: "根据您的诊断和病史，智能匹配当前正在招募的临床试验。",
+        nextStep: "开始匹配",
+      },
       pageDescriptionTemplate:
-        "这些匹配结果结合了 Polaris 的推荐算法与深度研究。请评估资格、应用筛选器，并生成可以放心分享的摘要。",
+        "探索按与您的诊断和病史相关性排序的临床试验。以此建立候选清单，以便与您的临床医生进行讨论。",
+      printHeader: {
+        title: "Polaris 临床试验导出",
+        subtitle: "精选试验候选列表",
+      },
       matching: {
         title: "临床试验匹配引擎",
         statusLabels: {
@@ -4649,6 +5338,14 @@ export const zh: TranslationDictionaryOverride = {
           processing: "正在匹配，这可能需要几分钟时间。",
           queued: "正在排队等待执行最新的匹配请求。",
           idle: "启动临床试验匹配以生成推荐结果。",
+        },
+        progressPhases: {
+          waiting: "正在准备您的匹配请求…",
+          searching: "正在 ClinicalTrials.gov 上搜索相关研究…",
+          analyzing: "正在根据您的资料分析 {count} 项试验…",
+          saving: "正在完成结果整理…",
+          done: "匹配已完成。",
+          error: "匹配时遇到错误。",
         },
         matches: {
           singular: "最近一次运行保存了 {count} 项临床试验。",
@@ -4705,96 +5402,8 @@ export const zh: TranslationDictionaryOverride = {
             label: "严格地点匹配",
           },
         },
-        paymentRequiredToast: "请充值积分以运行临床试验匹配或评估。",
         progressLabel: "匹配进度",
-      },
-      empty: {
-        title: "正在寻找适合您的临床试验",
-        description:
-          "当 Polaris 分析您的健康记录后，与您独特档案匹配的潜在临床试验将显示在这里。",
-        ctaLabel: "返回文档",
-      },
-      wizard: {
-        eligibility: {
-          title: "评估资格",
-          description: "审查您的最佳匹配，查看您的档案匹配程度。",
-        },
-        filters: {
-          title: "筛选和入围",
-          description: "使用位置和临床试验阶段等筛选器来缩小列表范围。",
-        },
-        share: {
-          title: "分享摘要",
-          description: "为您的医生或照护团队生成一份可分享的摘要。",
-        },
-      },
-      hero: {
-        title: "临床试验发现AI助手",
-        descriptionTemplate:
-          "{name}，这些结果按估计相关性排列试验。请与医疗团队一起查看排序原因和未知条件。",
-      },
-      eligibility: {
-        headerTitle: "按相关性排序的试验",
-        headerDescriptionTemplate:
-          "Polaris 分析了 {total} 项临床试验，并使用现有健康档案信息进行排序。",
-        continueToFilters: "继续筛选",
-        labels: {
-          location: "位置",
-          score: "启发式相关性评分",
-          matchedCriteria: "排序时参考的档案信息",
-          noCriteria: "无列出标准",
-          nextSteps: "未知或缺失的条件",
-          nothingOutstanding: "未记录未知条件，但资格仍未确认",
-          matchedOn: "匹配于 {time}",
-        },
-        infoTitle: "Polaris 不判定试验资格",
-        infoDescription:
-          "相关性评分是根据现有档案信息排列试验的启发式指标，不是符合资格的概率。只有试验机构与您的临床医生在查看全部纳入和排除条件后，才能确认资格。",
-        badge: {
-          recommendation: "Polaris 推荐",
-          research: "深度研究",
-        },
-        statusUnknown: "状态未知",
-      },
-      csvHeaders: {
-        nctId: "NCT ID",
-        title: "标题",
-        phase: "阶段",
-        location: "地点",
-        decision: "决定",
-        rationale: "理由",
-        score: "评分",
-      },
-      filterBar: {
-        country: "国家",
-        decision: "决定",
-        phase: "阶段",
-        exportSelected: "导出（{count}）",
-        exportCsv: "导出 CSV",
-        exportPdf: "导出 PDF",
-        copySelected: "复制所选 ({count})",
-        showingTemplate: "{count} 项临床试验",
-        all: "全部",
-        preparing: "准备中…",
-      },
-      grouping: {
-        targeted: "靶向治疗",
-        immunotherapy: "免疫治疗",
-        cell: "细胞治疗",
-        other: "其他临床试验",
-        trialCount: "{count} 项临床试验",
-      },
-      card: {
-        selectAria: "选择 {title}",
-        nctPrefix: "NCT",
-        score: "评分 {score}",
-        recruiting: "正在招募",
-        analysis: "分析",
-        assessNow: "立即评估",
-        assessing: "评估中…",
-        matchedCriteria: "匹配标准",
-        missingInfo: "缺失信息",
-        moreTemplate: "还有 +{count} 项",
+        paymentRequiredToast: "请充值积分以运行临床试验匹配或评估。",
       },
       actions: {
         shareSummaryError: "请至少选择一项临床试验以生成摘要。",
@@ -4815,7 +5424,7 @@ export const zh: TranslationDictionaryOverride = {
         scoreTemplate: "启发式相关性评分 {score}/100",
         statusTemplate: "状态：{status}。",
         locationTemplate: "地点：{location}。",
-        sponsorTemplate: "赞助方：{sponsor}。",
+        sponsorTemplate: "申办方：{sponsor}。",
         matchedTemplate: "排序时参考的档案信息：{criteria}。",
         missingTemplate: "未知或缺失的条件：{items}。",
         footer:
@@ -4828,10 +5437,99 @@ export const zh: TranslationDictionaryOverride = {
       payment: {
         creditsRequiredTitle: "需要积分",
         creditsRequiredDesc:
-          "您的积分不足以运行匹配。每次分析需要 {credits} 积分。",
-        availableCredits: "可用 {count} 积分",
-        freeRunsLeft: "剩余 {runs} 次免费运行（{credits} 试用积分）",
+          "您的积分不足以运行临床试验匹配。每次分析需要 {credits} 积分。",
+        availableCredits: "可用积分：{count} 积分{s}",
+        freeRunsLeft:
+          "剩余 {runs} 个免费积分{s_runs}（{credits} 个试用积分{s}）",
         purchaseButton: "购买积分",
+      },
+      empty: {
+        title: "正在寻找适合您的临床试验",
+        description:
+          "当 Polaris 分析您的健康记录后，与您独特档案匹配的潜在临床试验将显示在这里。",
+        ctaLabel: "返回文档",
+      },
+      wizard: {
+        eligibility: {
+          title: "查看相关性",
+          description: "查看排序后的试验研究以及用于排序的个人档案详情。",
+        },
+        filters: {
+          title: "筛选和入围",
+          description: "使用位置和临床试验阶段等筛选器来缩小列表范围。",
+        },
+        share: {
+          title: "分享摘要",
+          description: "为您的医生或照护团队生成一份可分享的摘要。",
+        },
+      },
+      hero: {
+        title: "临床试验发现向导",
+        descriptionTemplate:
+          "{name}，这些结果融合了 Polaris 推荐与深度研究。您可以查看各项研究的排序原因、检查未知条件、应用筛选器，并为您的照护团队生成一份摘要。",
+      },
+      eligibility: {
+        headerTitle: "按相关性排序的试验",
+        headerDescriptionTemplate:
+          "Polaris 分析了 {total} 项临床试验，并使用现有健康档案信息进行排序。",
+        continueToFilters: "继续筛选",
+        labels: {
+          location: "位置",
+          score: "启发式相关性评分",
+          matchedCriteria: "排序时参考的档案信息",
+          noCriteria: "未记录档案详情",
+          nextSteps: "未知或缺失的条件",
+          nothingOutstanding: "未记录未知条件，但资格仍未确认",
+          matchedOn: "匹配于 {time}",
+        },
+        infoTitle: "Polaris 不判定试验资格",
+        infoDescription:
+          "相关性评分是根据现有档案信息排列试验的启发式指标，不是符合资格的概率。只有试验机构与您的临床医生在查看全部纳入和排除条件后，才能确认资格。",
+        badge: {
+          recommendation: "Polaris 推荐",
+          research: "深度研究",
+        },
+        statusUnknown: "状态未知",
+      },
+      csvHeaders: {
+        nctId: "NCT 编号",
+        title: "标题",
+        phase: "阶段",
+        location: "地点",
+        decision: "模型生成的标签",
+        rationale: "理由",
+        score: "启发式相关性评分 (/100)",
+      },
+      filterBar: {
+        country: "国家",
+        decision: "决定",
+        phase: "阶段",
+        exportSelected: "导出（{count}）",
+        exportCsv: "导出 CSV",
+        exportPdf: "导出 PDF",
+        copySelected: "复制所选 ({count})",
+        preparing: "准备中…",
+        showingTemplate: "{count} 项临床试验",
+        all: "全部",
+      },
+      grouping: {
+        targeted: "靶向治疗",
+        immunotherapy: "免疫治疗",
+        cell: "细胞治疗",
+        other: "其他临床试验",
+        trialCount: "{count} 项临床试验{s}",
+      },
+      card: {
+        selectAria: "选择 {title}",
+        nctPrefix: "NCT",
+        score: "启发式相关性 {score}/100",
+        recruiting: "正在招募",
+        analysis: "此研究的排序原因",
+        assessNow: "立即评估",
+        assessing: "评估中…",
+        matchedCriteria: "已参考的档案信息",
+        missingInfo: "未知或缺失的条件",
+        moreTemplate: "还有 +{count} 项",
       },
       filters: {
         headerTitle: "筛选和入围",
@@ -4846,7 +5544,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         groups: {
           location: "位置",
-          decision: "模型生成的标签",
+          decision: "决定",
           status: "状态",
           all: "全部",
           recruiting: "正在招募",
@@ -4858,7 +5556,7 @@ export const zh: TranslationDictionaryOverride = {
           statusUnknown: "状态未知",
           phasePrefix: "第 {phase} 期",
           remote: "远程",
-          scoreLabel: "评分 {score}",
+          scoreLabel: "启发式相关性 {score}/100",
           lastAssessed: "最近评估于 {time}",
           origin: "来源：{origin}",
           includeInSummary: "包含在摘要中",
@@ -4879,7 +5577,7 @@ export const zh: TranslationDictionaryOverride = {
         info: {
           title: "为什么要分享此摘要？",
           description:
-            "此摘要汇总了临床试验亮点、资格评分和关键细节，方便您的照护团队快速采取行动。您也可以将此摘要发送给 Polaris AI助手，以获取后续步骤的建议。",
+            "此摘要汇总了临床试验亮点、启发式相关性评分、未知条件以及供照护团队审阅的关键细节。您也可以将其提供给 Polaris AI 助手，以帮助准备咨询问题。",
           openAssistant: "打开AI助手工作区",
         },
         selectedTrials: "已选临床试验",
@@ -4900,16 +5598,16 @@ export const zh: TranslationDictionaryOverride = {
         close: "关闭",
         sections: {
           overview: "概览",
-          eligibility: "资格评估",
-          criteria: "匹配标准",
-          missingInfo: "缺失信息",
-          whyFit: "推荐理由",
-          doubleCheck: "需再次确认的内容",
+          eligibility: "相关性审查",
+          criteria: "已参考的档案信息",
+          missingInfo: "未知或缺失的条件",
+          whyFit: "此研究的排序原因",
+          doubleCheck: "需确认的入选资格条件",
           participation: "参与须知",
           nextSteps: "下一步",
         },
         labels: {
-          nctId: "NCT ID",
+          nctId: "NCT 编号",
           title: "标题",
           status: "状态",
           phase: "阶段",
@@ -4917,19 +5615,19 @@ export const zh: TranslationDictionaryOverride = {
           sponsor: "赞助方",
           decision: "模型生成的标签",
           rationale: "理由",
-          matchLevel: "匹配等级",
-          score: "评分",
+          matchLevel: "启发式相关性",
+          score: "启发式相关性评分",
           scoreValueTemplate: "{score}/100",
           matchedOn: "匹配时间",
           source: "来源",
           origin: "匹配来源",
           none: "无",
           notSpecified: "未指定",
-          matchedCriteria: "匹配标准",
+          matchedCriteria: "已参考的档案信息",
           therapyFocus: "治疗类型",
           therapyFocusUnknown: "治疗类型未确定",
-          needsClarification: "需要澄清",
-          matchStrength: "匹配强度",
+          needsClarification: "未知或缺失的条件",
+          matchStrength: "启发式相关性评分",
           matchedUnknown: "匹配时间未知",
           criteriaMet: "符合",
           criteriaNotMet: "不符合",
@@ -4947,13 +5645,15 @@ export const zh: TranslationDictionaryOverride = {
         },
         notes: {
           safety:
-            "以上详情仅供参考。请务必与医疗团队和临床试验协调员确认最终资格和安排。",
+            "Polaris 不判定试验资格。相关性评分不是符合资格的概率；试验机构和您的临床医生必须根据完整的入选标准确认资格与具体安排。",
           focus:
             "我们优先展示靶向治疗、免疫治疗和细胞治疗的临床试验。如有新的病历或生物标志物，请重新运行匹配。",
         },
         fallbacks: {
-          rationale: "评估完成后，资格摘要将显示在此处。",
-          noMissing: "未发现缺失项。您的医疗团队可确认最终资格。",
+          rationale:
+            "在 Polaris 查看可用的档案信息后，相关性理由将显示在此处。",
+          noMissing:
+            "未记录未知或缺失的条件。这并不意味着符合所有条件；试验机构和您的临床医生必须审查全部纳入和排除条件。",
         },
         therapyFocus: {
           targeted: "靶向治疗优先",
@@ -4961,20 +5661,16 @@ export const zh: TranslationDictionaryOverride = {
           cell: "细胞治疗优先",
         },
       },
-      mobileSummary: {
-        text: "根据您的诊断和病史，智能匹配当前正在招募的临床试验。",
-        nextStep: "开始匹配",
-      },
-      printHeader: {
-        title: "Polaris 临床试验导出",
-        subtitle: "精选试验候选列表",
-      },
     },
     deepSearch: {
       breadcrumb: "深度搜索",
       pageTitle: "深度搜索",
+      mobileSummary: {
+        text: "搜索医学研究文献，基于您的健康记录获取有来源支持的摘要。",
+        nextStep: "开始新研究",
+      },
       pageDescription:
-        "利用 AI + Google 搜索运行迭代工作流，为您寻找最新的治疗方案、临床证据和文献引用。",
+        "基于您的问题和健康记录搜索医学研究，并获取有来源支持的摘要。当您需要文献引用与照护团队进行讨论时，可以使用此功能。",
       reportModal: {
         userQuestionLabel: "用户问题",
         reportTitle: "Polaris 深度搜索报告",
@@ -5036,8 +5732,9 @@ export const zh: TranslationDictionaryOverride = {
         title: "需要积分",
         description:
           "您的积分不足以运行深度搜索。每次分析消耗 {credits} 积分。",
-        available: "可用 {count} 积分",
-        freeTrial: "剩余 {runs} 次免费试用（{credits} 免费试用积分）",
+        available: "可用 {count} 积分{s}",
+        freeTrial:
+          "剩余 {runs} 个免费积分{s_runs}（{credits} 个免费试用积分{s_credits}）",
         purchase: "购买积分",
       },
       reportViewer: {
@@ -5139,14 +5836,176 @@ export const zh: TranslationDictionaryOverride = {
         publishedPrefix: "发布于 ",
         accessedPrefix: "访问于 ",
       },
+    },
+    molecularTumorBoard: {
+      breadcrumb: "基因报告解读",
+      pageTitle: "基因报告解读",
       mobileSummary: {
-        text: "搜索医学研究文献，基于您的健康记录获取有来源支持的摘要。",
-        nextStep: "开始新研究",
+        text: "获取更清晰的病理和基因组报告摘要，帮助您为下一次就诊做好准备。",
+        nextStep: "生成报告",
+      },
+      title: "基因报告解读",
+      description:
+        "获取病理和基因组报告的清晰摘要。当您查看检测结果或为照护团队准备讨论问题时可以使用此功能。",
+      printHeader: {
+        title: "Polaris 分子肿瘤委员会报告",
+        subtitle: "病理与基因组精准肿瘤学解读",
+      },
+      actions: {
+        generate: "生成报告",
+        refresh: "刷新状态",
+        openDocuments: "打开文档",
+        recheckSources: "重新检查报告",
+        creditCost: "每份报告需 {credits} 个积分。",
+        copy: "复制报告",
+        retry: "重试生成",
+        print: "打印报告",
+      },
+      requirements: {
+        pathology: "病理报告",
+        genomics: "基因/突变报告",
+        found: "已找到",
+        missing: "缺失",
+        updatedLabel: "已更新",
+        missingPathology: "上传病理报告（或将文档类型标记为“pathology”）。",
+        missingGenomics:
+          "上传基因/突变报告（或将文档类型标记为“genomic”、“mutation”或“NGS”）。",
+        hint: "提示：如果已上传但未检测到，请在文档中心打开文档详情（操作 → 查看详情），将标题或“文档类型”更新为包含“pathology”和“genomic”。",
+      },
+      sections: {
+        executive: "执行临床摘要",
+        variants: "变异分析与生物学意义",
+        pathway: "通路分析",
+        therapeutic: "治疗意义",
+        immunotherapy: "免疫治疗评估",
+        cellTherapy: "细胞治疗评估",
+        hereditary: "遗传性癌症风险",
+        references: "参考文献",
+        patientBottomLine: "通俗结论",
+        caseFacts: "我们从您的报告中读取的内容（仅事实）",
+        keyTakeaways: "关键要点（目前最重要的）",
+        variantInterpretation: "逐个变异解读（按每项变异）",
+        trials: "临床试验",
+        nextSteps: "建议的下一步 + 供向照护团队咨询的问题",
+        uncertainty: "缺失数据 / 不确定性",
+      },
+      sectionsShort: {
+        executive: "摘要",
+        variants: "变异",
+        pathway: "通路",
+        therapeutic: "治疗",
+        immunotherapy: "免疫",
+        cellTherapy: "细胞",
+        hereditary: "遗传",
+        references: "参考",
+        patientBottomLine: "结论",
+        caseFacts: "事实",
+        keyTakeaways: "要点",
+        variantInterpretation: "变异细节",
+        trials: "试验",
+        nextSteps: "下一步",
+        uncertainty: "不确定",
+      },
+      patientOverview: {
+        backToOverview: "返回概览",
+        disclaimerTitle: "重要",
+        disclaimerDescription:
+          "本报告仅供参考，可能不完整。请核对原始报告中的细节，并与照护团队进行讨论。",
+        summaryTitle: "通俗解释",
+        summaryDescription: "基于您的病理和基因组报告的简要总结。",
+        summaryEmpty: "本报告中未找到简短总结部分。请打开完整报告查看细节。",
+        factsTitle: "我们从您的报告中读取的内容",
+        factsDescription: "从您上传的病理/基因组文本中直接提取的发现。",
+        factsEmpty: "本报告中未找到仅事实部分。请打开完整报告查看细节。",
+        keyTakeawaysTitle: "目前最重要的内容",
+        keyTakeawaysDescription: "建议下次肿瘤科就诊重点讨论的发现。",
+        keyTakeawaysEmpty:
+          "本报告中未找到关键要点部分。请打开完整报告查看细节。",
+        variantsTitle: "提到的关键基因变化",
+        variantsDescription:
+          "如有任何出入，请以原始基因组报告为准（OCR 识别可能存在误差）。",
+        variantsEmpty: "打开完整报告查看完整的基因/变异明细。",
+        openVariantDetails: "打开基因/变异详情",
+        nextStepsTitle: "接下来做什么",
+        nextStepsDescription: "一些建议，帮助您更安全地使用本报告。",
+        nextSteps: [
+          "下次就诊时带上本报告（或分享给您的支持圈）。",
+          "询问哪些基因变化目前最重要，以及是否有不确定的结果。",
+          "询问可能适用于您情况的靶向治疗、免疫治疗和临床试验。",
+          "询问您或您的家人是否建议进行遗传咨询。",
+        ],
+        uncertaintyTitle: "不确定或缺失的内容",
+        uncertaintyDescription: "可能影响解读的数据缺口或模糊之处。",
+        uncertaintyEmpty:
+          "本报告中未找到明确的不确定性部分。请打开完整报告查看细节。",
+        openReferences: "查看参考文献",
+        openClinicalDetails: "查看完整报告",
+        questionsTitle: "要问的问题",
+        questionsDescription: "使用这些问题来引导与您的医疗团队的讨论。",
+        questions: [
+          "哪些发现对我的治疗决策最重要？",
+          "根据我的报告，是否有不确定或缺失的结果？",
+          "是否有发现提示我应询问靶向治疗或临床试验？",
+          "免疫治疗在我的情况下有可能有帮助吗？为什么？",
+          "我是否应考虑遗传咨询以评估遗传性癌症风险？",
+        ],
+      },
+      history: {
+        title: "历史记录",
+        description: "重新打开之前的分子病理解读报告。",
+        empty: "暂无分子病理解读记录。",
+        runLabel: "运行",
+        reportReadyLabel: "报告已准备好",
+        runNumberTemplate: "运行 #{id}",
+      },
+      viewer: {
+        title: "报告",
+        description: "刷新以获取最新的分子分析状态。",
+        documentsLabel: "文件",
+        empty: "选择一次运行以查看状态和结果。",
+        emptyDescription:
+          "从历史记录中选择一次运行，或开始新的分析以在此查看结果。",
+        runCreated: "创建时间",
+        deepResearchAgent: "AI 分子肿瘤委员会",
+        processingHint: "分子分析正在运行。稍后刷新获取报告。",
+        queuedHint: "已排队。稍后刷新查看进度。",
+        failedHint: "分析任务失败。验证报告后可重新运行。",
+        emptyReportHint: "尚无报告。刷新以查看是否完成。",
+        references: {
+          openSource: "打开来源",
+          empty: "无法自动解析编号参考文献。下方将显示原始参考文献 Markdown。",
+        },
+      },
+      status: {
+        queued: "排队中",
+        processing: "研究中",
+        completed: "已完成",
+        failed: "失败",
+      },
+      errors: {
+        unknown_intent: "未知操作。",
+        missing_sources: "请上传病理报告和基因/突变报告。",
+        task_id_required: "需要任务 ID。",
+        payment_required: "请充值积分以生成报告。",
+        unknown_error: "发生未知错误。",
+      },
+      toasts: {
+        started: "分子病理解读已启动。",
+        refreshed: "状态已刷新。",
+        alreadyLatest: "最新报告已与当前输入匹配。",
+        failed: "出现问题，请重试。",
+        paymentRequired:
+          "请充值积分以生成报告。本次分析将使用 {credits} 个积分。",
+        copied: "报告已复制到剪贴板。",
       },
     },
     guidelines: {
       versionTemplate: "版本 {version}",
       versionWithDateTemplate: "版本 {version} ({date})",
+      printHeader: {
+        title: "Polaris 指南分析报告",
+        subtitle: "基于 NCCN 的治疗指南合规性分析",
+      },
       markdown: {
         executiveSummary: "执行摘要",
         diagnosis: "诊断",
@@ -5192,13 +6051,13 @@ export const zh: TranslationDictionaryOverride = {
           result: "结果",
           type: "类型",
           significance: "临床意义",
+          interaction: "相互作用",
           missingTest: "缺失检测",
           heritableRiskAnalysis: "遗传风险分析",
           familialPattern: "家族模式",
           caregiverGuidance: "照护者指导",
-          context: "上下文",
+          context: "背景",
           doctorDiscussionGuide: "医生沟通指南",
-          interaction: "相互作用",
         },
       },
       components: {
@@ -5232,13 +6091,13 @@ export const zh: TranslationDictionaryOverride = {
             title: "关键数据缺口（需处理）",
             nextSteps: "下一步：",
             requestTests:
-              "请尽快向肿瘤科医生申请这些检测。这些检测是 NCCN 指南解读制定最佳治疗规划所要求的。",
+              "请尽快向肿瘤科医生申请这些检测。这些检测是 NCCN 指南制定最佳治疗规划所要求的。",
           },
         },
         doctorQuestions: {
-          title: "医生沟通指南解读",
+          title: "医生沟通指南",
           howToUse: {
-            title: "如何使用本指南解读：",
+            title: "如何使用本指南：",
             description:
               "这些问题已根据您的具体医疗情况定制，旨在帮助您与肿瘤科医生更高效地沟通。您可以将其复制到笔记中，或打印本页带去就诊。",
           },
@@ -5301,8 +6160,8 @@ export const zh: TranslationDictionaryOverride = {
               description: "营养策略、补充剂相互作用与家庭考量",
             },
             questions: {
-              title: "医生问题",
-              description: "针对您情况优先级排序的问题",
+              title: "向医生咨询的问题",
+              description: "针对您的具体情况按优先级排序的问题",
             },
             trials: {
               title: "临床试验",
@@ -5345,7 +6204,7 @@ export const zh: TranslationDictionaryOverride = {
             geneticCounseling: "建议做遗传咨询：",
             geneticCounselingDesc:
               "根据分析结果，您可能会从遗传咨询与检测中获益。这有助于识别可能影响治疗决策与家属筛查建议的遗传性癌症综合征（如 Lynch 综合征或 BRCA 突变）。",
-            caregiver: "致您的照护团队：",
+            caregiver: "致您的照护者：",
           },
         },
         toxicity: {
@@ -5378,7 +6237,7 @@ export const zh: TranslationDictionaryOverride = {
             title: "治疗决策树",
             understanding: "理解治疗路径：",
             understandingDesc:
-              "NCCN 指南解读提供多种治疗路径。下方每条路径都代表一种可行的治疗策略，侧重点不同。请与肿瘤科医生讨论哪条路径最适合您的情况。",
+              "NCCN 指南提供多种治疗路径。下方每条路径都代表一种可行的治疗策略，侧重点不同。请与肿瘤科医生讨论哪条路径最适合您的情况。",
             notAvailable: "暂无治疗决策树。请与肿瘤科医生讨论治疗选项。",
           },
           timeline: {
@@ -5449,13 +6308,41 @@ export const zh: TranslationDictionaryOverride = {
       },
       breadcrumb: "指南解读",
       pageTitle: "指南解读分析",
+      mobileSummary: {
+        text: "AI 驱动的记录分析，对照标准诊疗指南识别优化路径。",
+        nextStep: "运行分析",
+      },
       pageDescription:
-        "Polaris 将权威临床指南解读（如 NCCN）转化为可执行的评分卡。这有助于您评估当前治疗方案的匹配度，并发现可能需要与医生深入讨论的问题。",
+        "将您的病历记录与标准诊疗指南（如 NCCN）进行比对，并获取向医生咨询的问题。在准备就诊或评估治疗方案时可使用此功能。",
       empty: {
         title: "指南解读分析进行中",
         description:
           "当新文档处理完成后，我们将自动对比您的治疗记录与 NCCN 临床路径。上传更多病历记录可以完善评分卡的准确性。",
         cta: "打开文档",
+      },
+      secondOpinion: {
+        title: "AI 第二意见",
+        form: {
+          placeholder: "有什么具体问题或疑虑吗？",
+          generate: "生成报告",
+          generating: "正在生成报告…",
+        },
+        toasts: {
+          draftedTitle: "报告已起草",
+          draftedDescription: "已添加临床观点。",
+          errorTitle: "错误",
+          errorDescription: "请重试。",
+        },
+        display: {
+          draftedAtTemplate: "起草于 {time}",
+          recently: "刚刚",
+          clinicianOverview: "临床医生概述",
+          keyFindings: "关键发现",
+          concerns: "关注事项",
+          recommendedActions: "建议措施",
+          questionsForOncologist: "向肿瘤科医生提出的问题",
+          promptedWithPrefix: "您的提问：",
+        },
       },
       header: {
         badgePending: "洞察分析中",
@@ -5469,7 +6356,7 @@ export const zh: TranslationDictionaryOverride = {
       howItWorks: {
         title: "分析原理解读",
         description:
-          "我们将您的治疗方案、生物标志物和随访计划，与针对您病情的权威临床路径比对。评分卡将清晰呈现哪些步骤已按指南解读执行，哪些部分仅部分完成，以及哪些指南解读建议可能需要与您的医生进一步探讨。",
+          "我们将您的治疗方案、生物标志物和随访计划与针对您病情的权威临床路径进行比对。评分卡将清晰呈现哪些步骤已按指南执行、哪些部分仅部分完成，以及指南中的哪些部分可能需要与您的医生进一步探讨。",
         badges: {
           nccn: "NCCN 参考",
           sourced: "基于文档",
@@ -5488,12 +6375,12 @@ export const zh: TranslationDictionaryOverride = {
             "我们正在重建 NCCN 评分卡。请稍后刷新页面查看更新结果。",
           restartToastErrorTitle: "重新分析失败",
           restartToastErrorDescription:
-            "无法重新启动指南解读分析。请稍后重试或联系照护团队。",
+            "无法重新启动指南解读分析。请稍后重试或联系客服支持。",
           analyzeToastTitle: "指南解读分析已启动",
           analyzeToastDescription:
             "正在重建 NCCN 匹配度评分。请稍后刷新查看结果。",
           analyzeToastErrorTitle: "启动分析失败",
-          analyzeToastErrorDescription: "请重试或联系照护团队。",
+          analyzeToastErrorDescription: "请重试或联系客服支持。",
         },
       },
       card: {
@@ -5581,9 +6468,9 @@ export const zh: TranslationDictionaryOverride = {
           disclaimerDescription:
             "仅供参考。如果记录缺失可能不完整，且不能替代医疗护理。",
           summaryTitle: "这份报告在说什么",
-          summaryDescription: "基于你上传的记录生成的简要概览。",
+          summaryDescription: "基于您上传的记录生成的简要概览。",
           nextStepsTitle: "接下来做什么",
-          nextStepsDescription: "一些讨论要点，帮助你为下次就诊做准备。",
+          nextStepsDescription: "一些讨论要点，帮助您为下次就诊做准备。",
           nextStepsBringToVisit: "下次就诊时带上这份内容，并与医生一起查看。",
           nextStepsUseQuestions: "使用下面的问题来引导对话。",
           missingInfoTitle: "可能重要的缺失信息",
@@ -5599,13 +6486,13 @@ export const zh: TranslationDictionaryOverride = {
             "未生成具体问题。请添加更多记录后再试，或询问医生接下来应重点关注什么。",
           viewAllQuestions: "查看所有问题",
         },
-        actions: {
-          copyFullReport: "复制完整报告",
-          printReport: "打印报告",
-        },
         toasts: {
           copied: "报告已复制到剪贴板。",
           copyFailed: "无法复制报告。",
+        },
+        actions: {
+          copyFullReport: "复制完整报告",
+          printReport: "打印报告",
         },
         rerunButton: "🔄 重新运行分析",
         tabs: {
@@ -5625,6 +6512,7 @@ export const zh: TranslationDictionaryOverride = {
         title: "指南分析",
         stageLabel: "阶段进度",
         stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "分析进度",
         estimatedTime: "通常需要 30-60 秒。",
         takingLonger: "处理时间较长，请耐心等待…",
         canLeave: "仍在处理中。您可以安全离开此页面。",
@@ -5640,7 +6528,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           analyzing: {
             title: "分析中",
-            description: "正在比对护理计划与 NCCN 指南…",
+            description: "正在比对治疗方案与 NCCN 指南…",
           },
           completed: {
             title: "完成",
@@ -5652,40 +6540,7 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         errors: {
-          generic: "分析失败。请重试或联系照护团队。",
-        },
-        progressAriaLabel: "分析进度",
-      },
-      printHeader: {
-        title: "Polaris 指南分析报告",
-        subtitle: "基于 NCCN 的治疗指南合规性分析",
-      },
-      mobileSummary: {
-        text: "AI 驱动的记录分析，对照标准诊疗指南识别优化路径。",
-        nextStep: "运行分析",
-      },
-      secondOpinion: {
-        title: "AI 第二意见",
-        form: {
-          placeholder: "有什么具体问题或疑虑吗？",
-          generate: "生成报告",
-          generating: "正在生成报告…",
-        },
-        toasts: {
-          draftedTitle: "报告已起草",
-          draftedDescription: "已添加临床观点。",
-          errorTitle: "错误",
-          errorDescription: "请重试。",
-        },
-        display: {
-          draftedAtTemplate: "起草于 {time}",
-          recently: "刚刚",
-          clinicianOverview: "临床医生概述",
-          keyFindings: "关键发现",
-          concerns: "关注事项",
-          recommendedActions: "建议措施",
-          questionsForOncologist: "向肿瘤科医生提出的问题",
-          promptedWithPrefix: "您的提问：",
+          generic: "分析失败。请重试；若问题持续存在，请联系客服支持。",
         },
       },
     },
@@ -5694,12 +6549,16 @@ export const zh: TranslationDictionaryOverride = {
       metaTitle: "独立第二诊疗意见",
       title: "独立第二诊疗意见",
       description:
-        "申请一份以 NCCN 指南为依据、坦诚客观的第二诊疗意见，帮助评估诊断的确定性、找出治疗中的缺口，并梳理最适合您情况的下一步计划。",
+        "获取对您记录的结构化审查，重点列出要向医生咨询的问题以及需要核对的事项。在下次就诊前需要再次审视方案时可使用此功能。",
       languageMismatch: {
         title: "历史分析语言已不再与您的账户语言一致",
         description:
           "账户语言是唯一可信来源。部分旧的指南分析/第二意见是用其他语言生成的，因此这里会隐藏。",
         regenerateButton: "前往指南页重新生成",
+      },
+      printHeader: {
+        title: "Polaris 第二诊疗意见报告",
+        subtitle: "对诊断和治疗方案的独立 AI 审查",
       },
       reportActions: {
         copyFullReport: "复制完整报告",
@@ -5713,7 +6572,7 @@ export const zh: TranslationDictionaryOverride = {
         unknownTime: "未知",
         carePlanLabel: "您的治疗计划",
         currentPlanDescription:
-          "我们会自动使用您最新的护理背景信息——无需选择指南。",
+          "我们会自动使用您最新的诊疗背景信息——无需选择指南。",
         latestRecordsTitle: "使用您最新的病历记录——无需事先分析。",
         latestRecordsSubtitle: "自动链接至您最新的病历记录。",
         viewDefaultQuestions: "查看预设问题",
@@ -5754,7 +6613,7 @@ export const zh: TranslationDictionaryOverride = {
         disclaimerDescription:
           "仅供参考。如果记录缺失可能不完整，且不能替代医疗护理。",
         summaryTitle: "这份报告在说什么",
-        summaryDescription: "基于你的记录生成的简要概览。",
+        summaryDescription: "基于您的记录生成的简要概览。",
         keyTakeawaysTitle: "要点",
         nextStepsTitle: "接下来做什么",
         nextStepsDescription: "一些建议的下一步，可与医生一起查看。",
@@ -5787,7 +6646,7 @@ export const zh: TranslationDictionaryOverride = {
           diagnosticQuality: "未提供诊断质量说明。",
           treatmentAssessment: "本报告中缺少治疗评估的详细信息。",
           alignmentWithStandards: "未提供与标准的一致性说明。",
-          candidAssessment: "未提供坦率评估。",
+          candidAssessment: "未提供坦诚评估。",
         },
         badges: {
           severity: {
@@ -5835,7 +6694,7 @@ export const zh: TranslationDictionaryOverride = {
               "{differentials} 个鉴别诊断，{tests} 项建议检查",
             treatmentTemplate:
               "{alternatives} 种替代疗法，{trials} 项临床试验匹配",
-            criticalTemplate: "发现 {redFlags} 个红旗指标，{gaps} 处护理缺口",
+            criticalTemplate: "发现 {redFlags} 个红旗指标，{gaps} 处诊疗缺口",
             actionableTemplate:
               "{questions} 个待咨询问题，{actions} 项患者行动",
           },
@@ -5870,7 +6729,7 @@ export const zh: TranslationDictionaryOverride = {
               "这些是可能解释您症状或发现的其他潜在情况。可能性表示根据现有数据，每种替代方案的概率。如果您有疑虑，请与您的肿瘤医生讨论这些内容。",
             empty: "未发现替代诊断",
             columns: {
-              condition: "情况",
+              condition: "病症",
               clinicalReasoning: "临床推理",
             },
           },
@@ -5921,7 +6780,7 @@ export const zh: TranslationDictionaryOverride = {
           emergingTherapies: {
             calloutTitle: "关于新兴疗法：",
             calloutDescription:
-              "这些是目前正在开发中的、对您的情况显示出前景的新型治疗方法。虽然尚未成为标准护理，但可能通过临床试验或同情使用计划获得。请与您的医生讨论这些是否与您的情况相关。",
+              "这些是目前正在研发中的、对您的病情显示出前景的新型疗法。虽然尚未成为标准治疗，但可能通过临床试验或同情用药计划获得。请与您的肿瘤医生讨论这些是否适合您的情况。",
           },
           summary: {
             goodTitle: "✓ 当前方案似乎是最佳的",
@@ -5957,7 +6816,7 @@ export const zh: TranslationDictionaryOverride = {
             title: "建议的患者行动",
             calloutTitle: "采取行动：",
             calloutDescription:
-              "这些是您可以采取的优化护理的具体步骤。行动按紧急程度排序（立即 = 几天内，高 = 1-2 周内，中 = 下次就诊，常规 = 长期）。完成每项行动后请勾选。",
+              "这些是您可以采取的优化诊疗的具体步骤。行动按紧急程度排序（立即 = 几天内，高 = 1-2 周内，中 = 下次就诊，常规 = 长期）。完成每项行动后请勾选。",
           },
           prep: {
             title: "为下次就诊做准备",
@@ -5983,10 +6842,10 @@ export const zh: TranslationDictionaryOverride = {
         },
         criticalIssues: {
           noIssues: {
-            title: "护理评估",
+            title: "诊疗评估",
             goodTitle: "✓ 未发现关键问题",
             goodDescription:
-              "在当前的护理方案中未发现显著的红旗指标或关键缺口。这表明目前的护理管理是恰当的。",
+              "在当前的诊疗方案中未发现显著的红旗指标或关键缺口。这表明根据现有信息，目前的诊疗管理是恰当的。",
           },
           redFlags: {
             title: "红旗指标",
@@ -5995,10 +6854,10 @@ export const zh: TranslationDictionaryOverride = {
               "这些是需要立即关注的令人担忧的情况或问题。红旗指标按严重程度（紧急 → 高 → 中）排序。请尽快与您的肿瘤医生讨论这些发现。",
           },
           gaps: {
-            title: "护理缺口",
-            calloutTitle: "关于护理缺口：",
+            title: "诊疗缺口",
+            calloutTitle: "关于诊疗缺口：",
             calloutDescription:
-              "根据现有信息，这些似乎是标准护理中缺失或不完整的要素。缺口按紧急程度（立即 → 高 → 中 → 常规）排序。解决这些缺口可能会改善结果或护理质量。",
+              "根据现有信息，这些是标准诊疗中疑似缺失或不完整的要素。缺口按紧急程度（立即 → 高 → 中 → 常规）排序。解决这些缺口可能会改善治疗结局或诊疗质量。",
             potentialImpactLabel: "潜在影响：",
           },
           guidance: {
@@ -6007,7 +6866,7 @@ export const zh: TranslationDictionaryOverride = {
             steps: {
               reviewTitle: "与您的肿瘤医生一起审查：",
               reviewDescription:
-                "与您的护理团队分享本报告。要求他们解决发现的每个红旗指标和缺口。",
+                "与您的医疗团队分享此第二诊疗意见报告。请他们解答并处理已识别的各项风险指标与诊疗缺口。",
               prioritizeTitle: "按严重程度/紧急程度排序：",
               prioritizeDescription:
                 "首先关注紧急/立即的问题，然后逐步处理高优先级项目。",
@@ -6055,14 +6914,14 @@ export const zh: TranslationDictionaryOverride = {
           },
           reminders: {
             title: "重要提示",
-            disclaimerTitle: "这是第二诊疗意见，而非替代您的护理团队",
+            disclaimerTitle: "这是第二诊疗意见，不能替代您的医疗团队",
             disclaimerDescription:
-              "本分析基于现有文档和标准临床指南。您的肿瘤医生拥有更多关于您情况的背景信息（体力状态、并发症、个人偏好、物流因素），这些都会影响治疗决策。请将本报告视为讨论工具，而非最终医疗建议。",
+              "本分析基于现有文档和标准临床指南。您的肿瘤医生掌握更多关于您病情的背景信息（体力状态、合并症、个人偏好、就医实际条件等），这些都会影响治疗决策。请将本报告作为讨论工具，而非确定的医疗建议。",
             nextSteps: "下一步：",
             items: {
-              share: "与您的肿瘤医生和护理团队分享此报告",
+              share: "与您的肿瘤医生和医疗团队分享此报告",
               discuss: "讨论本评估与您当前计划之间的任何差异",
-              ask: "要求医生解决发现的具体担忧或缺口",
+              ask: "请您的医生解答已指出的具体疑虑或诊疗缺口",
               consider:
                 "如果您仍不确定，请考虑亲自向另一位肿瘤医生寻求第二诊疗意见",
               remember: "请记住：了解您的治疗方案并提出问题是您的权利",
@@ -6075,9 +6934,9 @@ export const zh: TranslationDictionaryOverride = {
         creditsRequiredTitle: "需要积分",
         notEnoughCredits: "积分不足。每次分析需要 {credits} 积分。",
         couldNotReserve: "我们无法为此请求预留积分。请充值积分后再试一次。",
-        availableBalance: "可用积分：{balance} 积分",
+        availableBalance: "可用 {balance} 积分{s}",
         freeTrialRemaining:
-          "剩余 {remaining} 次免费运行（{total} 免费试用积分）",
+          "剩余 {remaining} 个免费积分{s_runs}（{total} 个免费试用积分{s_credits}）",
         purchaseButton: "购买积分",
       },
       form: {
@@ -6112,15 +6971,15 @@ export const zh: TranslationDictionaryOverride = {
       },
       errors: {
         unknownIntent: "请求无效。",
-        missingGuideline: "缺少指南分析选择。",
+        missingGuideline: "未选择指南。",
         serverConfiguration: "服务器配置错误，请稍后再试。",
         unexpected: "发生错误，请稍后再试。",
       },
       jobs: {
-        title: "最近的第二诊疗任务",
+        title: "最近的第二诊疗意见任务",
         description: "最近 10 次请求的处理记录",
         columns: {
-          guideline: "指南分析",
+          guideline: "指南",
           status: "状态",
           attempts: "重试次数",
           queued: "排队时间",
@@ -6129,22 +6988,23 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       progress: {
-        title: "第二诊疗分析",
+        title: "第二诊疗意见分析",
         stageLabel: "阶段进度",
         stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "第二诊疗意见分析进度",
         estimatedTime: "通常需要 1-2 分钟。",
         takingLonger: "耗时比预期稍长。请耐心等待…",
         canLeave: "仍在处理中。您可以安全地离开此页面。",
         retryAttemptTemplate: "重试 {current} / {max}",
-        unknownGuideline: "指南分析",
+        unknownGuideline: "指南解读分析",
         stages: {
           queued: {
             title: "排队中",
-            description: "您的第二诊疗分析即将开始…",
+            description: "您的第二诊疗意见分析即将开始…",
           },
           loadingAnalysis: {
             title: "加载分析",
-            description: "正在加载指南分析和患者信息…",
+            description: "正在加载指南解读分析和患者病历背景…",
           },
           generatingOpinion: {
             title: "生成诊疗意见",
@@ -6152,7 +7012,7 @@ export const zh: TranslationDictionaryOverride = {
           },
           completed: {
             title: "完成",
-            description: "您的第二诊疗报告已准备就绪。",
+            description: "您的第二诊疗意见报告已准备就绪。",
           },
           failed: {
             title: "失败",
@@ -6160,30 +7020,25 @@ export const zh: TranslationDictionaryOverride = {
           },
         },
         errors: {
-          generic: "分析失败。请重试，若问题持续存在，请联系照护团队。",
+          generic: "分析失败。请重试，若问题持续存在，请联系支持团队。",
         },
-        progressAriaLabel: "第二诊疗意见分析进度",
-      },
-      printHeader: {
-        title: "Polaris 第二诊疗意见报告",
-        subtitle: "对诊断和治疗方案的独立 AI 审查",
       },
     },
     marketplace: {
       breadcrumb: "研发贡献",
       pageTitle: "研发贡献",
       pageDescriptionTemplate:
-        "{name}，在您的同意下参与研发贡献。数据仅用于改进药物与疗法的研发，绝不用于营销。按活动选择同意，随时撤回，并按每次导出跟踪补偿。",
+        "{name}，按您的意愿参与经批准的研究贡献。按活动逐项加入，随时撤销，并在同一处追踪补偿。",
       nameFallback: "患者",
       summaryCards: {
         earnings: {
           title: "总收益",
-          helper: "所有活动中已结算的总奖励。",
+          helper: "所有活动中已对账结算的合作伙伴资助补偿总额。",
         },
         consents: {
           title: "活跃授权",
           valueTemplate: "{active} / {total}",
-          helper: "追踪当前有多少活动正在使用您的脱敏数据。",
+          helper: "追踪有多少个活动可以接收您的去标识化数据。",
           activeLabel: "活跃",
         },
         privacy: {
@@ -6191,9 +7046,9 @@ export const zh: TranslationDictionaryOverride = {
           helper:
             "您可通过逐项活动同意、撤销控制和导出历史掌控数据。在隐私验证获批前，数据发布保持禁用。",
           bullets: {
-            encrypt: "导出数据通过过期下载链接加密传输。",
+            encrypt: "导出数据均已加密，并提供具有时效性的下载链接。",
             audit: "授权、支付和导出记录按活动完整存档。",
-            revoke: "撤销授权将立即同步给研究人员和合作伙伴。",
+            revoke: "撤销授权将立即停止未来的数据共享。",
           },
         },
       },
@@ -6209,15 +7064,24 @@ export const zh: TranslationDictionaryOverride = {
       safety: {
         title: "三重安全保障",
         bullets: {
-          consent: "授权面板精准控制每一次分享。",
-          payout: "支付状态公开透明。",
+          consent: "主动加入授权控制每一次数据共享。",
+          payout: "每次导出均提供由合作伙伴资助的透明补偿。",
           exports: "完整的导出历史与审计追踪。",
         },
       },
       protection: {
         title: "我们如何保护您的数据",
         description:
-          "每个活动都会公布组织方、奖励、所需数据类型及处理时间表。您可以随时撤销授权；一旦批次结算完成，我们会将最新支付信息发送至支付队列。",
+          "每个活动都会预先公布赞助机构和补偿条款。您可以随时撤销授权，并能随时按活动查看导出历史和支付状态。",
+        rules: {
+          title: "项目规则",
+          items: {
+            rndOnly: "仅限经批准的研发用途，不得用于营销。",
+            internalTraining: "禁止第三方 AI 训练。允许 Polaris 内部模型训练。",
+            compensation: "补偿由赞助方按导出次数资助，并附有参考记录。",
+            revocation: "可随时撤销；撤销后将立即取消排队中的导出。",
+          },
+        },
         badges: {
           consentLogged: "授权已记录",
           payoutTracked: "支付已追踪",
@@ -6227,15 +7091,6 @@ export const zh: TranslationDictionaryOverride = {
           button: "让 Polaris AI助手审查授权文本",
           toastTitle: "需要帮助？",
           toastDescription: "AI助手可以为您起草向研究协调员咨询的问题。",
-        },
-        rules: {
-          title: "项目规则",
-          items: {
-            rndOnly: "仅限经批准的研发用途，不得用于营销。",
-            internalTraining: "禁止第三方 AI 训练。允许 Polaris 内部模型训练。",
-            compensation: "补偿由赞助方按导出次数资助，并附有参考记录。",
-            revocation: "可随时撤销；撤销后将立即取消排队中的导出。",
-          },
         },
       },
       cohortMatches: {
@@ -6253,7 +7108,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       campaigns: {
         title: "活动列表",
-        description: "浏览符合条件的项目，并在需要时激活授权。",
+        description: "浏览符合条件的项目，并根据需要随时开启或撤销授权。",
         organizationFallback: "独立研究",
         badge: {
           consented: "已授权",
@@ -6265,13 +7120,13 @@ export const zh: TranslationDictionaryOverride = {
       consent: {
         title: "授权管理面板",
         description: "授予、审查或撤销所选活动的访问权限。更改将立即生效。",
-        toggleLabel: "允许 Polaris 为此活动分享脱敏数据。",
+        toggleLabel: "允许 Polaris 为此活动共享去标识化数据。",
         toggleHelper:
           "您可以随时撤销授权。撤销后将停止未来的数据导出并取消排队中的导出。",
         receipt: {
-          title: "同意收据",
+          title: "授权收据",
           description:
-            "为便于审计，Polaris 会为每次同意更新存储加密收据哈希（永久保留）。",
+            "为便于审计，Polaris 会为每次授权更新存储加密收据哈希（永久保留）。",
           hashLabel: "收据哈希",
           jsonTitle: "收据 JSON",
           integrity: {
@@ -6360,11 +7215,11 @@ export const zh: TranslationDictionaryOverride = {
       },
       toasts: {
         consent: {
-          grantedTitle: "已授予同意",
-          grantedDescription: "Polaris 将在下一次导出中包含你的匿名化数据。",
-          revokedTitle: "已撤销同意",
+          grantedTitle: "已授予授权",
+          grantedDescription: "Polaris 将在下一次导出中包含您的匿名化数据。",
+          revokedTitle: "已撤销授权",
           revokedDescription: "后续导出将立即停止。",
-          updateFailedTitle: "无法更新同意",
+          updateFailedTitle: "无法更新授权",
         },
         exports: {
           queuedTitle: "导出已排队",
@@ -6372,6 +7227,8 @@ export const zh: TranslationDictionaryOverride = {
           queuedDescriptionFallback: "导出任务已排队。请在下方查看完成情况。",
           failedTitle: "导出数据失败",
           queueNotConfigured: "导出队列未配置。",
+          releaseNotApproved:
+            "研究导出已暂停，直到独立去标识化验证和发布审查完成。",
           sectionRequired: "请至少选择一个导出部分。",
           startFailed: "无法开始导出。请稍后再试。",
         },
@@ -6379,7 +7236,7 @@ export const zh: TranslationDictionaryOverride = {
       apiErrors: {
         campaignNotFound: "未找到活动。",
         campaignNotAcceptingResponses: "该活动当前不接受回应。",
-        consentChangeNotConfirmed: "无法确认同意变更。",
+        consentChangeNotConfirmed: "无法确认授权变更。",
       },
       tips: {
         title: "研发贡献小贴士",
@@ -6404,20 +7261,25 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     biomarkers: {
-      metaTitle: "生物标志物追踪",
-      breadcrumb: "生物标志物",
-      pageTitle: "生物标志物追踪",
+      metaTitle: "实验室检查结果",
+      breadcrumb: "实验室检查结果",
+      pageTitle: "实验室检查结果",
+      mobileSummary: {
+        text: "通过趋势分析和参考范围对比，追踪您的实验室检查结果。",
+        nextStep: "添加新读数",
+      },
       pageDescription:
-        "从已处理文档中提取的实验室数据将自动汇聚于此。您可以监控趋势、对比参考范围并接收异常警报。同时也支持随时手动添加读数。",
+        "从您的记录中提取的化验数据会自动汇总在此，以便您追踪趋势并与参考范围进行对比。您也可以随时手动添加读数。",
       header: {
         showingTemplate:
-          "显示 {biomarkers} 个生物标志物 · 共 {readings} 个读数 · {flagged} 个异常",
+          "显示 {results} 个结果 · 共 {readings} 个读数 · {flagged} 个异常",
         toggleAll: "显示全部",
         toggleFlaggedOnly: "仅显示异常项",
       },
       empty:
         "当前筛选条件下无结果。新上传的文档将自动填充此表——如果您需要即时数据，请手动记录读数。",
       table: {
+        test: "检测项目",
         biomarker: "生物标志物",
         trend: "趋势",
         latestValue: "最新值",
@@ -6425,6 +7287,8 @@ export const zh: TranslationDictionaryOverride = {
         date: "日期",
         status: "状态",
       },
+      dateUnknown: "日期未知",
+      uploadedDateDetailTemplate: "上传于 {date}",
       card: {
         readingsCount: "{count} 个读数",
         trendAria: "{biomarker} 趋势图",
@@ -6434,27 +7298,34 @@ export const zh: TranslationDictionaryOverride = {
         date: "日期",
         status: "状态",
       },
-      dateUnknown: "日期未知",
-      uploadedDateDetailTemplate: "上传于 {date}",
       assistantSummary: {
         emptyNoNumeric:
-          "暂无可显示的数值型生物标志物趋势。添加一个带数字的化验值即可查看趋势。",
+          "暂无可显示的数值型实验室结果趋势。添加一个带数字的检验值即可查看趋势。",
         emptyNoReadings:
-          "暂无生物标志物读数。添加首个化验值后，AI助手将为您呈现趋势并提示异常。",
+          "尚未记录任何实验室结果。添加第一个检验值后，助手就能显示趋势和警报。",
         dateLabelTemplate: " 于{date}",
         flaggedOneTemplate:
-          "Polaris 已标记 1 个生物标志物。{biomarker} 测得 {value}{unit}{dateLabel}。",
+          "Polaris 已标记 1 个实验室结果。{biomarker} 测得 {value}{unit}{dateLabel}。",
         flaggedManyTemplate:
-          "Polaris 已标记 {count} 个生物标志物。{biomarker} 测得 {value}{unit}{dateLabel}。",
+          "Polaris 已标记 {count} 个实验室结果。{biomarker} 测得 {value}{unit}{dateLabel}。",
         inRangeOneTemplate:
-          "该生物标志物趋势处于正常范围。最新 {biomarker} 为 {value}{unit}{dateLabel}。",
+          "该实验室结果趋势处于范围内。最新 {biomarker} 记录为 {value}{unit}{dateLabel}。",
         inRangeManyTemplate:
-          "所有 {count} 个数值型生物标志物趋势均处于正常范围。最新 {biomarker} 为 {value}{unit}{dateLabel}。",
+          "所有 {count} 个数值型实验室结果趋势均处于范围内。最新 {biomarker} 记录为 {value}{unit}{dateLabel}。",
+        notAssessedOneTemplate:
+          "来源未提供参考范围，因此 Polaris 未评估 {biomarker} 是否在范围内。最新值：{value}{unit}{dateLabel}。",
+        notAssessedManyTemplate:
+          "{count} 项结果的来源未提供参考范围，因此 Polaris 未评估它们是否在范围内。最新 {biomarker}：{value}{unit}{dateLabel}。",
       },
-      statusLegend: "状态表示最新值与参考范围的对比。红色表示超出范围。",
+      statusLegend:
+        "状态仅将最新值与来源记录的参考范围进行对比。红色表示超出范围或被来源标记为异常。",
       status: {
         noRange: "未设置范围",
         noRangeHelper: "无参考范围",
+        notAssessed: "尚未评估",
+        notAssessedHelper: "来源未提供参考范围",
+        flagged: "来源标记",
+        flaggedHelper: "来源将此结果标记为异常",
         above: "高于范围",
         aboveHelper: "目标 ≤ {max}",
         below: "低于范围",
@@ -6466,12 +7337,11 @@ export const zh: TranslationDictionaryOverride = {
       },
       dialog: {
         trigger: "添加读数",
-        title: "添加生物标志物读数",
-        description:
-          "记录新的实验室结果以保持趋势更新，并获得与参考范围对比的即时反馈。",
+        title: "添加实验室结果",
+        description: "记录实验室结果以保持趋势更新，并与参考范围进行比较。",
         form: {
-          biomarkerLabel: "生物标志物",
-          biomarkerPlaceholder: "例如：CA-125",
+          biomarkerLabel: "检测项目",
+          biomarkerPlaceholder: "例如：血红蛋白或 CA 125",
           valueLabel: "数值",
           unitLabel: "单位",
           unitPlaceholder: "mg/dL",
@@ -6485,8 +7355,8 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       toasts: {
-        saved: "生物标志物读数已保存。",
-        saveError: "无法保存该读数，请重试。",
+        saved: "实验室结果已保存。",
+        saveError: "无法保存该实验室结果，请重试。",
         invalid: "请检查高亮显示的字段。",
       },
       categories: {
@@ -6502,16 +7372,30 @@ export const zh: TranslationDictionaryOverride = {
           title: "其他生物标志物",
           description: "不属于上述类别的其他读数。",
         },
+        needsAttention: {
+          title: "需要关注",
+          description: "超出参考范围或被标记异常的实验室结果。",
+        },
+        cancerBiomarkers: {
+          title: "癌症生物标志物",
+          description:
+            "肿瘤标志物、分子检测结果、IHC、MSI/MMR/TMB、PD-L1 以及胚系或体细胞癌症检测结果。",
+        },
+        treatmentMonitoring: {
+          title: "治疗监测",
+          description:
+            "血常规、肾功能、肝功能、电解质、甲状腺功能、凝血功能以及癌症治疗期间常随访的其他化验项目。",
+        },
+        otherRelevant: {
+          title: "其他相关结果",
+          description: "不属于主要分类的异常或与照护相关的检查结果。",
+        },
       },
       historyDialog: {
         titleTemplate: "{biomarker} 历史记录",
         descriptionTemplate: "查看 {count} 条读数的历史趋势",
         empty: "暂无可用数据",
         close: "关闭",
-      },
-      mobileSummary: {
-        text: "通过趋势分析和参考范围对比，追踪您的实验室检查结果。",
-        nextStep: "添加新读数",
       },
     },
     settings: {
@@ -6523,15 +7407,15 @@ export const zh: TranslationDictionaryOverride = {
         language: "语言",
         connections: "连接",
         notifications: "通知",
+        email: "邮箱",
         sessions: "会话",
         password: "密码",
-        email: "邮箱",
       },
       pages: {
         account: {
           title: "账户",
           avatar: "头像",
-          clickToChange: "点击头像以更改个人图片。",
+          clickToChange: "点击头像以更改个人头像。",
           nameEmail: "姓名与邮箱",
           nameEmailTemplate: "{name}, {email}",
           currentSignIn: "当前登录",
@@ -6615,12 +7499,12 @@ export const zh: TranslationDictionaryOverride = {
         },
         notifications: {
           title: "通知",
-          description: "选择 Polaris 提醒您护理更新的方式。",
+          description: "选择 Polaris 提醒您照护更新的方式。",
           toasts: {
+            unsupportedAction: "不支持的操作",
             channelsRequired: "请至少选择一个推送渠道。",
-            unsupportedAction: "不支持的操作。",
-            updateFailed: "更新通知偏好失败。",
-            updated: "通知偏好已更新。",
+            updateFailed: "无法更新提醒偏好。",
+            updated: "提醒偏好已更新。",
           },
           form: {
             cardTitle: "提醒偏好",
@@ -6867,7 +7751,7 @@ export const zh: TranslationDictionaryOverride = {
         toPreviousColumn: "移到上一列",
         toNextColumn: "移至下一列",
         dragHandleDescription: "拖动手柄",
-        caregiver: "照护团队成员",
+        caregiver: "照护者",
         unassigned: "未分配",
         noDueDate: "无截止日期",
         due: "截止 {date}",
@@ -6898,7 +7782,7 @@ export const zh: TranslationDictionaryOverride = {
           selectPriorityPlaceholder: "选择优先级",
           saveChanges: "保存更改",
           saving: "保存中…",
-          saveDueDate: "保存日期",
+          saveDueDate: "保存截止日期",
           savingDueDate: "保存中…",
           clearDueDate: "清除日期",
           descriptionPlaceholder: "为该任务添加更多背景或下一步行动。",
@@ -6953,689 +7837,5 @@ export const zh: TranslationDictionaryOverride = {
         relativeFallback: "很快",
       },
     },
-    access: {
-      audit: {
-        title: "近期活动",
-        timeframeLabel: "时间范围",
-        timeframePlaceholder: "时间范围",
-        filterLabel: "筛选",
-        filterPlaceholder: "所有活动",
-        timeframes: {
-          all: "全部时间",
-          "24h": "最近 24 小时",
-          "7d": "最近 7 天",
-          "30d": "最近 30 天",
-        },
-        filters: {
-          all: "所有活动",
-        },
-        empty: {
-          none: "暂无工作区活动记录。",
-          filtered: "没有符合筛选条件的活动。",
-        },
-        actorFallback: "系统",
-        actions: {
-          showMore: "显示更多",
-          showLess: "收起",
-        },
-        roles: {
-          admin: "管理员",
-          patient: "患者",
-          supportTeam: "照护者",
-          unknown: "未知",
-        },
-        resourceTypes: {
-          patient_workspace: "患者工作区",
-          document: "文档",
-          message: "消息",
-          message_thread: "消息线程",
-          task: "任务",
-          caregiver_access: "照护访问",
-          audit_log: "审计日志",
-          data_campaign: "数据活动",
-          credits: "积分",
-        },
-      },
-      relativeFallback: "最近",
-    },
-  },
-  staticPages: {
-    about: {
-      meta: {
-        title: "关于我们 | {app}",
-        description:
-          "了解 Polaris 以及我们帮助患者和照护者掌控健康管理的使命。",
-      },
-      hero: {
-        title: "关于 Polaris",
-        description: "帮助患者和照护者自信地应对医疗旅程。",
-      },
-      mission: {
-        title: "我们的使命",
-        content:
-          "Polaris 的创立源于一个简单而有力的使命：帮助患者及其亲人掌控自己的医疗旅程。我们相信每个人都应该拥有让健康信息管理更轻松、更有条理、更从容的工具。",
-      },
-      story: {
-        title: "我们的故事",
-        content:
-          "Polaris 诞生于在复杂医疗体系中亲身经历的感悟，旨在弥合患者、照护者和医疗专业人员之间的鸿沟。我们深知在困难时期管理医疗记录、协调护理和做出明智决策的挑战。",
-      },
-      values: {
-        title: "我们的价值观",
-        items: [
-          {
-            title: "以患者为中心",
-            description:
-              "我们构建的一切都以患者为核心。您的需求、您的隐私和您的福祉是我们做出每一个决定的核心。",
-          },
-          {
-            title: "隐私第一",
-            description:
-              "您的健康数据受到严格保护。我们采用行业领先的安全措施，绝不出售或共享您的个人信息。",
-          },
-          {
-            title: "触手可及的创新",
-            description:
-              "我们利用尖端的 AI 技术，让复杂的健康信息对每个人来说都易于理解且可操作。",
-          },
-          {
-            title: "富有同情心的支持",
-            description:
-              "我们深知医疗过程可能会让人不堪重负。我们的平台旨在减轻压力，并在您最需要的时候提供清晰的指引。",
-          },
-        ],
-      },
-      team: {
-        title: "我们的团队",
-        content:
-          "Polaris 由一支由医疗专业人员、工程师和设计师组成的专注团队开发，他们共同致力于通过技术改善患者预后。",
-      },
-      cta: {
-        title: "加入我们的旅程",
-        description: "今天就开始自信地管理您的健康信息。",
-        button: "免费开始",
-      },
-    },
-    contact: {
-      meta: {
-        title: "联系我们 | {app}",
-        description:
-          "联系 Polaris 团队。我们随时为您解答问题、接收反馈并提供支持。",
-      },
-      hero: {
-        title: "联系我们",
-        description: "有问题或反馈？我们很乐意听取您的意见。",
-      },
-      email: {
-        title: "邮件支持",
-        description: "用于一般咨询和支持",
-        address: "support@polaris.dpath.ai",
-      },
-      security: {
-        title: "安全问题",
-        description: "报告安全漏洞",
-        address: "security@polaris.dpath.ai",
-      },
-      response: {
-        title: "响应时间",
-        description:
-          "我们通常会在 24-48 个工作时间内回复咨询。如有紧急事项，请在邮件主题中注明。",
-      },
-      company: {
-        title: "公司信息",
-        name: "DPATH PTE. LTD.",
-        location: "新加坡",
-      },
-    },
-    help: {
-      meta: {
-        title: "帮助中心 | {app}",
-        description:
-          "查找有关使用 Polaris 管理健康记录和协调护理的常见问题解答。",
-      },
-      hero: {
-        title: "帮助中心",
-        description: "查找常见问题的解答，了解如何充分利用 Polaris。",
-      },
-      categories: {
-        all: "全部",
-        gettingStarted: "入门指南",
-        documents: "文档与记录",
-        caregivers: "照护者",
-        aiFeatures: "AI 功能",
-        privacy: "隐私与安全",
-        account: "账户管理",
-      },
-      faqs: [
-        {
-          category: "gettingStarted",
-          question: "什么是 Polaris？",
-          answer:
-            "Polaris 是一个医疗管理平台，利用 AI 技术帮助患者和照护者整理医疗记录、协调护理并从健康文档中获取洞察。",
-        },
-        {
-          category: "gettingStarted",
-          question: "如何创建账户？",
-          answer:
-            "点击首页的“免费开始”，然后使用您的电子邮箱或 Google 账号进行注册。您需要验证邮箱并完善个人资料后即可开始使用。",
-        },
-        {
-          category: "gettingStarted",
-          question: "Polaris 是免费使用的吗？",
-          answer:
-            "Polaris 提供包含核心功能的免费版本。高级功能和额外的 AI 分析积分可通过我们的付费计划获得。",
-        },
-        {
-          category: "documents",
-          question: "我可以上传哪些类型的文档？",
-          answer:
-            "您可以上传各种医疗文档，包括化验结果、影像报告、病理报告、临床记录等。我们支持 PDF、图片（JPG、PNG）和常见的文档格式。",
-        },
-        {
-          category: "documents",
-          question: "Polaris 如何处理我的文档？",
-          answer:
-            "我们的 AI 会分析您上传的文档，提取生物标志物、诊断和治疗详情等关键信息。这些信息会被整理到您的健康时间线中，方便查阅。",
-        },
-        {
-          category: "caregivers",
-          question: "如何邀请照护者加入我的账户？",
-          answer:
-            "进入您的控制面板，导航到“照护者”部分，点击“邀请照护者”。输入他们的邮箱地址并选择权限级别。他们将收到加入您的护理团队的邀请。",
-        },
-        {
-          category: "caregivers",
-          question: "我可以给照护者哪些权限？",
-          answer:
-            "您可以授予“仅查看”权限（查看您的记录）或“管理”权限（上传文档和管理任务）。您可以精确控制每位照护者的查看和操作权限。",
-        },
-        {
-          category: "aiFeatures",
-          question: "Polaris 提供哪些 AI 功能？",
-          answer:
-            "Polaris 利用 AI 从文档中提取信息、匹配临床指南、寻找相关的临床试验、提供第二诊疗意见，并通过我们的 AI 助手回答有关您健康记录的问题。",
-        },
-        {
-          category: "aiFeatures",
-          question: "AI 分析的准确性如何？",
-          answer:
-            "虽然我们的 AI 能力强大，但它的设计初衷是辅助而非替代医疗专业人员。请务必与您的医疗服务提供者核实 AI 生成的见解，并参考原始医疗记录。",
-        },
-        {
-          category: "privacy",
-          question: "我的健康数据如何受到保护？",
-          answer:
-            "我们采用行业领先的安全措施，包括静态和传输中数据的加密、基于角色的访问控制以及完善的审计日志。您的数据绝不会被出售或用于营销目的。",
-        },
-        {
-          category: "privacy",
-          question: "谁可以看到我的健康信息？",
-          answer:
-            "只有您本人以及您明确邀请的照护者可以访问您的健康信息。您拥有对权限的完全控制权，并可以随时撤销访问权限。",
-        },
-        {
-          category: "account",
-          question: "如何删除我的账户？",
-          answer:
-            "您可以在“设置”页面删除您的账户。这将从我们的系统中永久删除您的数据，但需符合法律规定的保留要求。",
-        },
-        {
-          category: "account",
-          question: "我可以导出我的数据吗？",
-          answer:
-            "是的，您可以从“设置”页面导出您的健康记录和数据。我们支持多种导出格式，确保您始终可以访问自己的信息。",
-        },
-      ],
-      contact: {
-        title: "仍需帮助？",
-        description:
-          "如果您没有找到所需的答案，我们的支持团队随时为您提供帮助。",
-        button: "联系支持",
-      },
-    },
-    features: {
-      meta: {
-        title: "平台功能 | {app}",
-        description:
-          "探索 Polaris 的先进医疗管理功能，从 AI 驱动的病历提取到临床试验匹配。",
-      },
-      hero: {
-        title: "助力健康管理的强大工具",
-        description:
-          "Polaris 融合尖端 AI 与直观设计，帮助您和您的照护者管理医疗旅程的方方面面。",
-      },
-      sections: [
-        {
-          id: "health-records",
-          title: "智能健康档案",
-          description: "将零散医疗文件转化为结构化、可搜索的健康历史。",
-          items: [
-            {
-              title: "智能 AI 提取",
-              description:
-                "以高准确度自动从 PDF 和图像中提取诊断、治疗和报告日期。",
-            },
-            {
-              title: "生物标志物追踪",
-              description:
-                "通过自动化的单位标准化和参考范围标记，可视化实验室结果随时间的变化。",
-            },
-            {
-              title: "统一时间线",
-              description:
-                "从您的记录中重建单一、按时间顺序排列的完整医疗历史视图。",
-            },
-          ],
-        },
-        {
-          id: "ai-insights",
-          title: "临床决策支持",
-          description: "利用先进的 AI 了解您的诊断并探索治疗方案。",
-          items: [
-            {
-              title: "NCCN 指南匹配",
-              description:
-                "查看您的档案如何与美国国家综合癌症网络的标准治疗方案保持一致。",
-            },
-            {
-              title: "分子肿瘤委员会",
-              description:
-                "结合谷歌搜索接地，对病理和基因报告深度分析，获取最新研究成果。",
-            },
-            {
-              title: "AI 第二意见",
-              description:
-                "对您的记录进行全面审查，以识别可能遗漏的见解或替代方案。",
-            },
-          ],
-        },
-        {
-          id: "collaboration",
-          title: "护理团队协作",
-          description: "在您的医疗旅程中，与最关心您的人保持联系。",
-          items: [
-            {
-              title: "安全消息传递",
-              description:
-                "在门户内与您授权的照护团队进行对话；电子邮件通知不包含消息内容。",
-            },
-            {
-              title: "护理圈",
-              description: "邀请家人和朋友实时查看记录、管理任务并协调护理。",
-            },
-            {
-              title: "任务协调",
-              description: "共享用药提醒、预约追踪和协调一致的护理计划。",
-            },
-          ],
-        },
-        {
-          id: "research",
-          title: "研究与试验",
-          description: "获取最新的医疗进展和临床研究机会。",
-          items: [
-            {
-              title: "试验匹配",
-              description:
-                "自动筛查 ClinicalTrials.gov，为您找到相关的研究匹配方案。",
-            },
-            {
-              title: "深度搜索",
-              description:
-                "利用代理式研究工作流合成医学文献，解答复杂的健康问题。",
-            },
-            {
-              title: "奖励计划",
-              description:
-                "向研究贡献去标识化的数据，在助力医学进步的同时赚取奖励。",
-            },
-          ],
-        },
-      ],
-      security: {
-        title: "值得信赖的安全保障",
-        description: "您的健康数据非常敏感，我们以最高标准加以保护。",
-        items: [
-          {
-            title: "受保护健康信息（PHI）脱敏",
-            description: "在 AI 处理过程中自动脱敏个人标识符，以保护您的隐私。",
-          },
-          {
-            title: "加密技术",
-            description:
-              "TLS 保护网络传输；存储保护取决于配置的基础设施，且必须针对每个部署进行验证。",
-          },
-          {
-            title: "完整审计日志",
-            description: "透明地追踪对您健康记录的每一次访问和修改。",
-          },
-        ],
-      },
-      cta: {
-        title: "准备好掌控全局了吗？",
-        description:
-          "加入成千上万使用 Polaris 自信应对医疗旅程的患者和照护者行列。",
-        button: "立即开始",
-      },
-    },
-    pricing: {
-      meta: {
-        title: "价格 | {app}",
-        description: "查看 Polaris 对基础和高级 AI 功能的具体积分收费标准。",
-      },
-      hero: {
-        badge: "积分定价",
-        title: "每项功能的透明积分成本",
-        description: "在运行基础或高级 AI 工作流之前，明确了解将产生的费用。",
-      },
-      summary: {
-        title: "积分价值",
-        pricePerCreditTemplate: "1 积分 = {price}",
-        advancedRunTemplate: "{credits} 积分（高级运行）= {price}",
-        bullets: {
-          cached: "查看缓存结果始终免费",
-          refund: "如果分析失败，将全额退款",
-          neverExpire: "购买的积分永不过期",
-        },
-      },
-      labels: {
-        credits: {
-          singular: "1 积分",
-          pluralTemplate: "{count} 积分",
-        },
-        estimatedCostTemplate: "预估成本：{price} ({unit})",
-      },
-      tiers: {
-        basic: {
-          title: "基础功能",
-          description: "整理您的记录以供分析的核心摄入工作流。",
-          items: {
-            documentUpload: {
-              title: "文档上传与处理",
-              description: "对进入 AI 提取的每个上传文档收取一次费用。",
-              unit: "每个文档",
-            },
-          },
-        },
-        advanced: {
-          title: "高级功能",
-          description: "用于护理计划和研究决策的高上下文 AI 服务。",
-          items: {
-            guidelineAnalysis: {
-              title: "指南分析",
-              description: "根据您最新的记录运行指南解读。",
-              unit: "每次运行",
-            },
-            guidelineSuggestions: {
-              title: "指南建议",
-              description: "根据您的个人资料生成 AI 驱动的后续步骤建议。",
-              unit: "每次运行",
-            },
-            secondOpinion: {
-              title: "第二诊疗意见",
-              description: "为您当前的护理计划创建第二诊疗意见简报。",
-              unit: "每份报告",
-            },
-            trialMatching: {
-              title: "临床试验匹配或评估",
-              description: "匹配试验并评估对所选试验的适用性。",
-              unit: "每次运行",
-            },
-            deepSearch: {
-              title: "深度搜索",
-              description: "在记录和证据中运行多步医学研究。",
-              unit: "每份报告",
-            },
-            molecularTumorBoard: {
-              title: "分子肿瘤委员会",
-              description: "生成分子病理学解读报告。",
-              unit: "每份报告",
-            },
-          },
-        },
-      },
-      cta: {
-        title: "准备好开始了吗？",
-        description: "先创建账户，使用试用积分，之后可随时添加更多。",
-        primary: "开始使用",
-        secondary: "联系支持",
-      },
-    },
   },
 };
-
-Object.assign(zh.common!.actions!, {
-  sort: "排序",
-});
-
-Object.assign(zh.common!.patientContextSnapshot!.headings!, {
-  patientDemographics: "## 患者人口统计",
-  clinicalEntities: "## 临床实体（来自文档）",
-});
-
-Object.assign(zh.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
-  range: "范围",
-});
-
-zh.common!.patientContextSnapshot!.profile = {
-  primaryDiagnosis: "主要诊断",
-  stage: "分期",
-  dateOfBirth: "出生日期",
-  careFacility: "就诊机构",
-  oncologyLead: "肿瘤科主治医生",
-};
-
-zh.common!.patientContextSnapshot!.entities = {
-  diagnoses: "诊断",
-  treatments: "治疗",
-  medications: "用药",
-};
-
-zh.common!.patientContextSnapshot!.labels = {
-  clinicalImplications: "临床意义",
-};
-
-Object.assign(zh.validation!.patientInsights!, {
-  valueTooLong: "数值过长（最多 500 个字符）。",
-  idRequired: "ID 为必填项。",
-  eventTypeInvalid: "请选择有效的事件类型。",
-  titleRequired: "标题为必填项。",
-  titleTooLong: "标题过长（最多 200 个字符）。",
-  descriptionTooLong: "描述过长（最多 1000 个字符）。",
-});
-
-Object.assign(zh.admin!.caregivers!, {
-  professional: "专业",
-  professionalBadge: "专业版",
-  notProfessional: "非专业",
-});
-
-Object.assign(zh.admin!.caregivers!.detail!, {
-  professionalLabel: "会员资格",
-  professionalGrantedByTemplate: "{date} 由 {name} 授予",
-});
-
-Object.assign(zh.admin!.caregivers!.edit!, {
-  professionalMembership: "专业会员资格",
-  professionalMembershipDescription:
-    "授予专属专业工具的访问权限（HIS/EMR 导出和患者教育报告）。",
-});
-
-Object.assign(zh.admin!.caregivers!.table!.columns!, {
-  professional: "专业",
-});
-
-zh.admin!.caregivers!.table!.filters = {
-  professional: "专业",
-  professionalBadge: "专业版",
-  notProfessional: "非专业",
-};
-
-Object.assign(zh.dashboard!.explore!, {
-  hisExport: "EMR 临床输入",
-  hisExportDescription: "为 HIS/EMR 系统生成结构化临床数据和叙述性备注。",
-  hisExportRequiresGuideline: "请先运行指南分析以启用此功能。",
-  hisExportGuidelineDate: "基于 {date} 的指南分析",
-  patientEducation: "患者教育报告",
-  patientEducationDescription: "生成便于患者带回家的通俗报告。",
-  proFeatureCost: "{credits} 积分",
-  copyToClipboard: "复制到剪贴板",
-  copiedToClipboard: "已复制！",
-  downloadPdf: "下载 PDF",
-});
-
-zh.dashboard!.explore!.hisExportFields = {
-  diagnosis: "诊断",
-  staging: "分期",
-  treatmentPlan: "治疗计划",
-  medications: "用药",
-  biomarkers: "生物标志物",
-  narrative: "叙述",
-};
-
-Object.assign(zh.dashboard!.documents!.detail!.tabs!, {
-  summary: "摘要",
-});
-
-zh.dashboard!.trials!.matching!.progressPhases = {
-  waiting: "正在准备您的匹配请求…",
-  searching: "正在 ClinicalTrials.gov 上搜索相关研究…",
-  analyzing: "正在根据您的资料分析 {count} 项试验…",
-  saving: "正在完成结果整理…",
-  done: "匹配已完成。",
-  error: "匹配时遇到错误。",
-};
-
-zh.dashboard!.trials!.grouping!.trialCount = "{count} 项临床试验{s}";
-zh.dashboard!.trials!.payment!.availableCredits = "可用积分：{count} 积分{s}";
-zh.dashboard!.trials!.payment!.freeRunsLeft =
-  "剩余 {runs} 个免费积分{s_runs}（{credits} 个试用积分{s}）";
-zh.dashboard!.secondOpinionPage!.credits!.availableBalance =
-  "可用 {balance} 积分{s}";
-zh.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
-  "剩余 {remaining} 个免费积分{s_runs}（{total} 个免费试用积分{s_credits}）";
-zh.dashboard!.deepSearch!.credits!.available = "可用 {count} 积分{s}";
-zh.dashboard!.deepSearch!.credits!.freeTrial =
-  "剩余 {runs} 个免费积分{s_runs}（{credits} 个免费试用积分{s_credits}）";
-
-// Lab result document intelligence copy.
-Object.assign(zh.common!.patientContextSnapshot!.headings!, {
-  labResults: "## 实验室结果",
-  cancerBiomarkers: "## 癌症生物标志物",
-});
-
-zh.common!.patientContextSnapshot!.tables!.labResults = {
-  headers: {
-    test: "检测项目",
-    value: "结果",
-    range: "参考范围",
-    category: "类别",
-    relevance: "相关性",
-    flagged: "异常",
-    observed: "检测日期",
-  },
-};
-
-Object.assign(zh.dashboard!.biomarkers!.header!, {
-  showingTemplate:
-    "显示 {results} 个结果 · 共 {readings} 个读数 · {flagged} 个异常",
-});
-
-Object.assign(zh.dashboard!.biomarkers!.table!, {
-  test: "检测项目",
-});
-
-Object.assign(zh.dashboard!.biomarkers!.assistantSummary!, {
-  emptyNoNumeric:
-    "暂无可显示的数值型实验室结果趋势。添加一个带数字的检验值即可查看趋势。",
-  emptyNoReadings:
-    "尚未记录任何实验室结果。添加第一个检验值后，助手就能显示趋势和警报。",
-  flaggedOneTemplate:
-    "Polaris 已标记 1 个实验室结果。{biomarker} 测得 {value}{unit}{dateLabel}。",
-  flaggedManyTemplate:
-    "Polaris 已标记 {count} 个实验室结果。{biomarker} 测得 {value}{unit}{dateLabel}。",
-  inRangeOneTemplate:
-    "该实验室结果趋势处于范围内。最新 {biomarker} 记录为 {value}{unit}{dateLabel}。",
-  inRangeManyTemplate:
-    "所有 {count} 个数值型实验室结果趋势均处于范围内。最新 {biomarker} 记录为 {value}{unit}{dateLabel}。",
-});
-
-Object.assign(zh.dashboard!.biomarkers!.dialog!, {
-  title: "添加实验室结果",
-  description: "记录实验室结果以保持趋势更新，并与参考范围进行比较。",
-});
-
-Object.assign(zh.dashboard!.biomarkers!.dialog!.form!, {
-  biomarkerLabel: "检测项目",
-  biomarkerPlaceholder: "例如：血红蛋白或 CA 125",
-});
-
-Object.assign(zh.dashboard!.biomarkers!.toasts!, {
-  saved: "实验室结果已保存。",
-  saveError: "无法保存该实验室结果，请重试。",
-});
-
-Object.assign(zh.dashboard!.biomarkers!.categories!, {
-  needsAttention: {
-    title: "需要关注",
-    description: "超出参考范围或被标记异常的实验室结果。",
-  },
-  cancerBiomarkers: {
-    title: "癌症生物标志物",
-    description: "肿瘤标志物、分子检测和其他与癌症相关的结果。",
-  },
-  treatmentMonitoring: {
-    title: "治疗监测",
-    description: "常用于癌症治疗期间监测安全性和反应的检查。",
-  },
-  otherRelevant: {
-    title: "其他相关结果",
-    description: "可能影响护理计划或随访的其他实验室结果。",
-  },
-});
-
-zh.common!.accessibility = {
-  skipToMainContent: "跳到主要内容",
-};
-zh.validation!.patientInsights!.unitRequired = "数值结果必须填写单位。";
-Object.assign(zh.supportWorkspace!.biomarkers!.table!.status!, {
-  notAssessed: "尚未评估",
-  qualitative: "定性",
-});
-zh.dashboard!.explore!.hisExportUnavailable =
-  "在来源验证和持照临床医生审查控制到位前不可用。";
-zh.dashboard!.assistant!.reliability = {
-  inputLabel: "向 AI 健康助手发送消息",
-  retry: "重试",
-  stop: "停止",
-  incompleteResponse: "回复已中断，内容可能不完整。请仔细查看或重试。",
-  safetyNotice:
-    "Polaris 是 AI 助手，不是临床医生，且此聊天无人监看。请勿用于紧急情况。如可能为紧急情况，请立即联系当地急救服务。",
-};
-zh.dashboard!.selfReports!.safetyNotice =
-  "Polaris 或您的照护团队不会持续监看这些笔记。请勿用于紧急情况。如果症状可能紧急，请立即联系当地急救服务或肿瘤科值班团队。";
-zh.dashboard!.selfReports!.dialog!.urgent = {
-  title: "立即获取紧急帮助",
-  acknowledge: "我明白",
-};
-zh.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
-  "研究导出已暂停，直到独立去标识化验证和发布审查完成。";
-Object.assign(zh.dashboard!.biomarkers!.assistantSummary!, {
-  notAssessedOneTemplate:
-    "来源未提供参考范围，因此 Polaris 未评估 {biomarker} 是否在范围内。最新值：{value}{unit}{dateLabel}。",
-  notAssessedManyTemplate:
-    "{count} 项结果的来源未提供参考范围，因此 Polaris 未评估它们是否在范围内。最新 {biomarker}：{value}{unit}{dateLabel}。",
-});
-Object.assign(zh.dashboard!.biomarkers!.status!, {
-  notAssessed: "尚未评估",
-  notAssessedHelper: "来源未提供参考范围",
-  flagged: "来源标记",
-  flaggedHelper: "来源将此结果标记为异常",
-});
-Object.assign(zh.dashboard!.explore!.runAll!, {
-  verificationReminder: {
-    title: "核对提取的信息",
-    description:
-      "AI 提取的信息可能不完整或不准确。使用这些分析前，请与原始记录进行核对。",
-  },
-});

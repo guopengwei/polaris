@@ -9,6 +9,7 @@ import {
   vi,
 } from "vitest";
 import "./mocks/cloudflare-workers";
+import { es } from "~/lib/i18n/locales/es";
 import {
   sendEmail,
   sendVerificationEmail,
@@ -92,17 +93,19 @@ describe("email-sender.server", () => {
 
     expect(message).toMatchObject({
       to: "patient@example.com",
-      subject: "Verify your Polaris account",
+      subject: es.emails.verification.subject,
     });
 
-    expect(message?.text).toContain("Welcome to Polaris");
-    expect(message?.text).toContain("Hi Pat,");
-    expect(message?.text).toContain("saved language preference is Español");
-    expect(message?.text).toContain("This message is in English");
-    expect(message?.html).toContain("Welcome to Polaris");
-    expect(message?.html).toContain("Verify Your Email Address");
-    expect(message?.html).toContain("Hi Pat,");
-    expect(message?.html).toContain("saved language preference is Español");
+    expect(message?.text).toContain(es.emails.verification.heroTitle);
+    expect(message?.text).toContain(
+      es.emails.verification.greeting.replace("{name}", "Pat"),
+    );
+    expect(message?.html).toContain(es.emails.verification.heroTitle);
+    expect(message?.html).toContain(es.emails.verification.heading);
+    expect(message?.html).toContain(
+      es.emails.verification.greeting.replace("{name}", "Pat"),
+    );
+    expect(message?.text).not.toContain("This message is in English");
     expect(message?.html).toContain(verificationUrl);
   });
 });

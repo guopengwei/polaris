@@ -17,7 +17,9 @@ user-visible availability notice.
 
 **Released Locale**:
 A complete locale whose UI, communications, artifacts, legal copy, and AI
-surfaces have current native-language and required specialist review evidence.
+surfaces have current review evidence for the declared review method. Review
+evidence must distinguish AI bilingual review from native-speaker or qualified
+human medical/legal review.
 Only Released Locales may be newly selected.
 
 **Translated Derivative**:

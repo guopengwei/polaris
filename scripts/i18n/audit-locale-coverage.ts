@@ -35,13 +35,19 @@ import type {
   LanguageCode,
   TranslationDictionary,
 } from "../../app/lib/i18n/types";
+import { extractImmutableTokens } from "./translation-contracts";
 
 const projectRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 type FlatLeaves = Record<string, string | number | boolean | null>;
 type Allowlist = {
   schemaVersion: number;
-  entries: Array<{ path: string; category: string; reason: string }>;
+  entries: Array<{
+    path: string;
+    category: string;
+    reason: string;
+    locales?: LanguageCode[];
+  }>;
 };
 
 const legalDocumentsByLanguage = {
@@ -116,6 +122,7 @@ function compareLeaves(
   const unknown: string[] = [];
   const placeholderErrors: string[] = [];
   const markupErrors: string[] = [];
+  const preservedIdentifierErrors: string[] = [];
   const exactEnglishLeakage: string[] = [];
 
   for (const [path, baseValue] of Object.entries(base)) {
@@ -144,6 +151,14 @@ function compareLeaves(
       markupErrors.push(`${path}: HTML/Markdown structure changed`);
     }
     if (
+      JSON.stringify(extractImmutableTokens(localizedValue)) !==
+      JSON.stringify(extractImmutableTokens(baseValue))
+    ) {
+      preservedIdentifierErrors.push(
+        `${path}: immutable identifier set changed`,
+      );
+    }
+    if (
       localizedValue === baseValue &&
       !allowlistedPaths.has(path) &&
       /\p{L}/u.test(baseValue)
@@ -161,6 +176,7 @@ function compareLeaves(
     unknown,
     placeholderErrors,
     markupErrors,
+    preservedIdentifierErrors,
     exactEnglishLeakage,
   };
 }
@@ -173,6 +189,7 @@ export function countCoverageIssues(
     issues.unknown.length +
     issues.placeholderErrors.length +
     issues.markupErrors.length +
+    issues.preservedIdentifierErrors.length +
     issues.exactEnglishLeakage.length
   );
 }
@@ -186,9 +203,18 @@ async function loadAllowlist(): Promise<Allowlist> {
   ) as Allowlist;
 }
 
-export async function auditLocaleCoverage(language: LanguageCode) {
+export async function auditLocaleCoverage(
+  language: LanguageCode,
+  options: { ignoreAllowlist?: boolean } = {},
+) {
   const allowlist = await loadAllowlist();
-  const allowlistedPaths = new Set(allowlist.entries.map(({ path }) => path));
+  const allowlistedPaths = new Set(
+    options.ignoreAllowlist
+      ? []
+      : allowlist.entries
+          .filter((entry) => !entry.locales || entry.locales.includes(language))
+          .map(({ path }) => path),
+  );
   const baseDictionary = flatten(en);
   const ownedDictionary = flatten(dictionaries[language]);
   const runtimeDictionary = flatten(
@@ -249,26 +275,49 @@ async function main() {
   const languages = requestedLanguage
     ? [requestedLanguage]
     : KNOWN_LANGUAGE_CODES.filter((language) => language !== "en");
-  const results = await Promise.all(languages.map(auditLocaleCoverage));
+  const results = await Promise.all(
+    languages.map((language) => auditLocaleCoverage(language)),
+  );
 
   const allowlist = await loadAllowlist();
   const englishLeaves = flatten(en);
-  const staleAllowlist = allowlist.entries
-    .map(({ path }) => path)
-    .filter(
-      (path) =>
-        !(path in englishLeaves) ||
-        !languages.some(
-          (language) =>
-            flatten(dictionaries[language])[path] === englishLeaves[path],
-        ),
+  const staleAllowlist = allowlist.entries.flatMap((entry) => {
+    if (!(entry.path in englishLeaves)) return [entry.path];
+    const scopedLanguages = entry.locales?.filter((locale) =>
+      languages.includes(locale),
     );
+    if (entry.locales && (!scopedLanguages || scopedLanguages.length === 0)) {
+      return [];
+    }
+    if (scopedLanguages) {
+      return scopedLanguages.flatMap((language) =>
+        flatten(dictionaries[language])[entry.path] ===
+        englishLeaves[entry.path]
+          ? []
+          : [`${language}:${entry.path}`],
+      );
+    }
+    return languages.some(
+      (language) =>
+        flatten(dictionaries[language])[entry.path] ===
+        englishLeaves[entry.path],
+    )
+      ? []
+      : [entry.path];
+  });
 
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify({ results, staleAllowlist }, null, 2));
   } else {
     for (const result of results) {
-      const severity = result.released ? "ERROR" : "PENDING";
+      const severity =
+        result.issueCount > 0
+          ? result.released
+            ? "ERROR"
+            : "PENDING"
+          : result.released
+            ? "RELEASED"
+            : "READY";
       console.log(
         `${result.language}: ${severity}; ${result.ownedLeafCount}/${result.sourceLeafCount} owned dictionary leaves; ${result.issueCount} review issues`,
       );
@@ -282,12 +331,20 @@ async function main() {
         result.dictionary.placeholderErrors,
       );
       summarizeIssues("markup errors", result.dictionary.markupErrors);
+      summarizeIssues(
+        "preserved identifier errors",
+        result.dictionary.preservedIdentifierErrors,
+      );
       summarizeIssues("runtime unknown values", result.runtime.unknown);
       summarizeIssues(
         "runtime placeholder errors",
         result.runtime.placeholderErrors,
       );
       summarizeIssues("runtime markup errors", result.runtime.markupErrors);
+      summarizeIssues(
+        "runtime preserved identifier errors",
+        result.runtime.preservedIdentifierErrors,
+      );
       summarizeIssues(
         "exact English runtime values",
         result.runtime.exactEnglishLeakage,
@@ -297,6 +354,7 @@ async function main() {
         ...result.legal.unknown,
         ...result.legal.placeholderErrors,
         ...result.legal.markupErrors,
+        ...result.legal.preservedIdentifierErrors,
       ]);
       summarizeIssues(
         "exact English legal values",

@@ -11,8 +11,10 @@ experience.
 1. Add or change canonical copy in `locales/en.ts`.
 2. Translate the complete affected surface in every candidate locale.
 3. Preserve placeholders, Markdown/HTML structure, and immutable identifiers.
-4. Obtain native-language review for all copy and qualified bilingual review
-   for medical and legal content.
+4. Record the review method accurately. The 2026-08-20 release used a complete
+   AI bilingual review of every locale and surface, including a second medical
+   and legal terminology pass, because human review was not available. Do not
+   describe this evidence as native-speaker or qualified human review.
 5. Record reviewer evidence in the review manifest. A canonical source or
    translation-rule change invalidates the revision automatically.
 6. Run `pnpm i18n:check`, focused rendered tests, clinical safety, lint, the
@@ -36,3 +38,7 @@ The locale catalog may contain pending languages, but new selection exposes
 only released locales. A pending stored preference remains stored while the
 effective language is English and an availability notice is shown. Partial
 activation and silent English key fallback are prohibited.
+
+AI-reviewed releases remain subject to user feedback and correction. Future
+native-language or specialist review can supersede the AI evidence without
+changing the complete-dictionary and fail-closed release requirements.

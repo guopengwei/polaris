@@ -1,5 +1,9 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { scanSourceText } from "../scripts/i18n/scan-hardcoded-strings.mjs";
+import {
+  scanSourceText,
+  shouldSkipSourceFile,
+} from "../scripts/i18n/scan-hardcoded-strings.mjs";
 
 function scanText(
   sourceText: string,
@@ -19,6 +23,24 @@ function scanText(
 }
 
 describe("i18n hardcoded-string scanner", () => {
+  it("scans ordinary i18n source while excluding dictionary content", () => {
+    expect(
+      shouldSkipSourceFile(
+        resolve(process.cwd(), "app/lib/i18n/runtime-copy.ts"),
+      ),
+    ).toBe(false);
+    expect(
+      shouldSkipSourceFile(
+        resolve(process.cwd(), "app/lib/i18n/locales/es.ts"),
+      ),
+    ).toBe(true);
+    expect(
+      shouldSkipSourceFile(
+        resolve(process.cwd(), "app/lib/i18n/legal-documents/es.ts"),
+      ),
+    ).toBe(true);
+  });
+
   it("flags hardcoded JSX children", () => {
     const findings = scanText(`
       export default function Demo() {

@@ -38,7 +38,7 @@ describe("Phase 3 language sync", () => {
       expect(response.headers.get("Set-Cookie")).toContain("__polaris_lang=");
     });
 
-    it("rejects known languages that are not released", async () => {
+    it("sets any released non-English language cookie", async () => {
       const formData = new FormData();
       formData.append("language", "es");
 
@@ -47,9 +47,12 @@ describe("Phase 3 language sync", () => {
         body: formData,
       });
 
-      await expect(
-        languageToggleAction({ request } as never),
-      ).rejects.toMatchObject({ init: { status: 400 } });
+      const response = (await languageToggleAction({
+        request,
+      } as never)) as Response;
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get("Set-Cookie")).toContain("__polaris_lang=");
     });
 
     it("rejects invalid selections", async () => {
@@ -95,7 +98,7 @@ describe("Phase 3 language sync", () => {
       expect(headers?.get("Set-Cookie")).toContain("__polaris_lang=");
     });
 
-    it("rejects unavailable preferences without overwriting stored data", async () => {
+    it("persists a released non-English preference", async () => {
       vi.mocked(requireUser).mockResolvedValue({
         user: { id: "caregiver-1", role: "caregiver_support" },
       } as never);
@@ -110,7 +113,7 @@ describe("Phase 3 language sync", () => {
 
       await languageSettingsAction({ request } as never);
 
-      expect(setUserLanguage).not.toHaveBeenCalled();
+      expect(setUserLanguage).toHaveBeenCalledWith("caregiver-1", "ja");
     });
   });
 });

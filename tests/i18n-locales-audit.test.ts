@@ -9,7 +9,6 @@ import {
   getMergedDictionary,
 } from "~/lib/i18n/dictionaries.sync.server";
 import { en } from "~/lib/i18n/locales/en";
-import { localePricingOverrides } from "~/lib/i18n/pricing-locales";
 import type {
   TranslationDictionary,
   TranslationDictionaryOverride,
@@ -302,25 +301,6 @@ describe("i18n locale overrides", () => {
         baseValue: baseDictionary,
         path: languageCode,
         errors,
-      });
-    }
-
-    expect(errors).toEqual([]);
-  });
-
-  it("keep pricing overrides within the dictionary shape and preserve placeholders", () => {
-    const baseDictionary: TranslationDictionary = fallbackDictionary;
-    const errors: string[] = [];
-
-    for (const [languageCode, override] of Object.entries(
-      localePricingOverrides,
-    )) {
-      auditOverride({
-        overrideValue: override as TranslationDictionaryOverride,
-        baseValue: baseDictionary,
-        path: `pricing.${languageCode}`,
-        errors,
-        placeholderMode: "equal",
       });
     }
 

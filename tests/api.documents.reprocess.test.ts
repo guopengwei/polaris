@@ -70,7 +70,7 @@ describe("reprocess document API", () => {
     });
   });
 
-  it("preserves an unavailable stored preference but queues released English", async () => {
+  it("queues the released stored preference", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "patient-1", role: "patient" },
     } as never);
@@ -92,7 +92,7 @@ describe("reprocess document API", () => {
     } as never);
 
     expect(enqueueDocumentRetry).toHaveBeenCalledWith(
-      expect.objectContaining({ languageOverride: "en" }),
+      expect.objectContaining({ languageOverride: "fr" }),
     );
   });
 });

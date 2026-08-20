@@ -285,7 +285,7 @@ function getIgnoredLines(sourceText) {
   return ignoredLines;
 }
 
-function shouldSkipSourceFile(filePath) {
+export function shouldSkipSourceFile(filePath) {
   const extension = extname(filePath);
   if (!SUPPORTED_EXTENSIONS.has(extension)) {
     return true;
@@ -293,7 +293,10 @@ function shouldSkipSourceFile(filePath) {
 
   const relativePath = relative(projectRoot, filePath).replaceAll("\\", "/");
 
-  if (relativePath.startsWith("app/lib/i18n/")) {
+  if (
+    relativePath.startsWith("app/lib/i18n/locales/") ||
+    relativePath.startsWith("app/lib/i18n/legal-documents/")
+  ) {
     return true;
   }
 

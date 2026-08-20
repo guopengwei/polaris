@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "~/lib/i18n/context";
 import { ar } from "~/lib/i18n/locales/ar";
 import { en } from "~/lib/i18n/locales/en";
-import { mergeDictionaries } from "~/lib/i18n/merge";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 vi.mock("~/components/color-scheme-toggle", () => ({
@@ -26,7 +25,7 @@ vi.mock("~/hooks/use-is-pending", () => ({
 
 import SignUpRoute from "~/routes/auth/sign-up";
 
-const arDictionary = mergeDictionaries(en, ar);
+const arDictionary = ar;
 
 function renderSignUp(
   language: LanguageCode = "en",
@@ -100,7 +99,7 @@ describe("sign-up page", () => {
     });
 
     expect(languageSelect.getAttribute("name")).toBe("preferredLanguage");
-    expect(within(languageSelect).getAllByRole("option")).toHaveLength(1);
+    expect(within(languageSelect).getAllByRole("option")).toHaveLength(16);
     expect(screen.getByRole("option", { name: "English" })).toBeTruthy();
     expect(languageSelect).toBeInstanceOf(HTMLSelectElement);
     if (!(languageSelect instanceof HTMLSelectElement)) {
@@ -153,6 +152,6 @@ describe("sign-up page", () => {
     if (!(languageSelect instanceof HTMLSelectElement)) {
       throw new Error("Preferred language control should be a select element");
     }
-    expect(languageSelect.value).toBe("en");
+    expect(languageSelect.value).toBe("ar");
   });
 });

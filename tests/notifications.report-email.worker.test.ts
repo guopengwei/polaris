@@ -28,6 +28,7 @@ import {
   emailNotifications,
   integrationDeadLetters,
 } from "~/lib/database/schema";
+import { es } from "~/lib/i18n/locales/es";
 import { createTestContext } from "./utils/test-env";
 
 const sendMock = vi.fn();
@@ -174,7 +175,7 @@ describe("notifications worker report_email queue path", () => {
     expect(emailNotification?.retryCount).toBe(1);
   });
 
-  it("uses released English and discloses an unavailable queued locale", async () => {
+  it("uses a released queued locale", async () => {
     const pdfKey = "reports/patient-1/guideline/report-es.pdf";
     await context.env.R2.put(pdfKey, new Uint8Array([37, 80, 68, 70]));
 
@@ -208,10 +209,14 @@ describe("notifications worker report_email queue path", () => {
       text?: string;
     };
 
-    expect(emailArgs.subject).toBe("Polaris Guideline Analysis Report");
-    expect(emailArgs.html).toContain("<strong>Reference:</strong> report-es");
-    expect(emailArgs.html).toContain("saved language preference is Español");
-    expect(emailArgs.text).toContain("Reference: report-es");
+    expect(emailArgs.subject).toBe(es.dashboard.guidelines.printHeader.title);
+    expect(emailArgs.html).toContain(
+      `<strong>${es.common.reports.fields.reference}:</strong> report-es`,
+    );
+    expect(emailArgs.html).not.toContain("This message is in English");
+    expect(emailArgs.text).toContain(
+      `${es.common.reports.fields.reference}: report-es`,
+    );
   });
 
   it("retries the message when the PDF object is missing", async () => {

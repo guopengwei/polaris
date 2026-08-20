@@ -12,6 +12,7 @@ import {
 } from "vitest";
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import { emailNotifications, user } from "~/lib/database/schema";
+import { es } from "~/lib/i18n/locales/es";
 import {
   createEmailService,
   resolveNotificationRecipient,
@@ -138,7 +139,7 @@ describe("email notification recipient resolution", () => {
     expect(email).toBeNull();
   });
 
-  it("uses released English and discloses an unavailable requested locale", async () => {
+  it("renders a templated email in the released requested locale", async () => {
     const sendMock = vi.fn().mockResolvedValue({ messageId: "email-3" });
     runtime.__CLOUDFLARE_ENV__ = {
       ...context.env,
@@ -164,9 +165,12 @@ describe("email notification recipient resolution", () => {
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "patient@example.com",
-        subject: "New Task: Book CT",
-        html: expect.stringContaining("saved language preference is Spanish"),
-        text: expect.stringContaining("View Tasks"),
+        subject: es.emails.taskReminder.created.subject.replace(
+          "{title}",
+          "Book CT",
+        ),
+        html: expect.stringContaining(es.emails.taskReminder.created.heading),
+        text: expect.stringContaining(es.emails.taskReminder.common.cta),
       }),
     );
 
@@ -182,7 +186,9 @@ describe("email notification recipient resolution", () => {
       .first<{ created_at: unknown }>();
 
     expect(stored?.status).toBe("sent");
-    expect(stored?.subject).toBe("New Task: Book CT");
+    expect(stored?.subject).toBe(
+      es.emails.taskReminder.created.subject.replace("{title}", "Book CT"),
+    );
     expect(stored?.createdAt).toBeInstanceOf(Date);
     expect(rawStored?.created_at).toEqual(expect.any(Number));
   });

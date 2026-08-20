@@ -9,20 +9,20 @@ export const legalDocuments = {
       {
         heading: "Penerimaan Terma",
         content: [
-          "Dengan mengakses atau menggunakan Polaris, anda bersetuju dengan Terma Perkhidmatan ini serta Dasar Privasi kami. Polaris adalah produk DPATH PTE. LTD., sebuah syarikat Singapura. Polaris ialah platform penyelarasan penjagaan dan pengurusan rekod kesihatan yang membantu pesakit dan penjaga yang diberi kuasa mengatur maklumat serta bekerjasama dengan pasukan klinikal dan sokongan. Jika anda tidak bersetuju, jangan gunakan Perkhidmatan.",
+          "Dengan mengakses atau menggunakan Polaris, anda bersetuju untuk terikat dengan Terma Perkhidmatan ini dan Dasar Privasi kami. Polaris ialah produk DPATH PTE. LTD., sebuah syarikat Singapura. Polaris ialah platform penyelarasan penjagaan kesihatan dan pengurusan rekod kesihatan yang bertujuan untuk membantu pesakit dan penjaga mereka yang sah menyusun maklumat serta bekerjasama dengan pihak klinikal dan penjaga. Jika anda tidak bersetuju dengan terma ini, anda dilarang sama sekali daripada menggunakan Perkhidmatan ini.",
         ],
       },
       {
         heading: "Kelayakan dan Pematuhan Undang-undang Tempatan",
         content: [
-          "Anda mesti berumur sekurang-kurangnya 18 tahun (atau umur dewasa di tempat anda tinggal) untuk membuat akaun. Jika anda di bawah umur, ibu bapa atau penjaga sah mesti membuat dan memantau akaun tersebut.",
-          "Anda hanya boleh menggunakan Polaris di bidang kuasa yang sah dan mesti mematuhi semua undang-undang serta peraturan tempatan yang berkenaan, termasuk yang berkaitan dengan privasi maklumat kesihatan dan eksport data.",
+          "Dengan membuat akaun, anda menyatakan dan menjamin bahawa anda berumur sekurang-kurangnya 18 tahun (atau mencapai usia dewasa dalam bidang kuasa anda). Jika anda di bawah umur, ibu bapa atau penjaga sah mesti membuat dan menyelia akaun tersebut.",
+          "Anda hanya boleh menggunakan Polaris dalam bidang kuasa di mana ia sah di sisi undang-undang untuk berbuat demikian dan dengan mematuhi semua undang-undang serta peraturan tempatan yang terpakai, termasuk yang berkaitan dengan privasi maklumat kesihatan dan eksport data.",
         ],
       },
       {
         heading: "Penggunaan Perkhidmatan",
         content: [
-          "Anda bersetuju untuk menggunakan Polaris hanya untuk tujuan yang sah dan menurut terma ini. Jangan muat naik atau kongsi maklumat kesihatan orang lain tanpa kebenaran jelas daripada mereka. Anda bertanggungjawab melindungi privasi Protected Health Information (PHI) dan menghormati hak ahli pasukan penjagaan anda.",
+          "Anda bersetuju untuk menggunakan Polaris semata-mata bagi tujuan yang sah dan mematuhi terma ini secara tegas. Jangan muat naik atau kongsi maklumat kesihatan orang lain melainkan anda mempunyai kebenaran jelas daripada mereka. Anda bertanggungjawab melindungi privasi Maklumat Kesihatan Dilindungi (PHI) dan menghormati hak ahli pasukan penjagaan anda.",
           "Platform ini menggunakan teknologi canggih, termasuk model AI Google yang disediakan oleh Google, untuk memproses dokumen dan memberikan cerapan. Kandungan yang dijana AI adalah untuk tujuan maklumat sahaja, mungkin tidak lengkap atau tidak tepat, dan mesti disemak serta disahkan oleh anda dan profesional kesihatan anda.",
           "Anda tidak boleh menyalahgunakan Perkhidmatan, termasuk cuba mengakses data tanpa kebenaran, mengganggu platform, atau melakukan kejuruteraan songsang atau pengambilan automatik perisian, kecuali dibenarkan oleh undang-undang.",
         ],
@@ -30,15 +30,15 @@ export const legalDocuments = {
       {
         heading: "Akaun Pengguna & Keselamatan",
         content: [
-          "Anda bertanggungjawab menjaga kerahsiaan kelayakan akaun dan semua aktiviti yang berlaku di akaun anda. Kami melaksanakan langkah keselamatan yang ketat, termasuk pengesahan jelas berasaskan header dan penyulitan, bagi melindungi akaun anda.",
-          "Maklumkan segera kepada Sokongan Polaris sekiranya berlaku penggunaan tidak sah atau disyaki pelanggaran keselamatan. Kami berhak menggantung akaun yang menunjukkan aktiviti mencurigakan atau melanggar dasar keselamatan kami.",
+          "Anda bertanggungjawab menjaga kerahsiaan kelayakan akaun anda dan bagi semua aktiviti yang berlaku di bawah akaun anda. Kami melaksanakan langkah keselamatan yang ketat, termasuk pengesahan eksplisit berasaskan pengepala dan penyulitan, bagi melindungi akaun anda.",
+          "Anda mesti memaklumkan kepada Sokongan Polaris dengan segera mengenai sebarang penggunaan tanpa kebenaran atau pelanggaran keselamatan yang disyaki. Kami berhak menggantung akaun yang menunjukkan aktiviti mencurigakan atau melanggar dasar keselamatan kami.",
         ],
       },
       {
         heading: "Kerjasama Pasukan Sokongan",
         content: [
           "Polaris membolehkan anda menjemput ahli keluarga, rakan atau profesional ke “Pasukan Sokongan” anda. Anda menentukan kebenaran khusus setiap ahli, seperti akses kepada dokumen, biomarker atau mesej.",
-          "Semua tindakan ahli Pasukan Sokongan dalam Ruang Kerja Sokongan direkodkan dalam log audit yang tidak boleh diubah bagi tujuan pematuhan dan keselamatan. Anda bertanggungjawab mengurus pihak yang boleh mengakses data kesihatan anda.",
+          "Tindakan Penjaga (Caregiver) sensitif keselamatan yang disokong dalam Ruang Kerja Sokongan direkodkan untuk audit dan pemantauan keselamatan. Liputan audit mesti disahkan bagi setiap aliran kerja. Anda bertanggungjawab mengurus pihak yang mempunyai akses kepada data kesihatan anda.",
         ],
       },
       {
@@ -51,7 +51,7 @@ export const legalDocuments = {
       {
         heading: "Pemilikan Data & Lesen",
         content: [
-          "Anda mengekalkan hak milik penuh terhadap dokumen perubatan dan maklumat kesihatan peribadi yang dimuat naik ke Polaris. Dengan memuat naik kandungan, anda memberikan kami lesen terhad dan tidak eksklusif untuk menghos, memproses, menyulit serta memaparkan maklumat tersebut bagi tujuan menyediakan perkhidmatan Polaris kepada anda dan pasukan penjagaan yang ditetapkan.",
+          "Anda mengekalkan pemilikan penuh terhadap dokumen perubatan dan maklumat kesihatan peribadi yang anda muat naik ke Polaris. Dengan memuat naik kandungan, anda memberi kami lesen yang terhad, bukan eksklusif dan di seluruh dunia untuk mengehos, memproses, menyulitkan dan memaparkan maklumat ini semata-mata bagi tujuan menyediakan perkhidmatan Polaris kepada anda dan pasukan penjagaan yang anda tetapkan.",
         ],
       },
       {
@@ -64,7 +64,7 @@ export const legalDocuments = {
       {
         heading: "Penamatan",
         content: [
-          "Kami boleh menggantung atau menamatkan akses anda ke Polaris pada bila-bila masa kerana pelanggaran terma ini, penyalahgunaan platform atau keperluan undang-undang. Anda boleh menutup akaun bila-bila masa melalui tetapan.",
+          "Kami boleh menggantung atau menamatkan akses anda kepada Polaris pada bila-bila masa kerana pelanggaran terma ini, penyalahgunaan platform atau keperluan undang-undang. Anda boleh menamatkan akaun anda pada bila-bila masa melalui tetapan akaun anda.",
           "Selepas penamatan, akses anda akan tamat. Kami akan menyimpan dan memadam data menurut Dasar Privasi kami dan undang-undang yang terpakai.",
         ],
       },
@@ -72,7 +72,7 @@ export const legalDocuments = {
         heading: "Penafian Jaminan dan Had Liabiliti",
         content: [
           "Polaris disediakan 'seadanya' dan 'sebagaimana tersedia'. Setakat yang dibenarkan oleh undang-undang yang terpakai, kami menafikan semua jaminan, sama ada nyata atau tersirat, termasuk jaminan kebolehdagangan, kesesuaian untuk tujuan tertentu dan bukan pelanggaran.",
-          "Setakat yang dibenarkan oleh undang-undang yang terpakai, Polaris dan sekutunya tidak bertanggungjawab terhadap sebarang kerugian tidak langsung, sampingan, khas, berbangkit atau punitif, atau kehilangan data, keuntungan atau hasil. Jumlah liabiliti kami bagi sebarang tuntutan berkaitan Perkhidmatan tidak akan melebihi jumlah yang anda bayar kepada Polaris dalam 12 bulan sebelum peristiwa yang menyebabkan tuntutan, melainkan undang-undang memerlukan liabiliti yang lebih tinggi.",
+          "Setakat maksimum yang dibenarkan oleh undang-undang yang terpakai, Polaris dan ahli gabungannya tidak akan bertanggungjawab ke atas ganti rugi tidak langsung, sampingan, khas, berbangkit atau punitif, atau bagi kehilangan data, keuntungan atau hasil. Jumlah liabiliti kami untuk sebarang tuntutan yang berkaitan dengan Perkhidmatan tidak akan melebihi jumlah yang telah anda bayar kepada kami dalam tempoh 12 bulan sebelum peristiwa yang menimbulkan tuntutan tersebut, melainkan jika undang-undang yang terpakai memerlukan liabiliti yang lebih besar.",
         ],
       },
       {
@@ -110,9 +110,9 @@ export const legalDocuments = {
         content: [
           "Kami menggunakan data anda untuk:",
           "• Menyediakan perkhidmatan teras: menyimpan dokumen, menghasilkan garis masa kesihatan dan memudahkan pemesejan pasukan penjagaan.",
-          "• Pemprosesan AI: kami menggunakan model AI Google (disediakan oleh Google) untuk mengekstrak data berstruktur daripada dokumen dan menawarkan pandangan klinikal. Data yang dihantar kepada model ini diproses secara selamat.",
-          "• Menambah baik perkhidmatan: data yang diagregat dan dianonimkan membantu mengoptimumkan prestasi platform serta pengalaman pengguna.",
-          "• Pematuhan: memenuhi keperluan peraturan, termasuk log audit HIPAA.",
+          "• Pemprosesan AI Pilihan: Apabila sesuatu ciri dan kawalan pelaksanaannya didayakan, data mungkin dihantar kepada pemproses yang dikenal pasti dalam notis yang berkenaan. Semak notis ciri tersebut sebelum menggunakannya.",
+          "• Menambah Baik Perkhidmatan: Kami menggunakan telemetri operasi yang direka bentuk untuk mengecualikan kandungan rekod kesihatan. Rekod kesihatan tidak dibenarkan untuk penyelidikan atau penambahbaikan model tanpa pilihan persetujuan (opt-in) yang berasingan.",
+          "• Operasi Undang-undang dan Keselamatan: Memenuhi kewajipan yang terpakai dan mengekalkan rekod audit keselamatan yang disokong.",
         ],
       },
       {
@@ -120,18 +120,18 @@ export const legalDocuments = {
         content: [
           "Kami memproses maklumat peribadi anda untuk menyediakan Perkhidmatan, memenuhi kewajipan undang-undang, dan apabila diperlukan, berdasarkan persetujuan anda. Data kesihatan hanya diproses dengan persetujuan jelas anda atau seperti yang dibenarkan oleh undang-undang yang terpakai.",
           "Anda boleh menarik balik persetujuan pada bila-bila masa melalui tetapan akaun atau dengan menghubungi kami, namun ini mungkin mengehadkan penggunaan ciri tertentu.",
-          "Pemprosesan data peribadi kami juga tertakluk kepada Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia, yang mengawal pengumpulan, penggunaan dan pendedahan data peribadi.",
+          "Pemprosesan data peribadi kami juga tertakluk kepada Akta Perlindungan Data Peribadi Singapura 2012 (PDPA), yang menetapkan kewajipan bagi pengumpulan, penggunaan dan pendedahan data peribadi.",
         ],
       },
       {
         heading: "Perkongsian & Pendedahan Data",
         content: [
           "Kami mengehadkan perkongsian data kepada:",
-          "• Pasukan penjagaan anda: maklumat hanya dikongsi dengan ahli Pasukan Sokongan dan klinikal yang anda jemput serta beri kebenaran.",
-          "• Penyedia perkhidmatan: kami menggunakan pemproses pihak ketiga yang dipercayai (contohnya Cloudflare, Google, Stripe) yang terikat kontrak untuk melindungi PHI anda.",
+          "• Pasukan Penjagaan Anda: Maklumat hanya dikongsi dengan ahli Pasukan Sokongan dan pengamal klinikal tertentu yang anda jemput serta berikan kebenaran secara jelas.",
+          "• Penyedia Perkhidmatan: Kami menggunakan pemproses pihak ketiga seperti Cloudflare, Google dan Stripe bagi tujuan yang didedahkan. Pengendali setiap pelaksanaan mesti mengesahkan kontrak yang terpakai, rantau, tetapan penyimpanan dan sebarang perjanjian rakan perniagaan (business-associate agreement) yang diperlukan sebelum mengendalikan data kesihatan terkawal.",
           "• Keperluan undang-undang: kami boleh mendedahkan maklumat jika dikehendaki undang-undang atau untuk melindungi keselamatan pengguna.",
-          "• Data dinyahpengenalan/teragregat: kami mungkin berkongsi atau menerbitkan maklumat yang dinyahpengenalan atau diagregatkan sehingga tidak dapat mengenal pasti anda secara munasabah.",
-          "Kami tidak menjual maklumat kesihatan peribadi anda atau berkongsi untuk tujuan pemasaran.",
+          "• Data Penyelidikan Pilihan: Pendedahan penyelidikan memerlukan pilihan persetujuan (opt-in) khusus kempen yang berasingan dan proses pelepasan yang diluluskan. Nyahpengenalan mengurangkan risiko privasi tetapi tidak menghapuskannya sama sekali.",
+          "Kami sama sekali TIDAK menjual maklumat kesihatan peribadi anda atau berkongsinya untuk tujuan pemasaran.",
         ],
       },
       {
@@ -151,17 +151,17 @@ export const legalDocuments = {
       {
         heading: "Keselamatan Data",
         content: [
-          "Polaris melaksanakan langkah keselamatan bertaraf industri:",
-          "• Penyulitan: data disulitkan ketika transit (TLS) dan ketika disimpan (AES-GCM), termasuk respons AI yang di-cache.",
+          "Polaris merangkumi kawalan keselamatan berlapis yang mesti disahkan bagi setiap pelaksanaan:",
+          "• Penyulitan: TLS melindungi data semasa transit. AES-GCM peringkat aplikasi pada masa ini melindungi cache dan rahsia terpilih; data lain yang disimpan bergantung pada perlindungan infrastruktur yang dikonfigurasikan.",
           "• Kawalan akses: kawalan berasaskan peranan memastikan hanya pengguna yang dibenarkan boleh mengakses data tertentu.",
-          "• Infrastruktur: platform berjalan pada infrastruktur edge yang selamat dan bersedia untuk HIPAA dengan pengasingan yang ketat.",
+          "• Infrastruktur: Platform ini menggunakan infrastruktur edge dan kawalan pengasingan logik. Keupayaan infrastruktur semata-mata tidak mewujudkan pematuhan peraturan.",
         ],
       },
       {
         heading: "Privasi Kanak-kanak",
         content: [
           "Polaris tidak ditujukan untuk kanak-kanak di bawah umur 13 tahun (atau had umur lain di bawah undang-undang tempatan) dan kami tidak secara sengaja mengumpul data peribadi mereka tanpa persetujuan ibu bapa.",
-          "Jika anda percaya seorang kanak-kanak telah memberikan data tanpa persetujuan yang sewajarnya, hubungi kami supaya kami boleh mengambil tindakan.",
+          "Jika anda percaya seorang kanak-kanak telah memberikan data kepada kami tanpa persetujuan yang sewajarnya, hubungi kami supaya kami dapat mengambil tindakan yang sewajarnya.",
         ],
       },
       {
@@ -169,12 +169,12 @@ export const legalDocuments = {
         content: [
           "Anda berhak untuk:",
           "• Mengakses dan mengeksport data kesihatan anda.",
-          "• Mengemas kini atau membetulkan maklumat peribadi.",
+          "• Mengemas kini atau membetulkan maklumat peribadi anda.",
           "• Menarik semula akses ahli Pasukan Sokongan pada bila-bila masa.",
-          "• Memadam akaun serta data berkaitan, tertakluk kepada tempoh retensi yang diwajibkan undang-undang.",
+          "• Memadam akaun serta data berkaitan anda, tertakluk kepada pengekalan yang dikehendaki oleh undang-undang.",
           "• Memohon had atau bantahan terhadap pemprosesan tertentu serta kebolehportabilan data apabila disediakan oleh undang-undang tempatan.",
           "• Membuat aduan kepada pihak berkuasa perlindungan data tempatan anda, jika berkenaan.",
-          "Bergantung pada bidang kuasa anda, anda mungkin mempunyai hak tambahan di bawah undang-undang perlindungan data tempatan, seperti hak pemadaman, mudah alih data, sekatan pemprosesan, atau bantahan terhadap pembuatan keputusan automatik.",
+          "Bergantung pada bidang kuasa anda, anda mungkin mempunyai hak tambahan di bawah undang-undang perlindungan data tempatan, seperti hak untuk pemadaman, kebolehportabilan data, pengehadan pemprosesan, atau bantahan terhadap pembuatan keputusan automatik.",
         ],
       },
       {
@@ -186,7 +186,7 @@ export const legalDocuments = {
       {
         heading: "Hubungi Kami",
         content: [
-          "Untuk pertanyaan privasi atau permintaan berkaitan data, hubungi Pegawai Privasi kami di support@polaris.dpath.ai.",
+          "Untuk pertanyaan berkaitan privasi atau untuk melaksanakan hak data anda, sila hubungi Pegawai Privasi kami di support@polaris.dpath.ai.",
         ],
       },
     ],
@@ -194,12 +194,12 @@ export const legalDocuments = {
   medical: {
     title: "Penafian Perubatan",
     description:
-      "Had penting mengenai maklumat perubatan dan pandangan yang dijana AI oleh Polaris.",
+      "Had penting mengenai maklumat perubatan dan cerapan yang dijana AI yang disediakan oleh Polaris.",
     sections: [
       {
         heading: "Bukan Nasihat Perubatan",
         content: [
-          "Polaris ialah alat pengurusan kesihatan, bukan penyedia perkhidmatan perubatan. Kandungan termasuk ringkasan AI, padanan garis panduan NCCN, cadangan percubaan klinikal dan ekstrak garis masa disediakan untuk tujuan maklumat serta pendidikan sahaja.",
+          "Polaris ialah alat pengurusan kesihatan, bukan penyedia perubatan. Kandungannya, termasuk ringkasan yang dijana AI, padanan garis panduan NCCN, padanan percubaan klinikal dan pengekstrakan garis masa, adalah untuk tujuan maklumat dan pendidikan sahaja.",
           "Penggunaan Polaris tidak mewujudkan hubungan doktor-pesakit. Maklumat yang diberikan bukan pengganti nasihat, diagnosis atau rawatan perubatan profesional.",
         ],
       },
@@ -207,7 +207,7 @@ export const legalDocuments = {
         heading: "Had & Ketepatan AI",
         content: [
           "Platform kami menggunakan Kecerdasan Buatan lanjutan (AI) untuk memproses dokumen perubatan. Walaupun kami berusaha memastikan ketepatan, model AI boleh melakukan kesilapan (“halusinasi”) atau tersalah tafsir data klinikal yang kompleks.",
-          "Anda perlu mengesahkan semua pandangan AI, biomarker yang diekstrak dan peristiwa garis masa dengan rekod perubatan asal, serta berunding dengan penyedia kesihatan sebelum membuat sebarang keputusan.",
+          "Anda mesti mengesahkan semua cerapan yang dijana AI, biomarker yang diekstrak dan peristiwa garis masa dengan rekod perubatan asal anda serta berunding dengan penyedia penjagaan kesihatan anda sebelum membuat sebarang keputusan berdasarkan data ini.",
         ],
       },
       {
@@ -219,13 +219,13 @@ export const legalDocuments = {
       {
         heading: "Situasi Kecemasan",
         content: [
-          "Polaris tidak direka untuk penggunaan kecemasan dan kami tidak memantau platform bagi isu perubatan yang mendesak. Jika anda mengalami kecemasan perubatan, hubungi nombor kecemasan tempatan (contohnya 999 di Malaysia atau 911 di A.S.) atau segera pergi ke jabatan kecemasan terdekat.",
+          "Polaris tidak direka untuk penggunaan kecemasan dan kami tidak memantau platform bagi isu perubatan yang mendesak. Jika anda mengalami kecemasan perubatan, hubungi nombor kecemasan tempatan (contohnya 911 di A.S.) atau segera pergi ke jabatan kecemasan terdekat.",
         ],
       },
       {
         heading: "Rujuk Doktor Anda",
         content: [
-          "Sentiasa dapatkan nasihat doktor atau profesional kesihatan bertauliah bagi sebarang pertanyaan tentang keadaan perubatan. Jangan abaikan atau lewatkan nasihat perubatan profesional kerana maklumat yang dibaca di Polaris.",
+          "Sentiasa dapatkan nasihat doktor anda atau penyedia kesihatan bertauliah yang lain bagi sebarang pertanyaan yang anda miliki tentang keadaan perubatan. Jangan sekali-kali mengabaikan nasihat perubatan profesional atau bertangguh untuk mendapatkannya disebabkan sesuatu yang anda baca di Polaris.",
         ],
       },
     ],
@@ -238,8 +238,8 @@ export const legalDocuments = {
       {
         heading: "Penyulitan Data",
         content: [
-          "Semua data yang dihantar ke dan dari Polaris disulitkan menggunakan TLS (Transport Layer Security). Rekod kesihatan dan maklumat peribadi anda disulitkan semasa disimpan menggunakan penyulitan AES-GCM, termasuk respons AI yang dicache.",
-          "Kunci penyulitan diuruskan dengan selamat dan diputar secara berkala untuk mengekalkan tahap perlindungan tertinggi bagi data sensitif anda.",
+          "Polaris direka bentuk untuk menggunakan TLS bagi pengangkutan rangkaian. AES-GCM peringkat aplikasi melindungi cache dan rahsia terpilih; rekod kesihatan dan data tersimpan yang lain bergantung pada perlindungan penyedia storan yang dikonfigurasikan melainkan sesuatu pelaksanaan menambah penyulitan sampul peringkat aplikasi.",
+          "Pengendali pelaksanaan mesti mengesahkan pengurusan kunci, penyulitan storan, dasar akses, sandaran, pengekalan dan tetapan penggiliran sebelum mengendalikan data sensitif.",
         ],
       },
       {
@@ -252,23 +252,23 @@ export const legalDocuments = {
       {
         heading: "Keselamatan Infrastruktur",
         content: [
-          "Platform kami berjalan di rangkaian edge global Cloudflare, menyediakan keselamatan gred perusahaan, perlindungan DDoS dan ketersediaan tinggi. Data diproses dalam persekitaran yang selamat dan terpencil.",
+          "Platform kami berjalan pada rangkaian edge global Cloudflare, menyediakan keselamatan gred perusahaan, perlindungan DDoS dan ketersediaan tinggi. Data diproses dalam persekitaran yang selamat dan terasing.",
           "Kami menggunakan dasar keselamatan rangkaian yang ketat, audit keselamatan berkala dan pemantauan berterusan untuk mengesan dan bertindak balas terhadap ancaman yang berpotensi.",
         ],
       },
       {
         heading: "Pengelogan Audit",
         content: [
-          "Semua akses kepada data pesakit direkodkan dalam jejak audit yang tidak boleh diubah. Ini termasuk siapa yang mengakses data apa, bila dan tindakan apa yang diambil.",
-          "Log audit membantu memastikan akauntabiliti dan membolehkan anda menyemak aktiviti pada akaun anda pada bila-bila masa.",
+          "Polaris merekodkan peristiwa audit bagi tindakan klinikal dan sensitif keselamatan yang disokong. Liputan berbeza mengikut aliran kerja dan mesti disahkan; kami tidak menyatakan bahawa setiap bacaan data direkodkan pada masa ini.",
+          "Sejarah audit yang tersedia menyokong siasatan dan akauntabiliti, tertakluk kepada kawalan pengekalan dan akses yang dikonfigurasikan.",
         ],
       },
       {
         heading: "Pematuhan & Piawaian",
         content: [
-          "Polaris direka dengan mengambil kira pematuhan penjagaan kesihatan. Kami melaksanakan kawalan keselamatan yang selaras dengan keperluan HIPAA untuk melindungi Maklumat Kesihatan Dilindungi (PHI).",
-          "Amalan keselamatan kami mengikuti piawaian industri dan amalan terbaik untuk perlindungan data kesihatan.",
-          "Selain itu, Polaris mematuhi Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia, yang mengawal pengumpulan, penggunaan, pendedahan dan perlindungan data peribadi di Malaysia.",
+          "Polaris merangkumi kawalan yang mungkin menyokong pelaksanaan terkawal, namun perisian dan infrastruktur itu sendiri tidak secara automatik menetapkan pematuhan HIPAA, GDPR atau PDPA.",
+          "Setiap pengendali mesti melengkapkan semakan undang-undang, keselamatan, kontrak dan konfigurasi khusus bagi setiap bidang kuasa sebelum memproses data kesihatan terkawal.",
+          "Undang-undang privasi yang terpakai mungkin termasuk HIPAA, GDPR dan PDPA Singapura, bergantung pada pengendali, pengguna, tujuan dan lokasi.",
         ],
       },
       {
@@ -282,7 +282,7 @@ export const legalDocuments = {
         heading: "Respons Insiden",
         content: [
           "Kami mengekalkan pelan respons insiden untuk menangani sebarang peristiwa keselamatan dengan cepat. Dalam kejadian yang tidak mungkin berlaku iaitu pelanggaran data, kami akan memberitahu pengguna yang terjejas seperti yang dikehendaki oleh undang-undang yang berkenaan.",
-          "Jika anda menemui kerentanan keselamatan, sila laporkan ke security@polaris.dpath.ai.",
+          "Jika anda menemui kerentanan keselamatan, sila laporkan kepada security@polaris.dpath.ai.",
         ],
       },
     ],

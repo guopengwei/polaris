@@ -18,16 +18,16 @@ describe("i18n effective AI language", () => {
   });
 
   describe("resolveRequestLanguage", () => {
-    it("preserves a known unavailable URL language and uses released English", async () => {
+    it("uses a released URL language", async () => {
       const request = new Request("https://polaris.test/?lang=es");
       const result = await resolveRequestLanguage(request);
 
       expect(result).toMatchObject({
         requestedLanguage: "es",
-        effectiveLanguage: "en",
-        language: "en",
+        effectiveLanguage: "es",
+        language: "es",
         source: "url",
-        fallbackReason: "locale_not_released",
+        fallbackReason: null,
       });
       expect(result.setCookie).toContain("__polaris_lang=");
     });
@@ -43,9 +43,9 @@ describe("i18n effective AI language", () => {
 
       expect(result).toMatchObject({
         requestedLanguage: "fr",
-        effectiveLanguage: "en",
+        effectiveLanguage: "fr",
         source: "cookie",
-        fallbackReason: "locale_not_released",
+        fallbackReason: null,
       });
     });
 
@@ -57,9 +57,9 @@ describe("i18n effective AI language", () => {
 
       expect(result).toMatchObject({
         requestedLanguage: "sw",
-        effectiveLanguage: "en",
+        effectiveLanguage: "sw",
         source: "header",
-        fallbackReason: "locale_not_released",
+        fallbackReason: null,
       });
     });
 
@@ -70,7 +70,7 @@ describe("i18n effective AI language", () => {
       const result = await resolveRequestLanguage(request);
 
       expect(result.requestedLanguage).toBe("fr");
-      expect(result.effectiveLanguage).toBe("en");
+      expect(result.effectiveLanguage).toBe("fr");
       expect(result.source).toBe("header");
     });
 
@@ -80,14 +80,14 @@ describe("i18n effective AI language", () => {
       });
       const resultLao = await resolveRequestLanguage(requestLao);
       expect(resultLao.requestedLanguage).toBe("lo");
-      expect(resultLao.effectiveLanguage).toBe("en");
+      expect(resultLao.effectiveLanguage).toBe("lo");
 
       const requestBurmese = new Request("https://polaris.test/", {
         headers: { "accept-language": "my-MM,my;q=0.9" },
       });
       const resultBurmese = await resolveRequestLanguage(requestBurmese);
       expect(resultBurmese.requestedLanguage).toBe("my");
-      expect(resultBurmese.effectiveLanguage).toBe("en");
+      expect(resultBurmese.effectiveLanguage).toBe("my");
     });
 
     it("maps weighted Traditional Chinese aliases correctly", async () => {
@@ -97,7 +97,7 @@ describe("i18n effective AI language", () => {
       const result = await resolveRequestLanguage(request);
 
       expect(result.requestedLanguage).toBe("zh-Hant");
-      expect(result.effectiveLanguage).toBe("en");
+      expect(result.effectiveLanguage).toBe("zh-Hant");
       expect(result.source).toBe("header");
     });
 
@@ -126,9 +126,11 @@ describe("i18n effective AI language", () => {
       expect(result.setCookie).toBeUndefined();
     });
 
-    it("separates the complete locale catalog from released choices", () => {
+    it("releases the complete locale catalog", () => {
       expect(KNOWN_LANGUAGES).toHaveLength(16);
-      expect(RELEASED_LANGUAGES.map(({ code }) => code)).toEqual(["en"]);
+      expect(RELEASED_LANGUAGES.map(({ code }) => code)).toEqual(
+        KNOWN_LANGUAGES.map(({ code }) => code),
+      );
     });
   });
 
@@ -142,7 +144,7 @@ describe("i18n effective AI language", () => {
         user: { id: "user-1", role: "patient" },
       });
 
-      expect(language).toBe("en");
+      expect(language).toBe("fr");
       expect(getUserLanguagePreference).toHaveBeenCalledWith("user-1");
     });
 
@@ -160,7 +162,7 @@ describe("i18n effective AI language", () => {
         user: { id: "user-1", role: "caregiver_support" },
       });
 
-      expect(language).toBe("en");
+      expect(language).toBe("es");
       expect(getUserLanguagePreference).toHaveBeenCalledWith("user-1");
     });
 
@@ -176,7 +178,7 @@ describe("i18n effective AI language", () => {
         user: { id: "user-1", role: "patient" },
       });
 
-      expect(language).toBe("en");
+      expect(language).toBe("es");
     });
 
     it("falls back to request-derived language when no stored preference is set (url)", async () => {
@@ -188,11 +190,11 @@ describe("i18n effective AI language", () => {
         user: { id: "user-1", role: "caregiver_support" },
       });
 
-      expect(language).toBe("en");
+      expect(language).toBe("es");
       expect(getUserLanguagePreference).toHaveBeenCalledWith("user-1");
     });
 
-    it("preserves an unavailable stored preference in the resolution contract", async () => {
+    it("uses a released stored preference in the resolution contract", async () => {
       vi.mocked(getUserLanguagePreference).mockResolvedValue("fr");
 
       const resolution = await resolveEffectiveAiLanguageResolution({
@@ -202,10 +204,10 @@ describe("i18n effective AI language", () => {
 
       expect(resolution).toMatchObject({
         requestedLanguage: "fr",
-        effectiveLanguage: "en",
-        language: "en",
+        effectiveLanguage: "fr",
+        language: "fr",
         source: "stored",
-        fallbackReason: "locale_not_released",
+        fallbackReason: null,
         storedPreference: "fr",
       });
     });

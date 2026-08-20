@@ -2,13 +2,7 @@
  * Static (synchronous) dictionary imports for server code paths.
  * Client-facing code should use async loaders to keep bundles lean.
  */
-import { mergeDictionaries } from "./merge";
-import { localePricingOverrides } from "./pricing-locales";
-import type {
-  LanguageCode,
-  TranslationDictionary,
-  TranslationDictionaryOverride,
-} from "./types";
+import type { LanguageCode, TranslationDictionary } from "./types";
 
 export type { TranslationDictionary };
 
@@ -31,36 +25,27 @@ import { zh_Hant } from "./locales/zh-Hant";
 
 export const fallbackDictionary: TranslationDictionary = en;
 
-export const dictionaries: Record<LanguageCode, TranslationDictionaryOverride> =
-  {
-    en: en,
-    zh: zh,
-    fr: fr,
-    de: de,
-    "zh-Hant": zh_Hant,
-    ja: ja,
-    ko: ko,
-    id: id,
-    ms: ms,
-    th: th,
-    vi: vi,
-    ar: ar,
-    es: es,
-    sw: sw,
-    lo: lo,
-    my: my,
-  };
+export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
+  en: en,
+  zh: zh,
+  fr: fr,
+  de: de,
+  "zh-Hant": zh_Hant,
+  ja: ja,
+  ko: ko,
+  id: id,
+  ms: ms,
+  th: th,
+  vi: vi,
+  ar: ar,
+  es: es,
+  sw: sw,
+  lo: lo,
+  my: my,
+};
 
 export function getMergedDictionary(
   language: LanguageCode,
 ): TranslationDictionary {
-  if (language === "en") {
-    return fallbackDictionary;
-  }
-  const merged = mergeDictionaries(fallbackDictionary, dictionaries[language]);
-  const pricingOverride = localePricingOverrides[language];
-  if (!pricingOverride) {
-    return merged;
-  }
-  return mergeDictionaries(merged, pricingOverride);
+  return dictionaries[language];
 }

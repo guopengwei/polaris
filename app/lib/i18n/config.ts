@@ -52,6 +52,21 @@ export const KNOWN_LANGUAGES = [
  */
 export const RELEASED_LANGUAGE_CODES = [
   "en",
+  "es",
+  "zh",
+  "zh-Hant",
+  "fr",
+  "de",
+  "ja",
+  "ko",
+  "id",
+  "ms",
+  "th",
+  "vi",
+  "ar",
+  "sw",
+  "lo",
+  "my",
 ] as const satisfies readonly LanguageCode[];
 
 export const RELEASED_LANGUAGES = KNOWN_LANGUAGES.filter((language) =>

@@ -9,13 +9,13 @@ export const legalDocuments = {
       {
         heading: "Aceptación de los Términos",
         content: [
-          "Al acceder o usar Polaris, usted acepta estos Términos del Servicio y nuestra Política de Privacidad. Polaris es un producto de DPATH PTE. LTD., una empresa de Singapur. Polaris es una plataforma de coordinación de la atención y gestión de historiales de salud destinada a ayudar a pacientes y a sus cuidadores autorizados a organizar información y colaborar con equipos clínicos y de apoyo. Si no acepta, no use el Servicio.",
+          "Al acceder o usar Polaris, usted acepta quedar vinculado por estos Términos del Servicio y nuestra Política de Privacidad. Polaris es un producto de DPATH PTE. LTD., una empresa de Singapur. Polaris es una plataforma de coordinación de la atención y gestión de historiales de salud destinada a ayudar a los pacientes y a sus cuidadores autorizados a organizar la información y colaborar con el personal clínico y los cuidadores. Si no está de acuerdo con estos términos, tiene estrictamente prohibido usar el Servicio.",
         ],
       },
       {
         heading: "Elegibilidad y cumplimiento de leyes locales",
         content: [
-          "Debe tener al menos 18 años (o la mayoría de edad donde viva) para crear una cuenta. Si es menor, un padre, madre o tutor legal debe crear y supervisar la cuenta.",
+          "Al crear una cuenta, usted declara y garantiza que tiene al menos 18 años de edad (o la mayoría de edad en su jurisdicción). Si es menor de edad, un padre, madre o tutor legal debe crear y supervisar la cuenta.",
           "Solo puede usar Polaris en jurisdicciones donde sea legal hacerlo y en cumplimiento de todas las leyes y regulaciones locales aplicables, incluidas las relacionadas con la privacidad de la información de salud y la exportación de datos.",
         ],
       },
@@ -38,7 +38,7 @@ export const legalDocuments = {
         heading: "Colaboración con el Equipo de Apoyo",
         content: [
           "Polaris le permite invitar a familiares, amigos o profesionales a su «Equipo de Apoyo». Controla los permisos específicos que recibe cada miembro, como acceso a documentos, biomarcadores o mensajería.",
-          "Todas las acciones realizadas por los miembros del Equipo de Apoyo en el Espacio de Trabajo de Apoyo se registran en un registro de auditoría inmutable para fines de cumplimiento y seguridad. Es responsable de gestionar quién puede acceder a sus datos de salud.",
+          "Las acciones de los cuidadores con implicaciones de seguridad admitidas en el Espacio de Trabajo de Apoyo se registran para fines de auditoría y monitoreo de seguridad. La cobertura de auditoría debe validarse para cada flujo de trabajo. Es responsable de gestionar quién tiene acceso a sus datos de salud.",
         ],
       },
       {
@@ -51,7 +51,7 @@ export const legalDocuments = {
       {
         heading: "Propiedad de los Datos y Licencia",
         content: [
-          "Conserva la propiedad completa de los documentos médicos y la información de salud personal que sube a Polaris. Al cargar contenido, nos concede una licencia limitada y no exclusiva para alojar, procesar, cifrar y mostrar esta información únicamente con el fin de brindarle los servicios de Polaris a usted y a su equipo de atención designado.",
+          "Conserva la propiedad completa de los documentos médicos y la información de salud personal que sube a Polaris. Al cargar contenido, nos concede una licencia limitada, no exclusiva y de alcance mundial para alojar, procesar, cifrar y mostrar esta información únicamente con el fin de brindarle los servicios de Polaris a usted y a su equipo de atención designado.",
         ],
       },
       {
@@ -84,9 +84,9 @@ export const legalDocuments = {
         ],
       },
       {
-        heading: "Contáctanos",
+        heading: "Contáctenos",
         content: [
-          "Si tienes preguntas sobre estos Términos del Servicio, comunícate con nosotros en support@polaris.dpath.ai.",
+          "Si tiene preguntas sobre estos Términos del Servicio, comuníquese con nosotros en support@polaris.dpath.ai.",
         ],
       },
     ],
@@ -101,7 +101,7 @@ export const legalDocuments = {
         content: [
           "Recopilamos la información necesaria para prestar nuestros servicios, incluyendo:",
           "• Información de la cuenta: nombre, correo electrónico y credenciales de autenticación.",
-          "• Datos de salud: documentos médicos, lecturas de biomarcadores, eventos de la línea de tiempo y síntomas auto reportados.",
+          "• Datos de salud: documentos médicos, lecturas de biomarcadores, eventos de la línea de tiempo y síntomas autorreportados.",
           "• Datos de uso: interacciones con la plataforma, consultas al asistente de IA y actividades del equipo de apoyo (registradas para auditoría).",
           "• Datos del dispositivo: información técnica como el tipo de navegador y los identificadores de dispositivo para seguridad y análisis.",
         ],
@@ -111,9 +111,9 @@ export const legalDocuments = {
         content: [
           "Usamos tus datos para:",
           "• Proveer servicios básicos: almacenar documentos, generar líneas de tiempo de salud y facilitar la mensajería del equipo de atención.",
-          "• Procesamiento con IA: utilizamos los modelos de IA de Google (proporcionados por Google) para extraer datos estructurados de tus documentos y ofrecer información clínica. Los datos enviados a estos modelos se procesan de forma segura.",
-          "• Mejorar servicios: los datos agregados y anonimizados nos ayudan a optimizar el rendimiento y la experiencia de la plataforma.",
-          "• Cumplimiento: cumplir requisitos regulatorios, incluido el registro de auditoría HIPAA.",
+          "• Procesamiento opcional con IA: cuando una función y sus controles de implementación están habilitados, los datos pueden enviarse a los encargados del tratamiento identificados en el aviso correspondiente. Revisa el aviso de la función antes de su uso.",
+          "• Mejorar los servicios: utilizamos telemetría operativa diseñada para excluir el contenido de los registros de salud. Los registros de salud no están autorizados para investigación ni mejora de modelos sin un consentimiento explícito independiente (opt-in).",
+          "• Operaciones legales y de seguridad: cumplir con las obligaciones aplicables y mantener los registros de auditoría de seguridad admitidos.",
         ],
       },
       {
@@ -121,7 +121,7 @@ export const legalDocuments = {
         content: [
           "Procesamos tu información personal para prestar el Servicio, cumplir obligaciones legales y, cuando sea necesario, con tu consentimiento. Los datos de salud se procesan solo con tu consentimiento explícito o según lo permita la ley aplicable.",
           "Puedes retirar tu consentimiento en cualquier momento desde la configuración de tu cuenta o contactándonos, pero esto puede limitar el uso de ciertas funciones.",
-          "Nuestro tratamiento de datos personales también está sujeto al Reglamento General de Protección de Datos (RGPD) de la UE cuando sea aplicable, así como a los principios generales de protección de datos vigentes en Latinoamérica.",
+          "Nuestro tratamiento de datos personales también está sujeto a la Ley de Protección de Datos Personales de 2012 de Singapur (PDPA), que establece las obligaciones para la recopilación, el uso y la divulgación de datos personales.",
         ],
       },
       {
@@ -129,10 +129,10 @@ export const legalDocuments = {
         content: [
           "Limitamos estrictamente el intercambio de datos a:",
           "• Tu equipo de atención: la información se comparte solo con los miembros del Equipo de Apoyo y los clínicos que invites y autorices explícitamente.",
-          "• Proveedores de servicios: utilizamos procesadores externos de confianza (p. ej., Cloudflare, Google, Stripe) que actúan como asociados comerciales y están contractualmente obligados a proteger tu PHI.",
+          "• Proveedores de servicios: utilizamos encargados del tratamiento externos como Cloudflare, Google y Stripe para los fines divulgados. El operador de cada implementación debe verificar los contratos aplicables, las regiones, las configuraciones de retención y cualquier acuerdo de asociado comercial requerido antes de manejar datos de salud regulados.",
           "• Requisitos legales: podemos divulgar información si la ley lo exige o para proteger la seguridad de nuestros usuarios.",
-          "• Datos desidentificados/agregados: podemos compartir o publicar información desidentificada o agregada que no pueda identificarte razonablemente.",
-          "No vendemos tu información de salud personal ni la compartimos con fines de marketing.",
+          "• Datos de investigación opcionales: la divulgación para investigación requiere un consentimiento explícito (opt-in) independiente y específico para la campaña, así como un proceso de divulgación aprobado. La desidentificación reduce, pero no elimina, el riesgo para la privacidad.",
+          "Estrictamente NO vendemos tu información de salud personal ni la compartimos con fines de marketing.",
         ],
       },
       {
@@ -152,16 +152,16 @@ export const legalDocuments = {
       {
         heading: "Seguridad de los datos",
         content: [
-          "Polaris aplica medidas de seguridad líderes en la industria:",
-          "• Cifrado: los datos se cifran en tránsito (TLS) y en reposo (AES-GCM), incluyendo las respuestas en caché de la IA.",
+          "Polaris incluye controles de seguridad por capas que deben validarse para cada implementación:",
+          "• Cifrado: TLS protege los datos en tránsito. AES-GCM a nivel de aplicación protege actualmente las memorias caché y los secretos seleccionados; otros datos almacenados dependen de las protecciones de infraestructura configuradas.",
           "• Control de acceso: los controles basados en roles garantizan que solo los usuarios autorizados puedan acceder a datos específicos.",
-          "• Infraestructura: nuestra plataforma se ejecuta en una infraestructura segura, preparada para HIPAA, con un aislamiento estricto.",
+          "• Infraestructura: la plataforma utiliza infraestructura perimetral y controles de aislamiento lógico. La capacidad de la infraestructura por sí sola no establece el cumplimiento normativo.",
         ],
       },
       {
         heading: "Privacidad de menores",
         content: [
-          "Polaris no está dirigido a menores de 16 años (o la edad establecida por su Estado miembro de la UE, que puede ser tan baja como 13 años) y no recopilamos deliberadamente sus datos personales sin el consentimiento de sus padres o tutores.",
+          "Polaris no está dirigido a menores de 13 años (u otro umbral de edad establecido por la legislación local) y no recopilamos a sabiendas sus datos personales sin el consentimiento parental.",
           "Si crees que un menor nos ha proporcionado datos sin el consentimiento adecuado, contáctanos para que podamos tomar medidas.",
         ],
       },
@@ -175,7 +175,7 @@ export const legalDocuments = {
           "• Eliminar tu cuenta y los datos asociados, sujeto a los periodos de retención requeridos por ley.",
           "• Solicitar la limitación u oposición a ciertos tratamientos y la portabilidad de datos cuando lo permita la ley local.",
           "• Presentar una reclamación ante tu autoridad local de protección de datos, cuando corresponda.",
-          "En virtud del RGPD de la UE, también puedes tener derecho a: la supresión de tus datos (derecho al olvido), la portabilidad de datos, la restricción del tratamiento y la oposición a decisiones automatizadas, incluida la elaboración de perfiles.",
+          "Según tu jurisdicción, es posible que tengas derechos adicionales en virtud de las leyes locales de protección de datos, tales como el derecho de supresión, la portabilidad de datos, la limitación del tratamiento o la oposición a la toma de decisiones automatizadas.",
         ],
       },
       {
@@ -195,12 +195,12 @@ export const legalDocuments = {
   medical: {
     title: "Descargo de responsabilidad médica",
     description:
-      "Limitaciones importantes relacionadas con la información médica y los conocimientos generados por IA que ofrece Polaris.",
+      "Limitaciones importantes relacionadas con la información médica y los análisis generados por IA que ofrece Polaris.",
     sections: [
       {
         heading: "No es asesoramiento médico",
         content: [
-          "Polaris es una herramienta de gestión de salud, no un proveedor médico. El contenido, incluidas las síntesis generadas por IA, las coincidencias con guías NCCN, los posibles ensayos clínicos y las extracciones de la línea de tiempo, tiene fines informativos y educativos.",
+          "Polaris es una herramienta de gestión de salud, no un proveedor médico. El contenido, incluidos los resúmenes generados por IA, las coincidencias con guías NCCN, las coincidencias con ensayos clínicos y las extracciones de la línea de tiempo, tiene únicamente fines informativos y educativos.",
           "El uso de Polaris no crea una relación médico-paciente. La información proporcionada no sustituye el asesoramiento, diagnóstico o tratamiento médico profesional.",
         ],
       },
@@ -208,13 +208,13 @@ export const legalDocuments = {
         heading: "Limitaciones y precisión de la IA",
         content: [
           "Nuestra plataforma utiliza Inteligencia Artificial avanzada (IA) para procesar documentos médicos. Aunque buscamos precisión, los modelos de IA pueden cometer errores («alucinaciones») o interpretar de forma incorrecta datos clínicos complejos.",
-          "Debes verificar todos los conocimientos generados por IA, los biomarcadores extraídos y los eventos de la línea de tiempo con tus registros médicos originales y consultar a tu profesional de la salud antes de tomar decisiones basadas en estos datos.",
+          "Debes verificar todos los análisis generados por IA, los biomarcadores extraídos y los eventos de la línea de tiempo con tus registros médicos originales y consultar a tu profesional de la salud antes de tomar decisiones basadas en estos datos.",
         ],
       },
       {
         heading: "Guías clínicas y ensayos",
         content: [
-          "La información sobre guías NCCN y ensayos clínicos proviene de fuentes de datos complejas. Las coincidencias que ofrece la plataforma son sugerencias basadas en los datos disponibles y pueden no reflejar los protocolos más recientes ni tu cuadro clínico completo. Repasa siempre estas opciones con un oncólogo calificado.",
+          "La información sobre guías NCCN y ensayos clínicos proviene de fuentes de datos complejas. Las coincidencias que ofrece la plataforma son sugerencias basadas en los datos disponibles y pueden no reflejar los protocolos más recientes ni tu cuadro clínico completo. Revisa siempre estas opciones con un oncólogo calificado.",
         ],
       },
       {
@@ -226,7 +226,7 @@ export const legalDocuments = {
       {
         heading: "Consulta a tu médico",
         content: [
-          "Busca siempre el consejo de tu médico u otro profesional de la salud calificado ante cualquier pregunta relacionada con una condición médica. Nunca ignores ni retrases el consejo médico profesional debido a algo que hayas leído en Polaris.",
+          "Busca siempre el consejo de tu médico u otro profesional de la salud calificado ante cualquier pregunta relacionada con una afección médica. Nunca desestimes el consejo médico profesional ni te demores en buscarlo debido a algo que hayas leído en Polaris.",
         ],
       },
     ],
@@ -239,8 +239,8 @@ export const legalDocuments = {
       {
         heading: "Cifrado de datos",
         content: [
-          "Todos los datos transmitidos hacia y desde Polaris están cifrados mediante TLS (Transport Layer Security). Tus registros de salud e información personal están cifrados en reposo utilizando cifrado AES-GCM, incluyendo las respuestas de IA en caché.",
-          "Las claves de cifrado se gestionan de forma segura y se rotan regularmente para mantener el más alto nivel de protección de tus datos sensibles.",
+          "Polaris está diseñado para utilizar TLS en el transporte de red. AES-GCM a nivel de aplicación protege las memorias caché y los secretos seleccionados; los registros de salud y otros datos almacenados dependen de las protecciones del proveedor de almacenamiento configurado, a menos que una implementación agregue cifrado de sobre (envelope encryption) a nivel de aplicación.",
+          "Los operadores de implementación deben validar la gestión de claves, el cifrado del almacenamiento, las políticas de acceso, las copias de seguridad, la retención y las configuraciones de rotación antes de manejar datos sensibles.",
         ],
       },
       {
@@ -260,23 +260,23 @@ export const legalDocuments = {
       {
         heading: "Registro de auditoría",
         content: [
-          "Todo acceso a los datos del paciente se registra en un registro de auditoría inmutable. Esto incluye quién accedió a qué datos, cuándo y qué acciones se realizaron.",
-          "Los registros de auditoría ayudan a garantizar la responsabilidad y te permiten revisar la actividad en tu cuenta en cualquier momento.",
+          "Polaris registra eventos de auditoría para las acciones clínicas y sensibles para la seguridad que sean compatibles. La cobertura varía según el flujo de trabajo y debe validarse; no afirmamos que cada lectura se registre actualmente.",
+          "El historial de auditoría disponible respalda la investigación y la rendición de cuentas, sujeto a la retención configurada y a los controles de acceso.",
         ],
       },
       {
         heading: "Cumplimiento y estándares",
         content: [
-          "Polaris está diseñado teniendo en cuenta el cumplimiento sanitario. Implementamos controles de seguridad alineados con los requisitos de HIPAA para proteger la Información de Salud Protegida (PHI).",
-          "Nuestras prácticas de seguridad siguen los estándares de la industria y las mejores prácticas para la protección de datos de salud.",
-          "Además, Polaris cumple con el Reglamento General de Protección de Datos (RGPD) de la UE cuando sea aplicable, así como con los principios generales de protección de datos vigentes en Latinoamérica.",
+          "Polaris incluye controles que pueden respaldar implementaciones reguladas, pero el software y la infraestructura no establecen por sí mismos el cumplimiento de HIPAA, GDPR o PDPA.",
+          "Cada operador debe completar una revisión jurídica, de seguridad, contractual y de configuración específica de su jurisdicción antes de procesar datos de salud regulados.",
+          "Las leyes de privacidad aplicables pueden incluir HIPAA, GDPR y la PDPA de Singapur, según el operador, los usuarios, el propósito y la ubicación.",
         ],
       },
       {
         heading: "Desarrollo seguro",
         content: [
           "Nuestro equipo de desarrollo sigue prácticas de codificación segura, incluyendo revisiones de código regulares, pruebas de seguridad automatizadas y escaneo de vulnerabilidades.",
-          "Utilizamos comparación segura en tiempo para operaciones sensibles e implementamos protecciones contra vulnerabilidades web comunes (OWASP Top 10).",
+          "Utilizamos comparaciones de tiempo constante (timing-safe) para operaciones sensibles e implementamos protecciones contra vulnerabilidades web comunes (OWASP Top 10).",
         ],
       },
       {

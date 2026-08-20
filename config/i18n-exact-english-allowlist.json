@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "entries": [
     {
       "path": "common.reports.url",
@@ -40,6 +40,46 @@
       "path": "staticPages.contact.security.address",
       "category": "immutable_identifier",
       "reason": "Security email address"
+    },
+    {
+      "path": "common.reportPdfActions.emailDialog.emailPlaceholder",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "auth.common.emailPlaceholder",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "auth.resendVerification.emailPlaceholder",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "admin.patients.create.placeholders.email",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "admin.patients.support.add.placeholders.email",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "admin.caregivers.create.placeholders.email",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "admin.caregivers.patients.add.placeholders.email",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
+    },
+    {
+      "path": "dashboard.caregivers.invite.form.emailPlaceholder",
+      "category": "immutable_identifier",
+      "reason": "Example email address"
     },
     {
       "path": "staticPages.contact.company.name",
@@ -150,6 +190,2573 @@
       "path": "dashboard.settings.pages.notifications.upcoming.table.notAvailable",
       "category": "format_token",
       "reason": "Language-neutral missing-value glyph"
+    },
+    {
+      "path": "admin.auditLog.entries.actorSystem",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.auditLog.entries.headers.action",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.auditLog.entries.headers.actor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "admin.auditLog.entries.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.auditLog.entries.headers.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "admin.auditLog.entries.patientTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.auditLog.export.fields.action",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.auditLog.export.fields.actor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "admin.auditLog.export.fields.format",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de", "id", "ms"]
+    },
+    {
+      "path": "admin.auditLog.export.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.auditLog.filters.action",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.auditLog.filters.actor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "admin.cache.metrics.namespaces",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["lo"]
+    },
+    {
+      "path": "admin.cache.table.headers.actions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.cache.table.headers.namespace",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "sw", "lo"]
+    },
+    {
+      "path": "admin.cache.table.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["lo"]
+    },
+    {
+      "path": "admin.caregivers.create.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "admin.caregivers.create.placeholders.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "zh",
+        "zh-Hant",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "admin.caregivers.create.placeholders.name",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo"
+      ]
+    },
+    {
+      "path": "admin.caregivers.detail.statusLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.caregivers.patients.add.fields.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.caregivers.patients.add.placeholders.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "admin.caregivers.patients.edit.fields.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.caregivers.patients.table.headers.actions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.caregivers.patients.table.headers.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "admin.caregivers.patients.table.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.caregivers.professionalBadge",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr", "de", "id", "ms", "vi", "sw"]
+    },
+    {
+      "path": "admin.caregivers.table.columns.patients",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.caregivers.table.filters.professionalBadge",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr", "de", "id", "ms", "vi", "sw"]
+    },
+    {
+      "path": "admin.dashboard.audit.actorSystem",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.dashboard.campaignManagement.headers.actions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.dashboard.campaignManagement.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.dashboard.paymentBatches.batchLabelTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "admin.dashboard.paymentBatches.notes",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.dashboard.recentConsents.headers.export",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.dashboard.recentConsents.headers.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "admin.dashboard.recentConsents.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.nav.patients",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.nav.roles",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "admin.patients.create.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "admin.patients.create.placeholders.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "admin.patients.create.placeholders.name",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo"
+      ]
+    },
+    {
+      "path": "admin.patients.create.placeholders.optional",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.patients.pageTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.patients.support.add.fields.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.patients.support.add.placeholders.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "admin.patients.support.edit.fields.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.patients.support.table.headers.actions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.patients.support.table.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.patients.table.columns.diagnosis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "admin.patients.table.columns.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "admin.users.table.columns.id",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "vi",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "admin.users.table.columns.rowActions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "admin.users.table.columns.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "admin.users.table.deleteDialog.suffixPlural",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr"]
+    },
+    {
+      "path": "admin.users.table.proxy.badge",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.users.table.proxy.status.proxy",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "admin.users.table.roles.admin",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "auth.common.emailLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "auth.common.emailPlaceholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["ja", "th", "ar", "sw", "my"]
+    },
+    {
+      "path": "auth.resendVerification.emailPlaceholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "zh",
+        "zh-Hant",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "my"
+      ]
+    },
+    {
+      "path": "common.actions.edit",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "common.actions.filter",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "common.aiDataQuality.values.sourcesTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.analysisReportWorkspace.engine",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "common.analysisReportWorkspace.provenance",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.assistant.attachments.imageLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.assistant.breadcrumb",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.assistant.header.messagesCount",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.assistant.sidebar.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.assistant.summaryCard.online",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "common.auditLog.csvHeaders.action",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.auditLog.csvHeaders.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.auditLog.csvHeaders.id",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "common.colorSchemeToggle.systemTheme",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "common.commandPalette.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["my"]
+    },
+    {
+      "path": "common.form.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.form.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "common.form.name",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "common.labels.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "common.pageFeedback.actions.no",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "common.pagination.ariaLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.patientContextSnapshot.defaults.no",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "common.patientContextSnapshot.defaults.normalPriority",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "de", "id", "ms"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.biomarkers.headers.biomarker",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.careTasks.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.labResults.headers.test",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.selfReports.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.selfReports.headers.notes",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.selfReports.headers.symptom",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.timeline.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.timeline.headers.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.patientContextSnapshot.tables.timeline.headers.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.priorities.normal",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "de", "id"]
+    },
+    {
+      "path": "common.priorities.standard",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de", "ms"]
+    },
+    {
+      "path": "common.recommendations.acceptable",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.reportPdfActions.emailDialog.emailPlaceholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "ja",
+        "ko",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "common.reports.fields.agent",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "common.reports.fields.citations",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "common.reports.fields.model",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "common.reports.fields.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "common.reports.fields.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "common.roles.admin",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "common.status.error",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "common.status.info",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de", "id"]
+    },
+    {
+      "path": "dashboard.access.audit.actorFallback",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.access.audit.filterLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.access.audit.resourceTypes.document",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.access.audit.resourceTypes.message",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.access.audit.roles.admin",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "dashboard.access.audit.roles.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.assistant.breadcrumb",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.assistant.header.messagesCount",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.assistant.sidebar.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.billing.paymentRequired.freeTrialLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "fr",
+        "de",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.billing.purchaseDialog.analysisCount.pluralTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.billing.purchaseDialog.popularBadge",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "ms"]
+    },
+    {
+      "path": "dashboard.billing.purchaseDialog.summaryAnalysisTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "fr",
+        "de",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.billing.transactions.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.billing.transactions.headers.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.billing.transactions.headers.service",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.billing.transactions.headers.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.biomarkers.card.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.biomarkers.card.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.biomarkers.dialog.form.biomarkerLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.biomarkers.dialog.form.optionalPlaceholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.biomarkers.dialog.form.unitLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["ms"]
+    },
+    {
+      "path": "dashboard.biomarkers.dialog.form.unitPlaceholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.biomarkers.status.aboveHelper",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "dashboard.biomarkers.status.belowHelper",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "dashboard.biomarkers.table.biomarker",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.biomarkers.table.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.biomarkers.table.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.biomarkers.table.test",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.biomarkers.table.trend",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "ms"]
+    },
+    {
+      "path": "dashboard.bottomNav.items.assistant",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.bottomNav.items.messages",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.bottomNav.items.patients",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.caregiver.professionalMembership.disabledBadge",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de", "ms"]
+    },
+    {
+      "path": "dashboard.caregivers.invite.form.emailLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "dashboard.caregivers.invite.form.emailPlaceholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.caregivers.patientNameFallback",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.deepSearch.newSearch.badges.geminiWithSearch",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "th", "vi"]
+    },
+    {
+      "path": "dashboard.deepSearch.reportCard.citationsLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.deepSearch.reportViewer.tabs.details",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.deepSearch.reportViewer.tabs.sources",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.documents.detail.checksum",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms", "my"]
+    },
+    {
+      "path": "dashboard.documents.detail.error",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "dashboard.documents.detail.extractionModelLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.documents.detail.geminiImageLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["th"]
+    },
+    {
+      "path": "dashboard.documents.detail.geminiPdfLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["zh", "zh-Hant", "ja", "ko", "id", "th", "lo", "my"]
+    },
+    {
+      "path": "dashboard.documents.detail.original",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr"]
+    },
+    {
+      "path": "dashboard.documents.detail.source",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.documents.detail.statusLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.documents.detail.tabs.original",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr", "de"]
+    },
+    {
+      "path": "dashboard.documents.detail.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.documents.detail.version",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.documents.list.table.document",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.documents.list.table.documentDate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.documents.list.table.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.documents.upload.recoveredReport.pageLabelTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.explore.hisExportFields.diagnosis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.analysis.tabs.diagnosis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.analysis.tabs.questions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.guidelines.components.diagnosis.tnm.metastasis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.components.diagnosis.tnm.tumor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.components.holistic.nutritional.table.interaction",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.guidelines.components.utils.biomarkerTable.biomarker",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.guidelines.components.utils.priority.important",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.diagnosis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.biomarker",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.interaction",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.metastasis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.phase",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.tumor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.guidelines.markdown.labels.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.guidelines.secondOpinion.toasts.errorTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "dashboard.guidelines.versionTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.guidelines.versionWithDateTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.marketplace.consent.batches.table.batch",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.marketplace.consent.batches.table.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.marketplace.consent.rewardLedger.table.notes",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.marketplace.consent.rewardLedger.table.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.marketplace.consent.rewardLedger.table.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.marketplace.nameFallback",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.messages.breadcrumb",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.messages.statusAriaTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.messages.threadsTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.molecularTumorBoard.patientOverview.disclaimerTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.molecularTumorBoard.sectionsShort.variants",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.molecularTumorBoard.viewer.documentsLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.overview.document",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.overview.documents",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.overview.symptom",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.overview.workflowIllustrations.steps.uploadRecords.badge",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.patients.card.actions.message",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.jobs.columns.error",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.jobs.columns.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.report.actionPlan.clipboard.priorityLabels.important",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.report.badges.priority.important",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.report.badges.urgency.routine",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.report.diagnosticReview.recommendedTests.columns.test",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.tabs.actions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.secondOpinionPage.tabs.diagnosis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.selfReports.assistantSummary.severityLabelTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "fr",
+        "de",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.selfReports.dialog.form.categorySuggestions.mood",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["ms"]
+    },
+    {
+      "path": "dashboard.selfReports.dialog.form.categorySuggestions.symptom",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.selfReports.dialog.form.symptomLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.selfReports.list.symptom",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "dashboard.settings.menu.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "dashboard.settings.menu.notifications",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.menu.sessions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.pages.account.avatar",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr", "de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.settings.pages.account.nameEmailTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.settings.pages.credits.history.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.pages.credits.history.headers.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.pages.credits.history.headers.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.pages.email.categories.documents.name",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.components.history.errorTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.components.history.item.errorLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.components.stats.errorTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.form.channelNames.email",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "vi"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.form.channelNames.push",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "sw"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.form.channelNames.sms",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "fr",
+        "de",
+        "ja",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.settings.pages.notifications.upcoming.table.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.sidebar.items.assistant",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.sidebar.items.messages",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.sidebarCaregiver.items.messages",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.support.taskBoard.form.descriptionLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.support.taskBoard.normal",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr", "de", "id"]
+    },
+    {
+      "path": "dashboard.support.taskBoard.priority.normal",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "de", "id"]
+    },
+    {
+      "path": "dashboard.support.taskBoard.readOnly.descriptionLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.timeline.csv.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.timeline.csv.headers.description",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.timeline.csv.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.timeline.csv.headers.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.timeline.eventTypes.biomarker",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.timeline.eventTypes.consultation",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.timeline.eventTypes.diagnosis",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "dashboard.timeline.eventTypes.document",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.trials.csvHeaders.nctId",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["zh-Hant", "ja", "ko", "th", "lo", "my"]
+    },
+    {
+      "path": "dashboard.trials.csvHeaders.phase",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.trials.detailModal.labels.nctId",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["ja", "ko", "lo", "my"]
+    },
+    {
+      "path": "dashboard.trials.detailModal.labels.phase",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.trials.detailModal.labels.source",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.trials.detailModal.labels.sponsor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.trials.detailModal.labels.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.trials.filterBar.phase",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.trials.filters.card.phasePrefix",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "dashboard.trials.filters.groups.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.trials.matching.advancedSearch.fields.mutationsLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.trials.matching.advancedSearch.therapyFocus.placeholder",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "ms"]
+    },
+    {
+      "path": "dashboard.trials.matching.advancedSearch.toggleSimple",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr"]
+    },
+    {
+      "path": "dashboard.trials.resultsExperience.details.interventions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "dashboard.trials.resultsExperience.details.sponsor",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.trials.shareSummary.sponsorTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "dashboard.trials.shareSummary.statusTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "dashboard.trials.shareSummary.trialLineTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "emails.taskReminder.common.labels.notes",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "emails.testSubjectTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "errors.error",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es"]
+    },
+    {
+      "path": "landing.caregivers.features.assistant.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["lo"]
+    },
+    {
+      "path": "staticPages.contact.company.location",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["vi", "sw"]
+    },
+    {
+      "path": "staticPages.features.sections[0].id",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "staticPages.features.sections[1].id",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "staticPages.features.sections[1].items[1].title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["lo"]
+    },
+    {
+      "path": "staticPages.features.sections[2].id",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "staticPages.features.sections[3].id",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "staticPages.features.sections[3].items[1].title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "my"]
+    },
+    {
+      "path": "staticPages.help.faqs[0].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[1].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[10].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[11].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[12].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[2].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[3].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[4].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[5].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[6].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[7].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[8].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.help.faqs[9].category",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw"
+      ]
+    },
+    {
+      "path": "staticPages.pricing.tiers.advanced.items.deepSearch.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "my"]
+    },
+    {
+      "path": "supportWorkspace.access.audit.actorFallback",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "supportWorkspace.access.audit.filterLabel",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "supportWorkspace.access.audit.resourceTypes.document",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.access.audit.resourceTypes.message",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.access.audit.roles.admin",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id"]
+    },
+    {
+      "path": "supportWorkspace.access.audit.roles.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "supportWorkspace.access.permission.labels.admin",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id"]
+    },
+    {
+      "path": "supportWorkspace.assistant.sidebarTitle",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.biomarkers.table.headers.biomarker",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "supportWorkspace.biomarkers.table.headers.date",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.biomarkers.table.headers.status",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de", "id", "ms"]
+    },
+    {
+      "path": "supportWorkspace.biomarkers.table.referenceRangeNa",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "th", "vi", "sw"]
+    },
+    {
+      "path": "supportWorkspace.biomarkers.table.status.normal",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr", "de", "id", "ms"]
+    },
+    {
+      "path": "supportWorkspace.biomarkers.trends",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "supportWorkspace.documents.metadata.source",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.documents.metadata.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "supportWorkspace.documents.metadata.type",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.layout.fallbackPatientName",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "supportWorkspace.layout.idLabelTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "supportWorkspace.layout.tabs.documents",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.layout.tabs.messages",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.marketplace.campaigns.headers.actions",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.marketplace.common.na",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "vi", "sw"]
+    },
+    {
+      "path": "supportWorkspace.marketplace.exports.headers.sections",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.messages.senderLabels.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
+    },
+    {
+      "path": "supportWorkspace.messages.statusAriaTemplate",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.patientExperience.landingContent.hero.primaryCta.to",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "supportWorkspace.patientExperience.landingContent.hero.secondaryCta.to",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "supportWorkspace.patientExperience.landingContent.outro.primaryCta.to",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "supportWorkspace.patientExperience.landingContent.outro.secondaryCta.to",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": [
+        "es",
+        "zh",
+        "zh-Hant",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "id",
+        "ms",
+        "th",
+        "vi",
+        "ar",
+        "sw",
+        "lo",
+        "my"
+      ]
+    },
+    {
+      "path": "supportWorkspace.queue.controls.sortOptions.name",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "supportWorkspace.queue.pagination.unitPlural",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.queue.pagination.unitSingular",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.queue.patientCard.counts.documents",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.queue.patientCard.counts.messages",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.secondOpinion.form.notAvailable",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "th", "vi", "sw"]
+    },
+    {
+      "path": "supportWorkspace.selfReports.addReport.fieldLabels.symptom",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["de"]
+    },
+    {
+      "path": "supportWorkspace.summary.messages.title",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.summary.messages.unreadSuffixPlural",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "fr"]
+    },
+    {
+      "path": "supportWorkspace.summary.overview.buttons.documents",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "supportWorkspace.summary.overview.buttons.messages",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "todos.filters.diet",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["id", "ms"]
+    },
+    {
+      "path": "todos.filters.normal",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["es", "de", "id"]
+    },
+    {
+      "path": "todos.filters.urgent",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr"]
+    },
+    {
+      "path": "todos.form.patient",
+      "category": "reviewed_shared_word_or_identifier",
+      "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
+      "locales": ["fr", "de"]
     }
   ]
 }

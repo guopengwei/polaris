@@ -1,15 +1,23 @@
-// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
-import type { TranslationDictionaryOverride } from "../types";
-import {
-  adminDashboardUiFallback,
-  clinicalTrialResultsExperienceFallback,
-  patientOverviewMobileSummaryFallback,
-} from "./dashboard-ui-fallback";
+import type { TranslationDictionary } from "../types";
 
-export const ja: TranslationDictionaryOverride = {
+export const ja: TranslationDictionary = {
   languageName: "日本語",
   common: {
     home: "ホーム",
+    accessibility: {
+      skipToMainContent: "メインコンテンツへ移動",
+    },
+    aiFallbacks: {
+      guidelineKeywordOverlap:
+        "患者サマリーのキーワード一致に基づく代替推奨事項。",
+      guidelineRelevanceUnknown: "患者サマリーから関連性を判定できません。",
+      manualReviewRequired: "手動での確認が必要です。",
+      manualReviewRequiredTemplate: "手動での確認が必要です: {reasons}",
+      eligibilityUnavailable: "適格性を自動で評価できません。",
+      rationaleUnavailable: "根拠が提供されていません。",
+      trialSiteVerificationTemplate:
+        "治験実施施設による確認が必要です: {criterion}",
+    },
     labels: {
       patient: "患者",
       you: "あなた",
@@ -50,7 +58,7 @@ export const ja: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "患者または家族",
-      caregiver_support: "介護チーム",
+      caregiver_support: "介護者",
       caregiver_family_doctor: "かかりつけ医",
       caregiver_oncologist: "腫瘍医",
       admin: "管理者",
@@ -78,9 +86,11 @@ export const ja: TranslationDictionaryOverride = {
       upload: "アップロード",
       search: "検索",
       filter: "フィルター",
+      sort: "並べ替え",
       addFilter: "フィルターを追加",
       export: "エクスポート",
       remove: "削除",
+      clear: "クリア",
       more: "その他",
       close: "閉じる",
       confirm: "確認",
@@ -88,7 +98,6 @@ export const ja: TranslationDictionaryOverride = {
       continue: "続行",
       back: "戻る",
       backToHome: "ホームに戻る",
-      clear: "クリア",
       goHome: "ホームに戻る",
       reloadPage: "ページを再読み込み",
       scrollToTop: "上にスクロール",
@@ -134,6 +143,19 @@ export const ja: TranslationDictionaryOverride = {
       label: "言語",
       placeholder: "言語を選択",
     },
+    localeAvailability: {
+      title: "言語の利用可否",
+      unavailableTemplate:
+        "{language} が優先言語として保存されていますが、まだ利用できません。翻訳の確認が完了するまで、Polaris は完全な英語表示で提供されます。",
+      unsupportedTemplate:
+        "リクエストされた言語「{language}」はサポートされていません。Polaris は完全な英語表示で提供されます。",
+      dictionaryLoadFailed:
+        "選択された言語を読み込めませんでした。Polaris は完全な英語表示で提供され、このエラーを記録しました。",
+      emailNoticeTemplate:
+        "保存されている希望言語は {language} です。この言語環境はまだ利用できないため、このメッセージは英語で送信されています。",
+      pdfOriginalArtifactNoticeTemplate:
+        "{language} がリクエストされましたが、その言語環境はまだ利用できません。外枠のラベルは英語で表示されています。以下のレポート本文は保存されている元の成果物であり、翻訳されていません。",
+    },
     passwordField: {
       show: "パスワードを表示",
       hide: "パスワードを非表示",
@@ -148,7 +170,7 @@ export const ja: TranslationDictionaryOverride = {
       tagline: "患者に力を",
     },
     avatarCropper: {
-      changeImage: "画像を編集",
+      changeImage: "画像を変更",
       uploadImage: "画像をアップロード",
       userAvatar: "ユーザーアバター",
       defaultAvatar: "デフォルトアバター",
@@ -185,6 +207,7 @@ export const ja: TranslationDictionaryOverride = {
     },
     status: {
       loading: "読み込み中…",
+      loadingIndicator: "読み込み中…",
       saving: "保存中…",
       deleting: "削除中…",
       signingOut: "サインアウト中…",
@@ -203,7 +226,6 @@ export const ja: TranslationDictionaryOverride = {
       open: "オープン",
       snoozed: "スヌーズ済み",
       cleared: "クリア済み",
-      loadingIndicator: "読み込み中…",
     },
     priorities: {
       low: "低",
@@ -218,6 +240,7 @@ export const ja: TranslationDictionaryOverride = {
       pleaseTryAgain: "もう一度お試しください",
       noResultsFound: "結果が見つかりません",
       invalidRequest: "無効なリクエストです",
+      failedToLoadImage: "画像の読み込みに失敗しました",
       unknown: "不明",
       unauthorized: "未認証",
       forbidden: "アクセス拒否",
@@ -234,7 +257,17 @@ export const ja: TranslationDictionaryOverride = {
       invalidAction: "無効なアクション。",
       invalidColorScheme: "無効な配色",
       invalidTextSize: "無効な文字サイズの設定",
-      failedToLoadImage: "画像の読み込みに失敗しました",
+    },
+    trialAssessmentApiErrors: {
+      patientIdentifierRequired: "患者識別子が必要です",
+      assessmentIdentifierRequired: "評価識別子が必要です",
+      methodNotAllowed: "許可されていないメソッドです",
+      applicationJsonRequired: "application/json リクエストが必要です",
+      invalidGenerationInput: "無効な評価生成入力です",
+      assessmentAlreadyExists: "評価は既に存在します",
+      clinicianAuthorizationRequired: "臨床医の認可が必要です",
+      dispositionFieldsRequired: "判定、理由、および冪等性キーが必要です",
+      validCorrectionRequired: "有効な修正ペイロードが必要です",
     },
     pageFeedback: {
       ariaLabel: "ページのフィードバック",
@@ -306,8 +339,12 @@ export const ja: TranslationDictionaryOverride = {
     patientContextSnapshot: {
       headings: {
         snapshot: "# 患者コンテキストスナップショット",
+        patientDemographics: "## 患者基本情報",
+        clinicalEntities: "## 臨床エンティティ（文書から抽出）",
         documentSummaries: "## 文書の要約",
         selfReports: "## 自己申告",
+        labResults: "## 検査結果",
+        cancerBiomarkers: "## がんバイオマーカー",
         biomarkers: "## バイオマーカー",
         timeline: "## タイムライン",
         careTasks: "## ケアタスク",
@@ -327,8 +364,20 @@ export const ja: TranslationDictionaryOverride = {
           headers: {
             biomarker: "バイオマーカー",
             value: "値",
+            range: "範囲",
             flagged: "フラグ",
             observed: "観測日",
+          },
+        },
+        labResults: {
+          headers: {
+            test: "検査",
+            value: "値",
+            range: "基準範囲",
+            category: "カテゴリ",
+            relevance: "関連性",
+            flagged: "異常",
+            observed: "測定日",
           },
         },
         timeline: {
@@ -371,6 +420,21 @@ export const ja: TranslationDictionaryOverride = {
         lowConfidenceUploadDateTemplate:
           "日付不明（確認用にアップロード日 {date} として保存）",
       },
+      profile: {
+        primaryDiagnosis: "主診断",
+        stage: "病期",
+        dateOfBirth: "生年月日",
+        careFacility: "医療機関",
+        oncologyLead: "主治腫瘍医",
+      },
+      entities: {
+        diagnoses: "診断",
+        treatments: "治療",
+        medications: "薬剤",
+      },
+      labels: {
+        clinicalImplications: "臨床的意義",
+      },
       documentSummaryUnavailableTemplate:
         "文書 {id} の要約はまだ利用できません",
       updatedTemplate: " _(更新 {date})_",
@@ -411,24 +475,21 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "ページネーション",
+      pageOfTemplate: "{total} ページ中 {page} ページ目",
       previous: "前へ",
       next: "次へ",
       goToPrevious: "前のページへ",
       goToNext: "次のページへ",
       morePages: "他のページ",
-      ariaLabel: "ページネーション",
-      pageOfTemplate: "{total} ページ中 {page} ページ目",
     },
-    form: {
-      name: "名前",
-      email: "メール",
-      password: "パスワード",
-      confirmPassword: "パスワード確認",
-      description: "説明",
+    sidebar: {
+      title: "サイドバー",
+      mobileDescription: "モバイルサイドバーを表示します。",
+      toggleLabel: "サイドバーの切り替え",
     },
-    commandPalette: {
-      title: "コマンドパレット",
-      description: "実行するコマンドを検索…",
+    workspace: {
+      viewModeLegend: "ワークスペースの表示モード",
     },
     reportViewMode: {
       legend: "レポート表示モード",
@@ -508,9 +569,30 @@ export const ja: TranslationDictionaryOverride = {
       caveat:
         "医療助言ではありません。AIは誤ることがあります。出発点として使い、医療チームと確認してください。",
     },
+    brand: {
+      polarisIconAlt: "Polaris アイコン",
+      polarisWordmarkAlt: "Polaris ワードマーク",
+      google: "Google",
+      github: "GitHub",
+    },
+    form: {
+      name: "名前",
+      email: "メール",
+      password: "パスワード",
+      confirmPassword: "パスワード確認",
+      description: "説明",
+    },
+    search: {
+      quickPlaceholder: "クイック検索…",
+      recent: "最近の検索",
+    },
+    commandPalette: {
+      title: "コマンドパレット",
+      description: "実行するコマンドを検索…",
+    },
     assistant: {
       breadcrumb: "アシスタント",
-      heroTitle: "AIアシスタント",
+      heroTitle: "AIアシスタントワークスペース",
       heroDescription:
         "あなたの状況に寄り添いながら、AIがリアルタイムでお答えします。会話でじっくり相談したり、ワンタップで気軽に質問したり。いつでも遠慮なく頼ってください。",
       sidebar: {
@@ -544,7 +626,7 @@ export const ja: TranslationDictionaryOverride = {
         waitStreaming: "AIが返信を作成しています。少しお待ちください。",
       },
       stats: {
-        online: "オンライン",
+        online: "オンライン（準備完了）",
         idle: "待機中",
         prompts: "質問",
         responses: "回答",
@@ -571,7 +653,7 @@ export const ja: TranslationDictionaryOverride = {
         title: "アシスタント要約",
         online: "オンライン",
         idle: "待機中",
-        updated: "更新：{relative}",
+        updated: "更新: {relative}",
         updatedFallback: "たった今更新",
       },
       ui: {
@@ -600,24 +682,6 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
     },
-    sidebar: {
-      title: "サイドバー",
-      mobileDescription: "モバイルサイドバーを表示します。",
-      toggleLabel: "サイドバーの切り替え",
-    },
-    workspace: {
-      viewModeLegend: "ワークスペースの表示モード",
-    },
-    brand: {
-      polarisIconAlt: "Polaris アイコン",
-      polarisWordmarkAlt: "Polaris ワードマーク",
-      google: "Google",
-      github: "GitHub",
-    },
-    search: {
-      quickPlaceholder: "クイック検索…",
-      recent: "最近の検索",
-    },
   },
   publicUpload: {
     metaTitle: "健康記録をアップロード",
@@ -639,12 +703,12 @@ export const ja: TranslationDictionaryOverride = {
       checkboxLabel:
         "私は、これらの書類を提出する権限があることを確認し、Polaris がこの患者のケアワークスペースに必要な範囲でのみ保存および分析することに同意します。この同意は今回の送信にのみ適用され、研究またはモデル改善への使用を許可するものではありません。",
       requiredMessage:
-        "ファイルを追加する前にアップロード同意を承諾してください。",
+        "ファイルを追加する前にアップロード同意事項に同意してください。",
     },
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 患者に力を",
+      titleTemplate: "{app} | 患者と介護者のためのAI医療アシスタント",
       description:
         "{app}で医療の道のりを支えます。ケア方針のガイダンス、臨床試験のマッチング、介護者主導のセカンドオピニオン、詳細リサーチ、分子腫瘍ボードのサポートを提供します。",
       keywords:
@@ -657,7 +721,7 @@ export const ja: TranslationDictionaryOverride = {
       description:
         "Polarisは、患者様とご家族が記録を整理し、ケア方針を理解し、臨床試験を見つけ、セカンドオピニオン、詳細リサーチ、分子腫瘍ボードなどの高度なレビューを実行できる介護者と連携できるよう支援します。",
       primaryCta: "無料で始める",
-      secondaryCta: "Polarisについて知る",
+      secondaryCta: "サポート内容を見る",
       trustBadges: [
         "無料で開始",
         "登録で無料クレジット",
@@ -789,7 +853,431 @@ export const ja: TranslationDictionaryOverride = {
         "© {year} {app}。Polaris はシンガポール法人 DPATH PTE. LTD. の製品です。無断転載を禁じます。本サービスは情報提供を目的としたもので、医療上の助言・診断・治療に代わるものではありません。ご自身の健康については、必ず医師または資格を持つ医療従事者にご相談ください。",
     },
   },
+  staticPages: {
+    about: {
+      meta: {
+        title: "私たちについて | {app}",
+        description:
+          "Polaris について、そして AI を活用した健康管理ツールで患者様と介護者の方々を支援する私たちの使命をご紹介します。",
+      },
+      hero: {
+        title: "Polaris について",
+        description:
+          "患者様と介護者の方々が安心して医療の道のりを歩めるよう支援します。",
+      },
+      mission: {
+        title: "私たちの使命",
+        content:
+          "Polaris は、患者様とそのご家族が医療の道のりを自ら管理できるよう支援するという、シンプルでありながら力強い使命のもとに設立されました。健康情報の管理をより簡単に、より整理された形で、そして負担の少ないものにするツールを、すべての方にお届けしたいと考えています。",
+      },
+      story: {
+        title: "私たちのストーリー",
+        content:
+          "複雑な医療制度を利用した個人的な経験から生まれた Polaris は、患者様、介護者、医療専門家の間の橋渡しをするために作られました。医療記録の管理、ケアの調整、困難な時期における適切な判断の難しさを、私たちは理解しています。",
+      },
+      values: {
+        title: "私たちの価値観",
+        items: [
+          {
+            title: "患者中心",
+            description:
+              "私たちがつくるすべてのものは患者様から始まります。皆様のニーズ、プライバシー、そして健康と幸福が、私たちのすべての意思決定の中心にあります。",
+          },
+          {
+            title: "プライバシー第一",
+            description:
+              "皆様の健康データは何よりも大切なものです。業界最高水準のセキュリティ対策を導入し、個人情報を販売または共有することは決してありません。",
+          },
+          {
+            title: "アクセシブルなイノベーション",
+            description:
+              "最先端のAI技術を活用して、複雑な健康情報を誰もが理解でき、行動に移せるようにします。",
+          },
+          {
+            title: "思いやりのあるサポート",
+            description:
+              "医療に向き合うことが時に大きな負担となることを、私たちは理解しています。私たちのプラットフォームは、ストレスを軽減し、最も必要なときに明確な見通しを提供できるように設計されています。",
+          },
+        ],
+      },
+      team: {
+        title: "私たちのチーム",
+        content:
+          "Polaris は、テクノロジーを通じて患者様のアウトカム向上に情熱を注ぐ、医療専門家、エンジニア、デザイナーからなる専任チームによって構築されています。",
+      },
+      cta: {
+        title: "一緒に歩みましょう",
+        description: "今日から安心して健康情報を管理しましょう。",
+        button: "無料で始める",
+      },
+    },
+    contact: {
+      meta: {
+        title: "お問い合わせ | {app}",
+        description:
+          "Polaris チームにお問い合わせください。ご質問、ご意見、サポートについてお気軽にどうぞ。",
+      },
+      hero: {
+        title: "お問い合わせ",
+        description: "ご質問やご意見がございましたら、ぜひお聞かせください。",
+      },
+      email: {
+        title: "メールサポート",
+        description: "一般的なお問い合わせとサポート",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "セキュリティに関する懸念",
+        description: "セキュリティ上の脆弱性を報告",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "回答までの時間",
+        description:
+          "通常、お問い合わせには24〜48営業時間以内にご回答いたします。お急ぎの場合は、件名にその旨をご記載ください。",
+      },
+      company: {
+        title: "会社情報",
+        name: "DPATH PTE. LTD.",
+        location: "シンガポール",
+      },
+    },
+    help: {
+      meta: {
+        title: "ヘルプセンター | {app}",
+        description:
+          "Polaris を使った健康記録管理とケアコーディネーションに関するよくある質問の回答をご覧ください。",
+      },
+      hero: {
+        title: "ヘルプセンター",
+        description:
+          "よくある質問の回答を見つけて、Polaris を最大限に活用する方法をご確認ください。",
+      },
+      categories: {
+        all: "すべて",
+        gettingStarted: "はじめに",
+        documents: "書類と記録",
+        caregivers: "介護者",
+        aiFeatures: "AI 機能",
+        privacy: "プライバシーとセキュリティ",
+        account: "アカウント管理",
+      },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Polaris とは何ですか？",
+          answer:
+            "Polaris は、患者様とその介護者が医療記録を整理し、ケアを調整し、AI技術を使用して健康に関する書類から洞察を得るのを支援するヘルスケア管理プラットフォームです。",
+        },
+        {
+          category: "gettingStarted",
+          question: "アカウントを作成するにはどうすればよいですか？",
+          answer:
+            "ホームページの「無料で開始」をクリックし、メールアドレスまたは Google アカウントを使用してサインアップしてください。メールを認証し、プロフィールを完成させると開始できます。",
+        },
+        {
+          category: "gettingStarted",
+          question: "Polaris は無料で使用できますか？",
+          answer:
+            "Polaris は主要な機能を備えた無料プランを提供しています。プレミアム機能や追加の AI 分析クレジットは、有料プランを通じて利用可能です。",
+        },
+        {
+          category: "documents",
+          question: "どのような種類の書類をアップロードできますか？",
+          answer:
+            "臨床検査結果、画像診断レポート、病理検査レポート、診療記録など、さまざまな医療文書をアップロードできます。PDF、画像（JPG、PNG）、および一般的な文書形式に対応しています。",
+        },
+        {
+          category: "documents",
+          question: "Polaris はどのように書類を処理しますか？",
+          answer:
+            "当社の AI は、アップロードされた書類を分析して、バイオマーカー、診断、治療の詳細などの主要な情報を抽出します。この情報は、簡単に参照できるように健康タイムラインに整理されます。",
+        },
+        {
+          category: "caregivers",
+          question: "アカウントに介護者を招待するにはどうすればよいですか？",
+          answer:
+            "ダッシュボードに移動し、介護者セクションに移動して「介護者を招待」をクリックします。メールアドレスを入力し、権限レベルを選択してください。介護者にケアチームへの招待が届きます。",
+        },
+        {
+          category: "caregivers",
+          question: "介護者にはどのような権限を付与できますか？",
+          answer:
+            "閲覧のみのアクセス（記録を表示するため）または管理アクセス（書類のアップロードとタスクの管理のため）を許可できます。各介護者が何を表示し、何を実行できるかを正確に制御できます。",
+        },
+        {
+          category: "aiFeatures",
+          question: "Polaris はどのような AI 機能を提供していますか？",
+          answer:
+            "Polaris は、書類からの情報抽出、臨床ガイドラインの照合、関連する臨床試験の検索、セカンドオピニオンの提供、および AI アシスタントを通じた健康記録に関する質問への回答に AI を使用します。",
+        },
+        {
+          category: "aiFeatures",
+          question: "AI 分析はどの程度正確ですか？",
+          answer:
+            "当社の AI は非常に有能ですが、医療専門家を支援するように設計されており、代わるものではありません。AI によって生成された洞察は、常に医療提供者および元の医療記録で確認してください。",
+        },
+        {
+          category: "privacy",
+          question: "健康データはどのように保護されますか？",
+          answer:
+            "保存時および転送時の暗号化、ロールベースのアクセス制御、包括的な監査ログなど、業界をリードするセキュリティ対策を使用しています。お客様のデータがマーケティング目的で販売または共有されることはありません。",
+        },
+        {
+          category: "privacy",
+          question: "誰が私の健康情報を閲覧できますか？",
+          answer:
+            "お客様と、お客様が明示的に招待した介護者のみがお客様の健康情報にアクセスできます。権限を完全に制御でき、いつでもアクセスを取り消すことができます。",
+        },
+        {
+          category: "account",
+          question: "アカウントを削除するにはどうすればよいですか？",
+          answer:
+            "設定ページからアカウントを削除できます。これにより、法的保持要件に従い、当社のシステムからデータが完全に削除されます。",
+        },
+        {
+          category: "account",
+          question: "データをエクスポートできますか？",
+          answer:
+            "はい。設定ページから健康記録とデータをエクスポートできます。いつでも情報にアクセスできるように、さまざまなエクスポート形式をサポートしています。",
+        },
+      ],
+      contact: {
+        title: "まだお困りですか？",
+        description:
+          "お探しの回答が見つからない場合は、サポートチームがお手伝いいたします。",
+        button: "サポートに問い合わせる",
+      },
+    },
+    features: {
+      meta: {
+        title: "プラットフォーム機能 | {app}",
+        description:
+          "AIによる記録抽出から治験マッチングまで、Polarisの高度なヘルスケア管理機能を探索してください。",
+      },
+      hero: {
+        title: "より良い健康のための強力なツール",
+        description:
+          "Polarisは最先端のAIと直感的なデザインを組み合わせ、患者様とケアギバーが医療の道のりのあらゆる側面を管理できるようサポートします。",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "インテリジェントな健康記録",
+          description:
+            "散在する医療ドキュメントを、構造化され検索可能な健康履歴に変換します。",
+          items: [
+            {
+              title: "スマートAI抽出",
+              description:
+                "PDFや画像から、診断、治療、レポート作成日を高い精度で自動的に抽出します。",
+            },
+            {
+              title: "バイオマーカー追跡",
+              description:
+                "単位の標準化と基準値フラグ設定により、検査結果の経時変化を可視化します。",
+            },
+            {
+              title: "統合タイムライン",
+              description:
+                "記録から再構成された、単一の時系列ビューで医療履歴全体を確認できます。",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "臨床意思決定支援",
+          description:
+            "高度なAIを活用して診断を理解し、治療の選択肢を探索します。",
+          items: [
+            {
+              title: "NCCNガイドラインマッチング",
+              description:
+                "ご自身のプロフィールがNational Comprehensive Cancer Networkの標準治療プロトコルにどのように適合しているかをご確認いただけます。",
+            },
+            {
+              title: "分子腫瘍ボード",
+              description:
+                "病理レポートとゲノムレポートをGoogle検索グラウンディングを組み合わせて深く分析し、最新の研究結果を提供します。",
+            },
+            {
+              title: "AIセカンドオピニオン",
+              description:
+                "記録を包括的にレビューし、見落とされている洞察や代替案を特定します。",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "ケアチームの連携",
+          description:
+            "医療の道のりにおいて、最も大切な人々とつながりを保ちます。",
+          items: [
+            {
+              title: "安全なメッセージング",
+              description:
+                "許可したケアサークルとポータル内でスレッド形式の会話ができます。メール通知にはメッセージ本文を含めません。",
+            },
+            {
+              title: "ケアサークル",
+              description:
+                "家族や友人を招待して、記録の閲覧、タスクの管理、ケアの調整をリアルタイムで行えます。",
+            },
+            {
+              title: "タスクの調整",
+              description:
+                "服薬リマインダー、通院予約の追跡、調整されたケアプランを共有できます。",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "研究と治験",
+          description: "最新の医療の進歩や臨床研究の機会にアクセスできます。",
+          items: [
+            {
+              title: "治験マッチング",
+              description:
+                "ClinicalTrials.govとの自動照合により、あなたのプロフィールに関連する研究を見つけます。",
+            },
+            {
+              title: "ディープサーチ",
+              description:
+                "医学文献を統合し、複雑な健康に関する質問に答えるエージェント型の調査ワークフローです。",
+            },
+            {
+              title: "リワードプログラム",
+              description:
+                "匿名化されたデータを研究に提供することで、医学の進歩に貢献しながら特典を獲得できます。",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "信頼できるセキュリティ",
+        description:
+          "健康データは非常に機密性の高いものであり、最高水準の保護を提供します。",
+        items: [
+          {
+            title: "AI処理コントロール",
+            description:
+              "外部ドキュメントのAI処理は、デプロイ環境でプライバシーおよびプロバイダー制御が明示的に承認されていない限り無効化されます。",
+          },
+          {
+            title: "暗号化",
+            description:
+              "ネットワーク通信はTLSで保護されます。保存データの保護は構成された基盤に依存し、導入ごとの検証が必要です。",
+          },
+          {
+            title: "監査ログ",
+            description:
+              "セキュリティ上重要な操作およびサポート対象の臨床アクションが記録されます。監査範囲は導入されたワークフローごとに検証する必要があります。",
+          },
+        ],
+      },
+      cta: {
+        title: "健康管理を自分自身の手で始めませんか？",
+        description:
+          "Polarisを活用して記録を整理し、ケアチームに相談するための出典リンク付きの質問を準備しましょう。",
+        button: "今すぐ始める",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "料金 | {app}",
+        description:
+          "Polaris の基本機能・高度機能で必要なクレジット数を明確に確認できます。",
+      },
+      hero: {
+        badge: "クレジット料金",
+        title: "機能ごとの料金をわかりやすく",
+        description:
+          "基本・高度いずれの AI ワークフローでも、実行前に請求額を確認できます。",
+      },
+      summary: {
+        title: "クレジット価値",
+        pricePerCreditTemplate: "1クレジット = {price}",
+        advancedRunTemplate: "{credits}クレジット（高度実行）= {price}",
+        bullets: {
+          cached: "キャッシュ済み結果の閲覧は常に無料です",
+          refund: "分析に失敗した場合は全額返金します",
+          neverExpire: "購入したクレジットに有効期限はありません",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1クレジット",
+          pluralTemplate: "{count}クレジット",
+        },
+        estimatedCostTemplate: "想定費用: {price}（{unit}）",
+      },
+      tiers: {
+        basic: {
+          title: "基本機能",
+          description: "記録を整理するための基本的な取り込みワークフローです。",
+          items: {
+            documentUpload: {
+              title: "文書アップロードと処理",
+              description:
+                "AI 抽出処理の対象となるアップロード文書1件ごとに課金されます。",
+              unit: "1文書ごと",
+            },
+          },
+        },
+        advanced: {
+          title: "高度機能",
+          description:
+            "治療方針と調査に役立つ、より高コンテキストな AI サービスです。",
+          items: {
+            guidelineAnalysis: {
+              title: "ガイドライン分析",
+              description: "最新記録に基づくガイドライン解釈を実行します。",
+              unit: "1回あたり",
+            },
+            guidelineSuggestions: {
+              title: "ガイドライン提案",
+              description:
+                "あなたのプロフィールに基づく次のステップを AI が提案します。",
+              unit: "1回あたり",
+            },
+            secondOpinion: {
+              title: "セカンドオピニオン",
+              description:
+                "現在の治療計画向けにセカンドオピニオン要約を作成します。",
+              unit: "1レポートあたり",
+            },
+            trialMatching: {
+              title: "治験マッチング／評価",
+              description:
+                "候補治験の抽出と、選択した治験への適合評価を行います。",
+              unit: "1回あたり",
+            },
+            deepSearch: {
+              title: "ディープサーチ",
+              description:
+                "記録と根拠資料を横断した多段階の医療リサーチを実行します。",
+              unit: "1レポートあたり",
+            },
+            molecularTumorBoard: {
+              title: "分子腫瘍ボード",
+              description: "分子病理の解釈レポートを生成します。",
+              unit: "1レポートあたり",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "始める準備はできましたか？",
+        description:
+          "まずは試用クレジットから開始し、必要に応じていつでも追加できます。",
+        primary: "はじめる",
+        secondary: "サポートに連絡",
+      },
+    },
+  },
   emails: {
+    testSubjectTemplate: "テスト: {subject}",
+    testPlaceholder: "サンプル",
     footerCopyright: "© 2025 Polaris. 無断転載を禁じます。",
     verification: {
       subject: "Polaris アカウントの確認",
@@ -862,8 +1350,29 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     templates: {
+      appointment_reminder: {
+        subject: "予約のリマインダー: {{date}} の {{title}}",
+        html: "<div><h2>予約のリマインダー</h2><p>{{firstName}} 様</p><p>予定されている予約についてお知らせします。</p><p><strong>{{title}}</strong></p><p>日付: {{date}}</p><p>時間: {{time}}</p><p>場所: {{location}}</p><p>医療従事者: {{provider}}</p></div>",
+        text: "予約のリマインダー\n\n{{firstName}} 様\n\n{{title}}\n日付: {{date}}\n時間: {{time}}\n場所: {{location}}\n医療従事者: {{provider}}",
+      },
+      document_uploaded: {
+        subject: "新しいドキュメントが利用可能です: {{documentTitle}}",
+        html: '<div><h2>新しいドキュメントが利用可能です</h2><p>{{firstName}} 様</p><p>健康記録に {{documentTitle}} が追加されました。</p><p>種類: {{documentType}}</p><p>アップロード日時: {{uploadDate}}</p><p>アップロード者: {{uploadedBy}}</p><p><a href="{{loginUrl}}">ドキュメントを表示</a></p></div>',
+        text: "新しいドキュメントが利用可能です\n\n{{firstName}} 様\n\n{{documentTitle}}\n種類: {{documentType}}\nアップロード日時: {{uploadDate}}\nアップロード者: {{uploadedBy}}\n表示: {{loginUrl}}",
+      },
+      biomarker_alert: {
+        subject:
+          "バイオマーカーアラート: {{biomarkerName}} - {{value}} {{unit}}",
+        html: '<div><h2>バイオマーカーアラート</h2><p>{{firstName}} 様</p><p>{{biomarkerName}}: {{value}} {{unit}}</p><p>基準値範囲: {{normalRange}}</p><p>検査日: {{testDate}}</p><p>{{recommendation}}</p><p><a href="{{loginUrl}}">結果を表示</a></p></div>',
+        text: "バイオマーカーアラート\n\n{{firstName}} 様\n\n{{biomarkerName}}: {{value}} {{unit}}\n基準値範囲: {{normalRange}}\n検査日: {{testDate}}\n{{recommendation}}\n表示: {{loginUrl}}",
+      },
+      weekly_digest: {
+        subject: "週間健康ダイジェスト - {{weekOf}} の週",
+        html: '<div><h2>週間健康ダイジェスト</h2><p>{{firstName}} 様</p><p>{{weekOf}} の週の健康アクティビティをご確認ください。</p><p><a href="{{dashboardUrl}}">ダッシュボード全体を表示</a></p></div>',
+        text: "週間健康ダイジェスト\n\n{{firstName}} 様\n\n{{weekOf}} の週の健康アクティビティをご確認ください。\nダッシュボード: {{dashboardUrl}}",
+      },
       message_received: {
-        subject: "Polarisに新しい安全なメッセージがあります",
+        subject: "Polarisに新しい安全なメッセージが届いています",
         html: '<div><p>Polarisに新しい安全なメッセージが届いています。</p><p><strong>送信日時：</strong> {{sentTime}}</p><p>プライバシー保護のため、メッセージ本文はサインイン後にのみ表示されます。</p><p><a href="{{messageUrl}}">安全なメッセージを表示</a></p><p>敬具<br/>Polaris チーム</p></div>',
         text: "Polarisに新しい安全なメッセージが届いています（送信日時：{{sentTime}}）。\nプライバシー保護のため、メッセージ本文はサインイン後にのみ表示されます。\n安全なメッセージを表示：{{messageUrl}}\n\n敬具\nPolaris チーム",
       },
@@ -879,13 +1388,13 @@ export const ja: TranslationDictionaryOverride = {
       },
       caregiver_invitation_cancelled: {
         subject: "{{patientName}} 様が招待をキャンセルしました",
-        html: "<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様が介護チームへの招待をキャンセルしました。</p><p>心当たりがない場合は、直接本人に連絡してください。</p><p>敬具<br/>Polaris チーム</p></div>",
-        text: "{{caregiverName}} 様、\n{{patientName}} 様が介護チームへの招待をキャンセルしました。\n心当たりがない場合は、直接本人に連絡してください。\n\n敬具\nPolaris チーム",
+        html: "<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様が介護チームへの招待をキャンセルしました。</p><p>心当たりがない場合は、直接ご本人にお問い合わせください。</p><p>敬具<br/>Polaris チーム</p></div>",
+        text: "{{caregiverName}} 様、\n{{patientName}} 様が介護チームへの招待をキャンセルしました。\n心当たりがない場合は、直接ご本人にお問い合わせください。\n\n敬具\nPolaris チーム",
       },
       caregiver_invitation_resent: {
         subject:
           "リマインダー：{{patientName}} 様があなたを介護チームに招待しました",
-        html: '<div><p>{{caregiverName}} 様、</p><p>これは、{{patientName}} 様があなたを介護チームに招待したことのリマインダーです。</p><p>役割：{{relationship}}</p><p>招待の有効期限：{{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">招待を承諾する</a></p><p>敬具<br/>Polaris チーム</p></div>',
+        html: '<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様から介護チームへの招待が届いていることをお知らせします。</p><p>役割：{{relationship}}</p><p>招待の有効期限：{{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">招待を承諾する</a></p><p>敬具<br/>Polaris チーム</p></div>',
         text: "{{caregiverName}} 様、\nリマインダー：{{patientName}} 様があなたを介護チームに招待しました。\n役割：{{relationship}}\n招待の有効期限：{{newExpirationDate}}\n承諾：{{acceptInvitationUrl}}\n\n敬具\nPolaris チーム",
       },
       caregiver_permission_updated: {
@@ -895,8 +1404,8 @@ export const ja: TranslationDictionaryOverride = {
       },
       caregiver_access_revoked: {
         subject: "{{patientName}} 様へのアクセス権限が取り消されました",
-        html: "<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様があなたの健康情報へのアクセス権限を取り消しました。</p><p>心当たりがない場合は、直接本人に連絡してください。</p><p>敬具<br/>Polaris チーム</p></div>",
-        text: "{{caregiverName}} 様、\n{{patientName}} 様があなたの健康情報へのアクセス権限を取り消しました。\n心当たりがない場合は、直接本人に連絡してください。\n\n敬具\nPolaris チーム",
+        html: "<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様が、ご自身の健康情報へのアクセス権限を取り消しました。</p><p>心当たりがない場合は、直接ご本人にお問い合わせください。</p><p>敬具<br/>Polaris チーム</p></div>",
+        text: "{{caregiverName}} 様、\n{{patientName}} 様が、ご自身の健康情報へのアクセス権限を取り消しました。\n心当たりがない場合は、直接ご本人にお問い合わせください。\n\n敬具\nPolaris チーム",
       },
       caregiver_manage_access_approved: {
         subject: "{{patientName}} 様が管理アクセスリクエストを承認しました",
@@ -1007,8 +1516,8 @@ export const ja: TranslationDictionaryOverride = {
       errorCodeTemplate: "エラーコード: {code}",
     },
     completeProfile: {
-      title: "ようこそ！プロフィールを設定しましょう。",
       titleTemplate: "ようこそ、{name}さん。プロフィールを完成させましょう。",
+      title: "ようこそ！プロフィールを設定しましょう。",
       description:
         "あなたに合わせたサポートをお届けするため、いくつか質問にお答えください。",
       roleLegend: "あなたの役割について教えてください",
@@ -1039,7 +1548,8 @@ export const ja: TranslationDictionaryOverride = {
     },
     resendVerification: {
       title: "確認メールの再送信",
-      description: "メールアドレスを入力して、新しい確認リンクを受け取ります。",
+      description:
+        "メールアドレスを入力して、新しい確認リンクを受け取ってください。",
       emailLabel: "メールアドレス",
       emailPlaceholder: "email@example.com",
       submit: "確認メールを送信",
@@ -1116,12 +1626,14 @@ export const ja: TranslationDictionaryOverride = {
       titleMinLength: "タスクのタイトルは10文字以上である必要があります。",
       titleMaxLength: "タスクのタイトルは255文字未満である必要があります。",
       patientIdRequired: "有効な患者IDが必要です。",
-      dueDateFuture: "期限日は未来である必要があります。",
+      dueDateFuture: "期限日は未来の日付を指定してください。",
     },
     patientInsights: {
       numberInvalid: "有効な数値を入力してください。",
       valueRequired: "値は必須です。",
-      observationDateRequired: "観測日は必須です。",
+      unitRequired: "数値結果には単位が必要です。",
+      valueTooLong: "値が長すぎます（最大500文字）。",
+      observationDateRequired: "観察日は必須です。",
       dateInvalid: "有効な日付を入力してください。",
       biomarkerNameRequired: "バイオマーカー名を入力してください。",
       biomarkerNameTooLong: "バイオマーカー名が長すぎます。",
@@ -1133,6 +1645,11 @@ export const ja: TranslationDictionaryOverride = {
       severityInvalid: "重症度を選択してください。",
       noteTooLong: "メモは2000文字以内にしてください。",
       noteOrSymptomRequired: "記録するにはメモまたは症状を入力してください。",
+      idRequired: "IDは必須です。",
+      eventTypeInvalid: "有効なイベント種別を選択してください。",
+      titleRequired: "タイトルは必須です。",
+      titleTooLong: "タイトルが長すぎます（最大200文字）。",
+      descriptionTooLong: "説明が長すぎます（最大1000文字）。",
     },
     adminPatients: {
       patientNameRequired: "患者名は必須です。",
@@ -1145,9 +1662,6 @@ export const ja: TranslationDictionaryOverride = {
       dateFormatYyyyMmDd: "YYYY-MM-DD 形式を使用してください。",
       permissionLevelRequired: "権限レベルを選択してください。",
       relationshipTooLong: "関係は120文字以内である必要があります。",
-    },
-    file: {
-      required: "ファイルは必須です。",
     },
     adminCaregivers: {
       caregiverNameRequired: "介護者名は必須です。",
@@ -1168,6 +1682,9 @@ export const ja: TranslationDictionaryOverride = {
       reasonRequired: "理由は必須です。",
       reasonTooLong: "理由は190文字以内で入力してください。",
     },
+    file: {
+      required: "ファイルは必須です。",
+    },
   },
   todos: {
     title: "タスク",
@@ -1185,7 +1702,7 @@ export const ja: TranslationDictionaryOverride = {
       title: "タスクはまだありません",
       description: "タスクを追加してケア計画を管理しましょう。",
     },
-    noTasksFound: "タスクはありません",
+    noTasksFound: "タスクが見つかりません",
     noTasksFoundDetail: "条件を変更するか、新しくタスクを作成してください。",
     filters: {
       allTasks: "すべてのタスク",
@@ -1207,8 +1724,10 @@ export const ja: TranslationDictionaryOverride = {
       other: "その他",
     },
     form: {
+      patient: "患者",
+      selectPatient: "患者を選択",
       taskTitle: "タスク名",
-      taskTitlePlaceholder: "やることを入力",
+      taskTitlePlaceholder: "タスクの説明を入力",
       priority: "優先度",
       selectPriority: "優先度を選択",
       category: "カテゴリ",
@@ -1218,8 +1737,6 @@ export const ja: TranslationDictionaryOverride = {
       notesPlaceholder: "詳細やメモを入力",
       addTask: "タスクを追加",
       addingTask: "追加中…",
-      patient: "患者",
-      selectPatient: "患者を選択",
     },
     item: {
       overdueBy: "期限切れ",
@@ -1247,15 +1764,15 @@ export const ja: TranslationDictionaryOverride = {
   admin: {
     nav: {
       dashboard: "ホーム",
+      auditLog: "監査ログ",
       users: "ユーザー",
       patients: "患者",
+      caregivers: "介護者",
       systemSettings: "システム設定",
       roles: "ロール",
       permissions: "権限",
       settings: "設定",
       cache: "キャッシュ管理",
-      auditLog: "監査ログ",
-      caregivers: "介護者",
     },
     userMenu: {
       accountSettings: "アカウント設定",
@@ -1306,19 +1823,205 @@ export const ja: TranslationDictionaryOverride = {
         empty: "キャッシュエントリが見つかりません。",
       },
     },
-    caregivers: {
-      detail: {
-        deleteAccount: "ケアギバーアカウントを削除",
-        joinedTemplate: "{relative} に参加",
-        lastUpdatedTemplate: "{relative} に最終更新",
-        roleLabel: "役割",
-        statusLabel: "ステータス",
-        statusActive: "有効",
-        statusBanned: "停止中",
-        patientsDescription: "この介護者がアクセスできる患者を管理します。",
-        patientsEmpty: "接続されている患者はまだいません。",
+    patients: {
+      pageTitle: "患者",
+      activeRecordsTemplate: {
+        singular: "1 件の有効な記録。",
+        pluralTemplate: "{count} 件の有効な記録。",
       },
+      toasts: {
+        deleted: "患者を削除しました。",
+        deleteFailed: "患者を削除できませんでした。",
+      },
+      apiErrors: {
+        "email-already-exists":
+          "そのメールアドレスのユーザーはすでに存在します。",
+        "email-already-in-use":
+          "そのメールアドレスは別のユーザーが使用しています。",
+        "patient-delete-failed":
+          "患者の削除に失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。",
+        "patient-load-failed":
+          "患者情報を読み込めませんでした。もう一度お試しください。",
+        "patient-not-found": "患者が見つかりません。",
+        "support-email-required":
+          "サポートメンバーのメールアドレスが必要です。",
+        "support-email-not-caregiver":
+          "そのメールアドレスは介護者アカウントではありません。",
+        "support-member-create-failed":
+          "サポートメンバーを作成できませんでした。",
+        "support-connection-already-exists":
+          "このサポートメンバーはすでに接続されています。",
+        "support-connection-load-failed":
+          "サポート接続を読み込めませんでした。",
+        "support-connection-not-found": "サポート接続が見つかりません。",
+      },
+      detail: {
+        joinedTemplate: "{relative}に参加",
+        lastUpdatedTemplate: "最終更新：{relative}",
+        supportTeamDescription: "介護チームのアクセスと招待を管理します。",
+        supportTeamEmpty: "サポートメンバーはまだいません。",
+        deleteRecord: "患者記録を削除",
+      },
+      create: {
+        title: "新規患者",
+        description: "新しい患者記録を作成します",
+        addPatient: "患者を追加",
+        fullName: "氏名",
+        email: "メール",
+        preferredName: "呼び名",
+        preferredLanguage: "希望言語",
+        primaryDiagnosis: "主診断",
+        diagnosisStage: "診断ステージ",
+        careFacility: "医療機関",
+        oncologyLead: "担当腫瘍内科医",
+        dateOfBirth: "生年月日",
+        cancel: "キャンセル",
+        create: "患者を作成",
+        creating: "患者を作成中…",
+        placeholders: {
+          name: "山田 太郎",
+          email: "patient@example.com",
+          optional: "任意",
+        },
+        toasts: {
+          added: "患者を追加しました。",
+          saveFailed: "患者を保存できませんでした。",
+        },
+      },
+      edit: {
+        trigger: "プロフィールを編集",
+        title: "患者を編集",
+        description: "患者情報を更新します。変更は介護者に直ちに反映されます。",
+        save: "変更を保存",
+        saving: "保存中…",
+        toasts: {
+          updated: "患者情報を更新しました。",
+          updateFailed: "患者情報を更新できませんでした。",
+        },
+      },
+      table: {
+        emptyMessage: "患者はまだいません。",
+        notAvailable: "—",
+        search: {
+          placeholder: "名前またはメールで検索",
+          ariaLabel: "患者を検索",
+          clearFilterAriaLabel: "フィルターをクリア",
+        },
+        columns: {
+          patient: "患者",
+          diagnosis: "診断",
+          supportTeam: "介護者",
+          createdAt: "作成日",
+          preferredTemplate: "呼び名: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "有効: {count}",
+          pendingTemplate: "保留中: {count}",
+        },
+        actions: {
+          open: "開く",
+          remove: "削除",
+        },
+        deleteDialog: {
+          title: "患者記録を削除しますか？",
+          description:
+            "患者、関連書類、サポート接続がすべて削除されます。この操作は取り消せません。",
+          cancel: "キャンセル",
+          confirm: "削除",
+        },
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "サポートメンバー",
+            relationship: "関係",
+            permissions: "権限",
+            status: "ステータス",
+            invited: "招待",
+            actions: "操作",
+          },
+          fallbackSupportMember: "サポートメンバー",
+        },
+        removeDialog: {
+          title: "サポートメンバーを削除しますか？",
+          description: "この患者へのアクセスが直ちに失われます。",
+        },
+        toasts: {
+          removed: "サポートメンバーを削除しました。",
+          removeFailed: "メンバーを削除できませんでした。",
+        },
+        add: {
+          trigger: "サポートメンバーを追加",
+          title: "介護者を招待",
+          description: "介護者、ご家族、または臨床医をこの患者に接続します。",
+          fields: {
+            relationship: "関係性（任意）",
+            permissions: "権限",
+            status: "ステータス",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "例: 姉妹、腫瘍内科医",
+            accessLevel: "レベルを選択",
+            status: "ステータスを選択",
+          },
+          accessLevels: {
+            view: "閲覧のみ",
+            edit: "管理可能",
+          },
+          statuses: {
+            pending: "保留中",
+            accepted: "承認済み",
+            revoked: "取り消し済み",
+          },
+          actions: {
+            invite: "サポートを招待",
+            inviting: "招待中…",
+          },
+          toasts: {
+            added: "サポートメンバーを追加しました。",
+            addFailed: "サポートメンバーを追加できませんでした。",
+          },
+        },
+        edit: {
+          title: "アクセスを編集",
+          descriptionTemplate: "{name} の権限またはステータスを調整します。",
+          supportMemberFallback: "サポートメンバー",
+          fields: {
+            relationship: "関係性（任意）",
+            permissions: "権限",
+            status: "ステータス",
+          },
+          placeholders: {
+            relationship: "例: 姉妹",
+            accessLevel: "レベルを選択",
+            status: "ステータスを選択",
+          },
+          accessLevels: {
+            view: "閲覧のみ",
+            edit: "管理可能",
+          },
+          statuses: {
+            pending: "保留中",
+            accepted: "承認済み",
+            revoked: "取り消し済み",
+          },
+          actions: {
+            save: "保存",
+            saving: "保存中…",
+          },
+          toasts: {
+            updated: "サポートメンバーを更新しました。",
+            updateFailed: "サポートメンバーを更新できませんでした。",
+          },
+        },
+      },
+    },
+    caregivers: {
       pageTitle: "介護者",
+      professional: "専門職",
+      professionalBadge: "プロ",
+      notProfessional: "一般",
       activeRecordsTemplate: {
         singular: "1 名の介護者。",
         pluralTemplate: "{count} 名の介護者。",
@@ -1347,6 +2050,19 @@ export const ja: TranslationDictionaryOverride = {
         "connection-load-failed": "患者接続を読み込めませんでした。",
         "connection-not-found": "患者接続が見つかりません。",
       },
+      detail: {
+        joinedTemplate: "{relative} に参加",
+        lastUpdatedTemplate: "{relative} に最終更新",
+        roleLabel: "役割",
+        professionalLabel: "メンバーシップ",
+        professionalGrantedByTemplate: "{date}に{name}によって付与",
+        statusLabel: "ステータス",
+        statusActive: "有効",
+        statusBanned: "停止中",
+        patientsDescription: "この介護者がアクセスできる患者を管理します。",
+        patientsEmpty: "接続されている患者はまだいません。",
+        deleteAccount: "介護者アカウントを削除",
+      },
       create: {
         title: "新規介護者",
         description: "新しい介護者アカウントを作成",
@@ -1371,6 +2087,9 @@ export const ja: TranslationDictionaryOverride = {
         title: "介護者を編集",
         description:
           "介護者の詳細を更新します。変更はすべての接続患者に適用されます。",
+        professionalMembership: "専門メンバーシップ",
+        professionalMembershipDescription:
+          "限定の専門ツール（HIS/EMRエクスポートと患者教育レポート）へのアクセスを付与します。",
         save: "変更を保存",
         saving: "保存中…",
         toasts: {
@@ -1388,8 +2107,14 @@ export const ja: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "介護者",
+          professional: "専門職",
           patients: "患者",
           createdAt: "作成日",
+        },
+        filters: {
+          professional: "専門職",
+          professionalBadge: "プロ",
+          notProfessional: "一般",
         },
         patients: {
           activeTemplate: "有効: {count}",
@@ -1501,7 +2226,6 @@ export const ja: TranslationDictionaryOverride = {
     },
     users: {
       table: {
-        reservedTemplate: "{count} 予約済み",
         emptyMessage: "ユーザーが見つかりません。",
         selection: {
           selectAllAria: "すべて選択",
@@ -1548,6 +2272,7 @@ export const ja: TranslationDictionaryOverride = {
           verified: "認証済み",
           notVerified: "未認証",
         },
+        reservedTemplate: "{count} 予約済み",
         deleteDialog: {
           title: "本当によろしいですか？",
           descriptionTemplate:
@@ -1557,11 +2282,11 @@ export const ja: TranslationDictionaryOverride = {
       },
       credits: {
         dialog: {
-          reservedTemplate: "{count} 予約済み",
           titleTemplate: "{name} のクレジットを調整",
           description:
             "購入済みクレジットを追加または差し引きます。無料トライアルクレジットには影響しません。",
           currentBalance: "現在の残高",
+          reservedTemplate: "{count} 予約済み",
           amountLabel: "調整額",
           amountHelper:
             "クレジットを追加するには正の数、差し引くには負の数を入力してください。",
@@ -1582,211 +2307,42 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
     },
-    patients: {
-      create: {
-        title: "新規患者",
-        description: "新しい患者記録を作成します",
-        addPatient: "患者を追加",
-        fullName: "氏名",
-        email: "メール",
-        preferredName: "呼び名",
-        preferredLanguage: "希望言語",
-        primaryDiagnosis: "主診断",
-        diagnosisStage: "診断ステージ",
-        careFacility: "医療機関",
-        oncologyLead: "担当腫瘍内科医",
-        dateOfBirth: "生年月日",
-        cancel: "キャンセル",
-        create: "患者を作成",
-        creating: "患者を作成中…",
-        placeholders: {
-          name: "山田 太郎",
-          email: "patient@example.com",
-          optional: "任意",
-        },
-        toasts: {
-          added: "患者を追加しました。",
-          saveFailed: "患者を保存できませんでした。",
-        },
-      },
-      edit: {
-        title: "患者を編集",
-        description: "患者情報を更新します",
-        save: "変更を保存",
-        saving: "保存中…",
-        trigger: "プロフィールを編集",
-        toasts: {
-          updated: "患者情報を更新しました。",
-          updateFailed: "患者情報を更新できませんでした。",
-        },
-      },
-      pageTitle: "患者",
-      activeRecordsTemplate: {
-        singular: "1 件の有効な記録。",
-        pluralTemplate: "{count} 件の有効な記録。",
-      },
-      toasts: {
-        deleted: "患者を削除しました。",
-        deleteFailed: "患者を削除できませんでした。",
-      },
-      apiErrors: {
-        "email-already-exists":
-          "そのメールアドレスのユーザーはすでに存在します。",
-        "email-already-in-use":
-          "そのメールアドレスは別のユーザーが使用しています。",
-        "patient-delete-failed":
-          "患者の削除に失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。",
-        "patient-load-failed":
-          "患者情報を読み込めませんでした。もう一度お試しください。",
-        "patient-not-found": "患者が見つかりません。",
-        "support-email-required":
-          "サポートメンバーのメールアドレスが必要です。",
-        "support-email-not-caregiver":
-          "そのメールアドレスは介護チームアカウントではありません。",
-        "support-member-create-failed":
-          "サポートメンバーを作成できませんでした。",
-        "support-connection-already-exists":
-          "このサポートメンバーはすでに接続されています。",
-        "support-connection-load-failed":
-          "サポート接続を読み込めませんでした。",
-        "support-connection-not-found": "サポート接続が見つかりません。",
-      },
-      detail: {
-        joinedTemplate: "{relative}に参加",
-        lastUpdatedTemplate: "最終更新：{relative}",
-        supportTeamDescription: "介護チームのアクセスと招待を管理します。",
-        supportTeamEmpty: "サポートメンバーはまだいません。",
-        deleteRecord: "患者記録を削除",
-      },
-      support: {
-        table: {
-          headers: {
-            supportMember: "支援メンバー",
-            relationship: "関係",
-            permissions: "権限",
-            status: "ステータス",
-            invited: "招待",
-            actions: "操作",
-          },
-          fallbackSupportMember: "支援メンバー",
-        },
-        removeDialog: {
-          title: "支援メンバーを削除しますか？",
-          description: "この患者へのアクセスが直ちに失われます。",
-        },
-        toasts: {
-          removed: "支援メンバーを削除しました。",
-          removeFailed: "メンバーを削除できませんでした。",
-        },
-        add: {
-          trigger: "サポートメンバーを追加",
-          title: "介護者を招待",
-          description: "介護者、ご家族、または臨床医をこの患者に接続します。",
-          fields: {
-            relationship: "関係性（任意）",
-            permissions: "権限",
-            status: "ステータス",
-          },
-          placeholders: {
-            email: "support@example.com",
-            relationship: "例: 姉妹、腫瘍内科医",
-            accessLevel: "レベルを選択",
-            status: "ステータスを選択",
-          },
-          accessLevels: {
-            view: "閲覧のみ",
-            edit: "管理可能",
-          },
-          statuses: {
-            pending: "保留中",
-            accepted: "承認済み",
-            revoked: "取り消し済み",
-          },
-          actions: {
-            invite: "サポートを招待",
-            inviting: "招待中…",
-          },
-          toasts: {
-            added: "サポートメンバーを追加しました。",
-            addFailed: "サポートメンバーを追加できませんでした。",
-          },
-        },
-        edit: {
-          title: "アクセスを編集",
-          descriptionTemplate: "{name} の権限またはステータスを調整します。",
-          supportMemberFallback: "サポートメンバー",
-          fields: {
-            relationship: "関係性（任意）",
-            permissions: "権限",
-            status: "ステータス",
-          },
-          placeholders: {
-            relationship: "例: 姉妹",
-            accessLevel: "レベルを選択",
-            status: "ステータスを選択",
-          },
-          accessLevels: {
-            view: "閲覧のみ",
-            edit: "管理可能",
-          },
-          statuses: {
-            pending: "保留中",
-            accepted: "承認済み",
-            revoked: "取り消し済み",
-          },
-          actions: {
-            save: "保存",
-            saving: "保存中…",
-          },
-          toasts: {
-            updated: "サポートメンバーを更新しました。",
-            updateFailed: "サポートメンバーを更新できませんでした。",
-          },
-        },
-      },
-      table: {
-        emptyMessage: "患者はまだいません。",
-        notAvailable: "—",
-        search: {
-          placeholder: "名前またはメールで検索",
-          ariaLabel: "患者を検索",
-          clearFilterAriaLabel: "フィルターをクリア",
-        },
-        columns: {
-          patient: "患者",
-          diagnosis: "診断",
-          supportTeam: "介護者",
-          createdAt: "作成日",
-          preferredTemplate: "優先: {name}",
-        },
-        supportTeam: {
-          activeTemplate: "有効: {count}",
-          pendingTemplate: "保留中: {count}",
-        },
-        actions: {
-          open: "開く",
-          remove: "削除",
-        },
-        deleteDialog: {
-          title: "患者記録を削除しますか？",
-          description:
-            "患者、関連書類、サポート接続がすべて削除されます。この操作は取り消せません。",
-          cancel: "キャンセル",
-          confirm: "削除",
-        },
-      },
-    },
     dashboard: {
       metaTitle: "ホーム",
       breadcrumb: "ホーム",
       greetingTemplate: "👋 こんにちは、{name}さん",
       description:
-        "研究協力プログラムの稼働状況、キャンペーン、エクスポート、支払い状況を監視します。",
-      ...adminDashboardUiFallback,
+        "プラットフォームへのアクセスと管理された研究開発運用を1つのワークスペースから監視します。",
+      sectionNavigationLabel: "ダッシュボードのセクション",
+      platformOverview: {
+        title: "プラットフォームの概要",
+        description: "Polaris 全体のアカウントおよびアクセスの健全性。",
+        totalAccounts: {
+          title: "総アカウント数",
+          helper: "登録されているすべての Polaris ID",
+        },
+        patientAccounts: {
+          title: "患者アカウント",
+          helper: "患者および管理対象患者の ID",
+        },
+        caregiverAccounts: {
+          title: "介護者アカウント",
+          helper: "サポートおよび臨床介護者の ID",
+        },
+        restrictedAccounts: {
+          title: "制限付きアカウント",
+          helper: "アクセス権の確認が必要なアカウント",
+        },
+      },
+      researchOperations: {
+        title: "研究運用",
+        description:
+          "キャンペーン、同意、エクスポート、および支払いのワークロード。",
+      },
       metrics: {
         totalCampaigns: {
           title: "総キャンペーン数",
-          helper: "追跡中のプログラム",
+          helper: "追跡中の研究協力プログラム",
         },
         activeConsents: {
           title: "有効な同意",
@@ -1798,7 +2354,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         pendingPayouts: {
           title: "支払い待ち",
-          helper: "処理待ちのエントリ",
+          helper: "バッチ処理待ちの台帳エントリ",
         },
       },
       campaignManagement: {
@@ -1820,7 +2376,7 @@ export const ja: TranslationDictionaryOverride = {
         pendingExportsLabel: "エクスポート",
         pendingRewardsLabel: "報酬",
         lastExportEmpty: "なし",
-        statusSelectLabel: "ステータス変更",
+        statusSelectLabel: "キャンペーンのステータスを選択",
         statuses: {
           draft: "下書き",
           active: "アクティブ",
@@ -1863,7 +2419,7 @@ export const ja: TranslationDictionaryOverride = {
       exportJobs: {
         title: "エクスポートジョブ",
         description: "キュー/処理中のキャンペーンエクスポート",
-        empty: "ジョブはありません。",
+        empty: "エクスポートジョブが見つかりません。",
         requestedByTemplate: "{name}による依頼",
         created: "作成",
         completed: "完了",
@@ -1885,7 +2441,7 @@ export const ja: TranslationDictionaryOverride = {
       paymentBatches: {
         title: "支払いバッチ",
         description: "最近送信された支払い",
-        empty: "バッチはまだありません。",
+        empty: "支払いバッチはまだ作成されていません。",
         batchLabelTemplate: "バッチ {id}",
         itemCountTemplate: "{count} 件",
         submitted: "送信済み",
@@ -1896,6 +2452,27 @@ export const ja: TranslationDictionaryOverride = {
           processing: "処理中",
           completed: "完了",
           failed: "失敗",
+        },
+      },
+      confirmations: {
+        cancel: "キャンセル",
+        status: {
+          title: "キャンペーンのステータスを変更しますか？",
+          description:
+            "{campaign} を {status} に変更します。これにより登録や後続の処理に影響が及ぶ可能性があります。",
+          confirm: "ステータスを変更",
+        },
+        payout: {
+          title: "キャンペーンの支払いをキューに追加しますか？",
+          description:
+            "{count} 件の保留中の報酬を含む {campaign} の支払いバッチを作成します。",
+          confirm: "支払いをキューに追加",
+        },
+        export: {
+          title: "患者データのエクスポートをリクエストしますか？",
+          description:
+            "{campaign} における {patient} の同意済み文書、バイオマーカー、およびタイムラインデータをエクスポートします。",
+          confirm: "エクスポートをリクエスト",
         },
       },
       toasts: {
@@ -1929,9 +2506,9 @@ export const ja: TranslationDictionaryOverride = {
       description: "コンプライアンスとセキュリティ監視のための包括的な監査記録",
       stats: {
         totalEntries: "総エントリ数",
-        uniqueActors: "ユニークなアクター",
-        uniquePatients: "ユニークな患者",
         last24Hours: "過去24時間",
+        uniqueActors: "ユニークアクター数",
+        uniquePatients: "ユニーク患者数",
       },
       export: {
         title: "エクスポート",
@@ -1997,7 +2574,7 @@ export const ja: TranslationDictionaryOverride = {
       },
       sla: {
         overdue: "SLA期限切れ",
-        due: "SLA期限まで {time}",
+        due: "SLA期限: {time}",
         remaining: "残り {time}",
       },
       stats: {
@@ -2044,7 +2621,7 @@ export const ja: TranslationDictionaryOverride = {
           "pending-invite": "保留中の招待",
         },
         descriptions: {
-          all: "現在、注意サインが開いているすべての患者様。",
+          all: "現在、対応が必要な注意シグナルがあるすべての患者様。",
           unread: "サポートメッセージに未読がある患者様。",
           high: "重症度が高い/重大なアラートのみ表示します。",
           "pending-invite":
@@ -2150,6 +2727,10 @@ export const ja: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "記録なし",
       contextPrompt: "追加のコンテキストが必要ですか？",
       manageSupportTeam: "介護チームを管理",
+      shortcuts: {
+        title: "ワークスペースのショートカット",
+        description: "よく使うタブやツールにすぐ移動できます。",
+      },
       categories: {
         overview: "概要",
         care: "ケアコーディネーション",
@@ -2158,10 +2739,6 @@ export const ja: TranslationDictionaryOverride = {
         settings: "設定",
         navigation: "ワークスペースメニュー",
         patientWorkspace: "患者ワークスペース",
-      },
-      shortcuts: {
-        title: "ワークスペースのショートカット",
-        description: "よく使うタブやツールにすぐ移動できます。",
       },
       tabs: {
         summary: "サマリー",
@@ -2209,7 +2786,8 @@ export const ja: TranslationDictionaryOverride = {
       startedTemplate: "開始: {distance}",
       selectThread: "会話を選択して内容を表示",
       noMessages: "メッセージはありません。",
-      readOnlyNote: "閲覧専用モードです（送信不可）。",
+      readOnlyNote:
+        "これは患者様の会話の閲覧専用ビューです。介護チームはこのスレッドでメッセージを送信できません。",
     },
     messages: {
       noThreadTitle: "メッセージスレッド",
@@ -2223,11 +2801,12 @@ export const ja: TranslationDictionaryOverride = {
         you: "あなた",
       },
       statusLabels: {
+        sending: "送信中",
         read: "既読",
         sent: "送信済み",
-        sending: "送信中",
         delivered: "配信済み",
       },
+      statusAriaTemplate: "メッセージ {status}",
       errors: {
         "patient-id-required": "患者IDが必要です。",
         "invalid-request": "無効なリクエストです",
@@ -2246,7 +2825,7 @@ export const ja: TranslationDictionaryOverride = {
         followUp: {
           label: "フォローアップ",
           content:
-            "こんにちは。少し確認したいことがあります。今のご様子はいかがでしょうか？",
+            "こんにちは。確認が必要な点がございます。詳細を教えていただけますでしょうか？",
         },
         documentsReviewed: {
           label: "書類確認済み",
@@ -2269,11 +2848,8 @@ export const ja: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "開始: {distance}",
       noConversationSelected: "会話を選択してメッセージを表示",
-      statusAriaTemplate: "メッセージ {status}",
     },
     guidelines: {
-      generatedTemplate: "{time}に生成",
-      unknownTime: "不明",
       viewOnlyTitle: "閲覧専用アクセス",
       viewOnlyDescription:
         "この患者様のガイドラインは閲覧専用です。新しい分析の実行やガイドラインの選択はできません。",
@@ -2287,12 +2863,16 @@ export const ja: TranslationDictionaryOverride = {
           my: "自分の言語",
         },
         translating: "翻訳中…",
+        automatedNotice:
+          "自動翻訳 — 未検証。決定を下す前に、患者の言語で作成された元のレポートと比較・確認してください。",
         errors: {
           translationFailed:
             "レポートを翻訳できませんでした。もう一度お試しください。",
         },
       },
       noReport: "包括的レポートのデータはありません。",
+      generatedTemplate: "{time}に生成",
+      unknownTime: "不明",
       caregiverReport: {
         summaryTitle: "介護者向けサポート要約",
         readinessTemplate: "準備度 {score}%",
@@ -2306,7 +2886,7 @@ export const ja: TranslationDictionaryOverride = {
         trackOverTime: "経時的に記録",
         longerTermConcern: "長期的な懸念",
         watchlistEmpty:
-          "具体的な観察リストは生成されませんでした。監視が不要と考える前に、腫瘍チームとケア計画を確認してください。",
+          "具体的な観察リストは生成されませんでした。モニタリングが不要と判断する前に、腫瘍チームとケア計画を確認してください。",
         careCadenceTitle: "ケアの流れと治療タイムライン",
         cadenceEmpty:
           "ケアの流れは生成されませんでした。受診前、治療後、症状が変わった時に何を観察するかをケアチームに確認してください。",
@@ -2425,8 +3005,10 @@ export const ja: TranslationDictionaryOverride = {
         status: {
           outOfRange: "範囲外",
           normal: "正常",
+          notAssessed: "未評価",
+          qualitative: "定性",
         },
-        referenceRangeNa: "N/A",
+        referenceRangeNa: "該当なし",
       },
     },
     selfReports: {
@@ -2509,7 +3091,7 @@ export const ja: TranslationDictionaryOverride = {
       matches: {
         title: "コホート一致候補",
         description:
-          "一致は夜間に自動更新されます。同意前の会話の参考にしてください。",
+          "Polarisの自動処理により一致情報は毎晩更新されます。エクスポートを開始する前に、介護チームと相談する際の参考にしてください。",
         empty: "コホート一致候補はありません。",
         headers: {
           campaign: "キャンペーン",
@@ -2580,7 +3162,7 @@ export const ja: TranslationDictionaryOverride = {
         clipboardUnavailable: "クリップボードが利用できません",
       },
       common: {
-        na: "N/A",
+        na: "該当なし",
         notAvailable: "利用不可",
       },
     },
@@ -2609,6 +3191,10 @@ export const ja: TranslationDictionaryOverride = {
         "利用可能なドキュメントがありません。患者様にアップロードを促してください。",
       goToWorkspace: "ドキュメントワークスペースへ",
       untitled: "無題のドキュメント",
+      mobileSummary: {
+        text: "安全な医療記録ライブラリです。AIが各アップロードから重要なデータを自動的に抽出し、要約します。",
+        nextStep: "最新の要約を確認",
+      },
       header: {
         uploadedTemplate: "{relative}にアップロード · {type}",
       },
@@ -2660,10 +3246,6 @@ export const ja: TranslationDictionaryOverride = {
       common: {
         notAvailable: "—",
       },
-      mobileSummary: {
-        text: "安全な医療記録ライブラリです。AIが各アップロードから重要なデータを自動的に抽出し、要約します。",
-        nextStep: "最新の要約を確認",
-      },
     },
     secondOpinion: {
       viewOnly: {
@@ -2681,6 +3263,8 @@ export const ja: TranslationDictionaryOverride = {
           my: "自分の言語",
         },
         translating: "翻訳中…",
+        automatedNotice:
+          "自動翻訳 — 未検証。決定を下す前に、患者の言語で作成された元のレポートと比較・確認してください。",
         errors: {
           translationFailed:
             "レポートを翻訳できませんでした。もう一度お試しください。",
@@ -2700,13 +3284,13 @@ export const ja: TranslationDictionaryOverride = {
       },
       messages: {
         noAnalyses:
-          "ガイドライン分析が見つかりません。先に分析を実行してください。",
+          "ガイドライン分析が見つかりません。セカンドオピニオンをリクエストする前に、まずガイドライン分析を実行してください。",
         manageRequired:
           "新しいセカンドオピニオンを生成するには管理権限が必要です。",
       },
       form: {
         analysisLabel: "ガイドライン分析を選択",
-        notAvailable: "N/A",
+        notAvailable: "該当なし",
         questionLabel: "質問（任意）",
         questionPlaceholder: "セカンドオピニオンへの質問を入力…",
       },
@@ -2788,6 +3372,12 @@ export const ja: TranslationDictionaryOverride = {
           showMore: "もっと見る",
           showLess: "閉じる",
         },
+        roles: {
+          admin: "管理者",
+          patient: "患者",
+          supportTeam: "介護者",
+          unknown: "不明",
+        },
         resourceTypes: {
           patient_workspace: "患者ワークスペース",
           document: "ドキュメント",
@@ -2798,12 +3388,6 @@ export const ja: TranslationDictionaryOverride = {
           audit_log: "監査ログ",
           data_campaign: "データキャンペーン",
           credits: "クレジット",
-        },
-        roles: {
-          admin: "管理者",
-          patient: "患者",
-          supportTeam: "介護者",
-          unknown: "不明",
         },
       },
       relationshipStatus: {
@@ -2837,9 +3421,9 @@ export const ja: TranslationDictionaryOverride = {
       },
       insights: {
         guideline: {
-          title: "ガイドラインのインサイト",
-          empty: "まだガイドライン分析が生成されていません。",
-          cta: "ガイドラインを見る",
+          title: "ガイドライン解釈のインサイト",
+          empty: "この患者様のガイドライン解釈分析はまだ生成されていません。",
+          cta: "ガイドライン解釈を見る",
         },
         secondOpinion: {
           title: "セカンドオピニオン",
@@ -2863,7 +3447,7 @@ export const ja: TranslationDictionaryOverride = {
       },
       messages: {
         title: "メッセージ",
-        unreadTemplate: "未読メッセージ{count}件があります。",
+        unreadTemplate: "返信待ちの未読メッセージ{suffix}が{count}件あります。",
         unreadSuffixPlural: "",
         caughtUp: "未読メッセージはありません。",
         recentEmpty:
@@ -2995,8 +3579,14 @@ export const ja: TranslationDictionaryOverride = {
           note: "患者モードと介護チームモードをいつでも切り替えられます。Polaris は役割に合わせて言葉遣い、提案、アラートを最適化します。",
         },
         metrics: [
-          { label: "受診前に節約できた時間（分）", value: "36" },
-          { label: "わかりやすい言葉に翻訳された書類", value: "1,200+" },
+          {
+            label: "受診前に節約できた時間（分）",
+            value: "36",
+          },
+          {
+            label: "わかりやすい言葉に翻訳された書類",
+            value: "1,200+",
+          },
           {
             label: "Polaris のワークスペースに招待された支援メンバー",
             value: "900+",
@@ -3069,7 +3659,7 @@ export const ja: TranslationDictionaryOverride = {
           upcomingEvents: "予定されている受診",
           assistantStatus: "ガイドライン解析状況",
           totalDocuments: "整理された書類",
-          careTeam: "介護チームの人数",
+          careTeam: "ケアサークルの人数",
           biomarkers: "追跡中の健康シグナル",
           assistantResponses: "今週の AI 回答",
         },
@@ -3103,9 +3693,2386 @@ export const ja: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    title: "ホーム",
+    uploadDocument: "記録をアップロード",
+    reviewTimeline: "タイムラインを見る",
+    inviteSupportTeam: "招待する",
+    getSecondOpinion: "セカンドオピニオン",
+    greeting: "こんにちは、{preferredName}さん",
+    greetingFallback: "こんにちは！",
+    header: {
+      assistant: {
+        ready: "AIアシスタント利用可能",
+        inactive: "AIアシスタント停止中",
+        lastSessionTemplate: "前回のセッション {timestamp}",
+        promptsTemplate: "質問 {count}",
+        promptsThisWeekLabel: "今週の質問",
+        repliesTemplate: "回答 {count}",
+      },
+      careCircle: {
+        label: "ケアサークル",
+        membersSingular: "ケアサークル {count}人",
+        membersPlural: "ケアサークル {count}人",
+      },
+      quickActions: "クイックアクション",
+    },
+    sidebar: {
+      patientHub: "患者ホーム",
+      carePlanVersionTemplate: "ケアプラン v{version}",
+      items: {
+        overview: "ホーム",
+        supportTeam: "ケアサークル",
+        documents: "記録",
+        selfReports: "症状メモ",
+        todos: "タスク",
+        messages: "メッセージ",
+        timeline: "タイムライン",
+        biomarkers: "検査結果",
+        guidelines: "ケアの指針",
+        deepSearch: "リサーチ",
+        molecularTumorBoard: "ゲノムレポートの理解",
+        trials: "臨床試験",
+        assistant: "アシスタント",
+        marketplace: "研究への協力",
+        explore: "ツール",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "モバイル下部ナビゲーション",
+      items: {
+        home: "ホーム",
+        assistant: "アシスタント",
+        documents: "記録",
+        todos: "タスク",
+        timeline: "タイムライン",
+        explore: "ツール",
+        messages: "メッセージ",
+        patients: "患者",
+        more: "その他",
+      },
+    },
+    explore: {
+      breadcrumb: "ツール",
+      pageTitle: "ツールを探す",
+      pageDescription: "詳しく見たいときに使える追加ツールです。",
+      hisExport: "EMR向け臨床入力",
+      hisExportDescription:
+        "HIS/EMRでの利用前に有資格の臨床医が確認するための、出典に紐づく臨床ドラフトを生成します。",
+      hisExportRequiresGuideline:
+        "この機能を有効にするには、先にガイドライン分析を実行してください。",
+      hisExportUnavailable:
+        "出典確認と資格を持つ医療従事者によるレビュー管理が整うまで利用できません。",
+      hisExportGuidelineDate: "{date}のガイドライン分析に基づく",
+      patientEducation: "患者向け教育レポート",
+      patientEducationDescription:
+        "患者が持ち帰れる平易な言葉のレポートを生成します。",
+      proFeatureCost: "{credits}クレジット",
+      hisExportFields: {
+        diagnosis: "診断",
+        staging: "病期",
+        treatmentPlan: "治療計画",
+        medications: "薬剤",
+        biomarkers: "バイオマーカー",
+        narrative: "記述",
+      },
+      copyToClipboard: "クリップボードにコピー",
+      copiedToClipboard: "コピーしました！",
+      downloadPdf: "PDFをダウンロード",
+      openTool: "開く",
+      runAll: {
+        title: "すべての分析を実行",
+        description:
+          "ガイドライン、セカンドオピニオン、治験、分子標的の分析を一括で開始します。",
+        button: "すべて実行",
+        running: "開始中...",
+        earlierSnapshot:
+          "これらの結果は以前の患者スナップショットに基づいています。新しい記録を含めるには、もう一度実行してください。",
+        verificationReminder: {
+          title: "抽出された情報を確認してください",
+          description:
+            "AIが抽出した情報は不完全または不正確な場合があります。分析を利用する前に、元の記録と照合してください。",
+        },
+        toasts: {
+          started: "すべての分析を開始しました。",
+          partialFailureTemplate:
+            "一部で問題が発生しました。開始に失敗: {tools}。",
+          allFailedTemplate:
+            "分析を開始できませんでした。開始に失敗: {tools}。",
+          noRecommendations:
+            "ガイドラインの推奨事項がまだ準備できていません。もう一度お試しください。",
+          paymentRequired:
+            "すべての分析を実行するためのクレジットが不足しています。",
+          failed: "現在、すべての分析を実行できません。",
+        },
+      },
+      tools: {
+        guidelines: {
+          description:
+            "記録をケアの指針と照らし合わせ、医師に聞く質問のヒントを得られます。",
+        },
+        secondOpinion: {
+          description:
+            "医師と話し合うポイントを整理した、構造化されたレビューです。",
+        },
+        deepSearch: {
+          description: "引用付きで医療研究を検索し、要点をまとめます。",
+        },
+        trials: {
+          description: "診断や経過に合う可能性のある臨床試験を探せます。",
+        },
+        molecularTumorBoard: {
+          description:
+            "ゲノムや病理レポートを、よりわかりやすい言葉で理解できます。",
+        },
+        selfReports: {
+          description: "症状や副作用、体調の変化を時間とともに記録できます。",
+        },
+        messages: {
+          description: "ケアサークルと安全にメッセージできます。",
+        },
+        marketplace: {
+          description: "同意のもと、研究プログラムへデータ提供に協力できます。",
+        },
+      },
+    },
+    sidebarCaregiver: {
+      sidebarTitle: "サポートチーム",
+      recentPatients: "最近の患者",
+      supportHub: "サポートハブ",
+      proxyPatients: "代理患者",
+      proxyPatientsCountTemplate: "代理患者 ({count})",
+      patientsCountTemplate: "支援している人（{count}）",
+      items: {
+        overview: "ホーム",
+        myPatients: "支援している人",
+        todos: "タスク",
+        messages: "メッセージ",
+      },
+      roleCard: {
+        title: "サポートの役割",
+        description:
+          "共有された記録を閲覧し、安全にメッセージできます（相手が許可した範囲で）。",
+      },
+    },
+    access: {
+      audit: {
+        title: "最近のアクティビティ",
+        timeframeLabel: "期間",
+        timeframePlaceholder: "期間",
+        filterLabel: "フィルター",
+        filterPlaceholder: "すべてのアクティビティ",
+        timeframes: {
+          all: "全期間",
+          "24h": "過去24時間",
+          "7d": "過去7日間",
+          "30d": "過去30日間",
+        },
+        filters: {
+          all: "すべてのアクティビティ",
+        },
+        empty: {
+          none: "ワークスペースのアクティビティはまだ記録されていません。",
+          filtered: "フィルターに一致するアクティビティはありません。",
+        },
+        actorFallback: "システム",
+        actions: {
+          showMore: "もっと見る",
+          showLess: "閉じる",
+        },
+        roles: {
+          admin: "管理者",
+          patient: "患者",
+          supportTeam: "介護者",
+          unknown: "不明",
+        },
+        resourceTypes: {
+          patient_workspace: "患者ワークスペース",
+          document: "ドキュメント",
+          message: "メッセージ",
+          message_thread: "メッセージスレッド",
+          task: "タスク",
+          caregiver_access: "介護アクセス",
+          audit_log: "監査ログ",
+          data_campaign: "データキャンペーン",
+          credits: "クレジット",
+        },
+      },
+      relativeFallback: "最近",
+    },
+    overview: {
+      title: "ホーム",
+      breadcrumb: "ホーム",
+      welcomeBack: "おかえりなさい",
+      healthSummary: "現在の健康サマリーです。",
+      mobileSummary: {
+        withFlaggedBiomarkers:
+          "検査結果に注意が必要です: {count}件にフラグが付けられています。",
+        withTasks: "確認が必要な未処理のタスクが{count}件あります。",
+        withDocuments: "最新の記録を処理しています。",
+        allClear: "問題ありません。更新はタイムラインで確認してください。",
+        nextStep: "詳細を見る",
+      },
+      nextSteps: {
+        firstTimeTitle: "ここから始めましょう",
+        firstTimeDescription:
+          "最初の記録をアップロードすると、重要な情報を整理します。",
+        title: "次のステップ",
+        description: "整理に役立つ短いチェックリストです。",
+        allSetTitle: "準備完了",
+        allSetDescription: "次にやりたいことを選んでください。",
+        progressTemplate: "{total}件中{completed}件完了",
+        addTask: "タスクを追加",
+        steps: {
+          upload: "記録をアップロード",
+          invite: "ケアサークルに誰かを招待する",
+          tasksOrNotes: "タスクまたは症状メモを追加",
+        },
+      },
+      pendingReviews: "今後のタスク",
+      document: "ドキュメント",
+      documents: "ドキュメント",
+      upcomingEvents: "今後のイベント",
+      none: "なし",
+      assistantStatus: "ガイドライン解釈分析ステータス",
+      ready: "準備完了",
+      wakingUp: "準備中",
+      totalDocuments: "総ドキュメント数",
+      timelineEventsTracked: "イベント数",
+      biomarkersTracked: "追跡中の検査項目",
+      selfReportsThisWeek: "今週の体調記録",
+      latestDocuments: "最新のドキュメント",
+      latestDocumentsDescription: "最近追加された記録とそのステータスです。",
+      buildYourHealthRecord: "健康記録をはじめましょう",
+      buildYourHealthRecordDescription:
+        "まずは医療記録をアップロードしてみましょう。Polarisが整理・要約し、タイムラインを自動で作成します。",
+      uploadDocumentAction: "ドキュメントをアップロード",
+      autoExtractTip:
+        "Polarisは診断名、薬剤、バイオマーカーを自動抽出し、数秒以内にハブ全体に反映します。",
+      untitledDocument: "無題のドキュメント",
+      uploaded: "アップロード済み",
+      recentTimelineEvents: "最近の出来事",
+      recentTimelineEventsDescription: "健康管理における主要なイベントです。",
+      timelineStartsHere: "あなたの健康タイムラインはここから始まります",
+      timelineStartsHereDescription:
+        "ドキュメントを追加するだけで、重要な出来事が自動的に表示されます。ご自身でイベントを追加することも可能です。",
+      openTimeline: "タイムラインを開く",
+      visitBrief: "診察用サマリーが必要ですか？",
+      visitBriefDescription:
+        "タイムラインにイベントを追加して、次回の診察に向けた印刷可能なサマリーを生成できます。",
+      createTimelineEntry: "イベントを追加",
+      biomarkerHighlights: "注目すべきバイオマーカー",
+      biomarkerHighlightsDescription: "最新の検査結果とAI分析。",
+      trackedBiomarker: "追跡中の項目",
+      trackedBiomarkers: "追跡中の項目",
+      flaggedValue: "基準値外",
+      flaggedValues: "基準値外",
+      trackFirstBiomarker: "検査値を記録してみましょう",
+      trackFirstBiomarkerDescription:
+        "追加した記録から検査値がここに自動反映されます。カルテにまだ記載されていない数値を記録したい場合は、手動で入力してください。",
+      logBiomarker: "検査値を追加",
+      baselineLabsTip:
+        "直近90日間のベースライン検査結果をご用意ください。Polarisが基準値外の数値を即座にハイライト表示します。",
+      observed: "測定日",
+      range: "基準範囲",
+      selfReportedNotes: "体調メモ",
+      selfReportedNotesDescription: "最近の症状や気分の記録。",
+      entryLogged: "件の記録",
+      entriesLogged: "件の記録",
+      categoryTracked: "カテゴリ",
+      categoriesTracked: "カテゴリ",
+      highSeverityNote: "重要なメモ",
+      highSeverityNotes: "重要なメモ",
+      captureHowYouFeel: "今の体調を記録",
+      captureHowYouFeelDescription:
+        "日々の簡単なメモは、何が効果的かをケアチームが把握するのに役立ちます。症状や気分、薬の影響などから記録を始めてみましょう。",
+      addSelfReport: "メモを追加",
+      sharingPatternTip:
+        "介護チームと共有しますか？タグ付けしておくと、更新情報が通知されます。",
+      symptom: "症状：",
+      unableToLoadDashboard: "ホームを読み込めませんでした",
+      unableToLoadDashboardDescription:
+        "ページを更新するか、しばらくしてからもう一度お試しください。",
+      workflowIllustrations: {
+        title: "Polarisの仕組み",
+        description:
+          "医療記録から、タイムライン、検査値の推移、ガイドライン分析までを3ステップで作成します。",
+        cta: "はじめる",
+        steps: {
+          uploadRecords: {
+            title: "記録をアップロード",
+            description:
+              "画像、診療記録、検査レポートをアップロード。Polarisが各ページを構造化し、バイオマーカー、薬剤、受診の背景情報を自動で抽出します。",
+            badge: "ドキュメント",
+          },
+          seeTimeline: {
+            title: "タイムラインを確認",
+            description:
+              "各ドキュメントがPolarisのタイムラインに反映され、マイルストーンを表示し、バイオマーカーを強調するため、表計算ソフトを使わずに推移を把握できます。",
+            badge: "タイムライン",
+          },
+          reviewGuidelines: {
+            title: "ガイドラインを参照",
+            description:
+              "NCCN/ESMO形式の包括的なガイダンスがあなたに該当する情報を抽出し、不足している検査を明示して、十分な情報に基づいた相談に備えられます。",
+            badge: "ガイドライン",
+          },
+        },
+        advanced: {
+          title: "高度なツール",
+          badge: "プロ機能",
+          description: "より深いリサーチとケア計画を支える機能。",
+          tools: {
+            secondOpinion: {
+              title: "AIセカンドオピニオン",
+              description:
+                "Polarisの記録を、主要なバイオマーカー、質問、推奨されるフォローアップを明示した臨床医向けのサマリーにまとめます。",
+              tag: "ケアレビュー",
+              highlights: ["診察サマリー", "医師への質問"],
+            },
+            deepSearch: {
+              title: "ディープサーチ",
+              description:
+                "ドキュメント、最新の研究、参照データセットを横断して複雑な質問ができます。Polarisはすべての回答に出典を明記します。",
+              tag: "リサーチ",
+              highlights: ["横断的な回答", "情報の保存"],
+            },
+            trialMatching: {
+              title: "治験マッチング",
+              description:
+                "バイオマーカー、診断、地域、治療ラインに一致するプレシジョン・メディシンの治験を即座に検索します。",
+              tag: "新しい選択肢",
+              highlights: ["条件フィルター", "ワンクリック追跡"],
+            },
+          },
+        },
+      },
+    },
+    caregiver: {
+      title: "介護チームホーム",
+      metaTitle: "介護チームホーム",
+      nameFallback: "介護チームメンバー",
+      breadcrumb: "ホーム",
+      goToQueue: "キューを開く",
+      myPatients: "マイ患者",
+      welcomeBack: "お帰りなさい、{name} 様！",
+      supportingPatient: "{count}人の患者様をサポート中",
+      supportingPatients: "{count}人の患者様をサポート中",
+      description:
+        "招待の管理、最新情報の確認、メッセージのやり取りができます。",
+      professionalMembership: {
+        title: "メンバーシップ",
+        enabledBadge: "プロフェッショナル",
+        disabledBadge: "標準",
+        enabledDescription:
+          "プロフェッショナル会員資格が有効です。このダッシュボードから HIS/EMR 臨床入力ジェネレーターと患者教育ツールを利用できます。",
+        disabledDescription:
+          "このアカウントではまだプロフェッショナル会員資格が有効ではありません。",
+      },
+      uploadLinks: {
+        title: "患者用アップロードリンク",
+        description:
+          "この患者がサインインせずに記録をアップロードできるよう、1回限りのリンクを共有します。このリンクは24時間以内に失効します。",
+        createButton: "アップロードリンクを作成",
+        creating: "作成中…",
+        activeBadge: "有効",
+        revokedBadge: "利用不可",
+        copyButton: "リンクをコピー",
+        revokeButton: "リンクを無効化",
+        revoking: "無効化中…",
+        empty: "この患者のアップロードリンクは作成されていません。",
+        activeDescription:
+          "このURLをお持ちの方であれば、リンクが失効する前に、この管理対象患者のデータを1回アップロードできます。",
+        revokedDescription:
+          "このリンクは有効期限切れか、使用済み、または無効化されています。再度アップロードが必要な場合は、新しいリンクを作成してください。",
+        agreementAcceptedTemplate: "同意受諾日: {date}",
+        lastUsedTemplate: "最終使用日: {date}",
+        neverUsed: "未使用",
+        toasts: {
+          created: "アップロードリンクの準備ができました。",
+          revoked: "アップロードリンクを無効化しました。",
+          copied: "アップロードリンクをコピーしました。",
+          copyFailed:
+            "リンクをコピーできませんでした。手動で選択してコピーしてください。",
+          failed: "アップロードリンクの処理に失敗しました。",
+        },
+      },
+      professionalTools: {
+        title: "プロフェッショナルツール",
+        badge: "プロフェッショナル",
+        description:
+          "代理患者向けの臨床医向けレポートをダッシュボードから直接開始できます。",
+        hisExportTitle: "HIS/EMR 臨床入力ジェネレーター",
+        hisExportDescription:
+          "医療システム向けの構造化された臨床入力と記述メモを生成します。",
+        patientEducationTitle: "患者向け教育レポート",
+        patientEducationDescription:
+          "患者さんやご家族向けの平易な持ち帰り用資料を作成します。",
+        launchTitle: "代理患者向けに開始",
+        launchLabel: "{name} の Explore を開く",
+        patientNameFallback: "代理患者",
+        noProxyPatients:
+          "代理患者を作成すると、患者専用ワークスペースでこれらのツールを利用できます。",
+      },
+      activePatients: "アクセス可能な患者様",
+      secureAccess: "アクセス権あり",
+      pendingInvitations: "招待が届いています",
+      waitingResponse: "返答待ち",
+      unreadThreads: "未読スレッド",
+      newMessages: "新着メッセージ",
+      activePatientsCount: "アクセス可能な患者様（{count}人）",
+      secureAccessDescription: "以下の患者様の情報にアクセスできます。",
+      readyToSupport: "サポート準備完了",
+      readyToSupportDescription:
+        "患者様が招待を承諾すると、ここに表示されます。",
+      pendingInvitationsCount: "招待（{count}件）",
+      acceptInvitations: "招待を承諾して、サポートを開始しましょう。",
+      allCaughtUp: "すべて対応済み",
+      noPendingInvitations: "現在、保留中の招待はありません。",
+      relationship: "関係：",
+      unreadMessages: "未読メッセージ",
+      upToDate: "最新",
+      joined: "参加済み",
+      invited: "招待済み",
+      viewMessages: "メッセージを見る",
+      manageAccess: "アクセス権を管理",
+      invitationPending: "招待保留中",
+      reviewInvitation: "招待を確認",
+      justNow: "たった今",
+      priorityInbox: {
+        title: "優先インボックス",
+        description: "すぐに対応が必要な緊急アイテムです。",
+        viewAll: "全キューを表示",
+      },
+      upcomingTasks: {
+        title: "今後のタスク",
+        description: "患者のスケジュール済みタスクと期限です。",
+        empty: "今後のタスクはありません。",
+        dueToday: "本日期限",
+        overdueLabel: "期限切れタスク",
+      },
+      quickActions: {
+        openQueue: "キューを開く",
+        newMessage: "新規メッセージ",
+        viewPatients: "患者を表示",
+      },
+      creditsCard: {
+        title: "クレジット",
+        unavailable: "クレジットを利用できません",
+        cta: "クレジットを購入",
+        analysesRemaining: {
+          singular: "件の解析が残っています",
+          pluralTemplate: "件の解析が残っています",
+        },
+        balance: "残高",
+        freeTrial: "無料トライアル",
+        used: "使用済み",
+        freeTrialProgress:
+          "{total} 件の無料クレジットのうち {remaining} 件が残っています",
+      },
+      proxy: {
+        sectionTitle: "代理患者",
+        createButton: "代理患者を作成",
+        createTitle: "代理患者を作成",
+        createDescription: "代理で管理する患者アカウントを作成します。",
+        creating: "作成中…",
+        nameLabel: "氏名",
+        dateOfBirthLabel: "生年月日",
+        primaryDiagnosisLabel: "主な診断",
+        diagnosisStageLabel: "診断ステージ",
+        namePlaceholder: "氏名",
+        diagnosisPlaceholder: "例：乳がん",
+        stagePlaceholder: "例：ステージII",
+        emptyState:
+          "代理患者はまだいません。患者の記録を代理で管理するために作成してください。",
+        managingBanner: "{patientName} の代理で管理中",
+        backToOverview: "概要に戻る",
+        deleteConfirm:
+          "この代理患者を削除してもよろしいですか？データにはアクセスできなくなります。",
+        deleteButton: "代理患者を削除",
+        settings: "ダッシュボードを開く",
+        settingsTitle: "患者設定",
+        maxReached: "代理患者の最大数 {max} に達しました。",
+      },
+      recentActivity: "最近のアクティビティ",
+    },
+    billing: {
+      breadcrumb: "請求",
+      pageTitle: "請求とクレジット",
+      pageDescription: "クレジットの管理と取引履歴の確認",
+      stripeProduct: {
+        name: "解析クレジット",
+        descriptionTemplate:
+          "AIによる解析サービスのためのクレジットです。{creditsPerAnalysis}クレジット = 1回の解析。",
+      },
+      apiErrors: {
+        paymentNotConfigured: "決済が設定されていません",
+        invalidJsonBody: "無効なJSONボディ",
+        invalidCreditsTemplate:
+          "クレジットは {minCredits} 以上の整数である必要があります",
+        checkoutFailed: "チェックアウトの作成に失敗しました",
+      },
+      balance: {
+        title: "クレジット残高",
+        subtitle: "AI分析の実行にクレジットを使用します",
+        availableLabel: "利用可能なクレジット",
+        readyToUseTemplate: {
+          singular: "1 クレジット利用可能",
+          pluralTemplate: "{count} クレジット利用可能",
+        },
+        reservedSuffixTemplate: "（進行中のジョブ用に{count}を予約済み）",
+        freeTrialRunsTemplate: {
+          singular: "無料トライアル 1回 残り",
+          pluralTemplate: "無料トライアル {count}回 残り",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "無料トライアル 1 クレジット 利用可能",
+          pluralTemplate: "無料トライアル {count} クレジット 利用可能",
+        },
+        lifetimePurchased: "累計購入",
+        lifetimeUsed: "累計利用",
+        purchaseCta: "クレジットを購入",
+        compactLabel: {
+          singular: "1 クレジット",
+          pluralTemplate: "{count} クレジット",
+        },
+        freeTrialBadge: {
+          singular: "無料 1回",
+          pluralTemplate: "無料 {count}回",
+        },
+        creditDeductedToastTitle: "クレジットを使用しました",
+        creditDeductedToastMessage: {
+          singular: "1クレジットを差し引きました",
+          pluralTemplate: "{count}クレジットを差し引きました",
+        },
+      },
+      paymentRequired: {
+        titles: {
+          expired: "無料トライアルが終了しました",
+          insufficient: "クレジットが必要です",
+        },
+        descriptions: {
+          expired:
+            "無料トライアルのクレジットを使い切りました。{serviceName}を続けて利用するにはクレジットを購入してください。",
+          insufficient:
+            "{serviceName}を実行するためのクレジットが不足しています。1回の分析には{credits}クレジットが必要です。",
+        },
+        serviceNameFallback: "このサービス",
+        balanceLabel: {
+          singular: "利用可能: 1 クレジット",
+          pluralTemplate: "利用可能: {count} クレジット",
+        },
+        freeTrialRunsLabel: {
+          singular: "無料 1回 残り",
+          pluralTemplate: "無料 {count}回 残り",
+        },
+        freeTrialCreditsLabel: {
+          singular: "無料 1 クレジット",
+          pluralTemplate: "無料 {count} クレジット",
+        },
+        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
+        actions: {
+          purchase: "クレジットを購入",
+          viewBilling: "請求を表示",
+        },
+        banner: {
+          title: "分析を実行するにはクレジットが必要です",
+          purchase: "購入",
+        },
+      },
+      purchaseDialog: {
+        title: "クレジットを購入",
+        descriptionTemplate:
+          "{creditsPerAnalysis}クレジット = 1分析。1クレジット ${pricePerCredit}（1分析 ${pricePerAnalysis}）。",
+        quickSelectLabel: "クイック選択",
+        popularBadge: "人気",
+        analysisCount: {
+          singular: "1件の分析",
+          pluralTemplate: "{count}件の分析",
+        },
+        customAmountLabel: "または任意の数量を入力",
+        customAmountPlaceholder: "最小 {minCredits} クレジット",
+        customAmountError: "最小購入は{minCredits}クレジット（1分析）です",
+        summaryLabel: "{count} クレジット",
+        summaryAnalysisTemplate: "＝ {analysisLabel}",
+        submit: {
+          defaultTemplate: "{credits} クレジットを ${price} で購入",
+          processing: "処理中…",
+        },
+        stripeNote: "Stripeによる安全な決済",
+      },
+      pricing: {
+        title: "料金",
+        description: "AIサービスのシンプルで透明な料金体系",
+        perCredit: "1クレジットあたり",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis}クレジット = 1分析（1分析 ${pricePerAnalysis}）",
+        bullets: {
+          cached: "キャッシュ結果の閲覧は常に無料",
+          refund: "分析が失敗した場合は全額返金",
+          neverExpire: "クレジットの有効期限なし",
+        },
+        purchaseCta: "クレジットを購入",
+      },
+      transactions: {
+        title: "取引履歴",
+        description: "最近のクレジット取引",
+        empty: "取引はまだありません",
+        headers: {
+          date: "日付",
+          type: "種別",
+          service: "サービス",
+          description: "内容",
+          amount: "数量",
+        },
+        badgeLabels: {
+          purchase: "購入",
+          usage: "使用",
+          freeTrial: "無料トライアル",
+          refund: "返金",
+          reservation: "予約",
+          release: "解放",
+        },
+        serviceLabels: {
+          document_ingestion: "書類のアップロードと処理",
+          guideline_analysis: "ガイドライン解釈の分析",
+          guideline_recommendation: "ガイドライン解釈の推奨",
+          second_opinion: "セカンドオピニオン",
+          deep_search: "ディープサーチ",
+          trial_matcher: "臨床試験マッチング",
+          molecular_tumor_board: "分子病理の解釈",
+          fallback: "{service}",
+        },
+      },
+    },
+    documents: {
+      title: "ドキュメント",
+      breadcrumb: "ドキュメント",
+      pageTitle: "ドキュメント管理",
+      pageDescription:
+        "健康記録をアップロードして整理できます。Polarisは処理を行いながら、要約や重要な詳細のハイライトを作成します。",
+      mobileSummary: {
+        text: "医療記録をアップロードして整理し、AIの簡易サマリーをすばやく確認できます。",
+        nextStep: "書類をアップロード",
+      },
+      untitledDocument: "無題のドキュメント",
+      upload: {
+        dragDrop: "ここにファイルをドラッグ＆ドロップ、または",
+        browse: "ファイルを選択",
+        acceptsTemplate: "PDF / JPEG / PNG 対応（最大 {size}MB）",
+        modes: {
+          single: "単一ドキュメント",
+          multipage: "複数ページのレポート",
+        },
+        recoveredReport: {
+          title: "複数ページのレポート",
+          description: "ページ写真を順番に追加します。",
+          addPages: "ページを追加",
+          fallbackName: "復元されたレポート",
+          pageCountError:
+            "複数ページのレポートは2〜15ページである必要があります。",
+          upload: "復元レポートをアップロード",
+          pageLabelTemplate: "{page}ページ目",
+          removePage: "ページを削除",
+          moveEarlier: "前へ移動",
+          moveLater: "後へ移動",
+          minPagesMessage: "2ページ以上追加してください。",
+          maxPagesMessage: "復元レポート1件につき最大15ページです。",
+          successTemplate:
+            "{file} を1件の復元レポートとしてアップロードしました。",
+        },
+        features: {
+          triage: {
+            title: "自動仕分け",
+            description:
+              "アップロード後、AIが直ちに内容を解析し、適切なカテゴリに分類します。",
+          },
+          storage: {
+            title: "安全な保管",
+            description:
+              "ファイルは設定されたCloudflareバケットに保存されます。オプションのAI処理は、明示的に有効化されている場合にのみ開示されたプロバイダーを使用することがあります。",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file}は対応していないファイル形式です。",
+          tooLargeTemplate: "{file}はサイズ上限（{size}MB）を超えています。",
+          successTemplate: "{file}のアップロードが完了しました。",
+          unexpectedResponse:
+            "予期しないエラーが発生しました。お手数ですが、もう一度お試しください。",
+          unsupportedFileSignature: "対応していないファイル署名です。",
+          signatureNotRecognised:
+            "ファイル署名を認識できませんでした。PDF、JPEG、または PNG ファイルをアップロードしてください。",
+          mimeMismatchWarningTemplate:
+            "{declaredMime} として宣言されていますが、{detectedMime} の内容が検出されました。",
+          uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
+          uploadQueuedForRetry:
+            "ドキュメントはアップロードされましたが、処理をまだ開始できませんでした。自動的に再試行します。",
+          paymentRequiredToast:
+            "書類のアップロードと処理にはクレジットを追加してください。",
+          onlyPatientsCanUploadDocuments:
+            "患者のみがドキュメントをアップロードできます。",
+          documentFileRequired: "ドキュメントファイルが必要です。",
+          processingStarted:
+            "ドキュメントをアップロードしました。処理を開始しました。",
+          unreachable: "サーバーに接続できませんでした。",
+          duplicate: {
+            alreadyUploadedToast:
+              "このファイルはすでにアップロードされています。",
+            alreadyUploadedInline: "アップロード済み。",
+            viewDocument: "ドキュメントを表示",
+          },
+        },
+      },
+      detail: {
+        metaTitle: "ドキュメント詳細",
+        metaTitleDocument: "ドキュメント詳細",
+        breadcrumb: "ドキュメント",
+        breadcrumbDocument: "詳細",
+        backToDocuments: "一覧に戻る",
+        document: "ドキュメント",
+        documentDetail: "ドキュメント詳細",
+        uploaded: "アップロード日時",
+        updatedTemplate: "更新 {relative}",
+        source: "元ファイル",
+        notSummarized:
+          "このドキュメントは現在処理中です。準備ができ次第、AIによる要約がここに表示されます。",
+        tokensProcessed: "{count}トークン処理済み",
+        highlightedFindings: "重要なポイント",
+        fullText: "全文",
+        clinicalNotes: "臨床メモ",
+        original: "原本",
+        inlineViewer: "プレビュー",
+        structuredTextNotAvailable:
+          "このドキュメントの構造化テキストはまだ利用できません。OCR処理が完了したら、取り込みを再試行してください。",
+        reviewTab: "レビュー",
+        reviewInstructions:
+          "以下のMarkdown要約を編集できます。変更内容は「全文」タブのAI出力に反映されます。",
+        reviewPlaceholder:
+          "患者様やアシスタント向けに、整形した内容を入力してください。",
+        tabs: {
+          summary: "要約",
+          fullText: "全文",
+          original: "原本",
+          review: "レビュー",
+        },
+        validation: {
+          addMarkdownBeforeSave: "保存する前にMarkdown内容を追加してください。",
+          addMarkdownBeforeReview:
+            "確認済みにする前にMarkdown内容を追加してください。",
+        },
+        actionMessages: {
+          missingDocumentReference: "ドキュメント参照がありません。",
+          retryQueued: "再試行をキューに追加しました。",
+          invalidPriority: "無効な優先度です。",
+          priorityUpdatedTemplate: "優先度を {priority} に更新しました。",
+          priorityAlreadySetTemplate:
+            "このドキュメントはすでに{priority}優先度に設定されています。",
+          noteRequired: "メモが必要です。",
+          annotationAdded: "メモを追加しました。",
+          invalidAnnotationPayload: "注釈のペイロードが無効です。",
+          unsupportedAction: "サポートされていない操作です。",
+          requestFailed: "リクエストに失敗しました。もう一度お試しください。",
+          onlyPatientsCanManageDocuments:
+            "ドキュメントを管理できるのは患者のみです。",
+          documentDetailsUpdated: "ドキュメントの詳細を更新しました。",
+          documentRemoved: "ドキュメントを削除しました。",
+          onlyPatientsCanEditDocuments:
+            "ドキュメントを編集できるのは患者のみです。",
+          markdownContentRequired: "Markdownコンテンツが必要です。",
+          documentMarkdownUpdated: "ドキュメントのMarkdownを更新しました。",
+          onlyPatientsCanReprocessDocuments:
+            "ドキュメントを再処理できるのは患者のみです。",
+          documentReprocessingRequested: "ドキュメントの再処理を依頼しました。",
+          documentNotFound: "ドキュメントが見つかりません。",
+          documentDataUnavailable: "ドキュメントデータを利用できません。",
+          documentQueueNotConfigured:
+            "ドキュメントキューが設定されていません。サポートに連絡してください。",
+          documentTypeCannotBeReprocessedAutomatically:
+            "この種類のドキュメントは自動で再処理できません。",
+          noMetadataChangesDetected: "メタデータの変更は検出されませんでした。",
+          documentNotProcessedYet:
+            "ドキュメントはまだ処理されていません。後でもう一度お試しください。",
+          structuredDataUpdateFailed:
+            "Markdown は保存しましたが、構造化データを更新できませんでした。もう一度お試しください。",
+          unsupportedExportFormat: "サポートされていないエクスポート形式です。",
+        },
+        status: {
+          saving: "保存中…",
+          notReviewed: "未確認",
+          reviewedByCareTeam: " · 介護チーム確認済み",
+          reviewedTemplate: "レビュー済み {relative}{reviewer}",
+        },
+        processing: {
+          completed: "完了",
+          failed: "失敗",
+          canceled: "キャンセル",
+          manualReview: "手動確認",
+          queued: "待機中",
+          steps: {
+            contentIngestion: "コンテンツ取り込み…",
+            geminiExtraction: "AI抽出…",
+            structuredExtraction: "構造化抽出…",
+            entityPersistence: "エンティティ保存…",
+            processing: "処理中…",
+          },
+        },
+        markAsReviewed: "確認済みにする",
+        saveChanges: "変更を保存",
+        reviewOptionalLabel: "任意",
+        notReviewedYet: "未確認",
+        reviewStatusNotReviewed: "未確認",
+        reviewedByCareTeam: "介護チーム確認済み",
+        reprocessWithGemini: "AIで再処理",
+        reprocessing: "再処理中…",
+        extractionDetails: "抽出データの詳細",
+        extractionModelLabel: "モデル",
+        extractionLatencyLabel: "処理時間",
+        extractionFileSizeLabel: "ファイルサイズ",
+        extractionStrategyLabel: "処理方法",
+        extractionReviewedLabel: "確認状況",
+        manualReviewLabel: "手動確認",
+        geminiPdfLabel: "AI PDF",
+        geminiImageLabel: "AI 画像",
+        downloadOriginal: "原本をダウンロード",
+        addNotePlaceholder: "メモや気づいた点を入力…",
+        contextOptional: "コンテキスト（任意）",
+        useSelectedText: "選択範囲を引用",
+        pasteExcerptPlaceholder:
+          "関連する抜粋を貼り付けるか、Polarisにハイライトを抽出させます。",
+        maxCharacters: "最大500文字。選択した内容はメモと一緒に保存されます。",
+        saving: "保存中…",
+        saveNote: "メモを保存",
+        notesAndHighlights: "メモとハイライト",
+        noAnnotations:
+          "まだメモはありません。気になった点や質問を記録して、介護チームと共有しましょう。",
+        added: "追加",
+        documentMetadata: "メタデータ",
+        operationalDetails: "システム情報",
+        priority: "優先度",
+        version: "v{version}",
+        uploadedLabel: "アップロード",
+        checksum: "チェックサム",
+        lastUpdate: "最終更新",
+        archived: "アーカイブ済み",
+        downloadOriginalButton: "ダウンロード",
+        openInNewTab: "新しいタブで開く",
+        documentDetails: "詳細情報",
+        titleLabel: "タイトル",
+        titlePlaceholder: "例：MRI検査報告書",
+        documentTypeLabel: "種類",
+        documentTypePlaceholder: "検査結果、紹介状など",
+        retryIngestion: "処理を再試行",
+        jobStatus: {
+          completed: "完了",
+          failed: "失敗",
+          canceled: "キャンセル",
+          needsManualReview: "要確認",
+          queued: "待機中",
+          processing: "処理中…",
+          contentIngestion: "読み込み中…",
+          geminiExtraction: "AI解析中…",
+          structuredExtraction: "データ抽出中…",
+          entityPersistence: "保存中…",
+        },
+        requeuing: "再登録中…",
+        retryIngestionDescription:
+          "ドキュメントの処理を最初からやり直します。処理が止まっている場合などに使用してください。",
+        returnToStandardPriority: "通常優先度に戻す",
+        escalateToHighPriority: "優先度を上げる",
+        standardPriorityDescription: "通常のキューで順次処理されます。",
+        highPriorityDescription: "優先キューに移動し、早めに処理されます。",
+        updating: "更新中…",
+        dangerZone: "注意が必要な操作",
+        dangerZoneDescription:
+          "ドキュメントと関連データを完全に削除します。慎重に行ってください。",
+        deleteDocument: "ドキュメントを削除",
+        deleteDocumentTitle: "本当に削除しますか？",
+        deleteDocumentDescription:
+          "この操作は取り消せません。原本ファイル、注釈、AIによる分析結果など、すべてのデータが削除されます。",
+        cancel: "キャンセル",
+        delete: "削除",
+        deleting: "削除中…",
+        aiInsight: "AIインサイト",
+        summariesGenerated: "ドキュメントから生成された要約です。",
+        notProcessed: "まだAIによる処理が行われていません。",
+        tokensProcessedLabel: "処理トークン数：{count}",
+        processingHistory: "処理履歴",
+        queueAttempts: "処理の試行状況とエラーログです。",
+        noJobs: "処理履歴はありません。",
+        queued: "キューに追加済み",
+        statusLabel: "ステータス",
+        attempts: "試行回数",
+        completed: "完了",
+        error: "エラー",
+        extractedEntities: "抽出データ",
+        structuredValues: "分析により抽出された構造化データ。",
+        noEntities: "抽出されたデータはありません。",
+        type: "タイプ",
+        value: "値",
+        confidence: "信頼度",
+        revisionHistory: "変更履歴",
+        loggedActions: "このドキュメントに対する操作履歴。",
+        exportAudit: "監査ログを出力（CSV）",
+        noRevisions: "変更履歴はありません。",
+      },
+      list: {
+        error: {
+          title: "ドキュメントの読み込みに失敗しました。",
+          retryLabel: "再試行",
+        },
+        filters: {
+          all: "すべて",
+          pending: "保留中",
+          processing: "処理中",
+          manual_review: "要確認",
+          ready: "完了",
+          failed: "失敗",
+          archived: "アーカイブ",
+        },
+        table: {
+          document: "ドキュメント名",
+          status: "ステータス",
+          priority: "優先度",
+          uploaded: "アップロード日",
+          documentDate: "日付",
+          documentDateMissing: "日付を設定",
+          documentDateTooltip: "クリックしてドキュメントの日付を編集",
+          documentDateUpdated: "ドキュメントの日付を更新しました。",
+          queueStatus: "処理状況",
+          summary: "要約",
+          viewSummaryAriaTemplate: "「{title}」の要約を表示",
+          aiStatus: "AIステータス",
+          queueStatusNoJobs: "待機中のジョブなし",
+          queueStatusWaitingTemplate: "{time}から待機中",
+          queueStatusNotAvailable: "-",
+          summaryAwaiting: "要約を作成中…",
+          aiInsight: "AIインサイト",
+          documentUntitled: "無題のドキュメント",
+          documentUnknownType: "種類不明",
+          mobileViewDetails: "詳細を見る",
+          mobileDownload: "ダウンロード",
+          mobileShowingTemplate: "{count}件を表示中",
+        },
+        empty: {
+          message:
+            "現在のフィルターに一致するドキュメントはありません。別のステータスを選択してみてください。",
+        },
+        recoveredReport: {
+          pageCountTemplate: "{count}ページを復元",
+        },
+        rowActions: {
+          ariaLabel: "メニューを開く",
+          viewDetails: "詳細",
+          downloadOriginal: "ダウンロード",
+          delete: "削除",
+          confirmTitle: "削除の確認",
+          confirmDescription:
+            "このドキュメントと、関連するすべてのデータ（タイムライン、バイオマーカー、AI分析結果など）が完全に削除されます。よろしいですか？",
+          confirmCancel: "キャンセル",
+          confirmDelete: "削除",
+          confirmDeleting: "削除中…",
+          toastDeleted: "ドキュメントを削除しました。",
+        },
+        actions: {
+          loadMore: "さらにドキュメントを読み込む",
+          loadingMore: "読み込み中…",
+        },
+      },
+    },
+    assistant: {
+      metaTitle: "アシスタントワークスペース",
+      threadFallbackTitle: "無題の会話",
+      sessionFromTemplate: "セッション（{started}）",
+      actions: {
+        missingSessionId: "セッションIDがありません",
+        unsupportedAction: "サポートされていないアクション",
+      },
+      apiErrors: {
+        invalidRequestBody: "無効なリクエストボディ",
+        missingMessages: "メッセージがありません",
+        missingSessionId: "セッションIDがありません",
+        sessionNotFoundOrArchived:
+          "セッションが見つからないかアーカイブされています",
+        emptyPrompt: "プロンプトが空です",
+        failedToProcessRequest: "チャットリクエストの処理に失敗しました",
+      },
+      breadcrumb: "アシスタント",
+      heroTitle: "AIアシスタント",
+      heroDescription:
+        "あなたの状況に寄り添いながら、AIがリアルタイムでお答えします。会話でじっくり相談したり、ワンタップで気軽に質問したり。いつでも遠慮なく頼ってください。",
+      sidebar: {
+        title: "会話履歴",
+        description:
+          "過去のやり取りを振り返ったり、新しい話題で相談を始めたりできます。",
+        newChatAria: "新しいチャットを始める",
+        empty:
+          "まだ会話はありません。新しいチャットを始めて、気になることを聞いてみましょう。",
+      },
+      header: {
+        newConversation: "新しい会話",
+        updatedAgo: "最終更新: {distance}",
+        readyFirstMessage: "どんなことでも、遠慮なくご相談ください",
+        messagesCount: "{count}件のメッセージ",
+      },
+      input: {
+        placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください…",
+      },
+      reliability: {
+        inputLabel: "AI健康アシスタントにメッセージを送る",
+        retry: "再試行",
+        stop: "停止",
+        incompleteResponse:
+          "回答が中断され、不完全な可能性があります。注意して確認するか、再試行してください。",
+        safetyNotice:
+          "PolarisはAIアシスタントであり医療従事者ではなく、このチャットは監視されていません。緊急時には使用しないでください。緊急の可能性がある場合は、直ちに地域の救急サービスへ連絡してください。",
+      },
+      toasts: {
+        sendFailed:
+          "メッセージを送信できませんでした。もう一度お試しください。",
+        selectConversation: "メッセージを送る前に会話を選択してください。",
+        waitStreaming: "AIが返信を作成しています。少しお待ちください。",
+      },
+      stats: {
+        online: "オンライン",
+        idle: "待機中",
+        prompts: "質問",
+        responses: "回答",
+        thisWeek: "今週",
+        flagged: "注意が必要",
+        biomarkers: "バイオマーカー",
+        latestDoc: "最新のドキュメント:",
+        untitled: "タイトルなし",
+        nextEvent: "次の予定:",
+        onDate: "日時:",
+      },
+      empty: {
+        title: "まずは気軽に話しかけてみましょう",
+        description:
+          "ドキュメントの疑問、次回の診察の準備、ご家族へ共有するサマリー作成など、AIアシスタントがいつでもそばでお手伝いします。",
+        features: {
+          documentAnalysis: "文書の分析・解説",
+          visitPreparation: "診察の準備サポート",
+          healthSummaries: "健康状態の要約",
+          biomarkerInsights: "検査値の傾向分析",
+        },
+      },
+    },
+    messages: {
+      breadcrumb: "メッセージ",
+      pageTitle: "メッセージ",
+      pageDescriptionPatient:
+        "介護チームのメンバーと、プライベートかつ安全に会話ができます。",
+      pageDescriptionCaregiver:
+        "担当の患者様と安全に連絡を取り合うことができます。",
+      threadsTitle: "会話",
+      tabs: {
+        all: "すべて",
+        archived: "アーカイブ済み",
+      },
+      search: {
+        placeholder: "会話を検索…",
+        noMatches: "一致する結果が見つかりません",
+        noConversations: "会話はまだありません",
+      },
+      dateSeparator: {
+        today: "今日",
+        yesterday: "昨日",
+      },
+      newMessagesDivider: "新しいメッセージ",
+      actions: {
+        messageActions: "メッセージ操作",
+        copy: "テキストをコピー",
+        delete: "メッセージを削除",
+        deleteConfirm: "このメッセージを削除してもよろしいですか？",
+      },
+      dropdown: {
+        viewProfile: "プロフィールを表示",
+        archiveThread: "会話をアーカイブ",
+        blockUser: "ユーザーをブロック",
+      },
+      archive: {
+        button: "アーカイブ",
+        unarchive: "アーカイブ解除",
+        showArchived: "アーカイブを表示",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "文字数制限に近づいています",
+        attachFile: "ファイルを添付",
+        attachFileComingSoon: "ファイルを添付（近日公開）",
+      },
+      emptyThreads: {
+        title: "まだ会話がありません",
+        descriptionPatient: "まずは介護チームにメンバーを招待しましょう。",
+        descriptionCaregiver: "患者様からの招待をお待ちください。",
+      },
+      selectThread: {
+        title: "会話を選択",
+        description: "左のリストから会話を選んでください。",
+      },
+      threadItem: {
+        noMessages: "メッセージはありません",
+      },
+      threadEmptyState: {
+        title: "会話を始める",
+        description: "最初のメッセージを送信してください。",
+      },
+      statusLabels: {
+        sending: "送信中",
+        sent: "送信済み",
+        delivered: "配信済み",
+        read: "既読",
+      },
+      statusAriaTemplate: "メッセージ {status}",
+      input: {
+        label: "メッセージを入力",
+        placeholder: "メッセージを入力… (Cmd/Ctrl + Enter で送信)",
+        shortcutHint: "Cmd/Ctrl + Enter で送信",
+        sendAria: "送信",
+      },
+      toasts: {
+        sent: "送信しました",
+        sentLive: "送信されました",
+        sendFailed: "送信できませんでした",
+        deleted: "メッセージを削除しました",
+        archived: "会話をアーカイブしました",
+        unarchived: "会話のアーカイブを解除しました",
+        copied: "メッセージをコピーしました",
+      },
+      apiErrors: {
+        failedToGetThread: "スレッドの取得に失敗しました。",
+        failedToGetMessages: "メッセージの取得に失敗しました。",
+        failedToGetThreads: "スレッド一覧の取得に失敗しました。",
+        threadIdAndContentRequired: "スレッドIDと内容が必要です。",
+        contentRequired: "メッセージを空にすることはできません。",
+        contentTooLong: "メッセージが長すぎます（最大10,000文字）。",
+        threadIdRequired: "スレッドIDが必要です。",
+        messageIdRequired: "メッセージIDが必要です。",
+        invalidAction: "無効なアクション。",
+        failedToSendMessage: "メッセージの送信に失敗しました。",
+        failedToMarkRead: "既読にできませんでした。",
+        failedToArchiveThread: "スレッドをアーカイブできませんでした。",
+        failedToDeleteMessage: "メッセージを削除できませんでした。",
+      },
+    },
+    caregivers: {
+      metaTitle: "介護チーム管理",
+      breadcrumb: "介護チーム",
+      patientNameFallback: "患者",
+      actions: {
+        inviteErrorRole: "患者様のみが介護チームメンバーを招待できます。",
+        emailRequired: "メールアドレスが必要です。",
+        maxInvitesError:
+          "保留中の招待が上限（10件）に達しました。既存の招待が承諾されるか、キャンセルしてから再試行してください。",
+        inviteErrorGeneric: "招待を送信できませんでした。",
+        invalidRequest: "無効なリクエストです。",
+        updateError: "介護チームの権限を更新できませんでした。",
+        revokeError: "アクセスを停止できませんでした。",
+        respondErrorRole: "患者様のみがアクセス管理リクエストを解決できます。",
+        respondErrorGeneric: "このアクセスリクエストを更新できませんでした。",
+        resendErrorRole: "患者様のみが招待を再送信できます。",
+        resendErrorGeneric: "招待を再送信できませんでした。",
+        unsupportedAction: "サポートされていない操作です。",
+        successInvite: "招待状を送信しました",
+        successAccessRevoked: "アクセスを停止しました",
+        successPermissionsUpdated: "介護チームの権限を更新しました",
+        successRequestUpdated: "アクセスリクエストを更新しました。",
+        successResend: "招待を正常に再送信しました",
+        newRequestToast: "アクセス管理リクエストを受信しました",
+        newRequestDesc: "以下で確認し、対応してください。",
+      },
+      apiErrors: {
+        acceptRoleRequired: "招待を承諾できるのは介護チームメンバーのみです。",
+        relationshipIdRequired: "関係IDが必要です。",
+        acceptFailed: "招待の承諾に失敗しました。",
+        revokeFailed: "アクセスの取り消しに失敗しました。",
+      },
+      pageTitle: "介護チーム管理",
+      pageDescriptionTemplate:
+        "{name}さん、ご家族やご友人を招待して、健康情報を共有しましょう。誰にどの情報を共有するかは、いつでも変更できます。",
+      invite: {
+        title: "メンバーを招待",
+        description:
+          "招待メールを送信します。承諾するには、アカウントの作成またはサインインが必要です。",
+        form: {
+          emailLabel: "メールアドレス",
+          emailPlaceholder: "support@example.com",
+          relationshipLabel: "あなたとの関係（任意）",
+          relationshipPlaceholder: "母、パートナー、友人など",
+          sendButton: "招待を送る",
+        },
+        validation: {
+          alreadyInvited: "この方にはすでに保留中の招待があります。",
+          alreadyMember: "この方はすでに介護チームのメンバーです。",
+        },
+      },
+      empty: {
+        title: "チームメンバーがいません",
+        description: "信頼できる方を招待して、一緒に健康管理を始めましょう。",
+      },
+      active: {
+        title: "参加中のメンバー ({count})",
+        description: "招待を承諾し、現在データにアクセスできるメンバーです。",
+      },
+      pending: {
+        title: "招待中 ({count})",
+        description: "招待を送りましたが、まだ承諾されていないメンバーです。",
+      },
+      revoked: {
+        title: "アクセス停止中 ({count})",
+        description: "現在、データへのアクセスを許可していないメンバーです。",
+      },
+      activity: {
+        title: "介護チームのアクティビティ",
+        emptyMessage:
+          "介護チームはまだあなたのワークスペースにアクセスしていません。",
+      },
+      manageRequests: {
+        title: "アクセス管理リクエスト",
+        description:
+          "介護チームメンバーは、サポートワークスペースから管理レベルの権限をリクエストできます。以下のリクエストを承認または拒否してください。",
+        caregiverNameFallback: "介護チームメンバー",
+        emailPending: "メール保留中",
+        requestedTemplate: "申請 {time}",
+        pendingReview: "審査待ち",
+        actions: {
+          grant: "管理権限を付与",
+          deny: "申請を却下",
+        },
+      },
+      card: {
+        access: {
+          canEditTitle: "編集可能",
+          canEditDescription: "データの追加・編集が可能です。",
+          viewOnlyTitle: "閲覧のみ",
+          viewOnlyDescription: "データの閲覧のみ可能です（編集不可）。",
+          editToggleLabel: "編集権限",
+          editToggleAriaEnable: "{name}に編集権限を与える",
+          editToggleAriaDisable: "{name}の編集権限を外す",
+        },
+        meta: {
+          invited: "招待日: {time}",
+          accepted: "参加日: {time}",
+          revoked: "停止日: {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "招待の期限切れ {time}",
+          expiresTemplate: "招待の有効期限 {time}",
+        },
+        actions: {
+          resendInvitation: "招待を再送",
+          cancelInvitation: "招待をキャンセル",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "招待をキャンセルしますか？",
+            descriptionTemplate:
+              "{name}への招待をキャンセルしてもよろしいですか？この招待は承諾できなくなります。",
+            cancel: "招待を保持",
+            confirm: "はい、招待をキャンセル",
+          },
+          revokeAccess: {
+            title: "アクセスを停止しますか？",
+            descriptionTemplate:
+              "{name}のアクセスを停止してもよろしいですか？直ちにあなたの健康情報へのアクセスが失われます。",
+            cancel: "アクセスを維持",
+            confirm: "はい、アクセスを停止",
+          },
+        },
+        permissionsSheet: {
+          title: "権限",
+          viewDetailsAria: "権限の詳細を見る",
+          descriptionTemplate: "アクセスレベル: {level}",
+          whatTheyCanDo: "できること",
+          levels: {
+            manage: "管理",
+            view: "閲覧のみ",
+          },
+          items: {
+            viewDocuments: {
+              label: "ドキュメントを閲覧",
+              description: "アップロードされたドキュメントを閲覧できます",
+            },
+            uploadDocuments: {
+              label: "ドキュメントをアップロード",
+              description: "新しいドキュメントをアップロードできます",
+            },
+            readMessages: {
+              label: "メッセージを閲覧",
+              description: "メッセージスレッドを閲覧できます",
+            },
+            sendMessages: {
+              label: "メッセージを送信",
+              description: "あなたとあなたのチームにメッセージを送れます",
+            },
+            viewTasks: {
+              label: "タスクを閲覧",
+              description: "To-do とタスクを閲覧できます",
+            },
+            manageTasks: {
+              label: "タスクを管理",
+              description: "タスクの作成・編集・完了ができます",
+            },
+          },
+        },
+        revokeButton: "アクセスを停止",
+        sendingInvitation: "送信中…",
+        pending: "保留中",
+        status: {
+          pending: "保留中",
+          accepted: "参加済み",
+          revoked: "停止中",
+        },
+      },
+      toasts: {
+        inviteSent: "招待状を送信しました。",
+        accessRevoked: "アクセスを停止しました。",
+        permissionsUpdated: "権限を更新しました。",
+      },
+    },
+    patients: {
+      breadcrumb: "担当の患者様",
+      pageTitle: "担当の患者様",
+      pageDescriptionTemplate:
+        "{name}さん、あなたを招待した患者様の健康情報にアクセスできます。診療記録を確認したり、メッセージでやり取りしたりできます。",
+      empty: {
+        title: "担当の患者様がいません",
+        description:
+          "患者様からの招待をお待ちください。承諾するとここに表示されます。",
+      },
+      active: {
+        title: "担当中の患者様 ({count})",
+        description: "現在サポートしている患者様です。",
+      },
+      pending: {
+        title: "届いている招待 ({count})",
+        description: "あなたへの招待です。承諾・辞退を選択してください。",
+      },
+      card: {
+        relationshipPrefix: "関係: {relationship}",
+        status: {
+          pending: "保留中",
+          accepted: "承諾済み",
+          revoked: "取り消し済み",
+        },
+        meta: {
+          invited: "招待日: {time}",
+          accepted: "承諾日: {time}",
+        },
+        actions: {
+          viewWorkspace: "ワークスペースを見る",
+          message: "メッセージを送る",
+          acceptInvitation: "招待を承諾",
+        },
+        pending: "保留中",
+      },
+      toasts: {
+        invitationAccepted: "招待を承諾しました",
+      },
+    },
+    timeline: {
+      breadcrumb: "タイムライン",
+      pageTitle: "健康タイムライン",
+      mobileSummary: {
+        text: "医療記録から自動的に作成される、健康の経過を時系列で整理したタイムラインです。",
+        nextStep: "最近のイベントを表示",
+      },
+      pageDescription:
+        "医療記録や出来事を時系列で整理します。AIがドキュメントから自動でイベントを作成し、必要に応じてご自身で追加することもできます。",
+      dateRange: {
+        all: "全期間",
+        last3m: "直近3ヶ月",
+        last6m: "直近6ヶ月",
+        last1y: "過去1年",
+      },
+      dateAgo: {
+        today: "今日",
+        daysAgoTemplate: "{count}日前",
+      },
+      moreEventsTemplate: "ほか{count}件",
+      eventTypes: {
+        milestone: "マイルストーン",
+        document: "ドキュメント",
+        biomarker: "検査値",
+        appointment: "予約",
+        treatment: "治療",
+        alert: "アラート",
+        medication: "処方薬",
+        diagnosis: "診断",
+        test: "検査",
+        scan: "画像検査",
+        consultation: "診察",
+        surgery: "手術",
+      },
+      status: {
+        completed: "完了",
+        pending: "予定",
+        cancelled: "キャンセル",
+        upcoming: "今後の予定",
+      },
+      severity: {
+        low: "低",
+        medium: "中",
+        high: "高",
+      },
+      filters: {
+        label: "フィルター",
+        placeholder: "種類で絞り込み",
+        allEvents: "すべて",
+      },
+      views: {
+        enhanced: "詳細ビュー",
+        classic: "リストビュー",
+      },
+      showingCount: "{total}件中{filtered}件を表示",
+      actions: {
+        print: "印刷",
+        exportCsv: "CSV出力",
+      },
+      dateUnknown: "日付不明",
+      uploadedDateDetailTemplate: "アップロード日 {date}",
+      empty:
+        "このフィルターに一致するイベントはありません。新しいドキュメントの処理が完了次第、Polarisがエントリーを追加します。",
+      group: {
+        unscheduled: "日付未定",
+      },
+      event: {
+        sourceLinked: "参照ドキュメント",
+      },
+      csv: {
+        headers: {
+          date: "日付",
+          type: "種類",
+          title: "タイトル",
+          description: "詳細",
+          documentId: "ドキュメントID",
+          status: "ステータス",
+        },
+      },
+      mockEvents: {
+        initialConsultation: {
+          title: "初回相談",
+          description: "症状と病歴について話し合う最初の面談",
+        },
+        bloodWorkResults: {
+          title: "血液検査結果",
+          description: "全血球計算と代謝パネルの検査を実施",
+        },
+        mriScan: {
+          title: "MRI検査",
+          description: "関節損傷を評価するためにMRIを実施",
+        },
+        treatmentPlanStarted: {
+          title: "治療計画開始",
+          description: "理学療法と投薬計画を開始",
+        },
+        progressReview: {
+          title: "経過確認",
+          description: "治療経過を確認するための月次チェック",
+        },
+        biomarkerUpdate: {
+          title: "バイオマーカー更新",
+          description: "炎症マーカーが改善傾向",
+        },
+        medicalDocumentUpload: {
+          title: "医療文書のアップロード",
+          description: "専門医紹介状レポートをアップロード",
+        },
+        medicationInteractionAlert: {
+          title: "警告: 薬物相互作用",
+          description: "現在の薬の間で潜在的な相互作用を検出",
+        },
+        followUpAppointment: {
+          title: "フォローアップ予約",
+          description: "かかりつけ医との四半期レビュー",
+        },
+        newPrescription: {
+          title: "新しい処方",
+          description: "更新された薬の処方",
+        },
+      },
+    },
+    selfReports: {
+      page: {
+        cardTitle: "患者自己報告",
+        cardDescription: "患者が報告した症状、気分、体験を確認します。",
+        viewOnlyTitle: "閲覧のみ",
+        viewOnlyDescription:
+          "この患者の自己報告に対する読み取り専用アクセスです。新しいエントリーは追加できません。",
+        filterLabel: "カテゴリ:",
+        filterPlaceholder: "カテゴリで絞り込み",
+        filterAll: "すべてのカテゴリ",
+        countTemplate: "{count} 件のレポート{s}が見つかりました",
+        fallbackTitle: "自己報告",
+        severityLabel: "重症度 {value}",
+      },
+      breadcrumb: "体調メモ",
+      pageTitle: "体調メモ",
+      pageDescription:
+        "日々の体調や気分の変化を記録し、介護チームと共有できます。",
+      safetyNotice:
+        "このメモはPolarisや医療チームが常時監視しているものではありません。緊急時には使用しないでください。症状が緊急の可能性がある場合は、直ちに地域の救急サービスまたは腫瘍科の当直チームへ連絡してください。",
+      assistantSummary: {
+        empty:
+          "まだ体調メモはありません。短いメモを追加すると、アシスタントが傾向を把握しやすくなります。",
+        severityLabelTemplate: "（{severity}）",
+        symptomLabelTemplate: "：{symptom}",
+        dateLabelTemplate: "（{date}）",
+        summaryOneTemplate:
+          "最新：{category}{severityLabel}{symptomLabel}{dateLabel}。合計 1 件のメモがあります。",
+        summaryManyTemplate:
+          "最新：{category}{severityLabel}{symptomLabel}{dateLabel}。合計 {count} 件のメモがあります。",
+      },
+      filter: {
+        label: "フィルター",
+        placeholder: "カテゴリで絞り込み",
+        all: "すべて",
+      },
+      empty:
+        "このフィルターに一致する体調メモはありません。新しいメモを追加して、アシスタントに最新情報を共有しましょう。",
+      list: {
+        symptom: "症状: {value}",
+        severity: "程度: {value}",
+      },
+      dialog: {
+        trigger: "メモを追加",
+        title: "体調を記録",
+        description:
+          "個人の記録として健康メモを保存します。これはPolarisやケアチームによって常時監視されているものではありません。",
+        urgent: {
+          title: "今すぐ緊急の支援を受ける",
+          acknowledge: "理解しました",
+        },
+        form: {
+          categoryLabel: "カテゴリ",
+          categoryPlaceholder: "例: 症状、気分",
+          categorySuggestionsLabel: "おすすめ",
+          categorySuggestions: {
+            symptom: "症状",
+            mood: "気分",
+            medication: "薬",
+            treatment: "治療",
+            sleep: "睡眠",
+            energy: "エネルギー",
+          },
+          recordedLabel: "日時",
+          symptomLabel: "症状（任意）",
+          symptomPlaceholder: "具体的な症状を入力",
+          severityLabel: "程度",
+          severityPlaceholder: "選択してください",
+          severityOptions: {
+            none: "なし",
+            mild: "軽度",
+            moderate: "中等度",
+            severe: "重度",
+            critical: "極めて重度",
+          },
+          notesLabel: "メモ",
+          notesPlaceholder:
+            "気になったこと、伝えたいことなどを自由に入力してください。",
+          saveButton: "保存",
+          saving: "保存中…",
+          cancel: "キャンセル",
+        },
+        dictation: {
+          start: "マイクを使用",
+          startAria: "マイクを使ってセルフレポートを音声入力",
+          disclosureTitle: "マイクへのアクセス前に",
+          disclosureDescription:
+            "続行すると、停止するかこのページを離れるまで、ライブ文字起こしのためにマイク音声が Google にストリーミングされます。Polaris は音声録音を保存しません。セルフレポートを確認して保存するまで、健康記録には何も追加されません。",
+          disclosureContinue: "マイクを使用して続行",
+          disclosureCancel: "今はしない",
+          stop: "停止",
+          cancel: "音声入力をキャンセル",
+          listening:
+            "聞き取り中... 自然に話し、終わったら停止して確認してください。",
+          useTranscript: "文字起こしを使用",
+          drafting: "下書きを作成中...",
+          generated: "音声から生成しました。保存前に確認してください。",
+          safetyReminder:
+            "このメモには緊急性のある症状が含まれています。緊急の可能性がある場合は救急サービスまたはケアチームに連絡してください。",
+          draftError:
+            "音声を自動で構造化できませんでした。文字起こしを確認用にメモへ入力しました。",
+          apiErrors: {
+            patientOnlyDraft:
+              "自己レポートの下書きを作成できるのは患者本人のみです。",
+            patientOnlyVoice: "音声入力を使用できるのは患者本人のみです。",
+            methodNotAllowed: "許可されていないメソッドです。",
+            transcriptRequired: "文字起こしが必要です。",
+            draftUnavailable: "音声下書きが設定されていません。",
+            voiceUnavailable: "音声入力が設定されていません。",
+            tokenUnavailable: "音声入力トークンが発行されませんでした。",
+          },
+          errors: {
+            "microphone-unavailable":
+              "マイクへのアクセスがブロックされたか、利用できません。メモは入力できます。",
+            "token-unavailable":
+              "音声入力は現在利用できません。メモは入力できます。",
+            "connection-failed":
+              "音声入力の接続が切れました。再試行するか、メモを入力してください。",
+            "not-supported":
+              "このブラウザーはマイクによる音声入力に対応していません。メモは入力できます。",
+          },
+        },
+      },
+      toasts: {
+        saved: "保存しました。",
+        saveError: "保存できませんでした。もう一度お試しください。",
+        invalid: "入力内容を確認してください。",
+      },
+    },
+    trials: {
+      breadcrumb: "臨床試験",
+      pageTitle: "臨床試験の探索",
+      resultsExperience: {
+        patientContextTemplate: "{patient} の結果",
+        eyebrow: "臨床試験結果",
+        title: "臨床試験候補",
+        conditionTitleTemplate: "{condition}の臨床試験候補",
+        snapshotTemplate: "患者スナップショット {id} · {date}",
+        noCompletedSnapshot: "完了した患者スナップショットはまだありません",
+        reassess: "臨床試験候補を再評価",
+        requestCurrentAssessment: "最新の評価を実行",
+        runAssessment: "臨床試験候補を検索",
+        execution: {
+          waiting: "待機中",
+          running: "実行中",
+          retrying: "再試行中",
+          complete: "完了",
+          needsAttention: "要対応",
+          attemptTemplate: "試行 {attempt}",
+          priorSnapshotTemplate:
+            "以下の完了した結果は、新しい記録の評価中に{date}時点の以前の患者スナップショットを使用しています。",
+          failedWithPrior:
+            "最新の実行を完了できませんでした。前回の有効な結果は引き続き利用可能です。",
+          failedWithoutPrior:
+            "この実行を完了できなかったため、臨床試験候補を表示できません。再度お試しいただけます。",
+        },
+        legacyWarning:
+          "過去のレガシー評価です。この結果は現在の評価と比較できません。",
+        filters: {
+          regionLabel: "臨床試験候補を絞り込む",
+          search: "タイトルまたはNCT識別子で検索",
+          recruitment: "募集状況",
+          country: "国または実施場所",
+          phase: "試験フェーズ",
+          criterionState: "基準の状態",
+          all: "すべて",
+          allCriterionStates: "すべての基準状態",
+          noKnownConflicts: "既知の不適合なし",
+          unresolved: "未解決の基準",
+          verifiedConflicts: "確認済みの不適合",
+          countTemplate:
+            "{total}件中{filtered}件の臨床試験候補 · {shortlisted}件を候補リストに追加済み",
+          reset: "フィルターをリセット",
+          empty: "適用中のフィルターに一致する臨床試験候補はありません。",
+          noResults: "完了した臨床試験候補の結果はまだありません。",
+        },
+        exports: {
+          label: "結果のエクスポート",
+          print: "印刷",
+          pdf: "PDF",
+          csv: "CSV",
+          email: "候補リストをメールで送信",
+          copyShortlist: "候補リストをコピー ({count})",
+          copied: "候補リストを安全にコピーしました。",
+          copyFailed: "候補リストをコピーできませんでした。",
+        },
+        rankedTitle: "順位付けされた臨床試験候補",
+        rankTemplate: "ランク {rank}",
+        score: {
+          label: "関連性スコア",
+          valueTemplate: "関連性スコア {score}/100",
+          unavailable: "この評価形式では利用できません",
+          explanation:
+            "ヒューリスティックな順序付け値であり、適格性の確率ではありません。",
+        },
+        metadata: {
+          recruitmentUnavailable: "募集状況の報告なし",
+          phaseUnavailable: "フェーズの報告なし",
+          locationUnavailable: "実施場所の報告なし",
+          reviewTierTemplate: "レビューティア: {tier}",
+          freshnessTemplate: "レジストリの鮮度: {freshness}",
+          registryVersionTemplate: "レジストリバージョン: {version}",
+        },
+        evidence: {
+          why: "この臨床試験が関連している可能性がある理由",
+          concern: "重要な懸念事項",
+          confirmation: "確認が必要な項目",
+          noConflict:
+            "確認済みの不適合は記録されていませんが、適格性はまだ確認されていません。",
+          noneRecorded:
+            "記録はありません。これにより適格性が確定するわけではありません。",
+          inclusion: "選択基準",
+          exclusion: "除外基準",
+          unspecified: "以前の基準（種別の記録なし）",
+          inclusionCountsTemplate:
+            "{met} 適合 · {notMet} 不適合 · {unknown} 要確認",
+          exclusionCountsTemplate:
+            "{met} 除外の可能性 · {notMet} 除外該当なし · {unknown} 要確認",
+          unspecifiedCountsTemplate:
+            "{met} 一致 · {notMet} 不一致 · {unknown} 要確認",
+          inclusionNone:
+            "この臨床試験候補について評価された選択基準はありません。",
+          exclusionNone:
+            "この臨床試験候補について評価された除外基準はありません。",
+          inclusionKindUnavailable:
+            "この過去の結果では、どの所見が選択基準であるかが記録されていませんでした。分類するには最新の評価を実行してください。",
+          exclusionKindUnavailable:
+            "この過去の結果では、どの所見が除外基準であるかが記録されていませんでした。分類するには最新の評価を実行してください。",
+          unspecifiedNone:
+            "この臨床試験候補について評価された以前の基準はありません。",
+          inclusionMet: "適合",
+          inclusionNotMet: "不適合",
+          exclusionMet: "除外の可能性あり",
+          exclusionNotMet: "除外該当なし",
+          needsReview: "要確認",
+          reviewAllTemplate: "{kind}に関するすべての所見を確認 ({count})",
+          met: "適合",
+          notMet: "不適合",
+          unknown: "不明",
+          missingTemplate: "不足: {items}",
+          exclusionConcern:
+            "重要な懸念事項: この除外基準に該当している可能性があり、有資格者による確認が必要です。",
+          inclusionConcern:
+            "重要な懸念事項: この選択基準を満たしていない可能性があり、有資格者による確認が必要です。",
+          exclusionConcernSummaryOne:
+            "1件の除外基準に該当する可能性があります。詳細については試験チームと確認してください。",
+          exclusionConcernSummaryMany:
+            "{count}件の除外基準に該当する可能性があります。治験チームと詳細を確認してください。",
+          inclusionConcernSummaryOne:
+            "必須の選択基準のうち1件を満たしていない可能性があります。治験チームと詳細を確認してください。",
+          inclusionConcernSummaryMany:
+            "必須の選択基準のうち{count}件を満たしていない可能性があります。治験チームと詳細を確認してください。",
+          exactCriterionTemplate: "レジストリの正確な基準 · {criterion}",
+          noPatientEvidence:
+            "患者エビデンス：この所見に関する記録はありません。",
+          patientEvidenceTemplate:
+            "患者エビデンス：{value} · {verification} · {date}",
+          restrictedEvidence:
+            "患者エビデンス：この対象者には閲覧が制限されています。",
+        },
+        shortlist: "ショートリスト",
+        details: {
+          open: "試験およびロジスティクスの詳細",
+          close: "試験の詳細を閉じる",
+          description: "試験の説明",
+          descriptionUnavailable:
+            "この評価には試験の説明が記録されていません。",
+          sponsor: "スポンサー",
+          sponsorUnavailable: "報告なし",
+          travel: "移動・交通情報",
+          travelUnavailable: "移動距離およびリモート参加は報告されていません。",
+          interventions: "介入",
+          sites: "実施施設と連絡先",
+          registry: "レジストリメタデータ",
+          contactFallback: "レジストリ連絡先",
+        },
+        latestAssessmentCard: {
+          title: "治験候補評価",
+          description:
+            "審査ティア、基準の所見、不明点、不一致、実施施設、連絡先、ディスカッションのエクスポートなどを含む、最新のエビデンスに基づく評価を開きます。スクリーニング支援のみを目的としており、適格性の判定ではありません。",
+          action: "最新の評価を開く",
+        },
+      },
+      assessmentPdf: {
+        title: "治験候補評価",
+        lifecycle: "ライフサイクル:",
+        snapshotDate: "患者スナップショットの日付:",
+        coverage: "ソースのカバレッジ",
+        retainedFailures: "保持済み; 不適合:",
+        candidates: "候補",
+        relevanceScore: "関連性スコア:",
+        scoreUnavailable: "この評価フォーマットでは利用できません",
+        scoreTemplate:
+          "{score}/100（ヒューリスティック評価であり、適格性の確率ではありません）",
+        freshness: "最新性:",
+        source: "情報源:",
+        unknowns: "不明事項:",
+        conflicts: "確認済みの矛盾点:",
+        criteria: "基準のエビデンスと出所:",
+        interventions: "介入内容:",
+        sites: "実施施設:",
+        history: "臨床医のレビュー履歴",
+        noDispositions: "レビュー判定は記録されていません。",
+        rank: "順位",
+        whyRelevant: "この治験が関連している可能性がある理由:",
+        correctionProposed:
+          "修正が提案されました。不変の機械判定結果は変更されていません。",
+        noneRecorded: "記録なし",
+        noneReported: "報告なし",
+        cityUnavailable: "市区町村情報なし",
+        regionUnavailable: "地域/都道府県情報なし",
+        countryUnavailable: "国情報なし",
+        unavailable: "利用不可",
+        roleUnavailable: "役割情報なし",
+        nameUnavailable: "氏名情報なし",
+        detailsUnavailable: "詳細情報なし",
+        retrieved: "取得済み",
+        checked: "確認済み",
+        notIndependentlyChecked: "個別の確認は未実施",
+        screeningNotice:
+          "Polaris はスクリーニングおよび検討を支援するものです。適格性、登録、施設の受け入れ状況、または世界全体の完全な網羅を確定するものではありません。登録の可否は、責任ある治験実施施設および有資格の医療チームが確認する必要があります。",
+        legacyNotice:
+          "過去のレガシー評価です。現在の評価と比較することはできず、再評価や現在のスクリーニング結果として使用することはできません。",
+      },
+      mobileSummary: {
+        text: "診断と病歴に対するヒューリスティックな関連性に基づいて、現在の臨床試験を順位付けします。",
+        nextStep: "マッチングを開始",
+      },
+      pageDescriptionTemplate:
+        "診断や病歴への関連性に基づいて順位付けされた臨床試験を探索できます。これをもとに候補リストを作成し、担当医と相談しましょう。",
+      printHeader: {
+        title: "Polaris 臨床試験エクスポート",
+        subtitle: "選定された臨床試験候補リスト",
+      },
+      matching: {
+        title: "治験マッチングエンジン",
+        statusLabels: {
+          pending: "保留中",
+          queued: "待機中",
+          processing: "処理中",
+          completed: "完了",
+          failed: "失敗",
+          idle: "マッチングは未開始",
+        },
+        descriptions: {
+          recently: "最近",
+          completed: "前回のマッチングは{time}に完了しました。",
+          failed: "前回の試行（{time}）は失敗しました。",
+          failedWithError: "前回の試行（{time}）は失敗しました: {error}",
+          processing:
+            "マッチングを実行しています。完了まで数分かかる場合があります。",
+          queued:
+            "最新のマッチング要求がキューで処理されるのを待機しています。",
+          idle: "治験マッチングを実行して、推奨候補を作成しましょう。",
+        },
+        progressPhases: {
+          waiting: "マッチング依頼を準備しています…",
+          searching: "関連する試験をClinicalTrials.govで検索しています…",
+          analyzing:
+            "{count}件の試験をあなたのプロフィールと照合して分析しています…",
+          saving: "結果を確定しています…",
+          done: "マッチングが完了しました。",
+          error: "マッチング中にエラーが発生しました。",
+        },
+        matches: {
+          singular: "最新の実行で{count}件の試験を保存しました。",
+          plural: "最新の実行で{count}件の試験を保存しました。",
+          none: "まだ保存された試験はありません。",
+        },
+        updatedLabel: "更新: {time}",
+        assessment: {
+          label: "評価の深さ",
+          descriptionTemplate:
+            "上位 {limit} 件の試験（最大 {max} 件）を重点的に確認します。{hint}",
+          selectAria: "評価の深さセレクター",
+          placeholder: "深さを選択",
+          optionTemplate: "上位 {count} 件の試験",
+          hints: {
+            fastest: "最速の実行（約15秒）。",
+            balanced: "バランスの取れた深さ（約30〜45秒）。",
+            deeper: "より詳しいレビュー（約1分）。",
+            thorough: "徹底的なレビュー（約2分以上）。",
+          },
+        },
+        buttons: {
+          running: "マッチングを実行中…",
+          rerun: "マッチングを再実行",
+          start: "マッチングを開始",
+        },
+        advancedSearch: {
+          toggleSimple: "シンプル",
+          toggleAdvanced: "詳細",
+          title: "詳細検索",
+          fields: {
+            conditionLabel: "病名",
+            conditionPlaceholder: "例: 転移性メラノーマ",
+            locationLabel: "場所",
+            locationPlaceholder: "市/州/国",
+            biomarkersLabel: "バイオマーカー",
+            biomarkersPlaceholder: "例: PD-L1陽性、TMB高値、MSI-H",
+            mutationsLabel: "遺伝子変異",
+            mutationsPlaceholder: "例: KRAS G12C、BRAF V600E",
+            keywordsLabel: "キーワード",
+            keywordsPlaceholder: "追加の用語、同義語、病期情報…",
+            commaSeparatedHint: "カンマ区切り",
+          },
+          therapyFocus: {
+            label: "治療タイプ",
+            placeholder: "自動",
+            autoRecommended: "自動（推奨）",
+            targeted: "標的療法",
+            immunotherapy: "免疫療法",
+            cell: "細胞療法",
+          },
+          strictLocation: {
+            ariaLabel: "場所を厳密に",
+            label: "場所の厳密な一致",
+          },
+        },
+        progressLabel: "マッチングの進捗",
+        paymentRequiredToast:
+          "治験マッチングや評価を実行するには、クレジットを追加してください。",
+      },
+      actions: {
+        shareSummaryError:
+          "サマリーを作成するには、少なくとも1つの試験を選択してください。",
+        shareSummaryMismatch:
+          "選択された試験は利用できなくなりました。更新してもう一度お試しください。",
+        shareSummaryBuildError:
+          "サマリーを作成できませんでした。もう一度お試しください。",
+        insufficientData:
+          "治験マッチングを実行するには、少なくとも1つの文書または自己報告が必要です。",
+        cloudflareError: "Cloudflare環境が利用できません。",
+        startMatchingError:
+          "治験マッチングを開始できませんでした。もう一度お試しください。",
+        trialIdRequired: "治験IDが必要です",
+        nctIdRequired: "NCT IDが必要です",
+        trialNotFound: "治験が見つかりません",
+        assessError: "治験を評価できませんでした。もう一度お試しください。",
+        unsupportedAction: "サポートされていない操作です。",
+      },
+      shareSummary: {
+        titleTemplate: "{name} の臨床試験候補リスト",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "ヒューリスティック関連度スコア {score}/100",
+        statusTemplate: "ステータス: {status}.",
+        locationTemplate: "場所: {location}.",
+        sponsorTemplate: "スポンサー: {sponsor}.",
+        matchedTemplate: "順位付けに使用したプロフィール情報: {criteria}.",
+        missingTemplate: "不明または不足している基準: {items}.",
+        footer:
+          "Polarisはヒューリスティックで試験を順位付けします。スコアは適格性の確率ではありません。試験実施施設と担当医が全基準を確認して適格性を確定する必要があります。",
+      },
+      toasts: {
+        assessmentStarted: "評価を開始しました。結果はまもなく表示されます。",
+        matchingStarted:
+          "治験マッチングを開始しました。準備ができ次第、結果を更新します。",
+      },
+      payment: {
+        creditsRequiredTitle: "クレジットが必要です",
+        creditsRequiredDesc:
+          "マッチングを実行するクレジットが不足しています。1回の分析に{credits}クレジットかかります。",
+        availableCredits: "利用可能なクレジットは{count}クレジット{s}です",
+        freeRunsLeft:
+          "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s}）",
+        purchaseButton: "クレジットを購入",
+      },
+      empty: {
+        title: "あなたに合う試験を探しています",
+        description:
+          "Polarisがあなたの診療記録を分析すると、あなたのプロフィールに合いそうな臨床試験がここに表示されます。",
+        ctaLabel: "ドキュメントに戻る",
+      },
+      wizard: {
+        eligibility: {
+          title: "関連度を確認",
+          description:
+            "順位付けされた試験と、順位付けに使用されたプロフィール情報を確認します。",
+        },
+        filters: {
+          title: "条件で絞り込む",
+          description: "場所や試験フェーズなどの条件でリストを絞り込みます。",
+        },
+        share: {
+          title: "サマリーを共有",
+          description: "主治医や介護チームと共有できる要約を作成します。",
+        },
+      },
+      hero: {
+        title: "臨床試験探索ウィザード",
+        descriptionTemplate:
+          "{name}さん、これらの結果はPolarisの推奨とディープリサーチを組み合わせたものです。試験がこの順位になった理由や不明な基準を確認し、フィルターを適用してケアチーム向けのサマリーを作成してください。",
+      },
+      eligibility: {
+        headerTitle: "関連度順の臨床試験",
+        headerDescriptionTemplate:
+          "Polarisは{total}件の試験を解析し、利用可能な健康プロフィール情報を用いて順位付けしました。",
+        continueToFilters: "絞り込みに進む",
+        labels: {
+          location: "場所",
+          score: "ヒューリスティック関連度スコア",
+          matchedCriteria: "順位付けに使用したプロフィール情報",
+          noCriteria: "プロフィール情報が記録されていません",
+          nextSteps: "不明または不足している基準",
+          nothingOutstanding:
+            "不明な基準の記録はありませんが、適格性は未確認です",
+          matchedOn: "{time}にマッチ",
+        },
+        infoTitle: "Polarisは試験参加資格を判定しません",
+        infoDescription:
+          "関連度スコアは、利用可能なプロフィール情報から試験を並べるためのヒューリスティックであり、適格性の確率ではありません。すべての選択・除外基準を確認したうえで、試験実施施設と担当医のみが適格性を確定できます。",
+        badge: {
+          recommendation: "Polarisの推奨",
+          research: "リサーチ候補",
+        },
+        statusUnknown: "ステータス不明",
+      },
+      csvHeaders: {
+        nctId: "NCT ID",
+        title: "タイトル",
+        phase: "フェーズ",
+        location: "場所",
+        decision: "モデル生成ラベル",
+        rationale: "理由",
+        score: "ヒューリスティック関連度スコア（/100）",
+      },
+      filterBar: {
+        country: "国",
+        decision: "判断",
+        phase: "フェーズ",
+        exportSelected: "エクスポート（{count}）",
+        exportCsv: "CSVをエクスポート",
+        exportPdf: "PDFをエクスポート",
+        copySelected: "選択をコピー（{count}）",
+        preparing: "準備中…",
+        showingTemplate: "{count}件の治験",
+        all: "すべて",
+      },
+      grouping: {
+        targeted: "標的療法",
+        immunotherapy: "免疫療法",
+        cell: "細胞療法",
+        other: "その他の治験",
+        trialCount: "{count}件の臨床試験{s}",
+      },
+      card: {
+        selectAria: "{title}を選択",
+        nctPrefix: "NCT",
+        score: "ヒューリスティック関連度 {score}/100",
+        recruiting: "募集中",
+        analysis: "この試験がこの順位になった理由",
+        assessNow: "今すぐ評価",
+        assessing: "評価中…",
+        matchedCriteria: "考慮されたプロフィール情報",
+        missingInfo: "不明または不足している基準",
+        moreTemplate: "他 +{count} 件",
+      },
+      filters: {
+        headerTitle: "条件で絞り込み・候補リスト作成",
+        subtextTemplate:
+          "{total}件中{shown}件を表示中。共有サマリーに入れたい試験を選択してください。",
+        recruitingFocus: "{count}件の募集中の治験を優先表示しています。",
+        recruitingDisabled:
+          "募集終了の治験も含め、すべてのステータスを表示しています。",
+        actions: {
+          selectAllFiltered: "表示中の試験をすべて選択",
+          clearSelection: "選択をクリア",
+          continueToShare: "サマリー作成へ進む",
+        },
+        groups: {
+          location: "場所",
+          decision: "判定",
+          status: "ステータス",
+          all: "すべて",
+          recruiting: "募集中",
+          statusHint:
+            "「募集中」フィルターは、参加者を受け付けている治験を優先して表示します。",
+        },
+        card: {
+          sourceRecommendation: "推奨",
+          sourceResearch: "リサーチ",
+          statusUnknown: "ステータス不明",
+          phasePrefix: "第{phase}相",
+          remote: "遠隔参加可",
+          scoreLabel: "ヒューリスティック関連度 {score}/100",
+          lastAssessed: "最終評価: {time}",
+          origin: "ソース: {origin}",
+          includeInSummary: "サマリーに含める",
+          selected: "選択済み",
+          addToSummary: "サマリーに追加",
+        },
+        empty:
+          "現在の条件に一致する試験はありません。条件を少し広げてみてください。",
+      },
+      share: {
+        headerTitle: "共有用サマリー",
+        headerDescription:
+          "強調したい試験を選び、介護チームや医師と共有しやすい要約を生成します。",
+        actions: {
+          back: "戻る",
+          preparing: "準備中…",
+          copySummary: "サマリーをコピー（{count}件）",
+        },
+        info: {
+          title: "サマリーを共有する理由",
+          description:
+            "このサマリーには、臨床試験のハイライト、ヒューリスティック関連度スコア、不明な基準、ケアチームでの検討に必要な重要事項がまとめられています。また、Polaris AIアシスタントに入力して質問の準備に役立てることもできます。",
+          openAssistant: "AIアシスタントワークスペースを開く",
+        },
+        selectedTrials: "選択した試験",
+        adjustFilters:
+          "サマリーに含められる試験を確認するには、絞り込み条件を調整してください。",
+        summaryPreview: "サマリーのプレビュー",
+        readyBadge: "共有の準備完了",
+        placeholder:
+          "試験を選択し「サマリーをコピー」を押すと、共有用の要約が生成されます。",
+        toasts: {
+          copied: "サマリーをクリップボードにコピーしました。",
+          readyTitle: "サマリーの準備ができました",
+          readyDescription: "下のプレビューから手動でコピーできます。",
+          selectAtLeastOne: "少なくとも1件の試験を選択してください。",
+        },
+      },
+      detailModal: {
+        title: "試験の詳細",
+        viewOnCtGov: "ClinicalTrials.govで見る",
+        close: "閉じる",
+        sections: {
+          overview: "概要",
+          eligibility: "関連度の確認",
+          criteria: "考慮されたプロフィール情報",
+          missingInfo: "不明または不足している基準",
+          whyFit: "この試験がこの順位になった理由",
+          doubleCheck: "確認すべき適格性基準",
+          participation: "参加の基本",
+          nextSteps: "次のステップ",
+        },
+        labels: {
+          nctId: "NCT ID",
+          title: "タイトル",
+          status: "ステータス",
+          phase: "フェーズ",
+          location: "場所",
+          sponsor: "スポンサー",
+          decision: "モデル生成ラベル",
+          rationale: "理由",
+          matchLevel: "ヒューリスティック関連度",
+          score: "ヒューリスティック関連度スコア",
+          scoreValueTemplate: "{score}/100",
+          matchedOn: "マッチ日時",
+          source: "情報源",
+          origin: "照合方法",
+          none: "なし",
+          notSpecified: "記載なし",
+          matchedCriteria: "考慮されたプロフィール情報",
+          therapyFocus: "治療タイプ",
+          therapyFocusUnknown: "治療タイプ不明",
+          needsClarification: "不明または不足している基準",
+          matchStrength: "ヒューリスティック関連度スコア",
+          matchedUnknown: "一致時刻不明",
+          criteriaMet: "満たす",
+          criteriaNotMet: "満たさない",
+          criteriaUnclear: "不明",
+          registryUpdated: "レジストリ更新日: {date}",
+          scoreBreakdown: "スコア内訳",
+        },
+        summary: {
+          title: "サマリー",
+          description: "介護チームや医師と共有したい重要ポイントです。",
+        },
+        buttons: {
+          rerun: "再評価を実行",
+          assessing: "評価中…",
+        },
+        notes: {
+          safety:
+            "Polarisは試験参加資格（適格性）を判定しません。関連度スコアは適格性の確率ではなく、すべての基準に照らした適格性および実施手順の確認は、試験実施施設と担当医が行う必要があります。",
+          focus:
+            "標的療法・免疫療法・細胞療法の治験を優先表示しています。新しい記録やバイオマーカーがあれば再実行してください。",
+        },
+        fallbacks: {
+          rationale:
+            "Polarisが利用可能なプロフィール情報を確認した後、関連度の根拠がここに表示されます。",
+          noMissing:
+            "不明または不足している基準は記録されていません。これはすべての基準を満たしていることを意味するものではありません。試験実施施設と担当医がすべての選択・除外基準を確認する必要があります。",
+        },
+        therapyFocus: {
+          targeted: "標的療法フォーカス",
+          immunotherapy: "免疫療法フォーカス",
+          cell: "細胞療法フォーカス",
+        },
+      },
+    },
+    deepSearch: {
+      breadcrumb: "ディープサーチ",
+      pageTitle: "ディープサーチ",
+      mobileSummary: {
+        text: "医学文献を検索し、健康記録に基づいたエビデンス付きの要約を取得します。",
+        nextStep: "新しいリサーチを開始",
+      },
+      pageDescription:
+        "医学研究を検索し、ご質問や記録に基づいた出典付きの要約を取得できます。医療チームと相談するための引用文献が必要な場合にご活用ください。",
+      reportModal: {
+        userQuestionLabel: "ユーザーの質問",
+        reportTitle: "Polaris ディープサーチレポート",
+        reportSubtitle: "引用付き詳細文献検索",
+        clinicalQuestionTitle: "臨床的質問",
+      },
+      newSearch: {
+        label: "何を調査しますか？",
+        title: "新しいディープサーチを始める",
+        description:
+          "気になっている臨床上の疑問や判断ポイントを入力してください。",
+        placeholder:
+          "例：CDK4/6 進行後の転移性 ER+/HER2- 乳がんに対する分子標的治療と併用戦略を検討。",
+        button: "ディープサーチを開始",
+        buttonLoading: "ディープサーチを開始中…",
+        helper:
+          "AIとGoogle検索を組み合わせた3ラウンドのディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
+        suggestionsLabel: "ヒントが必要ですか？",
+        suggestions: [
+          "私の癌の種類とステージにおける最新の治療選択肢は何ですか？",
+          "現在の治療の代替案について、副作用と効果を比較してください。",
+          "私のバイオマーカーの結果は、治療選択肢にとって何を意味しますか？",
+          "私の状態に対して利用可能な免疫療法の選択肢を探してください。",
+        ],
+        placeholderTitle: "最初のディープサーチを開始",
+        placeholderDescription:
+          "調査したい内容を教えてください。AIとGoogle検索を使用して3ラウンドのワークフローを実行します。",
+        badges: {
+          geminiWithSearch: "AI + Google検索",
+          rounds: "ラウンド: 3",
+          references: "参考: インライン引用 + 精選ソース",
+        },
+        toastSuccess:
+          "ディープサーチをキューに追加しました。完了次第お知らせします。",
+        toastError:
+          "ディープサーチを開始できませんでした。もう一度お試しください。",
+        paymentRequiredToast:
+          "ディープサーチを開始するには、クレジットを追加してください。",
+      },
+      previousSearches: {
+        title: "過去の検索",
+        description:
+          "レポートを選択して、結果の全文・ラウンド別の内訳・参考文献を表示します。",
+        empty: "まだ検索がありません。まずはディープサーチを開始してください。",
+        filterPlaceholder: "診断、バイオマーカー、または治療法でフィルタリング",
+        clearFilter: "クリア",
+        noMatches: "条件に一致する検索はありません。",
+        placeholderTitle: "レポートを選択して結果を表示",
+        placeholderDescription:
+          "左側のパネルを使用してレポートを再度開くか、新しいクエリを作成してください。",
+        viewLatest: "最新のレポートを表示",
+      },
+      errors: {
+        queryTooShort: "調査したい内容を教えてください（8文字以上）。",
+        insufficientData:
+          "ディープサーチを実行するには、少なくとも1つのドキュメントまたは自己報告が必要です。",
+        unknownAction: "不明なアクション",
+        roundSummaryFallback: "このラウンドの要約を生成できません。",
+      },
+      apiErrors: {
+        reportIdRequired: "レポートIDが必要です",
+        patientIdRequired: "患者IDが必要です",
+        reportNotFound: "レポートが見つかりません",
+      },
+      credits: {
+        title: "クレジットが必要です",
+        description:
+          "ディープサーチを実行するのに十分なクレジットがありません。各分析には {credits} クレジットが必要です。",
+        available: "{count}クレジット{s}利用可能",
+        freeTrial:
+          "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s_credits}）",
+        purchase: "クレジットを購入",
+      },
+      reportViewer: {
+        disclaimer:
+          "ディープサーチは自動で3つのリサーチラウンドを実行します。結果は医療上の助言に代わるものではありません。参考情報としてご利用ください。",
+        tabs: {
+          answer: "回答",
+          sources: "出典",
+          details: "詳細",
+        },
+        actions: {
+          copy: "コピー",
+          print: "印刷",
+        },
+        toasts: {
+          copied: "レポートをクリップボードにコピーしました。",
+          copyFailed: "レポートをコピーできませんでした。",
+        },
+        helpers: {
+          queued: "ディープサーチはキューに入り、まもなく開始します…",
+          processing: "ソースを調査・分析しています。数分かかる場合があります…",
+          failed: "検索中に問題が発生しました。もう一度お試しください。",
+          groundingUnavailable:
+            "複数回試行しましたが、調査ソースを検証できませんでした。クレジットは使用されていません。新しい検索を開始して再試行してください。",
+          evidenceValidationFailed:
+            "複数回試行しましたが、調査エビデンスを安全に検証できませんでした。クレジットは使用されていません。新しい検索を開始して再試行してください。",
+        },
+        emptyTitle: "ディープサーチレポート",
+        emptyDescription: "過去の検索を選択すると結果を表示します。",
+        emptyHelper:
+          "インライン引用付きのカスタムレポートを生成するには、新しいディープサーチを開始してください。",
+        headerTitle: "AIディープサーチ",
+        answer: {
+          keySourcesTitle: "主要な出典",
+          keySourcesDescription: "この要約を支えるいくつかの出典です。",
+          viewAllSources: "すべての出典を表示",
+        },
+        status: {
+          completed: "完了",
+          failed: "失敗",
+          researching: "調査中",
+          queued: "キュー待機中",
+          round1: "ラウンド1: 全体スキャン（広範囲）",
+          round2: "ラウンド2: 深掘り",
+          round3: "ラウンド3: 検証",
+          generating: "最終レポートを生成中…",
+        },
+        progressLabel: "ラウンド進捗",
+        patientContext: {
+          title: "患者情報",
+          description:
+            "リサーチに使われたスナップショットとバイオマーカーの概要です。",
+          contextTitle: "コンテキストスナップショット",
+          contextEmpty: "スナップショットはありません。",
+          biomarkerTitle: "バイオマーカー概要",
+          biomarkerEmpty: "バイオマーカーのデータはありません。",
+        },
+        rounds: {
+          title: "リサーチラウンド",
+          description:
+            "各ラウンドは前の結果をもとに、より確かなエビデンスへと深めていきます。",
+          awaitingFirst: "最初のラウンド結果を待機中…",
+          queuedTemplate: "残り{count}ラウンドが待機中です。",
+          badgeTemplate: "ラウンド{n}",
+          inProgress: "進行中",
+          toggleDetails: "ラウンド詳細を切り替え",
+          queryPrefix: "クエリ：",
+          keyFindings: "主な所見",
+          recommendationsTitle: "推奨される次のステップ",
+        },
+        details: {
+          technicalTitle: "技術的な詳細",
+          technicalDescription:
+            "各リサーチラウンドの生の出力（長くなる場合があります）。",
+          showTechnicalDetails: "技術的な詳細を表示",
+          hideTechnicalDetails: "技術的な詳細を非表示",
+        },
+        mainReport: {
+          title: "メインレポート",
+          description: "",
+          pending: "すべてのラウンドが完了すると最終レポートが表示されます。",
+        },
+        references: {
+          title: "参考文献",
+          description: "インライン引用は以下の出典リストに対応します。",
+        },
+      },
+      reportCard: {
+        status: {
+          queued: "キュー中",
+          processing: "処理中",
+          completed: "完了",
+          failed: "失敗",
+        },
+        inProgress: "進行中",
+        citationsLabel: "件の引用",
+        readyLabel: "レポートの準備完了",
+        roundProgressTemplate: "ラウンド進捗 {done}/{total}",
+      },
+      citations: {
+        empty: "少なくとも1ラウンド完了すると引用が表示されます。",
+        viewSource: "ソースを見る",
+        publishedPrefix: "発行: ",
+        accessedPrefix: "アクセス日: ",
+      },
+    },
     molecularTumorBoard: {
       breadcrumb: "ゲノムレポートの理解",
-      pageTitle: "ゲノムレポート의 이해",
+      pageTitle: "ゲノムレポートの理解",
       mobileSummary: {
         text: "次回の診察の準備に役立つよう、病理報告書とゲノム報告書のより分かりやすい要約を入手してください。",
         nextStep: "レポートを作成",
@@ -3170,7 +6137,7 @@ export const ja: TranslationDictionaryOverride = {
         keyTakeaways: "ポイント",
         variantInterpretation: "変異詳細",
         trials: "試験",
-        nextSteps: "次",
+        nextSteps: "次のステップ",
         uncertainty: "不確実",
       },
       patientOverview: {
@@ -3277,1896 +6244,13 @@ export const ja: TranslationDictionaryOverride = {
         copied: "レポートをクリップボードにコピーしました。",
       },
     },
-    title: "ホーム",
-    uploadDocument: "記録をアップロード",
-    reviewTimeline: "タイムラインを見る",
-    inviteSupportTeam: "招待する",
-    getSecondOpinion: "セカンドオピニオン",
-    greeting: "こんにちは、{preferredName}さん",
-    greetingFallback: "こんにちは！",
-    header: {
-      assistant: {
-        ready: "アシスタント利用可能",
-        inactive: "アシスタント停止中",
-        lastSessionTemplate: "前回のセッション {timestamp}",
-        promptsTemplate: "質問 {count}",
-        promptsThisWeekLabel: "今週の質問",
-        repliesTemplate: "回答 {count}",
-      },
-      careCircle: {
-        label: "ケアサークル",
-        membersSingular: "ケアサークル {count}人",
-        membersPlural: "ケアサークル {count}人",
-      },
-      quickActions: "クイックアクション",
-    },
-    sidebar: {
-      patientHub: "患者ホーム",
-      carePlanVersionTemplate: "ケアプラン v{version}",
-      items: {
-        overview: "ホーム",
-        supportTeam: "ケアサークル",
-        documents: "記録",
-        selfReports: "症状メモ",
-        todos: "タスク",
-        messages: "メッセージ",
-        timeline: "タイムライン",
-        biomarkers: "検査結果",
-        guidelines: "ケアの指針",
-        deepSearch: "リサーチ",
-        molecularTumorBoard: "ゲノムレポートの理解",
-        trials: "臨床試験",
-        assistant: "アシスタント",
-        marketplace: "研究への協力",
-        explore: "ツール",
-      },
-    },
-    bottomNav: {
-      ariaLabel: "モバイル下部ナビゲーション",
-      items: {
-        home: "ホーム",
-        assistant: "アシスタント",
-        documents: "記録",
-        todos: "タスク",
-        timeline: "タイムライン",
-        explore: "ツール",
-        messages: "メッセージ",
-        patients: "患者",
-        more: "その他",
-      },
-    },
-    explore: {
-      breadcrumb: "ツール",
-      pageTitle: "ツールを探す",
-      pageDescription: "詳しく見たいときに使える追加ツールです。",
-      openTool: "開く",
-      runAll: {
-        title: "すべての分析を実行",
-        description:
-          "ガイドライン、セカンドオピニオン、治験、分子標的の分析を一括で開始します。",
-        button: "すべて実行",
-        running: "開始中...",
-        earlierSnapshot:
-          "これらの結果は以前の患者スナップショットに基づいています。新しい記録を含めるには、もう一度実行してください。",
-        toasts: {
-          started: "すべての分析を開始しました。",
-          partialFailureTemplate:
-            "一部の問題が発生しました。開始に失敗: {tools}",
-          allFailedTemplate: "分析を開始できませんでした。開始に失敗: {tools}",
-          noRecommendations:
-            "ガイドラインの推奨事項がまだ準備できていません。もう一度お試しください。",
-          paymentRequired:
-            "すべての分析を実行するためのクレジットが不足しています。",
-          failed: "現在、すべての分析を実行できません。",
-        },
-      },
-      tools: {
-        guidelines: {
-          description:
-            "記録をケアの指針と照らし合わせ、医師に聞く質問のヒントを得られます。",
-        },
-        secondOpinion: {
-          description:
-            "医師と話し合うポイントを整理した、構造化されたレビューです。",
-        },
-        deepSearch: {
-          description: "引用付きで医療研究を検索し、要点をまとめます。",
-        },
-        trials: {
-          description: "診断や経過に合う可能性のある臨床試験を探せます。",
-        },
-        molecularTumorBoard: {
-          description:
-            "ゲノムや病理レポートを、よりわかりやすい言葉で理解できます。",
-        },
-        selfReports: {
-          description: "症状や副作用、体調の変化を時間とともに記録できます。",
-        },
-        messages: {
-          description: "ケアサークルと安全にメッセージできます。",
-        },
-        marketplace: {
-          description: "同意のもと、研究プログラムへデータ提供に協力できます。",
-        },
-      },
-    },
-    sidebarCaregiver: {
-      sidebarTitle: "サポートチーム",
-      recentPatients: "最近の患者",
-      supportHub: "サポートハブ",
-      proxyPatients: "代理患者",
-      proxyPatientsCountTemplate: "代理患者 ({count})",
-      patientsCountTemplate: "支援している人（{count}）",
-      items: {
-        overview: "ホーム",
-        myPatients: "支援している人",
-        todos: "タスク",
-        messages: "メッセージ",
-      },
-      roleCard: {
-        title: "サポートの役割",
-        description:
-          "共有された記録を閲覧し、安全にメッセージできます（相手が許可した範囲で）。",
-      },
-    },
-    overview: {
-      title: "ホーム",
-      breadcrumb: "概要",
-      welcomeBack: "おかえりなさい",
-      healthSummary: "健康状態のサマリー",
-      mobileSummary: {
-        ...patientOverviewMobileSummaryFallback,
-        withTasks: "確認が必要な未処理のタスクが{count}件あります。",
-        withDocuments: "最新の記録を処理しています。",
-        allClear: "問題ありません。更新はタイムラインで確認してください。",
-        nextStep: "詳細を見る",
-      },
-      nextSteps: {
-        firstTimeTitle: "ここから始めましょう",
-        firstTimeDescription:
-          "最初の記録をアップロードすると、重要な情報を整理します。",
-        title: "次のステップ",
-        description: "整理に役立つ短いチェックリストです。",
-        allSetTitle: "準備完了",
-        allSetDescription: "次にやりたいことを選んでください。",
-        progressTemplate: "{total}件中{completed}件完了",
-        addTask: "タスクを追加",
-        steps: {
-          upload: "記録をアップロード",
-          invite: "ケアサークルに誰かを招待する",
-          tasksOrNotes: "タスクまたは症状メモを追加",
-        },
-      },
-      pendingReviews: "今後のタスク",
-      document: "ドキュメント",
-      documents: "ドキュメント",
-      upcomingEvents: "今後のイベント",
-      none: "なし",
-      assistantStatus: "AI分析ステータス",
-      ready: "準備完了",
-      wakingUp: "準備中",
-      totalDocuments: "総ドキュメント数",
-      timelineEventsTracked: "イベント数",
-      biomarkersTracked: "追跡中の検査項目",
-      selfReportsThisWeek: "今週の体調記録",
-      latestDocuments: "最新のドキュメント",
-      latestDocumentsDescription: "最近追加されたドキュメントです。",
-      buildYourHealthRecord: "健康記録をはじめましょう",
-      buildYourHealthRecordDescription:
-        "まずは医療記録をアップロードしてみましょう。Polarisが整理・要約し、タイムラインを自動で作成します。",
-      uploadDocumentAction: "ドキュメントをアップロード",
-      autoExtractTip: "診断名、薬剤、検査値などを自動で抽出し、整理します。",
-      untitledDocument: "無題のドキュメント",
-      uploaded: "アップロード済み",
-      recentTimelineEvents: "最近の出来事",
-      recentTimelineEventsDescription: "健康管理における主要なイベントです。",
-      timelineStartsHere: "あなたの健康タイムライン",
-      timelineStartsHereDescription:
-        "ドキュメントを追加するだけで、重要な出来事が自動的に表示されます。ご自身でイベントを追加することも可能です。",
-      openTimeline: "タイムラインを開く",
-      visitBrief: "診察用のサマリーを作成",
-      visitBriefDescription:
-        "次回の診察に向けて、印刷可能なサマリーを作成します。",
-      createTimelineEntry: "イベントを追加",
-      biomarkerHighlights: "注目すべきバイオマーカー",
-      biomarkerHighlightsDescription: "最新の検査結果とAI分析。",
-      trackedBiomarker: "追跡中の項目",
-      trackedBiomarkers: "追跡中の項目",
-      flaggedValue: "基準値外",
-      flaggedValues: "基準値外",
-      trackFirstBiomarker: "検査値を記録してみましょう",
-      trackFirstBiomarkerDescription:
-        "検査結果を記録して、変化の傾向をチェックしましょう。",
-      logBiomarker: "検査値を追加",
-      baselineLabsTip:
-        "直近の検査結果をアップロードすると、基準値との比較がすぐにできます。",
-      observed: "測定日",
-      range: "基準範囲",
-      selfReportedNotes: "体調メモ",
-      selfReportedNotesDescription: "最近の症状や気分の記録。",
-      entryLogged: "件の記録",
-      entriesLogged: "件の記録",
-      categoryTracked: "カテゴリ",
-      categoriesTracked: "カテゴリ",
-      highSeverityNote: "重要なメモ",
-      highSeverityNotes: "重要なメモ",
-      captureHowYouFeel: "今の体調を記録",
-      captureHowYouFeelDescription:
-        "日々の簡単なメモが、介護チームにとって貴重な情報になります。",
-      addSelfReport: "メモを追加",
-      sharingPatternTip:
-        "介護チームと共有しますか？タグ付けしておくと、更新情報が通知されます。",
-      symptom: "症状：",
-      unableToLoadDashboard: "ホームを読み込めませんでした",
-      unableToLoadDashboardDescription:
-        "ページを更新するか、しばらくしてからもう一度お試しください。",
-      workflowIllustrations: {
-        title: "Polarisの仕組み",
-        description:
-          "医療記録から、タイムライン、検査値の推移、ガイドライン分析までを3ステップで作成します。",
-        cta: "はじめる",
-        steps: {
-          uploadRecords: {
-            title: "記録をアップロード",
-            description:
-              "写真やPDFをアップロードするだけ。Polarisが自動で内容を読み取り、整理します。",
-            badge: "ドキュメント",
-          },
-          seeTimeline: {
-            title: "タイムラインを確認",
-            description:
-              "これまでの経緯がタイムラインで見やすく表示されます。複雑な表計算ソフトはもう必要ありません。",
-            badge: "タイムライン",
-          },
-          reviewGuidelines: {
-            title: "ガイドラインを参照",
-            description:
-              "最新のガイドラインと照らし合わせ、次のステップや確認事項をわかりやすく提案します。",
-            badge: "ガイドライン",
-          },
-        },
-        advanced: {
-          title: "高度なツール",
-          badge: "プロ機能",
-          description: "より深いリサーチとケア計画を支える機能。",
-          tools: {
-            secondOpinion: {
-              title: "AIセカンドオピニオン",
-              description:
-                "あなたの記録をまとめ、専門医に聞くべき質問や推奨事項を提案します。",
-              tag: "ケアレビュー",
-              highlights: ["診察サマリー", "医師への質問"],
-            },
-            deepSearch: {
-              title: "ディープサーチ",
-              description:
-                "あなたのデータと最新の研究論文を照合し、深い疑問に答えます。",
-              tag: "リサーチ",
-              highlights: ["横断的な回答", "情報の保存"],
-            },
-            trialMatching: {
-              title: "治験マッチング",
-              description:
-                "あなたの条件に合う臨床試験（治験）を即座に検索します。",
-              tag: "新しい選択肢",
-              highlights: ["条件フィルター", "ワンクリック追跡"],
-            },
-          },
-        },
-      },
-    },
-    caregiver: {
-      title: "介護チームホーム",
-      metaTitle: "介護チームホーム",
-      breadcrumb: "ホーム",
-      goToQueue: "キューを開く",
-      myPatients: "マイ患者",
-      nameFallback: "介護チームメンバー",
-      welcomeBack: "お帰りなさい、{name} 様！",
-      supportingPatient: "{count}人の患者様をサポート中",
-      supportingPatients: "{count}人の患者様をサポート中",
-      description:
-        "招待の管理、最新情報の確認、メッセージのやり取りができます。",
-      professionalMembership: {
-        title: "メンバーシップ",
-        enabledBadge: "プロフェッショナル",
-        disabledBadge: "標準",
-        enabledDescription:
-          "プロフェッショナル会員資格が有効です。このダッシュボードから HIS/EMR 臨床入力ジェネレーターと患者教育ツールを利用できます。",
-        disabledDescription:
-          "このアカウントではまだプロフェッショナル会員資格が有効ではありません。",
-      },
-      uploadLinks: {
-        title: "Patient upload link",
-        description:
-          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
-        createButton: "Create upload link",
-        creating: "Creating…",
-        activeBadge: "Active",
-        revokedBadge: "Unavailable",
-        copyButton: "Copy link",
-        revokeButton: "Revoke link",
-        revoking: "Revoking…",
-        empty: "No upload link has been created for this patient.",
-        activeDescription:
-          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
-        revokedDescription:
-          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
-        agreementAcceptedTemplate: "Agreement accepted {date}",
-        lastUsedTemplate: "Last used {date}",
-        neverUsed: "Not used yet",
-        toasts: {
-          created: "Upload link is ready.",
-          revoked: "Upload link revoked.",
-          copied: "Upload link copied.",
-          copyFailed: "We couldn't copy the link. Select and copy it manually.",
-          failed: "Upload link action failed.",
-        },
-      },
-      professionalTools: {
-        title: "プロフェッショナルツール",
-        badge: "プロフェッショナル",
-        description:
-          "代理患者向けの臨床家用レポートをダッシュボードから直接開始できます。",
-        hisExportTitle: "HIS/EMR 臨床入力ジェネレーター",
-        hisExportDescription:
-          "医療システム向けの構造化された臨床入力と記述メモを生成します。",
-        patientEducationTitle: "患者向け教育レポート",
-        patientEducationDescription:
-          "患者さんやご家族向けの平易な持ち帰り用資料を作成します。",
-        launchTitle: "代理患者向けに開始",
-        launchLabel: "{name} の Explore を開く",
-        patientNameFallback: "代理患者",
-        noProxyPatients:
-          "代理患者を作成すると、患者専用ワークスペースでこれらのツールを利用できます。",
-      },
-      activePatients: "アクセス可能な患者様",
-      secureAccess: "アクセス権あり",
-      pendingInvitations: "招待が届いています",
-      waitingResponse: "返答待ち",
-      unreadThreads: "未読スレッド",
-      newMessages: "新着メッセージ",
-      activePatientsCount: "アクセス可能な患者様（{count}人）",
-      secureAccessDescription: "以下の患者様の情報にアクセスできます。",
-      readyToSupport: "サポート準備完了",
-      readyToSupportDescription:
-        "患者様が招待を承諾すると、ここに表示されます。",
-      pendingInvitationsCount: "招待（{count}件）",
-      acceptInvitations: "招待を承諾して、サポートを開始しましょう。",
-      allCaughtUp: "すべて対応済み",
-      noPendingInvitations: "現在、保留中の招待はありません。",
-      relationship: "関係：",
-      unreadMessages: "未読メッセージ",
-      upToDate: "最新",
-      joined: "参加済み",
-      invited: "招待済み",
-      viewMessages: "メッセージを見る",
-      manageAccess: "アクセス権を管理",
-      invitationPending: "招待保留中",
-      reviewInvitation: "招待を確認",
-      justNow: "たった今",
-      priorityInbox: {
-        title: "優先インボックス",
-        description: "すぐに対応が必要な緊急アイテムです。",
-        viewAll: "全キューを表示",
-      },
-      upcomingTasks: {
-        title: "今後のタスク",
-        description: "患者のスケジュール済みタスクと期限です。",
-        empty: "今後のタスクはありません。",
-        dueToday: "本日期限",
-        overdueLabel: "期限切れタスク",
-      },
-      quickActions: {
-        openQueue: "キューを開く",
-        newMessage: "新規メッセージ",
-        viewPatients: "患者を表示",
-      },
-
-      creditsCard: {
-        title: "クレジット",
-        unavailable: "クレジットを利用できません",
-        cta: "クレジットを購入",
-        analysesRemaining: {
-          singular: "件の解析が残っています",
-          pluralTemplate: "件の解析が残っています",
-        },
-        balance: "残高",
-        freeTrial: "無料トライアル",
-        used: "使用済み",
-        freeTrialProgress:
-          "{total} 件の無料クレジットのうち {remaining} 件が残っています",
-      },
-      proxy: {
-        sectionTitle: "代理患者",
-        createButton: "代理患者を作成",
-        createTitle: "代理患者を作成",
-        createDescription: "代理で管理する患者アカウントを作成します。",
-        creating: "作成中…",
-        nameLabel: "氏名",
-        dateOfBirthLabel: "生年月日",
-        primaryDiagnosisLabel: "主な診断",
-        diagnosisStageLabel: "診断ステージ",
-        namePlaceholder: "氏名",
-        diagnosisPlaceholder: "例：乳がん",
-        stagePlaceholder: "例：ステージII",
-        emptyState:
-          "代理患者はまだいません。患者の記録を代理で管理するために作成してください。",
-        managingBanner: "{patientName} の代理で管理中",
-        backToOverview: "概要に戻る",
-        deleteConfirm:
-          "この代理患者を削除してもよろしいですか？データにはアクセスできなくなります。",
-        deleteButton: "代理患者を削除",
-        settings: "ダッシュボードを開く",
-        settingsTitle: "患者設定",
-        maxReached: "代理患者の最大数 {max} に達しました。",
-      },
-      recentActivity: "最近のアクティビティ",
-    },
-    billing: {
-      breadcrumb: "請求",
-      pageTitle: "請求とクレジット",
-      pageDescription: "クレジットの管理と取引履歴の確認",
-      stripeProduct: {
-        name: "解析クレジット",
-        descriptionTemplate:
-          "AIによる解析サービスのためのクレジットです。{creditsPerAnalysis}クレジット = 1回の解析。",
-      },
-      apiErrors: {
-        paymentNotConfigured: "決済が設定されていません",
-        invalidJsonBody: "無効なJSONボディ",
-        invalidCreditsTemplate:
-          "クレジットは {minCredits} 以上の整数である必要があります",
-        checkoutFailed: "チェックアウトの作成に失敗しました",
-      },
-      balance: {
-        title: "クレジット残高",
-        subtitle: "AI分析の実行にクレジットを使用します",
-        availableLabel: "利用可能なクレジット",
-        readyToUseTemplate: {
-          singular: "1 クレジット利用可能",
-          pluralTemplate: "{count} クレジット利用可能",
-        },
-        reservedSuffixTemplate: "（進行中のジョブ用に{count}を予約済み）",
-        freeTrialRunsTemplate: {
-          singular: "無料トライアル 1回 残り",
-          pluralTemplate: "無料トライアル {count}回 残り",
-        },
-        freeTrialCreditsTemplate: {
-          singular: "無料トライアル 1 クレジット 利用可能",
-          pluralTemplate: "無料トライアル {count} クレジット 利用可能",
-        },
-        lifetimePurchased: "累計購入",
-        lifetimeUsed: "累計利用",
-        purchaseCta: "クレジットを購入",
-        compactLabel: {
-          singular: "1 クレジット",
-          pluralTemplate: "{count} クレジット",
-        },
-        freeTrialBadge: {
-          singular: "無料 1回",
-          pluralTemplate: "無料 {count}回",
-        },
-        creditDeductedToastTitle: "クレジット使用完了",
-        creditDeductedToastMessage: {
-          singular: "1 クレジットが使用されました",
-          pluralTemplate: "{count} クレジットが使用されました",
-        },
-      },
-      paymentRequired: {
-        titles: {
-          expired: "無料トライアルが終了しました",
-          insufficient: "クレジットが必要です",
-        },
-        descriptions: {
-          expired:
-            "無料トライアルのクレジットを使い切りました。{serviceName}を続けて利用するにはクレジットを購入してください。",
-          insufficient:
-            "{serviceName}を実行するためのクレジットが不足しています。1回の分析には{credits}クレジットが必要です。",
-        },
-        serviceNameFallback: "このサービス",
-        balanceLabel: {
-          singular: "利用可能: 1 クレジット",
-          pluralTemplate: "利用可能: {count} クレジット",
-        },
-        freeTrialRunsLabel: {
-          singular: "無料 1回 残り",
-          pluralTemplate: "無料 {count}回 残り",
-        },
-        freeTrialCreditsLabel: {
-          singular: "無料 1 クレジット",
-          pluralTemplate: "無料 {count} クレジット",
-        },
-        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
-        actions: {
-          purchase: "クレジットを購入",
-          viewBilling: "請求を表示",
-        },
-        banner: {
-          title: "分析を実行するにはクレジットが必要です",
-          purchase: "購入",
-        },
-      },
-      purchaseDialog: {
-        title: "クレジットを購入",
-        descriptionTemplate:
-          "{creditsPerAnalysis}クレジット = 1分析。1クレジット $" +
-          "{pricePerCredit}（1分析 $" +
-          "{pricePerAnalysis}）。",
-        quickSelectLabel: "クイック選択",
-        popularBadge: "人気",
-        analysisCount: {
-          singular: "1件の分析",
-          pluralTemplate: "{count}件の分析",
-        },
-        customAmountLabel: "または任意の数量を入力",
-        customAmountPlaceholder: "最小 {minCredits} クレジット",
-        customAmountError: "最小購入は{minCredits}クレジット（1分析）です",
-        summaryLabel: "{count} クレジット",
-        summaryAnalysisTemplate: "＝ {analysisLabel}",
-        submit: {
-          defaultTemplate: "{credits} クレジットを $" + "{price} で購入",
-          processing: "処理中…",
-        },
-        stripeNote: "Stripeによる安全な決済",
-      },
-      pricing: {
-        title: "料金",
-        description: "AIサービスのシンプルで透明な料金体系",
-        perCredit: "1クレジットあたり",
-        perCreditHelperTemplate:
-          "{creditsPerAnalysis}クレジット = 1分析（1分析 $" +
-          "{pricePerAnalysis}）",
-        bullets: {
-          cached: "キャッシュ結果の閲覧は常に無料",
-          refund: "分析が失敗した場合は全額返金",
-          neverExpire: "クレジットの有効期限なし",
-        },
-        purchaseCta: "クレジットを購入",
-      },
-      transactions: {
-        title: "取引履歴",
-        description: "最近のクレジット取引",
-        empty: "取引はまだありません",
-        headers: {
-          date: "日付",
-          type: "種別",
-          service: "サービス",
-          description: "内容",
-          amount: "数量",
-        },
-        badgeLabels: {
-          purchase: "購入",
-          usage: "使用",
-          freeTrial: "無料トライアル",
-          refund: "返金",
-          reservation: "予約",
-          release: "解放",
-        },
-        serviceLabels: {
-          guideline_analysis: "ガイドライン解釈の分析",
-          guideline_recommendation: "ガイドライン解釈の推奨",
-          second_opinion: "セカンドオピニオン",
-          deep_search: "ディープサーチ",
-          trial_matcher: "臨床試験マッチング",
-          molecular_tumor_board: "分子病理の解釈",
-          fallback: "{service}",
-          document_ingestion: "書類のアップロードと処理",
-        },
-      },
-    },
-    documents: {
-      title: "ドキュメント",
-      breadcrumb: "ドキュメント",
-      pageTitle: "ドキュメント管理",
-      pageDescription:
-        "健康記録を一元管理する場所です。アップロードされた書類はAIが分析し、重要な情報を自動で抽出・整理します。",
-      mobileSummary: {
-        text: "医療記録をアップロードして整理し、AIの簡易サマリーをすばやく確認できます。",
-        nextStep: "書類をアップロード",
-      },
-      untitledDocument: "無題のドキュメント",
-      upload: {
-        dragDrop: "ここにファイルをドラッグ＆ドロップ、または",
-        browse: "ファイルを選択",
-        acceptsTemplate: "PDF / JPEG / PNG 対応（最大 {size}MB）",
-        modes: {
-          single: "単一ドキュメント",
-          multipage: "複数ページのレポート",
-        },
-        recoveredReport: {
-          title: "複数ページのレポート",
-          description: "ページ写真を順番に追加します。",
-          addPages: "ページを追加",
-          upload: "復元レポートをアップロード",
-          pageLabelTemplate: "{page}ページ目",
-          removePage: "ページを削除",
-          moveEarlier: "前へ移動",
-          moveLater: "後へ移動",
-          minPagesMessage: "2ページ以上追加してください。",
-          maxPagesMessage: "復元レポート1件につき最大15ページです。",
-          successTemplate:
-            "{file} を1件の復元レポートとしてアップロードしました。",
-        },
-        features: {
-          triage: {
-            title: "自動仕分け",
-            description:
-              "アップロード後、AIが直ちに内容を解析し、適切なカテゴリに分類します。",
-          },
-          storage: {
-            title: "安全な保管",
-            description:
-              "ファイルは暗号化され、厳重なセキュリティ下で保存されます。",
-          },
-        },
-        messages: {
-          invalidTypeTemplate: "{file}は対応していないファイル形式です。",
-          tooLargeTemplate: "{file}はサイズ上限（{size}MB）を超えています。",
-          successTemplate: "{file}のアップロードが完了しました。",
-          unexpectedResponse:
-            "予期しないエラーが発生しました。お手数ですが、もう一度お試しください。",
-          unsupportedFileSignature: "対応していないファイル署名です。",
-          signatureNotRecognised:
-            "ファイル署名を認識できませんでした。PDF、JPEG、または PNG ファイルをアップロードしてください。",
-          mimeMismatchWarningTemplate:
-            "{declaredMime} として宣言されていますが、{detectedMime} の内容が検出されました。",
-          uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
-          uploadQueuedForRetry:
-            "ドキュメントはアップロードされましたが、処理をまだ開始できませんでした。自動的に再試行します。",
-          onlyPatientsCanUploadDocuments:
-            "患者のみがドキュメントをアップロードできます。",
-          documentFileRequired: "ドキュメントファイルが必要です。",
-          processingStarted:
-            "ドキュメントをアップロードしました。処理を開始しました。",
-          unreachable: "サーバーに接続できませんでした。",
-          duplicate: {
-            alreadyUploadedToast:
-              "このファイルはすでにアップロードされています。",
-            alreadyUploadedInline: "アップロード済み。",
-            viewDocument: "ドキュメントを表示",
-          },
-          paymentRequiredToast:
-            "書類のアップロードと処理にはクレジットを追加してください。",
-        },
-      },
-      detail: {
-        metaTitle: "ドキュメント詳細",
-        metaTitleDocument: "ドキュメント詳細",
-        breadcrumb: "ドキュメント",
-        breadcrumbDocument: "詳細",
-        backToDocuments: "一覧に戻る",
-        document: "ドキュメント",
-        documentDetail: "ドキュメント詳細",
-        uploaded: "アップロード日時",
-        updatedTemplate: "更新 {relative}",
-        source: "元ファイル",
-        notSummarized:
-          "まだ要約が作成されていません。処理をもう一度実行して、要約を作成してください。",
-        tokensProcessed: "{count}トークン処理済み",
-        highlightedFindings: "重要なポイント",
-        fullText: "全文",
-        clinicalNotes: "臨床メモ",
-        original: "原本",
-        inlineViewer: "プレビュー",
-        structuredTextNotAvailable:
-          "テキストデータがまだ利用できません。OCR処理の完了をお待ちください。",
-        reviewTab: "レビュー",
-        reviewInstructions:
-          "以下のMarkdown要約を編集できます。変更内容は「全文」タブのAI出力に反映されます。",
-        reviewPlaceholder:
-          "患者様やアシスタント向けに、整形した内容を入力してください。",
-        tabs: {
-          fullText: "全文",
-          original: "原本",
-          review: "レビュー",
-        },
-        validation: {
-          addMarkdownBeforeSave: "保存する前にMarkdown内容を追加してください。",
-          addMarkdownBeforeReview:
-            "確認済みにする前にMarkdown内容を追加してください。",
-        },
-        status: {
-          saving: "保存中…",
-          notReviewed: "未確認",
-          reviewedByCareTeam: " · 介護チーム確認済み",
-          reviewedTemplate: "レビュー済み {relative}{reviewer}",
-        },
-        actionMessages: {
-          missingDocumentReference: "ドキュメント参照がありません。",
-          retryQueued: "再試行をキューに追加しました。",
-          invalidPriority: "無効な優先度です。",
-          priorityUpdatedTemplate: "優先度を {priority} に更新しました。",
-          priorityAlreadySetTemplate:
-            "このドキュメントはすでに{priority}優先度に設定されています。",
-          noteRequired: "メモが必要です。",
-          annotationAdded: "メモを追加しました。",
-          invalidAnnotationPayload: "注釈のペイロードが無効です。",
-          unsupportedAction: "サポートされていない操作です。",
-          requestFailed: "リクエストに失敗しました。もう一度お試しください。",
-          onlyPatientsCanManageDocuments:
-            "ドキュメントを管理できるのは患者のみです。",
-          documentDetailsUpdated: "ドキュメントの詳細を更新しました。",
-          documentRemoved: "ドキュメントを削除しました。",
-          onlyPatientsCanEditDocuments:
-            "ドキュメントを編集できるのは患者のみです。",
-          markdownContentRequired: "Markdownコンテンツが必要です。",
-          documentMarkdownUpdated: "ドキュメントのMarkdownを更新しました。",
-          onlyPatientsCanReprocessDocuments:
-            "ドキュメントを再処理できるのは患者のみです。",
-          documentReprocessingRequested: "ドキュメントの再処理を依頼しました。",
-          documentNotFound: "ドキュメントが見つかりません。",
-          documentDataUnavailable: "ドキュメントデータを利用できません。",
-          documentQueueNotConfigured:
-            "ドキュメントキューが設定されていません。サポートに連絡してください。",
-          documentTypeCannotBeReprocessedAutomatically:
-            "この種類のドキュメントは自動で再処理できません。",
-          noMetadataChangesDetected: "メタデータの変更は検出されませんでした。",
-          documentNotProcessedYet:
-            "ドキュメントはまだ処理されていません。後でもう一度お試しください。",
-          structuredDataUpdateFailed:
-            "Markdown は保存しましたが、構造化データを更新できませんでした。もう一度お試しください。",
-          unsupportedExportFormat: "サポートされていないエクスポート形式です。",
-        },
-        processing: {
-          completed: "完了",
-          failed: "失敗",
-          canceled: "キャンセル",
-          manualReview: "手動確認",
-          queued: "待機中",
-          steps: {
-            contentIngestion: "コンテンツ取り込み…",
-            geminiExtraction: "AI抽出…",
-            structuredExtraction: "構造化抽出…",
-            entityPersistence: "エンティティ保存…",
-            processing: "処理中…",
-          },
-        },
-        markAsReviewed: "確認済みにする",
-        reviewOptionalLabel: "任意",
-        notReviewedYet: "未確認",
-        reviewStatusNotReviewed: "未確認",
-        reviewedByCareTeam: "介護チーム確認済み",
-        reprocessWithGemini: "AIで再処理",
-        reprocessing: "処理中…",
-        extractionDetails: "抽出データの詳細",
-        extractionModelLabel: "モデル",
-        extractionLatencyLabel: "処理時間",
-        extractionFileSizeLabel: "ファイルサイズ",
-        extractionStrategyLabel: "処理方法",
-        extractionReviewedLabel: "確認状況",
-        manualReviewLabel: "手動確認",
-        geminiPdfLabel: "AI PDF",
-        geminiImageLabel: "AI 画像",
-        downloadOriginal: "原本をダウンロード",
-        addNotePlaceholder: "メモや気づいた点を入力…",
-        contextOptional: "コンテキスト（任意）",
-        useSelectedText: "選択範囲を引用",
-        pasteExcerptPlaceholder:
-          "関連する抜粋を貼り付けるか、テキストを選択して引用してください。",
-        maxCharacters: "最大500文字",
-        saving: "保存中…",
-        saveNote: "メモを保存",
-        notesAndHighlights: "メモとハイライト",
-        noAnnotations:
-          "まだメモはありません。気になった点や質問を記録して、介護チームと共有しましょう。",
-        added: "追加",
-        documentMetadata: "メタデータ",
-        operationalDetails: "システム情報",
-        priority: "優先度",
-        version: "v{version}",
-        uploadedLabel: "アップロード",
-        checksum: "チェックサム",
-        lastUpdate: "最終更新",
-        archived: "アーカイブ済み",
-        downloadOriginalButton: "ダウンロード",
-        openInNewTab: "新しいタブで開く",
-        documentDetails: "詳細情報",
-        titleLabel: "タイトル",
-        titlePlaceholder: "例：MRI検査報告書",
-        documentTypeLabel: "種類",
-        documentTypePlaceholder: "検査結果、紹介状など",
-        saveChanges: "変更を保存",
-        retryIngestion: "処理を再試行",
-        jobStatus: {
-          completed: "完了",
-          failed: "失敗",
-          canceled: "キャンセル",
-          needsManualReview: "要確認",
-          queued: "待機中",
-          processing: "処理中…",
-          contentIngestion: "読み込み中…",
-          geminiExtraction: "AI解析中…",
-          structuredExtraction: "データ抽出中…",
-          entityPersistence: "保存中…",
-        },
-        requeuing: "再登録中…",
-        retryIngestionDescription:
-          "ドキュメントの処理を最初からやり直します。処理が止まっている場合などに使用してください。",
-        returnToStandardPriority: "通常優先度に戻す",
-        escalateToHighPriority: "優先度を上げる",
-        standardPriorityDescription: "通常のキューで順次処理されます。",
-        highPriorityDescription: "優先キューに移動し、早めに処理されます。",
-        updating: "更新中…",
-        dangerZone: "注意が必要な操作",
-        dangerZoneDescription:
-          "ドキュメントと関連データを完全に削除します。慎重に行ってください。",
-        deleteDocument: "ドキュメントを削除",
-        deleteDocumentTitle: "本当に削除しますか？",
-        deleteDocumentDescription:
-          "この操作は取り消せません。原本ファイル、注釈、AIによる分析結果など、すべてのデータが削除されます。",
-        cancel: "キャンセル",
-        delete: "削除",
-        deleting: "削除中…",
-        aiInsight: "AIインサイト",
-        summariesGenerated: "ドキュメントから生成された要約です。",
-        notProcessed: "まだAIによる処理が行われていません。",
-        tokensProcessedLabel: "処理トークン数：{count}",
-        processingHistory: "処理履歴",
-        queueAttempts: "処理の試行状況とエラーログです。",
-        noJobs: "処理履歴はありません。",
-        queued: "キューに追加済み",
-        statusLabel: "ステータス",
-        attempts: "試行回数",
-        completed: "完了",
-        error: "エラー",
-        extractedEntities: "抽出データ",
-        structuredValues: "分析により抽出された構造化データ。",
-        noEntities: "抽出されたデータはありません。",
-        type: "タイプ",
-        value: "値",
-        confidence: "信頼度",
-        revisionHistory: "変更履歴",
-        loggedActions: "このドキュメントに対する操作履歴。",
-        exportAudit: "監査ログを出力（CSV）",
-        noRevisions: "変更履歴はありません。",
-      },
-      list: {
-        error: {
-          title: "ドキュメントの読み込みに失敗しました。",
-          retryLabel: "再試行",
-        },
-        filters: {
-          all: "すべて",
-          pending: "保留中",
-          processing: "処理中",
-          manual_review: "要確認",
-          ready: "完了",
-          failed: "失敗",
-          archived: "アーカイブ",
-        },
-        table: {
-          document: "ドキュメント名",
-          status: "ステータス",
-          priority: "優先度",
-          uploaded: "アップロード日",
-          documentDate: "日付",
-          documentDateMissing: "日付を設定",
-          documentDateTooltip: "クリックしてドキュメントの日付を編集",
-          documentDateUpdated: "ドキュメントの日付を更新しました。",
-          queueStatus: "処理状況",
-          summary: "要約",
-          viewSummaryAriaTemplate: "「{title}」の要約を表示",
-          aiStatus: "AIステータス",
-          queueStatusNoJobs: "待機中のジョブなし",
-          queueStatusWaitingTemplate: "{time}から待機中",
-          queueStatusNotAvailable: "-",
-          summaryAwaiting: "要約を作成中…",
-          aiInsight: "AIインサイト",
-          documentUntitled: "無題のドキュメント",
-          documentUnknownType: "種類不明",
-          mobileViewDetails: "詳細を見る",
-          mobileDownload: "ダウンロード",
-          mobileShowingTemplate: "{count}件を表示中",
-        },
-        empty: {
-          message: "条件に一致するドキュメントが見つかりませんでした。",
-        },
-        recoveredReport: {
-          pageCountTemplate: "{count}ページを復元",
-        },
-        rowActions: {
-          ariaLabel: "メニューを開く",
-          viewDetails: "詳細",
-          downloadOriginal: "ダウンロード",
-          delete: "削除",
-          confirmTitle: "削除の確認",
-          confirmDescription:
-            "このドキュメントと、関連するすべてのデータ（タイムライン、バイオマーカー、AI分析結果など）が完全に削除されます。よろしいですか？",
-          confirmCancel: "キャンセル",
-          confirmDelete: "削除",
-          confirmDeleting: "削除中…",
-          toastDeleted: "ドキュメントを削除しました。",
-        },
-        actions: {
-          loadMore: "さらにドキュメントを読み込む",
-          loadingMore: "読み込み中…",
-        },
-      },
-    },
-    assistant: {
-      metaTitle: "アシスタントワークスペース",
-      threadFallbackTitle: "無題の会話",
-      sessionFromTemplate: "セッション（{started}）",
-      actions: {
-        missingSessionId: "セッションIDがありません",
-        unsupportedAction: "サポートされていないアクション",
-      },
-      apiErrors: {
-        invalidRequestBody: "無効なリクエストボディ",
-        missingMessages: "メッセージがありません",
-        missingSessionId: "セッションIDがありません",
-        sessionNotFoundOrArchived:
-          "セッションが見つからないかアーカイブされています",
-        emptyPrompt: "プロンプトが空です",
-        failedToProcessRequest: "チャットリクエストの処理に失敗しました",
-      },
-      breadcrumb: "アシスタント",
-      heroTitle: "AIアシスタント",
-      heroDescription:
-        "あなたの状況に寄り添いながら、AIがリアルタイムでお答えします。会話でじっくり相談したり、ワンタップで気軽に質問したり。いつでも遠慮なく頼ってください。",
-      sidebar: {
-        title: "会話履歴",
-        description:
-          "過去のやり取りを振り返ったり、新しい話題で相談を始めたりできます。",
-        newChatAria: "新しいチャットを始める",
-        empty:
-          "まだ会話はありません。新しいチャットを始めて、気になることを聞いてみましょう。",
-      },
-      header: {
-        newConversation: "新しい会話",
-        updatedAgo: "最終更新: {distance}",
-        readyFirstMessage: "どんなことでも、遠慮なくご相談ください",
-        messagesCount: "{count}件のメッセージ",
-      },
-      input: {
-        placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください…",
-      },
-      toasts: {
-        sendFailed:
-          "メッセージを送信できませんでした。もう一度お試しください。",
-        selectConversation: "メッセージを送る前に会話を選択してください。",
-        waitStreaming: "AIが返信を作成しています。少しお待ちください。",
-      },
-      stats: {
-        online: "オンライン",
-        idle: "待機中",
-        prompts: "質問",
-        responses: "回答",
-        thisWeek: "今週",
-        flagged: "注意が必要",
-        biomarkers: "バイオマーカー",
-        latestDoc: "最新のドキュメント:",
-        untitled: "タイトルなし",
-        nextEvent: "次の予定:",
-        onDate: "日時:",
-      },
-      empty: {
-        title: "まずは気軽に話しかけてみましょう",
-        description:
-          "ドキュメントの疑問、次回の診察の準備、ご家族へ共有するサマリー作成など、AIアシスタントがいつでもそばでお手伝いします。",
-        features: {
-          documentAnalysis: "文書の分析・解説",
-          visitPreparation: "診察の準備サポート",
-          healthSummaries: "健康状態の要約",
-          biomarkerInsights: "検査値の傾向分析",
-        },
-      },
-    },
-    messages: {
-      breadcrumb: "メッセージ",
-      pageTitle: "メッセージ",
-      pageDescriptionPatient:
-        "介護チームのメンバーと、プライベートかつ安全に会話ができます。",
-      pageDescriptionCaregiver:
-        "担当の患者様と安全に連絡を取り合うことができます。",
-      threadsTitle: "会話",
-      tabs: {
-        all: "すべて",
-        archived: "アーカイブ済み",
-      },
-      search: {
-        placeholder: "会話を検索…",
-        noMatches: "一致する結果が見つかりません",
-        noConversations: "会話はまだありません",
-      },
-      dateSeparator: {
-        today: "今日",
-        yesterday: "昨日",
-      },
-      newMessagesDivider: "新しいメッセージ",
-      actions: {
-        copy: "テキストをコピー",
-        delete: "メッセージを削除",
-        deleteConfirm: "このメッセージを削除してもよろしいですか？",
-        messageActions: "メッセージ操作",
-      },
-      dropdown: {
-        viewProfile: "プロフィールを表示",
-        archiveThread: "会話をアーカイブ",
-        blockUser: "ユーザーをブロック",
-      },
-      archive: {
-        button: "アーカイブ",
-        unarchive: "アーカイブ解除",
-        showArchived: "アーカイブを表示",
-      },
-      composer: {
-        charCount: "{current}/{max}",
-        charWarning: "文字数制限に近づいています",
-        attachFile: "ファイルを添付",
-        attachFileComingSoon: "ファイルを添付（近日公開）",
-      },
-      emptyThreads: {
-        title: "まだ会話がありません",
-        descriptionPatient:
-          "まずはサポートメンバーをサポートサークルに招待しましょう。",
-        descriptionCaregiver: "患者様からの招待をお待ちください。",
-      },
-      selectThread: {
-        title: "会話を選択",
-        description: "左のリストから会話を選んでください。",
-      },
-      threadItem: {
-        noMessages: "メッセージはありません",
-      },
-      threadEmptyState: {
-        title: "会話を始める",
-        description: "最初のメッセージを送信してください。",
-      },
-      input: {
-        label: "メッセージを入力",
-        placeholder: "メッセージを入力… (Cmd/Ctrl + Enter で送信)",
-        shortcutHint: "Cmd/Ctrl + Enter で送信",
-        sendAria: "送信",
-      },
-      toasts: {
-        sent: "送信しました",
-        sentLive: "送信されました",
-        sendFailed: "送信できませんでした",
-        deleted: "メッセージを削除しました",
-        archived: "会話をアーカイブしました",
-        unarchived: "会話のアーカイブを解除しました",
-        copied: "メッセージをコピーしました",
-      },
-      apiErrors: {
-        failedToGetThread: "スレッドの取得に失敗しました。",
-        failedToGetMessages: "メッセージの取得に失敗しました。",
-        failedToGetThreads: "スレッド一覧の取得に失敗しました。",
-        threadIdAndContentRequired: "スレッドIDと内容が必要です。",
-        contentRequired: "メッセージを空にすることはできません。",
-        contentTooLong: "メッセージが長すぎます（最大10,000文字）。",
-        threadIdRequired: "スレッドIDが必要です。",
-        messageIdRequired: "メッセージIDが必要です。",
-        invalidAction: "無効なアクション。",
-        failedToSendMessage: "メッセージの送信に失敗しました。",
-        failedToMarkRead: "既読にできませんでした。",
-        failedToArchiveThread: "スレッドをアーカイブできませんでした。",
-        failedToDeleteMessage: "メッセージを削除できませんでした。",
-      },
-      statusLabels: {
-        sending: "送信中",
-        sent: "送信済み",
-        delivered: "配信済み",
-        read: "既読",
-      },
-      statusAriaTemplate: "メッセージ {status}",
-    },
-    caregivers: {
-      metaTitle: "介護チーム管理",
-      breadcrumb: "介護チーム",
-      patientNameFallback: "患者",
-      actions: {
-        inviteErrorRole: "患者様のみが介護チームメンバーを招待できます。",
-        emailRequired: "メールアドレスが必要です。",
-        maxInvitesError:
-          "保留中の招待が上限（10件）に達しました。既存の招待が承諾されるか、キャンセルしてから再試行してください。",
-        inviteErrorGeneric: "招待を送信できませんでした。",
-        invalidRequest: "無効なリクエストです。",
-        updateError: "介護チームの権限を更新できませんでした。",
-        revokeError: "アクセスを停止できませんでした。",
-        respondErrorRole: "患者様のみがアクセス管理リクエストを解決できます。",
-        respondErrorGeneric: "このアクセスリクエストを更新できませんでした。",
-        resendErrorRole: "患者様のみが招待を再送信できます。",
-        resendErrorGeneric: "招待を再送信できませんでした。",
-        unsupportedAction: "サポートされていない操作です。",
-        successInvite: "招待状を送信しました",
-        successAccessRevoked: "アクセスを停止しました",
-        successPermissionsUpdated: "介護チームの権限を更新しました",
-        successRequestUpdated: "アクセスリクエストを更新しました。",
-        successResend: "招待を正常に再送信しました",
-        newRequestToast: "アクセス管理リクエストを受信しました",
-        newRequestDesc: "以下で確認し、対応してください。",
-      },
-      apiErrors: {
-        acceptRoleRequired: "招待を承諾できるのは介護チームメンバーのみです。",
-        relationshipIdRequired: "関係IDが必要です。",
-        acceptFailed: "招待の承諾に失敗しました。",
-        revokeFailed: "アクセスの取り消しに失敗しました。",
-      },
-      pageTitle: "介護チーム管理",
-      pageDescriptionTemplate:
-        "{name}さん、ご家族やご友人を招待して、健康情報を共有しましょう。誰にどの情報を共有するかは、いつでも変更できます。",
-      invite: {
-        title: "メンバーを招待",
-        description:
-          "メールで招待状を送ります。相手が承諾すると、あなたのサポートサークルに加わります。",
-        form: {
-          emailLabel: "メールアドレス",
-          emailPlaceholder: "support@example.com",
-          relationshipLabel: "あなたとの関係（任意）",
-          relationshipPlaceholder: "母、パートナー、友人など",
-          sendButton: "招待を送る",
-        },
-        validation: {
-          alreadyInvited: "この方にはすでに保留中の招待があります。",
-          alreadyMember: "この方はすでに介護チームのメンバーです。",
-        },
-      },
-      empty: {
-        title: "チームメンバーがいません",
-        description: "信頼できる方を招待して、一緒に健康管理を始めましょう。",
-      },
-      active: {
-        title: "参加中のメンバー ({count})",
-        description: "招待を承諾し、現在データにアクセスできるメンバーです。",
-      },
-      pending: {
-        title: "招待中 ({count})",
-        description: "招待を送りましたが、まだ承諾されていないメンバーです。",
-      },
-      revoked: {
-        title: "アクセス停止中 ({count})",
-        description: "現在、データへのアクセスを許可していないメンバーです。",
-      },
-      activity: {
-        title: "介護チームのアクティビティ",
-        emptyMessage:
-          "介護チームはまだあなたのワークスペースにアクセスしていません。",
-      },
-      manageRequests: {
-        title: "管理リクエストを管理",
-        description:
-          "介護チームメンバーは、サポートワークスペースから管理レベルの権限をリクエストできます。以下のリクエストを承認または拒否してください。",
-        caregiverNameFallback: "介護チームメンバー",
-        emailPending: "メール保留中",
-        pendingReview: "審査待ち",
-        requestedTemplate: "申請 {time}",
-        actions: {
-          grant: "管理権限を付与",
-          deny: "申請を却下",
-        },
-      },
-      card: {
-        access: {
-          canEditTitle: "編集可能",
-          canEditDescription: "データの追加・編集が可能です。",
-          viewOnlyTitle: "閲覧のみ",
-          viewOnlyDescription: "データの閲覧のみ可能です（編集不可）。",
-          editToggleLabel: "編集権限",
-          editToggleAriaEnable: "{name}に編集権限を与える",
-          editToggleAriaDisable: "{name}の編集権限を外す",
-        },
-        meta: {
-          invited: "招待日: {time}",
-          accepted: "参加日: {time}",
-          revoked: "停止日: {time}",
-        },
-        invitationExpiry: {
-          expiredTemplate: "招待の期限切れ {time}",
-          expiresTemplate: "招待の有効期限 {time}",
-        },
-        actions: {
-          resendInvitation: "招待を再送",
-          cancelInvitation: "招待をキャンセル",
-        },
-        dialogs: {
-          cancelInvitation: {
-            title: "招待をキャンセルしますか？",
-            descriptionTemplate:
-              "{name}への招待をキャンセルしてもよろしいですか？この招待は受け取れなくなります。",
-            cancel: "招待を保持",
-            confirm: "はい、招待をキャンセル",
-          },
-          revokeAccess: {
-            title: "アクセスを停止しますか？",
-            descriptionTemplate:
-              "{name}のアクセスを停止してもよろしいですか？直ちにあなたの健康情報へのアクセスが失われます。",
-            cancel: "アクセスを維持",
-            confirm: "はい、アクセスを停止",
-          },
-        },
-        permissionsSheet: {
-          title: "権限",
-          viewDetailsAria: "権限の詳細を見る",
-          descriptionTemplate: "アクセスレベル: {level}",
-          whatTheyCanDo: "できること",
-          levels: {
-            manage: "管理",
-            view: "閲覧のみ",
-          },
-          items: {
-            viewDocuments: {
-              label: "ドキュメントを閲覧",
-              description: "アップロードされたドキュメントを閲覧できます",
-            },
-            uploadDocuments: {
-              label: "ドキュメントをアップロード",
-              description: "新しいドキュメントをアップロードできます",
-            },
-            readMessages: {
-              label: "メッセージを閲覧",
-              description: "メッセージスレッドを閲覧できます",
-            },
-            sendMessages: {
-              label: "メッセージを送信",
-              description: "あなたとあなたのチームにメッセージを送れます",
-            },
-            viewTasks: {
-              label: "タスクを閲覧",
-              description: "To-do とタスクを閲覧できます",
-            },
-            manageTasks: {
-              label: "タスクを管理",
-              description: "タスクの作成・編集・完了ができます",
-            },
-          },
-        },
-        revokeButton: "アクセスを停止",
-        sendingInvitation: "送信中…",
-        pending: "保留中",
-        status: {
-          pending: "保留中",
-          accepted: "参加済み",
-          revoked: "停止中",
-        },
-      },
-      toasts: {
-        inviteSent: "招待状を送信しました。",
-        accessRevoked: "アクセスを停止しました。",
-        permissionsUpdated: "権限を更新しました。",
-      },
-    },
-    patients: {
-      breadcrumb: "担当の患者様",
-      pageTitle: "担当の患者様",
-      pageDescriptionTemplate:
-        "{name}さん、あなたを招待した患者様の健康情報にアクセスできます。診療記録を確認したり、メッセージでやり取りしたりできます。",
-      empty: {
-        title: "担当の患者様がいません",
-        description:
-          "患者様からの招待をお待ちください。承諾するとここに表示されます。",
-      },
-      active: {
-        title: "担当中の患者様 ({count})",
-        description: "現在サポートしている患者様です。",
-      },
-      pending: {
-        title: "届いている招待 ({count})",
-        description: "あなたへの招待です。承諾・辞退を選択してください。",
-      },
-      card: {
-        relationshipPrefix: "関係: {relationship}",
-        status: {
-          pending: "保留中",
-          accepted: "承諾済み",
-          revoked: "取り消し済み",
-        },
-        meta: {
-          invited: "招待日: {time}",
-          accepted: "承諾日: {time}",
-        },
-        actions: {
-          viewWorkspace: "ワークスペースを見る",
-          message: "メッセージを送る",
-          acceptInvitation: "招待を承諾",
-        },
-        pending: "保留中",
-      },
-      toasts: {
-        invitationAccepted: "招待を承諾しました",
-      },
-    },
-    timeline: {
-      breadcrumb: "タイムライン",
-      pageTitle: "健康タイムライン",
-      pageDescription:
-        "医療記録や出来事を時系列で整理します。AIがドキュメントから自動でイベントを作成し、必要に応じてご自身で追加することもできます。",
-      dateRange: {
-        all: "全期間",
-        last3m: "直近3ヶ月",
-        last6m: "直近6ヶ月",
-        last1y: "過去1年",
-      },
-      dateAgo: {
-        today: "今日",
-        daysAgoTemplate: "{count}日前",
-      },
-      moreEventsTemplate: "ほか{count}件",
-      eventTypes: {
-        milestone: "マイルストーン",
-        document: "ドキュメント",
-        biomarker: "検査値",
-        appointment: "予約",
-        treatment: "治療",
-        alert: "アラート",
-        medication: "処方薬",
-        diagnosis: "診断",
-        test: "検査",
-        scan: "画像検査",
-        consultation: "診察",
-        surgery: "手術",
-      },
-      status: {
-        completed: "完了",
-        pending: "予定",
-        cancelled: "キャンセル",
-        upcoming: "今後の予定",
-      },
-      severity: {
-        low: "低",
-        medium: "中",
-        high: "高",
-      },
-      filters: {
-        label: "フィルター",
-        placeholder: "種類で絞り込み",
-        allEvents: "すべて",
-      },
-      views: {
-        enhanced: "詳細ビュー",
-        classic: "リストビュー",
-      },
-      showingCount: "{total}件中{filtered}件を表示",
-      actions: {
-        print: "印刷",
-        exportCsv: "CSV出力",
-      },
-      dateUnknown: "日付不明",
-      uploadedDateDetailTemplate: "アップロード日 {date}",
-      empty:
-        "表示するイベントがありません。ドキュメントを追加すると、自動でタイムラインが作成されます。",
-      group: {
-        unscheduled: "日付未定",
-      },
-      event: {
-        sourceLinked: "参照ドキュメント",
-      },
-      csv: {
-        headers: {
-          date: "日付",
-          type: "種類",
-          title: "タイトル",
-          description: "詳細",
-          documentId: "ドキュメントID",
-          status: "ステータス",
-        },
-      },
-      mockEvents: {
-        initialConsultation: {
-          title: "初回相談",
-          description: "症状と病歴について話し合う最初の面談",
-        },
-        bloodWorkResults: {
-          title: "血液検査結果",
-          description: "全血球計算と代謝パネルの検査を実施",
-        },
-        mriScan: {
-          title: "MRI検査",
-          description: "関節損傷を評価するためにMRIを実施",
-        },
-        treatmentPlanStarted: {
-          title: "治療計画開始",
-          description: "理学療法と投薬計画を開始",
-        },
-        progressReview: {
-          title: "経過確認",
-          description: "治療経過を確認するための月次チェック",
-        },
-        biomarkerUpdate: {
-          title: "バイオマーカー更新",
-          description: "炎症マーカーが改善傾向",
-        },
-        medicalDocumentUpload: {
-          title: "医療文書のアップロード",
-          description: "専門医紹介状レポートをアップロード",
-        },
-        medicationInteractionAlert: {
-          title: "警告: 薬物相互作用",
-          description: "現在の薬の間で潜在的な相互作用を検出",
-        },
-        followUpAppointment: {
-          title: "フォローアップ予約",
-          description: "かかりつけ医との四半期レビュー",
-        },
-        newPrescription: {
-          title: "新しい処方",
-          description: "更新された薬の処方",
-        },
-      },
-      mobileSummary: {
-        text: "医療記録から自動的に作成される、健康の経過を時系列で整理したタイムラインです。",
-        nextStep: "最近のイベントを表示",
-      },
-    },
-    selfReports: {
-      breadcrumb: "体調メモ",
-      pageTitle: "体調メモ",
-      pageDescription:
-        "日々の体調や気分の変化を記録し、介護チームと共有できます。",
-      assistantSummary: {
-        empty:
-          "まだ体調メモはありません。短いメモを追加すると、アシスタントが傾向を把握しやすくなります。",
-        severityLabelTemplate: "（{severity}）",
-        symptomLabelTemplate: "：{symptom}",
-        dateLabelTemplate: "（{date}）",
-        summaryOneTemplate:
-          "最新：{category}{severityLabel}{symptomLabel}{dateLabel}。合計 1 件のメモがあります。",
-        summaryManyTemplate:
-          "最新：{category}{severityLabel}{symptomLabel}{dateLabel}。合計 {count} 件のメモがあります。",
-      },
-      filter: {
-        label: "フィルター",
-        placeholder: "カテゴリで絞り込み",
-        all: "すべて",
-      },
-      empty:
-        "まだ記録がありません。「メモを追加」から、今の体調を記録してみましょう。",
-      list: {
-        symptom: "症状: {value}",
-        severity: "程度: {value}",
-      },
-      dialog: {
-        trigger: "メモを追加",
-        title: "体調を記録",
-        description:
-          "些細な変化でも記録しておくことで、診察時の説明がスムーズになります。",
-        form: {
-          categoryLabel: "カテゴリ",
-          categoryPlaceholder: "例: 症状、気分",
-          categorySuggestionsLabel: "おすすめ",
-          categorySuggestions: {
-            symptom: "症状",
-            mood: "気分",
-            medication: "薬",
-            treatment: "治療",
-            sleep: "睡眠",
-            energy: "エネルギー",
-          },
-          recordedLabel: "日時",
-          symptomLabel: "症状（任意）",
-          symptomPlaceholder: "具体的な症状を入力",
-          severityLabel: "程度",
-          severityPlaceholder: "選択してください",
-          severityOptions: {
-            none: "なし",
-            mild: "軽度",
-            moderate: "中等度",
-            severe: "重度",
-            critical: "極めて重度",
-          },
-          notesLabel: "メモ",
-          notesPlaceholder:
-            "気になったこと、伝えたいことなどを自由に入力してください。",
-          saveButton: "保存",
-          saving: "保存中…",
-          cancel: "キャンセル",
-        },
-        dictation: {
-          start: "マイクを使用",
-          startAria: "マイクを使ってセルフレポートを音声入力",
-          disclosureTitle: "マイクへのアクセス前に",
-          disclosureDescription:
-            "続行すると、停止するかこのページを離れるまで、ライブ文字起こしのためにマイク音声が Google にストリーミングされます。Polaris は音声録音を保存しません。セルフレポートを確認して保存するまで、健康記録には何も追加されません。",
-          disclosureContinue: "マイクを使用して続行",
-          disclosureCancel: "今はしない",
-          stop: "停止",
-          cancel: "音声入力をキャンセル",
-          listening:
-            "聞き取り中... 自然に話し、終わったら停止して確認してください。",
-          useTranscript: "文字起こしを使用",
-          drafting: "下書きを作成中...",
-          generated: "音声から生成しました。保存前に確認してください。",
-          safetyReminder:
-            "このメモには緊急性のある症状が含まれています。緊急の可能性がある場合は救急サービスまたはケアチームに連絡してください。",
-          draftError:
-            "音声を自動で構造化できませんでした。文字起こしを確認用にメモへ入力しました。",
-          errors: {
-            "microphone-unavailable":
-              "マイクへのアクセスがブロックされたか、利用できません。メモは入力できます。",
-            "token-unavailable":
-              "音声入力は現在利用できません。メモは入力できます。",
-            "connection-failed":
-              "音声入力の接続が切れました。再試行するか、メモを入力してください。",
-            "not-supported":
-              "このブラウザーはマイクによる音声入力に対応していません。メモは入力できます。",
-          },
-        },
-      },
-      toasts: {
-        saved: "保存しました。",
-        saveError: "保存できませんでした。もう一度お試しください。",
-        invalid: "入力内容を確認してください。",
-      },
-      page: {
-        cardTitle: "患者自己報告",
-        cardDescription: "患者が報告した症状、気分、体験を確認します。",
-        viewOnlyTitle: "閲覧のみ",
-        viewOnlyDescription:
-          "この患者の自己報告に対する読み取り専用アクセスです。新しいエントリーは追加できません。",
-        filterLabel: "カテゴリ:",
-        filterPlaceholder: "カテゴリで絞り込み",
-        filterAll: "すべてのカテゴリ",
-        countTemplate: "{count} 件のレポート{s}が見つかりました",
-        fallbackTitle: "自己報告",
-        severityLabel: "重症度 {value}",
-      },
-    },
-    trials: {
-      resultsExperience: clinicalTrialResultsExperienceFallback,
-      breadcrumb: "臨床試験",
-      pageTitle: "臨床試験の探索",
-      pageDescriptionTemplate:
-        "Polarisの推奨と深いリサーチを組み合わせた候補をまとめました。適格性を確認し、条件で絞り込み、医師やご家族と自信を持って共有できるサマリーを作成しましょう。",
-      matching: {
-        title: "治験マッチングエンジン",
-        statusLabels: {
-          pending: "保留中",
-          queued: "待機中",
-          processing: "処理中",
-          completed: "完了",
-          failed: "失敗",
-          idle: "マッチングは未開始",
-        },
-        descriptions: {
-          recently: "最近",
-          completed: "前回のマッチングは{time}に完了しました。",
-          failed: "前回の試行（{time}）は失敗しました。",
-          failedWithError: "前回の試行（{time}）は失敗しました: {error}",
-          processing:
-            "マッチングを実行しています。完了まで数分かかる場合があります。",
-          queued:
-            "最新のマッチング要求がキューで処理されるのを待機しています。",
-          idle: "治験マッチングを実行して、推奨候補を作成しましょう。",
-        },
-        matches: {
-          singular: "最新の実行で{count}件の試験を保存しました。",
-          plural: "最新の実行で{count}件の試験を保存しました。",
-          none: "まだ保存された試験はありません。",
-        },
-        updatedLabel: "更新: {time}",
-        assessment: {
-          label: "評価の深さ",
-          descriptionTemplate:
-            "上位 {limit} 件の試験（最大 {max} 件）を重点的に確認します。{hint}",
-          selectAria: "評価の深さセレクター",
-          placeholder: "深さを選択",
-          optionTemplate: "上位 {count} 件の試験",
-          hints: {
-            fastest: "最速の実行（約15秒）。",
-            balanced: "バランスの取れた深さ（約30〜45秒）。",
-            deeper: "より詳しいレビュー（約1分）。",
-            thorough: "徹底的なレビュー（約2分以上）。",
-          },
-        },
-        buttons: {
-          running: "マッチングを実行中…",
-          rerun: "マッチングを再実行",
-          start: "マッチングを開始",
-        },
-        advancedSearch: {
-          toggleSimple: "シンプル",
-          toggleAdvanced: "詳細",
-          title: "詳細検索",
-          fields: {
-            conditionLabel: "病名",
-            conditionPlaceholder: "例: 転移性メラノーマ",
-            locationLabel: "場所",
-            locationPlaceholder: "市/州/国",
-            biomarkersLabel: "バイオマーカー",
-            biomarkersPlaceholder: "例: PD-L1陽性、TMB高値、MSI-H",
-            mutationsLabel: "遺伝子変異",
-            mutationsPlaceholder: "例: KRAS G12C、BRAF V600E",
-            keywordsLabel: "キーワード",
-            keywordsPlaceholder: "追加の用語、同義語、病期情報…",
-            commaSeparatedHint: "カンマ区切り",
-          },
-          therapyFocus: {
-            label: "治療タイプ",
-            placeholder: "自動",
-            autoRecommended: "自動（推奨）",
-            targeted: "標的療法",
-            immunotherapy: "免疫療法",
-            cell: "細胞療法",
-          },
-          strictLocation: {
-            ariaLabel: "場所を厳密に",
-            label: "場所の厳密な一致",
-          },
-        },
-        paymentRequiredToast:
-          "治験マッチングや評価を実行するには、クレジットを追加してください。",
-        progressLabel: "マッチングの進捗",
-      },
-      empty: {
-        title: "あなたに合う試験を探しています",
-        description:
-          "Polarisがあなたの診療記録を分析すると、あなたのプロフィールに合いそうな臨床試験がここに表示されます。",
-        ctaLabel: "ドキュメントに戻る",
-      },
-      wizard: {
-        eligibility: {
-          title: "適格性を確認",
-          description:
-            "主な候補を見比べて、あなたの状況とのフィット感を確認します。",
-        },
-        filters: {
-          title: "条件で絞り込む",
-          description: "場所や試験フェーズなどの条件でリストを絞り込みます。",
-        },
-        share: {
-          title: "サマリーを共有",
-          description: "主治医や介護チームと共有できる要約を作成します。",
-        },
-      },
-      hero: {
-        title: "臨床試験探索ウィザード",
-        descriptionTemplate:
-          "{name}さん、これらの結果は推定関連度で試験を並べたものです。順位の理由と不明な基準を確認し、医療チームと候補を検討してください。",
-      },
-      eligibility: {
-        headerTitle: "関連度順の臨床試験",
-        headerDescriptionTemplate:
-          "Polarisは{total}件の試験を解析し、利用可能な健康プロフィール情報を用いて順位付けしました。",
-        continueToFilters: "絞り込みに進む",
-        labels: {
-          location: "場所",
-          score: "ヒューリスティック関連度スコア",
-          matchedCriteria: "順位付けに使用したプロフィール情報",
-          noCriteria: "条件が記載されていません",
-          nextSteps: "不明または不足している基準",
-          nothingOutstanding:
-            "不明な基準の記録はありませんが、適格性は未確認です",
-          matchedOn: "{time}にマッチ",
-        },
-        infoTitle: "Polarisは試験参加資格を判定しません",
-        infoDescription:
-          "関連度スコアは、利用可能なプロフィール情報から試験を並べるためのヒューリスティックであり、適格性の確率ではありません。すべての選択・除外基準を確認したうえで、試験実施施設と担当医のみが適格性を確定できます。",
-        badge: {
-          recommendation: "Polarisの推奨",
-          research: "リサーチ候補",
-        },
-        statusUnknown: "ステータス不明",
-      },
-      csvHeaders: {
-        nctId: "NCT ID",
-        title: "タイトル",
-        phase: "フェーズ",
-        location: "場所",
-        decision: "判断",
-        rationale: "理由",
-        score: "スコア",
-      },
-      filterBar: {
-        country: "国",
-        decision: "判断",
-        phase: "フェーズ",
-        exportSelected: "エクスポート（{count}）",
-        exportCsv: "CSVをエクスポート",
-        exportPdf: "PDFをエクスポート",
-        copySelected: "選択をコピー（{count}）",
-        showingTemplate: "{count}件の治験",
-        all: "すべて",
-        preparing: "準備中…",
-      },
-      grouping: {
-        targeted: "標的療法",
-        immunotherapy: "免疫療法",
-        cell: "細胞療法",
-        other: "その他の治験",
-        trialCount: "{count} 件の試験",
-      },
-      card: {
-        selectAria: "{title}を選択",
-        nctPrefix: "NCT",
-        score: "スコア {score}",
-        recruiting: "募集中",
-        analysis: "分析",
-        assessNow: "今すぐ評価",
-        assessing: "評価中…",
-        matchedCriteria: "一致した条件",
-        missingInfo: "不足情報",
-        moreTemplate: "他 +{count} 件",
-      },
-      actions: {
-        shareSummaryError:
-          "サマリーを作成するには、少なくとも1つの試験を選択してください。",
-        shareSummaryMismatch:
-          "選択された試験は利用できなくなりました。更新してもう一度お試しください。",
-        shareSummaryBuildError:
-          "サマリーを作成できませんでした。もう一度お試しください。",
-        insufficientData:
-          "治験マッチングを実行するには、少なくとも1つの文書または自己報告が必要です。",
-        cloudflareError: "Cloudflare環境が利用できません。",
-        startMatchingError:
-          "治験マッチングを開始できませんでした。もう一度お試しください。",
-        trialIdRequired: "治験IDが必要です",
-        nctIdRequired: "NCT IDが必要です",
-        trialNotFound: "治験が見つかりません",
-        assessError: "治験を評価できませんでした。もう一度お試しください。",
-        unsupportedAction: "サポートされていない操作です。",
-      },
-      shareSummary: {
-        titleTemplate: "{name} の臨床試験候補リスト",
-        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "ヒューリスティック関連度スコア {score}/100",
-        statusTemplate: "ステータス: {status}.",
-        locationTemplate: "場所: {location}.",
-        sponsorTemplate: "スポンサー: {sponsor}.",
-        matchedTemplate: "順位付けに使用したプロフィール情報: {criteria}.",
-        missingTemplate: "不明または不足している基準: {items}.",
-        footer:
-          "Polarisはヒューリスティックで試験を順位付けします。スコアは適格性の確率ではありません。試験実施施設と担当医が全基準を確認して適格性を確定する必要があります。",
-      },
-      toasts: {
-        assessmentStarted: "評価を開始しました。結果はまもなく表示されます。",
-        matchingStarted:
-          "治験マッチングを開始しました。準備ができ次第、結果を更新します。",
-      },
-      payment: {
-        creditsRequiredTitle: "クレジットが必要です",
-        creditsRequiredDesc:
-          "マッチングを実行するクレジットが不足しています。1回の分析に{credits}クレジットかかります。",
-        availableCredits: "利用可能: {count} クレジット",
-        freeRunsLeft: "残り {runs} 回無料（{credits} トライアルクレジット）",
-        purchaseButton: "クレジットを購入",
-      },
-      filters: {
-        headerTitle: "条件で絞り込み・候補リスト作成",
-        subtextTemplate:
-          "{total}件中{shown}件を表示中。共有サマリーに入れたい試験を選択してください。",
-        recruitingFocus: "{count}件の募集中の治験を優先表示しています。",
-        recruitingDisabled:
-          "募集終了の治験も含め、すべてのステータスを表示しています。",
-        actions: {
-          selectAllFiltered: "表示中の試験をすべて選択",
-          clearSelection: "選択をクリア",
-          continueToShare: "サマリー作成へ進む",
-        },
-        groups: {
-          location: "場所",
-          decision: "モデル生成ラベル",
-          status: "ステータス",
-          all: "すべて",
-          recruiting: "募集中",
-          statusHint:
-            "「募集中」フィルターは、参加者を受け付けている治験を優先して表示します。",
-        },
-        card: {
-          sourceRecommendation: "推奨",
-          sourceResearch: "リサーチ",
-          statusUnknown: "ステータス不明",
-          phasePrefix: "第{phase}相",
-          remote: "遠隔参加可",
-          scoreLabel: "スコア: {score}",
-          lastAssessed: "最終評価: {time}",
-          origin: "ソース: {origin}",
-          includeInSummary: "サマリーに含める",
-          selected: "選択済み",
-          addToSummary: "サマリーに追加",
-        },
-        empty:
-          "現在の条件に一致する試験はありません。条件を少し広げてみてください。",
-      },
-      share: {
-        headerTitle: "共有用サマリー",
-        headerDescription:
-          "強調したい試験を選び、介護チームや医師と共有しやすい要約を生成します。",
-        actions: {
-          back: "戻る",
-          preparing: "準備中…",
-          copySummary: "サマリーをコピー（{count}件）",
-        },
-        info: {
-          title: "なぜこのサマリーを共有するの？",
-          description:
-            "このサマリーには、試験のハイライト、適格性スコア、重要なポイントがまとまっています。介護チームが素早く状況を把握でき、Polarisアシスタントに貼り付けて次のステップの相談をすることもできます。",
-          openAssistant: "アシスタントワークスペースを開く",
-        },
-        selectedTrials: "選択した試験",
-        adjustFilters:
-          "サマリーに含められる試験を確認するには、絞り込み条件を調整してください。",
-        summaryPreview: "サマリーのプレビュー",
-        readyBadge: "共有の準備完了",
-        placeholder:
-          "試験を選択し「サマリーをコピー」を押すと、共有用の要約が生成されます。",
-        toasts: {
-          copied: "サマリーをクリップボードにコピーしました。",
-          readyTitle: "サマリーの準備ができました",
-          readyDescription: "下のプレビューから手動でコピーできます。",
-          selectAtLeastOne: "少なくとも1件の試験を選択してください。",
-        },
-      },
-      detailModal: {
-        title: "試験の詳細",
-        viewOnCtGov: "ClinicalTrials.govで見る",
-        close: "閉じる",
-        sections: {
-          overview: "概要",
-          eligibility: "適格性の評価",
-          criteria: "一致した条件",
-          missingInfo: "不足している情報",
-          whyFit: "適している理由",
-          doubleCheck: "確認したい点",
-          participation: "参加の基本",
-          nextSteps: "次のステップ",
-        },
-        labels: {
-          nctId: "NCT ID",
-          title: "タイトル",
-          status: "ステータス",
-          phase: "フェーズ",
-          location: "場所",
-          sponsor: "スポンサー",
-          decision: "モデル生成ラベル",
-          rationale: "理由",
-          matchLevel: "適合レベル",
-          score: "スコア",
-          scoreValueTemplate: "{score}/100",
-          matchedOn: "マッチ日時",
-          source: "情報源",
-          origin: "照合方法",
-          none: "なし",
-          notSpecified: "記載なし",
-          matchedCriteria: "一致した基準",
-          therapyFocus: "治療タイプ",
-          therapyFocusUnknown: "治療タイプ不明",
-          needsClarification: "要確認",
-          matchStrength: "マッチ強度",
-          matchedUnknown: "一致時刻不明",
-          criteriaMet: "満たす",
-          criteriaNotMet: "満たさない",
-          criteriaUnclear: "不明",
-          registryUpdated: "レジストリ更新日: {date}",
-          scoreBreakdown: "スコア内訳",
-        },
-        summary: {
-          title: "サマリー",
-          description: "介護チームや医師と共有したい重要ポイントです。",
-        },
-        buttons: {
-          rerun: "再評価を実行",
-          assessing: "評価中…",
-        },
-        notes: {
-          safety:
-            "ここでの内容は参考情報です。最終的な適格性や手順は、主治医や治験コーディネーターにご確認ください。",
-          focus:
-            "標的療法・免疫療法・細胞療法の治験を優先表示しています。新しい記録やバイオマーカーがあれば再実行してください。",
-        },
-        fallbacks: {
-          rationale: "評価が完了すると適格性の要約がここに表示されます。",
-          noMissing:
-            "不足は特にありません。最終確認は医療チームにご相談ください。",
-        },
-        therapyFocus: {
-          targeted: "標的療法フォーカス",
-          immunotherapy: "免疫療法フォーカス",
-          cell: "細胞療法フォーカス",
-        },
-      },
-      mobileSummary: {
-        text: "診断と病歴を現在募集中の臨床試験と高度にマッチングします。",
-        nextStep: "マッチングを開始",
-      },
-      printHeader: {
-        title: "Polaris 臨床試験エクスポート",
-        subtitle: "選定された臨床試験候補リスト",
-      },
-    },
     guidelines: {
       versionTemplate: "バージョン {version}",
       versionWithDateTemplate: "バージョン {version} ({date})",
+      printHeader: {
+        title: "Polaris ガイドライン分析レポート",
+        subtitle: "NCCN準拠の治療ガイドライン適合性分析",
+      },
       markdown: {
         executiveSummary: "エグゼクティブサマリー",
         diagnosis: "診断",
@@ -5229,7 +6313,7 @@ export const ja: TranslationDictionaryOverride = {
           tnm: {
             title: "TNM病期の詳細",
             tumor: "T - 腫瘍",
-            visualImplication: "視覚的な意味:",
+            visualImplication: "画像診断上の意味:",
             nodes: "N - リンパ節",
             prognosticImplication: "予後への影響:",
             metastasis: "M - 遠隔転移",
@@ -5368,7 +6452,7 @@ export const ja: TranslationDictionaryOverride = {
             geneticCounseling: "遺伝カウンセリング推奨:",
             geneticCounselingDesc:
               "分析の結果、遺伝カウンセリングや遺伝学的検査が有用な場合があります。これにより、治療方針や家族のスクリーニング推奨に影響し得る遺伝性がん症候群（リンチ症候群やBRCA変異など）を特定できる可能性があります。",
-            caregiver: "介護チームの方へ:",
+            caregiver: "ご家族・介護者の方へ:",
           },
         },
         toxicity: {
@@ -5474,8 +6558,12 @@ export const ja: TranslationDictionaryOverride = {
       },
       breadcrumb: "ガイドライン",
       pageTitle: "ガイドライン分析",
+      mobileSummary: {
+        text: "標準治療ガイドラインに対する記録のAI分析により、最適化の方向性を特定します。",
+        nextStep: "分析を実行",
+      },
       pageDescription:
-        "Polarisは、既存の臨床ガイドライン（NCCNなど）をわかりやすいスコアカードにまとめます。治療計画がどれだけ整合しているか、主治医と確認したい点がひと目でわかります。",
+        "診療記録を標準治療ガイドライン（NCCNなど）と照合し、医師への質問事項を確認できます。診察の準備や治療計画の見直しにご活用ください。",
       empty: {
         title: "ガイドライン分析の準備中",
         description:
@@ -5499,7 +6587,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         display: {
           draftedAtTemplate: "作成: {time}",
-          recently: "最近",
+          recently: "たった今",
           clinicianOverview: "臨床サマリー",
           keyFindings: "主な所見",
           concerns: "懸念点",
@@ -5539,7 +6627,7 @@ export const ja: TranslationDictionaryOverride = {
             "NCCNスコアカードを再構築しています。しばらくしてから更新してください。",
           restartToastErrorTitle: "再実行に失敗しました",
           restartToastErrorDescription:
-            "ガイドライン分析を再開できませんでした。時間を置いて再試行してください。",
+            "ガイドライン分析を再実行できませんでした。しばらくしてからもう一度お試しいただくか、サポートにお問い合わせください。",
           analyzeToastTitle: "ガイドライン分析を開始しました",
           analyzeToastDescription:
             "NCCNの整合性を再構築中です。少ししてから更新してください。",
@@ -5660,13 +6748,13 @@ export const ja: TranslationDictionaryOverride = {
             "具体的な質問は生成されませんでした。記録を追加して再試行するか、次に何に注目すべきか医師に尋ねてください。",
           viewAllQuestions: "すべての質問を見る",
         },
-        actions: {
-          copyFullReport: "レポート全文をコピー",
-          printReport: "レポートを印刷",
-        },
         toasts: {
           copied: "レポートをクリップボードにコピーしました。",
           copyFailed: "レポートをコピーできませんでした。",
+        },
+        actions: {
+          copyFullReport: "レポート全文をコピー",
+          printReport: "レポートを印刷",
         },
         rerunButton: "🔄 分析を再実行",
         tabs: {
@@ -5686,6 +6774,7 @@ export const ja: TranslationDictionaryOverride = {
         title: "ガイドライン分析",
         stageLabel: "段階の進捗",
         stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "分析の進捗",
         estimatedTime: "通常は30〜60秒ほどかかります。",
         takingLonger: "通常より時間がかかっています。お待ちください…",
         canLeave: "処理は続いています。このページを閉じても大丈夫です。",
@@ -5716,15 +6805,6 @@ export const ja: TranslationDictionaryOverride = {
           generic:
             "分析に失敗しました。もう一度お試しいただくか、問題が続く場合はサポートにお問い合わせください。",
         },
-        progressAriaLabel: "分析の進捗",
-      },
-      printHeader: {
-        title: "Polaris ガイドライン分析レポート",
-        subtitle: "NCCN準拠の治療ガイドライン適合性分析",
-      },
-      mobileSummary: {
-        text: "標準治療ガイドラインに対する記録のAI分析により、最適化の方向性を特定します。",
-        nextStep: "分析を実行",
       },
     },
     secondOpinionPage: {
@@ -5732,12 +6812,16 @@ export const ja: TranslationDictionaryOverride = {
       metaTitle: "独立したセカンドオピニオン",
       title: "独立したセカンドオピニオン",
       description:
-        "診断の確かさを確認し、治療の抜け漏れがないか整理し、あなたの状況に合った次の一手を示すNCCNガイドラインに基づく率直なセカンドオピニオンを依頼できます。",
+        "診療記録の構造化されたレビューを取得し、医師への質問事項や再確認すべきポイントを明確にします。次回の診察前に別の視点から確認したい場合にご活用ください。",
       languageMismatch: {
         title: "過去の分析言語がアカウント言語と一致しなくなりました",
         description:
           "アカウント言語が唯一の基準です。過去のガイドライン分析/セカンドオピニオンの一部は別言語で作成されているため、ここでは非表示です。",
         regenerateButton: "ガイドラインへ移動して再生成",
+      },
+      printHeader: {
+        title: "Polaris セカンドオピニオンレポート",
+        subtitle: "診断と治療計画の独立したAIレビュー",
       },
       reportActions: {
         copyFullReport: "レポート全文をコピー",
@@ -6042,7 +7126,7 @@ export const ja: TranslationDictionaryOverride = {
             title: "レッドフラグ",
             calloutTitle: "レッドフラグについて:",
             calloutDescription:
-              "これらは即時の注意を要する懸念事項です。レッドフラグは深刻度順（緊急 → 高 → 中）に並べられています。これらの発見について、できるだけ早く主治医と相談してください。",
+              "これらは即時の注意を要する懸念事項です。レッドフラグは深刻度順（緊急 → 高 → 中）に並べられています。これらの所見について、できるだけ早く主治医と相談してください。",
           },
           gaps: {
             title: "ケアのギャップ",
@@ -6057,7 +7141,7 @@ export const ja: TranslationDictionaryOverride = {
             steps: {
               reviewTitle: "主治医と確認する:",
               reviewDescription:
-                "このセカンドオピニオンレポートを介護チームと共有してください。特定された各レッドフラグやギャップへの対処を求めてください。",
+                "このセカンドオピニオンレポートを医療チームと共有してください。特定された各レッドフラグやギャップへの対処を求めてください。",
               prioritizeTitle: "深刻度・緊急度順に優先順位をつける:",
               prioritizeDescription:
                 "まず緊急・即時の課題に集中し、その後優先度の高い項目に取り組んでください。",
@@ -6074,7 +7158,7 @@ export const ja: TranslationDictionaryOverride = {
           title: "率直な評価",
           calloutTitle: "このセクションで提供されるもの:",
           calloutDescription:
-            "これは、あなたがこのセカンドオピニオンを提供している腫瘍専門医の家族であるかのような、直接的で正直な評価です。すべての発見を統合し、現在の計画の強みと懸念事項について、具体的かつ率直なガイダンスを提供します。",
+            "これは、あなたがこのセカンドオピニオンを提供している腫瘍専門医の家族であるかのような、直接的で正直な評価です。すべての所見を統合し、現在の計画の強みと懸念事項について、具体的かつ率直なガイダンスを提供します。",
           quickReference: {
             title: "クイックリファレンス: どこに注目すべきか",
             items: {
@@ -6104,12 +7188,12 @@ export const ja: TranslationDictionaryOverride = {
           reminders: {
             title: "重要なリマインダー",
             disclaimerTitle:
-              "これは介護チームに代わるものではなく、セカンドオピニオンです",
+              "これは医療チームに代わるものではなく、セカンドオピニオンです",
             disclaimerDescription:
               "この分析は、利用可能な文書と標準的な臨床ガイドラインに基づいています。主治医は、治療の決定に影響を与える、あなたのケースに関する追加のコンテキスト（全身状態、併存疾患、個人的な好みなど）を持っています。本レポートは決定的な医学的アドバイスとしてではなく、議論のためのツールとして使用してください。",
             nextSteps: "次のステップ:",
             items: {
-              share: "このレポートを主治医や介護チームと共有する",
+              share: "このレポートを主治医や医療チームと共有する",
               discuss: "この評価と現在の計画の間の相違点について話し合う",
               ask: "特定された具体的な懸念やギャップに対処するよう医師に求める",
               consider:
@@ -6128,9 +7212,9 @@ export const ja: TranslationDictionaryOverride = {
           "クレジットが不足しています。各分析には{credits}クレジットかかります。",
         couldNotReserve:
           "このリクエストのクレジットを予約できませんでした。クレジットを追加して、もう一度お試しください。",
-        availableBalance: "{balance} クレジット利用可能",
+        availableBalance: "{balance}クレジット{s}利用可能",
         freeTrialRemaining:
-          "残り{remaining}回の無料実行（{total} 無料トライアルクレジット）",
+          "{remaining}件の無料クレジット{s_runs}が残っています（合計{total}件の無料トライアルクレジット{s_credits}）",
         purchaseButton: "クレジットを購入",
       },
       form: {
@@ -6189,6 +7273,7 @@ export const ja: TranslationDictionaryOverride = {
         title: "セカンドオピニオン分析",
         stageLabel: "ステージの進行状況",
         stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "セカンドオピニオン分析の進捗",
         estimatedTime: "通常は1〜2分ほどかかります。",
         takingLonger: "いつもより時間がかかっています。お待ちください…",
         canLeave: "処理は続いています。このページを閉じても大丈夫です。",
@@ -6220,205 +7305,39 @@ export const ja: TranslationDictionaryOverride = {
           generic:
             "分析に失敗しました。もう一度お試しいただくか、問題が続く場合はサポートにお問い合わせください。",
         },
-        progressAriaLabel: "セカンドオピニオン分析の進捗",
-      },
-      printHeader: {
-        title: "Polaris セカンドオピニオンレポート",
-        subtitle: "診断と治療計画の独立したAIレビュー",
-      },
-    },
-    deepSearch: {
-      breadcrumb: "ディープサーチ",
-      pageTitle: "ディープサーチ",
-      pageDescription:
-        "AIとGoogle検索を組み合わせて、あなたのプロフィールに合わせた最新の治療選択肢や臨床エビデンス、引用文献を探します。",
-      reportModal: {
-        userQuestionLabel: "ユーザーの質問",
-        reportTitle: "Polaris ディープサーチレポート",
-        reportSubtitle: "引用付き詳細文献検索",
-        clinicalQuestionTitle: "臨床的質問",
-      },
-      newSearch: {
-        label: "何を調査しますか？",
-        title: "新しいディープサーチを始める",
-        description:
-          "気になっている臨床上の疑問や判断ポイントを入力してください。",
-        placeholder:
-          "例：CDK4/6 進行後の転移性 ER+/HER2- 乳がんに対する分子標的治療と併用戦略を検討。",
-        button: "ディープサーチを開始",
-        buttonLoading: "ディープサーチを開始中…",
-        helper:
-          "AIとGoogle検索を組み合わせた3ラウンドのディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
-        suggestionsLabel: "ヒントが必要ですか？",
-        suggestions: [
-          "私の癌の種類とステージにおける最新の治療選択肢は何ですか？",
-          "現在の治療の代替案について、副作用と効果を比較してください。",
-          "私のバイオマーカーの結果は、治療選択肢にとって何を意味しますか？",
-          "私の状態に対して利用可能な免疫療法の選択肢を探してください。",
-        ],
-        placeholderTitle: "最初のディープサーチを開始",
-        placeholderDescription:
-          "調査したい内容を教えてください。AIとGoogle検索を使用して3ラウンドのワークフローを実行します。",
-        badges: {
-          geminiWithSearch: "AI + Google検索",
-          rounds: "ラウンド: 3",
-          references: "参考: インライン引用 + 精選ソース",
-        },
-        toastSuccess:
-          "ディープサーチをキューに追加しました。完了次第お知らせします。",
-        toastError:
-          "ディープサーチを開始できませんでした。もう一度お試しください。",
-        paymentRequiredToast:
-          "ディープサーチを開始するには、クレジットを追加してください。",
-      },
-      previousSearches: {
-        title: "過去の検索",
-        description:
-          "レポートを選択して、結果の全文・ラウンド別の内訳・参考文献を表示します。",
-        empty: "まだ検索がありません。まずはディープサーチを開始してください。",
-        filterPlaceholder: "診断、バイオマーカー、または治療法でフィルタリング",
-        clearFilter: "クリア",
-        noMatches: "条件に一致する検索はありません。",
-        placeholderTitle: "レポートを選択して結果を表示",
-        placeholderDescription:
-          "左側のパネルを使用してレポートを再度開くか、新しいクエリを作成してください。",
-        viewLatest: "最新のレポートを表示",
-      },
-      errors: {
-        queryTooShort: "調査したい内容を教えてください（8文字以上）。",
-        insufficientData:
-          "ディープサーチを実行するには、少なくとも1つのドキュメントまたは自己報告が必要です。",
-        unknownAction: "不明なアクション",
-        roundSummaryFallback: "このラウンドの要約を生成できません。",
-      },
-      apiErrors: {
-        reportIdRequired: "レポートIDが必要です",
-        patientIdRequired: "患者IDが必要です",
-        reportNotFound: "レポートが見つかりません",
-      },
-      credits: {
-        title: "クレジットが必要です",
-        description:
-          "ディープサーチを実行するのに十分なクレジットがありません。各分析には {credits} クレジットが必要です。",
-        available: "{count} クレジット利用可能",
-        freeTrial:
-          "無料試行が残り {runs} 回 ({credits} 無料トライアルクレジット)",
-        purchase: "クレジットを購入",
-      },
-      reportViewer: {
-        disclaimer:
-          "ディープサーチは自動で3つのリサーチラウンドを実行します。結果は医療上の助言に代わるものではありません。参考情報としてご利用ください。",
-        tabs: {
-          answer: "回答",
-          sources: "出典",
-          details: "詳細",
-        },
-        actions: {
-          copy: "コピー",
-          print: "印刷",
-        },
-        toasts: {
-          copied: "レポートをクリップボードにコピーしました。",
-          copyFailed: "レポートをコピーできませんでした。",
-        },
-        helpers: {
-          queued: "ディープサーチはキューに入り、まもなく開始します…",
-          processing: "ソースを調査・分析しています。数分かかる場合があります…",
-          failed: "検索中に問題が発生しました。もう一度お試しください。",
-          groundingUnavailable:
-            "複数回試行しましたが、調査ソースを検証できませんでした。クレジットは使用されていません。新しい検索を開始して再試行してください。",
-          evidenceValidationFailed:
-            "複数回試行しましたが、調査エビデンスを安全に検証できませんでした。クレジットは使用されていません。新しい検索を開始して再試行してください。",
-        },
-        emptyTitle: "ディープサーチレポート",
-        emptyDescription: "過去の検索を選択すると結果を表示します。",
-        emptyHelper:
-          "インライン引用付きのカスタムレポートを生成するには、新しいディープサーチを開始してください。",
-        headerTitle: "AIディープサーチ",
-        answer: {
-          keySourcesTitle: "主要な出典",
-          keySourcesDescription: "この要約を支えるいくつかの出典です。",
-          viewAllSources: "すべての出典を表示",
-        },
-        status: {
-          completed: "完了",
-          failed: "失敗",
-          researching: "調査中",
-          queued: "キュー待機中",
-          round1: "ラウンド1: 全体スキャン（広範囲）",
-          round2: "ラウンド2: 深掘り",
-          round3: "ラウンド3: 検証",
-          generating: "最終レポートを生成中…",
-        },
-        progressLabel: "ラウンド進捗",
-        patientContext: {
-          title: "患者情報",
-          description:
-            "リサーチに使われたスナップショットとバイオマーカーの概要です。",
-          contextTitle: "コンテキストスナップショット",
-          contextEmpty: "スナップショットはありません。",
-          biomarkerTitle: "バイオマーカー概要",
-          biomarkerEmpty: "バイオマーカーのデータはありません。",
-        },
-        rounds: {
-          title: "リサーチラウンド",
-          description:
-            "各ラウンドは前の結果をもとに、より確かなエビデンスへと深めていきます。",
-          awaitingFirst: "最初のラウンド結果を待機中…",
-          queuedTemplate: "残り{count}ラウンドが待機中です。",
-          badgeTemplate: "ラウンド{n}",
-          inProgress: "進行中",
-          toggleDetails: "ラウンド詳細を切り替え",
-          queryPrefix: "クエリ：",
-          keyFindings: "主な所見",
-          recommendationsTitle: "推奨される次のステップ",
-        },
-        details: {
-          technicalTitle: "技術的な詳細",
-          technicalDescription:
-            "各リサーチラウンドの生の出力（長くなる場合があります）。",
-          showTechnicalDetails: "技術的な詳細を表示",
-          hideTechnicalDetails: "技術的な詳細を非表示",
-        },
-        mainReport: {
-          title: "メインレポート",
-          description: "",
-          pending: "すべてのラウンドが完了すると最終レポートが表示されます。",
-        },
-        references: {
-          title: "参考文献",
-          description: "インライン引用は以下の出典リストに対応します。",
-        },
-      },
-      reportCard: {
-        status: {
-          queued: "キュー中",
-          processing: "処理中",
-          completed: "完了",
-          failed: "失敗",
-        },
-        inProgress: "進行中",
-        citationsLabel: "件の引用",
-        readyLabel: "レポートの準備完了",
-        roundProgressTemplate: "ラウンド進捗 {done}/{total}",
-      },
-      citations: {
-        empty: "少なくとも1ラウンド完了すると引用が表示されます。",
-        viewSource: "ソースを見る",
-        publishedPrefix: "発行: ",
-        accessedPrefix: "アクセス日: ",
-      },
-      mobileSummary: {
-        text: "医学文献を検索し、健康記録に基づいたエビデンス付きの要約を取得します。",
-        nextStep: "新しいリサーチを開始",
       },
     },
     marketplace: {
       breadcrumb: "研究協力",
       pageTitle: "研究協力",
       pageDescriptionTemplate:
-        "{name}さん、承認された研究開発にあなたの条件で協力できます。データは治療や薬の研究にのみ使用され、マーケティングには使われません。キャンペーンごとに同意し、いつでも取り消し、謝礼も一か所で追跡できます。",
+        "{name}さん、ご自身の条件で承認された研究に協力できます。キャンペーンごとに同意し、いつでも取り消し可能で、謝礼も1か所で追跡できます。",
       nameFallback: "患者",
+      summaryCards: {
+        earnings: {
+          title: "累計収益",
+          helper:
+            "すべてのキャンペーンにおける、照合済みのパートナー出資による支払いの合計報酬額です。",
+        },
+        consents: {
+          title: "有効な同意",
+          valueTemplate: "{active} / {total}",
+          helper: "匿名化されたデータを受け取れるキャンペーン数を追跡します。",
+          activeLabel: "有効",
+        },
+        privacy: {
+          title: "プライバシー保証",
+          helper:
+            "キャンペーンごとの同意、撤回手段、エクスポート履歴により管理できます。プライバシー検証が承認されるまで提供は無効です。",
+          bullets: {
+            encrypt:
+              "エクスポートデータは暗号化され、有効期限付きダウンロードリンクで提供されます。",
+            audit:
+              "同意、支払い、エクスポート履歴はキャンペーンごとに記録されます。",
+            revoke: "同意を取り消すと、今後のデータ共有が直ちに停止されます。",
+          },
+        },
+      },
       empty: {
         title: "利用可能なキャンペーンはまだありません",
         description:
@@ -6431,26 +7350,15 @@ export const ja: TranslationDictionaryOverride = {
       safety: {
         title: "3つの安心ポイント",
         bullets: {
-          consent: "同意管理パネルで、共有のたびにしっかり管理できます。",
-          payout: "支払い状況も透明化されています。",
+          consent: "オプトインによる同意で共有ごとに管理します。",
+          payout: "エクスポートごとの透明なパートナー出資による報酬。",
           exports: "エクスポート履歴と監査証跡も完備。",
         },
       },
       protection: {
         title: "データを守る仕組み",
         description:
-          "各キャンペーンには、実施団体、報酬、求められるデータの種類、処理スケジュールが明記されています。同意はいつでもすぐに取り消せます。支払いバッチの精算が完了すると、報酬の状況も自動で更新されます。",
-        badges: {
-          consentLogged: "同意を記録済み",
-          payoutTracked: "報酬を追跡",
-          exportAudited: "エクスポートを監査",
-        },
-        assistant: {
-          button: "同意文書をアシスタントに確認してもらう",
-          toastTitle: "お困りですか？",
-          toastDescription:
-            "研究コーディネーターに聞きたい質問案を、アシスタントがまとめます。",
-        },
+          "すべてのキャンペーンで主催団体と報酬条件が事前に明記されます。同意はいつでも即座に取り消すことができ、キャンペーンごとのエクスポート履歴や支払い状況をいつでも確認できます。",
         rules: {
           title: "プログラム規約",
           items: {
@@ -6464,11 +7372,22 @@ export const ja: TranslationDictionaryOverride = {
               "いつでも取り消し可能です。取り消すとキュー内のエクスポートが直ちにキャンセルされます。",
           },
         },
+        badges: {
+          consentLogged: "同意を記録済み",
+          payoutTracked: "報酬を追跡",
+          exportAudited: "エクスポートを監査",
+        },
+        assistant: {
+          button: "Polarisアシスタントに同意文の確認を依頼",
+          toastTitle: "お困りですか？",
+          toastDescription:
+            "研究コーディネーターに聞きたい質問案を、アシスタントがまとめます。",
+        },
       },
       cohortMatches: {
         title: "コホート一致候補",
         description:
-          "Polaris の自動化により、マッチング結果が毎晩更新されます。エクスポートを開始する前に、このリストを使用して介護チームとの対話に役立ててください。",
+          "夜間の自動処理により、コホートフィルターと最新の記録が照合されます。同意を付与する前に、以下の一致結果をご確認ください。",
         empty:
           "まだ条件に合うコホートは見つかっていません。新しい記録を追加するか、次回の更新後にもう一度ご確認ください。",
         table: {
@@ -6495,6 +7414,10 @@ export const ja: TranslationDictionaryOverride = {
         title: "同意管理",
         description:
           "選択したキャンペーンのデータ提供を許可・確認・取り消しできます。変更はすぐに反映されます。",
+        toggleLabel:
+          "このキャンペーンのために Polaris が匿名化データを共有することを許可します。",
+        toggleHelper:
+          "同意はいつでも取り消せます。取り消すと今後のエクスポートが停止され、キュー内のエクスポートジョブがキャンセルされます。",
         receipt: {
           title: "同意の受領書",
           description:
@@ -6512,10 +7435,25 @@ export const ja: TranslationDictionaryOverride = {
             "ハッシュをコピーできませんでした。もう一度お試しください。",
           unavailable: "まだ利用できません",
         },
+        emptyState:
+          "キャンペーンを選択して、同意の管理と支払いの確認を行ってください。",
         status: {
           pending: "確認待ち",
           active: "同意中",
           revoked: "取り消し済み",
+        },
+        revocationDialog: {
+          title: "同意を取り消す",
+          description:
+            "同意を取り消す理由をお聞かせください。コンプライアンスのため、支払いおよびエクスポート履歴とともに記録されます。",
+          reasonLabel: "理由（任意）",
+          reasonPlaceholder: "同意を取り消す理由を入力してください…",
+          recentReferences: "最近の支払い参照番号",
+          noReferences:
+            "支払い参照番号はまだありません。すぐに取り消すことができます—変更は直ちに適用されます。",
+          cancel: "キャンセル",
+          submit: "同意を取り消す",
+          submitting: "取り消し中…",
         },
         rewardLedger: {
           title: "報酬履歴",
@@ -6532,6 +7470,7 @@ export const ja: TranslationDictionaryOverride = {
           title: "エクスポート履歴",
           empty:
             "これまでにデータのエクスポートは行われていません。データが共有されると、関連する支払い参照付きの記録がここに表示されます。",
+          caption: "選択したキャンペーンのエクスポート履歴",
           table: {
             exported: "エクスポート日時",
             dataTypes: "データ種別",
@@ -6540,7 +7479,6 @@ export const ja: TranslationDictionaryOverride = {
             reference: "参照番号",
             download: "ダウンロード",
           },
-          caption: "選択したキャンペーンのエクスポート履歴",
           actions: {
             generate: "エクスポートを生成",
             generating: "生成中…",
@@ -6553,6 +7491,8 @@ export const ja: TranslationDictionaryOverride = {
         },
         batches: {
           title: "支払いバッチ",
+          description:
+            "支払いは Polaris の支払いキューを通じて処理されます。最新のバッチを以下で確認できます。",
           empty: "支払いバッチはまだ記録されていません。",
           caption: "研究協力の謝礼として最近送信された支払いバッチ",
           table: {
@@ -6562,27 +7502,6 @@ export const ja: TranslationDictionaryOverride = {
             submitted: "送信日",
             status: "ステータス",
           },
-          description:
-            "支払いは Polaris の支払いキューを通じて処理されます。最新のバッチを以下で確認できます。",
-        },
-        toggleLabel:
-          "このキャンペーンのために Polaris が匿名化データを共有することを許可します。",
-        toggleHelper:
-          "同意はいつでも取り消せます。取り消すと今後のエクスポートが停止され、キュー内のエクスポートジョブがキャンセルされます。",
-        emptyState:
-          "キャンペーンを選択して、同意の管理と支払いの確認を行ってください。",
-        revocationDialog: {
-          title: "同意を取り消す",
-          description:
-            "同意を取り消す理由をお聞かせください。コンプライアンスのため、支払いおよびエクスポート履歴とともに記録されます。",
-          reasonLabel: "理由（任意）",
-          reasonPlaceholder: "同意を取り消す理由を入力してください…",
-          recentReferences: "最近の支払い参照番号",
-          noReferences:
-            "支払い参照番号はまだありません。すぐに取り消すことができます—変更は直ちに適用されます。",
-          cancel: "キャンセル",
-          submit: "同意を取り消す",
-          submitting: "取り消し中…",
         },
         payoutReferences: {
           title: "最近の支払い参照番号",
@@ -6598,7 +7517,8 @@ export const ja: TranslationDictionaryOverride = {
       toasts: {
         consent: {
           grantedTitle: "同意を付与しました",
-          grantedDescription: "次回のエクスポートで匿名化データが含まれます。",
+          grantedDescription:
+            "Polarisは次回のデータエクスポートにお客様の匿名化データを含めます。",
           revokedTitle: "同意を取り消しました",
           revokedDescription: "今後のエクスポートは直ちに停止します。",
           updateFailedTitle: "同意の更新に失敗しました",
@@ -6611,6 +7531,8 @@ export const ja: TranslationDictionaryOverride = {
             "エクスポートをキューに追加しました。完了まで下で確認してください。",
           failedTitle: "データのエクスポートに失敗しました",
           queueNotConfigured: "エクスポートキューが設定されていません。",
+          releaseNotApproved:
+            "独立した匿名化検証と提供審査が完了するまで、研究用エクスポートは一時停止されています。",
           sectionRequired:
             "少なくとも1つのエクスポート項目を選択してください。",
           startFailed:
@@ -6640,51 +7562,31 @@ export const ja: TranslationDictionaryOverride = {
           controlExports: {
             title: "共有・エクスポートを管理する",
             description:
-              "エクスポート履歴はいつでもダウンロードでき、共有の取り消しも可能です。変更はすべての提携先に自動で反映されます。",
-          },
-        },
-      },
-      summaryCards: {
-        earnings: {
-          title: "累計収益",
-          helper:
-            "すべてのキャンペーンにおける、照合済みのパートナー出資による支払いの合計報酬額です。",
-        },
-        consents: {
-          title: "有効な同意",
-          valueTemplate: "{active} / {total}",
-          helper: "匿名化されたデータを受け取れるキャンペーン数を追跡します。",
-          activeLabel: "有効",
-        },
-        privacy: {
-          title: "プライバシー保証",
-          helper:
-            "キャンペーンごとの同意、撤回手段、エクスポート履歴により管理できます。プライバシー検証が承認されるまで提供は無効です。",
-          bullets: {
-            encrypt:
-              "エクスポートは有効期限付きダウンロードリンクで暗号化されます。",
-            audit:
-              "同意、支払い、エクスポート履歴はキャンペーンごとに記録されます。",
-            revoke: "同意を取り消すと、今後のデータ共有が直ちに停止されます。",
+              "ご自身のエクスポート履歴をダウンロードしたり、いつでも共有を取り消したりできます。Polarisはすべてのパートナーに対して自動的に更新を行います。",
           },
         },
       },
     },
     biomarkers: {
-      metaTitle: "バイオマーカー追跡",
-      breadcrumb: "バイオマーカー",
-      pageTitle: "バイオマーカーの推移",
+      metaTitle: "検査結果",
+      breadcrumb: "検査結果",
+      pageTitle: "検査結果",
+      mobileSummary: {
+        text: "トレンド分析と基準値範囲の比較で、検査結果を経時的に追跡します。",
+        nextStep: "新しい測定値を追加",
+      },
       pageDescription:
-        "処理済みの検査結果が自動でここにまとめられ、基準値との差や変化の傾向を確認できます。必要に応じて手入力の結果も追加でき、重要な変化があればAIからお知らせします。",
+        "記録から抽出された検査結果が自動的にここに表示され、推移の追跡や基準範囲との比較ができます。測定値はいつでも手動で追加できます。",
       header: {
         showingTemplate:
-          "{biomarkers}件のバイオマーカー · 合計{readings}件の測定 · {flagged}件が基準範囲外です",
+          "{results}件の結果 · 合計{readings}件の測定 · {flagged}件が基準範囲外です",
         toggleAll: "すべて表示",
         toggleFlaggedOnly: "範囲外のみ",
       },
       empty:
-        "このフィルターに一致する結果はまだありません。まずは1件目の検査結果を追加して、変化の流れを追跡していきましょう。",
+        "このフィルターに一致する結果はありません。最近のドキュメントからこの表に自動で入力されます。すぐに必要な場合は、手動で測定値を記録してください。",
       table: {
+        test: "検査",
         biomarker: "バイオマーカー",
         trend: "推移",
         latestValue: "最新値",
@@ -6692,6 +7594,8 @@ export const ja: TranslationDictionaryOverride = {
         date: "日付",
         status: "ステータス",
       },
+      dateUnknown: "日付不明",
+      uploadedDateDetailTemplate: "アップロード日 {date}",
       card: {
         readingsCount: "{count}件の測定",
         trendAria: "{biomarker}の推移グラフ",
@@ -6701,28 +7605,34 @@ export const ja: TranslationDictionaryOverride = {
         date: "日付",
         status: "ステータス",
       },
-      dateUnknown: "日付不明",
-      uploadedDateDetailTemplate: "アップロード日 {date}",
       assistantSummary: {
         emptyNoNumeric:
-          "数値のバイオマーカー推移がありません。数値の検査結果を追加すると推移を確認できます。",
+          "表示できる数値の検査結果トレンドはありません。数値を含む検査値を追加するとトレンドを確認できます。",
         emptyNoReadings:
-          "バイオマーカーの記録がまだありません。最初の検査値を追加すると、アシスタントが傾向や注意点を提示できます。",
+          "検査結果はまだ記録されていません。最初の検査値を追加すると、アシスタントがトレンドやアラートを表示できます。",
         dateLabelTemplate: "（{date}）",
         flaggedOneTemplate:
-          "Polaris が 1 件のバイオマーカーを範囲外として検出しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
+          "Polaris は1件の検査結果にフラグを設定しました。{biomarker} は {value}{unit}{dateLabel} と測定されました。",
         flaggedManyTemplate:
-          "Polaris が {count} 件のバイオマーカーを範囲外として検出しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
+          "Polaris は{count}件の検査結果にフラグを設定しました。{biomarker} は {value}{unit}{dateLabel} と測定されました。",
         inRangeOneTemplate:
-          "このバイオマーカーは基準範囲内で推移しています。最新：{biomarker} {value}{unit}{dateLabel}。",
+          "この検査結果は基準範囲内で推移しています。最新の {biomarker} は {value}{unit}{dateLabel} と記録されました。",
         inRangeManyTemplate:
-          "数値のバイオマーカー {count} 件はいずれも基準範囲内で推移しています。最新：{biomarker} {value}{unit}{dateLabel}。",
+          "{count}件すべての数値検査結果が基準範囲内で推移しています。最新の {biomarker} は {value}{unit}{dateLabel} と記録されました。",
+        notAssessedOneTemplate:
+          "出典に基準範囲がなかったため、Polarisは{biomarker}が範囲内かを評価していません。最新値：{value}{unit}{dateLabel}。",
+        notAssessedManyTemplate:
+          "{count}件の結果で出典に基準範囲がなかったため、Polarisは範囲内かを評価していません。最新の{biomarker}：{value}{unit}{dateLabel}。",
       },
       statusLegend:
-        "ステータスは最新値を基準範囲と比較したものです。赤は範囲外を示します。",
+        "ステータスは最新値のみを出典元の基準範囲と比較したものです。赤色は基準範囲外または出典元でフラグが付けられていることを示します。",
       status: {
         noRange: "基準範囲が未設定",
         noRangeHelper: "基準範囲が登録されていません",
+        notAssessed: "未評価",
+        notAssessedHelper: "出典に基準範囲がありません",
+        flagged: "出典で要注意",
+        flaggedHelper: "出典がこの結果を異常として示しています",
         above: "基準より高い",
         aboveHelper: "目標値 ≤ {max}",
         below: "基準より低い",
@@ -6734,12 +7644,12 @@ export const ja: TranslationDictionaryOverride = {
       },
       dialog: {
         trigger: "測定値を追加",
-        title: "バイオマーカーの測定値を追加",
+        title: "検査結果を追加",
         description:
-          "新しい検査結果を記録しておくことで、推移が最新の状態に保たれ、基準範囲との違いもすぐに確認できます。",
+          "検査結果を記録してトレンドを最新に保ち、基準範囲と比較します。",
         form: {
-          biomarkerLabel: "バイオマーカー",
-          biomarkerPlaceholder: "例: CA‑125",
+          biomarkerLabel: "検査",
+          biomarkerPlaceholder: "例: ヘモグロビンまたは CA 125",
           valueLabel: "値",
           unitLabel: "単位",
           unitPlaceholder: "mg/dL",
@@ -6753,9 +7663,9 @@ export const ja: TranslationDictionaryOverride = {
         },
       },
       toasts: {
-        saved: "バイオマーカーの記録を保存しました。",
+        saved: "検査結果を保存しました。",
         saveError:
-          "バイオマーカーの記録を保存できませんでした。もう一度お試しください。",
+          "この検査結果を保存できませんでした。もう一度お試しください。",
         invalid: "ハイライトされた項目を確認し、もう一度お試しください。",
       },
       categories: {
@@ -6772,16 +7682,31 @@ export const ja: TranslationDictionaryOverride = {
           title: "その他のバイオマーカー",
           description: "上記のカテゴリに当てはまらない測定値です。",
         },
+        needsAttention: {
+          title: "注意が必要",
+          description: "基準範囲外、または異常として記録された検査結果です。",
+        },
+        cancerBiomarkers: {
+          title: "がんバイオマーカー",
+          description:
+            "腫瘍マーカー、分子・ゲノム所見、IHC、MSI/MMR/TMB、PD-L1、生殖細胞系列または体細胞のがん検査結果。",
+        },
+        treatmentMonitoring: {
+          title: "治療モニタリング",
+          description:
+            "血算、腎機能、肝機能、電解質、甲状腺、凝固、その他がん治療中に一般的にモニタリングされる検査。",
+        },
+        otherRelevant: {
+          title: "その他の関連結果",
+          description:
+            "主要なセクションに該当しない、異常値またはケアに関連する検査結果。",
+        },
       },
       historyDialog: {
         titleTemplate: "{biomarker}の履歴",
         descriptionTemplate: "{count}件の測定値の推移を表示しています",
         empty: "利用可能なデータがありません",
         close: "閉じる",
-      },
-      mobileSummary: {
-        text: "トレンド分析と基準値範囲の比較で、検査結果を経時的に追跡します。",
-        nextStep: "新しい測定値を追加",
       },
     },
     settings: {
@@ -6793,9 +7718,9 @@ export const ja: TranslationDictionaryOverride = {
         language: "言語",
         connections: "連携",
         notifications: "通知",
+        email: "メール",
         sessions: "セッション",
         password: "パスワード",
-        email: "メール",
       },
       pages: {
         account: {
@@ -6885,9 +7810,9 @@ export const ja: TranslationDictionaryOverride = {
           },
         },
         notifications: {
-          title: "リマインダー",
+          title: "通知",
           description:
-            "ケアの更新情報を、どのような頻度と方法で受け取るかを設定します。",
+            "ケアの更新情報に関するPolarisからの通知方法を選択してください。",
           toasts: {
             unsupportedAction: "サポートされていない操作",
             channelsRequired: "配信チャネルを1つ以上選択してください。",
@@ -6944,6 +7869,8 @@ export const ja: TranslationDictionaryOverride = {
           },
           components: {
             stats: {
+              errorTitle: "エラー",
+              errorDescription: "通知統計の読み込みに失敗しました。",
               cards: {
                 totalTitle: "送信総数",
                 totalSubtitle: "累計メール通知",
@@ -6973,10 +7900,10 @@ export const ja: TranslationDictionaryOverride = {
                 healthGood: "良好",
                 healthNeedsAttention: "注意が必要",
               },
-              errorTitle: "エラー",
-              errorDescription: "通知統計の読み込みに失敗しました。",
             },
             history: {
+              errorTitle: "エラー",
+              errorDescription: "通知履歴の読み込みに失敗しました。",
               headerTitle: "メール履歴",
               headerDescription: "メール通知の履歴と配信ステータスを表示",
               totalTemplate: "合計{count}件の通知",
@@ -7001,8 +7928,6 @@ export const ja: TranslationDictionaryOverride = {
                 errorLabel: "エラー:",
                 templateLabel: "テンプレート:",
               },
-              errorTitle: "エラー",
-              errorDescription: "通知履歴の読み込みに失敗しました。",
             },
           },
         },
@@ -7056,8 +7981,7 @@ export const ja: TranslationDictionaryOverride = {
             },
             messages: {
               name: "メッセージ",
-              description:
-                "介護チームから新しいメッセージが届いたときにお知らせします。",
+              description: "ケアチームからの新着メッセージのアラート",
             },
             biomarkers: {
               name: "バイオマーカー",
@@ -7197,7 +8121,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         laneDescriptions: {
           todo: "新規または未割り当てのサポート作業。",
-          inProgress: "介護チームがこれらのタスクに取り組んでいます。",
+          inProgress: "ケアチームメンバーがこれらのタスクに取り組んでいます。",
           done: "最近完了した作業とフォローアップ。",
         },
         summary: {
@@ -7219,7 +8143,7 @@ export const ja: TranslationDictionaryOverride = {
           descriptionLabel: "説明",
           noDetails: "追加の詳細はまだありません。",
           notice:
-            "このタスクを表示することはできますが、管理アクセス権を持つ介護チームメンバーのみが編集できます。",
+            "このタスクを表示することはできますが、管理アクセス権を持つ介護者のみが編集できます。",
         },
         errors: {
           "patient-id-required": "患者IDが必要です。",
@@ -7237,717 +8161,5 @@ export const ja: TranslationDictionaryOverride = {
         relativeFallback: "まもなく",
       },
     },
-    access: {
-      audit: {
-        title: "最近のアクティビティ",
-        timeframeLabel: "期間",
-        timeframePlaceholder: "期間",
-        filterLabel: "フィルター",
-        filterPlaceholder: "すべてのアクティビティ",
-        timeframes: {
-          all: "全期間",
-          "24h": "過去24時間",
-          "7d": "過去7日間",
-          "30d": "過去30日間",
-        },
-        filters: {
-          all: "すべてのアクティビティ",
-        },
-        empty: {
-          none: "ワークスペースのアクティビティはまだ記録されていません。",
-          filtered: "フィルターに一致するアクティビティはありません。",
-        },
-        actorFallback: "システム",
-        actions: {
-          showMore: "もっと見る",
-          showLess: "閉じる",
-        },
-        roles: {
-          admin: "管理者",
-          patient: "患者",
-          supportTeam: "介護者",
-          unknown: "不明",
-        },
-        resourceTypes: {
-          patient_workspace: "患者ワークスペース",
-          document: "ドキュメント",
-          message: "メッセージ",
-          message_thread: "メッセージスレッド",
-          task: "タスク",
-          caregiver_access: "介護アクセス",
-          audit_log: "監査ログ",
-          data_campaign: "データキャンペーン",
-          credits: "クレジット",
-        },
-      },
-      relativeFallback: "最近",
-    },
-  },
-  staticPages: {
-    about: {
-      meta: {
-        title: "私たちについて | {app}",
-        description:
-          "Polaris について、そして AI を活用した健康管理ツールで患者様と介護者の方々を支援する私たちの使命をご紹介します。",
-      },
-      hero: {
-        title: "Polaris について",
-        description:
-          "患者様と介護者の方々が安心して医療の道のりを歩めるよう支援します。",
-      },
-      mission: {
-        title: "私たちの使命",
-        content:
-          "Polaris は、患者様とそのご家族が医療の道のりを自ら管理できるよう支援するという、シンプルでありながら力強い使命のもとに設立されました。健康情報の管理をより簡単に、より整理された形で、そして負担の少ないものにするツールを、すべての方にお届けしたいと考えています。",
-      },
-      story: {
-        title: "私たちのストーリー",
-        content:
-          "複雑な医療制度を利用した個人的な経験から生まれた Polaris は、患者様、介護者、医療専門家の間の橋渡しをするために作られました。医療記録の管理、ケアの調整、困難な時期における適切な判断の難しさを、私たちは理解しています。",
-      },
-      values: {
-        title: "私たちの価値観",
-        items: [
-          {
-            title: "患者中心",
-            description:
-              "私たちが構築するすべてのものは、患者から始まります。お客様のニーズ、プライバシー、そして幸福は、私たちが行うすべての決定の中核にあります。",
-          },
-          {
-            title: "プライバシー第一",
-            description:
-              "お客様の健康データは神聖なものです。私たちは業界をリードするセキュリティ対策を採用しており、お客様の個人情報を販売したり共有したりすることはありません。",
-          },
-          {
-            title: "アクセシブルなイノベーション",
-            description:
-              "最先端のAI技術を活用して、複雑な健康情報を誰もが理解でき、行動に移せるようにします。",
-          },
-          {
-            title: "思いやりのあるサポート",
-            description:
-              "医療は圧倒されることもあることを私たちは知っています。私たちのプラットフォームは、ストレスを軽減し、最も必要なときに明快さを提供するように設計されています。",
-          },
-        ],
-      },
-      team: {
-        title: "私たちのチーム",
-        content:
-          "Polaris は、テクノロジーを通じて患者様のアウトカム向上に情熱を注ぐ、医療専門家、エンジニア、デザイナーからなる専任チームによって構築されています。",
-      },
-      cta: {
-        title: "一緒に歩みましょう",
-        description: "今日から安心して健康情報を管理しましょう。",
-        button: "無料で始める",
-      },
-    },
-    contact: {
-      meta: {
-        title: "お問い合わせ | {app}",
-        description:
-          "Polaris チームにお問い合わせください。ご質問、ご意見、サポートについてお気軽にどうぞ。",
-      },
-      hero: {
-        title: "お問い合わせ",
-        description: "ご質問やご意見がございましたら、ぜひお聞かせください。",
-      },
-      email: {
-        title: "メールサポート",
-        description: "一般的なお問い合わせとサポート",
-        address: "support@polaris.dpath.ai",
-      },
-      security: {
-        title: "セキュリティに関する懸念",
-        description: "セキュリティ上の脆弱性を報告",
-        address: "security@polaris.dpath.ai",
-      },
-      response: {
-        title: "回答までの時間",
-        description:
-          "通常、お問い合わせには24〜48営業時間以内にご回答いたします。お急ぎの場合は、件名にその旨をご記載ください。",
-      },
-      company: {
-        title: "会社情報",
-        name: "DPATH PTE. LTD.",
-        location: "シンガポール",
-      },
-    },
-    help: {
-      meta: {
-        title: "ヘルプセンター | {app}",
-        description:
-          "Polaris を使った健康記録管理とケアコーディネーションに関するよくある質問の回答をご覧ください。",
-      },
-      hero: {
-        title: "ヘルプセンター",
-        description:
-          "よくある質問の回答を見つけて、Polaris を最大限に活用する方法をご確認ください。",
-      },
-      categories: {
-        all: "すべて",
-        gettingStarted: "はじめに",
-        documents: "書類と記録",
-        caregivers: "介護者",
-        aiFeatures: "AI 機能",
-        privacy: "プライバシーとセキュリティ",
-        account: "アカウント管理",
-      },
-      faqs: [
-        {
-          category: "gettingStarted",
-          question: "Polaris とは何ですか？",
-          answer:
-            "Polaris は、患者様とその介護者が医療記録を整理し、ケアを調整し、AI技術を使用して健康に関する書類から洞察を得るのを支援するヘルスケア管理プラットフォームです。",
-        },
-        {
-          category: "gettingStarted",
-          question: "アカウントを作成するにはどうすればよいですか？",
-          answer:
-            "ホームページの「無料で開始」をクリックし、メールアドレスまたは Google アカウントを使用してサインアップしてください。メールを認証し、プロフィールを完成させると開始できます。",
-        },
-        {
-          category: "gettingStarted",
-          question: "Polaris は無料で使用できますか？",
-          answer:
-            "Polaris は主要な機能を備えた無料プランを提供しています。プレミアム機能や追加の AI 分析クレジットは、有料プランを通じて利用可能です。",
-        },
-        {
-          category: "documents",
-          question: "どのような種類の書類をアップロードできますか？",
-          answer:
-            "ラボの結果、画像報告、病理報告、臨床メモなど、さまざまな医療書類をアップロードできます。PDF、画像（JPG、PNG）、および一般的な書類形式をサポートしています。",
-        },
-        {
-          category: "documents",
-          question: "Polaris はどのように書類を処理しますか？",
-          answer:
-            "当社の AI は、アップロードされた書類を分析して、バイオマーカー、診断、治療の詳細などの主要な情報を抽出します。この情報は、簡単に参照できるように健康タイムラインに整理されます。",
-        },
-        {
-          category: "caregivers",
-          question: "アカウントに介護者を招待するにはどうすればよいですか？",
-          answer:
-            "ダッシュボードに移動し、介護者セクションに移動して「介護者を招待」をクリックします。メールアドレスを入力し、権限レベルを選択してください。介護者にケアチームへの招待が届きます。",
-        },
-        {
-          category: "caregivers",
-          question: "介護者にはどのような権限を付与できますか？",
-          answer:
-            "閲覧のみのアクセス（記録を表示するため）または管理アクセス（書類のアップロードとタスクの管理のため）を許可できます。各介護者が何を表示し、何を実行できるかを正確に制御できます。",
-        },
-        {
-          category: "aiFeatures",
-          question: "Polaris はどのような AI 機能を提供していますか？",
-          answer:
-            "Polaris は、書類からの情報抽出、臨床ガイドラインの照合、関連する臨床試験の検索、セカンドオピニオンの提供、および AI アシスタントを通じた健康記録に関する質問への回答に AI を使用します。",
-        },
-        {
-          category: "aiFeatures",
-          question: "AI 分析はどの程度正確ですか？",
-          answer:
-            "当社の AI は非常に有能ですが、医療専門家を支援するように設計されており、代わるものではありません。AI によって生成された洞察は、常に医療提供者および元の医療記録で確認してください。",
-        },
-        {
-          category: "privacy",
-          question: "健康データはどのように保護されますか？",
-          answer:
-            "保存時および転送時の暗号化、ロールベースのアクセス制御、包括的な監査ログなど、業界をリードするセキュリティ対策を使用しています。お客様のデータがマーケティング目的で販売または共有されることはありません。",
-        },
-        {
-          category: "privacy",
-          question: "誰が私の健康情報を閲覧できますか？",
-          answer:
-            "お客様と、お客様が明示的に招待した介護者のみがお客様の健康情報にアクセスできます。権限を完全に制御でき、いつでもアクセスを取り消すことができます。",
-        },
-        {
-          category: "account",
-          question: "アカウントを削除するにはどうすればよいですか？",
-          answer:
-            "設定ページからアカウントを削除できます。これにより、法的保持要件に従い、当社のシステムからデータが完全に削除されます。",
-        },
-        {
-          category: "account",
-          question: "データをエクスポートできますか？",
-          answer:
-            "はい。設定ページから健康記録とデータをエクスポートできます。いつでも情報にアクセスできるように、さまざまなエクスポート形式をサポートしています。",
-        },
-      ],
-      contact: {
-        title: "まだお困りですか？",
-        description:
-          "お探しの回答が見つからない場合は、サポートチームがお手伝いいたします。",
-        button: "サポートに問い合わせる",
-      },
-    },
-    features: {
-      meta: {
-        title: "プラットフォーム機能 | {app}",
-        description:
-          "AIによる記録抽出から治験マッチングまで、Polarisの高度なヘルスケア管理機能を探索してください。",
-      },
-      hero: {
-        title: "より良い健康のための強力なツール",
-        description:
-          "Polarisは最先端のAIと直感的なデザインを組み合わせ、患者様とケアギバーが医療の道のりのあらゆる側面を管理できるようサポートします。",
-      },
-      sections: [
-        {
-          id: "health-records",
-          title: "インテリジェントな健康記録",
-          description:
-            "散在する医療ドキュメントを、構造化され検索可能な健康履歴に変換します。",
-          items: [
-            {
-              title: "スマートAI抽出",
-              description:
-                "PDFや画像から、診断、治療、レポート作成日を高い精度で自動的に抽出します。",
-            },
-            {
-              title: "バイオマーカー追跡",
-              description:
-                "単位の標準化と基準値フラグ設定により、検査結果の経時変化を可視化します。",
-            },
-            {
-              title: "統合タイムライン",
-              description:
-                "記録から再構成された、単一の時系列ビューで医療履歴全体を確認できます。",
-            },
-          ],
-        },
-        {
-          id: "ai-insights",
-          title: "臨床意思決定支援",
-          description:
-            "高度なAIを活用して診断を理解し、治療の選択肢を探索します。",
-          items: [
-            {
-              title: "NCCNガイドラインマッチング",
-              description:
-                "あなたのプロフィールが全米総合がん情報ネットワーク（NCCN）の標準治療プロトコルとどのように一致するかを確認します。",
-            },
-            {
-              title: "分子腫瘍ボード",
-              description:
-                "病理レポートとゲノムレポートをGoogle検索グラウンディングを組み合わせて深く分析し、最新の研究結果を提供します。",
-            },
-            {
-              title: "AIセカンドオピニオン",
-              description:
-                "記録を包括的にレビューし、見落とされている洞察や代替案を特定します。",
-            },
-          ],
-        },
-        {
-          id: "collaboration",
-          title: "ケアチームの連携",
-          description:
-            "医療の道のりにおいて、最も大切な人々とつながりを保ちます。",
-          items: [
-            {
-              title: "安全なメッセージング",
-              description:
-                "許可したケアサークルとポータル内でスレッド形式の会話ができます。メール通知にはメッセージ本文を含めません。",
-            },
-            {
-              title: "ケアサークル",
-              description:
-                "家族や友人を招待して、記録の閲覧、タスクの管理、ケアの調整をリアルタイムで行えます。",
-            },
-            {
-              title: "タスクの調整",
-              description:
-                "服薬リマインダー、通院予約の追跡、調整されたケアプランを共有できます。",
-            },
-          ],
-        },
-        {
-          id: "research",
-          title: "研究と治験",
-          description: "最新の医療の進歩や臨床研究の機会にアクセスできます。",
-          items: [
-            {
-              title: "治験マッチング",
-              description:
-                "ClinicalTrials.govとの自動照合により、あなたのプロフィールに関連する研究を見つけます。",
-            },
-            {
-              title: "ディープサーチ",
-              description:
-                "医学文献を統合し、複雑な健康に関する質問に答えるエージェント型の調査ワークフローです。",
-            },
-            {
-              title: "リワードプログラム",
-              description:
-                "匿名化されたデータを研究に提供することで、医学の進歩に貢献しながら特典を獲得できます。",
-            },
-          ],
-        },
-      ],
-      security: {
-        title: "信頼できるセキュリティ",
-        description:
-          "健康データは非常に機密性の高いものであり、最高水準の保護を提供します。",
-        items: [
-          {
-            title: "PHIの匿名化",
-            description:
-              "プライバシー保護のため、AI処理中に個人識別情報を自動的に匿名化します。",
-          },
-          {
-            title: "暗号化",
-            description:
-              "ネットワーク通信はTLSで保護されます。保存データの保護は構成された基盤に依存し、導入ごとの検証が必要です。",
-          },
-          {
-            title: "完全な監査ログ",
-            description:
-              "健康記録へのすべてのアクセスと変更を透明性をもって追跡します。",
-          },
-        ],
-      },
-      cta: {
-        title: "健康管理を自分自身の手で始めませんか？",
-        description:
-          "Polarisを使用して自信を持って医療を進めている、何千人もの患者様やケアギバーの仲間に加わりましょう。",
-        button: "今すぐ始める",
-      },
-    },
-    pricing: {
-      meta: {
-        title: "料金 | {app}",
-        description:
-          "Polaris の基本機能および高度な AI 機能に必要なクレジット数をご確認いただけます。",
-      },
-      hero: {
-        badge: "クレジット料金",
-        title: "すべての機能で明確なクレジットコスト",
-        description:
-          "基本または高度な AI ワークフローを実行する前に、請求額を把握できます。",
-      },
-      summary: {
-        title: "クレジットの価値",
-        pricePerCreditTemplate: "1 クレジット = {price}",
-        advancedRunTemplate: "{credits} クレジット（高度な実行）= {price}",
-        bullets: {
-          cached: "キャッシュされた結果の表示は常に無料です",
-          refund: "分析が失敗した場合は全額返金されます",
-          neverExpire: "購入したクレジットに有効期限はありません",
-        },
-      },
-      labels: {
-        credits: {
-          singular: "1 クレジット",
-          pluralTemplate: "{count} クレジット",
-        },
-        estimatedCostTemplate: "推定コスト: {price} ({unit})",
-      },
-      tiers: {
-        basic: {
-          title: "基本機能",
-          description: "分析のために記録を整理するコアな取り込みワークフロー。",
-          items: {
-            documentUpload: {
-              title: "ドキュメントのアップロードと処理",
-              description:
-                "AI 抽出が行われるアップロード済みドキュメントごとに 1 回課金されます。",
-              unit: "1 ドキュメントあたり",
-            },
-          },
-        },
-        advanced: {
-          title: "高度な機能",
-          description:
-            "ケアプラン作成や研究判断のための、より高度なコンテキストを持つ AI サービス。",
-          items: {
-            guidelineAnalysis: {
-              title: "ガイドライン分析",
-              description: "最新の記録からガイドラインの解釈を実行します。",
-              unit: "1 実行あたり",
-            },
-            guidelineSuggestions: {
-              title: "ガイドライン提案",
-              description:
-                "プロフィールから AI を活用した次の一歩の提案を生成します。",
-              unit: "1 実行あたり",
-            },
-            secondOpinion: {
-              title: "セカンドオピニオン",
-              description:
-                "現在のケアプランに対するセカンドオピニオンの要約を作成します。",
-              unit: "1 レポートあたり",
-            },
-            trialMatching: {
-              title: "治験マッチングまたは評価",
-              description:
-                "治験をマッチングし、選択した治験への適合性を評価します。",
-              unit: "1 実行あたり",
-            },
-            deepSearch: {
-              title: "ディープサーチ",
-              description:
-                "記録とエビデンスを横断して多角的な医学研究を実行します。",
-              unit: "1 レポートあたり",
-            },
-            molecularTumorBoard: {
-              title: "分子腫瘍ボード",
-              description: "分子病理学的な解釈レポートを生成します。",
-              unit: "1 レポートあたり",
-            },
-          },
-        },
-      },
-      cta: {
-        title: "準備はよろしいですか？",
-        description:
-          "まずトライアルクレジットを使用するためにアカウントを作成し、いつでも追加できます。",
-        primary: "今すぐ始める",
-        secondary: "サポートに連絡",
-      },
-    },
   },
 };
-
-Object.assign(ja.common!.actions!, {
-  sort: "並べ替え",
-});
-
-Object.assign(ja.common!.patientContextSnapshot!.headings!, {
-  patientDemographics: "## 患者基本情報",
-  clinicalEntities: "## 臨床エンティティ（文書から抽出）",
-});
-
-Object.assign(ja.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
-  range: "範囲",
-});
-
-ja.common!.patientContextSnapshot!.profile = {
-  primaryDiagnosis: "主診断",
-  stage: "病期",
-  dateOfBirth: "生年月日",
-  careFacility: "医療機関",
-  oncologyLead: "主治腫瘍医",
-};
-
-ja.common!.patientContextSnapshot!.entities = {
-  diagnoses: "診断",
-  treatments: "治療",
-  medications: "薬剤",
-};
-
-ja.common!.patientContextSnapshot!.labels = {
-  clinicalImplications: "臨床的意義",
-};
-
-Object.assign(ja.validation!.patientInsights!, {
-  valueTooLong: "値が長すぎます（最大500文字）。",
-  idRequired: "IDは必須です。",
-  eventTypeInvalid: "有効なイベント種別を選択してください。",
-  titleRequired: "タイトルは必須です。",
-  titleTooLong: "タイトルが長すぎます（最大200文字）。",
-  descriptionTooLong: "説明が長すぎます（最大1000文字）。",
-});
-
-Object.assign(ja.admin!.caregivers!, {
-  professional: "専門職",
-  professionalBadge: "プロ",
-  notProfessional: "一般",
-});
-
-Object.assign(ja.admin!.caregivers!.detail!, {
-  professionalLabel: "メンバーシップ",
-  professionalGrantedByTemplate: "{date}に{name}によって付与",
-});
-
-Object.assign(ja.admin!.caregivers!.edit!, {
-  professionalMembership: "専門メンバーシップ",
-  professionalMembershipDescription:
-    "限定の専門ツール（HIS/EMRエクスポートと患者教育レポート）へのアクセスを付与します。",
-});
-
-Object.assign(ja.admin!.caregivers!.table!.columns!, {
-  professional: "専門職",
-});
-
-ja.admin!.caregivers!.table!.filters = {
-  professional: "専門職",
-  professionalBadge: "プロ",
-  notProfessional: "一般",
-};
-
-Object.assign(ja.dashboard!.explore!, {
-  hisExport: "EMR向け臨床入力",
-  hisExportDescription:
-    "HIS/EMRシステム向けの構造化された臨床データと記述ノートを生成します。",
-  hisExportRequiresGuideline:
-    "この機能を有効にするには、先にガイドライン分析を実行してください。",
-  hisExportGuidelineDate: "{date}のガイドライン分析に基づく",
-  patientEducation: "患者向け教育レポート",
-  patientEducationDescription:
-    "患者が持ち帰れる平易な言葉のレポートを生成します。",
-  proFeatureCost: "{credits}クレジット",
-  copyToClipboard: "クリップボードにコピー",
-  copiedToClipboard: "コピーしました！",
-  downloadPdf: "PDFをダウンロード",
-});
-
-ja.dashboard!.explore!.hisExportFields = {
-  diagnosis: "診断",
-  staging: "病期",
-  treatmentPlan: "治療計画",
-  medications: "薬剤",
-  biomarkers: "バイオマーカー",
-  narrative: "記述",
-};
-
-Object.assign(ja.dashboard!.documents!.detail!.tabs!, {
-  summary: "要約",
-});
-
-ja.dashboard!.trials!.matching!.progressPhases = {
-  waiting: "マッチング依頼を準備しています…",
-  searching: "関連する試験をClinicalTrials.govで検索しています…",
-  analyzing: "{count}件の試験をあなたのプロフィールと照合して分析しています…",
-  saving: "結果を確定しています…",
-  done: "マッチングが完了しました。",
-  error: "マッチング中にエラーが発生しました。",
-};
-
-ja.supportWorkspace!.summary!.messages!.unreadTemplate =
-  "返信待ちの未読メッセージ{suffix}が{count}件あります。";
-
-ja.dashboard!.trials!.grouping!.trialCount = "{count}件の臨床試験{s}";
-ja.dashboard!.trials!.payment!.availableCredits =
-  "利用可能なクレジットは{count}クレジット{s}です";
-ja.dashboard!.trials!.payment!.freeRunsLeft =
-  "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s}）";
-ja.dashboard!.secondOpinionPage!.credits!.availableBalance =
-  "{balance}クレジット{s}利用可能";
-ja.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
-  "{remaining}件の無料クレジット{s_runs}が残っています（合計{total}件の無料トライアルクレジット{s_credits}）";
-ja.dashboard!.deepSearch!.credits!.available = "{count}クレジット{s}利用可能";
-ja.dashboard!.deepSearch!.credits!.freeTrial =
-  "{runs}件の無料クレジット{s_runs}が残っています（{credits}件の無料トライアルクレジット{s_credits}）";
-
-// Lab result document intelligence copy.
-Object.assign(ja.common!.patientContextSnapshot!.headings!, {
-  labResults: "## 検査結果",
-  cancerBiomarkers: "## がんバイオマーカー",
-});
-
-ja.common!.patientContextSnapshot!.tables!.labResults = {
-  headers: {
-    test: "検査",
-    value: "値",
-    range: "基準範囲",
-    category: "カテゴリ",
-    relevance: "関連性",
-    flagged: "異常",
-    observed: "測定日",
-  },
-};
-
-Object.assign(ja.dashboard!.biomarkers!.header!, {
-  showingTemplate:
-    "{results}件の結果 · 合計{readings}件の測定 · {flagged}件が基準範囲外です",
-});
-
-Object.assign(ja.dashboard!.biomarkers!.table!, {
-  test: "検査",
-});
-
-Object.assign(ja.dashboard!.biomarkers!.assistantSummary!, {
-  emptyNoNumeric:
-    "表示できる数値の検査結果トレンドはありません。数値を含む検査値を追加するとトレンドを確認できます。",
-  emptyNoReadings:
-    "検査結果はまだ記録されていません。最初の検査値を追加すると、アシスタントがトレンドやアラートを表示できます。",
-  flaggedOneTemplate:
-    "Polaris は1件の検査結果を異常として記録しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
-  flaggedManyTemplate:
-    "Polaris は{count}件の検査結果を異常として記録しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
-  inRangeOneTemplate:
-    "この検査結果は基準範囲内で推移しています。最新の {biomarker} は {value}{unit}{dateLabel} に記録されました。",
-  inRangeManyTemplate:
-    "{count}件すべての数値検査結果が基準範囲内で推移しています。最新の {biomarker} は {value}{unit}{dateLabel} に記録されました。",
-});
-
-Object.assign(ja.dashboard!.biomarkers!.dialog!, {
-  title: "検査結果を追加",
-  description: "検査結果を記録してトレンドを最新に保ち、基準範囲と比較します。",
-});
-
-Object.assign(ja.dashboard!.biomarkers!.dialog!.form!, {
-  biomarkerLabel: "検査",
-  biomarkerPlaceholder: "例: ヘモグロビンまたは CA 125",
-});
-
-Object.assign(ja.dashboard!.biomarkers!.toasts!, {
-  saved: "検査結果を保存しました。",
-  saveError: "この検査結果を保存できませんでした。もう一度お試しください。",
-});
-
-Object.assign(ja.dashboard!.biomarkers!.categories!, {
-  needsAttention: {
-    title: "注意が必要",
-    description: "基準範囲外、または異常として記録された検査結果です。",
-  },
-  cancerBiomarkers: {
-    title: "がんバイオマーカー",
-    description: "腫瘍マーカー、分子検査、その他がんに関連する結果です。",
-  },
-  treatmentMonitoring: {
-    title: "治療モニタリング",
-    description:
-      "がん治療中の安全性や反応を確認するためによく使われる検査です。",
-  },
-  otherRelevant: {
-    title: "その他の関連結果",
-    description: "ケア計画やフォローアップに影響する可能性がある検査結果です。",
-  },
-});
-
-ja.common!.accessibility = {
-  skipToMainContent: "メインコンテンツへ移動",
-};
-ja.validation!.patientInsights!.unitRequired = "数値結果には単位が必要です。";
-Object.assign(ja.supportWorkspace!.biomarkers!.table!.status!, {
-  notAssessed: "未評価",
-  qualitative: "定性",
-});
-ja.dashboard!.explore!.hisExportUnavailable =
-  "出典確認と資格を持つ医療従事者によるレビュー管理が整うまで利用できません。";
-ja.dashboard!.assistant!.reliability = {
-  inputLabel: "AI健康アシスタントにメッセージを送る",
-  retry: "再試行",
-  stop: "停止",
-  incompleteResponse:
-    "回答が中断され、不完全な可能性があります。注意して確認するか、再試行してください。",
-  safetyNotice:
-    "PolarisはAIアシスタントであり医療従事者ではなく、このチャットは監視されていません。緊急時には使用しないでください。緊急の可能性がある場合は、直ちに地域の救急サービスへ連絡してください。",
-};
-ja.dashboard!.selfReports!.safetyNotice =
-  "このメモはPolarisや医療チームが常時監視しているものではありません。緊急時には使用しないでください。症状が緊急の可能性がある場合は、直ちに地域の救急サービスまたは腫瘍科の当直チームへ連絡してください。";
-ja.dashboard!.selfReports!.dialog!.urgent = {
-  title: "今すぐ緊急の支援を受ける",
-  acknowledge: "理解しました",
-};
-ja.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
-  "独立した匿名化検証と提供審査が完了するまで、研究用エクスポートは一時停止されています。";
-Object.assign(ja.dashboard!.biomarkers!.assistantSummary!, {
-  notAssessedOneTemplate:
-    "出典に基準範囲がなかったため、Polarisは{biomarker}が範囲内かを評価していません。最新値：{value}{unit}{dateLabel}。",
-  notAssessedManyTemplate:
-    "{count}件の結果で出典に基準範囲がなかったため、Polarisは範囲内かを評価していません。最新の{biomarker}：{value}{unit}{dateLabel}。",
-});
-Object.assign(ja.dashboard!.biomarkers!.status!, {
-  notAssessed: "未評価",
-  notAssessedHelper: "出典に基準範囲がありません",
-  flagged: "出典で要注意",
-  flaggedHelper: "出典がこの結果を異常として示しています",
-});
-Object.assign(ja.dashboard!.explore!.runAll!, {
-  verificationReminder: {
-    title: "抽出された情報を確認してください",
-    description:
-      "AIが抽出した情報は不完全または不正確な場合があります。分析を利用する前に、元の記録と照合してください。",
-  },
-});

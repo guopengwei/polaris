@@ -112,7 +112,7 @@ describe("Route language propagation", () => {
     } as never);
   });
 
-  it("uses released English for an unavailable patient language", async () => {
+  it("uses the released patient language", async () => {
     vi.mocked(getUserLanguagePreference).mockResolvedValue("fr");
 
     const setCookie = await serializeLanguage("es");
@@ -134,11 +134,11 @@ describe("Route language propagation", () => {
 
     expect(scheduleGuidelineRecommendationJob).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ language: "en" }),
+      expect.objectContaining({ language: "fr" }),
     );
   });
 
-  it("support deep-search resolves an unavailable request language to English", async () => {
+  it("support deep-search resolves a released request language", async () => {
     vi.mocked(getUserLanguagePreference).mockResolvedValue(null);
 
     const formData = new FormData();
@@ -161,11 +161,11 @@ describe("Route language propagation", () => {
 
     expect(triggerDeepSearch).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ language: "en" }),
+      expect.objectContaining({ language: "fr" }),
     );
   });
 
-  it("managed-patient analysis uses released English for an unavailable caregiver language", async () => {
+  it("managed-patient analysis uses the released caregiver language", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "caregiver-1", role: "caregiver_support" },
     } as never);
@@ -198,7 +198,7 @@ describe("Route language propagation", () => {
       expect.objectContaining({
         patientId: "proxy-1",
         audience: "caregiver",
-        language: "en",
+        language: "zh",
       }),
     );
   });

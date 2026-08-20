@@ -28,6 +28,8 @@
     "i18n:scan": "node ./scripts/i18n/scan-hardcoded-strings.mjs",
     "i18n:coverage": "tsx ./scripts/i18n/audit-locale-coverage.ts",
     "i18n:review": "tsx ./scripts/i18n/check-review-manifest.ts",
+    "i18n:translate-review": "tsx ./scripts/i18n/translate-and-review-locales.ts",
+    "i18n:allowlist-reviewed": "tsx ./scripts/i18n/update-reviewed-allowlist.ts",
     "i18n:check": "pnpm run i18n:scan && pnpm run i18n:coverage && pnpm run i18n:review",
     "security:dependencies": "pnpm audit --prod --audit-level high",
     "security:repo-hygiene": "node ./scripts/security/check-repository-hygiene.mjs",

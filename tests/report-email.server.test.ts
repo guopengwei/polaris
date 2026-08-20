@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { es } from "~/lib/i18n/locales/es";
 import {
   buildReportEmailHtml,
   buildReportEmailSubject,
@@ -8,12 +9,12 @@ import {
 } from "~/lib/services/report-email.server";
 
 describe("report email localization", () => {
-  it("uses released English copy and identifies an unavailable preference", () => {
+  it("uses released localized report copy", () => {
     expect(getReportEmailLabel("patient-education", "es")).toBe(
-      "Patient Education Report",
+      es.dashboard.explore.patientEducation,
     );
     expect(buildReportEmailSubject("guideline", "es")).toBe(
-      "Polaris Guideline Analysis Report",
+      es.dashboard.guidelines.printHeader.title,
     );
 
     const html = buildReportEmailHtml({
@@ -27,12 +28,11 @@ describe("report email localization", () => {
       language: "es",
     });
 
-    expect(html).toContain("Reference");
-    expect(html).toContain("saved language preference is Español");
+    expect(html).toContain(es.common.reports.fields.reference);
     expect(html).toContain("report-123");
     expect(html).toContain("https://polaris.dpath.ai");
-    expect(text).toContain("Reference: report-123");
-    expect(text).toContain("This message is in English");
+    expect(text).toContain(`${es.common.reports.fields.reference}: report-123`);
+    expect(text).not.toContain("This message is in English");
     expect(text).toContain("https://polaris.dpath.ai");
   });
 });

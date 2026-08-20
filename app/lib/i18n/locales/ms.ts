@@ -1,15 +1,24 @@
-// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
-import type { TranslationDictionaryOverride } from "../types";
-import {
-  adminDashboardUiFallback,
-  clinicalTrialResultsExperienceFallback,
-  patientOverviewMobileSummaryFallback,
-} from "./dashboard-ui-fallback";
+import type { TranslationDictionary } from "../types";
 
-export const ms: TranslationDictionaryOverride = {
+export const ms: TranslationDictionary = {
   languageName: "Bahasa Melayu",
   common: {
     home: "Laman utama",
+    accessibility: {
+      skipToMainContent: "Langkau ke kandungan utama",
+    },
+    aiFallbacks: {
+      guidelineKeywordOverlap:
+        "Syor sandaran berdasarkan pertindihan kata kunci ringkasan pesakit.",
+      guidelineRelevanceUnknown:
+        "Tidak dapat menentukan kerelevanan daripada ringkasan pesakit.",
+      manualReviewRequired: "Semakan manual diperlukan.",
+      manualReviewRequiredTemplate: "Semakan manual diperlukan: {reasons}",
+      eligibilityUnavailable: "Tidak dapat menilai kelayakan secara automatik.",
+      rationaleUnavailable: "Tiada rasional diberikan.",
+      trialSiteVerificationTemplate:
+        "Pusat percubaan mesti mengesahkan: {criterion}",
+    },
     labels: {
       patient: "Pesakit",
       you: "Anda",
@@ -37,11 +46,11 @@ export const ms: TranslationDictionaryOverride = {
       },
       markdown: {
         disclaimer:
-          "**PENAFIAN:** Laporan ini dijana oleh Polaris AI. Untuk tujuan maklumat sahaja dan bukan nasihat perubatan, diagnosis atau rawatan. Sentiasa berunding dengan penyedia penjagaan kesihatan yang berkelayakan.",
+          "**PENAFIAN:** Laporan ini dijana oleh Polaris AI. Laporan ini adalah untuk tujuan maklumat sahaja dan bukan merupakan nasihat perubatan, diagnosis atau rawatan. Sentiasa berunding dengan penyedia penjagaan kesihatan yang berkelayakan.",
       },
       medicalDisclaimer: {
         label: "PENAFIAN PERUBATAN:",
-        text: "Laporan ini dijana oleh sistem kecerdasan buatan (Polaris) dan bertujuan untuk tujuan maklumat serta pendidikan sahaja. Ia bukan nasihat perubatan, diagnosis atau rawatan. Kandungan yang diberikan di sini tidak boleh digunakan sebagai pengganti nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa dapatkan nasihat doktor anda atau penyedia penjagaan kesihatan lain yang berkelayakan untuk sebarang pertanyaan berkaitan keadaan perubatan. Jangan sekali-kali mengabaikan nasihat perubatan profesional atau menangguhkan mendapatkan rawatan kerana sesuatu yang anda baca dalam laporan ini.",
+        text: "Laporan ini dijana oleh sistem kecerdasan buatan (Polaris) dan disediakan untuk tujuan maklumat serta pendidikan sahaja. Ia bukan merupakan nasihat perubatan, diagnosis atau rawatan. Kandungan yang disediakan di sini tidak boleh digunakan sebagai pengganti bagi nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa dapatkan nasihat doktor anda atau penyedia penjagaan kesihatan lain yang berkelayakan untuk sebarang pertanyaan mengenai keadaan perubatan. Jangan sekali-kali mengabaikan nasihat perubatan profesional atau menangguhkan daripada mendapatkannya disebabkan oleh sesuatu yang anda baca dalam laporan ini.",
       },
     },
     sources: {
@@ -50,7 +59,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     roles: {
       patient: "Pesakit atau Ahli Keluarga",
-      caregiver_support: "Pasukan Penjaga",
+      caregiver_support: "Penjaga",
       caregiver_family_doctor: "Doktor Keluarga",
       caregiver_oncologist: "Pakar Onkologi",
       admin: "Pentadbir",
@@ -66,7 +75,7 @@ export const ms: TranslationDictionaryOverride = {
       signUp: "Daftar",
       getStarted: "Mulakan secara percuma",
       startFreeToday: "Mulakan secara percuma hari ini",
-      seeHowItWorks: "Lihat bagaimana ia berfungsi",
+      seeHowItWorks: "Lihat cara ia berfungsi",
       signOut: "Log keluar",
       save: "Simpan",
       cancel: "Batal",
@@ -78,9 +87,11 @@ export const ms: TranslationDictionaryOverride = {
       upload: "Muat naik",
       search: "Cari",
       filter: "Tapis",
+      sort: "Isih",
       addFilter: "Tambah penapis",
       export: "Eksport",
       remove: "Alih keluar",
+      clear: "Kosongkan",
       more: "Lagi",
       close: "Tutup",
       confirm: "Sahkan",
@@ -88,7 +99,6 @@ export const ms: TranslationDictionaryOverride = {
       continue: "Teruskan",
       back: "Kembali",
       backToHome: "Kembali ke laman utama",
-      clear: "Kosongkan",
       goHome: "Ke laman utama",
       reloadPage: "Muat semula halaman",
       scrollToTop: "Tatal ke atas",
@@ -105,7 +115,7 @@ export const ms: TranslationDictionaryOverride = {
         title: "E-mel laporan PDF",
         description: "Hantar salinan selamat PDF laporan ini ke alamat e-mel.",
         emailLabel: "E-mel penerima",
-        emailPlaceholder: "doktor@contoh.com",
+        emailPlaceholder: "doctor@example.com",
         cancel: "Batal",
         send: "Hantar e-mel",
         sending: "Menghantar...",
@@ -133,9 +143,22 @@ export const ms: TranslationDictionaryOverride = {
       label: "Bahasa",
       placeholder: "Pilih bahasa",
     },
+    localeAvailability: {
+      title: "Ketersediaan bahasa",
+      unavailableTemplate:
+        "{language} disimpan sebagai keutamaan anda tetapi belum tersedia. Polaris memaparkan pengalaman Bahasa Inggeris sepenuhnya sehingga terjemahannya disemak.",
+      unsupportedTemplate:
+        'Bahasa yang diminta "{language}" tidak disokong. Polaris memaparkan pengalaman Bahasa Inggeris sepenuhnya.',
+      dictionaryLoadFailed:
+        "Bahasa yang dipilih tidak dapat dimuatkan. Polaris memaparkan pengalaman Bahasa Inggeris sepenuhnya dan telah merekodkan kegagalan tersebut.",
+      emailNoticeTemplate:
+        "Keutamaan bahasa anda yang disimpan ialah {language}. Mesej ini dalam Bahasa Inggeris kerana lokal tersebut belum tersedia.",
+      pdfOriginalArtifactNoticeTemplate:
+        "{language} telah diminta, tetapi lokal tersebut belum tersedia. Label pembalut adalah dalam Bahasa Inggeris. Badan laporan di bawah ialah artifak asal yang disimpan dan belum diterjemahkan.",
+    },
     passwordField: {
-      show: "Tunjuk kata laluan",
-      hide: "Sembunyi kata laluan",
+      show: "Tunjukkan kata laluan",
+      hide: "Sembunyikan kata laluan",
     },
     colorSchemeToggle: {
       toggleLabel: "Tukar skema warna",
@@ -181,7 +204,8 @@ export const ms: TranslationDictionaryOverride = {
       label: "Tip Polaris",
     },
     status: {
-      loading: "Memuat…",
+      loading: "Memuatkan…",
+      loadingIndicator: "Memuatkan…",
       saving: "Menyimpan…",
       deleting: "Memadam…",
       signingOut: "Sedang log keluar…",
@@ -192,7 +216,7 @@ export const ms: TranslationDictionaryOverride = {
       success: "Berjaya",
       error: "Ralat",
       warning: "Amaran",
-      info: "Info",
+      info: "Maklumat",
       pending: "Belum selesai",
       ready: "Sedia",
       failed: "Gagal",
@@ -200,7 +224,6 @@ export const ms: TranslationDictionaryOverride = {
       open: "Terbuka",
       snoozed: "Ditunda",
       cleared: "Dibersihkan",
-      loadingIndicator: "Memuatkan…",
     },
     priorities: {
       low: "Rendah",
@@ -215,6 +238,7 @@ export const ms: TranslationDictionaryOverride = {
       pleaseTryAgain: "Sila cuba lagi",
       noResultsFound: "Tiada hasil ditemui",
       invalidRequest: "Permintaan tidak sah",
+      failedToLoadImage: "Gagal memuatkan imej",
       unknown: "Tidak diketahui",
       unauthorized: "Tidak dibenarkan",
       forbidden: "Dilarang",
@@ -231,14 +255,25 @@ export const ms: TranslationDictionaryOverride = {
       invalidAction: "Tindakan tidak sah.",
       invalidColorScheme: "Skema warna tidak sah",
       invalidTextSize: "Keutamaan saiz teks tidak sah",
-      failedToLoadImage: "Gagal memuatkan imej",
+    },
+    trialAssessmentApiErrors: {
+      patientIdentifierRequired: "Pengecam pesakit diperlukan",
+      assessmentIdentifierRequired: "Pengecam penilaian diperlukan",
+      methodNotAllowed: "Kaedah tidak dibenarkan",
+      applicationJsonRequired: "Permintaan application/json diperlukan",
+      invalidGenerationInput: "Input penjanaan penilaian tidak sah",
+      assessmentAlreadyExists: "Penilaian sudah wujud",
+      clinicianAuthorizationRequired: "Kebenaran pengamal klinikal diperlukan",
+      dispositionFieldsRequired:
+        "Disposisi, sebab, dan kunci keidempotanan diperlukan",
+      validCorrectionRequired: "Muatan pembetulan yang sah diperlukan",
     },
     pageFeedback: {
       ariaLabel: "Maklum balas halaman",
       title: "Adakah ini membantu?",
       description:
         "Maklum balas anda membantu kami menambah baik Polaris. Sila elakkan berkongsi butiran perubatan peribadi.",
-      thanks: "Terima kasih — ini membantu kami menambah baik.",
+      thanks: "Terima kasih — ini membantu kami membuat penambahbaikan.",
       reasonPrompt: "Apakah masalahnya?",
       actions: {
         yes: "Ya",
@@ -284,20 +319,20 @@ export const ms: TranslationDictionaryOverride = {
         changedAccessWithLevels:
           "Menukar akses daripada {prev} kepada {newLevel}",
         updatedPermissions: "Mengemas kini kebenaran",
-        requestedManageAccess: "Meminta akses urus",
-        approvedManageAccessRequest: "Meluluskan permintaan akses urus",
-        deniedManageAccessRequest: "Menolak permintaan akses urus",
-        adjustedCredits: "Kredit diselaraskan",
-        adjustedCreditsWithAmount: "Kredit diselaraskan sebanyak {amount}",
+        requestedManageAccess: "Meminta akses pengurusan",
+        approvedManageAccessRequest: "Meluluskan permintaan akses pengurusan",
+        deniedManageAccessRequest: "Menolak permintaan akses pengurusan",
+        adjustedCredits: "Menyelaraskan kredit",
+        adjustedCreditsWithAmount: "Menyelaraskan kredit sebanyak {amount}",
       },
       csvHeaders: {
         id: "ID",
         timestamp: "Cap masa",
         actorName: "Nama pelaku",
-        actorEmail: "Emel pelaku",
+        actorEmail: "E-mel pelaku",
         actorRole: "Peranan pelaku",
         patientName: "Nama pesakit",
-        patientEmail: "Emel pesakit",
+        patientEmail: "E-mel pesakit",
         action: "Tindakan",
         resourceType: "Jenis sumber",
         resourceId: "ID sumber",
@@ -306,10 +341,14 @@ export const ms: TranslationDictionaryOverride = {
     },
     patientContextSnapshot: {
       headings: {
-        snapshot: "# Snapshot konteks pesakit",
+        snapshot: "# Syot kilat konteks pesakit",
+        patientDemographics: "## Demografi pesakit",
+        clinicalEntities: "## Entiti klinikal (daripada dokumen)",
         documentSummaries: "## Ringkasan dokumen",
         selfReports: "## Laporan kendiri",
-        biomarkers: "## Biomarker",
+        labResults: "## Keputusan Makmal",
+        cancerBiomarkers: "## Penanda Bio Kanser",
+        biomarkers: "## Penanda Bio",
         timeline: "## Garis masa",
         careTasks: "## Tugasan penjagaan",
         patientQuestions: "## Soalan pesakit",
@@ -326,8 +365,20 @@ export const ms: TranslationDictionaryOverride = {
         },
         biomarkers: {
           headers: {
-            biomarker: "Biomarker",
+            biomarker: "Penanda Bio",
             value: "Nilai",
+            range: "Julat",
+            flagged: "Ditanda",
+            observed: "Diperhatikan",
+          },
+        },
+        labResults: {
+          headers: {
+            test: "Ujian",
+            value: "Nilai",
+            range: "Julat",
+            category: "Kategori",
+            relevance: "Kerelevanan",
             flagged: "Ditanda",
             observed: "Diperhatikan",
           },
@@ -355,7 +406,7 @@ export const ms: TranslationDictionaryOverride = {
         unknown: "tidak diketahui",
         unknownDate: "tarikh tidak diketahui",
         symptomCategory: "gejala",
-        unknownBiomarker: "Biomarker tidak diketahui",
+        unknownBiomarker: "Penanda bio tidak diketahui",
         yes: "ya",
         no: "tidak",
         eventType: "peristiwa",
@@ -367,10 +418,25 @@ export const ms: TranslationDictionaryOverride = {
         untitledTask: "Tugasan tanpa tajuk",
         dash: "—",
         recent: "baru-baru ini",
-        sourceChat: "chat pembantu",
+        sourceChat: "sembang pembantu",
         sourceDeepSearch: "carian mendalam",
         lowConfidenceUploadDateTemplate:
           "Tarikh tidak diketahui (disimpan di bawah tarikh muat naik {date} untuk semakan)",
+      },
+      profile: {
+        primaryDiagnosis: "Diagnosis utama",
+        stage: "Tahap",
+        dateOfBirth: "Tarikh lahir",
+        careFacility: "Fasiliti rawatan",
+        oncologyLead: "Pakar onkologi utama",
+      },
+      entities: {
+        diagnoses: "Diagnosis",
+        treatments: "Rawatan",
+        medications: "Ubat",
+      },
+      labels: {
+        clinicalImplications: "Implikasi klinikal",
       },
       documentSummaryUnavailableTemplate:
         "Ringkasan belum tersedia untuk dokumen {id}",
@@ -397,7 +463,7 @@ export const ms: TranslationDictionaryOverride = {
         search: "Cari",
         newDocument: "Dokumen baharu",
         toggleTheme: "Tukar tema",
-        showHelp: "Tunjuk bantuan",
+        showHelp: "Tunjukkan bantuan",
         formSubmit: "Hantar borang",
         formCancel: "Batal",
         formReset: "Set semula borang",
@@ -412,24 +478,21 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "Penomboran halaman",
+      pageOfTemplate: "Halaman {page} daripada {total}",
       previous: "Sebelumnya",
       next: "Seterusnya",
       goToPrevious: "Pergi ke halaman sebelumnya",
       goToNext: "Pergi ke halaman seterusnya",
       morePages: "Lebih banyak halaman",
-      ariaLabel: "Penomboran halaman",
-      pageOfTemplate: "Halaman {page} daripada {total}",
     },
-    form: {
-      name: "Nama",
-      email: "E-mel",
-      password: "Kata laluan",
-      confirmPassword: "Sahkan kata laluan",
-      description: "Keterangan",
+    sidebar: {
+      title: "Bar sisi",
+      mobileDescription: "Memaparkan bar sisi mudah alih.",
+      toggleLabel: "Togol Bar Sisi",
     },
-    commandPalette: {
-      title: "Palet Arahan",
-      description: "Cari arahan untuk dijalankan…",
+    workspace: {
+      viewModeLegend: "Mod paparan ruang kerja",
     },
     reportViewMode: {
       legend: "Mod paparan laporan",
@@ -463,14 +526,14 @@ export const ms: TranslationDictionaryOverride = {
       engine: "Enjin analisis",
       promptVersion: "Versi arahan",
       schemaVersion: "Versi skema",
-      inputSnapshot: "Petikan input",
+      inputSnapshot: "Syot kilat input",
       current: "Laporan semasa",
       outdated: "Laporan lapuk",
       unsupported: "Versi laporan tidak disokong",
       newerData: "Data pesakit yang lebih baharu tersedia",
       upgradeTitle: "Laporan ini menggunakan format analisis lama",
       upgradeDescription:
-        "Output lama tidak dipaparkan, disalin, diemel atau dieksport di sini. Jalankan naik taraf percuma sekali yang boleh diaudit untuk menghasilkan laporan semasa daripada syot kilat dibenarkan terkini.",
+        "Output lama tidak dipaparkan, disalin, die-melkan atau dieksport di sini. Jalankan naik taraf percuma sekali sahaja yang boleh diaudit untuk menghasilkan laporan semasa daripada syot kilat yang dibenarkan terkini.",
       upgradeAction: "Jalankan naik taraf percuma",
       upgradeError:
         "Naik taraf belum bersedia. Cuba lagi sebentar lagi atau hubungi sokongan.",
@@ -503,52 +566,36 @@ export const ms: TranslationDictionaryOverride = {
       warnings: {
         newerDataTitle: "Maklumat baharu tersedia",
         newerDataDescription:
-          "Anda mempunyai rekod yang lebih baharu sejak ini dibuat. Pertimbangkan untuk jalankan semula.",
+          "Anda mempunyai rekod yang lebih baharu sejak ini dibuat. Pertimbangkan untuk menjalankannya semula.",
       },
       actions: {
-        addRecords: "Tambah rekod",
+        addRecords: "Tambah lagi rekod",
       },
       caveat:
         "Bukan nasihat perubatan. AI boleh tersilap. Gunakan ini sebagai permulaan dan sahkan dengan pasukan rawatan anda.",
     },
+    brand: {
+      polarisIconAlt: "Ikon Polaris",
+      polarisWordmarkAlt: "Logo perkataan Polaris",
+      google: "Google",
+      github: "GitHub",
+    },
+    form: {
+      name: "Nama",
+      email: "E-mel",
+      password: "Kata laluan",
+      confirmPassword: "Sahkan kata laluan",
+      description: "Keterangan",
+    },
+    search: {
+      quickPlaceholder: "Carian pantas…",
+      recent: "Terkini",
+    },
+    commandPalette: {
+      title: "Palet Arahan",
+      description: "Cari arahan untuk dijalankan…",
+    },
     assistant: {
-      conversation: {
-        emptyState: {
-          title: "Belum ada mesej",
-          description: "Mulakan perbualan untuk melihat mesej di sini",
-        },
-      },
-      summaryCard: {
-        title: "Ringkasan pembantu",
-        online: "Dalam talian",
-        idle: "Tidak aktif",
-        updated: "Dikemas kini {relative}",
-        updatedFallback: "Baru sahaja dikemas kini",
-      },
-      ui: {
-        quickPrompts: "Prompt pantas",
-        thinking: "Sedang berfikir…",
-        thoughtShort: "Berfikir selama beberapa saat",
-        thoughtDuration: "Berfikir selama {seconds} saat",
-        usedSourcesTemplate: "Menggunakan {count} sumber",
-        send: "Hantar mesej",
-        previousBranch: "Cabang sebelumnya",
-        nextBranch: "Cabang seterusnya",
-        branchPageTemplate: "{current} daripada {total}",
-      },
-      attachments: {
-        addPhotosOrFiles: "Tambah foto atau fail",
-        uploadFiles: "Muat naik fail",
-        imageLabel: "Imej",
-        fileLabel: "Lampiran",
-        altFallback: "lampiran",
-        removeAttachmentAria: "Buang lampiran",
-        errors: {
-          accept: "Tiada fail yang sepadan dengan jenis yang diterima.",
-          maxFileSize: "Semua fail melebihi saiz maksimum.",
-          maxFiles: "Terlalu banyak fail. Sebahagian tidak ditambah.",
-        },
-      },
       breadcrumb: "Pembantu",
       heroTitle: "Ruang Kerja Pembantu AI",
       heroDescription:
@@ -566,6 +613,12 @@ export const ms: TranslationDictionaryOverride = {
         updatedAgo: "Dikemas kini {distance}",
         readyFirstMessage: "Sedia untuk mesej pertama anda",
         messagesCount: "{count} mesej",
+      },
+      conversation: {
+        emptyState: {
+          title: "Belum ada mesej",
+          description: "Mulakan perbualan untuk melihat mesej di sini",
+        },
       },
       input: {
         placeholder:
@@ -601,24 +654,37 @@ export const ms: TranslationDictionaryOverride = {
           biomarkerInsights: "Cerapan Penanda Bio",
         },
       },
-    },
-    sidebar: {
-      title: "Bar sisi",
-      mobileDescription: "Memaparkan bar sisi mudah alih.",
-      toggleLabel: "Togol Bar Sisi",
-    },
-    workspace: {
-      viewModeLegend: "Mod paparan ruang kerja",
-    },
-    brand: {
-      polarisIconAlt: "Ikon Polaris",
-      polarisWordmarkAlt: "Logo perkataan Polaris",
-      google: "Google",
-      github: "GitHub",
-    },
-    search: {
-      quickPlaceholder: "Carian pantas…",
-      recent: "Terkini",
+      summaryCard: {
+        title: "Ringkasan pembantu",
+        online: "Dalam talian",
+        idle: "Tidak aktif",
+        updated: "Dikemas kini {relative}",
+        updatedFallback: "Baru sahaja dikemas kini",
+      },
+      ui: {
+        quickPrompts: "Gesaan Pantas",
+        thinking: "Sedang berfikir…",
+        thoughtShort: "Berfikir selama beberapa saat",
+        thoughtDuration: "Berfikir selama {seconds} saat",
+        usedSourcesTemplate: "Menggunakan {count} sumber",
+        send: "Hantar mesej",
+        previousBranch: "Cabang sebelumnya",
+        nextBranch: "Cabang seterusnya",
+        branchPageTemplate: "{current} daripada {total}",
+      },
+      attachments: {
+        addPhotosOrFiles: "Tambah foto atau fail",
+        uploadFiles: "Muat naik fail",
+        imageLabel: "Imej",
+        fileLabel: "Lampiran",
+        altFallback: "lampiran",
+        removeAttachmentAria: "Buang lampiran",
+        errors: {
+          accept: "Tiada fail yang sepadan dengan jenis yang diterima.",
+          maxFileSize: "Semua fail melebihi saiz maksimum.",
+          maxFiles: "Terlalu banyak fail. Sebahagian tidak ditambah.",
+        },
+      },
     },
   },
   publicUpload: {
@@ -653,13 +719,13 @@ export const ms: TranslationDictionaryOverride = {
         "AI kesihatan, panduan penjagaan, ujian klinikal, pendapat kedua, penyelidikan mendalam, lembaga tumor molekul, pengurus rekod perubatan, sokongan penjaga, Polaris Health",
     },
     hero: {
-      badge: "Memperkasa Pesakit & Penjaga",
+      badge: "Dapatkan semua yang anda perlu tahu",
       title: "Analisis Klinikal Individu Berasaskan AI",
-      highlight: "Perjalanan Kesihatan Anda, Diperkasakan oleh Cerapan AI.",
+      highlight: "Keputusan anda, diperkasakan oleh sokongan kami.",
       description:
         "Polaris membantu pesakit dan keluarga menyusun rekod, memahami panduan penjagaan, mencari ujian klinikal, dan bekerjasama dengan penjaga yang boleh menjalankan semakan lanjutan seperti Pendapat Kedua, Penyelidikan Mendalam, dan Lembaga Tumor Molekul.",
       primaryCta: "Mulakan Perjalanan Anda",
-      secondaryCta: "Cara Polaris Membantu",
+      secondaryCta: "Ketahui cara kami membantu",
       trustBadges: [
         "Mulakan percuma",
         "Kredit percuma semasa pendaftaran",
@@ -668,7 +734,7 @@ export const ms: TranslationDictionaryOverride = {
       ],
     },
     patients: {
-      badge: "Untuk Pesakit & Keluarga",
+      badge: "Untuk Pesakit dan Keluarga",
       heading: "Mulakan dengan alat yang boleh digunakan terus oleh pesakit.",
       description:
         "Pesakit mendapat laluan yang lebih jelas melalui panduan penjagaan, pemadanan ujian klinikal, dan program sumbangan penyelidikan pilihan. Alat semakan klinikal lanjutan kekal tersedia melalui penjaga yang dijemput.",
@@ -729,7 +795,7 @@ export const ms: TranslationDictionaryOverride = {
     howItWorks: {
       heading: "Mudah untuk bermula",
       description:
-        "Tak perlu persediaan atau latihan yang rumit. Hanya beberapa langkah ringkas untuk mula menyelaraskan penjagaan.",
+        "Tidak perlu persediaan atau latihan yang rumit. Hanya beberapa langkah ringkas untuk mula menyelaraskan penjagaan.",
       steps: {
         create: {
           step: "1",
@@ -792,7 +858,436 @@ export const ms: TranslationDictionaryOverride = {
         "© {year} {app}. Polaris ialah produk DPATH PTE. LTD., sebuah syarikat Singapura. Hak cipta terpelihara. Perkhidmatan ini disediakan untuk tujuan maklumat sahaja dan tidak menggantikan nasihat, diagnosis atau rawatan perubatan profesional. Sentiasa rujuk doktor anda atau penyedia kesihatan yang berkelayakan jika anda mempunyai sebarang soalan tentang keadaan perubatan anda.",
     },
   },
+  staticPages: {
+    about: {
+      meta: {
+        title: "Tentang Kami | {app}",
+        description:
+          "Ketahui tentang Polaris dan misi kami untuk memperkasakan pesakit dan penjaga dengan alat pengurusan kesihatan berkuasa AI.",
+      },
+      hero: {
+        title: "Tentang Polaris",
+        description:
+          "Memperkasakan pesakit dan penjaga untuk mengemudi perjalanan penjagaan kesihatan dengan yakin.",
+      },
+      mission: {
+        title: "Misi Kami",
+        content:
+          "Polaris diasaskan dengan misi yang mudah tetapi berkesan: membantu pesakit dan orang tersayang mereka mengawal perjalanan penjagaan kesihatan mereka. Kami percaya setiap orang berhak mendapat akses kepada alat yang menjadikan pengurusan maklumat kesihatan lebih mudah, lebih teratur, dan kurang membebankan.",
+      },
+      story: {
+        title: "Kisah Kami",
+        content:
+          "Lahir daripada pengalaman peribadi mengemudi sistem penjagaan kesihatan yang kompleks, Polaris dicipta untuk merapatkan jurang antara pesakit, penjaga, dan profesional perubatan. Kami memahami cabaran menguruskan rekod perubatan, menyelaraskan penjagaan, dan membuat keputusan yang tepat semasa waktu yang sukar.",
+      },
+      values: {
+        title: "Nilai Kami",
+        items: [
+          {
+            title: "Berpusatkan Pesakit",
+            description:
+              "Segala yang kami bina bermula dengan pesakit. Keperluan anda, privasi anda, dan kesejahteraan anda berada di tengah-tengah setiap keputusan yang kami buat.",
+          },
+          {
+            title: "Privasi Utama",
+            description:
+              "Data kesihatan anda adalah suci. Kami menggunakan langkah keselamatan yang menerajui industri dan tidak pernah menjual atau berkongsi maklumat peribadi anda.",
+          },
+          {
+            title: "Inovasi Boleh Diakses",
+            description:
+              "Kami memanfaatkan teknologi AI yang canggih untuk menjadikan maklumat kesihatan yang kompleks dapat difahami dan diambil tindakan oleh semua orang.",
+          },
+          {
+            title: "Sokongan Berempati",
+            description:
+              "Kami tahu penjagaan kesihatan boleh menjadi sangat membebankan. Platform kami direka untuk mengurangkan tekanan dan memberikan kejelasan apabila anda amat memerlukannya.",
+          },
+        ],
+      },
+      team: {
+        title: "Pasukan Kami",
+        content:
+          "Polaris dibina oleh pasukan profesional penjagaan kesihatan, jurutera, dan pereka bentuk yang berdedikasi yang berkongsi semangat untuk meningkatkan hasil pesakit melalui teknologi.",
+      },
+      cta: {
+        title: "Sertai Kami dalam Perjalanan Ini",
+        description:
+          "Mula menguruskan maklumat kesihatan anda dengan yakin hari ini.",
+        button: "Mulakan Percuma",
+      },
+    },
+    contact: {
+      meta: {
+        title: "Hubungi Kami | {app}",
+        description:
+          "Hubungi pasukan Polaris. Kami sedia membantu dengan soalan, maklum balas, dan sokongan.",
+      },
+      hero: {
+        title: "Hubungi Kami",
+        description:
+          "Ada soalan atau maklum balas? Kami ingin mendengar daripada anda.",
+      },
+      email: {
+        title: "Sokongan E-mel",
+        description: "Untuk pertanyaan umum dan sokongan",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "Kebimbangan Keselamatan",
+        description: "Laporkan kelemahan keselamatan",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "Masa Respons",
+        description:
+          "Kami biasanya membalas pertanyaan dalam masa 24-48 jam bekerja. Untuk perkara mendesak, sila nyatakan dalam baris subjek anda.",
+      },
+      company: {
+        title: "Maklumat Syarikat",
+        name: "DPATH PTE. LTD.",
+        location: "Singapura",
+      },
+    },
+    help: {
+      meta: {
+        title: "Pusat Bantuan | {app}",
+        description:
+          "Cari jawapan kepada soalan lazim tentang penggunaan Polaris untuk pengurusan rekod kesihatan dan penyelarasan penjagaan.",
+      },
+      hero: {
+        title: "Pusat Bantuan",
+        description:
+          "Cari jawapan kepada soalan lazim dan ketahui cara memanfaatkan Polaris sepenuhnya.",
+      },
+      categories: {
+        all: "Semua",
+        gettingStarted: "Bermula",
+        documents: "Dokumen & Rekod",
+        caregivers: "Penjaga",
+        aiFeatures: "Ciri AI",
+        privacy: "Privasi & Keselamatan",
+        account: "Pengurusan Akaun",
+      },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "Apakah itu Polaris?",
+          answer:
+            "Polaris ialah platform pengurusan penjagaan kesihatan yang membantu pesakit dan penjaga menyusun rekod perubatan, menyelaraskan penjagaan dan mendapatkan pandangan daripada dokumen kesihatan menggunakan teknologi AI.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Bagaimanakah cara saya membuat akaun?",
+          answer:
+            "Klik 'Mula Percuma' di halaman utama kami, kemudian daftar menggunakan alamat e-mel atau akaun Google anda. Anda perlu mengesahkan e-mel anda dan melengkapkan profil anda untuk bermula.",
+        },
+        {
+          category: "gettingStarted",
+          question: "Adakah Polaris percuma untuk digunakan?",
+          answer:
+            "Polaris menawarkan pelan percuma dengan ciri-ciri penting. Ciri premium dan kredit analisis AI tambahan tersedia melalui pelan berbayar kami.",
+        },
+        {
+          category: "documents",
+          question: "Apakah jenis dokumen yang boleh saya muat naik?",
+          answer:
+            "Anda boleh memuat naik pelbagai dokumen perubatan termasuk keputusan makmal, laporan pengimejan, laporan patologi, nota klinikal dan banyak lagi. Kami menyokong PDF, imej (JPG, PNG) dan format dokumen biasa.",
+        },
+        {
+          category: "documents",
+          question: "Bagaimanakah Polaris memproses dokumen saya?",
+          answer:
+            "AI kami menganalisis dokumen yang anda muat naik untuk mengekstrak maklumat penting seperti penanda biologi, diagnosis dan butiran rawatan. Maklumat ini disusun ke dalam garis masa kesihatan anda untuk rujukan mudah.",
+        },
+        {
+          category: "caregivers",
+          question: "Bagaimanakah cara saya menjemput penjaga ke akaun saya?",
+          answer:
+            "Pergi ke papan pemuka anda, navigasi ke bahagian Penjaga, dan klik 'Jemput Penjaga'. Masukkan alamat e-mel mereka dan pilih tahap kebenaran mereka. Mereka akan menerima jemputan untuk menyertai pasukan penjagaan anda.",
+        },
+        {
+          category: "caregivers",
+          question: "Apakah kebenaran yang boleh saya berikan kepada penjaga?",
+          answer:
+            "Anda boleh memberikan akses lihat sahaja (untuk melihat rekod anda) atau akses pengurusan (untuk memuat naik dokumen dan mengurus tugas). Anda mengawal sepenuhnya apa yang boleh dilihat dan dilakukan oleh setiap penjaga.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Apakah ciri AI yang ditawarkan oleh Polaris?",
+          answer:
+            "Polaris menggunakan AI untuk mengekstrak maklumat daripada dokumen, memadankan garis panduan klinikal, mencari ujian klinikal yang berkaitan, memberikan pendapat kedua dan menjawab soalan tentang rekod kesihatan anda melalui pembantu AI kami.",
+        },
+        {
+          category: "aiFeatures",
+          question: "Sejauh manakah ketepatan analisis AI?",
+          answer:
+            "Walaupun AI kami sangat berkemampuan, ia direka untuk membantu—bukan menggantikan—profesional perubatan. Sentiasa sahkan pandangan yang dijana AI dengan penyedia penjagaan kesihatan anda dan rekod perubatan asal.",
+        },
+        {
+          category: "privacy",
+          question: "Bagaimanakah data kesihatan saya dilindungi?",
+          answer:
+            "Kami menggunakan langkah keselamatan yang menerajui industri termasuk penyulitan semasa rehat dan semasa transit, kawalan akses berasaskan peranan dan pengelogan audit yang komprehensif. Data anda tidak pernah dijual atau dikongsi untuk tujuan pemasaran.",
+        },
+        {
+          category: "privacy",
+          question: "Siapa yang boleh melihat maklumat kesihatan saya?",
+          answer:
+            "Hanya anda dan penjaga yang anda jemput secara jelas boleh mengakses maklumat kesihatan anda. Anda mempunyai kawalan penuh ke atas kebenaran dan boleh membatalkan akses pada bila-bila masa.",
+        },
+        {
+          category: "account",
+          question: "Bagaimanakah cara saya memadam akaun saya?",
+          answer:
+            "Anda boleh memadam akaun anda daripada halaman Tetapan. Ini akan memadamkan data anda secara kekal daripada sistem kami, tertakluk kepada sebarang keperluan pengekalan undang-undang.",
+        },
+        {
+          category: "account",
+          question: "Bolehkah saya mengeksport data saya?",
+          answer:
+            "Ya, anda boleh mengeksport rekod kesihatan dan data anda daripada halaman Tetapan. Kami menyokong pelbagai format eksport untuk memastikan anda sentiasa mempunyai akses kepada maklumat anda.",
+        },
+      ],
+      contact: {
+        title: "Masih perlukan bantuan?",
+        description:
+          "Jika anda tidak menemui jawapan yang dicari, pasukan sokongan kami sedia membantu.",
+        button: "Hubungi Sokongan",
+      },
+    },
+    features: {
+      meta: {
+        title: "Ciri Platform | {app}",
+        description:
+          "Terokai ciri pengurusan penjagaan kesihatan lanjutan Polaris, daripada pengekstrakan rekod berkuasa AI kepada pemadanan ujian klinikal.",
+      },
+      hero: {
+        title: "Alatan Berkuasa untuk Kesihatan yang Lebih Baik",
+        description:
+          "Polaris menggabungkan AI termaju dengan reka bentuk intuitif untuk membantu anda dan penjaga anda menguruskan setiap aspek perjalanan penjagaan kesihatan anda.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "Rekod Kesihatan Pintar",
+          description:
+            "Tukarkan dokumen perubatan yang bersepah kepada sejarah kesihatan yang tersusun dan boleh dicari.",
+          items: [
+            {
+              title: "Pengekstrakan AI Pintar",
+              description:
+                "Ekstrak diagnosis, rawatan dan tarikh laporan secara automatik daripada PDF dan imej dengan ketepatan tinggi.",
+            },
+            {
+              title: "Penjejakan Biomarker",
+              description:
+                "Visualisasikan keputusan makmal dari semasa ke semasa dengan penstandardan unit automatik dan penandaan julat rujukan.",
+            },
+            {
+              title: "Garis Masa Bersepadu",
+              description:
+                "Lihat keseluruhan sejarah perubatan anda dalam paparan kronologi tunggal yang dibina semula daripada rekod anda.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "Sokongan Keputusan Klinikal",
+          description:
+            "Manfaatkan AI lanjutan untuk memahami diagnosis anda dan meneroka pilihan rawatan.",
+          items: [
+            {
+              title: "Pemadanan Garis Panduan NCCN",
+              description:
+                "Lihat cara profil anda selaras dengan protokol standard penjagaan daripada National Comprehensive Cancer Network.",
+            },
+            {
+              title: "Lembaga Tumor Molekul",
+              description:
+                "Analisis mendalam laporan patologi dan genomik dengan rujukan Carian Google untuk penyelidikan terkini.",
+            },
+            {
+              title: "Pendapat Kedua AI",
+              description:
+                "Dapatkan semakan komprehensif rekod anda untuk mengenal pasti pandangan yang terlepas pandang atau pilihan alternatif.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "Kolaborasi Pasukan Penjagaan",
+          description:
+            "Kekal berhubung dengan orang yang paling penting dalam perjalanan kesihatan anda.",
+          items: [
+            {
+              title: "Pemesejan Kawalan Akses",
+              description:
+                "Perbualan portal berulir dengan bulatan penjagaan yang anda benarkan; pemberitahuan e-mel tidak mengandungi kandungan mesej.",
+            },
+            {
+              title: "Bulatan Penjagaan",
+              description:
+                "Jemput keluarga dan rakan untuk melihat rekod, mengurus tugas dan menyelaraskan penjagaan dalam masa nyata.",
+            },
+            {
+              title: "Penyelarasan Tugas",
+              description:
+                "Peringatan ubat bersama, penjejakan janji temu dan rancangan penjagaan yang diselaraskan.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "Penyelidikan & Ujian Klinikal",
+          description:
+            "Akses kemajuan perubatan terkini dan peluang penyelidikan klinikal.",
+          items: [
+            {
+              title: "Pemadanan Ujian Klinikal",
+              description:
+                "Penapisan automatik terhadap ClinicalTrials.gov untuk mencari padanan penyelidikan yang relevan untuk profil anda.",
+            },
+            {
+              title: "Carian Mendalam",
+              description:
+                "Aliran kerja penyelidikan ejen yang mensintesis literatur perubatan untuk menjawab soalan kesihatan yang kompleks.",
+            },
+            {
+              title: "Program Ganjaran",
+              description:
+                "Sumbangkan data yang telah dinyahkenal pasti kepada penyelidikan dan peroleh ganjaran sambil membantu memajukan sains perubatan.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "Keselamatan yang Anda Boleh Percayai",
+        description:
+          "Data kesihatan anda adalah sensitif, dan kami mengendalikannya dengan piawaian perlindungan tertinggi.",
+        items: [
+          {
+            title: "Kawalan Pemprosesan AI",
+            description:
+              "Pemprosesan AI dokumen luaran dinyahdayakan melainkan pelaksanaan telah meluluskan kawalan privasi dan penyedianya secara jelas.",
+          },
+          {
+            title: "Penyulitan",
+            description:
+              "TLS melindungi penghantaran rangkaian; perlindungan storan bergantung pada infrastruktur yang dikonfigurasi dan mesti disahkan bagi setiap penggunaan.",
+          },
+          {
+            title: "Log Audit",
+            description:
+              "Tindakan klinikal yang disokong dan sensitif keselamatan dilogkan; liputan audit perlu disahkan bagi setiap aliran kerja yang dilaksanakan.",
+          },
+        ],
+      },
+      cta: {
+        title: "Bersedia untuk mengambil alih kawalan?",
+        description:
+          "Gunakan Polaris untuk menyusun rekod dan menyediakan soalan yang dipautkan dengan sumber untuk pasukan penjagaan anda.",
+        button: "Mulakan Sekarang",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "Harga | {app}",
+        description:
+          "Lihat dengan jelas berapa kredit yang dikenakan Polaris untuk ciri asas dan lanjutan.",
+      },
+      hero: {
+        badge: "Harga Kredit",
+        title: "Kos kredit yang jelas untuk setiap ciri",
+        description:
+          "Ketahui caj sebelum menjalankan aliran AI asas atau lanjutan.",
+      },
+      summary: {
+        title: "Nilai kredit",
+        pricePerCreditTemplate: "1 kredit = {price}",
+        advancedRunTemplate: "{credits} kredit (larian lanjutan) = {price}",
+        bullets: {
+          cached: "Paparan hasil cache sentiasa percuma",
+          refund: "Bayaran balik penuh jika analisis gagal",
+          neverExpire: "Kredit yang dibeli tidak luput",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "1 kredit",
+          pluralTemplate: "{count} kredit",
+        },
+        estimatedCostTemplate: "Anggaran kos: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "Ciri asas",
+          description:
+            "Aliran kerja pengingesan teras yang menyusun rekod anda untuk analisis.",
+          items: {
+            documentUpload: {
+              title: "Muat naik dan pemprosesan dokumen",
+              description:
+                "Dicaj sekali bagi setiap dokumen yang masuk pengekstrakan AI.",
+              unit: "setiap dokumen",
+            },
+          },
+        },
+        advanced: {
+          title: "Ciri lanjutan",
+          description:
+            "Perkhidmatan AI berkonteks lebih tinggi untuk perancangan penjagaan dan keputusan penyelidikan.",
+          items: {
+            guidelineAnalysis: {
+              title: "Analisis garis panduan",
+              description:
+                "Menjalankan tafsiran garis panduan daripada rekod terkini anda.",
+              unit: "setiap larian",
+            },
+            guidelineSuggestions: {
+              title: "Cadangan garis panduan",
+              description:
+                "Menjana cadangan langkah seterusnya berasaskan AI untuk profil anda.",
+              unit: "setiap larian",
+            },
+            secondOpinion: {
+              title: "Pendapat kedua",
+              description:
+                "Mewujudkan ringkasan pendapat kedua untuk pelan rawatan semasa.",
+              unit: "setiap laporan",
+            },
+            trialMatching: {
+              title: "Pemadanan atau penilaian ujian klinikal",
+              description:
+                "Memadankan ujian klinikal dan menilai kesesuaian untuk ujian klinikal terpilih.",
+              unit: "setiap larian",
+            },
+            deepSearch: {
+              title: "Carian Mendalam",
+              description:
+                "Menjalankan penyelidikan perubatan berbilang langkah merentas rekod dan bukti.",
+              unit: "setiap laporan",
+            },
+            molecularTumorBoard: {
+              title: "Lembaga Tumor Molekul",
+              description: "Menjana laporan tafsiran molekul/patologi.",
+              unit: "setiap laporan",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "Sedia untuk bermula?",
+        description:
+          "Cipta akaun, gunakan kredit percubaan dahulu, kemudian tambah kredit bila-bila masa.",
+        primary: "Mulakan",
+        secondary: "Hubungi sokongan",
+      },
+    },
+  },
   emails: {
+    testSubjectTemplate: "Ujian: {subject}",
+    testPlaceholder: "sampel",
     footerCopyright: "© 2025 Polaris. Hak cipta terpelihara.",
     verification: {
       subject: "Sahkan akaun Polaris anda",
@@ -814,7 +1309,7 @@ export const ms: TranslationDictionaryOverride = {
     passwordReset: {
       subject: "Tetapkan semula kata laluan Polaris anda",
       heroTitle: "Tetapan Semula Kata Laluan",
-      heroSubtitle: "Amankan akaun anda",
+      heroSubtitle: "Lindungi akaun anda",
       heading: "Tetapkan Semula Kata Laluan Anda",
       greeting: "Hai {name},",
       intro:
@@ -868,6 +1363,26 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     templates: {
+      appointment_reminder: {
+        subject: "Peringatan Janji Temu: {{title}} pada {{date}}",
+        html: "<div><h2>Peringatan Janji Temu</h2><p>Hai {{firstName}},</p><p>Ini ialah peringatan tentang janji temu anda yang akan datang.</p><p><strong>{{title}}</strong></p><p>Tarikh: {{date}}</p><p>Masa: {{time}}</p><p>Lokasi: {{location}}</p><p>Penyedia: {{provider}}</p></div>",
+        text: "Peringatan Janji Temu\n\nHai {{firstName}},\n\n{{title}}\nTarikh: {{date}}\nMasa: {{time}}\nLokasi: {{location}}\nPenyedia: {{provider}}",
+      },
+      document_uploaded: {
+        subject: "Dokumen Baharu Tersedia: {{documentTitle}}",
+        html: '<div><h2>Dokumen Baharu Tersedia</h2><p>Hai {{firstName}},</p><p>{{documentTitle}} telah ditambahkan pada rekod kesihatan anda.</p><p>Jenis: {{documentType}}</p><p>Dimuat naik: {{uploadDate}}</p><p>Dimuat naik oleh: {{uploadedBy}}</p><p><a href="{{loginUrl}}">Lihat dokumen</a></p></div>',
+        text: "Dokumen Baharu Tersedia\n\nHai {{firstName}},\n\n{{documentTitle}}\nJenis: {{documentType}}\nDimuat naik: {{uploadDate}}\nDimuat naik oleh: {{uploadedBy}}\nLihat: {{loginUrl}}",
+      },
+      biomarker_alert: {
+        subject: "Makluman Penanda Bio: {{biomarkerName}} - {{value}} {{unit}}",
+        html: '<div><h2>Makluman Penanda Bio</h2><p>Hai {{firstName}},</p><p>{{biomarkerName}}: {{value}} {{unit}}</p><p>Julat rujukan: {{normalRange}}</p><p>Tarikh ujian: {{testDate}}</p><p>{{recommendation}}</p><p><a href="{{loginUrl}}">Lihat keputusan</a></p></div>',
+        text: "Makluman Penanda Bio\n\nHai {{firstName}},\n\n{{biomarkerName}}: {{value}} {{unit}}\nJulat rujukan: {{normalRange}}\nTarikh ujian: {{testDate}}\n{{recommendation}}\nLihat: {{loginUrl}}",
+      },
+      weekly_digest: {
+        subject: "Ringkasan Kesihatan Mingguan Anda - Minggu {{weekOf}}",
+        html: '<div><h2>Ringkasan Kesihatan Mingguan Anda</h2><p>Hai {{firstName}},</p><p>Semak aktiviti kesihatan anda untuk minggu {{weekOf}}.</p><p><a href="{{dashboardUrl}}">Lihat papan pemuka penuh</a></p></div>',
+        text: "Ringkasan Kesihatan Mingguan Anda\n\nHai {{firstName}},\n\nSemak aktiviti kesihatan anda untuk minggu {{weekOf}}.\nPapan pemuka: {{dashboardUrl}}",
+      },
       message_received: {
         subject: "Mesej selamat baharu dalam Polaris",
         html: '<div><p>Mesej selamat baharu sedang menunggu dalam Polaris.</p><p><strong>Dihantar:</strong> {{sentTime}}</p><p>Demi privasi, kandungan mesej hanya tersedia selepas anda log masuk.</p><p><a href="{{messageUrl}}">Lihat mesej selamat</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
@@ -917,12 +1432,12 @@ export const ms: TranslationDictionaryOverride = {
       },
       manage_access_request_patient: {
         subject: "{{caregiverName}} meminta akses pengurusan",
-        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.</p><p><a href="{{dashboardUrl}}">Semak permintaan</a></p><p>Jika anda sudah maklum balas, anda boleh abaikan e-mel ini.</p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
-        text: "Hai {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.\nSemak permintaan: {{dashboardUrl}}\nJika anda sudah maklum balas, anda boleh abaikan e-mel ini.\n\nSalam hormat,\nPasukan Polaris",
+        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.</p><p><a href="{{dashboardUrl}}">Semak permintaan</a></p><p>Jika anda sudah memberi maklum balas, anda boleh mengabaikan e-mel ini.</p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
+        text: "Hai {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.\nSemak permintaan: {{dashboardUrl}}\nJika anda sudah memberi maklum balas, anda boleh mengabaikan e-mel ini.\n\nSalam hormat,\nPasukan Polaris",
       },
       manage_access_request_decision: {
         subject: "Permintaan akses pengurusan anda telah {{decision}}",
-        html: '<div><p>Hai {{caregiverName}},</p><p>Permintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.</p><p><a href="{{dashboardUrl}}">Buka ruang kerja</a></p><p>Salam hormat,\nPasukan Polaris</p></div>',
+        html: '<div><p>Hai {{caregiverName}},</p><p>Permintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.</p><p><a href="{{dashboardUrl}}">Buka ruang kerja</a></p><p>Salam hormat,<br/>Pasukan Polaris</p></div>',
         text: "Hai {{caregiverName}},\nPermintaan akses pengurusan anda untuk {{patientName}} telah {{decision}}.\nBuka ruang kerja: {{dashboardUrl}}\n\nSalam hormat,\nPasukan Polaris",
       },
     },
@@ -934,7 +1449,7 @@ export const ms: TranslationDictionaryOverride = {
       nameLabel: "Nama penuh",
       newPasswordLabel: "Kata laluan baharu",
       confirmPasswordLabel: "Sahkan kata laluan baharu",
-      emailPlaceholder: "anda.email@example.com",
+      emailPlaceholder: "your.email@example.com",
       passwordPlaceholder: "Masukkan kata laluan",
       namePlaceholder: "Masukkan nama penuh",
       forgotPasswordLink: "Lupa kata laluan?",
@@ -958,7 +1473,7 @@ export const ms: TranslationDictionaryOverride = {
         "Sertai komuniti kami untuk mendapatkan pandangan dan sokongan kesihatan yang diperibadikan. Percuma untuk bermula.",
       roleLegend: "Anda menyertai sebagai siapa hari ini?",
       roleHelper:
-        "Ini membantu kami menyesuaikan pengalaman anda. 'Pasukan sokongan' merangkumi keluarga, rakan, dan sesiapa sahaja yang membantu menjaga kesihatan.",
+        "Ini membantu kami menyesuaikan pengalaman anda. 'Pasukan penjaga' merangkumi keluarga, rakan, dan sesiapa sahaja yang membantu penjagaan.",
       roles: {
         patient: {
           label: "Saya pesakit atau ahli keluarga",
@@ -997,7 +1512,7 @@ export const ms: TranslationDictionaryOverride = {
     resetPassword: {
       title: "Tetapkan kata laluan baharu",
       description:
-        "Cipta kata laluan baharu yang kukuh untuk akaun anda. Sekurang-kurangnya 8 aksara.",
+        "Cipta kata laluan baharu yang kukuh untuk akaun anda. Panjangnya mestilah sekurang-kurangnya 8 aksara.",
       emailLabel: "Alamat e-mel",
       button: "Tetapkan semula kata laluan",
       buttonLoading: "Sedang menetapkan semula…",
@@ -1011,7 +1526,7 @@ export const ms: TranslationDictionaryOverride = {
         "Kami menghadapi masalah semasa memproses permintaan anda. Sila cuba lagi atau hubungi pemilik aplikasi jika masalah berterusan.",
       actions: {
         signIn: "Pergi ke log masuk",
-        goHome: "Bawa saya pulang",
+        goHome: "Bawa saya ke laman utama",
       },
       errorCodeTemplate: "Kod ralat: {code}",
     },
@@ -1039,7 +1554,7 @@ export const ms: TranslationDictionaryOverride = {
       unexpectedError: "Ralat tidak dijangka telah berlaku.",
       signUpSuccessful:
         "Pendaftaran berjaya! Sila semak e-mel anda untuk pautan pengesahan.",
-      didntReceiveIt: "Tak menerimanya?",
+      didntReceiveIt: "Tidak menerimanya?",
     },
     pageTitles: {
       signIn: "Log masuk",
@@ -1083,7 +1598,7 @@ export const ms: TranslationDictionaryOverride = {
     operationFailed: "Operasi gagal",
     serverConfiguration: "Ralat konfigurasi pelayan. Sila cuba lagi.",
     boundary: {
-      title: "Alamak! Sesuatu telah berlaku",
+      title: "Alamak! Sesuatu masalah telah berlaku",
       notFoundTitle: "Halaman tidak ditemui.",
       unexpectedDetail: "Ralat tidak dijangka berlaku. Sila cuba lagi.",
       stackTrace: "Jejak tindanan",
@@ -1129,6 +1644,8 @@ export const ms: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "Masukkan nombor yang sah.",
       valueRequired: "Nilai diperlukan.",
+      unitRequired: "Unit diperlukan untuk keputusan berangka.",
+      valueTooLong: "Nilai terlalu panjang (maksimum 500 aksara).",
       observationDateRequired: "Tarikh pemerhatian diperlukan.",
       dateInvalid: "Masukkan tarikh yang sah.",
       biomarkerNameRequired: "Masukkan nama biomarker.",
@@ -1141,6 +1658,11 @@ export const ms: TranslationDictionaryOverride = {
       severityInvalid: "Pilih tahap keterukan.",
       noteTooLong: "Pastikan nota di bawah 2000 aksara.",
       noteOrSymptomRequired: "Sertakan nota atau simptom untuk direkodkan.",
+      idRequired: "ID diperlukan.",
+      eventTypeInvalid: "Pilih jenis peristiwa yang sah.",
+      titleRequired: "Tajuk diperlukan.",
+      titleTooLong: "Tajuk terlalu panjang (maksimum 200 aksara).",
+      descriptionTooLong: "Perihalan terlalu panjang (maksimum 1000 aksara).",
     },
     adminPatients: {
       patientNameRequired: "Nama pesakit diperlukan.",
@@ -1153,9 +1675,6 @@ export const ms: TranslationDictionaryOverride = {
       dateFormatYyyyMmDd: "Gunakan format YYYY-MM-DD.",
       permissionLevelRequired: "Pilih tahap kebenaran.",
       relationshipTooLong: "Hubungan mesti kurang daripada 120 aksara.",
-    },
-    file: {
-      required: "Fail diperlukan.",
     },
     adminCaregivers: {
       caregiverNameRequired: "Nama penjaga diperlukan.",
@@ -1176,31 +1695,34 @@ export const ms: TranslationDictionaryOverride = {
       reasonRequired: "Sebab diperlukan.",
       reasonTooLong: "Pastikan sebab kurang daripada 190 aksara.",
     },
+    file: {
+      required: "Fail diperlukan.",
+    },
   },
   todos: {
     title: "Tugasan",
     addTask: "Tambah tugasan",
-    viewAllTasks: "Lihat semua tugas",
+    viewAllTasks: "Lihat semua tugasan",
     createTaskTitle: "Cipta tugasan baharu",
     createTaskDescription:
       "Tambah tugasan baharu dengan butiran, keutamaan dan tarikh akhir.",
     assignedPatientRequired:
-      "Anda memerlukan pesakit yang ditetapkan untuk membuat tugas.",
+      "Anda memerlukan pesakit yang ditetapkan untuk mencipta tugasan.",
     summary: {
       caughtUp: "Anda sudah selesai semuanya.",
-      pendingTemplate: "Tugas terbuka: {pending}",
+      pendingTemplate: "Tugasan terbuka: {pending}",
       pendingOverdueTemplate: "Terbuka: {pending} · Lewat: {overdue}",
     },
     emptyState: {
-      title: "Belum ada tugas",
-      description: "Tambah tugas untuk mula menjejak pelan penjagaan anda.",
+      title: "Belum ada tugasan",
+      description: "Tambah tugasan untuk mula menjejak pelan penjagaan anda.",
     },
     noTasksFound: "Tiada tugasan ditemui",
     noTasksFoundDetail: "Cuba laraskan penapis anda atau cipta tugasan baharu.",
     filters: {
       allTasks: "Semua tugasan",
       overdue: "Lewat",
-      dueToday: "Perlu hari ini",
+      dueToday: "Tarikh akhir hari ini",
       thisWeek: "Minggu ini",
       completed: "Selesai",
       allPriorities: "Semua keutamaan",
@@ -1217,8 +1739,10 @@ export const ms: TranslationDictionaryOverride = {
       other: "Lain-lain",
     },
     form: {
+      patient: "Pesakit",
+      selectPatient: "Pilih pesakit",
       taskTitle: "Tajuk tugasan",
-      taskTitlePlaceholder: "Masukkan tajuk atau ringkasan tugasan",
+      taskTitlePlaceholder: "Masukkan perihalan tugasan",
       priority: "Keutamaan",
       selectPriority: "Pilih keutamaan",
       category: "Kategori",
@@ -1228,8 +1752,6 @@ export const ms: TranslationDictionaryOverride = {
       notesPlaceholder: "Tambah butiran atau arahan tambahan",
       addTask: "Tambah tugasan",
       addingTask: "Sedang menambah…",
-      patient: "Pesakit",
-      selectPatient: "Pilih pesakit",
     },
     item: {
       overdueBy: "Lewat selama",
@@ -1257,15 +1779,15 @@ export const ms: TranslationDictionaryOverride = {
   admin: {
     nav: {
       dashboard: "Laman utama",
+      auditLog: "Log Audit",
       users: "Pengguna",
       patients: "Pesakit",
+      caregivers: "Penjaga",
       systemSettings: "Tetapan sistem",
       roles: "Peranan",
       permissions: "Kebenaran",
       settings: "Tetapan",
       cache: "Pengurusan cache",
-      auditLog: "Log Audit",
-      caregivers: "Penjaga",
     },
     userMenu: {
       accountSettings: "Tetapan akaun",
@@ -1304,7 +1826,7 @@ export const ms: TranslationDictionaryOverride = {
       table: {
         title: "Namespace cache",
         headers: {
-          namespace: "Namespace",
+          namespace: "Ruang Nama",
           entries: "Entri",
           expired: "Tamat tempoh",
           size: "Saiz",
@@ -1315,20 +1837,205 @@ export const ms: TranslationDictionaryOverride = {
         empty: "Tiada entri cache ditemui.",
       },
     },
-    caregivers: {
+    patients: {
+      pageTitle: "Pesakit",
+      activeRecordsTemplate: {
+        singular: "1 rekod aktif.",
+        pluralTemplate: "{count} rekod aktif.",
+      },
+      toasts: {
+        deleted: "Pesakit dibuang.",
+        deleteFailed: "Tidak dapat memadam pesakit.",
+      },
+      apiErrors: {
+        "email-already-exists": "Pengguna dengan e-mel tersebut sudah wujud.",
+        "email-already-in-use":
+          "Pengguna lain sudah menggunakan e-mel tersebut.",
+        "patient-delete-failed":
+          "Gagal memadam pesakit. Sila cuba lagi atau hubungi sokongan.",
+        "patient-load-failed":
+          "Tidak dapat memuatkan butiran pesakit. Sila cuba lagi.",
+        "patient-not-found": "Pesakit tidak ditemui.",
+        "support-email-required": "E-mel penjaga diperlukan.",
+        "support-email-not-caregiver":
+          "E-mel tersebut milik akaun bukan penjaga.",
+        "support-member-create-failed": "Tidak dapat mencipta penjaga.",
+        "support-connection-already-exists":
+          "Penjaga ini sudah mempunyai sambungan.",
+        "support-connection-load-failed":
+          "Tidak dapat memuatkan sambungan sokongan.",
+        "support-connection-not-found": "Sambungan sokongan tidak ditemui.",
+      },
       detail: {
-        deleteAccount: "Padam akaun penjaga",
         joinedTemplate: "Menyertai {relative}",
         lastUpdatedTemplate: "Terakhir dikemas kini {relative}",
-        roleLabel: "Peranan",
-        statusLabel: "Status",
-        statusActive: "Aktif",
-        statusBanned: "Disekat",
-        patientsDescription:
-          "Urus pesakit yang boleh diakses oleh penjaga ini.",
-        patientsEmpty: "Belum ada pesakit yang disambungkan.",
+        supportTeamDescription: "Urus akses dan jemputan penjaga.",
+        supportTeamEmpty: "Belum ada ahli sokongan.",
+        deleteRecord: "Padam rekod pesakit",
       },
+      create: {
+        title: "Pesakit baharu",
+        description: "Cipta rekod pesakit baharu",
+        addPatient: "Tambah pesakit",
+        fullName: "Nama penuh",
+        email: "E-mel",
+        preferredName: "Nama pilihan",
+        preferredLanguage: "Bahasa pilihan",
+        primaryDiagnosis: "Diagnosis utama",
+        diagnosisStage: "Peringkat diagnosis",
+        careFacility: "Fasiliti penjagaan",
+        oncologyLead: "Ketua onkologi",
+        dateOfBirth: "Tarikh lahir",
+        cancel: "Batal",
+        create: "Cipta pesakit",
+        creating: "Mencipta pesakit…",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "Pilihan",
+        },
+        toasts: {
+          added: "Pesakit ditambah.",
+          saveFailed: "Tidak dapat menyimpan pesakit.",
+        },
+      },
+      edit: {
+        trigger: "Edit profil",
+        title: "Edit pesakit",
+        description:
+          "Kemas kini butiran pesakit. Perubahan akan dapat dilihat oleh penjaga mereka serta-merta.",
+        save: "Simpan perubahan",
+        saving: "Menyimpan…",
+        toasts: {
+          updated: "Pesakit dikemas kini.",
+          updateFailed: "Tidak dapat mengemas kini pesakit.",
+        },
+      },
+      table: {
+        emptyMessage: "Belum ada pesakit.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Cari mengikut nama atau e-mel",
+          ariaLabel: "Cari pesakit",
+          clearFilterAriaLabel: "Kosongkan penapis",
+        },
+        columns: {
+          patient: "Pesakit",
+          diagnosis: "Diagnosis",
+          supportTeam: "Penjaga",
+          createdAt: "Dicipta",
+          preferredTemplate: "Pilihan: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "Aktif: {count}",
+          pendingTemplate: "Menunggu: {count}",
+        },
+        actions: {
+          open: "Buka",
+          remove: "Buang",
+        },
+        deleteDialog: {
+          title: "Padam rekod pesakit?",
+          description:
+            "Ini akan membuang pesakit, dokumen mereka, dan sambungan sokongan. Tindakan ini tidak boleh dibatalkan.",
+          cancel: "Batal",
+          confirm: "Padam",
+        },
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "Ahli sokongan",
+            relationship: "Hubungan",
+            permissions: "Kebenaran",
+            status: "Status",
+            invited: "Dijemput",
+            actions: "Tindakan",
+          },
+          fallbackSupportMember: "Ahli sokongan",
+        },
+        removeDialog: {
+          title: "Buang ahli sokongan?",
+          description:
+            "Mereka akan kehilangan akses kepada pesakit ini serta-merta.",
+        },
+        toasts: {
+          removed: "Ahli sokongan dibuang.",
+          removeFailed: "Tidak dapat membuang ahli.",
+        },
+        add: {
+          trigger: "Tambah ahli sokongan",
+          title: "Jemput penjaga",
+          description:
+            "Sambungkan penjaga, ahli keluarga, atau ahli klinik kepada pesakit ini.",
+          fields: {
+            relationship: "Hubungan (pilihan)",
+            permissions: "Kebenaran",
+            status: "Status",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "cth. Kakak, Pakar Onkologi",
+            accessLevel: "Pilih tahap",
+            status: "Pilih status",
+          },
+          accessLevels: {
+            view: "Lihat sahaja",
+            edit: "Boleh mengurus",
+          },
+          statuses: {
+            pending: "Menunggu",
+            accepted: "Diterima",
+            revoked: "Dibatalkan",
+          },
+          actions: {
+            invite: "Jemput sokongan",
+            inviting: "Menjemput…",
+          },
+          toasts: {
+            added: "Ahli sokongan ditambah.",
+            addFailed: "Tidak dapat menambah ahli sokongan.",
+          },
+        },
+        edit: {
+          title: "Edit akses",
+          descriptionTemplate: "Laraskan kebenaran atau status untuk {name}.",
+          supportMemberFallback: "ahli sokongan",
+          fields: {
+            relationship: "Hubungan (pilihan)",
+            permissions: "Kebenaran",
+            status: "Status",
+          },
+          placeholders: {
+            relationship: "cth. Kakak",
+            accessLevel: "Pilih tahap",
+            status: "Pilih status",
+          },
+          accessLevels: {
+            view: "Lihat sahaja",
+            edit: "Boleh mengurus",
+          },
+          statuses: {
+            pending: "Menunggu",
+            accepted: "Diterima",
+            revoked: "Dibatalkan",
+          },
+          actions: {
+            save: "Simpan",
+            saving: "Menyimpan…",
+          },
+          toasts: {
+            updated: "Ahli sokongan dikemas kini.",
+            updateFailed: "Tidak dapat mengemas kini ahli sokongan.",
+          },
+        },
+      },
+    },
+    caregivers: {
       pageTitle: "Penjaga",
+      professional: "Profesional",
+      professionalBadge: "Pro",
+      notProfessional: "Bukan Profesional",
       activeRecordsTemplate: {
         singular: "1 penjaga.",
         pluralTemplate: "{count} penjaga.",
@@ -1356,6 +2063,20 @@ export const ms: TranslationDictionaryOverride = {
         "connection-load-failed": "Tidak dapat memuatkan sambungan pesakit.",
         "connection-not-found": "Sambungan pesakit tidak ditemui.",
       },
+      detail: {
+        joinedTemplate: "Menyertai {relative}",
+        lastUpdatedTemplate: "Terakhir dikemas kini {relative}",
+        roleLabel: "Peranan",
+        professionalLabel: "Keahlian",
+        professionalGrantedByTemplate: "Diberikan oleh {name} pada {date}",
+        statusLabel: "Status",
+        statusActive: "Aktif",
+        statusBanned: "Disekat",
+        patientsDescription:
+          "Urus pesakit yang boleh diakses oleh penjaga ini.",
+        patientsEmpty: "Belum ada pesakit yang disambungkan.",
+        deleteAccount: "Padam akaun penjaga",
+      },
       create: {
         title: "Penjaga baharu",
         description: "Cipta akaun penjaga baharu",
@@ -1380,6 +2101,9 @@ export const ms: TranslationDictionaryOverride = {
         title: "Edit penjaga",
         description:
           "Kemas kini butiran penjaga. Perubahan akan digunakan untuk semua pesakit yang disambungkan.",
+        professionalMembership: "Keahlian profesional",
+        professionalMembershipDescription:
+          "Berikan akses kepada alat profesional eksklusif (Eksport HIS/EMR dan Laporan Pendidikan Pesakit).",
         save: "Simpan perubahan",
         saving: "Menyimpan…",
         toasts: {
@@ -1397,8 +2121,14 @@ export const ms: TranslationDictionaryOverride = {
         },
         columns: {
           caregiver: "Penjaga",
+          professional: "Profesional",
           patients: "Pesakit",
           createdAt: "Dicipta",
+        },
+        filters: {
+          professional: "Profesional",
+          professionalBadge: "Pro",
+          notProfessional: "Bukan Profesional",
         },
         patients: {
           activeTemplate: "Aktif: {count}",
@@ -1510,7 +2240,6 @@ export const ms: TranslationDictionaryOverride = {
     },
     users: {
       table: {
-        reservedTemplate: "{count} diperuntukkan",
         emptyMessage: "Tiada pengguna ditemui.",
         selection: {
           selectAllAria: "Pilih semua",
@@ -1557,6 +2286,7 @@ export const ms: TranslationDictionaryOverride = {
           verified: "Disahkan",
           notVerified: "Belum Disahkan",
         },
+        reservedTemplate: "{count} diperuntukkan",
         deleteDialog: {
           title: "Adakah anda benar-benar pasti?",
           descriptionTemplate:
@@ -1566,11 +2296,11 @@ export const ms: TranslationDictionaryOverride = {
       },
       credits: {
         dialog: {
-          reservedTemplate: "{count} diperuntukkan",
           titleTemplate: "Laraskan kredit untuk {name}",
           description:
             "Tambah atau tolak kredit yang dibeli. Ini tidak mengubah kredit percubaan percuma.",
           currentBalance: "Baki semasa",
+          reservedTemplate: "{count} diperuntukkan",
           amountLabel: "Jumlah pelarasan",
           amountHelper:
             "Gunakan nombor positif untuk menambah kredit, atau nombor negatif untuk menolak.",
@@ -1591,207 +2321,37 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
     },
-    patients: {
-      pageTitle: "Pesakit",
-      activeRecordsTemplate: {
-        singular: "1 rekod aktif.",
-        pluralTemplate: "{count} rekod aktif.",
-      },
-      toasts: {
-        deleted: "Pesakit dibuang.",
-        deleteFailed: "Tidak dapat memadam pesakit.",
-      },
-      apiErrors: {
-        "email-already-exists": "Pengguna dengan e-mel tersebut sudah wujud.",
-        "email-already-in-use":
-          "Pengguna lain sudah menggunakan e-mel tersebut.",
-        "patient-delete-failed":
-          "Gagal memadam pesakit. Sila cuba lagi atau hubungi sokongan.",
-        "patient-load-failed":
-          "Tidak dapat memuatkan butiran pesakit. Sila cuba lagi.",
-        "patient-not-found": "Pesakit tidak ditemui.",
-        "support-email-required": "E-mel pasukan penjaga diperlukan.",
-        "support-email-not-caregiver":
-          "E-mel tersebut milik akaun bukan penjaga.",
-        "support-member-create-failed":
-          "Tidak dapat mencipta ahli pasukan penjaga.",
-        "support-connection-already-exists":
-          "Ahli pasukan penjaga ini sudah mempunyai sambungan.",
-        "support-connection-load-failed":
-          "Tidak dapat memuatkan sambungan sokongan.",
-        "support-connection-not-found": "Sambungan sokongan tidak ditemui.",
-      },
-      detail: {
-        joinedTemplate: "Menyertai {relative}",
-        lastUpdatedTemplate: "Terakhir dikemas kini {relative}",
-        supportTeamDescription: "Urus akses dan jemputan pasukan penjaga.",
-        supportTeamEmpty: "Belum ada ahli sokongan.",
-        deleteRecord: "Padam rekod pesakit",
-      },
-      create: {
-        title: "Pesakit baharu",
-        description: "Cipta rekod pesakit baharu",
-        addPatient: "Tambah pesakit",
-        fullName: "Nama penuh",
-        email: "E-mel",
-        preferredName: "Nama pilihan",
-        preferredLanguage: "Bahasa pilihan",
-        primaryDiagnosis: "Diagnosis utama",
-        diagnosisStage: "Peringkat diagnosis",
-        careFacility: "Fasiliti penjagaan",
-        oncologyLead: "Onkologi utama",
-        dateOfBirth: "Tarikh lahir",
-        cancel: "Batal",
-        create: "Cipta pesakit",
-        creating: "Mencipta pesakit…",
-        placeholders: {
-          name: "Jordan Matthews",
-          email: "patient@example.com",
-          optional: "Pilihan",
-        },
-        toasts: {
-          added: "Pesakit ditambah.",
-          saveFailed: "Tidak dapat menyimpan pesakit.",
-        },
-      },
-      edit: {
-        title: "Edit pesakit",
-        description: "Kemas kini maklumat pesakit",
-        save: "Simpan perubahan",
-        saving: "Menyimpan…",
-        trigger: "Edit profil",
-        toasts: {
-          updated: "Pesakit dikemas kini.",
-          updateFailed: "Tidak dapat mengemas kini pesakit.",
-        },
-      },
-      support: {
-        table: {
-          headers: {
-            supportMember: "Ahli sokongan",
-            relationship: "Hubungan",
-            permissions: "Kebenaran",
-            status: "Status",
-            invited: "Dijemput",
-            actions: "Tindakan",
-          },
-          fallbackSupportMember: "Ahli sokongan",
-        },
-        removeDialog: {
-          title: "Buang ahli sokongan?",
-          description:
-            "Mereka akan kehilangan akses kepada pesakit ini serta-merta.",
-        },
-        toasts: {
-          removed: "Ahli sokongan dibuang.",
-          removeFailed: "Tidak dapat membuang ahli.",
-        },
-        add: {
-          trigger: "Tambah ahli sokongan",
-          title: "Jemput penjaga",
-          description:
-            "Sambungkan penjaga, ahli keluarga, atau klinisi kepada pesakit ini.",
-          fields: {
-            relationship: "Hubungan (pilihan)",
-            permissions: "Kebenaran",
-            status: "Status",
-          },
-          placeholders: {
-            email: "support@example.com",
-            relationship: "cth. Kakak, Pakar Onkologi",
-            accessLevel: "Pilih tahap",
-            status: "Pilih status",
-          },
-          accessLevels: {
-            view: "Lihat sahaja",
-            edit: "Boleh mengurus",
-          },
-          statuses: {
-            pending: "Menunggu",
-            accepted: "Diterima",
-            revoked: "Dibatalkan",
-          },
-          actions: {
-            invite: "Jemput sokongan",
-            inviting: "Menjemput…",
-          },
-          toasts: {
-            added: "Ahli sokongan ditambah.",
-            addFailed: "Tidak dapat menambah ahli sokongan.",
-          },
-        },
-        edit: {
-          title: "Edit akses",
-          descriptionTemplate: "Laraskan kebenaran atau status untuk {name}.",
-          supportMemberFallback: "ahli sokongan",
-          fields: {
-            relationship: "Hubungan (pilihan)",
-            permissions: "Kebenaran",
-            status: "Status",
-          },
-          placeholders: {
-            relationship: "cth. Kakak",
-            accessLevel: "Pilih tahap",
-            status: "Pilih status",
-          },
-          accessLevels: {
-            view: "Lihat sahaja",
-            edit: "Boleh mengurus",
-          },
-          statuses: {
-            pending: "Menunggu",
-            accepted: "Diterima",
-            revoked: "Dibatalkan",
-          },
-          actions: {
-            save: "Simpan",
-            saving: "Menyimpan…",
-          },
-          toasts: {
-            updated: "Ahli sokongan dikemas kini.",
-            updateFailed: "Tidak dapat mengemas kini ahli sokongan.",
-          },
-        },
-      },
-      table: {
-        emptyMessage: "Belum ada pesakit.",
-        notAvailable: "—",
-        search: {
-          placeholder: "Cari mengikut nama atau e-mel",
-          ariaLabel: "Cari pesakit",
-          clearFilterAriaLabel: "Kosongkan penapis",
-        },
-        columns: {
-          patient: "Pesakit",
-          diagnosis: "Diagnosis",
-          supportTeam: "Penjaga",
-          createdAt: "Dicipta",
-          preferredTemplate: "Pilihan: {name}",
-        },
-        supportTeam: {
-          activeTemplate: "Aktif: {count}",
-          pendingTemplate: "Menunggu: {count}",
-        },
-        actions: {
-          open: "Buka",
-          remove: "Buang",
-        },
-        deleteDialog: {
-          title: "Padam rekod pesakit?",
-          description:
-            "Ini akan membuang pesakit, dokumen mereka, dan sambungan sokongan. Tindakan ini tidak boleh dibatalkan.",
-          cancel: "Batal",
-          confirm: "Padam",
-        },
-      },
-    },
     dashboard: {
       metaTitle: "Laman Utama",
       breadcrumb: "Laman Utama",
       greetingTemplate: "👋 Hai, {name}",
       description:
-        "Pantau operasi sumbangan R&D, kempen, eksport dan pembayaran.",
-      ...adminDashboardUiFallback,
+        "Pantau akses platform dan operasi R&D yang dikawal selia daripada satu ruang kerja.",
+      sectionNavigationLabel: "Bahagian papan pemuka",
+      platformOverview: {
+        title: "Gambaran keseluruhan platform",
+        description: "Kesihatan akaun dan akses di seluruh Polaris.",
+        totalAccounts: {
+          title: "Jumlah akaun",
+          helper: "Semua identiti Polaris yang berdaftar",
+        },
+        patientAccounts: {
+          title: "Akaun pesakit",
+          helper: "Identiti pesakit dan pesakit terurus",
+        },
+        caregiverAccounts: {
+          title: "Akaun penjaga",
+          helper: "Identiti penjaga sokongan dan klinikal",
+        },
+        restrictedAccounts: {
+          title: "Akaun terhad",
+          helper: "Akaun yang memerlukan semakan akses",
+        },
+      },
+      researchOperations: {
+        title: "Operasi penyelidikan",
+        description: "Beban kerja kempen, keizinan, eksport dan pembayaran.",
+      },
       metrics: {
         totalCampaigns: {
           title: "Jumlah kempen",
@@ -1807,7 +2367,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         pendingPayouts: {
           title: "Bayaran tertunda",
-          helper: "Entri menunggu pemprosesan",
+          helper: "Entri lejar menunggu kumpulan",
         },
       },
       campaignManagement: {
@@ -1864,11 +2424,11 @@ export const ms: TranslationDictionaryOverride = {
       },
       audit: {
         title: "Aktiviti audit",
-        description: "Aktiviti pasaran terkini",
+        description: "Peristiwa sumbangan R&D terkini yang direkodkan",
         realtime: "Masa nyata",
         empty: "Belum ada rekod audit.",
         actorSystem: "Sistem",
-        viewFullLog: "Lihat log penuh",
+        viewFullLog: "Lihat log audit penuh",
       },
       exportJobs: {
         title: "Kerja eksport",
@@ -1906,6 +2466,27 @@ export const ms: TranslationDictionaryOverride = {
           processing: "Memproses",
           completed: "Selesai",
           failed: "Gagal",
+        },
+      },
+      confirmations: {
+        cancel: "Batal",
+        status: {
+          title: "Ubah status kempen?",
+          description:
+            "Tukar {campaign} kepada {status}. Ini mungkin mengubah pendaftaran dan operasi hiliran.",
+          confirm: "Ubah status",
+        },
+        payout: {
+          title: "Letakkan pembayaran kempen dalam baris gilir?",
+          description:
+            "Cipta kumpulan pembayaran untuk {campaign} yang mengandungi {count} ganjaran tertunda.",
+          confirm: "Letakkan pembayaran dalam baris gilir",
+        },
+        export: {
+          title: "Minta eksport data pesakit?",
+          description:
+            "Eksport dokumen, penanda biologi, dan data garis masa yang dipersetujui untuk {patient} dalam {campaign}.",
+          confirm: "Minta eksport",
         },
       },
       toasts: {
@@ -2001,19 +2582,19 @@ export const ms: TranslationDictionaryOverride = {
       welcomeFallbackName: "Pasukan Penjaga",
       severities: {
         critical: "Kritikal",
-        high: "Prioriti Tinggi",
-        medium: "Prioriti Sederhana",
-        low: "Prioriti Rendah",
+        high: "Keutamaan Tinggi",
+        medium: "Keutamaan Sederhana",
+        low: "Keutamaan Rendah",
       },
       sla: {
         overdue: "SLA Terlewat",
-        due: "SLA kena dalam {time}",
+        due: "SLA tamat tempoh {time}",
         remaining: "Baki {time}",
       },
       stats: {
         patientsInView: {
           label: "Pesakit dipaparkan",
-          help: "Padan dengan penapis anda",
+          help: "Sepadan dengan penapis anda",
         },
         highPriority: {
           label: "Keutamaan tinggi",
@@ -2149,7 +2730,7 @@ export const ms: TranslationDictionaryOverride = {
       metaTitle: "Ruang Kerja Pesakit",
       backToPatients: "Kembali ke senarai pesakit",
       overviewDescription:
-        "Gambaran ruang kerja dan hab kolaborasi untuk pesakit ini.",
+        "Gambaran keseluruhan ruang kerja dan hab kolaborasi untuk pesakit ini.",
       fallbackPatientName: "Pesakit",
       idLabelTemplate: "ID · {id}",
       preferredNameLabel: "Nama pilihan",
@@ -2160,6 +2741,10 @@ export const ms: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "Tidak direkodkan",
       contextPrompt: "Perlukan lebih konteks?",
       manageSupportTeam: "Urus pasukan penjaga",
+      shortcuts: {
+        title: "Pintasan ruang kerja",
+        description: "Pergi terus ke tab dan alat yang kerap digunakan.",
+      },
       categories: {
         overview: "Gambaran Keseluruhan",
         care: "Koordinasi Penjagaan",
@@ -2168,10 +2753,6 @@ export const ms: TranslationDictionaryOverride = {
         settings: "Tetapan",
         navigation: "Menu Ruang Kerja",
         patientWorkspace: "Ruang Kerja Pesakit",
-      },
-      shortcuts: {
-        title: "Pintasan ruang kerja",
-        description: "Pergi terus ke tab dan alat yang kerap digunakan.",
       },
       tabs: {
         summary: "Ringkasan",
@@ -2208,19 +2789,20 @@ export const ms: TranslationDictionaryOverride = {
         "Lihat status dan interpretasi yang dijana daripada analisis patologi molekul terkini.",
     },
     assistant: {
-      bannerTitle: "Perbualan pembantu AI (baca sahaja)",
+      bannerTitle: "Perbualan Pembantu AI Pesakit (Baca Sahaja)",
       bannerDescription:
-        "Anda sedang melihat sejarah perbualan pembantu pesakit. Pasukan sokongan tidak boleh menghantar mesej sebagai pesakit.",
+        "Anda sedang melihat sejarah perbualan pembantu AI pesakit. Pasukan penjaga tidak boleh menghantar mesej bagi pihak pesakit.",
       cardTitle: "Pembantu AI",
       cardDescription: "Lihat perbualan pesakit dengan pembantu AI.",
-      empty: "Pesakit belum memulakan sebarang perbualan dengan pembantu.",
+      empty:
+        "Pesakit belum memulakan sebarang perbualan dengan pembantu AI lagi.",
       sidebarTitle: "Perbualan",
       threadFallbackTitle: "Perbualan tanpa tajuk",
       startedTemplate: "Bermula {distance} lalu",
       selectThread: "Pilih perbualan untuk melihat mesej",
       noMessages: "Tiada mesej dalam perbualan ini.",
       readOnlyNote:
-        "Paparan baca sahaja. Pasukan sokongan tidak boleh menghantar mesej dalam utas ini.",
+        "Ini ialah paparan baca sahaja bagi perbualan pesakit. Pasukan penjaga tidak boleh menghantar mesej dalam utas ini.",
     },
     messages: {
       noThreadTitle: "Utas mesej",
@@ -2234,11 +2816,12 @@ export const ms: TranslationDictionaryOverride = {
         you: "Anda",
       },
       statusLabels: {
+        sending: "Menghantar",
         read: "Dibaca",
         sent: "Dihantar",
-        sending: "Menghantar",
-        delivered: "Dihantar",
+        delivered: "Disampaikan",
       },
+      statusAriaTemplate: "Mesej {status}",
       errors: {
         "patient-id-required": "ID pesakit diperlukan.",
         "invalid-request": "Permintaan tidak sah",
@@ -2258,22 +2841,22 @@ export const ms: TranslationDictionaryOverride = {
         followUp: {
           label: "Perlu susulan",
           content:
-            "Hai, terima kasih. Untuk bantu kami susuli, boleh kongsikan sedikit lagi maklumat?",
+            "Hai, saya mendapati perkara ini memerlukan susulan. Bolehkah anda berikan butiran lanjut?",
         },
         documentsReviewed: {
           label: "Dokumen disemak",
           content:
-            "Saya sudah semak dokumen anda dan semuanya nampak baik. Beritahu kami jika ada apa-apa soalan ya.",
+            "Saya telah menyemak dokumen anda dan semuanya kelihatan baik. Beritahu saya jika anda mempunyai sebarang soalan.",
         },
         appointmentReminder: {
           label: "Peringatan janji temu",
           content:
-            "Ini peringatan untuk janji temu anda yang akan datang. Sila sahkan kehadiran apabila sempat.",
+            "Ini ialah peringatan mengenai janji temu anda yang akan datang. Sila sahkan sama ada anda boleh hadir.",
         },
         thankYou: {
           label: "Terima kasih",
           content:
-            "Terima kasih kerana berkongsi maklumat ini. Saya akan semak dan maklum balas secepat mungkin.",
+            "Terima kasih kerana berkongsi maklumat ini. Saya akan menyemaknya dan memberikan maklum balas tidak lama lagi.",
         },
       },
       formatRelativeFallbacks: {
@@ -2282,17 +2865,14 @@ export const ms: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "Bermula {distance} lalu",
       noConversationSelected: "Pilih perbualan untuk melihat mesej",
-      statusAriaTemplate: "Mesej {status}",
     },
     guidelines: {
-      generatedTemplate: "Dijana {time}",
-      unknownTime: "tidak diketahui",
       viewOnlyTitle: "Akses lihat sahaja",
       viewOnlyDescription:
-        "Anda mempunyai akses baca sahaja kepada garis panduan pesakit ini. Anda tidak boleh menjalankan analisis baharu atau memilih garis panduan.",
-      cardTitle: "Analisis Garis Panduan NCCN",
+        "Anda mempunyai akses baca sahaja kepada tafsiran garis panduan pesakit ini. Anda tidak boleh mencetuskan analisis baharu atau memilih tafsiran garis panduan.",
+      cardTitle: "Analisis Tafsiran Garis Panduan NCCN",
       cardDescription:
-        "Lihat analisis garis panduan pesakit berdasarkan garis panduan klinikal NCCN.",
+        "Lihat analisis tafsiran garis panduan pesakit berdasarkan garis panduan amalan klinikal NCCN.",
       languageToggle: {
         legend: "Bahasa paparan",
         modes: {
@@ -2300,11 +2880,15 @@ export const ms: TranslationDictionaryOverride = {
           my: "Bahasa saya",
         },
         translating: "Menterjemah…",
+        automatedNotice:
+          "Terjemahan automatik — belum disahkan. Bandingkan dengan laporan bahasa asal pesakit sebelum membuat keputusan.",
         errors: {
           translationFailed: "Tidak dapat menterjemah laporan. Sila cuba lagi.",
         },
       },
       noReport: "Tiada data laporan komprehensif tersedia.",
+      generatedTemplate: "Dijana {time}",
+      unknownTime: "tidak diketahui",
       caregiverReport: {
         summaryTitle: "Ringkasan sokongan penjaga",
         readinessTemplate: "Kesediaan {score}%",
@@ -2336,22 +2920,24 @@ export const ms: TranslationDictionaryOverride = {
         stressTitle: "Tekanan dan sokongan sandaran",
       },
       toasts: {
-        analysisStarted: "Analisis garis panduan bermula.",
+        analysisStarted: "Analisis tafsiran garis panduan dimulakan.",
       },
       emptyState: {
-        noGuidelineSelected: "Belum ada garis panduan dipilih.",
-        selectGuidelineButton: "Pilih garis panduan",
-        noAnalysisYet: "Belum ada analisis untuk garis panduan ini.",
+        noGuidelineSelected: "Belum ada tafsiran garis panduan dipilih.",
+        selectGuidelineButton: "Pilih tafsiran garis panduan",
+        noAnalysisYet:
+          "Belum ada analisis tersedia untuk tafsiran garis panduan ini.",
         runAnalysisButton: "Jalankan analisis",
       },
       selectorDialog: {
-        title: "Pilih garis panduan",
-        description: "Pilih garis panduan untuk menjalankan analisis.",
+        title: "Pilih tafsiran garis panduan",
+        description: "Pilih tafsiran garis panduan untuk menjalankan analisis.",
       },
     },
     timeline: {
       cardTitle: "Garis Masa Kesihatan Pesakit",
-      cardDescription: "Lihat peristiwa kesihatan pesakit mengikut masa.",
+      cardDescription:
+        "Lihat peristiwa kesihatan dan pencapaian penting pesakit dari semasa ke semasa.",
       viewOnly: {
         title: "Akses lihat sahaja",
         description:
@@ -2438,9 +3024,11 @@ export const ms: TranslationDictionaryOverride = {
         },
         status: {
           outOfRange: "Di luar julat",
-          normal: "Biasa",
+          normal: "Normal",
+          notAssessed: "Tidak dinilai",
+          qualitative: "Kualitatif",
         },
-        referenceRangeNa: "N/A",
+        referenceRangeNa: "T/A",
       },
     },
     selfReports: {
@@ -2455,8 +3043,8 @@ export const ms: TranslationDictionaryOverride = {
           symptomPlaceholder: "cth., Sakit kepala ringan",
           notes: "Nota (pilihan)",
           notesPlaceholder: "Butiran tambahan",
-          severity: "Tahap",
-          severityPlaceholder: "Pilih tahap",
+          severity: "Tahap keparahan",
+          severityPlaceholder: "Pilih tahap keparahan",
           recordedAt: "Tarikh direkodkan",
         },
         actions: {
@@ -2466,7 +3054,7 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
       toasts: {
-        success: "Laporan kendiri berjaya ditambah",
+        success: "Entri laporan kendiri berjaya ditambah",
         error: "Gagal menambah laporan kendiri",
       },
     },
@@ -2493,7 +3081,7 @@ export const ms: TranslationDictionaryOverride = {
           "Anda perlu kebenaran urus untuk menjalankan carian baharu.",
         empty: "Tiada carian ditemui. Mulakan carian baharu untuk bermula.",
         selectFromHistory:
-          "Pilih carian daripada sejarah untuk lihat keputusan.",
+          "Pilih carian daripada sejarah untuk melihat keputusan.",
       },
       toasts: {
         started: "Carian mendalam berjaya dimulakan",
@@ -2507,6 +3095,100 @@ export const ms: TranslationDictionaryOverride = {
       failed: {
         title: "Carian gagal",
         description: "Carian mengalami ralat. Sila cuba lagi.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Pengawasan sumbangan R&D",
+        descriptionTemplate:
+          "Semak jemputan kempen, status persetujuan, dan sejarah eksport untuk {name}.",
+        stats: {
+          eligibleCampaigns: "Kempen layak",
+          eligibleHint: "Berdasarkan penapis kohort",
+          activeConsents: "Persetujuan aktif",
+          activeHint:
+            "Persetujuan yang menunggu atau ditarik balik dikecualikan",
+          exportsRecorded: "Eksport direkodkan",
+          exportsHint: "Termasuk eksport dalam giliran dan selesai",
+        },
+      },
+      matches: {
+        title: "Padanan kohort",
+        description:
+          "Automasi Polaris menyegarkan padanan setiap malam. Gunakan senarai ini untuk membimbing perbualan penjaga sebelum memulakan eksport.",
+        empty: "Belum ada padanan kohort.",
+        headers: {
+          campaign: "Kempen",
+          reason: "Sebab",
+          matched: "Dipadankan",
+        },
+        reasonFallback: "Memenuhi penapis kohort",
+      },
+      campaigns: {
+        title: "Jemputan kempen",
+        description:
+          "Togol persetujuan dari laman utama pesakit. Sokongan boleh mencetuskan eksport yang disegarkan di bawah apabila persetujuan aktif.",
+        empty: "Belum ada kempen yang dikeluarkan kepada pesakit ini.",
+        headers: {
+          campaign: "Kempen",
+          organization: "Organisasi",
+          consent: "Persetujuan",
+          reward: "Ganjaran",
+          updated: "Dikemas kini",
+          actions: "Tindakan",
+        },
+        invitePending: "Jemputan sedang diproses",
+        independent: "Bebas",
+      },
+      consentStatus: {
+        pending: "Menunggu",
+        active: "Aktif",
+        revoked: "Ditarik balik",
+      },
+      exports: {
+        title: "Log eksport",
+        description:
+          "Jejak eksport tanpa nama dan status pembayaran untuk setiap kempen.",
+        empty: "Belum ada eksport yang dijana.",
+        headers: {
+          campaign: "Kempen",
+          exported: "Dieksport",
+          sections: "Bahagian",
+          records: "Rekod",
+          payment: "Pembayaran",
+          reference: "Rujukan",
+          download: "Muat turun",
+        },
+        paymentStatus: {
+          pending: "Menunggu",
+          processing: "Memproses",
+          paid: "Dibayar",
+          failed: "Gagal",
+        },
+        copyReference: "Salin rujukan pembayaran",
+        copied: "Disalin",
+        download: "Muat turun",
+        expiresLabel: "Tamat tempoh {datetime}",
+        linkExpired: "Pautan tamat tempoh",
+      },
+      actions: {
+        export: "Jana eksport",
+        exporting: "Mengeksport…",
+      },
+      toasts: {
+        exportCreated: "Eksport dicipta",
+        exportQueued:
+          "Tugas eksport dalam giliran. Pantau di bawah untuk penyelesaian.",
+        exportQueuedWithCount:
+          "{count} rekod dimasukkan ke giliran untuk penghantaran. Pantau di bawah untuk penyelesaian.",
+        exportFailed: "Gagal mengeksport data",
+        referenceCopied: "Rujukan disalin",
+        referenceCopyFailed: "Tidak dapat menyalin rujukan",
+        clipboardUnavailable: "Akses papan keratan tidak tersedia",
+      },
+      common: {
+        na: "T/B",
+        notAvailable: "Tidak tersedia",
       },
     },
     documentsPreview: {
@@ -2523,7 +3205,7 @@ export const ms: TranslationDictionaryOverride = {
       },
       success: {
         "note-added": "Nota ditambah.",
-        "status-ready": "Dokumen ditandakan sedia.",
+        "status-ready": "Dokumen ditandakan sebagai sedia.",
         "status-flagged": "Dokumen ditandakan untuk susulan.",
         "extraction-approved": "Pengekstrakan AI diluluskan.",
       },
@@ -2534,6 +3216,10 @@ export const ms: TranslationDictionaryOverride = {
         "Tiada dokumen tersedia. Galakkan pesakit memuat naik rekod perubatan.",
       goToWorkspace: "Pergi ke ruang kerja dokumen penuh",
       untitled: "Dokumen tanpa tajuk",
+      mobileSummary: {
+        text: "Pustaka rekod perubatan selamat anda. AI mengekstrak data utama dan meringkaskan setiap muat naik secara automatik.",
+        nextStep: "Semak ringkasan terkini",
+      },
       header: {
         uploadedTemplate: "Dimuat naik {relative} · {type}",
       },
@@ -2573,21 +3259,17 @@ export const ms: TranslationDictionaryOverride = {
         save: "Simpan nota",
         empty: "Belum ada nota.",
         authorTemplate: "Pengarang: {author}",
-        supportAuthor: "pasukan penjaga",
+        supportAuthor: "Pasukan Penjaga",
       },
       footer: {
         openDetails: "Buka butiran penuh",
-        markReady: "Tandakan sedia",
+        markReady: "Tandakan sebagai sedia",
         flagFollowUp: "Tandakan susulan",
         readOnly:
           "Anda boleh melihat dokumen ini, tetapi hanya penyunting boleh meluluskan pengekstrakan AI atau mengemas kini metadata.",
       },
       common: {
         notAvailable: "—",
-      },
-      mobileSummary: {
-        text: "Pustaka rekod perubatan selamat anda. AI mengekstrak data utama dan meringkaskan setiap muat naik secara automatik.",
-        nextStep: "Semak ringkasan terkini",
       },
     },
     secondOpinion: {
@@ -2598,7 +3280,7 @@ export const ms: TranslationDictionaryOverride = {
       },
       cardTitle: "Pendapat Kedua AI",
       cardDescription:
-        "Lihat laporan pendapat kedua berkuasa AI berdasarkan analisis garis panduan pesakit.",
+        "Lihat laporan pendapat kedua berkuasa AI berdasarkan analisis tafsiran garis panduan pesakit.",
       languageToggle: {
         legend: "Bahasa paparan",
         modes: {
@@ -2606,6 +3288,8 @@ export const ms: TranslationDictionaryOverride = {
           my: "Bahasa saya",
         },
         translating: "Menterjemah…",
+        automatedNotice:
+          "Terjemahan automatik — belum disahkan. Bandingkan dengan laporan bahasa asal pesakit sebelum membuat keputusan.",
         errors: {
           translationFailed: "Tidak dapat menterjemah laporan. Sila cuba lagi.",
         },
@@ -2619,18 +3303,18 @@ export const ms: TranslationDictionaryOverride = {
         server_config: "Ralat konfigurasi pelayan. Sila cuba lagi.",
         unexpected_error: "Ralat tidak dijangka telah berlaku.",
         unknown_intent: "Permintaan tidak diketahui.",
-        missing_guideline: "Analisis garis panduan diperlukan.",
+        missing_guideline: "Analisis tafsiran garis panduan diperlukan.",
         missing_analysis_context: "Konteks analisis hilang.",
       },
       messages: {
         noAnalyses:
-          "Tiada analisis garis panduan ditemui. Jalankan analisis terlebih dahulu sebelum meminta pendapat kedua.",
+          "Tiada analisis tafsiran garis panduan ditemui. Sila jalankan analisis tafsiran garis panduan terlebih dahulu sebelum meminta pendapat kedua.",
         manageRequired:
           "Anda perlu kebenaran urus untuk menjana laporan pendapat kedua baharu.",
       },
       form: {
-        analysisLabel: "Pilih analisis garis panduan",
-        notAvailable: "N/A",
+        analysisLabel: "Pilih analisis tafsiran garis panduan",
+        notAvailable: "T/A",
         questionLabel: "Soalan (pilihan)",
         questionPlaceholder: "Tanya soalan khusus untuk pendapat kedua…",
       },
@@ -2658,22 +3342,25 @@ export const ms: TranslationDictionaryOverride = {
         },
         request: {
           title: "Perlu mengurus dokumen atau tugasan?",
-          description: "Mohon akses urus supaya pesakit boleh meluluskan.",
+          description:
+            "Mohon akses lanjutan supaya pesakit boleh meluluskannya.",
           buttons: {
             default: "Mohon akses urus",
             requesting: "Sedang memohon…",
             sent: "Permintaan dihantar",
           },
-          success: "Permintaan dihantar. Pesakit akan dimaklumkan untuk semak.",
+          success:
+            "Permintaan dihantar. Pesakit akan dimaklumkan untuk menyemaknya.",
           errorFallback: "Tidak dapat menghantar permintaan.",
           errors: {
             "patient-id-required": "ID pesakit diperlukan.",
             "only-caregiver":
               "Hanya ahli pasukan penjaga boleh memohon akses urus.",
-            "relationship-not-found": "Hubungan penjaga tidak ditemui.",
+            "relationship-not-found": "Hubungan sokongan tidak ditemui.",
             "caregiver-not-active":
-              "Hanya penjaga yang aktif boleh memohon akses urus.",
-            "already-has-manage-access": "Anda sudah mempunyai akses urus.",
+              "Hanya penjaga yang aktif boleh memohon akses pengurusan.",
+            "already-has-manage-access":
+              "Anda sudah mempunyai akses pengurusan.",
             "request-failed": "Tidak dapat menghantar permintaan.",
             "unsupported-action": "Tindakan tidak disokong.",
           },
@@ -2705,13 +3392,19 @@ export const ms: TranslationDictionaryOverride = {
         },
         empty: {
           none: "Belum ada aktiviti ruang kerja direkodkan.",
-          filtered: "Tiada aktiviti yang sepadan dengan penapis.",
+          filtered: "Tiada aktiviti yang sepadan dengan penapis anda.",
         },
         actorFallback: "Sistem",
         resourceIdLabel: "ID sumber: {id}",
         actions: {
           showMore: "Tunjukkan lagi",
           showLess: "Tunjukkan kurang",
+        },
+        roles: {
+          admin: "Pentadbir",
+          patient: "Pesakit",
+          supportTeam: "Penjaga",
+          unknown: "Tidak diketahui",
         },
         resourceTypes: {
           patient_workspace: "Ruang Kerja Pesakit",
@@ -2723,12 +3416,6 @@ export const ms: TranslationDictionaryOverride = {
           audit_log: "Log Audit",
           data_campaign: "Kempen Data",
           credits: "Kredit",
-        },
-        roles: {
-          admin: "Pentadbir",
-          patient: "Pesakit",
-          supportTeam: "Penjaga",
-          unknown: "Tidak diketahui",
         },
       },
       relationshipStatus: {
@@ -2756,16 +3443,17 @@ export const ms: TranslationDictionaryOverride = {
         generating: "Menjana…",
         failed: "Tidak dapat menjana ringkasan klinikal.",
         queueFailed:
-          "Tidak dapat memasukkan tugasan ringkasan klinikal ke dalam barisan.",
+          "Tidak dapat memasukkan tugasan ringkasan klinikal ke dalam baris gilir.",
         regenerateFailed: "Tidak dapat menjana semula ringkasan klinikal.",
         empty: "Ringkasan klinikal belum tersedia.",
-        noSnapshot: "Konteks snapshot pesakit tidak tersedia.",
+        noSnapshot: "Tiada konteks gambaran pesakit tersedia.",
       },
       insights: {
         guideline: {
-          title: "Pandangan garis panduan",
-          empty: "Belum ada analisis garis panduan dijana untuk pesakit ini.",
-          cta: "Lihat garis panduan",
+          title: "Wawasan tafsiran garis panduan",
+          empty:
+            "Belum ada analisis tafsiran garis panduan dijana untuk pesakit ini.",
+          cta: "Lihat tafsiran garis panduan",
         },
         secondOpinion: {
           title: "Pendapat kedua",
@@ -2782,14 +3470,15 @@ export const ms: TranslationDictionaryOverride = {
       tasks: {
         title: "Tugasan terbuka",
         empty: "Tiada tugasan sokongan terbuka.",
-        dueTemplate: "Perlu {relative}",
+        dueTemplate: "Tarikh akhir {relative}",
         noDueDate: "Tiada tarikh akhir",
         viewAll: "Semak semua tugasan",
         openMessages: "Buka mesej",
       },
       messages: {
         title: "Mesej",
-        unreadTemplate: "{count} mesej belum dibaca menunggu respons anda.",
+        unreadTemplate:
+          "{count} mesej{suffix} belum dibaca menunggu respons anda.",
         unreadSuffixPlural: "",
         caughtUp: "Semua terkini—tiada mesej belum dibaca.",
         recentEmpty: "Belum ada perbualan. Mulakan utas dari tab Mesej.",
@@ -2807,7 +3496,7 @@ export const ms: TranslationDictionaryOverride = {
     trials: {
       viewOnlyTitle: "Akses lihat sahaja",
       viewOnlyDescription:
-        "Anda mempunyai akses baca sahaja kepada ujian pesakit ini. Anda tidak boleh menjalankan padanan baharu.",
+        "Anda mempunyai akses baca sahaja kepada ujian klinikal pesakit ini. Anda tidak boleh menjalankan padanan baharu.",
       cardTitle: "Padanan Ujian Klinikal",
       toasts: {
         started: "Padanan ujian dimulakan",
@@ -2921,8 +3610,14 @@ export const ms: TranslationDictionaryOverride = {
           note: "Tukar antara mod pesakit dan mod pasukan penjaga bila-bila masa. Polaris menyesuaikan bahasa, cadangan, dan amaran mengikut peranan anda.",
         },
         metrics: [
-          { label: "Minit dijimatkan sebelum janji temu", value: "36" },
-          { label: "Dokumen diterjemah ke bahasa mudah", value: "1,200+" },
+          {
+            label: "Minit dijimatkan sebelum janji temu",
+            value: "36",
+          },
+          {
+            label: "Dokumen diterjemah ke bahasa mudah",
+            value: "1,200+",
+          },
           {
             label: "Ahli pasukan penjaga dijemput ke ruang kerja Polaris",
             value: "900+",
@@ -2996,7 +3691,7 @@ export const ms: TranslationDictionaryOverride = {
           upcomingEvents: "Janji temu dijadualkan",
           assistantStatus: "Status analisis garis panduan",
           totalDocuments: "Dokumen disusun",
-          careTeam: "Orang dalam bulatan penjagaan anda",
+          careTeam: "Orang dalam lingkaran penjagaan anda",
           biomarkers: "Isyarat kesihatan dipantau",
           assistantResponses: "Jawapan AI minggu ini",
         },
@@ -3009,7 +3704,7 @@ export const ms: TranslationDictionaryOverride = {
           "Kemajuan bukan garis lurus. Polaris memastikan semuanya tersusun supaya anda boleh fokus untuk berehat apabila perlu.",
       },
       reminderContent: {
-        title: "Kekal lembut di landasan",
+        title: "Kekal di landasan dengan tenang",
         description:
           "Tetapkan kekerapan dan saluran yang terasa menyokong—ringkasan e-mel, peringatan SMS, atau semakan dalam aplikasi.",
         cadenceLabels: {
@@ -3021,287 +3716,15 @@ export const ms: TranslationDictionaryOverride = {
           email:
             "Peringatan e-mel mengumpulkan dokumen baharu, janji temu akan datang, dan sorotan makmal.",
           sms: "Peringatan SMS tiba dengan lembut apabila anda jauh dari komputer.",
-          push: "Notifikasi push muncul apabila anda log masuk di web app.",
+          push: "Pemberitahuan tolak muncul apabila anda log masuk ke aplikasi web.",
         },
         previewHeading: "Contoh peringatan",
         previewBody:
           "Selamat pagi! Satu keputusan makmal baharu sedia untuk disemak. Esok 2:30 PTG: susulan onkologi di North Clinic. Ketik untuk membuka dokumen anda di Polaris.",
       },
     },
-    marketplace: {
-      consentStatus: {
-        pending: "Menunggu",
-        active: "Aktif",
-        revoked: "Ditarik balik",
-      },
-      overview: {
-        title: "Pengawasan sumbangan R&D",
-        descriptionTemplate:
-          "Semak jemputan kempen, status persetujuan, dan sejarah eksport untuk {name}.",
-        stats: {
-          eligibleCampaigns: "Kempen layak",
-          eligibleHint: "Berdasarkan penapis kohort",
-          activeConsents: "Persetujuan aktif",
-          activeHint: "Persetujuan menunggu atau dibatalkan dikecualikan",
-          exportsRecorded: "Eksport direkodkan",
-          exportsHint: "Termasuk eksport dalam giliran dan selesai",
-        },
-      },
-      matches: {
-        title: "Padanan kohort",
-        description:
-          "Automasi Polaris menyegarkan padanan setiap malam. Gunakan senarai ini untuk membimbing perbualan penjaga sebelum memulakan eksport.",
-        empty: "Belum ada padanan kohort.",
-        headers: {
-          campaign: "Kempen",
-          reason: "Sebab",
-          matched: "Dipadankan",
-        },
-        reasonFallback: "Memenuhi penapis kohort",
-      },
-      campaigns: {
-        title: "Jemputan kempen",
-        description:
-          "Togol persetujuan dari laman utama pesakit. Sokongan boleh mencetuskan eksport yang disegarkan di bawah apabila persetujuan aktif.",
-        empty: "Belum ada kempen yang dikeluarkan kepada pesakit ini.",
-        headers: {
-          campaign: "Kempen",
-          organization: "Organisasi",
-          consent: "Persetujuan",
-          reward: "Ganjaran",
-          updated: "Dikemas kini",
-          actions: "Tindakan",
-        },
-        invitePending: "Jemputan sedang diproses",
-        independent: "Bebas",
-      },
-      exports: {
-        title: "Log eksport",
-        description:
-          "Jejak eksport tanpa nama dan status pembayaran untuk setiap kempen.",
-        empty: "Belum ada eksport yang dijana.",
-        headers: {
-          campaign: "Kempen",
-          exported: "Dieksport",
-          sections: "Bahagian",
-          records: "Rekod",
-          payment: "Pembayaran",
-          reference: "Rujukan",
-          download: "Muat turun",
-        },
-        paymentStatus: {
-          pending: "Menunggu",
-          processing: "Memproses",
-          paid: "Dibayar",
-          failed: "Gagal",
-        },
-        copyReference: "Salin rujukan pembayaran",
-        copied: "Disalin",
-        download: "Muat turun",
-        expiresLabel: "Tamat tempoh {datetime}",
-        linkExpired: "Pautan tamat tempoh",
-      },
-      actions: {
-        export: "Jana eksport",
-        exporting: "Mengeksport…",
-      },
-      toasts: {
-        exportCreated: "Eksport dicipta",
-        exportQueued:
-          "Tugas eksport dalam giliran. Pantau di bawah untuk penyelesaian.",
-        exportQueuedWithCount:
-          "{count} rekod dimasukkan ke giliran untuk penghantaran. Pantau di bawah untuk penyelesaian.",
-        exportFailed: "Gagal mengeksport data",
-        referenceCopied: "Rujukan disalin",
-        referenceCopyFailed: "Tidak dapat menyalin rujukan",
-        clipboardUnavailable: "Akses papan keratan tidak tersedia",
-      },
-      common: {
-        na: "T/B",
-        notAvailable: "Tidak tersedia",
-      },
-    },
   },
   dashboard: {
-    molecularTumorBoard: {
-      breadcrumb: "Bantuan laporan genomik",
-      pageTitle: "Bantuan laporan genomik",
-      mobileSummary: {
-        text: "Dapatkan ringkasan laporan patologi dan genomik yang lebih jelas untuk membantu anda bersedia bagi lawatan seterusnya.",
-        nextStep: "Jana laporan",
-      },
-      title: "Bantuan laporan genomik",
-      description:
-        "Dapatkan ringkasan yang lebih jelas bagi laporan patologi dan genomik anda. Gunakan ini apabila anda menyemak keputusan atau menyediakan soalan untuk pasukan penjagaan anda.",
-      printHeader: {
-        title: "Laporan Lembaga Tumor Molekul Polaris",
-        subtitle: "Tafsiran onkologi ketepatan untuk patologi dan genomik",
-      },
-      actions: {
-        generate: "Jana laporan",
-        refresh: "Kemas kini status",
-        openDocuments: "Buka dokumen",
-        recheckSources: "Periksa semula laporan",
-        creditCost: "Menggunakan {credits} kredit setiap laporan.",
-        copy: "Salin laporan",
-        retry: "Cuba lagi penjanaan",
-        print: "Cetak laporan",
-      },
-      requirements: {
-        pathology: "Laporan patologi",
-        genomics: "Laporan genetik / mutasi",
-        found: "Ditemui",
-        missing: "Tiada",
-        updatedLabel: "Dikemas kini",
-        missingPathology:
-          "Muat naik laporan patologi (atau label jenis dokumen sebagai “pathology”).",
-        missingGenomics:
-          "Muat naik laporan genomik/mutasi (atau label jenis dokumen sebagai “genomic”, “mutation” atau “NGS”).",
-        hint: "Petua: Jika laporan sudah dimuat naik tetapi belum dikesan, buka butiran dokumen (Dokumen → Tindakan → Lihat butiran) dan kemas kini tajuk atau jenis dokumen untuk memasukkan “pathology” dan “genomic”.",
-      },
-      sections: {
-        executive: "Ringkasan Klinikal Eksekutif",
-        variants: "Analisis Varian & Kepentingan Biologi",
-        pathway: "Analisis Laluan",
-        therapeutic: "Implikasi Terapeutik",
-        immunotherapy: "Penilaian Imunoterapi",
-        cellTherapy: "Penilaian Terapi Sel",
-        hereditary: "Risiko Kanser Keturunan",
-        references: "Rujukan",
-        patientBottomLine: "Ringkasan (bahasa mudah)",
-        caseFacts: "Apa yang kami baca dalam laporan anda (fakta sahaja)",
-        keyTakeaways: "Intipati (yang paling penting sekarang)",
-        variantInterpretation: "Tafsiran varian demi varian (setiap perubahan)",
-        trials: "Ujian klinikal",
-        nextSteps: "Langkah seterusnya + soalan untuk pasukan penjagaan",
-        uncertainty: "Data kurang / ketidakpastian",
-      },
-      sectionsShort: {
-        executive: "Ringkasan",
-        variants: "Varian",
-        pathway: "Laluan",
-        therapeutic: "Terapi",
-        immunotherapy: "Imunoterapi",
-        cellTherapy: "Terapi Sel",
-        hereditary: "Keturunan",
-        references: "Rujukan",
-        patientBottomLine: "Ringkasan",
-        caseFacts: "Fakta",
-        keyTakeaways: "Intipati",
-        variantInterpretation: "Butiran varian",
-        trials: "Ujian",
-        nextSteps: "Seterusnya",
-        uncertainty: "Tidak pasti",
-      },
-      patientOverview: {
-        backToOverview: "Kembali ke gambaran keseluruhan",
-        disclaimerTitle: "Penting",
-        disclaimerDescription:
-          "Laporan ini bersifat maklumat dan mungkin tidak lengkap. Sila sahkan butiran dalam laporan asal anda dan bincang dengan pasukan penjagaan anda.",
-        summaryTitle: "Dalam bahasa mudah",
-        summaryDescription:
-          "Ringkasan pendek berdasarkan laporan patologi dan genomik anda.",
-        summaryEmpty:
-          "Kami tidak menemui bahagian ringkasan pendek dalam laporan ini. Buka laporan penuh untuk menyemak butiran.",
-        factsTitle: "Apa yang kami baca dalam laporan anda",
-        factsDescription:
-          "Dapatan diekstrak terus daripada teks patologi/genomik yang anda muat naik.",
-        factsEmpty:
-          "Tiada bahagian fakta-sahaja ditemui. Buka laporan penuh untuk menyemak butiran.",
-        keyTakeawaysTitle: "Yang paling penting sekarang",
-        keyTakeawaysDescription:
-          "Dapatan berimpak tinggi untuk dibincangkan pada lawatan onkologi seterusnya.",
-        keyTakeawaysEmpty:
-          "Tiada bahagian intipati ditemui. Buka laporan penuh untuk menyemak butiran.",
-        variantsTitle: "Perubahan gen utama yang disebut",
-        variantsDescription:
-          "Jika ada yang kelihatan tidak tepat, rujuk laporan genomik asal (OCR boleh mempunyai ralat).",
-        variantsEmpty:
-          "Buka laporan penuh untuk melihat pecahan gen/varian yang lengkap.",
-        openVariantDetails: "Buka butiran gen/varian",
-        nextStepsTitle: "Apa yang perlu dibuat seterusnya",
-        nextStepsDescription:
-          "Beberapa idea untuk membantu anda menggunakan laporan ini dengan selamat.",
-        nextSteps: [
-          "Bawa laporan ini ke janji temu seterusnya (atau kongsikan dengan lingkaran sokongan anda).",
-          "Tanya perubahan gen mana yang paling penting sekarang, dan sama ada ada yang tidak pasti.",
-          "Tanya tentang terapi sasaran, imunoterapi, dan ujian klinikal yang mungkin sesuai untuk situasi anda.",
-          "Tanya sama ada kaunseling genetik disyorkan untuk anda atau keluarga anda.",
-        ],
-        uncertaintyTitle: "Apa yang tidak pasti atau kurang",
-        uncertaintyDescription:
-          "Jurang data atau kekaburan yang boleh mengubah tafsiran.",
-        uncertaintyEmpty:
-          "Tiada bahagian ketidakpastian ditemui. Buka laporan penuh untuk menyemak butiran.",
-        openReferences: "Lihat rujukan",
-        openClinicalDetails: "Lihat laporan penuh",
-        questionsTitle: "Soalan untuk ditanya",
-        questionsDescription:
-          "Gunakan ini untuk memandu perbincangan dengan pasukan anda.",
-        questions: [
-          "Dapatan mana yang paling penting untuk keputusan rawatan saya?",
-          "Adakah ada keputusan yang tidak pasti atau hilang berdasarkan laporan saya?",
-          "Adakah mana-mana dapatan mencadangkan terapi sasaran atau ujian yang patut saya tanya?",
-          "Adakah imunoterapi berkemungkinan membantu dalam kes saya, dan mengapa?",
-          "Patutkah saya mempertimbangkan kaunseling genetik untuk risiko kanser keturunan?",
-        ],
-      },
-      history: {
-        title: "Sejarah",
-        description: "Buka semula laporan lembaga tumor terdahulu.",
-        empty: "Belum ada laporan lembaga tumor.",
-        runLabel: "Larian",
-        reportReadyLabel: "Laporan sedia",
-        runNumberTemplate: "Larian #{id}",
-      },
-      viewer: {
-        title: "Laporan",
-        description:
-          "Segarkan untuk mendapatkan status analisis molekul terkini.",
-        documentsLabel: "dokumen",
-        empty: "Pilih satu larian untuk melihat status dan hasil.",
-        emptyDescription:
-          "Pilih larian daripada sejarah atau mulakan analisis baharu untuk melihat hasil di sini.",
-        runCreated: "Dicipta",
-        deepResearchAgent: "AI Lembaga Tumor Molekul",
-        processingHint:
-          "Analisis molekul sedang berjalan. Segarkan sebentar lagi untuk mendapatkan laporan.",
-        queuedHint:
-          "Dalam barisan. Segarkan sebentar lagi untuk memeriksa kemajuan.",
-        failedHint:
-          "Tugas analisis gagal. Anda boleh jalankannya semula selepas mengesahkan laporan.",
-        emptyReportHint:
-          "Belum ada laporan. Segarkan untuk memeriksa jika telah siap.",
-        references: {
-          openSource: "Buka sumber",
-          empty:
-            "Tidak dapat menghuraikan rujukan bernombor secara automatik. Markdown rujukan mentah dipaparkan di bawah.",
-        },
-      },
-      status: {
-        queued: "Dalam barisan",
-        processing: "Sedang menyelidik",
-        completed: "Selesai",
-        failed: "Gagal",
-      },
-      errors: {
-        unknown_intent: "Tindakan tidak diketahui.",
-        missing_sources:
-          "Sila muat naik laporan patologi dan laporan genomik/mutasi.",
-        task_id_required: "ID tugasan diperlukan.",
-        payment_required: "Tambah kredit untuk menjana laporan.",
-        unknown_error: "Ralat tidak diketahui berlaku.",
-      },
-      toasts: {
-        started: "Lembaga Tumor Molekul dimulakan.",
-        refreshed: "Status dikemas kini.",
-        alreadyLatest: "Laporan terkini sudah sepadan dengan input semasa.",
-        failed: "Ada ralat. Cuba lagi.",
-        paymentRequired:
-          "Tambah kredit untuk menjana laporan. Analisis ini menggunakan {credits} kredit.",
-        copied: "Laporan disalin ke papan keratan.",
-      },
-    },
     title: "Laman utama",
     uploadDocument: "Muat naik rekod",
     reviewTimeline: "Lihat garis masa",
@@ -3311,8 +3734,8 @@ export const ms: TranslationDictionaryOverride = {
     greetingFallback: "Hai!",
     header: {
       assistant: {
-        ready: "Pembantu sedia",
-        inactive: "Pembantu tidak aktif",
+        ready: "Pembantu AI sedia",
+        inactive: "Pembantu AI tidak aktif",
         lastSessionTemplate: "Sesi terakhir {timestamp}",
         promptsTemplate: "Prompt {count}",
         promptsThisWeekLabel: "Soalan minggu ini",
@@ -3364,7 +3787,30 @@ export const ms: TranslationDictionaryOverride = {
       breadcrumb: "Teroka",
       pageTitle: "Teroka alat",
       pageDescription:
-        "Alat tambahan apabila anda bersedia untuk lebih perincian.",
+        "Alat tambahan yang boleh anda gunakan apabila anda bersedia untuk lebih perincian.",
+      hisExport: "Input Klinikal untuk EMR",
+      hisExportDescription:
+        "Jana draf klinikal terikat sumber untuk semakan pakar klinikal berlesen sebelum penggunaan HIS/EMR.",
+      hisExportRequiresGuideline:
+        "Jalankan analisis garis panduan dahulu untuk mengaktifkan ciri ini.",
+      hisExportUnavailable:
+        "Tidak tersedia sehingga kawalan pengesahan sumber dan semakan klinikal berlesen tersedia.",
+      hisExportGuidelineDate: "Berdasarkan analisis garis panduan pada {date}",
+      patientEducation: "Laporan Pendidikan Pesakit",
+      patientEducationDescription:
+        "Jana laporan bahasa mudah untuk pesakit bawa pulang.",
+      proFeatureCost: "{credits} kredit",
+      hisExportFields: {
+        diagnosis: "Diagnosis",
+        staging: "Peringkatan",
+        treatmentPlan: "Pelan rawatan",
+        medications: "Ubat",
+        biomarkers: "Biomarker",
+        narrative: "Naratif",
+      },
+      copyToClipboard: "Salin ke papan keratan",
+      copiedToClipboard: "Disalin!",
+      downloadPdf: "Muat turun PDF",
       openTool: "Buka",
       runAll: {
         title: "Jalankan semua analisis",
@@ -3373,7 +3819,12 @@ export const ms: TranslationDictionaryOverride = {
         button: "Jalankan semua",
         running: "Memulakan...",
         earlierSnapshot:
-          "Keputusan ini menggunakan petikan pesakit yang terdahulu. Mulakan analisis baharu untuk memasukkan rekod yang lebih terkini.",
+          "Keputusan ini menggunakan gambaran pesakit yang terdahulu. Mulakan analisis baharu untuk memasukkan rekod yang lebih terkini.",
+        verificationReminder: {
+          title: "Semak maklumat yang diekstrak",
+          description:
+            "Butiran yang diekstrak AI mungkin tidak lengkap atau tidak tepat. Bandingkan dengan rekod asal sebelum menggunakan analisis ini.",
+        },
         toasts: {
           started: "Semua analisis telah dimulakan.",
           partialFailureTemplate:
@@ -3390,7 +3841,7 @@ export const ms: TranslationDictionaryOverride = {
       tools: {
         guidelines: {
           description:
-            "Bandingkan rekod anda dengan panduan penjagaan dan dapatkan soalan untuk ditanya.",
+            "Bandingkan rekod anda dengan panduan penjagaan standard dan dapatkan soalan untuk ditanya.",
         },
         secondOpinion: {
           description:
@@ -3426,8 +3877,8 @@ export const ms: TranslationDictionaryOverride = {
       sidebarTitle: "Pasukan Sokongan",
       recentPatients: "Pesakit Baru-baru Ini",
       supportHub: "Hab sokongan",
-      proxyPatients: "Pesakit Proksi",
-      proxyPatientsCountTemplate: "Pesakit Proksi ({count})",
+      proxyPatients: "Pesakit terurus",
+      proxyPatientsCountTemplate: "Pesakit terurus ({count})",
       patientsCountTemplate: "Orang yang saya sokong ({count})",
       items: {
         overview: "Laman utama",
@@ -3438,16 +3889,62 @@ export const ms: TranslationDictionaryOverride = {
       roleCard: {
         title: "Peranan sokongan",
         description:
-          "Anda boleh melihat rekod yang dikongsi dan menghantar mesej dengan selamat, mengikut akses yang diberikan setiap orang.",
+          "Anda boleh melihat rekod kesihatan yang dikongsi dan menghantar mesej dengan selamat, mengikut akses yang diberikan oleh setiap individu kepada anda.",
       },
     },
+    access: {
+      audit: {
+        title: "Aktiviti terkini",
+        timeframeLabel: "Tempoh masa",
+        timeframePlaceholder: "Tempoh masa",
+        filterLabel: "Penapis",
+        filterPlaceholder: "Semua aktiviti",
+        timeframes: {
+          all: "Sepanjang masa",
+          "24h": "24 jam terakhir",
+          "7d": "7 hari terakhir",
+          "30d": "30 hari terakhir",
+        },
+        filters: {
+          all: "Semua aktiviti",
+        },
+        empty: {
+          none: "Belum ada aktiviti ruang kerja yang direkodkan.",
+          filtered: "Tiada aktiviti sepadan dengan penapis anda.",
+        },
+        actorFallback: "Sistem",
+        actions: {
+          showMore: "Tunjukkan lagi",
+          showLess: "Tunjukkan kurang",
+        },
+        roles: {
+          admin: "Pentadbir",
+          patient: "Pesakit",
+          supportTeam: "Penjaga",
+          unknown: "Tidak diketahui",
+        },
+        resourceTypes: {
+          patient_workspace: "Ruang Kerja Pesakit",
+          document: "Dokumen",
+          message: "Mesej",
+          message_thread: "Utas Mesej",
+          task: "Tugasan",
+          caregiver_access: "Akses Penjaga",
+          audit_log: "Log Audit",
+          data_campaign: "Kempen Data",
+          credits: "Kredit",
+        },
+      },
+      relativeFallback: "baru-baru ini",
+    },
     overview: {
-      title: "Laman utama anda",
-      breadcrumb: "Gambaran keseluruhan",
+      title: "Laman utama",
+      breadcrumb: "Laman utama",
       welcomeBack: "Selamat kembali",
       healthSummary: "Ini ringkasan kesihatan semasa anda.",
       mobileSummary: {
-        ...patientOverviewMobileSummaryFallback,
+        withFlaggedBiomarkers:
+          "Keputusan makmal anda memerlukan perhatian: {count} ditandakan.",
         withTasks: "Anda mempunyai {count} tugasan tertunda untuk disemak.",
         withDocuments: "Rekod terkini anda sedang diproses.",
         allClear:
@@ -3476,20 +3973,20 @@ export const ms: TranslationDictionaryOverride = {
       documents: "dokumen",
       upcomingEvents: "Acara yang akan datang",
       none: "Tiada",
-      assistantStatus: "Status analisis garis panduan anda",
+      assistantStatus: "Status analisis tafsiran garis panduan",
       ready: "Sedia",
       wakingUp: "Sedang bersedia",
       totalDocuments: "Jumlah dokumen",
       timelineEventsTracked: "Peristiwa garis masa yang dijejaki",
       biomarkersTracked: "Biomarker yang dijejaki",
       selfReportsThisWeek: "Laporan kendiri minggu ini",
-      latestDocuments: "Dokumen terkini",
+      latestDocuments: "Rekod terkini",
       latestDocumentsDescription:
-        "Dokumen yang baru anda tambah beserta statusnya.",
+        "Rekod yang paling baru anda tambah beserta statusnya.",
       buildYourHealthRecord: "Bina rekod kesihatan anda",
       buildYourHealthRecordDescription:
         "Mulakan dengan memuat naik rekod perubatan pertama anda. Polaris akan menyusunnya secara automatik dan menghasilkan ringkasan serta entri garis masa untuk anda.",
-      uploadDocumentAction: "Muat naik dokumen",
+      uploadDocumentAction: "Muat naik rekod",
       autoExtractTip:
         "Polaris mengekstrak diagnosis, ubat-ubatan, dan biomarker secara automatik supaya ia muncul di seluruh hab dalam beberapa saat.",
       untitledDocument: "Dokumen tanpa tajuk",
@@ -3497,7 +3994,7 @@ export const ms: TranslationDictionaryOverride = {
       recentTimelineEvents: "Peristiwa garis masa terkini",
       recentTimelineEventsDescription:
         "Tonggak penting dan aktiviti dalam perjalanan kesihatan anda.",
-      timelineStartsHere: "Garis masa kesihatan bermula di sini",
+      timelineStartsHere: "Garis masa kesihatan anda bermula di sini",
       timelineStartsHereDescription:
         "Apabila anda menambah dokumen, tonggak penting akan muncul secara automatik. Anda juga boleh menambah acara anda sendiri, seperti janji temu atau rawatan.",
       openTimeline: "Buka garis masa",
@@ -3505,22 +4002,22 @@ export const ms: TranslationDictionaryOverride = {
       visitBriefDescription:
         "Mulakan entri garis masa untuk menghasilkan ringkasan yang boleh dicetak untuk janji temu anda yang seterusnya.",
       createTimelineEntry: "Buat entri garis masa",
-      biomarkerHighlights: "Sorotan biomarker",
+      biomarkerHighlights: "Sorotan makmal",
       biomarkerHighlightsDescription:
         "Keputusan makmal terkini anda dan pandangan berkuasa AI.",
       trackedBiomarker: "biomarker yang dijejaki",
       trackedBiomarkers: "biomarker yang dijejaki",
       flaggedValue: "nilai yang ditandakan",
       flaggedValues: "nilai yang ditandakan",
-      trackFirstBiomarker: "Jejaki biomarker pertama anda",
+      trackFirstBiomarker: "Jejaki keputusan makmal pertama anda",
       trackFirstBiomarkerDescription:
-        "Catat keputusan makmal terkini untuk menjejaki trend dan mendapatkan amaran berkuasa AI mengenai perubahan penting.",
-      logBiomarker: "Catat biomarker",
+        "Rekod yang anda tambah sekarang akan mengisi data makmal di sini secara automatik. Catat bacaan secara manual jika anda ingin merekodkan sesuatu yang belum ada dalam carta anda.",
+      logBiomarker: "Catat keputusan makmal",
       baselineLabsTip:
         "Bawa keputusan makmal asas dalam 90 hari lepas—Polaris akan terus menyerlahkan nilai yang di luar julat.",
       observed: "Diperhatikan",
       range: "Julat",
-      selfReportedNotes: "Nota laporan kendiri",
+      selfReportedNotes: "Catatan simptom",
       selfReportedNotesDescription: "Entri gejala dan nota terkini anda.",
       entryLogged: "entri dicatat",
       entriesLogged: "entri dicatat",
@@ -3530,14 +4027,14 @@ export const ms: TranslationDictionaryOverride = {
       highSeverityNotes: "nota keterukan tinggi",
       captureHowYouFeel: "Catat perasaan anda",
       captureHowYouFeelDescription:
-        "Nota harian ringkas membantu pasukan penjagaan anda melihat apa yang membantu. Mulakan dengan gejala, mood atau kesan ubat.",
+        "Nota harian ringkas membantu pasukan penjagaan anda melihat apa yang berkesan. Mulakan dengan gejala, emosi atau kesan ubat.",
       addSelfReport: "Tambah laporan kendiri",
       sharingPatternTip:
         "Ingin berkongsi corak dengan pasukan penjaga anda? Tandakan nota anda supaya mereka menerima kemas kini dalam taklimat mereka.",
       symptom: "Gejala:",
       unableToLoadDashboard: "Gagal memuatkan laman utama",
       unableToLoadDashboardDescription:
-        "Cuba muat semula halaman atau cuba lagi sebentar lagi.",
+        "Sila muat semula halaman atau cuba lagi sebentar lagi.",
       workflowIllustrations: {
         title: "Perjalanan Polaris anda",
         description:
@@ -3615,45 +4112,46 @@ export const ms: TranslationDictionaryOverride = {
         disabledDescription: "Keahlian profesional belum aktif pada akaun ini.",
       },
       uploadLinks: {
-        title: "Patient upload link",
+        title: "Pautan muat naik pesakit",
         description:
-          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
-        createButton: "Create upload link",
-        creating: "Creating…",
-        activeBadge: "Active",
-        revokedBadge: "Unavailable",
-        copyButton: "Copy link",
-        revokeButton: "Revoke link",
-        revoking: "Revoking…",
-        empty: "No upload link has been created for this patient.",
+          "Kongsi pautan sekali guna supaya pesakit ini boleh memuat naik rekod tanpa log masuk. Pautan ini tamat tempoh dalam masa 24 jam.",
+        createButton: "Cipta pautan muat naik",
+        creating: "Mencipta…",
+        activeBadge: "Aktif",
+        revokedBadge: "Tidak tersedia",
+        copyButton: "Salin pautan",
+        revokeButton: "Batalkan pautan",
+        revoking: "Membatalkan…",
+        empty: "Tiada pautan muat naik telah dicipta untuk pesakit ini.",
         activeDescription:
-          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
+          "Sesiapa sahaja yang mempunyai URL ini boleh membuat satu penyerahan muat naik untuk pesakit terurus ini sebelum pautan tamat tempoh.",
         revokedDescription:
-          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
-        agreementAcceptedTemplate: "Agreement accepted {date}",
-        lastUsedTemplate: "Last used {date}",
-        neverUsed: "Not used yet",
+          "Pautan ini telah tamat tempoh, telah digunakan, atau telah dibatalkan. Cipta pautan baharu apabila muat naik diperlukan lagi.",
+        agreementAcceptedTemplate: "Perjanjian diterima {date}",
+        lastUsedTemplate: "Kali terakhir digunakan {date}",
+        neverUsed: "Belum digunakan lagi",
         toasts: {
-          created: "Upload link is ready.",
-          revoked: "Upload link revoked.",
-          copied: "Upload link copied.",
-          copyFailed: "We couldn't copy the link. Select and copy it manually.",
-          failed: "Upload link action failed.",
+          created: "Pautan muat naik sedia digunakan.",
+          revoked: "Pautan muat naik dibatalkan.",
+          copied: "Pautan muat naik disalin.",
+          copyFailed:
+            "Kami tidak dapat menyalin pautan. Pilih dan salin pautan secara manual.",
+          failed: "Tindakan pautan muat naik gagal.",
         },
       },
       professionalTools: {
         title: "Alat profesional",
         badge: "Profesional",
         description:
-          "Lancarkan laporan untuk klinikal bagi pesakit proksi terus dari papan pemuka anda.",
+          "Lancarkan laporan untuk pakar klinikal bagi pesakit proksi terus dari papan pemuka anda.",
         hisExportTitle: "Penjana Input Klinikal HIS/EMR",
         hisExportDescription:
           "Jana input klinikal berstruktur dan nota naratif yang sesuai untuk sistem perubatan.",
         patientEducationTitle: "Laporan Pendidikan Pesakit",
         patientEducationDescription:
-          "Cipta bahan pendidikan ringkas untuk dibawa pulang oleh pesakit dan keluarga.",
+          "Cipta bahan pendidikan berbahasa mudah untuk dibawa pulang oleh pesakit dan keluarga.",
         launchTitle: "Lancarkan untuk pesakit proksi",
-        launchLabel: "Buka Explore {name}",
+        launchLabel: "Buka Teroka {name}",
         patientNameFallback: "pesakit proksi",
         noProxyPatients:
           "Cipta pesakit proksi untuk membuka alat ini dalam ruang kerja khusus pesakit.",
@@ -3686,7 +4184,7 @@ export const ms: TranslationDictionaryOverride = {
       reviewInvitation: "Semak jemputan",
       justNow: "sebentar tadi",
       priorityInbox: {
-        title: "Peti Masuk Prioriti",
+        title: "Peti Masuk Keutamaan",
         description: "Item mendesak yang memerlukan perhatian segera.",
         viewAll: "Lihat baris gilir penuh",
       },
@@ -3699,10 +4197,9 @@ export const ms: TranslationDictionaryOverride = {
       },
       quickActions: {
         openQueue: "Buka Baris Gilir",
-        newMessage: "Mesej Baru",
+        newMessage: "Mesej Baharu",
         viewPatients: "Lihat Pesakit",
       },
-
       creditsCard: {
         title: "Kredit",
         unavailable: "Kredit tidak tersedia",
@@ -3718,9 +4215,9 @@ export const ms: TranslationDictionaryOverride = {
           "{remaining} daripada {total} kredit percuma berbaki",
       },
       proxy: {
-        sectionTitle: "Pesakit Proksi",
-        createButton: "Cipta Pesakit Proksi",
-        createTitle: "Cipta Pesakit Proksi",
+        sectionTitle: "Pesakit yang diuruskan",
+        createButton: "Cipta pesakit yang diuruskan",
+        createTitle: "Cipta pesakit yang diuruskan",
         createDescription:
           "Cipta akaun pesakit yang anda uruskan bagi pihak mereka.",
         creating: "Mencipta…",
@@ -3758,7 +4255,7 @@ export const ms: TranslationDictionaryOverride = {
         invalidJsonBody: "Badan JSON tidak sah",
         invalidCreditsTemplate:
           "Kredit mestilah integer lebih besar atau sama dengan {minCredits}",
-        checkoutFailed: "Gagal mencipta checkout",
+        checkoutFailed: "Gagal membuat daftar keluar",
       },
       balance: {
         title: "Baki kredit",
@@ -3771,8 +4268,8 @@ export const ms: TranslationDictionaryOverride = {
         reservedSuffixTemplate:
           ", serta {count} dikhaskan untuk kerja sedang berjalan",
         freeTrialRunsTemplate: {
-          singular: "1 larian percubaan percuma berbaki",
-          pluralTemplate: "{count} larian percubaan percuma berbaki",
+          singular: "1 kredit percuma berbaki",
+          pluralTemplate: "{count} kredit percuma berbaki",
         },
         freeTrialCreditsTemplate: {
           singular: "1 kredit percubaan percuma tersedia",
@@ -3832,9 +4329,7 @@ export const ms: TranslationDictionaryOverride = {
       purchaseDialog: {
         title: "Beli kredit",
         descriptionTemplate:
-          "{creditsPerAnalysis} kredit = 1 analisis. $" +
-          "{pricePerCredit} setiap kredit ($" +
-          "{pricePerAnalysis} setiap analisis).",
+          "{creditsPerAnalysis} kredit = 1 analisis. ${pricePerCredit} setiap kredit (${pricePerAnalysis} setiap analisis).",
         quickSelectLabel: "Pilih pantas",
         popularBadge: "Popular",
         analysisCount: {
@@ -3848,7 +4343,7 @@ export const ms: TranslationDictionaryOverride = {
         summaryLabel: "{count} kredit",
         summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
-          defaultTemplate: "Beli {credits} kredit dengan $" + "{price}",
+          defaultTemplate: "Beli {credits} kredit dengan ${price}",
           processing: "Sedang memproses…",
         },
         stripeNote: "Pembayaran selamat dikuasakan oleh Stripe",
@@ -3858,11 +4353,10 @@ export const ms: TranslationDictionaryOverride = {
         description: "Harga yang mudah dan telus untuk perkhidmatan AI",
         perCredit: "Setiap kredit",
         perCreditHelperTemplate:
-          "{creditsPerAnalysis} kredit = 1 analisis ($" +
-          "{pricePerAnalysis} setiap analisis)",
+          "{creditsPerAnalysis} kredit = 1 analisis (${pricePerAnalysis} setiap analisis)",
         bullets: {
           cached: "Melihat keputusan cache sentiasa percuma",
-          refund: "Pulangan penuh jika analisis gagal",
+          refund: "Bayaran balik penuh jika analisis gagal",
           neverExpire: "Kredit tidak akan luput",
         },
         purchaseCta: "Beli kredit",
@@ -3882,11 +4376,12 @@ export const ms: TranslationDictionaryOverride = {
           purchase: "Pembelian",
           usage: "Digunakan",
           freeTrial: "Percubaan percuma",
-          refund: "Pulangan",
+          refund: "Bayaran balik",
           reservation: "Dikhaskan",
           release: "Dilepaskan",
         },
         serviceLabels: {
+          document_ingestion: "Muat naik & pemprosesan dokumen",
           guideline_analysis: "Analisis tafsiran garis panduan",
           guideline_recommendation: "Cadangan tafsiran garis panduan",
           second_opinion: "Pendapat kedua",
@@ -3894,16 +4389,15 @@ export const ms: TranslationDictionaryOverride = {
           trial_matcher: "Padanan ujian klinikal",
           molecular_tumor_board: "Tafsiran Patologi Molekul",
           fallback: "{service}",
-          document_ingestion: "Muat naik & pemprosesan dokumen",
         },
       },
     },
     documents: {
-      title: "Hab Dokumen",
-      breadcrumb: "Dokumen",
-      pageTitle: "Hab dokumen anda",
+      title: "Rekod saya",
+      breadcrumb: "Rekod saya",
+      pageTitle: "Rekod saya",
       pageDescription:
-        "Ini ruang pusat anda untuk semua rekod kesihatan. Jejaki statusnya dan lihat pandangan AI apabila ia dijana.",
+        "Muat naik dan susun rekod kesihatan anda. Polaris akan meringkaskan dan menyerlahkan butiran utama semasa ia diproses.",
       mobileSummary: {
         text: "Muat naik dan susun rekod kesihatan anda dengan ringkasan AI pantas.",
         nextStep: "Muat naik dokumen",
@@ -3922,6 +4416,9 @@ export const ms: TranslationDictionaryOverride = {
           title: "Laporan berbilang halaman",
           description: "Tambah foto halaman mengikut susunan.",
           addPages: "Tambah halaman",
+          fallbackName: "Laporan yang dipulihkan",
+          pageCountError:
+            "Laporan berbilang halaman mesti mengandungi 2 hingga 15 halaman.",
           upload: "Muat naik laporan dipulihkan",
           pageLabelTemplate: "Halaman {page}",
           removePage: "Buang halaman",
@@ -3958,6 +4455,8 @@ export const ms: TranslationDictionaryOverride = {
           uploadFailed: "Gagal memuat naik fail. Sila cuba lagi.",
           uploadQueuedForRetry:
             "Dokumen dimuat naik, tetapi pemprosesan belum dapat bermula. Kami akan mencuba semula secara automatik.",
+          paymentRequiredToast:
+            "Tambah kredit untuk memuat naik dan memproses dokumen.",
           onlyPatientsCanUploadDocuments:
             "Hanya pesakit boleh memuat naik dokumen.",
           documentFileRequired: "Fail dokumen diperlukan.",
@@ -3968,14 +4467,12 @@ export const ms: TranslationDictionaryOverride = {
             alreadyUploadedInline: "Sudah dimuat naik.",
             viewDocument: "Lihat dokumen",
           },
-          paymentRequiredToast:
-            "Tambah kredit untuk memuat naik dan memproses dokumen.",
         },
       },
       detail: {
         metaTitle: "Dokumen",
         metaTitleDocument: "Dokumen",
-        breadcrumb: "Dokumen",
+        breadcrumb: "Rekod saya",
         breadcrumbDocument: "Butiran dokumen",
         backToDocuments: "Kembali ke dokumen",
         document: "Dokumen",
@@ -3984,7 +4481,7 @@ export const ms: TranslationDictionaryOverride = {
         updatedTemplate: "Dikemas kini {relative}",
         source: "Sumber",
         notSummarized:
-          "Dokumen ini belum diringkaskan lagi. Sila cuba proses semula untuk mendapatkan ringkasan naratif.",
+          "Dokumen ini masih sedang diproses. Ringkasan AI akan dipaparkan di sini sebaik sahaja ia siap.",
         tokensProcessed: "{count} token diproses",
         highlightedFindings: "Penemuan diserlahkan",
         fullText: "Teks penuh",
@@ -3999,6 +4496,7 @@ export const ms: TranslationDictionaryOverride = {
         reviewPlaceholder:
           "Tambah Markdown yang telah dikemas kini supaya mudah dibaca oleh pesakit dan pembantu.",
         tabs: {
+          summary: "Ringkasan",
           fullText: "Teks penuh",
           original: "Asal",
           review: "Semakan",
@@ -4034,7 +4532,7 @@ export const ms: TranslationDictionaryOverride = {
           documentNotFound: "Dokumen tidak ditemui.",
           documentDataUnavailable: "Data dokumen tidak tersedia.",
           documentQueueNotConfigured:
-            "Barisan dokumen belum dikonfigurasikan. Sila hubungi sokongan.",
+            "Baris gilir dokumen tidak dikonfigurasi. Sila hubungi sokongan.",
           documentTypeCannotBeReprocessedAutomatically:
             "Jenis dokumen ini tidak boleh diproses semula secara automatik.",
           noMetadataChangesDetected: "Tiada perubahan metadata dikesan.",
@@ -4065,6 +4563,7 @@ export const ms: TranslationDictionaryOverride = {
           },
         },
         markAsReviewed: "Tandakan sebagai disemak",
+        saveChanges: "Simpan perubahan",
         reviewOptionalLabel: "Langkah pilihan",
         notReviewedYet: "Belum disemak.",
         reviewStatusNotReviewed: "Belum disemak",
@@ -4109,7 +4608,6 @@ export const ms: TranslationDictionaryOverride = {
         titlePlaceholder: "cth. laporan MRI",
         documentTypeLabel: "Jenis dokumen",
         documentTypePlaceholder: "Keputusan makmal, pengimejan, rujukan…",
-        saveChanges: "Simpan perubahan",
         retryIngestion: "Cuba semula pemprosesan",
         jobStatus: {
           completed: "Selesai",
@@ -4123,7 +4621,7 @@ export const ms: TranslationDictionaryOverride = {
           structuredExtraction: "Pengekstrakan berstruktur…",
           entityPersistence: "Penyimpanan Entiti…",
         },
-        requeuing: "Menunggu giliran…",
+        requeuing: "Memasukkan semula ke baris gilir…",
         retryIngestionDescription:
           "Hantar semula dokumen ini ke baris gilir pemprosesan. Gunakan jika pemprosesan tersekat atau baru sahaja gagal.",
         returnToStandardPriority: "Kembali ke keutamaan biasa",
@@ -4146,7 +4644,7 @@ export const ms: TranslationDictionaryOverride = {
         aiInsight: "Pandangan AI",
         summariesGenerated:
           "Ringkasan yang dijana daripada kandungan dokumen yang diperkaya.",
-        notProcessed: "Dokumen ini belum diproses oleh pembantu.",
+        notProcessed: "Dokumen ini belum diproses oleh pembantu AI lagi.",
         tokensProcessedLabel: "Token diproses: {count}",
         processingHistory: "Sejarah pemprosesan",
         queueAttempts:
@@ -4199,7 +4697,7 @@ export const ms: TranslationDictionaryOverride = {
           queueStatusNoJobs: "Tiada kerja tertunda",
           queueStatusWaitingTemplate: "Menunggu analisis sejak {time}",
           queueStatusNotAvailable: "tiada",
-          summaryAwaiting: "Menunggu ringkasan AI",
+          summaryAwaiting: "Menunggu pandangan AI",
           aiInsight: "Pandangan AI",
           documentUntitled: "Dokumen tanpa tajuk",
           documentUnknownType: "Jenis tidak diketahui",
@@ -4238,7 +4736,7 @@ export const ms: TranslationDictionaryOverride = {
       threadFallbackTitle: "Perbualan tanpa tajuk",
       sessionFromTemplate: "Sesi dari {started}",
       actions: {
-        missingSessionId: "ID sesi hilang",
+        missingSessionId: "ID sesi tiada",
         unsupportedAction: "Tindakan tidak disokong",
       },
       apiErrors: {
@@ -4246,8 +4744,8 @@ export const ms: TranslationDictionaryOverride = {
         missingMessages: "Mesej tiada",
         missingSessionId: "ID sesi tiada",
         sessionNotFoundOrArchived: "Sesi tidak ditemui atau diarkibkan",
-        emptyPrompt: "Prompt kosong",
-        failedToProcessRequest: "Gagal memproses permintaan chat",
+        emptyPrompt: "Gesaan kosong",
+        failedToProcessRequest: "Gagal memproses permintaan sembang",
       },
       breadcrumb: "Pembantu",
       heroTitle: "Ruang kerja pembantu AI",
@@ -4258,7 +4756,7 @@ export const ms: TranslationDictionaryOverride = {
         description: "Kembali ke utas sebelumnya atau mulakan yang baharu.",
         newChatAria: "Mulakan sembang baharu",
         empty:
-          "Tiada perbualan lagi. Mulakan sembang baharu bila-bila masa anda bersedia.",
+          "Tiada perbualan lagi. Mulakan sembang baharu untuk memulakan perjalanan berkuasa AI anda.",
       },
       header: {
         newConversation: "Perbualan baharu",
@@ -4269,6 +4767,15 @@ export const ms: TranslationDictionaryOverride = {
       input: {
         placeholder:
           "Tanya pembantu untuk ringkasan, langkah seterusnya, atau susulan…",
+      },
+      reliability: {
+        inputLabel: "Hantar mesej kepada pembantu kesihatan AI",
+        retry: "Cuba lagi",
+        stop: "Hentikan",
+        incompleteResponse:
+          "Respons terganggu dan mungkin tidak lengkap. Semak dengan teliti atau cuba lagi.",
+        safetyNotice:
+          "Polaris ialah pembantu AI, bukan pengamal klinikal, dan sembang ini tidak dipantau. Jangan gunakannya untuk kecemasan. Jika ini mungkin kecemasan, hubungi perkhidmatan kecemasan tempatan sekarang.",
       },
       toasts: {
         sendFailed: "Gagal menghantar mesej. Sila cuba lagi.",
@@ -4302,7 +4809,7 @@ export const ms: TranslationDictionaryOverride = {
     },
     messages: {
       breadcrumb: "Mesej",
-      pageTitle: "Mesej selamat",
+      pageTitle: "Pemesejan Selamat",
       pageDescriptionPatient:
         "Berhubung secara selamat dengan pasukan penjaga anda.",
       pageDescriptionCaregiver: "Berhubung secara selamat dengan pesakit anda.",
@@ -4322,10 +4829,10 @@ export const ms: TranslationDictionaryOverride = {
       },
       newMessagesDivider: "Mesej baharu",
       actions: {
+        messageActions: "Tindakan mesej",
         copy: "Salin teks",
         delete: "Padam mesej",
         deleteConfirm: "Adakah anda pasti mahu memadamkan mesej ini?",
-        messageActions: "Tindakan mesej",
       },
       dropdown: {
         viewProfile: "Lihat Profil",
@@ -4361,6 +4868,13 @@ export const ms: TranslationDictionaryOverride = {
         title: "Mulakan perbualan",
         description: "Hantar mesej pertama untuk bermula.",
       },
+      statusLabels: {
+        sending: "Menghantar",
+        sent: "Dihantar",
+        delivered: "Diterima",
+        read: "Dibaca",
+      },
+      statusAriaTemplate: "Mesej {status}",
       input: {
         label: "Taip mesej anda",
         placeholder: "Taip mesej anda… (Cmd/Ctrl + Enter untuk hantar)",
@@ -4391,17 +4905,10 @@ export const ms: TranslationDictionaryOverride = {
         failedToArchiveThread: "Gagal mengarkibkan utas.",
         failedToDeleteMessage: "Gagal memadam mesej.",
       },
-      statusLabels: {
-        sending: "Menghantar",
-        sent: "Dihantar",
-        delivered: "Diterima",
-        read: "Dibaca",
-      },
-      statusAriaTemplate: "Mesej {status}",
     },
     caregivers: {
-      metaTitle: "Pasukan sokongan saya",
-      breadcrumb: "Pasukan Penjaga",
+      metaTitle: "Rangkaian penjagaan saya",
+      breadcrumb: "Rangkaian penjagaan",
       patientNameFallback: "Pesakit",
       actions: {
         inviteErrorRole: "Hanya pesakit boleh menjemput ahli pasukan penjaga.",
@@ -4413,7 +4920,7 @@ export const ms: TranslationDictionaryOverride = {
         updateError: "Tidak dapat mengemas kini kebenaran pasukan penjaga.",
         revokeError: "Tidak dapat membatalkan akses.",
         respondErrorRole:
-          "Hanya pesakit boleh menyelesaikan permintaan urus akses.",
+          "Hanya pesakit boleh menyelesaikan permintaan pengurusan akses.",
         respondErrorGeneric: "Tidak dapat mengemas kini permintaan akses ini.",
         resendErrorRole: "Hanya pesakit boleh menghantar semula jemputan.",
         resendErrorGeneric: "Tidak dapat menghantar semula jemputan.",
@@ -4435,14 +4942,14 @@ export const ms: TranslationDictionaryOverride = {
       },
       pageTitle: "Pasukan sokongan saya",
       pageDescriptionTemplate:
-        "{name}, jemput ahli keluarga atau rakan untuk mengakses data kesihatan anda dengan selamat. Anda mengawal siapa yang boleh melihat apa, dan anda boleh membatalkan akses pada bila-bila masa.",
+        "{name}, jemput ahli keluarga atau rakan untuk membantu anda kekal teratur. Anda mengawal apa yang boleh mereka lihat dan boleh membatalkan akses pada bila-bila masa.",
       invite: {
-        title: "Jemput ahli pasukan penjaga",
+        title: "Jemput seseorang",
         description:
           "Hantar e-mel jemputan. Mereka perlu mencipta akaun atau log masuk untuk menerimanya.",
         form: {
           emailLabel: "E-mel",
-          emailPlaceholder: "sokongan@example.com",
+          emailPlaceholder: "support@example.com",
           relationshipLabel: "Hubungan (pilihan)",
           relationshipPlaceholder: "Ibu, pasangan, rakan…",
           sendButton: "Hantar jemputan",
@@ -4459,7 +4966,7 @@ export const ms: TranslationDictionaryOverride = {
           "Jemput seseorang untuk menyokong anda dengan berkongsi data kesihatan anda dengan selamat.",
       },
       active: {
-        title: "Pasukan sokongan aktif ({count})",
+        title: "Penjaga aktif ({count})",
         description:
           "Ahli pasukan penjaga ini telah menerima dan boleh mengakses data anda.",
       },
@@ -4473,13 +4980,12 @@ export const ms: TranslationDictionaryOverride = {
       },
       activity: {
         title: "Aktiviti pasukan penjaga",
-        emptyMessage:
-          "Pasukan sokongan anda belum mengakses ruang kerja anda lagi.",
+        emptyMessage: "Penjaga anda belum mengakses ruang kerja anda lagi.",
       },
       manageRequests: {
         title: "Urus permintaan akses",
         description:
-          "Ahli pasukan penjaga boleh meminta kebenaran tahap urus daripada ruang kerja Sokongan. Luluskan atau nafikan permintaan tersebut di bawah.",
+          "Ahli pasukan penjaga boleh meminta kebenaran tahap urus daripada ruang kerja Sokongan. Luluskan atau tolak permintaan tersebut di bawah.",
         caregiverNameFallback: "Ahli Pasukan Penjaga",
         emailPending: "E-mel tertunda",
         requestedTemplate: "Diminta {time}",
@@ -4512,7 +5018,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         actions: {
           resendInvitation: "Hantar semula jemputan",
-          cancelInvitation: "Batal jemputan",
+          cancelInvitation: "Batalkan jemputan",
         },
         dialogs: {
           cancelInvitation: {
@@ -4615,9 +5121,9 @@ export const ms: TranslationDictionaryOverride = {
           accepted: "Diterima {time}",
         },
         actions: {
+          viewWorkspace: "Lihat ruang kerja",
           message: "Mesej",
           acceptInvitation: "Terima jemputan",
-          viewWorkspace: "Lihat ruang kerja",
         },
         pending: "belum selesai",
       },
@@ -4628,8 +5134,12 @@ export const ms: TranslationDictionaryOverride = {
     timeline: {
       breadcrumb: "Garis Masa",
       pageTitle: "Garis masa kesihatan anda",
+      mobileSummary: {
+        text: "Garis masa berstruktur perjalanan kesihatan anda, diisi secara automatik daripada rekod anda.",
+        nextStep: "Lihat peristiwa terkini",
+      },
       pageDescription:
-        "Paparan kronologi perjalanan kesihatan anda, termasuk peristiwa penting, dokumen, dan tonggak pencapaian.",
+        "Setiap dokumen yang diproses menjadi peristiwa penting bertarikh secara automatik. Tapis, eksport, atau tambah peristiwa anda sendiri pada bila-bila masa anda memerlukan butiran lanjut.",
       dateRange: {
         all: "Sepanjang masa",
         last3m: "3 bulan terakhir",
@@ -4644,7 +5154,7 @@ export const ms: TranslationDictionaryOverride = {
       eventTypes: {
         milestone: "Tonggak penting",
         document: "Dokumen",
-        biomarker: "Biomarker",
+        biomarker: "Biopenanda",
         appointment: "Janji temu",
         treatment: "Rawatan",
         alert: "Amaran",
@@ -4683,7 +5193,7 @@ export const ms: TranslationDictionaryOverride = {
       dateUnknown: "Tarikh tidak diketahui",
       uploadedDateDetailTemplate: "Dimuat naik {date}",
       empty:
-        "Tiada peristiwa sepadan dengan penapis ini. Garis masa anda akan dibina secara automatik semasa anda menambah dokumen dan maklumat kesihatan lain.",
+        "Tiada peristiwa yang sepadan dengan penapis ini. Polaris terus menambah entri sebaik sahaja dokumen baharu selesai diproses.",
       group: {
         unscheduled: "Tidak dijadualkan",
       },
@@ -4725,7 +5235,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         biomarkerUpdate: {
           title: "Kemas kini biomarker",
-          description: "Penanda keradangan menunjukkan peningkatan",
+          description: "Penanda keradangan menunjukkan penambahbaikan",
         },
         medicalDocumentUpload: {
           title: "Muat naik dokumen perubatan",
@@ -4744,16 +5254,28 @@ export const ms: TranslationDictionaryOverride = {
           description: "Preskripsi ubat dikemas kini",
         },
       },
-      mobileSummary: {
-        text: "Garis masa berstruktur perjalanan kesihatan anda, diisi secara automatik daripada rekod anda.",
-        nextStep: "Lihat peristiwa terkini",
-      },
     },
     selfReports: {
-      breadcrumb: "Laporan kendiri",
-      pageTitle: "Nota laporan kendiri",
+      page: {
+        cardTitle: "Laporan Kendiri Pesakit",
+        cardDescription:
+          "Lihat simptom, mood, dan pengalaman yang dilaporkan pesakit.",
+        viewOnlyTitle: "Akses Lihat Sahaja",
+        viewOnlyDescription:
+          "Anda mempunyai akses baca sahaja kepada laporan kendiri pesakit ini. Anda tidak boleh menambah entri baharu.",
+        filterLabel: "Kategori:",
+        filterPlaceholder: "Tapis mengikut kategori",
+        filterAll: "Semua Kategori",
+        countTemplate: "{count} laporan{s} ditemui",
+        fallbackTitle: "Laporan Kendiri",
+        severityLabel: "Keterukan {value}",
+      },
+      breadcrumb: "Nota gejala",
+      pageTitle: "Nota gejala",
       pageDescription:
         "Gejala harian, kemas kini kesejahteraan, dan nota pesakit.",
+      safetyNotice:
+        "Nota ini tidak dipantau secara berterusan oleh Polaris atau pasukan penjagaan anda. Jangan gunakannya untuk kecemasan. Jika gejala mungkin mendesak, hubungi perkhidmatan kecemasan tempatan atau pasukan onkologi bertugas sekarang.",
       assistantSummary: {
         empty:
           "Belum ada laporan kendiri. Tambahkan nota ringkas supaya pembantu boleh mengenal pasti corak untuk pasukan penjagaan anda.",
@@ -4771,7 +5293,7 @@ export const ms: TranslationDictionaryOverride = {
         all: "Semua kategori",
       },
       empty:
-        "Tiada laporan kendiri untuk penapis ini. Tambah nota baharu bila-bila masa anda mahu.",
+        "Tiada laporan kendiri yang tersedia untuk penapis ini. Tambah nota baharu untuk memastikan pembantu sentiasa mendapat maklumat terkini.",
       list: {
         symptom: "Gejala: {value}",
         severity: "Keterukan: {value}",
@@ -4780,7 +5302,11 @@ export const ms: TranslationDictionaryOverride = {
         trigger: "Tambah nota",
         title: "Tambah laporan kendiri",
         description:
-          "Catat kemas kini pantas supaya pembantu dan pasukan penjagaan anda boleh memantau trend antara lawatan.",
+          "Simpan nota kesihatan peribadi untuk rekod anda. Nota ini tidak dipantau secara berterusan oleh Polaris atau pasukan penjagaan anda.",
+        urgent: {
+          title: "Dapatkan bantuan segera sekarang",
+          acknowledge: "Saya faham",
+        },
         form: {
           categoryLabel: "Kategori",
           categoryPlaceholder: "cth. gejala, mood",
@@ -4814,13 +5340,13 @@ export const ms: TranslationDictionaryOverride = {
         },
         dictation: {
           start: "Guna mikrofon",
-          startAria: "Guna mikrofon untuk mendikte laporan kendiri",
+          startAria: "Guna mikrofon untuk mengimlak laporan kendiri",
           disclosureTitle: "Sebelum akses mikrofon",
           disclosureDescription:
             "Jika anda meneruskan, audio mikrofon distrim ke Google untuk transkripsi langsung sehingga anda berhenti atau meninggalkan halaman ini. Polaris tidak menyimpan rakaman audio. Tiada apa-apa ditambahkan pada rekod kesihatan anda sehingga anda menyemak dan menyimpan laporan kendiri.",
           disclosureContinue: "Teruskan dengan mikrofon",
           disclosureCancel: "Bukan sekarang",
-          stop: "Henti",
+          stop: "Berhenti",
           cancel: "Batalkan imlak",
           listening:
             "Sedang mendengar... bercakap secara semula jadi, kemudian berhenti untuk semakan.",
@@ -4830,7 +5356,16 @@ export const ms: TranslationDictionaryOverride = {
           safetyReminder:
             "Nota ini menyebut simptom mendesak. Hubungi perkhidmatan kecemasan atau pasukan penjagaan anda jika ini mungkin kecemasan.",
           draftError:
-            "Kami tidak dapat menstrukturkan ucapan secara automatik. Transkrip diletakkan dalam nota untuk semakan.",
+            "Kami tidak dapat menstrukturkan pertuturan secara automatik. Transkrip diletakkan dalam nota untuk semakan.",
+          apiErrors: {
+            patientOnlyDraft: "Hanya pesakit boleh mendraf laporan kendiri.",
+            patientOnlyVoice: "Hanya pesakit boleh menggunakan imlak suara.",
+            methodNotAllowed: "Kaedah tidak dibenarkan.",
+            transcriptRequired: "Transkrip diperlukan.",
+            draftUnavailable: "Draf suara tidak dikonfigurasikan.",
+            voiceUnavailable: "Imlak suara tidak dikonfigurasikan.",
+            tokenUnavailable: "Token imlak suara tidak dikeluarkan.",
+          },
           errors: {
             "microphone-unavailable":
               "Akses mikrofon disekat atau tidak tersedia. Anda masih boleh menaip nota.",
@@ -4848,27 +5383,212 @@ export const ms: TranslationDictionaryOverride = {
         saveError: "Kami tidak dapat menyimpan nota itu. Sila cuba lagi.",
         invalid: "Semak medan yang diserlahkan dan cuba lagi.",
       },
-      page: {
-        cardTitle: "Laporan Kendiri Pesakit",
-        cardDescription:
-          "Lihat simptom, mood, dan pengalaman yang dilaporkan pesakit.",
-        viewOnlyTitle: "Akses Lihat Sahaja",
-        viewOnlyDescription:
-          "Anda mempunyai akses baca sahaja kepada laporan kendiri pesakit ini. Anda tidak boleh menambah entri baharu.",
-        filterLabel: "Kategori:",
-        filterPlaceholder: "Tapis mengikut kategori",
-        filterAll: "Semua Kategori",
-        countTemplate: "{count} laporan ditemui",
-        fallbackTitle: "Laporan Kendiri",
-        severityLabel: "Keterukan {value}",
-      },
     },
     trials: {
-      resultsExperience: clinicalTrialResultsExperienceFallback,
-      breadcrumb: "Ujian",
-      pageTitle: "Pencarian Ujian Klinikal",
+      breadcrumb: "Ujian klinikal",
+      pageTitle: "Cari ujian klinikal",
+      resultsExperience: {
+        patientContextTemplate: "Keputusan untuk {patient}",
+        eyebrow: "Keputusan ujian klinikal",
+        title: "Calon Ujian",
+        conditionTitleTemplate: "Calon Ujian {condition}",
+        snapshotTemplate: "Snapshot Pesakit {id} · {date}",
+        noCompletedSnapshot: "Belum ada Snapshot Pesakit yang selesai",
+        reassess: "Nilai Semula Calon Ujian",
+        requestCurrentAssessment: "Jalankan Penilaian Semasa",
+        runAssessment: "Cari Calon Ujian",
+        execution: {
+          waiting: "Menunggu",
+          running: "Sedang berjalan",
+          retrying: "Mencuba semula",
+          complete: "Selesai",
+          needsAttention: "Memerlukan perhatian",
+          attemptTemplate: "Percubaan {attempt}",
+          priorSnapshotTemplate:
+            "Keputusan selesai di bawah menggunakan Snapshot Pesakit yang terdahulu dari {date} sementara rekod yang lebih baharu dinilai.",
+          failedWithPrior:
+            "Proses terkini tidak dapat diselesaikan. Keputusan sah yang terakhir masih tersedia.",
+          failedWithoutPrior:
+            "Calon Ujian tidak tersedia kerana proses ini tidak dapat diselesaikan. Anda boleh mencuba lagi.",
+        },
+        legacyWarning:
+          "Penilaian Legasi Sejarah. Keputusan ini tidak boleh dibandingkan dengan penilaian semasa.",
+        filters: {
+          regionLabel: "Tapis Calon Ujian",
+          search: "Cari tajuk atau pengecam NCT",
+          recruitment: "Status pengambilan",
+          country: "Negara atau lokasi",
+          phase: "Fasa ujian",
+          criterionState: "Keadaan kriteria",
+          all: "Semua",
+          allCriterionStates: "Semua keadaan kriteria",
+          noKnownConflicts: "Tiada konflik yang diketahui",
+          unresolved: "Kriteria belum selesai",
+          verifiedConflicts: "Konflik Disahkan",
+          countTemplate:
+            "{filtered} daripada {total} Calon Ujian · {shortlisted} disenarai pendek",
+          reset: "Tetapkan semula penapis",
+          empty: "Tiada Calon Ujian yang sepadan dengan penapis aktif.",
+          noResults: "Belum ada keputusan Calon Ujian yang selesai tersedia.",
+        },
+        exports: {
+          label: "Eksport keputusan",
+          print: "Cetak",
+          pdf: "PDF",
+          csv: "CSV",
+          email: "E-mel senarai pendek",
+          copyShortlist: "Salin senarai pendek ({count})",
+          copied: "Senarai pendek disalin dengan selamat.",
+          copyFailed: "Senarai pendek tidak dapat disalin.",
+        },
+        rankedTitle: "Calon Ujian Mengikut Kedudukan",
+        rankTemplate: "Kedudukan {rank}",
+        score: {
+          label: "Skor Perkaitan",
+          valueTemplate: "Skor Perkaitan {score}/100",
+          unavailable: "Tidak tersedia dalam format penilaian ini",
+          explanation:
+            "Nilai susunan heuristik, bukan kebarangkalian kelayakan.",
+        },
+        metadata: {
+          recruitmentUnavailable: "Status pengambilan tidak dilaporkan",
+          phaseUnavailable: "Fasa tidak dilaporkan",
+          locationUnavailable: "Lokasi tidak dilaporkan",
+          reviewTierTemplate: "Tahap Semakan: {tier}",
+          freshnessTemplate: "Kekinian pendaftaran: {freshness}",
+          registryVersionTemplate: "Versi pendaftaran: {version}",
+        },
+        evidence: {
+          why: "Mengapa ujian ini mungkin relevan",
+          concern: "Kebimbangan penting",
+          confirmation: "Perkara yang masih memerlukan pengesahan",
+          noConflict:
+            "Tiada Konflik Disahkan direkodkan; kelayakan masih belum disahkan.",
+          noneRecorded:
+            "Tiada yang direkodkan; ini tidak mengesahkan kelayakan.",
+          inclusion: "Kriteria kemasukan",
+          exclusion: "Kriteria pengecualian",
+          unspecified: "Kriteria legasi (jenis tidak direkodkan)",
+          inclusionCountsTemplate:
+            "{met} Disokong · {notMet} Tidak disokong · {unknown} Perlu semakan",
+          exclusionCountsTemplate:
+            "{met} Kemungkinan pengecualian · {notMet} Diketepikan · {unknown} Perlu semakan",
+          unspecifiedCountsTemplate:
+            "{met} Sepadan · {notMet} Tidak sepadan · {unknown} Perlu semakan",
+          inclusionNone:
+            "Tiada kriteria kemasukan dinilai untuk calon ujian ini.",
+          exclusionNone:
+            "Tiada kriteria pengecualian dinilai untuk calon ujian ini.",
+          inclusionKindUnavailable:
+            "Hasil sejarah ini tidak merekodkan penemuan mana yang merupakan kriteria kemasukan. Jalankan penilaian semasa untuk mengklasifikasikannya.",
+          exclusionKindUnavailable:
+            "Hasil sejarah ini tidak merekodkan penemuan mana yang merupakan kriteria pengecualian. Jalankan penilaian semasa untuk mengklasifikasikannya.",
+          unspecifiedNone:
+            "Tiada kriteria legasi dinilai untuk calon ujian ini.",
+          inclusionMet: "Disokong",
+          inclusionNotMet: "Tidak disokong",
+          exclusionMet: "Kemungkinan pengecualian",
+          exclusionNotMet: "Diketepikan",
+          needsReview: "Perlu semakan",
+          reviewAllTemplate: "Semak semua penemuan {kind} ({count})",
+          met: "Dipenuhi",
+          notMet: "Tidak dipenuhi",
+          unknown: "Tidak diketahui",
+          missingTemplate: "Hilang: {items}",
+          exclusionConcern:
+            "Kebimbangan penting: kriteria pengecualian ini nampaknya dipenuhi dan memerlukan semakan berkelayakan.",
+          inclusionConcern:
+            "Kebimbangan penting: kriteria kemasukan ini nampaknya tidak dipenuhi dan memerlukan semakan berkelayakan.",
+          exclusionConcernSummaryOne:
+            "1 kriteria pengecualian mungkin terpakai. Semak butiran bersama pasukan ujian.",
+          exclusionConcernSummaryMany:
+            "{count} kriteria pengecualian mungkin terpakai. Semak butiran bersama pasukan ujian.",
+          inclusionConcernSummaryOne:
+            "1 kriteria kemasukan yang diperlukan mungkin tidak dipenuhi. Semak butiran bersama pasukan ujian.",
+          inclusionConcernSummaryMany:
+            "{count} kriteria kemasukan yang diperlukan mungkin tidak dipenuhi. Semak butiran bersama pasukan ujian.",
+          exactCriterionTemplate: "Kriteria pendaftaran tepat · {criterion}",
+          noPatientEvidence:
+            "Bukti pesakit: tiada yang direkodkan untuk penemuan ini.",
+          patientEvidenceTemplate:
+            "Bukti pesakit: {value} · {verification} · {date}",
+          restrictedEvidence: "Bukti pesakit: dihadkan untuk khalayak ini.",
+        },
+        shortlist: "Senarai pendek",
+        details: {
+          open: "Butiran kajian dan logistik",
+          close: "Tutup butiran kajian",
+          description: "Penerangan kajian",
+          descriptionUnavailable:
+            "Penerangan kajian tidak direkodkan dalam penilaian ini.",
+          sponsor: "Penaja",
+          sponsorUnavailable: "Tidak dilaporkan",
+          travel: "Maklumat perjalanan",
+          travelUnavailable:
+            "Jarak perjalanan dan penyertaan jarak jauh tidak dilaporkan.",
+          interventions: "Intervensi",
+          sites: "Tapak dan kenalan",
+          registry: "Metadata pendaftaran",
+          contactFallback: "Kenalan pendaftaran",
+        },
+        latestAssessmentCard: {
+          title: "Penilaian Calon Ujian",
+          description:
+            "Buka penilaian terkini yang disokong bukti, termasuk tahap semakan, penemuan kriteria, faktor tidak diketahui, konflik, tapak, kenalan dan eksport perbincangan. Sokongan saringan sahaja—bukan penentuan kelayakan.",
+          action: "Buka penilaian terkini",
+        },
+      },
+      assessmentPdf: {
+        title: "Penilaian Calon Ujian",
+        lifecycle: "Kitaran hayat:",
+        snapshotDate: "Tarikh Snapshot Pesakit:",
+        coverage: "Liputan sumber",
+        retainedFailures: "dikekalkan; kegagalan:",
+        candidates: "Calon",
+        relevanceScore: "Skor Kerelevanan:",
+        scoreUnavailable: "Tidak tersedia dalam format penilaian ini",
+        scoreTemplate:
+          "{score}/100 (heuristik; bukan kebarangkalian kelayakan)",
+        freshness: "kebaharuan:",
+        source: "Sumber:",
+        unknowns: "Tidak diketahui:",
+        conflicts: "Percanggahan yang disahkan:",
+        criteria: "Bukti kriteria dan asal-usul:",
+        interventions: "Intervensi:",
+        sites: "Pusat:",
+        history: "Sejarah semakan klinisi",
+        noDispositions: "Tiada Disposisi Semakan telah direkodkan.",
+        rank: "Kedudukan",
+        whyRelevant: "Mengapa ujian ini mungkin relevan:",
+        correctionProposed:
+          "Satu pembetulan telah dicadangkan; dapatan mesin tidak boleh ubah tidak diubah.",
+        noneRecorded: "tiada direkodkan",
+        noneReported: "tiada dilaporkan",
+        cityUnavailable: "bandar tidak tersedia",
+        regionUnavailable: "wilayah tidak tersedia",
+        countryUnavailable: "negara tidak tersedia",
+        unavailable: "tidak tersedia",
+        roleUnavailable: "peranan tidak tersedia",
+        nameUnavailable: "nama tidak tersedia",
+        detailsUnavailable: "butiran tidak tersedia",
+        retrieved: "diperoleh",
+        checked: "diperiksa",
+        notIndependentlyChecked: "tidak diperiksa secara bebas",
+        screeningNotice:
+          "Polaris menyokong saringan dan perbincangan. Ia tidak mengesahkan kelayakan, pendaftaran, ketersediaan tapak ujian, atau liputan global yang lengkap. Tapak ujian yang bertanggungjawab dan pasukan penjagaan yang berkelayakan mesti mengesahkan pendaftaran.",
+        legacyNotice:
+          "Penilaian Legasi Sejarah. Ia tidak boleh dibandingkan dengan penilaian semasa dan tidak boleh dinilai semula atau digunakan sebagai hasil saringan semasa.",
+      },
+      mobileSummary: {
+        text: "Susun kedudukan ujian klinikal semasa mengikut perkaitan heuristik dengan diagnosis dan sejarah anda.",
+        nextStep: "Mulakan padanan",
+      },
       pageDescriptionTemplate:
-        "Padanan ini menggabungkan cadangan Polaris dengan penyelidikan mendalam. Semak kelayakan, gunakan penapis, dan cipta ringkasan yang boleh anda kongsi dengan yakin.",
+        "Terokai ujian klinikal yang disusun mengikut perkaitan dengan diagnosis dan sejarah anda. Gunakan ini untuk membina senarai pendek bagi dibincangkan dengan klinisi anda.",
+      printHeader: {
+        title: "Eksport Ujian Klinikal Polaris",
+        subtitle: "Senarai pendek ujian terpilih",
+      },
       matching: {
         title: "Enjin padanan ujian klinikal",
         statusLabels: {
@@ -4890,10 +5610,19 @@ export const ms: TranslationDictionaryOverride = {
             "Menunggu giliran untuk menjalankan permintaan padanan terkini.",
           idle: "Jalankan padanan ujian klinikal untuk menjana cadangan.",
         },
+        progressPhases: {
+          waiting: "Sedang menyediakan permintaan padanan anda…",
+          searching:
+            "Sedang mencari kajian yang relevan di ClinicalTrials.gov…",
+          analyzing: "Sedang menganalisis {count} ujian terhadap profil anda…",
+          saving: "Sedang memuktamadkan keputusan…",
+          done: "Padanan selesai.",
+          error: "Padanan mengalami ralat.",
+        },
         matches: {
-          singular: "{count} ujian disimpan daripada larian terakhir.",
-          plural: "{count} ujian disimpan daripada larian terakhir.",
-          none: "Belum ada ujian disimpan.",
+          singular: "{count} ujian klinikal disimpan daripada larian terakhir.",
+          plural: "{count} ujian klinikal disimpan daripada larian terakhir.",
+          none: "Belum ada ujian klinikal disimpan.",
         },
         updatedLabel: "Dikemas kini {time}",
         assessment: {
@@ -4902,7 +5631,7 @@ export const ms: TranslationDictionaryOverride = {
             "Kami akan menilai {limit} ujian teratas secara mendalam (sehingga {max}). {hint}",
           selectAria: "Pemilih kedalaman penilaian",
           placeholder: "Pilih kedalaman",
-          optionTemplate: "{count} ujian teratas",
+          optionTemplate: "{count} ujian klinikal teratas",
           hints: {
             fastest: "Larian terpantas (~15s).",
             balanced: "Kedalaman seimbang (~30-45s).",
@@ -4946,118 +5675,26 @@ export const ms: TranslationDictionaryOverride = {
             label: "Padanan lokasi ketat",
           },
         },
-        paymentRequiredToast:
-          "Tambah kredit untuk menjalankan padanan percubaan atau penilaian.",
         progressLabel: "Kemajuan padanan",
-      },
-      empty: {
-        title: "Sedang mencari padanan ujian anda",
-        description:
-          "Semasa Polaris menganalisis rekod kesihatan anda, ujian klinikal berpotensi yang sepadan dengan profil unik anda akan muncul di sini.",
-        ctaLabel: "Kembali ke dokumen",
-      },
-      wizard: {
-        eligibility: {
-          title: "Nilai Kelayakan",
-          description:
-            "Semak padanan teratas anda dan lihat sejauh mana profil anda sejajar.",
-        },
-        filters: {
-          title: "Tapis & Senarai Pendek",
-          description:
-            "Gunakan penapis seperti lokasi dan fasa ujian untuk mengecilkan senarai anda.",
-        },
-        share: {
-          title: "Kongsi Ringkasan",
-          description:
-            "Hasilkan ringkasan yang boleh dikongsi untuk doktor atau pasukan penjaga anda.",
-        },
-      },
-      hero: {
-        title: "Bestari carian ujian klinikal",
-        descriptionTemplate:
-          "{name}, hasil ini menyusun kajian mengikut anggaran kaitan. Semak sebab kedudukan dan kriteria yang tidak diketahui bersama pasukan penjagaan anda.",
-      },
-      eligibility: {
-        headerTitle: "Kajian Disusun Mengikut Kaitan",
-        headerDescriptionTemplate:
-          "Polaris menganalisis {total} ujian dan menyusunnya menggunakan butiran profil kesihatan yang tersedia.",
-        continueToFilters: "Teruskan ke penapis",
-        labels: {
-          location: "Lokasi",
-          score: "Skor kaitan heuristik",
-          matchedCriteria: "Butiran profil yang dipertimbangkan",
-          noCriteria: "Tiada kriteria disenaraikan",
-          nextSteps: "Kriteria tidak diketahui atau hilang",
-          nothingOutstanding:
-            "Tiada kriteria tidak diketahui direkodkan; kelayakan masih belum disahkan",
-          matchedOn: "Dipadankan {time}",
-        },
-        infoTitle: "Polaris tidak menentukan kelayakan ujian",
-        infoDescription:
-          "Skor kaitan ialah heuristik untuk menyusun kajian daripada butiran profil yang tersedia, bukan kebarangkalian kelayakan. Hanya tapak ujian bersama doktor anda boleh mengesahkan kelayakan selepas menyemak semua kriteria kemasukan dan pengecualian.",
-        badge: {
-          recommendation: "Cadangan Polaris",
-          research: "Penyelidikan mendalam",
-        },
-        statusUnknown: "Status tidak diketahui",
-      },
-      csvHeaders: {
-        nctId: "ID NCT",
-        title: "Tajuk",
-        phase: "Fasa",
-        location: "Lokasi",
-        decision: "Keputusan",
-        rationale: "Rasional",
-        score: "Skor",
-      },
-      filterBar: {
-        country: "Negara",
-        decision: "Keputusan",
-        phase: "Fasa",
-        exportSelected: "Eksport ({count})",
-        exportCsv: "Eksport CSV",
-        exportPdf: "Eksport PDF",
-        copySelected: "Salin yang dipilih ({count})",
-        showingTemplate: "{count} ujian klinikal",
-        all: "Semua",
-        preparing: "Menyediakan…",
-      },
-      grouping: {
-        targeted: "Terapi disasarkan",
-        immunotherapy: "Imunoterapi",
-        cell: "Terapi sel",
-        other: "Ujian lain",
-        trialCount: "{count} ujian",
-      },
-      card: {
-        selectAria: "Pilih {title}",
-        nctPrefix: "NCT",
-        score: "Skor {score}",
-        recruiting: "Merekrut",
-        analysis: "Analisis",
-        assessNow: "Nilai Sekarang",
-        assessing: "Menilai…",
-        matchedCriteria: "Kriteria Sepadan",
-        missingInfo: "Maklumat Hilang",
-        moreTemplate: "+{count} lagi",
+        paymentRequiredToast:
+          "Tambah kredit untuk menjalankan padanan ujian klinikal atau penilaian.",
       },
       actions: {
         shareSummaryError:
-          "Pilih sekurang-kurangnya satu ujian untuk membina ringkasan perkongsian.",
+          "Pilih sekurang-kurangnya satu ujian klinikal untuk membina ringkasan perkongsian.",
         shareSummaryMismatch:
-          "Ujian yang anda pilih tidak lagi tersedia. Muat semula dan cuba lagi.",
+          "Ujian klinikal yang anda pilih tidak lagi tersedia. Muat semula dan cuba lagi.",
         shareSummaryBuildError:
           "Kami tidak dapat membina ringkasan anda. Sila cuba lagi.",
         insufficientData:
           "Kami perlukan sekurang-kurangnya satu dokumen atau laporan kendiri untuk menjalankan padanan ujian klinikal.",
         cloudflareError: "Persekitaran Cloudflare tidak tersedia.",
         startMatchingError:
-          "Tidak dapat memulakan padanan ujian. Sila cuba lagi.",
-        trialIdRequired: "ID Ujian diperlukan",
+          "Tidak dapat memulakan padanan ujian klinikal. Sila cuba lagi.",
+        trialIdRequired: "ID ujian klinikal diperlukan",
         nctIdRequired: "ID NCT diperlukan",
-        trialNotFound: "Ujian tidak ditemui",
-        assessError: "Tidak dapat menilai ujian. Sila cuba lagi.",
+        trialNotFound: "Ujian klinikal tidak ditemui",
+        assessError: "Tidak dapat menilai ujian klinikal. Sila cuba lagi.",
         unsupportedAction: "Tindakan tidak disokong.",
       },
       shareSummary: {
@@ -5076,38 +5713,130 @@ export const ms: TranslationDictionaryOverride = {
         assessmentStarted:
           "Penilaian bermula. Keputusan akan muncul tidak lama lagi.",
         matchingStarted:
-          "Padanan ujian bermula. Kami akan menyegarkan keputusan sebaik sahaja ia bersedia.",
+          "Padanan ujian klinikal bermula. Kami akan memuat semula keputusan sebaik sahaja ia sedia.",
       },
       payment: {
         creditsRequiredTitle: "Kredit Diperlukan",
         creditsRequiredDesc:
-          "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan padanan ujian. Setiap analisis berharga {credits} kredit.",
-        availableCredits: "{count} kredit tersedia",
+          "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan padanan ujian klinikal. Setiap analisis berharga {credits} kredit.",
+        availableCredits: "{count} kredit{s} tersedia",
         freeRunsLeft:
-          "{runs} percubaan percuma tinggal ({credits} kredit percubaan)",
+          "{runs} kredit{s_runs} percuma lagi ({credits} kredit{s} percuma)",
         purchaseButton: "Beli Kredit",
       },
+      empty: {
+        title: "Mencari Padanan Ujian Klinikal Anda",
+        description:
+          "Semasa Polaris menganalisis rekod kesihatan anda, ujian klinikal berpotensi yang sepadan dengan profil unik anda akan muncul di sini.",
+        ctaLabel: "Kembali ke dokumen",
+      },
+      wizard: {
+        eligibility: {
+          title: "Semak Kaitan",
+          description:
+            "Semak kajian yang disusun mengikut kedudukan dan butiran profil yang digunakan untuk menyusunnya.",
+        },
+        filters: {
+          title: "Tapis & Senarai Pendek",
+          description:
+            "Gunakan penapis seperti lokasi dan fasa ujian untuk mengecilkan senarai anda.",
+        },
+        share: {
+          title: "Kongsi Ringkasan",
+          description:
+            "Hasilkan ringkasan yang boleh dikongsi untuk doktor atau pasukan penjaga anda.",
+        },
+      },
+      hero: {
+        title: "Bestari Penemuan Ujian Klinikal",
+        descriptionTemplate:
+          "{name}, hasil ini menggabungkan cadangan Polaris dengan penyelidikan mendalam. Semak sebab kajian disusun di sini, periksa kriteria yang tidak diketahui, gunakan penapis dan cipta ringkasan untuk pasukan penjagaan anda.",
+      },
+      eligibility: {
+        headerTitle: "Kajian Disusun Mengikut Kaitan",
+        headerDescriptionTemplate:
+          "Polaris menganalisis {total} ujian klinikal dan menyusunnya menggunakan butiran daripada profil kesihatan anda yang tersedia.",
+        continueToFilters: "Teruskan ke penapis",
+        labels: {
+          location: "Lokasi",
+          score: "Skor kaitan heuristik",
+          matchedCriteria: "Butiran profil yang dipertimbangkan",
+          noCriteria: "Tiada butiran profil direkodkan",
+          nextSteps: "Kriteria tidak diketahui atau hilang",
+          nothingOutstanding:
+            "Tiada kriteria tidak diketahui direkodkan; kelayakan penuh masih belum disahkan",
+          matchedOn: "Dipadankan {time}",
+        },
+        infoTitle: "Polaris tidak menentukan kelayakan ujian",
+        infoDescription:
+          "Skor kaitan ialah heuristik untuk menyusun kajian daripada butiran profil yang tersedia, bukan kebarangkalian kelayakan. Hanya tapak ujian bersama doktor anda boleh mengesahkan kelayakan selepas menyemak semua kriteria kemasukan dan pengecualian.",
+        badge: {
+          recommendation: "Cadangan Polaris",
+          research: "Penyelidikan mendalam",
+        },
+        statusUnknown: "Status tidak diketahui",
+      },
+      csvHeaders: {
+        nctId: "ID NCT",
+        title: "Tajuk",
+        phase: "Fasa",
+        location: "Lokasi",
+        decision: "Label dijana model",
+        rationale: "Rasional",
+        score: "Skor kaitan heuristik (/100)",
+      },
+      filterBar: {
+        country: "Negara",
+        decision: "Keputusan",
+        phase: "Fasa",
+        exportSelected: "Eksport ({count})",
+        exportCsv: "Eksport CSV",
+        exportPdf: "Eksport PDF",
+        copySelected: "Salin yang dipilih ({count})",
+        preparing: "Menyediakan…",
+        showingTemplate: "{count} ujian klinikal",
+        all: "Semua",
+      },
+      grouping: {
+        targeted: "Terapi disasarkan",
+        immunotherapy: "Imunoterapi",
+        cell: "Terapi sel",
+        other: "Ujian klinikal lain",
+        trialCount: "{count} ujian klinikal{s}",
+      },
+      card: {
+        selectAria: "Pilih {title}",
+        nctPrefix: "NCT",
+        score: "Kaitan heuristik {score}/100",
+        recruiting: "Merekrut",
+        analysis: "Sebab kajian ini disusun di sini",
+        assessNow: "Nilai Sekarang",
+        assessing: "Menilai…",
+        matchedCriteria: "Butiran profil yang dipertimbangkan",
+        missingInfo: "Kriteria tidak diketahui atau hilang",
+        moreTemplate: "+{count} lagi",
+      },
       filters: {
-        headerTitle: "Tapis & senarai pendek",
+        headerTitle: "Tapis & Senarai Pendek",
         subtextTemplate:
           "Menunjukkan {shown} daripada {total} padanan. Pilih ujian yang anda ingin sertakan dalam ringkasan boleh kongsi anda.",
         recruitingFocus:
-          "Memberi fokus kepada {count} ujian yang sedang merekrut.",
+          "Memberi fokus kepada {count} ujian klinikal yang sedang merekrut.",
         recruitingDisabled:
-          "Memaparkan semua status, termasuk ujian yang telah ditutup.",
+          "Memaparkan semua status, termasuk ujian klinikal yang telah ditutup.",
         actions: {
-          selectAllFiltered: "Pilih semua ditapis",
+          selectAllFiltered: "Pilih Semua yang Ditapis",
           clearSelection: "Kosongkan pilihan",
           continueToShare: "Teruskan untuk berkongsi",
         },
         groups: {
           location: "Lokasi",
-          decision: "Label dijana model",
+          decision: "Keputusan",
           status: "Status",
           all: "Semua",
           recruiting: "Sedang merekrut",
           statusHint:
-            "Penapis perekrutan memaparkan ujian yang masih menerima peserta terlebih dahulu.",
+            "Penapis perekrutan memaparkan ujian klinikal yang aktif mendaftarkan peserta baharu terlebih dahulu.",
         },
         card: {
           sourceRecommendation: "Cadangan",
@@ -5115,7 +5844,7 @@ export const ms: TranslationDictionaryOverride = {
           statusUnknown: "Status tidak diketahui",
           phasePrefix: "Fasa {phase}",
           remote: "Jarak jauh",
-          scoreLabel: "Skor {score}",
+          scoreLabel: "Kaitan heuristik {score}/100",
           lastAssessed: "Dinilai kali terakhir {time}",
           origin: "Sumber: {origin}",
           includeInSummary: "Sertakan dalam ringkasan",
@@ -5123,10 +5852,10 @@ export const ms: TranslationDictionaryOverride = {
           addToSummary: "Tambah ke ringkasan",
         },
         empty:
-          "Tiada ujian yang sepadan dengan penapis semasa. Cuba luaskan kriteria.",
+          "Tiada ujian klinikal yang sepadan dengan penapis semasa. Cuba luaskan kriteria.",
       },
       share: {
-        headerTitle: "Ringkasan boleh kongsi",
+        headerTitle: "Ringkasan Boleh Kongsi",
         headerDescription:
           "Pilih ujian yang ingin diserlahkan dan jana taklimat sedia papan keratan untuk ahli pasukan penjaga atau doktor.",
         actions: {
@@ -5135,37 +5864,37 @@ export const ms: TranslationDictionaryOverride = {
           copySummary: "Salin ringkasan ({count})",
         },
         info: {
-          title: "Mengapa kongsi ringkasan ini?",
+          title: "Mengapa Kongsi Ringkasan Ini?",
           description:
-            "Ringkasan ini menggabungkan sorotan ujian, skor kelayakan, dan butiran utama supaya pasukan penjagaan anda boleh bertindak pantas. Anda juga boleh memberikan ringkasan ini kepada Pembantu Polaris untuk mendapatkan bantuan dengan langkah seterusnya.",
-          openAssistant: "Buka ruang kerja pembantu",
+            "Ringkasan ini menggabungkan sorotan ujian klinikal, skor kaitan heuristik, kriteria yang tidak diketahui dan butiran utama untuk semakan pasukan penjagaan. Anda juga boleh memberikannya kepada Pembantu AI Polaris untuk bantuan menyediakan soalan.",
+          openAssistant: "Buka ruang kerja pembantu AI",
         },
-        selectedTrials: "Ujian dipilih",
+        selectedTrials: "Ujian klinikal yang dipilih",
         adjustFilters:
-          "Laraskan penapis untuk melihat ujian yang boleh anda sertakan dalam ringkasan.",
+          "Laraskan penapis untuk melihat ujian klinikal yang boleh anda sertakan dalam ringkasan.",
         summaryPreview: "Pratonton ringkasan",
         readyBadge: "Sedia untuk dikongsi",
         placeholder:
-          "Pilih ujian dan pilih “Salin ringkasan” untuk menjana taklimat boleh kongsi.",
+          "Pilih ujian klinikal dan pilih “Salin ringkasan” untuk menjana taklimat boleh kongsi.",
         toasts: {
           copied: "Ringkasan disalin ke papan keratan.",
           readyTitle: "Ringkasan sedia",
           readyDescription: "Salin secara manual daripada pratonton di bawah.",
           selectAtLeastOne:
-            "Pilih sekurang-kurangnya satu ujian untuk disertakan.",
+            "Pilih sekurang-kurangnya satu ujian klinikal untuk disertakan.",
         },
       },
       detailModal: {
-        title: "Butiran Ujian",
+        title: "Butiran Ujian Klinikal",
         viewOnCtGov: "Lihat di ClinicalTrials.gov",
         close: "Tutup",
         sections: {
           overview: "Gambaran Keseluruhan",
-          eligibility: "Penilaian Kelayakan",
-          criteria: "Kriteria Sepadan",
-          missingInfo: "Maklumat Hilang",
-          whyFit: "Mengapa ini mungkin sesuai",
-          doubleCheck: "Perkara untuk disemak",
+          eligibility: "Semakan Kaitan",
+          criteria: "Butiran Profil yang Dipertimbangkan",
+          missingInfo: "Kriteria Tidak Diketahui atau Hilang",
+          whyFit: "Sebab kajian ini disusun di sini",
+          doubleCheck: "Kriteria kelayakan untuk disahkan",
           participation: "Asas penyertaan",
           nextSteps: "Langkah seterusnya",
         },
@@ -5178,20 +5907,20 @@ export const ms: TranslationDictionaryOverride = {
           sponsor: "Penaja",
           decision: "Label dijana model",
           rationale: "Rasional",
-          matchLevel: "Tahap Padanan",
-          score: "Skor",
+          matchLevel: "Kaitan heuristik",
+          score: "Skor kaitan heuristik",
           scoreValueTemplate: "{score}/100",
           matchedOn: "Dipadankan pada",
           source: "Sumber",
           origin: "Dipadankan melalui",
           none: "Tiada",
           notSpecified: "Tidak dinyatakan",
-          matchedCriteria: "Kriteria sepadan",
+          matchedCriteria: "Butiran profil yang dipertimbangkan",
           therapyFocus: "Fokus terapi",
           therapyFocusUnknown: "Fokus terapi tidak dikenal pasti",
-          needsClarification: "Perlu penjelasan",
-          matchStrength: "Kekuatan padanan",
-          matchedUnknown: "Masa padanan tidak diketahui",
+          needsClarification: "Kriteria tidak diketahui atau hilang",
+          matchStrength: "Skor kaitan heuristik",
+          matchedUnknown: "Masa padanan tidak tersedia",
           criteriaMet: "Dipenuhi",
           criteriaNotMet: "Tidak dipenuhi",
           criteriaUnclear: "Tidak jelas",
@@ -5209,15 +5938,15 @@ export const ms: TranslationDictionaryOverride = {
         },
         notes: {
           safety:
-            "Butiran ini bersifat maklumat. Sahkan kelayakan dan logistik dengan pasukan penjagaan serta penyelaras ujian.",
+            "Polaris tidak menentukan kelayakan. Skor kaitan bukan kebarangkalian kelayakan; tapak ujian dan klinisyen anda mesti mengesahkan kelayakan dan logistik terhadap kriteria penuh.",
           focus:
             "Kami memfokuskan ujian terapi disasarkan, imunoterapi dan terapi sel dahulu. Jalankan semula padanan jika terdapat rekod atau biomarker baharu.",
         },
         fallbacks: {
           rationale:
-            "Ringkasan kelayakan akan dipaparkan di sini selepas penilaian selesai.",
+            "Rasional kaitan akan dipaparkan di sini selepas Polaris menyemak butiran profil yang tersedia.",
           noMissing:
-            "Tiada kekurangan yang ditandakan. Pasukan penjagaan anda boleh mengesahkan kelayakan akhir.",
+            "Tiada kriteria yang tidak diketahui atau hilang direkodkan. Ini tidak bermakna setiap kriteria dipenuhi; tapak ujian dan klinisyen anda mesti menyemak kriteria kemasukan dan pengecualian yang lengkap.",
         },
         therapyFocus: {
           targeted: "Fokus terapi disasarkan",
@@ -5225,18 +5954,385 @@ export const ms: TranslationDictionaryOverride = {
           cell: "Fokus terapi sel",
         },
       },
+    },
+    deepSearch: {
+      breadcrumb: "Penyelidikan",
+      pageTitle: "Penyelidikan",
       mobileSummary: {
-        text: "Padanan lanjutan diagnosis dan sejarah anda dengan ujian klinikal yang sedang merekrut.",
-        nextStep: "Mulakan padanan",
+        text: "Cari penyelidikan perubatan dan dapatkan ringkasan bersumber berdasarkan rekod kesihatan anda.",
+        nextStep: "Mulakan penyelidikan baharu",
       },
+      pageDescription:
+        "Cari penyelidikan perubatan dan dapatkan ringkasan bersumberkan rujukan berdasarkan soalan dan rekod anda. Gunakan ini apabila anda mahukan sitasi untuk dibincangkan dengan pasukan penjagaan anda.",
+      reportModal: {
+        userQuestionLabel: "Soalan pengguna",
+        reportTitle: "Laporan Carian Mendalam Polaris",
+        reportSubtitle: "Carian literatur mendalam dengan sitasi",
+        clinicalQuestionTitle: "Soalan klinikal",
+      },
+      newSearch: {
+        label: "Apa yang perlu kami kaji?",
+        title: "Mulakan carian baharu",
+        description:
+          "Terangkan soalan klinikal atau keputusan yang anda sedang pertimbangkan.",
+        placeholder:
+          "Contoh: Terokai terapi sasaran dan strategi gabungan untuk kanser payudara ER+/HER2- metastatik selepas perkembangan pada CDK4/6.",
+        button: "Mulakan penyelidikan",
+        buttonLoading: "Sedang memulakan penyelidikan…",
+        helper:
+          "Kami akan menjalankan aliran kerja AI + Google Search dalam 3 pusingan: bermula secara luas, mendalami petunjuk berpotensi, kemudian mengesahkan dengan laporan kes dan ujian klinikal.",
+        suggestionsLabel: "Perlukan inspirasi?",
+        suggestions: [
+          "Apakah pilihan rawatan terkini untuk jenis dan tahap kanser saya?",
+          "Bandingkan kesan sampingan dan keberkesanan alternatif rawatan saya sekarang.",
+          "Apakah maksud keputusan biomarker saya untuk pilihan rawatan saya?",
+          "Teroka pilihan imunoterapi yang tersedia untuk keadaan saya.",
+        ],
+        placeholderTitle: "Mulakan carian penyelidikan pertama anda",
+        placeholderDescription:
+          "Beritahu kami perkara yang ingin anda selidiki dan kami akan menjalankan aliran kerja AI + Google Search 3 pusingan untuk anda.",
+        badges: {
+          geminiWithSearch: "AI + Carian Google",
+          rounds: "Pusingan: 3",
+          references: "Rujukan: sitasi dalam teks + sumber terpilih",
+        },
+        toastSuccess:
+          "Carian mendalam sudah dibariskan. Kami akan maklumkan anda apabila siap.",
+        toastError: "Gagal memulakan carian mendalam. Sila cuba lagi.",
+        paymentRequiredToast: "Tambah kredit untuk memulakan carian mendalam.",
+      },
+      previousSearches: {
+        title: "Carian terdahulu",
+        description:
+          "Pilih laporan untuk melihat hasil penuh, butiran pusingan, dan rujukan.",
+        empty:
+          "Tiada carian lagi. Mulakan carian mendalam pertama anda di atas.",
+        filterPlaceholder: "Tapis mengikut diagnosis, biomarker, atau rawatan",
+        clearFilter: "Kosongkan",
+        noMatches: "Tiada carian yang sepadan dengan penapis anda.",
+        placeholderTitle: "Pilih laporan untuk melihat hasil",
+        placeholderDescription:
+          "Gunakan panel di sebelah kiri untuk membuka semula laporan atau membuat pertanyaan baharu.",
+        viewLatest: "Lihat laporan terbaharu",
+      },
+      errors: {
+        queryTooShort:
+          "Beritahu kami perkara yang perlu diselidiki (sekurang-kurangnya 8 aksara).",
+        insufficientData:
+          "Kami memerlukan sekurang-kurangnya satu dokumen atau laporan kendiri untuk menjalankan carian mendalam.",
+        unknownAction: "Tindakan tidak diketahui",
+        roundSummaryFallback:
+          "Gagal menghasilkan ringkasan untuk pusingan ini.",
+      },
+      apiErrors: {
+        reportIdRequired: "ID laporan diperlukan",
+        patientIdRequired: "ID pesakit diperlukan",
+        reportNotFound: "Laporan tidak ditemui",
+      },
+      credits: {
+        title: "Kredit Diperlukan",
+        description:
+          "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan carian mendalam. Setiap analisis memerlukan {credits} kredit.",
+        available: "{count} kredit{s} tersedia",
+        freeTrial:
+          "{runs} kredit{s_runs} percuma lagi ({credits} kredit{s_credits} percuma)",
+        purchase: "Beli Kredit",
+      },
+      reportViewer: {
+        disclaimer:
+          "Carian mendalam berjalan secara automatik dalam 3 pusingan. Keputusan ini bukan pengganti nasihat perubatan.",
+        tabs: {
+          answer: "Jawapan",
+          sources: "Sumber",
+          details: "Butiran",
+        },
+        actions: {
+          copy: "Salin",
+          print: "Cetak",
+        },
+        toasts: {
+          copied: "Laporan disalin ke papan keratan.",
+          copyFailed: "Gagal menyalin laporan.",
+        },
+        helpers: {
+          queued:
+            "Carian mendalam anda berada dalam barisan dan akan bermula sebentar lagi…",
+          processing:
+            "Sedang menyelidik dan menganalisis sumber. Ini mungkin mengambil beberapa minit…",
+          failed: "Sesuatu telah berlaku semasa carian. Sila cuba lagi.",
+          groundingUnavailable:
+            "Sumber penyelidikan tidak dapat disahkan selepas beberapa percubaan. Tiada kredit digunakan. Mulakan carian baharu untuk mencuba lagi.",
+          evidenceValidationFailed:
+            "Bukti penyelidikan tidak dapat disahkan dengan selamat selepas beberapa percubaan. Tiada kredit digunakan. Mulakan carian baharu untuk mencuba lagi.",
+        },
+        emptyTitle: "Laporan Carian Mendalam",
+        emptyDescription: "Pilih carian terdahulu untuk melihat hasil.",
+        emptyHelper:
+          "Mulakan carian mendalam baharu untuk menghasilkan laporan penyelidikan tersuai dengan sitasi dalam teks.",
+        headerTitle: "Carian Mendalam AI",
+        answer: {
+          keySourcesTitle: "Sumber utama",
+          keySourcesDescription:
+            "Beberapa sumber yang menyokong ringkasan ini.",
+          viewAllSources: "Lihat semua sumber",
+        },
+        status: {
+          completed: "Selesai",
+          failed: "Gagal",
+          researching: "Sedang menyelidik",
+          queued: "Dalam barisan",
+          round1: "Pusingan 1: Imbasan Landskap (Luas)",
+          round2: "Pusingan 2: Analisis Mendalam",
+          round3: "Pusingan 3: Pengesahan",
+          generating: "Menjana laporan akhir…",
+        },
+        progressLabel: "Kemajuan Pusingan",
+        patientContext: {
+          title: "Konteks pesakit",
+          description:
+            "Syot kilat konteks dan biomarker dikongsi dengan pekerja penyelidikan.",
+          contextTitle: "Syot kilat konteks",
+          contextEmpty: "Tiada syot kilat konteks tersedia.",
+          biomarkerTitle: "Ringkasan biomarker",
+          biomarkerEmpty: "Tiada data biomarker disediakan.",
+        },
+        rounds: {
+          title: "Pusingan penyelidikan",
+          description:
+            "Setiap pusingan membina di atas pusingan sebelumnya untuk mendapatkan bukti berkualiti lebih tinggi.",
+          awaitingFirst: "Menunggu keputusan pusingan pertama…",
+          queuedTemplate: "{count} pusingan masih dalam barisan.",
+          badgeTemplate: "Pusingan {n}",
+          inProgress: "Sedang berjalan",
+          toggleDetails: "Togol butiran pusingan",
+          queryPrefix: "Pertanyaan:",
+          keyFindings: "Penemuan utama",
+          recommendationsTitle: "Cadangan langkah seterusnya",
+        },
+        details: {
+          technicalTitle: "Butiran teknikal",
+          technicalDescription:
+            "Output mentah daripada setiap pusingan penyelidikan (boleh jadi panjang).",
+          showTechnicalDetails: "Tunjukkan butiran teknikal",
+          hideTechnicalDetails: "Sembunyikan butiran teknikal",
+        },
+        mainReport: {
+          title: "Laporan utama",
+          description: "",
+          pending: "Laporan akhir akan muncul apabila semua pusingan selesai.",
+        },
+        references: {
+          title: "Rujukan",
+          description:
+            "Sitasi dalam teks merujuk kepada senarai sumber di bawah.",
+        },
+      },
+      reportCard: {
+        status: {
+          queued: "Dalam barisan",
+          processing: "Sedang memproses",
+          completed: "Selesai",
+          failed: "Gagal",
+        },
+        inProgress: "Sedang berjalan",
+        citationsLabel: "sitasi",
+        readyLabel: "Laporan siap",
+        roundProgressTemplate: "Kemajuan pusingan {done} / {total}",
+      },
+      citations: {
+        empty:
+          "Sitasi akan muncul di sini apabila sekurang-kurangnya satu pusingan selesai.",
+        viewSource: "Lihat sumber",
+        publishedPrefix: "Diterbitkan ",
+        accessedPrefix: "Diakses ",
+      },
+    },
+    molecularTumorBoard: {
+      breadcrumb: "Bantuan laporan genomik",
+      pageTitle: "Bantuan laporan genomik",
+      mobileSummary: {
+        text: "Dapatkan ringkasan laporan patologi dan genomik yang lebih jelas untuk membantu anda bersedia bagi lawatan seterusnya.",
+        nextStep: "Jana laporan",
+      },
+      title: "Bantuan laporan genomik",
+      description:
+        "Dapatkan ringkasan yang lebih jelas bagi laporan patologi dan genomik anda. Gunakan ini apabila anda menyemak keputusan atau menyediakan soalan untuk pasukan penjagaan anda.",
       printHeader: {
-        title: "Eksport Ujian Klinikal Polaris",
-        subtitle: "Senarai pendek ujian terpilih",
+        title: "Laporan Lembaga Tumor Molekul Polaris",
+        subtitle: "Tafsiran onkologi ketepatan untuk patologi dan genomik",
+      },
+      actions: {
+        generate: "Jana laporan",
+        refresh: "Kemas kini status",
+        openDocuments: "Buka dokumen",
+        recheckSources: "Periksa semula laporan",
+        creditCost: "Menggunakan {credits} kredit setiap laporan.",
+        copy: "Salin laporan",
+        retry: "Cuba lagi penjanaan",
+        print: "Cetak laporan",
+      },
+      requirements: {
+        pathology: "Laporan patologi",
+        genomics: "Laporan genetik / mutasi",
+        found: "Ditemui",
+        missing: "Tiada",
+        updatedLabel: "Dikemas kini",
+        missingPathology:
+          "Muat naik laporan patologi (atau label jenis dokumen sebagai “pathology”).",
+        missingGenomics:
+          "Muat naik laporan genomik/mutasi (atau label jenis dokumen sebagai “genomic”, “mutation” atau “NGS”).",
+        hint: "Petua: Jika laporan sudah dimuat naik tetapi belum dikesan, buka butiran dokumen (Dokumen → Tindakan → Lihat butiran) dan kemas kini tajuk atau jenis dokumen untuk memasukkan “pathology” dan “genomic”.",
+      },
+      sections: {
+        executive: "Ringkasan Klinikal Eksekutif",
+        variants: "Analisis Varian & Kepentingan Biologi",
+        pathway: "Analisis Laluan",
+        therapeutic: "Implikasi Terapeutik",
+        immunotherapy: "Penilaian Imunoterapi",
+        cellTherapy: "Penilaian Terapi Sel",
+        hereditary: "Risiko Kanser Keturunan",
+        references: "Rujukan",
+        patientBottomLine: "Ringkasan (bahasa mudah)",
+        caseFacts: "Apa yang kami baca dalam laporan anda (fakta sahaja)",
+        keyTakeaways: "Intipati (yang paling penting sekarang)",
+        variantInterpretation: "Tafsiran varian demi varian (setiap perubahan)",
+        trials: "Ujian klinikal",
+        nextSteps: "Langkah seterusnya + soalan untuk pasukan penjagaan",
+        uncertainty: "Data kurang / ketidakpastian",
+      },
+      sectionsShort: {
+        executive: "Ringkasan",
+        variants: "Varian",
+        pathway: "Laluan",
+        therapeutic: "Terapi",
+        immunotherapy: "Imunoterapi",
+        cellTherapy: "Terapi Sel",
+        hereditary: "Keturunan",
+        references: "Rujukan",
+        patientBottomLine: "Ringkasan",
+        caseFacts: "Fakta",
+        keyTakeaways: "Intipati",
+        variantInterpretation: "Butiran varian",
+        trials: "Ujian",
+        nextSteps: "Langkah seterusnya",
+        uncertainty: "Ketidakpastian",
+      },
+      patientOverview: {
+        backToOverview: "Kembali ke gambaran keseluruhan",
+        disclaimerTitle: "Penting",
+        disclaimerDescription:
+          "Laporan ini bersifat maklumat dan mungkin tidak lengkap. Sila sahkan butiran dalam laporan asal anda dan bincang dengan pasukan penjagaan anda.",
+        summaryTitle: "Dalam bahasa mudah",
+        summaryDescription:
+          "Ringkasan pendek berdasarkan laporan patologi dan genomik anda.",
+        summaryEmpty:
+          "Kami tidak menemui bahagian ringkasan pendek dalam laporan ini. Buka laporan penuh untuk menyemak butiran.",
+        factsTitle: "Apa yang kami baca dalam laporan anda",
+        factsDescription:
+          "Dapatan diekstrak terus daripada teks patologi/genomik yang anda muat naik.",
+        factsEmpty:
+          "Tiada bahagian fakta-sahaja ditemui. Buka laporan penuh untuk menyemak butiran.",
+        keyTakeawaysTitle: "Yang paling penting sekarang",
+        keyTakeawaysDescription:
+          "Dapatan berimpak tinggi untuk dibincangkan pada lawatan onkologi seterusnya.",
+        keyTakeawaysEmpty:
+          "Tiada bahagian intipati ditemui. Buka laporan penuh untuk menyemak butiran.",
+        variantsTitle: "Perubahan gen utama yang disebut",
+        variantsDescription:
+          "Jika ada yang kelihatan tidak tepat, rujuk laporan genomik asal (OCR boleh mempunyai ralat).",
+        variantsEmpty:
+          "Buka laporan penuh untuk melihat pecahan gen/varian yang lengkap.",
+        openVariantDetails: "Buka butiran gen/varian",
+        nextStepsTitle: "Apa yang perlu dibuat seterusnya",
+        nextStepsDescription:
+          "Beberapa idea untuk membantu anda menggunakan laporan ini dengan selamat.",
+        nextSteps: [
+          "Bawa laporan ini ke janji temu seterusnya (atau kongsikan dengan lingkaran sokongan anda).",
+          "Tanya perubahan gen mana yang paling penting sekarang, dan sama ada ada yang tidak pasti.",
+          "Tanya tentang terapi sasaran, imunoterapi, dan ujian klinikal yang mungkin sesuai untuk situasi anda.",
+          "Tanya sama ada kaunseling genetik disyorkan untuk anda atau keluarga anda.",
+        ],
+        uncertaintyTitle: "Apa yang tidak pasti atau kurang",
+        uncertaintyDescription:
+          "Jurang data atau kekaburan yang boleh mengubah tafsiran.",
+        uncertaintyEmpty:
+          "Tiada bahagian ketidakpastian ditemui. Buka laporan penuh untuk menyemak butiran.",
+        openReferences: "Lihat rujukan",
+        openClinicalDetails: "Lihat laporan penuh",
+        questionsTitle: "Soalan untuk ditanya",
+        questionsDescription:
+          "Gunakan ini untuk memandu perbincangan dengan pasukan anda.",
+        questions: [
+          "Dapatan mana yang paling penting untuk keputusan rawatan saya?",
+          "Adakah ada keputusan yang tidak pasti atau hilang berdasarkan laporan saya?",
+          "Adakah mana-mana dapatan mencadangkan terapi sasaran atau ujian yang patut saya tanya?",
+          "Adakah imunoterapi berkemungkinan membantu dalam kes saya, dan mengapa?",
+          "Patutkah saya mempertimbangkan kaunseling genetik untuk risiko kanser keturunan?",
+        ],
+      },
+      history: {
+        title: "Sejarah",
+        description: "Buka semula tafsiran patologi molekul terdahulu.",
+        empty: "Belum ada tafsiran patologi molekul.",
+        runLabel: "Larian",
+        reportReadyLabel: "Laporan sedia",
+        runNumberTemplate: "Larian #{id}",
+      },
+      viewer: {
+        title: "Laporan",
+        description:
+          "Segarkan untuk mendapatkan status analisis molekul terkini.",
+        documentsLabel: "dokumen",
+        empty: "Pilih satu larian untuk melihat status dan hasil.",
+        emptyDescription:
+          "Pilih larian daripada sejarah atau mulakan analisis baharu untuk melihat hasil di sini.",
+        runCreated: "Dicipta",
+        deepResearchAgent: "Lembaga Tumor Molekul AI",
+        processingHint:
+          "Analisis molekul sedang berjalan. Segarkan sebentar lagi untuk mendapatkan laporan.",
+        queuedHint:
+          "Dalam barisan. Segarkan sebentar lagi untuk memeriksa kemajuan.",
+        failedHint:
+          "Tugas analisis gagal. Anda boleh jalankannya semula selepas mengesahkan laporan.",
+        emptyReportHint:
+          "Belum ada laporan. Segarkan untuk memeriksa jika telah siap.",
+        references: {
+          openSource: "Buka sumber",
+          empty:
+            "Tidak dapat menghuraikan rujukan bernombor secara automatik. Markdown rujukan mentah dipaparkan di bawah.",
+        },
+      },
+      status: {
+        queued: "Dalam barisan",
+        processing: "Sedang menyelidik",
+        completed: "Selesai",
+        failed: "Gagal",
+      },
+      errors: {
+        unknown_intent: "Tindakan tidak diketahui.",
+        missing_sources:
+          "Sila muat naik laporan patologi dan laporan genomik/mutasi.",
+        task_id_required: "ID tugasan diperlukan.",
+        payment_required: "Tambah kredit untuk menjana laporan.",
+        unknown_error: "Ralat tidak diketahui berlaku.",
+      },
+      toasts: {
+        started: "Tafsiran Patologi Molekul dimulakan.",
+        refreshed: "Status dikemas kini.",
+        alreadyLatest: "Laporan terkini sudah sepadan dengan input semasa.",
+        failed: "Sesuatu masalah telah berlaku. Sila cuba lagi.",
+        paymentRequired:
+          "Tambah kredit untuk menjana laporan. Analisis ini menggunakan {credits} kredit.",
+        copied: "Laporan disalin ke papan keratan.",
       },
     },
     guidelines: {
       versionTemplate: "Versi {version}",
       versionWithDateTemplate: "Versi {version} ({date})",
+      printHeader: {
+        title: "Laporan Analisis Garis Panduan Polaris",
+        subtitle: "Analisis pematuhan garis panduan rawatan sejajar NCCN",
+      },
       markdown: {
         executiveSummary: "Ringkasan eksekutif",
         diagnosis: "Diagnosis",
@@ -5267,7 +6363,7 @@ export const ms: TranslationDictionaryOverride = {
           mechanism: "Mekanisme",
           protocol: "Protokol",
           contraindications: "Amaran kontraindikasi",
-          estimatedDuration: "Tempoh anggaran",
+          estimatedDuration: "Anggaran tempoh",
           description: "Perihalan",
           phase: "Fasa",
           keywords: "Kata kunci",
@@ -5278,12 +6374,12 @@ export const ms: TranslationDictionaryOverride = {
           rationale: "Rasional",
           dietaryApproach: "Pendekatan diet",
           recommendations: "Syor",
-          biomarker: "Biomarker",
+          biomarker: "Biopenanda",
           result: "Keputusan",
           type: "Jenis",
           significance: "Kepentingan",
           interaction: "Interaksi",
-          missingTest: "Ujian yang kurang",
+          missingTest: "Ujian yang tiada",
           heritableRiskAnalysis: "Analisis risiko keturunan",
           familialPattern: "Corak keluarga",
           caregiverGuidance: "Panduan penjaga",
@@ -5330,7 +6426,7 @@ export const ms: TranslationDictionaryOverride = {
           howToUse: {
             title: "Cara Menggunakan Panduan Ini:",
             description:
-              "Soalan-soalan ini disesuaikan dengan situasi perubatan anda dan direka untuk membantu anda berbincang secara produktif dengan pakar onkologi. Anda boleh menyalinnya ke nota atau mencetak halaman ini untuk dibawa ke temujanji.",
+              "Soalan-soalan ini disesuaikan dengan situasi perubatan anda dan direka untuk membantu anda berbincang secara produktif dengan pakar onkologi. Anda boleh menyalinnya ke nota atau mencetak halaman ini untuk dibawa ke janji temu anda.",
           },
           copyAll: "Salin Semua Soalan",
           critical: {
@@ -5344,7 +6440,7 @@ export const ms: TranslationDictionaryOverride = {
               "Soalan-soalan ini membantu menjelaskan keputusan rawatan yang penting dan mengoptimumkan pelan penjagaan anda.",
           },
           helpful: {
-            title: "Soalan Membantu",
+            title: "Soalan Bermanfaat",
             description:
               "Soalan-soalan ini boleh memberikan pandangan tambahan dan membantu anda memahami keadaan serta rawatan anda dengan lebih baik.",
           },
@@ -5354,28 +6450,28 @@ export const ms: TranslationDictionaryOverride = {
           copied: "Disalin!",
           copy: "Salin",
           toasts: {
-            questionCopied: "Soalan disalin ke papan klip",
-            allCopied: "Semua soalan disalin ke papan klip",
+            questionCopied: "Soalan disalin ke papan keratan",
+            allCopied: "Semua soalan disalin ke papan keratan",
           },
         },
         executiveSummary: {
           assessment: {
             compliant: "Patuh",
-            partiallyCompliant: "Sebahagian patuh",
-            needsOptimization: "Perlu dioptimumkan",
+            partiallyCompliant: "Sebahagian Patuh",
+            needsOptimization: "Perlu Dioptimumkan",
             criticalGaps: "Jurang Kritikal",
           },
           overallAssessment: {
             title: "Penilaian Keseluruhan",
-            statusLabel: "Status Kepatuhan NCCN:",
-            scoreLabel: "Skor Kepatuhan:",
+            statusLabel: "Status Pematuhan NCCN:",
+            scoreLabel: "Skor Pematuhan:",
             scoreVisualization: "Visualisasi Skor:",
           },
           summary: {
             title: "Ringkasan Eksekutif",
           },
           insights: {
-            title: "Apa Yang Terkandung Dalam Laporan Ini",
+            title: "Apa yang Terkandung dalam Laporan Ini",
             diagnosis: {
               title: "Diagnosis Tepat",
               description:
@@ -5398,7 +6494,8 @@ export const ms: TranslationDictionaryOverride = {
             },
             questions: {
               title: "Soalan Doktor",
-              description: "Soalan berkeutamaan mengikut situasi anda",
+              description:
+                "Soalan berkeutamaan yang disesuaikan dengan situasi khusus anda",
             },
             trials: {
               title: "Ujian Klinikal",
@@ -5416,8 +6513,8 @@ export const ms: TranslationDictionaryOverride = {
         },
         holistic: {
           patterns: {
-            likelyFamilial: "Kemungkinan Keluarga (Keturunan)",
-            possiblyFamilial: "Mungkin Keluarga",
+            likelyFamilial: "Kemungkinan Kekeluargaan (Keturunan)",
+            possiblyFamilial: "Mungkin Kekeluargaan",
             likelySporadic: "Kemungkinan Sporadik (Bukan Keturunan)",
           },
           nutritional: {
@@ -5441,12 +6538,12 @@ export const ms: TranslationDictionaryOverride = {
             geneticCounseling: "Kaunseling Genetik Disyorkan:",
             geneticCounselingDesc:
               "Berdasarkan analisis, anda mungkin mendapat manfaat daripada kaunseling dan ujian genetik. Ini boleh membantu mengenal pasti sindrom kanser keturunan (seperti sindrom Lynch atau mutasi BRCA) yang boleh mempengaruhi keputusan rawatan dan cadangan saringan untuk ahli keluarga.",
-            caregiver: "Untuk Pasukan Penjaga Anda:",
+            caregiver: "Untuk Penjaga Anda:",
           },
         },
         toxicity: {
           matrix: {
-            title: "Matriks Kesan Sampingan Peribadi",
+            title: "Matriks Kesan Sampingan Diperibadikan",
             understanding: "Memahami Kesan Sampingan:",
             acuteLabel: "Akut/Serta-merta:",
             acuteDesc:
@@ -5456,7 +6553,7 @@ export const ms: TranslationDictionaryOverride = {
               "Kesan sampingan yang bertambah teruk atau terkumpul dari masa ke masa dengan dos berulang (cth., neuropati, keletihan, anemia)",
             longTermLabel: "Jangka panjang/Laten:",
             longTermDesc:
-              "Kesan sampingan yang boleh muncul beberapa bulan atau tahun selepas rawatan (cth., toksisiti jantung, keganasan sekunder)",
+              "Kesan sampingan yang boleh muncul beberapa bulan atau tahun selepas rawatan (cth., ketoksikan jantung, kemalignanan sekunder)",
             importantNote: "Nota Penting:",
             importantNoteDesc:
               "Kesan sampingan ini dipadankan dengan ubat khusus dalam pelan rawatan yang dicadangkan. Tidak semua pesakit mengalami semua kesan sampingan. Pasukan perubatan anda akan memantau dengan teliti dan menyediakan penjagaan sokongan untuk mengurus kesan sampingan yang berlaku.",
@@ -5516,9 +6613,9 @@ export const ms: TranslationDictionaryOverride = {
           },
           biomarkerTable: {
             empty: "Tiada penanda molekul dikenal pasti",
-            biomarker: "Biomarker",
+            biomarker: "Biopenanda",
             result: "Keputusan",
-            significance: "Signifikan Klinikal",
+            significance: "Kepentingan Klinikal",
           },
           timeline: {
             notAvailable: "Garis masa rawatan tidak tersedia",
@@ -5545,30 +6642,32 @@ export const ms: TranslationDictionaryOverride = {
       common: {
         unknown: "tidak diketahui",
       },
-      breadcrumb: "Garis panduan",
-      pageTitle: "Analisis garis panduan",
+      breadcrumb: "Panduan penjagaan",
+      pageTitle: "Panduan penjagaan",
+      mobileSummary: {
+        text: "Analisis berkuasa AI terhadap rekod anda berbanding garis panduan penjagaan standard untuk mengenal pasti laluan pengoptimuman.",
+        nextStep: "Jalankan analisis",
+      },
       pageDescription:
-        "Polaris menterjemah garis panduan klinikal yang diiktiraf (daripada sumber seperti NCCN) menjadi kad skor yang mudah diambil tindakan. Ini membantu anda melihat sejauh mana pelan penjagaan anda sejajar dan bahagian mana yang mungkin perlu dibincangkan dengan doktor anda.",
+        "Bandingkan rekod anda dengan panduan penjagaan standard (seperti NCCN) dan dapatkan soalan untuk ditanya kepada doktor anda. Gunakan ini apabila anda bersedia untuk janji temu atau menyemak pelan anda.",
       empty: {
-        title: "Sedia untuk analisis garis panduan anda",
+        title: "Analisis tafsiran garis panduan sedang dijalankan",
         description:
-          "Semasa anda menambah lebih banyak rekod kesihatan, Polaris akan membandingkan pelan penjagaan anda dengan garis panduan klinikal yang ditetapkan dan menunjukkan sejauh mana ia sejajar.",
-        cta: "Muat naik dokumen",
+          "Kami membandingkan terapi anda yang didokumenkan dengan laluan NCCN secara automatik sebaik sahaja dokumen baharu selesai diproses. Memuat naik rekod tambahan akan memperincikan kad skor.",
+        cta: "Buka dokumen",
       },
       secondOpinion: {
         title: "Pendapat kedua AI",
         form: {
-          placeholder:
-            "Pilihan: senaraikan soalan atau kebimbangan khusus anda",
-          generate: "Jana pendapat kedua",
-          generating: "Sedang menjana pendapat kedua…",
+          placeholder: "Ada sebarang soalan atau kebimbangan khusus?",
+          generate: "Jana laporan",
+          generating: "Sedang menjana laporan…",
         },
         toasts: {
-          draftedTitle: "Pendapat kedua didraf",
-          draftedDescription:
-            "Ringkasan gambaran keseluruhan untuk doktor ditambah bagi garis panduan ini.",
-          errorTitle: "Gagal menjana pendapat kedua",
-          errorDescription: "Sila cuba lagi sebentar lagi.",
+          draftedTitle: "Laporan didraf",
+          draftedDescription: "Perspektif klinikal telah ditambah.",
+          errorTitle: "Ralat",
+          errorDescription: "Sila cuba lagi.",
         },
         display: {
           draftedAtTemplate: "Didraf {time}",
@@ -5577,12 +6676,12 @@ export const ms: TranslationDictionaryOverride = {
           keyFindings: "Penemuan utama",
           concerns: "Kebimbangan",
           recommendedActions: "Tindakan disyorkan",
-          questionsForOncologist: "Soalan untuk pakar onkologi",
-          promptedWithPrefix: "Digesa dengan:",
+          questionsForOncologist: "Soalan untuk pakar onkologi anda",
+          promptedWithPrefix: "Gesaan anda:",
         },
       },
       header: {
-        badgePending: "pandangan tertunda",
+        badgePending: "pandangan belum selesai",
         updated: "Dikemas kini {time}",
         ringAverageLabel: "Purata penjajaran",
         ringAverageCaption: "Skor purata untuk semua: {avg}/100",
@@ -5596,14 +6695,14 @@ export const ms: TranslationDictionaryOverride = {
           "Kami membandingkan terapi, biomarker dan pelan susulan yang didokumenkan dengan laluan klinikal yang disyorkan untuk keadaan anda. Kad skor menunjukkan apa yang sudah selari, apa yang separa lengkap, dan bahagian mana yang mungkin perlu anda bincangkan dengan doktor anda.",
         badges: {
           nccn: "Rujukan NCCN",
-          sourced: "Dokumen bersumber",
+          sourced: "Bersumberkan dokumen",
           readyToShare: "Sedia untuk dikongsi",
         },
         actions: {
-          askAssistant: "Tanya pembantu",
-          askAssistantToastTitle: "Pembantu sedia",
+          askAssistant: "Tanya pembantu AI",
+          askAssistantToastTitle: "Pembantu AI sedia",
           askAssistantToastDesc:
-            "Beritahu pembantu garis panduan mana yang anda mahu dalami, dan ia akan bantu draf perkara untuk dibincangkan.",
+            "Beritahu pembantu AI garis panduan mana yang anda mahu dalami, dan ia akan mendraf perkara untuk dibincangkan.",
           reviewDocuments: "Semak dokumen sumber",
           restart: "Mula semula analisis garis panduan",
           restartPending: "Sedang memulakan semula…",
@@ -5615,7 +6714,7 @@ export const ms: TranslationDictionaryOverride = {
             "Kami tidak dapat memulakan semula analisis garis panduan. Cuba lagi sebentar lagi atau hubungi sokongan.",
           analyzeToastTitle: "Analisis garis panduan dimulakan",
           analyzeToastDescription:
-            "Membina semula penjajaran NCCN. Segarkan semula halaman ini sebentar lagi.",
+            "Sedang membina semula penjajaran NCCN sekarang. Segarkan semula sebentar lagi untuk melihat keputusan.",
           analyzeToastErrorTitle: "Gagal memulakan analisis",
           analyzeToastErrorDescription: "Sila cuba lagi atau hubungi sokongan.",
         },
@@ -5623,15 +6722,14 @@ export const ms: TranslationDictionaryOverride = {
       card: {
         alignmentLabel: "Penjajaran garis panduan",
         updated: "Dikemas kini {time}",
+        noSummary: "Tiada ringkasan tersedia.",
         sections: {
           summary: "Ringkasan",
           recommendations: "Cadangan",
           gaps: "Jurang untuk ditangani",
           education: "Pendidikan",
         },
-        statusPending: "sedang diproses",
-        alignmentScore: "Skor penjajaran: {score} / 100",
-        noSummary: "Tiada ringkasan tersedia.",
+        statusPending: "status belum selesai",
         status: {
           analysisFailed: "Analisis Gagal",
           initializing: "Memulakan…",
@@ -5639,6 +6737,7 @@ export const ms: TranslationDictionaryOverride = {
           analyzingCompliance: "Menganalisis Pematuhan…",
           pending: "Menunggu…",
         },
+        alignmentScore: "Skor penjajaran: {score} / 100",
       },
       selection: {
         step1Title: "Langkah 1: Pilih garis panduan",
@@ -5660,7 +6759,7 @@ export const ms: TranslationDictionaryOverride = {
         dialog: {
           title: "Garis panduan yang dicadangkan AI",
           description:
-            "Berdasarkan dokumen perubatan dan profil kesihatan anda.",
+            "Berdasarkan dokumen perubatan dan profil kesihatan anda",
           analyzing: "Sedang menganalisis data kesihatan anda…",
           errorHint:
             "Muat naik dokumen perubatan atau tunggu sehingga pemprosesan selesai, kemudian cuba lagi.",
@@ -5738,13 +6837,13 @@ export const ms: TranslationDictionaryOverride = {
             "Tiada soalan khusus dihasilkan. Tambah lebih banyak rekod dan cuba lagi, atau tanya doktor anda apa yang perlu diberi tumpuan seterusnya.",
           viewAllQuestions: "Lihat semua soalan",
         },
-        actions: {
-          copyFullReport: "Salin laporan penuh",
-          printReport: "Cetak laporan",
-        },
         toasts: {
           copied: "Laporan disalin ke papan klip.",
           copyFailed: "Gagal menyalin laporan.",
+        },
+        actions: {
+          copyFullReport: "Salin laporan penuh",
+          printReport: "Cetak laporan",
         },
         rerunButton: "🔄 Jalankan semula analisis",
         tabs: {
@@ -5764,6 +6863,7 @@ export const ms: TranslationDictionaryOverride = {
         title: "Analisis garis panduan",
         stageLabel: "Kemajuan peringkat",
         stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "Kemajuan analisis",
         estimatedTime: "Biasanya mengambil masa 30–60 saat.",
         takingLonger:
           "Ini mengambil masa lebih lama daripada biasa. Sila tunggu…",
@@ -5797,15 +6897,6 @@ export const ms: TranslationDictionaryOverride = {
           generic:
             "Analisis gagal. Sila cuba lagi atau hubungi sokongan jika masalah berterusan.",
         },
-        progressAriaLabel: "Kemajuan analisis",
-      },
-      printHeader: {
-        title: "Laporan Analisis Garis Panduan Polaris",
-        subtitle: "Analisis pematuhan garis panduan rawatan sejajar NCCN",
-      },
-      mobileSummary: {
-        text: "Analisis berkuasa AI terhadap rekod anda berbanding garis panduan penjagaan standard untuk mengenal pasti laluan pengoptimuman.",
-        nextStep: "Jalankan analisis",
       },
     },
     secondOpinionPage: {
@@ -5813,12 +6904,16 @@ export const ms: TranslationDictionaryOverride = {
       metaTitle: "Pendapat kedua yang bebas",
       title: "Pendapat kedua yang bebas",
       description:
-        "Minta pendapat kedua yang telus berasaskan garis panduan NCCN untuk menilai kepastian diagnosis, mengenal pasti jurang rawatan, dan menggariskan langkah seterusnya yang paling sesuai untuk kes anda.",
+        "Dapatkan semakan berstruktur tentang rekod anda yang mengetengahkan soalan untuk ditanya dan perkara yang perlu disemak semula. Gunakan ini apabila anda inginkan pandangan kedua sebelum janji temu seterusnya.",
       languageMismatch: {
         title: "Bahasa analisis terdahulu tidak lagi sepadan dengan akaun anda",
         description:
           "Bahasa akaun ialah satu-satunya sumber kebenaran. Sebahagian analisis garis panduan/pendapat kedua lama dijana dalam bahasa lain, jadi ia disembunyikan di sini.",
         regenerateButton: "Pergi ke Garis Panduan untuk jana semula",
+      },
+      printHeader: {
+        title: "Laporan Pendapat Kedua Polaris",
+        subtitle: "Semakan AI bebas terhadap diagnosis dan pelan rawatan",
       },
       reportActions: {
         copyFullReport: "Salin laporan penuh",
@@ -5866,7 +6961,7 @@ export const ms: TranslationDictionaryOverride = {
           biomarkers: {
             title: "Peluang berasaskan biomarker:",
             description:
-              "Berdasarkan biomarker yang tersedia, adakah terapi disasarkan atau pendekatan perubatan tepat yang patut dipertimbangkan?",
+              "Berdasarkan biomarker yang tersedia, adakah terapi sasaran atau pendekatan perubatan tepat yang patut dipertimbangkan?",
           },
           gaps: {
             title: "Jurang kritikal:",
@@ -5918,7 +7013,7 @@ export const ms: TranslationDictionaryOverride = {
             "Butiran penilaian rawatan tiada dalam laporan ini.",
           alignmentWithStandards:
             "Penjajaran dengan piawaian tidak disediakan.",
-          candidAssessment: "Penilaian jujur tidak tersedia.",
+          candidAssessment: "Penilaian telus tidak tersedia.",
         },
         badges: {
           severity: {
@@ -5963,7 +7058,7 @@ export const ms: TranslationDictionaryOverride = {
           },
           stats: {
             diagnosticTemplate:
-              "{differentials} diagnosis perbezaan, {tests} ujian disyorkan",
+              "{differentials} diagnosis pembezaan, {tests} ujian disyorkan",
             treatmentTemplate:
               "{alternatives} rawatan alternatif, {trials} padanan ujian klinikal",
             criticalTemplate:
@@ -5986,7 +7081,7 @@ export const ms: TranslationDictionaryOverride = {
           },
           titles: {
             certaintyAssessment: "Penilaian Kepastian Diagnostik",
-            differentialDiagnoses: "Diagnosis Perbezaan",
+            differentialDiagnoses: "Diagnosis Pembezaan",
             recommendedTests: "Ujian Tambahan Disyorkan",
             summary: "Ringkasan Penilaian Diagnostik",
           },
@@ -5997,7 +7092,7 @@ export const ms: TranslationDictionaryOverride = {
             diagnosticDataQuality: "Kualiti Data Diagnostik:",
           },
           differentialDiagnoses: {
-            calloutTitle: "Memahami Diagnosis Perbezaan:",
+            calloutTitle: "Memahami Diagnosis Pembezaan:",
             calloutDescription:
               "Ini adalah keadaan alternatif yang berpotensi menjelaskan simptom atau penemuan anda. Kebarangkalian menunjukkan sejauh mana setiap alternatif itu mungkin berdasarkan data yang ada. Bincangkan perkara ini dengan pakar onkologi anda jika anda mempunyai kebimbangan.",
             empty: "Tiada diagnosis alternatif dikenal pasti",
@@ -6186,7 +7281,7 @@ export const ms: TranslationDictionaryOverride = {
                 title: "Jika anda mempunyai kebimbangan tentang diagnosis:",
                 prefix: "Semak tab",
                 suffix:
-                  "untuk penilaian kepastian diagnostik, diagnosis perbezaan, dan ujian tambahan yang disyorkan.",
+                  "untuk penilaian kepastian diagnostik, diagnosis pembezaan, dan ujian tambahan yang disyorkan.",
               },
             },
           },
@@ -6219,9 +7314,9 @@ export const ms: TranslationDictionaryOverride = {
           "Kredit tidak mencukupi. Setiap analisis memerlukan {credits} kredit.",
         couldNotReserve:
           "Kami tidak dapat menempah kredit untuk permintaan ini. Sila tambah kredit dan cuba lagi.",
-        availableBalance: "{balance} kredit tersedia",
+        availableBalance: "{balance} kredit{s} tersedia",
         freeTrialRemaining:
-          "{remaining} percubaan percuma tinggal ({total} kredit percubaan percuma)",
+          "{remaining} kredit{s_runs} percuma lagi ({total} kredit{s_credits} percubaan percuma)",
         purchaseButton: "Beli Kredit",
       },
       form: {
@@ -6229,7 +7324,7 @@ export const ms: TranslationDictionaryOverride = {
         questionLabel: "Soalan khusus anda",
         counterTemplate: "{count} / 500 aksara",
         placeholder:
-          "cth. Perlukah kita mempertimbangkan terapi gabungan memandangkan keputusan imbasan terkini?",
+          "cth. Perlukah kita mempertimbangkan untuk beralih kepada terapi gabungan memandangkan keputusan imbasan terkini?",
         helper:
           "Soalan ini akan dijawab sebagai tambahan kepada soalan klinikal lalai di atas.",
         refreshingHelper:
@@ -6282,23 +7377,24 @@ export const ms: TranslationDictionaryOverride = {
         title: "Analisis pendapat kedua",
         stageLabel: "Kemajuan peringkat",
         stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "Kemajuan analisis pendapat kedua",
         estimatedTime: "Biasanya mengambil masa 1–2 minit.",
         takingLonger:
           "Ini mengambil masa lebih lama daripada biasa. Sila tunggu…",
         canLeave:
           "Masih diproses. Anda boleh meninggalkan halaman ini dengan selamat.",
         retryAttemptTemplate: "Cubaan semula {current} daripada {max}",
-        unknownGuideline: "Analisis garis panduan",
+        unknownGuideline: "Analisis tafsiran garis panduan",
         stages: {
           queued: {
-            title: "Dalam barisan",
+            title: "Dalam giliran",
             description:
               "Analisis pendapat kedua anda akan dimulakan tidak lama lagi…",
           },
           loadingAnalysis: {
             title: "Memuatkan analisis",
             description:
-              "Memuatkan analisis garis panduan dan konteks pesakit…",
+              "Memuatkan analisis tafsiran garis panduan dan konteks pesakit…",
           },
           generatingOpinion: {
             title: "Menjana pendapat",
@@ -6318,435 +7414,14 @@ export const ms: TranslationDictionaryOverride = {
           generic:
             "Analisis gagal. Sila cuba lagi atau hubungi sokongan jika masalah ini terus berlaku.",
         },
-        progressAriaLabel: "Kemajuan analisis pendapat kedua",
-      },
-      printHeader: {
-        title: "Laporan Pendapat Kedua Polaris",
-        subtitle: "Semakan AI bebas terhadap diagnosis dan pelan rawatan",
-      },
-    },
-    deepSearch: {
-      breadcrumb: "Carian mendalam",
-      pageTitle: "Carian mendalam",
-      pageDescription:
-        "Jalankan aliran kerja AI + Google Search secara berulang untuk mencari pilihan rawatan baharu, bukti klinikal, dan sitasi yang relevan dengan profil anda.",
-      reportModal: {
-        userQuestionLabel: "Soalan pengguna",
-        reportTitle: "Laporan Carian Mendalam Polaris",
-        reportSubtitle: "Carian literatur mendalam dengan sitasi",
-        clinicalQuestionTitle: "Soalan klinikal",
-      },
-      newSearch: {
-        label: "Apa yang perlu kami kaji?",
-        title: "Mulakan carian baharu",
-        description:
-          "Terangkan soalan klinikal atau keputusan yang anda sedang pertimbangkan.",
-        placeholder:
-          "Contoh: Terokai terapi sasaran dan strategi gabungan untuk kanser payudara ER+/HER2- metastatik selepas perkembangan pada CDK4/6.",
-        button: "Mulakan carian mendalam",
-        buttonLoading: "Sedang memulakan carian mendalam…",
-        helper:
-          "Kami akan menjalankan aliran kerja AI + Google Search dalam 3 pusingan: bermula secara luas, mendalami petunjuk berpotensi, kemudian mengesahkan dengan laporan kes dan ujian klinikal.",
-        suggestionsLabel: "Perlukan inspirasi?",
-        suggestions: [
-          "Apakah pilihan rawatan terkini untuk jenis dan tahap kanser saya?",
-          "Bandingkan kesan sampingan dan keberkesanan alternatif rawatan saya sekarang.",
-          "Apakah maksud keputusan biomarker saya untuk pilihan rawatan saya?",
-          "Teroka pilihan imunoterapi yang tersedia untuk keadaan saya.",
-        ],
-        placeholderTitle: "Mulakan Carian Mendalam pertama anda",
-        placeholderDescription:
-          "Beritahu kami perkara yang ingin anda selidiki dan kami akan menjalankan aliran kerja AI + Google Search 3 pusingan untuk anda.",
-        badges: {
-          geminiWithSearch: "AI + Carian Google",
-          rounds: "Pusingan: 3",
-          references: "Rujukan: sitasi dalam teks + sumber terpilih",
-        },
-        toastSuccess:
-          "Carian mendalam sudah dibariskan. Kami akan maklumkan anda apabila siap.",
-        toastError: "Gagal memulakan carian mendalam. Sila cuba lagi.",
-        paymentRequiredToast: "Tambah kredit untuk memulakan carian mendalam.",
-      },
-      previousSearches: {
-        title: "Carian terdahulu",
-        description:
-          "Pilih laporan untuk melihat hasil penuh, butiran pusingan, dan rujukan.",
-        empty:
-          "Tiada carian lagi. Mulakan carian mendalam pertama anda di atas.",
-        filterPlaceholder: "Tapis mengikut diagnosis, biomarker, atau rawatan",
-        clearFilter: "Kosongkan",
-        noMatches: "Tiada carian yang sepadan dengan penapis anda.",
-        placeholderTitle: "Pilih laporan untuk melihat hasil",
-        placeholderDescription:
-          "Gunakan panel di sebelah kiri untuk membuka semula laporan atau membuat pertanyaan baru.",
-        viewLatest: "Lihat laporan terbaru",
-      },
-      errors: {
-        queryTooShort:
-          "Beritahu kami perkara yang perlu diselidiki (sekurang-kurangnya 8 aksara).",
-        insufficientData:
-          "Kami memerlukan sekurang-kurangnya satu dokumen atau laporan kendiri untuk menjalankan carian mendalam.",
-        unknownAction: "Tindakan tidak diketahui",
-        roundSummaryFallback:
-          "Gagal menghasilkan ringkasan untuk pusingan ini.",
-      },
-      apiErrors: {
-        reportIdRequired: "ID laporan diperlukan",
-        patientIdRequired: "ID pesakit diperlukan",
-        reportNotFound: "Laporan tidak ditemui",
-      },
-      credits: {
-        title: "Kredit Diperlukan",
-        description:
-          "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan carian mendalam. Setiap analisis memerlukan {credits} kredit.",
-        available: "{count} kredit tersedia",
-        freeTrial:
-          "Tinggal {runs} larian percuma ({credits} kredit percubaan percuma)",
-        purchase: "Beli Kredit",
-      },
-      reportViewer: {
-        disclaimer:
-          "Carian mendalam berjalan secara automatik dalam 3 pusingan. Keputusan ini bukan pengganti nasihat perubatan.",
-        tabs: {
-          answer: "Jawapan",
-          sources: "Sumber",
-          details: "Butiran",
-        },
-        actions: {
-          copy: "Salin",
-          print: "Cetak",
-        },
-        toasts: {
-          copied: "Laporan disalin ke papan klip.",
-          copyFailed: "Gagal menyalin laporan.",
-        },
-        helpers: {
-          queued:
-            "Carian mendalam anda berada dalam barisan dan akan bermula sebentar lagi…",
-          processing:
-            "Sedang menyelidik dan menganalisis sumber. Ini mungkin mengambil beberapa minit…",
-          failed: "Sesuatu telah berlaku semasa carian. Sila cuba lagi.",
-          groundingUnavailable:
-            "Sumber penyelidikan tidak dapat disahkan selepas beberapa percubaan. Tiada kredit digunakan. Mulakan carian baharu untuk mencuba lagi.",
-          evidenceValidationFailed:
-            "Bukti penyelidikan tidak dapat disahkan dengan selamat selepas beberapa percubaan. Tiada kredit digunakan. Mulakan carian baharu untuk mencuba lagi.",
-        },
-        emptyTitle: "Laporan carian mendalam",
-        emptyDescription: "Pilih carian terdahulu untuk melihat hasil.",
-        emptyHelper:
-          "Mulakan carian mendalam baharu untuk menghasilkan laporan penyelidikan tersuai dengan sitasi dalam teks.",
-        headerTitle: "Carian mendalam AI",
-        answer: {
-          keySourcesTitle: "Sumber utama",
-          keySourcesDescription:
-            "Beberapa sumber yang menyokong ringkasan ini.",
-          viewAllSources: "Lihat semua sumber",
-        },
-        status: {
-          completed: "Selesai",
-          failed: "Gagal",
-          researching: "Sedang menyelidik",
-          queued: "Dalam barisan",
-          round1: "Pusingan 1: Imbasan Landskap (Luas)",
-          round2: "Pusingan 2: Analisis Mendalam",
-          round3: "Pusingan 3: Pengesahan",
-          generating: "Menjana laporan akhir…",
-        },
-        progressLabel: "Kemajuan Pusingan",
-        patientContext: {
-          title: "Konteks pesakit",
-          description:
-            "Syot kilat konteks dan biomarker dikongsi dengan pekerja penyelidikan.",
-          contextTitle: "Syot kilat konteks",
-          contextEmpty: "Tiada syot kilat konteks tersedia.",
-          biomarkerTitle: "Ringkasan biomarker",
-          biomarkerEmpty: "Tiada data biomarker.",
-        },
-        rounds: {
-          title: "Pusingan penyelidikan",
-          description:
-            "Setiap pusingan membina di atas pusingan sebelumnya untuk mendapatkan bukti berkualiti lebih tinggi.",
-          awaitingFirst: "Menunggu keputusan pusingan pertama…",
-          queuedTemplate: "{count} pusingan masih dalam barisan.",
-          badgeTemplate: "Pusingan {n}",
-          inProgress: "Sedang berjalan",
-          toggleDetails: "Togol butiran pusingan",
-          queryPrefix: "Pertanyaan:",
-          keyFindings: "Penemuan utama",
-          recommendationsTitle: "Cadangan langkah seterusnya",
-        },
-        details: {
-          technicalTitle: "Butiran teknikal",
-          technicalDescription:
-            "Output mentah daripada setiap pusingan penyelidikan (boleh jadi panjang).",
-          showTechnicalDetails: "Tunjukkan butiran teknikal",
-          hideTechnicalDetails: "Sembunyikan butiran teknikal",
-        },
-        mainReport: {
-          title: "Laporan utama",
-          description: "",
-          pending: "Laporan akhir akan muncul apabila semua pusingan selesai.",
-        },
-        references: {
-          title: "Rujukan",
-          description:
-            "Sitasi dalam teks merujuk kepada senarai sumber di bawah.",
-        },
-      },
-      reportCard: {
-        status: {
-          queued: "Dalam barisan",
-          processing: "Sedang memproses",
-          completed: "Selesai",
-          failed: "Gagal",
-        },
-        inProgress: "Sedang berjalan",
-        citationsLabel: "sitasi",
-        readyLabel: "Laporan siap",
-        roundProgressTemplate: "Kemajuan pusingan {done} / {total}",
-      },
-      citations: {
-        empty:
-          "Sitasi akan muncul di sini apabila sekurang-kurangnya satu pusingan selesai.",
-        viewSource: "Lihat sumber",
-        publishedPrefix: "Diterbitkan ",
-        accessedPrefix: "Diakses ",
-      },
-      mobileSummary: {
-        text: "Cari penyelidikan perubatan dan dapatkan ringkasan bersumber berdasarkan rekod kesihatan anda.",
-        nextStep: "Mulakan penyelidikan baharu",
       },
     },
     marketplace: {
-      breadcrumb: "Sumbangan R&D",
-      pageTitle: "Sumbangan R&D",
+      breadcrumb: "Sumbangan penyelidikan",
+      pageTitle: "Sumbangan penyelidikan",
       pageDescriptionTemplate:
-        "{name}, sertai R&D yang diluluskan mengikut terma anda. Data anda hanya digunakan untuk membantu penyelidikan memperbaiki ubat dan terapi—bukan untuk pemasaran. Pilih kempen, kawal kebenaran, batalkan bila-bila masa, dan jejak pampasan di satu tempat.",
+        "{name}, sumbang kepada penyelidikan yang diluluskan mengikut terma anda. Sertai bagi setiap kempen, batalkan pada bila-bila masa dan jejak pampasan di satu tempat.",
       nameFallback: "Pesakit",
-      empty: {
-        title: "Tiada kempen sumbangan tersedia",
-        description:
-          "Anda akan melihat kempen penyelidikan yang layak di sini apabila Polaris mempunyai data berstruktur yang mencukupi untuk memadankan anda.",
-        cta: "Semak dokumen",
-      },
-      header: {
-        matches: "{count} padanan aktif",
-      },
-      safety: {
-        title: "Keselamatan tiga langkah",
-        bullets: {
-          consent: "Kokpit kebenaran mengawal setiap perkongsian.",
-          payout: "Status pembayaran yang telus.",
-          exports: "Sejarah eksport penuh & jejak audit.",
-        },
-      },
-      protection: {
-        title: "Bagaimana kami melindungi data anda",
-        description:
-          "Setiap kempen menyenaraikan organisasi, ganjaran, jenis data yang diminta, dan garis masa pemprosesan. Anda boleh batalkan kebenaran serta-merta, dan kami akan membariskan kemas kini pembayaran sebaik sahaja kelompok diselaraskan.",
-        badges: {
-          consentLogged: "Kebenaran direkodkan",
-          payoutTracked: "Pembayaran dijejaki",
-          exportAudited: "Eksport diaudit",
-        },
-        assistant: {
-          button: "Minta pembantu Polaris semak teks kebenaran",
-          toastTitle: "Perlukan bantuan?",
-          toastDescription:
-            "Pembantu boleh mendraf soalan untuk penyelaras penyelidikan.",
-        },
-        rules: {
-          title: "Peraturan program",
-          items: {
-            rndOnly: "R&D yang diluluskan sahaja—bukan pemasaran.",
-            internalTraining:
-              "Tiada latihan AI pihak ketiga. Latihan model dalaman Polaris dibenarkan.",
-            compensation:
-              "Pampasan dibiayai penaja bagi setiap eksport, dijejak dengan rujukan.",
-            revocation:
-              "Batalkan bila-bila masa; pembatalan membatalkan eksport dalam giliran serta-merta.",
-          },
-        },
-      },
-      cohortMatches: {
-        title: "Padanan kohort",
-        description:
-          "Automasi setiap malam membandingkan penapis kohort dengan rekod terkini anda. Semak padanan di bawah sebelum memberikan kebenaran.",
-        empty:
-          "Tiada padanan kohort lagi. Muat naik rekod baharu atau semak semula selepas penyegaran seterusnya.",
-        table: {
-          campaign: "Kempen",
-          reason: "Sebab",
-          matchedAt: "Dipadankan",
-        },
-        unknownCampaign: "Kempen tidak diketahui",
-        reasonFallback: "Memenuhi kriteria kohort",
-      },
-      campaigns: {
-        title: "Kempen",
-        description:
-          "Semak program yang layak, kemudian togol kebenaran bila anda perlukan.",
-        organizationFallback: "Kajian bebas",
-        badge: {
-          consented: "Dibenarkan",
-          review: "Semak",
-        },
-        rewardLabel: "Ganjaran {amount}",
-        descriptionFallback: "Tiada penerangan tersedia.",
-      },
-      consent: {
-        title: "Kokpit kebenaran",
-        description:
-          "Berikan, semak, atau batalkan akses untuk kempen yang dipilih. Perubahan berkuat kuasa serta-merta.",
-        receipt: {
-          title: "Resit kebenaran",
-          description:
-            "Untuk audit, Polaris menyimpan hash kriptografis resit bagi setiap kemas kini kebenaran (disimpan tanpa had masa).",
-          hashLabel: "Hash resit",
-          jsonTitle: "JSON resit",
-          integrity: {
-            verified: "Disahkan",
-            unverified: "Tidak disahkan",
-          },
-          readOnlyDescriptionTemplate: "Resit baca sahaja untuk {name}",
-          copy: "Salin hash",
-          copied: "Disalin",
-          copyError: "Kami tidak dapat menyalin hash tersebut. Cuba lagi.",
-          unavailable: "Belum tersedia",
-        },
-        status: {
-          pending: "Menunggu semakan",
-          active: "Kebenaran aktif",
-          revoked: "Dibatalkan",
-        },
-        rewardLedger: {
-          title: "Lejar ganjaran",
-          empty:
-            "Tiada pembayaran direkodkan lagi. Apabila kelompok diselaraskan, entri akan muncul di sini.",
-          table: {
-            amount: "Jumlah",
-            type: "Jenis",
-            status: "Status",
-            notes: "Nota",
-          },
-        },
-        exports: {
-          title: "Garis masa ketelusan",
-          empty:
-            "Tiada eksport telah dilakukan lagi. Setelah data dikongsi, anda akan melihat rekod dengan rujukan pembayaran.",
-          table: {
-            exported: "Dieksport",
-            dataTypes: "Jenis data",
-            records: "Rekod",
-            paymentStatus: "Status pembayaran",
-            reference: "Rujukan",
-            download: "Muat turun",
-          },
-          caption: "Sejarah eksport untuk kempen yang dipilih",
-          actions: {
-            generate: "Jana eksport",
-            generating: "Menjana…",
-            download: "Muat turun",
-            downloadAria: "Muat turun eksport {format}",
-            expired: "Pautan tamat tempoh",
-            unavailable: "Belum tersedia",
-            expiresLabel: "Pautan tamat tempoh {date}",
-          },
-        },
-        batches: {
-          title: "Kelompok pembayaran",
-          empty: "Tiada kelompok pembayaran direkodkan lagi.",
-          caption:
-            "Kelompok pembayaran terkini yang diserahkan untuk pembayaran pasaran",
-          table: {
-            batch: "Kelompok",
-            processor: "Pemproses",
-            items: "Item",
-            submitted: "Diserahkan",
-            status: "Status",
-          },
-          description:
-            "Pembayaran mengalir melalui giliran pembayaran Polaris. Anda boleh menyemak kumpulan terkini di bawah.",
-        },
-        toggleLabel:
-          "Benarkan Polaris berkongsi data tanpa pengenalan untuk kempen ini.",
-        toggleHelper:
-          "Anda boleh membatalkan persetujuan serta-merta. Pembatalan menghentikan eksport masa hadapan dan membatalkan kerja eksport dalam giliran.",
-        emptyState:
-          "Pilih kempen untuk mengurus persetujuan dan menyemak pembayaran.",
-        revocationDialog: {
-          title: "Batalkan persetujuan",
-          description:
-            "Beritahu kami mengapa anda membatalkan persetujuan. Kami merekodkan ini bersama sejarah pembayaran dan eksport untuk pematuhan.",
-          reasonLabel: "Sebab (pilihan)",
-          reasonPlaceholder: "Kongsikan sebab pembatalan persetujuan…",
-          recentReferences: "Rujukan pembayaran terkini",
-          noReferences:
-            "Belum ada rujukan pembayaran. Anda masih boleh membatalkan serta-merta—perubahan berkuat kuasa segera.",
-          cancel: "Batal",
-          submit: "Batalkan persetujuan",
-          submitting: "Membatalkan…",
-        },
-        payoutReferences: {
-          title: "Rujukan pembayaran terkini",
-          description:
-            "Resit eksport dengan rujukan akan muncul di sini selepas kumpulan diselaraskan.",
-          copied: "Rujukan disalin ke papan keratan.",
-          copiedBadge: "Disalin",
-          copyLabel: "Salin rujukan pembayaran {reference}",
-          copyError: "Kami tidak dapat menyalin rujukan tersebut. Cuba lagi.",
-        },
-      },
-      toasts: {
-        consent: {
-          grantedTitle: "Kebenaran diberi",
-          grantedDescription:
-            "Polaris akan menyertakan data tanpa nama anda dalam eksport seterusnya.",
-          revokedTitle: "Kebenaran ditarik balik",
-          revokedDescription:
-            "Eksport pada masa hadapan akan dihentikan serta-merta.",
-          updateFailedTitle: "Tidak dapat mengemas kini kebenaran",
-        },
-        exports: {
-          queuedTitle: "Eksport beratur",
-          queuedDescriptionTemplate: "{count} rekod dibariskan untuk eksport.",
-          queuedDescriptionFallback:
-            "Kerja eksport dibariskan. Pantau di bawah untuk status.",
-          failedTitle: "Gagal mengeksport data",
-          queueNotConfigured: "Barisan eksport tidak dikonfigurasi.",
-          sectionRequired: "Pilih sekurang-kurangnya satu bahagian eksport.",
-          startFailed:
-            "Kami tidak dapat memulakan eksport tersebut. Sila cuba lagi sebentar lagi.",
-        },
-      },
-      apiErrors: {
-        campaignNotFound: "Kempen tidak ditemui.",
-        campaignNotAcceptingResponses:
-          "Kempen ini tidak menerima respons buat masa ini.",
-        consentChangeNotConfirmed:
-          "Tidak dapat mengesahkan perubahan persetujuan.",
-      },
-      tips: {
-        title: "Petua pasaran",
-        description: "Kekal terkawal dengan peringatan pantas ini.",
-        entries: {
-          reviewConsent: {
-            title: "Semak PDF kebenaran",
-            description:
-              "Setiap kempen memaut kepada teks kebenarannya yang mengikat secara sah. Polaris menyimpan setiap versi untuk kesediaan audit.",
-          },
-          trackPayouts: {
-            title: "Jejak pembayaran",
-            description:
-              "Pembayaran tertunda akan bertukar kepada 'diserahkan' sebaik sahaja pekerja pembayaran memasukkan kelompok ke dalam baris gilir. Kami akan memaklumkan anda di laman utama pembantu.",
-          },
-          controlExports: {
-            title: "Kawal eksport",
-            description:
-              "Anda boleh memuat turun sejarah eksport anda sendiri atau membatalkan perkongsian pada bila-bila masa. Polaris mengemas kini semua rakan kongsi secara automatik.",
-          },
-        },
-      },
       summaryCards: {
         earnings: {
           title: "Pendapatan sepanjang hayat",
@@ -6763,7 +7438,7 @@ export const ms: TranslationDictionaryOverride = {
         privacy: {
           title: "Jaminan privasi",
           helper:
-            "Anda kekal mengawal melalui persetujuan setiap kempen, kawalan pembatalan dan sejarah eksport. Pelepasan kekal dinyahdayakan sehingga pengesahan privasi diluluskan.",
+            "Anda kekal mengawal melalui persetujuan penyertaan bagi setiap kempen, kawalan pembatalan dan sejarah eksport. Pelepasan kekal dinyahdayakan sehingga pengesahan privasi diluluskan.",
           bullets: {
             encrypt:
               "Eksport disulitkan dengan pautan muat turun yang tamat tempoh.",
@@ -6774,29 +7449,263 @@ export const ms: TranslationDictionaryOverride = {
           },
         },
       },
+      empty: {
+        title: "Tiada kempen sumbangan tersedia",
+        description:
+          "Anda akan melihat kempen penyelidikan yang layak di sini apabila Polaris mempunyai data berstruktur yang mencukupi untuk memadankan anda.",
+        cta: "Semak dokumen",
+      },
+      header: {
+        matches: "{count} padanan aktif",
+      },
+      safety: {
+        title: "Keselamatan tiga langkah",
+        bullets: {
+          consent: "Persetujuan penyertaan mengawal setiap perkongsian.",
+          payout:
+            "Pampasan telus yang dibiayai rakan kongsi bagi setiap eksport.",
+          exports: "Sejarah eksport penuh & jejak audit.",
+        },
+      },
+      protection: {
+        title: "Bagaimana kami melindungi data anda",
+        description:
+          "Setiap kempen menerbitkan organisasi penaja dan terma pampasan terlebih dahulu. Anda boleh membatalkan persetujuan serta-merta, dan anda akan sentiasa dapat menyemak sejarah eksport serta status pembayaran bagi setiap kempen.",
+        rules: {
+          title: "Peraturan program",
+          items: {
+            rndOnly: "R&D yang diluluskan sahaja—bukan pemasaran.",
+            internalTraining:
+              "Tiada latihan AI pihak ketiga. Latihan model dalaman Polaris dibenarkan.",
+            compensation:
+              "Pampasan dibiayai penaja bagi setiap eksport, dijejak dengan rujukan.",
+            revocation:
+              "Batalkan bila-bila masa; pembatalan membatalkan eksport dalam giliran serta-merta.",
+          },
+        },
+        badges: {
+          consentLogged: "Persetujuan direkodkan",
+          payoutTracked: "Pembayaran dijejaki",
+          exportAudited: "Eksport diaudit",
+        },
+        assistant: {
+          button: "Minta pembantu Polaris menyemak teks persetujuan",
+          toastTitle: "Perlukan bantuan?",
+          toastDescription:
+            "Pembantu boleh mendraf soalan untuk penyelaras penyelidikan.",
+        },
+      },
+      cohortMatches: {
+        title: "Padanan kohort",
+        description:
+          "Automasi setiap malam membandingkan penapis kohort dengan rekod terkini anda. Semak padanan di bawah sebelum memberikan persetujuan.",
+        empty:
+          "Tiada padanan kohort lagi. Muat naik rekod baharu atau semak semula selepas penyegaran seterusnya.",
+        table: {
+          campaign: "Kempen",
+          reason: "Sebab",
+          matchedAt: "Dipadankan",
+        },
+        unknownCampaign: "Kempen tidak diketahui",
+        reasonFallback: "Memenuhi kriteria kohort",
+      },
+      campaigns: {
+        title: "Kempen",
+        description:
+          "Semak program yang layak, kemudian togol persetujuan apabila anda perlukan.",
+        organizationFallback: "Kajian bebas",
+        badge: {
+          consented: "Persetujuan diberikan",
+          review: "Semak",
+        },
+        rewardLabel: "Ganjaran {amount}",
+        descriptionFallback: "Tiada penerangan tersedia.",
+      },
+      consent: {
+        title: "Kokpit persetujuan",
+        description:
+          "Berikan, semak, atau batalkan akses untuk kempen yang dipilih. Perubahan berkuat kuasa serta-merta.",
+        toggleLabel:
+          "Benarkan Polaris berkongsi data tanpa pengenalan untuk kempen ini.",
+        toggleHelper:
+          "Anda boleh membatalkan persetujuan serta-merta. Pembatalan menghentikan eksport masa hadapan dan membatalkan kerja eksport dalam giliran.",
+        receipt: {
+          title: "Resit persetujuan",
+          description:
+            "Untuk kebolehauditan, Polaris menyimpan hash resit kriptografi bagi setiap kemas kini persetujuan (disimpan selama-lamanya).",
+          hashLabel: "Hash resit",
+          jsonTitle: "JSON resit",
+          integrity: {
+            verified: "Disahkan",
+            unverified: "Tidak disahkan",
+          },
+          readOnlyDescriptionTemplate: "Resit baca sahaja untuk {name}",
+          copy: "Salin hash",
+          copied: "Disalin",
+          copyError: "Kami tidak dapat menyalin hash tersebut. Cuba lagi.",
+          unavailable: "Belum tersedia",
+        },
+        emptyState:
+          "Pilih kempen untuk mengurus persetujuan dan menyemak pembayaran.",
+        status: {
+          pending: "Menunggu semakan",
+          active: "Persetujuan aktif",
+          revoked: "Dibatalkan",
+        },
+        revocationDialog: {
+          title: "Batalkan persetujuan",
+          description:
+            "Beritahu kami mengapa anda membatalkan persetujuan. Kami merekodkan ini bersama sejarah pembayaran dan eksport untuk pematuhan.",
+          reasonLabel: "Sebab (pilihan)",
+          reasonPlaceholder: "Kongsikan sebab pembatalan persetujuan…",
+          recentReferences: "Rujukan pembayaran terkini",
+          noReferences:
+            "Belum ada rujukan pembayaran. Anda masih boleh membatalkan serta-merta—perubahan berkuat kuasa segera.",
+          cancel: "Batal",
+          submit: "Batalkan persetujuan",
+          submitting: "Membatalkan…",
+        },
+        rewardLedger: {
+          title: "Lejar ganjaran",
+          empty:
+            "Tiada pembayaran direkodkan lagi. Apabila kelompok diselaraskan, entri akan muncul di sini.",
+          table: {
+            amount: "Jumlah",
+            type: "Jenis",
+            status: "Status",
+            notes: "Nota",
+          },
+        },
+        exports: {
+          title: "Garis masa ketelusan",
+          empty:
+            "Tiada eksport telah dilakukan lagi. Setelah data dikongsi, anda akan melihat rekod dengan rujukan pembayaran.",
+          caption: "Sejarah eksport untuk kempen yang dipilih",
+          table: {
+            exported: "Dieksport",
+            dataTypes: "Jenis data",
+            records: "Rekod",
+            paymentStatus: "Status pembayaran",
+            reference: "Rujukan",
+            download: "Muat turun",
+          },
+          actions: {
+            generate: "Jana eksport",
+            generating: "Menjana…",
+            download: "Muat turun",
+            downloadAria: "Muat turun eksport {format}",
+            expired: "Pautan tamat tempoh",
+            unavailable: "Belum tersedia",
+            expiresLabel: "Pautan tamat tempoh {date}",
+          },
+        },
+        batches: {
+          title: "Kelompok pembayaran",
+          description:
+            "Pembayaran mengalir melalui giliran pembayaran Polaris. Anda boleh menyemak kelompok terkini di bawah.",
+          empty: "Tiada kelompok pembayaran direkodkan lagi.",
+          caption:
+            "Kelompok pembayaran terkini yang diserahkan untuk pembayaran sumbangan",
+          table: {
+            batch: "Kelompok",
+            processor: "Pemproses",
+            items: "Item",
+            submitted: "Diserahkan",
+            status: "Status",
+          },
+        },
+        payoutReferences: {
+          title: "Rujukan pembayaran terkini",
+          description:
+            "Resit eksport dengan rujukan akan muncul di sini selepas kelompok diselaraskan.",
+          copied: "Rujukan disalin ke papan keratan.",
+          copiedBadge: "Disalin",
+          copyLabel: "Salin rujukan pembayaran {reference}",
+          copyError: "Kami tidak dapat menyalin rujukan tersebut. Cuba lagi.",
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "Persetujuan diberikan",
+          grantedDescription:
+            "Polaris akan menyertakan data tanpa nama anda dalam eksport seterusnya.",
+          revokedTitle: "Persetujuan dibatalkan",
+          revokedDescription:
+            "Eksport pada masa hadapan akan dihentikan serta-merta.",
+          updateFailedTitle: "Tidak dapat mengemas kini persetujuan",
+        },
+        exports: {
+          queuedTitle: "Eksport dalam giliran",
+          queuedDescriptionTemplate: "{count} rekod dibariskan untuk eksport.",
+          queuedDescriptionFallback:
+            "Kerja eksport dibariskan. Pantau di bawah sehingga selesai.",
+          failedTitle: "Gagal mengeksport data",
+          queueNotConfigured: "Giliran eksport tidak dikonfigurasi.",
+          releaseNotApproved:
+            "Eksport penyelidikan dijeda sehingga pengesahan nyahpengenalan bebas dan semakan pelepasan selesai.",
+          sectionRequired: "Pilih sekurang-kurangnya satu bahagian eksport.",
+          startFailed:
+            "Kami tidak dapat memulakan eksport tersebut. Sila cuba lagi sebentar lagi.",
+        },
+      },
+      apiErrors: {
+        campaignNotFound: "Kempen tidak ditemui.",
+        campaignNotAcceptingResponses:
+          "Kempen ini tidak menerima respons buat masa ini.",
+        consentChangeNotConfirmed:
+          "Tidak dapat mengesahkan perubahan persetujuan.",
+      },
+      tips: {
+        title: "Petua sumbangan",
+        description: "Kekal mengawal dengan peringatan pantas ini.",
+        entries: {
+          reviewConsent: {
+            title: "Semak PDF persetujuan",
+            description:
+              "Setiap kempen memaut kepada teks persetujuannya yang mengikat secara sah. Polaris menyimpan setiap versi untuk kesediaan audit.",
+          },
+          trackPayouts: {
+            title: "Jejak pembayaran",
+            description:
+              "Pembayaran tertunda akan bertukar kepada 'diserahkan' sebaik sahaja pekerja pembayaran memasukkan kelompok ke dalam baris gilir. Kami akan memaklumkan anda di laman utama pembantu.",
+          },
+          controlExports: {
+            title: "Kawal eksport",
+            description:
+              "Anda boleh memuat turun sejarah eksport anda sendiri atau membatalkan perkongsian pada bila-bila masa. Polaris mengemas kini semua rakan kongsi secara automatik.",
+          },
+        },
+      },
     },
     biomarkers: {
-      metaTitle: "Penjejakan biomarker",
-      breadcrumb: "Biomarker",
-      pageTitle: "Penjejakan biomarker",
+      metaTitle: "Keputusan makmal",
+      breadcrumb: "Keputusan makmal",
+      pageTitle: "Keputusan makmal",
+      mobileSummary: {
+        text: "Jejak keputusan makmal anda dari semasa ke semasa dengan analisis trend dan perbandingan julat rujukan.",
+        nextStep: "Tambah bacaan baharu",
+      },
       pageDescription:
-        "Jejaki keputusan makmal dari semasa ke semasa, bandingkan dengan julat rujukan dan terima makluman berasaskan AI apabila terdapat perubahan penting.",
+        "Keputusan makmal yang diambil daripada rekod anda akan dipaparkan di sini secara automatik supaya anda boleh menjejak trend dan membandingkannya dengan julat rujukan. Tambahkan bacaan manual pada bila-bila masa.",
       header: {
         showingTemplate:
-          "Menunjukkan {biomarkers} biomarker · {readings} bacaan keseluruhan · {flagged} di luar julat",
+          "Menunjukkan {results} keputusan · {readings} bacaan keseluruhan · {flagged} di luar julat",
         toggleAll: "Tunjukkan semua",
         toggleFlaggedOnly: "Hanya di luar julat",
       },
       empty:
-        "Tiada keputusan untuk penapis ini. Tambahkan keputusan makmal pertama anda untuk mula menjejaki trend.",
+        "Tiada keputusan untuk penapis ini. Dokumen terkini akan mengisi jadual ini secara automatik—rekodkan bacaan secara manual jika anda memerlukannya lebih awal.",
       table: {
-        biomarker: "Biomarker",
+        test: "Ujian",
+        biomarker: "Biopenanda",
         trend: "Trend",
         latestValue: "Nilai terkini",
         referenceRange: "Julat rujukan",
         date: "Tarikh",
         status: "Status",
       },
+      dateUnknown: "Tarikh tidak diketahui",
+      uploadedDateDetailTemplate: "Dimuat naik {date}",
       card: {
         readingsCount: "{count} bacaan",
         trendAria: "Carta trend {biomarker}",
@@ -6806,28 +7715,34 @@ export const ms: TranslationDictionaryOverride = {
         date: "Tarikh",
         status: "Status",
       },
-      dateUnknown: "Tarikh tidak diketahui",
-      uploadedDateDetailTemplate: "Dimuat naik {date}",
       assistantSummary: {
         emptyNoNumeric:
-          "Tiada trend biomarker numerik untuk dipaparkan. Tambah nilai makmal berbentuk nombor untuk melihat trend.",
+          "Tiada trend keputusan makmal berangka untuk dipaparkan. Tambah nilai makmal bernombor untuk melihat trend.",
         emptyNoReadings:
-          "Belum ada bacaan biomarker. Tambah bacaan pertama anda supaya pembantu boleh memaparkan trend dan amaran.",
+          "Belum ada keputusan makmal direkodkan. Tambah nilai makmal pertama supaya pembantu dapat memaparkan trend dan amaran.",
         dateLabelTemplate: " pada {date}",
         flaggedOneTemplate:
-          "Polaris menandakan 1 biomarker. {biomarker} diukur {value}{unit}{dateLabel}.",
+          "Polaris menandakan 1 keputusan makmal. {biomarker} diukur pada {value}{unit}{dateLabel}.",
         flaggedManyTemplate:
-          "Polaris menandakan {count} biomarker. {biomarker} diukur {value}{unit}{dateLabel}.",
+          "Polaris menandakan {count} keputusan makmal. {biomarker} diukur pada {value}{unit}{dateLabel}.",
         inRangeOneTemplate:
-          "Biomarker ini berada dalam julat. Bacaan terkini {biomarker}: {value}{unit}{dateLabel}.",
+          "Keputusan makmal ini menunjukkan trend dalam julat. {biomarker} terkini direkodkan pada {value}{unit}{dateLabel}.",
         inRangeManyTemplate:
-          "Semua {count} biomarker numerik berada dalam julat. Bacaan terkini {biomarker}: {value}{unit}{dateLabel}.",
+          "Kesemua {count} keputusan makmal berangka menunjukkan trend dalam julat. {biomarker} terkini direkodkan pada {value}{unit}{dateLabel}.",
+        notAssessedOneTemplate:
+          "Sumber tidak menyediakan julat rujukan, jadi Polaris tidak menilai sama ada {biomarker} berada dalam julat. Nilai terkini: {value}{unit}{dateLabel}.",
+        notAssessedManyTemplate:
+          "Julat rujukan tidak disediakan untuk {count} keputusan, jadi Polaris tidak menilai sama ada ia berada dalam julat. {biomarker} terkini: {value}{unit}{dateLabel}.",
       },
       statusLegend:
-        "Status membandingkan nilai terkini dengan julat rujukan. Merah bermaksud di luar julat.",
+        "Status hanya membandingkan nilai terkini dengan julat rujukan yang direkodkan oleh sumber. Merah bermaksud di luar julat atau ditandakan oleh sumber.",
       status: {
         noRange: "Tiada julat ditetapkan",
-        noRangeHelper: "Julat rujukan belum disediakan",
+        noRangeHelper: "Julat rujukan tidak disediakan",
+        notAssessed: "Tidak dinilai",
+        notAssessedHelper: "Sumber tidak menyediakan julat rujukan",
+        flagged: "Ditanda oleh sumber",
+        flaggedHelper: "Sumber menandakan keputusan ini sebagai tidak normal",
         above: "Di atas julat",
         aboveHelper: "Sasaran ≤ {max}",
         below: "Di bawah julat",
@@ -6839,12 +7754,12 @@ export const ms: TranslationDictionaryOverride = {
       },
       dialog: {
         trigger: "Tambah bacaan",
-        title: "Tambah bacaan biomarker",
+        title: "Tambah keputusan makmal",
         description:
-          "Catat keputusan makmal baharu untuk memastikan trend sentiasa dikemas kini dan dapatkan maklum balas segera berbanding julat rujukan.",
+          "Rekodkan keputusan makmal untuk memastikan trend sentiasa terkini dan membandingkannya dengan julat rujukan.",
         form: {
-          biomarkerLabel: "Biomarker",
-          biomarkerPlaceholder: "cth. CA‑125",
+          biomarkerLabel: "Ujian",
+          biomarkerPlaceholder: "cth. Hemoglobin atau CA 125",
           valueLabel: "Nilai",
           unitLabel: "Unit",
           unitPlaceholder: "mg/dL",
@@ -6858,9 +7773,8 @@ export const ms: TranslationDictionaryOverride = {
         },
       },
       toasts: {
-        saved: "Bacaan biomarker telah disimpan.",
-        saveError:
-          "Kami tidak dapat menyimpan bacaan biomarker tersebut. Sila cuba lagi.",
+        saved: "Keputusan makmal disimpan.",
+        saveError: "Keputusan makmal itu tidak dapat disimpan. Cuba lagi.",
         invalid: "Sila semak medan yang diserlahkan.",
       },
       categories: {
@@ -6875,19 +7789,35 @@ export const ms: TranslationDictionaryOverride = {
             "Penemuan kualitatif seperti mutasi, gabungan atau penanda IHC.",
         },
         other: {
-          title: "Biomarker lain",
+          title: "Biopenanda lain",
           description: "Bacaan yang tidak sesuai dengan kategori di atas.",
+        },
+        needsAttention: {
+          title: "Perlu perhatian",
+          description:
+            "Keputusan di luar julat atau ditandakan tidak normal dalam laporan sumber.",
+        },
+        cancerBiomarkers: {
+          title: "Biopenanda kanser",
+          description:
+            "Penanda tumor, penemuan molekul, IHC, MSI/MMR/TMB, PD-L1, serta keputusan kanser germa atau somatik.",
+        },
+        treatmentMonitoring: {
+          title: "Pemantauan rawatan",
+          description:
+            "Kiraan darah, buah pinggang, hati, elektrolit, tiroid, pembekuan darah, dan ujian makmal lain yang lazimnya dipantau semasa penjagaan kanser.",
+        },
+        otherRelevant: {
+          title: "Keputusan relevan lain",
+          description:
+            "Keputusan tidak normal atau berkaitan penjagaan yang tidak sesuai dengan bahagian utama.",
         },
       },
       historyDialog: {
         titleTemplate: "Sejarah {biomarker}",
-        descriptionTemplate: "Melihat {count} bacaan sepanjang masa",
+        descriptionTemplate: "Melihat {count} bacaan dari semasa ke semasa",
         empty: "Tiada data tersedia",
         close: "Tutup",
-      },
-      mobileSummary: {
-        text: "Jejak keputusan makmal anda dari semasa ke semasa dengan analisis trend dan perbandingan julat rujukan.",
-        nextStep: "Tambah bacaan baharu",
       },
     },
     settings: {
@@ -6899,9 +7829,9 @@ export const ms: TranslationDictionaryOverride = {
         language: "Bahasa",
         connections: "Sambungan",
         notifications: "Pemberitahuan",
+        email: "E-mel",
         sessions: "Sesi",
         password: "Kata laluan",
-        email: "E-mel",
       },
       pages: {
         account: {
@@ -6927,7 +7857,7 @@ export const ms: TranslationDictionaryOverride = {
             noAvatarToDelete: "Tiada avatar untuk dipadam.",
             avatarDeleted: "Avatar dipadam.",
             avatarUpdated: "Avatar dikemas kini.",
-            invalidIntent: "Niat tidak sah.",
+            invalidIntent: "Tindakan tidak sah.",
             unexpectedError: "Ralat tidak dijangka berlaku.",
           },
         },
@@ -6940,7 +7870,7 @@ export const ms: TranslationDictionaryOverride = {
             description:
               "Pembayaran diproses dengan selamat melalui {provider}.",
             helper:
-              "Kredit tidak luput dan digunakan untuk analisis berasaskan AI.",
+              "Kredit tidak pernah luput dan boleh digunakan untuk analisis dikuasakan AI.",
             cta: "Tambah kredit dengan Stripe",
           },
           history: {
@@ -6972,14 +7902,14 @@ export const ms: TranslationDictionaryOverride = {
           save: "Simpan keutamaan",
           saving: "Menyimpan…",
           toasts: {
-            invalidSelection: "Sila pilih bahasa yang sah.",
+            invalidSelection: "Pilihan bahasa tidak sah.",
             updated: "Keutamaan bahasa dikemas kini.",
           },
         },
         connections: {
           title: "Sambungan",
           description:
-            "Sambungkan akaun anda kepada perkhidmatan pihak ketiga di bawah.",
+            "Anda boleh menyambungkan akaun anda kepada perkhidmatan pihak ketiga di bawah.",
           status: {
             connectedOnTemplate: "Disambungkan pada {date}",
             notConnected: "Tidak disambungkan",
@@ -6998,12 +7928,13 @@ export const ms: TranslationDictionaryOverride = {
         notifications: {
           title: "Pemberitahuan",
           description:
-            "Tetapkan cara Polaris mengingatkan anda tentang kemas kini penjagaan.",
+            "Pilih cara Polaris mengingatkan anda tentang kemas kini penjagaan.",
           toasts: {
-            channelsRequired: "Pilih sekurang-kurangnya satu saluran.",
-            unsupportedAction: "Tindakan tidak disokong.",
-            updateFailed: "Gagal mengemas kini keutamaan notifikasi.",
-            updated: "Keutamaan notifikasi dikemas kini.",
+            unsupportedAction: "Tindakan tidak disokong",
+            channelsRequired:
+              "Pilih sekurang-kurangnya satu saluran penghantaran.",
+            updateFailed: "Tidak dapat mengemas kini keutamaan peringatan.",
+            updated: "Keutamaan peringatan dikemas kini.",
           },
           form: {
             cardTitle: "Keutamaan peringatan",
@@ -7016,7 +7947,7 @@ export const ms: TranslationDictionaryOverride = {
             sendTimeLabel: "Masa peringatan (UTC)",
             timezoneLabel: "Zon masa",
             timezoneFootnote:
-              "Pilihan zon masa akan disimpan untuk penghantaran masa hadapan.",
+              "Pilihan zon masa disimpan untuk penyetempatan masa hadapan.",
             channelsLabel: "Saluran penghantaran",
             cadenceOptions: {
               daily: "Harian",
@@ -7034,11 +7965,11 @@ export const ms: TranslationDictionaryOverride = {
           upcoming: {
             title: "Jadual akan datang",
             description:
-              "Jejaki penghantaran seterusnya dan peringatan yang baru dihantar.",
+              "Jejak penghantaran terancang seterusnya dan penghantaran terkini.",
             nextReminder: "Peringatan seterusnya",
             disabled: "Peringatan sedang dinyahaktifkan.",
-            recentTitle: "Peringatan terkini",
-            recentEmpty: "Belum ada peringatan yang dihantar.",
+            recentTitle: "Penghantaran terkini",
+            recentEmpty: "Tiada penghantaran peringatan direkodkan lagi.",
             table: {
               headers: {
                 scheduled: "Dijadualkan",
@@ -7128,7 +8059,7 @@ export const ms: TranslationDictionaryOverride = {
           cardTitle: "Tetapan e-mel",
           cardDescription:
             "Tetapkan cara dan masa anda menerima pemberitahuan e-mel.",
-          save: "Simpan tetapan",
+          save: "Simpan Keutamaan",
           saving: "Menyimpan…",
           unsavedChanges: "Anda mempunyai perubahan yang belum disimpan",
           toasts: {
@@ -7136,15 +8067,13 @@ export const ms: TranslationDictionaryOverride = {
             saveError: "Gagal mengemas kini keutamaan.",
           },
           enableLabel: "Aktifkan pemberitahuan e-mel",
-          enableDescription:
-            "Terima pemberitahuan daripada Polaris melalui e-mel.",
+          enableDescription: "Terima pemberitahuan e-mel daripada Polaris",
           enableDescriptionTemplate: "Terima pemberitahuan e-mel di {email}",
           frequencyLabel: "Kekerapan pemberitahuan",
           frequencyHelp:
-            "Pilih seberapa kerap anda mahu menerima pemberitahuan.",
+            "Pilih seberapa kerap anda mahu menerima pemberitahuan",
           digestTimeLabel: "Masa ringkasan",
-          digestTimeHelp:
-            "Pilih masa yang sesuai untuk menerima ringkasan harian anda.",
+          digestTimeHelp: "Pukul berapa anda ingin menerima ringkasan anda?",
           categoriesLabel: "Kategori pemberitahuan",
           categoriesDescription:
             "Pilih jenis pemberitahuan yang anda ingin terima.",
@@ -7159,40 +8088,40 @@ export const ms: TranslationDictionaryOverride = {
             instant: "Serta-merta",
             daily: "Harian",
             weekly: "Mingguan",
-            never: "Tiada",
+            never: "Tidak Pernah",
           },
           categories: {
             appointments: {
               name: "Temu janji",
               description:
-                "Terima peringatan tentang temu janji yang akan datang.",
+                "Terima pemberitahuan tentang temu janji akan datang",
             },
             documents: {
               name: "Dokumen",
-              description: "Dimaklumkan apabila dokumen baharu dimuat naik.",
+              description:
+                "Terima pemberitahuan apabila dokumen baharu dimuat naik",
             },
             messages: {
               name: "Mesej",
               description:
-                "Amaran apabila terdapat mesej baharu daripada pasukan penjagaan anda.",
+                "Amaran untuk mesej baharu daripada pasukan penjagaan anda",
             },
             biomarkers: {
-              name: "Penanda biologi",
+              name: "Biopenanda",
               description:
-                "Pemberitahuan tentang keputusan penanda biologi dan amaran berkaitan.",
+                "Pemberitahuan untuk keputusan biopenanda dan amaran",
             },
             tasks: {
               name: "Tugasan & peringatan",
-              description: "Peringatan untuk tugasan dan tarikh akhir penting.",
+              description: "Peringatan untuk tugasan dan tarikh akhir",
             },
             system: {
               name: "Pemberitahuan sistem",
-              description: "Kemas kini sistem penting dan pemberitahuan akaun.",
+              description: "Kemas kini sistem penting dan pemberitahuan akaun",
             },
             marketing: {
-              name: "Kemas kini & berita",
-              description:
-                "Kemas kini produk, tip penggunaan dan surat berita.",
+              name: "Pemasaran & Kemas Kini",
+              description: "Kemas kini produk, petua dan surat berita",
             },
           },
         },
@@ -7200,10 +8129,10 @@ export const ms: TranslationDictionaryOverride = {
           title: "Kata laluan",
           changeTitle: "Tukar kata laluan",
           changeDescription:
-            "Jika anda telah menetapkan kata laluan, anda boleh mengemas kininya di sini. Jika anda terlupa, sila tetapkan semula menggunakan pautan di bawah.",
+            "Jika anda telah menetapkan kata laluan anda, anda boleh mengemas kininya di sini. Jika anda terlupa kata laluan anda, sila tetapkan semula di bawah.",
           resetTitle: "Tetapkan semula kata laluan",
           resetDescription:
-            "Jika anda terlupa kata laluan, anda boleh menukarnya di sini. Jika anda mendaftar melalui GitHub / Google dan sebagainya, anda juga boleh menetapkan kata laluan baharu di halaman ini.",
+            "Jika anda terlupa kata laluan anda, anda boleh menetapkannya semula di sini. Selain itu, jika anda telah mendaftar melalui GitHub / Google dan lain-lain, anda juga boleh menetapkan kata laluan anda di sini.",
           resetCta: "Tetapkan semula kata laluan ↗",
           dialog: {
             trigger: "Tukar Kata Laluan",
@@ -7233,7 +8162,7 @@ export const ms: TranslationDictionaryOverride = {
           errorLoading: "Ralat memuatkan sesi.",
           refresh: "Segar semula",
           empty: "Tiada sesi ditemui.",
-          toastSuccess: "Berjaya log keluar sesi lain.",
+          toastSuccess: "Sesi lain berjaya dilog keluar.",
           toastError: "Ralat tidak dijangka telah berlaku.",
           revoke: {
             trigger: "Log keluar daripada sesi lain",
@@ -7260,7 +8189,7 @@ export const ms: TranslationDictionaryOverride = {
         addTask: "Tambah tugasan",
         addTaskDisabled: "Hanya pengurus boleh menambah tugasan baharu.",
         adding: "Sedang menambah…",
-        add: "Tambah",
+        add: "Tambah tugasan",
         addPlaceholder: "Tambah ke {column}",
         viewDetails: "Lihat butiran",
         moveUp: "Alih ke atas",
@@ -7268,10 +8197,10 @@ export const ms: TranslationDictionaryOverride = {
         toPreviousColumn: "Ke lajur sebelumnya",
         toNextColumn: "Ke lajur seterusnya",
         dragHandleDescription: "Pemegang seret",
-        caregiver: "Ahli Pasukan Penjaga",
-        unassigned: "Tiada tugasan",
+        caregiver: "Penjaga",
+        unassigned: "Tidak ditugaskan",
         noDueDate: "Tiada tarikh akhir",
-        due: "Perlu {date}",
+        due: "Tarikh akhir {date}",
         empty: {
           manage:
             "Belum ada tugasan. Tambah satu untuk menjadikan kerja lebih jelas.",
@@ -7331,14 +8260,14 @@ export const ms: TranslationDictionaryOverride = {
           loading: "Memuatkan aktiviti…",
           empty: "Belum ada aktiviti direkodkan.",
         },
-        assignSelf: "Tetapkan kepada saya",
+        assignSelf: "Tugaskan kepada saya",
         clearAssignee: "Kosongkan penugasan",
         readOnly: {
           titleLabel: "Tajuk",
           descriptionLabel: "Perihalan",
           noDetails: "Belum ada butiran tambahan.",
           notice:
-            "Anda boleh melihat tugasan ini tetapi hanya ahli pasukan penjaga dengan akses urus boleh mengeditnya.",
+            "Anda boleh melihat tugasan ini tetapi hanya penjaga dengan akses pengurusan boleh mengeditnya.",
         },
         errors: {
           "patient-id-required": "ID pesakit diperlukan.",
@@ -7357,732 +8286,5 @@ export const ms: TranslationDictionaryOverride = {
         relativeFallback: "tidak lama lagi",
       },
     },
-    access: {
-      audit: {
-        title: "Aktiviti terkini",
-        timeframeLabel: "Tempoh masa",
-        timeframePlaceholder: "Tempoh masa",
-        filterLabel: "Penapis",
-        filterPlaceholder: "Semua aktiviti",
-        timeframes: {
-          all: "Sepanjang masa",
-          "24h": "24 jam terakhir",
-          "7d": "7 hari terakhir",
-          "30d": "30 hari terakhir",
-        },
-        filters: {
-          all: "Semua aktiviti",
-        },
-        empty: {
-          none: "Belum ada aktiviti ruang kerja yang direkodkan.",
-          filtered: "Tiada aktiviti sepadan dengan penapis anda.",
-        },
-        actorFallback: "Sistem",
-        actions: {
-          showMore: "Tunjukkan lagi",
-          showLess: "Tunjukkan kurang",
-        },
-        roles: {
-          admin: "Pentadbir",
-          patient: "Pesakit",
-          supportTeam: "Penjaga",
-          unknown: "Tidak diketahui",
-        },
-        resourceTypes: {
-          patient_workspace: "Ruang Kerja Pesakit",
-          document: "Dokumen",
-          message: "Mesej",
-          message_thread: "Utas Mesej",
-          task: "Tugasan",
-          caregiver_access: "Akses Penjaga",
-          audit_log: "Log Audit",
-          data_campaign: "Kempen Data",
-          credits: "Kredit",
-        },
-      },
-      relativeFallback: "baru-baru ini",
-    },
-  },
-  staticPages: {
-    about: {
-      meta: {
-        title: "Tentang Kami | {app}",
-        description:
-          "Ketahui tentang Polaris dan misi kami untuk memperkasakan pesakit dan penjaga dengan alat pengurusan kesihatan berkuasa AI.",
-      },
-      hero: {
-        title: "Tentang Polaris",
-        description:
-          "Memperkasakan pesakit dan penjaga untuk mengemudi perjalanan penjagaan kesihatan dengan yakin.",
-      },
-      mission: {
-        title: "Misi Kami",
-        content:
-          "Polaris diasaskan dengan misi yang mudah tetapi berkesan: membantu pesakit dan orang tersayang mereka mengawal perjalanan penjagaan kesihatan mereka. Kami percaya setiap orang berhak mendapat akses kepada alat yang menjadikan pengurusan maklumat kesihatan lebih mudah, lebih teratur, dan kurang membebankan.",
-      },
-      story: {
-        title: "Kisah Kami",
-        content:
-          "Lahir daripada pengalaman peribadi mengemudi sistem penjagaan kesihatan yang kompleks, Polaris dicipta untuk merapatkan jurang antara pesakit, penjaga, dan profesional perubatan. Kami memahami cabaran menguruskan rekod perubatan, menyelaraskan penjagaan, dan membuat keputusan yang tepat semasa waktu yang sukar.",
-      },
-      values: {
-        title: "Nilai Kami",
-        items: [
-          {
-            title: "Berpusatkan Pesakit",
-            description:
-              "Segala yang kami bina bermula dengan pesakit. Keperluan anda, privasi anda, dan kesejahteraan anda berada di tengah-tengah setiap keputusan yang kami buat.",
-          },
-          {
-            title: "Privasi Utama",
-            description:
-              "Data kesihatan anda adalah suci. Kami menggunakan langkah keselamatan yang menerajui industri dan tidak pernah menjual atau berkongsi maklumat peribadi anda.",
-          },
-          {
-            title: "Inovasi Boleh Diakses",
-            description:
-              "Kami memanfaatkan teknologi AI yang canggih untuk menjadikan maklumat kesihatan yang kompleks dapat difahami dan diambil tindakan oleh semua orang.",
-          },
-          {
-            title: "Sokongan Berempati",
-            description:
-              "Kami tahu penjagaan kesihatan boleh menjadi sangat membebankan. Platform kami direka untuk mengurangkan tekanan dan memberikan kejelasan apabila anda amat memerlukannya.",
-          },
-        ],
-      },
-      team: {
-        title: "Pasukan Kami",
-        content:
-          "Polaris dibina oleh pasukan profesional penjagaan kesihatan, jurutera, dan pereka bentuk yang berdedikasi yang berkongsi semangat untuk meningkatkan hasil pesakit melalui teknologi.",
-      },
-      cta: {
-        title: "Sertai Kami dalam Perjalanan Ini",
-        description:
-          "Mula menguruskan maklumat kesihatan anda dengan yakin hari ini.",
-        button: "Mulakan Percuma",
-      },
-    },
-    contact: {
-      meta: {
-        title: "Hubungi Kami | {app}",
-        description:
-          "Hubungi pasukan Polaris. Kami sedia membantu dengan soalan, maklum balas, dan sokongan.",
-      },
-      hero: {
-        title: "Hubungi Kami",
-        description:
-          "Ada soalan atau maklum balas? Kami ingin mendengar daripada anda.",
-      },
-      email: {
-        title: "Sokongan E-mel",
-        description: "Untuk pertanyaan umum dan sokongan",
-        address: "support@polaris.dpath.ai",
-      },
-      security: {
-        title: "Kebimbangan Keselamatan",
-        description: "Laporkan kelemahan keselamatan",
-        address: "security@polaris.dpath.ai",
-      },
-      response: {
-        title: "Masa Respons",
-        description:
-          "Kami biasanya membalas pertanyaan dalam masa 24-48 jam bekerja. Untuk perkara mendesak, sila nyatakan dalam baris subjek anda.",
-      },
-      company: {
-        title: "Maklumat Syarikat",
-        name: "DPATH PTE. LTD.",
-        location: "Singapura",
-      },
-    },
-    help: {
-      meta: {
-        title: "Pusat Bantuan | {app}",
-        description:
-          "Cari jawapan kepada soalan lazim tentang penggunaan Polaris untuk pengurusan rekod kesihatan dan penyelarasan penjagaan.",
-      },
-      hero: {
-        title: "Pusat Bantuan",
-        description:
-          "Cari jawapan kepada soalan lazim dan ketahui cara memanfaatkan Polaris sepenuhnya.",
-      },
-      categories: {
-        all: "Semua",
-        gettingStarted: "Bermula",
-        documents: "Dokumen & Rekod",
-        caregivers: "Penjaga",
-        aiFeatures: "Ciri AI",
-        privacy: "Privasi & Keselamatan",
-        account: "Pengurusan Akaun",
-      },
-      faqs: [
-        {
-          category: "gettingStarted",
-          question: "Apakah itu Polaris?",
-          answer:
-            "Polaris ialah platform pengurusan penjagaan kesihatan yang membantu pesakit dan penjaga menyusun rekod perubatan, menyelaraskan penjagaan dan mendapatkan pandangan daripada dokumen kesihatan menggunakan teknologi AI.",
-        },
-        {
-          category: "gettingStarted",
-          question: "Bagaimanakah cara saya membuat akaun?",
-          answer:
-            "Klik 'Mula Percuma' di halaman utama kami, kemudian daftar menggunakan alamat e-mel atau akaun Google anda. Anda perlu mengesahkan e-mel anda dan melengkapkan profil anda untuk bermula.",
-        },
-        {
-          category: "gettingStarted",
-          question: "Adakah Polaris percuma untuk digunakan?",
-          answer:
-            "Polaris menawarkan pelan percuma dengan ciri-ciri penting. Ciri premium dan kredit analisis AI tambahan tersedia melalui pelan berbayar kami.",
-        },
-        {
-          category: "documents",
-          question: "Apakah jenis dokumen yang boleh saya muat naik?",
-          answer:
-            "Anda boleh memuat naik pelbagai dokumen perubatan termasuk keputusan makmal, laporan pengimejan, laporan patologi, nota klinikal dan banyak lagi. Kami menyokong PDF, imej (JPG, PNG) dan format dokumen biasa.",
-        },
-        {
-          category: "documents",
-          question: "Bagaimanakah Polaris memproses dokumen saya?",
-          answer:
-            "AI kami menganalisis dokumen yang anda muat naik untuk mengekstrak maklumat penting seperti penanda biologi, diagnosis dan butiran rawatan. Maklumat ini disusun ke dalam garis masa kesihatan anda untuk rujukan mudah.",
-        },
-        {
-          category: "caregivers",
-          question: "Bagaimanakah cara saya menjemput penjaga ke akaun saya?",
-          answer:
-            "Pergi ke papan pemuka anda, navigasi ke bahagian Penjaga, dan klik 'Jemput Penjaga'. Masukkan alamat e-mel mereka dan pilih tahap kebenaran mereka. Mereka akan menerima jemputan untuk menyertai pasukan penjagaan anda.",
-        },
-        {
-          category: "caregivers",
-          question: "Apakah kebenaran yang boleh saya berikan kepada penjaga?",
-          answer:
-            "Anda boleh memberikan akses lihat sahaja (untuk melihat rekod anda) atau akses pengurusan (untuk memuat naik dokumen dan mengurus tugas). Anda mengawal sepenuhnya apa yang boleh dilihat undan dilakukan oleh setiap penjaga.",
-        },
-        {
-          category: "aiFeatures",
-          question: "Apakah ciri AI yang ditawarkan oleh Polaris?",
-          answer:
-            "Polaris menggunakan AI untuk mengekstrak maklumat daripada dokumen, memadankan garis panduan klinikal, mencari ujian klinikal yang berkaitan, memberikan pendapat kedua dan menjawab soalan tentang rekod kesihatan anda melalui pembantu AI kami.",
-        },
-        {
-          category: "aiFeatures",
-          question: "Sejauh manakah ketepatan analisis AI?",
-          answer:
-            "Walaupun AI kami sangat berkemampuan, ia direka untuk membantu—bukan menggantikan—profesional perubatan. Sentiasa sahkan pandangan yang dijana AI dengan penyedia penjagaan kesihatan anda dan rekod perubatan asal.",
-        },
-        {
-          category: "privacy",
-          question: "Bagaimanakah data kesihatan saya dilindungi?",
-          answer:
-            "Kami menggunakan langkah keselamatan yang menerajui industri termasuk penyulitan semasa rehat dan semasa transit, kawalan akses berasaskan peranan dan pengelogan audit yang komprehensif. Data anda tidak pernah dijual atau dikongsi untuk tujuan pemasaran.",
-        },
-        {
-          category: "privacy",
-          question: "Siapa yang boleh melihat maklumat kesihatan saya?",
-          answer:
-            "Hanya anda dan penjaga yang anda jemput secara jelas boleh mengakses maklumat kesihatan anda. Anda mempunyai kawalan penuh ke atas kebenaran dan boleh membatalkan akses pada bila-bila masa.",
-        },
-        {
-          category: "account",
-          question: "Bagaimanakah cara saya memadam akaun saya?",
-          answer:
-            "Anda boleh memadam akaun anda daripada halaman Tetapan. Ini akan memadamkan data anda secara kekal daripada sistem kami, tertakluk kepada sebarang keperluan penahanan undang-undang.",
-        },
-        {
-          category: "account",
-          question: "Bolehkah saya mengeksport data saya?",
-          answer:
-            "Ya, anda boleh mengeksport rekod kesihatan dan data anda daripada halaman Tetapan. Kami menyokong pelbagai format eksport untuk memastikan anda sentiasa mempunyai akses kepada maklumat anda.",
-        },
-      ],
-      contact: {
-        title: "Masih perlukan bantuan?",
-        description:
-          "Jika anda tidak menemui jawapan yang dicari, pasukan sokongan kami sedia membantu.",
-        button: "Hubungi Sokongan",
-      },
-    },
-    features: {
-      meta: {
-        title: "Ciri Platform | {app}",
-        description:
-          "Terokai ciri pengurusan penjagaan kesihatan lanjutan Polaris, daripada pengekstrakan rekod berkuasa AI kepada pemadanan percubaan klinikal.",
-      },
-      hero: {
-        title: "Alatan Berkuasa untuk Kesihatan yang Lebih Baik",
-        description:
-          "Polaris menggabungkan AI termaju dengan reka bentuk intuitif untuk membantu anda dan penjaga anda menguruskan setiap aspek perjalanan penjagaan kesihatan anda.",
-      },
-      sections: [
-        {
-          id: "health-records",
-          title: "Rekod Kesihatan Pintar",
-          description:
-            "Tukarkan dokumen perubatan yang bersepah kepada sejarah kesihatan yang tersusun dan boleh dicari.",
-          items: [
-            {
-              title: "Pengekstrakan AI Pintar",
-              description:
-                "Ekstrak diagnosis, rawatan dan tarikh laporan secara automatik daripada PDF dan imej dengan ketepatan tinggi.",
-            },
-            {
-              title: "Penjejakan Biomarker",
-              description:
-                "Visualisasikan keputusan makmal dari semasa ke semasa dengan penstandardan unit automatik dan penandaan julat rujukan.",
-            },
-            {
-              title: "Garis Masa Bersepadu",
-              description:
-                "Lihat keseluruhan sejarah perubatan anda dalam paparan kronologi tunggal yang dibina semula daripada rekod anda.",
-            },
-          ],
-        },
-        {
-          id: "ai-insights",
-          title: "Sokongan Keputusan Klinikal",
-          description:
-            "Manfaatkan AI lanjutan untuk memahami diagnosis anda dan meneroka pilihan rawatan.",
-          items: [
-            {
-              title: "Pemadanan Garis Panduan NCCN",
-              description:
-                "Lihat bagaimana profil anda sejajar dengan protokol penjagaan standard daripada Rangkaian Kanser Komprehensif Kebangsaan (NCCN).",
-            },
-            {
-              title: "Lembaga Tumor Molekul",
-              description:
-                "Analisis mendalam laporan patologi dan genomik dengan rujukan Carian Google untuk penyelidikan terkini.",
-            },
-            {
-              title: "Pendapat Kedua AI",
-              description:
-                "Dapatkan semakan komprehensif rekod anda untuk mengenal pasti pandangan yang terlepas pandang atau pilihan alternatif.",
-            },
-          ],
-        },
-        {
-          id: "collaboration",
-          title: "Kolaborasi Pasukan Penjagaan",
-          description:
-            "Kekal berhubung dengan orang yang paling penting dalam perjalanan kesihatan anda.",
-          items: [
-            {
-              title: "Mesej Selamat",
-              description:
-                "Perbualan portal berulir dengan bulatan penjagaan yang anda benarkan; pemberitahuan e-mel tidak mengandungi kandungan mesej.",
-            },
-            {
-              title: "Bulatan Penjagaan",
-              description:
-                "Jemput keluarga dan rakan untuk melihat rekod, mengurus tugas dan menyelaraskan penjagaan dalam masa nyata.",
-            },
-            {
-              title: "Penyelarasan Tugas",
-              description:
-                "Peringatan ubat bersama, penjejakan janji temu dan rancangan penjagaan yang diselaraskan.",
-            },
-          ],
-        },
-        {
-          id: "research",
-          title: "Penyelidikan & Percubaan",
-          description:
-            "Akses kemajuan perubatan terkini dan peluang penyelidikan klinikal.",
-          items: [
-            {
-              title: "Pemadanan Percubaan",
-              description:
-                "Penapisan automatik terhadap ClinicalTrials.gov untuk mencari padanan penyelidikan yang relevan untuk profil anda.",
-            },
-            {
-              title: "Carian Mendalam",
-              description:
-                "Aliran kerja penyelidikan ejen yang mensintesis literatur perubatan untuk menjawab soalan kesihatan yang kompleks.",
-            },
-            {
-              title: "Program Ganjaran",
-              description:
-                "Sumbangkan data yang telah dinyahkenal pasti kepada penyelidikan dan peroleh ganjaran sambil membantu memajukan sains perubatan.",
-            },
-          ],
-        },
-      ],
-      security: {
-        title: "Keselamatan yang Anda Boleh Percayai",
-        description:
-          "Data kesihatan anda adalah sensitif, dan kami mengendalikannya dengan piawaian perlindungan tertinggi.",
-        items: [
-          {
-            title: "Redaksi PHI",
-            description:
-              "Pemadaman automatik pengecam peribadi semasa pemprosesan AI untuk melindungi privasi anda.",
-          },
-          {
-            title: "Penyulitan",
-            description:
-              "TLS melindungi penghantaran rangkaian; perlindungan storan bergantung pada infrastruktur yang dikonfigurasi dan mesti disahkan bagi setiap penggunaan.",
-          },
-          {
-            title: "Log Audit Penuh",
-            description:
-              "Penjejakan telus setiap akses dan pengubahsuaian pada rekod kesihatan anda.",
-          },
-        ],
-      },
-      cta: {
-        title: "Bersedia untuk mengambil alih kawalan?",
-        description:
-          "Sertai beribu-ribu pesakit dan penjaga yang menggunakan Polaris untuk menavigasi penjagaan kesihatan dengan yakin.",
-        button: "Mulakan Sekarang",
-      },
-    },
-    pricing: {
-      meta: {
-        title: "Harga | {app}",
-        description:
-          "Lihat dengan tepat berapa banyak kredit yang dicaj oleh Polaris untuk ciri AI asas dan lanjutan.",
-      },
-      hero: {
-        badge: "Harga Kredit",
-        title: "Kos kredit yang jelas for setiap ciri",
-        description:
-          "Ketahui amaun yang akan dicaj sebelum anda menjalankan aliran kerja AI asas atau lanjutan.",
-      },
-      summary: {
-        title: "Nilai kredit",
-        pricePerCreditTemplate: "1 kredit = {price}",
-        advancedRunTemplate: "{credits} kredit (larian lanjutan) = {price}",
-        bullets: {
-          cached: "Melihat hasil cache adalah sentiasa percuma",
-          refund: "Bayaran balik penuh jika analisis gagal",
-          neverExpire: "Kredit yang dibeli tidak pernah tamat tempoh",
-        },
-      },
-      labels: {
-        credits: {
-          singular: "1 kredit",
-          pluralTemplate: "{count} kredit",
-        },
-        estimatedCostTemplate: "Anggaran kos: {price} ({unit})",
-      },
-      tiers: {
-        basic: {
-          title: "Ciri asas",
-          description:
-            "Aliran kerja pengambilan teras yang menyusun rekod anda untuk analisis.",
-          items: {
-            documentUpload: {
-              title: "Muat naik dan pemprosesan dokumen",
-              description:
-                "Dicaj sekali bagi setiap dokumen yang dimuat naik yang memasuki pengekstrakan AI.",
-              unit: "setiap dokumen",
-            },
-          },
-        },
-        advanced: {
-          title: "Ciri lanjutan",
-          description:
-            "Perkhidmatan AI konteks lebih tinggi untuk perancangan penjagaan dan keputusan penyelidikan.",
-          items: {
-            guidelineAnalysis: {
-              title: "Analisis garis panduan",
-              description:
-                "Menjalankan tafsiran garis panduan daripada rekod terkini anda.",
-              unit: "setiap larian",
-            },
-            guidelineSuggestions: {
-              title: "Cadangan garis panduan",
-              description:
-                "Menjana cadangan langkah seterusnya yang dikuasakan AI daripada profil anda.",
-              unit: "setiap larian",
-            },
-            secondOpinion: {
-              title: "Pendapat kedua",
-              description:
-                "Mencipta ringkasan pendapat kedua untuk pelan penjagaan semasa anda.",
-              unit: "setiap laporan",
-            },
-            trialMatching: {
-              title: "Pemadanan atau penilaian ujian klinikal",
-              description:
-                "Memadankan ujian dan menilai kesesuaian untuk ujian yang dipilih.",
-              unit: "setiap larian",
-            },
-            deepSearch: {
-              title: "Deep Search",
-              description:
-                "Menjalankan penyelidikan perubatan pelbagai langkah merentas rekod dan bukti.",
-              unit: "setiap laporan",
-            },
-            molecularTumorBoard: {
-              title: "Molecular Tumor Board",
-              description: "Menjana laporan tafsiran patologi molekul.",
-              unit: "setiap laporan",
-            },
-          },
-        },
-      },
-      cta: {
-        title: "Bersedia untuk bermula?",
-        description:
-          "Cipta akaun untuk menggunakan kredit percubaan terlebih dahulu, kemudian tambah lagi pada bila-bila masa.",
-        primary: "Bermula",
-        secondary: "Hubungi sokongan",
-      },
-    },
   },
 };
-
-Object.assign(ms.common!.actions!, {
-  sort: "Isih",
-});
-
-Object.assign(ms.common!.patientContextSnapshot!.headings!, {
-  patientDemographics: "## Demografi pesakit",
-  clinicalEntities: "## Entiti klinikal (daripada dokumen)",
-});
-
-Object.assign(ms.common!.patientContextSnapshot!.tables!.biomarkers!.headers!, {
-  range: "Julat",
-});
-
-ms.common!.patientContextSnapshot!.profile = {
-  primaryDiagnosis: "Diagnosis utama",
-  stage: "Tahap",
-  dateOfBirth: "Tarikh lahir",
-  careFacility: "Fasiliti rawatan",
-  oncologyLead: "Pakar onkologi utama",
-};
-
-ms.common!.patientContextSnapshot!.entities = {
-  diagnoses: "Diagnosis",
-  treatments: "Rawatan",
-  medications: "Ubat",
-};
-
-ms.common!.patientContextSnapshot!.labels = {
-  clinicalImplications: "Implikasi klinikal",
-};
-
-Object.assign(ms.validation!.patientInsights!, {
-  valueTooLong: "Nilai terlalu panjang (maksimum 500 aksara).",
-  idRequired: "ID diperlukan.",
-  eventTypeInvalid: "Pilih jenis peristiwa yang sah.",
-  titleRequired: "Tajuk diperlukan.",
-  titleTooLong: "Tajuk terlalu panjang (maksimum 200 aksara).",
-  descriptionTooLong: "Perihalan terlalu panjang (maksimum 1000 aksara).",
-});
-
-Object.assign(ms.admin!.caregivers!, {
-  professional: "Profesional",
-  professionalBadge: "Pro",
-  notProfessional: "Bukan Profesional",
-});
-
-Object.assign(ms.admin!.caregivers!.detail!, {
-  professionalLabel: "Keahlian",
-  professionalGrantedByTemplate: "Diberikan oleh {name} pada {date}",
-});
-
-Object.assign(ms.admin!.caregivers!.edit!, {
-  professionalMembership: "Keahlian profesional",
-  professionalMembershipDescription:
-    "Berikan akses kepada alat profesional eksklusif (Eksport HIS/EMR dan Laporan Pendidikan Pesakit).",
-});
-
-Object.assign(ms.admin!.caregivers!.table!.columns!, {
-  professional: "Profesional",
-});
-
-ms.admin!.caregivers!.table!.filters = {
-  professional: "Profesional",
-  professionalBadge: "Pro",
-  notProfessional: "Bukan Profesional",
-};
-
-Object.assign(ms.dashboard!.explore!, {
-  hisExport: "Input Klinikal untuk EMR",
-  hisExportDescription:
-    "Jana data klinikal berstruktur dan nota naratif untuk sistem HIS/EMR.",
-  hisExportRequiresGuideline:
-    "Jalankan analisis garis panduan dahulu untuk mengaktifkan ciri ini.",
-  hisExportGuidelineDate: "Berdasarkan analisis garis panduan pada {date}",
-  patientEducation: "Laporan Pendidikan Pesakit",
-  patientEducationDescription:
-    "Jana laporan bahasa mudah untuk pesakit bawa pulang.",
-  proFeatureCost: "{credits} kredit",
-  copyToClipboard: "Salin ke papan keratan",
-  copiedToClipboard: "Disalin!",
-  downloadPdf: "Muat turun PDF",
-});
-
-ms.dashboard!.explore!.hisExportFields = {
-  diagnosis: "Diagnosis",
-  staging: "Peringkatan",
-  treatmentPlan: "Pelan rawatan",
-  medications: "Ubat",
-  biomarkers: "Biomarker",
-  narrative: "Naratif",
-};
-
-Object.assign(ms.dashboard!.documents!.detail!.tabs!, {
-  summary: "Ringkasan",
-});
-
-ms.dashboard!.trials!.matching!.progressPhases = {
-  waiting: "Sedang menyediakan permintaan padanan anda…",
-  searching: "Sedang mencari kajian yang relevan di ClinicalTrials.gov…",
-  analyzing: "Sedang menganalisis {count} ujian terhadap profil anda…",
-  saving: "Sedang memuktamadkan keputusan…",
-  done: "Padanan selesai.",
-  error: "Padanan mengalami ralat.",
-};
-
-ms.supportWorkspace!.summary!.messages!.unreadTemplate =
-  "{count} mesej{suffix} belum dibaca menunggu respons anda.";
-
-ms.dashboard!.selfReports!.page!.countTemplate = "{count} laporan{s} ditemui";
-ms.dashboard!.trials!.grouping!.trialCount = "{count} ujian klinikal{s}";
-ms.dashboard!.trials!.payment!.availableCredits = "{count} kredit{s} tersedia";
-ms.dashboard!.trials!.payment!.freeRunsLeft =
-  "{runs} kredit{s_runs} percuma lagi ({credits} kredit{s} percubaan)";
-ms.dashboard!.secondOpinionPage!.credits!.availableBalance =
-  "{balance} kredit{s} tersedia";
-ms.dashboard!.secondOpinionPage!.credits!.freeTrialRemaining =
-  "{remaining} kredit{s_runs} percuma lagi ({total} kredit{s_credits} percubaan percuma)";
-ms.dashboard!.deepSearch!.credits!.available = "{count} kredit{s} tersedia";
-ms.dashboard!.deepSearch!.credits!.freeTrial =
-  "{runs} kredit{s_runs} percuma lagi ({credits} kredit{s_credits} percubaan percuma)";
-
-ms.staticPages!.pricing!.tiers!.advanced!.items!.deepSearch!.title =
-  "Carian Mendalam";
-ms.staticPages!.pricing!.tiers!.advanced!.items!.molecularTumorBoard!.title =
-  "Lembaga Tumor Molekul";
-
-// Lab result document intelligence copy.
-Object.assign(ms.common!.patientContextSnapshot!.headings!, {
-  labResults: "## Keputusan Makmal",
-  cancerBiomarkers: "## Biomarker Kanser",
-});
-
-ms.common!.patientContextSnapshot!.tables!.labResults = {
-  headers: {
-    test: "Ujian",
-    value: "Nilai",
-    range: "Julat",
-    category: "Kategori",
-    relevance: "Kerelevanan",
-    flagged: "Ditanda",
-    observed: "Diperhatikan",
-  },
-};
-
-Object.assign(ms.dashboard!.biomarkers!.header!, {
-  showingTemplate:
-    "Menunjukkan {results} keputusan · {readings} bacaan keseluruhan · {flagged} di luar julat",
-});
-
-Object.assign(ms.dashboard!.biomarkers!.table!, {
-  test: "Ujian",
-});
-
-Object.assign(ms.dashboard!.biomarkers!.assistantSummary!, {
-  emptyNoNumeric:
-    "Tiada trend keputusan makmal berangka untuk dipaparkan. Tambah nilai makmal bernombor untuk melihat trend.",
-  emptyNoReadings:
-    "Belum ada keputusan makmal direkodkan. Tambah nilai makmal pertama supaya pembantu dapat memaparkan trend dan amaran.",
-  flaggedOneTemplate:
-    "Polaris menandakan 1 keputusan makmal. {biomarker} diukur pada {value}{unit}{dateLabel}.",
-  flaggedManyTemplate:
-    "Polaris menandakan {count} keputusan makmal. {biomarker} diukur pada {value}{unit}{dateLabel}.",
-  inRangeOneTemplate:
-    "Keputusan makmal ini menunjukkan trend dalam julat. {biomarker} terkini direkodkan pada {value}{unit}{dateLabel}.",
-  inRangeManyTemplate:
-    "Kesemua {count} keputusan makmal berangka menunjukkan trend dalam julat. {biomarker} terkini direkodkan pada {value}{unit}{dateLabel}.",
-});
-
-Object.assign(ms.dashboard!.biomarkers!.dialog!, {
-  title: "Tambah keputusan makmal",
-  description:
-    "Rekodkan keputusan makmal untuk memastikan trend sentiasa terkini dan membandingkannya dengan julat rujukan.",
-});
-
-Object.assign(ms.dashboard!.biomarkers!.dialog!.form!, {
-  biomarkerLabel: "Ujian",
-  biomarkerPlaceholder: "cth. Hemoglobin atau CA 125",
-});
-
-Object.assign(ms.dashboard!.biomarkers!.toasts!, {
-  saved: "Keputusan makmal disimpan.",
-  saveError: "Keputusan makmal itu tidak dapat disimpan. Cuba lagi.",
-});
-
-Object.assign(ms.dashboard!.biomarkers!.categories!, {
-  needsAttention: {
-    title: "Perlu perhatian",
-    description:
-      "Keputusan makmal di luar julat rujukan atau ditanda tidak normal.",
-  },
-  cancerBiomarkers: {
-    title: "Biomarker kanser",
-    description:
-      "Penanda tumor, ujian molekul dan keputusan lain yang berkaitan dengan kanser.",
-  },
-  treatmentMonitoring: {
-    title: "Pemantauan rawatan",
-    description:
-      "Ujian yang digunakan untuk memantau keselamatan dan tindak balas semasa rawatan kanser.",
-  },
-  otherRelevant: {
-    title: "Keputusan relevan lain",
-    description:
-      "Keputusan makmal lain yang boleh mempengaruhi pelan penjagaan atau susulan.",
-  },
-});
-
-ms.common!.accessibility = {
-  skipToMainContent: "Langkau ke kandungan utama",
-};
-ms.validation!.patientInsights!.unitRequired =
-  "Unit diperlukan untuk keputusan berangka.";
-Object.assign(ms.supportWorkspace!.biomarkers!.table!.status!, {
-  notAssessed: "Belum dinilai",
-  qualitative: "Kualitatif",
-});
-ms.dashboard!.explore!.hisExportUnavailable =
-  "Tidak tersedia sehingga kawalan pengesahan sumber dan semakan klinikal berlesen tersedia.";
-ms.dashboard!.assistant!.reliability = {
-  inputLabel: "Mesej pembantu kesihatan AI",
-  retry: "Cuba lagi",
-  stop: "Hentikan",
-  incompleteResponse:
-    "Respons terganggu dan mungkin tidak lengkap. Semak dengan teliti atau cuba lagi.",
-  safetyNotice:
-    "Polaris ialah pembantu AI, bukan klinisian, dan sembang ini tidak dipantau. Jangan gunakannya untuk kecemasan. Jika ini mungkin kecemasan, hubungi perkhidmatan kecemasan tempatan sekarang.",
-};
-ms.dashboard!.selfReports!.safetyNotice =
-  "Nota ini tidak dipantau secara berterusan oleh Polaris atau pasukan penjagaan anda. Jangan gunakannya untuk kecemasan. Jika gejala mungkin mendesak, hubungi perkhidmatan kecemasan tempatan atau pasukan onkologi bertugas sekarang.";
-ms.dashboard!.selfReports!.dialog!.urgent = {
-  title: "Dapatkan bantuan segera sekarang",
-  acknowledge: "Saya faham",
-};
-ms.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
-  "Eksport penyelidikan dijeda sehingga pengesahan nyahpengenalan bebas dan semakan pelepasan selesai.";
-Object.assign(ms.dashboard!.biomarkers!.assistantSummary!, {
-  notAssessedOneTemplate:
-    "Sumber tidak menyediakan julat rujukan, jadi Polaris tidak menilai sama ada {biomarker} berada dalam julat. Nilai terkini: {value}{unit}{dateLabel}.",
-  notAssessedManyTemplate:
-    "Julat rujukan tidak disediakan untuk {count} keputusan, jadi Polaris tidak menilai sama ada ia berada dalam julat. {biomarker} terkini: {value}{unit}{dateLabel}.",
-});
-Object.assign(ms.dashboard!.biomarkers!.status!, {
-  notAssessed: "Belum dinilai",
-  notAssessedHelper: "Sumber tidak menyediakan julat rujukan",
-  flagged: "Ditanda oleh sumber",
-  flaggedHelper: "Sumber menandakan keputusan ini sebagai tidak normal",
-});
-Object.assign(ms.dashboard!.explore!.runAll!, {
-  verificationReminder: {
-    title: "Semak maklumat yang diekstrak",
-    description:
-      "Butiran yang diekstrak AI mungkin tidak lengkap atau tidak tepat. Bandingkan dengan rekod asal sebelum menggunakan analisis ini.",
-  },
-});

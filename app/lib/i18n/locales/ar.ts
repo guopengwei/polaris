@@ -1,15 +1,23 @@
-// biome-ignore-all lint/style/noNonNullAssertion: locale augmentation mutates guaranteed base branches
-import type { TranslationDictionaryOverride } from "../types";
-import {
-  adminDashboardUiFallback,
-  clinicalTrialResultsExperienceFallback,
-  patientOverviewMobileSummaryFallback,
-} from "./dashboard-ui-fallback";
+import type { TranslationDictionary } from "../types";
 
-export const ar: TranslationDictionaryOverride = {
+export const ar: TranslationDictionary = {
   languageName: "العربية",
   common: {
     home: "الرئيسية",
+    accessibility: {
+      skipToMainContent: "انتقل إلى المحتوى الرئيسي",
+    },
+    aiFallbacks: {
+      guidelineKeywordOverlap:
+        "توصية احتياطية تستند إلى تداخل الكلمات المفتاحية في ملخص المريض.",
+      guidelineRelevanceUnknown: "تعذر تحديد الصلة من ملخص المريض.",
+      manualReviewRequired: "المراجعة اليدوية مطلوبة.",
+      manualReviewRequiredTemplate: "المراجعة اليدوية مطلوبة: {reasons}",
+      eligibilityUnavailable: "تعذر تقييم الأهلية تلقائياً.",
+      rationaleUnavailable: "لم يتم تقديم أي مسوغ.",
+      trialSiteVerificationTemplate:
+        "يجب على موقع التجربة السريرية التحقق من: {criterion}",
+    },
     labels: {
       patient: "المريض",
       you: "أنت",
@@ -66,7 +74,7 @@ export const ar: TranslationDictionaryOverride = {
       signUp: "إنشاء حساب",
       getStarted: "ابدأ مجانًا",
       startFreeToday: "ابدأ مجانًا اليوم",
-      seeHowItWorks: "كيف يعمل",
+      seeHowItWorks: "تعرّف على آلية العمل",
       signOut: "تسجيل الخروج",
       save: "حفظ",
       cancel: "إلغاء",
@@ -82,6 +90,7 @@ export const ar: TranslationDictionaryOverride = {
       addFilter: "إضافة عامل تصفية",
       export: "تصدير",
       remove: "إزالة",
+      clear: "مسح",
       more: "المزيد",
       close: "إغلاق",
       confirm: "تأكيد",
@@ -89,7 +98,6 @@ export const ar: TranslationDictionaryOverride = {
       continue: "متابعة",
       back: "رجوع",
       backToHome: "العودة إلى الصفحة الرئيسية",
-      clear: "مسح",
       goHome: "الذهاب للرئيسية",
       reloadPage: "إعادة تحميل الصفحة",
       scrollToTop: "التمرير للأعلى",
@@ -99,7 +107,7 @@ export const ar: TranslationDictionaryOverride = {
       downloadPdf: "تنزيل ملف PDF",
       emailReport: "إرسال التقرير عبر البريد",
       printFallback: "طباعة",
-      generatingPdf: "جاري إنشاء ملف PDF...",
+      generatingPdf: "جارٍ إنشاء ملف PDF...",
       pdfUnavailable: "ملف PDF غير متوفر",
       menuAriaLabel: "إجراءات التقرير",
       emailDialog: {
@@ -110,7 +118,7 @@ export const ar: TranslationDictionaryOverride = {
         emailPlaceholder: "doctor@example.com",
         cancel: "إلغاء",
         send: "إرسال البريد",
-        sending: "جاري الإرسال...",
+        sending: "جارٍ الإرسال...",
         success: "تم إدراج إرسال التقرير في قائمة الانتظار بنجاح.",
         errors: {
           invalidEmail: "يرجى إدخال عنوان بريد إلكتروني صالح.",
@@ -134,6 +142,19 @@ export const ar: TranslationDictionaryOverride = {
     languageSwitcher: {
       label: "اللغة",
       placeholder: "اختر لغة",
+    },
+    localeAvailability: {
+      title: "توفر اللغة",
+      unavailableTemplate:
+        "تم حفظ {language} كلغة مفضلة لديك ولكنها ليست متاحة بعد. يعرض Polaris التجربة الإنجليزية الكاملة إلى حين مراجعة ترجماتها.",
+      unsupportedTemplate:
+        'اللغة المطلوبة "{language}" غير مدعومة. يعرض Polaris التجربة الإنجليزية الكاملة.',
+      dictionaryLoadFailed:
+        "تعذر تحميل اللغة المحددة. يعرض Polaris التجربة الإنجليزية الكاملة وقام بتسجيل هذا الخطأ.",
+      emailNoticeTemplate:
+        "تفضيل اللغة المحفوظ لديك هو {language}. هذه الرسالة باللغة الإنجليزية لأن هذه اللغة ليست متاحة بعد.",
+      pdfOriginalArtifactNoticeTemplate:
+        "تم طلب {language}، ولكن هذه اللغة ليست متاحة بعد. تسميات الغلاف باللغة الإنجليزية. نص التقرير أدناه هو المستند الأصلي المخزن ولم تتم ترجمته.",
     },
     passwordField: {
       show: "إظهار كلمة المرور",
@@ -163,7 +184,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     avatarSelector: {
       currentAvatarAlt: "الصورة الرمزية الحالية",
-      fileSizeError: "يجب أن يكون حجم الملف أقل من {maxSize} ميغابايت.",
+      fileSizeError: "يجب أن يكون حجم الملف أقل من {maxSize}.",
       fileTypeError: "يتم دعم تنسيقات .jpg و .jpeg و .png و .webp فقط.",
       changeAvatar: "تغيير الصورة الرمزية",
       deleteAvatar: "حذف الصورة الرمزية",
@@ -171,7 +192,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     fileUpload: {
       errors: {
-        invalidTypeTemplate: 'الملف "{file}" ليس نوع ملف مقبول.',
+        invalidTypeTemplate: 'الملف "{file}" ليس من أنواع الملفات المقبولة.',
         maxFilesTemplate: "يمكنك تحميل {maxFiles} ملفًا كحد أقصى.",
         someFilesTooLargeTemplate:
           "تتجاوز بعض الملفات الحد الأقصى للحجم {maxSize}.",
@@ -184,6 +205,7 @@ export const ar: TranslationDictionaryOverride = {
     status: {
       loading: "جارٍ التحميل…",
       loadingIndicator: "جارٍ التحميل…",
+      saving: "جارٍ الحفظ…",
       deleting: "جارٍ الحذف…",
       signingOut: "جارٍ تسجيل الخروج…",
       processing: "جارٍ المعالجة…",
@@ -201,7 +223,6 @@ export const ar: TranslationDictionaryOverride = {
       open: "مفتوح",
       snoozed: "مؤجل",
       cleared: "تم مسحه",
-      saving: "جارٍ الحفظ…",
     },
     priorities: {
       low: "منخفضة",
@@ -216,6 +237,7 @@ export const ar: TranslationDictionaryOverride = {
       pleaseTryAgain: "يرجى المحاولة مرة أخرى",
       noResultsFound: "لم يتم العثور على نتائج",
       invalidRequest: "طلب غير صالح",
+      failedToLoadImage: "فشل تحميل الصورة",
       unknown: "غير معروف",
       unauthorized: "غير مصرح",
       forbidden: "ممنوع",
@@ -232,7 +254,17 @@ export const ar: TranslationDictionaryOverride = {
       invalidAction: "إجراء غير صالح.",
       invalidColorScheme: "نظام ألوان غير صالح",
       invalidTextSize: "تفضيل حجم النص غير صالح",
-      failedToLoadImage: "فشل تحميل الصورة",
+    },
+    trialAssessmentApiErrors: {
+      patientIdentifierRequired: "مُعرّف المريض مطلوب",
+      assessmentIdentifierRequired: "مُعرّف التقييم مطلوب",
+      methodNotAllowed: "الطريقة غير مسموح بها",
+      applicationJsonRequired: "يلزم تقديم طلب بتنسيق application/json",
+      invalidGenerationInput: "مدخلات إنشاء التقييم غير صالحة",
+      assessmentAlreadyExists: "التقييم موجود بالفعل",
+      clinicianAuthorizationRequired: "يلزم الحصول على إذن الطبيب السريري",
+      dispositionFieldsRequired: "يلزم تحديد القرار والسبب ومفتاح idempotency",
+      validCorrectionRequired: "يلزم توفير حمولة تصحيح صالحة",
     },
     pageFeedback: {
       ariaLabel: "ملاحظات الصفحة",
@@ -286,8 +318,8 @@ export const ar: TranslationDictionaryOverride = {
         requestedManageAccess: "تم طلب صلاحية الإدارة",
         approvedManageAccessRequest: "تمت الموافقة على طلب صلاحية الإدارة",
         deniedManageAccessRequest: "تم رفض طلب صلاحية الإدارة",
-        adjustedCredits: "تعديل الرصيد",
-        adjustedCreditsWithAmount: "تعديل الرصيد بمقدار {amount}",
+        adjustedCredits: "تم تعديل الرصيد",
+        adjustedCreditsWithAmount: "تم تعديل الرصيد بمقدار {amount}",
       },
       csvHeaders: {
         id: "المعرّف",
@@ -310,6 +342,8 @@ export const ar: TranslationDictionaryOverride = {
         clinicalEntities: "## الكيانات السريرية (من المستندات)",
         documentSummaries: "## ملخصات المستندات",
         selfReports: "## التقارير الذاتية",
+        labResults: "## نتائج المختبر",
+        cancerBiomarkers: "## المؤشرات الحيوية للسرطان",
         biomarkers: "## المؤشرات الحيوية",
         timeline: "## الخط الزمني",
         careTasks: "## مهام الرعاية",
@@ -334,6 +368,17 @@ export const ar: TranslationDictionaryOverride = {
             observed: "تمت ملاحظته",
           },
         },
+        labResults: {
+          headers: {
+            test: "الفحص",
+            value: "القيمة",
+            range: "النطاق",
+            category: "الفئة",
+            relevance: "الأهمية",
+            flagged: "معلّم",
+            observed: "تاريخ القياس",
+          },
+        },
         timeline: {
           headers: {
             date: "التاريخ",
@@ -353,7 +398,7 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       defaults: {
-        notReported: "غير مُبلّغ",
+        notReported: "غير مُبلّغ عنه",
         unknown: "غير معروف",
         unknownDate: "تاريخ غير معروف",
         symptomCategory: "عَرَض",
@@ -394,7 +439,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     tables: {
       defaults: {
-        notReported: "غير مُبلّغ",
+        notReported: "غير مُبلّغ عنه",
         untitledSource: "مصدر بدون عنوان",
       },
       biomarkers: {
@@ -428,31 +473,28 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "التنقل بين الصفحات",
+      pageOfTemplate: "الصفحة {page} من {total}",
       previous: "السابق",
       next: "التالي",
       goToPrevious: "الانتقال إلى الصفحة السابقة",
       goToNext: "الانتقال إلى الصفحة التالية",
       morePages: "صفحات أكثر",
-      ariaLabel: "التنقل بين الصفحات",
-      pageOfTemplate: "الصفحة {page} من {total}",
     },
-    form: {
-      name: "الاسم",
-      email: "البريد الإلكتروني",
-      password: "كلمة المرور",
-      confirmPassword: "تأكيد كلمة المرور",
-      description: "الوصف",
+    sidebar: {
+      title: "الشريط الجانبي",
+      mobileDescription: "عرض الشريط الجانبي للجوال.",
+      toggleLabel: "تبديل الشريط الجانبي",
     },
-    commandPalette: {
-      title: "لوحة الأوامر",
-      description: "ابحث عن أمر لتشغيله…",
+    workspace: {
+      viewModeLegend: "وضع عرض مساحة العمل",
     },
     reportViewMode: {
       legend: "وضع عرض التقرير",
       modes: {
         simple: {
           label: "بكلمات بسيطة",
-          description: "ملخص والخطوات التالية",
+          description: "الملخص والخطوات التالية",
         },
         clinical: {
           label: "تفاصيل سريرية",
@@ -525,44 +567,28 @@ export const ar: TranslationDictionaryOverride = {
       caveat:
         "ليس نصيحة طبية. قد يخطئ الذكاء الاصطناعي. استخدم هذا كنقطة بداية وتأكد مع فريق الرعاية الخاص بك.",
     },
+    brand: {
+      polarisIconAlt: "أيقونة Polaris",
+      polarisWordmarkAlt: "شعار Polaris النصي",
+      google: "Google",
+      github: "GitHub",
+    },
+    form: {
+      name: "الاسم",
+      email: "البريد الإلكتروني",
+      password: "كلمة المرور",
+      confirmPassword: "تأكيد كلمة المرور",
+      description: "الوصف",
+    },
+    search: {
+      quickPlaceholder: "بحث سريع…",
+      recent: "الأخيرة",
+    },
+    commandPalette: {
+      title: "لوحة الأوامر",
+      description: "ابحث عن أمر لتشغيله…",
+    },
     assistant: {
-      conversation: {
-        emptyState: {
-          title: "لا توجد رسائل بعد",
-          description: "ابدأ محادثة لعرض الرسائل هنا",
-        },
-      },
-      summaryCard: {
-        title: "ملخص المساعد",
-        online: "متصل",
-        idle: "خامل",
-        updated: "تم التحديث {relative}",
-        updatedFallback: "تم التحديث للتو",
-      },
-      ui: {
-        quickPrompts: "اقتراحات سريعة",
-        thinking: "يفكّر…",
-        thoughtShort: "فكّر لبضع ثوانٍ",
-        thoughtDuration: "فكّر لمدة {seconds} ثانية",
-        usedSourcesTemplate: "تم استخدام {count} مصدر",
-        send: "إرسال رسالة",
-        previousBranch: "الفرع السابق",
-        nextBranch: "الفرع التالي",
-        branchPageTemplate: "{current} من {total}",
-      },
-      attachments: {
-        addPhotosOrFiles: "إضافة صور أو ملفات",
-        uploadFiles: "رفع ملفات",
-        imageLabel: "صورة",
-        fileLabel: "مرفق",
-        altFallback: "مرفق",
-        removeAttachmentAria: "إزالة المرفق",
-        errors: {
-          accept: "لا توجد ملفات تطابق الأنواع المقبولة.",
-          maxFileSize: "جميع الملفات تتجاوز الحجم الأقصى.",
-          maxFiles: "عدد كبير جداً من الملفات. لم تتم إضافة بعضها.",
-        },
-      },
       breadcrumb: "المساعد",
       heroTitle: "مساحة عمل المساعد الذكي",
       heroDescription:
@@ -579,6 +605,12 @@ export const ar: TranslationDictionaryOverride = {
         updatedAgo: "آخر تحديث {distance}",
         readyFirstMessage: "جاهز لرسالتك الأولى",
         messagesCount: "{count} رسالة",
+      },
+      conversation: {
+        emptyState: {
+          title: "لا توجد رسائل بعد",
+          description: "ابدأ محادثة لعرض الرسائل هنا",
+        },
       },
       input: {
         placeholder:
@@ -614,24 +646,37 @@ export const ar: TranslationDictionaryOverride = {
           biomarkerInsights: "تحليل المؤشرات الحيوية",
         },
       },
-    },
-    sidebar: {
-      title: "الشريط الجانبي",
-      mobileDescription: "عرض الشريط الجانبي للجوال.",
-      toggleLabel: "تبديل الشريط الجانبي",
-    },
-    workspace: {
-      viewModeLegend: "وضع عرض مساحة العمل",
-    },
-    brand: {
-      polarisIconAlt: "أيقونة Polaris",
-      polarisWordmarkAlt: "شعار Polaris النصي",
-      google: "Google",
-      github: "GitHub",
-    },
-    search: {
-      quickPlaceholder: "بحث سريع…",
-      recent: "الأخيرة",
+      summaryCard: {
+        title: "ملخص المساعد",
+        online: "متصل",
+        idle: "خامل",
+        updated: "تم التحديث {relative}",
+        updatedFallback: "تم التحديث للتو",
+      },
+      ui: {
+        quickPrompts: "اقتراحات سريعة",
+        thinking: "يفكّر…",
+        thoughtShort: "فكّر لبضع ثوانٍ",
+        thoughtDuration: "فكّر لمدة {seconds} ثانية",
+        usedSourcesTemplate: "تم استخدام {count} من المصادر",
+        send: "إرسال رسالة",
+        previousBranch: "الفرع السابق",
+        nextBranch: "الفرع التالي",
+        branchPageTemplate: "{current} من {total}",
+      },
+      attachments: {
+        addPhotosOrFiles: "إضافة صور أو ملفات",
+        uploadFiles: "رفع ملفات",
+        imageLabel: "صورة",
+        fileLabel: "مرفق",
+        altFallback: "مرفق",
+        removeAttachmentAria: "إزالة المرفق",
+        errors: {
+          accept: "لا توجد ملفات تطابق الأنواع المقبولة.",
+          maxFileSize: "جميع الملفات تتجاوز الحجم الأقصى.",
+          maxFiles: "عدد كبير جداً من الملفات. لم تتم إضافة بعضها.",
+        },
+      },
     },
   },
   publicUpload: {
@@ -641,7 +686,7 @@ export const ar: TranslationDictionaryOverride = {
       "دعاك {caregiverName} إلى تحميل السجلات إلى مساحة رعاية Polaris الخاصة بك. تنتهي صلاحية هذا الرابط الآمن خلال 24 ساعة ويسمح بإرسال واحد فقط.",
     acceptedNotice: "تنطبق اتفاقية التحميل على هذا الإرسال فقط.",
     paymentRequired:
-      "يحتاج مقدم الرعاية إلى إضافة أرصدة قبل أن يمكن معالجة هذه السجلات. يرجى التواصل معه والمحاولة مرة أخرى لاحقًا.",
+      "يحتاج مقدم الرعاية إلى إضافة أرصدة قبل أن تتم معالجة هذه السجلات. يرجى التواصل معه والمحاولة مرة أخرى لاحقًا.",
     unavailable: {
       title: "رابط التحميل هذا غير متاح",
       message:
@@ -667,16 +712,16 @@ export const ar: TranslationDictionaryOverride = {
     hero: {
       badge: "كل ما تحتاج معرفته، في متناول يدك",
       title: "تحليل سريري مخصص مدعوم بالذكاء الاصطناعي",
-      highlight: "قراراتك، مدعومة بخبرتنا التقنية.",
+      highlight: "قراراتك، مدعومة بمساندتنا.",
       description:
         "يساعد Polaris المرضى والعائلات على تنظيم السجلات، وفهم إرشادات الرعاية، والعثور على تجارب سريرية، والعمل مع مقدمي رعاية يمكنهم إجراء مراجعات متقدمة مثل الرأي الثاني، والبحث المعمق، ومجلس الأورام الجزيئي.",
       primaryCta: "ابدأ رحلتك الآن",
-      secondaryCta: "تعرف على خدماتنا",
+      secondaryCta: "اكتشف كيف نساعدك",
       trustBadges: [
         "ابدأ مجاناً",
         "رصيد مجاني عند التسجيل",
         "ضوابط للخصوصية والأمان مع خيارات شفافة لاستخدام البيانات",
-        "مساهمة بحثية اختيارية (تعويض متاح)",
+        "مساهمة اختيارية في البحث والتطوير (تعويض متاح)",
       ],
     },
     patients: {
@@ -772,7 +817,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     footer: {
       description:
-        "نساعدك أنت وأحبائك على تنظيم المعلومات الصحية وإعداد الأسئلة وتنسيق المتابعة مع فريق رعايتك.",
+        "نساعدك أنت وأحباءك على تنظيم المعلومات الصحية وإعداد الأسئلة وتنسيق المتابعة مع فريق رعايتك.",
       product: {
         title: "المنتج",
         links: {
@@ -802,7 +847,427 @@ export const ar: TranslationDictionaryOverride = {
         "© {year} {app}. Polaris هو منتج لشركة DPATH PTE. LTD.، وهي شركة سنغافورية. جميع الحقوق محفوظة. هذه الخدمة لأغراض إعلامية فقط وليست بديلًا عن المشورة الطبية المتخصصة أو التشخيص أو العلاج. استشر دائمًا طبيبك أو مقدم الرعاية الصحية المؤهل بشأن أي تساؤلات طبية.",
     },
   },
+  staticPages: {
+    about: {
+      meta: {
+        title: "من نحن | {app}",
+        description:
+          "تعرّف على Polaris ومهمتنا في تمكين المرضى ومقدمي الرعاية بأدوات إدارة صحية مدعومة بالذكاء الاصطناعي.",
+      },
+      hero: {
+        title: "عن Polaris",
+        description:
+          "تمكين المرضى ومقدمي الرعاية من خوض رحلة الرعاية الصحية بثقة.",
+      },
+      mission: {
+        title: "مهمتنا",
+        content:
+          "تأسست Polaris بمهمة بسيطة لكنها قوية: مساعدة المرضى وأحبائهم على التحكم في رحلتهم الصحية. نؤمن بأن الجميع يستحق الوصول إلى أدوات تجعل إدارة المعلومات الصحية أسهل وأكثر تنظيماً وأقل إرهاقاً.",
+      },
+      story: {
+        title: "قصتنا",
+        content:
+          "وُلدت Polaris من تجارب شخصية في التعامل مع أنظمة الرعاية الصحية المعقدة، وأُنشئت لسد الفجوة بين المرضى ومقدمي الرعاية والمتخصصين الطبيين. نحن نتفهم تحديات إدارة السجلات الطبية وتنسيق الرعاية واتخاذ قرارات مستنيرة في الأوقات الصعبة.",
+      },
+      values: {
+        title: "قيمنا",
+        items: [
+          {
+            title: "محورنا المريض",
+            description:
+              "كل ما نبنيه يبدأ بالمريض. احتياجاتك وخصوصيتك ورفاهيتك هي في صميم كل قرار نتخذه.",
+          },
+          {
+            title: "الخصوصية أولاً",
+            description:
+              "بياناتك الصحية مقدسة. نحن نستخدم تدابير أمنية رائدة في الصناعة ولا نبيع أو نشارك معلوماتك الشخصية أبداً.",
+          },
+          {
+            title: "ابتكار متاح للجميع",
+            description:
+              "نحن نستفيد من تقنية الذكاء الاصطناعي المتطورة لجعل المعلومات الصحية المعقدة مفهومة وقابلة للتنفيذ للجميع.",
+          },
+          {
+            title: "دعم متعاطف",
+            description:
+              "نحن نعلم أن الرعاية الصحية يمكن أن تكون مرهقة. تم تصميم منصتنا لتقليل التوتر وتوفير الوضوح عندما تكون في أمس الحاجة إليه.",
+          },
+        ],
+      },
+      team: {
+        title: "فريقنا",
+        content:
+          "طُوّرت Polaris على يد فريق مكرّس من المتخصصين في الرعاية الصحية والمهندسين والمصممين الذين يجمعهم شغف تحسين نتائج المرضى عبر التكنولوجيا.",
+      },
+      cta: {
+        title: "انضم إلينا في الرحلة",
+        description: "ابدأ إدارة معلوماتك الصحية بثقة اليوم.",
+        button: "ابدأ مجاناً",
+      },
+    },
+    contact: {
+      meta: {
+        title: "اتصل بنا | {app}",
+        description:
+          "تواصل مع فريق Polaris. نحن هنا للمساعدة في الأسئلة والملاحظات والدعم.",
+      },
+      hero: {
+        title: "اتصل بنا",
+        description: "لديك أسئلة أو ملاحظات؟ يسعدنا تواصلك معنا.",
+      },
+      email: {
+        title: "الدعم عبر البريد الإلكتروني",
+        description: "للاستفسارات العامة والدعم",
+        address: "support@polaris.dpath.ai",
+      },
+      security: {
+        title: "المخاوف الأمنية",
+        description: "الإبلاغ عن الثغرات الأمنية",
+        address: "security@polaris.dpath.ai",
+      },
+      response: {
+        title: "وقت الاستجابة",
+        description:
+          "نرد عادةً على الاستفسارات خلال 24-48 ساعة عمل. للأمور العاجلة، يرجى الإشارة إلى ذلك في سطر الموضوع.",
+      },
+      company: {
+        title: "معلومات الشركة",
+        name: "DPATH PTE. LTD.",
+        location: "سنغافورة",
+      },
+    },
+    help: {
+      meta: {
+        title: "مركز المساعدة | {app}",
+        description:
+          "اعثر على إجابات للأسئلة الشائعة حول استخدام Polaris لإدارة السجلات الصحية وتنسيق الرعاية.",
+      },
+      hero: {
+        title: "مركز المساعدة",
+        description:
+          "اعثر على إجابات للأسئلة الشائعة وتعلّم كيفية الاستفادة القصوى من Polaris.",
+      },
+      categories: {
+        all: "الكل",
+        gettingStarted: "البدء",
+        documents: "المستندات والسجلات",
+        caregivers: "مقدمو الرعاية",
+        aiFeatures: "ميزات الذكاء الاصطناعي",
+        privacy: "الخصوصية والأمان",
+        account: "إدارة الحساب",
+      },
+      faqs: [
+        {
+          category: "gettingStarted",
+          question: "ما هو Polaris؟",
+          answer:
+            "Polaris هو منصة لإدارة الرعاية الصحية تساعد المرضى ومقدمي الرعاية على تنظيم السجلات الطبية وتنسيق الرعاية والحصول على رؤى من المستندات الصحية باستخدام تقنية الذكاء الاصطناعي.",
+        },
+        {
+          category: "gettingStarted",
+          question: "كيف أنشئ حساباً؟",
+          answer:
+            "انقر فوق 'البدء مجانًا' في صفحتنا الرئيسية، ثم اشترك باستخدام عنوان بريدك الإلكتروني أو حساب Google. ستحتاج إلى التحقق من بريدك الإلكتروني وإكمال ملفك الشخصي للبدء.",
+        },
+        {
+          category: "gettingStarted",
+          question: "هل استخدام Polaris مجاني؟",
+          answer:
+            "يوفر Polaris مستوى مجانيًا يتضمن الميزات الأساسية. وتتوفر الميزات المتقدمة وأرصدة تحليل الذكاء الاصطناعي الإضافية من خلال خططنا المدفوعة.",
+        },
+        {
+          category: "documents",
+          question: "ما هي أنواع المستندات التي يمكنني تحميلها؟",
+          answer:
+            "يمكنك تحميل مستندات طبية متنوعة بما في ذلك نتائج المختبر وتقارير التصوير وتقارير علم الأمراض والملاحظات السريرية والمزيد. نحن ندعم ملفات PDF والصور (JPG وPNG) وتنسيقات المستندات الشائعة.",
+        },
+        {
+          category: "documents",
+          question: "كيف يعالج Polaris مستنداتي؟",
+          answer:
+            "يحلل الذكاء الاصطناعي لدينا المستندات التي تم تحميلها لاستخراج المعلومات الأساسية مثل المؤشرات الحيوية والتشخيصات وتفاصيل العلاج. يتم تنظيم هذه المعلومات في جدول زمني صحي ليسهل الرجوع إليها.",
+        },
+        {
+          category: "caregivers",
+          question: "كيف أدعو مقدمي الرعاية إلى حسابي؟",
+          answer:
+            "انتقل إلى لوحة التحكم الخاصة بك، وانتقل إلى قسم مقدمي الرعاية، وانقر فوق 'دعوة مقدم رعاية'. أدخل عنوان بريدهم الإلكتروني وحدد مستوى الأذونات الخاص بهم. سيتلقون دعوة للانضمام إلى فريق الرعاية الخاص بك.",
+        },
+        {
+          category: "caregivers",
+          question: "ما هي الأذونات التي يمكنني منحها لمقدمي الرعاية؟",
+          answer:
+            "يمكنك منح حق الوصول للعرض فقط (لرؤية سجلاتك) أو حق الوصول للإدارة (لتحميل المستندات وإدارة المهام). أنت تتحكم تماماً في ما يمكن لكل مقدم رعاية رؤيته والقيام به.",
+        },
+        {
+          category: "aiFeatures",
+          question: "ما هي ميزات الذكاء الاصطناعي التي يقدمها Polaris؟",
+          answer:
+            "يستخدم Polaris الذكاء الاصطناعي لاستخراج المعلومات من المستندات، ومطابقة الإرشادات السريرية، والعثور على التجارب السريرية ذات الصلة، وتقديم آراء ثانية، والإجابة على الأسئلة حول سجلاتك الصحية من خلال مساعد الذكاء الاصطناعي الخاص بنا.",
+        },
+        {
+          category: "aiFeatures",
+          question: "ما مدى دقة تحليل الذكاء الاصطناعي؟",
+          answer:
+            "على الرغم من أن الذكاء الاصطناعي لدينا يتمتع بقدرات عالية، إلا أنه مصمم للمساعدة وليس ليحل محل المتخصصين الطبيين. تحقق دائماً من الرؤى التي تم إنشاؤها بواسطة الذكاء الاصطناعي مع مقدم الرعاية الصحية الخاص بك والسجلات الطبية الأصلية.",
+        },
+        {
+          category: "privacy",
+          question: "كيف تتم حماية بياناتي الصحية؟",
+          answer:
+            "نحن نستخدم تدابير أمنية رائدة في الصناعة بما في ذلك التشفير أثناء التخزين والنقل، وضوابط الوصول المستندة إلى الأدوار، وتسجيل التدقيق الشامل. لا يتم بيع بياناتك أو مشاركتها لأغراض التسويق أبداً.",
+        },
+        {
+          category: "privacy",
+          question: "من يمكنه رؤية معلوماتي الصحية؟",
+          answer:
+            "يمكنك أنت ومقدمو الرعاية الذين تدعوهم صراحةً فقط الوصول إلى معلوماتك الصحية. لديك سيطرة كاملة على الأذونات ويمكنك إلغاء الوصول في أي وقت.",
+        },
+        {
+          category: "account",
+          question: "كيف أحذف حسابي؟",
+          answer:
+            "يمكنك حذف حسابك من صفحة الإعدادات. سيؤدي هذا إلى حذف بياناتك نهائياً من أنظمتنا، مع مراعاة أي متطلبات قانونية للاحتفاظ بالبيانات.",
+        },
+        {
+          category: "account",
+          question: "هل يمكنني تصدير بياناتي؟",
+          answer:
+            "نعم، يمكنك تصدير سجلاتك وبياناتك الصحية من صفحة الإعدادات. نحن ندعم تنسيقات تصدير متنوعة لضمان وصولك دائماً إلى معلوماتك.",
+        },
+      ],
+      contact: {
+        title: "هل ما زلت بحاجة للمساعدة؟",
+        description:
+          "إذا لم تجد الإجابة التي تبحث عنها، فريق الدعم لدينا هنا للمساعدة.",
+        button: "تواصل مع الدعم",
+      },
+    },
+    features: {
+      meta: {
+        title: "مزايا المنصة | {app}",
+        description:
+          "استكشف ميزات إدارة الرعاية الصحية المتقدمة في Polaris، من استخراج السجلات المدعوم بالذكاء الاصطناعي إلى مطابقة التجارب السريرية.",
+      },
+      hero: {
+        title: "أدوات قوية لصحة أفضل",
+        description:
+          "تجمع Polaris بين الذكاء الاصطناعي المتطور والتصميم البديهي لمساعدتك ومساعدة مقدمي الرعاية في إدارة كل جانب من جوانب رحلتك الصحية.",
+      },
+      sections: [
+        {
+          id: "health-records",
+          title: "سجلات صحية ذكية",
+          description:
+            "حول المستندات الطبية المبعثرة إلى تاريخ صحي منظم وقابل للبحث.",
+          items: [
+            {
+              title: "استخراج ذكي بالذكاء الاصطناعي",
+              description:
+                "استخرج التشخيصات والعلاجات وتواريخ التقارير تلقائياً من ملفات PDF والصور بدقة عالية.",
+            },
+            {
+              title: "تتبع المؤشرات الحيوية",
+              description:
+                "تصور نتائج المختبر بمرور الوقت مع توحيد الوحدات تلقائياً وتمييز النطاقات المرجعية.",
+            },
+            {
+              title: "جدول زمني موحد",
+              description:
+                "شاهد تاريخك الطبي الكامل في عرض زمني واحد أعيد بناؤه من سجلاتك.",
+            },
+          ],
+        },
+        {
+          id: "ai-insights",
+          title: "دعم القرار السريري",
+          description:
+            "استفد من الذكاء الاصطناعي المتقدم لفهم تشخيصك واستكشاف خيارات العلاج.",
+          items: [
+            {
+              title: "مطابقة إرشادات NCCN",
+              description:
+                "تعرف على مدى توافق ملفك الشخصي مع بروتوكولات معايير الرعاية من الشبكة الوطنية الشاملة للسرطان.",
+            },
+            {
+              title: "مجلس الأورام الجزيئي",
+              description:
+                "تحليل عميق لتقارير علم الأمراض وعلم الجينوم مع الاستناد إلى بحث Google للحصول على أحدث الأبحاث.",
+            },
+            {
+              title: "رأي ثانٍ بالذكاء الاصطناعي",
+              description:
+                "احصل على مراجعة شاملة لسجلاتك لتحديد الرؤى التي تم التغاضي عنها أو الخيارات البديلة.",
+            },
+          ],
+        },
+        {
+          id: "collaboration",
+          title: "تعاون فريق الرعاية",
+          description: "ابقَ على اتصال مع الأشخاص الأكثر أهمية في رحلتك الصحية.",
+          items: [
+            {
+              title: "رسائل خاضعة للتحكم في الوصول",
+              description:
+                "محادثات متسلسلة داخل البوابة مع دائرة الرعاية المصرّح لها؛ ولا تتضمن إشعارات البريد الإلكتروني محتوى الرسائل.",
+            },
+            {
+              title: "دائرة الرعاية",
+              description:
+                "ادعُ العائلة والأصدقاء لعرض السجلات وإدارة المهام وتنسيق الرعاية في الوقت الفعلي.",
+            },
+            {
+              title: "تنسيق المهام",
+              description:
+                "تذكيرات مشتركة بالأدوية، وتتبع المواعيد، وخطط رعاية منسقة.",
+            },
+          ],
+        },
+        {
+          id: "research",
+          title: "الأبحاث والتجارب",
+          description: "الوصول إلى أحدث التطورات الطبية وفرص الأبحاث السريرية.",
+          items: [
+            {
+              title: "مطابقة التجارب",
+              description:
+                "فحص تلقائي مقابل ClinicalTrials.gov للعثور على الأبحاث ذات الصلة بملفك الشخصي.",
+            },
+            {
+              title: "بحث عميق",
+              description:
+                "مسارات عمل بحثية قائمة على الوكلاء الأذكياء تلخص الأدبيات الطبية للإجابة عن الأسئلة الصحية المعقدة.",
+            },
+            {
+              title: "برامج المكافآت",
+              description:
+                "ساهم ببيانات مجهولة الهوية في الأبحاث واحصل على مكافآت مع المساعدة في تطوير العلوم الطبية.",
+            },
+          ],
+        },
+      ],
+      security: {
+        title: "أمان يمكنك الوثوق به",
+        description:
+          "بياناتك الصحية حساسة، ونحن نتعامل معها بأعلى معايير الحماية.",
+        items: [
+          {
+            title: "ضوابط معالجة الذكاء الاصطناعي",
+            description:
+              "يتم تعطيل المعالجة الخارجية للمستندات بالذكاء الاصطناعي ما لم يعتمد النشر صراحةً ضوابط الخصوصية ومزودي الخدمة الخاصة به.",
+          },
+          {
+            title: "التشفير",
+            description:
+              "يحمي TLS نقل البيانات عبر الشبكة؛ وتعتمد حماية التخزين على البنية التحتية المُهيأة ويجب التحقق منها لكل عملية نشر.",
+          },
+          {
+            title: "سجلات التدقيق",
+            description:
+              "يتم تسجيل الإجراءات الحساسة أمنيًا والإجراءات السريرية المدعومة؛ ويجب التحقق من تغطية التدقيق لكل سير عمل منشور.",
+          },
+        ],
+      },
+      cta: {
+        title: "هل أنت مستعد لتولي زمام الأمور؟",
+        description:
+          "استخدم Polaris لتنظيم السجلات وإعداد أسئلة مرتبطة بالمصادر لفريق رعايتك.",
+        button: "ابدأ الآن",
+      },
+    },
+    pricing: {
+      meta: {
+        title: "الأسعار | {app}",
+        description:
+          "اعرف بوضوح عدد الأرصدة المطلوبة للميزات الأساسية والمتقدمة في Polaris.",
+      },
+      hero: {
+        badge: "تسعير الأرصدة",
+        title: "تكاليف واضحة لكل ميزة",
+        description: "اعرف ما سيتم خصمه قبل تشغيل أي سير عمل أساسي أو متقدم.",
+      },
+      summary: {
+        title: "قيمة الرصيد",
+        pricePerCreditTemplate: "الرصيد الواحد = {price}",
+        advancedRunTemplate: "{credits} أرصدة (تشغيل متقدم) = {price}",
+        bullets: {
+          cached: "عرض النتائج المخزنة مؤقتًا مجاني دائمًا",
+          refund: "استرداد كامل إذا فشل التحليل",
+          neverExpire: "الأرصدة المشتراة لا تنتهي",
+        },
+      },
+      labels: {
+        credits: {
+          singular: "رصيد واحد",
+          pluralTemplate: "{count} أرصدة",
+        },
+        estimatedCostTemplate: "التكلفة التقديرية: {price} ({unit})",
+      },
+      tiers: {
+        basic: {
+          title: "ميزات أساسية",
+          description:
+            "مسارات عمل الإدخال الأساسية لتنظيم سجلاتك من أجل التحليل.",
+          items: {
+            documentUpload: {
+              title: "رفع المستندات ومعالجتها",
+              description:
+                "يُحتسب مرة واحدة لكل مستند مرفوع يخضع للاستخراج بالذكاء الاصطناعي.",
+              unit: "لكل مستند",
+            },
+          },
+        },
+        advanced: {
+          title: "ميزات متقدمة",
+          description:
+            "خدمات ذكاء اصطناعي ذات سياق أعمق للتخطيط للرعاية وقرارات البحث.",
+          items: {
+            guidelineAnalysis: {
+              title: "تحليل الإرشادات",
+              description: "يشغّل تفسيرًا إرشاديًا اعتمادًا على أحدث سجلاتك.",
+              unit: "لكل تشغيل",
+            },
+            guidelineSuggestions: {
+              title: "اقتراحات الإرشادات",
+              description:
+                "ينشئ اقتراحات للخطوات التالية مدعومة بالذكاء الاصطناعي استنادًا إلى ملفك الشخصي.",
+              unit: "لكل تشغيل",
+            },
+            secondOpinion: {
+              title: "رأي ثانٍ",
+              description: "ينشئ ملخص رأي ثانٍ للخطة العلاجية الحالية.",
+              unit: "لكل تقرير",
+            },
+            trialMatching: {
+              title: "مطابقة التجارب السريرية أو تقييمها",
+              description: "يطابق التجارب ويقيّم الملاءمة لتجربة محددة.",
+              unit: "لكل تشغيل",
+            },
+            deepSearch: {
+              title: "بحث عميق",
+              description: "يشغّل بحثًا طبيًا متعدد المراحل عبر السجلات والأدلة.",
+              unit: "لكل تقرير",
+            },
+            molecularTumorBoard: {
+              title: "مجلس الأورام الجزيئي",
+              description: "ينشئ تقريرًا لتفسير علم الأمراض الجزيئي.",
+              unit: "لكل تقرير",
+            },
+          },
+        },
+      },
+      cta: {
+        title: "جاهز للبدء؟",
+        description:
+          "أنشئ حسابًا واستخدم أرصدة التجربة أولًا، ثم أضف المزيد في أي وقت.",
+        primary: "ابدأ الآن",
+        secondary: "تواصل مع الدعم",
+      },
+    },
+  },
   emails: {
+    testSubjectTemplate: "اختبار: {subject}",
+    testPlaceholder: "عينة",
     footerCopyright: "© 2025 Polaris. جميع الحقوق محفوظة.",
     verification: {
       subject: "تحقق من حسابك في Polaris",
@@ -862,7 +1327,7 @@ export const ar: TranslationDictionaryOverride = {
         subject: "تذكير: {title} يستحق خلال 24 ساعة",
         heading: "مهمة تستحق قريبًا",
         intro: "هذا تذكير بأن المهمة التالية تستحق خلال 24 ساعة:",
-        closing: "لا تنس إكمال هذه المهمة قبل الموعد النهائي!",
+        closing: "لا تنسَ إكمال هذه المهمة قبل الموعد النهائي!",
       },
       dueUrgent: {
         subject: "عاجل: {title} يستحق خلال ساعة واحدة",
@@ -872,6 +1337,26 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     templates: {
+      appointment_reminder: {
+        subject: "تذكير بالموعد: {{title}} في {{date}}",
+        html: "<div><h2>تذكير بالموعد</h2><p>مرحباً {{firstName}}،</p><p>هذا تذكير بموعدك القادم.</p><p><strong>{{title}}</strong></p><p>التاريخ: {{date}}</p><p>الوقت: {{time}}</p><p>الموقع: {{location}}</p><p>مقدم الرعاية: {{provider}}</p></div>",
+        text: "تذكير بالموعد\n\nمرحباً {{firstName}}،\n\n{{title}}\nالتاريخ: {{date}}\nالوقت: {{time}}\nالموقع: {{location}}\nمقدم الرعاية: {{provider}}",
+      },
+      document_uploaded: {
+        subject: "مستند جديد متاح: {{documentTitle}}",
+        html: '<div><h2>مستند جديد متاح</h2><p>مرحباً {{firstName}}،</p><p>تمت إضافة {{documentTitle}} إلى سجلك الصحي.</p><p>النوع: {{documentType}}</p><p>تاريخ الرفع: {{uploadDate}}</p><p>تم الرفع بواسطة: {{uploadedBy}}</p><p><a href="{{loginUrl}}">عرض المستند</a></p></div>',
+        text: "مستند جديد متاح\n\nمرحباً {{firstName}}،\n\n{{documentTitle}}\nالنوع: {{documentType}}\nتاريخ الرفع: {{uploadDate}}\nتم الرفع بواسطة: {{uploadedBy}}\nعرض: {{loginUrl}}",
+      },
+      biomarker_alert: {
+        subject: "تنبيه المؤشر الحيوي: {{biomarkerName}} - {{value}} {{unit}}",
+        html: '<div><h2>تنبيه المؤشر الحيوي</h2><p>مرحباً {{firstName}}،</p><p>{{biomarkerName}}: {{value}} {{unit}}</p><p>النطاق المرجعي: {{normalRange}}</p><p>تاريخ الاختبار: {{testDate}}</p><p>{{recommendation}}</p><p><a href="{{loginUrl}}">عرض النتائج</a></p></div>',
+        text: "تنبيه المؤشر الحيوي\n\nمرحباً {{firstName}}،\n\n{{biomarkerName}}: {{value}} {{unit}}\nالنطاق المرجعي: {{normalRange}}\nتاريخ الاختبار: {{testDate}}\n{{recommendation}}\nعرض: {{loginUrl}}",
+      },
+      weekly_digest: {
+        subject: "ملخصك الصحي الأسبوعي - أسبوع {{weekOf}}",
+        html: '<div><h2>ملخصك الصحي الأسبوعي</h2><p>مرحباً {{firstName}}،</p><p>راجع نشاطك الصحي للأسبوع الذي يبدأ في {{weekOf}}.</p><p><a href="{{dashboardUrl}}">عرض لوحة المعلومات الكاملة</a></p></div>',
+        text: "ملخصك الصحي الأسبوعي\n\nمرحباً {{firstName}}،\n\nراجع نشاطك الصحي للأسبوع الذي يبدأ في {{weekOf}}.\nلوحة المعلومات: {{dashboardUrl}}",
+      },
       message_received: {
         subject: "رسالة آمنة جديدة في Polaris",
         html: '<div><p>توجد رسالة آمنة جديدة بانتظارك في Polaris.</p><p><strong>وقت الإرسال:</strong> {{sentTime}}</p><p>لحماية الخصوصية، لا يتوفر محتوى الرسالة إلا بعد تسجيل الدخول.</p><p><a href="{{messageUrl}}">عرض الرسالة الآمنة</a></p><p>مع أطيب التحيات،<br/>فريق Polaris</p></div>',
@@ -919,7 +1404,7 @@ export const ar: TranslationDictionaryOverride = {
         text: "مرحبًا {{caregiverName}}،\nرفض {{patientName}} طلب الوصول الخاص بالإدارة. لا يزال لديك وصول للعرض فقط.\nفتح مساحة العمل: {{supportWorkspaceUrl}}\n\nمع أطيب التحيات،\nفريق Polaris",
       },
       manage_access_request_patient: {
-        subject: "طلب {{caregiverName}} وصول الإدارة",
+        subject: "طلب {{caregiverName}} صلاحية الإدارة",
         html: '<div><p>مرحبًا {{patientName}}،</p><p>طلب {{caregiverName}} ({{caregiverEmail}}) وصولاً بمستوى الإدارة للمساعدة في فرز المستندات والمهام.</p><p><a href="{{dashboardUrl}}">مراجعة الطلب</a></p><p>إذا كنت قد استجبت بالفعل، يمكنك تجاهل هذا البريد الإلكتروني.</p><p>مع أطيب التحيات،<br/>فريق Polaris</p></div>',
         text: "مرحبًا {{patientName}}،\nطلب {{caregiverName}} ({{caregiverEmail}}) وصولاً بمستوى الإدارة للمساعدة في فرز المستندات والمهام.\nمراجعة الطلب: {{dashboardUrl}}\nإذا كنت قد استجبت بالفعل، يمكنك تجاهل هذا البريد الإلكتروني.\n\nمع أطيب التحيات،\nفريق Polaris",
       },
@@ -969,7 +1454,7 @@ export const ar: TranslationDictionaryOverride = {
             "أبحث عن دعم وتوجيه في رحلة علاجية لي أو لأحد أفراد أسرتي.",
         },
         caregiver_support: {
-          label: "أنا من فريق مقدمي الرعاية والرعاية",
+          label: "أنا عضو في فريق مقدمي الرعاية",
           description: "أقدم الرعاية والدعم لمريض وأرغب في متابعة حالته.",
         },
       },
@@ -1019,8 +1504,8 @@ export const ar: TranslationDictionaryOverride = {
       errorCodeTemplate: "رمز الخطأ: {code}",
     },
     completeProfile: {
-      title: "مرحبًا! لنقم بإعداد ملفك الشخصي.",
       titleTemplate: "مرحبًا بك، {name}! لنكمل إعداد ملفك.",
+      title: "مرحبًا! لنقم بإعداد ملفك الشخصي.",
       description:
         "بعض التفاصيل الإضافية ستساعدنا في تخصيص تجربتك وربطك بالموارد الأنسب لك.",
       roleLegend: "ما هو دورك الأساسي؟",
@@ -1131,7 +1616,8 @@ export const ar: TranslationDictionaryOverride = {
     patientInsights: {
       numberInvalid: "أدخل رقمًا صالحًا.",
       valueRequired: "القيمة مطلوبة.",
-      valueTooLong: "القيمة طويلة جدًا (500 حرفًا كحد أقصى).",
+      unitRequired: "الوحدة مطلوبة للنتائج الرقمية.",
+      valueTooLong: "القيمة طويلة جدًا (500 حرف كحد أقصى).",
       observationDateRequired: "تاريخ الملاحظة مطلوب.",
       dateInvalid: "أدخل تاريخًا صالحًا.",
       biomarkerNameRequired: "أدخل اسم المؤشر الحيوي.",
@@ -1162,9 +1648,6 @@ export const ar: TranslationDictionaryOverride = {
       permissionLevelRequired: "اختر مستوى الإذن.",
       relationshipTooLong: "يجب ألا تتجاوز العلاقة 120 حرفًا.",
     },
-    file: {
-      required: "الملف مطلوب.",
-    },
     adminCaregivers: {
       caregiverNameRequired: "اسم مقدم الرعاية مطلوب.",
       caregiverRequired: "مقدم الرعاية مطلوب.",
@@ -1184,17 +1667,20 @@ export const ar: TranslationDictionaryOverride = {
       reasonRequired: "السبب مطلوب.",
       reasonTooLong: "يجب أن يكون السبب أقل من 190 حرفاً.",
     },
+    file: {
+      required: "الملف مطلوب.",
+    },
   },
   todos: {
     title: "المهام",
-    viewAllTasks: "عرض جميع المهام",
     addTask: "إضافة مهمة",
+    viewAllTasks: "عرض جميع المهام",
     createTaskTitle: "إنشاء مهمة جديدة",
     createTaskDescription:
       "أضف مهمة جديدة مع التفاصيل والأولوية وتاريخ الاستحقاق.",
     assignedPatientRequired: "تحتاج إلى مريض مُعيّن لإنشاء مهام.",
     summary: {
-      caughtUp: "أنت على اطلاع بكل شيء.",
+      caughtUp: "لقد أنجزت جميع مهامك.",
       pendingTemplate: "المهام المفتوحة: {pending}",
       pendingOverdueTemplate: "المفتوحة: {pending} · المتأخرة: {overdue}",
     },
@@ -1211,7 +1697,7 @@ export const ar: TranslationDictionaryOverride = {
       thisWeek: "هذا الأسبوع",
       completed: "مكتملة",
       allPriorities: "كل الأولويات",
-      urgent: "عاجل",
+      urgent: "عاجلة",
       high: "عالية",
       normal: "عادية",
       low: "منخفضة",
@@ -1224,6 +1710,8 @@ export const ar: TranslationDictionaryOverride = {
       other: "أخرى",
     },
     form: {
+      patient: "المريض",
+      selectPatient: "اختر مريضاً",
       taskTitle: "عنوان المهمة",
       taskTitlePlaceholder: "أدخل وصف المهمة",
       priority: "الأولوية",
@@ -1235,8 +1723,13 @@ export const ar: TranslationDictionaryOverride = {
       notesPlaceholder: "أضف تفاصيل أو تعليمات إضافية",
       addTask: "إضافة مهمة",
       addingTask: "جارٍ الإضافة…",
-      patient: "المريض",
-      selectPatient: "اختر مريضاً",
+    },
+    item: {
+      overdueBy: "متأخرة بـ",
+      due: "تستحق",
+      overdueByTemplate: "متأخر بـ {distance}",
+      dueToday: "مستحق اليوم",
+      dueTemplate: "مستحق {distance}",
     },
     errors: {
       patientRequired: "المريض مطلوب.",
@@ -1245,13 +1738,6 @@ export const ar: TranslationDictionaryOverride = {
     },
     apiErrors: {
       todoIdRequired: "معرّف المهمة مطلوب.",
-    },
-    item: {
-      overdueBy: "متأخرة بـ",
-      overdueByTemplate: "متأخر بـ {distance}",
-      dueToday: "مستحق اليوم",
-      due: "تستحق",
-      dueTemplate: "مستحق {distance}",
     },
   },
   userNav: {
@@ -1264,15 +1750,15 @@ export const ar: TranslationDictionaryOverride = {
   admin: {
     nav: {
       dashboard: "الصفحة الرئيسية",
+      auditLog: "سجل التدقيق",
       users: "المستخدمون",
       patients: "المرضى",
+      caregivers: "مقدمو الرعاية",
       systemSettings: "إعدادات النظام",
       roles: "الأدوار",
       permissions: "الصلاحيات",
       settings: "الإعدادات",
       cache: "إدارة الذاكرة المؤقتة",
-      auditLog: "سجل المراجعة",
-      caregivers: "مقدمو الرعاية",
     },
     userMenu: {
       accountSettings: "إعدادات الحساب",
@@ -1283,7 +1769,7 @@ export const ar: TranslationDictionaryOverride = {
       description: "إدارة ومراقبة أداء وتخزين ذاكرة التخزين المؤقت لـ LLM",
       actions: {
         refresh: "تحديث",
-        clearExpired: "مسح المنتهي",
+        clearExpired: "مسح المنتهية",
         clearAll: "مسح الكل",
       },
       dialogs: {
@@ -1323,6 +1809,39 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     patients: {
+      pageTitle: "المرضى",
+      activeRecordsTemplate: {
+        singular: "سجل نشط واحد.",
+        pluralTemplate: "{count} سجلات نشطة.",
+      },
+      toasts: {
+        deleted: "تمت إزالة المريض.",
+        deleteFailed: "تعذر حذف المريض.",
+      },
+      apiErrors: {
+        "email-already-exists": "يوجد مستخدم بهذا البريد الإلكتروني بالفعل.",
+        "email-already-in-use":
+          "يستخدم مستخدم آخر هذا البريد الإلكتروني بالفعل.",
+        "patient-delete-failed":
+          "فشل حذف المريض. يرجى المحاولة مرة أخرى أو الاتصال بالدعم.",
+        "patient-load-failed":
+          "تعذر تحميل تفاصيل المريض. يرجى المحاولة مرة أخرى.",
+        "patient-not-found": "لم يتم العثور على المريض.",
+        "support-email-required": "البريد الإلكتروني لمقدم الرعاية مطلوب.",
+        "support-email-not-caregiver":
+          "هذا البريد الإلكتروني مرتبط بحساب ليس لمقدّم رعاية.",
+        "support-member-create-failed": "تعذر إنشاء مقدم الرعاية.",
+        "support-connection-already-exists": "مقدم الرعاية هذا مرتبط بالفعل.",
+        "support-connection-load-failed": "تعذر تحميل اتصال الدعم.",
+        "support-connection-not-found": "لم يتم العثور على اتصال الدعم.",
+      },
+      detail: {
+        joinedTemplate: "انضم {relative}",
+        lastUpdatedTemplate: "آخر تحديث {relative}",
+        supportTeamDescription: "إدارة الوصول والدعوات لفريق مقدمي الرعاية.",
+        supportTeamEmpty: "لا يوجد أعضاء دعم بعد.",
+        deleteRecord: "حذف سجل المريض",
+      },
       create: {
         title: "مريض جديد",
         description: "إنشاء سجل مريض جديد",
@@ -1350,50 +1869,47 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       edit: {
+        trigger: "تعديل الملف الشخصي",
         title: "تعديل بيانات المريض",
-        description: "تحديث معلومات المريض",
+        description:
+          "تحديث تفاصيل المريض. ستكون التغييرات مرئية لمقدمي الرعاية على الفور.",
         save: "حفظ التغييرات",
         saving: "جارٍ الحفظ…",
-        trigger: "تعديل الملف الشخصي",
         toasts: {
           updated: "تم تحديث بيانات المريض.",
           updateFailed: "تعذر تحديث بيانات المريض.",
         },
       },
-      pageTitle: "المرضى",
-      activeRecordsTemplate: {
-        singular: "سجل نشط واحد.",
-        pluralTemplate: "{count} سجلات نشطة.",
-      },
-      toasts: {
-        deleted: "تمت إزالة المريض.",
-        deleteFailed: "تعذر حذف المريض.",
-      },
-      apiErrors: {
-        "email-already-exists": "يوجد مستخدم بهذا البريد الإلكتروني بالفعل.",
-        "email-already-in-use":
-          "يستخدم مستخدم آخر هذا البريد الإلكتروني بالفعل.",
-        "patient-delete-failed":
-          "فشل حذف المريض. يرجى المحاولة مرة أخرى أو الاتصال بالدعم.",
-        "patient-load-failed":
-          "تعذر تحميل تفاصيل المريض. يرجى المحاولة مرة أخرى.",
-        "patient-not-found": "لم يتم العثور على المريض.",
-        "support-email-required":
-          "البريد الإلكتروني لفريق مقدمي الرعاية مطلوب.",
-        "support-email-not-caregiver":
-          "هذا البريد الإلكتروني مرتبط بحساب ليس لمقدّم رعاية.",
-        "support-member-create-failed": "تعذر إنشاء عضو فريق مقدمي الرعاية.",
-        "support-connection-already-exists":
-          "لدى عضو فريق مقدمي الرعاية هذا اتصال بالفعل.",
-        "support-connection-load-failed": "تعذر تحميل اتصال الدعم.",
-        "support-connection-not-found": "لم يتم العثور على اتصال الدعم.",
-      },
-      detail: {
-        joinedTemplate: "انضم {relative}",
-        lastUpdatedTemplate: "آخر تحديث {relative}",
-        supportTeamDescription: "إدارة الوصول والدعوات لفريق مقدمي الرعاية.",
-        supportTeamEmpty: "لا يوجد أعضاء دعم بعد.",
-        deleteRecord: "حذف سجل المريض",
+      table: {
+        emptyMessage: "لا يوجد مرضى بعد.",
+        notAvailable: "—",
+        search: {
+          placeholder: "البحث بالاسم أو البريد الإلكتروني",
+          ariaLabel: "البحث عن المرضى",
+          clearFilterAriaLabel: "مسح عامل التصفية",
+        },
+        columns: {
+          patient: "المريض",
+          diagnosis: "التشخيص",
+          supportTeam: "مقدمو الرعاية",
+          createdAt: "تاريخ الإنشاء",
+          preferredTemplate: "المفضل: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "نشط: {count}",
+          pendingTemplate: "قيد الانتظار: {count}",
+        },
+        actions: {
+          open: "فتح",
+          remove: "إزالة",
+        },
+        deleteDialog: {
+          title: "حذف سجل المريض؟",
+          description:
+            "سيؤدي هذا إلى إزالة المريض ومستنداته وروابط الدعم. لا يمكن التراجع عن هذا الإجراء.",
+          cancel: "إلغاء",
+          confirm: "حذف",
+        },
       },
       support: {
         table: {
@@ -1408,7 +1924,7 @@ export const ar: TranslationDictionaryOverride = {
           fallbackSupportMember: "عضو الدعم",
         },
         removeDialog: {
-          title: "إزالة عضو دعم؟",
+          title: "إزالة عضو الدعم؟",
           description: "سيفقد الوصول إلى هذا المريض فورًا.",
         },
         toasts: {
@@ -1482,254 +1998,12 @@ export const ar: TranslationDictionaryOverride = {
           },
         },
       },
-      table: {
-        emptyMessage: "لا يوجد مرضى بعد.",
-        notAvailable: "—",
-        search: {
-          placeholder: "البحث بالاسم أو البريد الإلكتروني",
-          ariaLabel: "البحث عن المرضى",
-          clearFilterAriaLabel: "مسح عامل التصفية",
-        },
-        columns: {
-          patient: "المريض",
-          diagnosis: "التشخيص",
-          supportTeam: "مقدمو الرعاية",
-          createdAt: "تاريخ الإنشاء",
-          preferredTemplate: "المفضل: {name}",
-        },
-        supportTeam: {
-          activeTemplate: "نشط: {count}",
-          pendingTemplate: "قيد الانتظار: {count}",
-        },
-        actions: {
-          open: "فتح",
-          remove: "إزالة",
-        },
-        deleteDialog: {
-          title: "حذف سجل المريض؟",
-          description:
-            "سيؤدي هذا إلى إزالة المريض ومستنداته وروابط الدعم. لا يمكن التراجع عن هذا الإجراء.",
-          cancel: "إلغاء",
-          confirm: "حذف",
-        },
-      },
-    },
-    dashboard: {
-      metaTitle: "الصفحة الرئيسية",
-      breadcrumb: "الصفحة الرئيسية",
-      greetingTemplate: "👋 أهلاً، {name}",
-      description: "راقب عمليات السوق، الحملات، التصدير والمدفوعات.",
-      ...adminDashboardUiFallback,
-      metrics: {
-        totalCampaigns: {
-          title: "إجمالي الحملات",
-          helper: "برامج السوق التي تتم متابعتها",
-        },
-        activeConsents: {
-          title: "الموافقات النشطة",
-          helper: "موافقات المرضى عبر الحملات",
-        },
-        pendingExports: {
-          title: "تصدير قيد الانتظار",
-          helper: "مهام في الطابور أو قيد المعالجة",
-        },
-        pendingPayouts: {
-          title: "مدفوعات قيد الانتظار",
-          helper: "سجلات بانتظار المعالجة",
-        },
-      },
-      campaignManagement: {
-        title: "إدارة الحملات",
-        description: "راجع الحالة وصحة الموافقات وشغّل المدفوعات لكل حملة.",
-        headers: {
-          campaign: "الحملة",
-          reward: "المكافأة",
-          consents: "الموافقات",
-          pending: "قيد الانتظار",
-          lastExport: "آخر تصدير",
-          status: "الحالة",
-          actions: "إجراءات",
-        },
-        rewardTypeFallback: "بطاقة هدية",
-        consentsActive: "نشطة",
-        consentsRevoked: "تم إلغاؤها",
-        pendingExportsLabel: "تصدير",
-        pendingRewardsLabel: "مكافآت",
-        lastExportEmpty: "لا يوجد تصدير",
-        statusSelectLabel: "اختر حالة الحملة",
-        statuses: {
-          draft: "مسودة",
-          active: "نشطة",
-          paused: "متوقفة مؤقتًا",
-          archived: "مؤرشفة",
-          completed: "مكتملة",
-        },
-        queuePayouts: {
-          idle: "إدراج المدفوعات في الطابور",
-          pending: "يتم الإدراج…",
-        },
-      },
-      recentConsents: {
-        title: "الموافقات الأخيرة",
-        description: "راجع موافقات المرضى وشغّل التصدير اليدوي.",
-        headers: {
-          patient: "المريض",
-          campaign: "الحملة",
-          status: "الحالة",
-          updated: "تم التحديث",
-          export: "تصدير",
-        },
-        statusActive: "نشطة",
-        statusRevoked: "تم إلغاؤها",
-        patientUnknown: "غير معروف",
-        emailUnknown: "لا يوجد بريد",
-        exportButtons: {
-          idle: "طلب تصدير",
-          pending: "يتم الطلب…",
-        },
-      },
-      audit: {
-        title: "نشاط التدقيق",
-        description: "أحدث أحداث السوق",
-        realtime: "في الوقت الفعلي",
-        empty: "لا توجد سجلات تدقيق بعد.",
-        actorSystem: "النظام",
-        viewFullLog: "عرض سجل التدقيق كاملًا",
-      },
-      exportJobs: {
-        title: "مهام التصدير",
-        description: "تصدير الحملات في الطابور أو قيد المعالجة",
-        empty: "لا توجد مهام تصدير.",
-        requestedByTemplate: "طُلب بواسطة {name}",
-        created: "تم الإنشاء",
-        completed: "تم الإكمال",
-        notAvailable: "—",
-        statuses: {
-          pending: "قيد الانتظار",
-          processing: "جارٍ المعالجة",
-          completed: "مكتملة",
-          failed: "فاشلة",
-        },
-        errors: {
-          export_section_required: "يجب تحديد قسم تصدير واحد على الأقل.",
-          consent_required: "موافقة المريض مطلوبة قبل تصدير بيانات الحملة.",
-          unexpected_error: "حدث خطأ غير متوقع.",
-        },
-      },
-      paymentBatches: {
-        title: "دفعات المدفوعات",
-        description: "إرسالات المدفوعات الأخيرة",
-        empty: "لا توجد دفعات مدفوعات بعد.",
-        batchLabelTemplate: "دفعة {id}",
-        itemCountTemplate: "{count} عناصر",
-        submitted: "تم الإرسال",
-        notes: "ملاحظات",
-        noNotes: "—",
-        statuses: {
-          pending: "قيد الانتظار",
-          processing: "جارٍ المعالجة",
-          completed: "مكتملة",
-          failed: "فاشلة",
-        },
-      },
-      toasts: {
-        statusUpdated: "تم تحديث حالة الحملة",
-        statusUpdateFailed: "تعذر تحديث الحالة",
-        payoutQueued: "تم إدراج دفعة المدفوعات في الطابور",
-        payoutQueueFailed: "تعذر إدراج المدفوعات في الطابور",
-        exportRequested: "تم إرسال طلب التصدير",
-        exportRequestFailed: "تعذر طلب التصدير",
-      },
-      apiErrors: {
-        forbidden: "ممنوع",
-        missingIntent: "النية مفقودة.",
-        campaignReferenceMissing: "مرجع الحملة مفقود.",
-        invalidCampaignStatus: "حالة الحملة غير صالحة.",
-        campaignNotFound: "لم يتم العثور على الحملة.",
-        statusRequired: "الحالة مطلوبة.",
-        patientReferenceMissing: "مرجع المريض مفقود.",
-        patientConsentRequired: "لا يملك المريض موافقة نشطة لهذه الحملة.",
-        noPendingRewards: "لا توجد مكافآت معلّقة متاحة لهذه الحملة.",
-        unsupportedIntent: "نية سوق المسؤول غير مدعومة.",
-        internalServerError: "خطأ داخلي في الخادم.",
-      },
-    },
-    auditLog: {
-      metaTitle: "سجل التدقيق",
-      breadcrumb: "سجل التدقيق",
-      title: "سجل التدقيق",
-      description: "سجل تدقيق شامل لمراقبة الامتثال والأمان",
-      stats: {
-        totalEntries: "إجمالي الإدخالات",
-        uniqueActors: "جهات فاعلة فريدة",
-        uniquePatients: "مرضى فريدون",
-        last24Hours: "آخر 24 ساعة",
-      },
-      export: {
-        title: "تصدير",
-        fields: {
-          format: "التنسيق",
-          actor: "الفاعل",
-          action: "الإجراء",
-          resourceType: "نوع المورد",
-          startDate: "تاريخ البدء",
-          endDate: "تاريخ الانتهاء",
-        },
-        formats: {
-          csv: "CSV",
-          json: "JSON",
-        },
-        download: "تنزيل التصدير",
-      },
-      common: {
-        allActors: "كل الجهات الفاعلة",
-        allActions: "كل الإجراءات",
-        allResourceTypes: "كل الأنواع",
-      },
-      filters: {
-        title: "عوامل التصفية",
-        actor: "الفاعل",
-        action: "الإجراء",
-        resourceType: "نوع المورد",
-        patientId: "معرّف المريض",
-        patientIdPlaceholder: "أدخل معرّف المريض",
-        clear: "مسح عوامل التصفية",
-      },
-      entries: {
-        titleTemplate: "إدخالات التدقيق ({total} إجماليًا)",
-        empty: "لا توجد إدخالات تدقيق تطابق عوامل التصفية.",
-        actorSystem: "النظام",
-        patientTemplate: "المريض: {name} ({email})",
-        resourceTemplate: "المورد: {resourceId}",
-        headers: {
-          action: "الإجراء",
-          actor: "المنفّذ",
-          patient: "المريض",
-          resource: "المورد",
-          date: "التاريخ",
-        },
-      },
-      relativeFallback: "مؤخرًا",
     },
     caregivers: {
-      professional: "مهني",
-      professionalBadge: "Pro",
-      notProfessional: "غير مهني",
-      detail: {
-        deleteAccount: "حذف حساب مقدّم الرعاية",
-        joinedTemplate: "انضم {relative}",
-        lastUpdatedTemplate: "آخر تحديث {relative}",
-        roleLabel: "الدور",
-        professionalLabel: "العضوية",
-        professionalGrantedByTemplate: "ممنوحة بواسطة {name} بتاريخ {date}",
-        statusLabel: "الحالة",
-        statusActive: "نشط",
-        statusBanned: "محظور",
-        patientsDescription:
-          "إدارة المرضى الذين يمكن لمقدم الرعاية هذا الوصول إليهم.",
-        patientsEmpty: "لا يوجد مرضى مرتبطون بعد.",
-      },
       pageTitle: "مقدمو الرعاية",
+      professional: "مهني",
+      professionalBadge: "مهني",
+      notProfessional: "غير مهني",
       activeRecordsTemplate: {
         singular: "مقدم رعاية واحد.",
         pluralTemplate: "{count} من مقدمي الرعاية.",
@@ -1751,11 +2025,25 @@ export const ar: TranslationDictionaryOverride = {
         "patient-email-required": "البريد الإلكتروني للمريض مطلوب.",
         "patient-not-found": "المريض غير موجود.",
         "patient-email-not-patient":
-          "هذا البريد الإلكتروني ينتمي لحساب غير مريض.",
+          "هذا البريد الإلكتروني مرتبط بحساب ليس لمريض.",
         "connection-already-exists":
           "مقدم الرعاية هذا مرتبط بالفعل بهذا المريض.",
-        "connection-load-failed": "تعذر تحميل ربط المريض.",
-        "connection-not-found": "ربط المريض غير موجود.",
+        "connection-load-failed": "تعذر تحميل ارتباط المريض.",
+        "connection-not-found": "لم يتم العثور على ارتباط المريض.",
+      },
+      detail: {
+        joinedTemplate: "انضم {relative}",
+        lastUpdatedTemplate: "آخر تحديث {relative}",
+        roleLabel: "الدور",
+        professionalLabel: "العضوية",
+        professionalGrantedByTemplate: "ممنوحة بواسطة {name} بتاريخ {date}",
+        statusLabel: "الحالة",
+        statusActive: "نشط",
+        statusBanned: "محظور",
+        patientsDescription:
+          "إدارة المرضى الذين يمكن لمقدم الرعاية هذا الوصول إليهم.",
+        patientsEmpty: "لا يوجد مرضى مرتبطون بعد.",
+        deleteAccount: "حذف حساب مقدّم الرعاية",
       },
       create: {
         title: "مقدم رعاية جديد",
@@ -1807,7 +2095,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         filters: {
           professional: "مهني",
-          professionalBadge: "Pro",
+          professionalBadge: "مهني",
           notProfessional: "غير مهني",
         },
         patients: {
@@ -1821,7 +2109,7 @@ export const ar: TranslationDictionaryOverride = {
         membershipDialog: {
           title: "هل تريد إلغاء العضوية المهنية؟",
           description:
-            "سيفقد هذا مقدم الرعاية إمكانية الوصول إلى الأدوات المخصصة للأعضاء المهنيين فقط. ستبقى بيانات المرضى الحالية كما هي.",
+            "سيفقد مقدم الرعاية هذا إمكانية الوصول إلى الأدوات المخصصة للمهنيين فقط. ستبقى بيانات المرضى الحالية كما هي.",
           confirm: "إلغاء العضوية",
         },
         deleteDialog: {
@@ -1844,12 +2132,12 @@ export const ar: TranslationDictionaryOverride = {
           },
         },
         removeDialog: {
-          title: "إزالة ربط المريض؟",
+          title: "إزالة ارتباط المريض؟",
           description: "سيفقد الوصول إلى هذا المريض فوراً.",
         },
         toasts: {
-          removed: "تمت إزالة ربط المريض.",
-          removeFailed: "تعذرت إزالة الربط.",
+          removed: "تمت إزالة ارتباط المريض.",
+          removeFailed: "تعذرت إزالة الارتباط.",
         },
         add: {
           trigger: "إضافة مريض",
@@ -1911,15 +2199,14 @@ export const ar: TranslationDictionaryOverride = {
             saving: "جارٍ الحفظ…",
           },
           toasts: {
-            updated: "تم تحديث الربط.",
-            updateFailed: "تعذر تحديث الربط.",
+            updated: "تم تحديث الارتباط.",
+            updateFailed: "تعذر تحديث الارتباط.",
           },
         },
       },
     },
     users: {
       table: {
-        reservedTemplate: "{count} محجوزة",
         emptyMessage: "لم يتم العثور على مستخدمين.",
         selection: {
           selectAllAria: "تحديد الكل",
@@ -1966,6 +2253,7 @@ export const ar: TranslationDictionaryOverride = {
           verified: "مُوثَّق",
           notVerified: "غير مُوثَّق",
         },
+        reservedTemplate: "{count} محجوزة",
         deleteDialog: {
           title: "هل أنت متأكد تماماً؟",
           descriptionTemplate:
@@ -1975,11 +2263,11 @@ export const ar: TranslationDictionaryOverride = {
       },
       credits: {
         dialog: {
-          reservedTemplate: "{count} محجوزة",
           titleTemplate: "تعديل رصيد {name}",
           description:
             "إضافة أو خصم الأرصدة المشتراة. لا يؤثر هذا على أرصدة الفترة التجريبية المجانية.",
           currentBalance: "الرصيد الحالي",
+          reservedTemplate: "{count} محجوزة",
           amountLabel: "مبلغ التعديل",
           amountHelper: "استخدم رقماً موجباً لإضافة أرصدة، أو رقماً سالباً للخصم.",
           reasonLabel: "السبب",
@@ -1998,6 +2286,249 @@ export const ar: TranslationDictionaryOverride = {
           unknown: "حدث خطأ ما.",
         },
       },
+    },
+    dashboard: {
+      metaTitle: "الصفحة الرئيسية",
+      breadcrumb: "الصفحة الرئيسية",
+      greetingTemplate: "👋 أهلاً، {name}",
+      description:
+        "مراقبة الوصول إلى المنصة وعمليات البحث والتطوير الخاضعة للحوكمة من مساحة عمل واحدة.",
+      sectionNavigationLabel: "أقسام لوحة المعلومات",
+      platformOverview: {
+        title: "نظرة عامة على المنصة",
+        description: "حالة الحسابات وصلاحيات الوصول عبر Polaris.",
+        totalAccounts: {
+          title: "إجمالي الحسابات",
+          helper: "جميع الهويات المسجلة في Polaris",
+        },
+        patientAccounts: {
+          title: "حسابات المرضى",
+          helper: "هويات المرضى والمرضى الخاضعين للإشراف",
+        },
+        caregiverAccounts: {
+          title: "حسابات مقدمي الرعاية",
+          helper: "هويات مقدمي الرعاية المساندين والسريريين",
+        },
+        restrictedAccounts: {
+          title: "الحسابات المقيدة",
+          helper: "حسابات تتطلب مراجعة صلاحيات الوصول",
+        },
+      },
+      researchOperations: {
+        title: "العمليات البحثية",
+        description: "حجم عمل الحملات، والموافقات، والتصدير، والمدفوعات.",
+      },
+      metrics: {
+        totalCampaigns: {
+          title: "إجمالي الحملات",
+          helper: "برامج المساهمة في البحث والتطوير التي يجري تتبعها",
+        },
+        activeConsents: {
+          title: "الموافقات النشطة",
+          helper: "موافقات المرضى عبر الحملات",
+        },
+        pendingExports: {
+          title: "عمليات تصدير قيد الانتظار",
+          helper: "مهام في الطابور أو قيد المعالجة",
+        },
+        pendingPayouts: {
+          title: "مدفوعات قيد الانتظار",
+          helper: "سجلات بانتظار المعالجة",
+        },
+      },
+      campaignManagement: {
+        title: "إدارة الحملات",
+        description: "راجع الحالة وصحة الموافقات وشغّل المدفوعات لكل حملة.",
+        headers: {
+          campaign: "الحملة",
+          reward: "المكافأة",
+          consents: "الموافقات",
+          pending: "قيد الانتظار",
+          lastExport: "آخر تصدير",
+          status: "الحالة",
+          actions: "إجراءات",
+        },
+        rewardTypeFallback: "بطاقة هدية",
+        consentsActive: "نشطة",
+        consentsRevoked: "تم إلغاؤها",
+        pendingExportsLabel: "تصدير",
+        pendingRewardsLabel: "مكافآت",
+        lastExportEmpty: "لا يوجد تصدير",
+        statusSelectLabel: "اختر حالة الحملة",
+        statuses: {
+          draft: "مسودة",
+          active: "نشطة",
+          paused: "متوقفة مؤقتًا",
+          archived: "مؤرشفة",
+          completed: "مكتملة",
+        },
+        queuePayouts: {
+          idle: "إدراج المدفوعات في قائمة الانتظار",
+          pending: "جارٍ الإدراج…",
+        },
+      },
+      recentConsents: {
+        title: "الموافقات الأخيرة",
+        description: "راجع موافقات المرضى وشغّل التصدير اليدوي.",
+        headers: {
+          patient: "المريض",
+          campaign: "الحملة",
+          status: "الحالة",
+          updated: "تم التحديث",
+          export: "تصدير",
+        },
+        statusActive: "نشطة",
+        statusRevoked: "تم إلغاؤها",
+        patientUnknown: "غير معروف",
+        emailUnknown: "لا يوجد بريد إلكتروني",
+        exportButtons: {
+          idle: "طلب تصدير",
+          pending: "جارٍ الطلب…",
+        },
+      },
+      audit: {
+        title: "نشاط التدقيق",
+        description: "أحدث أحداث المساهمة في البحث والتطوير المسجلة",
+        realtime: "في الوقت الفعلي",
+        empty: "لا توجد سجلات تدقيق بعد.",
+        actorSystem: "النظام",
+        viewFullLog: "عرض سجل التدقيق كاملًا",
+      },
+      exportJobs: {
+        title: "مهام التصدير",
+        description: "عمليات تصدير الحملات في قائمة الانتظار أو قيد المعالجة",
+        empty: "لا توجد مهام تصدير.",
+        requestedByTemplate: "طُلب بواسطة {name}",
+        created: "تم الإنشاء",
+        completed: "تم الإكمال",
+        notAvailable: "—",
+        statuses: {
+          pending: "قيد الانتظار",
+          processing: "جارٍ المعالجة",
+          completed: "مكتملة",
+          failed: "فاشلة",
+        },
+        errors: {
+          export_section_required: "يجب تحديد قسم تصدير واحد على الأقل.",
+          consent_required: "موافقة المريض مطلوبة قبل تصدير بيانات الحملة.",
+          unexpected_error: "حدث خطأ غير متوقع.",
+        },
+      },
+      paymentBatches: {
+        title: "دفعات المدفوعات",
+        description: "إرسالات المدفوعات الأخيرة",
+        empty: "لا توجد دفعات مدفوعات بعد.",
+        batchLabelTemplate: "دفعة {id}",
+        itemCountTemplate: "{count} عناصر",
+        submitted: "تم الإرسال",
+        notes: "ملاحظات",
+        noNotes: "—",
+        statuses: {
+          pending: "قيد الانتظار",
+          processing: "جارٍ المعالجة",
+          completed: "مكتملة",
+          failed: "فاشلة",
+        },
+      },
+      confirmations: {
+        cancel: "إلغاء",
+        status: {
+          title: "هل تريد تغيير حالة الحملة؟",
+          description:
+            "تغيير {campaign} إلى {status}. قد يؤدي هذا إلى تعديل التسجيل والعمليات اللاحقة.",
+          confirm: "تغيير الحالة",
+        },
+        payout: {
+          title: "هل تريد إدراج مدفوعات الحملة في قائمة الانتظار؟",
+          description:
+            "إنشاء دفعة مدفوعات لـ {campaign} تحتوي على {count} من المكافآت المعلقة.",
+          confirm: "إدراج المدفوعات في قائمة الانتظار",
+        },
+        export: {
+          title: "طلب تصدير بيانات المريض؟",
+          description:
+            "تصدير المستندات المُوافَق عليها والمؤشرات الحيوية وبيانات الخط الزمني لـ {patient} في {campaign}.",
+          confirm: "طلب التصدير",
+        },
+      },
+      toasts: {
+        statusUpdated: "تم تحديث حالة الحملة",
+        statusUpdateFailed: "تعذر تحديث الحالة",
+        payoutQueued: "تم إدراج دفعة المدفوعات في قائمة الانتظار",
+        payoutQueueFailed: "تعذر إدراج المدفوعات في قائمة الانتظار",
+        exportRequested: "تم إرسال طلب التصدير",
+        exportRequestFailed: "تعذر طلب التصدير",
+      },
+      apiErrors: {
+        forbidden: "ممنوع",
+        missingIntent: "الإجراء المطلوب مفقود.",
+        campaignReferenceMissing: "مرجع الحملة مفقود.",
+        invalidCampaignStatus: "حالة الحملة غير صالحة.",
+        campaignNotFound: "لم يتم العثور على الحملة.",
+        statusRequired: "الحالة مطلوبة.",
+        patientReferenceMissing: "مرجع المريض مفقود.",
+        patientConsentRequired: "لا يملك المريض موافقة نشطة لهذه الحملة.",
+        noPendingRewards: "لا توجد مكافآت معلّقة متاحة لهذه الحملة.",
+        unsupportedIntent: "إجراء المسؤول غير مدعوم.",
+        internalServerError: "خطأ داخلي في الخادم.",
+      },
+    },
+    auditLog: {
+      metaTitle: "سجل التدقيق",
+      breadcrumb: "سجل التدقيق",
+      title: "سجل التدقيق",
+      description: "سجل تدقيق شامل لمراقبة الامتثال والأمان",
+      stats: {
+        totalEntries: "إجمالي الإدخالات",
+        last24Hours: "آخر 24 ساعة",
+        uniqueActors: "جهات فاعلة فريدة",
+        uniquePatients: "مرضى فريدون",
+      },
+      export: {
+        title: "تصدير",
+        fields: {
+          format: "التنسيق",
+          actor: "الفاعل",
+          action: "الإجراء",
+          resourceType: "نوع المورد",
+          startDate: "تاريخ البدء",
+          endDate: "تاريخ الانتهاء",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "تنزيل التصدير",
+      },
+      common: {
+        allActors: "كل الجهات الفاعلة",
+        allActions: "كل الإجراءات",
+        allResourceTypes: "كل الأنواع",
+      },
+      filters: {
+        title: "عوامل التصفية",
+        actor: "الفاعل",
+        action: "الإجراء",
+        resourceType: "نوع المورد",
+        patientId: "معرّف المريض",
+        patientIdPlaceholder: "أدخل معرّف المريض",
+        clear: "مسح عوامل التصفية",
+      },
+      entries: {
+        titleTemplate: "إدخالات التدقيق ({total} إجماليًا)",
+        empty: "لا توجد إدخالات تدقيق تطابق عوامل التصفية.",
+        actorSystem: "النظام",
+        patientTemplate: "المريض: {name} ({email})",
+        resourceTemplate: "المورد: {resourceId}",
+        headers: {
+          action: "الإجراء",
+          actor: "المنفّذ",
+          patient: "المريض",
+          resource: "المورد",
+          date: "التاريخ",
+        },
+      },
+      relativeFallback: "مؤخرًا",
     },
   },
   supportWorkspace: {
@@ -2018,7 +2549,7 @@ export const ar: TranslationDictionaryOverride = {
       sla: {
         overdue: "SLA متأخر",
         due: "SLA مستحق خلال {time}",
-        remaining: "متبقي {time}",
+        remaining: "متبقٍ {time}",
       },
       stats: {
         patientsInView: {
@@ -2039,7 +2570,7 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       controls: {
-        title: "عناصر التحكم",
+        title: "عناصر التحكم في قائمة الانتظار",
         description: "عدّل المرشحات وابحث عن المرضى وحدّث العرض.",
         searchPlaceholder: "ابحث عن المرضى",
         searchAriaLabel: "ابحث عن المرضى",
@@ -2049,7 +2580,7 @@ export const ar: TranslationDictionaryOverride = {
         sortOptions: {
           attention: "الترتيب الافتراضي",
           severity: "الأعلى خطورة",
-          unread: "الأكثر غير مقروء",
+          unread: "أكبر عدد من العناصر غير المقروءة",
           name: "الاسم A–Z",
         },
         refresh: "تحديث القائمة",
@@ -2165,18 +2696,18 @@ export const ar: TranslationDictionaryOverride = {
       primaryDiagnosisFallback: "غير مسجّل",
       contextPrompt: "هل تحتاج إلى سياق إضافي؟",
       manageSupportTeam: "إدارة فريق مقدمي الرعاية",
+      shortcuts: {
+        title: "اختصارات مساحة العمل",
+        description: "انتقل بسرعة إلى التبويبات والأدوات الأكثر استخدامًا.",
+      },
       categories: {
         overview: "نظرة عامة",
         care: "تنسيق الرعاية",
         clinical: "التحليل السريري",
-        aiTools: "ذكاء AI",
+        aiTools: "الذكاء الاصطناعي",
         settings: "الإعدادات",
         navigation: "قائمة مساحة العمل",
         patientWorkspace: "مساحة عمل المريض",
-      },
-      shortcuts: {
-        title: "اختصارات مساحة العمل",
-        description: "انتقل بسرعة إلى التبويبات والأدوات الأكثر استخدامًا.",
       },
       tabs: {
         summary: "الملخص",
@@ -2184,7 +2715,7 @@ export const ar: TranslationDictionaryOverride = {
         messages: "الرسائل",
         tasks: "المهام",
         access: "الوصول",
-        "research-contribution": "المساهمة",
+        "research-contribution": "المساهمة البحثية",
         guidelines: "تفسيرات الإرشادات",
         trials: "التجارب السريرية",
         biomarkers: "المؤشرات الحيوية",
@@ -2213,37 +2744,38 @@ export const ar: TranslationDictionaryOverride = {
         "عرض الحالة والتفسير الناتج عن أحدث تحليل لعلم الأمراض الجزيئي.",
     },
     assistant: {
-      bannerTitle: "محادثات المساعد الذكي (قراءة فقط)",
+      bannerTitle: "محادثات المريض مع مساعد الذكاء الاصطناعي (للقراءة فقط)",
       bannerDescription:
-        "أنت تعرض سجل محادثات المريض مع المساعد. لا يمكن لفريق مقدمي الرعاية الإرسال نيابة عن المريض.",
-      cardTitle: "المساعد الذكي",
-      cardDescription: "اطلع على محادثات المريض مع المساعد.",
-      empty: "لم يبدأ المريض أي محادثات مع المساعد بعد.",
+        "أنت تعرض سجل محادثات المريض مع مساعد الذكاء الاصطناعي. لا يمكن لفريق مقدمي الرعاية إرسال رسائل نيابة عن المريض.",
+      cardTitle: "مساعد الذكاء الاصطناعي",
+      cardDescription: "عرض محادثات المريض مع مساعد الذكاء الاصطناعي.",
+      empty: "لم يبدأ المريض أي محادثات مع مساعد الذكاء الاصطناعي بعد.",
       sidebarTitle: "المحادثات",
       threadFallbackTitle: "محادثة بلا عنوان",
       startedTemplate: "بدأت قبل {distance}",
       selectThread: "اختر محادثة لعرض الرسائل",
       noMessages: "لا توجد رسائل في هذه المحادثة.",
       readOnlyNote:
-        "عرض للقراءة فقط. لا يمكن لفريق مقدمي الرعاية الإرسال في هذا المسار.",
+        "هذا عرض للقراءة فقط لمحادثة المريض. لا يمكن لفريق مقدمي الرعاية إرسال رسائل في هذا المسار.",
     },
     messages: {
       noThreadTitle: "مسار الرسائل",
       noThreadDescription:
-        "لا يوجد مسار مع هذا المريض بعد. سيتم إنشاؤه عند إرسال أول رسالة.",
+        "لا يوجد مسار رسائل مع هذا المريض بعد. سيتم إنشاء المسار عند إرسال رسالتك الأولى.",
       conversationTitleTemplate: "محادثة مع {name}",
       unreadBadgeTemplate: "{count} غير مقروءة",
-      emptyState: "لا توجد رسائل. ابدأ المحادثة أدناه.",
+      emptyState: "لا توجد رسائل بعد. ابدأ المحادثة أدناه.",
       senderLabels: {
         patient: "المريض",
         you: "أنت",
       },
       statusLabels: {
+        sending: "جارٍ الإرسال",
         read: "مقروءة",
         sent: "مُرسلة",
-        sending: "جارٍ الإرسال",
         delivered: "تم التسليم",
       },
+      statusAriaTemplate: "حالة الرسالة: {status}",
       errors: {
         "patient-id-required": "معرّف المريض مطلوب.",
         "invalid-request": "طلب غير صالح",
@@ -2269,7 +2801,7 @@ export const ar: TranslationDictionaryOverride = {
           content: "لقد راجعت مستنداتك وكل شيء جيد. أخبرني إن كانت لديك أسئلة.",
         },
         appointmentReminder: {
-          label: "تذكير بالمواعيد",
+          label: "تذكير بالموعد",
           content: "تذكير بموعدك القادم. يرجى تأكيد الحضور.",
         },
         thankYou: {
@@ -2283,17 +2815,14 @@ export const ar: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "بدأت قبل {distance}",
       noConversationSelected: "اختر محادثة لعرض الرسائل",
-      statusAriaTemplate: "حالة الرسالة: {status}",
     },
     guidelines: {
-      generatedTemplate: "تم إنشاؤه {time}",
-      unknownTime: "غير معروف",
       viewOnlyTitle: "وصول للعرض فقط",
       viewOnlyDescription:
-        "لديك وصول للقراءة فقط لإرشادات هذا المريض. لا يمكنك تشغيل تحليلات جديدة أو اختيار إرشادات.",
-      cardTitle: "تحليل إرشادات NCCN",
+        "لديك حق الوصول للقراءة فقط لتفسيرات إرشادات هذا المريض. لا يمكنك تشغيل تحليلات جديدة أو تحديد تفسيرات الإرشادات.",
+      cardTitle: "تحليل تفسير إرشادات NCCN",
       cardDescription:
-        "اعرض تحليل الإرشادات اعتمادًا على إرشادات الممارسة السريرية NCCN.",
+        "عرض تحليل تفسير الإرشادات للمريض استنادًا إلى إرشادات الممارسة السريرية لـ NCCN.",
       languageToggle: {
         legend: "لغة العرض",
         modes: {
@@ -2301,11 +2830,15 @@ export const ar: TranslationDictionaryOverride = {
           my: "لغتي",
         },
         translating: "جارٍ الترجمة…",
+        automatedNotice:
+          "ترجمة آلية — غير مدققة. يُرجى المقارنة مع تقرير لغة المريض الأصلي قبل اتخاذ القرارات.",
         errors: {
           translationFailed: "تعذرت ترجمة التقرير. يُرجى المحاولة مرة أخرى.",
         },
       },
       noReport: "لا تتوفر بيانات تقرير شامل.",
+      generatedTemplate: "تم إنشاؤه {time}",
+      unknownTime: "غير معروف",
       caregiverReport: {
         summaryTitle: "موجز دعم مقدم الرعاية",
         readinessTemplate: "الجاهزية {score}%",
@@ -2337,26 +2870,27 @@ export const ar: TranslationDictionaryOverride = {
         stressTitle: "التوتر والدعم الاحتياطي",
       },
       toasts: {
-        analysisStarted: "بدأ تحليل الإرشادات.",
+        analysisStarted: "بدأ تحليل تفسير الإرشادات.",
       },
       emptyState: {
-        noGuidelineSelected: "لم يتم اختيار إرشاد بعد.",
-        selectGuidelineButton: "اختر إرشادًا",
-        noAnalysisYet: "لا يوجد تحليل متاح بعد لهذا الإرشاد.",
+        noGuidelineSelected: "لم يتم تحديد أي تفسير للإرشادات بعد.",
+        selectGuidelineButton: "اختر تفسير إرشادات",
+        noAnalysisYet: "لا يوجد تحليل متاح بعد لتفسير الإرشادات هذا.",
         runAnalysisButton: "تشغيل التحليل",
       },
       selectorDialog: {
-        title: "اختر إرشادًا",
-        description: "اختر إرشادًا لتشغيل التحليل.",
+        title: "اختر تفسير إرشادات",
+        description: "اختر تفسير إرشادات لتشغيل التحليل.",
       },
     },
     timeline: {
       cardTitle: "الخط الزمني الصحي للمريض",
-      cardDescription: "اعرض أحداث الصحة والإنجازات عبر الزمن.",
+      cardDescription:
+        "عرض الأحداث الصحية للمريض والمحطات الرئيسية بمرور الوقت.",
       viewOnly: {
         title: "وصول للعرض فقط",
         description:
-          "لديك وصول للقراءة فقط للخط الزمني. لا يمكنك إضافة أو تعديل الأحداث.",
+          "لديك حق الوصول للقراءة فقط للخط الزمني الخاص بهذا المريض. لا يمكنك إضافة أحداث في الخط الزمني أو تعديلها.",
       },
       filters: {
         eventTypeLabel: "نوع الحدث",
@@ -2411,7 +2945,7 @@ export const ar: TranslationDictionaryOverride = {
       cardDescription: "تتبّع وراقب نتائج المختبر والمؤشرات الحيوية عبر الزمن.",
       viewOnlyTitle: "وصول للعرض فقط",
       viewOnlyDescription:
-        "لديك وصول للقراءة فقط للمؤشرات الحيوية. لا يمكنك إضافة قراءات جديدة.",
+        "لديك حق الوصول للقراءة فقط للمؤشرات الحيوية لهذا المريض. لا يمكنك إضافة قراءات جديدة.",
       empty: "لم يتم العثور على قراءات للمؤشرات الحيوية لهذا المريض.",
       recentReadings: "القراءات الأخيرة",
       trends: "الاتجاهات",
@@ -2437,6 +2971,8 @@ export const ar: TranslationDictionaryOverride = {
         status: {
           outOfRange: "خارج النطاق",
           normal: "طبيعي",
+          notAssessed: "لم يُقيَّم",
+          qualitative: "وصفي",
         },
         referenceRangeNa: "غير متاح",
       },
@@ -2459,7 +2995,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         actions: {
           cancel: "إلغاء",
-          submit: "إضافة",
+          submit: "إضافة تقرير",
           submitting: "جارٍ الإضافة…",
         },
       },
@@ -2472,7 +3008,7 @@ export const ar: TranslationDictionaryOverride = {
       viewOnly: {
         title: "وصول للعرض فقط",
         description:
-          "لديك وصول للقراءة فقط لعمليات البحث العميق. لا يمكنك تشغيل بحث جديد.",
+          "لديك حق الوصول للقراءة فقط لعمليات البحث العميق لهذا المريض. لا يمكنك تشغيل عمليات بحث جديدة.",
       },
       cardTitle: "بحث عميق في الأدبيات",
       cardDescription: "ابحث في الأدبيات الطبية لاستخلاص رؤى مخصصة للمريض.",
@@ -2506,16 +3042,16 @@ export const ar: TranslationDictionaryOverride = {
     },
     marketplace: {
       overview: {
-        title: "إشراف مساهمة البيانات",
+        title: "الإشراف على المساهمة في البحث والتطوير",
         descriptionTemplate:
-          "راجع الدعوات وحالة الموافقة وسجل التصدير لـ {name}.",
+          "راجع دعوات الحملات وحالة الموافقة وسجل التصدير لـ {name}.",
         stats: {
           eligibleCampaigns: "حملات مؤهلة",
           eligibleHint: "استنادًا إلى مرشحات المجموعات",
           activeConsents: "موافقات نشطة",
           activeHint: "يتم استبعاد الموافقات المعلقة أو الملغاة",
           exportsRecorded: "عمليات تصدير مسجلة",
-          exportsHint: "يشمل المُدرَجة في الطابور والمكتملة",
+          exportsHint: "يشمل المُدرجة في قائمة الانتظار والمكتملة",
         },
       },
       matches: {
@@ -2533,7 +3069,7 @@ export const ar: TranslationDictionaryOverride = {
       campaigns: {
         title: "دعوات الحملات",
         description:
-          "يمكن للمريض تبديل الموافقة من الصفحة الرئيسية. يمكن لفريق مقدمي الرعاية تشغيل التصدير عند تفعيل الموافقة.",
+          "يمكنك تعديل الموافقة من الصفحة الرئيسية للمريض. يمكن لفريق الدعم بدء عمليات تصدير محدثة أدناه عندما تكون الموافقة نشطة.",
         empty: "لم يتم إصدار أي حملات لهذا المريض بعد.",
         headers: {
           campaign: "الحملة",
@@ -2553,7 +3089,7 @@ export const ar: TranslationDictionaryOverride = {
       },
       exports: {
         title: "سجل التصدير",
-        description: "تتبّع عمليات التصدير وحالات الدفع لكل حملة.",
+        description: "تتبّع عمليات التصدير مجهولة الهوية وحالات الدفع لكل حملة.",
         empty: "لا توجد عمليات تصدير بعد.",
         headers: {
           campaign: "الحملة",
@@ -2582,9 +3118,10 @@ export const ar: TranslationDictionaryOverride = {
       },
       toasts: {
         exportCreated: "تم إنشاء التصدير",
-        exportQueued: "تمت إضافة مهمة التصدير للطابور. تابع التقدم أدناه.",
+        exportQueued:
+          "تمت إضافة مهمة التصدير إلى قائمة الانتظار. تابع التقدم أدناه للاكتمال.",
         exportQueuedWithCount:
-          "تمت إضافة {count} سجل للطابور. تابع التقدم أدناه.",
+          "تمت إضافة {count} من السجلات إلى قائمة الانتظار للتسليم. تابع أدناه حتى الاكتمال.",
         exportFailed: "تعذر تصدير البيانات",
         referenceCopied: "تم نسخ المرجع",
         referenceCopyFailed: "تعذر نسخ المرجع",
@@ -2610,15 +3147,19 @@ export const ar: TranslationDictionaryOverride = {
       success: {
         "note-added": "تمت إضافة الملاحظة.",
         "status-ready": "تم تعليم المستند كجاهز.",
-        "status-flagged": "تم وضع علامة للمتابعة.",
+        "status-flagged": "تم وضع علامة على المستند للمتابعة.",
         "extraction-approved": "تم اعتماد استخلاص الذكاء الاصطناعي.",
       },
     },
     documents: {
       title: "مكتبة المستندات",
-      empty: "لا توجد مستندات. شجّع المريض على رفع السجلات.",
+      empty: "لا توجد مستندات متاحة. شجّع المريض على رفع السجلات.",
       goToWorkspace: "الانتقال لمساحة عمل المستندات الكاملة",
       untitled: "مستند بلا عنوان",
+      mobileSummary: {
+        text: "مكتبة سجلاتك الطبية الآمنة. يستخرج الذكاء الاصطناعي البيانات الرئيسية ويلخص كل ملف مرفوع تلقائياً.",
+        nextStep: "مراجعة آخر ملخص",
+      },
       header: {
         uploadedTemplate: "رُفع {relative} · {type}",
       },
@@ -2634,9 +3175,10 @@ export const ar: TranslationDictionaryOverride = {
       summary: {
         title: "ملخص الذكاء الاصطناعي",
         pending: "الملخص قيد الانتظار.",
-        approve: "اعتماد الاستخراج",
+        approve: "اعتماد استخراج الذكاء الاصطناعي",
         approving: "جارٍ الاعتماد…",
-        helper: "راجع واعتمد الملخص والنقاط البارزة قبل اعتمادها نهائيًا.",
+        helper:
+          "راجع واعتمد الملخص والنقاط البارزة المُنشأة بالذكاء الاصطناعي قبل وضع اللمسات النهائية عليها.",
         approved: "تم الاعتماد",
         reviewedTemplate: "تمت المراجعة {relative} بواسطة {team}",
         reviewedByTeam: "فريق مقدمي الرعاية",
@@ -2647,7 +3189,7 @@ export const ar: TranslationDictionaryOverride = {
         stage: "المرحلة",
         queuedAt: "أُدرجت",
         completedAt: "اكتملت",
-        queued: "في الطابور",
+        queued: "في قائمة الانتظار",
         inProgress: "قيد المعالجة",
         lastError: "آخر خطأ: {error}",
       },
@@ -2664,25 +3206,21 @@ export const ar: TranslationDictionaryOverride = {
         markReady: "تعليم كجاهز",
         flagFollowUp: "وضع علامة للمتابعة",
         readOnly:
-          "يمكنك عرض المستند، لكن يمكن للمحررين فقط اعتماد الاستخراج أو تحديث البيانات.",
+          "يمكنك معاينة هذا المستند، ولكن يمكن للمحررين فقط اعتماد استخراجات الذكاء الاصطناعي أو تحديث البيانات الوصفية.",
       },
       common: {
         notAvailable: "—",
-      },
-      mobileSummary: {
-        text: "مكتبة سجلاتك الطبية الآمنة. يستخرج الذكاء الاصطناعي البيانات الرئيسية ويلخص كل ملف مرفوع تلقائياً.",
-        nextStep: "مراجعة آخر ملخص",
       },
     },
     secondOpinion: {
       viewOnly: {
         title: "وصول للعرض فقط",
         description:
-          "لديك وصول للقراءة فقط لآراء ثانية. لا يمكنك إنشاء تقارير جديدة.",
+          "لديك حق الوصول للقراءة فقط لتقارير الرأي الثاني لهذا المريض. لا يمكنك إنشاء تقارير جديدة.",
       },
       cardTitle: "رأي ثان بالذكاء الاصطناعي",
       cardDescription:
-        "اعرض تقارير الرأي الثاني المبنية على تحليلات الإرشادات.",
+        "عرض تقارير الرأي الثاني المدعومة بالذكاء الاصطناعي استنادًا إلى تحليلات تفسير الإرشادات للمريض.",
       languageToggle: {
         legend: "لغة العرض",
         modes: {
@@ -2690,6 +3228,8 @@ export const ar: TranslationDictionaryOverride = {
           my: "لغتي",
         },
         translating: "جارٍ الترجمة…",
+        automatedNotice:
+          "ترجمة آلية — غير مدققة. يُرجى المقارنة مع تقرير لغة المريض الأصلي قبل اتخاذ القرارات.",
         errors: {
           translationFailed: "تعذرت ترجمة التقرير. يُرجى المحاولة مرة أخرى.",
         },
@@ -2703,16 +3243,16 @@ export const ar: TranslationDictionaryOverride = {
         server_config: "خطأ في إعدادات الخادم. يرجى المحاولة مرة أخرى.",
         unexpected_error: "حدث خطأ غير متوقع.",
         unknown_intent: "طلب غير معروف.",
-        missing_guideline: "تحليل الإرشادات مطلوب.",
+        missing_guideline: "تحليل تفسير الإرشادات مطلوب.",
         missing_analysis_context: "سياق التحليل مفقود.",
       },
       messages: {
         noAnalyses:
-          "لا توجد تحليلات إرشادات. يرجى تشغيل تحليل الإرشادات أولًا قبل طلب رأي ثان.",
-        manageRequired: "تحتاج صلاحية إدارة لإنشاء تقارير جديدة.",
+          "لم يتم العثور على أي تحليلات لتفسير الإرشادات. يُرجى تشغيل تحليل تفسير الإرشادات أولاً قبل طلب رأي ثانٍ.",
+        manageRequired: "تحتاج إلى صلاحية إدارة لإنشاء تقارير رأي ثانٍ جديدة.",
       },
       form: {
-        analysisLabel: "اختر تحليل الإرشادات",
+        analysisLabel: "اختر تحليل تفسير الإرشادات",
         notAvailable: "غير متاح",
         questionLabel: "سؤال اختياري",
         questionPlaceholder: "اطرح سؤالًا محددًا للرأي الثاني…",
@@ -2753,7 +3293,7 @@ export const ar: TranslationDictionaryOverride = {
             "patient-id-required": "معرّف المريض مطلوب.",
             "only-caregiver":
               "يمكن لأعضاء فريق مقدمي الرعاية فقط طلب صلاحية الإدارة.",
-            "relationship-not-found": "تعذر العثور على علاقة مقدّم الرعاية.",
+            "relationship-not-found": "تعذر العثور على علاقة الدعم.",
             "caregiver-not-active":
               "يمكن لمقدّمي الرعاية النشطين فقط طلب صلاحية الإدارة.",
             "already-has-manage-access": "لديك بالفعل صلاحية الإدارة.",
@@ -2777,7 +3317,7 @@ export const ar: TranslationDictionaryOverride = {
         filterLabel: "تصفية",
         filterPlaceholder: "كل النشاط",
         timeframes: {
-          all: "كل الوقت",
+          all: "كل الأوقات",
           "24h": "آخر 24 ساعة",
           "7d": "آخر 7 أيام",
           "30d": "آخر 30 يومًا",
@@ -2786,7 +3326,7 @@ export const ar: TranslationDictionaryOverride = {
           all: "كل النشاط",
         },
         empty: {
-          none: "لم يتم تسجيل أي نشاط بعد.",
+          none: "لم يتم تسجيل أي نشاط في مساحة العمل بعد.",
           filtered: "لا يوجد نشاط يطابق التصفية.",
         },
         actorFallback: "النظام",
@@ -2794,6 +3334,12 @@ export const ar: TranslationDictionaryOverride = {
         actions: {
           showMore: "عرض المزيد",
           showLess: "عرض أقل",
+        },
+        roles: {
+          admin: "مسؤول",
+          patient: "مريض",
+          supportTeam: "مقدمو الرعاية",
+          unknown: "غير معروف",
         },
         resourceTypes: {
           patient_workspace: "مساحة عمل المريض",
@@ -2805,12 +3351,6 @@ export const ar: TranslationDictionaryOverride = {
           audit_log: "سجل التدقيق",
           data_campaign: "حملة بيانات",
           credits: "رصيد",
-        },
-        roles: {
-          admin: "مسؤول",
-          patient: "مريض",
-          supportTeam: "مقدمو الرعاية",
-          unknown: "غير معروف",
         },
       },
       relationshipStatus: {
@@ -2837,20 +3377,20 @@ export const ar: TranslationDictionaryOverride = {
         regeneratingToast: "جارٍ إعادة توليد الملخص السريري…",
         generating: "جارٍ التوليد…",
         failed: "تعذر توليد الملخص السريري.",
-        queueFailed: "تعذر إدراج مهمة الملخص السريري في الطابور.",
+        queueFailed: "تعذر إضافة مهمة الملخص السريري إلى قائمة الانتظار.",
         regenerateFailed: "تعذر إعادة توليد الملخص السريري.",
         empty: "الملخص السريري غير متاح بعد.",
-        noSnapshot: "لا يوجد سياق لقطة للمريض متاح.",
+        noSnapshot: "لا يتوفر سياق للقطة بيانات المريض.",
       },
       insights: {
         guideline: {
-          title: "رؤى الإرشادات",
-          empty: "لم يتم إنشاء تحليل إرشادات لهذا المريض بعد.",
-          cta: "عرض الإرشادات",
+          title: "رؤى تفسير الإرشادات",
+          empty: "لم يتم إنشاء تحليل لتفسير الإرشادات لهذا المريض بعد.",
+          cta: "عرض تفسيرات الإرشادات",
         },
         secondOpinion: {
-          title: "رأي ثان",
-          empty: "لم يتم إنشاء تقرير رأي ثان لهذا المريض بعد.",
+          title: "رأي ثانٍ",
+          empty: "لم يتم إنشاء تقرير رأي ثانٍ لهذا المريض بعد.",
           cta: "مراجعة التقرير",
         },
       },
@@ -2870,10 +3410,10 @@ export const ar: TranslationDictionaryOverride = {
       },
       messages: {
         title: "الرسائل",
-        unreadTemplate: "{count} رسالة غير مقروءة بانتظار ردّك.",
+        unreadTemplate: "{count} رسالة{suffix} غير مقروءة بانتظار ردك.",
         unreadSuffixPlural: "",
         caughtUp: "تمت متابعة كل شيء — لا توجد رسائل غير مقروءة.",
-        recentEmpty: "لا توجد محادثات بعد. ابدأ من تبويب الرسائل.",
+        recentEmpty: "لا توجد محادثات بعد. ابدأ محادثة من تبويب الرسائل.",
         viewAll: "عرض كل الرسائل",
       },
       insightCard: {
@@ -2888,7 +3428,7 @@ export const ar: TranslationDictionaryOverride = {
     trials: {
       viewOnlyTitle: "وصول للعرض فقط",
       viewOnlyDescription:
-        "لديك وصول للقراءة فقط لتجارب هذا المريض. لا يمكنك تشغيل مطابقة جديدة.",
+        "لديك وصول للقراءة فقط إلى التجارب السريرية لهذا المريض. لا يمكنك تشغيل مطابقة جديدة.",
       cardTitle: "مطابقة التجارب السريرية",
       toasts: {
         started: "تم بدء مطابقة التجارب",
@@ -2896,7 +3436,7 @@ export const ar: TranslationDictionaryOverride = {
       },
       status: {
         running: "المطابقة قيد التنفيذ",
-        lastRun: "آخر تشغيل",
+        lastRun: "آخر تشغيل للمطابقة",
         completedTemplate: "اكتملت {distance}",
         failed: "فشلت المحاولة الأخيرة",
         processing: "جارٍ معالجة التجارب…",
@@ -2932,7 +3472,7 @@ export const ar: TranslationDictionaryOverride = {
         promises: [
           {
             title: "افهم كل مستند",
-            body: "تحويلات بلغة بسيطة وسياق سريري يحول ملاحظات الخروج وتقارير علم الأمراض ونتائج المختبر إلى خطوات تالية قابلة للتنفيذ.",
+            body: "تُحوّل الرؤى المصوغة بلغة بسيطة والسياق السريري ملاحظات الخروج وتقارير علم الأمراض ونتائج المختبر إلى خطوات تالية قابلة للتنفيذ.",
           },
           {
             title: "ابقَ متقدمًا معًا",
@@ -2956,7 +3496,7 @@ export const ar: TranslationDictionaryOverride = {
             },
             {
               stage: "02",
-              title: "رَ ما يهم",
+              title: "اطّلع على ما يهم",
               description:
                 "تظهر قيم المختبر الأساسية ومحطات العلاج وملخصات الذكاء الاصطناعي جنبًا إلى جنب لتعرف دائمًا أحدث المستجدات.",
               helper:
@@ -2981,7 +3521,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         careNetwork: {
           heading: "دعم لفريقك أيضًا",
-          lead: "السرطان لا يحدث لشخص واحد. يُبقي Polaris الجميع على نفس الصفحة دون إضافة عمل عليك.",
+          lead: "السرطان لا يصيب شخصًا واحدًا فقط. يُبقي Polaris الجميع على توافق تام دون تحميلك المزيد من العمل.",
           points: [
             {
               title: "موجزات مشتركة",
@@ -2999,10 +3539,16 @@ export const ar: TranslationDictionaryOverride = {
           note: "بدّل بين وضع المريض ووضع فريق مقدمي الرعاية في أي وقت. يكيّف Polaris اللغة والاقتراحات والتنبيهات وفق الدور الذي تستخدمه.",
         },
         metrics: [
-          { label: "دقائق موفّرة قبل المواعيد", value: "36" },
-          { label: "مستندات مُترجمة إلى لغة بسيطة", value: "1,200+" },
           {
-            label: "أعضاء فريق دعم تمت دعوتهم إلى مساحات عمل Polaris",
+            label: "دقائق موفّرة قبل المواعيد",
+            value: "36",
+          },
+          {
+            label: "مستندات مُترجمة إلى لغة بسيطة",
+            value: "1,200+",
+          },
+          {
+            label: "مقدمو رعاية تمت دعوتهم إلى مساحات عمل Polaris",
             value: "900+",
           },
         ],
@@ -3035,7 +3581,7 @@ export const ar: TranslationDictionaryOverride = {
             },
             {
               title: "سجل جاهز للتدقيق",
-              body: "يتم تسجيل كل تنزيل للمستندات وتشغيل للذكاء الاصطناعي ومشاركة لفريق مقدمي الرعاية لتتمكن من الرجوع إليه أو تصديره لاحقًا.",
+              body: "يتم تسجيل كل تنزيل للمستندات وتشغيل للذكاء الاصطناعي ومشاركة مع مقدمي الرعاية لتتمكن من الرجوع إليه أو تصديره لاحقًا.",
             },
             {
               title: "تكاليف ذكاء اصطناعي شفافة",
@@ -3063,7 +3609,7 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       dashboardContent: {
-        todaysBriefTitle: "نظرة عامة Polaris لليوم",
+        todaysBriefTitle: "ملخص اليوم من Polaris",
         todaysBriefLead:
           "إليك آخر المستجدات حول مستنداتك ومواعيدك وإشارات صحتك. خذ ما تحتاجه وارجع متى شئت.",
         assistantTagline:
@@ -3074,7 +3620,7 @@ export const ar: TranslationDictionaryOverride = {
           assistantStatus: "حالة تحليل الإرشادات",
           totalDocuments: "مستندات منظّمة",
           careTeam: "أشخاص في دائرة رعايتك",
-          biomarkers: "إشارات صحة مُتتبعة",
+          biomarkers: "إشارات صحية مُتتبعة",
           assistantResponses: "إجابات الذكاء الاصطناعي هذا الأسبوع",
         },
         aiSummaryCallToActions: [
@@ -3088,7 +3634,7 @@ export const ar: TranslationDictionaryOverride = {
       reminderContent: {
         title: "ابقَ على المسار بلطف",
         description:
-          "اضبط الإيقاع والقنوات التي تشعر بالدعم—ملخصات بريدية وتنبيهات SMS أو تسجيلات داخل التطبيق.",
+          "اضبط الوتيرة والقنوات التي تجدها داعمة لك—ملخصات البريد الإلكتروني، أو تنبيهات SMS، أو تسجيلات المتابعة داخل التطبيق.",
         cadenceLabels: {
           daily: "تسجيل يومي",
           weekly: "ملخص أسبوعي",
@@ -3107,6 +3653,2364 @@ export const ar: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    title: "الصفحة الرئيسية",
+    uploadDocument: "رفع سجل",
+    reviewTimeline: "عرض الخط الزمني",
+    inviteSupportTeam: "دعوة شخص",
+    getSecondOpinion: "رأي ثانٍ",
+    greeting: "مرحباً، {preferredName}!",
+    greetingFallback: "مرحبًا!",
+    header: {
+      assistant: {
+        ready: "مساعد الذكاء الاصطناعي جاهز",
+        inactive: "مساعد الذكاء الاصطناعي غير نشط",
+        lastSessionTemplate: "آخر جلسة {timestamp}",
+        promptsTemplate: "الأسئلة {count}",
+        promptsThisWeekLabel: "الأسئلة هذا الأسبوع",
+        repliesTemplate: "الردود {count}",
+      },
+      careCircle: {
+        label: "دائرة الرعاية",
+        membersSingular: "{count} شخص في دائرة الرعاية",
+        membersPlural: "{count} أشخاص في دائرة الرعاية",
+      },
+      quickActions: "إجراءات سريعة",
+    },
+    sidebar: {
+      patientHub: "مركز المريض",
+      carePlanVersionTemplate: "خطة الرعاية v{version}",
+      items: {
+        overview: "الرئيسية",
+        supportTeam: "دائرة الرعاية",
+        documents: "سجلاتي",
+        selfReports: "ملاحظات الأعراض",
+        todos: "المهام",
+        messages: "الرسائل",
+        timeline: "الخط الزمني",
+        biomarkers: "نتائج المختبر",
+        guidelines: "إرشادات الرعاية",
+        deepSearch: "بحث",
+        molecularTumorBoard: "مساعدة تقرير الجينوم",
+        trials: "التجارب السريرية",
+        assistant: "المساعد",
+        marketplace: "مساهمة في البحث",
+        explore: "استكشاف",
+      },
+    },
+    bottomNav: {
+      ariaLabel: "شريط التنقل السفلي",
+      items: {
+        home: "الرئيسية",
+        assistant: "المساعد",
+        documents: "السجلات",
+        todos: "المهام",
+        timeline: "الخط الزمني",
+        explore: "استكشاف",
+        messages: "الرسائل",
+        patients: "المرضى",
+        more: "المزيد",
+      },
+    },
+    explore: {
+      breadcrumb: "استكشاف",
+      pageTitle: "استكشاف الأدوات",
+      pageDescription:
+        "أدوات إضافية يمكنك استخدامها عندما تكون مستعدًا لمزيد من التفاصيل.",
+      hisExport: "إدخال سريري لنظام EMR",
+      hisExportDescription:
+        "أنشئ مسودة سريرية مرتبطة بالمصادر لمراجعة الطبيب المرخّص قبل الاستخدام في أنظمة HIS/EMR.",
+      hisExportRequiresGuideline: "شغّل تحليل الإرشادات أولاً لتفعيل هذه الميزة.",
+      hisExportUnavailable:
+        "غير متاح حتى تتوفر ضوابط التحقق من المصادر ومراجعة طبيب مرخّص.",
+      hisExportGuidelineDate: "استنادًا إلى تحليل الإرشادات بتاريخ {date}",
+      patientEducation: "تقرير تثقيف المريض",
+      patientEducationDescription:
+        "أنشئ تقريرًا بلغة مبسطة يمكن للمريض أخذه معه إلى المنزل.",
+      proFeatureCost: "{credits} أرصدة",
+      hisExportFields: {
+        diagnosis: "التشخيص",
+        staging: "تحديد المرحلة",
+        treatmentPlan: "خطة العلاج",
+        medications: "الأدوية",
+        biomarkers: "المؤشرات الحيوية",
+        narrative: "السرد",
+      },
+      copyToClipboard: "نسخ إلى الحافظة",
+      copiedToClipboard: "تم النسخ!",
+      downloadPdf: "تنزيل PDF",
+      openTool: "فتح",
+      runAll: {
+        title: "تشغيل جميع التحليلات",
+        description:
+          "ابدأ تحليلات الإرشادات، والرأي الثاني، والتجارب، والتحليلات الجزيئية معًا.",
+        button: "تشغيل الكل",
+        running: "جارٍ البدء...",
+        earlierSnapshot:
+          "تستند هذه النتائج إلى لقطة سابقة لبيانات المريض. ابدأ تحليلاً جديدًا لتضمين السجلات الأحدث.",
+        verificationReminder: {
+          title: "تحقّق من المعلومات المستخرجة",
+          description:
+            "قد تكون التفاصيل المستخرجة بالذكاء الاصطناعي غير مكتملة أو غير دقيقة. قارنها بالسجل الأصلي قبل استخدام هذه التحليلات.",
+        },
+        toasts: {
+          started: "بدأت جميع التحليلات.",
+          partialFailureTemplate: "بدأت مع وجود مشكلات. فشل بدء: {tools}.",
+          allFailedTemplate: "تعذر بدء التحليلات. فشل بدء: {tools}.",
+          noRecommendations:
+            "لا توجد توصيات إرشادية جاهزة بعد. يرجى المحاولة مرة أخرى.",
+          paymentRequired: "لا توجد أرصدة كافية لتشغيل جميع التحليلات.",
+          failed: "تعذر تشغيل جميع التحليلات في الوقت الحالي.",
+        },
+      },
+      tools: {
+        guidelines: {
+          description:
+            "قارن سجلاتك بإرشادات الرعاية واحصل على أسئلة لطرحها على طبيبك.",
+        },
+        secondOpinion: {
+          description: "مراجعة منظمة تُبرز ما يستحق المناقشة مع طبيبك.",
+        },
+        deepSearch: {
+          description: "ابحث في الأبحاث الطبية ولخّصها مع الاستشهادات.",
+        },
+        trials: {
+          description: "استكشف التجارب السريرية التي قد تناسب حالتك وتاريخك.",
+        },
+        molecularTumorBoard: {
+          description: "افهم تقارير الجينوم وعلم الأمراض بلغة أوضح وأسهل.",
+        },
+        selfReports: {
+          description: "تتبّع الأعراض والآثار الجانبية وكيف تشعر بمرور الوقت.",
+        },
+        messages: {
+          description: "أرسل رسائل بأمان إلى دائرة الرعاية الخاصة بك.",
+        },
+        marketplace: {
+          description: "ساهم اختياريًا بالبيانات في برامج البحث (بموافقة).",
+        },
+      },
+    },
+    sidebarCaregiver: {
+      sidebarTitle: "فريق الدعم",
+      recentPatients: "أحدث المرضى",
+      supportHub: "مركز الدعم",
+      proxyPatients: "المرضى المُدارون",
+      proxyPatientsCountTemplate: "المرضى المُدارون ({count})",
+      patientsCountTemplate: "أشخاص أدعمهم ({count})",
+      items: {
+        overview: "الرئيسية",
+        myPatients: "أشخاص أدعمهم",
+        todos: "المهام",
+        messages: "الرسائل",
+      },
+      roleCard: {
+        title: "دور الدعم",
+        description:
+          "يمكنك عرض السجلات المشتركة وإرسال الرسائل بأمان، حسب الصلاحيات التي يمنحها لك كل شخص.",
+      },
+    },
+    access: {
+      audit: {
+        title: "النشاط الأخير",
+        timeframeLabel: "الفترة الزمنية",
+        timeframePlaceholder: "الفترة الزمنية",
+        filterLabel: "تصفية",
+        filterPlaceholder: "جميع الأنشطة",
+        timeframes: {
+          all: "كل الأوقات",
+          "24h": "آخر 24 ساعة",
+          "7d": "آخر 7 أيام",
+          "30d": "آخر 30 يوماً",
+        },
+        filters: {
+          all: "جميع الأنشطة",
+        },
+        empty: {
+          none: "لم يتم تسجيل أي نشاط في مساحة العمل بعد.",
+          filtered: "لا يوجد نشاط يطابق عامل التصفية.",
+        },
+        actorFallback: "النظام",
+        actions: {
+          showMore: "عرض المزيد",
+          showLess: "عرض أقل",
+        },
+        roles: {
+          admin: "مسؤول",
+          patient: "مريض",
+          supportTeam: "مقدمو الرعاية",
+          unknown: "غير معروف",
+        },
+        resourceTypes: {
+          patient_workspace: "مساحة عمل المريض",
+          document: "مستند",
+          message: "رسالة",
+          message_thread: "سلسلة رسائل",
+          task: "مهمة",
+          caregiver_access: "وصول مقدم الرعاية",
+          audit_log: "سجل التدقيق",
+          data_campaign: "حملة بيانات",
+          credits: "أرصدة",
+        },
+      },
+      relativeFallback: "مؤخراً",
+    },
+    overview: {
+      title: "صفحتك الرئيسية",
+      breadcrumb: "الرئيسية",
+      welcomeBack: "أهلاً بك مجددًا",
+      healthSummary: "إليك نظرة سريعة على حالتك الصحية.",
+      mobileSummary: {
+        withFlaggedBiomarkers:
+          "نتائجك المخبرية تتطلب الانتباه: تم وضع علامة على {count}.",
+        withTasks: "لديك {count} مهام معلّقة للمراجعة.",
+        withDocuments: "تتم الآن معالجة أحدث سجلاتك.",
+        allClear:
+          "كل شيء يبدو جيدًا. تحقق من المخطط الزمني للاطلاع على التحديثات.",
+        nextStep: "عرض التفاصيل",
+      },
+      nextSteps: {
+        firstTimeTitle: "ابدأ من هنا",
+        firstTimeDescription:
+          "ارفع سجلك الأول وسنقوم بتنظيم التفاصيل الأساسية لك.",
+        title: "الخطوات التالية",
+        description: "قائمة قصيرة لمساعدتك على الشعور بمزيد من التنظيم.",
+        allSetTitle: "تم الإعداد",
+        allSetDescription: "اختر ما ترغب في فعله بعد ذلك.",
+        progressTemplate: "تم إنجاز {completed} من {total}",
+        addTask: "أضف مهمة",
+        steps: {
+          upload: "ارفع سجلًا",
+          invite: "ادعُ شخصًا إلى دائرة الرعاية",
+          tasksOrNotes: "أضف مهمة أو ملاحظة أعراض",
+        },
+      },
+      pendingReviews: "المهام القادمة",
+      document: "مستند",
+      documents: "مستندات",
+      upcomingEvents: "الأحداث القادمة",
+      none: "لا يوجد",
+      assistantStatus: "حالة تحليل تفسير الإرشادات",
+      ready: "جاهز",
+      wakingUp: "يستعد للعمل",
+      totalDocuments: "إجمالي المستندات",
+      timelineEventsTracked: "أحداث مسجلة في الخط الزمني",
+      biomarkersTracked: "مؤشرات حيوية يتم تتبعها",
+      selfReportsThisWeek: "ملاحظاتك هذا الأسبوع",
+      latestDocuments: "أحدث المستندات",
+      latestDocumentsDescription: "آخر ما تم رفعه من ملفات وحالتها الحالية.",
+      buildYourHealthRecord: "ابنِ سجلك الطبي الشامل",
+      buildYourHealthRecordDescription:
+        "ابدأ برفع أول ملف طبي لك. سيقوم Polaris بتنظيمه، استخراج الملخصات، وإضافته لخطك الزمني تلقائيًا.",
+      uploadDocumentAction: "رفع سجل",
+      autoExtractTip:
+        "يستخرج Polaris التشخيصات والأدوية والمؤشرات الحيوية تلقائيًا لتظهر في لوحتك خلال ثوانٍ.",
+      untitledDocument: "مستند بدون عنوان",
+      uploaded: "تم الرفع",
+      recentTimelineEvents: "آخر أحداث الخط الزمني",
+      recentTimelineEventsDescription:
+        "أهم المحطات والأنشطة في رحلتك العلاجية.",
+      timelineStartsHere: "يبدأ خطك الزمني الصحي من هنا",
+      timelineStartsHereDescription:
+        "بمجرد إضافة المستندات، ستظهر المحطات الرئيسية تلقائيًا. ويمكنك دائمًا إضافة أحداثك الخاصة كالمواعيد والعلاجات.",
+      openTimeline: "فتح الخط الزمني",
+      visitBrief: "هل تحتاج إلى موجز للزيارة؟",
+      visitBriefDescription:
+        "أضف حدثًا في الخط الزمني لإنشاء ملخص قابل للطباعة لموعدك القادم.",
+      createTimelineEntry: "إضافة حدث للخط الزمني",
+      biomarkerHighlights: "أبرز نتائج المختبر",
+      biomarkerHighlightsDescription:
+        "أحدث نتائج المختبر ورؤى الذكاء الاصطناعي حولها.",
+      trackedBiomarker: "مؤشر حيوي مُتتبَّع",
+      trackedBiomarkers: "مؤشرات حيوية يتم تتبعها",
+      flaggedValue: "قيمة تستدعي الانتباه",
+      flaggedValues: "قيم تستدعي الانتباه",
+      trackFirstBiomarker: "تتبع أول نتيجة مختبر",
+      trackFirstBiomarkerDescription:
+        "السجلات التي تضيفها الآن ستُدرج نتائج المختبر هنا تلقائيًا. سجّل قراءة يدويًا إذا كنت ترغب في تدوين شيء ليس موجودًا في ملفك الطبي بعد.",
+      logBiomarker: "تسجيل نتيجة مختبر",
+      baselineLabsTip:
+        "أضف نتائج المختبر من آخر 90 يومًا — وسينبهك Polaris فورًا لأي قيم خارج النطاق الطبيعي.",
+      observed: "تاريخ الفحص",
+      range: "المعدل الطبيعي",
+      selfReportedNotes: "ملاحظات الأعراض",
+      selfReportedNotesDescription: "آخر ما سجلته من أعراض وملاحظات.",
+      entryLogged: "تم التسجيل",
+      entriesLogged: "تم التسجيل",
+      categoryTracked: "فئة مُتتبَّعة",
+      categoriesTracked: "فئات مُتتبَّعة",
+      highSeverityNote: "ملاحظة عالية الشدة",
+      highSeverityNotes: "ملاحظات عالية الشدة",
+      captureHowYouFeel: "سجّل كيف تشعر",
+      captureHowYouFeelDescription:
+        "ملاحظاتك اليومية تساعد فريقك الطبي على فهم ما يناسبك. ابدأ بتسجيل عرض، مزاج، أو أثر جانبي لدواء.",
+      addSelfReport: "إضافة تقرير ذاتي",
+      sharingPatternTip:
+        "هل تشارك نمطًا مع مقدمي الرعاية لديك؟ ضع علامة على ملاحظتك ليتلقوا التحديث في موجزهم.",
+      symptom: "العَرَض:",
+      unableToLoadDashboard: "تعذر تحميل الصفحة الرئيسية",
+      unableToLoadDashboardDescription:
+        "يرجى تحديث الصفحة أو المحاولة مرة أخرى بعد قليل.",
+      workflowIllustrations: {
+        title: "رحلتك مع Polaris",
+        description:
+          "حوّل سجلاتك الطبية إلى خط زمني منظم، ومركز للمؤشرات الحيوية، وإرشادات سريرية واضحة في ثلاث خطوات.",
+        cta: "ابدأ الآن",
+        steps: {
+          uploadRecords: {
+            title: "ارفع ملفاتك",
+            description:
+              "أسقط صور الأشعة والملاحظات وتقارير المختبر. يقوم Polaris بتنظيم كل صفحة واستخراج المؤشرات الحيوية والأدوية وسياق الزيارات تلقائيًا.",
+            badge: "المستندات",
+          },
+          seeTimeline: {
+            title: "تابع خطك الزمني",
+            description:
+              "يغذي كل مستند المخطط الزمني في Polaris، ويُبرز المحطات الرئيسية، ويُسلط الضوء على المؤشرات الحيوية لتتمكن من تتبع الاتجاهات دون الحاجة إلى جداول بيانات.",
+            badge: "الخط الزمني",
+          },
+          reviewGuidelines: {
+            title: "راجع الإرشادات",
+            description:
+              "تلخص الإرشادات الشاملة المستندة إلى معايير NCCN/ESMO ما ينطبق عليك، وتبرز الفحوصات الناقصة، وتعدّك لمناقشات مستنيرة.",
+            badge: "الإرشادات",
+          },
+        },
+        advanced: {
+          title: "أدوات متقدمة",
+          badge: "ميزات احترافية",
+          description: "مساعدون لأبحاث أعمق وتخطيط أدق للرعاية.",
+          tools: {
+            secondOpinion: {
+              title: "موجز الرأي الثاني",
+              description:
+                "اجمع سجلك في Polaris في ملخص جاهز للأطباء يُبرز أهم المؤشرات الحيوية والأسئلة وخطوات المتابعة المقترحة.",
+              tag: "مراجعة الرعاية",
+              highlights: ["موجزات الزيارة", "أسئلة للمختصين"],
+            },
+            deepSearch: {
+              title: "مساحة البحث المتعمق",
+              description:
+                "اطرح أسئلة معقدة عبر مستنداتك وأحدث الأبحاث ومجموعات البيانات المرجعية — حيث يوثق Polaris كل إجابة يقدمها بالمصادر.",
+              tag: "بحث",
+              highlights: ["إجابات من مستندات متعددة", "رؤى محفوظة"],
+            },
+            trialMatching: {
+              title: "مطابقة التجارب",
+              description:
+                "ابحث فورًا في تجارب الطب الدقيق المطابقة لمؤشراتك الحيوية وتشخيصك وموقعك الجغرافي وخط علاجك.",
+              tag: "خيارات جديدة",
+              highlights: ["فلترة الأهلية", "متابعة بنقرة واحدة"],
+            },
+          },
+        },
+      },
+    },
+    caregiver: {
+      title: "الصفحة الرئيسية لمقدمي الرعاية",
+      metaTitle: "الصفحة الرئيسية لمقدمي الرعاية",
+      nameFallback: "عضو فريق مقدمي الرعاية",
+      breadcrumb: "الرئيسية",
+      goToQueue: "الانتقال إلى قائمة الانتظار",
+      myPatients: "مرضاي",
+      welcomeBack: "أهلاً بك، {name}!",
+      supportingPatient: "أنت سند لـ {count} مريض.",
+      supportingPatients: "أنت سند لـ {count} من المرضى.",
+      description:
+        "مساحتك المخصصة لإدارة الدعوات، متابعة التحديثات، والتواصل الآمن مع من تدعمهم.",
+      professionalMembership: {
+        title: "العضوية",
+        enabledBadge: "مهني",
+        disabledBadge: "قياسي",
+        enabledDescription:
+          "العضوية المهنية مفعلة. يمكنك الوصول إلى مولّد الإدخال السريري HIS/EMR وأدوات تثقيف المرضى من هذه اللوحة.",
+        disabledDescription: "العضوية المهنية غير مفعلة لهذا الحساب حتى الآن.",
+      },
+      uploadLinks: {
+        title: "رابط رفع خاص بالمريض",
+        description:
+          "شارك رابطًا يُستخدم لمرة واحدة ليتمكن هذا المريض من رفع السجلات دون تسجيل الدخول. تنتهي صلاحية الرابط خلال 24 ساعة.",
+        createButton: "إنشاء رابط رفع",
+        creating: "جارٍ الإنشاء…",
+        activeBadge: "نشط",
+        revokedBadge: "غير متاح",
+        copyButton: "نسخ الرابط",
+        revokeButton: "إلغاء الرابط",
+        revoking: "جارٍ الإلغاء…",
+        empty: "لم يتم إنشاء رابط رفع لهذا المريض.",
+        activeDescription:
+          "يمكن لأي شخص لديه عنوان URL هذا إجراء عملية رفع واحدة لهذا المريض المُدار قبل انتهاء صلاحية الرابط.",
+        revokedDescription:
+          "انتهت صلاحية هذا الرابط، أو تم استخدامه، أو تم إبطاله. أنشئ رابطًا جديدًا عند الحاجة للرفع مرة أخرى.",
+        agreementAcceptedTemplate: "تمت الموافقة على الاتفاقية في {date}",
+        lastUsedTemplate: "آخر استخدام في {date}",
+        neverUsed: "لم يُستخدم بعد",
+        toasts: {
+          created: "رابط الرفع جاهز.",
+          revoked: "تم إبطال رابط الرفع.",
+          copied: "تم نسخ رابط الرفع.",
+          copyFailed: "تعذر علينا نسخ الرابط. يُرجى تحديده ونسخه يدويًا.",
+          failed: "فشل إجراء رابط الرفع.",
+        },
+      },
+      professionalTools: {
+        title: "الأدوات المهنية",
+        badge: "مهني",
+        description:
+          "شغّل التقارير المخصصة للأطباء لمرضى الوكالة مباشرة من لوحة التحكم.",
+        hisExportTitle: "مولّد الإدخال السريري HIS/EMR",
+        hisExportDescription:
+          "أنشئ مدخلات سريرية منظمة وملاحظات سردية مناسبة للأنظمة الطبية.",
+        patientEducationTitle: "تقرير تثقيف المريض",
+        patientEducationDescription:
+          "أنشئ مواد تثقيفية مبسطة يمكن للمرضى والعائلات اصطحابها معهم.",
+        launchTitle: "تشغيله لمريض وكالة",
+        launchLabel: "فتح مساحة الاستكشاف لـ {name}",
+        patientNameFallback: "مريض وكالة",
+        noProxyPatients:
+          "أنشئ مريض وكالة لفتح هذه الأدوات داخل مساحة عمل خاصة بالمريض.",
+      },
+      activePatients: "مرضى تدعمهم حاليًا",
+      secureAccess: "وصول آمن",
+      pendingInvitations: "دعوات بانتظارك",
+      waitingResponse: "بانتظار ردك",
+      unreadThreads: "محادثات غير مقروءة",
+      newMessages: "رسائل جديدة للمراجعة",
+      activePatientsCount: "المرضى الحاليون ({count})",
+      secureAccessDescription:
+        "لديك صلاحية الوصول الآمن لبيانات المرضى التاليين.",
+      readyToSupport: "مستعد للدعم",
+      readyToSupportDescription:
+        "بمجرد أن يقبل المريض دعوتك للانضمام إلى فريق رعايته، سيظهر هنا.",
+      pendingInvitationsCount: "دعوات معلقة ({count})",
+      acceptInvitations: "اقبل هذه الدعوات لبدء التعاون في رحلتهم الصحية.",
+      allCaughtUp: "أنت على اطلاع تام",
+      noPendingInvitations: "ليس لديك أي دعوات معلقة الآن.",
+      relationship: "العلاقة:",
+      unreadMessages: "رسائل غير مقروءة",
+      upToDate: "مُحدّث",
+      joined: "انضم",
+      invited: "مدعو",
+      viewMessages: "عرض الرسائل",
+      manageAccess: "إدارة الصلاحيات",
+      invitationPending: "الدعوة قيد الانتظار",
+      reviewInvitation: "مراجعة الدعوة",
+      justNow: "الآن",
+      priorityInbox: {
+        title: "صندوق الوارد ذو الأولوية",
+        description: "عناصر عاجلة تتطلب انتباهك الفوري.",
+        viewAll: "عرض قائمة الانتظار الكاملة",
+      },
+      upcomingTasks: {
+        title: "المهام القادمة",
+        description: "المهام المجدولة والمواعيد النهائية لمرضاك.",
+        empty: "لا توجد مهام قادمة.",
+        dueToday: "مستحق اليوم",
+        overdueLabel: "المهام المتأخرة",
+      },
+      quickActions: {
+        openQueue: "فتح قائمة الانتظار",
+        newMessage: "رسالة جديدة",
+        viewPatients: "عرض المرضى",
+      },
+      creditsCard: {
+        title: "الأرصدة",
+        unavailable: "الأرصدة غير متاحة",
+        cta: "شراء الأرصدة",
+        analysesRemaining: {
+          singular: "تحليل متبقٍ",
+          pluralTemplate: "تحليلات متبقية",
+        },
+        balance: "الرصيد",
+        freeTrial: "تجربة مجانية",
+        used: "مُستخدم",
+        freeTrialProgress: "{remaining} من {total} رصيد مجاني متبقٍ",
+      },
+      proxy: {
+        sectionTitle: "المرضى المُدارون",
+        createButton: "إنشاء حساب مريض مُدار",
+        createTitle: "إنشاء حساب مريض مُدار",
+        createDescription: "أنشئ حساب مريض تديره نيابة عنهم.",
+        creating: "جارٍ الإنشاء…",
+        nameLabel: "الاسم الكامل",
+        dateOfBirthLabel: "تاريخ الميلاد",
+        primaryDiagnosisLabel: "التشخيص الأساسي",
+        diagnosisStageLabel: "مرحلة التشخيص",
+        namePlaceholder: "الاسم الكامل",
+        diagnosisPlaceholder: "مثلاً: سرطان الثدي",
+        stagePlaceholder: "مثلاً: المرحلة الثانية",
+        emptyState:
+          "لا يوجد مرضى مُدارون بعد. أنشئ حساباً لإدارة سجلات المريض نيابة عنه.",
+        managingBanner: "الإدارة نيابة عن {patientName}",
+        backToOverview: "العودة إلى النظرة العامة",
+        deleteConfirm:
+          "هل أنت متأكد من رغبتك في حذف هذا المريض المُدار؟ لن يكون من الممكن الوصول إلى بياناته بعد الآن.",
+        deleteButton: "حذف المريض المُدار",
+        settings: "فتح لوحة التحكم",
+        settingsTitle: "إعدادات المريض",
+        maxReached: "لقد وصلت إلى الحد الأقصى وهو {max} من المرضى المُدارين.",
+      },
+      recentActivity: "النشاط الأخير",
+    },
+    billing: {
+      breadcrumb: "الفوترة",
+      pageTitle: "الفوترة والأرصدة",
+      pageDescription: "إدارة أرصدتك وعرض سجل المعاملات",
+      stripeProduct: {
+        name: "أرصدة التحليل",
+        descriptionTemplate:
+          "أرصدة لخدمات التحليل المدعومة بالذكاء الاصطناعي. {creditsPerAnalysis} رصيدًا = تحليل واحد.",
+      },
+      apiErrors: {
+        paymentNotConfigured: "لم يتم إعداد معالجة الدفع",
+        invalidJsonBody: "محتوى JSON غير صالح",
+        invalidCreditsTemplate:
+          "يجب أن تكون الأرصدة عددًا صحيحًا أكبر من أو يساوي {minCredits}",
+        checkoutFailed: "تعذر إنشاء صفحة الدفع",
+      },
+      balance: {
+        title: "رصيد الأرصدة",
+        subtitle: "استخدم الأرصدة لتشغيل تحليلات مدعومة بالذكاء الاصطناعي",
+        availableLabel: "الأرصدة المتاحة",
+        readyToUseTemplate: {
+          singular: "1 رصيد جاهز للاستخدام",
+          pluralTemplate: "{count} أرصدة جاهزة للاستخدام",
+        },
+        reservedSuffixTemplate: "، بالإضافة إلى {count} محجوزة للمهام الجارية",
+        freeTrialRunsTemplate: {
+          singular: "رصيد مجاني واحد متبقٍ",
+          pluralTemplate: "{count} أرصدة مجانية متبقية",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "رصيد تجريبي مجاني واحد متاح",
+          pluralTemplate: "{count} أرصدة تجريبية مجانية متاحة",
+        },
+        lifetimePurchased: "إجمالي ما تم شراؤه",
+        lifetimeUsed: "إجمالي ما تم استخدامه",
+        purchaseCta: "شراء أرصدة",
+        compactLabel: {
+          singular: "1 رصيد",
+          pluralTemplate: "{count} أرصدة",
+        },
+        freeTrialBadge: {
+          singular: "1 رصيد مجاني",
+          pluralTemplate: "{count} أرصدة مجانية",
+        },
+        creditDeductedToastTitle: "تم استخدام الرصيد",
+        creditDeductedToastMessage: {
+          singular: "تم خصم رصيد واحد",
+          pluralTemplate: "تم خصم {count} من الأرصدة",
+        },
+      },
+      paymentRequired: {
+        titles: {
+          expired: "انتهت الفترة التجريبية المجانية",
+          insufficient: "الأرصدة مطلوبة",
+        },
+        descriptions: {
+          expired:
+            "لقد استخدمت جميع أرصدة التجربة المجانية. اشترِ أرصدة لمتابعة استخدام {serviceName}.",
+          insufficient:
+            "لا تملك أرصدة كافية لتشغيل {serviceName}. كل تحليل يكلف {credits} رصيدًا.",
+        },
+        serviceNameFallback: "هذه الخدمة",
+        balanceLabel: {
+          singular: "1 رصيد متاح",
+          pluralTemplate: "{count} أرصدة متاحة",
+        },
+        freeTrialRunsLabel: {
+          singular: "تشغيل مجاني واحد متبقٍ",
+          pluralTemplate: "{count} تشغيلات مجانية متبقية",
+        },
+        freeTrialCreditsLabel: {
+          singular: "رصيد تجريبي مجاني واحد",
+          pluralTemplate: "{count} أرصدة تجريبية مجانية",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
+        actions: {
+          purchase: "شراء أرصدة",
+          viewBilling: "عرض الفوترة",
+        },
+        banner: {
+          title: "الأرصدة مطلوبة لتشغيل التحليل",
+          purchase: "شراء",
+        },
+      },
+      purchaseDialog: {
+        title: "شراء أرصدة",
+        descriptionTemplate:
+          "{creditsPerAnalysis} رصيد = تحليل واحد. ${pricePerCredit} لكل رصيد (${pricePerAnalysis} لكل تحليل).",
+        quickSelectLabel: "اختيار سريع",
+        popularBadge: "الأكثر شيوعًا",
+        analysisCount: {
+          singular: "تحليل واحد",
+          pluralTemplate: "{count} تحليلات",
+        },
+        customAmountLabel: "أو أدخل مبلغًا مخصصًا",
+        customAmountPlaceholder: "الحد الأدنى {minCredits} رصيد",
+        customAmountError:
+          "الحد الأدنى للشراء هو {minCredits} رصيد (تحليل واحد)",
+        summaryLabel: "{count} رصيد",
+        summaryAnalysisTemplate: "= {analysisLabel}",
+        submit: {
+          defaultTemplate: "اشترِ {credits} رصيدًا مقابل ${price}",
+          processing: "جارٍ المعالجة…",
+        },
+        stripeNote: "دفع آمن عبر Stripe",
+      },
+      pricing: {
+        title: "الأسعار",
+        description: "تسعير بسيط وشفاف لخدمات الذكاء الاصطناعي",
+        perCredit: "لكل رصيد",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} رصيد = تحليل واحد (${pricePerAnalysis} لكل تحليل)",
+        bullets: {
+          cached: "عرض النتائج المخزنة مؤقتًا مجاني دائمًا",
+          refund: "استرداد كامل إذا فشل التحليل",
+          neverExpire: "الأرصدة لا تنتهي صلاحيتها",
+        },
+        purchaseCta: "شراء أرصدة",
+      },
+      transactions: {
+        title: "سجل المعاملات",
+        description: "أحدث معاملات الأرصدة لديك",
+        empty: "لا توجد معاملات بعد",
+        headers: {
+          date: "التاريخ",
+          type: "النوع",
+          service: "الخدمة",
+          description: "الوصف",
+          amount: "القيمة",
+        },
+        badgeLabels: {
+          purchase: "شراء",
+          usage: "استخدام",
+          freeTrial: "تجربة مجانية",
+          refund: "استرداد",
+          reservation: "محجوز",
+          release: "مُحرَّر",
+        },
+        serviceLabels: {
+          document_ingestion: "رفع ومعالجة المستندات",
+          guideline_analysis: "تحليل تفسير الإرشادات",
+          guideline_recommendation: "توصية تفسير الإرشادات",
+          second_opinion: "رأي ثانٍ",
+          deep_search: "بحث متعمّق",
+          trial_matcher: "مطابقة التجارب السريرية",
+          molecular_tumor_board: "تفسيرات علم الأمراض الجزيئي",
+          fallback: "{service}",
+        },
+      },
+    },
+    documents: {
+      title: "مركز المستندات",
+      breadcrumb: "المستندات",
+      pageTitle: "ملفك الطبي",
+      pageDescription:
+        "ارفع سجلاتك الصحية ونظمها. سيقوم Polaris بتلخيص التفاصيل الرئيسية وإبرازها أثناء معالجتها.",
+      mobileSummary: {
+        text: "ارفع سجلاتك الصحية ونظمها مع ملخصات سريعة بالذكاء الاصطناعي.",
+        nextStep: "رفع مستند",
+      },
+      untitledDocument: "مستند بدون عنوان",
+      upload: {
+        dragDrop: "اسحب وأفلت المستندات هنا، أو ",
+        browse: "اختر من جهازك",
+        acceptsTemplate: "نقبل ملفات PDF وJPEG وPNG · بحد أقصى {size}MB للملف",
+        modes: {
+          single: "مستند واحد",
+          multipage: "تقرير متعدد الصفحات",
+        },
+        recoveredReport: {
+          title: "تقرير متعدد الصفحات",
+          description: "أضف صور الصفحات بالترتيب.",
+          addPages: "إضافة صفحات",
+          fallbackName: "تقرير مستعاد",
+          pageCountError:
+            "يجب أن تتضمن التقارير متعددة الصفحات ما بين 2 إلى 15 صفحة.",
+          upload: "رفع التقرير المستعاد",
+          pageLabelTemplate: "الصفحة {page}",
+          removePage: "إزالة الصفحة",
+          moveEarlier: "نقل للأمام",
+          moveLater: "نقل للخلف",
+          minPagesMessage: "أضف صفحتين على الأقل.",
+          maxPagesMessage: "حتى 15 صفحة لكل تقرير مستعاد.",
+          successTemplate: "تم رفع {file} كتقرير مستعاد واحد.",
+        },
+        features: {
+          triage: {
+            title: "فرز ذكي",
+            description:
+              "توضع المستندات في قائمة الانتظار للاستخراج بالذكاء الاصطناعي فور رفعها.",
+          },
+          storage: {
+            title: "تخزين آمن",
+            description:
+              "تُخزّن الملفات في حاوية Cloudflare المُهيأة. قد تستخدم المعالجة الاختيارية بالذكاء الاصطناعي مزودين مُعلنين فقط عند تفعيلها صراحةً.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "عذرًا، نوع الملف {file} غير مدعوم.",
+          tooLargeTemplate: "حجم الملف {file} أكبر من الحد المسموح ({size}MB).",
+          successTemplate: "تم رفع {file} بنجاح.",
+          unexpectedResponse: "استجابة غير متوقعة من الخادم.",
+          unsupportedFileSignature: "توقيع الملف غير مدعوم.",
+          signatureNotRecognised:
+            "لم يتم التعرّف على توقيع الملف. يرجى رفع ملف PDF أو JPEG أو PNG.",
+          mimeMismatchWarningTemplate:
+            "تم اكتشاف محتوى {detectedMime} رغم أن الملف مُعلن كـ {declaredMime}.",
+          uploadFailed: "تعذر رفع الملف. يرجى المحاولة مرة أخرى.",
+          uploadQueuedForRetry:
+            "تم رفع المستند، لكن لم نتمكن من بدء المعالجة بعد. سنعيد المحاولة تلقائيًا.",
+          paymentRequiredToast: "أضف رصيداً لرفع المستندات ومعالجتها.",
+          onlyPatientsCanUploadDocuments: "يمكن للمرضى فقط رفع المستندات.",
+          documentFileRequired: "ملف المستند مطلوب.",
+          processingStarted: "تم رفع المستند. بدأت المعالجة.",
+          unreachable: "لا يمكن الاتصال بالخادم حاليًا.",
+          duplicate: {
+            alreadyUploadedToast: "تم رفع هذا الملف مسبقًا.",
+            alreadyUploadedInline: "تم رفعه مسبقًا.",
+            viewDocument: "عرض المستند",
+          },
+        },
+      },
+      detail: {
+        metaTitle: "مستند",
+        metaTitleDocument: "المستندات",
+        breadcrumb: "المستندات",
+        breadcrumbDocument: "تفاصيل المستند",
+        backToDocuments: "العودة إلى المستندات",
+        document: "مستند",
+        documentDetail: "تفاصيل المستند",
+        uploaded: "تاريخ الرفع",
+        updatedTemplate: "آخر تحديث {relative}",
+        source: "المصدر",
+        notSummarized:
+          "لا يزال هذا المستند قيد المعالجة. سيظهر ملخص الذكاء الاصطناعي هنا بمجرد أن يصبح جاهزًا.",
+        tokensProcessed: "{count} رمز تمت معالجته",
+        highlightedFindings: "نتائج بارزة",
+        fullText: "النص الكامل",
+        clinicalNotes: "ملاحظات سريرية",
+        original: "الملف الأصلي",
+        inlineViewer: "عارض المستندات",
+        structuredTextNotAvailable:
+          "النص المنظم غير متوفر بعد. يرجى إعادة المعالجة بمجرد اكتمال التعرف الضوئي على الحروف.",
+        reviewTab: "المراجعة",
+        reviewInstructions:
+          "قم بتحرير ملخص Markdown أدناه. ستستبدل التغييرات مخرجات الذكاء الاصطناعي المعروضة في تبويب النص الكامل.",
+        reviewPlaceholder:
+          "أضف نسخة Markdown منسقة وسهلة القراءة للمريض والمساعد.",
+        tabs: {
+          summary: "الملخص",
+          fullText: "النص الكامل",
+          original: "الأصل",
+          review: "المراجعة",
+        },
+        validation: {
+          addMarkdownBeforeSave: "أضف محتوى Markdown قبل الحفظ.",
+          addMarkdownBeforeReview: "أضف محتوى Markdown قبل تأكيد المراجعة.",
+        },
+        actionMessages: {
+          missingDocumentReference: "مرجع المستند مفقود.",
+          retryQueued: "تمت إضافة إعادة المحاولة إلى قائمة الانتظار.",
+          invalidPriority: "أولوية غير صالحة.",
+          priorityUpdatedTemplate: "تم تحديث الأولوية إلى {priority}.",
+          priorityAlreadySetTemplate:
+            "تم تعيين أولوية المستند بالفعل إلى {priority}.",
+          noteRequired: "الملاحظة مطلوبة.",
+          annotationAdded: "تمت إضافة الملاحظة.",
+          invalidAnnotationPayload: "بيانات التعليق غير صالحة.",
+          unsupportedAction: "إجراء غير مدعوم.",
+          requestFailed: "فشل الطلب. يرجى المحاولة مرة أخرى.",
+          onlyPatientsCanManageDocuments: "يمكن للمرضى فقط إدارة المستندات.",
+          documentDetailsUpdated: "تم تحديث تفاصيل المستند.",
+          documentRemoved: "تمت إزالة المستند.",
+          onlyPatientsCanEditDocuments: "يمكن للمرضى فقط تعديل المستندات.",
+          markdownContentRequired: "محتوى Markdown مطلوب.",
+          documentMarkdownUpdated: "تم تحديث Markdown للمستند.",
+          onlyPatientsCanReprocessDocuments:
+            "يمكن للمرضى فقط إعادة معالجة المستندات.",
+          documentReprocessingRequested: "تم طلب إعادة معالجة المستند.",
+          documentNotFound: "لم يتم العثور على المستند.",
+          documentDataUnavailable: "بيانات المستند غير متاحة.",
+          documentQueueNotConfigured:
+            "لم يتم تكوين قائمة انتظار المستندات. يرجى الاتصال بالدعم.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "لا يمكن إعادة معالجة هذا النوع من المستندات تلقائيًا.",
+          noMetadataChangesDetected:
+            "لم يتم اكتشاف أي تغييرات في البيانات الوصفية.",
+          documentNotProcessedYet:
+            "لم تتم معالجة المستند بعد. يرجى المحاولة لاحقًا.",
+          structuredDataUpdateFailed:
+            "تم حفظ تنسيق Markdown، لكن تعذر تحديث البيانات المنظمة. يرجى المحاولة مرة أخرى.",
+          unsupportedExportFormat: "تنسيق تصدير غير مدعوم.",
+        },
+        status: {
+          saving: "جارٍ الحفظ…",
+          notReviewed: "غير مُراجع",
+          reviewedByCareTeam: " · تمت مراجعته من قِبل مقدمي الرعاية",
+          reviewedTemplate: "تمت المراجعة {relative}{reviewer}",
+        },
+        processing: {
+          completed: "مكتمل",
+          failed: "فشل",
+          canceled: "أُلغي",
+          manualReview: "مراجعة يدوية",
+          queued: "في الانتظار",
+          steps: {
+            contentIngestion: "إدخال المحتوى…",
+            geminiExtraction: "استخراج بالذكاء الاصطناعي…",
+            structuredExtraction: "استخراج منظم…",
+            entityPersistence: "حفظ الكيانات…",
+            processing: "جارٍ المعالجة…",
+          },
+        },
+        markAsReviewed: "تأكيد المراجعة",
+        saveChanges: "حفظ التغييرات",
+        reviewOptionalLabel: "خطوة اختيارية",
+        notReviewedYet: "لم تتم المراجعة بعد.",
+        reviewStatusNotReviewed: "غير مُراجع",
+        reviewedByCareTeam: "تمت مراجعته من قِبل مقدمي الرعاية",
+        reprocessWithGemini: "إعادة المعالجة باستخدام الذكاء الاصطناعي",
+        reprocessing: "جارٍ إعادة المعالجة…",
+        extractionDetails: "تفاصيل الاستخراج",
+        extractionModelLabel: "النموذج المستخدم",
+        extractionLatencyLabel: "زمن الاستجابة",
+        extractionFileSizeLabel: "حجم الملف",
+        extractionStrategyLabel: "استراتيجية الاستخراج",
+        extractionReviewedLabel: "حالة المراجعة",
+        manualReviewLabel: "مراجعة يدوية",
+        geminiPdfLabel: "PDF بالذكاء الاصطناعي",
+        geminiImageLabel: "صورة بالذكاء الاصطناعي",
+        downloadOriginal: "تنزيل الملف الأصلي",
+        addNotePlaceholder: "أضف ملاحظة…",
+        contextOptional: "سياق إضافي (اختياري)",
+        useSelectedText: "اقتباس النص المحدد",
+        pasteExcerptPlaceholder:
+          "الصق جزءًا من النص أو دع Polaris يلتقط التحديد تلقائيًا.",
+        maxCharacters: "الحد الأقصى 500 حرف. سيتم حفظ التحديد مع ملاحظتك.",
+        saving: "جارٍ الحفظ…",
+        saveNote: "حفظ الملاحظة",
+        notesAndHighlights: "ملاحظات وإبرازات",
+        noAnnotations:
+          "لا توجد ملاحظات بعد. سجّل أهم النقاط أو الأسئلة لمناقشتها مع فريق الرعاية الخاص بك.",
+        added: "أُضيفت",
+        documentMetadata: "بيانات المستند",
+        operationalDetails: "التفاصيل التقنية وسجل التتبع.",
+        priority: "الأولوية",
+        version: "نسخة {version}",
+        uploadedLabel: "تاريخ الرفع",
+        checksum: "المجموع الاختباري",
+        lastUpdate: "آخر تحديث",
+        archived: "مؤرشف",
+        downloadOriginalButton: "تنزيل الملف الأصلي",
+        openInNewTab: "فتح في تبويب جديد",
+        documentDetails: "تعديل التفاصيل",
+        titleLabel: "العنوان",
+        titlePlaceholder: "مثال: تقرير الرنين المغناطيسي",
+        documentTypeLabel: "نوع المستند",
+        documentTypePlaceholder: "تحليل مختبر، أشعة، إحالة…",
+        retryIngestion: "إعادة محاولة المعالجة",
+        jobStatus: {
+          completed: "مكتمل",
+          failed: "فشل",
+          canceled: "ملغى",
+          needsManualReview: "يحتاج مراجعة يدوية",
+          queued: "قيد الانتظار",
+          processing: "جارٍ المعالجة…",
+          contentIngestion: "جارٍ استيعاب المحتوى…",
+          geminiExtraction: "جارٍ استخراج البيانات بالذكاء الاصطناعي…",
+          structuredExtraction: "جارٍ استخراج البيانات المنظمة…",
+          entityPersistence: "جارٍ حفظ الكيانات…",
+        },
+        requeuing: "إعادة الإضافة إلى قائمة الانتظار…",
+        retryIngestionDescription:
+          "يعيد إرسال هذا المستند إلى قائمة انتظار المعالجة. يُستخدم إذا كان عالقًا في المعالجة أو فشل مؤخرًا.",
+        returnToStandardPriority: "عودة للأولوية العادية",
+        escalateToHighPriority: "تصعيد لأولوية قصوى",
+        standardPriorityDescription:
+          "توجّه الأولوية العادية المستند عبر قائمة انتظار المعالجة المجمّعة المعتادة.",
+        highPriorityDescription:
+          "الأولوية القصوى تنقل المستند إلى مسار معالجة سريع.",
+        updating: "جارٍ التحديث…",
+        dangerZone: "منطقة الخطر",
+        dangerZoneDescription:
+          "حذف المستند سيؤدي لإزالة جميع الرؤى والبيانات المستخلصة منه.",
+        deleteDocument: "حذف المستند",
+        deleteDocumentTitle: "هل أنت متأكد من حذف المستند؟",
+        deleteDocumentDescription:
+          "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف الملف الأصلي وكل الملاحظات والرؤى المرتبطة به.",
+        cancel: "إلغاء",
+        delete: "حذف نهائي",
+        deleting: "جارٍ الحذف…",
+        aiInsight: "رؤى الذكاء الاصطناعي",
+        summariesGenerated: "ملخصات تم إنشاؤها بناءً على محتوى المستند.",
+        notProcessed: "لم تتم معالجة هذا المستند بواسطة المساعد الذكي بعد.",
+        tokensProcessedLabel: "الرموز المعالجة: {count}",
+        processingHistory: "سجل المعالجة",
+        queueAttempts:
+          "محاولات قائمة الانتظار وإعادة المحاولة ومعلومات الأخطاء.",
+        noJobs: "لا توجد سجلات معالجة لهذا المستند.",
+        queued: "في الانتظار",
+        statusLabel: "الحالة",
+        attempts: "المحاولات",
+        completed: "مكتمل",
+        error: "خطأ",
+        extractedEntities: "البيانات المستخرجة",
+        structuredValues: "القيم المنظمة التي تم استخلاصها.",
+        noEntities: "لم يتم استخراج أي بيانات منظمة.",
+        type: "النوع",
+        value: "القيمة",
+        confidence: "الثقة",
+        revisionHistory: "سجل التعديلات",
+        loggedActions: "الإجراءات والتعديلات التي تمت على هذا المستند.",
+        exportAudit: "تصدير السجل (CSV)",
+        noRevisions: "لا توجد تعديلات سابقة.",
+      },
+      list: {
+        error: {
+          title: "واجهنا مشكلة أثناء تحميل المستندات.",
+          retryLabel: "إعادة المحاولة",
+        },
+        filters: {
+          all: "الكل",
+          pending: "قيد الانتظار",
+          processing: "جارٍ المعالجة",
+          manual_review: "قيد المراجعة اليدوية",
+          ready: "جاهز",
+          failed: "فشل",
+          archived: "مؤرشف",
+        },
+        table: {
+          document: "المستند",
+          status: "الحالة",
+          priority: "الأولوية",
+          uploaded: "تاريخ الرفع",
+          documentDate: "التاريخ",
+          documentDateMissing: "تعيين التاريخ",
+          documentDateTooltip: "انقر لتعديل تاريخ المستند",
+          documentDateUpdated: "تم تحديث تاريخ المستند.",
+          queueStatus: "حالة قائمة الانتظار",
+          summary: "الملخص",
+          viewSummaryAriaTemplate: "عرض الملخص لـ {title}",
+          aiStatus: "حالة الذكاء الاصطناعي",
+          queueStatusNoJobs: "لا توجد مهام في قائمة الانتظار",
+          queueStatusWaitingTemplate: "بانتظار التحليل منذ {time}",
+          queueStatusNotAvailable: "غير متوفر",
+          summaryAwaiting: "بانتظار رؤى الذكاء الاصطناعي",
+          aiInsight: "رؤى الذكاء الاصطناعي",
+          documentUntitled: "مستند بدون عنوان",
+          documentUnknownType: "نوع غير معروف",
+          mobileViewDetails: "عرض التفاصيل",
+          mobileDownload: "تنزيل",
+          mobileShowingTemplate: "عرض {count} مستند",
+        },
+        empty: {
+          message: "لا توجد مستندات تطابق اختيارك الحالي. جرب تغيير الفلتر.",
+        },
+        recoveredReport: {
+          pageCountTemplate: "تمت استعادة {count} صفحة",
+        },
+        rowActions: {
+          ariaLabel: "خيارات المستند",
+          viewDetails: "عرض التفاصيل",
+          downloadOriginal: "تنزيل الملف الأصلي",
+          delete: "حذف",
+          confirmTitle: "هل تريد حذف المستند؟",
+          confirmDescription:
+            "سيؤدي هذا الإجراء إلى حذف المستند وجميع البيانات المرتبطة به نهائيًا، بما في ذلك أحداث الجدول الزمني والمؤشرات الحيوية ورؤى الذكاء الاصطناعي والملاحظات والملخصات المخزنة مؤقتًا. لا يمكن التراجع عن هذا الإجراء.",
+          confirmCancel: "إلغاء",
+          confirmDelete: "حذف نهائي",
+          confirmDeleting: "جارٍ الحذف…",
+          toastDeleted: "تم حذف المستند بنجاح.",
+        },
+        actions: {
+          loadMore: "تحميل المزيد من المستندات",
+          loadingMore: "جارٍ التحميل…",
+        },
+      },
+    },
+    assistant: {
+      metaTitle: "مساحة المساعد",
+      threadFallbackTitle: "محادثة بلا عنوان",
+      sessionFromTemplate: "جلسة بتاريخ {started}",
+      actions: {
+        missingSessionId: "معرف الجلسة مفقود",
+        unsupportedAction: "إجراء غير مدعوم",
+      },
+      apiErrors: {
+        invalidRequestBody: "محتوى الطلب غير صالح",
+        missingMessages: "الرسائل مفقودة",
+        missingSessionId: "معرّف الجلسة مفقود",
+        sessionNotFoundOrArchived: "لم يتم العثور على الجلسة أو تمت أرشفتها",
+        emptyPrompt: "المطالبة فارغة",
+        failedToProcessRequest: "تعذر معالجة طلب الدردشة",
+      },
+      breadcrumb: "المساعد",
+      heroTitle: "مساحة عمل المساعد الذكي",
+      heroDescription:
+        "تابع المحادثات، واستخدم المطالبات السريعة، واستقبل ردود الذكاء الاصطناعي في الوقت الفعلي مع إدراك ذكي للسياق.",
+      sidebar: {
+        title: "المحادثات السابقة",
+        description: "يمكنك العودة لأي محادثة سابقة أو بدء موضوع جديد.",
+        newChatAria: "محادثة جديدة",
+        empty:
+          "لا توجد محادثات بعد. ابدأ محادثة جديدة لبدء رحلتك المدعومة بالذكاء الاصطناعي.",
+      },
+      header: {
+        newConversation: "محادثة جديدة",
+        updatedAgo: "آخر تحديث {distance}",
+        readyFirstMessage: "جاهز لرسالتك الأولى",
+        messagesCount: "{count} رسالة",
+      },
+      input: {
+        placeholder:
+          "اسأل المساعد عن ملخصات، أو الخطوات التالية، أو المتابعات…",
+      },
+      reliability: {
+        inputLabel: "أرسل رسالة إلى مساعد الصحة بالذكاء الاصطناعي",
+        retry: "إعادة المحاولة",
+        stop: "إيقاف",
+        incompleteResponse:
+          "توقفت الإجابة وقد تكون غير مكتملة. راجعها بعناية أو أعد المحاولة.",
+        safetyNotice:
+          "Polaris مساعد ذكاء اصطناعي وليس طبيبًا، وهذه المحادثة غير مراقبة. لا تستخدمها للطوارئ. إذا كانت الحالة طارئة، فاتصل بخدمات الطوارئ المحلية الآن.",
+      },
+      toasts: {
+        sendFailed: "واجهنا مشكلة في إرسال الرسالة. حاول مرة أخرى.",
+        selectConversation: "اختر محادثة لتبدأ الكتابة.",
+        waitStreaming: "يرجى الانتظار حتى يكتمل الرد الحالي.",
+      },
+      stats: {
+        online: "متصل الآن",
+        idle: "غير نشط",
+        prompts: "أسئلتك",
+        responses: "الردود",
+        thisWeek: "هذا الأسبوع",
+        flagged: "تنبيهات",
+        biomarkers: "مؤشرات حيوية",
+        latestDoc: "أحدث ملف:",
+        untitled: "بدون عنوان",
+        nextEvent: "الموعد القادم:",
+        onDate: "بتاريخ",
+      },
+      empty: {
+        title: "كيف يمكنني مساعدتك اليوم؟",
+        description:
+          "اطرح أسئلة حول مستنداتك، واستعد للزيارات القادمة، أو اطلب ملخصات جاهزة لمقدمي الرعاية. مساعدك الذكي هنا لمساعدتك في كل خطوة على الطريق.",
+        features: {
+          documentAnalysis: "تحليل التقارير الطبية",
+          visitPreparation: "التحضير لزيارة الطبيب",
+          healthSummaries: "تلخيص الحالة الصحية",
+          biomarkerInsights: "متابعة المؤشرات الحيوية",
+        },
+      },
+    },
+    messages: {
+      breadcrumb: "الرسائل",
+      pageTitle: "المراسلة الآمنة",
+      pageDescriptionPatient:
+        "مساحة آمنة للتواصل مع فريق مقدمي الرعاية الخاص بك.",
+      pageDescriptionCaregiver: "تواصل مباشر وآمن مع المرضى.",
+      threadsTitle: "المحادثات",
+      tabs: {
+        all: "الكل",
+        archived: "المؤرشفة",
+      },
+      search: {
+        placeholder: "البحث في المحادثات…",
+        noMatches: "لم يتم العثور على نتائج",
+        noConversations: "لا توجد محادثات بعد",
+      },
+      dateSeparator: {
+        today: "اليوم",
+        yesterday: "أمس",
+      },
+      newMessagesDivider: "رسائل جديدة",
+      actions: {
+        messageActions: "إجراءات الرسالة",
+        copy: "نسخ النص",
+        delete: "حذف الرسالة",
+        deleteConfirm: "هل أنت متأكد أنك تريد حذف هذه الرسالة؟",
+      },
+      dropdown: {
+        viewProfile: "عرض الملف الشخصي",
+        archiveThread: "أرشفة المحادثة",
+        blockUser: "حظر المستخدم",
+      },
+      archive: {
+        button: "أرشفة",
+        unarchive: "إلغاء الأرشفة",
+        showArchived: "عرض المؤرشف",
+      },
+      composer: {
+        charCount: "{current}/{max}",
+        charWarning: "اقتراب من حد الأحرف",
+        attachFile: "إرفاق ملف",
+        attachFileComingSoon: "إرفاق ملف (قريبًا)",
+      },
+      emptyThreads: {
+        title: "لا توجد محادثات بعد",
+        descriptionPatient:
+          "ابدأ بدعوة مقدمي الرعاية إلى دائرة الرعاية الخاصة بك.",
+        descriptionCaregiver:
+          "انتظر حتى يدعوك مريض إلى قائمة مقدمي الرعاية الخاصة به.",
+      },
+      selectThread: {
+        title: "اختر محادثة",
+        description: "اختر محادثة من القائمة لعرض الرسائل.",
+      },
+      threadItem: {
+        noMessages: "لا توجد رسائل بعد",
+      },
+      threadEmptyState: {
+        title: "ابدأ المحادثة",
+        description: "أرسل الرسالة الأولى للبدء.",
+      },
+      statusLabels: {
+        sending: "جارٍ الإرسال",
+        sent: "تم الإرسال",
+        delivered: "تم التسليم",
+        read: "مقروءة",
+      },
+      statusAriaTemplate: "حالة الرسالة: {status}",
+      input: {
+        label: "نص الرسالة",
+        placeholder: "اكتب هنا… (اضغط Cmd/Ctrl + Enter للإرسال)",
+        shortcutHint: "اختصار: Cmd/Ctrl + Enter للإرسال",
+        sendAria: "إرسال",
+      },
+      toasts: {
+        sent: "تم الإرسال",
+        sentLive: "تم إرسال الرسالة بنجاح",
+        sendFailed: "لم نتمكن من إرسال الرسالة",
+        deleted: "تم حذف الرسالة",
+        archived: "تمت أرشفة المحادثة",
+        unarchived: "تم إلغاء أرشفة المحادثة",
+        copied: "تم نسخ الرسالة",
+      },
+      apiErrors: {
+        failedToGetThread: "تعذر الحصول على سلسلة الرسائل.",
+        failedToGetMessages: "تعذر الحصول على الرسائل.",
+        failedToGetThreads: "تعذر الحصول على سلاسل الرسائل.",
+        threadIdAndContentRequired: "معرّف السلسلة والمحتوى مطلوبان.",
+        contentRequired: "لا يمكن أن تكون الرسالة فارغة.",
+        contentTooLong: "الرسالة طويلة جدًا (الحد الأقصى 10,000 حرف).",
+        threadIdRequired: "معرّف السلسلة مطلوب.",
+        messageIdRequired: "معرّف الرسالة مطلوب.",
+        invalidAction: "إجراء غير صالح.",
+        failedToSendMessage: "تعذر إرسال الرسالة.",
+        failedToMarkRead: "تعذر تحديد الرسائل كمقروءة.",
+        failedToArchiveThread: "تعذر أرشفة السلسلة.",
+        failedToDeleteMessage: "تعذر حذف الرسالة.",
+      },
+    },
+    caregivers: {
+      metaTitle: "دائرة الرعاية الخاصة بي",
+      breadcrumb: "دائرة الرعاية",
+      patientNameFallback: "المريض",
+      actions: {
+        inviteErrorRole: "يمكن للمرضى فقط دعوة أعضاء فريق مقدمي الرعاية.",
+        emailRequired: "البريد الإلكتروني مطلوب.",
+        maxInvitesError:
+          "لقد وصلت إلى الحد الأقصى للدعوات المعلقة (10). يرجى الانتظار حتى يتم قبول الدعوات الحالية أو إلغاؤها قبل إرسال المزيد.",
+        inviteErrorGeneric: "تعذر إرسال الدعوة.",
+        invalidRequest: "طلب غير صالح.",
+        updateError: "تعذر تحديث أذونات مقدمي الرعاية.",
+        revokeError: "تعذر إلغاء الوصول.",
+        respondErrorRole: "يمكن للمرضى فقط البت في طلبات إدارة الوصول.",
+        respondErrorGeneric: "تعذر تحديث طلب الوصول هذا.",
+        resendErrorRole: "يمكن للمرضى فقط إعادة إرسال الدعوات.",
+        resendErrorGeneric: "تعذر إعادة إرسال الدعوة.",
+        unsupportedAction: "إجراء غير مدعوم.",
+        successInvite: "تم إرسال الدعوة",
+        successAccessRevoked: "تم إلغاء الوصول",
+        successPermissionsUpdated: "تم تحديث أذونات فريق مقدمي الرعاية",
+        successRequestUpdated: "تم تحديث طلب الوصول.",
+        successResend: "تمت إعادة إرسال الدعوة بنجاح",
+        newRequestToast: "تم استلام طلب إدارة الوصول",
+        newRequestDesc: "راجع واستجب أدناه.",
+      },
+      apiErrors: {
+        acceptRoleRequired: "يمكن لأعضاء فريق مقدمي الرعاية فقط قبول الدعوات.",
+        relationshipIdRequired: "معرّف العلاقة مطلوب.",
+        acceptFailed: "تعذر قبول الدعوة.",
+        revokeFailed: "تعذر إلغاء الوصول.",
+      },
+      pageTitle: "فريق مقدمي الرعاية",
+      pageDescriptionTemplate:
+        "{name}، ادعُ أفراد عائلتك أو أصدقاءك لمساعدتك في البقاء منظمًا. يمكنك التحكم فيما يمكنهم رؤيته وإلغاء الوصول في أي وقت.",
+      invite: {
+        title: "دعوة عضو جديد",
+        description:
+          "أرسل دعوة عبر البريد الإلكتروني. سيتعين عليهم إنشاء حساب أو تسجيل الدخول للقبول.",
+        form: {
+          emailLabel: "البريد الإلكتروني",
+          emailPlaceholder: "support@example.com",
+          relationshipLabel: "صلة القرابة (اختياري)",
+          relationshipPlaceholder: "الأم، الزوج، صديق مقرب…",
+          sendButton: "إرسال الدعوة",
+        },
+        validation: {
+          alreadyInvited: "هذا الشخص لديه دعوة معلقة بالفعل.",
+          alreadyMember: "هذا الشخص بالفعل ضمن فريق مقدمي الرعاية الخاص بك.",
+        },
+      },
+      empty: {
+        title: "لا يوجد مقدمو رعاية حتى الآن",
+        description: "ادعُ شخصًا لدعمك من خلال مشاركة بياناتك الصحية بأمان.",
+      },
+      active: {
+        title: "مقدمو الرعاية النشطون ({count})",
+        description:
+          "لقد قبل مقدمو الرعاية هؤلاء الدعوة ويمكنهم الوصول إلى بياناتك.",
+      },
+      pending: {
+        title: "الدعوات المعلقة ({count})",
+        description: "في انتظار قبول مقدمي الرعاية لدعواتهم.",
+      },
+      revoked: {
+        title: "صلاحيات ملغاة ({count})",
+        description: "أعضاء لم يعد لديهم إمكانية الوصول لبياناتك.",
+      },
+      activity: {
+        title: "نشاط فريق مقدمي الرعاية",
+        emptyMessage: "لم يصل فريق مقدمي الرعاية الخاص بك إلى مساحة عملك بعد.",
+      },
+      manageRequests: {
+        title: "إدارة طلبات الوصول",
+        description:
+          "يمكن لأعضاء فريق مقدمي الرعاية طلب أذونات على مستوى الإدارة من مساحة عمل الدعم. وافق على هذه الطلبات أو ارفضها أدناه.",
+        caregiverNameFallback: "عضو فريق مقدمي الرعاية",
+        emailPending: "البريد الإلكتروني معلق",
+        requestedTemplate: "تم الطلب {time}",
+        pendingReview: "بانتظار المراجعة",
+        actions: {
+          grant: "منح صلاحية الإدارة",
+          deny: "رفض الطلب",
+        },
+      },
+      card: {
+        access: {
+          canEditTitle: "يمكنه تعديل البيانات",
+          canEditDescription: "يمكنه الإضافة والتعديل على بياناتك الصحية.",
+          viewOnlyTitle: "للمشاهدة فقط",
+          viewOnlyDescription: "يمكنه متابعة التحديثات دون إمكانية التعديل.",
+          editToggleLabel: "السماح بالتعديل",
+          editToggleAriaEnable: "منح صلاحية التعديل لـ {name}",
+          editToggleAriaDisable: "إلغاء صلاحية التعديل لـ {name}",
+        },
+        meta: {
+          invited: "أُرسلت الدعوة: {time}",
+          accepted: "انضم: {time}",
+          revoked: "أُلغي الوصول: {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "انتهت صلاحية الدعوة {time}",
+          expiresTemplate: "ستنتهي صلاحية الدعوة {time}",
+        },
+        actions: {
+          resendInvitation: "إعادة إرسال الدعوة",
+          cancelInvitation: "إلغاء الدعوة",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "إلغاء الدعوة؟",
+            descriptionTemplate:
+              "هل أنت متأكد أنك تريد إلغاء الدعوة لـ {name}؟ لن يتمكن من قبول هذه الدعوة بعد الآن.",
+            cancel: "الاحتفاظ بالدعوة",
+            confirm: "نعم، إلغاء الدعوة",
+          },
+          revokeAccess: {
+            title: "إلغاء الوصول؟",
+            descriptionTemplate:
+              "هل أنت متأكد أنك تريد إلغاء وصول {name}؟ سيفقد الوصول إلى معلوماتك الصحية فورًا.",
+            cancel: "الاحتفاظ بالوصول",
+            confirm: "نعم، إلغاء الوصول",
+          },
+        },
+        permissionsSheet: {
+          title: "الأذونات",
+          viewDetailsAria: "عرض تفاصيل الأذونات",
+          descriptionTemplate: "مستوى الوصول: {level}",
+          whatTheyCanDo: "ما يمكنه فعله",
+          levels: {
+            manage: "إدارة",
+            view: "عرض فقط",
+          },
+          items: {
+            viewDocuments: {
+              label: "عرض المستندات",
+              description: "يمكنه عرض المستندات المرفوعة",
+            },
+            uploadDocuments: {
+              label: "رفع المستندات",
+              description: "يمكنه رفع مستندات جديدة",
+            },
+            readMessages: {
+              label: "قراءة الرسائل",
+              description: "يمكنه عرض سلاسل الرسائل",
+            },
+            sendMessages: {
+              label: "إرسال الرسائل",
+              description: "يمكنه إرسال رسائل إليك وإلى فريقك",
+            },
+            viewTasks: {
+              label: "عرض المهام",
+              description: "يمكنه رؤية قائمة المهام والواجبات",
+            },
+            manageTasks: {
+              label: "إدارة المهام",
+              description: "يمكنه إنشاء المهام وتعديلها وإكمالها",
+            },
+          },
+        },
+        revokeButton: "إلغاء الوصول",
+        sendingInvitation: "جارٍ إرسال الدعوة…",
+        pending: "بانتظار القبول",
+        status: {
+          pending: "معلق",
+          accepted: "نشط",
+          revoked: "ملغى",
+        },
+      },
+      toasts: {
+        inviteSent: "تم إرسال الدعوة بنجاح",
+        accessRevoked: "تم إلغاء الوصول",
+        permissionsUpdated: "تم تحديث أذونات مقدمي الرعاية",
+      },
+    },
+    patients: {
+      breadcrumb: "قائمة المرضى",
+      pageTitle: "المرضى الذين أدعمهم",
+      pageDescriptionTemplate:
+        "{name}، لديك وصول آمن إلى البيانات الصحية للمرضى الذين قاموا بدعوتك. يمكنك عرض سجلاتهم الصحية والتواصل معهم عبر الرسائل الآمنة.",
+      empty: {
+        title: "لا يوجد مرضى حتى الآن",
+        description:
+          "انتظر حتى يدعوك أحد المرضى إلى فريق مقدمي الرعاية الخاص به. بمجرد القبول، ستراهم هنا.",
+      },
+      active: {
+        title: "المرضى النشطون ({count})",
+        description:
+          "لديك حق الوصول إلى البيانات الصحية لهؤلاء المرضى والمراسلة.",
+      },
+      pending: {
+        title: "الدعوات المعلقة ({count})",
+        description: "لقد دعاك هؤلاء المرضى ولكنك لم تقبل بعد.",
+      },
+      card: {
+        relationshipPrefix: "صلة القرابة: {relationship}",
+        status: {
+          pending: "بانتظار ردك",
+          accepted: "نشط",
+          revoked: "ملغى",
+        },
+        meta: {
+          invited: "تاريخ الدعوة: {time}",
+          accepted: "تاريخ الانضمام: {time}",
+        },
+        actions: {
+          viewWorkspace: "عرض مساحة العمل",
+          message: "مراسلة",
+          acceptInvitation: "قبول الدعوة",
+        },
+        pending: "معلق",
+      },
+      toasts: {
+        invitationAccepted: "تم قبول الدعوة",
+      },
+    },
+    timeline: {
+      breadcrumb: "الخط الزمني",
+      pageTitle: "الجدول الزمني لصحتك",
+      mobileSummary: {
+        text: "جدول زمني منظم لرحلتك الصحية، يتم تعبئته تلقائياً من سجلاتك.",
+        nextStep: "عرض الأحداث الأخيرة",
+      },
+      pageDescription:
+        "يصبح كل مستند تتم معالجته حدثًا رئيسيًا مؤرخًا تلقائيًا. يمكنك التصفية أو التصدير أو إضافة أحداثك الخاصة كلما احتجت إلى مزيد من التفاصيل.",
+      dateRange: {
+        all: "منذ البداية",
+        last3m: "آخر 3 أشهر",
+        last6m: "آخر 6 أشهر",
+        last1y: "آخر سنة",
+      },
+      dateAgo: {
+        today: "اليوم",
+        daysAgoTemplate: "منذ {count} يومًا",
+      },
+      moreEventsTemplate: "+{count} أحداث أخرى",
+      eventTypes: {
+        milestone: "حدث رئيسي",
+        document: "مستند",
+        biomarker: "مؤشر حيوي",
+        appointment: "موعد طبي",
+        treatment: "جلسة علاج",
+        alert: "تنبيه هام",
+        medication: "دواء",
+        diagnosis: "تشخيص",
+        test: "تحليل",
+        scan: "أشعة/تصوير",
+        consultation: "استشارة طبية",
+        surgery: "إجراء جراحي",
+      },
+      status: {
+        completed: "تم",
+        pending: "قيد الانتظار",
+        cancelled: "ملغى",
+        upcoming: "قادم",
+      },
+      severity: {
+        low: "منخفض",
+        medium: "متوسط",
+        high: "مرتفع",
+      },
+      filters: {
+        label: "تصفية الأحداث",
+        placeholder: "اختر نوع الحدث",
+        allEvents: "عرض الكل",
+      },
+      views: {
+        enhanced: "عرض تفاعلي",
+        classic: "قائمة بسيطة",
+      },
+      showingCount: "عرض {filtered} من إجمالي {total} حدث.",
+      actions: {
+        print: "طباعة الجدول الزمني",
+        exportCsv: "تحميل ملف CSV",
+      },
+      dateUnknown: "تاريخ غير معروف",
+      uploadedDateDetailTemplate: "تم التحميل {date}",
+      empty:
+        "لا توجد أحداث تطابق عامل التصفية هذا. يواصل Polaris إضافة الإدخالات فور انتهاء معالجة المستندات الجديدة.",
+      group: {
+        unscheduled: "بدون تاريخ محدد",
+      },
+      event: {
+        sourceLinked: "المصدر: مستند مرفق",
+      },
+      csv: {
+        headers: {
+          date: "التاريخ",
+          type: "النوع",
+          title: "العنوان",
+          description: "التفاصيل",
+          documentId: "رقم المستند",
+          status: "الحالة",
+        },
+      },
+      mockEvents: {
+        initialConsultation: {
+          title: "استشارة أولية",
+          description: "اللقاء الأول لمناقشة الأعراض والتاريخ الطبي",
+        },
+        bloodWorkResults: {
+          title: "نتائج فحوصات الدم",
+          description: "تم الانتهاء من تعداد الدم الكامل ولوحة الأيض",
+        },
+        mriScan: {
+          title: "تصوير بالرنين المغناطيسي (MRI)",
+          description: "إجراء تصوير بالرنين المغناطيسي لتقييم تلف المفاصل",
+        },
+        treatmentPlanStarted: {
+          title: "بدء خطة العلاج",
+          description: "بدء العلاج الطبيعي ونظام الأدوية",
+        },
+        progressReview: {
+          title: "مراجعة التقدم",
+          description: "فحص شهري لمتابعة تقدم العلاج",
+        },
+        biomarkerUpdate: {
+          title: "تحديث المؤشرات الحيوية",
+          description: "مؤشرات الالتهاب تُظهر تحسناً",
+        },
+        medicalDocumentUpload: {
+          title: "رفع مستند طبي",
+          description: "تم رفع تقرير إحالة من طبيب مختص",
+        },
+        medicationInteractionAlert: {
+          title: "تنبيه: تفاعل دوائي",
+          description: "تم اكتشاف تفاعل محتمل بين الأدوية الحالية",
+        },
+        followUpAppointment: {
+          title: "موعد متابعة",
+          description: "مراجعة ربع سنوية مع طبيب الرعاية الأولية",
+        },
+        newPrescription: {
+          title: "وصفة جديدة",
+          description: "تم تحديث وصفة الدواء",
+        },
+      },
+    },
+    selfReports: {
+      page: {
+        cardTitle: "التقارير الذاتية للمريض",
+        cardDescription:
+          "عرض الأعراض والحالة المزاجية والتجارب التي أبلغ عنها المريض.",
+        viewOnlyTitle: "وصول للعرض فقط",
+        viewOnlyDescription:
+          "لديك وصول للقراءة فقط لتقارير هذا المريض الذاتية. لا يمكنك إضافة إدخالات جديدة.",
+        filterLabel: "الفئة:",
+        filterPlaceholder: "تصفية حسب الفئة",
+        filterAll: "جميع الفئات",
+        countTemplate: "تم العثور على {count} تقرير{s}",
+        fallbackTitle: "تقرير ذاتي",
+        severityLabel: "شدة {value}",
+      },
+      breadcrumb: "ملاحظات الأعراض",
+      pageTitle: "ملاحظات الأعراض",
+      pageDescription:
+        "الأعراض اليومية وتحديثات الحالة الصحية والملاحظات التي يدخلها المريض.",
+      safetyNotice:
+        "لا يراقب Polaris أو فريق الرعاية هذه الملاحظات باستمرار. لا تستخدمها للطوارئ. إذا كانت الأعراض عاجلة، فاتصل بخدمات الطوارئ المحلية أو بفريق الأورام المناوب الآن.",
+      assistantSummary: {
+        empty:
+          "لم يتم تسجيل أي تقارير ذاتية بعد. أضف ملاحظة قصيرة ليتمكن المساعد من اكتشاف الأنماط لفريق رعايتك.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " حول {symptom}",
+        dateLabelTemplate: " تم تسجيله {date}",
+        summaryOneTemplate:
+          "آخر تقرير: {category}{severityLabel}{symptomLabel}{dateLabel}. تم تسجيل ملاحظة واحدة إجمالًا.",
+        summaryManyTemplate:
+          "آخر تقرير: {category}{severityLabel}{symptomLabel}{dateLabel}. تم تسجيل {count} ملاحظات إجمالًا.",
+      },
+      filter: {
+        label: "تصفية الملاحظات",
+        placeholder: "اختر الفئة",
+        all: "عرض الكل",
+      },
+      empty:
+        "لا تتوفر أي تقارير ذاتية لعامل التصفية هذا. أضف ملاحظة جديدة لإبقاء المساعد على اطلاع.",
+      list: {
+        symptom: "العَرَض: {value}",
+        severity: "الشدة: {value}",
+      },
+      dialog: {
+        trigger: "إضافة ملاحظة جديدة",
+        title: "إضافة تقرير ذاتي",
+        description:
+          "احفظ ملاحظة صحية خاصة لسجلك. لا تتم مراقبتها باستمرار من قِبل Polaris أو فريق الرعاية الخاص بك.",
+        urgent: {
+          title: "اطلب مساعدة عاجلة الآن",
+          acknowledge: "أفهم ذلك",
+        },
+        form: {
+          categoryLabel: "الفئة",
+          categoryPlaceholder: "مثال: عَرَض، مزاج",
+          categorySuggestionsLabel: "الفئات المقترحة",
+          categorySuggestions: {
+            symptom: "عَرَض",
+            mood: "الحالة المزاجية",
+            medication: "الدواء",
+            treatment: "العلاج",
+            sleep: "النوم",
+            energy: "الطاقة",
+          },
+          recordedLabel: "تاريخ التسجيل",
+          symptomLabel: "العَرَض (اختياري)",
+          symptomPlaceholder: "ما الذي تغير؟",
+          severityLabel: "الشدة",
+          severityPlaceholder: "اختر مستوى الشدة",
+          severityOptions: {
+            none: "لا يوجد",
+            mild: "خفيف",
+            moderate: "متوسط",
+            severe: "شديد",
+            critical: "حرج",
+          },
+          notesLabel: "ملاحظات",
+          notesPlaceholder:
+            "شارك ما لاحظته، أو كيف تشعر، أو أي شيء يستحق التنبيه إليه.",
+          saveButton: "حفظ الملاحظة",
+          saving: "جارٍ الحفظ…",
+          cancel: "تراجع",
+        },
+        dictation: {
+          start: "استخدام الميكروفون",
+          startAria: "استخدام الميكروفون لإملاء تقرير ذاتي",
+          disclosureTitle: "قبل الوصول إلى الميكروفون",
+          disclosureDescription:
+            "إذا تابعت، فسيتم بث صوت الميكروفون إلى Google للنسخ المباشر حتى توقف التسجيل أو تغادر هذه الصفحة. لا يخزن Polaris التسجيل الصوتي. لن تتم إضافة أي شيء إلى سجلك الصحي حتى تراجع التقرير الذاتي وتحفظه.",
+          disclosureContinue: "المتابعة باستخدام الميكروفون",
+          disclosureCancel: "ليس الآن",
+          stop: "إيقاف",
+          cancel: "إلغاء الإملاء",
+          listening:
+            "جارٍ الاستماع... تحدث بشكل طبيعي، ثم أوقف التسجيل للمراجعة.",
+          useTranscript: "استخدام النص المفرغ",
+          drafting: "جارٍ إنشاء مسودة...",
+          generated: "تم إنشاؤه من الصوت. راجعه قبل الحفظ.",
+          safetyReminder:
+            "تشير هذه الملاحظة إلى أعراض عاجلة. اتصل بخدمات الطوارئ أو فريق الرعاية إذا كان الأمر قد يكون حالة طارئة.",
+          draftError:
+            "تعذر تنظيم الكلام تلقائيًا. تم وضع النص المفرغ في الملاحظات للمراجعة.",
+          apiErrors: {
+            patientOnlyDraft: "يمكن للمرضى فقط صياغة التقارير الذاتية.",
+            patientOnlyVoice: "يمكن للمرضى فقط استخدام الإملاء الصوتي.",
+            methodNotAllowed: "الطريقة غير مسموح بها.",
+            transcriptRequired: "النص المفرغ مطلوب.",
+            draftUnavailable: "المسودة الصوتية غير مهيأة.",
+            voiceUnavailable: "الإملاء الصوتي غير مهيأ.",
+            tokenUnavailable: "لم يتم إصدار رمز الإملاء الصوتي المميز.",
+          },
+          errors: {
+            "microphone-unavailable":
+              "تم حظر الوصول إلى الميكروفون أو أنه غير متاح. لا يزال بإمكانك كتابة الملاحظة.",
+            "token-unavailable":
+              "الإملاء الصوتي غير متاح الآن. لا يزال بإمكانك كتابة الملاحظة.",
+            "connection-failed":
+              "انقطع اتصال الإملاء الصوتي. يمكنك إعادة المحاولة أو كتابة الملاحظة.",
+            "not-supported":
+              "هذا المتصفح لا يدعم الإملاء بالميكروفون. لا يزال بإمكانك كتابة الملاحظة.",
+          },
+        },
+      },
+      toasts: {
+        saved: "تم تسجيل التقرير الذاتي.",
+        saveError: "تعذر حفظ تلك الملاحظة. يُرجى المحاولة مرة أخرى.",
+        invalid: "تحقق من الحقول المحددة وأعد المحاولة.",
+      },
+    },
+    trials: {
+      breadcrumb: "التجارب السريرية",
+      pageTitle: "استكشاف التجارب السريرية",
+      resultsExperience: {
+        patientContextTemplate: "نتائج {patient}",
+        eyebrow: "نتائج التجارب السريرية",
+        title: "التجارب السريرية المرشحة",
+        conditionTitleTemplate: "التجارب السريرية المرشحة لـ {condition}",
+        snapshotTemplate: "لمحة عن حالة المريض {id} · {date}",
+        noCompletedSnapshot: "لا توجد لمحة مكتملة عن حالة المريض حتى الآن",
+        reassess: "إعادة تقييم التجارب السريرية المرشحة",
+        requestCurrentAssessment: "إجراء تقييم حالي",
+        runAssessment: "البحث عن التجارب السريرية المرشحة",
+        execution: {
+          waiting: "قيد الانتظار",
+          running: "قيد التشغيل",
+          retrying: "جارٍ إعادة المحاولة",
+          complete: "مكتمل",
+          needsAttention: "يتطلب الانتباه",
+          attemptTemplate: "المحاولة {attempt}",
+          priorSnapshotTemplate:
+            "تستخدم النتيجة المكتملة أدناه لمحة حالة المريض السابقة بتاريخ {date} أثناء تقييم السجلات الأحدث.",
+          failedWithPrior:
+            "تعذر إكمال عملية التشغيل الأخيرة. لا تزال آخر نتيجة صالحة متاحة.",
+          failedWithoutPrior:
+            "التجارب السريرية المرشحة غير متاحة لتعذر إكمال عملية التشغيل هذه. يمكنك المحاولة مرة أخرى.",
+        },
+        legacyWarning:
+          "تقييم قديم سابق. هذه النتيجة غير قابلة للمقارنة مع التقييمات الحالية.",
+        filters: {
+          regionLabel: "تصفية التجارب السريرية المرشحة",
+          search: "البحث في العنوان أو معرّف NCT",
+          recruitment: "حالة استقطاب المشاركين",
+          country: "البلد أو الموقع",
+          phase: "مرحلة التجربة السريرية",
+          criterionState: "حالة المعيار",
+          all: "الكل",
+          allCriterionStates: "جميع حالات المعايير",
+          noKnownConflicts: "لا توجد تعارضات معروفة",
+          unresolved: "معايير غير محسومة",
+          verifiedConflicts: "تعارضات مؤكدة",
+          countTemplate:
+            "{filtered} من أصل {total} تجربة سريرية مرشحة · {shortlisted} في القائمة المختصرة",
+          reset: "إعادة ضبط عوامل التصفية",
+          empty: "لا توجد تجارب سريرية مرشحة تطابق عوامل التصفية المحددة.",
+          noResults: "لا تتوفر نتائج مكتملة للتجارب السريرية المرشحة حتى الآن.",
+        },
+        exports: {
+          label: "تصدير النتائج",
+          print: "طباعة",
+          pdf: "PDF",
+          csv: "CSV",
+          email: "إرسال القائمة المختصرة عبر البريد الإلكتروني",
+          copyShortlist: "نسخ القائمة المختصرة ({count})",
+          copied: "تم نسخ القائمة المختصرة بأمان.",
+          copyFailed: "تعذر نسخ القائمة المختصرة.",
+        },
+        rankedTitle: "التجارب السريرية المرشحة المصنفة",
+        rankTemplate: "المرتبة {rank}",
+        score: {
+          label: "درجة الملاءمة",
+          valueTemplate: "درجة الملاءمة {score}/100",
+          unavailable: "غير متاح في صيغة التقييم هذه",
+          explanation: "قيمة ترتيب استدلالية، وليست احتمالية للأهلية.",
+        },
+        metadata: {
+          recruitmentUnavailable: "لم يتم الإبلاغ عن حالة استقطاب المشاركين",
+          phaseUnavailable: "لم يتم الإبلاغ عن المرحلة",
+          locationUnavailable: "لم يتم الإبلاغ عن الموقع",
+          reviewTierTemplate: "مستوى المراجعة: {tier}",
+          freshnessTemplate: "حداثة بيانات السجل: {freshness}",
+          registryVersionTemplate: "إصدار السجل: {version}",
+        },
+        evidence: {
+          why: "سبب احتمال ملاءمة هذه التجربة السريرية",
+          concern: "شاغل مهم",
+          confirmation: "ما لا يزال بحاجة إلى تأكيد",
+          noConflict: "لم يُسجَّل أي تعارض مؤكد؛ ولا تزال الأهلية غير مؤكدة.",
+          noneRecorded: "لم يُسجَّل شيء؛ وهذا لا يؤكد الأهلية.",
+          inclusion: "معايير الشمول",
+          exclusion: "معايير الاستبعاد",
+          unspecified: "معايير قديمة (لم يُسجل نوعها)",
+          inclusionCountsTemplate:
+            "{met} مدعوم · {notMet} غير مدعوم · {unknown} بحاجة إلى مراجعة",
+          exclusionCountsTemplate:
+            "{met} استبعاد محتمل · {notMet} مستبعد · {unknown} بحاجة إلى مراجعة",
+          unspecifiedCountsTemplate:
+            "{met} متطابق · {notMet} غير متطابق · {unknown} بحاجة إلى مراجعة",
+          inclusionNone:
+            "لم يتم تقييم أي معايير شمول لهذه التجربة السريرية المرشحة.",
+          exclusionNone:
+            "لم يتم تقييم أي معايير استبعاد لهذه التجربة السريرية المرشحة.",
+          inclusionKindUnavailable:
+            "لم تسجل هذه النتيجة السابقة أي النتائج كانت ضمن معايير الشمول. يُرجى إجراء تقييم حالي لتصنيفها.",
+          exclusionKindUnavailable:
+            "لم تسجل هذه النتيجة السابقة أي النتائج كانت ضمن معايير الاستبعاد. يُرجى إجراء تقييم حالي لتصنيفها.",
+          unspecifiedNone:
+            "لم يتم تقييم أي معايير قديمة لهذه التجربة السريرية المرشحة.",
+          inclusionMet: "مدعوم",
+          inclusionNotMet: "غير مدعوم",
+          exclusionMet: "استبعاد محتمل",
+          exclusionNotMet: "مستبعد",
+          needsReview: "بحاجة إلى مراجعة",
+          reviewAllTemplate: "مراجعة جميع نتائج {kind} ({count})",
+          met: "مستوفى",
+          notMet: "غير مستوفى",
+          unknown: "غير معروف",
+          missingTemplate: "مفقود: {items}",
+          exclusionConcern:
+            "تنبيه هام: يبدو أن معيار الاستبعاد هذا مستوفى ويتطلب مراجعة من مختص مؤهل.",
+          inclusionConcern:
+            "تنبيه هام: يبدو أن معيار الشمول هذا غير مستوفى ويتطلب مراجعة من مختص مؤهل.",
+          exclusionConcernSummaryOne:
+            "قد ينطبق معيار استبعاد واحد. يرجى مراجعة التفاصيل مع فريق التجربة السريرية.",
+          exclusionConcernSummaryMany:
+            "قد ينطبق {count} من معايير الاستبعاد. يرجى مراجعة التفاصيل مع فريق التجربة السريرية.",
+          inclusionConcernSummaryOne:
+            "قد لا يكون معيار شمول مطلوب واحد مستوفى. يرجى مراجعة التفاصيل مع فريق التجربة السريرية.",
+          inclusionConcernSummaryMany:
+            "قد لا يكون {count} من معايير الشمول المطلوبة مستوفاة. يرجى مراجعة التفاصيل مع فريق التجربة السريرية.",
+          exactCriterionTemplate: "معيار السجل الدقيق · {criterion}",
+          noPatientEvidence: "دليل المريض: لم يُسجَّل أي دليل لهذه النتيجة.",
+          patientEvidenceTemplate:
+            "دليل المريض: {value} · {verification} · {date}",
+          restrictedEvidence: "دليل المريض: مقيد لهذه الفئة.",
+        },
+        shortlist: "القائمة المختصرة",
+        details: {
+          open: "تفاصيل الدراسة واللوجستيات",
+          close: "إغلاق تفاصيل الدراسة",
+          description: "وصف الدراسة",
+          descriptionUnavailable: "لم يتم تسجيل وصف الدراسة في هذا التقييم.",
+          sponsor: "الجهة الراعية",
+          sponsorUnavailable: "لم يُذكر",
+          travel: "معلومات السفر",
+          travelUnavailable:
+            "لم يتم الإبلاغ عن مسافة السفر وإمكانية المشاركة عن بُعد.",
+          interventions: "التدخلات",
+          sites: "المواقع وجهات الاتصال",
+          registry: "البيانات الوصفية للسجل",
+          contactFallback: "جهة الاتصال في السجل",
+        },
+        latestAssessmentCard: {
+          title: "تقييم التجارب السريرية المرشحة",
+          description:
+            "افتح أحدث تقييم مدعوم بالأدلة، بما في ذلك مستويات المراجعة، ونتائج المعايير، والبيانات غير المعروفة، والتعارضات، والمواقع، وجهات الاتصال، وتصدير المناقشات. للدعم في الفرز الأولي فقط—وليس تحديداً للأهلية.",
+          action: "فتح أحدث تقييم",
+        },
+      },
+      assessmentPdf: {
+        title: "تقييم التجارب السريرية المرشحة",
+        lifecycle: "دورة الحياة:",
+        snapshotDate: "تاريخ لمحة حالة المريض:",
+        coverage: "تغطية المصدر",
+        retainedFailures: "المُبقاة؛ الإخفاقات:",
+        candidates: "التجارب المرشحة",
+        relevanceScore: "درجة الملاءمة:",
+        scoreUnavailable: "غير متوفرة في تنسيق التقييم هذا",
+        scoreTemplate: "{score}/100 (استدلالي؛ ليس احتمالية للأهلية)",
+        freshness: "الحداثة:",
+        source: "المصدر:",
+        unknowns: "العناصر غير المحددة:",
+        conflicts: "التعارضات المؤكدة:",
+        criteria: "أدلة المعايير ومصدرها:",
+        interventions: "التدخلات:",
+        sites: "المواقع:",
+        history: "سجل مراجعة الطبيب السريري",
+        noDispositions: "لم يتم تسجيل أي قرارات مراجعة.",
+        rank: "الترتيب",
+        whyRelevant: "لماذا قد تكون هذه التجربة ذات صلة:",
+        correctionProposed:
+          "تم اقتراح تصحيح؛ ولم تتغير نتيجة النظام الآلي غير القابلة للتعديل.",
+        noneRecorded: "لم يُسجل شيء",
+        noneReported: "لم يُبلغ عن شيء",
+        cityUnavailable: "المدينة غير متوفرة",
+        regionUnavailable: "المنطقة غير متوفرة",
+        countryUnavailable: "الدولة غير متوفرة",
+        unavailable: "غير متوفر",
+        roleUnavailable: "الدور غير متوفر",
+        nameUnavailable: "الاسم غير متوفر",
+        detailsUnavailable: "التفاصيل غير متوفرة",
+        retrieved: "مسترجع",
+        checked: "تم التحقق منه",
+        notIndependentlyChecked: "لم يتم التحقق منه بشكل مستقل",
+        screeningNotice:
+          "يدعم Polaris الفحص والمناقشة. وهو لا يؤكد الأهلية، أو التسجيل، أو توفر الموقع، أو التغطية العالمية الكاملة. يجب على موقع التجربة المسؤول وفريق الرعاية المؤهل التحقق من التسجيل.",
+        legacyNotice:
+          "تقييم قديم سابق. لا يمكن مقارنته بالتقييمات الحالية ولا يمكن إعادة تقييمه أو استخدامه كمخرجات فحص حالية.",
+      },
+      mobileSummary: {
+        text: "ترتيب التجارب السريرية الحالية حسب الملاءمة الاستدلالية لتشخيصك وتاريخك الطبي.",
+        nextStep: "بدء المطابقة",
+      },
+      pageDescriptionTemplate:
+        "استكشف التجارب السريرية المرتبة حسب ملاءمتها لتشخيصك وتاريخك الطبي. استخدم هذا لإنشاء قائمة مختصرة لمناقشتها مع طبيبك.",
+      printHeader: {
+        title: "تصدير التجارب السريرية من Polaris",
+        subtitle: "قائمة مختصرة بالتجارب المختارة",
+      },
+      matching: {
+        title: "محرك مطابقة التجارب السريرية",
+        statusLabels: {
+          pending: "في الانتظار",
+          queued: "في قائمة الانتظار",
+          processing: "قيد المعالجة",
+          completed: "مكتمل",
+          failed: "فشل",
+          idle: "لم تبدأ المطابقة",
+        },
+        descriptions: {
+          recently: "مؤخرًا",
+          completed: "اكتمل آخر تشغيل {time}.",
+          failed: "فشلت المحاولة الأخيرة {time}.",
+          failedWithError: "فشلت المحاولة الأخيرة {time}: {error}",
+          processing: "عملية المطابقة قيد التنفيذ—قد يستغرق ذلك دقيقتين.",
+          queued: "في انتظار قائمة الانتظار لتشغيل أحدث طلب مطابقة.",
+          idle: "قم بتشغيل مطابقة التجارب السريرية لإنشاء التوصيات.",
+        },
+        progressPhases: {
+          waiting: "جارٍ تجهيز طلب المطابقة…",
+          searching: "جارٍ البحث في ClinicalTrials.gov عن الدراسات المناسبة…",
+          analyzing: "جارٍ تحليل {count} تجربة مقارنةً بملفك…",
+          saving: "جارٍ إنهاء النتائج…",
+          done: "اكتملت المطابقة.",
+          error: "حدث خطأ أثناء المطابقة.",
+        },
+        matches: {
+          singular: "تم حفظ {count} تجربة سريرية من التشغيل الأخير.",
+          plural: "تم حفظ {count} تجربة سريرية من التشغيل الأخير.",
+          none: "لم يتم حفظ أي تجارب سريرية حتى الآن.",
+        },
+        updatedLabel: "تحديث: {time}",
+        assessment: {
+          label: "عمق التقييم",
+          descriptionTemplate:
+            "سنراجع بعمق أول {limit} تجربة سريرية (بحد أقصى {max}). {hint}",
+          selectAria: "محدد عمق التقييم",
+          placeholder: "حدد العمق",
+          optionTemplate: "أفضل {count} تجارب سريرية",
+          hints: {
+            fastest: "التشغيل الأسرع (~15 ثانية).",
+            balanced: "عمق متوازن (~30-45 ثانية).",
+            deeper: "مراجعة أعمق (~دقيقة واحدة).",
+            thorough: "مراجعة شاملة (~دقيقتان فأكثر).",
+          },
+        },
+        buttons: {
+          running: "المطابقة قيد التنفيذ…",
+          rerun: "إعادة تشغيل المطابقة",
+          start: "بدء المطابقة",
+        },
+        advancedSearch: {
+          toggleSimple: "بسيط",
+          toggleAdvanced: "متقدم",
+          title: "بحث متقدم",
+          fields: {
+            conditionLabel: "الحالة",
+            conditionPlaceholder: "مثل: ميلانوما منتشرة",
+            locationLabel: "الموقع",
+            locationPlaceholder: "المدينة/الولاية/الدولة",
+            biomarkersLabel: "المؤشرات الحيوية",
+            biomarkersPlaceholder: "مثل: PD-L1 إيجابي، TMB مرتفع، MSI-H",
+            mutationsLabel: "الطفرات",
+            mutationsPlaceholder: "مثل: KRAS G12C، BRAF V600E",
+            keywordsLabel: "الكلمات المفتاحية",
+            keywordsPlaceholder: "مصطلحات إضافية، مرادفات، معلومات المرحلة…",
+            commaSeparatedHint: "قيم مفصولة بفواصل",
+          },
+          therapyFocus: {
+            label: "تركيز العلاج",
+            placeholder: "تلقائي",
+            autoRecommended: "تلقائي (موصى به)",
+            targeted: "علاج موجه",
+            immunotherapy: "العلاج المناعي",
+            cell: "العلاج الخلوي",
+          },
+          strictLocation: {
+            ariaLabel: "موقع صارم",
+            label: "مطابقة موقع صارمة",
+          },
+        },
+        progressLabel: "تقدم المطابقة",
+        paymentRequiredToast:
+          "أضف رصيدًا لتشغيل مطابقة التجارب السريرية أو التقييمات.",
+      },
+      actions: {
+        shareSummaryError:
+          "حدد تجربة سريرية واحدة على الأقل لإنشاء ملخص المشاركة.",
+        shareSummaryMismatch:
+          "لم تعد التجارب السريرية التي حددتها متاحة. يرجى التحديث وإعادة المحاولة.",
+        shareSummaryBuildError: "تعذر إنشاء الملخص. يرجى المحاولة مرة أخرى.",
+        insufficientData:
+          "نحتاج إلى مستند واحد على الأقل أو تقرير ذاتي لتشغيل مطابقة التجارب السريرية.",
+        cloudflareError: "بيئة Cloudflare غير متوفرة.",
+        startMatchingError:
+          "تعذر بدء مطابقة التجارب السريرية. يُرجى المحاولة مرة أخرى.",
+        trialIdRequired: "معرّف التجربة السريرية مطلوب",
+        nctIdRequired: "معرف NCT مطلوب",
+        trialNotFound: "لم يتم العثور على التجربة السريرية",
+        assessError: "تعذر تقييم التجربة السريرية. يُرجى المحاولة مرة أخرى.",
+        unsupportedAction: "إجراء غير مدعوم.",
+      },
+      shareSummary: {
+        titleTemplate: "قائمة مختصرة للتجارب السريرية لـ {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "درجة الملاءمة الاستدلالية {score}/100",
+        statusTemplate: "الحالة: {status}.",
+        locationTemplate: "الموقع: {location}.",
+        sponsorTemplate: "الجهة الراعية: {sponsor}.",
+        matchedTemplate: "تفاصيل الملف المستخدمة: {criteria}.",
+        missingTemplate: "معايير غير معروفة أو معلومات ناقصة: {items}.",
+        footer:
+          "يستخدم Polaris مؤشرًا تقريبيًا لترتيب الدراسات؛ والدرجة ليست احتمالًا للأهلية. يجب أن يؤكد موقع التجربة وطبيبك الأهلية بعد مراجعة جميع المعايير.",
+      },
+      toasts: {
+        assessmentStarted: "بدأ التقييم. ستظهر النتائج قريبًا.",
+        matchingStarted:
+          "بدأت مطابقة التجارب السريرية. سنقوم بتحديث النتائج بمجرد أن تصبح جاهزة.",
+      },
+      payment: {
+        creditsRequiredTitle: "الرصيد مطلوب",
+        creditsRequiredDesc:
+          "ليس لديك رصيد كافٍ لتشغيل مطابقة التجارب السريرية. تبلغ تكلفة كل تحليل {credits} رصيد.",
+        availableCredits: "{count} رصيد{s} متاح",
+        freeRunsLeft:
+          "تبقّى {runs} رصيد مجاني{s_runs} ({credits} رصيد مجاني{s})",
+        purchaseButton: "شراء رصيد",
+      },
+      empty: {
+        title: "العثور على التجارب السريرية المطابقة لك",
+        description:
+          "بينما يحلل Polaris سجلاتك الصحية، ستظهر هنا التجارب السريرية المحتملة التي تطابق ملفك الفريد.",
+        ctaLabel: "العودة إلى المستندات",
+      },
+      wizard: {
+        eligibility: {
+          title: "مراجعة مدى الصلة",
+          description:
+            "راجع الدراسات المُرتبة وتفاصيل الملف المستخدمة لترتيبها.",
+        },
+        filters: {
+          title: "التصفية والاختيار",
+          description:
+            "استخدم الفلاتر مثل الموقع ومرحلة التجربة السريرية لتضييق نطاق قائمتك.",
+        },
+        share: {
+          title: "مشاركة الملخص",
+          description: "أنشئ ملخصًا قابلًا للمشاركة لطبيبك أو مقدمي الرعاية.",
+        },
+      },
+      hero: {
+        title: "معالج استكشاف التجارب السريرية",
+        descriptionTemplate:
+          "{name}، تجمع هذه النتائج بين توصيات Polaris والبحث المتعمق. راجع أسباب ترتيب الدراسات هنا، وتحقق من المعايير غير المعروفة، وطبّق الفلاتر، وأنشئ ملخصًا لفريق الرعاية الخاص بك.",
+      },
+      eligibility: {
+        headerTitle: "دراسات مرتبة حسب الصلة",
+        headerDescriptionTemplate:
+          "حلّل Polaris عدد {total} من التجارب السريرية ورتّبها باستخدام التفاصيل المتاحة من ملفك الصحي.",
+        continueToFilters: "المتابعة إلى الفلاتر",
+        labels: {
+          location: "الموقع",
+          score: "درجة الصلة التقريبية",
+          matchedCriteria: "تفاصيل الملف المأخوذة في الاعتبار",
+          noCriteria: "لم تُسجّل أي تفاصيل في الملف",
+          nextSteps: "معايير غير معروفة أو مفقودة",
+          nothingOutstanding:
+            "لم تُسجّل أي معايير غير معروفة؛ الأهلية الكاملة لا تزال غير مؤكدة",
+          matchedOn: "تاريخ المطابقة: {time}",
+        },
+        infoTitle: "لا يحدد Polaris أهلية المشاركة في التجربة",
+        infoDescription:
+          "درجة الصلة مؤشر تقريبي لترتيب الدراسات وفق المعلومات المتاحة، وليست احتمالًا للأهلية. لا يمكن تأكيد الأهلية إلا من موقع التجربة وبالتعاون مع طبيبك بعد مراجعة جميع معايير الإدراج والاستبعاد.",
+        badge: {
+          recommendation: "توصية Polaris",
+          research: "بحث متعمّق",
+        },
+        statusUnknown: "الحالة غير معروفة",
+      },
+      csvHeaders: {
+        nctId: "معرّف NCT",
+        title: "العنوان",
+        phase: "المرحلة",
+        location: "الموقع",
+        decision: "تصنيف أنشأه النموذج",
+        rationale: "الأساس المنطقي",
+        score: "درجة الصلة التقريبية (/100)",
+      },
+      filterBar: {
+        country: "البلد",
+        decision: "حالة القبول",
+        phase: "المرحلة",
+        exportSelected: "تصدير ({count})",
+        exportCsv: "تصدير CSV",
+        exportPdf: "تصدير PDF",
+        copySelected: "نسخ المحدد ({count})",
+        preparing: "جارٍ التجهيز…",
+        showingTemplate: "{count} تجربة سريرية",
+        all: "الكل",
+      },
+      grouping: {
+        targeted: "العلاج الموجه",
+        immunotherapy: "العلاج المناعي",
+        cell: "العلاج الخلوي",
+        other: "تجارب سريرية أخرى",
+        trialCount: "{count} تجربة سريرية{s}",
+      },
+      card: {
+        selectAria: "اختر {title}",
+        nctPrefix: "NCT",
+        score: "الصلة التقريبية {score}/100",
+        recruiting: "تقبل مرضى",
+        analysis: "سبب ترتيب هذه الدراسة هنا",
+        assessNow: "قيّم الآن",
+        assessing: "جارٍ التقييم…",
+        matchedCriteria: "تفاصيل الملف المأخوذة في الاعتبار",
+        missingInfo: "معايير غير معروفة أو مفقودة",
+        moreTemplate: "+{count} أخرى",
+      },
+      filters: {
+        headerTitle: "التصفية وتحديد القائمة المختصرة",
+        subtextTemplate:
+          "عرض {shown} من أصل {total} نتيجة مطابقة. حدد التجارب السريرية التي تريد تضمينها في ملخصك القابل للمشاركة.",
+        recruitingFocus:
+          "التركيز على {count} تجربة سريرية تستقبل مشاركين حاليًا.",
+        recruitingDisabled:
+          "عرض جميع الحالات، بما في ذلك التجارب السريرية المغلقة.",
+        actions: {
+          selectAllFiltered: "تحديد جميع النتائج المصفاة",
+          clearSelection: "إلغاء التحديد",
+          continueToShare: "المتابعة إلى المشاركة",
+        },
+        groups: {
+          location: "الموقع الجغرافي",
+          decision: "القرار",
+          status: "حالة التسجيل",
+          all: "الكل",
+          recruiting: "تقبل مرضى الآن",
+          statusHint:
+            "يُظهر فلتر التسجيل التجارب السريرية التي تستقبل مشاركين جدد بنشاط أولاً.",
+        },
+        card: {
+          sourceRecommendation: "توصية",
+          sourceResearch: "بحث متعمّق",
+          statusUnknown: "الحالة غير معروفة",
+          phasePrefix: "المرحلة {phase}",
+          remote: "عن بُعد",
+          scoreLabel: "الصلة التقريبية {score}/100",
+          lastAssessed: "آخر تقييم في {time}",
+          origin: "المصدر: {origin}",
+          includeInSummary: "تضمين في الملخص",
+          selected: "تم التحديد",
+          addToSummary: "إضافة إلى الملخص",
+        },
+        empty:
+          "لا توجد تجارب سريرية تطابق الفلاتر الحالية. حاول توسيع المعايير.",
+      },
+      share: {
+        headerTitle: "ملخص قابل للمشاركة",
+        headerDescription:
+          "حدد التجارب السريرية التي ترغب في إبرازها وأنشئ موجزًا جاهزًا للحافظة لمشاركته مع مقدمي الرعاية أو الأطباء.",
+        actions: {
+          back: "عودة",
+          preparing: "جارٍ التجهيز…",
+          copySummary: "نسخ الملخص ({count})",
+        },
+        info: {
+          title: "لماذا تشارك هذا الملخص؟",
+          description:
+            "يجمع هذا الملخص أبرز تفاصيل التجارب السريرية، ودرجات الصلة التقريبية، والمعايير غير المعروفة، والتفاصيل الرئيسية لمراجعتها مع فريق الرعاية. يمكنك أيضًا تقديمه إلى مساعد Polaris الذكي للمساعدة في إعداد الأسئلة.",
+          openAssistant: "فتح مساحة عمل المساعد الذكي",
+        },
+        selectedTrials: "التجارب السريرية المحددة",
+        adjustFilters:
+          "اضبط الفلاتر لعرض التجارب السريرية التي يمكنك تضمينها في الملخص.",
+        summaryPreview: "معاينة الملخص",
+        readyBadge: "جاهز للمشاركة",
+        placeholder:
+          'حدد التجارب السريرية واختر "نسخ الملخص" لإنشاء موجز قابل للمشاركة.',
+        toasts: {
+          copied: "تم نسخ الملخص إلى الحافظة.",
+          readyTitle: "الملخص جاهز",
+          readyDescription: "انسخ يدويًا من المعاينة أدناه.",
+          selectAtLeastOne: "حدد تجربة سريرية واحدة على الأقل لتضمينها.",
+        },
+      },
+      detailModal: {
+        title: "تفاصيل التجربة السريرية",
+        viewOnCtGov: "عرض على ClinicalTrials.gov",
+        close: "إغلاق",
+        sections: {
+          overview: "نظرة عامة",
+          eligibility: "مراجعة مدى الصلة",
+          criteria: "تفاصيل الملف المأخوذة في الاعتبار",
+          missingInfo: "معايير غير معروفة أو مفقودة",
+          whyFit: "سبب ترتيب هذه الدراسة هنا",
+          doubleCheck: "معايير الأهلية الواجب تأكيدها",
+          participation: "أساسيات المشاركة",
+          nextSteps: "الخطوات التالية",
+        },
+        labels: {
+          nctId: "رقم NCT",
+          title: "اسم الدراسة",
+          status: "الحالة",
+          phase: "المرحلة",
+          location: "الموقع",
+          sponsor: "الراعي",
+          decision: "تصنيف أنشأه النموذج",
+          rationale: "الأساس المنطقي",
+          matchLevel: "الصلة التقريبية",
+          score: "درجة الصلة التقريبية",
+          scoreValueTemplate: "{score}/100",
+          matchedOn: "تاريخ المطابقة",
+          source: "المصدر",
+          origin: "تمت المطابقة عبر",
+          none: "لا يوجد",
+          notSpecified: "غير محدد",
+          matchedCriteria: "تفاصيل الملف المأخوذة في الاعتبار",
+          therapyFocus: "محور العلاج",
+          therapyFocusUnknown: "لم يتم تحديد محور العلاج",
+          needsClarification: "معايير غير معروفة أو مفقودة",
+          matchStrength: "درجة الصلة التقريبية",
+          matchedUnknown: "توقيت المطابقة غير متاح",
+          criteriaMet: "مستوفى",
+          criteriaNotMet: "غير مستوفى",
+          criteriaUnclear: "غير واضح",
+          registryUpdated: "تم تحديث السجل في {date}",
+          scoreBreakdown: "تفاصيل الدرجة",
+        },
+        summary: {
+          title: "الملخص",
+          description: "حقائق رئيسية لمشاركتها مع مقدمي الرعاية أو الأطباء.",
+        },
+        buttons: {
+          rerun: "إعادة التقييم",
+          assessing: "جارٍ التقييم…",
+        },
+        notes: {
+          safety:
+            "لا يحدد Polaris الأهلية. درجة الصلة ليست احتمالًا للأهلية؛ ويجب على موقع التجربة وطبيبك المعالج تأكيد الأهلية والترتيبات اللوجستية وفقًا لجميع المعايير.",
+          focus:
+            "نركز على تجارب العلاج الموجّه والعلاج المناعي والعلاج الخلوي أولاً. أعد المطابقة عند توفر سجلات أو مؤشرات حيوية جديدة.",
+        },
+        fallbacks: {
+          rationale:
+            "سيظهر الأساس المنطقي للصلة هنا بعد مراجعة Polaris لتفاصيل الملف المتاحة.",
+          noMissing:
+            "لم تُسجَّل أي معايير غير معروفة أو مفقودة. هذا لا يعني استيفاء كل المعايير؛ بل يجب على موقع التجربة وطبيبك مراجعة جميع معايير الإدراج والاستبعاد.",
+        },
+        therapyFocus: {
+          targeted: "محور العلاج الموجّه",
+          immunotherapy: "محور العلاج المناعي",
+          cell: "محور العلاج الخلوي",
+        },
+      },
+    },
+    deepSearch: {
+      breadcrumb: "البحث المتعمّق",
+      pageTitle: "البحث المتعمّق",
+      mobileSummary: {
+        text: "ابحث في الأبحاث الطبية واحصل على ملخصات مدعومة بالمصادر بناءً على سجلاتك الصحية.",
+        nextStep: "بدء بحث جديد",
+      },
+      pageDescription:
+        "ابحث في الأبحاث الطبية واحصل على ملخص مدعوم بالمصادر بناءً على سؤالك وسجلاتك. استخدمه عندما تحتاج إلى مراجع لمناقشتها مع فريق الرعاية.",
+      reportModal: {
+        userQuestionLabel: "سؤال المستخدم",
+        reportTitle: "تقرير البحث المعمّق من Polaris",
+        reportSubtitle: "بحث معمّق في الأدبيات الطبية مع الاستشهادات",
+        clinicalQuestionTitle: "السؤال السريري",
+      },
+      newSearch: {
+        label: "ما الذي تريد منا البحث عنه؟",
+        title: "ابدأ بحثًا جديدًا",
+        description: "صِف لنا السؤال الطبي أو القرار العلاجي الذي تود استكشافه.",
+        placeholder:
+          "مثال: استكشاف العلاجات الموجّهة واستراتيجيات المزج لسرطان الثدي النقيلي ER+/HER2- بعد التقدّم على مثبّطات CDK4/6.",
+        button: "ابدأ البحث المتعمّق",
+        buttonLoading: "جارٍ بدء البحث…",
+        helper:
+          "سنقوم بإجراء 3 جولات بحثية متعمقة باستخدام الذكاء الاصطناعي مع الاستعانة ببحث Google: نبدأ بنظرة شاملة، ثم نتعمّق في المسارات الواعدة، وأخيرًا نتحقق عبر دراسات الحالات والتجارب السريرية.",
+        suggestionsLabel: "هل تحتاج إلى إلهام؟",
+        suggestions: [
+          "ما هي أحدث خيارات العلاج لنوع السرطان ومرحلته لدي؟",
+          "قارن بين الآثار الجانبية وفعالية بدائل علاجي الحالي.",
+          "ماذا تعني نتائج المؤشرات الحيوية الخاصة بي لخيارات علاجي؟",
+          "استكشف خيارات العلاج المناعي المتاحة لحالتي.",
+        ],
+        placeholderTitle: "ابدأ أول بحث متعمق لك",
+        placeholderDescription:
+          "أخبرنا بما تريد البحث عنه وسنقوم بتشغيل سير عمل AI + بحث Google المكون من 3 جولات من أجلك.",
+        badges: {
+          geminiWithSearch: "AI + بحث Google",
+          rounds: "الجولات: 3",
+          references: "المراجع: استشهادات نصية + مصادر مُنتقاة",
+        },
+        toastSuccess:
+          "تم وضع البحث المتعمّق في قائمة الانتظار. سنخبرك فور اكتماله.",
+        toastError: "تعذّر بدء البحث المتعمّق. يرجى المحاولة مرة أخرى.",
+        paymentRequiredToast: "يرجى إضافة رصيد لبدء بحث متعمّق.",
+      },
+      previousSearches: {
+        title: "أبحاثك السابقة",
+        description:
+          "اختر تقريرًا للاطلاع على النتائج الكاملة وتفاصيل الجولات والمراجع.",
+        empty: "لا توجد عمليات بحث سابقة. ابدأ أول بحث متعمّق لك من الأعلى.",
+        filterPlaceholder: "تصفية حسب التشخيص أو المؤشر الحيوي أو العلاج",
+        clearFilter: "مسح",
+        noMatches: "لا توجد عمليات بحث تطابق الفلتر الخاص بك.",
+        placeholderTitle: "حدد تقريرًا لعرض النتائج",
+        placeholderDescription:
+          "استخدم اللوحة الموجودة على اليسار لإعادة فتح تقرير أو إنشاء استعلام جديد.",
+        viewLatest: "عرض أحدث تقرير",
+      },
+      errors: {
+        queryTooShort: "أخبرنا بما يجب البحث عنه (8 أحرف على الأقل).",
+        insufficientData:
+          "نحتاج إلى مستند واحد على الأقل أو تقرير ذاتي لتشغيل البحث المتعمّق.",
+        unknownAction: "إجراء غير معروف",
+        roundSummaryFallback: "تعذر إنشاء ملخص لهذه الجولة.",
+      },
+      apiErrors: {
+        reportIdRequired: "معرّف التقرير مطلوب",
+        patientIdRequired: "معرّف المريض مطلوب",
+        reportNotFound: "لم يتم العثور على التقرير",
+      },
+      credits: {
+        title: "الرصيد مطلوب",
+        description:
+          "ليس لديك رصيد كافٍ لإجراء بحث متعمق. تكلف كل عملية تحليل {credits} من الرصيد.",
+        available: "{count} رصيد{s} متاح",
+        freeTrial:
+          "تبقّى {runs} رصيد مجاني{s_runs} ({credits} رصيد مجاني{s_credits})",
+        purchase: "شراء رصيد",
+      },
+      reportViewer: {
+        disclaimer:
+          "يعمل البحث المتعمّق حاليًا عبر ثلاث جولات آلية. هذه النتائج للاسترشاد فقط وليست بديلًا عن المشورة الطبية المتخصصة.",
+        tabs: {
+          answer: "الإجابة",
+          sources: "المصادر",
+          details: "التفاصيل",
+        },
+        actions: {
+          copy: "نسخ",
+          print: "طباعة",
+        },
+        toasts: {
+          copied: "تم نسخ التقرير إلى الحافظة.",
+          copyFailed: "تعذر نسخ التقرير.",
+        },
+        helpers: {
+          queued: "تمت إضافة البحث المتعمّق إلى قائمة الانتظار وسيبدأ قريبًا…",
+          processing: "جارٍ البحث وتحليل المصادر. قد يستغرق ذلك بضع دقائق…",
+          failed: "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.",
+          groundingUnavailable:
+            "تعذر التحقق من مصادر البحث بعد عدة محاولات. لم يتم استخدام أي رصيد. ابدأ بحثًا جديدًا للمحاولة مرة أخرى.",
+          evidenceValidationFailed:
+            "تعذر التحقق الآمن من الأدلة البحثية بعد عدة محاولات. لم يتم استخدام أي رصيد. ابدأ بحثًا جديدًا للمحاولة مرة أخرى.",
+        },
+        emptyTitle: "تقرير البحث المتعمّق",
+        emptyDescription: "اختر عملية بحث سابقة لمراجعة نتائجها.",
+        emptyHelper:
+          "ابدأ بحثًا متعمقًا جديدًا لإنشاء تقرير بحثي مخصص يتضمن استشهادات نصية.",
+        headerTitle: "البحث المتعمّق بالذكاء الاصطناعي",
+        answer: {
+          keySourcesTitle: "مصادر رئيسية",
+          keySourcesDescription: "بعض المصادر التي تدعم هذا الملخص.",
+          viewAllSources: "عرض جميع المصادر",
+        },
+        status: {
+          completed: "مكتمل",
+          failed: "فشل",
+          researching: "جارٍ البحث",
+          queued: "قيد الانتظار",
+          round1: "الجولة 1: مسح شامل (واسع)",
+          round2: "الجولة 2: تعمّق في التفاصيل",
+          round3: "الجولة 3: التحقق والتأكيد",
+          generating: "جارٍ إعداد التقرير النهائي…",
+        },
+        progressLabel: "تقدّم الجولات",
+        patientContext: {
+          title: "سياق المريض",
+          description:
+            "لمحة عامة والمؤشرات الحيوية التي شاركناها مع خدمة البحث.",
+          contextTitle: "لقطة السياق",
+          contextEmpty: "لا تتوفر لقطة للسياق.",
+          biomarkerTitle: "ملخّص المؤشرات الحيوية",
+          biomarkerEmpty: "لا توجد بيانات للمؤشرات الحيوية.",
+        },
+        rounds: {
+          title: "جولات البحث",
+          description:
+            "كل جولة تبني على ما قبلها للوصول إلى أدلة ذات جودة أعلى.",
+          awaitingFirst: "بانتظار نتائج الجولة الأولى…",
+          queuedTemplate: "لا تزال {count} جولة في قائمة الانتظار.",
+          badgeTemplate: "الجولة {n}",
+          inProgress: "قيد التنفيذ",
+          toggleDetails: "إظهار/إخفاء تفاصيل الجولة",
+          queryPrefix: "الاستعلام:",
+          keyFindings: "أهم النتائج",
+          recommendationsTitle: "الخطوات التالية المقترحة",
+        },
+        details: {
+          technicalTitle: "تفاصيل تقنية",
+          technicalDescription:
+            "المخرجات الخام من كل جولة بحث (قد تكون طويلة).",
+          showTechnicalDetails: "إظهار التفاصيل التقنية",
+          hideTechnicalDetails: "إخفاء التفاصيل التقنية",
+        },
+        mainReport: {
+          title: "التقرير الرئيسي",
+          description: "",
+          pending: "سيظهر التقرير النهائي هنا بمجرد اكتمال جميع الجولات.",
+        },
+        references: {
+          title: "المراجع",
+          description:
+            "الاستشهادات الواردة في النص تتطابق مع قائمة المصادر أدناه.",
+        },
+      },
+      reportCard: {
+        status: {
+          queued: "قيد الانتظار",
+          processing: "جارٍ المعالجة",
+          completed: "مكتمل",
+          failed: "فشل",
+        },
+        inProgress: "قيد التنفيذ",
+        citationsLabel: "استشهادات",
+        readyLabel: "التقرير جاهز",
+        roundProgressTemplate: "تقدّم الجولات {done} / {total}",
+      },
+      citations: {
+        empty: "ستظهر الاستشهادات هنا بمجرد اكتمال جولة واحدة على الأقل.",
+        viewSource: "عرض المصدر",
+        publishedPrefix: "نُشر في: ",
+        accessedPrefix: "تم الاطلاع في: ",
+      },
+    },
     molecularTumorBoard: {
       breadcrumb: "مساعدة تقرير الجينوم",
       pageTitle: "مساعدة تقرير الجينوم",
@@ -3119,7 +6023,7 @@ export const ar: TranslationDictionaryOverride = {
         "احصل على ملخص أوضح لتقارير علم الأمراض والجينوم لديك. استخدمه عند مراجعة النتائج أو تحضير أسئلة لفريق الرعاية.",
       printHeader: {
         title: "تقرير لجنة الأورام الجزيئية من Polaris",
-        subtitle: "تفسير أورام دقيق لعلم الأمراض والجينوم",
+        subtitle: "تفسير طب الأورام الدقيق لعلم الأمراض والجينوم",
       },
       actions: {
         generate: "إنشاء تقرير",
@@ -3133,7 +6037,7 @@ export const ar: TranslationDictionaryOverride = {
       },
       requirements: {
         pathology: "تقرير علم الأمراض",
-        genomics: "تقرير جيني/طفرة",
+        genomics: "تقرير الجينات/الطفرات",
         found: "موجود",
         missing: "مفقود",
         updatedLabel: "تم التحديث",
@@ -3141,7 +6045,7 @@ export const ar: TranslationDictionaryOverride = {
           'حمّل تقرير علم الأمراض (أو سمِّ نوع المستند بـ "pathology").',
         missingGenomics:
           'حمّل تقرير الجينات/الطفرات (أو سمِّ نوع المستند بـ "genomic" أو "mutation" أو "NGS").',
-        hint: 'نصيحة: إذا كانت التقارير مرفوعة لكن غير مكتشفة، عدّل نوع المستند في مركز المستندات لإضافة "pathology" و"genomic".',
+        hint: 'نصيحة: إذا تم رفع التقارير ولكن لم يتم اكتشافها، فافتح تفاصيل المستند (المستندات ← الإجراءات ← عرض التفاصيل) وحدّث العنوان أو نوع المستند ليتضمن "pathology" و"genomic".',
       },
       sections: {
         executive: "الملخص السريري التنفيذي",
@@ -3266,7 +6170,7 @@ export const ar: TranslationDictionaryOverride = {
       errors: {
         unknown_intent: "إجراء غير معروف.",
         missing_sources: "يرجى تحميل تقرير علم الأمراض وتقرير الجينات/الطفرات.",
-        task_id_required: "مطلوب معرف المهمة.",
+        task_id_required: "معرّف المهمة مطلوب.",
         payment_required: "أضف أرصدة لإنشاء تقرير.",
         unknown_error: "حدث خطأ غير معروف.",
       },
@@ -3280,2088 +6184,13 @@ export const ar: TranslationDictionaryOverride = {
         copied: "تم نسخ التقرير إلى الحافظة.",
       },
     },
-    title: "الصفحة الرئيسية",
-    uploadDocument: "تحميل سجل",
-    reviewTimeline: "عرض الخط الزمني",
-    inviteSupportTeam: "دعوة شخص",
-    getSecondOpinion: "رأي ثانٍ",
-    greeting: "مرحباً، {preferredName}!",
-    greetingFallback: "مرحبًا!",
-    header: {
-      assistant: {
-        ready: "المساعد جاهز",
-        inactive: "المساعد غير نشط",
-        lastSessionTemplate: "آخر جلسة {timestamp}",
-        promptsTemplate: "الأسئلة {count}",
-        promptsThisWeekLabel: "المحفزات هذا الأسبوع",
-        repliesTemplate: "الردود {count}",
-      },
-      careCircle: {
-        label: "دائرة الرعاية",
-        membersSingular: "{count} شخص في دائرة الرعاية",
-        membersPlural: "{count} أشخاص في دائرة الرعاية",
-      },
-      quickActions: "إجراءات سريعة",
-    },
-    sidebar: {
-      patientHub: "مركز المريض",
-      carePlanVersionTemplate: "خطة الرعاية v{version}",
-      items: {
-        overview: "الرئيسية",
-        supportTeam: "دائرة الرعاية",
-        documents: "سجلاتي",
-        selfReports: "ملاحظات الأعراض",
-        todos: "المهام",
-        messages: "الرسائل",
-        timeline: "الخط الزمني",
-        biomarkers: "نتائج المختبر",
-        guidelines: "إرشادات الرعاية",
-        deepSearch: "بحث",
-        molecularTumorBoard: "مساعدة تقرير الجينوم",
-        trials: "التجارب السريرية",
-        assistant: "المساعد",
-        marketplace: "مساهمة في البحث",
-        explore: "استكشاف",
-      },
-    },
-    bottomNav: {
-      ariaLabel: "شريط التنقل السفلي",
-      items: {
-        home: "الرئيسية",
-        assistant: "المساعد",
-        documents: "السجلات",
-        todos: "المهام",
-        timeline: "الخط الزمني",
-        explore: "استكشاف",
-        messages: "الرسائل",
-        patients: "المرضى",
-        more: "المزيد",
-      },
-    },
-    explore: {
-      breadcrumb: "استكشاف",
-      pageTitle: "استكشاف الأدوات",
-      pageDescription:
-        "أدوات إضافية يمكنك استخدامها عندما تكون مستعدًا لمزيد من التفاصيل.",
-      hisExport: "إدخال سريري لنظام EMR",
-      hisExportDescription:
-        "أنشئ بيانات سريرية منظمة وملاحظات سردية لأنظمة HIS/EMR.",
-      hisExportRequiresGuideline: "شغّل تحليل الإرشادات أولاً لتفعيل هذه الميزة.",
-      hisExportGuidelineDate: "استنادًا إلى تحليل الإرشادات بتاريخ {date}",
-      patientEducation: "تقرير تثقيف المريض",
-      patientEducationDescription:
-        "أنشئ تقريرًا بلغة مبسطة يمكن للمريض أخذه معه إلى المنزل.",
-      proFeatureCost: "{credits} أرصدة",
-      hisExportFields: {
-        diagnosis: "التشخيص",
-        staging: "التدريج",
-        treatmentPlan: "خطة العلاج",
-        medications: "الأدوية",
-        biomarkers: "المؤشرات الحيوية",
-        narrative: "السرد",
-      },
-      copyToClipboard: "نسخ إلى الحافظة",
-      copiedToClipboard: "تم النسخ!",
-      downloadPdf: "تنزيل PDF",
-      openTool: "فتح",
-      runAll: {
-        title: "تشغيل جميع التحليلات",
-        description:
-          "ابدأ تحليلات الإرشادات، والرأي الثاني، والتجارب، والتحليلات الجزيئية معًا.",
-        button: "تشغيل الكل",
-        running: "جاري البدء...",
-        earlierSnapshot:
-          "تستند هذه النتائج إلى لقطة سابقة لبيانات المريض. ابدأ تحليلاً جديدًا لتضمين السجلات الأحدث.",
-        toasts: {
-          started: "بدأت جميع التحليلات.",
-          partialFailureTemplate: "بدأت مع وجود مشكلات. فشل بدء: {tools}.",
-          allFailedTemplate: "تعذر بدء التحليلات. فشل بدء: {tools}.",
-          noRecommendations:
-            "لا توجد توصيات إرشادية جاهزة بعد. يرجى المحاولة مرة أخرى.",
-          paymentRequired: "لا توجد أرصدة كافية لتشغيل جميع التحليلات.",
-          failed: "تعذر تشغيل جميع التحليلات في الوقت الحالي.",
-        },
-      },
-      tools: {
-        guidelines: {
-          description:
-            "قارن سجلاتك بإرشادات الرعاية واحصل على أسئلة لطرحها على طبيبك.",
-        },
-        secondOpinion: {
-          description: "مراجعة منظمة تُبرز ما يستحق المناقشة مع طبيبك.",
-        },
-        deepSearch: {
-          description: "ابحث في الأبحاث الطبية ولخّصها مع الاستشهادات.",
-        },
-        trials: {
-          description: "استكشف التجارب السريرية التي قد تناسب حالتك وتاريخك.",
-        },
-        molecularTumorBoard: {
-          description: "افهم تقارير الجينوم وعلم الأمراض بلغة أوضح وأسهل.",
-        },
-        selfReports: {
-          description: "تتبّع الأعراض والآثار الجانبية وكيف تشعر بمرور الوقت.",
-        },
-        messages: {
-          description: "أرسل رسائل بأمان إلى دائرة الرعاية الخاصة بك.",
-        },
-        marketplace: {
-          description: "ساهم اختياريًا بالبيانات في برامج البحث (بموافقة).",
-        },
-      },
-    },
-    sidebarCaregiver: {
-      sidebarTitle: "فريق الدعم",
-      recentPatients: "المرضى الأخيرون",
-      supportHub: "مركز الدعم",
-      proxyPatients: "مرضى وكلاء",
-      proxyPatientsCountTemplate: "المرضى الوكلاء ({count})",
-      patientsCountTemplate: "أشخاص أدعمهم ({count})",
-      items: {
-        overview: "الرئيسية",
-        myPatients: "أشخاص أدعمهم",
-        todos: "المهام",
-        messages: "الرسائل",
-      },
-      roleCard: {
-        title: "دور الدعم",
-        description:
-          "يمكنك عرض السجلات المشتركة وإرسال الرسائل بأمان، حسب الصلاحيات التي يمنحها لك كل شخص.",
-      },
-    },
-    deepSearch: {
-      breadcrumb: "البحث المتعمّق",
-      pageTitle: "البحث المتعمّق",
-      pageDescription:
-        "ابحث في الأبحاث الطبية واحصل على ملخص مدعوم بالمصادر بناءً على سؤالك وسجلاتك. استخدمه عندما تحتاج إلى مراجع لمناقشتها مع فريق الرعاية.",
-      reportModal: {
-        userQuestionLabel: "سؤال المستخدم",
-        reportTitle: "تقرير البحث المعمّق من Polaris",
-        reportSubtitle: "بحث معمّق في الأدبيات الطبية مع الاستشهادات",
-        clinicalQuestionTitle: "السؤال السريري",
-      },
-      newSearch: {
-        label: "بماذا يمكننا مساعدتك في البحث اليوم؟",
-        title: "ابدأ بحثًا جديدًا",
-        description: "صِف لنا السؤال الطبي أو القرار العلاجي الذي تود استكشافه.",
-        placeholder:
-          "مثال: استكشاف العلاجات الموجّهة واستراتيجيات المزج لسرطان الثدي النقيلي ER+/HER2- بعد التقدّم على مثبّطات CDK4/6.",
-        button: "ابدأ البحث المتعمّق",
-        buttonLoading: "جارٍ بدء البحث…",
-        helper:
-          "سنقوم بإجراء 3 جولات بحثية متعمقة باستخدام الذكاء الاصطناعي مع الاستعانة ببحث Google: نبدأ بنظرة شاملة، ثم نتعمّق في المسارات الواعدة، وأخيرًا نتحقق عبر دراسات الحالات والتجارب السريرية.",
-        suggestionsLabel: "هل تحتاج إلى إلهام؟",
-        suggestions: [
-          "ما هي أحدث خيارات العلاج لنوع السرطان ومرحلته لدي؟",
-          "قارن بين الآثار الجانبية وفعالية بدائل علاجي الحالي.",
-          "ماذا تعني نتائج المؤشرات الحيوية الخاصة بي لخيارات علاجي؟",
-          "استكشف خيارات العلاج المناعي المتاحة لحالتي.",
-        ],
-        placeholderTitle: "ابدأ أول بحث عميق لك",
-        placeholderDescription:
-          "أخبرنا بما تريد البحث عنه وسنقوم بتشغيل سير عمل AI + بحث Google المكون من 3 جولات من أجلك.",
-        badges: {
-          geminiWithSearch: "AI + بحث Google",
-          rounds: "الجولات: 3",
-          references: "المراجع: استشهادات نصية + مصادر مُنتقاة",
-        },
-        toastSuccess:
-          "تم وضع البحث المتعمّق في قائمة الانتظار. سنخبرك فور اكتماله.",
-        toastError: "تعذّر بدء البحث المتعمّق. يرجى المحاولة مرة أخرى.",
-        paymentRequiredToast: "يرجى إضافة رصيد لبدء بحث متعمّق.",
-      },
-      previousSearches: {
-        title: "أبحاثك السابقة",
-        description:
-          "اختر تقريرًا للاطلاع على النتائج الكاملة وتفاصيل الجولات والمراجع.",
-        empty: "لا توجد عمليات بحث سابقة. ابدأ أول بحث متعمّق لك من الأعلى.",
-        filterPlaceholder: "تصفية حسب التشخيص أو المؤشر الحيوي أو العلاج",
-        clearFilter: "مسح",
-        noMatches: "لا توجد عمليات بحث تطابق الفلتر الخاص بك.",
-        placeholderTitle: "حدد تقريراً لعرض النتائج",
-        placeholderDescription:
-          "استخدم اللوحة الموجودة على اليسار لإعادة فتح تقرير أو إنشاء استعلام جديد.",
-        viewLatest: "عرض أحدث تقرير",
-      },
-      errors: {
-        queryTooShort: "أخبرنا بما يجب البحث عنه (8 أحرف على الأقل).",
-        insufficientData:
-          "نحتاج إلى مستند واحد على الأقل أو تقرير ذاتي لتشغيل البحث المتعمّق.",
-        unknownAction: "إجراء غير معروف",
-        roundSummaryFallback: "تعذر إنشاء ملخص لهذه الجولة.",
-      },
-      apiErrors: {
-        reportIdRequired: "معرّف التقرير مطلوب",
-        patientIdRequired: "معرّف المريض مطلوب",
-        reportNotFound: "لم يتم العثور على التقرير",
-      },
-      credits: {
-        title: "الرصيد مطلوب",
-        description:
-          "ليس لديك رصيد كافٍ لإجراء بحث عميق. تكلف كل عملية تحليل {credits} رصيد.",
-        available: "{count} رصيد متاح",
-        freeTrial:
-          "تبقى {runs} عمليات تشغيل مجانية ({credits} رصيد تجريبي مجاني)",
-        purchase: "شراء رصيد",
-      },
-      reportViewer: {
-        disclaimer:
-          "يعمل البحث المتعمّق حاليًا عبر ثلاث جولات آلية. هذه النتائج للاسترشاد فقط وليست بديلًا عن المشورة الطبية المتخصصة.",
-        actions: {
-          copy: "نسخ",
-          print: "طباعة",
-        },
-        toasts: {
-          copied: "تم نسخ التقرير إلى الحافظة.",
-          copyFailed: "تعذر نسخ التقرير.",
-        },
-        helpers: {
-          queued: "تمت إضافة البحث العميق إلى قائمة الانتظار وسيبدأ قريبًا…",
-          processing: "جارٍ البحث وتحليل المصادر. قد يستغرق ذلك بضع دقائق…",
-          failed: "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.",
-          groundingUnavailable:
-            "تعذر التحقق من مصادر البحث بعد عدة محاولات. لم يتم استخدام أي رصيد. ابدأ بحثًا جديدًا للمحاولة مرة أخرى.",
-          evidenceValidationFailed:
-            "تعذر التحقق الآمن من الأدلة البحثية بعد عدة محاولات. لم يتم استخدام أي رصيد. ابدأ بحثًا جديدًا للمحاولة مرة أخرى.",
-        },
-        emptyTitle: "تقرير البحث المتعمّق",
-        emptyDescription: "اختر عملية بحث سابقة لمراجعة نتائجها.",
-        emptyHelper:
-          "ابدأ بحثًا جديدًا للحصول على تقرير مُخصص يتضمن استشهادات موثقة.",
-        headerTitle: "البحث المتعمّق بالذكاء الاصطناعي",
-        status: {
-          completed: "مكتمل",
-          failed: "فشل",
-          researching: "جارٍ البحث",
-          queued: "قيد الانتظار",
-          round1: "الجولة 1: مسح شامل (واسع)",
-          round2: "الجولة 2: تعمّق في التفاصيل",
-          round3: "الجولة 3: التحقق والتأكيد",
-          generating: "جارٍ إعداد التقرير النهائي…",
-        },
-        progressLabel: "تقدّم الجولات",
-        patientContext: {
-          title: "سياق المريض",
-          description:
-            "لمحة عامة والمؤشرات الحيوية التي شاركناها مع خدمة البحث.",
-          contextTitle: "لقطة السياق",
-          contextEmpty: "لا تتوفر لقطة للسياق.",
-          biomarkerTitle: "ملخّص المؤشرات الحيوية",
-          biomarkerEmpty: "لا توجد بيانات للمؤشرات الحيوية.",
-        },
-        rounds: {
-          title: "جولات البحث",
-          description:
-            "كل جولة تبني على ما قبلها للوصول إلى أدلة ذات جودة أعلى.",
-          awaitingFirst: "بانتظار نتائج الجولة الأولى…",
-          queuedTemplate: "لا تزال {count} جولة في قائمة الانتظار.",
-          badgeTemplate: "الجولة {n}",
-          inProgress: "قيد التنفيذ",
-          toggleDetails: "إظهار/إخفاء تفاصيل الجولة",
-          queryPrefix: "الاستعلام:",
-          keyFindings: "أهم النتائج",
-          recommendationsTitle: "الخطوات التالية المقترحة",
-        },
-        mainReport: {
-          title: "التقرير الرئيسي",
-          description: "",
-          pending: "سيظهر التقرير النهائي هنا بمجرد اكتمال جميع الجولات.",
-        },
-        references: {
-          title: "المراجع",
-          description:
-            "الاستشهادات الواردة في النص تتطابق مع قائمة المصادر أدناه.",
-        },
-        tabs: {
-          answer: "الإجابة",
-          sources: "المصادر",
-          details: "التفاصيل",
-        },
-        answer: {
-          keySourcesTitle: "مصادر رئيسية",
-          keySourcesDescription: "بعض المصادر التي تدعم هذا الملخص.",
-          viewAllSources: "عرض جميع المصادر",
-        },
-        details: {
-          technicalTitle: "تفاصيل تقنية",
-          technicalDescription:
-            "المخرجات الخام من كل جولة بحث (قد تكون طويلة).",
-          showTechnicalDetails: "إظهار التفاصيل التقنية",
-          hideTechnicalDetails: "إخفاء التفاصيل التقنية",
-        },
-      },
-      reportCard: {
-        status: {
-          queued: "قيد الانتظار",
-          processing: "جارٍ المعالجة",
-          completed: "مكتمل",
-          failed: "فشل",
-        },
-        inProgress: "قيد التنفيذ",
-        citationsLabel: "استشهادات",
-        readyLabel: "التقرير جاهز",
-        roundProgressTemplate: "تقدّم الجولات {done} / {total}",
-      },
-      citations: {
-        empty: "ستظهر الاستشهادات هنا بمجرد اكتمال جولة واحدة على الأقل.",
-        viewSource: "عرض المصدر",
-        publishedPrefix: "نُشر في: ",
-        accessedPrefix: "تم الاطلاع في: ",
-      },
-      mobileSummary: {
-        text: "ابحث في الأبحاث الطبية واحصل على ملخصات مدعومة بالمصادر بناءً على سجلاتك الصحية.",
-        nextStep: "بدء بحث جديد",
-      },
-    },
-    overview: {
-      title: "صفحتك الرئيسية",
-      breadcrumb: "نظرة عامة",
-      welcomeBack: "أهلاً بك مجددًا",
-      healthSummary: "إليك نظرة سريعة على حالتك الصحية.",
-      mobileSummary: {
-        ...patientOverviewMobileSummaryFallback,
-        withTasks: "لديك {count} مهام معلّقة للمراجعة.",
-        withDocuments: "يتم الآن معالجة أحدث سجلاتك.",
-        allClear:
-          "كل شيء يبدو جيدًا. تحقق من المخطط الزمني للاطلاع على التحديثات.",
-        nextStep: "عرض التفاصيل",
-      },
-      nextSteps: {
-        firstTimeTitle: "ابدأ من هنا",
-        firstTimeDescription:
-          "ارفع سجلك الأول وسنقوم بتنظيم التفاصيل الأساسية لك.",
-        title: "الخطوات التالية",
-        description: "قائمة قصيرة لمساعدتك على الشعور بمزيد من التنظيم.",
-        allSetTitle: "تم الإعداد",
-        allSetDescription: "اختر ما ترغب في فعله بعد ذلك.",
-        progressTemplate: "تم إنجاز {completed} من {total}",
-        addTask: "أضف مهمة",
-        steps: {
-          upload: "ارفع سجلًا",
-          invite: "ادعُ شخصًا إلى دائرة الرعاية",
-          tasksOrNotes: "أضف مهمة أو ملاحظة أعراض",
-        },
-      },
-      pendingReviews: "المهام القادمة",
-      document: "مستند",
-      documents: "مستندات",
-      upcomingEvents: "الأحداث القادمة",
-      none: "لا يوجد",
-      assistantStatus: "حالة تحليل الإرشادات",
-      ready: "جاهز",
-      wakingUp: "يستعد للعمل",
-      totalDocuments: "إجمالي المستندات",
-      timelineEventsTracked: "أحداث مسجلة في الخط الزمني",
-      biomarkersTracked: "مؤشرات حيوية يتم تتبعها",
-      selfReportsThisWeek: "ملاحظاتك هذا الأسبوع",
-      latestDocuments: "أحدث المستندات",
-      latestDocumentsDescription: "آخر ما تم رفعه من ملفات وحالتها الحالية.",
-      buildYourHealthRecord: "ابنِ سجلك الطبي الشامل",
-      buildYourHealthRecordDescription:
-        "ابدأ برفع أول ملف طبي لك. سيقوم Polaris بتنظيمه، استخراج الملخصات، وإضافته لخطك الزمني تلقائيًا.",
-      uploadDocumentAction: "رفع مستند",
-      autoExtractTip:
-        "يستخرج Polaris التشخيصات والأدوية والمؤشرات الحيوية تلقائيًا لتظهر في لوحتك خلال ثوانٍ.",
-      untitledDocument: "مستند بدون عنوان",
-      uploaded: "تم الرفع",
-      recentTimelineEvents: "آخر أحداث الخط الزمني",
-      recentTimelineEventsDescription:
-        "أهم المحطات والأنشطة في رحلتك العلاجية.",
-      timelineStartsHere: "من هنا تبدأ رحلتك",
-      timelineStartsHereDescription:
-        "بمجرد إضافة المستندات، ستظهر المحطات الرئيسية تلقائيًا. ويمكنك دائمًا إضافة أحداثك الخاصة كالمواعيد والعلاجات.",
-      openTimeline: "فتح الخط الزمني",
-      visitBrief: "هل تستعد لزيارة الطبيب؟",
-      visitBriefDescription:
-        "سجل موعدًا جديدًا في الخط الزمني، وسنجهز لك ملخصًا شاملًا يمكنك طباعته ومناقشته بثقة.",
-      createTimelineEntry: "إضافة حدث للخط الزمني",
-      biomarkerHighlights: "أهم القراءات الحيوية",
-      biomarkerHighlightsDescription:
-        "أحدث نتائج المختبر ورؤى الذكاء الاصطناعي حولها.",
-      trackedBiomarker: "مؤشر يتم تتبعه",
-      trackedBiomarkers: "مؤشرات يتم تتبعها",
-      flaggedValue: "قيمة تستدعي الانتباه",
-      flaggedValues: "قيم تستدعي الانتباه",
-      trackFirstBiomarker: "تتبع أول مؤشر حيوي",
-      trackFirstBiomarkerDescription:
-        "سجل نتيجة تحليل حديثة لتبدأ بتتبع الاتجاهات والحصول على تنبيهات ذكية حول أي تغييرات مهمة.",
-      logBiomarker: "تسجيل قراءة جديدة",
-      baselineLabsTip:
-        "أضف نتائج المختبر من آخر 90 يومًا — وسينبهك Polaris فورًا لأي قيم خارج النطاق الطبيعي.",
-      observed: "تاريخ الفحص",
-      range: "المعدل الطبيعي",
-      selfReportedNotes: "ملاحظاتك الشخصية",
-      selfReportedNotesDescription: "آخر ما سجلته من أعراض وملاحظات.",
-      entryLogged: "تم التسجيل",
-      entriesLogged: "تم التسجيل",
-      categoryTracked: "فئة",
-      categoriesTracked: "فئات",
-      highSeverityNote: "ملاحظة هامة",
-      highSeverityNotes: "ملاحظات هامة",
-      captureHowYouFeel: "كيف تشعر اليوم؟",
-      captureHowYouFeelDescription:
-        "ملاحظاتك اليومية تساعد فريقك الطبي على فهم ما يناسبك. ابدأ بتسجيل عرض، مزاج، أو أثر جانبي لدواء.",
-      addSelfReport: "إضافة ملاحظة",
-      sharingPatternTip:
-        "هل تشارك نمطًا معينًا مع فريقك؟ ضع علامة على ملاحظتك ليتم إحاطتهم بها.",
-      symptom: "العَرَض:",
-      unableToLoadDashboard: "تعذر تحميل الصفحة الرئيسية",
-      unableToLoadDashboardDescription:
-        "يرجى تحديث الصفحة أو المحاولة مرة أخرى بعد قليل.",
-      workflowIllustrations: {
-        title: "كيف يساعدك Polaris؟",
-        description:
-          "نحول ملفاتك الطبية المتفرقة إلى سجل منظم، لوحة مؤشرات واضحة، وإرشادات سريرية في 3 خطوات.",
-        cta: "ابدأ الآن",
-        steps: {
-          uploadRecords: {
-            title: "ارفع ملفاتك",
-            description:
-              "ارفع صور الأشعة، التقارير الطبية، ونتائج المختبر. وسيتولى Polaris تنظيم كل شيء واستخراج المعلومات الهامة تلقائيًا.",
-            badge: "المستندات",
-          },
-          seeTimeline: {
-            title: "تابع خطك الزمني",
-            description:
-              "يغذي كل مستند خطك الزمني، موضحًا المحطات الهامة وتطور المؤشرات الحيوية دون الحاجة لجداول معقدة.",
-            badge: "الخط الزمني",
-          },
-          reviewGuidelines: {
-            title: "راجع الإرشادات",
-            description:
-              "قارن خطتك العلاجية بأحدث إرشادات NCCN/ESMO، واعرف الفحوصات الناقصة لتكون مستعدًا لنقاش مثمر مع طبيبك.",
-            badge: "الإرشادات",
-          },
-        },
-        advanced: {
-          title: "أدوات متقدمة",
-          badge: "ميزات احترافية",
-          description: "مساعدون لأبحاث أعمق وتخطيط أدق للرعاية.",
-          tools: {
-            secondOpinion: {
-              title: "موجز الرأي الثاني",
-              description:
-                "حول سجلك في Polaris إلى ملخص احترافي جاهز للطبيب، يبرز أهم المؤشرات والأسئلة المقترحة.",
-              tag: "مراجعة الرعاية",
-              highlights: ["موجزات الزيارة", "أسئلة للمختصين"],
-            },
-            deepSearch: {
-              title: "مساحة البحث المتعمق",
-              description:
-                "اطرح أسئلة معقدة عبر ملفاتك وأحدث الأبحاث الطبية، مع توثيق المصدر لكل معلومة.",
-              tag: "بحث",
-              highlights: ["إجابات موثقة", "حفظ الأفكار"],
-            },
-            trialMatching: {
-              title: "مطابقة التجارب",
-              description:
-                "امسح فورًا تجارب الطب الدقيق المطابقة لمؤشراتك الحيوية وتشخيصك وموقعك.",
-              tag: "خيارات جديدة",
-              highlights: ["فلترة الأهلية", "متابعة سهلة"],
-            },
-          },
-        },
-      },
-    },
-    caregiver: {
-      title: "منزل فريق مقدمي الرعاية",
-      metaTitle: "منزل فريق مقدمي الرعاية",
-      nameFallback: "عضو فريق مقدمي الرعاية",
-      breadcrumb: "الرئيسية",
-      goToQueue: "الذهاب إلى القائمة",
-      myPatients: "مرضاي",
-      welcomeBack: "أهلاً بك، {name}!",
-      supportingPatient: "أنت سند لـ {count} مريض.",
-      supportingPatients: "أنت سند لـ {count} مريض.",
-      description:
-        "مساحتك المخصصة لإدارة الدعوات، متابعة التحديثات، والتواصل الآمن مع من تدعمهم.",
-      professionalMembership: {
-        title: "العضوية",
-        enabledBadge: "مهني",
-        disabledBadge: "قياسي",
-        enabledDescription:
-          "العضوية المهنية مفعلة. يمكنك الوصول إلى مولّد الإدخال السريري HIS/EMR وأدوات تثقيف المرضى من هذه اللوحة.",
-        disabledDescription: "العضوية المهنية غير مفعلة لهذا الحساب حتى الآن.",
-      },
-      uploadLinks: {
-        title: "Patient upload link",
-        description:
-          "Share a one-time link so this patient can upload records without signing in. The link expires within 24 hours.",
-        createButton: "Create upload link",
-        creating: "Creating…",
-        activeBadge: "Active",
-        revokedBadge: "Unavailable",
-        copyButton: "Copy link",
-        revokeButton: "Revoke link",
-        revoking: "Revoking…",
-        empty: "No upload link has been created for this patient.",
-        activeDescription:
-          "Anyone with this URL can make one upload submission for this managed patient before the link expires.",
-        revokedDescription:
-          "This link has expired, was used, or was revoked. Create a new link when uploads are needed again.",
-        agreementAcceptedTemplate: "Agreement accepted {date}",
-        lastUsedTemplate: "Last used {date}",
-        neverUsed: "Not used yet",
-        toasts: {
-          created: "Upload link is ready.",
-          revoked: "Upload link revoked.",
-          copied: "Upload link copied.",
-          copyFailed: "We couldn't copy the link. Select and copy it manually.",
-          failed: "Upload link action failed.",
-        },
-      },
-      professionalTools: {
-        title: "الأدوات المهنية",
-        badge: "مهني",
-        description:
-          "شغّل التقارير المخصصة للأطباء لمرضى الوكالة مباشرة من لوحة التحكم.",
-        hisExportTitle: "مولّد الإدخال السريري HIS/EMR",
-        hisExportDescription:
-          "أنشئ مدخلات سريرية منظمة وملاحظات سردية مناسبة للأنظمة الطبية.",
-        patientEducationTitle: "تقرير تثقيف المريض",
-        patientEducationDescription:
-          "أنشئ مواد تثقيفية مبسطة يمكن للمرضى والعائلات اصطحابها معهم.",
-        launchTitle: "تشغيله لمريض وكالة",
-        launchLabel: "فتح مساحة الاستكشاف لـ {name}",
-        patientNameFallback: "مريض وكالة",
-        noProxyPatients:
-          "أنشئ مريض وكالة لفتح هذه الأدوات داخل مساحة عمل خاصة بالمريض.",
-      },
-      activePatients: "مرضى تدعمهم حاليًا",
-      secureAccess: "وصول آمن",
-      pendingInvitations: "دعوات بانتظارك",
-      waitingResponse: "بانتظار ردك",
-      unreadThreads: "رسائل غير مقروءة",
-      newMessages: "رسائل جديدة",
-      activePatientsCount: "المرضى الحاليون ({count})",
-      secureAccessDescription:
-        "لديك صلاحية الوصول الآمن لبيانات المرضى التاليين.",
-      readyToSupport: "مستعد للدعم",
-      readyToSupportDescription:
-        "بمجرد أن يقبل المريض دعوتك للانضمام، سيظهر ملفه هنا لتتمكن من مساندته.",
-      pendingInvitationsCount: "دعوات معلقة ({count})",
-      acceptInvitations: "اقبل الدعوات لتكون جزءًا فعالًا في رحلتهم العلاجية.",
-      allCaughtUp: "أنت على اطلاع تام",
-      noPendingInvitations: "لا توجد دعوات جديدة حاليًا.",
-      relationship: "صلة القرابة:",
-      unreadMessages: "رسائل جديدة",
-      upToDate: "مُحدّث",
-      joined: "انضم",
-      invited: "مدعو",
-      viewMessages: "فتح المحادثة",
-      manageAccess: "إدارة الصلاحيات",
-      invitationPending: "الدعوة قيد الانتظار",
-      reviewInvitation: "مراجعة الطلب",
-      justNow: "الآن",
-      priorityInbox: {
-        title: "صندوق الوارد ذو الأولوية",
-        description: "عناصر عاجلة تتطلب انتباهك الفوري.",
-        viewAll: "عرض القائمة الكاملة",
-      },
-      upcomingTasks: {
-        title: "المهام القادمة",
-        description: "المهام المجدولة والمواعيد النهائية لمرضاك.",
-        empty: "لا توجد مهام قادمة.",
-        dueToday: "مستحق اليوم",
-        overdueLabel: "المهام المتأخرة",
-      },
-      quickActions: {
-        openQueue: "فتح القائمة",
-        newMessage: "رسالة جديدة",
-        viewPatients: "عرض المرضى",
-      },
-
-      creditsCard: {
-        title: "الأرصدة",
-        unavailable: "الأرصدة غير متاحة",
-        cta: "شراء الأرصدة",
-        analysesRemaining: {
-          singular: "تحليل متبقٍ",
-          pluralTemplate: "تحليلات متبقية",
-        },
-        balance: "الرصيد",
-        freeTrial: "تجربة مجانية",
-        used: "مُستخدم",
-        freeTrialProgress: "{remaining} من {total} رصيد مجاني متبقٍ",
-      },
-      proxy: {
-        sectionTitle: "المرضى الوكلاء",
-        createButton: "إنشاء مريض وكيل",
-        createTitle: "إنشاء مريض وكيل",
-        createDescription: "أنشئ حساب مريض تديره نيابة عنهم.",
-        creating: "جارٍ الإنشاء…",
-        nameLabel: "الاسم الكامل",
-        dateOfBirthLabel: "تاريخ الميلاد",
-        primaryDiagnosisLabel: "التشخيص الأساسي",
-        diagnosisStageLabel: "مرحلة التشخيص",
-        namePlaceholder: "الاسم الكامل",
-        diagnosisPlaceholder: "مثلاً: سرطان الثدي",
-        stagePlaceholder: "مثلاً: المرحلة الثانية",
-        emptyState:
-          "لا يوجد مرضى وكلاء بعد. أنشئ واحداً لإدارة سجلات المريض نيابة عنهم.",
-        managingBanner: "الإدارة نيابة عن {patientName}",
-        backToOverview: "العودة إلى النظرة العامة",
-        deleteConfirm:
-          "هل أنت متأكد من رغبتك في حذف هذا المريض الوكيل؟ لن يكون من الممكن الوصول إلى بياناته بعد الآن.",
-        deleteButton: "حذف المريض الوكيل",
-        settings: "فتح لوحة التحكم",
-        settingsTitle: "إعدادات المريض",
-        maxReached: "لقد وصلت إلى الحد الأقصى وهو {max} من المرضى الوكلاء.",
-      },
-      recentActivity: "النشاط الأخير",
-    },
-    billing: {
-      breadcrumb: "الفوترة",
-      pageTitle: "الفوترة والأرصدة",
-      pageDescription: "إدارة أرصدتك وعرض سجل المعاملات",
-      stripeProduct: {
-        name: "أرصدة التحليل",
-        descriptionTemplate:
-          "أرصدة لخدمات التحليل المدعومة بالذكاء الاصطناعي. {creditsPerAnalysis} رصيدًا = تحليل واحد.",
-      },
-      apiErrors: {
-        paymentNotConfigured: "لم يتم إعداد معالجة الدفع",
-        invalidJsonBody: "محتوى JSON غير صالح",
-        invalidCreditsTemplate:
-          "يجب أن تكون الأرصدة عددًا صحيحًا أكبر من أو يساوي {minCredits}",
-        checkoutFailed: "تعذر إنشاء صفحة الدفع",
-      },
-      balance: {
-        title: "رصيد الأرصدة",
-        subtitle: "استخدم الأرصدة لتشغيل تحليلات مدعومة بالذكاء الاصطناعي",
-        availableLabel: "الأرصدة المتاحة",
-        readyToUseTemplate: {
-          singular: "1 رصيد جاهز للاستخدام",
-          pluralTemplate: "{count} أرصدة جاهزة للاستخدام",
-        },
-        reservedSuffixTemplate: "، بالإضافة إلى {count} محجوزة للمهام الجارية",
-        freeTrialRunsTemplate: {
-          singular: "تشغيل تجريبي مجاني واحد متبقٍ",
-          pluralTemplate: "{count} تشغيلات تجريبية مجانية متبقية",
-        },
-        freeTrialCreditsTemplate: {
-          singular: "رصيد تجريبي مجاني واحد متاح",
-          pluralTemplate: "{count} أرصدة تجريبية مجانية متاحة",
-        },
-        lifetimePurchased: "إجمالي ما تم شراؤه",
-        lifetimeUsed: "إجمالي ما تم استخدامه",
-        purchaseCta: "شراء أرصدة",
-        compactLabel: {
-          singular: "1 رصيد",
-          pluralTemplate: "{count} أرصدة",
-        },
-        freeTrialBadge: {
-          singular: "1 رصيد مجاني",
-          pluralTemplate: "{count} رصيد مجاني",
-        },
-        creditDeductedToastTitle: "تم استخدام الرصيد",
-        creditDeductedToastMessage: {
-          singular: "تم خصم 1 رصيد",
-          pluralTemplate: "تم خصم {count} أرصدة",
-        },
-      },
-      paymentRequired: {
-        titles: {
-          expired: "انتهت الفترة التجريبية المجانية",
-          insufficient: "الأرصدة مطلوبة",
-        },
-        descriptions: {
-          expired:
-            "لقد استخدمت جميع أرصدة التجربة المجانية. اشترِ أرصدة لمتابعة استخدام {serviceName}.",
-          insufficient:
-            "لا تملك أرصدة كافية لتشغيل {serviceName}. كل تحليل يكلف {credits} رصيدًا.",
-        },
-        serviceNameFallback: "هذه الخدمة",
-        balanceLabel: {
-          singular: "1 رصيد متاح",
-          pluralTemplate: "{count} أرصدة متاحة",
-        },
-        freeTrialRunsLabel: {
-          singular: "تشغيل مجاني واحد متبقٍ",
-          pluralTemplate: "{count} تشغيلات مجانية متبقية",
-        },
-        freeTrialCreditsLabel: {
-          singular: "رصيد تجريبي مجاني واحد",
-          pluralTemplate: "{count} أرصدة تجريبية مجانية",
-        },
-        freeTrialLabel: "{runsLabel} ({creditsLabel})",
-        actions: {
-          purchase: "شراء أرصدة",
-          viewBilling: "عرض الفوترة",
-        },
-        banner: {
-          title: "الأرصدة مطلوبة لتشغيل التحليل",
-          purchase: "شراء",
-        },
-      },
-      purchaseDialog: {
-        title: "شراء أرصدة",
-        descriptionTemplate:
-          "{creditsPerAnalysis} رصيد = تحليل واحد. $" +
-          "{pricePerCredit} لكل رصيد ($" +
-          "{pricePerAnalysis} لكل تحليل).",
-        quickSelectLabel: "اختيار سريع",
-        popularBadge: "الأكثر شيوعًا",
-        analysisCount: {
-          singular: "تحليل واحد",
-          pluralTemplate: "{count} تحليلات",
-        },
-        customAmountLabel: "أو أدخل مبلغًا مخصصًا",
-        customAmountPlaceholder: "الحد الأدنى {minCredits} رصيد",
-        customAmountError:
-          "الحد الأدنى للشراء هو {minCredits} رصيد (تحليل واحد)",
-        summaryLabel: "{count} رصيد",
-        summaryAnalysisTemplate: "= {analysisLabel}",
-        submit: {
-          defaultTemplate: "اشترِ {credits} رصيدًا مقابل $" + "{price}",
-          processing: "جارٍ المعالجة…",
-        },
-        stripeNote: "دفع آمن عبر Stripe",
-      },
-      pricing: {
-        title: "الأسعار",
-        description: "تسعير بسيط وشفاف لخدمات الذكاء الاصطناعي",
-        perCredit: "لكل رصيد",
-        perCreditHelperTemplate:
-          "{creditsPerAnalysis} رصيد = تحليل واحد ($" +
-          "{pricePerAnalysis} لكل تحليل)",
-        bullets: {
-          cached: "عرض النتائج المخزنة مؤقتًا مجاني دائمًا",
-          refund: "استرداد كامل إذا فشل التحليل",
-          neverExpire: "الأرصدة لا تنتهي صلاحيتها",
-        },
-        purchaseCta: "شراء أرصدة",
-      },
-      transactions: {
-        title: "سجل المعاملات",
-        description: "أحدث معاملات الأرصدة لديك",
-        empty: "لا توجد معاملات بعد",
-        headers: {
-          date: "التاريخ",
-          type: "النوع",
-          service: "الخدمة",
-          description: "الوصف",
-          amount: "القيمة",
-        },
-        badgeLabels: {
-          purchase: "شراء",
-          usage: "استخدام",
-          freeTrial: "تجربة مجانية",
-          refund: "استرداد",
-          reservation: "محجوز",
-          release: "مُحرَّر",
-        },
-        serviceLabels: {
-          guideline_analysis: "تحليل تفسير الإرشادات",
-          guideline_recommendation: "توصية تفسير الإرشادات",
-          second_opinion: "رأي ثان",
-          deep_search: "بحث متعمّق",
-          trial_matcher: "مطابقة التجارب السريرية",
-          molecular_tumor_board: "تفسيرات علم الأمراض الجزيئي",
-          fallback: "{service}",
-          document_ingestion: "رفع ومعالجة المستندات",
-        },
-      },
-    },
-    documents: {
-      title: "مركز المستندات",
-      breadcrumb: "المستندات",
-      pageTitle: "ملفك الطبي",
-      pageDescription:
-        "المكان المركزي لكل سجلاتك الطبية. تابع حالة معالجتها واطلع على الرؤى الذكية التي نستخلصها منها.",
-      mobileSummary: {
-        text: "حمّل سجلاتك الصحية ونظمها مع ملخصات ذكاء اصطناعي سريعة.",
-        nextStep: "تحميل مستند",
-      },
-      untitledDocument: "مستند بدون عنوان",
-      upload: {
-        dragDrop: "اسحب وأفلت المستندات هنا، أو ",
-        browse: "اختر من جهازك",
-        acceptsTemplate: "نقبل ملفات PDF وJPEG وPNG · بحد أقصى {size}MB للملف",
-        modes: {
-          single: "مستند واحد",
-          multipage: "تقرير متعدد الصفحات",
-        },
-        recoveredReport: {
-          title: "تقرير متعدد الصفحات",
-          description: "أضف صور الصفحات بالترتيب.",
-          addPages: "إضافة صفحات",
-          upload: "رفع التقرير المستعاد",
-          pageLabelTemplate: "الصفحة {page}",
-          removePage: "إزالة الصفحة",
-          moveEarlier: "نقل للأمام",
-          moveLater: "نقل للخلف",
-          minPagesMessage: "أضف صفحتين على الأقل.",
-          maxPagesMessage: "حتى 15 صفحة لكل تقرير مستعاد.",
-          successTemplate: "تم رفع {file} كتقرير مستعاد واحد.",
-        },
-        features: {
-          triage: {
-            title: "فرز ذكي وتلقائي",
-            description:
-              "نبدأ فورًا في تحليل المستندات واستخراج البيانات الهامة بمجرد رفعها.",
-          },
-          storage: {
-            title: "خصوصية وأمان تام",
-            description:
-              "تُخزّن الملفات في حاوية Cloudflare المُهيأة. قد تستخدم المعالجة الاختيارية بالذكاء الاصطناعي مزودين مُعلنين فقط عند تفعيلها صراحةً.",
-          },
-        },
-        messages: {
-          invalidTypeTemplate: "عذرًا، نوع الملف {file} غير مدعوم.",
-          tooLargeTemplate: "حجم الملف {file} أكبر من الحد المسموح ({size}MB).",
-          successTemplate: "تم رفع {file} بنجاح.",
-          unexpectedResponse: "استجابة غير متوقعة من الخادم.",
-          unsupportedFileSignature: "توقيع الملف غير مدعوم.",
-          signatureNotRecognised:
-            "لم يتم التعرّف على توقيع الملف. يرجى رفع ملف PDF أو JPEG أو PNG.",
-          mimeMismatchWarningTemplate:
-            "تم اكتشاف محتوى {detectedMime} رغم أن الملف مُعلن كـ {declaredMime}.",
-          uploadFailed: "تعذر رفع الملف. يرجى المحاولة مرة أخرى.",
-          uploadQueuedForRetry:
-            "تم رفع المستند، لكن لم نتمكن من بدء المعالجة بعد. سنعيد المحاولة تلقائيًا.",
-          unreachable: "لا يمكن الاتصال بالخادم حاليًا.",
-          documentFileRequired: "ملف المستند مطلوب.",
-          onlyPatientsCanUploadDocuments: "يمكن للمرضى فقط رفع المستندات.",
-          processingStarted: "تم رفع المستند. بدأت المعالجة.",
-          duplicate: {
-            alreadyUploadedToast: "تم رفع هذا الملف مسبقًا.",
-            alreadyUploadedInline: "تم رفعه مسبقًا.",
-            viewDocument: "عرض المستند",
-          },
-          paymentRequiredToast: "أضف رصيداً لرفع المستندات ومعالجتها.",
-        },
-      },
-      detail: {
-        metaTitle: "مستند",
-        metaTitleDocument: "المستندات",
-        breadcrumb: "المستندات",
-        breadcrumbDocument: "تفاصيل المستند",
-        backToDocuments: "العودة إلى المستندات",
-        document: "مستند",
-        documentDetail: "تفاصيل المستند",
-        uploaded: "تاريخ الرفع",
-        source: "المصدر",
-        notSummarized:
-          "لم يتم تلخيص المستند بعد. حاول إعادة المعالجة لإنشاء ملخص نصي.",
-        tokensProcessed: "{count} رمز تمت معالجته",
-        highlightedFindings: "نتائج بارزة",
-        fullText: "النص الكامل",
-        clinicalNotes: "ملاحظات سريرية",
-        original: "الملف الأصلي",
-        inlineViewer: "عارض المستندات",
-        structuredTextNotAvailable:
-          "النص المنظم غير متوفر بعد. يرجى إعادة المعالجة بمجرد اكتمال التعرف الضوئي على الحروف.",
-        reviewTab: "المراجعة",
-        reviewInstructions:
-          "قم بتحرير ملخص Markdown أدناه. أي تغييرات ستستبدل المخرجات التلقائية من الذكاء الاصطناعي.",
-        reviewPlaceholder:
-          "أضف نسخة Markdown منسقة وسهلة القراءة للمريض والمساعد.",
-        tabs: {
-          summary: "الملخص",
-          fullText: "النص الكامل",
-          original: "الأصل",
-          review: "المراجعة",
-        },
-        validation: {
-          addMarkdownBeforeSave: "أضف محتوى Markdown قبل الحفظ.",
-          addMarkdownBeforeReview: "أضف محتوى Markdown قبل تأكيد المراجعة.",
-        },
-        updatedTemplate: "آخر تحديث {relative}",
-        actionMessages: {
-          missingDocumentReference: "مرجع المستند مفقود.",
-          retryQueued: "تمت إضافة إعادة المحاولة إلى قائمة الانتظار.",
-          invalidPriority: "أولوية غير صالحة.",
-          priorityUpdatedTemplate: "تم تحديث الأولوية إلى {priority}.",
-          priorityAlreadySetTemplate:
-            "تم تعيين أولوية المستند بالفعل إلى {priority}.",
-          noteRequired: "الملاحظة مطلوبة.",
-          annotationAdded: "تمت إضافة الملاحظة.",
-          invalidAnnotationPayload: "بيانات التعليق غير صالحة.",
-          unsupportedAction: "إجراء غير مدعوم.",
-          requestFailed: "فشل الطلب. يرجى المحاولة مرة أخرى.",
-          onlyPatientsCanManageDocuments: "يمكن للمرضى فقط إدارة المستندات.",
-          documentDetailsUpdated: "تم تحديث تفاصيل المستند.",
-          documentRemoved: "تمت إزالة المستند.",
-          onlyPatientsCanEditDocuments: "يمكن للمرضى فقط تعديل المستندات.",
-          markdownContentRequired: "محتوى Markdown مطلوب.",
-          documentMarkdownUpdated: "تم تحديث Markdown للمستند.",
-          onlyPatientsCanReprocessDocuments:
-            "يمكن للمرضى فقط إعادة معالجة المستندات.",
-          documentReprocessingRequested: "تم طلب إعادة معالجة المستند.",
-          documentNotFound: "لم يتم العثور على المستند.",
-          documentDataUnavailable: "بيانات المستند غير متاحة.",
-          documentQueueNotConfigured:
-            "لم يتم تكوين قائمة انتظار المستندات. يرجى الاتصال بالدعم.",
-          documentTypeCannotBeReprocessedAutomatically:
-            "لا يمكن إعادة معالجة هذا النوع من المستندات تلقائيًا.",
-          noMetadataChangesDetected:
-            "لم يتم اكتشاف أي تغييرات في البيانات الوصفية.",
-          documentNotProcessedYet:
-            "لم تتم معالجة المستند بعد. يرجى المحاولة لاحقًا.",
-          structuredDataUpdateFailed:
-            "تم حفظ تنسيق Markdown، لكن تعذر تحديث البيانات المنظمة. يرجى المحاولة مرة أخرى.",
-          unsupportedExportFormat: "تنسيق تصدير غير مدعوم.",
-        },
-        status: {
-          saving: "جارٍ الحفظ…",
-          notReviewed: "غير مُراجع",
-          reviewedTemplate: "تمت المراجعة {relative}{reviewer}",
-          reviewedByCareTeam: " · تمت مراجعته من الفريق الطبي",
-        },
-        processing: {
-          completed: "مكتمل",
-          failed: "فشل",
-          canceled: "أُلغي",
-          manualReview: "مراجعة يدوية",
-          queued: "في الانتظار",
-          steps: {
-            contentIngestion: "إدخال المحتوى…",
-            geminiExtraction: "استخراج بالذكاء الاصطناعي…",
-            structuredExtraction: "استخراج منظم…",
-            entityPersistence: "حفظ الكيانات…",
-            processing: "جارٍ المعالجة…",
-          },
-        },
-        markAsReviewed: "تأكيد المراجعة",
-        reviewOptionalLabel: "خطوة اختيارية",
-        notReviewedYet: "لم تتم المراجعة بعد.",
-        reviewStatusNotReviewed: "غير مُراجع",
-        reviewedByCareTeam: "تمت مراجعته من الفريق الطبي",
-        reprocessWithGemini: "إعادة المعالجة باستخدام الذكاء الاصطناعي",
-        reprocessing: "جارٍ إعادة المعالجة…",
-        extractionDetails: "تفاصيل الاستخراج",
-        extractionModelLabel: "النموذج المستخدم",
-        extractionLatencyLabel: "زمن الاستجابة",
-        extractionFileSizeLabel: "حجم الملف",
-        extractionStrategyLabel: "استراتيجية الاستخراج",
-        extractionReviewedLabel: "حالة المراجعة",
-        manualReviewLabel: "مراجعة يدوية",
-        geminiPdfLabel: "PDF بالذكاء الاصطناعي",
-        geminiImageLabel: "صور بالذكاء الاصطناعي",
-        downloadOriginal: "تنزيل الملف الأصلي",
-        addNotePlaceholder: "أضف ملاحظة…",
-        contextOptional: "سياق إضافي (اختياري)",
-        useSelectedText: "اقتباس النص المحدد",
-        pasteExcerptPlaceholder:
-          "الصق جزءًا من النص أو دع Polaris يلتقط التحديد تلقائيًا.",
-        maxCharacters: "الحد الأقصى 500 حرف. سيتم حفظ التحديد مع ملاحظتك.",
-        saving: "جارٍ الحفظ…",
-        saveNote: "حفظ الملاحظة",
-        notesAndHighlights: "ملاحظات وإبرازات",
-        noAnnotations:
-          "لا توجد ملاحظات بعد. سجل أهم النقاط أو الأسئلة لمناقشتها لاحقًا.",
-        added: "أُضيفت",
-        documentMetadata: "بيانات المستند",
-        operationalDetails: "التفاصيل التقنية وسجل التتبع.",
-        priority: "الأولوية",
-        version: "نسخة {version}",
-        uploadedLabel: "تاريخ الرفع",
-        checksum: "المجموع الاختباري",
-        lastUpdate: "آخر تحديث",
-        archived: "مؤرشف",
-        downloadOriginalButton: "تنزيل الملف الأصلي",
-        openInNewTab: "فتح في تبويب جديد",
-        documentDetails: "تعديل التفاصيل",
-        titleLabel: "العنوان",
-        titlePlaceholder: "مثال: تقرير الرنين المغناطيسي",
-        documentTypeLabel: "نوع المستند",
-        documentTypePlaceholder: "تحليل مختبر، أشعة، تقرير خروج…",
-        saveChanges: "حفظ التغييرات",
-        retryIngestion: "إعادة محاولة المعالجة",
-        jobStatus: {
-          completed: "مكتمل",
-          failed: "فشل",
-          canceled: "ملغى",
-          needsManualReview: "يحتاج مراجعة يدوية",
-          queued: "قيد الانتظار",
-          processing: "جارٍ المعالجة…",
-          contentIngestion: "جارٍ استيعاب المحتوى…",
-          geminiExtraction: "جارٍ استخراج البيانات بالذكاء الاصطناعي…",
-          structuredExtraction: "جارٍ تنظيم البيانات…",
-          entityPersistence: "جارٍ حفظ الكيانات…",
-        },
-        requeuing: "إعادة الإرسال للطابور…",
-        retryIngestionDescription:
-          "يعيد إرسال المستند للمعالجة من جديد. مفيد في حال توقف المعالجة أو حدوث خطأ.",
-        returnToStandardPriority: "عودة للأولوية العادية",
-        escalateToHighPriority: "تصعيد لأولوية قصوى",
-        standardPriorityDescription:
-          "الأولوية العادية تضع المستند في طابور المعالجة القياسي.",
-        highPriorityDescription:
-          "الأولوية القصوى تنقل المستند إلى مسار معالجة سريع.",
-        updating: "جارٍ التحديث…",
-        dangerZone: "منطقة الخطر",
-        dangerZoneDescription:
-          "حذف المستند سيؤدي لإزالة جميع الرؤى والبيانات المستخلصة منه.",
-        deleteDocument: "حذف المستند",
-        deleteDocumentTitle: "هل أنت متأكد من حذف المستند؟",
-        deleteDocumentDescription:
-          "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف الملف الأصلي وكل الملاحظات والرؤى المرتبطة به.",
-        cancel: "إلغاء",
-        delete: "حذف نهائي",
-        deleting: "جارٍ الحذف…",
-        aiInsight: "رؤى الذكاء الاصطناعي",
-        summariesGenerated: "ملخصات تم إنشاؤها بناءً على محتوى المستند.",
-        notProcessed: "لم تتم معالجة هذا المستند بعد.",
-        tokensProcessedLabel: "الرموز المعالجة: {count}",
-        processingHistory: "سجل المعالجة",
-        queueAttempts: "محاولات المعالجة وأي أخطاء مسجلة.",
-        noJobs: "لا توجد سجلات معالجة لهذا المستند.",
-        queued: "في الانتظار",
-        statusLabel: "الحالة",
-        attempts: "المحاولات",
-        completed: "مكتمل",
-        error: "خطأ",
-        extractedEntities: "البيانات المستخرجة",
-        structuredValues: "القيم المنظمة التي تم استخلاصها.",
-        noEntities: "لم يتم استخراج أي بيانات منظمة.",
-        type: "النوع",
-        value: "القيمة",
-        confidence: "الثقة",
-        revisionHistory: "سجل التعديلات",
-        loggedActions: "الإجراءات والتعديلات التي تمت على هذا المستند.",
-        exportAudit: "تصدير السجل (CSV)",
-        noRevisions: "لا توجد تعديلات سابقة.",
-      },
-      list: {
-        error: {
-          title: "واجهنا مشكلة أثناء تحميل المستندات.",
-          retryLabel: "إعادة المحاولة",
-        },
-        filters: {
-          all: "الكل",
-          pending: "قيد الانتظار",
-          processing: "جارٍ المعالجة",
-          manual_review: "قيد المراجعة اليدوية",
-          ready: "جاهز",
-          failed: "فشل",
-          archived: "مؤرشف",
-        },
-        table: {
-          document: "المستند",
-          status: "الحالة",
-          priority: "الأولوية",
-          uploaded: "تاريخ الرفع",
-          documentDate: "التاريخ",
-          documentDateMissing: "تعيين التاريخ",
-          documentDateTooltip: "انقر لتعديل تاريخ المستند",
-          documentDateUpdated: "تم تحديث تاريخ المستند.",
-          queueStatus: "حالة الطابور",
-          summary: "الملخص",
-          viewSummaryAriaTemplate: "عرض الملخص لـ {title}",
-          aiStatus: "تحليل الذكاء الاصطناعي",
-          queueStatusNoJobs: "لا توجد مهام في الطابور",
-          queueStatusWaitingTemplate: "بانتظار التحليل منذ {time}",
-          queueStatusNotAvailable: "غير متوفر",
-          summaryAwaiting: "جارٍ إعداد الملخص الذكي…",
-          aiInsight: "رؤى الذكاء الاصطناعي",
-          documentUntitled: "مستند بدون عنوان",
-          documentUnknownType: "نوع غير معروف",
-          mobileViewDetails: "عرض التفاصيل",
-          mobileDownload: "تنزيل",
-          mobileShowingTemplate: "عرض {count} مستند",
-        },
-        empty: {
-          message: "لا توجد مستندات تطابق اختيارك الحالي. جرب تغيير الفلتر.",
-        },
-        recoveredReport: {
-          pageCountTemplate: "تمت استعادة {count} صفحة",
-        },
-        rowActions: {
-          ariaLabel: "خيارات المستند",
-          viewDetails: "عرض التفاصيل",
-          downloadOriginal: "تنزيل الملف الأصلي",
-          delete: "حذف",
-          confirmTitle: "هل تريد حذف المستند؟",
-          confirmDescription:
-            "سيتم حذف المستند وجميع البيانات المرتبطة به نهائيًا، بما في ذلك الأحداث الزمنية والمؤشرات الحيوية والرؤى والملاحظات. هذا الإجراء لا رجعة فيه.",
-          confirmCancel: "إلغاء",
-          confirmDelete: "حذف نهائي",
-          confirmDeleting: "جارٍ الحذف…",
-          toastDeleted: "تم حذف المستند بنجاح.",
-        },
-        actions: {
-          loadMore: "تحميل المزيد من المستندات",
-          loadingMore: "جارٍ التحميل…",
-        },
-      },
-    },
-    assistant: {
-      metaTitle: "مساحة المساعد",
-      threadFallbackTitle: "محادثة بلا عنوان",
-      sessionFromTemplate: "جلسة بتاريخ {started}",
-      actions: {
-        missingSessionId: "معرف الجلسة مفقود",
-        unsupportedAction: "إجراء غير مدعوم",
-      },
-      apiErrors: {
-        invalidRequestBody: "محتوى الطلب غير صالح",
-        missingMessages: "الرسائل مفقودة",
-        missingSessionId: "معرّف الجلسة مفقود",
-        sessionNotFoundOrArchived: "لم يتم العثور على الجلسة أو تم أرشفتها",
-        emptyPrompt: "موجّه فارغ",
-        failedToProcessRequest: "تعذر معالجة طلب الدردشة",
-      },
-      breadcrumb: "المساعد",
-      heroTitle: "المساعد الطبي الذكي",
-      heroDescription:
-        "مساحتك الخاصة للحوار مع ذكاء اصطناعي يفهم حالتك. اسأل، استفسر، واحصل على إجابات دقيقة وفورية.",
-      sidebar: {
-        title: "المحادثات السابقة",
-        description: "يمكنك العودة لأي محادثة سابقة أو بدء موضوع جديد.",
-        newChatAria: "محادثة جديدة",
-        empty: "لم تبدأ أي محادثات بعد. ابدأ الآن وتحدث مع مساعدك الطبي.",
-      },
-      header: {
-        newConversation: "محادثة جديدة",
-        updatedAgo: "آخر تحديث {distance}",
-        readyFirstMessage: "نحن في انتظار رسالتك الأولى…",
-        messagesCount: "{count} رسالة",
-      },
-      input: {
-        placeholder:
-          "اسأل عن ملخص لحالتك، نصائح للخطوة القادمة، أو شرح لتقرير طبي…",
-      },
-      toasts: {
-        sendFailed: "واجهنا مشكلة في إرسال الرسالة. حاول مرة أخرى.",
-        selectConversation: "اختر محادثة لتبدأ الكتابة.",
-        waitStreaming: "يرجى الانتظار حتى يكتمل الرد الحالي.",
-      },
-      stats: {
-        online: "متصل الآن",
-        idle: "غير نشط",
-        prompts: "أسئلتك",
-        responses: "الردود",
-        thisWeek: "هذا الأسبوع",
-        flagged: "تنبيهات",
-        biomarkers: "مؤشرات حيوية",
-        latestDoc: "أحدث ملف:",
-        untitled: "بدون عنوان",
-        nextEvent: "الموعد القادم:",
-        onDate: "بتاريخ",
-      },
-      empty: {
-        title: "كيف يمكنني مساعدتك اليوم؟",
-        description:
-          "أنا هنا لمساعدتك في فهم ملفاتك الطبية، التحضير لمواعيدك، أو تلخيص حالتك الصحية لتشاركها مع عائلتك وطبيبك.",
-        features: {
-          documentAnalysis: "تحليل التقارير الطبية",
-          visitPreparation: "التحضير لزيارة الطبيب",
-          healthSummaries: "تلخيص الحالة الصحية",
-          biomarkerInsights: "متابعة المؤشرات الحيوية",
-        },
-      },
-    },
-    messages: {
-      breadcrumb: "الرسائل",
-      pageTitle: "الرسائل الخاصة",
-      pageDescriptionPatient:
-        "مساحة آمنة للتواصل مع فريق مقدمي الرعاية الخاص بك.",
-      pageDescriptionCaregiver: "تواصل مباشر وآمن مع المرضى.",
-      threadsTitle: "المحادثات",
-      tabs: {
-        all: "الكل",
-        archived: "المؤرشفة",
-      },
-      search: {
-        placeholder: "البحث في المحادثات…",
-        noMatches: "لم يتم العثور على نتائج",
-        noConversations: "لا توجد محادثات بعد",
-      },
-      dateSeparator: {
-        today: "اليوم",
-        yesterday: "أمس",
-      },
-      newMessagesDivider: "رسائل جديدة",
-      actions: {
-        copy: "نسخ النص",
-        delete: "حذف الرسالة",
-        deleteConfirm: "هل أنت متأكد أنك تريد حذف هذه الرسالة؟",
-        messageActions: "إجراءات الرسالة",
-      },
-      dropdown: {
-        viewProfile: "عرض الملف الشخصي",
-        archiveThread: "أرشفة المحادثة",
-        blockUser: "حظر المستخدم",
-      },
-      archive: {
-        button: "أرشفة",
-        unarchive: "إلغاء الأرشفة",
-        showArchived: "عرض المؤرشف",
-      },
-      composer: {
-        charCount: "{current}/{max}",
-        charWarning: "اقتراب من حد الأحرف",
-        attachFile: "إرفاق ملف",
-        attachFileComingSoon: "إرفاق ملف (قريبًا)",
-      },
-      emptyThreads: {
-        title: "صندوق الرسائل فارغ",
-        descriptionPatient:
-          "ادعُ شخصًا لفريق مقدمي الرعاية لتبدأ التواصل معه هنا.",
-        descriptionCaregiver:
-          "ستظهر المحادثات هنا عندما ينضم إليك مريض أو يرسل لك رسالة.",
-      },
-      selectThread: {
-        title: "اختر محادثة",
-        description: "اضغط على اسم من القائمة لفتح المحادثة.",
-      },
-      threadItem: {
-        noMessages: "محادثة جديدة",
-      },
-      threadEmptyState: {
-        title: "ابدأ المحادثة",
-        description: "أرسل الرسالة الأولى للبدء.",
-      },
-      input: {
-        label: "نص الرسالة",
-        placeholder: "اكتب هنا… (اضغط Cmd/Ctrl + Enter للإرسال)",
-        shortcutHint: "اختصار: Cmd/Ctrl + Enter للإرسال",
-        sendAria: "إرسال",
-      },
-      toasts: {
-        sent: "تم الإرسال",
-        sentLive: "وصلت رسالتك بنجاح",
-        sendFailed: "لم نتمكن من إرسال الرسالة",
-        deleted: "تم حذف الرسالة",
-        archived: "تمت أرشفة المحادثة",
-        unarchived: "تم إلغاء أرشفة المحادثة",
-        copied: "تم نسخ الرسالة",
-      },
-      apiErrors: {
-        failedToGetThread: "تعذر الحصول على سلسلة الرسائل.",
-        failedToGetMessages: "تعذر الحصول على الرسائل.",
-        failedToGetThreads: "تعذر الحصول على سلاسل الرسائل.",
-        threadIdAndContentRequired: "معرّف السلسلة والمحتوى مطلوبان.",
-        contentRequired: "لا يمكن أن تكون الرسالة فارغة.",
-        contentTooLong: "الرسالة طويلة جدًا (الحد الأقصى 10,000 حرف).",
-        threadIdRequired: "معرّف السلسلة مطلوب.",
-        messageIdRequired: "معرّف الرسالة مطلوب.",
-        invalidAction: "إجراء غير صالح.",
-        failedToSendMessage: "تعذر إرسال الرسالة.",
-        failedToMarkRead: "تعذر وضع علامة مقروء.",
-        failedToArchiveThread: "تعذر أرشفة السلسلة.",
-        failedToDeleteMessage: "تعذر حذف الرسالة.",
-      },
-      statusLabels: {
-        sending: "جارٍ الإرسال",
-        sent: "تم الإرسال",
-        delivered: "تم التسليم",
-        read: "مقروءة",
-      },
-      statusAriaTemplate: "حالة الرسالة: {status}",
-    },
-    caregivers: {
-      metaTitle: "فريق مقدمي الرعاية",
-      breadcrumb: "فريق مقدمي الرعاية",
-      patientNameFallback: "المريض",
-      actions: {
-        inviteErrorRole: "يمكن للمرضى فقط دعوة أعضاء فريق مقدمي الرعاية.",
-        emailRequired: "البريد الإلكتروني مطلوب.",
-        maxInvitesError:
-          "لقد وصلت إلى الحد الأقصى للدعوات المعلقة (10). يرجى الانتظار حتى يتم قبول الدعوات الحالية أو إلغاؤها قبل إرسال المزيد.",
-        inviteErrorGeneric: "تعذر إرسال الدعوة.",
-        invalidRequest: "طلب غير صالح.",
-        updateError: "تعذر تحديث أذونات فريق مقدمي الرعاية.",
-        revokeError: "تعذر إلغاء الوصول.",
-        respondErrorRole: "يمكن للمرضى فقط حل طلبات إدارة الوصول.",
-        respondErrorGeneric: "تعذر تحديث طلب الوصول هذا.",
-        resendErrorRole: "يمكن للمرضى فقط إعادة إرسال الدعوات.",
-        resendErrorGeneric: "تعذر إعادة إرسال الدعوة.",
-        unsupportedAction: "إجراء غير مدعوم.",
-        successInvite: "تم إرسال الدعوة",
-        successAccessRevoked: "تم إلغاء الوصول",
-        successPermissionsUpdated: "تم تحديث أذونات فريق مقدمي الرعاية",
-        successRequestUpdated: "تم تحديث طلب الوصول.",
-        successResend: "تم إعادة إرسال الدعوة بنجاح",
-        newRequestToast: "تم استلام طلب إدارة الوصول",
-        newRequestDesc: "راجع واستجب أدناه.",
-      },
-      apiErrors: {
-        acceptRoleRequired: "يمكن لأعضاء فريق مقدمي الرعاية فقط قبول الدعوات.",
-        relationshipIdRequired: "معرّف العلاقة مطلوب.",
-        acceptFailed: "تعذر قبول الدعوة.",
-        revokeFailed: "تعذر إلغاء الوصول.",
-      },
-      pageTitle: "فريق مقدمي الرعاية",
-      pageDescriptionTemplate:
-        "{name}، هنا يمكنك بناء دائرة دعمك. ادعُ عائلتك وأصدقائك وشاركهم رحلتك الصحية بأمان، مع تحكم كامل فيمن يرى ماذا.",
-      invite: {
-        title: "دعوة عضو جديد",
-        description:
-          "أرسل دعوة لأحد المقربين عبر بريده الإلكتروني لينضم إلى فريقك.",
-        form: {
-          emailLabel: "البريد الإلكتروني",
-          emailPlaceholder: "support@example.com",
-          relationshipLabel: "صلة القرابة (اختياري)",
-          relationshipPlaceholder: "الأم، الزوج، صديق مقرب…",
-          sendButton: "إرسال الدعوة",
-        },
-        validation: {
-          alreadyInvited: "هذا الشخص لديه دعوة معلقة بالفعل.",
-          alreadyMember: "هذا الشخص بالفعل ضمن فريق مقدمي الرعاية الخاص بك.",
-        },
-      },
-      empty: {
-        title: "فريقك بانتظار تكوينه",
-        description: "وجود من يدعمك يحدث فرقًا كبيرًا. ابدأ بدعوة شخص تثق به.",
-      },
-      active: {
-        title: "أعضاء نشطون ({count})",
-        description: "أشخاص قبلوا الدعوة وهم بجانبك الآن.",
-      },
-      pending: {
-        title: "دعوات مرسلة ({count})",
-        description: "بانتظار قبول الدعوة من هؤلاء الأشخاص.",
-      },
-      revoked: {
-        title: "صلاحيات ملغاة ({count})",
-        description: "أعضاء لم يعد لديهم إمكانية الوصول لبياناتك.",
-      },
-      activity: {
-        title: "نشاط فريق مقدمي الرعاية",
-        emptyMessage: "لم يصل فريق مقدمي الرعاية الخاص بك إلى مساحة عملك بعد.",
-      },
-      manageRequests: {
-        title: "إدارة طلبات الوصول",
-        description:
-          "يمكن لأعضاء فريق مقدمي الرعاية طلب أذونات على مستوى الإدارة من مساحة عمل الدعم. وافق على هذه الطلبات أو ارفضها أدناه.",
-        caregiverNameFallback: "عضو فريق مقدمي الرعاية",
-        emailPending: "البريد الإلكتروني معلق",
-        pendingReview: "بانتظار المراجعة",
-        requestedTemplate: "تم الطلب {time}",
-        actions: {
-          grant: "منح صلاحية الإدارة",
-          deny: "رفض الطلب",
-        },
-      },
-      card: {
-        access: {
-          canEditTitle: "صلاحية كاملة",
-          canEditDescription: "يمكنه الإضافة والتعديل على بياناتك الصحية.",
-          viewOnlyTitle: "للمشاهدة فقط",
-          viewOnlyDescription: "يمكنه متابعة التحديثات دون إمكانية التعديل.",
-          editToggleLabel: "السماح بالتعديل",
-          editToggleAriaEnable: "منح صلاحية التعديل لـ {name}",
-          editToggleAriaDisable: "إلغاء صلاحية التعديل لـ {name}",
-        },
-        meta: {
-          invited: "أُرسلت الدعوة: {time}",
-          accepted: "انضم: {time}",
-          revoked: "أُلغي الوصول: {time}",
-        },
-        invitationExpiry: {
-          expiredTemplate: "انتهت صلاحية الدعوة {time}",
-          expiresTemplate: "ستنتهي صلاحية الدعوة {time}",
-        },
-        actions: {
-          resendInvitation: "إعادة إرسال الدعوة",
-          cancelInvitation: "إلغاء الدعوة",
-        },
-        dialogs: {
-          cancelInvitation: {
-            title: "إلغاء الدعوة؟",
-            descriptionTemplate:
-              "هل أنت متأكد أنك تريد إلغاء الدعوة لـ {name}؟ لن يتمكن من قبول هذه الدعوة بعد الآن.",
-            cancel: "الاحتفاظ بالدعوة",
-            confirm: "نعم، إلغاء الدعوة",
-          },
-          revokeAccess: {
-            title: "إلغاء الوصول؟",
-            descriptionTemplate:
-              "هل أنت متأكد أنك تريد إلغاء وصول {name}؟ سيفقد الوصول إلى معلوماتك الصحية فورًا.",
-            cancel: "الاحتفاظ بالوصول",
-            confirm: "نعم، إلغاء الوصول",
-          },
-        },
-        permissionsSheet: {
-          title: "الأذونات",
-          viewDetailsAria: "عرض تفاصيل الأذونات",
-          descriptionTemplate: "مستوى الوصول: {level}",
-          whatTheyCanDo: "ما يمكنه فعله",
-          levels: {
-            manage: "إدارة",
-            view: "عرض فقط",
-          },
-          items: {
-            viewDocuments: {
-              label: "عرض المستندات",
-              description: "يمكنه عرض المستندات المرفوعة",
-            },
-            uploadDocuments: {
-              label: "رفع المستندات",
-              description: "يمكنه رفع مستندات جديدة",
-            },
-            readMessages: {
-              label: "قراءة الرسائل",
-              description: "يمكنه عرض سلاسل الرسائل",
-            },
-            sendMessages: {
-              label: "إرسال الرسائل",
-              description: "يمكنه إرسال رسائل إليك وإلى فريقك",
-            },
-            viewTasks: {
-              label: "عرض المهام",
-              description: "يمكنه رؤية قائمة المهام والواجبات",
-            },
-            manageTasks: {
-              label: "إدارة المهام",
-              description: "يمكنه إنشاء المهام وتعديلها وإكمالها",
-            },
-          },
-        },
-        revokeButton: "إلغاء الوصول",
-        sendingInvitation: "جارٍ الإرسال…",
-        pending: "بانتظار القبول",
-        status: {
-          pending: "معلق",
-          accepted: "نشط",
-          revoked: "ملغى",
-        },
-      },
-      toasts: {
-        inviteSent: "تم إرسال الدعوة بنجاح",
-        accessRevoked: "تم إلغاء الوصول",
-        permissionsUpdated: "تم تحديث الصلاحيات",
-      },
-    },
-    patients: {
-      breadcrumb: "قائمة المرضى",
-      pageTitle: "المرضى الذين أدعمهم",
-      pageDescriptionTemplate:
-        "{name}، إليك قائمة الأشخاص الذين منحوك ثقتهم. يمكنك متابعة حالتهم الصحية والتواصل معهم بشكل آمن من هنا.",
-      empty: {
-        title: "القائمة فارغة حاليًا",
-        description:
-          "عندما يرسل لك مريض دعوة للانضمام لفريق دعمه، ستظهر بطاقته هنا.",
-      },
-      active: {
-        title: "الحالات النشطة ({count})",
-        description: "يمكنك الآن متابعة ملفاتهم والتواصل معهم.",
-      },
-      pending: {
-        title: "دعوات جديدة ({count})",
-        description: "طلبات انضمام بانتظار موافقتك.",
-      },
-      card: {
-        relationshipPrefix: "صلة القرابة: {relationship}",
-        status: {
-          pending: "بانتظار ردك",
-          accepted: "نشط",
-          revoked: "غير نشط",
-        },
-        meta: {
-          invited: "تاريخ الدعوة: {time}",
-          accepted: "تاريخ الانضمام: {time}",
-        },
-        actions: {
-          message: "تواصل",
-          acceptInvitation: "قبول الانضمام",
-          viewWorkspace: "عرض مساحة العمل",
-        },
-        pending: "معلق",
-      },
-      toasts: {
-        invitationAccepted: "تم قبول الدعوة",
-      },
-    },
-    timeline: {
-      breadcrumb: "الخط الزمني",
-      pageTitle: "رحلتك الصحية",
-      pageDescription:
-        "قصتك الصحية مرتبة زمنيًا. نحول كل مستند ترفعه إلى حدث مؤرخ، ويمكنك دائمًا إضافة أحداثك الخاصة لتكتمل الصورة.",
-      dateRange: {
-        all: "منذ البداية",
-        last3m: "آخر 3 أشهر",
-        last6m: "آخر 6 أشهر",
-        last1y: "آخر سنة",
-      },
-      dateAgo: {
-        today: "اليوم",
-        daysAgoTemplate: "منذ {count} يومًا",
-      },
-      moreEventsTemplate: "+{count} أحداث أخرى",
-      eventTypes: {
-        milestone: "حدث رئيسي",
-        document: "مستند جديد",
-        biomarker: "نتيجة فحص",
-        appointment: "موعد طبي",
-        treatment: "جلسة علاج",
-        alert: "تنبيه هام",
-        medication: "دواء جديد",
-        diagnosis: "تشخيص",
-        test: "تحليل",
-        scan: "أشعة/تصوير",
-        consultation: "استشارة طبية",
-        surgery: "إجراء جراحي",
-      },
-      status: {
-        completed: "تم",
-        pending: "قيد الانتظار",
-        cancelled: "ملغى",
-        upcoming: "قادم",
-      },
-      severity: {
-        low: "عادي",
-        medium: "متوسط",
-        high: "هام",
-      },
-      filters: {
-        label: "تصفية الأحداث",
-        placeholder: "اختر نوع الحدث",
-        allEvents: "عرض الكل",
-      },
-      views: {
-        enhanced: "عرض تفاعلي",
-        classic: "قائمة بسيطة",
-      },
-      showingCount: "عرض {filtered} من إجمالي {total} حدث.",
-      actions: {
-        print: "طباعة التقرير",
-        exportCsv: "تحميل ملف CSV",
-      },
-      dateUnknown: "تاريخ غير معروف",
-      uploadedDateDetailTemplate: "تم التحميل {date}",
-      empty:
-        "لا توجد أحداث مطابقة لاختيارك. سنقوم بإضافة المزيد تلقائياً مع كل مستند جديد ترفعه.",
-      group: {
-        unscheduled: "بدون تاريخ محدد",
-      },
-      event: {
-        sourceLinked: "المصدر: مستند مرفق",
-      },
-      csv: {
-        headers: {
-          date: "التاريخ",
-          type: "النوع",
-          title: "العنوان",
-          description: "التفاصيل",
-          documentId: "رقم المستند",
-          status: "الحالة",
-        },
-      },
-      mockEvents: {
-        initialConsultation: {
-          title: "استشارة أولية",
-          description: "اللقاء الأول لمناقشة الأعراض والتاريخ الطبي",
-        },
-        bloodWorkResults: {
-          title: "نتائج فحوصات الدم",
-          description: "تم الانتهاء من تعداد الدم الكامل ولوحة الأيض",
-        },
-        mriScan: {
-          title: "فحص MRI",
-          description: "إجراء تصوير بالرنين المغناطيسي لتقييم تلف المفاصل",
-        },
-        treatmentPlanStarted: {
-          title: "بدء خطة العلاج",
-          description: "بدء العلاج الطبيعي ونظام الأدوية",
-        },
-        progressReview: {
-          title: "مراجعة التقدم",
-          description: "فحص شهري لمتابعة تقدم العلاج",
-        },
-        biomarkerUpdate: {
-          title: "تحديث المؤشرات الحيوية",
-          description: "مؤشرات الالتهاب تُظهر تحسناً",
-        },
-        medicalDocumentUpload: {
-          title: "رفع مستند طبي",
-          description: "تم رفع تقرير إحالة من طبيب مختص",
-        },
-        medicationInteractionAlert: {
-          title: "تنبيه: تفاعل دوائي",
-          description: "تم اكتشاف تفاعل محتمل بين الأدوية الحالية",
-        },
-        followUpAppointment: {
-          title: "موعد متابعة",
-          description: "مراجعة ربع سنوية مع طبيب الرعاية الأولية",
-        },
-        newPrescription: {
-          title: "وصفة جديدة",
-          description: "تم تحديث وصفة الدواء",
-        },
-      },
-      mobileSummary: {
-        text: "جدول زمني منظم لرحلتك الصحية، يتم تعبئته تلقائياً من سجلاتك.",
-        nextStep: "عرض الأحداث الأخيرة",
-      },
-    },
-    selfReports: {
-      breadcrumb: "ملاحظاتي",
-      pageTitle: "سجلي اليومي",
-      pageDescription:
-        "مساحتك الخاصة لتدوين ما تشعر به يوميًا من أعراض، تغيرات في المزاج، أو ملاحظات عامة.",
-      assistantSummary: {
-        empty:
-          "لم يتم تسجيل أي تقارير ذاتية بعد. أضف ملاحظة قصيرة ليتمكن المساعد من اكتشاف الأنماط لفريق رعايتك.",
-        severityLabelTemplate: " ({severity})",
-        symptomLabelTemplate: " حول {symptom}",
-        dateLabelTemplate: " تم تسجيله {date}",
-        summaryOneTemplate:
-          "آخر تقرير: {category}{severityLabel}{symptomLabel}{dateLabel}. تم تسجيل ملاحظة واحدة إجمالًا.",
-        summaryManyTemplate:
-          "آخر تقرير: {category}{severityLabel}{symptomLabel}{dateLabel}. تم تسجيل {count} ملاحظات إجمالًا.",
-      },
-      filter: {
-        label: "تصفية الملاحظات",
-        placeholder: "اختر الفئة",
-        all: "عرض الكل",
-      },
-      empty:
-        "لم تدون أي ملاحظات بعد. ابدأ الآن، فكل معلومة صغيرة تساعدنا ومساعدك الذكي على فهم حالتك بشكل أفضل.",
-      list: {
-        symptom: "العَرَض: {value}",
-        severity: "الشدة: {value}",
-      },
-      dialog: {
-        trigger: "إضافة ملاحظة جديدة",
-        title: "تسجيل ملاحظة يومية",
-        description:
-          "سجل كيف تشعر الآن. هذه التحديثات الصغيرة تساعد فريقك الطبي على متابعة حالتك بين المواعيد.",
-        form: {
-          categoryLabel: "نوع الملاحظة",
-          categoryPlaceholder: "مثال: ألم، تحسن، قلق…",
-          categorySuggestionsLabel: "اقتراحات شائعة",
-          categorySuggestions: {
-            symptom: "عَرَض جسدي",
-            mood: "الحالة المزاجية",
-            medication: "أخذ الدواء",
-            treatment: "جلسة علاج",
-            sleep: "جودة النوم",
-            energy: "مستوى النشاط",
-          },
-          recordedLabel: "تاريخ التسجيل",
-          symptomLabel: "تفاصيل العَرَض (اختياري)",
-          symptomPlaceholder: "صف ما تشعر به…",
-          severityLabel: "شدة العَرَض",
-          severityPlaceholder: "اختر المستوى",
-          severityOptions: {
-            none: "لا يوجد",
-            mild: "خفيف",
-            moderate: "متوسط",
-            severe: "شديد",
-            critical: "حرج",
-          },
-          notesLabel: "تفاصيل إضافية",
-          notesPlaceholder: "اكتب أي شيء آخر تود مشاركته أو تذكره لاحقًا.",
-          saveButton: "حفظ",
-          saving: "جارٍ الحفظ…",
-          cancel: "تراجع",
-        },
-        dictation: {
-          start: "استخدام الميكروفون",
-          startAria: "استخدام الميكروفون لإملاء تقرير ذاتي",
-          disclosureTitle: "قبل الوصول إلى الميكروفون",
-          disclosureDescription:
-            "إذا تابعت، فسيتم بث صوت الميكروفون إلى Google للنسخ المباشر حتى توقف التسجيل أو تغادر هذه الصفحة. لا يخزن Polaris التسجيل الصوتي. لن تتم إضافة أي شيء إلى سجلك الصحي حتى تراجع التقرير الذاتي وتحفظه.",
-          disclosureContinue: "المتابعة باستخدام الميكروفون",
-          disclosureCancel: "ليس الآن",
-          stop: "إيقاف",
-          cancel: "إلغاء الإملاء",
-          listening:
-            "جارٍ الاستماع... تحدث بشكل طبيعي، ثم أوقف التسجيل للمراجعة.",
-          useTranscript: "استخدام النص المفرغ",
-          drafting: "جارٍ إنشاء مسودة...",
-          generated: "تم إنشاؤه من الصوت. راجعه قبل الحفظ.",
-          safetyReminder:
-            "تشير هذه الملاحظة إلى أعراض عاجلة. اتصل بخدمات الطوارئ أو فريق الرعاية إذا كان الأمر قد يكون حالة طارئة.",
-          draftError:
-            "تعذر تنظيم الكلام تلقائيًا. تم وضع النص المفرغ في الملاحظات للمراجعة.",
-          errors: {
-            "microphone-unavailable":
-              "تم حظر الوصول إلى الميكروفون أو أنه غير متاح. لا يزال بإمكانك كتابة الملاحظة.",
-            "token-unavailable":
-              "الإملاء الصوتي غير متاح الآن. لا يزال بإمكانك كتابة الملاحظة.",
-            "connection-failed":
-              "انقطع اتصال الإملاء الصوتي. يمكنك إعادة المحاولة أو كتابة الملاحظة.",
-            "not-supported":
-              "هذا المتصفح لا يدعم الإملاء بالميكروفون. لا يزال بإمكانك كتابة الملاحظة.",
-          },
-        },
-      },
-      toasts: {
-        saved: "تم حفظ ملاحظتك بنجاح.",
-        saveError: "واجهنا مشكلة في الحفظ. يرجى المحاولة مجددًا.",
-        invalid: "تأكد من ملء الحقول المطلوبة.",
-      },
-      page: {
-        cardTitle: "التقارير الذاتية للمريض",
-        cardDescription:
-          "عرض الأعراض والحالة المزاجية والتجارب التي أبلغ عنها المريض.",
-        viewOnlyTitle: "وصول للعرض فقط",
-        viewOnlyDescription:
-          "لديك وصول للقراءة فقط لتقارير هذا المريض الذاتية. لا يمكنك إضافة إدخالات جديدة.",
-        filterLabel: "الفئة:",
-        filterPlaceholder: "تصفية حسب الفئة",
-        filterAll: "جميع الفئات",
-        countTemplate: "تم العثور على {count} تقرير{s}",
-        fallbackTitle: "تقرير ذاتي",
-        severityLabel: "شدة {value}",
-      },
-    },
-    trials: {
-      resultsExperience: clinicalTrialResultsExperienceFallback,
-      breadcrumb: "التجارب السريرية",
-      pageTitle: "استكشاف التجارب السريرية",
-      pageDescriptionTemplate:
-        "استكشف التجارب السريرية التي قد تناسب تشخيصك وتاريخك. استخدمه لإعداد قائمة قصيرة لمناقشتها مع طبيبك.",
-      matching: {
-        title: "محرك البحث والمطابقة",
-        statusLabels: {
-          pending: "في الانتظار",
-          queued: "في الطابور",
-          processing: "جارٍ البحث",
-          completed: "مكتمل",
-          failed: "فشل",
-          idle: "جاهز للبدء",
-        },
-        descriptions: {
-          recently: "مؤخرًا",
-          completed: "تم التحديث {time}.",
-          failed: "تعذر الإكمال {time}.",
-          failedWithError: "حدث خطأ {time}: {error}",
-          processing: "نبحث الآن عن أفضل الخيارات، قد يستغرق ذلك دقائق.",
-          queued: "طلبك في قائمة الانتظار.",
-          idle: "ابدأ البحث للعثور على تجارب تناسب حالتك.",
-        },
-        progressPhases: {
-          waiting: "جارٍ تجهيز طلب المطابقة…",
-          searching: "جارٍ البحث في ClinicalTrials.gov عن الدراسات المناسبة…",
-          analyzing: "جارٍ تحليل {count} تجربة مقارنةً بملفك…",
-          saving: "جارٍ إنهاء النتائج…",
-          done: "اكتملت المطابقة.",
-          error: "حدث خطأ أثناء المطابقة.",
-        },
-        matches: {
-          singular: "{count} تجربة محفوظة.",
-          plural: "{count} تجربة محفوظة.",
-          none: "لم يتم حفظ أي تجارب بعد.",
-        },
-        updatedLabel: "تحديث: {time}",
-        assessment: {
-          label: "مستوى التحليل",
-          descriptionTemplate:
-            "سنراجع بعمق أول {limit} تجربة (الحد الأقصى {max}). {hint}",
-          selectAria: "مستوى التحليل",
-          placeholder: "اختر المستوى",
-          optionTemplate: "تحليل {count} تجارب",
-          hints: {
-            fastest: "فحص سريع (~15 ث).",
-            balanced: "فحص متوازن (~45 ث).",
-            deeper: "فحص معمق (~دقيقة).",
-            thorough: "فحص شامل ودقيق (~دقيقتين).",
-          },
-        },
-        buttons: {
-          running: "جارٍ العمل…",
-          rerun: "تحديث النتائج",
-          start: "بدء البحث",
-        },
-        advancedSearch: {
-          toggleSimple: "بسيط",
-          toggleAdvanced: "متقدم",
-          title: "بحث متقدم",
-          fields: {
-            conditionLabel: "الحالة",
-            conditionPlaceholder: "مثل: ميلانوما منتشرة",
-            locationLabel: "الموقع",
-            locationPlaceholder: "المدينة/الولاية/الدولة",
-            biomarkersLabel: "المؤشرات الحيوية",
-            biomarkersPlaceholder: "مثل: PD-L1 إيجابي، TMB مرتفع، MSI-H",
-            mutationsLabel: "الطفرات",
-            mutationsPlaceholder: "مثل: KRAS G12C، BRAF V600E",
-            keywordsLabel: "الكلمات المفتاحية",
-            keywordsPlaceholder: "مصطلحات إضافية، مرادفات، معلومات المرحلة…",
-            commaSeparatedHint: "قيم مفصولة بفواصل",
-          },
-          therapyFocus: {
-            label: "تركيز العلاج",
-            placeholder: "تلقائي",
-            autoRecommended: "تلقائي (موصى به)",
-            targeted: "علاج موجه",
-            immunotherapy: "العلاج المناعي",
-            cell: "العلاج الخلوي",
-          },
-          strictLocation: {
-            ariaLabel: "موقع صارم",
-            label: "مطابقة موقع صارمة",
-          },
-        },
-        paymentRequiredToast: "يرجى شحن رصيدك لاستخدام خدمة المطابقة.",
-        progressLabel: "تقدم المطابقة",
-      },
-      empty: {
-        title: "نبحث عن الأمل المناسب لك",
-        description:
-          "بينما يقوم Polaris بفهم ملفك الصحي، سنظهر لك هنا التجارب السريرية التي تتوافق بدقة مع حالتك الفريدة.",
-        ctaLabel: "مراجعة المستندات أولاً",
-      },
-      wizard: {
-        eligibility: {
-          title: "فحص الأهلية",
-          description: "نراجع معايير القبول لكل تجربة مقارنة بملفك الصحي.",
-        },
-        filters: {
-          title: "التصفية والاختيار",
-          description: "حدد النتائج حسب الموقع، المرحلة، أو نوع العلاج.",
-        },
-        share: {
-          title: "مشاركة النتائج",
-          description: "جهز تقريرًا ملخصًا لتناقشه مع طبيبك المعالج.",
-        },
-      },
-      hero: {
-        title: "مكتشف التجارب السريرية",
-        descriptionTemplate:
-          "{name}، ترتّب هذه النتائج الدراسات حسب الصلة التقريبية بملفك. راجع أسباب الترتيب والمعلومات غير المعروفة وناقش القائمة مع فريقك الطبي.",
-      },
-      eligibility: {
-        headerTitle: "دراسات مرتبة حسب الصلة",
-        headerDescriptionTemplate:
-          "حلّل Polaris عدد {total} من التجارب ورتّبها باستخدام المعلومات الصحية المتاحة.",
-        continueToFilters: "تصفية النتائج",
-        labels: {
-          location: "الموقع",
-          score: "درجة صلة تقريبية",
-          matchedCriteria: "تفاصيل الملف المستخدمة",
-          noCriteria: "لا توجد شروط محددة",
-          nextSteps: "معايير غير معروفة أو معلومات ناقصة",
-          nothingOutstanding:
-            "لم تُسجّل معايير مجهولة؛ الأهلية لا تزال غير مؤكدة",
-          matchedOn: "تاريخ المطابقة: {time}",
-        },
-        infoTitle: "لا يحدد Polaris أهلية المشاركة في التجربة",
-        infoDescription:
-          "درجة الصلة مؤشر تقريبي لترتيب الدراسات وفق المعلومات المتاحة، وليست احتمالًا للأهلية. لا يمكن تأكيد الأهلية إلا من موقع التجربة وبالتعاون مع طبيبك بعد مراجعة جميع معايير الإدراج والاستبعاد.",
-        badge: {
-          recommendation: "توصية Polaris",
-          research: "بحث موسع",
-        },
-        statusUnknown: "غير محدد",
-      },
-      csvHeaders: {
-        nctId: "معرّف NCT",
-        title: "العنوان",
-        phase: "المرحلة",
-        location: "الموقع",
-        decision: "القرار",
-        rationale: "السبب",
-        score: "الدرجة",
-      },
-      filterBar: {
-        country: "البلد",
-        decision: "حالة القبول",
-        phase: "المرحلة",
-        exportSelected: "تصدير ({count})",
-        exportCsv: "تصدير CSV",
-        exportPdf: "تصدير PDF",
-        copySelected: "نسخ ({count})",
-        showingTemplate: "{count} تجربة",
-        all: "الكل",
-        preparing: "جارٍ التجهيز…",
-      },
-      grouping: {
-        targeted: "العلاج الموجه",
-        immunotherapy: "العلاج المناعي",
-        cell: "العلاج الخلوي",
-        other: "تجارب أخرى",
-        trialCount: "{count} تجربة",
-      },
-      card: {
-        selectAria: "اختر {title}",
-        score: "التوافق {score}",
-        recruiting: "تقبل مرضى",
-        analysis: "تحليل",
-        nctPrefix: "NCT",
-        assessNow: "قيّم الآن",
-        assessing: "جارٍ التقييم…",
-        matchedCriteria: "معايير متطابقة",
-        missingInfo: "معلومات ناقصة",
-        moreTemplate: "+{count} أخرى",
-      },
-      actions: {
-        shareSummaryError: "يجب اختيار تجربة واحدة على الأقل لإنشاء الملخص.",
-        shareSummaryMismatch:
-          "التجارب المختارة لم تعد متاحة. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
-        shareSummaryBuildError: "تعذر إنشاء الملخص. يرجى المحاولة مرة أخرى.",
-        insufficientData:
-          "نحتاج إلى مستند واحد على الأقل أو تقرير ذاتي لتشغيل مطابقة التجارب السريرية.",
-        cloudflareError: "بيئة العمل غير متاحة حالياً.",
-        startMatchingError: "تعذر بدء عملية المطابقة. يرجى المحاولة مرة أخرى.",
-        trialIdRequired: "معرف التجربة مطلوب",
-        nctIdRequired: "معرف NCT مطلوب",
-        trialNotFound: "التجربة غير موجودة",
-        assessError: "تعذر تقييم التجربة. يرجى المحاولة مرة أخرى.",
-        unsupportedAction: "إجراء غير مدعوم.",
-      },
-      shareSummary: {
-        titleTemplate: "قائمة مختصرة للتجارب السريرية لـ {name}",
-        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
-        scoreTemplate: "درجة الصلة التقريبية {score}/100",
-        statusTemplate: "الحالة: {status}.",
-        locationTemplate: "الموقع: {location}.",
-        sponsorTemplate: "الجهة الراعية: {sponsor}.",
-        matchedTemplate: "تفاصيل الملف المستخدمة: {criteria}.",
-        missingTemplate: "معايير غير معروفة أو معلومات ناقصة: {items}.",
-        footer:
-          "يستخدم Polaris مؤشرًا تقريبيًا لترتيب الدراسات؛ والدرجة ليست احتمالًا للأهلية. يجب أن يؤكد موقع التجربة وطبيبك الأهلية بعد مراجعة جميع المعايير.",
-      },
-      toasts: {
-        assessmentStarted: "بدأ التقييم. ستظهر النتائج قريبًا.",
-        matchingStarted:
-          "بدأت عملية المطابقة. سنقوم بتحديث النتائج بمجرد جاهزيتها.",
-      },
-      payment: {
-        creditsRequiredTitle: "رصيد غير كافٍ",
-        creditsRequiredDesc:
-          "لا تملك رصيدًا كافيًا لإجراء المطابقة. تكلفة التحليل {credits} نقطة.",
-        availableCredits: "{count} نقطة متاحة",
-        freeRunsLeft: "متبقي {runs} محاولة مجانية ({credits} نقاط تجريبية)",
-        purchaseButton: "شراء رصيد",
-      },
-      filters: {
-        headerTitle: "تخصيص القائمة",
-        subtextTemplate:
-          "نعرض {shown} من {total}. حدد ما يهمك لتضمينه في التقرير النهائي.",
-        recruitingFocus: "التركيز على {count} تجربة تقبل مرضى جدد حاليًا.",
-        recruitingDisabled: "عرض كل الحالات (بما فيها المغلقة).",
-        actions: {
-          selectAllFiltered: "تحديد الكل",
-          clearSelection: "إلغاء التحديد",
-          continueToShare: "إنشاء الملخص",
-        },
-        groups: {
-          location: "الموقع الجغرافي",
-          decision: "القرار",
-          status: "حالة التسجيل",
-          all: "الكل",
-          recruiting: "تقبل مرضى",
-          statusHint: "الأولوية للتجارب المفتوحة للتسجيل.",
-        },
-        card: {
-          sourceRecommendation: "توصية",
-          sourceResearch: "بحث",
-          statusUnknown: "غير معروف",
-          phasePrefix: "مرحلة {phase}",
-          remote: "عن بُعد",
-          scoreLabel: "توافق {score}",
-          lastAssessed: "قُيمت {time}",
-          origin: "عبر: {origin}",
-          includeInSummary: "إضافة للتقرير",
-          selected: "تمت الإضافة",
-          addToSummary: "إضافة",
-        },
-        empty: "لا توجد نتائج بهذا التصنيف. حاول توسيع نطاق البحث.",
-      },
-      share: {
-        headerTitle: "الملخص جاهز",
-        headerDescription:
-          "قائمة مختصرة بأفضل الخيارات، جاهزة للمشاركة مع طبيبك.",
-        actions: {
-          back: "عودة",
-          preparing: "جارٍ التجهيز…",
-          copySummary: "نسخ الملخص ({count})",
-        },
-        info: {
-          title: "أهمية هذا الملخص",
-          description:
-            "يختصر هذا التقرير ساعات من البحث، ويقدم لطبيبك أهم نقاط التوافق ومعايير الأهلية ليتخذ القرار المناسب بسرعة. يمكنك أيضًا مناقشته مع مساعدك الذكي.",
-          openAssistant: "ناقش مع المساعد",
-        },
-        selectedTrials: "التجارب المختارة",
-        adjustFilters: "عدل الفلاتر لإضافة المزيد من الخيارات.",
-        summaryPreview: "معاينة",
-        readyBadge: "جاهز",
-        placeholder: "اختر تجربة واحدة على الأقل لإنشاء الملخص.",
-        toasts: {
-          copied: "تم نسخ الملخص بنجاح.",
-          readyTitle: "الملخص جاهز",
-          readyDescription: "يمكنك نسخه الآن.",
-          selectAtLeastOne: "يجب اختيار تجربة واحدة على الأقل.",
-        },
-      },
-      detailModal: {
-        title: "بطاقة التجربة",
-        viewOnCtGov: "عرض المصدر (ClinicalTrials.gov)",
-        close: "إغلاق",
-        sections: {
-          overview: "نظرة عامة",
-          eligibility: "شروط الأهلية",
-          criteria: "نقاط التطابق",
-          missingInfo: "معلومات نحتاجها",
-          whyFit: "لماذا قد تناسبك هذه التجربة",
-          doubleCheck: "ما يجب التحقق منه",
-          participation: "أساسيات المشاركة",
-          nextSteps: "الخطوات التالية",
-        },
-        labels: {
-          nctId: "رقم NCT",
-          title: "اسم الدراسة",
-          status: "الحالة",
-          phase: "المرحلة",
-          location: "المكان",
-          sponsor: "الراعي",
-          decision: "تصنيف أنشأه النموذج",
-          rationale: "السبب",
-          matchLevel: "مستوى التطابق",
-          score: "الدرجة",
-          scoreValueTemplate: "{score}/100",
-          matchedOn: "تاريخ المطابقة",
-          source: "المصدر",
-          origin: "طريقة البحث",
-          none: "-",
-          notSpecified: "غير محدد",
-          matchedCriteria: "المعايير المطابقة",
-          therapyFocus: "محور العلاج",
-          therapyFocusUnknown: "لم يتم تحديد محور العلاج",
-          needsClarification: "يحتاج توضيحاً",
-          matchStrength: "قوة المطابقة",
-          matchedUnknown: "توقيت المطابقة غير متاح",
-          criteriaMet: "مستوفى",
-          criteriaNotMet: "غير مستوفى",
-          criteriaUnclear: "غير واضح",
-          registryUpdated: "تم تحديث السجل في {date}",
-          scoreBreakdown: "تفاصيل الدرجة",
-        },
-        summary: {
-          title: "الملخص",
-          description: "حقائق رئيسية لمشاركتها مع مقدمي الرعاية أو الأطباء.",
-        },
-        buttons: {
-          rerun: "إعادة التقييم",
-          assessing: "جارٍ التقييم…",
-        },
-        notes: {
-          safety:
-            "هذه المعلومات إرشادية. تأكد من الأهلية والتفاصيل اللوجستية مع فريق الرعاية ومنسق التجربة السريرية.",
-          focus:
-            "نركز على تجارب العلاج الموجّه والعلاج المناعي والعلاج الخلوي أولاً. أعد المطابقة عند توفر سجلات أو مؤشرات حيوية جديدة.",
-        },
-        fallbacks: {
-          rationale: "سيظهر ملخص الأهلية هنا بعد التقييم.",
-          noMissing:
-            "لم يتم الإبلاغ عن أي ثغرات. يمكن لفريق الرعاية تأكيد الأهلية النهائية.",
-        },
-        therapyFocus: {
-          targeted: "محور العلاج الموجّه",
-          immunotherapy: "محور العلاج المناعي",
-          cell: "محور العلاج الخلوي",
-        },
-      },
-      mobileSummary: {
-        text: "مطابقة متقدمة لتشخيصك وتاريخك الطبي مع التجارب السريرية المفتوحة للتسجيل حالياً.",
-        nextStep: "بدء المطابقة",
-      },
-      printHeader: {
-        title: "تصدير التجارب السريرية من Polaris",
-        subtitle: "قائمة مختصرة بالتجارب المختارة",
-      },
-    },
     guidelines: {
       versionTemplate: "الإصدار {version}",
       versionWithDateTemplate: "الإصدار {version} ({date})",
+      printHeader: {
+        title: "تقرير تحليل الإرشادات العلاجية من Polaris",
+        subtitle: "تحليل الامتثال للإرشادات العلاجية وفق معايير NCCN",
+      },
       markdown: {
         executiveSummary: "ملخص تنفيذي",
         diagnosis: "التشخيص",
@@ -5444,7 +6273,7 @@ export const ar: TranslationDictionaryOverride = {
             bothDesc: "واسمات لها قيمة إنذارية وتنبؤية معًا",
           },
           gaps: {
-            title: "فجوات بيانات حرجة (يتطلب إجراء)",
+            title: "فجوات بيانات حرجة (إجراء مطلوب)",
             nextSteps: "الخطوات التالية:",
             requestTests:
               "اطلب هذه الفحوصات فورًا من طبيب الأورام. هذه الفحوصات مطلوبة وفق إرشادات NCCN للتخطيط الأمثل للعلاج.",
@@ -5540,12 +6369,12 @@ export const ar: TranslationDictionaryOverride = {
         },
         holistic: {
           patterns: {
-            likelyFamilial: "مرجح عائلي (وراثي)",
-            possiblyFamilial: "محتمل عائلي",
-            likelySporadic: "مرجح متفرق (غير وراثي)",
+            likelyFamilial: "عائلي على الأرجح (وراثي)",
+            possiblyFamilial: "عائلي محتمل",
+            likelySporadic: "إفرادي على الأرجح (غير وراثي)",
           },
           nutritional: {
-            title: "دقة غذائية",
+            title: "التغذية الدقيقة",
             dietaryApproach: "الاستراتيجية الغذائية:",
             specificRecommendations: "توصيات محددة:",
             supplementInteractions: "تداخلات المكملات:",
@@ -5583,7 +6412,7 @@ export const ar: TranslationDictionaryOverride = {
               "آثار جانبية قد تظهر بعد أشهر أو سنوات من العلاج (مثل سمية القلب أو أورام ثانوية)",
             importantNote: "ملاحظة مهمة:",
             importantNoteDesc:
-              "تم ربط هذه الآثار الجانبية بالأدوية المحددة في خطة العلاج المقترحة. لا يختبر جميع المرضى جميع الآثار الجانبية. سيراقبك فريقك الطبي عن كثب ويوفر رعاية داعمة لإدارة أي آثار جانبية قد تظهر.",
+              "تم ربط هذه الآثار الجانبية بالأدوية المحددة في خطة العلاج المقترحة. لا يعاني جميع المرضى من كافة الآثار الجانبية. سيراقبك فريقك الطبي عن كثب ويوفر رعاية داعمة للتعامل مع أي آثار جانبية قد تظهر.",
           },
           prehab: {
             title: "خطة التأهيل المسبق",
@@ -5607,7 +6436,7 @@ export const ar: TranslationDictionaryOverride = {
             title: "الجدول الزمني للعلاج",
             phases: "مراحل العلاج:",
             phasesDesc:
-              "يعرض هذا الجدول التسلسل المتوقع للرعاية والمدة التقديرية لكل مرحلة. قد تختلف الجداول الفعلية بناءً على استجابتك للعلاج والآثار الجانبية.",
+              "يعرض هذا الجدول الزمني التسلسل المتوقع للرعاية والمدة التقديرية لكل مرحلة. قد تختلف الجداول الزمنية الفعلية بناءً على استجابتك للعلاج والآثار الجانبية.",
             notAvailable: "الجدول الزمني للعلاج غير متوفر",
           },
           trials: {
@@ -5628,9 +6457,9 @@ export const ar: TranslationDictionaryOverride = {
           },
           urgency: {
             immediate: "فوري",
-            high: "عالي",
+            high: "عالٍ",
             moderate: "متوسط",
-            unknown: "إلحاح غير معروف",
+            unknown: "درجة استعجال غير معروفة",
           },
           markerType: {
             prognostic: "إنذاري",
@@ -5671,233 +6500,17 @@ export const ar: TranslationDictionaryOverride = {
       },
       breadcrumb: "الإرشادات السريرية",
       pageTitle: "تحليل الإرشادات السريرية",
-      pageDescription:
-        "قارن سجلاتك بإرشادات الرعاية القياسية (مثل NCCN) واحصل على أسئلة لطرحها على طبيبك. استخدمه عند التحضير لزيارة أو مراجعة خطتك.",
-      empty: {
-        title: "مستعدون للبدء",
-        description:
-          "كلما أضفت المزيد من السجلات الطبية، سيقوم Polaris بمقارنة خطتك العلاجية مع المعايير العالمية المعتمدة ليعطيك صورة أوضح.",
-        cta: "رفع مستندات جديدة",
-      },
-      header: {
-        badgePending: "قيد التحليل",
-        updated: "آخر تحديث {time}",
-        ringAverageLabel: "نسبة التوافق",
-        ringAverageCaption: "متوسط التوافق: {avg}/100",
-        aligned: "متطابق",
-        partial: "تطابق جزئي",
-        needsAttention: "يحتاج انتباه",
-      },
-      howItWorks: {
-        title: "كيف يعمل هذا التحليل؟",
-        description:
-          "نقارن علاجاتك، نتائج فحوصاتك، وخطط المتابعة الموثقة مع المسار السريري المعتمد عالميًا لحالتك. توضح النتائج ما يسير في المسار الصحيح، وما هو غير مكتمل، وما قد يتطلب نقاشًا إضافيًا.",
-        badges: {
-          nccn: "مرجعية NCCN",
-          sourced: "موثق بالمصادر",
-          readyToShare: "جاهز للمشاركة",
-        },
-        actions: {
-          askAssistant: "اسأل المساعد",
-          askAssistantToastTitle: "المساعد جاهز",
-          askAssistantToastDesc:
-            "أخبر المساعد عن الإرشاد الذي تريد تفصيله وسيقوم بصياغة نقاط للنقاش.",
-          reviewDocuments: "مراجعة المصادر",
-          restart: "تحديث التحليل",
-          restartPending: "جارٍ التحديث…",
-          restartToastTitle: "تم طلب التحديث",
-          restartToastDescription:
-            "نقوم بإعادة بناء بطاقات التقييم وفقًا لأحدث البيانات. يرجى التحديث بعد قليل.",
-          restartToastErrorTitle: "فشل التحديث",
-          restartToastErrorDescription:
-            "واجهنا مشكلة في تحديث التحليل. حاول مرة أخرى لاحقًا.",
-          analyzeToastTitle: "بدأ تحليل تفسير الإرشادات العلاجية",
-          analyzeToastDescription:
-            "جارٍ إعادة بناء التوافق مع NCCN. قم بالتحديث قريباً للاطلاع على النتائج.",
-          analyzeToastErrorTitle: "تعذر بدء التحليل",
-          analyzeToastErrorDescription:
-            "يرجى المحاولة مرة أخرى أو التواصل مع الدعم.",
-        },
-      },
-      card: {
-        alignmentLabel: "مدى التوافق",
-        updated: "تحديث: {time}",
-        sections: {
-          summary: "الخلاصة",
-          recommendations: "التوصيات",
-          gaps: "نواقص للمعالجة",
-          education: "تثقيف صحي",
-        },
-        statusPending: "قيد الانتظار",
-        status: {
-          analysisFailed: "تعذر إكمال التحليل",
-          initializing: "تجهيز البيانات…",
-          loadingContext: "قراءة الملف الصحي…",
-          analyzingCompliance: "مقارنة المعايير…",
-          pending: "في الانتظار…",
-        },
-        alignmentScore: "درجة التوافق: {score} / 100",
-        noSummary: "لا يوجد ملخص متاح.",
-      },
-      selection: {
-        step1Title: "خطوة 1: اختيار المرجعية",
-        step1Description:
-          "حدد الإرشاد السريري (NCCN) الذي تريد استخدامه كمعيار للمقارنة.",
-        getSuggestions: "اقتراحات ذكية",
-        getSuggestionsLoading: "نبحث عن الأنسب…",
-        dividerLabel: "أو",
-        browseAllLabelTemplate: "تصفح الكل ({count})",
-        previousAnalysesTitle: "تحليلات سابقة",
-        previousAnalysesAnalyzedTemplate: "أجريت في {time}",
-        selectedGuidelineTitle: "الإرشاد المختار",
-        changeButtonLabel: "تغيير",
-        step2Title: "خطوة 2: بدء التحليل",
-        step2DescriptionTemplate:
-          "مقارنة خطة الرعاية الحالية مع إرشادات {guideline}.",
-        runAnalysis: "▶ ابدأ التحليل",
-        runAnalysisLoading: "جارٍ البدء…",
-        dialog: {
-          title: "اقتراحات بناءً على ملفك",
-          description: "اخترنا هذه الإرشادات لأنها تتوافق مع تشخيصك ومستنداتك.",
-          analyzing: "نحلل بياناتك…",
-          errorHint:
-            "تأكد من وجود مستندات طبية واضحة في ملفك ثم حاول مرة أخرى.",
-          confidenceLabel: "دقة المطابقة:",
-          select: "اعتماد",
-          cancel: "إلغاء",
-          browseAll: "عرض كل الإرشادات",
-          emptyLoading: "تجهيز الاقتراحات…",
-          emptyNoSuggestions:
-            "لم نجد اقتراحات دقيقة حاليًا. يرجى رفع المزيد من التقارير الطبية.",
-          paymentRequiredToast: "يرجى شحن الرصيد لاستخدام الميزة الذكية.",
-          paymentRequiredMessage:
-            "تحتاج لرصيد إضافي للحصول على الاقتراحات التلقائية.",
-          snapshotMissingError:
-            "لم نعثر بعد على أي مستندات تمت معالجتها. يرجى رفع سجل طبي والانتظار حتى يكتمل التحليل.",
-          genericError:
-            "تعذر الحصول على اقتراحات الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.",
-        },
-        toasts: {
-          guidelineSelectedTemplate: "تم اختيار: {guideline}",
-        },
-        languageMismatch: {
-          title: "لغة التحليلات السابقة لم تعد تطابق لغة حسابك",
-          description:
-            "لغة الحساب هي المصدر الوحيد المعتمد. تم إنشاء بعض تحليلات/مهام الإرشادات القديمة بلغة مختلفة، لذلك تم إخفاؤها هنا.",
-          regenerateButton: "إعادة الإنشاء بلغة الحساب",
-          selectHint:
-            "اختر إرشادًا، ثم شغّل تحليلًا جديدًا لتحديث النتائج بلغة حسابك الحالية.",
-        },
-        creditsRequired: {
-          title: "رصيد مطلوب",
-          descriptionTemplate:
-            "ليس لديك رصيد كافٍ لتشغيل هذا التحليل. كل تحليل يتطلب {credits} من الرصيد.",
-          button: "شراء رصيد",
-        },
-        allGuidelines: {
-          title: "جميع إرشادات NCCN",
-          description: "اختر الإرشاد الأنسب لحالتك",
-        },
-      },
-      analysis: {
-        inProgressTitle: "التحليل جارٍ",
-        inProgressDescriptionFallback:
-          "يقوم النظام الآن بمقارنة بياناتك مع الإرشادات الطبية…",
-        reportTitle: "تقرير استراتيجي شامل",
-        reportDescriptionTemplate: "{guideline} • {time}",
-        patientOverview: {
-          disclaimerTitle: "ليس نصيحة طبية",
-          disclaimerDescription:
-            "هذا للمعلومات فقط. قد يكون غير مكتمل إذا كانت السجلات ناقصة، ولا يمكنه أن يحل محل الرعاية الطبية.",
-          summaryTitle: "ماذا يقول هذا",
-          summaryDescription:
-            "نظرة عامة قصيرة استنادًا إلى السجلات التي رفعتها.",
-          nextStepsTitle: "ما الذي ينبغي فعله بعد ذلك",
-          nextStepsDescription:
-            "بعض نقاط النقاش لمساعدتك على الاستعداد لزيارتك القادمة.",
-          nextStepsBringToVisit:
-            "اصطحب هذا معك إلى موعدك القادم وراجعه مع طبيبك.",
-          nextStepsUseQuestions: "استخدم الأسئلة أدناه لتوجيه الحوار.",
-          missingInfoTitle: "معلومات مفقودة قد تكون مهمة",
-          missingInfoNone:
-            "لم يتم الإشارة إلى أي فحوصات مفقودة في هذا التقرير.",
-          openClinicalDetails: "افتح التفاصيل السريرية",
-          showClinicalDetails: "إظهار التفاصيل السريرية",
-          hideClinicalDetails: "إخفاء التفاصيل السريرية",
-          clinicalDetailsTitle: "التفاصيل السريرية (اختياري)",
-          clinicalDetailsDescription:
-            "أقسام مفصلة يمكنك مراجعتها مع فريق الرعاية.",
-          questionsTitle: "أسئلة لتطرحها على طبيبك",
-          questionsDescription: "أهم الأسئلة المستخرجة من هذا التقرير.",
-          questionsEmpty:
-            "لم يتم إنشاء أسئلة محددة. أضف المزيد من السجلات وحاول مرة أخرى، أو اسأل طبيبك عمّا يجب التركيز عليه بعد ذلك.",
-          viewAllQuestions: "عرض جميع الأسئلة",
-        },
-        actions: {
-          copyFullReport: "نسخ التقرير بالكامل",
-          printReport: "طباعة التقرير",
-        },
-        toasts: {
-          copied: "تم نسخ التقرير إلى الحافظة.",
-          copyFailed: "تعذر نسخ التقرير.",
-        },
-        rerunButton: "🔄 تحديث التحليل",
-        tabs: {
-          overview: "نظرة عامة",
-          diagnosis: "التشخيص",
-          treatment: "العلاج",
-          toxicity: "السلامة والأعراض",
-          holistic: "نمط الحياة",
-          questions: "أسئلة للطبيب",
-        },
-        legacyBannerTitle: "تنسيق قديم",
-        legacyBannerDescription:
-          'هذا التقرير بصيغة قديمة. اضغط "تحديث التحليل" للحصول على النسخة الجديدة الشاملة.',
-        legacyBannerUpgradeButton: "ترقية التقرير",
-      },
-      progress: {
-        title: "تحليل الإرشادات",
-        stageLabel: "المرحلة الحالية",
-        stageCounterTemplate: "{current}/{total}",
-        estimatedTime: "يستغرق الأمر عادةً 30-60 ثانية.",
-        takingLonger: "يستغرق وقتًا أطول من المعتاد، شكرًا لصبرك…",
-        canLeave: "يمكنك مغادرة الصفحة، سنخطرك عند الانتهاء.",
-        retryAttemptTemplate: "محاولة {current} من {max}",
-        stages: {
-          queued: {
-            title: "في الطابور",
-            description: "سيبدأ التحليل قريبًا…",
-          },
-          preparing: {
-            title: "التحضير",
-            description: "جمع البيانات والسياق الطبي…",
-          },
-          analyzing: {
-            title: "التحليل والمقارنة",
-            description: "تطبيق قواعد NCCN على حالتك…",
-          },
-          completed: {
-            title: "اكتمل",
-            description: "التقرير جاهز للعرض.",
-          },
-          failed: {
-            title: "توقف",
-            description: "حدث خطأ غير متوقع. يرجى المحاولة مجددًا.",
-          },
-        },
-        errors: {
-          generic:
-            "تعذر إكمال العملية. يرجى إعادة المحاولة أو التواصل مع الدعم.",
-        },
-        progressAriaLabel: "تقدم التحليل",
-      },
-      printHeader: {
-        title: "تقرير تحليل الإرشادات العلاجية من Polaris",
-        subtitle: "تحليل الامتثال للإرشادات العلاجية وفق معايير NCCN",
-      },
       mobileSummary: {
         text: "تحليل مدعوم بالذكاء الاصطناعي لسجلاتك مقارنة بإرشادات الرعاية المعيارية لتحديد مسارات التحسين.",
         nextStep: "تشغيل التحليل",
+      },
+      pageDescription:
+        "قارن سجلاتك بإرشادات الرعاية القياسية (مثل NCCN) واحصل على أسئلة لطرحها على طبيبك. استخدمه عند التحضير لزيارة أو مراجعة خطتك.",
+      empty: {
+        title: "جارٍ تحليل تفسير الإرشادات",
+        description:
+          "نقارن تلقائيًا علاجاتك الموثقة بمسارات NCCN بمجرد انتهاء معالجة المستندات الجديدة. يؤدي رفع سجلات إضافية إلى زيادة دقة بطاقات التقييم.",
+        cta: "فتح المستندات",
       },
       secondOpinion: {
         title: "رأي ثانٍ بالذكاء الاصطناعي",
@@ -5923,6 +6536,219 @@ export const ar: TranslationDictionaryOverride = {
           promptedWithPrefix: "سؤالك:",
         },
       },
+      header: {
+        badgePending: "قيد التحليل",
+        updated: "آخر تحديث {time}",
+        ringAverageLabel: "نسبة التوافق",
+        ringAverageCaption: "متوسط التوافق: {avg}/100",
+        aligned: "متطابق",
+        partial: "تطابق جزئي",
+        needsAttention: "يحتاج إلى انتباه",
+      },
+      howItWorks: {
+        title: "كيف يعمل هذا التحليل؟",
+        description:
+          "نقارن علاجاتك الموثقة، ومؤشراتك الحيوية، وخطط المتابعة بالمسار السريري المعتمد لحالتك. تُبرز بطاقات التقييم ما يسير في المسار الصحيح، وما هو مكتمل جزئيًا، وأي أجزاء من الإرشادات قد تتطلب مناقشة مع طبيبك.",
+        badges: {
+          nccn: "مرجعية NCCN",
+          sourced: "موثق بالمصادر",
+          readyToShare: "جاهز للمشاركة",
+        },
+        actions: {
+          askAssistant: "اسأل مساعد الذكاء الاصطناعي",
+          askAssistantToastTitle: "المساعد جاهز",
+          askAssistantToastDesc:
+            "أخبر مساعد الذكاء الاصطناعي بتفسير الإرشادات الذي ترغب في التعمق فيه، وسيقوم بصياغة نقاط للنقاش.",
+          reviewDocuments: "مراجعة المصادر",
+          restart: "إعادة تشغيل تحليل تفسير الإرشادات",
+          restartPending: "جارٍ إعادة التشغيل…",
+          restartToastTitle: "تم طلب إعادة التشغيل",
+          restartToastDescription:
+            "نقوم بإعادة بناء بطاقات تقييم NCCN. حدّث هذه الصفحة بعد قليل للاطلاع على النتائج المحدّثة.",
+          restartToastErrorTitle: "فشلت إعادة التشغيل",
+          restartToastErrorDescription:
+            "تعذر علينا إعادة تشغيل تحليل تفسير الإرشادات. حاول مرة أخرى بعد دقيقة أو تواصل مع الدعم.",
+          analyzeToastTitle: "بدأ تحليل تفسير الإرشادات العلاجية",
+          analyzeToastDescription:
+            "جارٍ إعادة بناء التوافق مع NCCN. قم بالتحديث قريباً للاطلاع على النتائج.",
+          analyzeToastErrorTitle: "تعذر بدء التحليل",
+          analyzeToastErrorDescription:
+            "يرجى المحاولة مرة أخرى أو التواصل مع الدعم.",
+        },
+      },
+      card: {
+        alignmentLabel: "مدى التوافق",
+        updated: "تحديث: {time}",
+        noSummary: "لا يوجد ملخص متاح.",
+        sections: {
+          summary: "الخلاصة",
+          recommendations: "التوصيات",
+          gaps: "نواقص للمعالجة",
+          education: "تثقيف صحي",
+        },
+        statusPending: "قيد الانتظار",
+        status: {
+          analysisFailed: "تعذر إكمال التحليل",
+          initializing: "تجهيز البيانات…",
+          loadingContext: "قراءة الملف الصحي…",
+          analyzingCompliance: "مقارنة المعايير…",
+          pending: "في الانتظار…",
+        },
+        alignmentScore: "درجة التوافق: {score} / 100",
+      },
+      selection: {
+        step1Title: "الخطوة 1: اختيار تفسير الإرشادات",
+        step1Description:
+          "اختر تفسير إرشادات NCCN السريرية لمقارنة خطة رعايتك به.",
+        getSuggestions: "الحصول على اقتراحات الذكاء الاصطناعي",
+        getSuggestionsLoading: "جارٍ جلب اقتراحات الذكاء الاصطناعي…",
+        dividerLabel: "أو",
+        browseAllLabelTemplate: "تصفح جميع تفسيرات الإرشادات ({count})",
+        previousAnalysesTitle: "تحليلات سابقة",
+        previousAnalysesAnalyzedTemplate: "أجريت في {time}",
+        selectedGuidelineTitle: "تفسير الإرشادات المختار",
+        changeButtonLabel: "تغيير",
+        step2Title: "الخطوة 2: تشغيل التحليل",
+        step2DescriptionTemplate:
+          "تحليل خطة رعايتك مقارنةً بتفسير إرشادات NCCN لـ {guideline}.",
+        runAnalysis: "▶ تشغيل التحليل",
+        runAnalysisLoading: "جارٍ بدء التحليل…",
+        dialog: {
+          title: "تفسيرات الإرشادات المقترحة بالذكاء الاصطناعي",
+          description: "بناءً على مستنداتك الطبية وملفك الصحي",
+          analyzing: "جارٍ تحليل بياناتك الصحية…",
+          errorHint:
+            "ارفع مستندًا طبيًا أو انتظر حتى تنتهي المعالجة، ثم حاول مرة أخرى.",
+          confidenceLabel: "مستوى الثقة:",
+          select: "تحديد",
+          cancel: "إلغاء",
+          browseAll: "تصفح جميع تفسيرات الإرشادات",
+          emptyLoading: "جارٍ إنشاء اقتراحات الذكاء الاصطناعي…",
+          emptyNoSuggestions:
+            "لا تتوفر أي اقتراحات. يرجى رفع المستندات الطبية أولاً.",
+          paymentRequiredToast:
+            "أضف رصيدًا لمواصلة استخدام اقتراحات الذكاء الاصطناعي.",
+          paymentRequiredMessage:
+            "تحتاج إلى رصيد للحصول على اقتراحات الذكاء الاصطناعي.",
+          snapshotMissingError:
+            "لم نعثر بعد على أي مستندات تمت معالجتها. يرجى رفع سجل طبي والانتظار حتى تكتمل معالجته.",
+          genericError:
+            "تعذر الحصول على اقتراحات الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "تم اختيار: {guideline}",
+        },
+        languageMismatch: {
+          title: "لغة التحليلات السابقة لم تعد تطابق لغة حسابك",
+          description:
+            "لغة الحساب هي المصدر الوحيد المعتمد. تم إنشاء بعض تحليلات/مهام الإرشادات القديمة بلغة مختلفة، لذلك تم إخفاؤها هنا.",
+          regenerateButton: "إعادة الإنشاء بلغة الحساب",
+          selectHint:
+            "اختر إرشادًا، ثم شغّل تحليلًا جديدًا لتحديث النتائج بلغة حسابك الحالية.",
+        },
+        creditsRequired: {
+          title: "رصيد مطلوب",
+          descriptionTemplate:
+            "ليس لديك رصيد كافٍ لتشغيل هذا التحليل. كل تحليل يتطلب {credits} من الرصيد.",
+          button: "شراء رصيد",
+        },
+        allGuidelines: {
+          title: "جميع تفسيرات إرشادات NCCN",
+          description: "حدد تفسير الإرشادات الأكثر مطابقة لحالتك",
+        },
+      },
+      analysis: {
+        inProgressTitle: "التحليل جارٍ",
+        inProgressDescriptionFallback:
+          "جارٍ معالجة تحليل تفسير الإرشادات الخاص بك…",
+        reportTitle: "تقرير استراتيجية 360 درجة",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        patientOverview: {
+          disclaimerTitle: "ليس نصيحة طبية",
+          disclaimerDescription:
+            "هذا للمعلومات فقط. قد يكون غير مكتمل إذا كانت السجلات ناقصة، ولا يمكنه أن يحل محل الرعاية الطبية.",
+          summaryTitle: "ماذا يقول هذا",
+          summaryDescription:
+            "نظرة عامة قصيرة استنادًا إلى السجلات التي رفعتها.",
+          nextStepsTitle: "ما الذي ينبغي فعله بعد ذلك",
+          nextStepsDescription:
+            "بعض نقاط النقاش لمساعدتك على الاستعداد لزيارتك القادمة.",
+          nextStepsBringToVisit:
+            "اصطحب هذا معك إلى موعدك القادم وراجعه مع طبيبك.",
+          nextStepsUseQuestions: "استخدم الأسئلة أدناه لتوجيه الحوار.",
+          missingInfoTitle: "معلومات مفقودة قد تكون مهمة",
+          missingInfoNone:
+            "لم تتم الإشارة إلى أي فحوصات مفقودة في هذا التقرير.",
+          openClinicalDetails: "افتح التفاصيل السريرية",
+          showClinicalDetails: "إظهار التفاصيل السريرية",
+          hideClinicalDetails: "إخفاء التفاصيل السريرية",
+          clinicalDetailsTitle: "التفاصيل السريرية (اختياري)",
+          clinicalDetailsDescription:
+            "أقسام مفصلة يمكنك مراجعتها مع فريق الرعاية.",
+          questionsTitle: "أسئلة لتطرحها على طبيبك",
+          questionsDescription: "أهم الأسئلة المستخرجة من هذا التقرير.",
+          questionsEmpty:
+            "لم يتم إنشاء أسئلة محددة. أضف المزيد من السجلات وحاول مرة أخرى، أو اسأل طبيبك عمّا يجب التركيز عليه بعد ذلك.",
+          viewAllQuestions: "عرض جميع الأسئلة",
+        },
+        toasts: {
+          copied: "تم نسخ التقرير إلى الحافظة.",
+          copyFailed: "تعذر نسخ التقرير.",
+        },
+        actions: {
+          copyFullReport: "نسخ التقرير بالكامل",
+          printReport: "طباعة التقرير",
+        },
+        rerunButton: "🔄 إعادة تشغيل التحليل",
+        tabs: {
+          overview: "نظرة عامة",
+          diagnosis: "التشخيص",
+          treatment: "العلاج",
+          toxicity: "السلامة والأعراض",
+          holistic: "نمط الحياة",
+          questions: "أسئلة للطبيب",
+        },
+        legacyBannerTitle: "تم اكتشاف تنسيق تحليل قديم",
+        legacyBannerDescription:
+          'تم إنشاء هذا التحليل بتنسيق قديم. انقر على "إعادة تشغيل التحليل" أعلاه لإنشاء تقرير استراتيجي شامل بزاوية 360 درجة مع أقسام مفصلة عن التشخيص والعلاج والسلامة والمزيد.',
+        legacyBannerUpgradeButton: "الترقية إلى تقرير شامل",
+      },
+      progress: {
+        title: "تحليل الإرشادات",
+        stageLabel: "المرحلة الحالية",
+        stageCounterTemplate: "{current}/{total}",
+        progressAriaLabel: "تقدم التحليل",
+        estimatedTime: "يستغرق الأمر عادةً 30-60 ثانية.",
+        takingLonger: "يستغرق هذا وقتًا أطول من المعتاد. يرجى الانتظار…",
+        canLeave: "لا تزال المعالجة مستمرة. يمكنك مغادرة هذه الصفحة بأمان.",
+        retryAttemptTemplate: "محاولة {current} من {max}",
+        stages: {
+          queued: {
+            title: "قيد الانتظار",
+            description: "سيبدأ التحليل قريبًا…",
+          },
+          preparing: {
+            title: "التحضير",
+            description: "جارٍ تحميل سياق المريض والسجلات الطبية…",
+          },
+          analyzing: {
+            title: "جارٍ التحليل",
+            description: "جارٍ مقارنة خطة الرعاية بإرشادات NCCN…",
+          },
+          completed: {
+            title: "اكتمل",
+            description: "تقرير استراتيجية 360 درجة الخاص بك جاهز.",
+          },
+          failed: {
+            title: "فشل",
+            description: "تعذر إكمال التحليل. يرجى المحاولة مرة أخرى.",
+          },
+        },
+        errors: {
+          generic:
+            "فشل التحليل. يرجى المحاولة مرة أخرى أو التواصل مع الدعم إذا استمر ذلك.",
+        },
+      },
     },
     secondOpinionPage: {
       breadcrumb: "رأي ثانٍ",
@@ -5936,15 +6762,18 @@ export const ar: TranslationDictionaryOverride = {
           "لغة الحساب هي المصدر الوحيد المعتمد. تم إنشاء بعض تحليلات الإرشادات/الآراء الثانية القديمة بلغة مختلفة، لذلك تم إخفاؤها هنا.",
         regenerateButton: "الانتقال إلى الإرشادات لإعادة الإنشاء",
       },
+      printHeader: {
+        title: "تقرير الرأي الثاني من Polaris",
+        subtitle: "مراجعة مستقلة بالذكاء الاصطناعي للتشخيص وخطة العلاج",
+      },
       reportActions: {
         copyFullReport: "نسخ التقرير بالكامل",
         printReport: "طباعة التقرير",
       },
-      emptyTitle: "يجب إجراء تحليل الإرشادات أولاً",
-      emptyDescription:
-        "نحتاج لتحليل خطتك العلاجية الحالية قبل أن نتمكن من تقديم رأي ثانٍ.",
+      emptyTitle: "لا توجد تحليلات لتفسير الإرشادات بعد",
+      emptyDescription: "شغّل تحليل تفسير الإرشادات أولاً لإتاحة الآراء الثانية.",
       section: {
-        latestAnalysisTemplate: "آخر تحديث للتحليل: {time}",
+        latestAnalysisTemplate: "أحدث تحليل {time}",
         generatedTemplate: "تم إنشاؤه {time}",
         unknownTime: "غير معروف",
         carePlanLabel: "خطة رعايتك",
@@ -5955,38 +6784,36 @@ export const ar: TranslationDictionaryOverride = {
         viewDefaultQuestions: "عرض الأسئلة الافتراضية",
         cardTitle: "رأي ثانٍ مستقل",
         noReportData: "بيانات التقرير غير متوفرة.",
-        inProgressTitle: "جارٍ إعداد التقرير",
-        inProgressDescriptionFallback:
-          "فريقنا الذكي يعمل الآن على صياغة الرأي الثاني…",
-        summaryHeading: "النقاط الرئيسية",
-        defaultQuestionsHeading: "ماذا يغطي تقرير الرأي الثاني؟",
-        defaultQuestionsIntro:
-          "نقوم تلقائيًا بالإجابة على هذه الأسئلة المحورية:",
+        inProgressTitle: "جارٍ إعداد الرأي الثاني",
+        inProgressDescriptionFallback: "جارٍ معالجة الرأي الثاني الخاص بك…",
+        summaryHeading: "ملخص الإرشادات",
+        defaultQuestionsHeading: "الأسئلة السريرية الافتراضية",
+        defaultQuestionsIntro: "يتناول رأينا الثاني الشامل تلقائيًا ما يلي:",
         defaultQuestionsItems: {
           diagnostic: {
-            title: "دقة التشخيص:",
+            title: "اليقين التشخيصي:",
             description:
-              "هل هناك أي فحوصات ناقصة أو تشخيصات بديلة يجب النظر فيها؟",
+              "هل توجد فجوات في التقييم التشخيصي أو فحوصات إضافية ينبغي أخذها في الاعتبار؟",
           },
           treatment: {
-            title: "كفاءة العلاج:",
+            title: "توافق العلاج:",
             description:
-              "هل يتماشى بروتوكول العلاج الحالي مع أحدث التوصيات العالمية؟",
+              "هل تتوافق خطة العلاج الحالية مع أحدث إرشادات NCCN والأدلة السريرية؟",
           },
           alternatives: {
-            title: "خيارات إضافية:",
+            title: "الخيارات البديلة:",
             description:
-              "هل توجد بدائل علاجية أو تجارب سريرية قد تكون أنسب لحالتك؟",
+              "هل هناك علاجات أخرى موصى بها في الإرشادات أو تجارب سريرية ينبغي استكشافها؟",
           },
           biomarkers: {
-            title: "الطب الدقيق:",
+            title: "الفرص المعتمدة على المؤشرات الحيوية:",
             description:
-              "بناءً على مؤشراتك الحيوية، هل هناك علاجات موجهة يمكن الاستفادة منها؟",
+              "بناءً على المؤشرات الحيوية المتاحة، هل هناك علاجات موجهة أو نُهج طب دقيق ينبغي أخذها في الاعتبار؟",
           },
           gaps: {
-            title: "نواقص هامة:",
+            title: "الفجوات الحرجة:",
             description:
-              "ما هي المعلومات أو الخطوات المفقودة التي يجب استكمالها فورًا؟",
+              "ما هي أهم الخطوات التالية أو الفجوات في المعلومات التي يلزم معالجتها؟",
           },
         },
       },
@@ -6235,7 +7062,7 @@ export const ar: TranslationDictionaryOverride = {
               "لم يتم تحديد أي علامات تحذيرية مهمة أو فجوات حرجة في نهج الرعاية الحالي. هذا يشير إلى أن الرعاية تتم إدارتها بشكل مناسب بناءً على المعلومات المتاحة.",
           },
           redFlags: {
-            title: "العلامات التحذيرية (Red Flags)",
+            title: "العلامات التحذيرية",
             calloutTitle: "فهم العلامات التحذيرية:",
             calloutDescription:
               "هذه أنماط أو قضايا مثيرة للقلق تستدعي الانتباه الفوري. يتم ترتيب العلامات التحذيرية حسب الخطورة (حرج ← عالٍ ← متوسط). ناقش هذه النتائج مع طبيب الأورام في أقرب وقت ممكن.",
@@ -6260,7 +7087,7 @@ export const ar: TranslationDictionaryOverride = {
               documentTitle: "توثيق الإجابات:",
               documentDescription:
                 "احتفظ بملاحظات حول كيفية معالجة طبيب الأورام لكل شاغل. إذا كانت التفسيرات غير واضحة، اطلب التوضيح.",
-              considerTitle: "فكر في رأي طبي ثانٍ حضورياً:",
+              considerTitle: "فكر في رأي طبي ثانٍ:",
               considerDescription:
                 "إذا كانت لديك مخاوف بشأن كيفية معالجة القضايا، فقد ترغب في استشارة طبيب أورام آخر شخصياً.",
             },
@@ -6320,18 +7147,18 @@ export const ar: TranslationDictionaryOverride = {
       credits: {
         reserveError:
           "يرجى إضافة رصيد للمتابعة. لم نتمكن من حجز رصيد لهذا الطلب.",
-        creditsRequiredTitle: "الرصيد مطلوب",
-        notEnoughCredits: "الرصيد غير كافٍ. كل تحليل يكلف {credits} رصيد.",
+        creditsRequiredTitle: "رصيد مطلوب",
+        notEnoughCredits: "الرصيد غير كافٍ. يتطلب كل تحليل {credits} من الرصيد.",
         couldNotReserve:
           "لم نتمكن من حجز رصيد لهذا الطلب. يرجى إضافة رصيد والمحاولة مرة أخرى.",
-        availableBalance: "{balance} رصيد متاح",
+        availableBalance: "{balance} رصيد{s} متاح",
         freeTrialRemaining:
-          "تبقى {remaining} محاولة مجانية ({total} رصيد تجريبي مجاني)",
+          "تبقّى {remaining} رصيد مجاني{s_runs} ({total} رصيد مجاني{s_credits})",
         purchaseButton: "شراء رصيد",
       },
       form: {
-        summaryToggleLabel: "لديك سؤال محدد؟ (اختياري)",
-        questionLabel: "سؤالك",
+        summaryToggleLabel: "إضافة سؤال تركيز محدد (اختياري)",
+        questionLabel: "سؤالك المحدد",
         counterTemplate: "{count} / 500 حرف",
         placeholder:
           "مثال: هل الانتقال لعلاج مركب سيكون مفيدًا بعد نتائج الأشعة الأخيرة؟",
@@ -6339,24 +7166,24 @@ export const ar: TranslationDictionaryOverride = {
           "سنجيب على هذا السؤال بالإضافة إلى الأسئلة الأساسية الموضحة أعلاه.",
         refreshingHelper: "جارٍ تحديث الرأي الثاني — عادةً 2–5 دقائق.",
         submitLabel: "طلب الرأي الثاني",
-        submitQueuedLabel: "تم الطلب",
+        submitQueuedLabel: "قيد الانتظار",
         queuedHelper:
           "سنقوم بإعلامك فور جاهزية التقرير (يستغرق عادةً 2-5 دقائق).",
       },
       list: {
-        noOpinionYet: "لم يتم إنشاء رأي ثانٍ لهذا التحليل بعد.",
+        noOpinionYet: "لم يتم إنشاء رأي ثانٍ لهذه الإرشادات بعد.",
       },
       toasts: {
-        queuedTitle: "تم استلام طلبك",
-        queuedDescriptionTemplate: "سيتم تحديث تقرير {guideline} قريبًا.",
-        errorTitle: "تعذر إرسال الطلب",
+        queuedTitle: "تم طلب الرأي الثاني",
+        queuedDescriptionTemplate: "سيتم تحديث {guideline} خلال بضع دقائق.",
+        errorTitle: "تعذر إدراج طلب الرأي الثاني في قائمة الانتظار",
         alreadyLatest: "التقرير الأخير يطابق المدخلات الحالية بالفعل.",
         paymentRequired: "يرجى شحن الرصيد لطلب رأي ثانٍ.",
         copied: "تم نسخ التقرير إلى الحافظة.",
         copyFailed: "تعذر نسخ التقرير.",
       },
       statuses: {
-        queued: "في الانتظار",
+        queued: "قيد الانتظار",
         processing: "قيد المعالجة",
         completed: "مكتمل",
         failed: "فشل",
@@ -6369,97 +7196,106 @@ export const ar: TranslationDictionaryOverride = {
         unexpected: "حدث خطأ. يرجى المحاولة مرة أخرى.",
       },
       jobs: {
-        title: "الطلبات السابقة",
-        description: "سجل بآخر 10 عمليات مراجعة",
+        title: "مهام الرأي الثاني الأخيرة",
+        description: "سجل المعالجة لآخر 10 طلبات",
         columns: {
           guideline: "الإرشاد الطبي",
           status: "الحالة",
           attempts: "محاولات",
           queued: "وقت الطلب",
           completed: "وقت الإنجاز",
-          error: "ملاحظات",
+          error: "خطأ",
         },
       },
       progress: {
-        title: "جاري التحليل",
+        title: "تحليل الرأي الثاني",
         stageLabel: "المرحلة الحالية",
         stageCounterTemplate: "{current}/{total}",
-        estimatedTime: "الوقت المتوقع: 1-2 دقيقة.",
-        takingLonger: "يستغرق وقتًا أطول قليلًا من المعتاد…",
-        canLeave: "يمكنك متابعة التصفح، سننبهك عند الانتهاء.",
+        progressAriaLabel: "تقدم تحليل الرأي الثاني",
+        estimatedTime: "يستغرق هذا عادةً من دقيقة إلى دقيقتين.",
+        takingLonger: "يستغرق هذا وقتًا أطول من المعتاد. يرجى الانتظار…",
+        canLeave: "لا تزال المعالجة جارية. يمكنك مغادرة هذه الصفحة بأمان.",
         retryAttemptTemplate: "إعادة المحاولة {current} من {max}",
-        unknownGuideline: "تحليل عام",
+        unknownGuideline: "تحليل تفسير الدلائل الإرشادية",
         stages: {
           queued: {
-            title: "في الطابور",
-            description: "سيتم البدء قريبًا…",
+            title: "في قائمة الانتظار",
+            description: "سيبدأ تحليل الرأي الثاني الخاص بك قريبًا…",
           },
           loadingAnalysis: {
-            title: "جمع البيانات",
-            description: "مراجعة السياق الطبي والتقارير السابقة…",
+            title: "جارٍ تحميل التحليل",
+            description:
+              "جارٍ تحميل تحليل تفسير الدلائل الإرشادية وسياق المريض…",
           },
           generatingOpinion: {
             title: "صياغة الرأي",
-            description: "تقييم الخطة العلاجية وكتابة التوصيات المستقلة…",
+            description: "تحليل خطة الرعاية وإعداد تقييم سريري مستقل…",
           },
           completed: {
             title: "اكتمل",
-            description: "التقرير جاهز.",
+            description: "تقرير الرأي الثاني الخاص بك جاهز.",
           },
           failed: {
-            title: "توقف",
-            description: "حدث خطأ. يرجى المحاولة مرة أخرى.",
+            title: "فشل",
+            description: "تعذر إكمال التحليل. يرجى المحاولة مرة أخرى.",
           },
         },
         errors: {
           generic:
-            "فشلت العملية. يرجى إعادة المحاولة أو التواصل مع الدعم الفني.",
+            "فشل التحليل. يرجى المحاولة مرة أخرى أو الاتصال بالدعم إذا استمر ذلك.",
         },
-        progressAriaLabel: "تقدم تحليل الرأي الثاني",
-      },
-      printHeader: {
-        title: "تقرير الرأي الثاني من Polaris",
-        subtitle: "مراجعة مستقلة بالذكاء الاصطناعي للتشخيص وخطة العلاج",
       },
     },
     marketplace: {
       breadcrumb: "المساهمة البحثية",
-      pageTitle: "برامج المساهمة بالبيانات",
+      pageTitle: "المساهمة في الأبحاث",
       pageDescriptionTemplate:
-        "{name}، يمكنك دعم الأبحاث الطبية من خلال مشاركة بياناتك بشروطك الخاصة. راجع الحملات، وافق على المشاركة، وتابع مكافآتك بكل شفافية.",
+        "{name}، ساهم في الأبحاث المعتمدة بشروطك الخاصة. وافق على المشاركة لكل حملة على حدة، ويمكنك الإلغاء في أي وقت، وتتبع التعويضات في مكان واحد.",
       nameFallback: "المريض",
+      summaryCards: {
+        earnings: {
+          title: "الأرباح الإجمالية",
+          helper:
+            "إجمالي التعويضات من المدفوعات المُسوَّاة والممولة من الشركاء عبر جميع الحملات.",
+        },
+        consents: {
+          title: "الموافقات النشطة",
+          valueTemplate: "{active} / {total}",
+          helper: "تتبع عدد الحملات التي يمكنها استلام بياناتك مجهولة الهوية.",
+          activeLabel: "نشط",
+        },
+        privacy: {
+          title: "ضمانات الخصوصية",
+          helper:
+            "تظل مسيطرًا من خلال موافقة مستقلة لكل حملة وإمكانية السحب وسجل التصدير. يظل الإصدار معطّلًا حتى اعتماد التحقق من الخصوصية.",
+          bullets: {
+            encrypt: "التصديرات مشفرة مع روابط تنزيل محدودة المدة.",
+            audit: "يتم تسجيل الموافقة والمدفوعات وسجل التصدير لكل حملة.",
+            revoke: "إلغاء الموافقة يوقف المشاركة المستقبلية فوراً.",
+          },
+        },
+      },
       empty: {
-        title: "لا توجد حملات متاحة حاليًا",
+        title: "لا توجد حملات مساهمة متاحة",
         description:
-          "سنعرض هنا الدراسات البحثية التي تتوافق مع ملفك الصحي بمجرد توفرها.",
-        cta: "تحديث الملف الطبي",
+          "سترى حملات الأبحاث المؤهلة هنا بمجرد أن يتوفر لدى Polaris ما يكفي من البيانات المنظمة لمطابقتك.",
+        cta: "مراجعة المستندات",
       },
       header: {
-        matches: "{count} دراسة مطابقة",
+        matches: "{count} مطابقة نشطة",
       },
       safety: {
-        title: "حماية وشفافية تامة",
+        title: "الأمان في ثلاث خطوات",
         bullets: {
-          consent: "لوحة تحكم للموافقة تمنحك السيطرة الكاملة.",
-          payout: "نظام دفع واضح ومباشر.",
-          exports: "سجل مفصل لكل عملية مشاركة للبيانات.",
+          consent: "الموافقة المسبقة تتحكم في كل مشاركة للبيانات.",
+          payout: "تعويضات شفافة وممولة من الشركاء لكل عملية تصدير.",
+          exports: "سجل تصدير كامل ومسار تدقيق.",
         },
       },
       protection: {
-        title: "كيف نحمي حقوقك؟",
+        title: "كيف نحمي بياناتك",
         description:
-          "كل حملة توضح بوضوح الجهة المنظمة، المكافأة، والبيانات المطلوبة. يمكنك إلغاء موافقتك في أي وقت، ونضمن لك تحديثًا فوريًا لحالة الدفعات.",
-        badges: {
-          consentLogged: "موافقة موثقة",
-          payoutTracked: "تتبع المكافآت",
-          exportAudited: "رقابة على التصدير",
-        },
-        assistant: {
-          button: "اطلب من المساعد مراجعة الشروط",
-          toastTitle: "المساعد في خدمتك",
-          toastDescription:
-            "يمكن للمساعد صياغة أسئلة لتوجيهها لمنظمي الدراسة حول شروط المشاركة.",
-        },
+          "تنشر كل حملة المنظمة الراعية وشروط التعويض مسبقًا. يمكنك إلغاء الموافقة فورًا، وستتمكن دائمًا من مراجعة سجل التصدير وحالة المدفوعات لكل حملة.",
         rules: {
           title: "قواعد البرنامج",
           items: {
@@ -6472,27 +7308,37 @@ export const ar: TranslationDictionaryOverride = {
               "يمكنك الإلغاء في أي وقت؛ يؤدي الإلغاء إلى إيقاف عمليات التصدير المُعلَّقة فوراً.",
           },
         },
+        badges: {
+          consentLogged: "موافقة موثقة",
+          payoutTracked: "تتبع المكافآت",
+          exportAudited: "رقابة على التصدير",
+        },
+        assistant: {
+          button: "اطلب من مساعد Polaris مراجعة نص الموافقة",
+          toastTitle: "هل تحتاج إلى مساعدة؟",
+          toastDescription: "يمكن للمساعد صياغة أسئلة لمنسق الأبحاث.",
+        },
       },
       cohortMatches: {
-        title: "دراسات تناسب حالتك",
+        title: "مطابقات المجموعات المؤهلة",
         description:
-          "نقوم بمطابقة ملفك مع معايير الدراسات تلقائيًا. راجع الفرص أدناه قبل اتخاذ قرار المشاركة.",
+          "تقارن الأتمتة الليلية عوامل تصفية المجموعات مع أحدث سجلاتك. راجع المطابقات أدناه قبل منح الموافقة.",
         empty:
-          "لا توجد مطابقات جديدة. يمكنك رفع تقارير حديثة لزيادة فرص المطابقة.",
+          "لا توجد مطابقات للمجموعات بعد. ارفع سجلات جديدة أو عاود التحقق بعد التحديث التالي.",
         table: {
-          campaign: "الدراسة",
-          reason: "سبب الترشيح",
-          matchedAt: "تاريخ الترشيح",
+          campaign: "الحملة",
+          reason: "السبب",
+          matchedAt: "تاريخ المطابقة",
         },
-        unknownCampaign: "دراسة غير معرفة",
-        reasonFallback: "مطابق للمعايير الأولية",
+        unknownCampaign: "حملة غير معروفة",
+        reasonFallback: "مستوفٍ لمعايير المجموعة",
       },
       campaigns: {
-        title: "الحملات المتاحة",
-        description: "استعرض البرامج واشترك أو انسحب حسب رغبتك.",
-        organizationFallback: "جهة بحثية مستقلة",
+        title: "الحملات",
+        description: "تصفح البرامج المؤهلة، ثم بدّل حالة الموافقة متى شئت.",
+        organizationFallback: "دراسة مستقلة",
         badge: {
-          consented: "مشترك",
+          consented: "تمت الموافقة",
           review: "مراجعة",
         },
         rewardLabel: "مكافأة {amount}",
@@ -6500,7 +7346,12 @@ export const ar: TranslationDictionaryOverride = {
       },
       consent: {
         title: "إدارة الموافقات",
-        description: "تحكم بصلاحيات الوصول لكل دراسة. أي تغيير يطبق فورًا.",
+        description:
+          "امنح حق الوصول أو راجعه أو ألغه للحملة المحددة. تسري التغييرات فورًا.",
+        toggleLabel:
+          "السماح لـ Polaris بمشاركة البيانات مجهولة الهوية لهذه الحملة.",
+        toggleHelper:
+          "يمكنك إلغاء الموافقة فوراً. يؤدي الإلغاء إلى إيقاف عمليات التصدير المستقبلية وإلغاء المهام المُعلَّقة.",
         receipt: {
           title: "إيصال الموافقة",
           description:
@@ -6509,7 +7360,7 @@ export const ar: TranslationDictionaryOverride = {
           jsonTitle: "JSON للإيصال",
           integrity: {
             verified: "تم التحقق",
-            unverified: "غير مُتحقق",
+            unverified: "لم يتم التحقق",
           },
           readOnlyDescriptionTemplate: "إيصال للقراءة فقط لـ {name}",
           copy: "نسخ التجزئة",
@@ -6517,14 +7368,29 @@ export const ar: TranslationDictionaryOverride = {
           copyError: "لم نتمكن من نسخ تلك التجزئة. حاول مرة أخرى.",
           unavailable: "غير متاح بعد",
         },
+        emptyState: "اختر حملة لإدارة الموافقة ومراجعة المدفوعات.",
         status: {
           pending: "قيد المراجعة",
           active: "موافقة سارية",
           revoked: "تم الإلغاء",
         },
+        revocationDialog: {
+          title: "إلغاء الموافقة",
+          description:
+            "أخبرنا بالسبب وراء إلغاء الموافقة. نسجل هذا جنبًا إلى جنب مع سجل المدفوعات والتصدير لأغراض الامتثال.",
+          reasonLabel: "السبب (اختياري)",
+          reasonPlaceholder: "شارك سبب إلغاء الموافقة…",
+          recentReferences: "مراجع المدفوعات الأخيرة",
+          noReferences:
+            "لا توجد مراجع مدفوعات بعد. يمكنك الإلغاء فوراً — تُطبَّق التغييرات على الفور.",
+          cancel: "إلغاء",
+          submit: "إلغاء الموافقة",
+          submitting: "جارٍ الإلغاء…",
+        },
         rewardLedger: {
           title: "سجل المكافآت",
-          empty: "لم يتم تسجيل أي مكافآت بعد. ستظهر هنا بمجرد استحقاقها.",
+          empty:
+            "لا توجد مدفوعات مسجلة بعد. عند تسوية الدفعات، ستظهر الإدخالات هنا.",
           table: {
             amount: "القيمة",
             type: "النوع",
@@ -6533,17 +7399,18 @@ export const ar: TranslationDictionaryOverride = {
           },
         },
         exports: {
-          title: "سجل مشاركة البيانات",
-          empty: "لم تتم مشاركة أي بيانات حتى الآن.",
+          title: "الجدول الزمني للشفافية",
+          empty:
+            "لم يتم إجراء أي عمليات تصدير بعد. بمجرد مشاركة البيانات، سترى السجلات مع مراجع الدفع.",
+          caption: "سجل التصدير للحملة المحددة",
           table: {
-            exported: "تاريخ المشاركة",
-            dataTypes: "نوع البيانات",
+            exported: "تاريخ التصدير",
+            dataTypes: "أنواع البيانات",
             records: "عدد السجلات",
             paymentStatus: "حالة الدفع",
             reference: "المرجع",
             download: "تنزيل",
           },
-          caption: "سجل التصدير للحملة المحددة",
           actions: {
             generate: "إنشاء تصدير",
             generating: "جارٍ الإنشاء…",
@@ -6556,8 +7423,10 @@ export const ar: TranslationDictionaryOverride = {
         },
         batches: {
           title: "دفعات التحويل",
+          description:
+            "تمر المدفوعات عبر قائمة انتظار مدفوعات Polaris. يمكنك مراجعة أحدث الدفعات أدناه.",
           empty: "لا توجد دفعات دفع مسجلة بعد.",
-          caption: "آخر التحويلات المالية المرسلة لك",
+          caption: "أحدث دفعات الدفع المقدمة لتعويضات المساهمة",
           table: {
             batch: "رقم الدفعة",
             processor: "المعالج",
@@ -6565,26 +7434,6 @@ export const ar: TranslationDictionaryOverride = {
             submitted: "تاريخ الإرسال",
             status: "الحالة",
           },
-          description:
-            "تمر المدفوعات عبر قائمة انتظار مدفوعات Polaris. يمكنك مراجعة أحدث الدفعات أدناه.",
-        },
-        toggleLabel:
-          "السماح لـ Polaris بمشاركة البيانات مجهولة الهوية لهذه الحملة.",
-        toggleHelper:
-          "يمكنك إلغاء الموافقة فوراً. يؤدي الإلغاء إلى إيقاف عمليات التصدير المستقبلية وإلغاء المهام المُعلَّقة.",
-        emptyState: "اختر حملة لإدارة الموافقة ومراجعة المدفوعات.",
-        revocationDialog: {
-          title: "إلغاء الموافقة",
-          description:
-            "أخبرنا لماذا تلغي الموافقة. نسجل هذا مع سجل المدفوعات والتصدير للامتثال.",
-          reasonLabel: "السبب (اختياري)",
-          reasonPlaceholder: "شارك سبب إلغاء الموافقة…",
-          recentReferences: "مراجع المدفوعات الأخيرة",
-          noReferences:
-            "لا توجد مراجع مدفوعات بعد. يمكنك الإلغاء فوراً — تُطبَّق التغييرات على الفور.",
-          cancel: "إلغاء",
-          submit: "إلغاء الموافقة",
-          submitting: "جارٍ الإلغاء…",
         },
         payoutReferences: {
           title: "مراجع المدفوعات الأخيرة",
@@ -6611,6 +7460,8 @@ export const ar: TranslationDictionaryOverride = {
             "تمت جدولة مهمة التصدير. راقب أدناه للاكتمال.",
           failedTitle: "فشل تصدير البيانات",
           queueNotConfigured: "لم يتم تكوين قائمة انتظار التصدير.",
+          releaseNotApproved:
+            "تم إيقاف تصدير البحث مؤقتًا حتى اكتمال تحقق مستقل من إزالة الهوية ومراجعة الإصدار.",
           sectionRequired: "يرجى تحديد قسم تصدير واحد على الأقل.",
           startFailed: "تعذر بدء التصدير. يرجى المحاولة مرة أخرى قريبًا.",
         },
@@ -6622,12 +7473,12 @@ export const ar: TranslationDictionaryOverride = {
       },
       tips: {
         title: "نصائح للمشاركين",
-        description: "معلومات تهمك لتبقى مسيطرًا على بياناتك.",
+        description: "حافظ على تحكمك من خلال هذه التذكيرات السريعة.",
         entries: {
           reviewConsent: {
-            title: "راجع وثيقة الموافقة",
+            title: "مراجعة ملفات PDF الخاصة بالموافقة",
             description:
-              "كل دراسة لها وثيقة شروط خاصة. نحتفظ بنسخة من جميع الموافقات لضمان حقك.",
+              "ترتبط كل حملة بنص الموافقة الملزم قانونًا. وتخزن Polaris كل إصدار لتكون جاهزة للتدقيق.",
           },
           trackPayouts: {
             title: "تابع مستحقاتك",
@@ -6635,32 +7486,9 @@ export const ar: TranslationDictionaryOverride = {
               'عند وضع دفعة جديدة في قائمة الانتظار، تتغير الحالة من "قيد الانتظار" إلى "تم الإرسال". سنقوم بتنبيهك في الصفحة الرئيسية للمساعد.',
           },
           controlExports: {
-            title: "التحكم في المشاركة",
+            title: "التحكم في عمليات التصدير",
             description:
-              "يمكنك تحميل سجل مشاركاتك أو إيقاف المشاركة فورًا. سنقوم بإبلاغ الشركاء بالتحديث تلقائيًا.",
-          },
-        },
-      },
-      summaryCards: {
-        earnings: {
-          title: "الأرباح الإجمالية",
-          helper:
-            "إجمالي التعويضات من المدفوعات المُسوَّاة والممولة من الشركاء عبر جميع الحملات.",
-        },
-        consents: {
-          title: "الموافقات النشطة",
-          valueTemplate: "{active} / {total}",
-          helper: "تتبع عدد الحملات التي يمكنها استلام بياناتك مجهولة الهوية.",
-          activeLabel: "نشط",
-        },
-        privacy: {
-          title: "ضمانات الخصوصية",
-          helper:
-            "تظل مسيطرًا من خلال موافقة مستقلة لكل حملة وإمكانية السحب وسجل التصدير. يظل الإصدار معطّلًا حتى اعتماد التحقق من الخصوصية.",
-          bullets: {
-            encrypt: "التصديرات مشفرة مع روابط تنزيل محدودة المدة.",
-            audit: "يتم تسجيل الموافقة والمدفوعات وسجل التصدير لكل حملة.",
-            revoke: "إلغاء الموافقة يوقف المشاركة المستقبلية فوراً.",
+              "يمكنك تنزيل سجل التصدير الخاص بك أو إلغاء المشاركة في أي وقت. وتقوم Polaris بتحديث جميع الشركاء تلقائيًا.",
           },
         },
       },
@@ -6669,24 +7497,31 @@ export const ar: TranslationDictionaryOverride = {
       metaTitle: "تتبع المؤشرات الحيوية",
       breadcrumb: "المؤشرات الحيوية",
       pageTitle: "لوحة المؤشرات الحيوية",
+      mobileSummary: {
+        text: "تتبع نتائج فحوصاتك المخبرية بمرور الوقت مع تحليل الاتجاهات ومقارنات النطاق المرجعي.",
+        nextStep: "إضافة قراءة جديدة",
+      },
       pageDescription:
-        "راقب تطور نتائج تحاليلك عبر الزمن. سنساعدك في مقارنتها بالمعدلات الطبيعية وننبهك لأي تغييرات تستدعي الاهتمام.",
+        "تصل الفحوصات المخبرية المستخرجة من سجلاتك إلى هنا تلقائيًا لتتمكن من تتبع الاتجاهات ومقارنتها بالنطاقات المرجعية. يمكنك إضافة قراءة يدويًا في أي وقت.",
       header: {
         showingTemplate:
-          "إجماليات: {biomarkers} مؤشر · {readings} قراءة · {flagged} قيمة غير طبيعية",
-        toggleAll: "الكل",
-        toggleFlaggedOnly: "القيم الحرجة فقط",
+          "عرض {results} نتيجة · إجمالي {readings} قراءة · {flagged} خارج النطاق",
+        toggleAll: "عرض الكل",
+        toggleFlaggedOnly: "خارج النطاق فقط",
       },
       empty:
-        "لا توجد بيانات للعرض. أضف نتيجة تحليل جديدة لنبدأ في بناء الرسم البياني.",
+        "لا توجد نتائج لعامل التصفية هذا. ستملأ المستندات الحديثة هذا الجدول تلقائيًا — سجّل قراءة يدويًا إذا كنت بحاجة إلى شيء في وقت أقرب.",
       table: {
-        biomarker: "اسم الفحص",
+        test: "الفحص",
+        biomarker: "المؤشر الحيوي",
         trend: "المسار",
         latestValue: "آخر نتيجة",
         referenceRange: "المعدل الطبيعي",
         date: "التاريخ",
-        status: "التصنيف",
+        status: "الحالة",
       },
+      dateUnknown: "تاريخ غير معروف",
+      uploadedDateDetailTemplate: "تم التحميل {date}",
       card: {
         readingsCount: "عدد القراءات: {count}",
         trendAria: "رسم بياني لاتجاه {biomarker}",
@@ -6694,34 +7529,40 @@ export const ar: TranslationDictionaryOverride = {
         latestValue: "آخر نتيجة",
         referenceRange: "المعدل الطبيعي",
         date: "التاريخ",
-        status: "التصنيف",
+        status: "الحالة",
       },
-      dateUnknown: "تاريخ غير معروف",
-      uploadedDateDetailTemplate: "تم التحميل {date}",
       assistantSummary: {
         emptyNoNumeric:
-          "لا توجد اتجاهات رقمية للمؤشرات الحيوية لعرضها. أضف قيمة مخبرية رقمية لرؤية الاتجاهات.",
+          "لا توجد اتجاهات رقمية لنتائج المختبر لعرضها. أضف نتيجة مختبرية تحتوي على رقم لرؤية الاتجاهات.",
         emptyNoReadings:
-          "لم يتم تسجيل أي قراءات للمؤشرات الحيوية بعد. أضف أول نتيجة مخبرية ليعرض المساعد الاتجاهات والتنبيهات.",
+          "لم تُسجّل أي نتائج مختبرية بعد. أضف أول نتيجة مختبرية ليعرض المساعد الاتجاهات والتنبيهات.",
         dateLabelTemplate: " بتاريخ {date}",
         flaggedOneTemplate:
-          "قام Polaris بتمييز مؤشر حيوي واحد. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
+          "وضع Polaris علامة على نتيجة مختبرية واحدة. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
         flaggedManyTemplate:
-          "قام Polaris بتمييز {count} مؤشرات حيوية. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
+          "وضع Polaris علامة على {count} نتائج مختبرية. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
         inRangeOneTemplate:
-          "هذا المؤشر الحيوي ضمن النطاق. أحدث قراءة لـ {biomarker} هي {value}{unit}{dateLabel}.",
+          "هذه النتيجة المختبرية تتجه ضمن النطاق. آخر {biomarker} سُجّل بقيمة {value}{unit}{dateLabel}.",
         inRangeManyTemplate:
-          "جميع {count} المؤشرات الحيوية الرقمية ضمن النطاق. أحدث قراءة لـ {biomarker} هي {value}{unit}{dateLabel}.",
+          "كل {count} من نتائج المختبر الرقمية تتجه ضمن النطاق. آخر {biomarker} سُجّل بقيمة {value}{unit}{dateLabel}.",
+        notAssessedOneTemplate:
+          "لم يقدّم المصدر نطاقًا مرجعيًا، لذلك لم يقيّم Polaris ما إذا كان {biomarker} ضمن النطاق. أحدث قيمة: {value}{unit}{dateLabel}.",
+        notAssessedManyTemplate:
+          "لم يقدّم المصدر نطاقات مرجعية لعدد {count} من النتائج، لذلك لم يقيّم Polaris ما إذا كانت ضمن النطاق. أحدث {biomarker}: {value}{unit}{dateLabel}.",
       },
       statusLegend:
-        "التصنيف يقارن آخر نتيجة بالنطاق المرجعي. اللون الأحمر يعني خارج النطاق.",
+        "تقارن الحالة أحدث قيمة فقط بالنطاق المرجعي المسجل من المصدر. يشير اللون الأحمر إلى أنها خارج النطاق أو تم تمييزها من المصدر.",
       status: {
         noRange: "نطاق غير محدد",
-        noRangeHelper: "لا يوجد مرجع قياسي لهذا الفحص",
+        noRangeHelper: "لم يُقدَّم نطاق مرجعي",
+        notAssessed: "لم يُقيَّم",
+        notAssessedHelper: "لم يقدّم المصدر نطاقًا مرجعيًا",
+        flagged: "مميّز من قِبل المصدر",
+        flaggedHelper: "وصف المصدر هذه النتيجة بأنها غير طبيعية",
         above: "مرتفع",
-        aboveHelper: "الحد الأقصى {max}",
+        aboveHelper: "المستهدف ≤ {max}",
         below: "منخفض",
-        belowHelper: "الحد الأدنى {min}",
+        belowHelper: "المستهدف ≥ {min}",
         within: "طبيعي",
         withinHelper: "ضمن المعدل السليم",
         qualitative: "وصفي",
@@ -6729,52 +7570,69 @@ export const ar: TranslationDictionaryOverride = {
       },
       dialog: {
         trigger: "تسجيل قراءة",
-        title: "إضافة نتيجة جديدة",
+        title: "إضافة نتيجة مختبرية",
         description:
-          "أدخل بيانات الفحص المخبري. سنقوم فورًا بتحديث المخطط البياني ومقارنة النتيجة بالمعدلات الطبيعية.",
+          "سجّل نتيجة مختبرية لإبقاء الاتجاهات محدّثة ومقارنتها بالنطاقات المرجعية.",
         form: {
-          biomarkerLabel: "اسم الفحص",
-          biomarkerPlaceholder: "مثال: Hemoglobin, Vitamin D",
+          biomarkerLabel: "الفحص",
+          biomarkerPlaceholder: "مثال: الهيموغلوبين أو CA 125",
           valueLabel: "النتيجة",
           unitLabel: "وحدة القياس",
-          unitPlaceholder: "مثال: g/dL",
-          refMinLabel: "الحد الأدنى للطبيعي",
-          refMaxLabel: "الحد الأقصى للطبيعي",
+          unitPlaceholder: "mg/dL",
+          refMinLabel: "النطاق المرجعي (الحد الأدنى)",
+          refMaxLabel: "النطاق المرجعي (الحد الأقصى)",
           optionalPlaceholder: "اختياري",
           observedLabel: "تاريخ الفحص",
-          saveButton: "حفظ",
+          saveButton: "حفظ القراءة",
           saving: "جارٍ الحفظ…",
           cancel: "إلغاء",
         },
       },
       toasts: {
-        saved: "تم حفظ النتيجة بنجاح.",
-        saveError: "تعذّر الحفظ. يرجى المحاولة مرة أخرى.",
-        invalid: "تأكد من صحة البيانات المدخلة.",
+        saved: "تم حفظ نتيجة المختبر.",
+        saveError: "تعذر حفظ نتيجة المختبر هذه. حاول مرة أخرى.",
+        invalid: "يرجى مراجعة الحقول المحددة.",
       },
       categories: {
         trendable: {
-          title: "فحوصات رقمية وتتبعية",
+          title: "واسمات الأورام والتحاليل المخبرية",
           description: "نتائج يمكن رسم مسارها الزمني ومقارنتها بنطاق مرجعي.",
         },
         molecular: {
           title: "نتائج جزيئية وجينية",
-          description: "بيانات وصفية مثل الطفرات الجينية أو واسمات الأورام.",
+          description:
+            "نتائج نوعية مثل الطفرات الجينية، أو الاندماجات، أو واسمات الكيمياء النسيجية المناعية (IHC).",
         },
         other: {
-          title: "قياسات أخرى",
+          title: "مؤشرات حيوية أخرى",
           description: "أي قراءات لا تندرج تحت التصنيفات السابقة.",
+        },
+        needsAttention: {
+          title: "تحتاج إلى متابعة",
+          description:
+            "نتائج خارج النطاق أو تم تحديدها كغير طبيعية في تقرير المصدر.",
+        },
+        cancerBiomarkers: {
+          title: "المؤشرات الحيوية للسرطان",
+          description:
+            "واسمات الأورام، والنتائج الجزيئية، وIHC، وMSI/MMR/TMB، وPD-L1، ونتائج السرطان السلالية أو الجسدية.",
+        },
+        treatmentMonitoring: {
+          title: "مراقبة العلاج",
+          description:
+            "تعداد الدم، والكلى، والكبد، والكهارل، والغدة الدرقية، وتخثر الدم، والفحوصات المخبرية الأخرى الشائعة أثناء رعاية مرضى السرطان.",
+        },
+        otherRelevant: {
+          title: "نتائج أخرى ذات صلة",
+          description:
+            "نتائج غير طبيعية أو ذات صلة بالرعاية لا تندرج ضمن الأقسام الرئيسية.",
         },
       },
       historyDialog: {
         titleTemplate: "سجل قراءات {biomarker}",
         descriptionTemplate: "استعراض {count} قراءة تاريخية",
-        empty: "لا يوجد سجل سابق",
+        empty: "لا تتوفر بيانات",
         close: "إغلاق",
-      },
-      mobileSummary: {
-        text: "تتبع نتائج فحوصاتك المخبرية بمرور الوقت مع تحليل الاتجاهات ومقارنات النطاق المرجعي.",
-        nextStep: "إضافة قراءة جديدة",
       },
     },
     settings: {
@@ -6784,24 +7642,23 @@ export const ar: TranslationDictionaryOverride = {
         credits: "الأرصدة",
         appearance: "المظهر",
         language: "اللغة",
-        connections: "حسابات مرتبطة",
-        notifications: "تنبيهات التطبيق",
-        email: "إعدادات البريد",
+        connections: "الحسابات المرتبطة",
+        notifications: "الإشعارات",
+        email: "البريد الإلكتروني",
         sessions: "الجلسات النشطة",
         password: "كلمة المرور",
       },
       pages: {
         account: {
-          title: "الملف الشخصي",
+          title: "الحساب",
           avatar: "الصورة الرمزية",
           clickToChange: "انقر على الصورة لتغيير صورة الملف الشخصي.",
           nameEmail: "الاسم والبريد الإلكتروني",
           nameEmailTemplate: "{name}، {email}",
           currentSignIn: "تسجيل الدخول الحالي",
-          signedInAs: "مسجل الدخول كـ {email}",
-          deleteAccount: "حذف الحساب نهائيًا",
-          deleteDescription:
-            "تحذير: هذا الإجراء سيحذف جميع بياناتك ولا يمكن التراجع عنه.",
+          signedInAs: "أنت مسجل الدخول باسم {email}",
+          deleteAccount: "حذف الحساب",
+          deleteDescription: "حذف حسابك نهائيًا.",
           deleteDialog: {
             title: "التأكيد النهائي",
             descriptionTemplate:
@@ -6844,18 +7701,18 @@ export const ar: TranslationDictionaryOverride = {
         appearance: {
           title: "المظهر",
           description:
-            "اختر ما يريح عينك. يمكنك التبديل بين الوضع الفاتح والداكن أو تركه تلقائيًا.",
+            "تخصيص مظهر التطبيق. التبديل تلقائيًا بين الوضعين النهاري والليلي.",
           largeText: {
             title: "نص كبير",
             description: "زيادة حجم الخط والمسافات في التطبيق.",
           },
         },
         language: {
-          title: "لغة العرض",
+          title: "اللغة",
           description:
-            "اختر اللغة التي تفضل أن يتحدث بها Polaris معك في التقارير والملخصات.",
-          hint: "سيتم إنشاء جميع التقارير الجديدة باللغة المختارة.",
-          save: "حفظ التغييرات",
+            "حدد لغتك المفضلة للمحتوى والملخصات التي يتم إنشاؤها بالذكاء الاصطناعي.",
+          hint: "يحدد هذا الإعداد لغة المحتوى والملخصات التي يتم إنشاؤها بالذكاء الاصطناعي.",
+          save: "حفظ التفضيل",
           saving: "جارٍ الحفظ…",
           toasts: {
             invalidSelection: "اختيار اللغة غير صالح.",
@@ -6864,25 +7721,25 @@ export const ar: TranslationDictionaryOverride = {
         },
         connections: {
           title: "الحسابات المرتبطة",
-          description: "قم بربط حسابك بمنصات خارجية لتسهيل الدخول.",
+          description: "يمكنك ربط حسابك بخدمات الجهات الخارجية أدناه.",
           status: {
-            connectedOnTemplate: "تم الاتصال في {date}",
+            connectedOnTemplate: "تم الربط في {date}",
             notConnected: "غير متصل",
           },
           actions: {
-            connect: "اتصل",
-            disconnect: "قطع الاتصال",
-            connecting: "جارٍ الاتصال…",
-            disconnecting: "جارٍ قطع الاتصال…",
+            connect: "ربط",
+            disconnect: "إلغاء الربط",
+            connecting: "جارٍ الربط…",
+            disconnecting: "جارٍ إلغاء الربط…",
           },
           toasts: {
-            connectFailed: "فشل الاتصال.",
-            disconnectFailed: "فشل قطع الاتصال.",
+            connectFailed: "فشل الربط.",
+            disconnectFailed: "فشل إلغاء الربط.",
           },
         },
         notifications: {
-          title: "التنبيهات",
-          description: "تحكم في كيفية ووقت استلامك للتحديثات الهامة حول صحتك.",
+          title: "الإشعارات",
+          description: "اختر الطريقة التي يذكّرك بها Polaris بتحديثات الرعاية.",
           toasts: {
             unsupportedAction: "إجراء غير مدعوم",
             channelsRequired: "اختر قناة تسليم واحدة على الأقل.",
@@ -6890,16 +7747,17 @@ export const ar: TranslationDictionaryOverride = {
             updated: "تم تحديث تفضيلات التذكير.",
           },
           form: {
-            cardTitle: "جدولة التذكيرات",
-            cardDescription: "حدد التوقيت المناسب لك لاستلام ملخصاتنا.",
-            enableLabel: "تفعيل التذكيرات الذكية",
+            cardTitle: "تفضيلات التذكير",
+            cardDescription: "تكوين التكرار وقنوات التسليم وأوقات التذكير.",
+            enableLabel: "تفعيل التذكيرات",
             enableDescription:
-              "سنرسل لك ملخصات دورية عن مستنداتك، نتائج التحاليل، والفرص العلاجية الجديدة.",
+              "تتضمن التذكيرات ملخصات يومية للمستندات والملخصات المنشأة بالذكاء الاصطناعي ومطابقات التجارب السريرية.",
             cadenceLabel: "التكرار",
-            sendTimeLabel: "الوقت المفضل (بتوقيت UTC)",
+            sendTimeLabel: "وقت التذكير (بتوقيت UTC)",
             timezoneLabel: "المنطقة الزمنية",
-            timezoneFootnote: "سنعتمد هذا التوقيت لجميع مراسلاتنا المستقبلية.",
-            channelsLabel: "طريقة الاستلام",
+            timezoneFootnote:
+              "يتم حفظ اختيار المنطقة الزمنية للملاءمة المحلية المستقبلية.",
+            channelsLabel: "قنوات التسليم",
             cadenceOptions: {
               daily: "يوميًا",
               weekly: "أسبوعيًا",
@@ -6915,11 +7773,12 @@ export const ar: TranslationDictionaryOverride = {
           },
           upcoming: {
             title: "الجدول القادم",
-            description: "تعرف على موعد التذكير القادم وما أرسلناه لك مؤخرًا.",
+            description:
+              "تتبع موعد الإرسال التالي المخطط له وعمليات التسليم الأخيرة.",
             nextReminder: "التذكير القادم",
             disabled: "التذكيرات متوقفة حاليًا.",
-            recentTitle: "السجل الأخير",
-            recentEmpty: "لم نرسل أي تذكيرات بعد.",
+            recentTitle: "عمليات التسليم الأخيرة",
+            recentEmpty: "لم يتم تسجيل أي عمليات تسليم للتذكيرات بعد.",
             table: {
               headers: {
                 scheduled: "المجدول",
@@ -6937,6 +7796,8 @@ export const ar: TranslationDictionaryOverride = {
           },
           components: {
             stats: {
+              errorTitle: "خطأ",
+              errorDescription: "فشل تحميل إحصائيات الإشعارات.",
               cards: {
                 totalTitle: "إجمالي المُرسَل",
                 totalSubtitle: "جميع إشعارات البريد الإلكتروني",
@@ -6966,8 +7827,6 @@ export const ar: TranslationDictionaryOverride = {
                 healthGood: "جيد",
                 healthNeedsAttention: "يحتاج اهتماماً",
               },
-              errorTitle: "خطأ",
-              errorDescription: "فشل تحميل إحصائيات الإشعارات.",
             },
             history: {
               errorTitle: "خطأ",
@@ -7002,27 +7861,27 @@ export const ar: TranslationDictionaryOverride = {
           },
         },
         email: {
-          title: "تفضيلات البريد الإلكتروني",
-          description: "حدد بدقة ما تود استلامه في صندوق بريدك.",
-          cardTitle: "إدارة الاشتراكات",
-          cardDescription: "خصص نوعية الرسائل وتوقيتها.",
-          save: "حفظ الإعدادات",
+          title: "إشعارات البريد الإلكتروني",
+          description: "إدارة تفضيلات إشعارات البريد الإلكتروني واشتراكك.",
+          cardTitle: "إعدادات البريد الإلكتروني",
+          cardDescription: "تكوين كيفية ووقت تلقي إشعارات البريد الإلكتروني.",
+          save: "حفظ التفضيلات",
           saving: "جارٍ الحفظ…",
           unsavedChanges: "لديك تغييرات غير محفوظة",
           toasts: {
             saveSuccess: "تم تحديث تفضيلات الإشعارات بنجاح.",
             saveError: "فشل تحديث التفضيلات.",
           },
-          enableLabel: "استلام رسائل البريد",
-          enableDescription: "السماح لPolaris بمراسلتك عبر البريد.",
+          enableLabel: "تفعيل إشعارات البريد الإلكتروني",
+          enableDescription: "تلقي إشعارات البريد الإلكتروني من Polaris",
           enableDescriptionTemplate:
             "تلقي إشعارات البريد الإلكتروني على {email}",
           frequencyLabel: "وتيرة الإرسال",
-          frequencyHelp: "كم مرة تود أن تسمع منا؟",
+          frequencyHelp: "اختر عدد المرات التي تريد فيها تلقي الإشعارات",
           digestTimeLabel: "وقت الملخص",
-          digestTimeHelp: "متى تفضل قراءة ملخصك اليومي؟",
-          categoriesLabel: "أنواع الرسائل",
-          categoriesDescription: "اختر المواضيع التي تهمك فقط.",
+          digestTimeHelp: "ما هو الوقت الذي ترغب فيه بتلقي الملخص؟",
+          categoriesLabel: "فئات الإشعارات",
+          categoriesDescription: "اختر أنواع الإشعارات التي ترغب في تلقيها.",
           testEmail: {
             button: "بريد تجريبي",
             sendingLabel: "جارٍ الإرسال…",
@@ -7031,50 +7890,51 @@ export const ar: TranslationDictionaryOverride = {
             errorToast: "فشل إرسال البريد التجريبي.",
           },
           frequencyOptions: {
-            instant: "فوري (وقت الحدث)",
-            daily: "ملخص يومي",
-            weekly: "ملخص أسبوعي",
-            never: "إيقاف مؤقت",
+            instant: "فوري",
+            daily: "يوميًا",
+            weekly: "أسبوعيًا",
+            never: "أبداً",
           },
           categories: {
             appointments: {
-              name: "تذكير المواعيد",
-              description: "تنبيهات قبل مواعيدك الطبية.",
+              name: "المواعيد",
+              description: "تلقي إشعارات حول المواعيد القادمة",
             },
             documents: {
-              name: "تحديثات الملفات",
-              description: "عند اكتمال تحليل مستند جديد.",
+              name: "المستندات",
+              description: "تلقي إشعار عند تحميل مستندات جديدة",
             },
             messages: {
-              name: "الرسائل الشخصية",
-              description: "إشعار عند استلام رسالة من فريق مقدمي الرعاية.",
+              name: "الرسائل",
+              description:
+                "تنبيهات بشأن الرسائل الجديدة من فريق الرعاية الخاص بك",
             },
             biomarkers: {
-              name: "نتائج التحاليل",
-              description: "تنبيهات حول المؤشرات الحيوية والقيم غير الطبيعية.",
+              name: "المؤشرات الحيوية",
+              description: "إشعارات لنتائج المؤشرات الحيوية والتنبيهات",
             },
             tasks: {
-              name: "المهام اليومية",
-              description: "تذكير بالأدوية والمهام المجدولة.",
+              name: "المهام والتذكيرات",
+              description: "تذكيرات بالمهام وتواريخ الاستحقاق",
             },
             system: {
-              name: "تنبيهات النظام",
-              description: "إشعارات الأمان وتحديثات الحساب الهامة.",
+              name: "إشعارات النظام",
+              description: "تحديثات النظام الهامة وإشعارات الحساب",
             },
             marketing: {
-              name: "نشرة Polaris",
-              description: "نصائح صحية وميزات جديدة في المنصة.",
+              name: "التسويق والتحديثات",
+              description: "تحديثات المنتج والنصائح والنشرات الإخبارية",
             },
           },
         },
         password: {
-          title: "الأمان وكلمة المرور",
+          title: "كلمة المرور",
           changeTitle: "تغيير كلمة المرور",
           changeDescription:
-            "قم بتحديث كلمة المرور الخاصة بك بشكل دوري للحفاظ على أمان حسابك.",
-          resetTitle: "هل نسيتها؟",
+            "إذا كنت قد قمت بتعيين كلمة المرور بالفعل، يمكنك تحديثها هنا. إذا نسيت كلمة المرور، يرجى إعادة تعيينها أدناه.",
+          resetTitle: "إعادة تعيين كلمة المرور",
           resetDescription:
-            "لا تقلق، يمكنك إعادة تعيينها بسهولة. حتى لو سجلت الدخول عبر جوجل أو غيره، يمكنك تعيين كلمة مرور مستقلة هنا.",
+            "إذا نسيت كلمة المرور، يمكنك إعادة تعيينها هنا. وبدلاً من ذلك، إذا كنت قد سجلت عبر GitHub / Google وغيرها، يمكنك تعيين كلمة المرور هنا أيضاً.",
           resetCta: "إعادة تعيين كلمة المرور ↗",
           dialog: {
             trigger: "تغيير كلمة المرور",
@@ -7099,7 +7959,7 @@ export const ar: TranslationDictionaryOverride = {
         sessions: {
           title: "الجلسات النشطة",
           description:
-            "للأمان، يمكنك رؤية الأجهزة التي تستخدم حسابك حاليًا وتسجيل الخروج منها عن بُعد إذا لاحظت أي نشاط غير مألوف.",
+            "إذا لزم الأمر، يمكنك تسجيل الخروج من جميع جلسات المتصفح الأخرى. بعض جلساتك الأخيرة مدرجة أدناه، ولكن هذه القائمة قد لا تكون كاملة. إذا كنت تعتقد أنه تم اختراق حسابك، فيجب عليك أيضاً تحديث كلمة المرور.",
           errorLoading: "حدث خطأ أثناء تحميل الجلسات.",
           refresh: "تحديث",
           empty: "لا توجد جلسات.",
@@ -7109,7 +7969,7 @@ export const ar: TranslationDictionaryOverride = {
             trigger: "تسجيل الخروج من الجلسات الأخرى",
             title: "هل أنت متأكد؟",
             description:
-              "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟ سيؤدي ذلك إلى تسجيل الخروج من كل الجلسات باستثناء الجلسة الحالية.",
+              "هل أنت متأكد من رغبتك في تسجيل الخروج من الجلسات الأخرى؟ سيؤدي هذا إلى تسجيل خروجك من جميع الجلسات باستثناء الجلسة الحالية.",
             cancel: "إلغاء",
             confirm: "تسجيل الخروج",
             confirming: "جارٍ تسجيل الخروج…",
@@ -7138,7 +7998,7 @@ export const ar: TranslationDictionaryOverride = {
         toPreviousColumn: "إلى العمود السابق",
         toNextColumn: "إلى العمود التالي",
         dragHandleDescription: "مقبض السحب",
-        caregiver: "عضو فريق مقدمي الرعاية",
+        caregiver: "مقدمو الرعاية",
         unassigned: "غير معين",
         noDueDate: "لا يوجد تاريخ استحقاق",
         due: "مستحقة {date}",
@@ -7225,594 +8085,5 @@ export const ar: TranslationDictionaryOverride = {
         relativeFallback: "قريبًا",
       },
     },
-    access: {
-      audit: {
-        title: "النشاط الأخير",
-        timeframeLabel: "الفترة الزمنية",
-        timeframePlaceholder: "الفترة الزمنية",
-        filterLabel: "تصفية",
-        filterPlaceholder: "جميع الأنشطة",
-        timeframes: {
-          all: "كل الأوقات",
-          "24h": "آخر 24 ساعة",
-          "7d": "آخر 7 أيام",
-          "30d": "آخر 30 يوماً",
-        },
-        filters: {
-          all: "جميع الأنشطة",
-        },
-        empty: {
-          none: "لم يتم تسجيل أي نشاط في مساحة العمل بعد.",
-          filtered: "لا يوجد نشاط يطابق عامل التصفية.",
-        },
-        actorFallback: "النظام",
-        actions: {
-          showMore: "عرض المزيد",
-          showLess: "عرض أقل",
-        },
-        resourceTypes: {
-          patient_workspace: "مساحة عمل المريض",
-          document: "مستند",
-          message: "رسالة",
-          message_thread: "سلسلة رسائل",
-          task: "مهمة",
-          caregiver_access: "وصول مقدم الرعاية",
-          audit_log: "سجل التدقيق",
-          data_campaign: "حملة بيانات",
-          credits: "أرصدة",
-        },
-        roles: {
-          admin: "مسؤول",
-          patient: "مريض",
-          supportTeam: "مقدمو الرعاية",
-          unknown: "غير معروف",
-        },
-      },
-      relativeFallback: "مؤخراً",
-    },
-  },
-  staticPages: {
-    about: {
-      meta: {
-        title: "من نحن | {app}",
-        description:
-          "تعرّف على Polaris ومهمتنا في تمكين المرضى ومقدمي الرعاية بأدوات إدارة صحية مدعومة بالذكاء الاصطناعي.",
-      },
-      hero: {
-        title: "عن Polaris",
-        description:
-          "تمكين المرضى ومقدمي الرعاية للتنقل في رحلة الرعاية الصحية بثقة.",
-      },
-      mission: {
-        title: "مهمتنا",
-        content:
-          "تأسست Polaris بمهمة بسيطة لكنها قوية: مساعدة المرضى وأحبائهم على التحكم في رحلتهم الصحية. نؤمن بأن الجميع يستحق الوصول إلى أدوات تجعل إدارة المعلومات الصحية أسهل وأكثر تنظيماً وأقل إرهاقاً.",
-      },
-      story: {
-        title: "قصتنا",
-        content:
-          "وُلدت Polaris من تجارب شخصية في التعامل مع أنظمة الرعاية الصحية المعقدة، وأُنشئت لسد الفجوة بين المرضى ومقدمي الرعاية والمتخصصين الطبيين. نحن نتفهم تحديات إدارة السجلات الطبية وتنسيق الرعاية واتخاذ قرارات مستنيرة في الأوقات الصعبة.",
-      },
-      values: {
-        title: "قيمنا",
-        items: [
-          {
-            title: "محورنا المريض",
-            description:
-              "كل ما نبنيه يبدأ بالمريض. احتياجاتك وخصوصيتك ورفاهيتك هي في صميم كل قرار نتخذه.",
-          },
-          {
-            title: "الخصوصية أولاً",
-            description:
-              "بياناتك الصحية مقدسة. نحن نستخدم تدابير أمنية رائدة في الصناعة ولا نبيع أو نشارك معلوماتك الشخصية أبداً.",
-          },
-          {
-            title: "ابتكار متاح للجميع",
-            description:
-              "نحن نستفيد من تقنية الذكاء الاصطناعي المتطورة لجعل المعلومات الصحية المعقدة مفهومة وقابلة للتنفيذ للجميع.",
-          },
-          {
-            title: "دعم متعاطف",
-            description:
-              "نحن نعلم أن الرعاية الصحية يمكن أن تكون مرهقة. تم تصميم منصتنا لتقليل التوتر وتوفير الوضوح عندما تكون في أمس الحاجة إليه.",
-          },
-        ],
-      },
-      team: {
-        title: "فريقنا",
-        content:
-          "يتم بناء Polaris بواسطة فريق متخصص من المتخصصين في الرعاية الصحية والمهندسين والمصممين الذين يشتركون في شغف تحسين نتائج المرضى من خلال التكنولوجيا.",
-      },
-      cta: {
-        title: "انضم إلينا في الرحلة",
-        description: "ابدأ إدارة معلوماتك الصحية بثقة اليوم.",
-        button: "ابدأ مجاناً",
-      },
-    },
-    contact: {
-      meta: {
-        title: "اتصل بنا | {app}",
-        description:
-          "تواصل مع فريق Polaris. نحن هنا للمساعدة في الأسئلة والملاحظات والدعم.",
-      },
-      hero: {
-        title: "اتصل بنا",
-        description: "لديك أسئلة أو ملاحظات؟ يسعدنا سماعك.",
-      },
-      email: {
-        title: "الدعم عبر البريد الإلكتروني",
-        description: "للاستفسارات العامة والدعم",
-        address: "support@polaris.dpath.ai",
-      },
-      security: {
-        title: "المخاوف الأمنية",
-        description: "الإبلاغ عن الثغرات الأمنية",
-        address: "security@polaris.dpath.ai",
-      },
-      response: {
-        title: "وقت الاستجابة",
-        description:
-          "نرد عادةً على الاستفسارات خلال 24-48 ساعة عمل. للأمور العاجلة، يرجى الإشارة إلى ذلك في سطر الموضوع.",
-      },
-      company: {
-        title: "معلومات الشركة",
-        name: "DPATH PTE. LTD.",
-        location: "سنغافورة",
-      },
-    },
-    help: {
-      meta: {
-        title: "مركز المساعدة | {app}",
-        description:
-          "اعثر على إجابات للأسئلة الشائعة حول استخدام Polaris لإدارة السجلات الصحية وتنسيق الرعاية.",
-      },
-      hero: {
-        title: "مركز المساعدة",
-        description:
-          "اعثر على إجابات للأسئلة الشائعة وتعلّم كيفية الاستفادة القصوى من Polaris.",
-      },
-      categories: {
-        all: "الكل",
-        gettingStarted: "البدء",
-        documents: "المستندات والسجلات",
-        caregivers: "مقدمو الرعاية",
-        aiFeatures: "ميزات الذكاء الاصطناعي",
-        privacy: "الخصوصية والأمان",
-        account: "إدارة الحساب",
-      },
-      faqs: [
-        {
-          category: "gettingStarted",
-          question: "ما هو Polaris؟",
-          answer:
-            "Polaris هو منصة لإدارة الرعاية الصحية تساعد المرضى ومقدمي الرعاية على تنظيم السجلات الطبية وتنسيق الرعاية والحصول على رؤى من المستندات الصحية باستخدام تقنية الذكاء الاصطناعي.",
-        },
-        {
-          category: "gettingStarted",
-          question: "كيف أنشئ حساباً؟",
-          answer:
-            "انقر فوق 'البدء مجانًا' في صفحتنا الرئيسية، ثم اشترك باستخدام عنوان بريدك الإلكتروني أو حساب Google. ستحتاج إلى التحقق من بريدك الإلكتروني وإكمال ملفك الشخصي للبدء.",
-        },
-        {
-          category: "gettingStarted",
-          question: "هل استخدام Polaris مجاني؟",
-          answer:
-            "يوفر Polaris مستوى مجانياً يتضمن الميزات الأساسية. تتوفر الميزات المتميزة وائتمانات تحليل الذكاء الاصطناعي الإضافية من خلال خططنا المدفوعة.",
-        },
-        {
-          category: "documents",
-          question: "ما هي أنواع المستندات التي يمكنني تحميلها؟",
-          answer:
-            "يمكنك تحميل مستندات طبية متنوعة بما في ذلك نتائج المختبر وتقارير التصوير وتقارير علم الأمراض والملاحظات السريرية والمزيد. نحن ندعم ملفات PDF والصور (JPG وPNG) وتنسيقات المستندات الشائعة.",
-        },
-        {
-          category: "documents",
-          question: "كيف يعالج Polaris مستنداتي؟",
-          answer:
-            "يحلل الذكاء الاصطناعي لدينا المستندات التي تم تحميلها لاستخراج المعلومات الأساسية مثل المؤشرات الحيوية والتشخيصات وتفاصيل العلاج. يتم تنظيم هذه المعلومات في جدول زمني صحي ليسهل الرجوع إليها.",
-        },
-        {
-          category: "caregivers",
-          question: "كيف أدعو مقدمي الرعاية إلى حسابي؟",
-          answer:
-            "انتقل إلى لوحة التحكم الخاصة بك، وانتقل إلى قسم مقدمي الرعاية، وانقر فوق 'دعوة مقدم رعاية'. أدخل عنوان بريدهم الإلكتروني وحدد مستوى الأذونات الخاص بهم. سيتلقون دعوة للانضمام إلى فريق الرعاية الخاص بك.",
-        },
-        {
-          category: "caregivers",
-          question: "ما هي الأذونات التي يمكنني منحها لمقدمي الرعاية؟",
-          answer:
-            "يمكنك منح حق الوصول للعرض فقط (لرؤية سجلاتك) أو حق الوصول للإدارة (لتحميل المستندات وإدارة المهام). أنت تتحكم تماماً في ما يمكن لكل مقدم رعاية رؤيته والقيام به.",
-        },
-        {
-          category: "aiFeatures",
-          question: "ما هي ميزات الذكاء الاصطناعي التي يقدمها Polaris؟",
-          answer:
-            "يستخدم Polaris الذكاء الاصطناعي لاستخراج المعلومات من المستندات، ومطابقة الإرشادات السريرية، والعثور على التجارب السريرية ذات الصلة، وتقديم آراء ثانية، والإجابة على الأسئلة حول سجلاتك الصحية من خلال مساعد الذكاء الاصطناعي الخاص بنا.",
-        },
-        {
-          category: "aiFeatures",
-          question: "ما مدى دقة تحليل الذكاء الاصطناعي؟",
-          answer:
-            "على الرغم من أن الذكاء الاصطناعي لدينا يتمتع بقدرات عالية، إلا أنه مصمم للمساعدة وليس ليحل محل المتخصصين الطبيين. تحقق دائماً من الرؤى التي تم إنشاؤها بواسطة الذكاء الاصطناعي مع مقدم الرعاية الصحية الخاص بك والسجلات الطبية الأصلية.",
-        },
-        {
-          category: "privacy",
-          question: "كيف تتم حماية بياناتي الصحية؟",
-          answer:
-            "نحن نستخدم تدابير أمنية رائدة في الصناعة بما في ذلك التشفير أثناء التخزين والنقل، وضوابط الوصول المستندة إلى الأدوار، وتسجيل التدقيق الشامل. لا يتم بيع بياناتك أو مشاركتها لأغراض التسويق أبداً.",
-        },
-        {
-          category: "privacy",
-          question: "من يمكنه رؤية معلوماتي الصحية؟",
-          answer:
-            "يمكنك أنت ومقدمو الرعاية الذين تدعوهم صراحةً فقط الوصول إلى معلوماتك الصحية. لديك سيطرة كاملة على الأذونات ويمكنك إلغاء الوصول في أي وقت.",
-        },
-        {
-          category: "account",
-          question: "كيف أحذف حسابي؟",
-          answer:
-            "يمكنك حذف حسابك من صفحة الإعدادات. سيؤدي هذا إلى حذف بياناتك نهائياً من أنظمتنا، مع مراعاة أي متطلبات قانونية للاحتفاظ بالبيانات.",
-        },
-        {
-          category: "account",
-          question: "هل يمكنني تصدير بياناتي؟",
-          answer:
-            "نعم، يمكنك تصدير سجلاتك وبياناتك الصحية من صفحة الإعدادات. نحن ندعم تنسيقات تصدير متنوعة لضمان وصولك دائماً إلى معلوماتك.",
-        },
-      ],
-      contact: {
-        title: "هل ما زلت بحاجة للمساعدة؟",
-        description:
-          "إذا لم تجد الإجابة التي تبحث عنها، فريق الدعم لدينا هنا للمساعدة.",
-        button: "تواصل مع الدعم",
-      },
-    },
-    features: {
-      meta: {
-        title: "مزايا المنصة | {app}",
-        description:
-          "استكشف ميزات إدارة الرعاية الصحية المتقدمة في Polaris، من استخراج السجلات المدعوم بالذكاء الاصطناعي إلى مطابقة التجارب السريرية.",
-      },
-      hero: {
-        title: "أدوات قوية لصحة أفضل",
-        description:
-          "تجمع Polaris بين الذكاء الاصطناعي المتطور والتصميم البديهي لمساعدتك ومساعدة مقدمي الرعاية في إدارة كل جانب من جوانب رحلتك الصحية.",
-      },
-      sections: [
-        {
-          id: "health-records",
-          title: "سجلات صحية ذكية",
-          description:
-            "حول المستندات الطبية المبعثرة إلى تاريخ صحي منظم وقابل للبحث.",
-          items: [
-            {
-              title: "استخراج ذكي بالذكاء الاصطناعي",
-              description:
-                "استخرج التشخيصات والعلاجات وتواريخ التقارير تلقائياً من ملفات PDF والصور بدقة عالية.",
-            },
-            {
-              title: "تتبع المؤشرات الحيوية",
-              description:
-                "تصور نتائج المختبر بمرور الوقت مع توحيد الوحدات تلقائياً وتمييز النطاقات المرجعية.",
-            },
-            {
-              title: "جدول زمني موحد",
-              description:
-                "شاهد تاريخك الطبي الكامل في عرض زمني واحد أعيد بناؤه من سجلاتك.",
-            },
-          ],
-        },
-        {
-          id: "ai-insights",
-          title: "دعم القرار السريري",
-          description:
-            "استفد من الذكاء الاصطناعي المتقدم لفهم تشخيصك واستكشاف خيارات العلاج.",
-          items: [
-            {
-              title: "مطابقة إرشادات NCCN",
-              description:
-                "تعرف على مدى توافق ملفك الشخصي مع بروتوكولات معايير الرعاية من الشبكة الوطنية الشاملة للسرطان.",
-            },
-            {
-              title: "مجلس الأورام الجزيئي",
-              description:
-                "تحليل عميق لتقارير علم الأمراض وعلم الجينوم مع الاستناد إلى بحث Google للحصول على أحدث الأبحاث.",
-            },
-            {
-              title: "رأي ثانٍ بالذكاء الاصطناعي",
-              description:
-                "احصل على مراجعة شاملة لسجلاتك لتحديد الرؤى التي تم التغاضي عنها أو الخيارات البديلة.",
-            },
-          ],
-        },
-        {
-          id: "collaboration",
-          title: "تعاون فريق الرعاية",
-          description: "ابق على اتصال مع الأشخاص الأكثر أهمية في رحلتك الصحية.",
-          items: [
-            {
-              title: "رسائل آمنة",
-              description:
-                "محادثات متسلسلة داخل البوابة مع دائرة الرعاية المصرّح لها؛ ولا تتضمن إشعارات البريد الإلكتروني محتوى الرسائل.",
-            },
-            {
-              title: "دائرة الرعاية",
-              description:
-                "ادعُ العائلة والأصدقاء لعرض السجلات وإدارة المهام وتنسيق الرعاية في الوقت الفعلي.",
-            },
-            {
-              title: "تنسيق المهام",
-              description:
-                "تذكيرات مشتركة بالأدوية، وتتبع المواعيد، وخطط رعاية منسقة.",
-            },
-          ],
-        },
-        {
-          id: "research",
-          title: "الأبحاث والتجارب",
-          description: "الوصول إلى أحدث التطورات الطبية وفرص الأبحاث السريرية.",
-          items: [
-            {
-              title: "مطابقة التجارب",
-              description:
-                "فحص تلقائي مقابل ClinicalTrials.gov للعثور على الأبحاث ذات الصلة بملفك الشخصي.",
-            },
-            {
-              title: "بحث عميق",
-              description:
-                "سير عمل بحثي يقوم بتوليف الأدبيات الطبية للإجابة على الأسئلة الصحية المعقدة.",
-            },
-            {
-              title: "برامج المكافآت",
-              description:
-                "ساهم ببيانات مجهولة الهوية في الأبحاث واحصل على مكافآت مع المساعدة في تطوير العلوم الطبية.",
-            },
-          ],
-        },
-      ],
-      security: {
-        title: "أمان يمكنك الوثوق به",
-        description:
-          "بياناتك الصحية حساسة، ونحن نتعامل معها بأعلى معايير الحماية.",
-        items: [
-          {
-            title: "إخفاء الهوية (PHI)",
-            description:
-              "إخفاء تلقائي للمعرفات الشخصية أثناء معالجة الذكاء الاصطناعي لحماية خصوصيتك.",
-          },
-          {
-            title: "التشفير",
-            description:
-              "يحمي TLS نقل البيانات عبر الشبكة؛ وتعتمد حماية التخزين على البنية التحتية المُهيأة ويجب التحقق منها لكل عملية نشر.",
-          },
-          {
-            title: "سجلات تدقيق كاملة",
-            description: "تتبع شفاف لكل وصول وتعديل على سجلاتك الصحية.",
-          },
-        ],
-      },
-      cta: {
-        title: "هل أنت مستعد لتولي زمام الأمور؟",
-        description:
-          "انضم إلى آلاف المرضى ومقدمي الرعاية الذين يستخدمون Polaris للتنقل في الرعاية الصحية بثقة.",
-        button: "ابدأ الآن",
-      },
-    },
-    pricing: {
-      meta: {
-        title: "الأسعار | {app}",
-        description:
-          "اطلع على عدد الرصيد الذي تفرضه Polaris بالضبط مقابل ميزات الذكاء الاصطناعي الأساسية والمتقدمة.",
-      },
-      hero: {
-        badge: "تسعير الرصيد",
-        title: "تكاليف رصيد واضحة لكل ميزة",
-        description:
-          "اعرف ما سيتم تحصيله منك قبل تشغيل سير عمل الذكاء الاصطناعي الأساسي أو المتقدم.",
-      },
-      summary: {
-        title: "قيمة الرصيد",
-        pricePerCreditTemplate: "1 رصيد = {price}",
-        advancedRunTemplate: "{credits} رصيد (تشغيل متقدم) = {price}",
-        bullets: {
-          cached: "عرض النتائج المخزنة مؤقتًا مجاني دائمًا",
-          refund: "استرداد كامل المبلغ في حالة فشل التحليل",
-          neverExpire: "الرصيد المشترى لا ينتهي صلاحيته أبدًا",
-        },
-      },
-      labels: {
-        credits: {
-          singular: "1 رصيد",
-          pluralTemplate: "{count} رصيد",
-        },
-        estimatedCostTemplate: "التكلفة التقديرية: {price} ({unit})",
-      },
-      tiers: {
-        basic: {
-          title: "الميزات الأساسية",
-          description: "سير عمل الإدخال الأساسي الذي ينظم سجلاتك للتحليل.",
-          items: {
-            documentUpload: {
-              title: "تحميل المستندات ومعالجتها",
-              description:
-                "يتم احتسابه مرة واحدة لكل مستند تم تحميله يدخل في استخراج الذكاء الاصطناعي.",
-              unit: "لكل مستند",
-            },
-          },
-        },
-        advanced: {
-          title: "الميزات المتقدمة",
-          description:
-            "خدمات ذكاء اصطناعي ذات سياق عالٍ لتخطيط الرعاية وقرارات البحث.",
-          items: {
-            guidelineAnalysis: {
-              title: "تحليل المبادئ التوجيهية",
-              description:
-                "يقوم بتشغيل تفسير للمبادئ التوجيهية من أحدث سجلاتك.",
-              unit: "لكل تشغيل",
-            },
-            guidelineSuggestions: {
-              title: "اقتراحات المبادئ التوجيهية",
-              description:
-                "يولد اقتراحات للخطوات التالية مدعومة بالذكاء الاصطناعي من ملفك الشخصي.",
-              unit: "لكل تشغيل",
-            },
-            secondOpinion: {
-              title: "رأي ثانٍ",
-              description: "ينشئ ملخصًا للرأي الثاني لخطة رعايتك الحالية.",
-              unit: "لكل تقرير",
-            },
-            trialMatching: {
-              title: "مطابقة أو تقييم التجارب السريرية",
-              description: "يطابق التجارب ويقيم الملاءمة لتجربة مختارة.",
-              unit: "لكل تشغيل",
-            },
-            deepSearch: {
-              title: "البحث العميق (Deep Search)",
-              description:
-                "يقوم بإجراء بحث طبي متعدد الخطوات عبر السجلات والأدلة.",
-              unit: "لكل تقرير",
-            },
-            molecularTumorBoard: {
-              title: "مجلس الأورام الجزيئي",
-              description: "ينشئ تقرير تفسير علم الأمراض الجزيئي.",
-              unit: "لكل تقرير",
-            },
-          },
-        },
-      },
-      cta: {
-        title: "جاهز للبدء؟",
-        description:
-          "أنشئ حسابًا لاستخدام الرصيد التجريبي أولاً، ثم أضف المزيد في أي وقت.",
-        primary: "ابدأ الآن",
-        secondary: "اتصل بالدعم",
-      },
-    },
   },
 };
-
-// Lab result document intelligence copy.
-Object.assign(ar.common!.patientContextSnapshot!.headings!, {
-  labResults: "## نتائج المختبر",
-  cancerBiomarkers: "## المؤشرات الحيوية للسرطان",
-});
-
-ar.common!.patientContextSnapshot!.tables!.labResults = {
-  headers: {
-    test: "الفحص",
-    value: "القيمة",
-    range: "النطاق",
-    category: "الفئة",
-    relevance: "الأهمية",
-    flagged: "معلّم",
-    observed: "تاريخ القياس",
-  },
-};
-
-Object.assign(ar.dashboard!.biomarkers!.header!, {
-  showingTemplate:
-    "إجماليات: {results} نتيجة · {readings} قراءة · {flagged} قيمة غير طبيعية",
-});
-
-Object.assign(ar.dashboard!.biomarkers!.table!, {
-  test: "الفحص",
-});
-
-Object.assign(ar.dashboard!.biomarkers!.assistantSummary!, {
-  emptyNoNumeric:
-    "لا توجد اتجاهات رقمية لنتائج المختبر لعرضها. أضف نتيجة مختبرية تحتوي على رقم لرؤية الاتجاهات.",
-  emptyNoReadings:
-    "لم تُسجّل أي نتائج مختبرية بعد. أضف أول نتيجة مختبرية ليعرض المساعد الاتجاهات والتنبيهات.",
-  flaggedOneTemplate:
-    "وضع Polaris علامة على نتيجة مختبرية واحدة. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
-  flaggedManyTemplate:
-    "وضع Polaris علامة على {count} نتائج مختبرية. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
-  inRangeOneTemplate:
-    "هذه النتيجة المختبرية تتجه ضمن النطاق. آخر {biomarker} سُجّل بقيمة {value}{unit}{dateLabel}.",
-  inRangeManyTemplate:
-    "كل {count} من نتائج المختبر الرقمية تتجه ضمن النطاق. آخر {biomarker} سُجّل بقيمة {value}{unit}{dateLabel}.",
-});
-
-Object.assign(ar.dashboard!.biomarkers!.dialog!, {
-  title: "إضافة نتيجة مختبرية",
-  description:
-    "سجّل نتيجة مختبرية لإبقاء الاتجاهات محدّثة ومقارنتها بالنطاقات المرجعية.",
-});
-
-Object.assign(ar.dashboard!.biomarkers!.dialog!.form!, {
-  biomarkerLabel: "الفحص",
-  biomarkerPlaceholder: "مثال: الهيموغلوبين أو CA 125",
-});
-
-Object.assign(ar.dashboard!.biomarkers!.toasts!, {
-  saved: "تم حفظ نتيجة المختبر.",
-  saveError: "تعذر حفظ نتيجة المختبر هذه. حاول مرة أخرى.",
-});
-
-Object.assign(ar.dashboard!.biomarkers!.categories!, {
-  needsAttention: {
-    title: "تحتاج إلى متابعة",
-    description: "نتائج مختبرية خارج النطاق المرجعي أو معلّمة كغير طبيعية.",
-  },
-  cancerBiomarkers: {
-    title: "المؤشرات الحيوية للسرطان",
-    description:
-      "مؤشرات الأورام والاختبارات الجزيئية ونتائج أخرى مرتبطة بالسرطان.",
-  },
-  treatmentMonitoring: {
-    title: "مراقبة العلاج",
-    description: "فحوصات تُستخدم لمراقبة السلامة والاستجابة أثناء علاج السرطان.",
-  },
-  otherRelevant: {
-    title: "نتائج أخرى ذات صلة",
-    description: "نتائج مختبرية أخرى قد تؤثر في خطة الرعاية أو المتابعة.",
-  },
-});
-
-ar.common!.accessibility = {
-  skipToMainContent: "انتقل إلى المحتوى الرئيسي",
-};
-ar.validation!.patientInsights!.unitRequired = "الوحدة مطلوبة للنتائج الرقمية.";
-Object.assign(ar.supportWorkspace!.biomarkers!.table!.status!, {
-  notAssessed: "لم يُقيَّم",
-  qualitative: "وصفي",
-});
-ar.dashboard!.explore!.hisExportUnavailable =
-  "غير متاح حتى تتوفر ضوابط التحقق من المصادر ومراجعة طبيب مرخّص.";
-ar.dashboard!.assistant!.reliability = {
-  inputLabel: "أرسل رسالة إلى مساعد الصحة بالذكاء الاصطناعي",
-  retry: "إعادة المحاولة",
-  stop: "إيقاف",
-  incompleteResponse:
-    "توقفت الإجابة وقد تكون غير مكتملة. راجعها بعناية أو أعد المحاولة.",
-  safetyNotice:
-    "Polaris مساعد ذكاء اصطناعي وليس طبيبًا، وهذه المحادثة غير مراقبة. لا تستخدمها للطوارئ. إذا كانت الحالة طارئة، فاتصل بخدمات الطوارئ المحلية الآن.",
-};
-ar.dashboard!.selfReports!.safetyNotice =
-  "لا يراقب Polaris أو فريق الرعاية هذه الملاحظات باستمرار. لا تستخدمها للطوارئ. إذا كانت الأعراض عاجلة، فاتصل بخدمات الطوارئ المحلية أو بفريق الأورام المناوب الآن.";
-ar.dashboard!.selfReports!.dialog!.urgent = {
-  title: "اطلب مساعدة عاجلة الآن",
-  acknowledge: "أفهم ذلك",
-};
-ar.dashboard!.marketplace!.toasts!.exports!.releaseNotApproved =
-  "تم إيقاف تصدير البحث مؤقتًا حتى اكتمال تحقق مستقل من إزالة الهوية ومراجعة الإصدار.";
-Object.assign(ar.dashboard!.biomarkers!.assistantSummary!, {
-  notAssessedOneTemplate:
-    "لم يقدّم المصدر نطاقًا مرجعيًا، لذلك لم يقيّم Polaris ما إذا كان {biomarker} ضمن النطاق. أحدث قيمة: {value}{unit}{dateLabel}.",
-  notAssessedManyTemplate:
-    "لم يقدّم المصدر نطاقات مرجعية لعدد {count} من النتائج، لذلك لم يقيّم Polaris ما إذا كانت ضمن النطاق. أحدث {biomarker}: {value}{unit}{dateLabel}.",
-});
-Object.assign(ar.dashboard!.biomarkers!.status!, {
-  notAssessed: "لم يُقيَّم",
-  notAssessedHelper: "لم يقدّم المصدر نطاقًا مرجعيًا",
-  flagged: "علّمه المصدر",
-  flaggedHelper: "وصف المصدر هذه النتيجة بأنها غير طبيعية",
-});
-Object.assign(ar.dashboard!.explore!.runAll!, {
-  verificationReminder: {
-    title: "تحقّق من المعلومات المستخرجة",
-    description:
-      "قد تكون التفاصيل المستخرجة بالذكاء الاصطناعي غير مكتملة أو غير دقيقة. قارنها بالسجل الأصلي قبل استخدام هذه التحليلات.",
-  },
-});

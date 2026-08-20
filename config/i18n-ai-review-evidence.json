@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "automatedBilingualReview": true,
+  "completedAt": "2026-08-20T14:52:11.602Z",
+  "translationPromptVersion": "complete-locales-v2",
+  "reviewPromptVersion": "full-bilingual-review-v2-acknowledged",
+  "locales": {
+    "es": {
+      "dictionarySha256": "ae3b9f39cda05cd638209e09a9e1a8f19daf62b0c7719e0689be78a0ac973f9a",
+      "legalSha256": "e004b33d2b6a25269272d70936129fdbf9b3ab47f8eb7399ba6b9cd0b46efdc4",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "zh": {
+      "dictionarySha256": "7f03733cf2082e9cfbfc82acd05a1f244dc46de848616efeb49ff6690f6293a0",
+      "legalSha256": "f9658d9c5040e418abbb59c292d5fa366f4202f9af8d3d652d1d36797d016c8b",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "zh-Hant": {
+      "dictionarySha256": "423274bb248508bfd29f14da73473d5556616875051f1175819a55e817c4103f",
+      "legalSha256": "935ed65799d5f365e6a3ec63d8eac711cc93416a17931bb60f7f7742839a54d9",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "fr": {
+      "dictionarySha256": "5e7bcef36a67caaf6ea44a8a9a420935e4a0df97d93a4841e1a36da0d1be9865",
+      "legalSha256": "838379c578799fd34472e4112c4c0fed5b98a4c60af8b0fe9c546150a1af09f2",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "de": {
+      "dictionarySha256": "277efa9f1fd78e9bf21d0ecb1176e9d208713565db523011625ae9530b638a1f",
+      "legalSha256": "57393618252fee329747a189cf2f60217ab351e5358c0d00f3d9780161cea8fd",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "ja": {
+      "dictionarySha256": "cabd1ba4219d50cf18a807ca8515350aad0aba373af39c2144bc9285e406725b",
+      "legalSha256": "276ca3864e415c4d76a4f3aa492836f298ba562b63426f693740e0b6bc1f8db9",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "ko": {
+      "dictionarySha256": "77096a6e53ca9e6718510829f6393bced45e8ceb03a38889afd06067e5e7b302",
+      "legalSha256": "91e4517150c46a09f73b8e4a75c92dff9ddeec951fc639aeb17fd93d0d27ce6b",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "id": {
+      "dictionarySha256": "ffc9e98e5a61c7800ae0ddb211899e2daa1d2446374012376942be7ce2d5ee04",
+      "legalSha256": "a8a5d442a908b91a331aef2fe4ee835d92affdc860bbfe0e662b901a48b3d92b",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "ms": {
+      "dictionarySha256": "882ee41ad9de8e617eb63f61753cc7bc6817fbe2bd3bf071935b425f9aeae3d5",
+      "legalSha256": "0d93c534aaf3c42c62b32971004cac3c4ebc76670a21f851d80b05ccb8fcab1b",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "th": {
+      "dictionarySha256": "db6fc05c49a7c5109b10dfa317b95fe7495e3f330ee81942e7d64a0b93256382",
+      "legalSha256": "44bd092ce6c1fd05cc8fdf64bd192213f776ad17a22477545016bd13f68e41ca",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "vi": {
+      "dictionarySha256": "3f369feea095dd98e0148c67a4bf54317c186c764f867b7fafec7a33b9788121",
+      "legalSha256": "0bf40081adce625b447ae648ce17fc65243cba6b68d47cefdb11e698cdbd934f",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "ar": {
+      "dictionarySha256": "48ddcfd1bd1adec59d18bb6c746e720b3fa415a343dcb691df736f6f271bd827",
+      "legalSha256": "67e553a974d4dc127c28fc36f86fb8572d9741773f5f50e5c3ade401722b5543",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "sw": {
+      "dictionarySha256": "c1705cefdf24cba844c6aa0b2dae73712191f28a68b3de42ba0cfaf5e6458fc4",
+      "legalSha256": "8ec46efd4e678962c2bb730f3fae6f9bdc1e36501123acb7a8184f2cf2a9c1fe",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "lo": {
+      "dictionarySha256": "4f997a4957de50ee2034638f9783cc4a4ae3f995933bdacafe929c73aa3c4eab",
+      "legalSha256": "8cff190ed452dc73a1af5ed3572651747498f0032d6405bce1dada3e0552f04b",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    },
+    "my": {
+      "dictionarySha256": "12aa657396445f1998e78e571b33ca2794117236641f901d52bd975920e4b88c",
+      "legalSha256": "f6957bf274d68a6be22790b2ce169cbb89c5fb9659bbe01728d55556a3f32cd1",
+      "dictionaryReviewedItems": 5040,
+      "legalReviewedItems": 126
+    }
+  }
+}

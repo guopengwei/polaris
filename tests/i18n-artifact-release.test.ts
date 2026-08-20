@@ -1,38 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { legalDocuments as englishLegalDocuments } from "~/lib/i18n/legal-documents/en";
+import { legalDocuments as frenchLegalDocuments } from "~/lib/i18n/legal-documents/fr";
 import { loadLegalDocuments } from "~/lib/i18n/legal-documents-loader";
-import { en } from "~/lib/i18n/locales/en";
+import { ar } from "~/lib/i18n/locales/ar";
+import { es } from "~/lib/i18n/locales/es";
 import { buildReportEmailHtml } from "~/lib/services/report-email.server";
 import { labelOriginalArtifact } from "../workers/pdf/data-loaders";
 import { resolvePdfLocalization } from "../workers/pdf/utils/localization";
 
 describe("released locale enforcement for artifacts", () => {
-  it("keeps requested PDF language provenance without loading a pending dictionary", () => {
+  it("loads a released RTL PDF dictionary", () => {
     const localization = resolvePdfLocalization("ar");
 
     expect(localization).toMatchObject({
       requestedLanguage: "ar",
-      language: "en",
-      fallbackReason: "locale_not_released",
-      direction: "ltr",
-      languageName: "English",
+      language: "ar",
+      fallbackReason: null,
+      direction: "rtl",
+      languageName: "العربية",
     });
-    expect(localization.dictionary).toBe(en);
+    expect(localization.dictionary).toBe(ar);
   });
 
-  it("adds an explicit availability notice to English fallback report email", () => {
+  it("renders report email wrapper copy in the released locale", () => {
     const html = buildReportEmailHtml({
       reportType: "guideline",
       reportId: "report-1",
       language: "es",
     });
 
-    expect(html).toContain("saved language preference is Español");
-    expect(html).toContain("This message is in English");
+    expect(html).toContain(es.dashboard.guidelines.printHeader.title);
+    expect(html).not.toContain("This message is in English");
   });
 
-  it("does not silently load pending legal copy", async () => {
-    await expect(loadLegalDocuments("fr")).resolves.toBe(englishLegalDocuments);
+  it("loads released localized legal copy", async () => {
+    await expect(loadLegalDocuments("fr")).resolves.toBe(frenchLegalDocuments);
   });
 
   it("labels an untranslated original report body in a fallback PDF", () => {

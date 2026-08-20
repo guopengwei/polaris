@@ -9,20 +9,20 @@ export const legalDocuments = {
       {
         heading: "Chấp nhận điều khoản",
         content: [
-          "Khi truy cập hoặc sử dụng Polaris, bạn đồng ý với Điều khoản Dịch vụ này và Chính sách Quyền riêng tư của chúng tôi. Polaris là sản phẩm của DPATH PTE. LTD., một công ty Singapore. Polaris là nền tảng phối hợp chăm sóc và quản lý hồ sơ sức khỏe nhằm giúp bệnh nhân và người chăm sóc được ủy quyền sắp xếp thông tin và hợp tác với các nhóm lâm sàng và hỗ trợ. Nếu bạn không đồng ý, vui lòng không sử dụng Dịch vụ.",
+          "Khi truy cập hoặc sử dụng Polaris, bạn đồng ý chịu sự ràng buộc bởi Điều khoản Dịch vụ này và Chính sách Quyền riêng tư của chúng tôi. Polaris là sản phẩm của DPATH PTE. LTD., một công ty Singapore. Polaris là nền tảng điều phối chăm sóc sức khỏe và quản lý hồ sơ sức khỏe nhằm giúp bệnh nhân và người chăm sóc được ủy quyền sắp xếp thông tin và cộng tác với đội ngũ lâm sàng cùng người chăm sóc. Nếu bạn không đồng ý với các điều khoản này, bạn bị nghiêm cấm sử dụng Dịch vụ.",
         ],
       },
       {
         heading: "Điều kiện sử dụng và tuân thủ pháp luật địa phương",
         content: [
-          "Bạn phải từ 18 tuổi trở lên (hoặc độ tuổi thành niên tại nơi bạn sinh sống) để tạo tài khoản. Nếu bạn là người chưa thành niên, cha/mẹ hoặc người giám hộ hợp pháp phải tạo và giám sát tài khoản.",
+          "Bằng việc tạo tài khoản, bạn cam đoan và bảo đảm rằng bạn từ đủ 18 tuổi trở lên (hoặc độ tuổi thành niên tại khu vực tài phán của bạn). Nếu bạn là người chưa thành niên, cha mẹ hoặc người giám hộ hợp pháp phải tạo và giám sát tài khoản.",
           "Bạn chỉ được sử dụng Polaris tại các khu vực mà việc sử dụng là hợp pháp và phải tuân thủ mọi luật và quy định địa phương áp dụng, bao gồm các quy định về quyền riêng tư thông tin sức khỏe và xuất khẩu/chuyển dữ liệu.",
         ],
       },
       {
         heading: "Sử dụng dịch vụ",
         content: [
-          "Bạn đồng ý sử dụng Polaris chỉ cho các mục đích hợp pháp và theo các điều khoản này. Không tải lên hoặc chia sẻ thông tin sức khỏe của người khác nếu không có sự cho phép rõ ràng của họ. Bạn có trách nhiệm bảo vệ quyền riêng tư của Thông tin Sức khỏe Được Bảo vệ (PHI) và tôn trọng quyền của các thành viên trong nhóm chăm sóc của bạn.",
+          "Bạn đồng ý chỉ sử dụng Polaris cho các mục đích hợp pháp và tuân thủ nghiêm ngặt các điều khoản này. Không tải lên hoặc chia sẻ thông tin sức khỏe về một người khác trừ khi bạn có sự ủy quyền rõ ràng của họ. Bạn chịu trách nhiệm bảo vệ quyền riêng tư của Thông tin Sức khỏe Được Bảo vệ (PHI) và tôn trọng quyền của các thành viên trong nhóm chăm sóc của bạn.",
           "Nền tảng sử dụng các công nghệ tiên tiến, bao gồm các mô hình AI Google do Google cung cấp, để xử lý tài liệu và cung cấp thông tin chuyên sâu. Nội dung do AI tạo ra chỉ nhằm mục đích thông tin, có thể không đầy đủ hoặc không chính xác và phải được bạn và các chuyên gia y tế của bạn xem xét, xác minh.",
           "Bạn không được lạm dụng Dịch vụ, bao gồm cố gắng truy cập dữ liệu không được phép, can thiệp vào nền tảng hoặc đảo ngược kỹ thuật/thu thập tự động phần mềm, trừ khi pháp luật cho phép.",
         ],
@@ -31,14 +31,14 @@ export const legalDocuments = {
         heading: "Tài khoản người dùng & bảo mật",
         content: [
           "Bạn chịu trách nhiệm giữ bí mật thông tin đăng nhập và mọi hoạt động diễn ra trong tài khoản. Chúng tôi áp dụng các biện pháp bảo mật nghiêm ngặt, bao gồm xác thực dựa trên tiêu đề yêu cầu và mã hóa, nhằm bảo vệ tài khoản của bạn.",
-          "Hãy thông báo ngay cho bộ phận hỗ trợ Polaris nếu có sử dụng trái phép hoặc nghi ngờ vi phạm bảo mật. Chúng tôi có quyền tạm ngưng tài khoản có hoạt động bất thường hoặc vi phạm chính sách bảo mật.",
+          "Bạn phải thông báo ngay cho bộ phận Hỗ trợ Polaris về bất kỳ trường hợp sử dụng trái phép hoặc nghi ngờ vi phạm bảo mật nào. Chúng tôi có quyền tạm ngừng các tài khoản có hoạt động đáng ngờ hoặc vi phạm chính sách bảo mật của chúng tôi.",
         ],
       },
       {
         heading: "Hợp tác với đội hỗ trợ",
         content: [
           "Polaris cho phép bạn mời người thân, bạn bè hoặc chuyên gia vào “Đội Hỗ Trợ” của mình. Bạn kiểm soát các quyền hạn của từng thành viên, bao gồm quyền truy cập tài liệu, chỉ số sinh học hoặc nhắn tin.",
-          "Mọi hành động của thành viên Đội Hỗ Trợ trong Không Gian Hỗ Trợ đều được ghi lại trong nhật ký kiểm toán không thể chỉnh sửa nhằm đáp ứng yêu cầu tuân thủ và bảo mật. Bạn chịu trách nhiệm quản lý những người có thể truy cập dữ liệu sức khỏe của mình.",
+          "Các hành động nhạy cảm về bảo mật được hỗ trợ của Người chăm sóc trong Không gian làm việc Hỗ trợ (Support Workspace) được ghi lại để phục vụ kiểm toán và giám sát bảo mật. Phạm vi kiểm toán phải được xác thực cho từng quy trình làm việc. Bạn chịu trách nhiệm quản lý những người có quyền truy cập vào dữ liệu sức khỏe của mình.",
         ],
       },
       {
@@ -51,7 +51,7 @@ export const legalDocuments = {
       {
         heading: "Quyền sở hữu dữ liệu & giấy phép",
         content: [
-          "Bạn giữ toàn quyền sở hữu đối với các tài liệu y tế và thông tin sức khỏe cá nhân tải lên Polaris. Khi tải nội dung lên, bạn cấp cho chúng tôi giấy phép có giới hạn, không độc quyền để lưu trữ, xử lý, mã hóa và hiển thị thông tin này nhằm cung cấp dịch vụ Polaris cho bạn và đội ngũ chăm sóc được chỉ định.",
+          "Bạn giữ toàn quyền sở hữu đối với các tài liệu y tế và thông tin sức khỏe cá nhân mà bạn tải lên Polaris. Bằng việc tải nội dung lên, bạn cấp cho chúng tôi giấy phép có giới hạn, không độc quyền, trên toàn thế giới để lưu trữ, xử lý, mã hóa và hiển thị thông tin này chỉ nhằm mục đích cung cấp các dịch vụ Polaris cho bạn và nhóm chăm sóc được chỉ định của bạn.",
         ],
       },
       {
@@ -72,7 +72,7 @@ export const legalDocuments = {
         heading: "Từ chối bảo đảm và giới hạn trách nhiệm",
         content: [
           "Polaris được cung cấp theo dạng “nguyên trạng” và “có sẵn”. Trong phạm vi tối đa mà pháp luật cho phép, chúng tôi từ chối mọi bảo đảm, dù rõ ràng hay ngụ ý, bao gồm bảo đảm về khả năng thương mại, phù hợp cho mục đích cụ thể và không vi phạm.",
-          "Trong phạm vi tối đa mà pháp luật cho phép, Polaris và các công ty liên kết không chịu trách nhiệm đối với bất kỳ thiệt hại gián tiếp, ngẫu nhiên, đặc biệt, hệ quả hoặc trừng phạt nào, cũng như mất dữ liệu, lợi nhuận hoặc doanh thu. Tổng trách nhiệm của chúng tôi đối với bất kỳ khiếu nại nào liên quan đến Dịch vụ sẽ không vượt quá số tiền bạn đã trả cho Polaris trong 12 tháng trước sự kiện dẫn đến khiếu nại, trừ khi pháp luật yêu cầu mức trách nhiệm cao hơn.",
+          "Trong phạm vi tối đa được pháp luật hiện hành cho phép, Polaris và các chi nhánh của mình sẽ không chịu trách nhiệm đối với các thiệt hại gián tiếp, ngẫu nhiên, đặc biệt, mang tính hệ quả hoặc mang tính trừng phạt, hoặc đối với tổn thất về dữ liệu, lợi nhuận hoặc doanh thu. Tổng trách nhiệm pháp lý của chúng tôi đối với bất kỳ khiếu nại nào liên quan đến Dịch vụ sẽ không vượt quá số tiền bạn đã thanh toán cho chúng tôi trong 12 tháng trước thời điểm xảy ra sự kiện phát sinh khiếu nại, trừ khi pháp luật hiện hành yêu cầu mức trách nhiệm pháp lý cao hơn.",
         ],
       },
       {
@@ -110,9 +110,9 @@ export const legalDocuments = {
         content: [
           "Chúng tôi sử dụng dữ liệu của bạn để:",
           "• Cung cấp dịch vụ cốt lõi: lưu trữ tài liệu, xây dựng dòng thời gian sức khỏe và hỗ trợ nhắn tin giữa đội chăm sóc.",
-          "• Xử lý bằng AI: sử dụng các mô hình AI Google (do Google cung cấp) để trích xuất dữ liệu có cấu trúc từ tài liệu và cung cấp thông tin lâm sàng. Dữ liệu gửi đến các mô hình này được xử lý an toàn.",
-          "• Cải thiện dịch vụ: dữ liệu tổng hợp và ẩn danh giúp tối ưu hóa hiệu năng nền tảng và trải nghiệm người dùng.",
-          "• Tuân thủ quy định: đáp ứng yêu cầu pháp lý, bao gồm nhật ký kiểm tra HIPAA.",
+          "• Xử lý AI tùy chọn: Khi một tính năng và các biện pháp kiểm soát triển khai của tính năng đó được bật, dữ liệu có thể được gửi đến các bên xử lý được xác định trong thông báo hiện hành. Hãy xem lại thông báo về tính năng trước khi sử dụng.",
+          "• Cải thiện Dịch vụ: Chúng tôi sử dụng dữ liệu đo từ xa vận hành được thiết kế để loại trừ nội dung hồ sơ sức khỏe. Hồ sơ sức khỏe không được phép sử dụng cho mục đích nghiên cứu hoặc cải thiện mô hình khi chưa có sự đồng ý tham gia (opt-in) riêng biệt.",
+          "• Hoạt động Pháp lý và Bảo mật: Đáp ứng các nghĩa vụ hiện hành và duy trì các bản ghi kiểm toán bảo mật được hỗ trợ.",
         ],
       },
       {
@@ -120,7 +120,7 @@ export const legalDocuments = {
         content: [
           "Chúng tôi xử lý thông tin cá nhân của bạn để cung cấp Dịch vụ, tuân thủ nghĩa vụ pháp lý và khi cần thiết dựa trên sự đồng ý của bạn. Dữ liệu sức khỏe chỉ được xử lý với sự đồng ý rõ ràng của bạn hoặc khi pháp luật cho phép.",
           "Bạn có thể rút lại sự đồng ý bất cứ lúc nào trong phần cài đặt tài khoản hoặc bằng cách liên hệ với chúng tôi, nhưng việc đó có thể hạn chế một số tính năng.",
-          "Việc xử lý dữ liệu cá nhân của chúng tôi cũng tuân theo Nghị định 13/2023/NĐ-CP của Việt Nam về bảo vệ dữ liệu cá nhân, quy định các nghĩa vụ về thu thập, sử dụng và tiết lộ dữ liệu cá nhân.",
+          "Việc xử lý dữ liệu cá nhân của chúng tôi cũng tuân theo Đạo luật Bảo vệ Dữ liệu Cá nhân Singapore 2012 (PDPA), đạo luật quy định các nghĩa vụ đối với việc thu thập, sử dụng và tiết lộ dữ liệu cá nhân.",
         ],
       },
       {
@@ -128,10 +128,10 @@ export const legalDocuments = {
         content: [
           "Chúng tôi hạn chế nghiêm ngặt việc chia sẻ dữ liệu với:",
           "• Đội chăm sóc của bạn: thông tin chỉ được chia sẻ với các thành viên Đội Hỗ Trợ và bác sĩ mà bạn mời và cấp quyền.",
-          "• Nhà cung cấp dịch vụ: chúng tôi hợp tác với các bên thứ ba đáng tin cậy (ví dụ Cloudflare, Google, Stripe) được ràng buộc hợp đồng để bảo vệ PHI.",
+          "• Nhà cung cấp dịch vụ: Chúng tôi sử dụng các bên xử lý bên thứ ba như Cloudflare, Google và Stripe cho các mục đích đã công bố. Đơn vị vận hành của từng đợt triển khai phải xác minh các hợp đồng hiện hành, khu vực, cài đặt lưu giữ và mọi thỏa thuận đối tác kinh doanh (BAA) bắt buộc trước khi xử lý dữ liệu sức khỏe thuộc diện quản lý.",
           "• Yêu cầu pháp lý: chúng tôi có thể tiết lộ thông tin nếu luật pháp yêu cầu hoặc để bảo vệ an toàn của người dùng.",
-          "• Dữ liệu đã được ẩn danh/tổng hợp: chúng tôi có thể chia sẻ hoặc công bố thông tin đã được ẩn danh hoặc tổng hợp mà không thể nhận dạng bạn một cách hợp lý.",
-          "Chúng tôi không bán dữ liệu sức khỏe cá nhân của bạn và không chia sẻ cho mục đích tiếp thị.",
+          "• Dữ liệu nghiên cứu tùy chọn: Việc tiết lộ dữ liệu phục vụ nghiên cứu yêu cầu phải có sự đồng ý tham gia (opt-in) riêng cho từng chiến dịch và một quy trình phát hành được phê duyệt. Việc ẩn danh hóa giúp giảm bớt nhưng không loại bỏ hoàn toàn rủi ro về quyền riêng tư.",
+          "Chúng tôi tuyệt đối KHÔNG bán thông tin sức khỏe cá nhân của bạn hoặc chia sẻ thông tin đó cho các mục đích tiếp thị.",
         ],
       },
       {
@@ -151,10 +151,10 @@ export const legalDocuments = {
       {
         heading: "Bảo mật dữ liệu",
         content: [
-          "Polaris áp dụng các biện pháp an ninh hàng đầu trong ngành:",
-          "• Mã hóa: dữ liệu được mã hóa khi truyền (TLS) và khi lưu trữ (AES-GCM), bao gồm phản hồi AI được lưu trong bộ nhớ đệm.",
+          "Polaris bao gồm các biện pháp kiểm soát bảo mật nhiều lớp cần phải được xác thực cho từng đợt triển khai:",
+          "• Mã hóa: TLS bảo vệ dữ liệu khi truyền tải. AES-GCM cấp ứng dụng hiện bảo vệ các bộ nhớ đệm và bí mật (secrets) được chọn; dữ liệu lưu trữ khác dựa trên các biện pháp bảo vệ cơ sở hạ tầng đã được cấu hình.",
           "• Kiểm soát truy cập: cơ chế dựa trên vai trò đảm bảo chỉ người dùng được cấp quyền mới truy cập dữ liệu cụ thể.",
-          "• Hạ tầng: nền tảng vận hành trên hạ tầng edge an toàn, sẵn sàng đáp ứng HIPAA với mức cách ly nghiêm ngặt.",
+          "• Cơ sở hạ tầng: Nền tảng sử dụng cơ sở hạ tầng edge và các biện pháp kiểm soát cách ly logic. Riêng năng lực cơ sở hạ tầng không tạo nên sự tuân thủ quy định.",
         ],
       },
       {
@@ -186,7 +186,7 @@ export const legalDocuments = {
       {
         heading: "Liên hệ",
         content: [
-          "Để đặt câu hỏi về quyền riêng tư hoặc thực thi quyền dữ liệu, vui lòng liên hệ Officer phụ trách bảo mật tại support@polaris.dpath.ai.",
+          "Đối với các thắc mắc liên quan đến quyền riêng tư hoặc để thực thi các quyền dữ liệu của bạn, vui lòng liên hệ với Cán bộ Phụ trách Quyền riêng tư của chúng tôi tại support@polaris.dpath.ai.",
         ],
       },
     ],
@@ -238,8 +238,8 @@ export const legalDocuments = {
       {
         heading: "Mã hóa dữ liệu",
         content: [
-          "Tất cả dữ liệu được truyền đến và từ Polaris đều được mã hóa bằng TLS (Transport Layer Security). Hồ sơ sức khỏe và thông tin cá nhân của bạn được mã hóa khi lưu trữ bằng mã hóa AES-GCM, bao gồm cả các phản hồi AI được lưu trong bộ nhớ đệm.",
-          "Các khóa mã hóa được quản lý an toàn và được xoay vòng thường xuyên để duy trì mức độ bảo vệ cao nhất cho dữ liệu nhạy cảm của bạn.",
+          "Polaris được thiết kế để sử dụng TLS cho việc truyền tải qua mạng. AES-GCM cấp ứng dụng bảo vệ các bộ nhớ đệm và bí mật (secrets) được chọn; hồ sơ sức khỏe và dữ liệu lưu trữ khác dựa trên các biện pháp bảo vệ của nhà cung cấp lưu trữ đã được cấu hình trừ khi đợt triển khai bổ sung mã hóa phong bì (envelope encryption) cấp ứng dụng.",
+          "Đơn vị vận hành triển khai phải xác thực việc quản lý khóa, mã hóa lưu trữ, chính sách truy cập, sao lưu, lưu giữ và cài đặt luân chuyển khóa trước khi xử lý dữ liệu nhạy cảm.",
         ],
       },
       {
@@ -259,16 +259,16 @@ export const legalDocuments = {
       {
         heading: "Ghi nhật ký kiểm toán",
         content: [
-          "Tất cả quyền truy cập vào dữ liệu bệnh nhân đều được ghi lại trong nhật ký kiểm toán không thể thay đổi. Điều này bao gồm ai đã truy cập dữ liệu gì, khi nào và những hành động nào đã được thực hiện.",
-          "Nhật ký kiểm toán giúp đảm bảo trách nhiệm giải trình và cho phép bạn xem xét hoạt động trên tài khoản của mình bất cứ lúc nào.",
+          "Polaris ghi lại các sự kiện kiểm toán cho các hành động lâm sàng và nhạy cảm về bảo mật được hỗ trợ. Phạm vi ghi nhận thay đổi tùy theo quy trình làm việc và phải được xác thực; chúng tôi không tuyên bố rằng mọi thao tác đọc dữ liệu đều được ghi lại vào thời điểm hiện tại.",
+          "Lịch sử kiểm toán hiện có hỗ trợ việc điều tra và trách nhiệm giải trình, tùy thuộc vào các biện pháp kiểm soát truy cập và thời gian lưu giữ đã được cấu hình.",
         ],
       },
       {
         heading: "Tuân thủ và tiêu chuẩn",
         content: [
-          "Polaris được thiết kế với việc tuân thủ quy định y tế trong tâm trí. Chúng tôi triển khai các biện pháp kiểm soát bảo mật phù hợp với yêu cầu HIPAA để bảo vệ Thông tin Sức khỏe được Bảo vệ (PHI).",
-          "Các phương pháp bảo mật của chúng tôi tuân theo các tiêu chuẩn ngành và các phương pháp tốt nhất để bảo vệ dữ liệu y tế.",
-          "Ngoài ra, Polaris tuân thủ Nghị định 13/2023/NĐ-CP của Việt Nam về bảo vệ dữ liệu cá nhân, quy định việc thu thập, sử dụng, tiết lộ và bảo vệ dữ liệu cá nhân tại Việt Nam.",
+          "Polaris bao gồm các biện pháp kiểm soát có thể hỗ trợ các đợt triển khai tuân thủ quy định, nhưng bản thân phần mềm và cơ sở hạ tầng không tự tạo nên sự tuân thủ HIPAA, GDPR hoặc PDPA.",
+          "Mỗi đơn vị vận hành phải hoàn thành việc đánh giá pháp lý, bảo mật, hợp đồng và cấu hình theo từng khu vực tài phán cụ thể trước khi xử lý dữ liệu sức khỏe thuộc diện quản lý.",
+          "Các luật về quyền riêng tư áp dụng có thể bao gồm HIPAA, GDPR và PDPA của Singapore, tùy thuộc vào đơn vị vận hành, người dùng, mục đích và địa điểm.",
         ],
       },
       {
