@@ -12,11 +12,11 @@ import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import {
   createTranslatedDerivative,
+  I18N_TRANSLATION_RULE_VERSION,
   type TranslatedDerivative,
   translatedDerivativeCacheKeyParts,
 } from "~/lib/i18n/translated-derivative";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { I18N_TRANSLATION_RULE_VERSION } from "../../../config/i18n-review-manifest";
 
 const PROMPT_VERSION = "support-ai-report-translation:v1" as const;
 

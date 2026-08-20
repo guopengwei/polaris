@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
-import { RELEASED_LANGUAGES } from "~/lib/i18n/config";
+import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
@@ -112,7 +112,7 @@ export function LanguageSwitcher({
           <SelectValue placeholder={common.languageSwitcher.placeholder} />
         </SelectTrigger>
         <SelectContent>
-          {RELEASED_LANGUAGES.map((lang) => (
+          {KNOWN_LANGUAGES.map((lang) => (
             <SelectItem key={lang.code} value={lang.code}>
               <span className="font-medium">{lang.nativeName}</span>
             </SelectItem>

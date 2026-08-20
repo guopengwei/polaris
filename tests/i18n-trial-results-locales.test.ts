@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { RELEASED_LANGUAGE_CODES } from "~/lib/i18n/config";
+import { KNOWN_LANGUAGE_CODES } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 
 describe("Clinical Trial Results locale contract", () => {
-  it.each(RELEASED_LANGUAGE_CODES)(
-    "provides the governed results experience for released locale %s",
+  it.each(KNOWN_LANGUAGE_CODES)(
+    "provides the governed results experience for locale %s",
     (language) => {
       const copy =
         getMergedDictionary(language).dashboard.trials.resultsExperience;

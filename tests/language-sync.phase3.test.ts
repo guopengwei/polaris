@@ -19,7 +19,7 @@ describe("Phase 3 language sync", () => {
   });
 
   describe("/api/language toggle", () => {
-    it("sets a released language cookie and redirects", async () => {
+    it("sets a known language cookie and redirects", async () => {
       const formData = new FormData();
       formData.append("language", "en");
       formData.append("returnTo", "/dashboard");
@@ -38,7 +38,7 @@ describe("Phase 3 language sync", () => {
       expect(response.headers.get("Set-Cookie")).toContain("__polaris_lang=");
     });
 
-    it("sets any released non-English language cookie", async () => {
+    it("sets any known non-English language cookie", async () => {
       const formData = new FormData();
       formData.append("language", "es");
 
@@ -98,7 +98,7 @@ describe("Phase 3 language sync", () => {
       expect(headers?.get("Set-Cookie")).toContain("__polaris_lang=");
     });
 
-    it("persists a released non-English preference", async () => {
+    it("persists a known non-English preference", async () => {
       vi.mocked(requireUser).mockResolvedValue({
         user: { id: "caregiver-1", role: "caregiver_support" },
       } as never);

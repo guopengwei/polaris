@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isReleasedLanguageCode } from "~/lib/i18n/config";
+import { isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
 
 interface PasswordConfirmationInput {
@@ -95,7 +95,7 @@ export function createSignUpSchema(dictionary: TranslationDictionary) {
       .min(3, nameMessages.minLength)
       .trim(),
     preferredLanguage: z.custom<LanguageCode>((value) => {
-      return typeof value === "string" && isReleasedLanguageCode(value);
+      return typeof value === "string" && isLanguageCode(value);
     }, invalidLanguageMessage),
     agreement: z.preprocess(
       (value) =>

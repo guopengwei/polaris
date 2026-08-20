@@ -4,7 +4,7 @@ import {
   auditLocaleCoverage,
   countCoverageIssues,
 } from "../scripts/i18n/audit-locale-coverage";
-import { verifyReviewedAllowlist } from "../scripts/i18n/update-reviewed-allowlist";
+import { verifyExactEnglishAllowlist } from "../scripts/i18n/update-reviewed-allowlist";
 
 describe("runtime locale coverage", () => {
   it("counts every runtime failure category", () => {
@@ -36,8 +36,8 @@ describe("runtime locale coverage", () => {
     }
   });
 
-  it("verifies reviewed exact-English entries idempotently", async () => {
-    await expect(verifyReviewedAllowlist()).resolves.toBeUndefined();
-    await expect(verifyReviewedAllowlist()).resolves.toBeUndefined();
+  it("verifies exact-English allowlist entries idempotently", async () => {
+    await expect(verifyExactEnglishAllowlist()).resolves.toBeUndefined();
+    await expect(verifyExactEnglishAllowlist()).resolves.toBeUndefined();
   }, 20_000);
 });

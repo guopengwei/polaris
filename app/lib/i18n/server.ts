@@ -3,7 +3,6 @@ import { createCookie } from "react-router";
 import {
   DEFAULT_LANGUAGE,
   getLanguageMetadata,
-  isReleasedLanguageCode,
   resolveKnownLanguageCode,
 } from "./config";
 import type { LanguageCode, LanguageFallbackReason } from "./types";
@@ -83,16 +82,6 @@ export function resolveLanguagePreference(
       language: DEFAULT_LANGUAGE,
       source,
       fallbackReason: "unsupported_locale",
-    };
-  }
-
-  if (!isReleasedLanguageCode(knownLanguage)) {
-    return {
-      requestedLanguage: knownLanguage,
-      effectiveLanguage: DEFAULT_LANGUAGE,
-      language: DEFAULT_LANGUAGE,
-      source,
-      fallbackReason: "locale_not_released",
     };
   }
 

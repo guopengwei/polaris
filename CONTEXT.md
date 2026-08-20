@@ -11,16 +11,11 @@ The locale explicitly requested by a URL, account preference, cookie, header,
 or job. It remains recorded even when that locale cannot currently be served.
 
 **Effective Language**:
-The released locale actually used to render or generate an artifact. It may
-differ from the Requested Language only with an explicit fallback reason and
-user-visible availability notice.
-
-**Released Locale**:
-A complete locale whose UI, communications, artifacts, legal copy, and AI
-surfaces have current review evidence for the declared review method. Review
-evidence must distinguish AI bilingual review from native-speaker or qualified
-human medical/legal review.
-Only Released Locales may be newly selected.
+The known locale actually used to render or generate an artifact. Every known
+locale is available without a separate human-approval or release gate. It may
+differ from the Requested Language only when the request is unsupported or a
+runtime dictionary load fails, with an explicit fallback reason and visible
+notice.
 
 **Translated Derivative**:
 A labeled, provenance-bearing translation of an immutable source artifact. It

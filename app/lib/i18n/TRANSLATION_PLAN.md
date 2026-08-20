@@ -1,24 +1,23 @@
-# Translation and locale release plan
+# Translation maintenance plan
 
-English is the canonical key schema. A non-English locale is selectable only
-when it owns every value in `TranslationDictionary` and all required review
-surfaces in `config/i18n-review-manifest.ts` are approved for the current
-source revision. Pending locale sources are never merged into a released user
-experience.
+English is the canonical key schema. Every known locale is selectable without
+a separate human-approval or release gate. Automated checks still require each
+locale to own every `TranslationDictionary` value and preserve placeholders,
+markup, and immutable identifiers.
 
 ## Required workflow
 
 1. Add or change canonical copy in `locales/en.ts`.
 2. Translate the complete affected surface in every candidate locale.
 3. Preserve placeholders, Markdown/HTML structure, and immutable identifiers.
-4. Record the review method accurately. The 2026-08-20 release used a complete
+4. Record the review method accurately. The 2026-08-20 update used a complete
    AI bilingual review of every locale and surface, including a second medical
    and legal terminology pass, because human review was not available. Do not
    describe this evidence as native-speaker or qualified human review.
-5. Record reviewer evidence in the review manifest. A canonical source or
-   translation-rule change invalidates the revision automatically.
+5. Store automated review evidence as audit history, not as an availability
+   prerequisite.
 6. Run `pnpm i18n:check`, focused rendered tests, clinical safety, lint, the
-   full test suite, and the build before marking the locale released.
+   full test suite, and the build after translation changes.
 
 ## Translation rules
 
@@ -32,13 +31,11 @@ experience.
 - Keep PHI out of translation source files, examples, review evidence, and
   observability data.
 
-## Release rule
+## Availability rule
 
-The locale catalog may contain pending languages, but new selection exposes
-only released locales. A pending stored preference remains stored while the
-effective language is English and an availability notice is shown. Partial
-activation and silent English key fallback are prohibited.
-
-AI-reviewed releases remain subject to user feedback and correction. Future
-native-language or specialist review can supersede the AI evidence without
-changing the complete-dictionary and fail-closed release requirements.
+Every known locale is available. Unsupported locale requests and runtime
+dictionary failures may use English only through the explicit language
+resolution contract and visible notice; silent per-key English fallback is
+prohibited. Automated review evidence remains subject to user feedback and
+correction, and future native-language or specialist review is optional rather
+than a gate.

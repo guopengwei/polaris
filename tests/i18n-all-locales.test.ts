@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  KNOWN_LANGUAGE_CODES,
-  RELEASED_LANGUAGE_CODES,
-} from "~/lib/i18n/config";
+import { KNOWN_LANGUAGE_CODES } from "~/lib/i18n/config";
 import { auditLocaleCoverage } from "../scripts/i18n/audit-locale-coverage";
 
-describe("all-locale release gate", () => {
-  it("releases every known locale only after runtime and legal coverage is clean", async () => {
-    expect([...RELEASED_LANGUAGE_CODES]).toEqual(KNOWN_LANGUAGE_CODES);
-
+describe("all-locale translation integrity", () => {
+  it("keeps every known locale complete without an availability gate", async () => {
     const audits = await Promise.all(
       KNOWN_LANGUAGE_CODES.filter((locale) => locale !== "en").map((locale) =>
         auditLocaleCoverage(locale),

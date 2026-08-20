@@ -27,7 +27,7 @@ import {
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { user } from "~/lib/database/schema";
-import { isLanguageCode, RELEASED_LANGUAGES } from "~/lib/i18n/config";
+import { isLanguageCode, KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -286,7 +286,7 @@ export default function CompleteProfileRoute({
               {dashboard.settings.pages.language.description}
             </p>
             <div className="grid gap-2 md:grid-cols-2">
-              {RELEASED_LANGUAGES.map((lang) => {
+              {KNOWN_LANGUAGES.map((lang) => {
                 const inputProps = getInputProps(fields.preferredLanguage, {
                   type: "radio",
                   value: lang.code,

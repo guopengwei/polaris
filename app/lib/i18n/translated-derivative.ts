@@ -1,5 +1,7 @@
 import type { LanguageCode } from "./types";
 
+export const I18N_TRANSLATION_RULE_VERSION = "polaris-i18n-v2" as const;
+
 export type TranslatedDerivative<T> = {
   readonly source: {
     readonly artifactType: string;

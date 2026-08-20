@@ -7,8 +7,8 @@ import { buildReportEmailHtml } from "~/lib/services/report-email.server";
 import { labelOriginalArtifact } from "../workers/pdf/data-loaders";
 import { resolvePdfLocalization } from "../workers/pdf/utils/localization";
 
-describe("released locale enforcement for artifacts", () => {
-  it("loads a released RTL PDF dictionary", () => {
+describe("known locale localization for artifacts", () => {
+  it("loads a known RTL PDF dictionary", () => {
     const localization = resolvePdfLocalization("ar");
 
     expect(localization).toMatchObject({
@@ -21,7 +21,7 @@ describe("released locale enforcement for artifacts", () => {
     expect(localization.dictionary).toBe(ar);
   });
 
-  it("renders report email wrapper copy in the released locale", () => {
+  it("renders report email wrapper copy in the requested locale", () => {
     const html = buildReportEmailHtml({
       reportType: "guideline",
       reportId: "report-1",
@@ -32,11 +32,11 @@ describe("released locale enforcement for artifacts", () => {
     expect(html).not.toContain("This message is in English");
   });
 
-  it("loads released localized legal copy", async () => {
+  it("loads localized legal copy", async () => {
     await expect(loadLegalDocuments("fr")).resolves.toBe(frenchLegalDocuments);
   });
 
-  it("labels an untranslated original report body in a fallback PDF", () => {
+  it("labels an untranslated original report body from historical fallback data", () => {
     const loaded = labelOriginalArtifact({
       reportType: "guideline",
       reportId: "report-1",

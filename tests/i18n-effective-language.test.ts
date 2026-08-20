@@ -4,7 +4,7 @@ vi.mock("~/lib/services/user-language.server", () => ({
   getUserLanguagePreference: vi.fn(),
 }));
 
-import { KNOWN_LANGUAGES, RELEASED_LANGUAGES } from "~/lib/i18n/config";
+import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import {
   resolveEffectiveAiLanguage,
   resolveEffectiveAiLanguageResolution,
@@ -18,7 +18,7 @@ describe("i18n effective AI language", () => {
   });
 
   describe("resolveRequestLanguage", () => {
-    it("uses a released URL language", async () => {
+    it("uses a known URL language", async () => {
       const request = new Request("https://polaris.test/?lang=es");
       const result = await resolveRequestLanguage(request);
 
@@ -126,11 +126,9 @@ describe("i18n effective AI language", () => {
       expect(result.setCookie).toBeUndefined();
     });
 
-    it("releases the complete locale catalog", () => {
+    it("makes the complete locale catalog available", () => {
       expect(KNOWN_LANGUAGES).toHaveLength(16);
-      expect(RELEASED_LANGUAGES.map(({ code }) => code)).toEqual(
-        KNOWN_LANGUAGES.map(({ code }) => code),
-      );
+      expect(KNOWN_LANGUAGES.map(({ code }) => code)).toHaveLength(16);
     });
   });
 

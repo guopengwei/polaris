@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 
 import {
   KNOWN_LANGUAGE_CODES,
-  RELEASED_LANGUAGE_CODES,
   resolveKnownLanguageCode,
 } from "../../app/lib/i18n/config";
 import {
@@ -240,9 +239,6 @@ export async function auditLocaleCoverage(
 
   return {
     language,
-    released: RELEASED_LANGUAGE_CODES.includes(
-      language as (typeof RELEASED_LANGUAGE_CODES)[number],
-    ),
     sourceLeafCount: Object.keys(baseDictionary).length,
     ownedLeafCount: Object.keys(ownedDictionary).length,
     runtimeLeafCount: Object.keys(runtimeDictionary).length,
@@ -310,16 +306,9 @@ async function main() {
     console.log(JSON.stringify({ results, staleAllowlist }, null, 2));
   } else {
     for (const result of results) {
-      const severity =
-        result.issueCount > 0
-          ? result.released
-            ? "ERROR"
-            : "PENDING"
-          : result.released
-            ? "RELEASED"
-            : "READY";
+      const severity = result.issueCount > 0 ? "ERROR" : "OK";
       console.log(
-        `${result.language}: ${severity}; ${result.ownedLeafCount}/${result.sourceLeafCount} owned dictionary leaves; ${result.issueCount} review issues`,
+        `${result.language}: ${severity}; ${result.ownedLeafCount}/${result.sourceLeafCount} owned dictionary leaves; ${result.issueCount} translation issues`,
       );
       summarizeIssues(
         "exact English dictionary values",
@@ -363,15 +352,13 @@ async function main() {
     }
   }
 
-  const releasedFailures = results.filter(
-    (result) => result.released && result.issueCount > 0,
-  );
+  const failures = results.filter((result) => result.issueCount > 0);
   if (staleAllowlist.length > 0) {
     console.error(
       `Stale exact-English allowlist entries: ${staleAllowlist.join(", ")}`,
     );
   }
-  if (releasedFailures.length > 0 || staleAllowlist.length > 0) {
+  if (failures.length > 0 || staleAllowlist.length > 0) {
     process.exitCode = 1;
   }
 }

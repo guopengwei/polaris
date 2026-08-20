@@ -1,17 +1,16 @@
 import { z } from "zod";
 
-import { isLanguageCode, isReleasedLanguageCode } from "./config";
+import { isLanguageCode } from "./config";
 import type { LanguageCode } from "./types";
 
 export const languageCodeSchema = z.custom<LanguageCode>((value) => {
   return typeof value === "string" && isLanguageCode(value);
 }, "Unsupported language");
 
-export const releasedLanguageCodeSchema = z.custom<LanguageCode>((value) => {
-  return typeof value === "string" && isReleasedLanguageCode(value);
-}, "Language is not available yet");
+/** @deprecated All known languages are available; use languageCodeSchema. */
+export const releasedLanguageCodeSchema = languageCodeSchema;
 
 export const languageFormSchema = z.object({
-  language: releasedLanguageCodeSchema,
+  language: languageCodeSchema,
   returnTo: z.string().optional(),
 });

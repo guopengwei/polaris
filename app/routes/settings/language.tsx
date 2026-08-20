@@ -7,11 +7,11 @@ import { Button } from "~/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { AppInfo } from "~/lib/config";
-import { RELEASED_LANGUAGES } from "~/lib/i18n/config";
+import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { releasedLanguageCodeSchema } from "~/lib/i18n/schema";
+import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import {
   getUserLanguagePreference,
@@ -45,7 +45,7 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const language = formData.get("language");
 
-  const result = releasedLanguageCodeSchema.safeParse(language);
+  const result = languageCodeSchema.safeParse(language);
 
   if (!result.success) {
     return dataWithError(null, toasts.invalidSelection);
@@ -77,7 +77,7 @@ export default function LanguageSettingsRoute() {
           name="language"
           defaultValue={preferredLanguage}
         >
-          {RELEASED_LANGUAGES.map((lang) => (
+          {KNOWN_LANGUAGES.map((lang) => (
             <label key={lang.code} htmlFor={lang.code} className="relative">
               <RadioGroupItem
                 id={lang.code}

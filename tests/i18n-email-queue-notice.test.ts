@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { appendLocaleAvailabilityNotice } from "~/lib/jobs/process-email-notifications.server";
 
 describe("queued email locale fallback", () => {
-  it("labels English email sent for a pending saved locale", () => {
+  it("labels historical English email fallback records", () => {
     const rendered = appendLocaleAvailabilityNotice({
       html: "<p>Body</p>",
       text: "Body",

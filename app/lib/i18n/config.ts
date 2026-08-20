@@ -1,6 +1,6 @@
 import type { LanguageCode, LanguageDirection } from "./types";
 
-/** Every locale Polaris recognizes, including locales still awaiting review. */
+/** Every locale Polaris recognizes and makes available to users. */
 export const KNOWN_LANGUAGES = [
   { code: "en", label: "English", nativeName: "English", direction: "ltr" },
   { code: "es", label: "Spanish", nativeName: "Español", direction: "ltr" },
@@ -45,44 +45,20 @@ export const KNOWN_LANGUAGES = [
   direction: LanguageDirection;
 }>;
 
-/**
- * Locales that passed every required review surface and may be presented to
- * users. Keep this list fail-closed; review-manifest validation prevents it
- * from drifting away from the recorded approvals.
- */
-export const RELEASED_LANGUAGE_CODES = [
-  "en",
-  "es",
-  "zh",
-  "zh-Hant",
-  "fr",
-  "de",
-  "ja",
-  "ko",
-  "id",
-  "ms",
-  "th",
-  "vi",
-  "ar",
-  "sw",
-  "lo",
-  "my",
-] as const satisfies readonly LanguageCode[];
-
-export const RELEASED_LANGUAGES = KNOWN_LANGUAGES.filter((language) =>
-  RELEASED_LANGUAGE_CODES.includes(
-    language.code as (typeof RELEASED_LANGUAGE_CODES)[number],
-  ),
-);
-
-/** @deprecated Use KNOWN_LANGUAGES or RELEASED_LANGUAGES explicitly. */
-export const SUPPORTED_LANGUAGES = KNOWN_LANGUAGES;
-
 export const DEFAULT_LANGUAGE: LanguageCode = "en";
 
 export const KNOWN_LANGUAGE_CODES = KNOWN_LANGUAGES.map(
   (lang) => lang.code,
 ) as LanguageCode[];
+
+/** @deprecated All known locales are available; use KNOWN_LANGUAGE_CODES. */
+export const RELEASED_LANGUAGE_CODES = KNOWN_LANGUAGE_CODES;
+
+/** @deprecated All known locales are available; use KNOWN_LANGUAGES. */
+export const RELEASED_LANGUAGES = KNOWN_LANGUAGES;
+
+/** @deprecated Use KNOWN_LANGUAGES. */
+export const SUPPORTED_LANGUAGES = KNOWN_LANGUAGES;
 
 /** @deprecated Use KNOWN_LANGUAGE_CODES. */
 export const SUPPORTED_LANGUAGE_CODES = KNOWN_LANGUAGE_CODES;
@@ -107,15 +83,8 @@ export function isLanguageCode(value: unknown): value is LanguageCode {
   );
 }
 
-export function isReleasedLanguageCode(
-  value: unknown,
-): value is (typeof RELEASED_LANGUAGE_CODES)[number] {
-  return (
-    isLanguageCode(value) &&
-    RELEASED_LANGUAGE_CODES.includes(
-      value as (typeof RELEASED_LANGUAGE_CODES)[number],
-    )
-  );
+export function isReleasedLanguageCode(value: unknown): value is LanguageCode {
+  return isLanguageCode(value);
 }
 
 export function resolveKnownLanguageCode(
