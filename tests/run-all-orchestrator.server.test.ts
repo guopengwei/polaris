@@ -18,6 +18,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
   dispatchRunAllRun,
   reconcileRunAllRun,
@@ -422,6 +423,173 @@ describe("run-all orchestrator", () => {
       });
     } finally {
       env.RUN_ALL_ORCHESTRATION_V2 = originalFlag;
+    }
+  });
+
+  it("runs a second AI round for tied conditions and enriches the existing snapshot", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const tieRequests: Array<Record<string, unknown>> = [];
+    const tieAuthHeaders: Array<string | null> = [];
+    const env = context.env as Env & {
+      RUN_ALL_ORCHESTRATION_V2?: string;
+      GUIDELINE_SERVICE: Fetcher;
+      AI_SERVICE: Fetcher;
+    };
+    const originalFlag = env.RUN_ALL_ORCHESTRATION_V2;
+    const originalAiService = env.AI_SERVICE;
+    env.GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    env.AI_SERVICE = {
+      async fetch(input: string | Request, init?: RequestInit) {
+        const request =
+          input instanceof Request ? input : new Request(input, init);
+        tieAuthHeaders.push(request.headers.get("x-api-key"));
+        tieRequests.push((await request.json()) as Record<string, unknown>);
+        return Response.json({
+          selectedIndex: 1,
+          model: "gemini-test",
+          promptVersion: 1,
+        });
+      },
+      connect() {
+        throw new Error("service stub connect not implemented");
+      },
+    } as unknown as Fetcher;
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 3,
+    });
+    const now = new Date();
+    const documentId = randomUUID();
+    const processingJobId = randomUUID();
+
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Ambiguous diagnosis record",
+      documentType: "oncology_note",
+      sourceType: "upload",
+      storageKey: `documents/${documentId}.pdf`,
+      checksum: randomUUID().replaceAll("-", ""),
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      language: "en",
+      status: "ready",
+      priority: "standard",
+      version: 1,
+      uploadedBy: caregiverId,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentProcessingJobs).values({
+      id: processingJobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "completed",
+      priority: "standard",
+      attempts: 1,
+      maxAttempts: 3,
+      traceId: randomUUID(),
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId: processingJobId,
+      documentId,
+      patientId,
+      summary: "The record contains two candidate oncology diagnoses.",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentEntities).values([
+      {
+        id: randomUUID(),
+        documentId,
+        patientId,
+        jobId: processingJobId,
+        entityType: "diagnosis",
+        value: "Lung cancer",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: randomUUID(),
+        documentId,
+        patientId,
+        jobId: processingJobId,
+        entityType: "diagnosis",
+        value: "Breast cancer",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const unresolvedSnapshot = await ensureLatestSnapshot(
+      context.db,
+      patientId,
+      { language: "en" },
+    );
+    expect(
+      parsePatientSnapshotMetadata(unresolvedSnapshot?.metadata)?.condition,
+    ).toBeUndefined();
+
+    env.RUN_ALL_ORCHESTRATION_V2 = "true";
+    try {
+      const result = await startProxyPatientRunAll(env, {
+        patientId,
+        requestedBy: caregiverId,
+        billingUserId: caregiverId,
+        userRole: "caregiver_support",
+        language: "en",
+        sources: {
+          pathologyReport: null,
+          genomicsReport: null,
+        },
+      });
+
+      expect(result.success).toBe(true);
+      if (!result.success) {
+        throw new Error(`Expected run-all start success, got ${result.error}`);
+      }
+      expect(tieRequests).toHaveLength(1);
+      expect(tieAuthHeaders).toEqual(["test-token"]);
+      expect(tieRequests[0]).toMatchObject({
+        candidates: [{ label: "Lung cancer" }, { label: "Breast cancer" }],
+        language: "en",
+      });
+
+      const run = await context.db.query.runAllRuns.findFirst({
+        where: eq(runAllRuns.id, result.runId),
+      });
+      expect(run).toMatchObject({
+        orchestrationVersion: 2,
+        patientSnapshotId: unresolvedSnapshot?.id,
+        conditionLabel: "Breast cancer",
+      });
+      const snapshot = await context.db.query.patientContextSnapshots.findFirst(
+        {
+          where: eq(patientContextSnapshots.id, unresolvedSnapshot?.id ?? ""),
+        },
+      );
+      expect(parsePatientSnapshotMetadata(snapshot?.metadata)).toMatchObject({
+        condition: {
+          label: "Breast cancer",
+          source: "diagnosis_entity",
+          selectionRule: "oncology_primary_diagnosis_ai_tie_break_v1",
+          resolverModel: "gemini-test",
+          resolverPromptVersion: 1,
+          sourceDocumentId: documentId,
+          sourceJobId: processingJobId,
+        },
+      });
+    } finally {
+      env.RUN_ALL_ORCHESTRATION_V2 = originalFlag;
+      env.AI_SERVICE = originalAiService;
     }
   });
 

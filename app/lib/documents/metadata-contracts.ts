@@ -56,9 +56,12 @@ export const patientSnapshotMetadataSchema = z
         selectionRule: z.enum([
           "explicit_profile",
           "oncology_primary_diagnosis_v1",
+          "oncology_primary_diagnosis_ai_tie_break_v1",
         ]),
         sourceDocumentId: z.string().optional(),
         sourceJobId: z.string().optional(),
+        resolverModel: z.string().optional(),
+        resolverPromptVersion: z.number().int().positive().optional(),
       })
       .optional(),
     sourceInsights: z

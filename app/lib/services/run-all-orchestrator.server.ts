@@ -28,6 +28,7 @@ import {
 } from "./molecular-tumor-board.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
+import { createAiPrimaryConditionTieResolver } from "./primary-condition-resolution.server";
 import {
   createRunAllPlanWithPayments,
   recoverRunAllPaymentPlanning,
@@ -359,6 +360,7 @@ export async function startProxyPatientRunAll(
     orchestrationVersion === 2
       ? await ensureLatestSnapshot(db, input.patientId, {
           language: resolveLanguageCode(input.language),
+          resolveConditionTie: createAiPrimaryConditionTieResolver(env),
         })
       : null;
   if (orchestrationVersion === 2 && !snapshot) {

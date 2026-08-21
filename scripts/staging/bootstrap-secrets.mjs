@@ -22,7 +22,7 @@ export const STAGING_SECRET_ASSIGNMENTS = Object.freeze({
     "LLM_CACHE_ENCRYPTION_KEYS",
     "API_AUTH_TOKEN",
   ],
-  "wrangler.ai.jsonc": ["LLM_CACHE_ENCRYPTION_KEYS"],
+  "wrangler.ai.jsonc": ["LLM_CACHE_ENCRYPTION_KEYS", "API_AUTH_TOKEN"],
   "wrangler.analytics-cost.jsonc": [],
   "wrangler.analytics-doc-ingestion.jsonc": [],
   "wrangler.analytics-queue.jsonc": [],

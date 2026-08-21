@@ -1,6 +1,11 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { MEDICATION_RECONCILIATION_NOT_ASSESSED_CONTEXT } from "~/lib/clinical/medication-reconciliation";
+import {
+  type PrimaryConditionSelection,
+  type PrimaryConditionTieResolver,
+  resolvePrimaryConditionEvidence,
+} from "~/lib/clinical/primary-condition";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -113,6 +118,15 @@ type PatientContextData = {
   }>;
 };
 
+type PatientContextOptions = {
+  logger?: {
+    info?: (message: string, meta?: Record<string, unknown>) => void;
+    warn?: (message: string, meta?: Record<string, unknown>) => void;
+  };
+  language?: LanguageCode;
+  resolveConditionTie?: PrimaryConditionTieResolver;
+};
+
 /**
  * Updates the patient context snapshot by aggregating recent documents and self-reports.
  * This snapshot is used for AI-powered guideline recommendations.
@@ -129,13 +143,7 @@ type PatientContextData = {
 export async function updatePatientContextSnapshot(
   db: PolarisDb,
   patientId: string,
-  options?: {
-    logger?: {
-      info?: (message: string, meta?: Record<string, unknown>) => void;
-      warn?: (message: string, meta?: Record<string, unknown>) => void;
-    };
-    language?: LanguageCode;
-  },
+  options?: PatientContextOptions,
 ): Promise<{ hash: string; updated: boolean }> {
   const logger = options?.logger;
 
@@ -198,13 +206,7 @@ export async function updatePatientContextSnapshot(
 export async function ensureLatestSnapshot(
   db: PolarisDb,
   patientId: string,
-  options?: {
-    logger?: {
-      info?: (message: string, meta?: Record<string, unknown>) => void;
-      warn?: (message: string, meta?: Record<string, unknown>) => void;
-    };
-    language?: LanguageCode;
-  },
+  options?: PatientContextOptions,
 ): Promise<typeof patientContextSnapshots.$inferSelect | null> {
   const logger = options?.logger;
 
@@ -228,7 +230,36 @@ export async function ensureLatestSnapshot(
     .limit(1);
 
   if (existing.length > 0 && existing[0]) {
-    const existingSnapshot = existing[0];
+    let existingSnapshot = existing[0];
+    const existingMetadata = parsePatientSnapshotMetadata(
+      existingSnapshot.metadata,
+    );
+    if (context.condition && !existingMetadata?.condition) {
+      const metadata = buildSnapshotMetadata(
+        existingSnapshot.metadata,
+        context.dataHash,
+        context.documentIds,
+        context.condition,
+        context.sourceInsights,
+      );
+      await db
+        .update(patientContextSnapshots)
+        .set({ metadata })
+        .where(
+          and(
+            eq(patientContextSnapshots.id, existingSnapshot.id),
+            existingSnapshot.metadata === null
+              ? isNull(patientContextSnapshots.metadata)
+              : eq(patientContextSnapshots.metadata, existingSnapshot.metadata),
+          ),
+        );
+      const [canonicalSnapshot] = await db
+        .select()
+        .from(patientContextSnapshots)
+        .where(eq(patientContextSnapshots.id, existingSnapshot.id))
+        .limit(1);
+      existingSnapshot = canonicalSnapshot ?? existingSnapshot;
+    }
     logger?.info?.("Using existing snapshot (hash unchanged)", {
       patientId,
       hash: context.hash,
@@ -296,13 +327,7 @@ export async function ensureLatestSnapshot(
 async function buildPatientContext(
   db: PolarisDb,
   patientId: string,
-  options?: {
-    logger?: {
-      info?: (message: string, meta?: Record<string, unknown>) => void;
-      warn?: (message: string, meta?: Record<string, unknown>) => void;
-    };
-    language?: LanguageCode;
-  },
+  options?: PatientContextOptions,
 ): Promise<ContextSnapshot | null> {
   // Use non-transactional fetch (Cloudflare basic plan doesn't support transactions)
   const contextData = await fetchPatientContextData(db, patientId);
@@ -366,6 +391,13 @@ async function buildPatientContext(
 
   // Smart truncation with 24k char budget
   const summary = smartTruncateSummary(rawSummary, 24_000);
+  const conditionSelection = await resolvePrimaryConditionEvidence({
+    profileCondition: sanitizeMarkdownText(profile?.primaryDiagnosis),
+    evidence: clinicalEntities.diagnosisEvidence,
+    patientSummary: summary,
+    language,
+    resolveTie: options?.resolveConditionTie,
+  });
 
   const hash = await sha256Hex(
     JSON.stringify({
@@ -384,7 +416,7 @@ async function buildPatientContext(
   return {
     summary,
     documentIds,
-    condition: resolveSnapshotConditionEvidence(profile, clinicalEntities),
+    condition: toSnapshotConditionEvidence(conditionSelection),
     sourceInsights,
     hash,
     dataHash,
@@ -658,54 +690,30 @@ async function fetchPatientContextData(
   };
 }
 
-const ONCOLOGY_PRIMARY_TERMS =
-  /\b(cancer|carcinoma|adenocarcinoma|sarcoma|lymphoma|leukemia|melanoma|myeloma|malignant|neoplasm|tumou?r)\b|(?:癌|肿瘤|腫瘤|白血病|淋巴瘤|黑色素瘤|骨髓瘤)/giu;
-const NON_PRIMARY_CONDITION_TERMS =
-  /\b(secondary|metastatic|metastases|metastasis|history of|family history|screening|rule out|suspected|therapy|treatment)\b/giu;
-
-function primaryConditionEvidenceScore(label: string): number {
-  const primarySignals = label.match(ONCOLOGY_PRIMARY_TERMS)?.length ?? 0;
-  const nonPrimarySignals =
-    label.match(NON_PRIMARY_CONDITION_TERMS)?.length ?? 0;
-  return primarySignals * 4 - nonPrimarySignals * 12;
-}
-
-function resolveSnapshotConditionEvidence(
-  profile: PatientProfileSnapshotData | null,
-  entities: ClinicalEntitiesSnapshotData,
+function toSnapshotConditionEvidence(
+  selection: PrimaryConditionSelection | null,
 ): SnapshotConditionEvidence | null {
-  const profileCondition = sanitizeMarkdownText(profile?.primaryDiagnosis);
-  if (profileCondition) {
+  if (!selection) return null;
+  if (selection.selectionRule === "explicit_profile") {
     return {
-      label: profileCondition,
+      label: selection.label,
       source: "profile",
-      selectionRule: "explicit_profile",
+      selectionRule: selection.selectionRule,
     };
   }
 
-  let selected:
-    | ClinicalEntitiesSnapshotData["diagnosisEvidence"][number]
-    | null = null;
-  let selectedScore = Number.NEGATIVE_INFINITY;
-  let selectionIsTied = false;
-  for (const candidate of entities.diagnosisEvidence) {
-    const score = primaryConditionEvidenceScore(candidate.label);
-    if (score > selectedScore) {
-      selected = candidate;
-      selectedScore = score;
-      selectionIsTied = false;
-    } else if (score === selectedScore) {
-      selectionIsTied = true;
-    }
-  }
-  if (!selected || selectionIsTied || selectedScore <= 0) return null;
-
   return {
-    label: selected.label,
+    label: selection.label,
     source: "diagnosis_entity",
-    selectionRule: "oncology_primary_diagnosis_v1",
-    sourceDocumentId: selected.documentId,
-    sourceJobId: selected.sourceJobId,
+    selectionRule: selection.selectionRule,
+    sourceDocumentId: selection.documentId,
+    sourceJobId: selection.sourceJobId,
+    ...(selection.selectionRule === "oncology_primary_diagnosis_ai_tie_break_v1"
+      ? {
+          resolverModel: selection.resolverModel,
+          resolverPromptVersion: selection.resolverPromptVersion,
+        }
+      : {}),
   };
 }
 

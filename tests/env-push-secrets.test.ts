@@ -18,6 +18,10 @@ describe("env push worker secret mappings", () => {
     ]);
   });
 
+  it("pushes the service auth token to the AI worker", () => {
+    expect(WORKER_SECRETS["wrangler.ai.jsonc"]).toContain("API_AUTH_TOKEN");
+  });
+
   it("targets every Gemini-consuming worker for staging enablement", () => {
     expect(getWorkerSecretTargets("GEMINI_API_KEY")).toEqual([
       "wrangler.ai.jsonc",
