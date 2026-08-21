@@ -41,9 +41,6 @@ describe("staging secret bootstrap", () => {
     expect(Object.keys(STAGING_DISABLED_PROVIDER_SECRETS).sort()).toEqual(
       Object.keys(STAGING_SECRET_ASSIGNMENTS).sort(),
     );
-    expect(STAGING_SECRET_ASSIGNMENTS["wrangler.ai.jsonc"]).toContain(
-      "API_AUTH_TOKEN",
-    );
   });
 
   it("only exposes secrets assigned to the selected worker", () => {

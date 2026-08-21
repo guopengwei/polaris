@@ -3799,6 +3799,8 @@ export const vi: TranslationDictionary = {
         running: "Đang bắt đầu...",
         earlierSnapshot:
           "Các kết quả này sử dụng bản chụp hồ sơ bệnh nhân trước đó. Hãy bắt đầu phân tích mới để bao gồm các hồ sơ mới hơn.",
+        conditionTieDescription:
+          "Hồ sơ có nhiều chẩn đoán chính có thể phù hợp. Hãy chọn chẩn đoán đã được nhóm chăm sóc xác nhận trước khi chạy phân tích.",
         verificationReminder: {
           title: "Kiểm tra thông tin đã trích xuất",
           description:

@@ -3774,6 +3774,8 @@ export const en = {
         running: "Starting...",
         earlierSnapshot:
           "These results use an earlier patient snapshot. Start a new run to include newer records.",
+        conditionTieDescription:
+          "The records contain multiple possible primary diagnoses. Select the diagnosis confirmed by the care team before running analyses.",
         verificationReminder: {
           title: "Check extracted information",
           description:

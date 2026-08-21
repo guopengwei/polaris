@@ -3652,6 +3652,8 @@ export const zh_Hant: TranslationDictionary = {
         running: "啟動中...",
         earlierSnapshot:
           "這些結果使用較早的患者快照。請開始新的分析以納入較新的紀錄。",
+        conditionTieDescription:
+          "記錄中包含多個可能的原發診斷。執行分析前，請選擇由照護團隊確認的診斷。",
         verificationReminder: {
           title: "核對擷取的資訊",
           description:

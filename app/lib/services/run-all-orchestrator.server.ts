@@ -15,7 +15,10 @@ import {
   trialMatchingJobs,
   userGuidelineSelections,
 } from "~/lib/database/schema";
-import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import {
+  parsePatientSnapshotMetadata,
+  serializePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
@@ -28,7 +31,6 @@ import {
 } from "./molecular-tumor-board.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
-import { createAiPrimaryConditionTieResolver } from "./primary-condition-resolution.server";
 import {
   createRunAllPlanWithPayments,
   recoverRunAllPaymentPlanning,
@@ -76,6 +78,12 @@ export type StartRunAllResult =
       error: "payment_required" | "active_run_exists" | "server_error";
       creditBalance?: number;
       freeTrialRemaining?: number;
+    }
+  | {
+      success: false;
+      error: "primary_condition_ambiguous";
+      patientSnapshotId: string;
+      conditionCandidates: Array<{ label: string }>;
     };
 
 type BuildInitialChildPlansInput = {
@@ -346,6 +354,10 @@ export async function startProxyPatientRunAll(
     userRole: string;
     language: string;
     sources: TumorBoardSources;
+    primaryConditionSelection?: {
+      patientSnapshotId: string;
+      label: string;
+    };
   },
 ): Promise<StartRunAllResult> {
   const now = new Date();
@@ -360,13 +372,68 @@ export async function startProxyPatientRunAll(
     orchestrationVersion === 2
       ? await ensureLatestSnapshot(db, input.patientId, {
           language: resolveLanguageCode(input.language),
-          resolveConditionTie: createAiPrimaryConditionTieResolver(env),
         })
       : null;
   if (orchestrationVersion === 2 && !snapshot) {
     return { success: false, error: "server_error" };
   }
-  const conditionLabel = resolveSnapshotCondition(snapshot?.metadata);
+  let conditionLabel = resolveSnapshotCondition(snapshot?.metadata);
+  const snapshotMetadata = parsePatientSnapshotMetadata(snapshot?.metadata);
+  const conditionCandidates = snapshotMetadata?.conditionCandidates ?? [];
+  if (
+    orchestrationVersion === 2 &&
+    !conditionLabel &&
+    snapshot &&
+    conditionCandidates.length > 1
+  ) {
+    const selection = input.primaryConditionSelection;
+    const selectedCandidate =
+      selection?.patientSnapshotId === snapshot.id
+        ? conditionCandidates.find(
+            (candidate) => candidate.label === selection.label.trim(),
+          )
+        : undefined;
+
+    if (!selectedCandidate) {
+      return {
+        success: false,
+        error: "primary_condition_ambiguous",
+        patientSnapshotId: snapshot.id,
+        conditionCandidates: conditionCandidates.map(({ label }) => ({
+          label,
+        })),
+      };
+    }
+
+    const metadata = serializePatientSnapshotMetadata({
+      ...snapshotMetadata,
+      condition: {
+        label: selectedCandidate.label,
+        source: "diagnosis_entity",
+        selectionRule: "caregiver_selected_diagnosis_v1",
+        sourceDocumentId: selectedCandidate.sourceDocumentId,
+        sourceJobId: selectedCandidate.sourceJobId,
+        selectedByUserId: input.requestedBy,
+        selectedAt: now.toISOString(),
+      },
+    });
+    const updated = await db
+      .update(patientContextSnapshots)
+      .set({ metadata })
+      .where(
+        and(
+          eq(patientContextSnapshots.id, snapshot.id),
+          snapshot.metadata === null
+            ? isNull(patientContextSnapshots.metadata)
+            : eq(patientContextSnapshots.metadata, snapshot.metadata),
+        ),
+      )
+      .returning({ id: patientContextSnapshots.id });
+    if (updated.length === 0) {
+      return { success: false, error: "server_error" };
+    }
+    conditionLabel = selectedCandidate.label;
+  }
   if (orchestrationVersion === 2 && !conditionLabel) {
     return { success: false, error: "server_error" };
   }

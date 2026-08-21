@@ -57,12 +57,24 @@ export const patientSnapshotMetadataSchema = z
           "explicit_profile",
           "oncology_primary_diagnosis_v1",
           "oncology_primary_diagnosis_ai_tie_break_v1",
+          "caregiver_selected_diagnosis_v1",
         ]),
         sourceDocumentId: z.string().optional(),
         sourceJobId: z.string().optional(),
+        selectedByUserId: z.string().optional(),
+        selectedAt: z.string().datetime().optional(),
         resolverModel: z.string().optional(),
         resolverPromptVersion: z.number().int().positive().optional(),
       })
+      .optional(),
+    conditionCandidates: z
+      .array(
+        z.object({
+          label: z.string(),
+          sourceDocumentId: z.string(),
+          sourceJobId: z.string(),
+        }),
+      )
       .optional(),
     sourceInsights: z
       .array(

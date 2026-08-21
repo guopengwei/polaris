@@ -3851,6 +3851,8 @@ export const es: TranslationDictionary = {
         running: "Iniciando...",
         earlierSnapshot:
           "Estos resultados usan una instantánea anterior del paciente. Inicia un nuevo análisis para incluir los registros más recientes.",
+        conditionTieDescription:
+          "Los registros contienen varios diagnósticos primarios posibles. Selecciona el diagnóstico confirmado por el equipo asistencial antes de ejecutar los análisis.",
         verificationReminder: {
           title: "Revisa la información extraída",
           description:

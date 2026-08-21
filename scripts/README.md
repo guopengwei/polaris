@@ -214,7 +214,7 @@ The scripts use optimized secret mappings to only push necessary secrets to each
 |--------|-----------------|
 | `wrangler.jsonc` (Main App) | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, API_AUTH_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET |
 | `wrangler.doc.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |
-| `wrangler.ai.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, API_AUTH_TOKEN |
+| `wrangler.ai.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
 | `wrangler.deep-search.jsonc` | GEMINI_API_KEY, OPENAI_API_KEY |
 | `wrangler.guideline.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY |
 | `wrangler.second-opinion.jsonc` | API_AUTH_TOKEN, GEMINI_API_KEY, OPENAI_API_KEY |

@@ -3749,6 +3749,8 @@ export const ko: TranslationDictionary = {
         running: "시작 중...",
         earlierSnapshot:
           "이 결과는 이전 환자 스냅샷을 기준으로 합니다. 최신 기록을 포함하려면 새 분석을 시작하세요.",
+        conditionTieDescription:
+          "기록에 가능한 원발 진단이 여러 개 있습니다. 분석을 실행하기 전에 의료진이 확인한 진단을 선택하세요.",
         verificationReminder: {
           title: "추출된 정보를 확인하세요",
           description:

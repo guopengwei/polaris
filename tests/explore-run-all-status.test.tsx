@@ -66,6 +66,8 @@ vi.mock("~/lib/i18n/context", () => ({
             description:
               "AI-extracted details can be incomplete or incorrect. Compare them with the original record before using these analyses.",
           },
+          conditionTieDescription:
+            "The records contain multiple possible primary diagnoses. Select the diagnosis confirmed by the care team before running analyses.",
           toasts: {
             started: "Started all analyses.",
             partialFailureTemplate: "Partial: {tools}",
@@ -92,6 +94,11 @@ vi.mock("~/lib/i18n/context", () => ({
           trials: "Trials",
           molecularTumorBoard: "Molecular Tumor Board",
           marketplace: "Marketplace",
+        },
+      },
+      caregiver: {
+        proxy: {
+          primaryDiagnosisLabel: "Primary diagnosis",
         },
       },
       getSecondOpinion: "Second Opinion",
@@ -338,6 +345,38 @@ describe("Explore run-all status", () => {
       screen.getByRole<HTMLButtonElement>("button", { name: "Run all" })
         .disabled,
     ).toBe(false);
+  });
+
+  it("asks the caregiver to choose among tied primary diagnoses", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseActionData.mockReturnValue({
+      success: false,
+      intent: "run-all",
+      error: "primary_condition_ambiguous",
+      patientSnapshotId: "snapshot-1",
+      conditionCandidates: [
+        { label: "Lung cancer" },
+        { label: "Breast cancer" },
+      ],
+    });
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: null,
+    });
+
+    render(<ExploreRoute />);
+
+    expect(
+      screen.getByRole("group", { name: "Primary diagnosis" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/multiple possible primary diagnoses/i),
+    ).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Lung cancer" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Breast cancer" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Run all" })).toBeTruthy();
   });
 
   it("shows completed statuses when the submitted run-all reuses cached results", async () => {

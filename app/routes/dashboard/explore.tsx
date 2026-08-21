@@ -228,6 +228,8 @@ export type RunAllActionData =
       creditBalance?: number;
       freeTrialRemaining?: number;
       failedTools?: RunAllToolId[];
+      patientSnapshotId?: string;
+      conditionCandidates?: Array<{ label: string }>;
     };
 
 type ExploreActionData =
@@ -243,6 +245,8 @@ type ExploreActionData =
       error: string;
       creditBalance?: number;
       freeTrialRemaining?: number;
+      patientSnapshotId?: string;
+      conditionCandidates?: Array<{ label: string }>;
       failedTools?: RunAllToolId[];
     };
 
@@ -380,6 +384,17 @@ export default function ExploreRoute() {
     latestRunAll,
   } = useLoaderData<typeof loader>() as ExploreLoaderData;
   const actionData = useActionData<ExploreActionData>();
+  const primaryConditionTie =
+    actionData?.success === false &&
+    actionData.error === "primary_condition_ambiguous" &&
+    actionData.patientSnapshotId &&
+    actionData.conditionCandidates &&
+    actionData.conditionCandidates.length > 1
+      ? {
+          patientSnapshotId: actionData.patientSnapshotId,
+          candidates: actionData.conditionCandidates,
+        }
+      : null;
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const sidebar = translations.dashboard.sidebar.items;
@@ -420,7 +435,9 @@ export default function ExploreRoute() {
   const isRunAllSubmitting =
     Boolean(proxyPatientId) &&
     navigation.state === "submitting" &&
-    navigation.formData?.get("intent") === "run-all";
+    ["run-all", "resolve-primary-condition"].includes(
+      String(navigation.formData?.get("intent") ?? ""),
+    );
   // Deep search is excluded — "Run All" does not start deep search jobs.
   const hasRunAllProcessingJobs =
     IN_PROGRESS_STATUSES.has(guidelineStatus.state) ||
@@ -539,7 +556,9 @@ export default function ExploreRoute() {
 
     if (
       navigation.state === "submitting" &&
-      navigation.formData?.get("intent") === "run-all"
+      ["run-all", "resolve-primary-condition"].includes(
+        String(navigation.formData?.get("intent") ?? ""),
+      )
     ) {
       hasPendingRunAllToast.current = true;
       return;
@@ -555,6 +574,9 @@ export default function ExploreRoute() {
     }
 
     if (!actionData.success) {
+      if (actionData.error === "primary_condition_ambiguous") {
+        return;
+      }
       if (actionData.error === "no_recommendations") {
         toast.error(t.runAll.toasts.noRecommendations);
         return;
@@ -918,13 +940,86 @@ export default function ExploreRoute() {
               </div>
             </CardContent>
           ) : null}
-          <CardFooter className="pt-0">
-            <Form method="post">
-              <input type="hidden" name="intent" value="run-all" />
-              <Button type="submit" size="sm" disabled={isRunAllDisabled}>
-                {isRunAllDisabled ? t.runAll.running : t.runAll.button}
-              </Button>
-            </Form>
+          {primaryConditionTie ? (
+            <CardContent className="pb-4">
+              <div className="rounded-lg border border-amber-600/40 bg-amber-50/70 p-4 text-amber-950 dark:bg-amber-950/20 dark:text-amber-100">
+                <div className="flex items-start gap-3">
+                  <CircleAlertIcon
+                    className="mt-0.5 size-5 shrink-0"
+                    aria-hidden
+                  />
+                  <div>
+                    <p
+                      id="primary-condition-tie-description"
+                      className="text-sm leading-relaxed"
+                    >
+                      {t.runAll.conditionTieDescription}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          ) : null}
+          <CardFooter className="w-full items-stretch pt-0">
+            {primaryConditionTie ? (
+              <Form method="post" className="w-full space-y-4">
+                <input
+                  type="hidden"
+                  name="intent"
+                  value="resolve-primary-condition"
+                />
+                <input
+                  type="hidden"
+                  name="patientSnapshotId"
+                  value={primaryConditionTie.patientSnapshotId}
+                />
+                <fieldset
+                  className="space-y-3"
+                  aria-describedby="primary-condition-tie-description"
+                >
+                  <legend className="font-medium text-sm">
+                    {
+                      translations.dashboard.caregiver.proxy
+                        .primaryDiagnosisLabel
+                    }
+                  </legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {primaryConditionTie.candidates.map((candidate, index) => {
+                      const inputId = `primary-condition-${index}`;
+                      return (
+                        <label
+                          key={candidate.label}
+                          htmlFor={inputId}
+                          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-border bg-background px-3 py-2 text-sm transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 hover:border-primary/50 hover:bg-accent/40 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                        >
+                          <input
+                            id={inputId}
+                            type="radio"
+                            name="primaryConditionLabel"
+                            value={candidate.label}
+                            required
+                            className="size-4 shrink-0 accent-primary"
+                          />
+                          <span className="leading-relaxed">
+                            {candidate.label}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+                <Button type="submit" size="sm" disabled={isRunAllDisabled}>
+                  {isRunAllDisabled ? t.runAll.running : t.runAll.button}
+                </Button>
+              </Form>
+            ) : (
+              <Form method="post">
+                <input type="hidden" name="intent" value="run-all" />
+                <Button type="submit" size="sm" disabled={isRunAllDisabled}>
+                  {isRunAllDisabled ? t.runAll.running : t.runAll.button}
+                </Button>
+              </Form>
+            )}
           </CardFooter>
         </Card>
       ) : null}

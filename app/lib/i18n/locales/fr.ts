@@ -3858,6 +3858,8 @@ export const fr: TranslationDictionary = {
         running: "Démarrage...",
         earlierSnapshot:
           "Ces résultats utilisent un instantané antérieur du patient. Lancez une nouvelle analyse pour inclure les dossiers plus récents.",
+        conditionTieDescription:
+          "Les dossiers contiennent plusieurs diagnostics principaux possibles. Sélectionnez le diagnostic confirmé par l’équipe soignante avant de lancer les analyses.",
         verificationReminder: {
           title: "Vérifiez les informations extraites",
           description:

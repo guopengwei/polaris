@@ -224,7 +224,6 @@ export const WORKER_SECRETS = {
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
-    "API_AUTH_TOKEN",
   ],
   "wrangler.gemini-proxy.jsonc": ["GEMINI_API_KEY", "PROXY_API_TOKEN"],
   "wrangler.deep-search.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],

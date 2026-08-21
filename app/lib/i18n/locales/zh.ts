@@ -3654,6 +3654,8 @@ export const zh: TranslationDictionary = {
         running: "启动中…",
         earlierSnapshot:
           "这些结果基于较早的患者快照。请开始新的运行以包含更新的记录。",
+        conditionTieDescription:
+          "记录中包含多个可能的原发诊断。运行分析前，请选择由医疗团队确认的诊断。",
         verificationReminder: {
           title: "核对提取的信息",
           description:

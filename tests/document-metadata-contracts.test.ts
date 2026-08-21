@@ -122,6 +122,44 @@ describe("document metadata contracts", () => {
     });
   });
 
+  it("preserves ambiguous candidates and a caregiver-selected condition", () => {
+    const serialized = serializePatientSnapshotMetadata({
+      conditionCandidates: [
+        {
+          label: "Lung cancer",
+          sourceDocumentId: "doc-1",
+          sourceJobId: "job-1",
+        },
+        {
+          label: "Breast cancer",
+          sourceDocumentId: "doc-2",
+          sourceJobId: "job-2",
+        },
+      ],
+      condition: {
+        label: "Breast cancer",
+        source: "diagnosis_entity",
+        selectionRule: "caregiver_selected_diagnosis_v1",
+        sourceDocumentId: "doc-2",
+        sourceJobId: "job-2",
+        selectedByUserId: "caregiver-1",
+        selectedAt: "2026-08-21T15:00:00.000Z",
+      },
+    });
+
+    expect(parsePatientSnapshotMetadata(serialized)).toMatchObject({
+      conditionCandidates: [
+        { label: "Lung cancer" },
+        { label: "Breast cancer" },
+      ],
+      condition: {
+        label: "Breast cancer",
+        selectionRule: "caregiver_selected_diagnosis_v1",
+        selectedByUserId: "caregiver-1",
+      },
+    });
+  });
+
   it("continues to parse immutable version 1 patient snapshots", () => {
     expect(
       parsePatientSnapshotMetadata(

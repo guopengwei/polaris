@@ -3787,6 +3787,8 @@ export const ja: TranslationDictionary = {
         running: "開始中...",
         earlierSnapshot:
           "これらの結果は以前の患者スナップショットに基づいています。新しい記録を含めるには、もう一度実行してください。",
+        conditionTieDescription:
+          "記録には原発診断の候補が複数あります。分析を実行する前に、医療チームが確認した診断を選択してください。",
         verificationReminder: {
           title: "抽出された情報を確認してください",
           description:

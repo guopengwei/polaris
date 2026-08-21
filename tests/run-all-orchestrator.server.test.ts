@@ -426,37 +426,17 @@ describe("run-all orchestrator", () => {
     }
   });
 
-  it("runs a second AI round for tied conditions and enriches the existing snapshot", async () => {
+  it("returns tied conditions for caregiver selection before starting a v2 run", async () => {
     const requests: CapturedWorkerRequest[] = [];
-    const tieRequests: Array<Record<string, unknown>> = [];
-    const tieAuthHeaders: Array<string | null> = [];
     const env = context.env as Env & {
       RUN_ALL_ORCHESTRATION_V2?: string;
       GUIDELINE_SERVICE: Fetcher;
-      AI_SERVICE: Fetcher;
     };
     const originalFlag = env.RUN_ALL_ORCHESTRATION_V2;
-    const originalAiService = env.AI_SERVICE;
     env.GUIDELINE_SERVICE = createJobEchoService(
       requests,
       "worker-generated-guideline",
     );
-    env.AI_SERVICE = {
-      async fetch(input: string | Request, init?: RequestInit) {
-        const request =
-          input instanceof Request ? input : new Request(input, init);
-        tieAuthHeaders.push(request.headers.get("x-api-key"));
-        tieRequests.push((await request.json()) as Record<string, unknown>);
-        return Response.json({
-          selectedIndex: 1,
-          model: "gemini-test",
-          promptVersion: 1,
-        });
-      },
-      connect() {
-        throw new Error("service stub connect not implemented");
-      },
-    } as unknown as Fetcher;
     const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
       credits: CREDITS_PER_ANALYSIS * 3,
     });
@@ -537,10 +517,19 @@ describe("run-all orchestrator", () => {
     expect(
       parsePatientSnapshotMetadata(unresolvedSnapshot?.metadata)?.condition,
     ).toBeUndefined();
+    expect(
+      parsePatientSnapshotMetadata(unresolvedSnapshot?.metadata)
+        ?.conditionCandidates,
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ label: "Lung cancer" }),
+        expect.objectContaining({ label: "Breast cancer" }),
+      ]),
+    );
 
     env.RUN_ALL_ORCHESTRATION_V2 = "true";
     try {
-      const result = await startProxyPatientRunAll(env, {
+      const ambiguous = await startProxyPatientRunAll(env, {
         patientId,
         requestedBy: caregiverId,
         billingUserId: caregiverId,
@@ -552,16 +541,60 @@ describe("run-all orchestrator", () => {
         },
       });
 
+      expect(ambiguous).toEqual({
+        success: false,
+        error: "primary_condition_ambiguous",
+        patientSnapshotId: unresolvedSnapshot?.id,
+        conditionCandidates: expect.arrayContaining([
+          { label: "Lung cancer" },
+          { label: "Breast cancer" },
+        ]),
+      });
+      expect(requests).toEqual([]);
+
+      const invalidSelection = await startProxyPatientRunAll(env, {
+        patientId,
+        requestedBy: caregiverId,
+        billingUserId: caregiverId,
+        userRole: "caregiver_support",
+        language: "en",
+        sources: {
+          pathologyReport: null,
+          genomicsReport: null,
+        },
+        primaryConditionSelection: {
+          patientSnapshotId: unresolvedSnapshot?.id ?? "",
+          label: "Unlisted diagnosis",
+        },
+      });
+      expect(invalidSelection).toMatchObject({
+        success: false,
+        error: "primary_condition_ambiguous",
+        patientSnapshotId: unresolvedSnapshot?.id,
+      });
+      expect(requests).toEqual([]);
+
+      const result = await startProxyPatientRunAll(env, {
+        patientId,
+        requestedBy: caregiverId,
+        billingUserId: caregiverId,
+        userRole: "caregiver_support",
+        language: "en",
+        sources: {
+          pathologyReport: null,
+          genomicsReport: null,
+        },
+        primaryConditionSelection: {
+          patientSnapshotId: unresolvedSnapshot?.id ?? "",
+          label: "Breast cancer",
+        },
+      });
+
       expect(result.success).toBe(true);
       if (!result.success) {
         throw new Error(`Expected run-all start success, got ${result.error}`);
       }
-      expect(tieRequests).toHaveLength(1);
-      expect(tieAuthHeaders).toEqual(["test-token"]);
-      expect(tieRequests[0]).toMatchObject({
-        candidates: [{ label: "Lung cancer" }, { label: "Breast cancer" }],
-        language: "en",
-      });
+      expect(requests).toHaveLength(1);
 
       const run = await context.db.query.runAllRuns.findFirst({
         where: eq(runAllRuns.id, result.runId),
@@ -580,16 +613,15 @@ describe("run-all orchestrator", () => {
         condition: {
           label: "Breast cancer",
           source: "diagnosis_entity",
-          selectionRule: "oncology_primary_diagnosis_ai_tie_break_v1",
-          resolverModel: "gemini-test",
-          resolverPromptVersion: 1,
+          selectionRule: "caregiver_selected_diagnosis_v1",
+          selectedByUserId: caregiverId,
+          selectedAt: expect.any(String),
           sourceDocumentId: documentId,
           sourceJobId: processingJobId,
         },
       });
     } finally {
       env.RUN_ALL_ORCHESTRATION_V2 = originalFlag;
-      env.AI_SERVICE = originalAiService;
     }
   });
 

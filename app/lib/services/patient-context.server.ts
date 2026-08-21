@@ -3,7 +3,6 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { MEDICATION_RECONCILIATION_NOT_ASSESSED_CONTEXT } from "~/lib/clinical/medication-reconciliation";
 import {
   type PrimaryConditionSelection,
-  type PrimaryConditionTieResolver,
   resolvePrimaryConditionEvidence,
 } from "~/lib/clinical/primary-condition";
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -40,6 +39,7 @@ type ContextSnapshot = {
   summary: string;
   documentIds: string[];
   condition: SnapshotConditionEvidence | null;
+  conditionCandidates: SnapshotConditionCandidate[];
   sourceInsights: Array<{
     documentId: string;
     documentInsightId: string;
@@ -86,6 +86,9 @@ type ClinicalEntitiesSnapshotData = {
 type SnapshotConditionEvidence = NonNullable<
   PatientSnapshotMetadata["condition"]
 >;
+type SnapshotConditionCandidate = NonNullable<
+  PatientSnapshotMetadata["conditionCandidates"]
+>[number];
 
 type PatientContextData = {
   profile: PatientProfileSnapshotData | null;
@@ -124,7 +127,6 @@ type PatientContextOptions = {
     warn?: (message: string, meta?: Record<string, unknown>) => void;
   };
   language?: LanguageCode;
-  resolveConditionTie?: PrimaryConditionTieResolver;
 };
 
 /**
@@ -234,12 +236,17 @@ export async function ensureLatestSnapshot(
     const existingMetadata = parsePatientSnapshotMetadata(
       existingSnapshot.metadata,
     );
-    if (context.condition && !existingMetadata?.condition) {
+    const needsCondition = context.condition && !existingMetadata?.condition;
+    const needsCandidates =
+      context.conditionCandidates.length > 1 &&
+      !existingMetadata?.conditionCandidates?.length;
+    if (needsCondition || needsCandidates) {
       const metadata = buildSnapshotMetadata(
         existingSnapshot.metadata,
         context.dataHash,
         context.documentIds,
-        context.condition,
+        existingMetadata?.condition ?? context.condition,
+        existingMetadata?.conditionCandidates ?? context.conditionCandidates,
         context.sourceInsights,
       );
       await db
@@ -275,6 +282,7 @@ export async function ensureLatestSnapshot(
     context.dataHash,
     context.documentIds,
     context.condition,
+    context.conditionCandidates,
     context.sourceInsights,
   );
 
@@ -391,12 +399,9 @@ async function buildPatientContext(
 
   // Smart truncation with 24k char budget
   const summary = smartTruncateSummary(rawSummary, 24_000);
-  const conditionSelection = await resolvePrimaryConditionEvidence({
+  const conditionResolution = resolvePrimaryConditionEvidence({
     profileCondition: sanitizeMarkdownText(profile?.primaryDiagnosis),
     evidence: clinicalEntities.diagnosisEvidence,
-    patientSummary: summary,
-    language,
-    resolveTie: options?.resolveConditionTie,
   });
 
   const hash = await sha256Hex(
@@ -416,7 +421,18 @@ async function buildPatientContext(
   return {
     summary,
     documentIds,
-    condition: toSnapshotConditionEvidence(conditionSelection),
+    condition:
+      conditionResolution.status === "resolved"
+        ? toSnapshotConditionEvidence(conditionResolution.selection)
+        : null,
+    conditionCandidates:
+      conditionResolution.status === "ambiguous"
+        ? conditionResolution.candidates.map((candidate) => ({
+            label: candidate.label,
+            sourceDocumentId: candidate.documentId,
+            sourceJobId: candidate.sourceJobId,
+          }))
+        : [],
     sourceInsights,
     hash,
     dataHash,
@@ -708,12 +724,6 @@ function toSnapshotConditionEvidence(
     selectionRule: selection.selectionRule,
     sourceDocumentId: selection.documentId,
     sourceJobId: selection.sourceJobId,
-    ...(selection.selectionRule === "oncology_primary_diagnosis_ai_tie_break_v1"
-      ? {
-          resolverModel: selection.resolverModel,
-          resolverPromptVersion: selection.resolverPromptVersion,
-        }
-      : {}),
   };
 }
 
@@ -828,6 +838,7 @@ async function upsertContextSnapshot(
     context.dataHash,
     context.documentIds,
     context.condition,
+    context.conditionCandidates,
     context.sourceInsights,
   );
   await db
@@ -867,6 +878,7 @@ function buildSnapshotMetadata(
   dataHash: string,
   documentIds: string[],
   condition: SnapshotConditionEvidence | null,
+  conditionCandidates: SnapshotConditionCandidate[],
   sourceInsights: ContextSnapshot["sourceInsights"],
 ): string {
   const parsed = parseSnapshotMetadata(metadata) ?? {};
@@ -875,6 +887,8 @@ function buildSnapshotMetadata(
     dataHash,
     documentIds,
     condition: condition ?? undefined,
+    conditionCandidates:
+      conditionCandidates.length > 0 ? conditionCandidates : undefined,
     sourceInsights,
   });
 }

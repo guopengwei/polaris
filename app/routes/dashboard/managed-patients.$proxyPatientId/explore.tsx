@@ -77,6 +77,7 @@ type ProxyExploreActionData =
     };
 
 const RUN_ALL_INTENT = "run-all";
+const RESOLVE_PRIMARY_CONDITION_INTENT = "resolve-primary-condition";
 const SCHEDULE_HIS_EXPORT_INTENT = "scheduleHisExport";
 const SCHEDULE_PATIENT_EDUCATION_INTENT = "schedulePatientEducation";
 
@@ -321,7 +322,10 @@ export async function action({
       });
     }
 
-    if (normalizedIntent !== RUN_ALL_INTENT) {
+    if (
+      normalizedIntent !== RUN_ALL_INTENT &&
+      normalizedIntent !== RESOLVE_PRIMARY_CONDITION_INTENT
+    ) {
       return data<ProxyExploreActionData>(
         {
           success: false,
@@ -352,6 +356,32 @@ export async function action({
     }
 
     const sources = await getTumorBoardSources(proxyPatient.id);
+    let primaryConditionSelection:
+      | { patientSnapshotId: string; label: string }
+      | undefined;
+    if (normalizedIntent === RESOLVE_PRIMARY_CONDITION_INTENT) {
+      const patientSnapshotId = formData.get("patientSnapshotId");
+      const label = formData.get("primaryConditionLabel");
+      if (
+        typeof patientSnapshotId !== "string" ||
+        !patientSnapshotId.trim() ||
+        typeof label !== "string" ||
+        !label.trim()
+      ) {
+        return data<RunAllActionData>(
+          {
+            success: false,
+            intent: RUN_ALL_INTENT,
+            error: uiCopy.common.messages.invalidRequest,
+          },
+          { status: 400 },
+        );
+      }
+      primaryConditionSelection = {
+        patientSnapshotId: patientSnapshotId.trim(),
+        label: label.trim(),
+      };
+    }
     const runAll = await startProxyPatientRunAll(env, {
       patientId: proxyPatient.id,
       requestedBy: user.id,
@@ -359,6 +389,11 @@ export async function action({
       userRole: user.role,
       language,
       sources,
+      ...(primaryConditionSelection
+        ? {
+            primaryConditionSelection,
+          }
+        : {}),
     });
 
     if (!runAll.success) {
@@ -372,6 +407,19 @@ export async function action({
             freeTrialRemaining: runAll.freeTrialRemaining,
           },
           { status: 402 },
+        );
+      }
+
+      if (runAll.error === "primary_condition_ambiguous") {
+        return data<RunAllActionData>(
+          {
+            success: false,
+            intent: RUN_ALL_INTENT,
+            error: runAll.error,
+            patientSnapshotId: runAll.patientSnapshotId,
+            conditionCandidates: runAll.conditionCandidates,
+          },
+          { status: 409 },
         );
       }
 

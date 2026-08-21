@@ -195,43 +195,4 @@ describe("ai worker runtime-v2 scheduled sweep", () => {
     expect(queueMessage.taskId).toBe(taskId);
     expect(queueMessage.taskType).toBe("document_summary");
   });
-
-  it("protects the primary condition tie route with service authentication", async () => {
-    const execution = createExecutionContext();
-    const response = await aiWorker.fetch(
-      new Request(
-        "https://polaris-ai.test/v1/clinical/primary-condition/resolve-tie",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({}),
-        },
-      ),
-      context.env as unknown as Env,
-      execution,
-    );
-
-    expect(response.status).toBe(401);
-  });
-
-  it("validates authenticated primary condition tie payloads", async () => {
-    const execution = createExecutionContext();
-    const response = await aiWorker.fetch(
-      new Request(
-        "https://polaris-ai.test/v1/clinical/primary-condition/resolve-tie",
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-api-key": "test-token",
-          },
-          body: JSON.stringify({}),
-        },
-      ),
-      context.env as unknown as Env,
-      execution,
-    );
-
-    expect(response.status).toBe(400);
-  });
 });

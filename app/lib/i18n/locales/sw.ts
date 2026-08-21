@@ -3830,6 +3830,8 @@ export const sw: TranslationDictionary = {
         running: "Inaanza...",
         earlierSnapshot:
           "Matokeo haya yanatumia picha ya awali ya taarifa za mgonjwa. Anza uchambuzi mpya ili kujumuisha rekodi za hivi karibuni.",
+        conditionTieDescription:
+          "Rekodi zina utambuzi kadhaa unaowezekana kuwa wa msingi. Chagua utambuzi uliothibitishwa na timu ya huduma kabla ya kuendesha uchanganuzi.",
         verificationReminder: {
           title: "Kagua taarifa zilizotolewa",
           description:

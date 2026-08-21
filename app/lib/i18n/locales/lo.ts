@@ -3720,6 +3720,8 @@ export const lo: TranslationDictionary = {
         running: "ກຳລັງເລີ່ມ...",
         earlierSnapshot:
           "ຜົນເຫຼົ່ານີ້ໃຊ້ພາບລວມຂອງຄົນເຈັບກ່ອນໜ້າ. ເລີ່ມການວິເຄາະໃໝ່ເພື່ອລວມບັນທຶກທີ່ໃໝ່ກວ່າ.",
+        conditionTieDescription:
+          "ບັນທຶກມີຫຼາຍການວິນິດໄສຫຼັກທີ່ເປັນໄປໄດ້. ເລືອກການວິນິດໄສທີ່ທີມດູແລຢືນຢັນກ່ອນດຳເນີນການວິເຄາະ.",
         verificationReminder: {
           title: "ກວດສອບຂໍ້ມູນທີ່ສະກັດໄດ້",
           description:

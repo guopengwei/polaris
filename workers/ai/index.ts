@@ -2,7 +2,7 @@ import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
-import { jsonResponse, readJsonBody } from "@workers/shared/http";
+import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import {
@@ -30,7 +30,6 @@ import {
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { primaryConditionTieRequestSchema } from "~/lib/clinical/primary-condition";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -46,7 +45,6 @@ import {
 
 import { GeminiAdapter } from "./adapters/gemini";
 import { isRetryableError } from "./errors";
-import { resolvePrimaryConditionTieWithModel } from "./primary-condition-resolution";
 import {
   MAX_AI_PROCESSING_STALENESS_MS,
   MAX_AI_QUEUED_STALENESS_MS,
@@ -57,7 +55,6 @@ import {
 
 export type AiWorkerEnv = Env & {
   LLM_JOB_RUNTIME_V2_AI?: string;
-  API_AUTH_TOKEN?: string;
 };
 type AiRouteContext = RouteContext<AiWorkerEnv>;
 type InsertAiTaskOutput = typeof aiTaskOutputs.$inferInsert;
@@ -156,65 +153,9 @@ const composedFetchHandler: Handler<AiWorkerEnv> = composeMiddleware(
 );
 
 router.get("/health", handleHealth);
-router.post(
-  "/v1/clinical/primary-condition/resolve-tie",
-  handleResolvePrimaryConditionTie,
-);
 
 async function handleHealth(_context: AiRouteContext) {
   return jsonResponse({ status: "ok" as const });
-}
-
-async function handleResolvePrimaryConditionTie(context: AiRouteContext) {
-  ensureAuthorized(context);
-  const parsed = primaryConditionTieRequestSchema.safeParse(
-    await readJsonBody(context.request),
-  );
-  if (!parsed.success) {
-    throw new HttpError(400, "Invalid primary condition tie payload", {
-      code: "primary_condition_tie_payload_invalid",
-      expose: false,
-    });
-  }
-
-  const adapter = await createGeminiAdapter(context.env, context.logger);
-  const resolution = await resolvePrimaryConditionTieWithModel(
-    parsed.data,
-    (config) => adapter.generateText(config),
-  );
-  return jsonResponse(resolution);
-}
-
-function ensureAuthorized(context: AiRouteContext) {
-  const expected = context.env.API_AUTH_TOKEN;
-  if (!expected) {
-    throw new HttpError(500, "API authentication not configured", {
-      code: "ai_auth_missing",
-      expose: false,
-    });
-  }
-
-  const provided = context.request.headers.get("x-api-key");
-  if (!provided || !timingSafeEqual(expected, provided)) {
-    throw new HttpError(401, "Unauthorized", {
-      code: "ai_auth_invalid",
-      expose: true,
-    });
-  }
-}
-
-function timingSafeEqual(a: string, b: string) {
-  const encoder = new TextEncoder();
-  const aBytes = encoder.encode(a);
-  const bBytes = encoder.encode(b);
-  if (aBytes.length !== bBytes.length) {
-    return false;
-  }
-  let result = 0;
-  for (let index = 0; index < aBytes.length; index += 1) {
-    result |= (aBytes[index] ?? 0) ^ (bBytes[index] ?? 0);
-  }
-  return result === 0;
 }
 
 async function markTaskFailure(

@@ -3747,6 +3747,8 @@ export const ar: TranslationDictionary = {
         running: "جارٍ البدء...",
         earlierSnapshot:
           "تستند هذه النتائج إلى لقطة سابقة لبيانات المريض. ابدأ تحليلاً جديدًا لتضمين السجلات الأحدث.",
+        conditionTieDescription:
+          "تحتوي السجلات على عدة تشخيصات أولية محتملة. اختر التشخيص الذي أكده فريق الرعاية قبل تشغيل التحليلات.",
         verificationReminder: {
           title: "تحقّق من المعلومات المستخرجة",
           description:

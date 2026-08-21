@@ -145,6 +145,9 @@ describe("proxy explore run-all action", () => {
     options: {
       env?: Record<string, unknown>;
       waitUntil?: (promise: Promise<unknown>) => void;
+      intent?: "run-all" | "resolve-primary-condition";
+      patientSnapshotId?: string;
+      primaryConditionLabel?: string;
     } = {},
   ) {
     const { action } = await import(
@@ -153,7 +156,13 @@ describe("proxy explore run-all action", () => {
     const env = options.env ?? { ENVIRONMENT: "test" };
     const waitUntil = options.waitUntil ?? vi.fn();
     const formData = new FormData();
-    formData.set("intent", "run-all");
+    formData.set("intent", options.intent ?? "run-all");
+    if (options.patientSnapshotId) {
+      formData.set("patientSnapshotId", options.patientSnapshotId);
+    }
+    if (options.primaryConditionLabel) {
+      formData.set("primaryConditionLabel", options.primaryConditionLabel);
+    }
 
     const result = await action({
       request: new Request(
@@ -271,6 +280,61 @@ describe("proxy explore run-all action", () => {
       error: "active_run_exists",
     });
     expect(waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("returns tied primary conditions for caregiver selection", async () => {
+    mockStartProxyPatientRunAll.mockResolvedValueOnce({
+      success: false,
+      error: "primary_condition_ambiguous",
+      patientSnapshotId: "snapshot-1",
+      conditionCandidates: [
+        { label: "Lung cancer" },
+        { label: "Breast cancer" },
+      ],
+    });
+    const { result, waitUntil } = (await submitRunAll()) as {
+      result: {
+        init?: { status?: number };
+        data: {
+          success: boolean;
+          error: string;
+          patientSnapshotId: string;
+          conditionCandidates: Array<{ label: string }>;
+        };
+      };
+      waitUntil: ReturnType<typeof vi.fn>;
+    };
+
+    expect(result.init?.status).toBe(409);
+    expect(result.data).toEqual({
+      success: false,
+      intent: "run-all",
+      error: "primary_condition_ambiguous",
+      patientSnapshotId: "snapshot-1",
+      conditionCandidates: [
+        { label: "Lung cancer" },
+        { label: "Breast cancer" },
+      ],
+    });
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("validates a caregiver condition choice through the orchestrator", async () => {
+    await submitRunAll({
+      intent: "resolve-primary-condition",
+      patientSnapshotId: "snapshot-1",
+      primaryConditionLabel: "Breast cancer",
+    });
+
+    expect(mockStartProxyPatientRunAll).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        primaryConditionSelection: {
+          patientSnapshotId: "snapshot-1",
+          label: "Breast cancer",
+        },
+      }),
+    );
   });
 
   it("returns 500 when the orchestrator reports a server error", async () => {

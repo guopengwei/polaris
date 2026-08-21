@@ -3820,6 +3820,8 @@ export const ms: TranslationDictionary = {
         running: "Memulakan...",
         earlierSnapshot:
           "Keputusan ini menggunakan gambaran pesakit yang terdahulu. Mulakan analisis baharu untuk memasukkan rekod yang lebih terkini.",
+        conditionTieDescription:
+          "Rekod mengandungi beberapa kemungkinan diagnosis utama. Pilih diagnosis yang disahkan oleh pasukan penjagaan sebelum menjalankan analisis.",
         verificationReminder: {
           title: "Semak maklumat yang diekstrak",
           description:

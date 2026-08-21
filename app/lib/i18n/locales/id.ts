@@ -3807,6 +3807,8 @@ export const id: TranslationDictionary = {
         running: "Memulai...",
         earlierSnapshot:
           "Hasil ini menggunakan snapshot pasien sebelumnya. Mulai analisis baru untuk menyertakan catatan yang lebih baru.",
+        conditionTieDescription:
+          "Catatan berisi beberapa kemungkinan diagnosis utama. Pilih diagnosis yang telah dikonfirmasi oleh tim perawatan sebelum menjalankan analisis.",
         verificationReminder: {
           title: "Periksa informasi yang diekstrak",
           description:
