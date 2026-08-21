@@ -30,6 +30,61 @@ describe("primary condition resolution", () => {
     });
   });
 
+  it("collapses alias-expanded bilingual labels for the same diagnosis", () => {
+    expect(
+      resolvePrimaryConditionEvidence({
+        profileCondition: null,
+        evidence: [
+          {
+            label: "胆管恶性肿瘤 (Bile duct malignant neoplasm)",
+            documentId: "document-1",
+            sourceJobId: "job-1",
+          },
+          {
+            label:
+              "胆管恶性肿瘤 (Bile duct malignant neoplasm / Cholangiocarcinoma)",
+            documentId: "document-2",
+            sourceJobId: "job-2",
+          },
+        ],
+      }),
+    ).toEqual({
+      status: "resolved",
+      selection: {
+        label:
+          "胆管恶性肿瘤 (Bile duct malignant neoplasm / Cholangiocarcinoma)",
+        documentId: "document-2",
+        sourceJobId: "job-2",
+        selectionRule: "oncology_primary_diagnosis_v1",
+      },
+    });
+  });
+
+  it("keeps clinically distinct subtypes separate", () => {
+    const subtypeEvidence: PrimaryConditionEvidence[] = [
+      {
+        label: "Small cell lung cancer",
+        documentId: "document-small-cell",
+        sourceJobId: "job-small-cell",
+      },
+      {
+        label: "Non-small cell lung cancer",
+        documentId: "document-non-small-cell",
+        sourceJobId: "job-non-small-cell",
+      },
+    ];
+
+    expect(
+      resolvePrimaryConditionEvidence({
+        profileCondition: null,
+        evidence: subtypeEvidence,
+      }),
+    ).toEqual({
+      status: "ambiguous",
+      candidates: subtypeEvidence,
+    });
+  });
+
   it("resolves a unique first-pass winner without user input", () => {
     expect(
       resolvePrimaryConditionEvidence({
