@@ -5408,7 +5408,7 @@ export const sw: TranslationDictionary = {
         snapshotTemplate: "Muhtasari wa Mgonjwa {id} · {date}",
         noCompletedSnapshot: "Bado hakuna Muhtasari wa Mgonjwa uliokamilika",
         reassess: "Tathmini Upya Majaribio Tarajiwa",
-        requestCurrentAssessment: "Endesha Tathmini ya Sasa",
+        refreshTrialResults: "Sasisha Matokeo ya Majaribio ya Kliniki",
         runAssessment: "Tafuta Majaribio Tarajiwa",
         execution: {
           waiting: "Inasubiri",

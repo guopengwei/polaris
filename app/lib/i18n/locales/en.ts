@@ -5312,7 +5312,7 @@ export const en = {
         snapshotTemplate: "Patient Snapshot {id} · {date}",
         noCompletedSnapshot: "No completed Patient Snapshot yet",
         reassess: "Reassess Trial Candidates",
-        requestCurrentAssessment: "Run a Current Assessment",
+        refreshTrialResults: "Refresh Trial Results",
         runAssessment: "Find Trial Candidates",
         execution: {
           waiting: "Waiting",

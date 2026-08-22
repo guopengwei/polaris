@@ -5452,7 +5452,7 @@ export const es: TranslationDictionary = {
         noCompletedSnapshot:
           "Aún no hay ninguna instantánea del paciente completada",
         reassess: "Reevaluar ensayos candidatos",
-        requestCurrentAssessment: "Ejecutar una evaluación actual",
+        refreshTrialResults: "Actualizar resultados de ensayos clínicos",
         runAssessment: "Buscar ensayos candidatos",
         execution: {
           waiting: "En espera",

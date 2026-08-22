@@ -5325,7 +5325,7 @@ export const my: TranslationDictionary = {
         snapshotTemplate: "လူနာအချက်အလက် အကျဉ်းချုပ် {id} · {date}",
         noCompletedSnapshot: "ပြီးစီးထားသော လူနာအချက်အလက် အကျဉ်းချုပ် မရှိသေးပါ",
         reassess: "ကိုက်ညီနိုင်သော စမ်းသပ်မှုများကို ပြန်လည်ဆန်းစစ်ပါ",
-        requestCurrentAssessment: "လက်ရှိ ဆန်းစစ်ချက်ကို လုပ်ဆောင်ပါ",
+        refreshTrialResults: "လက်တွေ့စမ်းသပ်မှု ရလဒ်များကို အပ်ဒိတ်လုပ်ပါ",
         runAssessment: "ကိုက်ညီနိုင်သော စမ်းသပ်မှုများကို ရှာဖွေပါ",
         execution: {
           waiting: "စောင့်ဆိုင်းနေသည်",

@@ -5245,7 +5245,7 @@ export const lo: TranslationDictionary = {
         snapshotTemplate: "ພາບລວມຂໍ້ມູນຄົນເຈັບ {id} · {date}",
         noCompletedSnapshot: "ຍັງບໍ່ມີພາບລວມຂໍ້ມູນຄົນເຈັບທີ່ສຳເລັດເທື່ອ",
         reassess: "ປະເມີນໂຄງການທົດລອງທີ່ເຂົ້າເກນຄືນໃໝ່",
-        requestCurrentAssessment: "ດຳເນີນການປະເມີນປັດຈຸບັນ",
+        refreshTrialResults: "ອັບເດດຜົນການທົດລອງທາງຄລີນິກ",
         runAssessment: "ຊອກຫາໂຄງການທົດລອງທີ່ເຂົ້າເກນ",
         execution: {
           waiting: "ກຳລັງລໍຖ້າ",

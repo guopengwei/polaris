@@ -5333,7 +5333,7 @@ export const ja: TranslationDictionary = {
         snapshotTemplate: "患者スナップショット {id} · {date}",
         noCompletedSnapshot: "完了した患者スナップショットはまだありません",
         reassess: "臨床試験候補を再評価",
-        requestCurrentAssessment: "最新の評価を実行",
+        refreshTrialResults: "治験結果を更新",
         runAssessment: "臨床試験候補を検索",
         execution: {
           waiting: "待機中",

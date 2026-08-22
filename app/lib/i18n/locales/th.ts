@@ -5200,7 +5200,7 @@ export const th: TranslationDictionary = {
         snapshotTemplate: "ภาพรวมข้อมูลผู้ป่วย {id} · {date}",
         noCompletedSnapshot: "ยังไม่มีภาพรวมข้อมูลผู้ป่วยที่เสร็จสมบูรณ์",
         reassess: "ประเมินการทดลองที่เป็นตัวเลือกใหม่อีกครั้ง",
-        requestCurrentAssessment: "ดำเนินการประเมินปัจจุบัน",
+        refreshTrialResults: "รีเฟรชผลการทดลองทางคลินิก",
         runAssessment: "ค้นหาการทดลองที่เป็นตัวเลือก",
         execution: {
           waiting: "กำลังรอ",

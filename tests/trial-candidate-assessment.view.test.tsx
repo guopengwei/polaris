@@ -356,4 +356,20 @@ describe("Trial Candidate Assessment view", () => {
     ).not.toBeNull();
     expect(screen.queryByRole("checkbox", { name: "Shortlist" })).toBeNull();
   });
+
+  it("describes a legacy rerun as refreshing trial results", () => {
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{ ...presentation, lifecycle: "legacy" }}
+        canRerun
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Refresh Trial Results" }),
+    ).not.toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Run a Current Assessment" }),
+    ).toBeNull();
+  });
 });

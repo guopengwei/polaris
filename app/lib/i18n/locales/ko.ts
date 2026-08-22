@@ -5282,7 +5282,7 @@ export const ko: TranslationDictionary = {
         snapshotTemplate: "환자 스냅샷 {id} · {date}",
         noCompletedSnapshot: "아직 완료된 환자 스냅샷이 없습니다",
         reassess: "후보 임상시험 재평가",
-        requestCurrentAssessment: "최신 평가 실행",
+        refreshTrialResults: "임상시험 결과 새로고침",
         runAssessment: "후보 임상시험 찾기",
         execution: {
           waiting: "대기 중",

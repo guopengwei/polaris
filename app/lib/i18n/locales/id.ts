@@ -5381,7 +5381,7 @@ export const id: TranslationDictionary = {
         snapshotTemplate: "Snapshot Pasien {id} · {date}",
         noCompletedSnapshot: "Belum ada Snapshot Pasien yang selesai",
         reassess: "Nilai Ulang Kandidat Uji Klinis",
-        requestCurrentAssessment: "Jalankan Penilaian Saat Ini",
+        refreshTrialResults: "Perbarui Hasil Uji Klinis",
         runAssessment: "Cari Kandidat Uji Klinis",
         execution: {
           waiting: "Menunggu",

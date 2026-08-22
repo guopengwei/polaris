@@ -5377,7 +5377,7 @@ export const vi: TranslationDictionary = {
         snapshotTemplate: "Ảnh chụp hồ sơ bệnh nhân {id} · {date}",
         noCompletedSnapshot: "Chưa có Ảnh chụp hồ sơ bệnh nhân nào hoàn tất",
         reassess: "Đánh giá lại các thử nghiệm tiềm năng",
-        requestCurrentAssessment: "Chạy đánh giá hiện tại",
+        refreshTrialResults: "Làm mới kết quả thử nghiệm lâm sàng",
         runAssessment: "Tìm thử nghiệm tiềm năng",
         execution: {
           waiting: "Đang chờ",

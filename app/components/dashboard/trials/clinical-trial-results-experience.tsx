@@ -663,7 +663,7 @@ export function ClinicalTrialResultsExperience({
               {!hasResults
                 ? copy.runAssessment
                 : historical
-                  ? copy.requestCurrentAssessment
+                  ? copy.refreshTrialResults
                   : copy.reassess}
             </button>
           ) : null}

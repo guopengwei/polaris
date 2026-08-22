@@ -5284,7 +5284,7 @@ export const ar: TranslationDictionary = {
         snapshotTemplate: "لمحة عن حالة المريض {id} · {date}",
         noCompletedSnapshot: "لا توجد لمحة مكتملة عن حالة المريض حتى الآن",
         reassess: "إعادة تقييم التجارب السريرية المرشحة",
-        requestCurrentAssessment: "إجراء تقييم حالي",
+        refreshTrialResults: "تحديث نتائج التجارب السريرية",
         runAssessment: "البحث عن التجارب السريرية المرشحة",
         execution: {
           waiting: "قيد الانتظار",

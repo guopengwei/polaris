@@ -5440,7 +5440,7 @@ export const fr: TranslationDictionary = {
         snapshotTemplate: "Aperçu du patient {id} · {date}",
         noCompletedSnapshot: "Aucun aperçu du patient finalisé pour le moment",
         reassess: "Réévaluer les essais candidats",
-        requestCurrentAssessment: "Lancer une évaluation actuelle",
+        refreshTrialResults: "Actualiser les résultats des essais cliniques",
         runAssessment: "Rechercher des essais candidats",
         execution: {
           waiting: "En attente",

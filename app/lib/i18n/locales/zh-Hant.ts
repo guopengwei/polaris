@@ -5139,7 +5139,7 @@ export const zh_Hant: TranslationDictionary = {
         snapshotTemplate: "病患快照 {id} · {date}",
         noCompletedSnapshot: "尚無已完成的病患快照",
         reassess: "重新評估候選試驗",
-        requestCurrentAssessment: "執行當前評估",
+        refreshTrialResults: "重新整理臨床試驗結果",
         runAssessment: "尋找候選試驗",
         execution: {
           waiting: "等候中",
