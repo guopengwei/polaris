@@ -5475,6 +5475,8 @@ export const fr: TranslationDictionary = {
             "{filtered} sur {total} essais candidats · {shortlisted} présélectionnés",
           reset: "Réinitialiser les filtres",
           empty: "Aucun essai candidat ne correspond aux filtres actifs.",
+          noCandidates:
+            "Cette évaluation est terminée, mais aucun essai candidat n’a été retenu.",
           noResults:
             "Aucun résultat d'essai candidat finalisé n'est disponible pour le moment.",
         },

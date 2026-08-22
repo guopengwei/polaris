@@ -5175,6 +5175,7 @@ export const zh: TranslationDictionary = {
             "{total} 项候选临床试验中的 {filtered} 项 · 已入选 {shortlisted} 项",
           reset: "重置筛选条件",
           empty: "没有符合当前筛选条件的候选临床试验。",
+          noCandidates: "此评估已完成，但未保留任何候选临床试验。",
           noResults: "暂无已完成的候选临床试验结果。",
         },
         exports: {

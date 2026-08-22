@@ -5368,6 +5368,8 @@ export const ja: TranslationDictionary = {
             "{total}件中{filtered}件の臨床試験候補 · {shortlisted}件を候補リストに追加済み",
           reset: "フィルターをリセット",
           empty: "適用中のフィルターに一致する臨床試験候補はありません。",
+          noCandidates:
+            "この評価は完了しましたが、保持された臨床試験候補はありませんでした。",
           noResults: "完了した臨床試験候補の結果はまだありません。",
         },
         exports: {

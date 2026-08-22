@@ -5317,6 +5317,8 @@ export const ko: TranslationDictionary = {
             "{total}개 중 {filtered}개 후보 임상시험 · {shortlisted}개 최종 후보",
           reset: "필터 재설정",
           empty: "적용된 필터와 일치하는 후보 임상시험이 없습니다.",
+          noCandidates:
+            "이 평가는 완료되었지만 유지된 후보 임상시험이 없습니다.",
           noResults: "아직 완료된 후보 임상시험 결과가 없습니다.",
         },
         exports: {

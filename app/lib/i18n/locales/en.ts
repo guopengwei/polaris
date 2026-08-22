@@ -5348,6 +5348,8 @@ export const en = {
           reset: "Reset filters",
           empty: "No Trial Candidates match the active filters.",
           noResults: "No completed Trial Candidate results are available yet.",
+          noCandidates:
+            "This assessment completed, but no Trial Candidates were retained.",
         },
         exports: {
           label: "Results exports",

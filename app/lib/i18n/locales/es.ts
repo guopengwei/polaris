@@ -5487,6 +5487,8 @@ export const es: TranslationDictionary = {
             "{filtered} de {total} ensayos candidatos · {shortlisted} preseleccionados",
           reset: "Restablecer filtros",
           empty: "Ningún ensayo candidato coincide con los filtros activos.",
+          noCandidates:
+            "Esta evaluación se completó, pero no se retuvo ningún ensayo candidato.",
           noResults:
             "Aún no hay resultados completados de ensayos candidatos disponibles.",
         },

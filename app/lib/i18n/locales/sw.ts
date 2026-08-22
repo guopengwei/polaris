@@ -5443,6 +5443,8 @@ export const sw: TranslationDictionary = {
             "{filtered} kati ya {total} Majaribio Tarajiwa · {shortlisted} yameorodheshwa",
           reset: "Weka upya vichujio",
           empty: "Hakuna Majaribio Tarajiwa yanayolingana na vichujio amilifu.",
+          noCandidates:
+            "Tathmini hii imekamilika, lakini hakuna Majaribio Tarajiwa yaliyohifadhiwa.",
           noResults:
             "Bado hakuna matokeo yaliyokamilika ya Majaribio Tarajiwa yanayopatikana.",
         },

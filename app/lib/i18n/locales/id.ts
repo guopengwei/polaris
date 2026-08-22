@@ -5417,6 +5417,8 @@ export const id: TranslationDictionary = {
           reset: "Atur ulang filter",
           empty:
             "Tidak ada Kandidat Uji Klinis yang cocok dengan filter aktif.",
+          noCandidates:
+            "Penilaian ini selesai, tetapi tidak ada kandidat uji klinis yang dipertahankan.",
           noResults:
             "Belum ada hasil Kandidat Uji Klinis yang selesai tersedia.",
         },

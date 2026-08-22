@@ -5432,6 +5432,8 @@ export const ms: TranslationDictionary = {
             "{filtered} daripada {total} Calon Ujian · {shortlisted} disenarai pendek",
           reset: "Tetapkan semula penapis",
           empty: "Tiada Calon Ujian yang sepadan dengan penapis aktif.",
+          noCandidates:
+            "Penilaian ini telah selesai, tetapi tiada calon ujian dikekalkan.",
           noResults: "Belum ada keputusan Calon Ujian yang selesai tersedia.",
         },
         exports: {

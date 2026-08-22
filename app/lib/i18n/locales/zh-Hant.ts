@@ -5172,6 +5172,7 @@ export const zh_Hant: TranslationDictionary = {
             "共 {total} 個候選試驗中的 {filtered} 個 · 已列入候選名單 {shortlisted} 個",
           reset: "重設篩選條件",
           empty: "沒有符合目前篩選條件的候選試驗。",
+          noCandidates: "此評估已完成，但未保留任何候選試驗。",
           noResults: "尚無已完成的候選試驗結果。",
         },
         exports: {

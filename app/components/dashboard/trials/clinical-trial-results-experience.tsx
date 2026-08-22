@@ -585,12 +585,16 @@ export function ClinicalTrialResultsExperience({
     });
   }, [candidates, country, criterionState, phase, query, recruitment]);
   const hasResults = candidates.length > 0;
+  const hasCompletedAssessment =
+    presentation.lifecycle !== "legacy" || hasResults;
   const historical = presentation.lifecycle === "legacy" && hasResults;
   const useClientDiscussionPacket =
     historical ||
     presentation.actions.includes("create-client-discussion-packet");
   const displayedExecutionState =
-    !hasResults && executionState === "complete" ? "waiting" : executionState;
+    !hasCompletedAssessment && executionState === "complete"
+      ? "waiting"
+      : executionState;
   const exportUrl = `/api/patients/${encodeURIComponent(presentation.patientId)}/trial-candidate-assessments/${encodeURIComponent(presentation.assessmentId)}/export`;
   const canonicalExportUrl = (format: string) => {
     const parameters = new URLSearchParams({ format });
@@ -648,7 +652,7 @@ export function ClinicalTrialResultsExperience({
               </p>
             ) : null}
             <p className="mt-1 text-muted-foreground text-sm">
-              {hasResults
+              {hasCompletedAssessment
                 ? formatCopy(copy.snapshotTemplate, {
                     id: presentation.snapshotId,
                     date: presentation.snapshotCreatedAt.slice(0, 10),
@@ -662,7 +666,7 @@ export function ClinicalTrialResultsExperience({
               onClick={onRerun}
               className="min-h-11 rounded-md border px-4 py-2 font-medium print:hidden"
             >
-              {!hasResults
+              {!hasCompletedAssessment
                 ? copy.runAssessment
                 : historical
                   ? rerunCreatesCurrentAssessment
@@ -902,7 +906,13 @@ export function ClinicalTrialResultsExperience({
         </h2>
         {filteredCandidates.length === 0 ? (
           <div className="rounded-lg border p-6 text-center">
-            <p>{hasResults ? copy.filters.empty : copy.filters.noResults}</p>
+            <p>
+              {hasResults
+                ? copy.filters.empty
+                : hasCompletedAssessment
+                  ? copy.filters.noCandidates
+                  : copy.filters.noResults}
+            </p>
             {hasResults ? (
               <button
                 type="button"

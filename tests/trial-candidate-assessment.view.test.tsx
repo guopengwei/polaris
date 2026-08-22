@@ -389,4 +389,32 @@ describe("Trial Candidate Assessment view", () => {
       screen.queryByRole("button", { name: "Refresh Trial Results" }),
     ).toBeNull();
   });
+
+  it("presents an empty current assessment as completed and snapshot-bound", () => {
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{
+          ...presentation,
+          lifecycle: "current",
+          portfolio: [],
+          candidatePage: { items: [], total: 0, nextCursor: null },
+        }}
+        executionState="complete"
+        canRerun
+        rerunCreatesCurrentAssessment
+      />,
+    );
+
+    expect(screen.getByText(/Patient Snapshot snapshot-1/)).not.toBeNull();
+    expect(screen.queryByText("No completed Patient Snapshot yet")).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain("Complete");
+    expect(
+      screen.getByText(
+        "This assessment completed, but no Trial Candidates were retained.",
+      ),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Reassess Trial Candidates" }),
+    ).not.toBeNull();
+  });
 });

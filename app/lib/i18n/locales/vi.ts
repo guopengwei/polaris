@@ -5412,6 +5412,8 @@ export const vi: TranslationDictionary = {
             "{filtered}/{total} thử nghiệm tiềm năng · {shortlisted} đã lưu vào danh sách rút gọn",
           reset: "Đặt lại bộ lọc",
           empty: "Không có thử nghiệm tiềm năng nào khớp với bộ lọc đang chọn.",
+          noCandidates:
+            "Đánh giá này đã hoàn tất nhưng không giữ lại thử nghiệm tiềm năng nào.",
           noResults: "Chưa có kết quả thử nghiệm tiềm năng nào hoàn tất.",
         },
         exports: {

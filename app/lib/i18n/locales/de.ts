@@ -5490,6 +5490,8 @@ export const de: TranslationDictionary = {
             "{filtered} von {total} Studienkandidaten · {shortlisted} in der engeren Auswahl",
           reset: "Filter zurücksetzen",
           empty: "Keine Studienkandidaten entsprechen den aktiven Filtern.",
+          noCandidates:
+            "Diese Bewertung wurde abgeschlossen, aber es wurden keine Studienkandidaten beibehalten.",
           noResults:
             "Es sind noch keine abgeschlossenen Ergebnisse für Studienkandidaten verfügbar.",
         },

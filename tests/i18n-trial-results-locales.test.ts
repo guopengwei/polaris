@@ -15,6 +15,7 @@ describe("Clinical Trial Results locale contract", () => {
       expect(copy.snapshotTemplate).toContain("{date}");
       expect(copy.score.valueTemplate).toContain("{score}");
       expect(copy.evidence.exclusionConcern).toBeTruthy();
+      expect(copy.filters.noCandidates).toBeTruthy();
       expect(copy.exports.copyShortlist).toContain("{count}");
       expect(
         getMergedDictionary(language).dashboard.trials.actions
