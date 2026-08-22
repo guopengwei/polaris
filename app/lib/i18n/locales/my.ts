@@ -5326,6 +5326,7 @@ export const my: TranslationDictionary = {
         noCompletedSnapshot: "ပြီးစီးထားသော လူနာအချက်အလက် အကျဉ်းချုပ် မရှိသေးပါ",
         reassess: "ကိုက်ညီနိုင်သော စမ်းသပ်မှုများကို ပြန်လည်ဆန်းစစ်ပါ",
         refreshTrialResults: "လက်တွေ့စမ်းသပ်မှု ရလဒ်များကို အပ်ဒိတ်လုပ်ပါ",
+        runCurrentAssessment: "လက်ရှိ ဆန်းစစ်ချက်ကို လုပ်ဆောင်ပါ",
         runAssessment: "ကိုက်ညီနိုင်သော စမ်းသပ်မှုများကို ရှာဖွေပါ",
         execution: {
           waiting: "စောင့်ဆိုင်းနေသည်",
@@ -5612,6 +5613,8 @@ export const my: TranslationDictionary = {
         cloudflareError: "Cloudflare ပတ်ဝန်းကျင်ကို မရနိုင်ပါ။",
         startMatchingError:
           "လက်တွေ့စမ်းသပ်မှု ကိုက်ညီမှု ရှာဖွေခြင်းကို မစတင်နိုင်ပါ။ ကျေးဇူးပြု၍ ထပ်မံကြိုးစားပါ။",
+        currentAssessmentUnavailable:
+          "လက်ရှိ ဆန်းစစ်ချက်များကို ယာယီအသုံးမပြုနိုင်ပါ။ နောက်မှ ထပ်မံကြိုးစားပါ။",
         trialIdRequired: "လက်တွေ့စမ်းသပ်မှု ID လိုအပ်သည်။",
         nctIdRequired: "NCT ID လိုအပ်သည်။",
         trialNotFound: "လက်တွေ့စမ်းသပ်မှု မတွေ့ပါ။",

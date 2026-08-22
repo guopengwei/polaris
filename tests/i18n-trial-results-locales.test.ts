@@ -11,10 +11,15 @@ describe("Clinical Trial Results locale contract", () => {
         getMergedDictionary(language).dashboard.trials.resultsExperience;
 
       expect(copy.title).toBeTruthy();
+      expect(copy.runCurrentAssessment).toBeTruthy();
       expect(copy.snapshotTemplate).toContain("{date}");
       expect(copy.score.valueTemplate).toContain("{score}");
       expect(copy.evidence.exclusionConcern).toBeTruthy();
       expect(copy.exports.copyShortlist).toContain("{count}");
+      expect(
+        getMergedDictionary(language).dashboard.trials.actions
+          .currentAssessmentUnavailable,
+      ).toBeTruthy();
     },
   );
 });

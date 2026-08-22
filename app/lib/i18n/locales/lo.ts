@@ -5246,6 +5246,7 @@ export const lo: TranslationDictionary = {
         noCompletedSnapshot: "ຍັງບໍ່ມີພາບລວມຂໍ້ມູນຄົນເຈັບທີ່ສຳເລັດເທື່ອ",
         reassess: "ປະເມີນໂຄງການທົດລອງທີ່ເຂົ້າເກນຄືນໃໝ່",
         refreshTrialResults: "ອັບເດດຜົນການທົດລອງທາງຄລີນິກ",
+        runCurrentAssessment: "ດຳເນີນການປະເມີນປັດຈຸບັນ",
         runAssessment: "ຊອກຫາໂຄງການທົດລອງທີ່ເຂົ້າເກນ",
         execution: {
           waiting: "ກຳລັງລໍຖ້າ",
@@ -5527,6 +5528,8 @@ export const lo: TranslationDictionary = {
           "ພວກເຮົາຕ້ອງການເອກະສານ ຫຼື ບົດລາຍງານຕົນເອງຢ່າງໜ້ອຍໜຶ່ງລາຍການ ເພື່ອດຳເນີນການຈັບຄູ່ການທົດລອງ.",
         cloudflareError: "ສະພາບແວດລ້ອມ Cloudflare ບໍ່ພ້ອມໃຊ້ງານ.",
         startMatchingError: "ບໍ່ສາມາດເລີ່ມການຈັບຄູ່ການທົດລອງທາງຄລີນິກໄດ້. ກະລຸນາລອງອີກຄັ້ງ.",
+        currentAssessmentUnavailable:
+          "ການປະເມີນປັດຈຸບັນບໍ່ສາມາດໃຊ້ໄດ້ຊົ່ວຄາວ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.",
         trialIdRequired: "ຈຳເປັນຕ້ອງມີ ID ການທົດລອງທາງຄລີນິກ",
         nctIdRequired: "ຈຳເປັນຕ້ອງມີ NCT ID",
         trialNotFound: "ບໍ່ພົບການທົດລອງທາງຄລີນິກ",

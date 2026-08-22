@@ -5313,6 +5313,7 @@ export const en = {
         noCompletedSnapshot: "No completed Patient Snapshot yet",
         reassess: "Reassess Trial Candidates",
         refreshTrialResults: "Refresh Trial Results",
+        runCurrentAssessment: "Run a Current Assessment",
         runAssessment: "Find Trial Candidates",
         execution: {
           waiting: "Waiting",
@@ -5604,6 +5605,8 @@ export const en = {
         cloudflareError: "Cloudflare environment unavailable.",
         startMatchingError:
           "Unable to start clinical trial matching. Please try again.",
+        currentAssessmentUnavailable:
+          "Current assessments are temporarily unavailable. Please try again later.",
         trialIdRequired: "Clinical trial ID is required",
         nctIdRequired: "NCT ID is required",
         trialNotFound: "Clinical trial not found",

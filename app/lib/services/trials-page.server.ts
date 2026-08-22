@@ -73,6 +73,7 @@ export type TrialsLoaderData = {
   candidateAssessment: AssessmentPresentation | null;
   trialResultsQaView: StagingTrialResultsQaView | null;
   trialResultsExperienceEnabled: boolean;
+  canGenerateCurrentAssessment: boolean;
 };
 
 export type PaymentGateErrorResponse = {
@@ -180,6 +181,7 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     candidateAssessment,
     trialResultsQaView,
     trialResultsExperienceEnabled,
+    canGenerateCurrentAssessment: false,
   });
 }
 

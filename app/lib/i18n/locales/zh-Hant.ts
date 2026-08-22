@@ -5140,6 +5140,7 @@ export const zh_Hant: TranslationDictionary = {
         noCompletedSnapshot: "尚無已完成的病患快照",
         reassess: "重新評估候選試驗",
         refreshTrialResults: "重新整理臨床試驗結果",
+        runCurrentAssessment: "執行當前評估",
         runAssessment: "尋找候選試驗",
         execution: {
           waiting: "等候中",
@@ -5412,6 +5413,7 @@ export const zh_Hant: TranslationDictionary = {
         insufficientData: "要執行試驗配對，至少需要一份文件或自我報告。",
         cloudflareError: "Cloudflare 環境不可用。",
         startMatchingError: "無法開始試驗配對。請重試。",
+        currentAssessmentUnavailable: "目前的評估暫時無法使用。請稍後再試。",
         trialIdRequired: "需要試驗 ID",
         nctIdRequired: "需要 NCT ID",
         trialNotFound: "找不到試驗",

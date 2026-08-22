@@ -5201,6 +5201,7 @@ export const th: TranslationDictionary = {
         noCompletedSnapshot: "ยังไม่มีภาพรวมข้อมูลผู้ป่วยที่เสร็จสมบูรณ์",
         reassess: "ประเมินการทดลองที่เป็นตัวเลือกใหม่อีกครั้ง",
         refreshTrialResults: "รีเฟรชผลการทดลองทางคลินิก",
+        runCurrentAssessment: "ดำเนินการประเมินปัจจุบัน",
         runAssessment: "ค้นหาการทดลองที่เป็นตัวเลือก",
         execution: {
           waiting: "กำลังรอ",
@@ -5480,6 +5481,8 @@ export const th: TranslationDictionary = {
           "จำเป็นต้องมีเอกสารหรือรายงานด้วยตนเองอย่างน้อยหนึ่งรายการเพื่อเริ่มการจับคู่การทดลองทางคลินิก",
         cloudflareError: "สภาพแวดล้อม Cloudflare ไม่พร้อมใช้งาน",
         startMatchingError: "ไม่สามารถเริ่มการจับคู่การทดลองได้ กรุณาลองใหม่",
+        currentAssessmentUnavailable:
+          "การประเมินปัจจุบันไม่พร้อมใช้งานชั่วคราว โปรดลองอีกครั้งภายหลัง",
         trialIdRequired: "ต้องระบุ ID การทดลอง",
         nctIdRequired: "ต้องระบุ NCT ID",
         trialNotFound: "ไม่พบการทดลอง",

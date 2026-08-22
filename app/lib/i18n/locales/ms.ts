@@ -5398,6 +5398,7 @@ export const ms: TranslationDictionary = {
         noCompletedSnapshot: "Belum ada Snapshot Pesakit yang selesai",
         reassess: "Nilai Semula Calon Ujian",
         refreshTrialResults: "Kemas Kini Keputusan Percubaan Klinikal",
+        runCurrentAssessment: "Jalankan Penilaian Semasa",
         runAssessment: "Cari Calon Ujian",
         execution: {
           waiting: "Menunggu",
@@ -5693,6 +5694,8 @@ export const ms: TranslationDictionary = {
         cloudflareError: "Persekitaran Cloudflare tidak tersedia.",
         startMatchingError:
           "Tidak dapat memulakan padanan ujian klinikal. Sila cuba lagi.",
+        currentAssessmentUnavailable:
+          "Penilaian semasa tidak tersedia buat sementara waktu. Sila cuba lagi kemudian.",
         trialIdRequired: "ID ujian klinikal diperlukan",
         nctIdRequired: "ID NCT diperlukan",
         trialNotFound: "Ujian klinikal tidak ditemui",

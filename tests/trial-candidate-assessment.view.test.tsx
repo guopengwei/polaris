@@ -372,4 +372,21 @@ describe("Trial Candidate Assessment view", () => {
       screen.queryByRole("button", { name: "Run a Current Assessment" }),
     ).toBeNull();
   });
+
+  it("offers an authorized user a current assessment from legacy results", () => {
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{ ...presentation, lifecycle: "legacy" }}
+        canRerun
+        rerunCreatesCurrentAssessment
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Run a Current Assessment" }),
+    ).not.toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Refresh Trial Results" }),
+    ).toBeNull();
+  });
 });

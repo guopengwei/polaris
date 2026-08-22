@@ -5378,6 +5378,7 @@ export const vi: TranslationDictionary = {
         noCompletedSnapshot: "Chưa có Ảnh chụp hồ sơ bệnh nhân nào hoàn tất",
         reassess: "Đánh giá lại các thử nghiệm tiềm năng",
         refreshTrialResults: "Làm mới kết quả thử nghiệm lâm sàng",
+        runCurrentAssessment: "Chạy đánh giá hiện tại",
         runAssessment: "Tìm thử nghiệm tiềm năng",
         execution: {
           waiting: "Đang chờ",
@@ -5672,6 +5673,8 @@ export const vi: TranslationDictionary = {
         cloudflareError: "Môi trường Cloudflare không khả dụng.",
         startMatchingError:
           "Không thể bắt đầu tìm kiếm thử nghiệm lâm sàng phù hợp. Vui lòng thử lại.",
+        currentAssessmentUnavailable:
+          "Đánh giá hiện tại tạm thời không khả dụng. Vui lòng thử lại sau.",
         trialIdRequired: "Cần có ID thử nghiệm lâm sàng",
         nctIdRequired: "Cần có ID NCT",
         trialNotFound: "Không tìm thấy thử nghiệm lâm sàng",

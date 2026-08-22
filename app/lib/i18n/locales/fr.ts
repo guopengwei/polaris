@@ -5441,6 +5441,7 @@ export const fr: TranslationDictionary = {
         noCompletedSnapshot: "Aucun aperçu du patient finalisé pour le moment",
         reassess: "Réévaluer les essais candidats",
         refreshTrialResults: "Actualiser les résultats des essais cliniques",
+        runCurrentAssessment: "Lancer une évaluation actuelle",
         runAssessment: "Rechercher des essais candidats",
         execution: {
           waiting: "En attente",
@@ -5738,6 +5739,8 @@ export const fr: TranslationDictionary = {
         cloudflareError: "Environnement Cloudflare indisponible.",
         startMatchingError:
           "Impossible de lancer la mise en correspondance des essais cliniques. Veuillez réessayer.",
+        currentAssessmentUnavailable:
+          "Les évaluations actuelles sont temporairement indisponibles. Veuillez réessayer plus tard.",
         trialIdRequired: "ID de l'essai requis",
         nctIdRequired: "ID NCT requis",
         trialNotFound: "Essai clinique non trouvé",

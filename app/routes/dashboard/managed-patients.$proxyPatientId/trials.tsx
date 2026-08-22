@@ -24,6 +24,10 @@ import {
   getLatestAccessibleTrialCandidateAssessmentId,
   loadLatestTrialCandidateAssessmentPresentation,
 } from "~/lib/services/trial-candidate-assessment-read.server";
+import {
+  canRequestCurrentTrialCandidateAssessment,
+  requestCurrentTrialCandidateAssessment,
+} from "~/lib/services/trial-candidate-assessment-request.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -66,6 +70,7 @@ type LoaderData = {
   candidateAssessment: AssessmentPresentation | null;
   trialResultsQaView: StagingTrialResultsQaView | null;
   trialResultsExperienceEnabled: boolean;
+  canGenerateCurrentAssessment: boolean;
 };
 
 const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
@@ -126,6 +131,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const trialResultsExperienceEnabled = isClinicalTrialResultsExperienceEnabled(
     runtimeEnv ?? {},
   );
+  const canGenerateCurrentAssessment =
+    canRequestCurrentTrialCandidateAssessment(user.role);
   const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
   const trials = selectCandidateResultsForExperience(
     recruitingTrials,
@@ -202,6 +209,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     candidateAssessment,
     trialResultsQaView,
     trialResultsExperienceEnabled,
+    canGenerateCurrentAssessment,
   });
 }
 
@@ -371,6 +379,17 @@ export async function action({
         : undefined;
 
     try {
+      if (canRequestCurrentTrialCandidateAssessment(user.role)) {
+        const result = await requestCurrentTrialCandidateAssessment(db, {
+          patientId: proxyPatient.id,
+          actorRole: user.role,
+        });
+        return data({
+          success: true,
+          assessmentId: result.assessment.id,
+          assessmentFormat: "current" as const,
+        });
+      }
       const { jobId } = await triggerTrialMatchingJob(env, {
         patientId: proxyPatient.id,
         requestedBy: billingUserId,
@@ -380,7 +399,11 @@ export async function action({
         strictLocation,
         assessmentLimit: ASSESSMENT_LIMIT,
       });
-      return data({ success: true, jobId });
+      return data({
+        success: true,
+        jobId,
+        assessmentFormat: "legacy" as const,
+      });
     } catch (error) {
       if (error instanceof PaymentRequiredError) {
         return data({
@@ -390,12 +413,16 @@ export async function action({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      console.error("Failed to enqueue proxy trial matching job", error);
+      console.error("Failed to request proxy trial assessment", error);
+      const currentAssessmentUnavailable =
+        error instanceof Error &&
+        error.message.startsWith("current-trial-assessment-");
       return data(
         {
           success: false,
-          error:
-            error instanceof Error
+          error: currentAssessmentUnavailable
+            ? actionsT.currentAssessmentUnavailable
+            : error instanceof Error
               ? error.message
               : actionsT.startMatchingError,
         },

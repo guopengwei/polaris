@@ -5334,6 +5334,7 @@ export const ja: TranslationDictionary = {
         noCompletedSnapshot: "完了した患者スナップショットはまだありません",
         reassess: "臨床試験候補を再評価",
         refreshTrialResults: "治験結果を更新",
+        runCurrentAssessment: "最新の評価を実行",
         runAssessment: "臨床試験候補を検索",
         execution: {
           waiting: "待機中",
@@ -5628,6 +5629,8 @@ export const ja: TranslationDictionary = {
         cloudflareError: "Cloudflare環境が利用できません。",
         startMatchingError:
           "治験マッチングを開始できませんでした。もう一度お試しください。",
+        currentAssessmentUnavailable:
+          "現在の評価は一時的に利用できません。後でもう一度お試しください。",
         trialIdRequired: "治験IDが必要です",
         nctIdRequired: "NCT IDが必要です",
         trialNotFound: "治験が見つかりません",

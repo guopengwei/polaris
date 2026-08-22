@@ -5143,6 +5143,7 @@ export const zh: TranslationDictionary = {
         noCompletedSnapshot: "暂无已完成的患者快照",
         reassess: "重新评估候选临床试验",
         refreshTrialResults: "刷新临床试验结果",
+        runCurrentAssessment: "运行当前评估",
         runAssessment: "查找候选临床试验",
         execution: {
           waiting: "等待中",
@@ -5414,6 +5415,7 @@ export const zh: TranslationDictionary = {
         insufficientData: "运行临床试验匹配需要至少一份文档或自我报告。",
         cloudflareError: "Cloudflare 环境不可用。",
         startMatchingError: "无法启动临床试验匹配。请重试。",
+        currentAssessmentUnavailable: "当前评估暂时不可用。请稍后重试。",
         trialIdRequired: "需要临床试验 ID",
         nctIdRequired: "需要 NCT ID",
         trialNotFound: "未找到临床试验",

@@ -275,7 +275,7 @@ describe("versioned Trial Candidate Assessment persistence", () => {
       context.db,
       {
         assessmentId: "assessment-generated-active",
-        releasedAssessmentId: "assessment-currently-released",
+        releasedAssessmentId: "",
         createdAt: "2026-08-13T13:00:00.000Z",
         contractVersion: "trial-candidate-assessment/1",
         policyVersions: assessment(patientId).policyVersions,

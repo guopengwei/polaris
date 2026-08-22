@@ -19,7 +19,7 @@ bounded Legacy Assessment path until the external release gates are satisfied.
 ## Architecture
 
 The replacement is isolated under
-`app/lib/trial-candidate-assessment/` and has three tested public seams:
+`app/lib/trial-candidate-assessment/` and has four tested public seams:
 
 1. `runTrialCandidateAssessment` converts one version-frozen Patient Snapshot,
    source Coverage Manifests, Registry Versions, and policy versions into one
@@ -33,6 +33,13 @@ The replacement is isolated under
    the immutable active package without creating a shadow-run marker. The separate
    `createAndSaveShadowTrialCandidateAssessment` seam remains for prospective
    validation and fail-closed rollback.
+4. `requestCurrentTrialCandidateAssessment` is the application-facing creation
+   seam. Its caller supplies only the authorized actor role and patient identity;
+   the implementation derives the latest governed Patient Snapshot, selects an
+   enabled persisted source admission, freezes policy and contract versions,
+   retrieves registry candidates, and persists either the first immutable
+   assessment or a lineage-linked reassessment. It never falls back to creating
+   a Legacy Assessment when current generation fails.
 
 The module separates contracts, recall-first generation, deterministic
 assessment, model-output validation, presentation, conformance, exports,
@@ -229,6 +236,11 @@ admission artifact for every source and returns package identity and aggregate
 telemetry rather than raw clinical evidence. Owner-approved active presentation
 may consume those immutable packages while preserving their operational
 telemetry and audit history.
+The patient-scoped managed and support actions use the application-facing
+request seam for administrators and oncology caregivers. Other roles retain the
+explicitly labeled Legacy Assessment refresh path. An authorized current request
+fails closed with no legacy fallback when Patient Snapshot evidence, a primary
+condition, or an enabled source admission is unavailable.
 Aggregate shadow runs are stored without patient identity and exposed only by
 the authenticated administrator operational endpoint. Schema drift, source
 degradation, and evaluation gaps set warning or shutdown state and dispatch an

@@ -10,6 +10,7 @@ import {
   generateCandidateCorpus,
   type RegistrySourceAdmission,
   runTrialCandidateAssessment,
+  saveReassessmentVersion,
   saveTrialCandidateAssessment,
   TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
   type TrialAssessmentJobInput,
@@ -131,11 +132,18 @@ async function createAndSaveTrialCandidateAssessment(
   ).flatMap((cluster) =>
     cluster.records.map((version) => ({ ...version, clusterId: cluster.id })),
   );
-  const assessment = runTrialCandidateAssessment({
+  const generatedAssessment = runTrialCandidateAssessment({
     ...input,
     sources: generated.map((result) => result.coverage),
     registryVersions: clusteredVersions,
   });
+  const assessment =
+    mode === "active" && input.releasedAssessmentId
+      ? {
+          ...generatedAssessment,
+          supersedesAssessmentId: input.releasedAssessmentId,
+        }
+      : generatedAssessment;
   const candidateCount = assessment.candidates.length;
   const unknownFindingCount = assessment.candidates.reduce(
     (total, candidate) =>
@@ -165,7 +173,14 @@ async function createAndSaveTrialCandidateAssessment(
       : partialSourceCount > 0 || evaluationGap
         ? ("warning" as const)
         : ("healthy" as const);
-  await saveTrialCandidateAssessment(db, assessment);
+  if (assessment.supersedesAssessmentId) {
+    await saveReassessmentVersion(db, {
+      previousAssessmentId: assessment.supersedesAssessmentId,
+      assessment,
+    });
+  } else {
+    await saveTrialCandidateAssessment(db, assessment);
+  }
   if (mode === "shadow") {
     await db
       .insert(trialCandidateShadowRuns)

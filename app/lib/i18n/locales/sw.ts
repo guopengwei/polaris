@@ -5409,6 +5409,7 @@ export const sw: TranslationDictionary = {
         noCompletedSnapshot: "Bado hakuna Muhtasari wa Mgonjwa uliokamilika",
         reassess: "Tathmini Upya Majaribio Tarajiwa",
         refreshTrialResults: "Sasisha Matokeo ya Majaribio ya Kliniki",
+        runCurrentAssessment: "Endesha Tathmini ya Sasa",
         runAssessment: "Tafuta Majaribio Tarajiwa",
         execution: {
           waiting: "Inasubiri",
@@ -5703,6 +5704,8 @@ export const sw: TranslationDictionary = {
         cloudflareError: "Mazingira ya Cloudflare hayapatikani.",
         startMatchingError:
           "Imeshindwa kuanza ulinganishaji wa majaribio ya kliniki. Tafadhali jaribu tena.",
+        currentAssessmentUnavailable:
+          "Tathmini za sasa hazipatikani kwa muda. Tafadhali jaribu tena baadaye.",
         trialIdRequired: "Kitambulisho cha jaribio la kliniki kinahitajika",
         nctIdRequired: "NCT ID inahitajika",
         trialNotFound: "Jaribio la kliniki halikupatikana",

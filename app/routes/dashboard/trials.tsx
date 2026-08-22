@@ -110,6 +110,7 @@ export default function TrialsRoute({
     candidateAssessment,
     trialResultsQaView,
     trialResultsExperienceEnabled,
+    canGenerateCurrentAssessment,
   } = loaderData;
   const { proxyPatientId } = useParams();
   const trialsBasePath = proxyPatientId
@@ -699,7 +700,14 @@ export default function TrialsRoute({
           executionState={trialResultsQaView?.executionState ?? execution.state}
           attempt={trialResultsQaView?.attempt ?? execution.attempt}
           priorSnapshot={priorSnapshot}
-          canRerun={!trialResultsQaView && !isJobRunning && !isMatchSubmitting}
+          canRerun={
+            !trialResultsQaView &&
+            !isJobRunning &&
+            !isMatchSubmitting &&
+            (canGenerateCurrentAssessment ||
+              trialResultsPresentation.lifecycle === "legacy")
+          }
+          rerunCreatesCurrentAssessment={canGenerateCurrentAssessment}
           onRerun={() => {
             const formData = new FormData();
             formData.append("_intent", "start-trial-matching");

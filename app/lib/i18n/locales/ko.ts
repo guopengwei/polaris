@@ -5283,6 +5283,7 @@ export const ko: TranslationDictionary = {
         noCompletedSnapshot: "아직 완료된 환자 스냅샷이 없습니다",
         reassess: "후보 임상시험 재평가",
         refreshTrialResults: "임상시험 결과 새로고침",
+        runCurrentAssessment: "최신 평가 실행",
         runAssessment: "후보 임상시험 찾기",
         execution: {
           waiting: "대기 중",
@@ -5574,6 +5575,8 @@ export const ko: TranslationDictionary = {
         cloudflareError: "Cloudflare 환경을 사용할 수 없습니다.",
         startMatchingError:
           "임상 시험 매칭을 시작할 수 없습니다. 다시 시도해 주세요.",
+        currentAssessmentUnavailable:
+          "현재 평가는 일시적으로 사용할 수 없습니다. 나중에 다시 시도해 주세요.",
         trialIdRequired: "임상 시험 ID가 필요합니다",
         nctIdRequired: "NCT ID가 필요합니다",
         trialNotFound: "임상 시험을 찾을 수 없습니다",

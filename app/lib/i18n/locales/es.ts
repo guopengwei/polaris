@@ -5453,6 +5453,7 @@ export const es: TranslationDictionary = {
           "Aún no hay ninguna instantánea del paciente completada",
         reassess: "Reevaluar ensayos candidatos",
         refreshTrialResults: "Actualizar resultados de ensayos clínicos",
+        runCurrentAssessment: "Ejecutar una evaluación actual",
         runAssessment: "Buscar ensayos candidatos",
         execution: {
           waiting: "En espera",
@@ -5748,6 +5749,8 @@ export const es: TranslationDictionary = {
         cloudflareError: "Entorno Cloudflare no disponible.",
         startMatchingError:
           "No se pudo iniciar la búsqueda de coincidencias de ensayos clínicos. Por favor, inténtalo de nuevo.",
+        currentAssessmentUnavailable:
+          "Las evaluaciones actuales no están disponibles temporalmente. Inténtalo de nuevo más tarde.",
         trialIdRequired: "Se requiere ID del ensayo clínico",
         nctIdRequired: "Se requiere ID NCT",
         trialNotFound: "Ensayo clínico no encontrado",

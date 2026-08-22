@@ -71,6 +71,7 @@ export interface ClinicalTrialResultsExperienceProps {
   attempt?: number | null;
   priorSnapshot?: boolean;
   canRerun?: boolean;
+  rerunCreatesCurrentAssessment?: boolean;
   onRerun?: () => void;
 }
 
@@ -535,6 +536,7 @@ export function ClinicalTrialResultsExperience({
   attempt,
   priorSnapshot = false,
   canRerun = false,
+  rerunCreatesCurrentAssessment = false,
   onRerun,
 }: ClinicalTrialResultsExperienceProps) {
   const copy = useResultsCopy();
@@ -663,7 +665,9 @@ export function ClinicalTrialResultsExperience({
               {!hasResults
                 ? copy.runAssessment
                 : historical
-                  ? copy.refreshTrialResults
+                  ? rerunCreatesCurrentAssessment
+                    ? copy.runCurrentAssessment
+                    : copy.refreshTrialResults
                   : copy.reassess}
             </button>
           ) : null}

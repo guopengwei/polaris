@@ -5456,6 +5456,7 @@ export const de: TranslationDictionary = {
           "Noch kein abgeschlossener Patienten-Snapshot vorhanden",
         reassess: "Studienkandidaten neu bewerten",
         refreshTrialResults: "Studienergebnisse aktualisieren",
+        runCurrentAssessment: "Aktuelle Bewertung durchführen",
         runAssessment: "Studienkandidaten finden",
         execution: {
           waiting: "Wartend",
@@ -5750,6 +5751,8 @@ export const de: TranslationDictionary = {
         cloudflareError: "Cloudflare-Umgebung nicht verfügbar.",
         startMatchingError:
           "Der Abgleich konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+        currentAssessmentUnavailable:
+          "Aktuelle Bewertungen sind vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
         trialIdRequired: "Studien-ID erforderlich",
         nctIdRequired: "NCT-ID erforderlich",
         trialNotFound: "Studie nicht gefunden",

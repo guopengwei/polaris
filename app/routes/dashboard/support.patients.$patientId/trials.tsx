@@ -45,6 +45,7 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
+import { db } from "~/lib/database/db.server";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -63,6 +64,10 @@ import {
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
 import { loadLatestTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
+import {
+  canRequestCurrentTrialCandidateAssessment,
+  requestCurrentTrialCandidateAssessment,
+} from "~/lib/services/trial-candidate-assessment-request.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
   extractCountriesFromLocation,
@@ -102,11 +107,15 @@ type LoaderData = {
   candidateAssessment: AssessmentPresentation | null;
   trialResultsQaView: StagingTrialResultsQaView | null;
   trialResultsExperienceEnabled: boolean;
+  canGenerateCurrentAssessment: boolean;
 };
 
 type ActionData = {
   success: boolean;
   error?: string;
+  assessmentId?: string;
+  jobId?: string;
+  assessmentFormat?: "current" | "legacy";
 };
 
 const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
@@ -152,6 +161,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const trialResultsExperienceEnabled = isClinicalTrialResultsExperienceEnabled(
     runtimeEnv ?? {},
   );
+  const canGenerateCurrentAssessment =
+    canRequestCurrentTrialCandidateAssessment(context.user.role);
   const candidateAssessment = trialResultsExperienceEnabled
     ? await loadLatestTrialCandidateAssessmentPresentation({
         patientId,
@@ -201,6 +212,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     candidateAssessment,
     trialResultsQaView,
     trialResultsExperienceEnabled,
+    canGenerateCurrentAssessment,
   });
 }
 
@@ -225,7 +237,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
   });
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
-  const uiCopy = getMergedDictionary(uiLanguage).supportWorkspace.trials;
+  const dictionary = getMergedDictionary(uiLanguage);
+  const uiCopy = dictionary.supportWorkspace.trials;
 
   try {
     const env = getRuntimeEnv();
@@ -247,31 +260,58 @@ export async function action({ request, params }: ActionFunctionArgs) {
       limitParam ? Number.parseInt(String(limitParam), 10) : 5,
     );
 
-    await withAuditLog(
+    const currentAssessment = canRequestCurrentTrialCandidateAssessment(
+      context.user.role,
+    );
+    const result = await withAuditLog(
       {
         context,
-        action: "trigger_trial_matching",
-        resourceType: "trial_matching",
+        action: currentAssessment
+          ? "generate_trial_candidate_assessment"
+          : "trigger_trial_matching",
+        resourceType: currentAssessment
+          ? "trial_candidate_assessment"
+          : "trial_matching",
         metadata: { language, assessmentLimit: limit },
       },
       async () => {
-        await triggerTrialMatchingJob(env, {
+        if (currentAssessment) {
+          const generated = await requestCurrentTrialCandidateAssessment(db, {
+            patientId,
+            actorRole: context.user.role,
+          });
+          return {
+            assessmentId: generated.assessment.id,
+            assessmentFormat: "current" as const,
+          };
+        }
+        const legacy = await triggerTrialMatchingJob(env, {
           patientId,
           requestedBy: context.user.id,
           userRole: context.user.role,
           language,
           assessmentLimit: limit,
         });
+        return {
+          jobId: legacy.jobId,
+          assessmentFormat: "legacy" as const,
+        };
       },
     );
 
-    return data<ActionData>({ success: true });
+    return data<ActionData>({ success: true, ...result });
   } catch (error) {
-    console.error("Trial matching action error:", error);
+    console.error("Trial assessment action error:", error);
     return data<ActionData>(
       {
         success: false,
-        error: error instanceof Error ? error.message : uiCopy.toasts.failed,
+        error:
+          error instanceof Error &&
+          error.message.startsWith("current-trial-assessment-")
+            ? dictionary.dashboard.trials.actions.currentAssessmentUnavailable
+            : error instanceof Error
+              ? error.message
+              : uiCopy.toasts.failed,
       },
       { status: 500 },
     );
@@ -288,6 +328,7 @@ export default function SupportPatientTrialsRoute() {
     candidateAssessment,
     trialResultsQaView,
     trialResultsExperienceEnabled,
+    canGenerateCurrentAssessment,
     patientId,
   } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
@@ -372,8 +413,11 @@ export default function SupportPatientTrialsRoute() {
             canManage &&
             !trialResultsQaView &&
             !isRunning &&
-            redesignFetcher.state === "idle"
+            redesignFetcher.state === "idle" &&
+            (canGenerateCurrentAssessment ||
+              trialResultsPresentation.lifecycle === "legacy")
           }
+          rerunCreatesCurrentAssessment={canGenerateCurrentAssessment}
           onRerun={() => {
             const formData = new FormData();
             formData.append("assessmentLimit", "5");

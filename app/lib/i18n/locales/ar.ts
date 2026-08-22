@@ -5285,6 +5285,7 @@ export const ar: TranslationDictionary = {
         noCompletedSnapshot: "لا توجد لمحة مكتملة عن حالة المريض حتى الآن",
         reassess: "إعادة تقييم التجارب السريرية المرشحة",
         refreshTrialResults: "تحديث نتائج التجارب السريرية",
+        runCurrentAssessment: "إجراء تقييم حالي",
         runAssessment: "البحث عن التجارب السريرية المرشحة",
         execution: {
           waiting: "قيد الانتظار",
@@ -5569,6 +5570,8 @@ export const ar: TranslationDictionary = {
         cloudflareError: "بيئة Cloudflare غير متوفرة.",
         startMatchingError:
           "تعذر بدء مطابقة التجارب السريرية. يُرجى المحاولة مرة أخرى.",
+        currentAssessmentUnavailable:
+          "التقييمات الحالية غير متاحة مؤقتًا. يُرجى المحاولة مرة أخرى لاحقًا.",
         trialIdRequired: "معرّف التجربة السريرية مطلوب",
         nctIdRequired: "معرف NCT مطلوب",
         trialNotFound: "لم يتم العثور على التجربة السريرية",
