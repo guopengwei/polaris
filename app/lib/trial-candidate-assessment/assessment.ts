@@ -85,8 +85,14 @@ function validateInput(input: TrialAssessmentJobInput): void {
       input.policyVersions.studyScope !== "oncology-study-scope/1" ||
       input.policyVersions.discovery !== "discovery-fit/3" ||
       input.policyVersions.eligibilityParser !== "eligibility-parser/2" ||
-      input.policyVersions.clinicalRelevance !== "clinical-relevance/1" ||
-      input.policyVersions.screeningOutlook !== "screening-outlook/1" ||
+      !["clinical-relevance/1", "clinical-relevance/2"].includes(
+        input.policyVersions.clinicalRelevance ?? "",
+      ) ||
+      !["screening-outlook/1", "screening-outlook/2"].includes(
+        input.policyVersions.screeningOutlook ?? "",
+      ) ||
+      input.policyVersions.clinicalRelevance?.split("/").at(-1) !==
+        input.policyVersions.screeningOutlook?.split("/").at(-1) ||
       input.policyVersions.siteProximity !== "site-proximity/1" ||
       input.policyVersions.ranking !== "ranking/4" ||
       input.policyVersions.portfolio !== "portfolio/2")
@@ -421,6 +427,7 @@ function unique(values: string[]): string[] {
 function governedScreeningEvidence(
   evidence: PatientEvidence[],
   assessedAt: string,
+  policyVersion: "clinical-relevance/1" | "clinical-relevance/2",
 ): PatientEvidence[] {
   const assessedAtMs = Date.parse(assessedAt);
   return evidence.filter((fact) => {
@@ -432,11 +439,23 @@ function governedScreeningEvidence(
       : /stage/u.test(kind)
         ? 180
         : 3650;
+    const verified =
+      fact.verification === "verified" && fact.precision === "exact";
+    const resolvedPrimaryDisease =
+      policyVersion === "clinical-relevance/2" &&
+      fact.verification === "unverified" &&
+      fact.evidenceAuthority === "resolved-primary-disease" &&
+      /^(disease|diagnosis|cancer|subtype)$/u.test(kind);
+    const resolvedMolecularFinding =
+      policyVersion === "clinical-relevance/2" &&
+      fact.verification === "unverified" &&
+      fact.evidenceAuthority === "resolved-molecular-finding" &&
+      /(biomarker|mutation|variant|genomic)/u.test(kind) &&
+      fact.precision === "exact";
     return (
-      fact.verification === "verified" &&
+      (verified || resolvedPrimaryDisease || resolvedMolecularFinding) &&
       fact.contradiction === "none" &&
       fact.permittedUse === "trial-screening" &&
-      fact.precision === "exact" &&
       Number.isFinite(ageDays) &&
       ageDays >= 0 &&
       ageDays <= maximumAgeDays
@@ -596,8 +615,13 @@ function buildClinicalRelevance(input: {
   version: RegistryVersion;
   evidence: PatientEvidence[];
   assessedAt: string;
+  policyVersion: "clinical-relevance/1" | "clinical-relevance/2";
 }): ClinicalRelevanceRationale | null {
-  const governed = governedScreeningEvidence(input.evidence, input.assessedAt);
+  const governed = governedScreeningEvidence(
+    input.evidence,
+    input.assessedAt,
+    input.policyVersion,
+  );
   const phenotype = exactClinicalEvidence(input.version, governed);
   const molecular = molecularBasketEvidence(input.version, governed);
   const selected = phenotype.length > 0 ? phenotype : molecular;
@@ -614,6 +638,9 @@ function buildClinicalRelevance(input: {
         : "exact-phenotype"
       : "verified-molecular-basket";
   const selectedIds = new Set(selected.map((fact) => fact.id));
+  const selectedHasResolvedAuthority = selected.some(
+    (fact) => fact.evidenceAuthority !== undefined,
+  );
   const contextual = governed.filter(
     (fact) =>
       !selectedIds.has(fact.id) &&
@@ -621,12 +648,18 @@ function buildClinicalRelevance(input: {
   );
   const summary =
     strength === "exact-phenotype"
-      ? "Verified patient evidence aligns with the study's exact cancer type or subtype."
+      ? selectedHasResolvedAuthority
+        ? "The Resolved Primary Disease aligns with the study's exact cancer type or subtype and requires confirmation."
+        : "Verified patient evidence aligns with the study's exact cancer type or subtype."
       : strength === "source-exact-unmapped"
-        ? "Verified patient evidence exactly matches registry disease wording that has not yet been terminology-mapped."
-        : "This basket study is retained because verified molecular evidence overlaps the study target.";
+        ? selectedHasResolvedAuthority
+          ? "The Resolved Primary Disease exactly matches registry disease wording that has not yet been terminology-mapped and requires confirmation."
+          : "Verified patient evidence exactly matches registry disease wording that has not yet been terminology-mapped."
+        : selectedHasResolvedAuthority
+          ? "This basket study is retained because a Resolved Molecular Finding overlaps the study target and requires confirmation."
+          : "This basket study is retained because verified molecular evidence overlaps the study target.";
   return {
-    policyVersion: "clinical-relevance/1",
+    policyVersion: input.policyVersion,
     strength,
     summary,
     factors: [...selected, ...contextual].map((fact) => {
@@ -645,9 +678,10 @@ function buildClinicalRelevance(input: {
             : "exact",
         explanation: selectedIds.has(fact.id)
           ? summary
-          : `Verified ${kind.replaceAll("-", " ")} evidence also aligns with registry content.`,
+          : `${fact.evidenceAuthority ? "Resolved" : "Verified"} ${kind.replaceAll("-", " ")} evidence also aligns with registry content${fact.evidenceAuthority ? " and requires confirmation" : ""}.`,
         patientEvidenceRefs: [fact.id],
         registryEvidenceRefs,
+        evidenceAuthority: fact.evidenceAuthority ?? "clinician-verified",
       };
     }),
     patientEvidenceRefs: unique(
@@ -665,6 +699,8 @@ function buildScreeningOutlook(input: {
   version: RegistryVersion;
   findings: CriterionFinding[];
   conflicts: VerifiedConflict[];
+  clinicalRelevance: ClinicalRelevanceRationale;
+  policyVersion: "screening-outlook/1" | "screening-outlook/2";
 }): ScreeningOutlook {
   const materialCriteria = input.version.criteria.filter(
     (criterion) => criterion.assessmentScope !== "audit-only",
@@ -690,10 +726,21 @@ function buildScreeningOutlook(input: {
   const hasUnconfirmed = input.findings.some(
     (finding) => finding.reviewState === "automatic-unconfirmed",
   );
+  const provisionalRelevanceAuthorities = Array.from(
+    new Set(
+      input.clinicalRelevance.factors
+        .map((factor) => factor.evidenceAuthority)
+        .filter((authority) => authority !== "clinician-verified"),
+    ),
+  );
   const state =
     input.conflicts.length > 0
       ? "known-conflict"
-      : completeParsing && favorable && unknown.length === 0 && !hasUnconfirmed
+      : completeParsing &&
+          favorable &&
+          unknown.length === 0 &&
+          !hasUnconfirmed &&
+          provisionalRelevanceAuthorities.length === 0
         ? "strong-apparent-fit"
         : "possible-fit-confirmation-needed";
   const labels = {
@@ -711,6 +758,11 @@ function buildScreeningOutlook(input: {
     ...(!completeParsing
       ? ["Confirm the complete material inclusion and exclusion criteria."]
       : []),
+    ...provisionalRelevanceAuthorities.map((authority) =>
+      authority === "resolved-primary-disease"
+        ? "Confirm the resolved primary disease with the qualified care team."
+        : "Confirm the resolved molecular finding with the qualified care team.",
+    ),
   ]);
   const patientEvidenceRefs = unique(
     [...influential, ...input.findings].flatMap(
@@ -721,7 +773,7 @@ function buildScreeningOutlook(input: {
     input.findings.map((finding) => finding.registryEvidenceRef),
   );
   return {
-    policyVersion: "screening-outlook/1",
+    policyVersion: input.policyVersion,
     state,
     label: labels[state],
     reasons:
@@ -1270,6 +1322,9 @@ export function runTrialCandidateAssessment(
               version: assessedVersion,
               evidence: input.snapshot.evidence,
               assessedAt: input.createdAt,
+              policyVersion:
+                input.policyVersions.clinicalRelevance ??
+                "clinical-relevance/1",
             })
           : null;
       if (
@@ -1284,6 +1339,10 @@ export function runTrialCandidateAssessment(
               version: assessedVersion,
               findings,
               conflicts,
+              clinicalRelevance:
+                clinicalRelevance as ClinicalRelevanceRationale,
+              policyVersion:
+                input.policyVersions.screeningOutlook ?? "screening-outlook/1",
             })
           : null;
       const proximity =

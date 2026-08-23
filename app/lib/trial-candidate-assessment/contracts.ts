@@ -33,6 +33,10 @@ export type CriterionFindingReviewState =
   | "automatic-unconfirmed"
   | "clinician-confirmed"
   | "clinician-rejected";
+export type EvidenceAuthority =
+  | "clinician-verified"
+  | "resolved-primary-disease"
+  | "resolved-molecular-finding";
 export type ReviewTier =
   | "review-first"
   | "possible-with-questions"
@@ -72,6 +76,8 @@ export interface PatientEvidence {
     replacementKind?: string;
     replacementValue?: string;
   };
+  /** Governs which decisions an otherwise unverified fact may influence. */
+  evidenceAuthority?: EvidenceAuthority;
 }
 
 export interface PatientPreferences {
@@ -297,7 +303,7 @@ export type ClinicalRelevanceStrength =
   | "verified-molecular-basket";
 
 export interface ClinicalRelevanceRationale {
-  policyVersion: "clinical-relevance/1";
+  policyVersion: "clinical-relevance/1" | "clinical-relevance/2";
   strength: ClinicalRelevanceStrength;
   summary: string;
   factors: Array<{
@@ -314,6 +320,7 @@ export interface ClinicalRelevanceRationale {
     explanation: string;
     patientEvidenceRefs: string[];
     registryEvidenceRefs: string[];
+    evidenceAuthority: EvidenceAuthority;
   }>;
   patientEvidenceRefs: string[];
   registryEvidenceRefs: string[];
@@ -325,7 +332,7 @@ export type ScreeningOutlookState =
   | "known-conflict";
 
 export interface ScreeningOutlook {
-  policyVersion: "screening-outlook/1";
+  policyVersion: "screening-outlook/1" | "screening-outlook/2";
   state: ScreeningOutlookState;
   label:
     | "Strong apparent fit"
@@ -422,8 +429,8 @@ export interface AssessmentPolicyVersions {
   studyScope?: "oncology-study-scope/1";
   eligibilityParser?: "eligibility-parser/2";
   eligibilityAssessment?: "eligibility-assessment/1";
-  clinicalRelevance?: "clinical-relevance/1";
-  screeningOutlook?: "screening-outlook/1";
+  clinicalRelevance?: "clinical-relevance/1" | "clinical-relevance/2";
+  screeningOutlook?: "screening-outlook/1" | "screening-outlook/2";
   siteProximity?: "site-proximity/1";
   model?: string;
 }

@@ -137,13 +137,20 @@ fail closed. Disabling v5 restores the prior readable assessment without
 rewriting stored packages.
 
 V5 admits only interventional, cancer-directed treatment records with exact
-verified disease/subtype evidence or a verified molecular basket overlap.
+verified or Resolved Primary Disease evidence, or a verified or Resolved
+Molecular Finding basket overlap.
 Each retained candidate persists Clinical Relevance Rationale, one of three
 Screening Outlook states, Recruiting Site Proximity or an explicit abstention,
 canonical rank, ordering reasons, and portfolio status. Ranking segregates
 Known conflicts, then applies relevance strength, Screening Outlook, nearest
 usable site, travel preference, freshness, and stable identities. It exposes
 no public global score.
+
+`clinical-relevance/2` and `screening-outlook/2` distinguish preliminary
+resolution from clinician verification. Resolved Primary Disease and Resolved
+Molecular Finding evidence may retain a candidate, but always force Possible
+fit—confirmation needed. Only clinician-verified evidence may support Strong
+apparent fit, a deterministic Criterion Finding, or a Verified Conflict.
 
 Clinical relevance evidence must be exact-precision, non-contradicted,
 trial-screening-permitted, and within the versioned age window (10 years for

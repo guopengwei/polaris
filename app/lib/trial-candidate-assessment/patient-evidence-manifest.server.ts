@@ -216,6 +216,10 @@ export async function constructPatientEvidenceManifest(input: {
       sourceDigest: row.digest,
       verification:
         applicable?.decision === "verify" ? "verified" : "unverified",
+      evidenceAuthority:
+        applicable?.decision === "verify"
+          ? "clinician-verified"
+          : fact.evidenceAuthority,
       contradiction:
         applicable?.decision === "reject"
           ? "contradicted"
@@ -239,6 +243,7 @@ export async function constructPatientEvidenceManifest(input: {
         kind: applicable.replacementKind,
         value: applicable.replacementValue,
         verification: "verified",
+        evidenceAuthority: "clinician-verified",
         contradiction: "none",
         sourceId: row.id,
         sourceDigest: row.digest,
@@ -261,6 +266,7 @@ export async function constructPatientEvidenceManifest(input: {
       provenance: selectedRow.id,
       contradiction: "none",
       permittedUse: "trial-screening",
+      evidenceAuthority: "resolved-primary-disease",
     },
     selectedRow,
   );
@@ -364,6 +370,7 @@ export async function constructPatientEvidenceManifest(input: {
           provenance: row.id,
           contradiction: superseded ? "superseded" : "none",
           permittedUse: superseded ? "display-only" : "trial-screening",
+          evidenceAuthority: "resolved-molecular-finding",
         },
         row,
       );

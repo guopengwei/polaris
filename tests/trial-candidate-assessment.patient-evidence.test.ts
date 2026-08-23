@@ -138,11 +138,20 @@ describe("patient-evidence-manifest/2", () => {
     );
     expect(
       manifest.snapshot.evidence.find(
+        (fact) => fact.id === "selected-disease:snapshot-evidence-v3",
+      ),
+    ).toMatchObject({
+      verification: "unverified",
+      evidenceAuthority: "resolved-primary-disease",
+    });
+    expect(
+      manifest.snapshot.evidence.find(
         (fact) => fact.id === "biomarker-fact:fgfr-old",
       ),
     ).toMatchObject({
       contradiction: "superseded",
       permittedUse: "display-only",
+      evidenceAuthority: "resolved-molecular-finding",
     });
     expect(
       manifest.snapshot.evidence.find(
@@ -151,6 +160,7 @@ describe("patient-evidence-manifest/2", () => {
     ).toMatchObject({
       contradiction: "none",
       permittedUse: "trial-screening",
+      evidenceAuthority: "resolved-molecular-finding",
     });
     expect(JSON.stringify(manifest.snapshot)).not.toContain("Hemoglobin");
     await expect(manifest.assertSourcesUnchanged()).resolves.toBeUndefined();
@@ -222,6 +232,7 @@ describe("patient-evidence-manifest/2", () => {
       reassessment.snapshot.evidence.find((fact) => fact.id === disease.id),
     ).toMatchObject({
       verification: "verified",
+      evidenceAuthority: "clinician-verified",
       review: { decision: "verify" },
     });
 

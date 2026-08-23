@@ -192,14 +192,20 @@ silently rescoring historical data.
   versioned policies.
 - Verified, non-contradicted patient evidence permitted for trial screening may
   establish Clinical Relevance or a deterministic Criterion Finding.
-  Patient-reported or unverified evidence may be displayed with provenance but
-  cannot establish a Verified Conflict or Strong apparent fit.
-- Model-extracted patient evidence and model-generated Criterion Findings are
+  A Resolved Primary Disease or Resolved Molecular Finding may establish only
+  preliminary Clinical Relevance. Either authority forces Possible
+  fit—confirmation needed and cannot establish a deterministic Criterion
+  Finding, Verified Conflict, or Strong apparent fit.
+- Free-form model evidence and model-generated Criterion Findings are
   automatic-unconfirmed. They may identify questions for review but have no
   effect on Screening Outlook, Candidate Ranking, or the Review Portfolio until
-  clinician confirmation is incorporated into a new assessment.
+  clinician confirmation is incorporated into a new assessment. Governed,
+  source-linked structured disease and molecular resolution is the narrow
+  preliminary-relevance exception above.
 - Unknown, unavailable, stale, contradicted, prohibited, or insufficiently
-  precise evidence never becomes positive support.
+  precise evidence never becomes positive support, except that a Resolved
+  Primary Disease may retain candidates for confirmation without supporting a
+  criterion or favorable Screening Outlook.
 - Exact registry criteria and raw source text remain immutable. Plain-language
   explanations and translations are derivatives with source and version
   lineage.
@@ -213,7 +219,8 @@ silently rescoring historical data.
   Candidates. Supportive, procedural, diagnostic, observational, and unclear
   studies remain accounted for but do not enter the ranked candidate set.
 - Exact disease or subtype evidence qualifies directly. A basket trial may
-  qualify through verified biomarker, mutation, or exact-variant overlap.
+  qualify through verified or resolved biomarker, mutation, or exact-variant
+  overlap. Resolved evidence remains visibly confirmation-required.
   Broad oncology terminology alone is insufficient.
 - The Clinical Relevance Rationale lists every factor that affected retention,
   cites patient and registry evidence, and distinguishes exact, broader,

@@ -226,8 +226,8 @@ async function createAndSaveTrialCandidateAssessment(
           eligibilityParser: "eligibility-parser/2" as const,
           ...(stagingVersion === 5
             ? {
-                clinicalRelevance: "clinical-relevance/1" as const,
-                screeningOutlook: "screening-outlook/1" as const,
+                clinicalRelevance: "clinical-relevance/2" as const,
+                screeningOutlook: "screening-outlook/2" as const,
                 siteProximity: "site-proximity/1" as const,
                 ranking: "ranking/4",
                 portfolio: "portfolio/2",

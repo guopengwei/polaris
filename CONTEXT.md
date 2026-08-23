@@ -29,6 +29,20 @@ The time-bounded set of patient facts and preferences used for one assessment.
 A later change to those facts creates a different snapshot.
 _Avoid_: Patient profile, current patient
 
+**Resolved Primary Disease**:
+The disease label selected from Patient Snapshot diagnosis evidence for
+guideline and trial discovery, either deterministically or through an explicit
+tie resolution. It may establish preliminary Clinical Relevance, but it is not
+clinician-verified evidence and cannot establish Strong apparent fit or a
+Verified Conflict.
+_Avoid_: Verified diagnosis, confirmed cancer type
+
+**Resolved Molecular Finding**:
+A biomarker, mutation, or exact variant extracted from governed patient data
+but not yet clinician-verified. It may establish preliminary molecular Clinical
+Relevance, but it cannot establish Strong apparent fit or a Verified Conflict.
+_Avoid_: Verified biomarker, confirmed mutation
+
 **Trial Candidate**:
 A clinical trial retained as worthy of clinician-assisted screening for a
 Patient Snapshot. It is neither confirmed eligible nor necessarily the best

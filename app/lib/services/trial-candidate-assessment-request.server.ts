@@ -142,6 +142,7 @@ function toAssessmentSnapshot(
         provenance,
         contradiction: "none",
         permittedUse: "trial-screening",
+        evidenceAuthority: "resolved-primary-disease",
       },
     ],
   };

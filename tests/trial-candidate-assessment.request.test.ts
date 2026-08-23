@@ -769,8 +769,8 @@ describe("current Trial Candidate Assessment request", () => {
       policyVersions: {
         discovery: "discovery-fit/3",
         patientEvidence: "patient-evidence-manifest/3",
-        clinicalRelevance: "clinical-relevance/1",
-        screeningOutlook: "screening-outlook/1",
+        clinicalRelevance: "clinical-relevance/2",
+        screeningOutlook: "screening-outlook/2",
         siteProximity: "site-proximity/1",
         ranking: "ranking/4",
         portfolio: "portfolio/2",
@@ -780,6 +780,19 @@ describe("current Trial Candidate Assessment request", () => {
           schemaVersion: 4,
           manifestPolicyVersion: "patient-evidence-manifest/3",
         },
+      },
+    });
+    expect(result.assessment.candidates).toHaveLength(1);
+    expect(result.assessment.candidates[0]).toMatchObject({
+      clinicalRelevance: {
+        factors: [
+          expect.objectContaining({
+            evidenceAuthority: "resolved-primary-disease",
+          }),
+        ],
+      },
+      screeningOutlook: {
+        state: "possible-fit-confirmation-needed",
       },
     });
   });

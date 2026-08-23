@@ -115,8 +115,8 @@ function assessmentInput(): TrialAssessmentJobInput {
       patientEvidence: "patient-evidence-manifest/3",
       studyScope: "oncology-study-scope/1",
       eligibilityParser: "eligibility-parser/2",
-      clinicalRelevance: "clinical-relevance/1",
-      screeningOutlook: "screening-outlook/1",
+      clinicalRelevance: "clinical-relevance/2",
+      screeningOutlook: "screening-outlook/2",
       siteProximity: "site-proximity/1",
     },
     snapshot: {
@@ -307,6 +307,81 @@ describe("trial-candidate-assessment/5 three-answer seam", () => {
     if (!impreciseDisease) throw new Error("disease fixture required");
     impreciseDisease.precision = "approximate";
     expect(runTrialCandidateAssessment(imprecise).candidates).toEqual([]);
+  });
+
+  it("retains a Resolved Primary Disease only as a Possible fit", () => {
+    const source = assessmentInput();
+    const disease = source.snapshot.evidence[0];
+    if (!disease) throw new Error("disease fixture required");
+    disease.verification = "unverified";
+    disease.precision = "unknown";
+    Object.assign(disease, {
+      evidenceAuthority: "resolved-primary-disease",
+    });
+    source.registryVersions = [source.registryVersions[0] as RegistryVersion];
+
+    const candidate = runTrialCandidateAssessment(source).candidates[0];
+
+    expect(candidate).toMatchObject({
+      clinicalRelevance: {
+        summary: expect.stringContaining("Resolved Primary Disease"),
+        factors: expect.arrayContaining([
+          expect.objectContaining({
+            kind: "disease",
+            evidenceAuthority: "resolved-primary-disease",
+          }),
+        ]),
+      },
+      screeningOutlook: {
+        state: "possible-fit-confirmation-needed",
+        confirmationNeeds: expect.arrayContaining([
+          expect.stringContaining("Confirm the resolved primary disease"),
+        ]),
+      },
+      verifiedConflicts: [],
+    });
+  });
+
+  it("retains a Resolved Molecular Finding only as a Possible basket fit", () => {
+    const source = assessmentInput();
+    const mutation = source.snapshot.evidence[1];
+    if (!mutation) throw new Error("molecular fixture required");
+    source.snapshot.evidence = [
+      Object.assign(mutation, {
+        verification: "unverified" as const,
+        evidenceAuthority: "resolved-molecular-finding",
+      }),
+    ];
+    const version = registry({
+      id: "rv-basket-resolved",
+      title: "EGFR L858R advanced solid tumor basket",
+      diseaseState: "broader",
+      latitude: 47.62,
+    });
+    version.rawDiseaseTerms = ["Advanced solid tumor"];
+    source.registryVersions = [version];
+
+    const candidate = runTrialCandidateAssessment(source).candidates[0];
+
+    expect(candidate).toMatchObject({
+      clinicalRelevance: {
+        strength: "verified-molecular-basket",
+        summary: expect.stringContaining("Resolved Molecular Finding"),
+        factors: expect.arrayContaining([
+          expect.objectContaining({
+            evidenceAuthority: "resolved-molecular-finding",
+            kind: "biomarker",
+          }),
+        ]),
+      },
+      screeningOutlook: {
+        state: "possible-fit-confirmation-needed",
+        confirmationNeeds: expect.arrayContaining([
+          expect.stringContaining("Confirm the resolved molecular finding"),
+        ]),
+      },
+      verifiedConflicts: [],
+    });
   });
 
   it("retains every governed relevance factor with patient and registry evidence", () => {
