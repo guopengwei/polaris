@@ -5,10 +5,13 @@ import { loadTrialCandidateAssessmentCandidatePage } from "~/lib/services/trial-
 import type {
   AssessmentLifecycle,
   CandidateFilters,
+  CandidatePresentationPage,
   FindingState,
   ReviewTier,
+  ScreeningOutlookState,
   TrialCandidate,
 } from "~/lib/trial-candidate-assessment";
+import { TrialCandidateAssessmentStoreError } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.candidates";
 
@@ -25,6 +28,11 @@ const ACCOUNTING_STATES = new Set<TrialCandidate["accountingState"]>([
   "excluded",
 ]);
 const FINDING_STATES = new Set<FindingState>(["met", "not_met", "unknown"]);
+const SCREENING_OUTLOOKS = new Set<ScreeningOutlookState>([
+  "strong-apparent-fit",
+  "possible-fit-confirmation-needed",
+  "known-conflict",
+]);
 const LIFECYCLES = new Set<AssessmentLifecycle>([
   "current",
   "stale",
@@ -44,6 +52,16 @@ function allowedValues<T extends string>(
   return values.filter((value): value is T => allowed.has(value as T));
 }
 
+function validatedValues<T extends string>(
+  values: string[],
+  allowed: Set<T>,
+): T[] {
+  if (values.some((value) => !allowed.has(value as T))) {
+    throw new Response("unsupported-candidate-filter", { status: 400 });
+  }
+  return allowedValues(values, allowed);
+}
+
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   const patientId = params.patientId;
@@ -54,10 +72,25 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
   const search = new URL(request.url).searchParams;
   const maximumDistanceKm = Number(search.get("maximumDistanceKm"));
+  if (
+    search.has("maximumDistanceKm") &&
+    (!Number.isFinite(maximumDistanceKm) || maximumDistanceKm < 0)
+  ) {
+    return data({ error: "invalid_maximum_distance" }, { status: 400 });
+  }
+  const query = search.get("query")?.trim() ?? "";
+  if (query.length > 200) {
+    return data({ error: "candidate_query_too_long" }, { status: 400 });
+  }
   const filters: CandidateFilters = {
-    tiers: allowedValues(search.getAll("tier"), REVIEW_TIERS),
-    states: allowedValues(search.getAll("state"), ACCOUNTING_STATES),
-    criterionStates: allowedValues(
+    ...(query ? { query } : {}),
+    tiers: validatedValues(search.getAll("tier"), REVIEW_TIERS),
+    screeningOutlooks: validatedValues(
+      search.getAll("screeningOutlook"),
+      SCREENING_OUTLOOKS,
+    ),
+    states: validatedValues(search.getAll("state"), ACCOUNTING_STATES),
+    criterionStates: validatedValues(
       search.getAll("criterionState"),
       FINDING_STATES,
     ),
@@ -75,23 +108,46 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     modalities: search.getAll("modality"),
     mechanisms: search.getAll("mechanism"),
     recruitmentStatuses: search.getAll("recruitmentStatus"),
-    preferenceFit: allowedValues(
+    preferenceFit: validatedValues(
       search.getAll("preferenceFit"),
       PREFERENCE_FITS,
     ),
-    lifecycles: allowedValues(search.getAll("lifecycle"), LIFECYCLES),
+    lifecycles: validatedValues(search.getAll("lifecycle"), LIFECYCLES),
   };
   const requestedPageSize = Number(search.get("pageSize") ?? 10);
-  const page = await loadTrialCandidateAssessmentCandidatePage({
-    assessmentId,
-    patientId,
-    actorRole: user.role,
-    browse: {
-      filters,
-      pageSize: Number.isFinite(requestedPageSize) ? requestedPageSize : 10,
-      cursor: search.get("cursor"),
-    },
-  });
+  if (
+    !Number.isInteger(requestedPageSize) ||
+    requestedPageSize < 1 ||
+    requestedPageSize > 100
+  ) {
+    return data({ error: "invalid_candidate_page_size" }, { status: 400 });
+  }
+  const cursor = search.get("cursor");
+  if (cursor && cursor.length > 300) {
+    return data({ error: "invalid_candidate_cursor" }, { status: 400 });
+  }
+  let page: CandidatePresentationPage | null;
+  try {
+    page = await loadTrialCandidateAssessmentCandidatePage({
+      assessmentId,
+      patientId,
+      actorRole: user.role,
+      browse: {
+        filters,
+        pageSize: requestedPageSize,
+        cursor,
+      },
+    });
+  } catch (error) {
+    if (
+      (error instanceof TrialCandidateAssessmentStoreError &&
+        error.code === "trial-assessment-store-invalid-cursor") ||
+      (error instanceof Error && error.message === "invalid-candidate-cursor")
+    ) {
+      return data({ error: "invalid_candidate_cursor" }, { status: 400 });
+    }
+    throw error;
+  }
   if (!page) throw new Response(null, { status: 404 });
   return data(page, {
     headers: {

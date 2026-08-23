@@ -1,3 +1,8 @@
+import {
+  type Env,
+  getR2Binding,
+  getRuntimeEnv,
+} from "@workers/shared/bindings";
 import { desc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
@@ -6,13 +11,18 @@ import {
   trialRegistrySourceAdmissions,
 } from "~/lib/database/schema";
 import {
+  applyDiscoveryFitPolicy,
+  applyDiscoveryFitPolicyV2,
   clusterRegistryVersions,
+  createTrialCandidateAssessmentStore,
   generateCandidateCorpus,
   type RegistrySourceAdmission,
+  resolveTrialCandidateAssessmentStagingVersion,
   runTrialCandidateAssessment,
-  saveReassessmentVersion,
-  saveTrialCandidateAssessment,
-  TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
+  TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT,
   type TrialAssessmentJobInput,
   type TrialCandidateAssessment,
   validateSourceAdmission,
@@ -53,6 +63,15 @@ export interface TrialCandidateAssessmentGenerationResult {
 
 export interface GenerationOptions {
   fetcher?: typeof fetch;
+  artifacts?: R2Bucket;
+  runtime?: {
+    environment: string | undefined;
+    v2Flag: string | undefined;
+    v3Flag?: string | undefined;
+    v4Flag?: string | undefined;
+    v5Flag?: string | undefined;
+  };
+  sourceDriftGuard?: () => Promise<void>;
   notify?: (input: {
     severity: "warning" | "critical";
     kind: string;
@@ -90,6 +109,28 @@ async function createAndSaveTrialCandidateAssessment(
     throw new Error("shadow-released-assessment-required");
   }
   if (input.sources.length === 0) throw new Error("registry-source-required");
+  const runtimeEnv = options.runtime
+    ? undefined
+    : (getRuntimeEnv() as Env & Record<string, string | undefined>);
+  const environment = options.runtime?.environment ?? runtimeEnv?.ENVIRONMENT;
+  const stagingVersion = resolveTrialCandidateAssessmentStagingVersion({
+    environment,
+    v2Flag:
+      options.runtime?.v2Flag ??
+      runtimeEnv?.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING,
+    v3Flag:
+      options.runtime?.v3Flag ??
+      runtimeEnv?.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING,
+    v4Flag:
+      options.runtime?.v4Flag ??
+      runtimeEnv?.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING,
+    v5Flag:
+      options.runtime?.v5Flag ??
+      runtimeEnv?.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING,
+  });
+  if (environment === "staging" && stagingVersion === 1) {
+    throw new Error("trial-candidate-assessment-staging-generation-suspended");
+  }
   const generated = [];
   for (const sourceInput of input.sources) {
     const admissionRow = await db.query.trialRegistrySourceAdmissions.findFirst(
@@ -132,11 +173,139 @@ async function createAndSaveTrialCandidateAssessment(
   ).flatMap((cluster) =>
     cluster.records.map((version) => ({ ...version, clusterId: cluster.id })),
   );
-  const generatedAssessment = runTrialCandidateAssessment({
+  const laneProvenanceByRegistryVersion: Record<string, string[]> = {};
+  for (const result of generated) {
+    for (const [versionId, laneIds] of Object.entries(
+      result.laneProvenanceByRegistryVersion,
+    )) {
+      laneProvenanceByRegistryVersion[versionId] = Array.from(
+        new Set([
+          ...(laneProvenanceByRegistryVersion[versionId] ?? []),
+          ...laneIds,
+        ]),
+      ).sort();
+    }
+  }
+  const discovery =
+    stagingVersion >= 3
+      ? applyDiscoveryFitPolicyV2({
+          snapshot: input.snapshot,
+          registryVersions: clusteredVersions,
+          laneProvenanceByRegistryVersion,
+        })
+      : stagingVersion === 2
+        ? applyDiscoveryFitPolicy({
+            snapshot: input.snapshot,
+            registryVersions: clusteredVersions,
+            laneProvenanceByRegistryVersion,
+          })
+        : null;
+  const contractVersion =
+    stagingVersion >= 3
+      ? stagingVersion === 5
+        ? TRIAL_CANDIDATE_ASSESSMENT_V5_CONTRACT
+        : stagingVersion === 4
+          ? TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT
+          : TRIAL_CANDIDATE_ASSESSMENT_V3_CONTRACT
+      : stagingVersion === 2
+        ? TRIAL_CANDIDATE_ASSESSMENT_V2_CONTRACT
+        : input.contractVersion;
+  const policyVersions =
+    stagingVersion >= 3
+      ? {
+          ...input.policyVersions,
+          patientEvidence:
+            stagingVersion >= 4
+              ? ("patient-evidence-manifest/3" as const)
+              : ("patient-evidence-manifest/2" as const),
+          studyScope: "oncology-study-scope/1" as const,
+          discovery:
+            stagingVersion === 5
+              ? ("discovery-fit/3" as const)
+              : ("discovery-fit/2" as const),
+          eligibilityParser: "eligibility-parser/2" as const,
+          ...(stagingVersion === 5
+            ? {
+                clinicalRelevance: "clinical-relevance/1" as const,
+                screeningOutlook: "screening-outlook/1" as const,
+                siteProximity: "site-proximity/1" as const,
+                ranking: "ranking/4",
+                portfolio: "portfolio/2",
+              }
+            : stagingVersion === 4
+              ? {
+                  eligibilityAssessment: "eligibility-assessment/1" as const,
+                  ranking: "ranking/3",
+                }
+              : { ranking: "ranking/2" }),
+        }
+      : stagingVersion === 2
+        ? { ...input.policyVersions, discovery: "discovery-fit/1" as const }
+        : input.policyVersions;
+  const effectiveInput: TrialAssessmentJobInput = {
     ...input,
+    contractVersion,
+    policyVersions,
     sources: generated.map((result) => result.coverage),
-    registryVersions: clusteredVersions,
-  });
+    registryVersions: discovery?.registryVersions ?? clusteredVersions,
+    ...(stagingVersion >= 3 && discovery
+      ? {
+          discoveryFitScoresByRegistryVersion: Object.fromEntries(
+            discovery.decisions.map((decision) => [
+              decision.registryVersionId,
+              decision.score,
+            ]),
+          ),
+        }
+      : {}),
+  };
+  const assessed = runTrialCandidateAssessment(effectiveInput);
+  const retainedV5Ids = new Set(
+    assessed.candidates.map((candidate) => candidate.registryVersionId),
+  );
+  const discoveryDecisions = discovery?.decisions.map((decision) =>
+    stagingVersion === 5
+      ? {
+          ...decision,
+          policyVersion: "discovery-fit/3" as const,
+          ...(!retainedV5Ids.has(decision.registryVersionId) &&
+          (decision.outcome === "retained" ||
+            decision.outcome === "override-retained")
+            ? {
+                outcome: "scope-excluded" as const,
+                reasons: [
+                  ...decision.reasons,
+                  "clinical-relevance-gate-not-met",
+                ],
+              }
+            : {}),
+        }
+      : decision,
+  );
+  const discoveryCoverage = discovery
+    ? stagingVersion === 5 && discoveryDecisions
+      ? {
+          discovered: discovery.coverage.discovered,
+          scopeExcluded: discoveryDecisions.filter(
+            (decision) => decision.outcome === "scope-excluded",
+          ).length,
+          assessed: discoveryDecisions.filter(
+            (decision) =>
+              decision.outcome === "retained" ||
+              decision.outcome === "override-retained",
+          ).length,
+          deferred: discoveryDecisions.filter(
+            (decision) => decision.outcome === "deferred",
+          ).length,
+          overrideRetained: discoveryDecisions.filter(
+            (decision) => decision.outcome === "override-retained",
+          ).length,
+        }
+      : discovery.coverage
+    : undefined;
+  const generatedAssessment = discoveryCoverage
+    ? { ...assessed, discoveryCoverage }
+    : assessed;
   const assessment =
     mode === "active" && input.releasedAssessmentId
       ? {
@@ -165,22 +334,24 @@ async function createAndSaveTrialCandidateAssessment(
   ).length;
   const durationMs = Math.max(0, Date.now() - startedAt);
   const evaluationGap = assessment.candidates.length === 0;
-  const schemaDrift =
-    input.contractVersion !== TRIAL_CANDIDATE_ASSESSMENT_CONTRACT;
+  const schemaDrift = assessment.contractVersion !== contractVersion;
   const status =
     schemaDrift || sourceFailureCount > 0
       ? ("shutdown" as const)
       : partialSourceCount > 0 || evaluationGap
         ? ("warning" as const)
         : ("healthy" as const);
-  if (assessment.supersedesAssessmentId) {
-    await saveReassessmentVersion(db, {
-      previousAssessmentId: assessment.supersedesAssessmentId,
-      assessment,
-    });
-  } else {
-    await saveTrialCandidateAssessment(db, assessment);
-  }
+  await options.sourceDriftGuard?.();
+  await createTrialCandidateAssessmentStore({
+    db,
+    artifacts: options.artifacts ?? getR2Binding(),
+  }).publish({
+    assessment,
+    discoveredRegistryVersions: discovery
+      ? clusteredVersions
+      : assessment.registryVersions,
+    discoveryDecisions: discoveryDecisions ?? [],
+  });
   if (mode === "shadow") {
     await db
       .insert(trialCandidateShadowRuns)

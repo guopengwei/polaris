@@ -27,6 +27,39 @@ export function presentCandidate(
   const sourceUrl = /^NCT\d{8}$/i.test(nctId)
     ? `https://clinicaltrials.gov/study/${encodeURIComponent(nctId)}`
     : null;
+  const eligibility = candidate.eligibilityAssessment;
+  const intervention =
+    candidate.interventions.map((item) => item.sourceName).join(", ") ||
+    "this study treatment";
+  const questionsCount = eligibility?.automaticUnknownCount ?? 0;
+  const firstSite = candidate.sites[0];
+  const firstLocation = firstSite
+    ? [firstSite.name, firstSite.city, firstSite.region, firstSite.country]
+        .filter(Boolean)
+        .join(", ")
+    : null;
+  const reviewQuestions = [
+    `Could ${intervention} be appropriate given my diagnosis, prior treatments, and goals?`,
+    questionsCount > 0
+      ? `Which of the ${questionsCount} study requirements still need verification, and what records or tests would answer them?`
+      : "Are there any study requirements that still need verification?",
+    firstLocation
+      ? `Is the study at ${firstLocation} currently recruiting, and which visits must happen in person?`
+      : "Which study locations are currently recruiting, and which visits must happen in person?",
+  ];
+  const patientSummary: CandidatePresentation["patientSummary"] = {
+    intervention,
+    sponsor: registryVersion?.sponsor ?? null,
+    studyIntent:
+      registryVersion?.briefSummary ??
+      registryVersion?.primaryPurpose ??
+      "Study intent not listed",
+    assessmentCoverage: eligibility?.status ?? "not-requested",
+    supportedCount: eligibility?.automaticSupportedCount ?? 0,
+    possibleExclusionCount: eligibility?.automaticPossibleExclusionCount ?? 0,
+    questionsCount,
+    reviewQuestions,
+  };
   return {
     id: candidate.id,
     clusterId: candidate.clusterId,
@@ -74,6 +107,57 @@ export function presentCandidate(
     accountingReason: candidate.accountingReason,
     safeNextAction:
       "Prepare questions and confirm the current protocol, site status, and unknown criteria with the qualified care team.",
+    patientSummary,
+    ...(candidate.clinicalRelevance
+      ? { clinicalRelevance: candidate.clinicalRelevance }
+      : {}),
+    ...(candidate.screeningOutlook
+      ? { screeningOutlook: candidate.screeningOutlook }
+      : {}),
+    ...(candidate.recruitingSiteProximity
+      ? { recruitingSiteProximity: candidate.recruitingSiteProximity }
+      : {}),
+    ...(candidate.canonicalRank
+      ? { canonicalRank: candidate.canonicalRank }
+      : {}),
+    ...(candidate.rankingReasons
+      ? { rankingReasons: candidate.rankingReasons }
+      : {}),
+    ...(candidate.portfolioStatus
+      ? { portfolioStatus: candidate.portfolioStatus }
+      : {}),
+  };
+}
+
+export function concealCandidateClinicalReview(
+  candidate: CandidatePresentation,
+  options: { summaryOnly?: boolean } = {},
+): CandidatePresentation {
+  return {
+    ...candidate,
+    relevanceScore: null,
+    clinicalReviewWithheld: true,
+    unknowns: [],
+    conflicts: [],
+    criterionFindings: [],
+    orderingFactors: [],
+    ...(options.summaryOnly
+      ? {
+          summaryOnly: true,
+          clinicalReviewWithheld: undefined,
+          reviewTier: null,
+          briefSummary: null,
+          detailedDescription: null,
+          tierReasons: [],
+          interventions: [],
+          sites: candidate.sites.map((site) => ({
+            ...site,
+            remoteEvidence: undefined,
+            contacts: [],
+          })),
+          accountingReason: "",
+        }
+      : {}),
   };
 }
 
@@ -84,6 +168,7 @@ export function buildPresentation(
   if (access.patientId !== assessment.patientId) {
     throw new Error("assessment-patient-scope-denied");
   }
+  const clinicalReviewVisible = access.canViewSensitiveEvidence;
   const actions: AssessmentPresentationAction[] = [
     "view-candidate",
     "create-discussion-packet",
@@ -92,19 +177,34 @@ export function buildPresentation(
   if (access.canAppendDisposition && access.audience === "clinician") {
     actions.push("append-review-disposition");
   }
-  if (access.canViewSensitiveEvidence) {
+  if (clinicalReviewVisible) {
     actions.push("view-patient-evidence");
   }
-  const coverageSummary = assessment.coverage
+  const sourceCoverageSummary = assessment.coverage
     .map(
       (manifest) =>
         `${manifest.source}: ${manifest.status} (${manifest.retainedRecords} retained from ${manifest.recordsSeen} records)`,
     )
     .join("; ");
+  const discoveryCoverageSummary = assessment.discoveryCoverage
+    ? `Discovery: ${assessment.discoveryCoverage.discovered} discovered; ${assessment.discoveryCoverage.scopeExcluded} scope-excluded; ${assessment.discoveryCoverage.assessed} assessed; ${assessment.discoveryCoverage.deferred} deferred; ${assessment.discoveryCoverage.overrideRetained} override-retained`
+    : "";
+  const coverageSummary = [sourceCoverageSummary, discoveryCoverageSummary]
+    .filter(Boolean)
+    .join("; ");
   const candidatePage: CandidatePresentationPage = {
-    items: assessment.candidates.map((candidate) =>
-      presentCandidate(candidate, assessment.registryVersions),
-    ),
+    items: assessment.candidates.map((candidate) => {
+      const presented = presentCandidate(
+        candidate,
+        assessment.registryVersions,
+      );
+      return clinicalReviewVisible
+        ? presented
+        : concealCandidateClinicalReview(presented, {
+            summaryOnly:
+              assessment.contractVersion === "trial-candidate-assessment/4",
+          });
+    }),
     total: assessment.candidates.length,
     nextCursor: null,
   };
@@ -122,17 +222,36 @@ export function buildPresentation(
         : SCREENING_ONLY_NOTICE,
     coverageSummary,
     sourceWarnings: assessment.sourceWarnings,
-    portfolio: assessment.portfolio.map((candidate) =>
-      presentCandidate(candidate, assessment.registryVersions),
-    ),
+    discoveryCoverage: assessment.discoveryCoverage ?? null,
+    ...(access.canViewDiscoveryAudit && assessment.discoveryDecisions
+      ? { discoveryAudit: assessment.discoveryDecisions }
+      : {}),
+    portfolio: assessment.portfolio.map((candidate) => {
+      const presented = presentCandidate(
+        candidate,
+        assessment.registryVersions,
+      );
+      return clinicalReviewVisible
+        ? presented
+        : concealCandidateClinicalReview(presented, {
+            summaryOnly:
+              assessment.contractVersion === "trial-candidate-assessment/4",
+          });
+    }),
     candidatePage,
     actions,
     reviewHistory: [],
-    ...(access.canViewSensitiveEvidence
+    ...(clinicalReviewVisible
       ? {
           sensitiveEvidence: {
             patientEvidence: assessment.patientSnapshot.evidence,
             registryVersions: assessment.registryVersions,
+            ...(assessment.patientSnapshot.metadata?.manifestDigest
+              ? {
+                  patientManifestDigest:
+                    assessment.patientSnapshot.metadata.manifestDigest,
+                }
+              : {}),
           },
         }
       : {}),
@@ -140,6 +259,30 @@ export function buildPresentation(
 }
 
 function invariantValue(presentation: AssessmentPresentation): string {
+  const sharedCandidate = (candidate: CandidatePresentation) => ({
+    id: candidate.id,
+    clusterId: candidate.clusterId,
+    registryVersionId: candidate.registryVersionId,
+    title: candidate.title,
+    nctId: candidate.nctId,
+    sourceUrl: candidate.sourceUrl,
+    registryUpdatedAt: candidate.registryUpdatedAt,
+    sourceLabel: candidate.sourceLabel,
+    briefSummary: candidate.briefSummary,
+    sponsor: candidate.sponsor,
+    travelInformation: candidate.travelInformation,
+    phases: candidate.phases,
+    freshness: candidate.freshness,
+    featured: candidate.featured,
+    safeNextAction: candidate.safeNextAction,
+    patientSummary: candidate.patientSummary,
+    clinicalRelevance: candidate.clinicalRelevance,
+    screeningOutlook: candidate.screeningOutlook,
+    recruitingSiteProximity: candidate.recruitingSiteProximity,
+    canonicalRank: candidate.canonicalRank,
+    rankingReasons: candidate.rankingReasons,
+    portfolioStatus: candidate.portfolioStatus,
+  });
   return JSON.stringify({
     assessmentId: presentation.assessmentId,
     patientId: presentation.patientId,
@@ -150,8 +293,12 @@ function invariantValue(presentation: AssessmentPresentation): string {
     safetyNotice: presentation.safetyNotice,
     coverageSummary: presentation.coverageSummary,
     sourceWarnings: presentation.sourceWarnings,
-    portfolio: presentation.portfolio,
-    candidatePage: presentation.candidatePage,
+    discoveryCoverage: presentation.discoveryCoverage,
+    portfolio: presentation.portfolio.map(sharedCandidate),
+    candidatePage: {
+      ...presentation.candidatePage,
+      items: presentation.candidatePage.items.map(sharedCandidate),
+    },
   });
 }
 
@@ -165,7 +312,11 @@ export function comparePresentationInvariants(
 }
 
 export interface CandidateFilters {
+  query?: string;
   tiers?: ReviewTier[];
+  screeningOutlooks?: NonNullable<
+    TrialCandidate["screeningOutlook"]
+  >["state"][];
   criterionStates?: TrialCandidate["criterionFindings"][number]["state"][];
   phases?: string[];
   sources?: string[];
@@ -211,7 +362,19 @@ function matchesFilters(
           ? "partial"
           : "not-aligned";
   return (
+    (!filters.query?.trim() ||
+      candidate.title
+        .toLocaleLowerCase("en-US")
+        .includes(filters.query.trim().toLocaleLowerCase("en-US")) ||
+      candidate.sourceRecordId
+        .toLocaleLowerCase("en-US")
+        .includes(filters.query.trim().toLocaleLowerCase("en-US"))) &&
     (!filters.tiers?.length || filters.tiers.includes(candidate.reviewTier)) &&
+    (!filters.screeningOutlooks?.length ||
+      Boolean(
+        candidate.screeningOutlook &&
+          filters.screeningOutlooks.includes(candidate.screeningOutlook.state),
+      )) &&
     (!filters.criterionStates?.length ||
       candidate.criterionFindings.some((finding) =>
         filters.criterionStates?.includes(finding.state),
@@ -268,12 +431,13 @@ export function browseCandidates(
   const filtered = candidates.filter((candidate) =>
     matchesFilters(candidate, input.filters),
   );
-  const start = input.cursor
-    ? Math.max(
-        0,
-        filtered.findIndex((candidate) => candidate.id === input.cursor) + 1,
-      )
-    : 0;
+  const cursorIndex = input.cursor
+    ? filtered.findIndex((candidate) => candidate.id === input.cursor)
+    : -1;
+  if (input.cursor && cursorIndex < 0) {
+    throw new Error("invalid-candidate-cursor");
+  }
+  const start = input.cursor ? cursorIndex + 1 : 0;
   const items = filtered.slice(start, start + pageSize);
   const nextCursor =
     start + items.length < filtered.length ? (items.at(-1)?.id ?? null) : null;
@@ -328,12 +492,37 @@ export function buildDiscussionPacket(
       (manifest) =>
         `- ${manifest.source}: ${manifest.status}; ${manifest.retainedRecords} retained; failures: ${manifest.failures.join(", ") || "none recorded"}`,
     ),
+    ...(assessment.discoveryCoverage
+      ? [
+          `- Discovery cutoff accounting: ${assessment.discoveryCoverage.discovered} discovered; ${assessment.discoveryCoverage.scopeExcluded} scope-excluded; ${assessment.discoveryCoverage.assessed} assessed; ${assessment.discoveryCoverage.deferred} deferred; ${assessment.discoveryCoverage.overrideRetained} override-retained`,
+        ]
+      : []),
   ];
   for (const [candidateIndex, candidate] of assessment.candidates.entries()) {
+    if (candidate.clinicalRelevance && candidate.screeningOutlook) {
+      const proximity = candidate.recruitingSiteProximity;
+      lines.push(
+        "",
+        `## Rank ${candidate.canonicalRank ?? candidateIndex + 1}: ${candidate.title}`,
+        `- Why it may fit: ${candidate.clinicalRelevance.summary}`,
+        `- Screening outlook: ${candidate.screeningOutlook.label}`,
+        `- Screening reasons: ${candidate.screeningOutlook.reasons.join("; ") || "None recorded"}`,
+        `- Confirmation needed: ${candidate.screeningOutlook.confirmationNeeds.join("; ") || "None recorded"}`,
+        proximity?.status === "definitive"
+          ? `- Registry-listed recruiting site: ${proximity.siteName ?? proximity.siteId}; ${proximity.distanceKm} km straight-line distance; ${proximity.freshness}; source updated ${proximity.sourceUpdatedAt ?? "unavailable"}`
+          : `- Registry-listed recruiting site: proximity unavailable; ${proximity?.limitation ?? "No reliable site evidence"}`,
+        `- Site warning: ${proximity?.warning ?? "Registry status does not confirm an open enrollment slot."}`,
+        `- Portfolio: ${candidate.portfolioStatus ?? "not recorded"}`,
+        `- Source: ${candidate.source} ${candidate.sourceRecordId}`,
+      );
+      continue;
+    }
     lines.push(
       "",
       `## Rank ${getCanonicalExportRank(candidate, candidateIndex + 1)}: ${candidate.title}`,
-      `- Relevance Score: ${candidate.relevanceScore == null ? "Not available in this assessment format" : `${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`}`,
+      candidate.relevanceScore == null
+        ? `- Review Priority: ${candidate.reviewTier}; ${candidate.tierReasons.join("; ") || "explanation not recorded"}`
+        : `- Relevance Score: ${Math.max(0, Math.min(100, Math.round(candidate.relevanceScore)))}/100 (heuristic; not an eligibility probability)`,
       `- Review Tier: ${candidate.reviewTier}`,
       `- Source: ${candidate.source} ${candidate.sourceRecordId}`,
       `- Source link: ${/^NCT\d{8}$/i.test(candidate.sourceRecordId) ? `https://clinicaltrials.gov/study/${candidate.sourceRecordId}` : "unavailable"}`,

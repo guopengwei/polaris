@@ -1,19 +1,17 @@
+import { getR2Binding } from "@workers/shared/bindings";
 import { data } from "react-router";
 
-import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { trialAssessmentApiError } from "~/lib/i18n/api-errors.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import {
   appendReviewDisposition,
+  createTrialCandidateAssessmentStore,
   listReviewDispositions,
+  resolveAssessmentPresentationPermissions,
 } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.dispositions";
-
-function isClinicianRole(role: unknown): boolean {
-  return role === "caregiver_oncologist" || isAdminRole(role);
-}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
@@ -45,7 +43,10 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
   await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
-  if (!isClinicianRole(user.role)) {
+  if (
+    !resolveAssessmentPresentationPermissions({ role: user.role, patientId })
+      .canAppendDisposition
+  ) {
     return trialAssessmentApiError(
       request,
       "clinician_authorization_required",
@@ -105,21 +106,36 @@ export async function action({ request, params }: Route.ActionArgs) {
       400,
     );
   }
-  const event = await appendReviewDisposition(db, {
-    id: crypto.randomUUID(),
-    idempotencyKey,
-    assessmentId,
-    patientId,
-    actorId: user.id,
-    actorRole: "clinician",
-    candidateId,
-    eventType,
-    disposition,
-    reason,
-    correction,
-    priorEventId,
-    createdAt: new Date().toISOString(),
-  });
+  const assessment = await createTrialCandidateAssessmentStore({
+    db,
+    artifacts: getR2Binding(),
+  }).loadFull({ assessmentId, patientId, enabled: true });
+  if (!assessment) {
+    return trialAssessmentApiError(
+      request,
+      "assessment_identifier_required",
+      404,
+    );
+  }
+  const event = await appendReviewDisposition(
+    db,
+    {
+      id: crypto.randomUUID(),
+      idempotencyKey,
+      assessmentId,
+      patientId,
+      actorId: user.id,
+      actorRole: "clinician",
+      candidateId,
+      eventType,
+      disposition,
+      reason,
+      correction,
+      priorEventId,
+      createdAt: new Date().toISOString(),
+    },
+    { assessment },
+  );
   return data(event, {
     status: 201,
     headers: { "Cache-Control": "private, no-store" },

@@ -12,6 +12,7 @@ import {
 } from "~/../workers/trial-matcher/engine";
 import { buildAssessmentBatchPrompt } from "~/../workers/trial-matcher/prompts";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
+import type { EligibilityAssessmentTask } from "~/lib/trial-candidate-assessment";
 import { createTestContext } from "./utils/test-env";
 
 // Mock GoogleGenAI
@@ -67,6 +68,145 @@ describe("TrialMatcherEngine", () => {
     expect(
       matcher.containsClinicalTerm("MET exon 14 skipping mutation", "MET"),
     ).toBe(true);
+  });
+
+  it("returns exact governed findings for candidate eligibility batches", async () => {
+    const task = {
+      baseAssessmentId: "assessment-1",
+      candidateId: "candidate-1",
+      registryVersionId: "registry-1",
+      registryDigest: `sha256:${"a".repeat(64)}`,
+      patientManifestDigest: `sha256:${"b".repeat(64)}`,
+      criteria: [
+        {
+          id: "criterion-1",
+          text: "Confirmed lung cancer",
+          kind: "inclusion",
+          logic: "all",
+          assessmentScope: "assessed",
+        },
+      ],
+      patientEvidence: [
+        {
+          id: "evidence-1",
+          kind: "diagnosis",
+          value: "Lung cancer",
+          verification: "unverified",
+          observedAt: "2026-08-23T00:00:00.000Z",
+          precision: "exact",
+          provenance: "document:1",
+          contradiction: "none",
+          permittedUse: "eligibility-drafting",
+          sourceId: "document-1",
+          sourceDigest: `sha256:${"c".repeat(64)}`,
+        },
+      ],
+    } satisfies EligibilityAssessmentTask;
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        candidates: [
+          {
+            candidateId: task.candidateId,
+            outputs: [
+              {
+                criterionId: "criterion-1",
+                state: "met",
+                patientEvidenceRefs: ["evidence-1"],
+                registryEvidenceRef: "registry-1#criterion-1",
+                rationale: "The governed diagnosis supports the criterion.",
+              },
+            ],
+          },
+        ],
+      }),
+    });
+
+    const result = await engine.assessCandidateEligibilityTasks({
+      tasks: [task],
+      modelVersion: "gemini-test",
+      promptVersion: "eligibility-prompt/1",
+    });
+
+    expect(result[task.candidateId]).toEqual({
+      outputs: [
+        expect.objectContaining({
+          criterionId: "criterion-1",
+          state: "met",
+          patientEvidenceRefs: ["evidence-1"],
+          registryEvidenceRef: "registry-1#criterion-1",
+        }),
+      ],
+    });
+  });
+
+  it("uses the abortable Gemini REST path for worker eligibility calls", async () => {
+    const task = {
+      baseAssessmentId: "assessment-1",
+      candidateId: "candidate-1",
+      registryVersionId: "registry-1",
+      registryDigest: `sha256:${"a".repeat(64)}`,
+      patientManifestDigest: `sha256:${"b".repeat(64)}`,
+      criteria: [
+        {
+          id: "criterion-1",
+          text: "Confirmed lung cancer",
+          kind: "inclusion",
+          logic: "all",
+          assessmentScope: "assessed",
+        },
+      ],
+      patientEvidence: [],
+    } satisfies EligibilityAssessmentTask;
+    const fetchMock = global.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce(
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    candidates: [
+                      {
+                        candidateId: task.candidateId,
+                        outputs: [
+                          {
+                            criterionId: "criterion-1",
+                            state: "unknown",
+                            patientEvidenceRefs: [],
+                            registryEvidenceRef: "registry-1#criterion-1",
+                            rationale: "No governed evidence was available.",
+                          },
+                        ],
+                      },
+                    ],
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+
+    const result = await engine.assessCandidateEligibilityTasks({
+      tasks: [task],
+      modelVersion: "gemini-test",
+      promptVersion: "eligibility-prompt/1",
+      apiKey: "test-api-key",
+    });
+
+    expect(result[task.candidateId]?.outputs?.[0]?.state).toBe("unknown");
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining(":generateContent"),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          "x-goog-api-key": "test-api-key",
+        }),
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    expect(mockGenerateContent).not.toHaveBeenCalled();
   });
 
   it("preserves pediatric trial ages while bounding patient ages", () => {

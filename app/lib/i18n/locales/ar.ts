@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const ar: TranslationDictionary = {
   languageName: "العربية",
@@ -5333,6 +5334,7 @@ export const ar: TranslationDictionary = {
           copied: "تم نسخ القائمة المختصرة بأمان.",
           copyFailed: "تعذر نسخ القائمة المختصرة.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "التجارب السريرية المرشحة المصنفة",
         rankTemplate: "المرتبة {rank}",
         score: {

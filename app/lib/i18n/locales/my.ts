@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const my: TranslationDictionary = {
   languageName: "မြန်မာ",
@@ -5373,6 +5374,7 @@ export const my: TranslationDictionary = {
           copied: "ရွေးချယ်ထားသော စာရင်းကို ဘေးကင်းစွာ ကူးယူပြီးပါပြီ။",
           copyFailed: "ရွေးချယ်ထားသော စာရင်းကို ကူးယူ၍ မရနိုင်ပါ။",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "အဆင့်ခွဲထားသော ကိုက်ညီနိုင်သည့် စမ်းသပ်မှုများ",
         rankTemplate: "အဆင့် {rank}",
         score: {

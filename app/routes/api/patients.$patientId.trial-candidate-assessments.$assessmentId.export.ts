@@ -6,6 +6,7 @@ import { loadTrialCandidateAssessmentForExport } from "~/lib/services/trial-cand
 import {
   type AssessmentExportFormat,
   buildAssessmentExport,
+  resolveAssessmentPresentationPermissions,
   scopeAssessmentCandidates,
   scopeReviewDispositions,
 } from "~/lib/trial-candidate-assessment";
@@ -51,10 +52,39 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   } catch {
     return data({ error: "invalid_candidate_shortlist" }, { status: 400 });
   }
-  const dispositions = scopeReviewDispositions(
-    loaded.dispositions,
-    requestedCandidateIds,
-  );
+  const presentationPermissions = resolveAssessmentPresentationPermissions({
+    role: user.role,
+    patientId,
+  });
+  if (!presentationPermissions.canViewSensitiveEvidence) {
+    const conceal = (candidate: (typeof assessment.candidates)[number]) => ({
+      ...candidate,
+      relevanceScore: undefined,
+      orderingFactors: [],
+      criterionFindings: [],
+      verifiedConflicts: [],
+    });
+    assessment = {
+      ...assessment,
+      patientSnapshot: {
+        ...assessment.patientSnapshot,
+        evidence: [],
+        metadata: undefined,
+      },
+      registryVersions: assessment.registryVersions.map((version) => ({
+        ...version,
+        criteria: [],
+        rawEligibilityText: undefined,
+      })),
+      candidates: assessment.candidates.map(conceal),
+      portfolio: assessment.portfolio.map(conceal),
+      discoveryDecisions: undefined,
+      discoveredRegistryVersions: undefined,
+    };
+  }
+  const dispositions = presentationPermissions.canViewSensitiveEvidence
+    ? scopeReviewDispositions(loaded.dispositions, requestedCandidateIds)
+    : [];
   if (rawFormat === "pdf") {
     const languageResolution = await resolveEffectiveAiLanguageResolution({
       request,

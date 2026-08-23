@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const fr: TranslationDictionary = {
   languageName: "Français",
@@ -5490,6 +5491,7 @@ export const fr: TranslationDictionary = {
           copied: "Sélection copiée en toute sécurité.",
           copyFailed: "Impossible de copier la sélection.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "Essais candidats classés",
         rankTemplate: "Rang {rank}",
         score: {

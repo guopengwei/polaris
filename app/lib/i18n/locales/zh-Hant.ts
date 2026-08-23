@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const zh_Hant: TranslationDictionary = {
   languageName: "繁體中文",
@@ -5185,6 +5186,7 @@ export const zh_Hant: TranslationDictionary = {
           copied: "已安全複製候選名單。",
           copyFailed: "無法複製候選名單。",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "候選試驗排名",
         rankTemplate: "第 {rank} 名",
         score: {

@@ -352,6 +352,14 @@ const apiRoutes = prefix("api", [
     "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.dispositions.ts",
   ),
   route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId/evidence-reviews",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.evidence-reviews.ts",
+  ),
+  route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId/criterion-reviews",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.criterion-reviews.ts",
+  ),
+  route(
     "deep-search/reports/:reportId",
     "routes/api/deep-search.reports.$reportId.ts",
   ),

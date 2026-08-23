@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const es: TranslationDictionary = {
   languageName: "Español",
@@ -5502,6 +5503,7 @@ export const es: TranslationDictionary = {
           copied: "Preselección copiada de forma segura.",
           copyFailed: "No se pudo copiar la preselección.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "Ensayos candidatos clasificados",
         rankTemplate: "Posición {rank}",
         score: {

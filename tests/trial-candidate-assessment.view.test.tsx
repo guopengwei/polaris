@@ -112,6 +112,206 @@ const presentation: AssessmentPresentation = {
 };
 
 describe("Trial Candidate Assessment view", () => {
+  it("leads v5 with one three-answer Review Portfolio card", () => {
+    const threeAnswerCandidate: CandidatePresentation = {
+      ...candidate,
+      canonicalRank: 1,
+      rankingReasons: ["Clinical relevance precedes site distance."],
+      portfolioStatus: "featured",
+      clinicalRelevance: {
+        policyVersion: "clinical-relevance/1",
+        strength: "exact-phenotype",
+        summary:
+          "Verified patient evidence aligns with the study's exact cancer type.",
+        factors: [],
+        patientEvidenceRefs: ["evidence-1"],
+        registryEvidenceRefs: ["rv-1#condition"],
+      },
+      screeningOutlook: {
+        policyVersion: "screening-outlook/1",
+        state: "possible-fit-confirmation-needed",
+        label: "Possible fit—confirmation needed",
+        reasons: ["Current ECOG performance status needs confirmation."],
+        confirmationNeeds: ["Confirm current ECOG performance status."],
+        patientEvidenceRefs: [],
+        registryEvidenceRefs: ["rv-1#criterion-1"],
+        coverage: {
+          materialCriteria: 1,
+          assessedCriteria: 0,
+          unknownCriteria: 1,
+          completeParsing: true,
+        },
+      },
+      recruitingSiteProximity: {
+        policyVersion: "site-proximity/1",
+        status: "definitive",
+        siteId: "site-1",
+        siteName: "Cancer Center",
+        city: "Seattle",
+        country: "United States",
+        distanceKm: 25,
+        originPrecision: "city",
+        sitePrecision: "city",
+        freshness: "current",
+        sourceUpdatedAt: "2026-08-21T00:00:00.000Z",
+        sourceEvidenceRefs: ["rv-1#site:site-1"],
+        remoteParticipation: "unknown",
+        withinTravelPreference: true,
+        warning:
+          "Registry-listed recruiting does not confirm site capacity or an open enrollment slot.",
+      },
+    };
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{
+          ...presentation,
+          contractVersion: "trial-candidate-assessment/5",
+          lifecycle: "current",
+          portfolio: [threeAnswerCandidate],
+          candidatePage: {
+            items: [threeAnswerCandidate],
+            total: 1,
+            nextCursor: null,
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Review Portfolio" }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("article", {
+        name: "Rank 1: Long-form evidence study (NCT00000001)",
+      }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Why it may fit" }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Screening outlook" }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Nearest recruiting site" }),
+    ).not.toBeNull();
+    expect(
+      screen.getAllByText("Possible fit—confirmation needed").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText(/25 km.*straight-line distance/)).not.toBeNull();
+    expect(screen.getAllByText("Long-form evidence study")).toHaveLength(1);
+    expect(screen.queryByText("Review Priority")).toBeNull();
+    expect(screen.getByLabelText("Registry freshness")).not.toBeNull();
+  });
+
+  it("turns a patient-safe v4 summary into a readable review guide", () => {
+    const reviewQuestions = [
+      "Could Study Drug be appropriate given my diagnosis, prior treatments, and goals?",
+      "Which of the 31 study requirements still need verification, and what records or tests would answer them?",
+      "Is the Seattle study site currently recruiting?",
+    ];
+    render(
+      <ClinicalTrialResultsExperience
+        presentation={{
+          ...presentation,
+          contractVersion: "trial-candidate-assessment/4",
+          lifecycle: "current",
+          candidatePage: {
+            items: [
+              {
+                ...candidate,
+                summaryOnly: true,
+                reviewTier: null,
+                tierReasons: [],
+                unknowns: [],
+                conflicts: [],
+                criterionFindings: [],
+                orderingFactors: [],
+                interventions: [],
+                patientSummary: {
+                  intervention: "Study Drug",
+                  sponsor: "Example Sponsor",
+                  studyIntent: "A study of Study Drug for lung cancer.",
+                  assessmentCoverage: "complete",
+                  supportedCount: 0,
+                  possibleExclusionCount: 0,
+                  questionsCount: 31,
+                  reviewQuestions,
+                },
+              },
+            ],
+            total: 1,
+            nextCursor: null,
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Eligibility review inconclusive" }),
+    ).not.toBeNull();
+    expect(
+      screen.getByText(/could not confirm any of the 31 study requirements/),
+    ).not.toBeNull();
+    expect(
+      screen.getByText("Questions to take to the study team"),
+    ).not.toBeNull();
+    expect(screen.queryByText("Supported by records")).toBeNull();
+    expect(screen.queryByText("Possible concerns")).toBeNull();
+    expect(screen.queryByText("Review guide ready")).toBeNull();
+    for (const question of reviewQuestions) {
+      expect(screen.getByText(question)).not.toBeNull();
+    }
+    expect(screen.queryByText("Assessment coverage")).toBeNull();
+    expect(screen.queryByText("ECOG performance status 0 or 1")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Study and logistics details" }),
+    );
+    expect(
+      screen.getAllByText("A study of Study Drug for lung cancer.").length,
+    ).toBeGreaterThan(1);
+    expect(screen.getAllByText("Study Drug").length).toBeGreaterThan(0);
+  });
+
+  it("does not describe withheld clinical findings as absent", () => {
+    render(
+      <TrialCandidateAssessmentView
+        presentation={{
+          ...presentation,
+          candidatePage: {
+            ...presentation.candidatePage,
+            items: [
+              {
+                ...candidate,
+                clinicalReviewWithheld: true,
+                criterionFindings: [],
+                unknowns: [],
+                orderingFactors: [],
+              },
+            ],
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.queryByText(
+        "No inclusion criteria were assessed for this trial candidate.",
+      ),
+    ).toBeNull();
+    expect(
+      screen.queryByText(
+        "No exclusion criteria were assessed for this trial candidate.",
+      ),
+    ).toBeNull();
+    expect(
+      screen.queryByText("None recorded; this does not confirm eligibility."),
+    ).toBeNull();
+    expect(
+      screen.getAllByText("Important criteria remain unknown"),
+    ).not.toHaveLength(0);
+  });
+
   it("presents safety, partial coverage, unknowns, freshness, and exact criteria semantically", () => {
     render(<TrialCandidateAssessmentView presentation={presentation} />);
 
@@ -136,9 +336,7 @@ describe("Trial Candidate Assessment view", () => {
       screen.getByLabelText("Search title or NCT identifier"),
     ).not.toBeNull();
     expect(screen.queryByText(/% eligible/i)).toBeNull();
-    expect(
-      screen.getAllByText("Not available in this assessment format"),
-    ).not.toHaveLength(0);
+    expect(screen.getAllByText("Review Priority")).not.toHaveLength(0);
     expect(
       screen.getAllByRole("link", { name: /NCT00000001/ }),
     ).not.toHaveLength(0);

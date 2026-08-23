@@ -10,6 +10,7 @@ import {
   evaluateReleaseTransition,
   evaluateShadowSignals,
   generateCandidateCorpus,
+  isTrialCandidateAssessmentV2StagingEnabled,
   resolveAssessmentBoundaryAccess,
   resolveAssessmentGenerationBoundaryAccess,
   runShadowAssessment,
@@ -200,6 +201,27 @@ function snapshotEvidence(index: number) {
 }
 
 describe("job-to-assessment seam", () => {
+  it("enables v2 generation only for the exact staging flag", () => {
+    expect(
+      isTrialCandidateAssessmentV2StagingEnabled({
+        environment: "staging",
+        flag: "true",
+      }),
+    ).toBe(true);
+    expect(
+      isTrialCandidateAssessmentV2StagingEnabled({
+        environment: "production",
+        flag: "true",
+      }),
+    ).toBe(false);
+    expect(
+      isTrialCandidateAssessmentV2StagingEnabled({
+        environment: "staging",
+        flag: "TRUE",
+      }),
+    ).toBe(false);
+  });
+
   it("produces a deterministic, version-bound portfolio without a public score", () => {
     const first = runTrialCandidateAssessment(input);
     const replay = runTrialCandidateAssessment(input);

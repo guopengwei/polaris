@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const ja: TranslationDictionary = {
   languageName: "日本語",
@@ -5382,6 +5383,7 @@ export const ja: TranslationDictionary = {
           copied: "候補リストを安全にコピーしました。",
           copyFailed: "候補リストをコピーできませんでした。",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "順位付けされた臨床試験候補",
         rankTemplate: "ランク {rank}",
         score: {

@@ -2,6 +2,9 @@
 
 Status: ready-for-agent
 
+Superseded for future product decisions by
+[Oncology Trial Candidate Ranking and Experience](../oncology-trial-candidate-ranking-experience/map.md).
+
 Source map: [Oncology Trial Candidate Assessment](map.md)
 
 Clinical activation: blocked until the clinical-governance, benchmark,

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   parseClinicalTrialsGovCriteria,
+  planClinicalTrialsGovConditionQueries,
   planClinicalTrialsGovLanes,
   retrieveClinicalTrialsGovLanes,
 } from "~/lib/services/clinical-trials-gov-candidate-source.server";
@@ -18,9 +19,14 @@ function study(nctId: string) {
         leadSponsor: { name: "Example sponsor" },
       },
       statusModule: {
+        overallStatus: "RECRUITING",
         lastUpdatePostDateStruct: { date: "2026-08-12" },
       },
-      designModule: { phases: ["PHASE2"] },
+      designModule: {
+        studyType: "INTERVENTIONAL",
+        phases: ["PHASE2"],
+        designInfo: { primaryPurpose: "TREATMENT" },
+      },
       conditionsModule: { conditions: ["Lung Cancer"] },
       eligibilityModule: { eligibilityCriteria: "Adults with disease" },
       armsInterventionsModule: {
@@ -42,6 +48,85 @@ function study(nctId: string) {
 }
 
 describe("ClinicalTrials.gov recall-first source adapter", () => {
+  it("normalizes a simple English condition into one broad disease lane", () => {
+    expect(
+      planClinicalTrialsGovConditionQueries("  Non-small\tcell\nlung cancer  "),
+    ).toEqual({
+      diseaseTerms: ["Non-small cell lung cancer"],
+      subtypeTerms: [],
+    });
+  });
+
+  it("plans source-language and English aliases before the complete bilingual label", () => {
+    expect(
+      planClinicalTrialsGovConditionQueries(
+        "胆管恶性肿瘤（Bile duct malignant neoplasm / Cholangiocarcinoma）",
+      ),
+    ).toEqual({
+      diseaseTerms: [
+        "胆管恶性肿瘤",
+        "Bile duct malignant neoplasm",
+        "Cholangiocarcinoma",
+      ],
+      subtypeTerms: [
+        "胆管恶性肿瘤(Bile duct malignant neoplasm / Cholangiocarcinoma)",
+      ],
+    });
+  });
+
+  it("splits slash-separated synonyms into stable broad lanes", () => {
+    expect(
+      planClinicalTrialsGovConditionQueries(
+        "Cholangiocarcinoma / Bile duct malignant neoplasm",
+      ),
+    ).toEqual({
+      diseaseTerms: ["Cholangiocarcinoma", "Bile duct malignant neoplasm"],
+      subtypeTerms: ["Cholangiocarcinoma / Bile duct malignant neoplasm"],
+    });
+  });
+
+  it("deduplicates aliases case-insensitively without reordering them", () => {
+    expect(
+      planClinicalTrialsGovConditionQueries(
+        "Cholangiocarcinoma | cholangiocarcinoma; BILE DUCT MALIGNANT NEOPLASM, Bile duct malignant neoplasm",
+      ),
+    ).toEqual({
+      diseaseTerms: ["Cholangiocarcinoma", "BILE DUCT MALIGNANT NEOPLASM"],
+      subtypeTerms: [
+        "Cholangiocarcinoma | cholangiocarcinoma; BILE DUCT MALIGNANT NEOPLASM, Bile duct malignant neoplasm",
+      ],
+    });
+  });
+
+  it("falls back to the complete label when every segment is short or noisy", () => {
+    expect(planClinicalTrialsGovConditionQueries("AML / IV / cancer")).toEqual({
+      diseaseTerms: ["AML / IV / cancer"],
+      subtypeTerms: [],
+    });
+  });
+
+  it("does not emit an isolated generic cancer segment", () => {
+    expect(
+      planClinicalTrialsGovConditionQueries(
+        "胆管恶性肿瘤 / cancer / Cholangiocarcinoma",
+      ),
+    ).toEqual({
+      diseaseTerms: ["胆管恶性肿瘤", "Cholangiocarcinoma"],
+      subtypeTerms: ["胆管恶性肿瘤 / cancer / Cholangiocarcinoma"],
+    });
+  });
+
+  it("splits bracketed synonyms without losing the complete label", () => {
+    expect(
+      planClinicalTrialsGovConditionQueries(
+        "Lung adenocarcinoma [Non-small cell lung cancer]",
+      ),
+    ).toEqual({
+      diseaseTerms: ["Lung adenocarcinoma", "Non-small cell lung cancer"],
+      subtypeTerms: ["Lung adenocarcinoma [Non-small cell lung cancer]"],
+    });
+  });
+
   it("decomposes inclusion and exclusion text into evidence-addressable units", () => {
     const groupSourceText =
       "Inclusion Criteria:\n- Confirmed disease\n- Age 18 or older\nExclusion Criteria:\n- Active infection";
@@ -55,7 +140,7 @@ describe("ClinicalTrials.gov recall-first source adapter", () => {
         id: "NCT00000001:eligibility:1",
         kind: "inclusion",
         text: "Confirmed disease",
-        logic: "compound",
+        logic: "all",
         sourceText: "- Confirmed disease",
         groupId: "NCT00000001:eligibility:inclusion",
         groupSourceText,
@@ -77,7 +162,7 @@ describe("ClinicalTrials.gov recall-first source adapter", () => {
         id: "NCT00000001:eligibility:3",
         kind: "exclusion",
         text: "Active infection",
-        logic: "compound",
+        logic: "all",
         sourceText: "- Active infection",
         groupId: "NCT00000001:eligibility:exclusion",
         groupSourceText,
@@ -140,6 +225,9 @@ describe("ClinicalTrials.gov recall-first source adapter", () => {
       briefSummary: "Brief registry summary",
       detailedDescription: "Detailed registry description",
       sponsor: "Example sponsor",
+      recruitmentStatus: "RECRUITING",
+      studyType: "INTERVENTIONAL",
+      primaryPurpose: "TREATMENT",
     });
     expect(lane?.normalizedQueryDigest).toMatch(/^sha256:[a-f0-9]{64}$/);
   });

@@ -5362,6 +5362,39 @@ export const en = {
           copyFailed: "Shortlist could not be copied.",
         },
         rankedTitle: "Ranked Trial Candidates",
+        threeAnswer: {
+          portfolioHeading: "Review Portfolio",
+          portfolioDescription:
+            "A bounded set of viable, meaningfully different options to review first.",
+          completeHeading: "Complete retained candidate set",
+          whyHeading: "Why it may fit",
+          outlookHeading: "Screening outlook",
+          siteHeading: "Nearest recruiting site",
+          confirmationHeading: "What still needs confirmation",
+          noConfirmation:
+            "No material confirmation needs were recorded by this policy.",
+          straightLine: "straight-line distance",
+          siteUnavailable: "Reliable proximity unavailable",
+          sourceUpdated: "Registry source updated",
+          locationPrecision: "Location precision",
+          remoteParticipation: "Remote participation",
+          orderingHeading: "Why this order",
+          candidateLabelTemplate: "Rank {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "All screening outlooks",
+          strongApparentFit: "Strong apparent fit",
+          possibleFit: "Possible fit—confirmation needed",
+          knownConflict: "Known conflict",
+          maximumDistance: "Maximum site distance (km)",
+          freshness: "Registry freshness",
+          allFreshness: "All freshness states",
+          loadFailed:
+            "Candidate page could not be loaded. Retry without changing your shortlist.",
+          loading: "Loading candidates…",
+          loadMore: "Load more",
+          englishFallbackNotice:
+            "Three-answer and automatic-review labels are shown in English for staging qualification because clinical translation review is not yet released.",
+        },
         rankTemplate: "Rank {rank}",
         score: {
           label: "Relevance Score",
@@ -5379,7 +5412,7 @@ export const en = {
           registryVersionTemplate: "Registry version: {version}",
         },
         evidence: {
-          why: "Why this trial may be relevant",
+          why: "Why clinician review is warranted",
           concern: "Important concern",
           confirmation: "What still needs confirmation",
           noConflict:

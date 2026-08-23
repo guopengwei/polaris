@@ -48,6 +48,123 @@ governance, runtime gating, and persistence. The React view is
 
 ## Data contracts and persistence
 
+Contract version `trial-candidate-assessment/3` is the corrected staging
+predecessor. V3 remains immutable and readable.
+V3 requires `patient-evidence-manifest/2`, `oncology-study-scope/1`,
+`discovery-fit/2`, `eligibility-parser/2`, and `ranking/2`, plus the existing
+conflict, portfolio, and terminology policies.
+
+Contract version `trial-candidate-assessment/4` is the candidate-specific
+eligibility-assessment predecessor. It remains immutable and readable, while
+its staging generation flag is now disabled. Enabling more than one staging
+contract flag is a configuration error.
+
+V4 adds `patient-evidence-manifest/3`, `eligibility-assessment/1`, and
+`ranking/3`. The eligibility assessor covers the union of the Review
+Portfolio and first ten ranked candidates in bounded batches. Every criterion
+receives a digest-bound state, exact registry reference, governed patient
+evidence references, rationale, model version, and prompt version. Missing,
+duplicate, malformed, unsupported, failed, or timed-out output abstains to
+`unknown`.
+
+Automatic findings remain `automatic-unconfirmed` and are excluded from
+Review Tier assignment, ordering factors, portfolio selection, and Verified
+Conflicts. Criterion review is immutable and idempotent; a batch publication
+marker is written only after all criterion events are present and
+digest-verified. Confirmed findings can affect only a later reassessment whose
+registry and Patient Snapshot digests still match.
+
+Patient and non-clinical responses contain candidate study intent, sponsor,
+intervention, locations, assessment coverage, supported count,
+possible-exclusion count, and questions count. They do not serialize protocol
+criteria, patient evidence, provenance, model factors, ordering factors,
+Review Tier, or scores. Oncology clinicians and administrators receive the
+complete clinical presentation through the centralized permission resolver.
+
+The Patient Snapshot module collects the selected disease, profile stage,
+cancer biomarkers and mutations, diagnoses, and treatments; applies
+digest-bound clinician review events; freezes the manifest; and provides a
+publication-time source-drift assertion. Automated and profile facts remain
+unverified. Secondary diagnoses and treatments are display-only, and
+superseded or rejected facts remain visible for audit without entering
+scoring.
+
+Study scope is classified before private discovery scoring. Only
+cancer-directed treatment studies can pass the inclusive cutoff of 45.
+Supportive, procedural, diagnostic, and screening records remain in the audit
+ledger; unclear records are deferred. `ranking/2` orders by safety tier,
+private discovery fit, verified inclusion support, unknown-criterion rate,
+site actionability, preferences, freshness, and stable identity. The private
+fit score is never a patient-facing score or ordering factor.
+
+Contract version `trial-candidate-assessment/2` was generated only when
+`ENVIRONMENT=staging` and
+`TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING=true` match exactly. Production and
+development retain the existing v1 boundary. V2 requires
+`policyVersions.discovery = "discovery-fit/1"` and applies the inclusive
+discovery-fit cutoff of 45 before criterion assessment. Below-cutoff records
+are deferred and preserved in the audit ledger. A below-cutoff basket record
+is retained only when verified, non-contradicted, trial-screening-permitted
+biomarker or mutation evidence overlaps it. Discovery fit never includes
+geography, preferences, protected attributes, model output, or eligibility
+conclusions, and it is not a patient-facing Relevance Score.
+
+Migration `drizzle/0049_trial_assessment_packages.sql` adds an immutable
+package manifest, one normalized candidate index row per retained candidate,
+and one compact discovery-decision row per discovered Registry Version. V2
+stores stable uncompressed JSON digests while keeping gzip-compressed canonical
+and candidate-view artifacts in R2. The assessment row is inserted last and is
+the only publication marker. Missing, malformed, digest-mismatched, or
+cross-patient artifacts fail closed. Retries verify existing rows and objects;
+failures before publication remain invisible and are eligible for cleanup
+after 24 hours. Published and superseded artifacts remain until account
+deletion.
+
+Migration `drizzle/0050_trial_assessment_evidence_scope.sql` adds immutable,
+patient-scoped evidence review events and nullable compact scope audit fields.
+Existing v2 discovery rows retain null scope columns. V2 and v3 use the same
+digest-verified R2 package store; v1 remains inline and is not rewritten.
+
+Migration `drizzle/0051_trial_assessment_eligibility_reviews.sql` adds nullable v4 eligibility
+index counters, immutable criterion-review events, and review-batch
+publication markers. Existing package index rows retain null v4 fields.
+
+Contract version `trial-candidate-assessment/5` is the staging-only
+three-answer contract. Checked-in configuration enables exactly
+`TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING` in staging and disables v2, v3, and v4
+there; production and development keep v5 disabled. Conflicting staging flags
+fail closed. Disabling v5 restores the prior readable assessment without
+rewriting stored packages.
+
+V5 admits only interventional, cancer-directed treatment records with exact
+verified disease/subtype evidence or a verified molecular basket overlap.
+Each retained candidate persists Clinical Relevance Rationale, one of three
+Screening Outlook states, Recruiting Site Proximity or an explicit abstention,
+canonical rank, ordering reasons, and portfolio status. Ranking segregates
+Known conflicts, then applies relevance strength, Screening Outlook, nearest
+usable site, travel preference, freshness, and stable identities. It exposes
+no public global score.
+
+Clinical relevance evidence must be exact-precision, non-contradicted,
+trial-screening-permitted, and within the versioned age window (10 years for
+durable phenotype, 2 years for molecular evidence, and 180 days for stage).
+Exact source wording without a terminology mapping is retained below mapped
+exact phenotype and is labeled `source-exact-unmapped`, never silently called
+a mapped exact relationship.
+
+The ClinicalTrials.gov parser marks simple single-clause criteria as parsed and
+keeps boolean or exception-bearing clauses compound. It does not invent a
+deterministic comparison rule from registry prose. Until a clinically governed
+rule or digest-matching clinician-reviewed successor exists, affected criteria
+remain unknown and the candidate stays Possible fit—confirmation needed; the
+assessment carries an explicit coverage warning.
+
+Migration `drizzle/0052_trial_assessment_three_answers.sql` adds nullable title,
+registry identifier, Screening Outlook, and discovery-policy fields to the
+normalized indexes. Nullability preserves existing package digests and browse
+behavior. V5 writes and verifies the new fields before inserting the atomic
+assessment publication marker.
+
 Contract version `trial-candidate-assessment/1` stores:
 
 - immutable assessment, Patient Snapshot, and Registry Version identifiers;
@@ -136,7 +253,7 @@ and malformed, omitted, duplicate, hallucinated, inconsistent, unavailable, or
 timed-out output becomes `unknown`. Model output cannot create a Verified
 Conflict or an enrollment conclusion.
 
-The public ordering has three categorical tiers:
+Contracts v1-v4 use three categorical tiers:
 
 1. Review first
 2. Possible with questions
@@ -155,6 +272,11 @@ candidate above a Verified Conflict. Every unfeatured, unresolved, deferred,
 or excluded candidate remains available through complete filter-before-cursor
 pagination.
 
+V5 replaces those public tiers with Strong apparent fit, Possible
+fit—confirmation needed, and Known conflict. These states describe only known
+protocol alignment. They do not predict enrollment, confirm eligibility, or
+confirm an open site slot.
+
 The initial read payload contains the bounded Review Portfolio and first
 10-item candidate page, never the complete collection. Subsequent pages and
 the complete tier, finding, phase, source, freshness, geography, distance,
@@ -168,8 +290,10 @@ and renders the artifact as historical and non-comparable.
 ## Presentation, accessibility, and exports
 
 The canonical view leads with the safety notice and actual source coverage,
-then the Review Portfolio, followed by all retained candidates. Candidate cards
-foreground Review Tier, freshness, Verified Conflicts, unknowns, and exact
+then the Review Portfolio, followed by all retained candidates. Candidate
+cards with no genuine v1 Relevance Score show categorical Review Priority and
+its explanation. Clinician cards foreground Review Tier, freshness, Verified
+Conflicts, unknowns, and exact
 criteria/evidence. Expanded cards disclose Registry Version and Trial Cluster
 identity, phases, intervention modalities/mechanisms/targets/provenance, site
 precision and distance, plus registry contact channels and freshness
@@ -177,6 +301,12 @@ timestamps. Structured landmarks, headings, articles, live status,
 native disclosures, keyboard focus, non-color labels, responsive grids,
 wrapping identifiers, and untruncated criteria support assistive technology,
 small screens, zoom, and long clinical content.
+
+Patients and non-clinical support roles receive no scores, ordering factors,
+raw patient/criterion evidence, discovery audit, or review controls. They
+continue to receive descriptions, sponsor, interventions, sites, and travel
+information. Clinician/admin drawers show every governed fact and the
+candidate-specific scope/discovery audit.
 
 Clinician Review Dispositions and evidence-correction proposals appear in a
 separate append-only history so they cannot be mistaken for machine findings.
@@ -198,6 +328,11 @@ Interface copy in the component is an English fallback. Source-language
 criteria remain exact. Before limited activation, product copy must be added to
 the approved localization dictionaries and clinically reviewed; translation
 must never replace the source criterion.
+
+For v4 and v5 staging assessments, non-English sessions receive an explicit,
+English-language fallback notice identifying that clinical translation review
+has not been released. This prevents a silent fallback; production activation
+remains blocked on attributable localization and clinical review.
 
 ## Runtime, shadow monitoring, release, and rollback
 
@@ -255,7 +390,7 @@ proved the replacement releasable.
 
 ## Operator procedure
 
-1. Apply migrations 0039 and 0040 in the target environment.
+1. Apply migrations through 0049 in the target environment.
 2. Keep the checked-in owner-authorized `active` flags aligned across the app
    and trial worker. Authentication and patient scoping remain mandatory.
 3. Freeze and run the benchmark and cross-surface conformance seams.
@@ -267,6 +402,11 @@ proved the replacement releasable.
    edit alone is never approval.
 7. On an incident, move to `suspended` or `rolled-back`, preserve all packages
    and audit events, confirm legacy behavior, and investigate before any retry.
+
+V2 remains a staging-only engineering rollout. Do not backfill or rewrite v1
+rows, enable the v2 generation flag in production, or deploy production until
+the separate v2 benchmark, policy bundle, release authorization, and rollback
+evidence are recorded.
 
 Local tests, builds, benchmarks, and health checks are engineering evidence.
 They are not clinical validation, source admission, human approval,

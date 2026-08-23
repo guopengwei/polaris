@@ -78,3 +78,31 @@ export function parseAssessmentReleaseState(value: unknown): ReleaseState {
       return "disabled";
   }
 }
+
+export function isTrialCandidateAssessmentV2StagingEnabled(input: {
+  environment: string | undefined;
+  flag: string | undefined;
+}): boolean {
+  return input.environment === "staging" && input.flag === "true";
+}
+
+export function resolveTrialCandidateAssessmentStagingVersion(input: {
+  environment: string | undefined;
+  v2Flag: string | undefined;
+  v3Flag: string | undefined;
+  v4Flag?: string | undefined;
+  v5Flag?: string | undefined;
+}): 1 | 2 | 3 | 4 | 5 {
+  if (
+    [input.v2Flag, input.v3Flag, input.v4Flag, input.v5Flag].filter(
+      (flag) => flag === "true",
+    ).length > 1
+  ) {
+    throw new Error("trial-candidate-assessment-staging-flags-conflict");
+  }
+  const v2 = input.environment === "staging" && input.v2Flag === "true";
+  const v3 = input.environment === "staging" && input.v3Flag === "true";
+  const v4 = input.environment === "staging" && input.v4Flag === "true";
+  const v5 = input.environment === "staging" && input.v5Flag === "true";
+  return v5 ? 5 : v4 ? 4 : v3 ? 3 : v2 ? 2 : 1;
+}

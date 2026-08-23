@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const lo: TranslationDictionary = {
   languageName: "ລາວ",
@@ -5293,6 +5294,7 @@ export const lo: TranslationDictionary = {
           copied: "ສຳເນົາລາຍການທີ່ຄັດເລືອກສຳເລັດແລ້ວຢ່າງປອດໄພ.",
           copyFailed: "ບໍ່ສາມາດສຳເນົາລາຍການທີ່ຄັດເລືອກໄດ້.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "ໂຄງການທົດລອງທີ່ເຂົ້າເກນຕາມລຳດັບ",
         rankTemplate: "ອັນດັບ {rank}",
         score: {

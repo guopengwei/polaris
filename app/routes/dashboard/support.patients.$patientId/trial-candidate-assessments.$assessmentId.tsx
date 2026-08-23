@@ -3,6 +3,7 @@ import { data } from "react-router";
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import { loadTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
+import { resolveAssessmentPresentationPermissions } from "~/lib/trial-candidate-assessment";
 import type { Route } from "./+types/trial-candidate-assessments.$assessmentId";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -15,13 +16,17 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     feature: "trials",
     requireManage: false,
   });
+  const permissions = resolveAssessmentPresentationPermissions({
+    role: context.user.role,
+    patientId,
+  });
   const presentation = await loadTrialCandidateAssessmentPresentation({
     assessmentId,
     patientId,
     actorRole: context.user.role,
     audience: "support",
-    canViewSensitiveEvidence: context.user.role === "caregiver_oncologist",
-    canAppendDisposition: false,
+    canViewSensitiveEvidence: permissions.canViewSensitiveEvidence,
+    canAppendDisposition: permissions.canAppendDisposition,
   });
   if (!presentation) throw new Response(null, { status: 404 });
   return data(presentation, {

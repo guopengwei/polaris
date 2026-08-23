@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const ms: TranslationDictionary = {
   languageName: "Bahasa Melayu",
@@ -5446,6 +5447,7 @@ export const ms: TranslationDictionary = {
           copied: "Senarai pendek disalin dengan selamat.",
           copyFailed: "Senarai pendek tidak dapat disalin.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "Calon Ujian Mengikut Kedudukan",
         rankTemplate: "Kedudukan {rank}",
         score: {

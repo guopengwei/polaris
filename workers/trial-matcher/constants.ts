@@ -1,4 +1,8 @@
 import { MAX_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
+import {
+  DISCOVERY_FIT_STATUS_SCORE,
+  DISCOVERY_FIT_WEIGHTS,
+} from "~/lib/trial-candidate-assessment/discovery-fit";
 
 export const SEARCH_MODEL = "gemini-3.7-flash";
 export const TRIAL_MATCHER_MODEL_TIMEOUT_MS = 5 * 60_000;
@@ -98,19 +102,7 @@ export const MAX_DECISION_ORDER_VALUE = Math.max(
   ...Object.values(DECISION_ORDER),
 );
 
-export const STATUS_SCORE_MAP = new Map<string, number>([
-  ["recruiting", 25],
-  ["enrolling by invitation", 18],
-  ["not yet recruiting", 12],
-  ["active not recruiting", 4],
-  ["available", 6],
-  ["suspended", -20],
-  ["terminated", -30],
-  ["withdrawn", -35],
-  ["completed", -15],
-  ["not recruiting", -10],
-  ["unknown", -2],
-]);
+export const STATUS_SCORE_MAP = new Map(DISCOVERY_FIT_STATUS_SCORE);
 
 export const MIN_POSITIVE_FIT_SCORE = 4;
 export const INTERVENTIONAL_STUDY_TYPE = "INTERVENTIONAL";
@@ -172,15 +164,15 @@ export const BASKET_TRIAL_TERMS = [
 ] as const;
 
 export const WEIGHTS = {
-  condition: 40,
-  subtype: 30,
-  biomarker: 12,
-  mutation: 18,
-  related: 3,
+  condition: DISCOVERY_FIT_WEIGHTS.disease,
+  subtype: DISCOVERY_FIT_WEIGHTS.subtype,
+  biomarker: DISCOVERY_FIT_WEIGHTS.biomarker,
+  mutation: DISCOVERY_FIT_WEIGHTS.mutation,
+  related: DISCOVERY_FIT_WEIGHTS.stage,
   location: 4,
-  status: 5,
-  exactVariantBonus: 8,
-  targetedTherapyContext: 4,
+  status: DISCOVERY_FIT_WEIGHTS.status,
+  exactVariantBonus: DISCOVERY_FIT_WEIGHTS.exactVariant,
+  targetedTherapyContext: DISCOVERY_FIT_WEIGHTS.therapyTheme,
 } as const;
 
 export const LOCATION_TIER_SCORE = {

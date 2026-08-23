@@ -22,6 +22,11 @@ import {
   clampTrialAssessmentLimit,
   DEFAULT_TRIAL_ASSESSMENT_LIMIT,
 } from "~/lib/services/trial-matching/constants";
+import type {
+  EligibilityAssessmentExecutor,
+  EligibilityAssessmentTask,
+  ModelFindingOutput,
+} from "~/lib/trial-candidate-assessment";
 import {
   ASSESSMENT_BATCH_CONCURRENCY,
   ASSESSMENT_BATCH_SIZE,
@@ -73,6 +78,7 @@ import {
   assessmentBatchFitsEvidencePacket,
   buildAssessmentBatchPrompt,
   buildBatchLanguageInstruction,
+  buildCandidateEligibilityAssessmentPrompt,
   buildEligibilityPrompt,
   buildSearchTermsPrompt,
   formatSearchSignals,
@@ -1674,6 +1680,138 @@ export class TrialMatcherEngine {
       include: reasons.length === 0,
       reasons,
     };
+  }
+
+  async assessCandidateEligibilityTasks(input: {
+    tasks: EligibilityAssessmentTask[];
+    modelVersion: string;
+    promptVersion: string;
+    apiKey?: string;
+  }): ReturnType<EligibilityAssessmentExecutor> {
+    const prompt = buildCandidateEligibilityAssessmentPrompt({
+      tasks: input.tasks,
+      promptVersion: input.promptVersion,
+    });
+    const raw = input.apiKey
+      ? await this.callCandidateEligibilityRest(
+          prompt,
+          input.apiKey,
+          input.modelVersion,
+        )
+      : await this.callModelWithFallback(
+          prompt,
+          {
+            maxTokens: 8192,
+            responseMimeType: "application/json",
+            timeoutMs: 45_000,
+            thinkingLevel: ThinkingLevel.LOW,
+          },
+          {
+            namespace: "trial-matcher:candidate-eligibility",
+            fingerprintParts: [
+              JSON.stringify(input.tasks),
+              input.modelVersion,
+              input.promptVersion,
+            ],
+            ttlSeconds: 60 * 60 * 12,
+          },
+        );
+    const parsed = parseGeminiJson<{
+      candidates?: Array<{
+        candidateId?: unknown;
+        outputs?: unknown;
+      }>;
+    }>(raw);
+    const candidates = Array.isArray(parsed?.candidates)
+      ? parsed.candidates
+      : [];
+    return Object.fromEntries(
+      input.tasks.map((task) => {
+        const matches = candidates.filter(
+          (candidate) => candidate.candidateId === task.candidateId,
+        );
+        const rawOutputs = matches[0]?.outputs;
+        if (matches.length !== 1 || !Array.isArray(rawOutputs)) {
+          return [
+            task.candidateId,
+            {
+              outputs: null,
+              failureCode: "eligibility-assessment-malformed-output",
+            },
+          ];
+        }
+        const outputs = rawOutputs.filter(
+          (output): output is ModelFindingOutput => {
+            if (!output || typeof output !== "object") return false;
+            const value = output as Record<string, unknown>;
+            return (
+              typeof value.criterionId === "string" &&
+              (value.state === "met" ||
+                value.state === "not_met" ||
+                value.state === "unknown") &&
+              Array.isArray(value.patientEvidenceRefs) &&
+              value.patientEvidenceRefs.every(
+                (reference) => typeof reference === "string",
+              ) &&
+              typeof value.registryEvidenceRef === "string" &&
+              typeof value.rationale === "string"
+            );
+          },
+        );
+        return [
+          task.candidateId,
+          outputs.length === rawOutputs.length
+            ? { outputs }
+            : {
+                outputs: null,
+                failureCode: "eligibility-assessment-malformed-output",
+              },
+        ];
+      }),
+    );
+  }
+
+  private async callCandidateEligibilityRest(
+    prompt: string,
+    apiKey: string,
+    modelVersion: string,
+  ): Promise<string> {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelVersion)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        signal: AbortSignal.timeout(45_000),
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json",
+            thinkingConfig: { thinkingLevel: "LOW" },
+          },
+        }),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(
+        `Candidate eligibility model returned HTTP ${response.status}`,
+      );
+    }
+    const payload = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: unknown }> };
+      }>;
+    };
+    const text = payload.candidates?.[0]?.content?.parts
+      ?.flatMap((part) => (typeof part.text === "string" ? [part.text] : []))
+      .join("");
+    if (!text?.trim()) {
+      throw new Error("Candidate eligibility model response was empty");
+    }
+    return text;
   }
 
   private async assessEligibility(
@@ -3351,6 +3489,8 @@ export class TrialMatcherEngine {
     config: {
       maxTokens: number;
       responseMimeType?: string;
+      timeoutMs?: number;
+      thinkingLevel?: ThinkingLevel;
     },
     cacheOptions?: {
       namespace: string;
@@ -3380,15 +3520,16 @@ export class TrialMatcherEngine {
       }
     }
 
+    const requestTimeoutMs = config.timeoutMs ?? TRIAL_MATCHER_MODEL_TIMEOUT_MS;
     const controller = new AbortController();
     const timeout = setTimeout(
       () =>
         controller.abort(
           new Error(
-            `Trial matcher model request timed out after ${TRIAL_MATCHER_MODEL_TIMEOUT_MS}ms`,
+            `Trial matcher model request timed out after ${requestTimeoutMs}ms`,
           ),
         ),
-      TRIAL_MATCHER_MODEL_TIMEOUT_MS,
+      requestTimeoutMs,
     );
     let requestError: Error | null = null;
 
@@ -3398,13 +3539,13 @@ export class TrialMatcherEngine {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
           abortSignal: controller.signal,
-          httpOptions: { timeout: TRIAL_MATCHER_MODEL_TIMEOUT_MS },
+          httpOptions: { timeout: requestTimeoutMs },
           maxOutputTokens: config.maxTokens,
           ...(config.responseMimeType
             ? { responseMimeType: config.responseMimeType }
             : {}),
           thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MEDIUM,
+            thinkingLevel: config.thinkingLevel ?? ThinkingLevel.MEDIUM,
           },
         },
       });

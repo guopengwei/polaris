@@ -137,6 +137,18 @@ describe("assessment-to-presentation seam", () => {
     const support = buildPresentation(assessment, {
       audience: "support",
       patientId: "patient-1",
+      canViewSensitiveEvidence: false,
+      canAppendDisposition: false,
+    });
+    const clinician = buildPresentation(assessment, {
+      audience: "clinician",
+      patientId: "patient-1",
+      canViewSensitiveEvidence: true,
+      canAppendDisposition: true,
+    });
+    const managedOncologyClinician = buildPresentation(assessment, {
+      audience: "managed-patient",
+      patientId: "patient-1",
       canViewSensitiveEvidence: true,
       canAppendDisposition: false,
     });
@@ -146,14 +158,70 @@ describe("assessment-to-presentation seam", () => {
     expect(patient.actions).toContain("shortlist-candidate");
     expect(patient.safetyNotice).toContain("does not confirm eligibility");
     expect(patient.coverageSummary).toContain("partial");
-    expect(patient.candidatePage.items[0]?.unknowns).toEqual([
+    expect(patient.candidatePage.items[0]?.unknowns).toEqual([]);
+    expect(clinician.candidatePage.items[0]?.unknowns).toEqual([
       "Current ECOG performance status",
     ]);
+    expect(
+      managedOncologyClinician.candidatePage.items[0]?.criterionFindings,
+    ).toHaveLength(1);
     expect(patient.sensitiveEvidence).toBeUndefined();
-    expect(support.sensitiveEvidence).toEqual({
+    expect(support.sensitiveEvidence).toBeUndefined();
+    expect(clinician.sensitiveEvidence).toEqual({
       patientEvidence: [],
       registryVersions: [],
     });
+  });
+
+  it("shows discovery scores only in clinician and administrator audit data", () => {
+    const v2 = {
+      ...assessment,
+      contractVersion: "trial-candidate-assessment/2",
+      policyVersions: {
+        ...assessment.policyVersions,
+        discovery: "discovery-fit/1" as const,
+      },
+      discoveryCoverage: {
+        discovered: 3,
+        scopeExcluded: 1,
+        assessed: 2,
+        deferred: 1,
+        overrideRetained: 0,
+      },
+      discoveryDecisions: [
+        {
+          registryVersionId: "rv-deferred",
+          sourceRecordId: "NCT00000002",
+          policyVersion: "discovery-fit/1" as const,
+          score: 44,
+          factors: [],
+          outcome: "deferred" as const,
+          reasons: ["discovery-fit-cutoff-not-met"],
+          laneProvenance: ["broad-disease-1"],
+          payloadDigest: `sha256:${"a".repeat(64)}`,
+          basketOverride: false,
+        },
+      ],
+    };
+    const patient = buildPresentation(v2, {
+      audience: "patient",
+      patientId: "patient-1",
+      canViewSensitiveEvidence: false,
+      canAppendDisposition: false,
+      canViewDiscoveryAudit: false,
+    });
+    const clinician = buildPresentation(v2, {
+      audience: "clinician",
+      patientId: "patient-1",
+      canViewSensitiveEvidence: true,
+      canAppendDisposition: true,
+      canViewDiscoveryAudit: true,
+    });
+
+    expect(patient.discoveryCoverage).toEqual(v2.discoveryCoverage);
+    expect(patient.discoveryAudit).toBeUndefined();
+    expect(JSON.stringify(patient)).not.toContain('"score":44');
+    expect(clinician.discoveryAudit).toEqual(v2.discoveryDecisions);
   });
 
   it("filters before stable pagination and reports totals", () => {
@@ -573,7 +641,7 @@ describe("assessment-to-presentation seam", () => {
     );
 
     for (const output of [discussion, email, print, serverCsv, json, pdfText]) {
-      expect(output).toContain("Not available in this assessment format");
+      expect(output).toContain("Review Priority");
       expect(output).toContain("does not confirm eligibility");
       expect(output).toContain("A second study");
       expect(output).not.toContain("An evidence-first study");
@@ -597,7 +665,7 @@ describe("assessment-to-presentation seam", () => {
     for (const output of [shortlistText, shortlistCsv]) {
       expect(output).toContain("An evidence-first study");
       expect(output).not.toContain("A second study");
-      expect(output).toContain("Not available in this assessment format");
+      expect(output).toContain("Review Priority");
     }
     expect(restricted.sensitiveEvidence).toBeUndefined();
     expect(shortlistText).not.toContain("patient evidence");

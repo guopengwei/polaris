@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import {
   afterAll,
   afterEach,
@@ -18,8 +19,12 @@ import {
   trialRegistrySourceAdmissions,
   user,
 } from "~/lib/database/schema";
+import { loadTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
 import { requestCurrentTrialCandidateAssessment } from "~/lib/services/trial-candidate-assessment-request.server";
-import { getTrialCandidateAssessment } from "~/lib/trial-candidate-assessment";
+import {
+  createTrialCandidateAssessmentStore,
+  getTrialCandidateAssessment,
+} from "~/lib/trial-candidate-assessment";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -43,6 +48,10 @@ describe("current Trial Candidate Assessment request", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-08-22T02:00:00.000Z"));
     Object.assign(context.env, {
+      ENVIRONMENT: "development",
+      TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING: "false",
       TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE: "active",
       TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED: "true",
       TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED: "true",
@@ -60,7 +69,7 @@ describe("current Trial Candidate Assessment request", () => {
     context.dispose();
   });
 
-  async function seedPatient() {
+  async function seedPatient(primaryDiagnosis = "Non-small cell lung cancer") {
     const patientId = randomUUID();
     const now = new Date();
     await context.db.insert(user).values({
@@ -75,7 +84,7 @@ describe("current Trial Candidate Assessment request", () => {
     });
     await context.db.insert(patientProfiles).values({
       patientId,
-      primaryDiagnosis: "Non-small cell lung cancer",
+      primaryDiagnosis,
       createdAt: now,
       updatedAt: now,
     });
@@ -151,6 +160,324 @@ describe("current Trial Candidate Assessment request", () => {
     expect(await context.db.query.trialMatchingJobs.findMany()).toHaveLength(0);
   });
 
+  it("discovers Trial Candidates through bilingual aliases before the complete label", async () => {
+    const condition =
+      "胆管恶性肿瘤 (Bile duct malignant neoplasm / Cholangiocarcinoma)";
+    const patientId = await seedPatient(condition);
+    await seedSourceAdmission();
+    const queries: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: RequestInfo | URL) => {
+        const query = new URL(String(request)).searchParams.get("query.cond");
+        if (query) queries.push(query);
+        return Response.json({
+          studies:
+            query === "Bile duct malignant neoplasm" ||
+            query === "Cholangiocarcinoma"
+              ? [
+                  {
+                    protocolSection: {
+                      identificationModule: {
+                        nctId: "NCT00000002",
+                        briefTitle: "Alias-discovered trial candidate",
+                      },
+                      statusModule: {
+                        lastUpdatePostDateStruct: { date: "2026-08-20" },
+                      },
+                      conditionsModule: {
+                        conditions: ["Cholangiocarcinoma"],
+                      },
+                    },
+                  },
+                ]
+              : [],
+        });
+      }),
+    );
+
+    const result = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+    const persisted = await getTrialCandidateAssessment(context.db, {
+      assessmentId: result.assessment.id,
+      patientId,
+      enabled: true,
+    });
+
+    expect(queries).toEqual([
+      "胆管恶性肿瘤",
+      "Bile duct malignant neoplasm",
+      "Cholangiocarcinoma",
+      condition,
+    ]);
+    expect(persisted?.candidates).toHaveLength(1);
+    expect(persisted?.candidates[0]?.sourceRecordId).toBe("NCT00000002");
+    expect(persisted?.registryVersions).toHaveLength(1);
+    expect(persisted?.policyVersions.terminology).toBe(
+      "source-alias-segmentation/1",
+    );
+    expect(persisted?.coverage[0]).toMatchObject({
+      pagesFetched: 4,
+      recordsSeen: 2,
+      retainedRecords: 1,
+      failures: [],
+    });
+    expect(persisted?.coverage[0]?.queries).toHaveLength(4);
+    expect(
+      persisted?.coverage[0]?.queries.every((query) =>
+        /^sha256:[a-f0-9]{64}$/.test(query),
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(persisted?.coverage)).not.toContain(condition);
+  });
+
+  it("publishes a current empty assessment with warning telemetry when every lane is empty", async () => {
+    const condition =
+      "胆管恶性肿瘤 (Bile duct malignant neoplasm / Cholangiocarcinoma)";
+    const patientId = await seedPatient(condition);
+    await seedSourceAdmission();
+    const fetcher = vi.fn(async () => Response.json({ studies: [] }));
+    vi.stubGlobal("fetch", fetcher);
+
+    const result = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+    const persisted = await getTrialCandidateAssessment(context.db, {
+      assessmentId: result.assessment.id,
+      patientId,
+      enabled: true,
+    });
+
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(result.assessment.lifecycle).toBe("current");
+    expect(result.assessment.candidates).toEqual([]);
+    expect(result.assessment.registryVersions).toEqual([]);
+    expect(result.telemetry).toMatchObject({
+      candidateCount: 0,
+      sourceFailureCount: 0,
+      partialSourceCount: 0,
+      status: "warning",
+    });
+    expect(persisted).toEqual(result.assessment);
+    expect(await context.db.query.trialMatchingJobs.findMany()).toEqual([]);
+  });
+
+  it("preserves empty-assessment warning telemetry behind the v2 staging gate", async () => {
+    const patientId = await seedPatient();
+    await seedSourceAdmission();
+    Object.assign(context.env, {
+      ENVIRONMENT: "staging",
+      TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING: "true",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ studies: [] })),
+    );
+
+    const result = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+
+    expect(result.assessment).toMatchObject({
+      contractVersion: "trial-candidate-assessment/2",
+      candidates: [],
+      registryVersions: [],
+      discoveryCoverage: {
+        discovered: 0,
+        scopeExcluded: 0,
+        assessed: 0,
+        deferred: 0,
+        overrideRetained: 0,
+      },
+    });
+    expect(result.telemetry).toMatchObject({
+      candidateCount: 0,
+      sourceFailureCount: 0,
+      status: "warning",
+    });
+  });
+
+  it("publishes a cutoff-accounted v2 successor for the staging-shaped bilingual corpus", async () => {
+    const condition =
+      "胆管恶性肿瘤 (Bile duct malignant neoplasm / Cholangiocarcinoma)";
+    const patientId = await seedPatient(condition);
+    await seedSourceAdmission();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ studies: [] })),
+    );
+    const original = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+    const originalRow =
+      await context.db.query.trialCandidateAssessments.findFirst({
+        where: (fields, { eq }) => eq(fields.id, original.assessment.id),
+      });
+    const originalBytes = {
+      payload: originalRow?.payload,
+      payloadDigest: originalRow?.payloadDigest,
+    };
+
+    Object.assign(context.env, {
+      ENVIRONMENT: "staging",
+      TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING: "true",
+    });
+    const studies = Array.from({ length: 145 }, (_, index) => {
+      const retained = index < 60;
+      return {
+        protocolSection: {
+          identificationModule: {
+            nctId: `NCT${String(index + 100).padStart(8, "0")}`,
+            briefTitle: retained
+              ? `Cholangiocarcinoma treatment ${index}`
+              : `Unrelated completed study ${index}`,
+          },
+          statusModule: {
+            overallStatus: retained ? "RECRUITING" : "COMPLETED",
+            lastUpdatePostDateStruct: { date: "2026-08-20" },
+          },
+          designModule: {
+            studyType: "INTERVENTIONAL",
+            phases: ["PHASE2"],
+            designInfo: { primaryPurpose: "TREATMENT" },
+          },
+          conditionsModule: {
+            conditions: ["Cholangiocarcinoma"],
+          },
+        },
+      };
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: RequestInfo | URL) =>
+        Response.json({
+          studies:
+            new URL(String(request)).searchParams.get("query.cond") ===
+            "Cholangiocarcinoma"
+              ? studies
+              : [],
+        }),
+      ),
+    );
+
+    const successor = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+    const store = createTrialCandidateAssessmentStore({
+      db: context.db,
+      artifacts: context.env.R2,
+    });
+    const full = await store.loadFull({
+      assessmentId: successor.assessment.id,
+      patientId,
+      enabled: true,
+    });
+
+    expect(successor.assessment).toMatchObject({
+      contractVersion: "trial-candidate-assessment/2",
+      supersedesAssessmentId: original.assessment.id,
+      discoveryCoverage: {
+        discovered: 145,
+        scopeExcluded: 0,
+        assessed: 145,
+        deferred: 85,
+        overrideRetained: 0,
+      },
+    });
+    expect(successor.assessment.candidates).toHaveLength(60);
+    expect(successor.assessment.registryVersions).toHaveLength(60);
+    expect(successor.assessment.policyVersions.discovery).toBe(
+      "discovery-fit/1",
+    );
+    expect(successor.assessment.coverage[0]).toMatchObject({
+      recordsSeen: 145,
+      retainedRecords: 145,
+      failures: [],
+      limits: [],
+    });
+    expect(full?.discoveredRegistryVersions).toHaveLength(145);
+    expect(full?.discoveryDecisions).toHaveLength(145);
+    const firstPage = await store.browse(
+      {
+        assessmentId: successor.assessment.id,
+        patientId,
+        enabled: true,
+      },
+      { filters: { phases: ["PHASE2"] }, pageSize: 10, cursor: null },
+    );
+    const secondPage = await store.browse(
+      {
+        assessmentId: successor.assessment.id,
+        patientId,
+        enabled: true,
+      },
+      {
+        filters: { phases: ["PHASE2"] },
+        pageSize: 10,
+        cursor: firstPage?.nextCursor ?? null,
+      },
+    );
+    expect(firstPage).toMatchObject({ total: 60 });
+    expect(firstPage?.items).toHaveLength(10);
+    expect(secondPage?.items).toHaveLength(10);
+    expect(
+      secondPage?.items.some((item) =>
+        firstPage?.items.some(
+          (first) => first.candidate.id === item.candidate.id,
+        ),
+      ),
+    ).toBe(false);
+    await expect(
+      store.browse(
+        {
+          assessmentId: successor.assessment.id,
+          patientId,
+          enabled: true,
+        },
+        { filters: { phases: ["PHASE1"] }, pageSize: 10, cursor: null },
+      ),
+    ).resolves.toMatchObject({ total: 0, items: [] });
+    const patientPresentation = await loadTrialCandidateAssessmentPresentation({
+      assessmentId: successor.assessment.id,
+      patientId,
+      actorRole: "patient",
+      audience: "patient",
+      canViewSensitiveEvidence: false,
+      canAppendDisposition: false,
+    });
+    const clinicianPresentation =
+      await loadTrialCandidateAssessmentPresentation({
+        assessmentId: successor.assessment.id,
+        patientId,
+        actorRole: "caregiver_oncologist",
+        audience: "clinician",
+        canViewSensitiveEvidence: false,
+        canAppendDisposition: true,
+      });
+    expect(patientPresentation?.discoveryCoverage?.deferred).toBe(85);
+    expect(patientPresentation?.discoveryAudit).toBeUndefined();
+    expect(patientPresentation?.candidatePage).toMatchObject({ total: 60 });
+    expect(patientPresentation?.candidatePage.items).toHaveLength(10);
+    expect(clinicianPresentation?.discoveryAudit).toHaveLength(145);
+    expect(
+      await context.db.query.trialCandidateAssessmentPackages.findMany(),
+    ).toHaveLength(1);
+    const unchangedOriginal =
+      await context.db.query.trialCandidateAssessments.findFirst({
+        where: (fields, { eq }) => eq(fields.id, original.assessment.id),
+      });
+    expect({
+      payload: unchangedOriginal?.payload,
+      payloadDigest: unchangedOriginal?.payloadDigest,
+    }).toEqual(originalBytes);
+  });
+
   it("persists a repeated current request as an immutable reassessment", async () => {
     const patientId = await seedPatient();
     await seedSourceAdmission();
@@ -186,6 +513,275 @@ describe("current Trial Candidate Assessment request", () => {
         actorRole: "caregiver_support",
       }),
     ).rejects.toThrow("current-trial-assessment-generation-denied");
+  });
+
+  it("publishes the corrected v3 successor with procedural scope exclusion and governed evidence", async () => {
+    const patientId = await seedPatient("Cholangiocarcinoma");
+    await context.db
+      .update(patientProfiles)
+      .set({ diagnosisStage: "Stage IV", updatedAt: new Date() })
+      .where(eq(patientProfiles.patientId, patientId));
+    await seedSourceAdmission();
+    Object.assign(context.env, {
+      ENVIRONMENT: "staging",
+      TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING: "true",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          studies: [
+            {
+              protocolSection: {
+                identificationModule: {
+                  nctId: "NCT04037007",
+                  briefTitle: "Efficacy of Fistulotomy for Biliary Cannulation",
+                },
+                statusModule: {
+                  overallStatus: "RECRUITING",
+                  lastUpdatePostDateStruct: { date: "2026-08-20" },
+                },
+                designModule: {
+                  studyType: "INTERVENTIONAL",
+                  designInfo: { primaryPurpose: "TREATMENT" },
+                },
+                conditionsModule: { conditions: ["Cholangiocarcinoma"] },
+                armsInterventionsModule: {
+                  interventions: [
+                    { name: "ERCP fistulotomy", type: "PROCEDURE" },
+                  ],
+                },
+              },
+            },
+            {
+              protocolSection: {
+                identificationModule: {
+                  nctId: "NCT04961788",
+                  briefTitle:
+                    "Toripalimab plus GEMOX for advanced cholangiocarcinoma",
+                },
+                statusModule: {
+                  overallStatus: "RECRUITING",
+                  lastUpdatePostDateStruct: { date: "2026-08-20" },
+                },
+                designModule: {
+                  studyType: "INTERVENTIONAL",
+                  phases: ["PHASE2"],
+                  designInfo: { primaryPurpose: "TREATMENT" },
+                },
+                conditionsModule: { conditions: ["Cholangiocarcinoma"] },
+                armsInterventionsModule: {
+                  interventions: [
+                    { name: "Toripalimab plus GEMOX", type: "DRUG" },
+                  ],
+                },
+              },
+            },
+          ],
+        }),
+      ),
+    );
+
+    const result = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+    const full = await createTrialCandidateAssessmentStore({
+      db: context.db,
+      artifacts: context.env.R2,
+    }).loadFull({
+      assessmentId: result.assessment.id,
+      patientId,
+      enabled: true,
+    });
+
+    expect(result.assessment.contractVersion).toBe(
+      "trial-candidate-assessment/3",
+    );
+    expect(
+      result.assessment.candidates.map((candidate) => candidate.sourceRecordId),
+    ).toEqual(["NCT04961788"]);
+    expect(full?.patientSnapshot.metadata).toMatchObject({
+      schemaVersion: 3,
+      manifestPolicyVersion: "patient-evidence-manifest/2",
+    });
+    expect(full?.patientSnapshot.evidence).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "disease",
+          verification: "unverified",
+        }),
+        expect.objectContaining({ kind: "stage", verification: "unverified" }),
+      ]),
+    );
+    expect(
+      await context.db.query.trialCandidateAssessmentDiscoveryDecisions.findFirst(
+        {
+          where: (fields, { eq }) => eq(fields.sourceRecordId, "NCT04037007"),
+        },
+      ),
+    ).toMatchObject({
+      outcome: "scope-excluded",
+      studyScope: "supportive-or-procedural",
+      scopePolicyVersion: "oncology-study-scope/1",
+    });
+  });
+
+  it("publishes v4 only under its staging flag with an explicit failed assessment summary", async () => {
+    const patientId = await seedPatient();
+    await seedSourceAdmission();
+    Object.assign(context.env, {
+      ENVIRONMENT: "staging",
+      TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING: "true",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          studies: [
+            {
+              protocolSection: {
+                identificationModule: {
+                  nctId: "NCT00000004",
+                  briefTitle: "Cancer-directed treatment study",
+                },
+                statusModule: {
+                  overallStatus: "RECRUITING",
+                  lastUpdatePostDateStruct: { date: "2026-08-20" },
+                },
+                designModule: {
+                  studyType: "INTERVENTIONAL",
+                  phases: ["PHASE2"],
+                  designInfo: { primaryPurpose: "TREATMENT" },
+                },
+                conditionsModule: {
+                  conditions: ["Non-small cell lung cancer"],
+                },
+                armsInterventionsModule: {
+                  interventions: [{ name: "Study drug", type: "DRUG" }],
+                },
+                eligibilityModule: {
+                  eligibilityCriteria:
+                    "Inclusion Criteria:\n- Confirmed non-small cell lung cancer",
+                },
+              },
+            },
+          ],
+        }),
+      ),
+    );
+
+    const result = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+    const patientPresentation = await loadTrialCandidateAssessmentPresentation({
+      assessmentId: result.assessment.id,
+      patientId,
+      actorRole: "patient",
+      audience: "patient",
+      canViewSensitiveEvidence: false,
+      canAppendDisposition: false,
+    });
+
+    expect(result.assessment).toMatchObject({
+      contractVersion: "trial-candidate-assessment/4",
+      policyVersions: {
+        patientEvidence: "patient-evidence-manifest/3",
+        eligibilityAssessment: "eligibility-assessment/1",
+        ranking: "ranking/3",
+      },
+      patientSnapshot: {
+        metadata: {
+          schemaVersion: 4,
+          manifestPolicyVersion: "patient-evidence-manifest/3",
+        },
+      },
+    });
+    expect(result.assessment.candidates[0]?.eligibilityAssessment?.status).toBe(
+      "failed",
+    );
+    expect(patientPresentation?.candidatePage.items[0]).toMatchObject({
+      summaryOnly: true,
+      reviewTier: null,
+      criterionFindings: [],
+      orderingFactors: [],
+    });
+  });
+
+  it("publishes v5 with the governed v3 Patient Snapshot manifest", async () => {
+    const patientId = await seedPatient();
+    await seedSourceAdmission();
+    Object.assign(context.env, {
+      ENVIRONMENT: "staging",
+      TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING: "false",
+      TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING: "true",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          studies: [
+            {
+              protocolSection: {
+                identificationModule: {
+                  nctId: "NCT00000005",
+                  briefTitle: "Cancer-directed treatment study",
+                },
+                statusModule: {
+                  overallStatus: "RECRUITING",
+                  lastUpdatePostDateStruct: { date: "2026-08-20" },
+                },
+                designModule: {
+                  studyType: "INTERVENTIONAL",
+                  phases: ["PHASE2"],
+                  designInfo: { primaryPurpose: "TREATMENT" },
+                },
+                conditionsModule: {
+                  conditions: ["Non-small cell lung cancer"],
+                },
+                armsInterventionsModule: {
+                  interventions: [{ name: "Study drug", type: "DRUG" }],
+                },
+                eligibilityModule: {
+                  eligibilityCriteria:
+                    "Inclusion Criteria:\n- Confirmed non-small cell lung cancer",
+                },
+              },
+            },
+          ],
+        }),
+      ),
+    );
+
+    const result = await requestCurrentTrialCandidateAssessment(context.db, {
+      patientId,
+      actorRole: "caregiver_oncologist",
+    });
+
+    expect(result.assessment).toMatchObject({
+      contractVersion: "trial-candidate-assessment/5",
+      policyVersions: {
+        discovery: "discovery-fit/3",
+        patientEvidence: "patient-evidence-manifest/3",
+        clinicalRelevance: "clinical-relevance/1",
+        screeningOutlook: "screening-outlook/1",
+        siteProximity: "site-proximity/1",
+        ranking: "ranking/4",
+        portfolio: "portfolio/2",
+      },
+      patientSnapshot: {
+        metadata: {
+          schemaVersion: 4,
+          manifestPolicyVersion: "patient-evidence-manifest/3",
+        },
+      },
+    });
   });
 
   it("denies active generation when owner activation is not approved", async () => {

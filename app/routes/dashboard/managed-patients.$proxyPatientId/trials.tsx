@@ -2,7 +2,7 @@ import { getRuntimeEnv } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { data, href } from "react-router";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
-import { isCaregiverRole } from "~/lib/constants/roles";
+import { isAdminRole, isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -41,7 +41,10 @@ import {
   triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
-import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment";
+import {
+  type AssessmentPresentation,
+  resolveAssessmentPresentationPermissions,
+} from "~/lib/trial-candidate-assessment";
 import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
 import { selectCandidateResultsForExperience } from "~/lib/trial-results/presentation";
 import {
@@ -99,7 +102,7 @@ export const handle = {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
-  if (!isCaregiverRole(user.role)) {
+  if (!isCaregiverRole(user.role) && !isAdminRole(user.role)) {
     throw new Response("forbidden", { status: 403 });
   }
 
@@ -176,14 +179,19 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       patientId,
       actorRole: user.role,
     });
+  const assessmentPermissions = resolveAssessmentPresentationPermissions({
+    role: user.role,
+    patientId,
+  });
   const candidateAssessment =
     trialResultsExperienceEnabled && latestCandidateAssessmentId
       ? await loadLatestTrialCandidateAssessmentPresentation({
           patientId,
           actorRole: user.role,
           audience: "managed-patient",
-          canViewSensitiveEvidence: user.role === "caregiver_oncologist",
-          canAppendDisposition: false,
+          canViewSensitiveEvidence:
+            assessmentPermissions.canViewSensitiveEvidence,
+          canAppendDisposition: assessmentPermissions.canAppendDisposition,
         })
       : null;
   const trialResultsQaView = resolveStagingTrialResultsQaView({
@@ -223,7 +231,7 @@ export async function action({
   };
 }) {
   const { user } = await requireUser(request);
-  if (!isCaregiverRole(user.role)) {
+  if (!isCaregiverRole(user.role) && !isAdminRole(user.role)) {
     throw new Response("forbidden", { status: 403 });
   }
 

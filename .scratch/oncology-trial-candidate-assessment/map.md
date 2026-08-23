@@ -2,6 +2,9 @@
 
 Label: `wayfinder:map`
 
+Status: superseded by
+[Oncology Trial Candidate Ranking and Experience](../oncology-trial-candidate-ranking-experience/map.md).
+
 ## Destination
 
 Produce a decision-complete, implementation-ready specification and validation

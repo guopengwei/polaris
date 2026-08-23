@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const vi: TranslationDictionary = {
   languageName: "Tiếng Việt",
@@ -5426,6 +5427,7 @@ export const vi: TranslationDictionary = {
           copied: "Đã sao chép danh sách rút gọn an toàn.",
           copyFailed: "Không thể sao chép danh sách rút gọn.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "Thử nghiệm tiềm năng đã xếp hạng",
         rankTemplate: "Hạng {rank}",
         score: {

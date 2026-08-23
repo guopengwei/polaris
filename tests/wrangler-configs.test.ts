@@ -262,6 +262,36 @@ describe("Wrangler config invariants", () => {
     ).toBe("true");
   });
 
+  it("enables only v5 assessment generation in staging", () => {
+    const v2Flag = "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING";
+    const v3Flag = "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING";
+    const v4Flag = "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING";
+    const v5Flag = "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING";
+    const appConfig = readWranglerConfig("wrangler.jsonc");
+    const workerConfig = readWranglerConfig("wrangler.trials.jsonc");
+
+    expect(appConfig.vars?.[v2Flag]).toBe("false");
+    expect(appConfig.vars?.[v3Flag]).toBe("false");
+    expect(appConfig.env?.staging?.vars?.[v2Flag]).toBe("false");
+    expect(appConfig.env?.staging?.vars?.[v3Flag]).toBe("false");
+    expect(appConfig.vars?.[v4Flag]).toBe("false");
+    expect(appConfig.env?.staging?.vars?.[v4Flag]).toBe("false");
+    expect(appConfig.vars?.[v5Flag]).toBe("false");
+    expect(appConfig.env?.staging?.vars?.[v5Flag]).toBe("true");
+    expect(workerConfig.vars?.[v2Flag]).toBe("false");
+    expect(workerConfig.vars?.[v3Flag]).toBe("false");
+    expect(workerConfig.env?.staging?.vars?.[v2Flag]).toBe("false");
+    expect(workerConfig.env?.staging?.vars?.[v3Flag]).toBe("false");
+    expect(workerConfig.vars?.[v4Flag]).toBe("false");
+    expect(workerConfig.env?.staging?.vars?.[v4Flag]).toBe("false");
+    expect(workerConfig.vars?.[v5Flag]).toBe("false");
+    expect(workerConfig.env?.staging?.vars?.[v5Flag]).toBe("true");
+    expect(workerConfig.env?.development?.vars?.[v2Flag]).toBe("false");
+    expect(workerConfig.env?.development?.vars?.[v3Flag]).toBe("false");
+    expect(workerConfig.env?.development?.vars?.[v4Flag]).toBe("false");
+    expect(workerConfig.env?.development?.vars?.[v5Flag]).toBe("false");
+  });
+
   it("keeps governed report queues on one-message, three-attempt delivery with recovery schedules", () => {
     for (const path of [
       "wrangler.guideline.jsonc",

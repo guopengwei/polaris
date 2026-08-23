@@ -1750,6 +1750,11 @@ export const trialCandidateAssessments = sqliteTable(
     }).notNull(),
     payload: text("payload").notNull(),
     payloadDigest: text("payload_digest").notNull(),
+    packageId: text("package_id"),
+    storageFormat: text("storage_format", {
+      enum: ["inline-json/1", "r2-package-gzip/1"],
+    }).default("inline-json/1"),
+    packageDigest: text("package_digest"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [
@@ -1759,6 +1764,294 @@ export const trialCandidateAssessments = sqliteTable(
     uniqueIndex("trial_candidate_assessments_supersedes_unique")
       .on(table.supersedesAssessmentId)
       .where(sql`${table.supersedesAssessmentId} IS NOT NULL`),
+  ],
+);
+
+export const trialCandidateAssessmentPackages = sqliteTable(
+  "trial_candidate_assessment_packages",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    snapshotId: text("snapshot_id").notNull(),
+    contractVersion: text("contract_version").notNull(),
+    lifecycle: text("lifecycle", {
+      enum: [
+        "current",
+        "stale",
+        "reassessing",
+        "superseded",
+        "failed",
+        "legacy",
+      ],
+    }).notNull(),
+    packageArtifactKey: text("package_artifact_key").notNull().unique(),
+    packageArtifactDigest: text("package_artifact_digest").notNull(),
+    overviewJson: text("overview_json").notNull(),
+    overviewDigest: text("overview_digest").notNull(),
+    expectedCandidateCount: integer("expected_candidate_count").notNull(),
+    expectedDecisionCount: integer("expected_decision_count").notNull(),
+    candidateIndexDigest: text("candidate_index_digest").notNull(),
+    decisionIndexDigest: text("decision_index_digest").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_assessment_packages_patient_idx").on(table.patientId),
+    index("trial_assessment_packages_created_idx").on(table.createdAt),
+  ],
+);
+
+export const trialCandidateAssessmentCandidateIndex = sqliteTable(
+  "trial_candidate_assessment_candidate_index",
+  {
+    id: text("id").primaryKey(),
+    packageId: text("package_id")
+      .notNull()
+      .references(() => trialCandidateAssessmentPackages.id, {
+        onDelete: "cascade",
+      }),
+    patientId: text("patient_id").notNull(),
+    candidateId: text("candidate_id").notNull(),
+    registryVersionId: text("registry_version_id").notNull(),
+    title: text("title"),
+    sourceRecordId: text("source_record_id"),
+    rank: integer("rank").notNull(),
+    featured: integer("featured", { mode: "boolean" }).notNull(),
+    reviewTier: text("review_tier").notNull(),
+    screeningOutlook: text("screening_outlook", {
+      enum: [
+        "strong-apparent-fit",
+        "possible-fit-confirmation-needed",
+        "known-conflict",
+      ],
+    }),
+    source: text("source").notNull(),
+    freshness: text("freshness").notNull(),
+    accountingState: text("accounting_state").notNull(),
+    lifecycle: text("lifecycle").notNull(),
+    criterionStates: text("criterion_states").notNull(),
+    phases: text("phases").notNull(),
+    countries: text("countries").notNull(),
+    siteIds: text("site_ids").notNull(),
+    minimumDistanceKm: real("minimum_distance_km"),
+    interventionNames: text("intervention_names").notNull(),
+    modalities: text("modalities").notNull(),
+    mechanisms: text("mechanisms").notNull(),
+    recruitmentStatuses: text("recruitment_statuses").notNull(),
+    preferenceFit: text("preference_fit").notNull(),
+    eligibilityAssessmentState: text("eligibility_assessment_state", {
+      enum: [
+        "not-requested",
+        "queued",
+        "processing",
+        "complete",
+        "partial",
+        "failed",
+      ],
+    }),
+    eligibilityAssessedCriteria: integer("eligibility_assessed_criteria"),
+    eligibilityTotalCriteria: integer("eligibility_total_criteria"),
+    automaticSupportedCount: integer("automatic_supported_count"),
+    automaticPossibleExclusionCount: integer(
+      "automatic_possible_exclusion_count",
+    ),
+    automaticUnknownCount: integer("automatic_unknown_count"),
+    artifactKey: text("artifact_key").notNull().unique(),
+    artifactDigest: text("artifact_digest").notNull(),
+  },
+  (table) => [
+    uniqueIndex("trial_assessment_candidate_package_candidate_unique").on(
+      table.packageId,
+      table.candidateId,
+    ),
+    uniqueIndex("trial_assessment_candidate_package_rank_unique").on(
+      table.packageId,
+      table.rank,
+    ),
+    index("trial_assessment_candidate_browse_idx").on(
+      table.packageId,
+      table.reviewTier,
+      table.rank,
+    ),
+    index("trial_assessment_candidate_source_idx").on(
+      table.packageId,
+      table.source,
+      table.rank,
+    ),
+    index("trial_assessment_candidate_state_idx").on(
+      table.packageId,
+      table.accountingState,
+      table.rank,
+    ),
+    index("trial_assessment_candidate_outlook_idx").on(
+      table.packageId,
+      table.screeningOutlook,
+      table.rank,
+    ),
+  ],
+);
+
+export const trialCandidateAssessmentDiscoveryDecisions = sqliteTable(
+  "trial_candidate_assessment_discovery_decisions",
+  {
+    id: text("id").primaryKey(),
+    packageId: text("package_id")
+      .notNull()
+      .references(() => trialCandidateAssessmentPackages.id, {
+        onDelete: "cascade",
+      }),
+    patientId: text("patient_id").notNull(),
+    registryVersionId: text("registry_version_id").notNull(),
+    sourceRecordId: text("source_record_id").notNull(),
+    policyVersion: text("policy_version"),
+    score: integer("score").notNull(),
+    factorsJson: text("factors_json").notNull(),
+    outcome: text("outcome", {
+      enum: ["retained", "deferred", "override-retained", "scope-excluded"],
+    }).notNull(),
+    reasonsJson: text("reasons_json").notNull(),
+    laneProvenanceJson: text("lane_provenance_json").notNull(),
+    payloadDigest: text("payload_digest").notNull(),
+    basketOverride: integer("basket_override", { mode: "boolean" }).notNull(),
+    studyScope: text("study_scope", {
+      enum: [
+        "cancer-directed-treatment",
+        "supportive-or-procedural",
+        "diagnostic-or-screening",
+        "unclear",
+      ],
+    }),
+    scopeReasonsJson: text("scope_reasons_json"),
+    scopePolicyVersion: text("scope_policy_version"),
+    registryEvidenceRefsJson: text("registry_evidence_refs_json"),
+  },
+  (table) => [
+    uniqueIndex("trial_assessment_decision_package_registry_unique").on(
+      table.packageId,
+      table.registryVersionId,
+    ),
+    index("trial_assessment_decision_outcome_idx").on(
+      table.packageId,
+      table.outcome,
+    ),
+  ],
+);
+
+export const patientEvidenceReviewEvents = sqliteTable(
+  "patient_evidence_review_events",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    assessmentId: text("assessment_id")
+      .notNull()
+      .references(() => trialCandidateAssessments.id, {
+        onDelete: "cascade",
+      }),
+    evidenceId: text("evidence_id").notNull(),
+    sourceId: text("source_id").notNull(),
+    sourceDigest: text("source_digest").notNull(),
+    decision: text("decision", {
+      enum: ["verify", "reject", "correct"],
+    }).notNull(),
+    reason: text("reason").notNull(),
+    replacementKind: text("replacement_kind"),
+    replacementValue: text("replacement_value"),
+    priorEventId: text("prior_event_id"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    reviewedBy: text("reviewed_by").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_evidence_review_patient_key_unique").on(
+      table.patientId,
+      table.idempotencyKey,
+    ),
+    index("patient_evidence_review_source_idx").on(
+      table.patientId,
+      table.sourceId,
+      table.createdAt,
+    ),
+    index("patient_evidence_review_assessment_idx").on(table.assessmentId),
+  ],
+);
+
+export const trialCriterionReviewEvents = sqliteTable(
+  "trial_criterion_review_events",
+  {
+    id: text("id").primaryKey(),
+    batchId: text("batch_id").notNull(),
+    assessmentId: text("assessment_id")
+      .notNull()
+      .references(() => trialCandidateAssessments.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    candidateId: text("candidate_id").notNull(),
+    criterionId: text("criterion_id").notNull(),
+    decision: text("decision", {
+      enum: ["confirm", "reject", "correct"],
+    }).notNull(),
+    originalState: text("original_state", {
+      enum: ["met", "not_met", "unknown"],
+    }).notNull(),
+    replacementState: text("replacement_state", {
+      enum: ["met", "not_met", "unknown"],
+    }),
+    reason: text("reason").notNull(),
+    registryDigest: text("registry_digest").notNull(),
+    patientManifestDigest: text("patient_manifest_digest").notNull(),
+    priorEventId: text("prior_event_id"),
+    reviewerId: text("reviewer_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    idempotencyKey: text("idempotency_key").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("trial_criterion_review_patient_key_unique").on(
+      table.patientId,
+      table.idempotencyKey,
+    ),
+    uniqueIndex("trial_criterion_review_batch_criterion_unique").on(
+      table.batchId,
+      table.criterionId,
+    ),
+    index("trial_criterion_review_lineage_idx").on(
+      table.patientId,
+      table.candidateId,
+      table.criterionId,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const trialCriterionReviewBatchPublications = sqliteTable(
+  "trial_criterion_review_batch_publications",
+  {
+    id: text("id").primaryKey(),
+    assessmentId: text("assessment_id")
+      .notNull()
+      .references(() => trialCandidateAssessments.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    candidateId: text("candidate_id").notNull(),
+    expectedEventCount: integer("expected_event_count").notNull(),
+    eventDigest: text("event_digest").notNull(),
+    reassessmentQueuedAt: integer("reassessment_queued_at", {
+      mode: "timestamp",
+    }),
+    publishedAt: integer("published_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_criterion_review_batch_assessment_idx").on(
+      table.assessmentId,
+      table.publishedAt,
+    ),
+    index("trial_criterion_review_batch_patient_idx").on(table.patientId),
   ],
 );
 

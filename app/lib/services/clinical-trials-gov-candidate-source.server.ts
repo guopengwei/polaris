@@ -33,10 +33,65 @@ interface QueryLane {
 
 type Fetcher = typeof fetch;
 
+const GENERIC_CONDITION_SEGMENTS = new Set(["cancer"]);
+
+function normalizeConditionQuery(value: string): string {
+  return value.normalize("NFKC").replace(/\s+/gu, " ").trim();
+}
+
+function conditionQueryKey(value: string): string {
+  return value.toLocaleLowerCase("en-US");
+}
+
+function isSignificantConditionSegment(value: string): boolean {
+  if (GENERIC_CONDITION_SEGMENTS.has(conditionQueryKey(value))) return false;
+  const words = value.match(/[\p{Letter}\p{Number}]+/gu) ?? [];
+  const compactLength = words.join("").length;
+  const containsNonAscii = Array.from(value).some(
+    (character) => (character.codePointAt(0) ?? 0) > 127,
+  );
+  return (
+    (containsNonAscii && compactLength >= 4) ||
+    (words.length >= 2 && compactLength >= 8) ||
+    compactLength >= 12
+  );
+}
+
+export function planClinicalTrialsGovConditionQueries(
+  label: string,
+): Pick<ClinicalTrialsGovDiscoveryPlan, "diseaseTerms" | "subtypeTerms"> {
+  const completeLabel = normalizeConditionQuery(label);
+  const seen = new Set<string>();
+  const diseaseTerms = completeLabel
+    .split(/[()[\]/|,;]+/u)
+    .map(normalizeConditionQuery)
+    .filter((segment) => {
+      const key = conditionQueryKey(segment);
+      if (!isSignificantConditionSegment(segment) || seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  if (diseaseTerms.length === 0) {
+    return { diseaseTerms: [completeLabel], subtypeTerms: [] };
+  }
+  return {
+    diseaseTerms,
+    subtypeTerms: seen.has(conditionQueryKey(completeLabel))
+      ? []
+      : [completeLabel],
+  };
+}
+
 function cleanTerms(values: string[]): string[] {
-  return Array.from(
-    new Set(values.map((value) => value.trim()).filter(Boolean)),
-  ).sort((left, right) => left.localeCompare(right));
+  const seen = new Set<string>();
+  return values.map(normalizeConditionQuery).filter((value) => {
+    const key = conditionQueryKey(value);
+    if (!value || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export function planClinicalTrialsGovLanes(
@@ -115,42 +170,97 @@ export function parseClinicalTrialsGovCriteria(input: {
   eligibilityText: string | undefined;
 }) {
   if (!input.eligibilityText) return [];
-  const sourceText = input.eligibilityText.trim();
-  const lines = sourceText.split(/\r?\n/).filter((line) => line.trim());
+  const sourceText = input.eligibilityText;
+  const parsingText = sourceText
+    .replace(/\\r\\n/gu, "\n")
+    .replace(/\\n/gu, "\n");
+  const lines = parsingText.split(/\r?\n/);
   let kind: "inclusion" | "exclusion" = "inclusion";
+  let assessmentScope: "assessed" | "audit-only" = "assessed";
   const criteria: Array<{
     id: string;
     kind: "inclusion" | "exclusion";
     text: string;
-    logic: "compound";
+    logic: "all" | "compound";
     sourceText: string;
     groupId: string;
     groupSourceText: string;
     logicSourceText: string;
     sequence: number;
+    assessmentScope?: "audit-only";
   }> = [];
-  for (const sourceLine of lines) {
-    const line = sourceLine.replace(/^\s*[-*•]\s*/, "").trim();
-    if (/^inclusion criteria:?$/i.test(line)) {
-      kind = "inclusion";
-      continue;
-    }
-    if (/^exclusion criteria:?$/i.test(line)) {
-      kind = "exclusion";
-      continue;
-    }
+  const heading = (line: string) =>
+    line
+      .replace(/^\s*(?:\\?[-*•]|\(?\d+[.)])\s*/u, "")
+      .replace(/[:：]\s*$/u, "")
+      .trim();
+  const isBullet = (line: string) =>
+    /^\s*(?:\\?[-*•]|\(?\d+[.)]|[a-z][.)])\s+/iu.test(line);
+  const criterionLogic = (value: string): "all" | "compound" =>
+    /\b(?:and|or|unless|except|either|neither)\b|[;；]/iu.test(value)
+      ? "compound"
+      : "all";
+  let pending: { sourceLines: string[]; normalized: string[] } | null = null;
+  const flush = () => {
+    if (!pending) return;
+    const normalized = pending.normalized.join(" ").trim();
+    const authored = pending.sourceLines.join("\n");
+    pending = null;
+    if (!normalized) return;
     criteria.push({
       id: `${input.nctId}:eligibility:${criteria.length + 1}`,
       kind,
-      text: line,
-      logic: "compound",
-      sourceText: sourceLine,
-      groupId: `${input.nctId}:eligibility:${kind}`,
+      text: normalized,
+      logic: criterionLogic(normalized),
+      sourceText: authored,
+      groupId: `${input.nctId}:eligibility:${assessmentScope === "assessed" ? kind : "audit-only"}`,
       groupSourceText: sourceText,
-      logicSourceText: sourceLine,
+      logicSourceText: authored,
       sequence: criteria.length + 1,
+      ...(assessmentScope === "audit-only"
+        ? { assessmentScope: "audit-only" as const }
+        : {}),
     });
+  };
+  for (const sourceLine of lines) {
+    const line = heading(sourceLine);
+    if (/^(?:key\s+)?inclusion(?:\s+criteria)?$/iu.test(line)) {
+      flush();
+      kind = "inclusion";
+      assessmentScope = "assessed";
+      continue;
+    }
+    if (/^(?:key\s+)?exclusion(?:\s+criteria)?$/iu.test(line)) {
+      flush();
+      kind = "exclusion";
+      assessmentScope = "assessed";
+      continue;
+    }
+    if (
+      /^(?:elimination|post[- ]?enrollment|withdrawal|discontinuation)(?:\s+criteria)?$/iu.test(
+        line,
+      )
+    ) {
+      flush();
+      assessmentScope = "audit-only";
+      continue;
+    }
+    if (!sourceLine.trim()) {
+      flush();
+      continue;
+    }
+    const normalized = sourceLine
+      .replace(/^\s*(?:\\?[-*•]|\(?\d+[.)]|[a-z][.)])\s*/iu, "")
+      .trim();
+    if (isBullet(sourceLine) || !pending) {
+      flush();
+      pending = { sourceLines: [sourceLine], normalized: [normalized] };
+    } else {
+      pending.sourceLines.push(sourceLine);
+      pending.normalized.push(normalized);
+    }
   }
+  flush();
   return criteria.length > 0
     ? criteria
     : [
@@ -239,7 +349,11 @@ async function mapStudy(
         };
       })
     : [];
-  const eligibilityText = text(eligibility.eligibilityCriteria);
+  const eligibilityText =
+    typeof eligibility.eligibilityCriteria === "string" &&
+    eligibility.eligibilityCriteria.trim()
+      ? eligibility.eligibilityCriteria
+      : undefined;
   return {
     id: `ClinicalTrials.gov:${nctId}:${payloadDigest}`,
     source: "ClinicalTrials.gov",
@@ -255,6 +369,9 @@ async function mapStudy(
     retrievedAt,
     sourceUpdatedAt,
     freshness: freshness(sourceUpdatedAt, retrievedAt),
+    recruitmentStatus: text(status.overallStatus),
+    studyType: text(design.studyType),
+    primaryPurpose: text(object(design.designInfo).primaryPurpose),
     rawDiseaseTerms: strings(conditions.conditions),
     diseaseAnnotations: strings(conditions.conditions).map((label) => ({
       label,
@@ -267,6 +384,7 @@ async function mapStudy(
     interventions,
     sites,
     criteria: parseClinicalTrialsGovCriteria({ nctId, eligibilityText }),
+    rawEligibilityText: eligibilityText,
   };
 }
 

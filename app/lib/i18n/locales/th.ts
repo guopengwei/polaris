@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const th: TranslationDictionary = {
   languageName: "ไทย",
@@ -5248,6 +5249,7 @@ export const th: TranslationDictionary = {
           copied: "คัดลอกรายการที่เลือกแล้วอย่างปลอดภัย",
           copyFailed: "ไม่สามารถคัดลอกรายการที่เลือกได้",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "อันดับการทดลองที่เป็นตัวเลือก",
         rankTemplate: "อันดับที่ {rank}",
         score: {

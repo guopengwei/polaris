@@ -82,6 +82,7 @@ import {
   type TrialMatchingJobSummary,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
+import { resolveAssessmentPresentationPermissions } from "~/lib/trial-candidate-assessment";
 import type { AssessmentPresentation } from "~/lib/trial-candidate-assessment/contracts";
 import { isClinicalTrialResultsExperienceEnabled } from "~/lib/trial-results/activation";
 import { resolveTrialResultsExecution } from "~/lib/trial-results/execution";
@@ -163,13 +164,18 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   );
   const canGenerateCurrentAssessment =
     canRequestCurrentTrialCandidateAssessment(context.user.role);
+  const assessmentPermissions = resolveAssessmentPresentationPermissions({
+    role: context.user.role,
+    patientId,
+  });
   const candidateAssessment = trialResultsExperienceEnabled
     ? await loadLatestTrialCandidateAssessmentPresentation({
         patientId,
         actorRole: context.user.role,
         audience: "support",
-        canViewSensitiveEvidence: context.user.role === "caregiver_oncologist",
-        canAppendDisposition: false,
+        canViewSensitiveEvidence:
+          assessmentPermissions.canViewSensitiveEvidence,
+        canAppendDisposition: assessmentPermissions.canAppendDisposition,
       })
     : null;
   const trialResultsQaView = resolveStagingTrialResultsQaView({

@@ -185,6 +185,7 @@ function rowToDisposition(
 export async function appendReviewDisposition(
   db: DrizzleD1Database<typeof schema>,
   event: ReviewDispositionEvent,
+  options: { assessment?: TrialCandidateAssessment } = {},
 ): Promise<ReviewDispositionEvent> {
   if (
     !event.reason.trim() ||
@@ -201,11 +202,13 @@ export async function appendReviewDisposition(
   if (!actor || !["admin", "caregiver_oncologist"].includes(actor.role ?? "")) {
     throw new Error("review-disposition-actor-denied");
   }
-  const assessment = await getTrialCandidateAssessment(db, {
-    assessmentId: event.assessmentId,
-    patientId: event.patientId,
-    enabled: true,
-  });
+  const assessment =
+    options.assessment ??
+    (await getTrialCandidateAssessment(db, {
+      assessmentId: event.assessmentId,
+      patientId: event.patientId,
+      enabled: true,
+    }));
   if (!assessment) throw new Error("assessment-not-found");
   if (event.eventType === "evidence-correction" && event.correction) {
     const evidenceIds = new Set([

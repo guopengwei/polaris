@@ -51,12 +51,23 @@ import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
   llmJobs,
+  trialCandidateAssessments,
   trialMatchingJobs,
 } from "~/lib/database/schema";
 import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
+import { publishCurrentAssessmentAfterTrialMatching } from "~/lib/services/trial-candidate-assessment-auto-publication.server";
+import { generateCurrentTrialCandidateAssessmentForPatient } from "~/lib/services/trial-candidate-assessment-request.server";
+import {
+  assessEligibilityBatch,
+  createTrialCandidateAssessmentStore,
+  finalizeEligibilityAssessment,
+  planEligibilityAssessmentBatches,
+  resolveTrialCandidateAssessmentStagingVersion,
+  TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
+} from "~/lib/trial-candidate-assessment";
 
 import { deleteCheckpoint, loadCheckpoint, saveCheckpoint } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
@@ -69,6 +80,8 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
 };
 
 const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
+const AUTOMATIC_ELIGIBILITY_ABSTENTION_RATIONALE =
+  "The automatic assessment abstained; clinician review is required.";
 const MAX_QUEUE_ATTEMPTS = 3;
 const TRIAL_MATCHER_RUNTIME_V2_LEASE_MS = 15 * 60_000;
 const SINGLE_TRIAL_ASSESSMENT_JOB_TYPE = "single-trial-assessment";
@@ -1195,6 +1208,14 @@ async function processSearchPhase(
       language,
       result.provisionalCount,
     );
+    await publishCurrentAssessmentForTrialRun(
+      context,
+      db,
+      message,
+      completedAt,
+      logger,
+      canonicalRuntime,
+    );
     await db
       .update(trialMatchingJobs)
       .set({
@@ -1575,6 +1596,14 @@ async function processFinalizePhase(
     checkpoint.language,
     matchCount,
   );
+  await publishCurrentAssessmentForTrialRun(
+    context,
+    db,
+    message,
+    completedAt,
+    logger,
+    canonicalRuntime,
+  );
   await db
     .update(trialMatchingJobs)
     .set({
@@ -1607,6 +1636,147 @@ async function processFinalizePhase(
   await recordTrialMatchingLineage(db, message, logger);
 
   logger.info("Finalize phase complete", { matchCount });
+}
+
+async function publishCurrentAssessmentForTrialRun(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  db: DrizzleD1Database<typeof schema>,
+  message: TrialMatchingQueueMessage,
+  createdAt: Date,
+  logger: WorkerLogger,
+  canonicalRuntime: CanonicalRuntimeContext | null,
+): Promise<void> {
+  const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
+  const publication = await publishCurrentAssessmentAfterTrialMatching(
+    {
+      jobId: message.jobId,
+      patientId: message.patientId,
+      snapshotId: message.snapshotId,
+      createdAt,
+      runtime: {
+        environment: context.env.ENVIRONMENT,
+        v2Flag: context.env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING,
+        v3Flag: context.env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING,
+        v4Flag: context.env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING,
+        v5Flag: context.env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING,
+      },
+    },
+    {
+      exists: async (assessmentId, patientId) =>
+        Boolean(
+          await db.query.trialCandidateAssessments.findFirst({
+            where: and(
+              eq(trialCandidateAssessments.id, assessmentId),
+              eq(trialCandidateAssessments.patientId, patientId),
+            ),
+            columns: { id: true },
+          }),
+        ),
+      generateAndAssess: async (generationInput) => {
+        await assertOwned?.();
+        const stagingVersion = resolveTrialCandidateAssessmentStagingVersion({
+          environment: generationInput.runtime.environment,
+          v2Flag: generationInput.runtime.v2Flag,
+          v3Flag: generationInput.runtime.v3Flag,
+          v4Flag: generationInput.runtime.v4Flag,
+          v5Flag: generationInput.runtime.v5Flag,
+        });
+        if (stagingVersion === 5) {
+          await generateCurrentTrialCandidateAssessmentForPatient(
+            db,
+            generationInput,
+            { artifacts: context.bindings.r2 },
+          );
+          return;
+        }
+        const store = createTrialCandidateAssessmentStore({
+          db,
+          artifacts: context.bindings.r2,
+        });
+        const baseAssessmentId = `${generationInput.assessmentId}:base`;
+        let baseAssessment = await store.loadFull({
+          assessmentId: baseAssessmentId,
+          patientId: generationInput.patientId,
+          enabled: true,
+        });
+        if (!baseAssessment) {
+          await generateCurrentTrialCandidateAssessmentForPatient(
+            db,
+            { ...generationInput, assessmentId: baseAssessmentId },
+            { artifacts: context.bindings.r2 },
+          );
+          baseAssessment = await store.loadFull({
+            assessmentId: baseAssessmentId,
+            patientId: generationInput.patientId,
+            enabled: true,
+          });
+        }
+        if (
+          !baseAssessment ||
+          baseAssessment.contractVersion !==
+            TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT
+        ) {
+          throw new Error("eligibility-assessment-base-publication-required");
+        }
+        const modelVersion = "automatic-abstention/1";
+        const promptVersion = "eligibility-prompt/1";
+        const batches = planEligibilityAssessmentBatches({
+          assessment: baseAssessment,
+          batchSize: 1,
+        });
+        const batchResults = [];
+        for (let start = 0; start < batches.length; start += 4) {
+          await assertOwned?.();
+          batchResults.push(
+            ...(await Promise.all(
+              batches.slice(start, start + 4).map((batch) =>
+                assessEligibilityBatch({
+                  batch,
+                  modelVersion,
+                  promptVersion,
+                  timeoutMs: 45_000,
+                  executor: async (modelInput) =>
+                    Object.fromEntries(
+                      modelInput.tasks.map((task) => [
+                        task.candidateId,
+                        {
+                          outputs: task.criteria.map((criterion) => ({
+                            criterionId: criterion.id,
+                            state: "unknown" as const,
+                            patientEvidenceRefs: [],
+                            registryEvidenceRef: `${task.registryVersionId}#${criterion.id}`,
+                            rationale:
+                              AUTOMATIC_ELIGIBILITY_ABSTENTION_RATIONALE,
+                          })),
+                        },
+                      ]),
+                    ),
+                }),
+              ),
+            )),
+          );
+        }
+        await assertOwned?.();
+        const successor = finalizeEligibilityAssessment({
+          baseAssessment,
+          batches: batchResults,
+          successorId: generationInput.assessmentId,
+          createdAt: new Date().toISOString(),
+        });
+        await store.publish({
+          assessment: successor,
+          discoveredRegistryVersions:
+            baseAssessment.discoveredRegistryVersions ??
+            baseAssessment.registryVersions,
+          discoveryDecisions: baseAssessment.discoveryDecisions ?? [],
+        });
+      },
+    },
+  );
+  logger.info("Current Trial Candidate Assessment publication resolved", {
+    status: publication.status,
+    assessmentId: publication.assessmentId,
+  });
 }
 
 /**

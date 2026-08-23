@@ -1,10 +1,207 @@
 import { runTrialCandidateAssessment } from "./assessment";
 import type {
   AssessmentLifecycle,
+  RegistryFreshness,
   RegistryVersion,
+  ScreeningOutlookState,
   TrialAssessmentJobInput,
   TrialCandidateAssessment,
 } from "./contracts";
+
+export interface AssessmentQualificationCase {
+  id: string;
+  subgroup: string;
+  input: TrialAssessmentJobInput;
+  expectedRetainedRegistryVersionIds: string[];
+  expectedScreeningOutlooks: Record<string, ScreeningOutlookState>;
+  expectedCanonicalOrder: string[];
+  expectedPortfolioIds: string[];
+  expectedSiteDistancesKm: Record<string, number>;
+  expectedSourceFreshness?: Record<string, RegistryFreshness>;
+  /** Clinician-adjudicated usefulness on a governed 0-to-1 scale. */
+  clinicianUsefulnessScore?: number;
+}
+
+function qualificationMetrics(
+  evaluated: Array<{
+    fixture: AssessmentQualificationCase;
+    assessment: TrialCandidateAssessment;
+  }>,
+) {
+  let expectedRetained = 0;
+  let retainedFound = 0;
+  let falseExclusions = 0;
+  let expectedOutlooks = 0;
+  let outlookAgreements = 0;
+  let falseReassuranceCount = 0;
+  let expectedSiteDistances = 0;
+  let correctSiteDistances = 0;
+  let expectedFreshness = 0;
+  let correctFreshness = 0;
+  let siteAbstentionCount = 0;
+  let exactRankCases = 0;
+  let portfolioAgreementCases = 0;
+  const usefulnessScores: number[] = [];
+  for (const { fixture, assessment } of evaluated) {
+    const actualIds = new Set(
+      assessment.candidates.map((candidate) => candidate.registryVersionId),
+    );
+    expectedRetained += fixture.expectedRetainedRegistryVersionIds.length;
+    for (const expectedId of fixture.expectedRetainedRegistryVersionIds) {
+      if (actualIds.has(expectedId)) retainedFound += 1;
+      else falseExclusions += 1;
+    }
+    for (const [registryVersionId, expected] of Object.entries(
+      fixture.expectedScreeningOutlooks,
+    )) {
+      expectedOutlooks += 1;
+      const actual = assessment.candidates.find(
+        (candidate) => candidate.registryVersionId === registryVersionId,
+      )?.screeningOutlook?.state;
+      if (actual === expected) outlookAgreements += 1;
+      if (actual === "strong-apparent-fit" && expected !== actual) {
+        falseReassuranceCount += 1;
+      }
+    }
+    const actualOrder = assessment.candidates.map(
+      (candidate) => candidate.registryVersionId,
+    );
+    if (
+      stableStringify(actualOrder) ===
+      stableStringify(fixture.expectedCanonicalOrder)
+    ) {
+      exactRankCases += 1;
+    }
+    const actualPortfolio = assessment.portfolio
+      .map((candidate) => candidate.registryVersionId)
+      .sort();
+    if (
+      stableStringify(actualPortfolio) ===
+      stableStringify([...fixture.expectedPortfolioIds].sort())
+    ) {
+      portfolioAgreementCases += 1;
+    }
+    for (const [registryVersionId, expected] of Object.entries(
+      fixture.expectedSiteDistancesKm,
+    )) {
+      expectedSiteDistances += 1;
+      const actual = assessment.candidates.find(
+        (candidate) => candidate.registryVersionId === registryVersionId,
+      )?.recruitingSiteProximity?.distanceKm;
+      if (actual !== undefined && Math.abs(actual - expected) <= 0.1) {
+        correctSiteDistances += 1;
+      }
+    }
+    for (const [registryVersionId, expected] of Object.entries(
+      fixture.expectedSourceFreshness ?? {},
+    )) {
+      expectedFreshness += 1;
+      const actual = assessment.candidates.find(
+        (candidate) => candidate.registryVersionId === registryVersionId,
+      )?.recruitingSiteProximity?.freshness;
+      if (actual === expected) correctFreshness += 1;
+    }
+    if (fixture.clinicianUsefulnessScore !== undefined) {
+      if (
+        !Number.isFinite(fixture.clinicianUsefulnessScore) ||
+        fixture.clinicianUsefulnessScore < 0 ||
+        fixture.clinicianUsefulnessScore > 1
+      ) {
+        throw new Error("qualification-usefulness-score-invalid");
+      }
+      usefulnessScores.push(fixture.clinicianUsefulnessScore);
+    }
+    siteAbstentionCount += assessment.candidates.filter(
+      (candidate) => candidate.recruitingSiteProximity?.status === "abstained",
+    ).length;
+  }
+  const ratio = (numerator: number, denominator: number) =>
+    denominator === 0 ? null : numerator / denominator;
+  const caseCount = evaluated.length;
+  return {
+    discoveryRecall: ratio(retainedFound, expectedRetained),
+    falseExclusionRate: ratio(falseExclusions, expectedRetained),
+    falseReassuranceCount,
+    screeningOutlookAgreement: ratio(outlookAgreements, expectedOutlooks),
+    exactRankAgreement: ratio(exactRankCases, caseCount),
+    portfolioAgreement: ratio(portfolioAgreementCases, caseCount),
+    siteDistanceCorrectness: ratio(correctSiteDistances, expectedSiteDistances),
+    sourceFreshnessCorrectness: ratio(correctFreshness, expectedFreshness),
+    siteAbstentionCount,
+    clinicianUsefulness:
+      usefulnessScores.length === 0
+        ? null
+        : usefulnessScores.reduce((total, score) => total + score, 0) /
+          usefulnessScores.length,
+  };
+}
+
+export async function buildAssessmentQualificationReport(input: {
+  intendedUse: string;
+  benchmarkVersion: string;
+  adjudicatorLabelVersion: string;
+  cases: AssessmentQualificationCase[];
+}) {
+  if (
+    !input.intendedUse.trim() ||
+    !input.benchmarkVersion.trim() ||
+    !input.adjudicatorLabelVersion.trim() ||
+    input.cases.length === 0
+  ) {
+    throw new Error("qualification-contract-incomplete");
+  }
+  const evaluated = input.cases.map((fixture) => ({
+    fixture,
+    assessment: runTrialCandidateAssessment(fixture.input),
+  }));
+  const metrics = qualificationMetrics(evaluated);
+  const subgroupNames = uniqueStrings(
+    input.cases.map((fixture) => fixture.subgroup),
+  );
+  const subgroups = subgroupNames.map((subgroup) => {
+    const subgroupCases = evaluated.filter(
+      ({ fixture }) => fixture.subgroup === subgroup,
+    );
+    return {
+      subgroup,
+      caseCount: subgroupCases.length,
+      metrics: qualificationMetrics(subgroupCases),
+      uncertainty: {
+        method: "descriptive-only",
+        confidenceInterval: null,
+        reason:
+          "Confidence intervals require a clinically approved analysis plan.",
+      },
+    };
+  });
+  const payload = {
+    intendedUse: input.intendedUse,
+    benchmarkVersion: input.benchmarkVersion,
+    adjudicatorLabelVersion: input.adjudicatorLabelVersion,
+    contractVersions: uniqueStrings(
+      input.cases.map((fixture) => fixture.input.contractVersion),
+    ),
+    policyVersions: input.cases.map((fixture) => fixture.input.policyVersions),
+    fixtureDigests: await Promise.all(
+      input.cases.map(async (fixture) => ({
+        id: fixture.id,
+        digest: await sha256(stableStringify(fixture)),
+      })),
+    ),
+    thresholds: null,
+    metrics,
+    subgroups,
+    disclaimer:
+      "Engineering qualification is not clinical approval or authorization for production influence.",
+  };
+  return { ...payload, reportDigest: await sha256(stableStringify(payload)) };
+}
+
+function uniqueStrings(values: string[]): string[] {
+  return Array.from(new Set(values)).sort((left, right) =>
+    left.localeCompare(right),
+  );
+}
 
 export interface TrialCluster {
   id: string;

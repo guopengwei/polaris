@@ -2,6 +2,9 @@
 
 Status: completed
 
+Superseded for future product decisions by
+[Oncology Trial Candidate Ranking and Experience](../oncology-trial-candidate-ranking-experience/map.md).
+
 Source map: [Clinical Trial Results Redesign](map.md)
 
 ## Problem Statement

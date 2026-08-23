@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const ko: TranslationDictionary = {
   languageName: "한국어",
@@ -5331,6 +5332,7 @@ export const ko: TranslationDictionary = {
           copied: "최종 후보 목록이 안전하게 복사되었습니다.",
           copyFailed: "최종 후보 목록을 복사하지 못했습니다.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "순위별 후보 임상시험",
         rankTemplate: "{rank}위",
         score: {

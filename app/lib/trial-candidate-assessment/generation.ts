@@ -41,7 +41,11 @@ export function generateCandidateCorpus(input: {
   startedAt: string;
   completedAt?: string;
   lanes: RetrievalLaneResult[];
-}): { registryVersions: RegistryVersion[]; coverage: CoverageManifest } {
+}): {
+  registryVersions: RegistryVersion[];
+  coverage: CoverageManifest;
+  laneProvenanceByRegistryVersion: Record<string, string[]>;
+} {
   if (
     input.lanes.some(
       (lane) => !/^sha256:[a-f0-9]{64}$/i.test(lane.normalizedQueryDigest),
@@ -50,6 +54,7 @@ export function generateCandidateCorpus(input: {
     throw new Error("coverage-query-must-be-digested");
   }
   const versions = new Map<string, RegistryVersion>();
+  const laneProvenance = new Map<string, Set<string>>();
   for (const lane of input.lanes) {
     for (const version of lane.records) {
       const existing = versions.get(version.id);
@@ -57,6 +62,9 @@ export function generateCandidateCorpus(input: {
         throw new Error("registry-version-id-digest-conflict");
       }
       versions.set(version.id, version);
+      const lanes = laneProvenance.get(version.id) ?? new Set<string>();
+      lanes.add(lane.id);
+      laneProvenance.set(version.id, lanes);
     }
   }
   const failures = input.lanes.flatMap((lane) =>
@@ -98,5 +106,11 @@ export function generateCandidateCorpus(input: {
       startedAt: input.startedAt,
       completedAt: input.completedAt,
     },
+    laneProvenanceByRegistryVersion: Object.fromEntries(
+      Array.from(
+        laneProvenance,
+        ([versionId, lanes]) => [versionId, Array.from(lanes).sort()] as const,
+      ).sort((left, right) => left[0].localeCompare(right[0])),
+    ),
   };
 }

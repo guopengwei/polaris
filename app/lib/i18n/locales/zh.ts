@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const zh: TranslationDictionary = {
   languageName: "简体中文",
@@ -5188,6 +5189,7 @@ export const zh: TranslationDictionary = {
           copied: "已安全复制候选清单。",
           copyFailed: "无法复制候选清单。",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "排序后的候选临床试验",
         rankTemplate: "排名 {rank}",
         score: {

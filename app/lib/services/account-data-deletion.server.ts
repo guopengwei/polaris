@@ -13,6 +13,8 @@ import {
   messages,
   messageThreads,
   taskAttachments,
+  trialCandidateAssessmentCandidateIndex,
+  trialCandidateAssessmentPackages,
   user,
 } from "~/lib/database/schema";
 
@@ -50,6 +52,8 @@ export async function deleteAccountR2Artifacts({
     taskAttachmentRows,
     messageAttachmentRows,
     exportRows,
+    assessmentPackageRows,
+    assessmentCandidateRows,
   ] = await Promise.all([
     database
       .select({ image: user.image })
@@ -98,6 +102,18 @@ export async function deleteAccountR2Artifacts({
       .select({ storageKey: dataExports.storageKey })
       .from(dataExports)
       .where(eq(dataExports.patientId, accountId)),
+    database
+      .select({
+        storageKey: trialCandidateAssessmentPackages.packageArtifactKey,
+      })
+      .from(trialCandidateAssessmentPackages)
+      .where(eq(trialCandidateAssessmentPackages.patientId, accountId)),
+    database
+      .select({
+        storageKey: trialCandidateAssessmentCandidateIndex.artifactKey,
+      })
+      .from(trialCandidateAssessmentCandidateIndex)
+      .where(eq(trialCandidateAssessmentCandidateIndex.patientId, accountId)),
   ]);
 
   const keys = new Set<string>();
@@ -118,6 +134,8 @@ export async function deleteAccountR2Artifacts({
   for (const row of taskAttachmentRows) add(row.storageKey);
   for (const row of messageAttachmentRows) add(row.storageKey);
   for (const row of exportRows) add(row.storageKey);
+  for (const row of assessmentPackageRows) add(row.storageKey);
+  for (const row of assessmentCandidateRows) add(row.storageKey);
 
   const r2 = getR2Binding(env);
   const pendingKeys = [...keys];

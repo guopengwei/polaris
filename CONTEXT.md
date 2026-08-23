@@ -52,6 +52,23 @@ applicable trial protocol or registry state. Ambiguity and missing evidence are
 not Verified Conflicts.
 _Avoid_: Likely exclusion, assumed ineligibility
 
+**Clinical Relevance Rationale**:
+An evidence-linked explanation of why a trial's disease, subtype, biomarker,
+or intervention scope may relate to a Patient Snapshot.
+_Avoid_: Why this match, proof of suitability
+
+**Screening Outlook**:
+A categorical summary of how known Patient Snapshot evidence aligns with a
+trial's inclusion and exclusion criteria. It preserves material unknowns and
+is neither an eligibility nor enrollment probability.
+_Avoid_: Enrollment likelihood, eligibility likelihood, chance of enrollment
+
+**Recruiting Site Proximity**:
+The measured distance from a patient's coarse location to the nearest
+registry-listed recruiting site, qualified by source freshness. It does not
+confirm that the site has an open enrollment slot.
+_Avoid_: Nearest available site, guaranteed local availability
+
 **Review Tier**:
 A clinically governed priority band that indicates when a Trial Candidate
 should receive human review. It is categorical and is not an eligibility

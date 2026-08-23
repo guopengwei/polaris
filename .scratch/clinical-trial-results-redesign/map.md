@@ -2,6 +2,9 @@
 
 Label: `wayfinder:map`
 
+Status: superseded for future product decisions by
+[Oncology Trial Candidate Ranking and Experience](../oncology-trial-candidate-ranking-experience/map.md).
+
 ## Destination
 
 Produce a decision-complete, implementation-ready specification for a focused
@@ -50,8 +53,8 @@ meaning.
 - Use the current Guideline page's compact, content-first visual language with
   restrained clinical color, minimal nesting, and responsive support down to
   320 px.
-- This focused map complements, but does not replace, the broader
-  `oncology-trial-candidate-assessment` Wayfinder effort.
+- Historically, this focused map complemented the broader Oncology Trial
+  Candidate Assessment effort; both are now superseded by the map linked above.
 
 ## Decisions so far
 

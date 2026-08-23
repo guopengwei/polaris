@@ -1,4 +1,5 @@
 import type { TranslationDictionary } from "../types";
+import { en } from "./en";
 
 export const sw: TranslationDictionary = {
   languageName: "Kiswahili",
@@ -5458,6 +5459,7 @@ export const sw: TranslationDictionary = {
           copied: "Orodha fupi imenakiliwa kwa usalama.",
           copyFailed: "Orodha fupi haikuweza kunakiliwa.",
         },
+        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
         rankedTitle: "Majaribio Tarajiwa Yaliyoorodheshwa",
         rankTemplate: "Nafasi {rank}",
         score: {
