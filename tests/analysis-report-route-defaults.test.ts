@@ -86,4 +86,18 @@ describe("analysis report route audience defaults", () => {
       );
     }
   });
+
+  it("embeds the molecular tumor board workspace in its existing report card", () => {
+    const source = routeSource(
+      "app/routes/dashboard/molecular-tumor-board.tsx",
+    );
+
+    expect(source).toMatch(
+      /<VersionedAnalysisReportWorkspace[\s\S]*?embeddedInReportCard/,
+    );
+    expect(source).toMatch(
+      /<VersionedAnalysisReportWorkspace[\s\S]*?exclusiveClinicalView/,
+    );
+    expect(source).toMatch(/id: "tumor-board-report",[\s\S]*?showTitle: false/);
+  });
 });

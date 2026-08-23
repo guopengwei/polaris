@@ -1,13 +1,30 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  countDistinctMolecularTumorBoardSourceDocuments,
   resolveMolecularTumorBoardInitialViewMode,
+  resolveMolecularTumorBoardReportUrlUpdate,
   resolveMolecularTumorBoardSectionParamUpdate,
   resolveMolecularTumorBoardSectionSearchValue,
   resolveMolecularTumorBoardSelectedTaskId,
 } from "~/lib/services/molecular-tumor-board-view-state";
 
 describe("molecular tumor board view state", () => {
+  it("counts a combined pathology and genomics report once", () => {
+    expect(
+      countDistinctMolecularTumorBoardSourceDocuments([
+        "combined-report",
+        "combined-report",
+      ]),
+    ).toBe(1);
+    expect(
+      countDistinctMolecularTumorBoardSourceDocuments([
+        "pathology-report",
+        "genomics-report",
+      ]),
+    ).toBe(2);
+  });
+
   it("prefers a valid run deep-link for task selection", () => {
     const selectedTaskId = resolveMolecularTumorBoardSelectedTaskId({
       tasks: [{ taskId: "run-a" }, { taskId: "run-b" }],
@@ -49,6 +66,23 @@ describe("molecular tumor board view state", () => {
     });
 
     expect(mode).toBe("clinical");
+  });
+
+  it("honors an explicit report view before falling back to section inference", () => {
+    expect(
+      resolveMolecularTumorBoardInitialViewMode({
+        viewParam: "clinical",
+        sectionParam: null,
+        reportTabs: [{ value: "patient-bottom-line" }],
+      }),
+    ).toBe("clinical");
+    expect(
+      resolveMolecularTumorBoardInitialViewMode({
+        viewParam: "simple",
+        sectionParam: "patient-bottom-line",
+        reportTabs: [{ value: "patient-bottom-line" }],
+      }),
+    ).toBe("simple");
   });
 
   it("stays in patient mode when section deep-link is missing or invalid", () => {
@@ -121,5 +155,31 @@ describe("molecular tumor board view state", () => {
     });
 
     expect(nextSection).toBe("references");
+  });
+
+  it("keeps the top-level mode and its submenu in one canonical URL state", () => {
+    expect(
+      resolveMolecularTumorBoardReportUrlUpdate({
+        viewMode: "clinical",
+        previousViewMode: "simple",
+        reportTabs: [{ value: "patient-bottom-line" }, { value: "references" }],
+        activeTab: "references",
+        hasSelectedTask: true,
+        currentView: "simple",
+        currentSection: "overview",
+      }),
+    ).toEqual({ view: "clinical", section: "references" });
+
+    expect(
+      resolveMolecularTumorBoardReportUrlUpdate({
+        viewMode: "simple",
+        previousViewMode: "clinical",
+        reportTabs: [{ value: "patient-bottom-line" }],
+        activeTab: "patient-bottom-line",
+        hasSelectedTask: true,
+        currentView: "clinical",
+        currentSection: "patient-bottom-line",
+      }),
+    ).toEqual({ view: "simple", section: null });
   });
 });

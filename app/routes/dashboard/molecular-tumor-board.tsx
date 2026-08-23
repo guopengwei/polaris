@@ -96,8 +96,9 @@ import {
   resolveMolecularTumorBoardInitialSection,
 } from "~/lib/services/molecular-tumor-board-report-sections";
 import {
+  countDistinctMolecularTumorBoardSourceDocuments,
   resolveMolecularTumorBoardInitialViewMode,
-  resolveMolecularTumorBoardSectionParamUpdate,
+  resolveMolecularTumorBoardReportUrlUpdate,
 } from "~/lib/services/molecular-tumor-board-view-state";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
@@ -439,6 +440,7 @@ export default function MolecularTumorBoardRoute() {
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
   const previousViewModeRef = useRef<ReportViewMode | null>(null);
   const lastSyncedSectionRef = useRef<string | null>(null);
+  const lastSyncedViewRef = useRef<string | null>(null);
   const [taskOverridesById, setTaskOverridesById] = useState<
     Record<string, Partial<LoaderData["tasks"][number]>>
   >({});
@@ -493,6 +495,7 @@ export default function MolecularTumorBoardRoute() {
   }, [loaderTasks, sources, startFetcher.data, taskOverridesById]);
 
   const sectionParam = searchParams.get("section");
+  const viewParam = searchParams.get("view");
 
   const selectedTask = tasks[0] ?? null;
   const reportActionsAllowed = Boolean(
@@ -534,10 +537,10 @@ export default function MolecularTumorBoardRoute() {
   }, [searchParams, setSearchParams]);
 
   const tumorBoardDocumentCount = selectedTask
-    ? [
+    ? countDistinctMolecularTumorBoardSourceDocuments([
         selectedTask.pathologyDocumentId,
         selectedTask.genomicsDocumentId,
-      ].filter(Boolean).length
+      ])
     : null;
   const hasNewerSourceDocuments = Boolean(
     selectedTask?.reportMarkdown &&
@@ -709,7 +712,10 @@ export default function MolecularTumorBoardRoute() {
     if (!selectedTask?.taskId) return;
 
     // Sync state FROM url on mount or manual url change
-    if (sectionParam !== lastSyncedSectionRef.current) {
+    if (
+      sectionParam !== lastSyncedSectionRef.current ||
+      viewParam !== lastSyncedViewRef.current
+    ) {
       const nextTab = resolveMolecularTumorBoardInitialSection({
         reportTabs,
         sectionParam,
@@ -719,13 +725,15 @@ export default function MolecularTumorBoardRoute() {
       setActiveReportTab(nextTab);
       setViewMode(
         resolveMolecularTumorBoardInitialViewMode({
+          viewParam,
           sectionParam,
           reportTabs,
         }),
       );
       lastSyncedSectionRef.current = sectionParam;
+      lastSyncedViewRef.current = viewParam;
     }
-  }, [reportTabs, sectionParam, selectedTask?.taskId]);
+  }, [reportTabs, sectionParam, selectedTask?.taskId, viewParam]);
 
   const handleCopyReport = async () => {
     if (!selectedTask?.reportMarkdown) return;
@@ -779,25 +787,28 @@ export default function MolecularTumorBoardRoute() {
       ? activeReportTab
       : (reportTabs[0]?.value ?? activeReportTab);
 
-    const nextSection = resolveMolecularTumorBoardSectionParamUpdate({
+    const nextUrlState = resolveMolecularTumorBoardReportUrlUpdate({
       viewMode,
       previousViewMode: previousViewModeRef.current,
       reportTabs,
       activeTab: resolvedActiveReportTab,
       hasSelectedTask: Boolean(selectedTask?.taskId),
+      currentView: viewParam,
+      currentSection: sectionParam,
     });
 
-    if (nextSection === undefined) return;
-    if (nextSection === lastSyncedSectionRef.current) return;
+    if (!nextUrlState) return;
 
     const nextParams = new URLSearchParams(searchParams);
-    if (!nextSection) {
+    nextParams.set("view", nextUrlState.view);
+    if (nextUrlState.section === null) {
       nextParams.delete("section");
     } else {
-      nextParams.set("section", nextSection);
+      nextParams.set("section", nextUrlState.section);
     }
 
-    lastSyncedSectionRef.current = nextSection ?? null;
+    lastSyncedSectionRef.current = nextParams.get("section");
+    lastSyncedViewRef.current = nextUrlState.view;
     setSearchParams(nextParams, { replace: true, preventScrollReset: true });
   }, [
     reportTabs,
@@ -806,6 +817,8 @@ export default function MolecularTumorBoardRoute() {
     setSearchParams,
     viewMode,
     searchParams,
+    sectionParam,
+    viewParam,
   ]);
 
   useEffect(() => {
@@ -907,6 +920,9 @@ export default function MolecularTumorBoardRoute() {
         onChangeViewMode={setViewMode}
         reportMarkdownClassName={reportMarkdownClassName}
         reportMarkdownComponents={reportMarkdownComponents}
+        sectionNavigationLabel={
+          t.common.analysisReportWorkspace.sectionSelector
+        }
         openReferencesLabel={boardT.patientOverview.openReferences}
         openSourceLabel={boardT.viewer.references.openSource}
         emptyReferencesLabel={boardT.viewer.references.empty}
@@ -1122,12 +1138,15 @@ export default function MolecularTumorBoardRoute() {
                   title={boardT.viewer.title}
                   defaultView="clinical"
                   hasNewerPatientData={hasNewerSourceDocuments}
+                  embeddedInReportCard
+                  exclusiveClinicalView
                   productSections={[
                     {
                       id: "tumor-board-report",
                       title: boardT.viewer.title,
                       content: tumorBoardReportViewer,
                       clinicalOnly: true,
+                      showTitle: false,
                     },
                   ]}
                 />

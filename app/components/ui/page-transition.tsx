@@ -53,30 +53,31 @@ export function PageTransition({
 }: PageTransitionProps) {
  const prefersReducedMotion = useReducedMotion();
  const location = useLocation();
+ const pageKey = location.pathname;
  const [state, dispatch] = useReducer(transitionReducer, {
  isTransitioning: false,
  displayChildren: children,
- currentKey: location.key,
+ currentKey: pageKey,
  });
 
  useEffect(() => {
  if (prefersReducedMotion) {
- dispatch({ type: "RESET", children, key: location.key });
+ dispatch({ type: "RESET", children, key: pageKey });
  return;
  }
 
- if (location.key !== state.currentKey) {
+ if (pageKey !== state.currentKey) {
  dispatch({ type: "START_TRANSITION" });
 
  const timer = setTimeout(() => {
- dispatch({ type: "COMPLETE_TRANSITION", children, key: location.key });
+ dispatch({ type: "COMPLETE_TRANSITION", children, key: pageKey });
  }, duration / 2);
 
  return () => clearTimeout(timer);
  } else {
- dispatch({ type: "RESET", children, key: location.key });
+ dispatch({ type: "RESET", children, key: pageKey });
  }
- }, [children, location.key, state.currentKey, duration, prefersReducedMotion]);
+ }, [children, pageKey, state.currentKey, duration, prefersReducedMotion]);
 
  if (prefersReducedMotion) {
  return <div className={className}>{children}</div>;

@@ -29,6 +29,7 @@ export function MtbReportContent({
   onChangeViewMode,
   reportMarkdownClassName,
   reportMarkdownComponents,
+  sectionNavigationLabel,
   openReferencesLabel,
   openSourceLabel,
   emptyReferencesLabel,
@@ -54,6 +55,7 @@ export function MtbReportContent({
   onChangeViewMode: (mode: ReportViewMode) => void;
   reportMarkdownClassName: string;
   reportMarkdownComponents: MarkdownComponents;
+  sectionNavigationLabel: string;
   openReferencesLabel: string;
   openSourceLabel: string;
   emptyReferencesLabel: string;
@@ -154,6 +156,7 @@ export function MtbReportContent({
               onSelectTab={onSelectReportTab}
               reportMarkdownClassName={reportMarkdownClassName}
               reportMarkdownComponents={reportMarkdownComponents}
+              sectionNavigationLabel={sectionNavigationLabel}
               openReferencesLabel={openReferencesLabel}
               openSourceLabel={openSourceLabel}
               emptyReferencesLabel={emptyReferencesLabel}

@@ -251,6 +251,50 @@ describe("molecular tumor board service", () => {
     };
   }
 
+  async function seedSourceDocument(input: {
+    patientId: string;
+    title: string;
+    documentType: string;
+    extractedText: string;
+    uploadedAt?: Date;
+  }) {
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const now = input.uploadedAt ?? new Date();
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId: input.patientId,
+      title: input.title,
+      documentType: input.documentType,
+      status: "ready",
+      storageKey: `${documentId}-key`,
+      checksum: `${documentId}-checksum`,
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId: input.patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId,
+      documentId,
+      patientId: input.patientId,
+      extractedText: input.extractedText,
+      createdAt: now,
+      updatedAt: now,
+    });
+    return documentId;
+  }
+
   async function markTaskFailed(taskId: string) {
     const failureTimestamp = new Date();
     await context.db
@@ -359,6 +403,195 @@ describe("molecular tumor board service", () => {
       documentId: seededSources.genomicsReport.documentId,
       extractedText: "Genomics findings from R2: KRAS mutation detected.",
     });
+  });
+
+  it("discovers one generic combined report for both source roles", async () => {
+    const patientId = await seedPatient();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+
+    await context.db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Uploaded report.pdf",
+      documentType: "Medical Record",
+      status: "ready",
+      storageKey: "combined-report-key",
+      checksum: "combined-report-checksum",
+      contentType: "application/pdf",
+      sizeBytes: 2048,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId,
+      documentId,
+      patientId,
+      extractedText:
+        "Surgical pathology shows adenocarcinoma. NGS sequencing detected a KRAS mutation.",
+      markdown: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    const emptyJobId = randomUUID();
+    const later = new Date(now.getTime() + 60_000);
+    await context.db.insert(documentProcessingJobs).values({
+      id: emptyJobId,
+      documentId,
+      patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: later,
+      updatedAt: later,
+    });
+    await context.db.insert(documentInsights).values({
+      jobId: emptyJobId,
+      documentId,
+      patientId,
+      extractedText: " ",
+      markdown: "",
+      createdAt: later,
+      updatedAt: later,
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport?.documentId).toBe(documentId);
+    expect(sources.genomicsReport?.documentId).toBe(documentId);
+
+    const taskId = randomUUID();
+    await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+      taskId,
+      paymentMode: "reserved",
+    });
+
+    const [report] = await context.db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, taskId));
+    const [task] = await context.db
+      .select()
+      .from(aiTasks)
+      .where(eq(aiTasks.id, taskId));
+    expect(report).toMatchObject({
+      pathologyDocumentId: documentId,
+      genomicsDocumentId: documentId,
+    });
+    expect(JSON.parse(task?.payload ?? "null")).toMatchObject({
+      sourceDocuments: {
+        pathologyDocumentId: documentId,
+        genomicsDocumentId: documentId,
+      },
+    });
+    expect(context.queues.molecularTumorBoard.drain()).toEqual([
+      expect.objectContaining({ taskId }),
+    ]);
+  });
+
+  it("discovers a metadata-labelled combined report for both roles", async () => {
+    const patientId = await seedPatient();
+    const documentId = await seedSourceDocument({
+      patientId,
+      title: "Comprehensive Pathology and Genomics Report",
+      documentType: "Molecular Pathology",
+      extractedText: "The complete clinical report is attached.",
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport?.documentId).toBe(documentId);
+    expect(sources.genomicsReport?.documentId).toBe(documentId);
+  });
+
+  it("does not fill a missing genomics role from a pathology-only report", async () => {
+    const patientId = await seedPatient();
+    const pathologyId = await seedSourceDocument({
+      patientId,
+      title: "Pathology Report",
+      documentType: "Pathology",
+      extractedText: "Biopsy histology shows adenocarcinoma.",
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport?.documentId).toBe(pathologyId);
+    expect(sources.genomicsReport).toBeNull();
+  });
+
+  it("prefers distinct metadata-labelled reports over a newer combined content match", async () => {
+    const patientId = await seedPatient();
+    await seedSourceDocument({
+      patientId,
+      title: "Uploaded report.pdf",
+      documentType: "Medical Record",
+      extractedText:
+        "Pathology shows carcinoma and sequencing found a mutation.",
+      uploadedAt: new Date("2026-08-24T12:00:00.000Z"),
+    });
+    const pathologyId = await seedSourceDocument({
+      patientId,
+      title: "Pathology Report",
+      documentType: "Pathology",
+      extractedText: "Biopsy findings are documented.",
+      uploadedAt: new Date("2026-08-23T12:00:00.000Z"),
+    });
+    const genomicsId = await seedSourceDocument({
+      patientId,
+      title: "Genomics Report",
+      documentType: "Genomics",
+      extractedText: "The assay findings are documented.",
+      uploadedAt: new Date("2026-08-22T12:00:00.000Z"),
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport?.documentId).toBe(pathologyId);
+    expect(sources.genomicsReport?.documentId).toBe(genomicsId);
+  });
+
+  it("selects the newest document within a metadata match tier", async () => {
+    const patientId = await seedPatient();
+    await seedSourceDocument({
+      patientId,
+      title: "Older Pathology Report",
+      documentType: "Pathology",
+      extractedText: "Biopsy findings are documented.",
+      uploadedAt: new Date("2026-08-22T12:00:00.000Z"),
+    });
+    const newerPathologyId = await seedSourceDocument({
+      patientId,
+      title: "Newer Pathology Report",
+      documentType: "Pathology",
+      extractedText: "Resection findings are documented.",
+      uploadedAt: new Date("2026-08-24T12:00:00.000Z"),
+    });
+    const genomicsId = await seedSourceDocument({
+      patientId,
+      title: "Genomics Report",
+      documentType: "Genomics",
+      extractedText: "The assay findings are documented.",
+      uploadedAt: new Date("2026-08-23T12:00:00.000Z"),
+    });
+
+    const sources = await getTumorBoardSources(patientId);
+
+    expect(sources.pathologyReport?.documentId).toBe(newerPathologyId);
+    expect(sources.genomicsReport?.documentId).toBe(genomicsId);
   });
 
   it("uses a supplied task id in reserved mode without creating payment", async () => {

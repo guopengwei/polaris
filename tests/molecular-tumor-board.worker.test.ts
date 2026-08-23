@@ -593,6 +593,77 @@ describe("molecular tumor board worker", () => {
     expect(report?.status).toBe("completed");
   });
 
+  it("accepts one combined document for both roles and records its lineage once", async () => {
+    const patientId = await seedPatient();
+    const seededSources = await seedDocuments(patientId);
+    const combinedText =
+      "Pathology shows adenocarcinoma. NGS sequencing detected a KRAS mutation.";
+    const combinedSource = {
+      ...seededSources.pathologyReport,
+      extractedText: combinedText,
+    };
+    await context.db
+      .update(documentInsights)
+      .set({ extractedText: combinedText })
+      .where(eq(documentInsights.documentId, combinedSource.documentId));
+
+    const started = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources: {
+        pathologyReport: combinedSource,
+        genomicsReport: combinedSource,
+      },
+      language: "en",
+    });
+    const [queueMessage] = context.queues.molecularTumorBoard.drain();
+    expect(queueMessage).toBeTruthy();
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ text: buildComprehensiveMockReport() }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const batch = createMessageBatch(
+      queueMessage as MolecularTumorBoardQueueMessage,
+      { attempts: 1, ack, retry },
+    );
+    const execution = createExecutionContext();
+
+    await molecularTumorBoardWorker.queue(batch, context.env, execution);
+    await execution.flush();
+
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledTimes(1);
+    const report = await context.db.query.molecularTumorBoardReports.findFirst({
+      where: eq(molecularTumorBoardReports.id, started.taskId),
+    });
+    expect(report).toMatchObject({
+      status: "completed",
+      pathologyDocumentId: combinedSource.documentId,
+      genomicsDocumentId: combinedSource.documentId,
+    });
+    const lineage = await context.db
+      .select()
+      .from(analysisLineage)
+      .where(eq(analysisLineage.analysisRunId, started.taskId));
+    expect(lineage).toEqual([
+      expect.objectContaining({
+        documentId: combinedSource.documentId,
+      }),
+    ]);
+  });
+
   it("uses localized Chinese headings for prompt-v5 reports", async () => {
     const patientId = await seedPatient();
     const sources = await seedDocuments(patientId);
@@ -739,6 +810,13 @@ describe("molecular tumor board worker", () => {
         markdownStorageKey: genomicsMarkdownKey,
       })
       .where(eq(documentInsights.jobId, "mtb-newer-genomics"));
+    await insertInsight({
+      patientId,
+      documentId: sources.pathologyReport.documentId,
+      markdown: " ",
+      updatedAt: new Date(Date.now() + 30_000),
+      jobId: "mtb-empty-newest-pathology",
+    });
 
     const started = await startMolecularTumorBoardTask(context.env, {
       patientId,

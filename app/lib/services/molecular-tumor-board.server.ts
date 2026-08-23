@@ -30,6 +30,11 @@ import type { LanguageCode } from "~/lib/i18n/types";
 import { assertMolecularTumorBoardReleaseApproved } from "~/lib/services/molecular-tumor-board-release";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import {
+  classifyMolecularTumorBoardSource,
+  type MolecularTumorBoardSourceRole,
+  type MolecularTumorBoardSourceRoleMatch,
+} from "~/lib/services/molecular-tumor-board-source-classifier";
+import {
   PaymentRequiredError,
   processJobPayment,
   refundPaymentRecord,
@@ -175,57 +180,18 @@ function toIsoString(
   return null;
 }
 
-const PATHOLOGY_HINTS = [
-  "pathology",
-  "histopathology",
-  "surgical pathology",
-  "cytology",
-  "biopsy",
-  "resection",
-] as const;
-
-const GENOMICS_HINTS = [
-  "genetic",
-  "genetics",
-  "genomic",
-  "genomics",
-  "mutation",
-  "mutations",
-  "molecular",
-  "sequencing",
-  "ngs",
-  "next generation",
-  "panel",
-  "foundation",
-  "guardant",
-  "tempus",
-  "caris",
-  "signatera",
-] as const;
-
-function normalizeText(value: string | null | undefined): string {
-  return (value ?? "").trim().toLowerCase();
-}
-
-function matchesAnyHint(value: string, hints: readonly string[]): boolean {
-  if (!value) return false;
-  return hints.some((hint) => value.includes(hint));
-}
-
-function isPathologyCandidate(document: {
-  title: string | null;
-  documentType: string | null;
-}) {
-  const combined = `${document.title ?? ""} ${document.documentType ?? ""}`;
-  return matchesAnyHint(normalizeText(combined), PATHOLOGY_HINTS);
-}
-
-function isGenomicsCandidate(document: {
-  title: string | null;
-  documentType: string | null;
-}) {
-  const combined = `${document.title ?? ""} ${document.documentType ?? ""}`;
-  return matchesAnyHint(normalizeText(combined), GENOMICS_HINTS);
+function hasInsightTextReference(insight: {
+  extractedText: string | null;
+  markdown: string | null;
+  extractedTextStorageKey: string | null;
+  markdownStorageKey: string | null;
+}): boolean {
+  return Boolean(
+    insight.markdown?.trim() ||
+      insight.extractedText?.trim() ||
+      insight.markdownStorageKey ||
+      insight.extractedTextStorageKey,
+  );
 }
 
 async function loadLatestDocumentInsights(
@@ -258,7 +224,7 @@ async function loadLatestDocumentInsights(
 
   const latest = new Map<string, (typeof rows)[number]>();
   for (const row of rows) {
-    if (!latest.has(row.documentId)) {
+    if (!latest.has(row.documentId) && hasInsightTextReference(row)) {
       latest.set(row.documentId, row);
     }
   }
@@ -274,6 +240,131 @@ async function loadLatestDocumentInsights(
         updatedAt: row.updatedAt,
       },
     ]),
+  );
+}
+
+type ClassifiedSourceDocument = Awaited<
+  ReturnType<typeof resolveTumorBoardSourceDocuments>
+>[number];
+
+function sourceMatchRank(match: MolecularTumorBoardSourceRoleMatch): number {
+  if (match === "metadata") return 2;
+  if (match === "content") return 1;
+  return 0;
+}
+
+function sourceTimestamp(value: Date | number | string | null): number {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
+}
+
+function rankSourceCandidates(
+  documentsToRank: ClassifiedSourceDocument[],
+  role: MolecularTumorBoardSourceRole,
+): ClassifiedSourceDocument[] {
+  return documentsToRank
+    .filter((document) => document.classification[role] !== null)
+    .sort((left, right) => {
+      const tierDifference =
+        sourceMatchRank(right.classification[role]) -
+        sourceMatchRank(left.classification[role]);
+      if (tierDifference !== 0) return tierDifference;
+
+      const uploadedDifference =
+        sourceTimestamp(right.uploadedAt) - sourceTimestamp(left.uploadedAt);
+      if (uploadedDifference !== 0) return uploadedDifference;
+
+      const createdDifference =
+        sourceTimestamp(right.createdAt) - sourceTimestamp(left.createdAt);
+      if (createdDifference !== 0) return createdDifference;
+      return left.id.localeCompare(right.id);
+    });
+}
+
+function selectSourcePair(documentsToSelect: ClassifiedSourceDocument[]): {
+  pathology: ClassifiedSourceDocument | undefined;
+  genomics: ClassifiedSourceDocument | undefined;
+} {
+  const pathologyCandidates = rankSourceCandidates(
+    documentsToSelect,
+    "pathology",
+  );
+  const genomicsCandidates = rankSourceCandidates(
+    documentsToSelect,
+    "genomics",
+  );
+  let bestDistinct:
+    | {
+        pathology: ClassifiedSourceDocument;
+        genomics: ClassifiedSourceDocument;
+        metadataMatches: number;
+        rankSum: number;
+        pathologyRank: number;
+      }
+    | undefined;
+
+  for (const [pathologyRank, pathology] of pathologyCandidates.entries()) {
+    for (const [genomicsRank, genomics] of genomicsCandidates.entries()) {
+      if (pathology.id === genomics.id) continue;
+      const metadataMatches =
+        Number(pathology.classification.pathology === "metadata") +
+        Number(genomics.classification.genomics === "metadata");
+      const candidate = {
+        pathology,
+        genomics,
+        metadataMatches,
+        rankSum: pathologyRank + genomicsRank,
+        pathologyRank,
+      };
+      if (
+        !bestDistinct ||
+        candidate.metadataMatches > bestDistinct.metadataMatches ||
+        (candidate.metadataMatches === bestDistinct.metadataMatches &&
+          candidate.rankSum < bestDistinct.rankSum) ||
+        (candidate.metadataMatches === bestDistinct.metadataMatches &&
+          candidate.rankSum === bestDistinct.rankSum &&
+          candidate.pathologyRank < bestDistinct.pathologyRank)
+      ) {
+        bestDistinct = candidate;
+      }
+    }
+  }
+
+  if (bestDistinct) return bestDistinct;
+  return {
+    pathology: pathologyCandidates[0],
+    genomics: genomicsCandidates[0],
+  };
+}
+
+async function resolveTumorBoardSourceDocuments(
+  candidateDocs: Awaited<ReturnType<typeof db.query.documents.findMany>>,
+  insights: Awaited<ReturnType<typeof loadLatestDocumentInsights>>,
+) {
+  const r2 = getR2Binding();
+  return Promise.all(
+    candidateDocs.map(async (doc) => {
+      const insight = insights.get(doc.id);
+      const text = insight
+        ? await readInsightTextArtifacts({ r2, insight })
+        : null;
+      const extractedText = text?.markdown ?? text?.extractedText ?? null;
+      return {
+        ...doc,
+        extractedText,
+        insightUpdatedAt: insight?.updatedAt ?? null,
+        classification: classifyMolecularTumorBoardSource({
+          title: doc.title,
+          documentType: doc.documentType,
+          extractedText,
+        }),
+      };
+    }),
   );
 }
 
@@ -299,31 +390,10 @@ export async function getTumorBoardSources(
   const candidateIds = candidateDocs.map((doc) => doc.id);
   const insights = await loadLatestDocumentInsights(candidateIds);
 
-  const r2 = getR2Binding();
-  const resolvedDocs = await Promise.all(
-    candidateDocs.map(async (doc) => {
-      const insight = insights.get(doc.id);
-      const text = insight
-        ? await readInsightTextArtifacts({ r2, insight })
-        : null;
-      const extractedText = text?.markdown ?? text?.extractedText ?? null;
-      return {
-        ...doc,
-        extractedText,
-        insightUpdatedAt: insight?.updatedAt ?? null,
-      };
-    }),
-  );
-
-  const pathology = resolvedDocs.find(
-    (doc) => isPathologyCandidate(doc) && Boolean(doc.extractedText),
-  );
-  const genomics = resolvedDocs.find(
-    (doc) =>
-      doc.id !== pathology?.id &&
-      isGenomicsCandidate(doc) &&
-      Boolean(doc.extractedText),
-  );
+  const resolvedDocs = (
+    await resolveTumorBoardSourceDocuments(candidateDocs, insights)
+  ).filter((doc) => Boolean(doc.extractedText?.trim()));
+  const { pathology, genomics } = selectSourcePair(resolvedDocs);
 
   return {
     pathologyReport: pathology

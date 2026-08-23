@@ -8,6 +8,12 @@ export type MolecularTumorBoardSectionItem = {
 
 export type MolecularTumorBoardViewMode = "simple" | "clinical";
 
+export function countDistinctMolecularTumorBoardSourceDocuments(
+  documentIds: Array<string | null | undefined>,
+): number {
+  return new Set(documentIds.filter((documentId) => Boolean(documentId))).size;
+}
+
 export function resolveMolecularTumorBoardSelectedTaskId(input: {
   tasks: MolecularTumorBoardTaskSelectionItem[];
   runParam: string | null;
@@ -33,9 +39,14 @@ export function resolveMolecularTumorBoardSelectedTaskId(input: {
 }
 
 export function resolveMolecularTumorBoardInitialViewMode(input: {
+  viewParam?: string | null;
   sectionParam: string | null;
   reportTabs: MolecularTumorBoardSectionItem[];
 }): MolecularTumorBoardViewMode {
+  if (input.viewParam === "simple" || input.viewParam === "clinical") {
+    return input.viewParam;
+  }
+
   if (!input.sectionParam) return "simple";
 
   const hasRequestedSection = input.reportTabs.some(
@@ -79,4 +90,27 @@ export function resolveMolecularTumorBoardSectionParamUpdate(input: {
   }
 
   return undefined;
+}
+
+export function resolveMolecularTumorBoardReportUrlUpdate(input: {
+  viewMode: MolecularTumorBoardViewMode;
+  previousViewMode: MolecularTumorBoardViewMode | null;
+  reportTabs: MolecularTumorBoardSectionItem[];
+  activeTab: string;
+  hasSelectedTask: boolean;
+  currentView: string | null;
+  currentSection: string | null;
+}): { view: MolecularTumorBoardViewMode; section: string | null } | null {
+  const sectionUpdate = resolveMolecularTumorBoardSectionParamUpdate(input);
+  const section =
+    sectionUpdate === undefined ? input.currentSection : sectionUpdate;
+
+  if (
+    input.currentView === input.viewMode &&
+    section === input.currentSection
+  ) {
+    return null;
+  }
+
+  return { view: input.viewMode, section };
 }

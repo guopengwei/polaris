@@ -192,6 +192,8 @@ export function VersionedAnalysisReportWorkspace({
   productSections,
   actions,
   hasNewerPatientData,
+  embeddedInReportCard = false,
+  exclusiveClinicalView = false,
   labels,
 }: {
   artifact: AnalysisReportArtifact;
@@ -203,6 +205,8 @@ export function VersionedAnalysisReportWorkspace({
   productSections?: AnalysisReportWorkspaceSection[];
   actions?: ReactNode;
   hasNewerPatientData?: boolean;
+  embeddedInReportCard?: boolean;
+  exclusiveClinicalView?: boolean;
   labels?: AnalysisReportWorkspaceLabels;
 }) {
   const upgradeFetcher = useFetcher<UpgradeActionResult>();
@@ -242,6 +246,8 @@ export function VersionedAnalysisReportWorkspace({
         productSections={productSections}
         actions={actions}
         hasNewerPatientData={hasNewerPatientData}
+        embeddedInReportCard={embeddedInReportCard}
+        exclusiveClinicalView={exclusiveClinicalView}
         upgradePending={upgradeFetcher.state !== "idle"}
         onUpgrade={
           versions.compatibility === "legacy"
@@ -278,6 +284,8 @@ export function AnalysisReportWorkspace({
   productSections = [],
   actions,
   hasNewerPatientData = false,
+  embeddedInReportCard = false,
+  exclusiveClinicalView = false,
   onUpgrade,
   upgradePending = false,
   labels = DEFAULT_ANALYSIS_REPORT_WORKSPACE_LABELS,
@@ -290,6 +298,8 @@ export function AnalysisReportWorkspace({
   productSections?: AnalysisReportWorkspaceSection[];
   actions?: ReactNode;
   hasNewerPatientData?: boolean;
+  embeddedInReportCard?: boolean;
+  exclusiveClinicalView?: boolean;
   onUpgrade?: () => void;
   upgradePending?: boolean;
   labels?: AnalysisReportWorkspaceLabels;
@@ -360,14 +370,25 @@ export function AnalysisReportWorkspace({
     defaultView,
     sectionIds: sectionDefinitions.map((section) => section.id),
   });
-  const visibleSections = sectionDefinitions.filter(
-    (section) => initialState.view === "clinical" || !section.clinicalOnly,
+  const exclusiveClinicalSectionIds = new Set(
+    productSections
+      .filter((section) => section.clinicalOnly)
+      .map((section) => section.id),
   );
-  const activeSection = visibleSections.some(
-    (section) => section.id === initialState.section,
-  )
-    ? initialState.section
-    : "overview";
+  const isExclusiveClinicalView =
+    exclusiveClinicalView &&
+    initialState.view === "clinical" &&
+    exclusiveClinicalSectionIds.size > 0;
+  const visibleSections = sectionDefinitions.filter((section) =>
+    isExclusiveClinicalView
+      ? exclusiveClinicalSectionIds.has(section.id)
+      : initialState.view === "clinical" || !section.clinicalOnly,
+  );
+  const activeSection = isExclusiveClinicalView
+    ? (visibleSections[0]?.id ?? "overview")
+    : visibleSections.some((section) => section.id === initialState.section)
+      ? initialState.section
+      : "overview";
 
   const updateSearchState = (updates: {
     view?: AnalysisReportWorkspaceView;
@@ -391,57 +412,73 @@ export function AnalysisReportWorkspace({
     <article className="space-y-5" data-testid="analysis-report-workspace">
       <ReportMedicalNotice compact className="sticky top-2 z-20" />
 
-      <header className="border-b pb-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
-              {title}
-            </h1>
-            {conditionContext ? (
-              <p className="mt-1 text-pretty text-muted-foreground text-sm leading-6">
-                {conditionContext}
-              </p>
-            ) : null}
-            {hasNewerPatientData ? (
-              <p className="mt-3 font-medium text-amber-800 text-sm dark:text-amber-200">
-                {labels.newerData}
-              </p>
-            ) : null}
+      {embeddedInReportCard ? null : (
+        <header className="border-b pb-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
+                {title}
+              </h1>
+              {conditionContext ? (
+                <p className="mt-1 text-pretty text-muted-foreground text-sm leading-6">
+                  {conditionContext}
+                </p>
+              ) : null}
+              {hasNewerPatientData ? (
+                <p className="mt-3 font-medium text-amber-800 text-sm dark:text-amber-200">
+                  {labels.newerData}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
+              {actions}
+            </div>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
-            {actions}
-          </div>
-        </div>
-        <ReportViewModeToggle
-          value={initialState.view}
-          onChange={(view) => updateSearchState({ view, section: "overview" })}
-          className="mt-5"
-        />
-      </header>
+          <ReportViewModeToggle
+            value={initialState.view}
+            onChange={(view) =>
+              updateSearchState({ view, section: "overview" })
+            }
+            className="mt-5"
+          />
+        </header>
+      )}
 
-      <nav
-        aria-label={labels.sectionSelector}
-        className="-mx-1 flex gap-1 overflow-x-auto border-b px-1 print:hidden"
+      {isExclusiveClinicalView && visibleSections.length === 1 ? null : (
+        <nav
+          aria-label={labels.sectionSelector}
+          className={cn(
+            "-mx-1 flex gap-1 overflow-x-auto border-b px-1 print:hidden",
+            embeddedInReportCard && "mx-4 md:mx-6",
+          )}
+        >
+          {visibleSections.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              className={cn(
+                "min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
+                activeSection === section.id
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+              )}
+              aria-current={activeSection === section.id ? "page" : undefined}
+              onClick={() => updateSearchState({ section: section.id })}
+            >
+              {section.title}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      <div
+        className={cn(
+          "min-w-0",
+          embeddedInReportCard &&
+            "max-w-6xl px-4 md:px-6 print:max-w-none print:px-0",
+        )}
+        data-testid="analysis-report-workspace-content"
       >
-        {visibleSections.map((section) => (
-          <button
-            key={section.id}
-            type="button"
-            className={cn(
-              "min-h-11 shrink-0 border-b-2 px-3 font-medium text-sm outline-none transition-colors focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
-              activeSection === section.id
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
-            )}
-            aria-current={activeSection === section.id ? "page" : undefined}
-            onClick={() => updateSearchState({ section: section.id })}
-          >
-            {section.title}
-          </button>
-        ))}
-      </nav>
-
-      <div className="min-w-0">
         <div
           className={cn(
             activeSection === "overview" ? "block" : "hidden",

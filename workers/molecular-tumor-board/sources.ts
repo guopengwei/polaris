@@ -2,6 +2,7 @@ import type { getWorkerDb } from "@workers/shared/database";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { documentInsights, documents } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
+import { classifyMolecularTumorBoardSource } from "~/lib/services/molecular-tumor-board-source-classifier";
 import type {
   MolecularTumorBoardPayload,
   TumorBoardSourceDocument,
@@ -16,9 +17,13 @@ export async function getTumorBoardSourcesById(
   sourceDocuments: MolecularTumorBoardPayload["sourceDocuments"],
 ): Promise<TumorBoardSources> {
   const documentIds = [
-    sourceDocuments.pathologyDocumentId,
-    sourceDocuments.genomicsDocumentId,
-  ].filter(Boolean);
+    ...new Set(
+      [
+        sourceDocuments.pathologyDocumentId,
+        sourceDocuments.genomicsDocumentId,
+      ].filter(Boolean),
+    ),
+  ];
 
   if (documentIds.length === 0) {
     return { pathologyReport: null, genomicsReport: null };
@@ -50,8 +55,12 @@ export async function getTumorBoardSourcesById(
     const text = await readInsightTextArtifacts({ r2, insight });
     const extractedText = text.markdown ?? text.extractedText ?? null;
     if (!extractedText) return null;
-    const roleEvidence = `${doc.documentType ?? ""}\n${doc.title ?? ""}\n${extractedText.slice(0, 2_000)}`;
-    if (!matchesExpectedSourceRole(roleEvidence, expectedRole)) return null;
+    const classification = classifyMolecularTumorBoardSource({
+      title: doc.title,
+      documentType: doc.documentType,
+      extractedText,
+    });
+    if (!classification[expectedRole]) return null;
 
     return {
       documentId: doc.id,
@@ -77,21 +86,6 @@ export async function getTumorBoardSourcesById(
   };
 }
 
-function matchesExpectedSourceRole(
-  evidence: string,
-  expectedRole: "pathology" | "genomics",
-): boolean {
-  const pathology =
-    /\b(patholog|histolog|biopsy|resection|carcinoma|adenocarcinoma|tumou?r grade|immunohistochem|\bIHC\b)/iu.test(
-      evidence,
-    );
-  const genomics =
-    /\b(genomic|molecular|sequenc|variant|mutation|fusion|copy number|\bNGS\b|circulating tumor DNA|ctDNA)/iu.test(
-      evidence,
-    );
-  return expectedRole === "pathology" ? pathology : genomics;
-}
-
 async function loadLatestDocumentInsights(
   db: ReturnType<typeof getWorkerDb>,
   patientId: string,
@@ -114,7 +108,7 @@ async function loadLatestDocumentInsights(
   const rows = (
     await Promise.all(
       documentIds.map(async (documentId) => {
-        const [row] = await db
+        const candidates = await db
           .select({
             documentId: documentInsights.documentId,
             documentInsightId: documentInsights.jobId,
@@ -136,8 +130,8 @@ async function loadLatestDocumentInsights(
             desc(documentInsights.updatedAt),
             desc(documentInsights.createdAt),
             desc(documentInsights.jobId),
-          )
-          .limit(1);
+          );
+        const row = candidates.find(hasInsightTextReference);
         return row ?? null;
       }),
     )
@@ -156,5 +150,19 @@ async function loadLatestDocumentInsights(
         updatedAt: row.updatedAt,
       },
     ]),
+  );
+}
+
+function hasInsightTextReference(insight: {
+  extractedText: string | null;
+  markdown: string | null;
+  extractedTextStorageKey: string | null;
+  markdownStorageKey: string | null;
+}): boolean {
+  return Boolean(
+    insight.markdown?.trim() ||
+      insight.extractedText?.trim() ||
+      insight.markdownStorageKey ||
+      insight.extractedTextStorageKey,
   );
 }

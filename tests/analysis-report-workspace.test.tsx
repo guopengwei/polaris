@@ -88,6 +88,8 @@ function renderWorkspace({
   onUpgrade,
   withClinicalSection = false,
   conditionContext,
+  embeddedInReportCard = false,
+  exclusiveClinicalView = false,
 }: {
   entry?: string;
   compatibility?: "current" | "legacy" | "unsupported";
@@ -96,6 +98,8 @@ function renderWorkspace({
   onUpgrade?: () => void;
   withClinicalSection?: boolean;
   conditionContext?: string;
+  embeddedInReportCard?: boolean;
+  exclusiveClinicalView?: boolean;
 } = {}) {
   return render(
     <I18nProvider dictionary={en} language="en">
@@ -107,6 +111,8 @@ function renderWorkspace({
           manifest={reportManifest}
           defaultView={defaultView}
           onUpgrade={onUpgrade}
+          embeddedInReportCard={embeddedInReportCard}
+          exclusiveClinicalView={exclusiveClinicalView}
           productSections={
             withClinicalSection
               ? [
@@ -127,6 +133,40 @@ function renderWorkspace({
 }
 
 describe("AnalysisReportWorkspace", () => {
+  it("defers shared header controls and restores card padding when embedded", () => {
+    renderWorkspace({ embeddedInReportCard: true });
+
+    expect(
+      screen.queryByRole("heading", { name: "Guideline analysis" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /in plain words/i }),
+    ).toBeNull();
+
+    const content = screen.getByTestId("analysis-report-workspace-content");
+    expect(content.className).toContain("px-4");
+    expect(content.className).toContain("md:px-6");
+    expect(content.className).toContain("max-w-6xl");
+  });
+
+  it("shows the full report directly in an exclusive clinical view", () => {
+    renderWorkspace({
+      entry: "/report?view=clinical&section=patient-bottom-line",
+      defaultView: "clinical",
+      withClinicalSection: true,
+      exclusiveClinicalView: true,
+    });
+
+    expect(
+      screen.queryByRole("navigation", { name: "Report section" }),
+    ).toBeNull();
+    expect(screen.getByText("Condition-specific clinical detail")).toBeTruthy();
+    expect(
+      screen.getByText("Condition-specific clinical detail").closest("section")
+        ?.className,
+    ).toContain("block");
+  });
+
   it("defaults direct patient reports to simple view and persists a view switch in the URL", async () => {
     const user = userEvent.setup();
     renderWorkspace();
