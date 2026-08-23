@@ -57,6 +57,7 @@ describe("MtbClinicalReportPanel", () => {
       name: "Clinical report sections",
     });
     expect(navigation).toBeTruthy();
+    expect(navigation.parentElement?.className).toContain("w-full");
     expect(screen.getByText("Summary content")).toBeTruthy();
     expect(screen.queryByText("Variant content")).toBeNull();
 

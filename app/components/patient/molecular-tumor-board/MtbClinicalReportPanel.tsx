@@ -54,7 +54,7 @@ export function MtbClinicalReportPanel({
   };
 
   return (
-    <div className="grid min-w-0 gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start print:hidden">
+    <div className="grid w-full min-w-0 gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start print:hidden">
       <nav
         aria-label={sectionNavigationLabel}
         className="sticky top-16 z-10 -mx-4 border-y bg-background px-4 py-2 md:-mx-6 md:px-6 lg:mx-0 lg:rounded-lg lg:border lg:p-2"
@@ -89,7 +89,7 @@ export function MtbClinicalReportPanel({
       <section
         id={activeSectionId}
         aria-labelledby={activeTabId}
-        className="min-w-0 space-y-5 pb-6"
+        className="w-full min-w-0 max-w-[90rem] space-y-5 pb-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
           <h3 className="font-semibold text-lg">{activeTabData.label}</h3>

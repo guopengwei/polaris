@@ -475,7 +475,8 @@ export function AnalysisReportWorkspace({
         className={cn(
           "min-w-0",
           embeddedInReportCard &&
-            "max-w-6xl px-4 md:px-6 print:max-w-none print:px-0",
+            "w-full px-4 md:px-6 print:max-w-none print:px-0",
+          embeddedInReportCard && !isExclusiveClinicalView && "max-w-6xl",
         )}
         data-testid="analysis-report-workspace-content"
       >

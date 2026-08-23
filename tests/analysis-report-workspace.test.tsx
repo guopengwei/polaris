@@ -154,6 +154,7 @@ describe("AnalysisReportWorkspace", () => {
       entry: "/report?view=clinical&section=patient-bottom-line",
       defaultView: "clinical",
       withClinicalSection: true,
+      embeddedInReportCard: true,
       exclusiveClinicalView: true,
     });
 
@@ -165,6 +166,9 @@ describe("AnalysisReportWorkspace", () => {
       screen.getByText("Condition-specific clinical detail").closest("section")
         ?.className,
     ).toContain("block");
+    expect(
+      screen.getByTestId("analysis-report-workspace-content").className,
+    ).not.toContain("max-w-6xl");
   });
 
   it("defaults direct patient reports to simple view and persists a view switch in the URL", async () => {
