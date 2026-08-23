@@ -350,6 +350,46 @@ describe("clinical trials service", () => {
     expect(published[0]?.rationale).toBe("Published rationale");
   });
 
+  it("does not publish an unfinished result set as a Legacy Assessment", async () => {
+    const patientId = await seedPatient();
+    const now = new Date();
+    const base = {
+      patientId,
+      trialStatus: "Recruiting",
+      decision: "More Information Needed",
+      rankingScore: 70,
+      matchedCriteria: JSON.stringify([]),
+      missingInformation: JSON.stringify([]),
+      promptVersion: 3,
+      schemaVersion: 2,
+      contextHash: "current-snapshot",
+      matchedAt: now,
+      createdAt: now,
+    };
+    await context.db.insert(clinicalTrialMatches).values([
+      {
+        ...base,
+        id: randomUUID(),
+        nctId: "NCT-LEGACY",
+        trialTitle: "Historical unscoped result",
+        resultSetId: null,
+        rationale: "Historical rationale",
+      },
+      {
+        ...base,
+        id: randomUUID(),
+        nctId: "NCT-PROVISIONAL",
+        trialTitle: "Unfinished result-set row",
+        resultSetId: "running-job",
+        rationale: "Provisional rationale",
+      },
+    ]);
+
+    const published = await getPublishedPatientTrialMatches(patientId, null);
+
+    expect(published.map((trial) => trial.nctId)).toEqual(["NCT-LEGACY"]);
+  });
+
   it("does not resurrect a legacy result after a completed empty run", async () => {
     const patientId = await seedPatient();
 

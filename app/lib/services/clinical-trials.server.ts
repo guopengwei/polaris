@@ -107,6 +107,16 @@ export async function getPatientTrialMatches(
     scope ? Promise.resolve([]) : fetchDeepResearchTrials(patientId),
   ]);
 
+  return normalizeTrialResults(recommendations, research);
+}
+
+function normalizeTrialResults(
+  recommendations: ClinicalTrialMatchRecord[],
+  research: Array<{
+    trial: DeepResearchTrialRecord;
+    request: DeepResearchRequestRecord;
+  }>,
+): TrialMatch[] {
   const normalizedRecommendations = recommendations.map((trial) =>
     normalizeMatch(trial),
   );
@@ -121,6 +131,25 @@ export async function getPatientTrialMatches(
   ]).sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0));
 }
 
+async function getUnscopedLegacyTrialMatches(
+  patientId: string,
+): Promise<TrialMatch[]> {
+  const [recommendations, research] = await Promise.all([
+    db.query.clinicalTrialMatches.findMany({
+      where: and(
+        eq(clinicalTrialMatches.patientId, patientId),
+        isNull(clinicalTrialMatches.resultSetId),
+      ),
+      orderBy: (trial, { desc: orderDesc }) => [
+        orderDesc(trial.rankingScore),
+        orderDesc(trial.matchedAt),
+      ],
+    }),
+    fetchDeepResearchTrials(patientId),
+  ]);
+  return normalizeTrialResults(recommendations, research);
+}
+
 /**
  * Reads one completed publication. Pre-result-set jobs are supported through
  * a scoped legacy fallback, but a completed zero-result run remains empty.
@@ -129,7 +158,7 @@ export async function getPublishedPatientTrialMatches(
   patientId: string,
   publication: PublishedTrialMatchScope | null,
 ): Promise<TrialMatch[]> {
-  if (!publication) return getPatientTrialMatches(patientId);
+  if (!publication) return getUnscopedLegacyTrialMatches(patientId);
 
   const matches = await getPatientTrialMatches(patientId, publication);
   if (matches.length > 0 || publication.matchCount === 0) return matches;
