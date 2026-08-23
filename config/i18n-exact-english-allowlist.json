@@ -2794,6 +2794,11 @@
       "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
     },
     {
+      "path": "dashboard.trials.resultsExperience.threeAnswer.reviewDetails",
+      "category": "staging_clinical_copy_fallback",
+      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
+    },
+    {
       "path": "dashboard.trials.resultsExperience.threeAnswer.noConfirmation",
       "category": "staging_clinical_copy_fallback",
       "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"

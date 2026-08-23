@@ -131,7 +131,10 @@ describe("Trial Candidate Assessment view", () => {
         policyVersion: "screening-outlook/1",
         state: "possible-fit-confirmation-needed",
         label: "Possible fit—confirmation needed",
-        reasons: ["Current ECOG performance status needs confirmation."],
+        reasons: [
+          "Current ECOG performance status needs confirmation.",
+          "Recent laboratory values were not available in the snapshot.",
+        ],
         confirmationNeeds: ["Confirm current ECOG performance status."],
         patientEvidenceRefs: [],
         registryEvidenceRefs: ["rv-1#criterion-1"],
@@ -197,6 +200,25 @@ describe("Trial Candidate Assessment view", () => {
     expect(
       screen.getAllByText("Possible fit—confirmation needed").length,
     ).toBeGreaterThan(0);
+    const screeningDetails = screen
+      .getByText("Review screening details")
+      .closest("details");
+    expect(screeningDetails).not.toBeNull();
+    expect(screeningDetails?.open).toBe(false);
+    expect(
+      screen
+        .getByText("Current ECOG performance status needs confirmation.")
+        .closest("details"),
+    ).toBeNull();
+    expect(
+      screen
+        .getByText(
+          "Recent laboratory values were not available in the snapshot.",
+        )
+        .closest("details"),
+    ).toBe(screeningDetails);
+    fireEvent.click(screen.getByText("Review screening details"));
+    expect(screeningDetails?.open).toBe(true);
     expect(screen.getByText(/25 km.*straight-line distance/)).not.toBeNull();
     expect(screen.getAllByText("Long-form evidence study")).toHaveLength(1);
     expect(screen.queryByText("Review Priority")).toBeNull();

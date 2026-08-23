@@ -5371,6 +5371,7 @@ export const en = {
           outlookHeading: "Screening outlook",
           siteHeading: "Nearest recruiting site",
           confirmationHeading: "What still needs confirmation",
+          reviewDetails: "Review screening details",
           noConfirmation:
             "No material confirmation needs were recorded by this policy.",
           straightLine: "straight-line distance",

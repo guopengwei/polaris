@@ -502,9 +502,10 @@ function CandidateCard({
   const automaticFindingCount = candidate.criterionFindings.filter(
     (finding) => finding.reviewState === "automatic-unconfirmed",
   ).length;
+  const screeningOutlook = candidate.screeningOutlook;
   const threeAnswers = Boolean(
     candidate.clinicalRelevance &&
-      candidate.screeningOutlook &&
+      screeningOutlook &&
       candidate.recruitingSiteProximity,
   );
 
@@ -799,27 +800,41 @@ function CandidateCard({
               {threeAnswerCopy.outlookHeading}
             </h4>
             <p className="mt-2 font-semibold text-base">
-              {candidate.screeningOutlook?.label}
+              {screeningOutlook?.label}
             </p>
-            <ul className="mt-2 space-y-1 text-sm">
-              {candidate.screeningOutlook?.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
-            <p className="mt-3 font-medium text-xs">
-              {threeAnswerCopy.confirmationHeading}
-            </p>
-            {candidate.screeningOutlook?.confirmationNeeds.length ? (
-              <ul className="mt-1 list-disc space-y-1 ps-5 text-sm">
-                {candidate.screeningOutlook.confirmationNeeds.map((need) => (
-                  <li key={need}>{need}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-muted-foreground text-sm">
-                {threeAnswerCopy.noConfirmation}
-              </p>
-            )}
+            {screeningOutlook?.reasons[0] ? (
+              <p className="mt-2 text-sm">{screeningOutlook.reasons[0]}</p>
+            ) : null}
+            <details className="mt-2 border-t pt-1">
+              <summary className="min-h-11 cursor-pointer py-3 font-medium text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                {threeAnswerCopy.reviewDetails}
+              </summary>
+              <div className="space-y-3 pb-1">
+                {screeningOutlook && screeningOutlook.reasons.length > 1 ? (
+                  <ul className="list-disc space-y-1 ps-5 text-sm">
+                    {screeningOutlook.reasons.slice(1).map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                <div>
+                  <p className="font-medium text-xs">
+                    {threeAnswerCopy.confirmationHeading}
+                  </p>
+                  {screeningOutlook?.confirmationNeeds.length ? (
+                    <ul className="mt-1 list-disc space-y-1 ps-5 text-sm">
+                      {screeningOutlook.confirmationNeeds.map((need) => (
+                        <li key={need}>{need}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-muted-foreground text-sm">
+                      {threeAnswerCopy.noConfirmation}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </details>
           </section>
           <section
             aria-labelledby={`${candidate.id}-site-proximity`}
