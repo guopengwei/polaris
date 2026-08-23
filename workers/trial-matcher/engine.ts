@@ -3348,7 +3348,10 @@ export class TrialMatcherEngine {
           ? "unclear"
           : normalizedResult;
       if (result !== "met" && result !== "not_met" && result !== "unclear") {
-        throw new Error("Trial criterion assessment has an invalid result");
+        if (!strict) {
+          throw new Error("Trial criterion assessment has an invalid result");
+        }
+        result = "unclear";
       }
 
       let criterion = suppliedCriterion;

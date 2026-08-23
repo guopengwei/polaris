@@ -534,6 +534,45 @@ describe("TrialMatcherEngine", () => {
     ]);
   });
 
+  it("abstains when an enhanced criterion result uses an unsupported label", () => {
+    const normalizer = engine as unknown as {
+      normalizeCriteriaAssessments(
+        value: unknown,
+        strict: boolean,
+        allowedPatientReferences: Set<string>,
+        registryCriteria: string,
+      ): Array<{
+        criterion: string;
+        result: string;
+        patient_evidence_refs: string[];
+        missing_information: string[];
+      }>;
+    };
+
+    expect(
+      normalizer.normalizeCriteriaAssessments(
+        [
+          {
+            criterion_id: "criterion:1",
+            result: "insufficient information",
+            patient_evidence_refs: [],
+            missing_information: [],
+          },
+        ],
+        true,
+        new Set(["patient:1"]),
+        "- Age 18 years or older",
+      ),
+    ).toEqual([
+      {
+        criterion: "Age 18 years or older",
+        result: "unclear",
+        patient_evidence_refs: [],
+        missing_information: ["Trial site must verify: Age 18 years or older"],
+      },
+    ]);
+  });
+
   it("indexes paragraph-style registry criteria for grounded fallback", () => {
     const normalizer = engine as unknown as {
       normalizeCriteriaAssessments(
