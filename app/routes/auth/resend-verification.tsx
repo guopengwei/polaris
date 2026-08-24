@@ -1,9 +1,9 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { useMemo } from "react";
 import { Form, Link } from "react-router";
 import { toast } from "sonner";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { AuthLayout } from "~/components/auth-layout";
 import { InputField, LoadingButton } from "~/components/forms";

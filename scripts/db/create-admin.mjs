@@ -139,6 +139,7 @@ ON CONFLICT(id) DO UPDATE SET
 
   const accountStatement = `INSERT INTO account (
   id,
+  issuer,
   accountId,
   providerId,
   userId,
@@ -153,7 +154,8 @@ ON CONFLICT(id) DO UPDATE SET
   updatedAt
 ) VALUES (
   '${escapeSql(accountRowId)}',
-  '${escapeSql(email)}',
+  'local:credential',
+  '${escapeSql(userId)}',
   'credential',
   '${escapeSql(userId)}',
   NULL,
@@ -168,6 +170,7 @@ ON CONFLICT(id) DO UPDATE SET
 )
 ON CONFLICT(id) DO UPDATE SET
   accountId = excluded.accountId,
+  issuer = excluded.issuer,
   userId = excluded.userId,
   password = excluded.password,
   updatedAt = ${nowSeconds};`;

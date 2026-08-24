@@ -1,5 +1,5 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { CheckCircle2Icon, ShieldCheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Form, Link, redirect } from "react-router";

@@ -1,5 +1,5 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { and, eq } from "drizzle-orm";
 import { useMemo, useState } from "react";
 import type {
@@ -8,7 +8,7 @@ import type {
   MetaFunction,
 } from "react-router";
 import { data, Form, redirect } from "react-router";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { AuthLayout } from "~/components/auth-layout";
 import { ErrorList, LoadingButton } from "~/components/forms";

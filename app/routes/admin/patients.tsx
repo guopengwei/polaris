@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { useEffect, useRef } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";

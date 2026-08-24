@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { normalizeLanguage } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";

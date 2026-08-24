@@ -1,6 +1,6 @@
 import type { SubmissionResult } from "@conform-to/react";
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { useMemo } from "react";
 import { Form, useNavigation } from "react-router";
 import { ErrorList, LoadingButton } from "~/components/forms";

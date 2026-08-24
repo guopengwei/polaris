@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const HIS_EXPORT_REVIEW_WARNING =
   "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED." as const;

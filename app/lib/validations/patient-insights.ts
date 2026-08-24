@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { parseLocaleAwareFiniteNumber } from "~/lib/clinical/number-parser";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";

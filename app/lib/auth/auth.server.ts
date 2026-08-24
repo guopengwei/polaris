@@ -42,12 +42,6 @@ const options = {
       },
     },
   },
-  secondaryStorage: {
-    get: async (key) => await runtimeEnv.APP_KV.get(`_auth:${key}`, "json"),
-    set: async (key, value) =>
-      await runtimeEnv.APP_KV.put(`_auth:${key}`, JSON.stringify(value)),
-    delete: async (key) => await runtimeEnv.APP_KV.delete(`_auth:${key}`),
-  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,

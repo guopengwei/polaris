@@ -372,6 +372,13 @@
       "when": 1787484974287,
       "tag": "0052_trial_assessment_three_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "6",
+      "when": 1787588076082,
+      "tag": "0053_better_auth_account_issuers",
+      "breakpoints": true
     }
   ]
 }

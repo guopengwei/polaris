@@ -87,6 +87,7 @@ export const account = sqliteTable(
   "account",
   {
     id: text("id").primaryKey(),
+    issuer: text("issuer").notNull(),
     accountId: text("accountId").notNull(),
     providerId: text("providerId").notNull(),
     userId: text("userId")
@@ -108,8 +109,8 @@ export const account = sqliteTable(
   },
   (table) => [
     index("account_userId_idx").on(table.userId),
-    index("account_providerId_accountId_idx").on(
-      table.providerId,
+    uniqueIndex("account_issuer_accountId_uidx").on(
+      table.issuer,
       table.accountId,
     ),
   ],

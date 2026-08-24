@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";

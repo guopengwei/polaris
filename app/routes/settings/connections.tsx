@@ -33,6 +33,7 @@ export default function ConnectionsRoute({
       provider: config.id,
       displayName: config.name,
       icon: config.icon,
+      accountId: account?.id ?? null,
       isConnected: !!account,
       createdAt: account?.createdAt
         ? formatDate(account.createdAt, "MMM d, yyyy hh:mm a", language)

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 // Keep analytics/feedback payloads intentionally small and non-identifying.
 // Do NOT include patient IDs, document IDs, free-text, or other PHI.

@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { data, href, Link } from "react-router";
 
 import { ChangePassword } from "~/components/settings/password-action";

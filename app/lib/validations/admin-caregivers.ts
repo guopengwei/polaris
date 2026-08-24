@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import type { TranslationDictionary } from "~/lib/i18n/types";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { REPORT_PDF_TYPES } from "~/lib/constants/report-pdf";
 

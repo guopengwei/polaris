@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { data, redirect } from "react-router";
 import { ColorSchemeSchema } from "~/lib/color-scheme/components";
 import { serializeColorScheme } from "~/lib/color-scheme/server";

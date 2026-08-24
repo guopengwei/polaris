@@ -4,7 +4,7 @@ import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
 import {
   ASSISTANT_AI_RELEASE_NOT_APPROVED_CODE,
@@ -383,7 +383,7 @@ ${supplementalContext}
     streamStartedAt = Date.now();
     const result = streamText({
       model: google(env.GEMINI_MODEL),
-      messages: convertToModelMessages(normalizedMessages),
+      messages: await convertToModelMessages(normalizedMessages),
       tools: {
         google_search: google.tools.googleSearch({}),
       },

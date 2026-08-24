@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { dataWithError, dataWithSuccess } from "remix-toast";
 
 import AvatarCropper from "~/components/avatar-cropper";

@@ -1,4 +1,4 @@
-import PDFDocument from "@react-pdf/pdfkit/lib/pdfkit.browser.js";
+import PDFDocument from "@react-pdf/pdfkit";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageDirection } from "~/lib/i18n/types";
 

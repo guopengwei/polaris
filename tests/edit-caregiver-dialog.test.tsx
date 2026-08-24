@@ -80,7 +80,7 @@ vi.mock("@conform-to/react", () => ({
   },
 }));
 
-vi.mock("@conform-to/zod", () => ({
+vi.mock("@conform-to/zod/v3", () => ({
   getZodConstraint: () => ({}),
   parseWithZod: vi.fn(),
 }));

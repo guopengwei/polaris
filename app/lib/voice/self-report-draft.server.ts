@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const SELF_REPORT_DRAFT_SEVERITIES = [
   "none",

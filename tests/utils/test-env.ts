@@ -483,7 +483,8 @@ async function ensureDefaultAdmin(
     .insert(schema.account)
     .values({
       id: ADMIN_ACCOUNT_ROW_ID,
-      accountId: adminDefaults.email,
+      issuer: "local:credential",
+      accountId: adminDefaults.id,
       providerId: "credential",
       userId: adminDefaults.id,
       accessToken: null,
@@ -499,7 +500,8 @@ async function ensureDefaultAdmin(
     .onConflictDoUpdate({
       target: schema.account.id,
       set: {
-        accountId: adminDefaults.email,
+        issuer: "local:credential",
+        accountId: adminDefaults.id,
         userId: adminDefaults.id,
         password: passwordHash,
         updatedAt: now,

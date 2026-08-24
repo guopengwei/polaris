@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { isPatientRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";

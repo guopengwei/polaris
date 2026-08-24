@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "~/lib/i18n/config";

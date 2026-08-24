@@ -11,6 +11,7 @@ export function ConnectionItem({
     provider: AllowedProvider;
     displayName: string;
     icon: FC<SVGProps<SVGSVGElement>>;
+    accountId: string | null;
     isConnected: boolean;
     createdAt: string | null;
   };
@@ -35,6 +36,7 @@ export function ConnectionItem({
         <div className="ml-auto">
           <ConnectionAction
             provider={connection.provider}
+            accountId={connection.accountId}
             isConnected={connection.isConnected}
           />
         </div>

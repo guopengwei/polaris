@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";

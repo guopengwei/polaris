@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { data } from "react-router";
 import { AppInfo } from "~/lib/config";

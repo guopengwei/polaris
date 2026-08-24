@@ -4,7 +4,7 @@ import {
   type SubmissionResult,
   useForm,
 } from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
 import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {

@@ -1,7 +1,7 @@
 import type { Env, SendEmailBinding } from "@workers/shared/bindings";
 import { sendEmailMessage } from "@workers/shared/email";
 import { and, count, desc, eq } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { db } from "~/lib/database/db.server";
 import {

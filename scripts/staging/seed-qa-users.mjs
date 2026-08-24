@@ -28,11 +28,11 @@ function escapeSql(value) {
 function accountSql({ id, email, userId, hashedPassword, nowSeconds }) {
   return `
 INSERT INTO account (
-  id, accountId, providerId, userId, accessToken, refreshToken, idToken,
+  id, issuer, accountId, providerId, userId, accessToken, refreshToken, idToken,
   accessTokenExpiresAt, refreshTokenExpiresAt, scope, password, createdAt,
   updatedAt
 ) VALUES (
-  '${escapeSql(id)}', '${escapeSql(email)}', 'credential',
+  '${escapeSql(id)}', 'local:credential', '${escapeSql(userId)}', 'credential',
   '${escapeSql(userId)}', NULL, NULL, NULL, NULL, NULL, NULL,
   '${escapeSql(hashedPassword)}', ${nowSeconds}, ${nowSeconds}
 );`;

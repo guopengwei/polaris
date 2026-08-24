@@ -9,9 +9,11 @@ import { LoadingButton } from "../forms";
 
 export function ConnectionAction({
   provider,
+  accountId,
   isConnected,
 }: {
   provider: AllowedProvider;
+  accountId: string | null;
   isConnected: boolean;
 }) {
   const t = useTranslations().dashboard.settings.pages.connections;
@@ -36,9 +38,11 @@ export function ConnectionAction({
   };
 
   const handleUnlinkSocial = async () => {
+    if (!accountId) return;
+
     setIsConnecting(true);
     const { error } = await authClient.unlinkAccount({
-      providerId: provider,
+      accountId,
     });
     if (error) {
       toast.error(error.message || t.toasts.disconnectFailed);

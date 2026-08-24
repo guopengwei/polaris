@@ -1,5 +1,5 @@
 import { and, eq, lte, sql } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { db } from "~/lib/database/db.server";
 import {
   runAllChildJobs,

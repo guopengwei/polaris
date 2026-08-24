@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import type { ActionFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";

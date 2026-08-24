@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { desc, eq, inArray } from "drizzle-orm";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";

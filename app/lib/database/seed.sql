@@ -50,6 +50,7 @@ INSERT INTO "user" (
 
 INSERT INTO account (
   id,
+  issuer,
   accountId,
   providerId,
   userId,
@@ -65,7 +66,8 @@ INSERT INTO account (
 ) VALUES
 (
   'Ostf4Fx16wNiBV7Et6DDJzLWWEAZ0FyJ',
-  'john@example.com',
+  'local:credential',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   'credential',
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   NULL,

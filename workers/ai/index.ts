@@ -29,7 +29,7 @@ import {
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "zod/v3";
 import {
   aiTaskOutputs,
   aiTasks,

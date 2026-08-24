@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";

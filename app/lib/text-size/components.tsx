@@ -4,7 +4,7 @@ import {
   useRouteLoaderData,
   useSubmit,
 } from "react-router";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import type { loader as rootLoader } from "~/root";
 

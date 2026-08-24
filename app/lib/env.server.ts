@@ -1,5 +1,5 @@
 import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { normalizeProviderCredential } from "~/lib/provider-credentials";

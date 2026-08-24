@@ -16,7 +16,7 @@ import {
   useRouteLoaderData,
   useSubmit,
 } from "react-router";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { serializeJsonForScript } from "~/lib/security/script";
 import type { loader as rootLoader } from "~/root";
 

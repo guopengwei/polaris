@@ -1,5 +1,5 @@
 import { and, count, desc, eq } from "drizzle-orm";
-import type { z } from "zod";
+import type { z } from "zod/v3";
 import { MAX_PROXY_PATIENTS_PER_CAREGIVER } from "~/lib/constants/proxy";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles, user } from "~/lib/database/schema";

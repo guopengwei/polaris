@@ -45,7 +45,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
 import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { ZodError } from "zod";
+import { ZodError } from "zod/v3";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import type * as schema from "~/lib/database/schema";
 import {

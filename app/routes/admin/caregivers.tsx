@@ -1,4 +1,4 @@
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v3";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,

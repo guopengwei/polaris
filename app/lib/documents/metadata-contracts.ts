@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const DOCUMENT_METADATA_SCHEMA_VERSION = 1;
 export const PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION = 2;
