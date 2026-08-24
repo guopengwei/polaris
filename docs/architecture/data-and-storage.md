@@ -1,0 +1,76 @@
+# Data and storage
+
+Polaris combines D1, R2, KV, Queues, and Analytics Engine. Each store has one
+role; durable clinical and financial state belongs in D1 or R2, never only in a
+queue message or cache.
+
+## D1
+
+`app/lib/database/schema.ts` is the current Drizzle schema. SQL migrations in
+`drizzle/` are the deployable history. The schema is large, so documentation
+describes cohesive areas rather than caching every column:
+
+| Area | Representative records |
+| --- | --- |
+| Identity and access | users, sessions, accounts, patient profiles, caregiver grants, audit entries |
+| Collaboration | message threads, messages, tasks, attachments, reminders |
+| Clinical records | documents, upload attempts, processing jobs, insight revisions, entities, annotations, timeline and biomarkers |
+| Clinical context | Patient Snapshots, lineage, LLM jobs and outputs |
+| Decision support | guideline, second-opinion, Deep Search, trial, and Molecular Tumor Board jobs/reports |
+| Research | campaigns, consents, exports, cohort filters, reward and payment batches |
+| Billing | Stripe customers, credit balances, immutable credit transactions, checkout sessions, job payment records |
+| Operations | rate limits, notifications, dead letters, run-all orchestration and release authorizations |
+
+Read the schema declaration for names, types, defaults, indexes, and
+relationships. Read the latest relevant migration when behavior depends on a
+trigger, data conversion, or rollout order that the Drizzle declaration cannot
+express.
+
+## D1 consistency rules
+
+Every workflow must tolerate stopping between statements.
+
+- Create durable request/job state before sending a queue message.
+- Use stable idempotency keys and unique indexes to collapse retries.
+- Claim work and advance state with guarded conditional updates.
+- Make terminal writes repeatable.
+- Use a sweeper or bounded repair command when a persisted state can become
+  stranded.
+- Keep backfills bounded and resumable.
+
+Application and operational code must not issue manual `BEGIN`/`COMMIT` or call
+D1 `batch()`. `pnpm d1:writes:check` enforces the repository rule. Credit
+mutations use the trigger-based ledger mode introduced by migration; callers
+insert the validated ledger event rather than updating the wallet separately.
+
+## R2
+
+The `R2` binding stores binary uploads and large generated artifacts, including
+source documents, extracted text/Markdown, generated report PDFs, selected
+report payloads, export bundles, and avatars. D1 stores the object key,
+metadata, state, and provenance needed to authorize and find an object.
+
+Document insight rows still support legacy inline text when an older row has
+not been backfilled. New read paths should load metadata first and fetch the
+large artifact only when required. R2 writes and D1 pointer writes are separate
+operations, so writers use deterministic keys and repairable ordering.
+
+## KV
+
+`APP_KV` supports small shared values where relational querying and strong
+durability are unnecessary. KV is not the source of truth for job state,
+patient access, billing, consent, or report provenance.
+
+## Queues
+
+Queue messages carry references to durable state. Producers and consumers are
+listed in [Worker topology](workers.md) and defined in `wrangler*.jsonc`.
+Retries and dead-letter behavior are part of each consumer's interface.
+
+## Analytics Engine and logs
+
+Workers write PHI-safe counters and dimensions to the `METRICS` Analytics
+Engine binding where configured. The merged analytics Worker queries those
+signals and emits alerts. Logs are for operational identifiers, state,
+duration, attempt counts, and safe error categories—not prompts, report bodies,
+patient names, source excerpts, or raw clinical content.

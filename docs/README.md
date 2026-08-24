@@ -1,0 +1,76 @@
+# Polaris documentation
+
+This directory describes the system that is currently deployed from this
+repository. Start here instead of treating an implementation plan, migration
+note, or old design document as current behavior.
+
+## Read by task
+
+| If you need to… | Read |
+| --- | --- |
+| Understand the product and its safety boundary | [Product overview](product/overview.md) |
+| Understand the runtime and request/job flows | [Architecture overview](architecture/overview.md) |
+| Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
+| Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
+| Run the application locally | [Local development](development/local-development.md) |
+| Choose and run verification | [Testing and quality](development/testing-and-quality.md) |
+| Configure an environment | [Configuration reference](reference/configuration.md) |
+| Deploy staging or production | [Deployment](operations/deployment.md) |
+| Change or operate D1 | [Database operations](operations/database.md) |
+| Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
+| Work on Trial Candidate Assessments | [Trial Candidate Assessment](trial-candidate-assessment.md) |
+| Validate the trial-results UI | [Clinical Trial Results Experience](clinical-trial-results-experience.md) |
+| Use repository-specific agent workflows | [Agent documentation](agents/README.md) |
+
+The domain glossary is [`CONTEXT.md`](../CONTEXT.md). It defines clinical
+terms, not implementation details.
+
+## Documentation classes
+
+Polaris documentation has four classes. The class determines whether a file
+may be used as evidence for current behavior.
+
+1. **Current system documentation** — the product, architecture, development,
+   operations, reference, and active feature documents linked above.
+2. **Domain language** — `CONTEXT.md`, which is the source of truth for product
+   terminology and safety-sensitive wording.
+3. **Research and validation evidence** — `research/` and `validation/`. These
+   support decisions but do not define the implementation.
+4. **Historical delivery records** — `superpowers/specs/` and
+   `superpowers/plans/`. These explain the intent at the time they were written.
+   They are not current-system documentation; confirm every claim in code and
+   current docs.
+
+## Sources of truth
+
+Documentation explains behavior; it does not replace executable
+configuration. When sources disagree, use this order and correct the docs:
+
+| Concern | Authoritative source |
+| --- | --- |
+| Package commands and tool versions | `package.json`, `pnpm-lock.yaml` |
+| Routes | `app/routes.ts`, then modules under `app/routes/` |
+| Database shape | `app/lib/database/schema.ts`, then `drizzle/` migrations |
+| Worker names, bindings, queues, schedules, and environment overrides | `wrangler*.jsonc` |
+| Deployment order | `scripts/deploy-all-workers.mjs` |
+| Variables and secret inventory | `config/env.manifest.json` |
+| Secret-to-Worker mapping | `scripts/env/push-secrets.mjs` |
+| Runtime behavior | implementation under `app/` and `workers/` |
+| Domain terms | `CONTEXT.md` |
+
+## Keeping docs current
+
+Update documentation in the same change when behavior, configuration, or an
+operator procedure changes.
+
+- Link to executable sources instead of copying large schemas or variable
+  lists.
+- Put durable system behavior in architecture docs and step-by-step human
+  actions in operations docs.
+- Put feature-specific contracts beside the feature docs only when they are
+  too detailed for the architecture overview.
+- Add dated plans to `superpowers/plans/`; never promote a plan to current
+  documentation without reconciling it with the implementation.
+- Prefer one canonical page. Keep an old path only as a short relocation note.
+- Test commands before publishing them and use explicit `--env staging` or
+  remote flags for any command that could reach Cloudflare resources.

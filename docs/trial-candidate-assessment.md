@@ -397,7 +397,8 @@ proved the replacement releasable.
 
 ## Operator procedure
 
-1. Apply migrations through 0049 in the target environment.
+1. Apply migrations through `0052_trial_assessment_three_answers.sql` in the
+   target environment.
 2. Keep the checked-in owner-authorized `active` flags aligned across the app
    and trial worker. Authentication and patient scoping remain mandatory.
 3. Freeze and run the benchmark and cross-surface conformance seams.
@@ -410,10 +411,11 @@ proved the replacement releasable.
 7. On an incident, move to `suspended` or `rolled-back`, preserve all packages
    and audit events, confirm legacy behavior, and investigate before any retry.
 
-V2 remains a staging-only engineering rollout. Do not backfill or rewrite v1
-rows, enable the v2 generation flag in production, or deploy production until
-the separate v2 benchmark, policy bundle, release authorization, and rollback
-evidence are recorded.
+V5 generation remains staging-only. Do not backfill or rewrite earlier
+packages or enable a staging-contract generation flag in production. Current
+production generation stays on the v1 contract and remains subject to the
+persisted release-authorization, benchmark, policy, monitoring, and rollback
+checks described above.
 
 Local tests, builds, benchmarks, and health checks are engineering evidence.
 They are not clinical validation, source admission, human approval,

@@ -27,6 +27,13 @@ Commits are checked with Conventional Commits; recent history uses `feat:`, `fix
 ## Security & Configuration Tips
 Do not commit secrets. Generate and validate env files with `pnpm env:generate` and `pnpm env:check`, then use the `env:push*` scripts to sync secrets to Cloudflare. Review `scripts/README.md` before production deploys or queue recovery work.
 
+## System documentation
+
+Start at `docs/README.md` when a task depends on product behavior,
+architecture, configuration, development setup, deployment, or operations.
+Treat `docs/superpowers/` as historical delivery records; verify its claims
+against current docs, executable configuration, and code.
+
 ## Agent skills
 
 ### Issue tracker

@@ -1,0 +1,90 @@
+# Product overview
+
+Polaris is a Cloudflare-hosted healthcare collaboration and clinical decision
+support application. It helps patients and authorized members of their care
+team collect records, coordinate work, and review AI-assisted evidence. It does
+not diagnose, determine trial eligibility, or replace qualified clinical
+judgment.
+
+## People and workspaces
+
+- **Patients** manage their own documents, timeline, biomarkers, self-reports,
+  tasks, messages, analyses, preferences, and billing.
+- **Caregivers and support users** work in explicitly granted patient
+  workspaces. Access checks are patient-scoped and distinguish viewing from
+  management actions.
+- **Professionals** can use professional report workflows when the relevant
+  role and release controls allow them.
+- **Administrators** manage users, access, audit data, research operations, and
+  controlled rollout surfaces.
+
+Authentication uses Better Auth with credential and Google identity support.
+Routes enforce session, role, patient-access, and feature-specific checks on
+the server. UI visibility is never the authorization boundary.
+
+## Product capabilities
+
+### Patient record and collaboration
+
+Polaris stores uploaded source documents, extracted insight revisions,
+annotations, timeline events, biomarkers, self-reports, tasks, reminders, and
+secure message threads. Managed-patient upload links allow narrowly scoped
+document submission without granting a full account session.
+
+### Clinical decision support
+
+Dedicated asynchronous workflows produce:
+
+- clinical document extraction and structured insights;
+- patient context snapshots and clinical summaries;
+- NCCN guideline analysis;
+- second-opinion reports;
+- Deep Search reports with grounded evidence;
+- Trial Candidate Assessments and their review portfolio;
+- Molecular Tumor Board reports;
+- patient-education and source-bound HIS/EMR draft reports; and
+- report PDFs and translated derivatives.
+
+Generated artifacts preserve source, model, prompt, language, and input
+lineage where the workflow supports it. A completed extraction may refresh the
+latest Patient Snapshot. Downstream analysis does not imply that extracted
+facts were clinician verified.
+
+### Research and payment operations
+
+Consent-governed research workflows support cohorts, export jobs, campaign
+artifacts, reward ledgers, payment batches, and integration dead letters.
+Stripe-backed credit wallets pay for eligible compute workflows. Job charging
+is associated with durable job records and idempotent ledger mutations.
+
+## Safety and release boundary
+
+Polaris output is decision support. In particular:
+
+- a Trial Candidate is not an eligibility or enrollment determination;
+- missing evidence remains unknown rather than positive evidence;
+- external evidence must remain distinguishable from patient-record evidence;
+- users must be able to return to source records and provenance;
+- source-bound HIS/EMR output remains an unverified draft requiring clinician
+  review; and
+- acute-risk behavior, PHI processing, provider use, and selected product
+  capabilities remain behind independent runtime and authorization checks.
+
+Release flags in Wrangler configuration use exact string checks in several
+paths. The value `"true"` is enabled; other truthy-looking values may remain
+disabled. See [Configuration](../reference/configuration.md).
+
+## Localization
+
+The application ships server and client dictionaries for the supported
+locales under `app/lib/i18n/`. The Requested Language and Effective Language
+are recorded separately when a fallback occurs. Generated translations are
+Translated Derivatives of immutable source artifacts, not replacements for
+the source. The canonical definitions are in [`CONTEXT.md`](../../CONTEXT.md).
+
+## Current scope versus delivery history
+
+The route tree and active Workers define current product scope. Dated specs and
+plans under `docs/superpowers/` are historical delivery records, including
+plans for work that may have changed during implementation. Product claims in
+those files are not authoritative.

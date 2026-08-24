@@ -1,0 +1,189 @@
+# Deployment
+
+Polaris is deployed as a graph of 23 Cloudflare Workers. Use the repository
+scripts so service-bound Workers exist before the main app and all targets use
+the same build. A deployment mutates remote state; always name the intended
+environment in the release record.
+
+## Release prerequisites
+
+- authenticated Wrangler access to the intended Cloudflare account;
+- a clean, reviewed commit and the canonical `pnpm-lock.yaml`;
+- target resources and bindings already provisioned;
+- required target secrets already set;
+- migration compatibility between the currently deployed and new code; and
+- authorization to enable any provider, email, payment, PHI, or clinical
+  release gate included in the configuration.
+
+Before either environment:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm env:check
+pnpm lint
+pnpm test
+pnpm build
+pnpm deploy:all:dry-run
+```
+
+The dry run validates discovery and order but does not build or contact
+Cloudflare. Review its list against [Worker topology](../architecture/workers.md).
+
+## Deployment behavior
+
+`scripts/deploy-all-workers.mjs` builds once and deploys targets in four phases:
+
+1. service-bound Workers: guideline, Deep Search, AI, document, second opinion;
+2. the built main application;
+3. queue consumers and scheduled operational Workers; and
+4. the merged analytics Worker followed by the five legacy overlap targets.
+
+Each target is retried up to five times. The script stops at the first target
+that still fails, leaving a partial release that must be assessed before
+resuming. It does not roll back already deployed targets.
+
+The main app is deployed from `build/server/wrangler.json`, not directly from
+the root `wrangler.jsonc`. For a named environment, the script merges the
+source environment block into that built config after the React Router build.
+
+## Staging
+
+Staging is a named, remote-only Cloudflare environment. It uses isolated
+Workers and durable resources. The checked-in config intentionally disables
+outbound email, payment credentials, production OAuth, inherited proxy routes,
+OpenAI fallback, and all analytics cron schedules. Enabling Gemini makes the
+approved staging Workers capable of sending uploaded content to that provider;
+use synthetic or otherwise authorized data.
+
+### Provision a new staging stack
+
+Provision these named resources once:
+
+```bash
+pnpm exec wrangler d1 create polaris-staging-db
+pnpm exec wrangler kv namespace create polaris-staging-app-kv
+pnpm exec wrangler r2 bucket create polaris-staging-storage
+
+for queue in \
+  polaris-ai-tasks-staging \
+  polaris-analysis-orchestration-events-staging \
+  polaris-analysis-orchestration-events-dead-letter-staging \
+  polaris-campaign-exports-staging \
+  polaris-deep-search-tasks-staging \
+  polaris-documents-staging \
+  polaris-guideline-staging \
+  polaris-guideline-dead-letter-staging \
+  polaris-molecular-tumor-board-staging \
+  polaris-molecular-tumor-board-dead-letter-staging \
+  polaris-notifications-staging \
+  polaris-payments-staging \
+  polaris-pro-reports-queue-staging \
+  polaris-report-pdf-staging \
+  polaris-second-opinion-staging \
+  polaris-second-opinion-dead-letter-staging \
+  polaris-trial-matching-staging \
+  polaris-trial-matching-dead-letter-staging; do
+  pnpm exec wrangler queues create "$queue"
+done
+```
+
+Put the returned D1 and KV IDs in every matching `env.staging` binding. Queue
+and R2 bindings use the checked-in names. The first deployment creates Worker
+services and the staging Analytics Engine dataset used by the configs. Never
+reuse production resource identifiers.
+
+### Initialize and deploy staging
+
+```bash
+pnpm staging:bootstrap-secrets
+pnpm db:apply:staging
+pnpm db:seed:staging
+pnpm staging:seed-qa-users
+pnpm deploy:all:staging
+# Run only when provider-backed staging testing is approved:
+pnpm staging:enable-gemini
+```
+
+Bootstrap writes `.wrangler/staging-bootstrap.json` with mode `0600`. It holds
+the staging QA password and generated secrets. Keep it local and out of logs,
+docs, issues, and commits. Rerun `pnpm staging:seed-qa-users` after rotating the
+QA password; the operation replaces the test credentials and invalidates their
+sessions.
+
+For an ordinary staging update, apply required migrations before deploying the
+first Worker that depends on them, then run `pnpm deploy:all:staging`. Do not
+reseed unless the release specifically needs the canonical fixtures restored.
+
+## Production
+
+Production uses the top-level configuration in every Wrangler file. There is
+no `--env production` Wrangler environment; the deployment script normalizes
+the package command accordingly.
+
+1. Push only secrets that were added or intentionally rotated:
+
+   ```bash
+   pnpm env:push:production
+   ```
+
+2. Apply required backward-compatible migrations before code that reads or
+   writes the new shape:
+
+   ```bash
+   pnpm db:apply-prod
+   ```
+
+3. Deploy the complete graph:
+
+   ```bash
+   pnpm deploy:all:production
+   ```
+
+`pnpm deploy` deploys only the built main application. Use it only for an
+intentional app-only release whose Worker interfaces, bindings, queues, and
+schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
+version upload/promotion for the main app; they do not version the entire
+multi-Worker graph.
+
+## Verification
+
+Record the commit, environment, migrations, secret rotations, flag changes,
+deployment summary, and observed versions. Then verify the paths affected by
+the release:
+
+- application load, sign-in, session refresh, and one unauthorized request;
+- the target route/action and its patient/role access rules;
+- D1 and R2 reads/writes without unexpected errors;
+- produced queue messages, consumer completion, retry state, and dead-letter
+  growth;
+- scheduled sweeper/monitor logs when their code or config changed;
+- report source links, lineage, language, PDF/email parity, and payment state;
+- document upload, lazy full-text retrieval, and snapshot refresh for document
+  pipeline changes; and
+- mobile, large-text, dark-mode, long-label, and RTL presentation for UI work.
+
+For staging, inspect the immutable deployed main-app version when a flag value
+is part of acceptance:
+
+```bash
+pnpm exec wrangler versions list --env staging --config wrangler.jsonc
+pnpm exec wrangler versions view <version-id> --env staging --config wrangler.jsonc
+```
+
+## Failure and rollback
+
+If deployment stops, use the summary to identify the last successful target.
+Do not blindly rerun until you know whether the deployed subset is compatible
+with the old remainder. Fix the failing target or restore compatible Worker
+versions/configuration, then complete verification.
+
+Prefer a compatible forward fix. When a feature has an independent checked-in
+release gate, disabling that exact gate can stop new work without deleting
+durable jobs or artifacts. Database migrations are not automatically rolled
+back; destructive reverse migrations require a separately reviewed recovery
+plan.
+
+The merged `polaris-analytics` target is canonical. Legacy analytics Workers
+may be removed only after the merged target has completed an observed full cron
+cycle in that environment. Until the overlap ends, duplicate production alerts
+can occur.

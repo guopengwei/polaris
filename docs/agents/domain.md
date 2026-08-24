@@ -18,16 +18,9 @@ creates them lazily when terms or decisions actually get resolved.
 
 ## File structure
 
-Polaris is a single-context repo:
-
-```text
-/
-├── CONTEXT.md
-├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
-└── app/
-```
+Polaris is a single-context repo. Its glossary is `CONTEXT.md` at the root.
+Repository-wide decisions belong in `docs/adr/` when the first qualifying ADR
+is created; the directory is intentionally absent until then.
 
 ## Use the glossary's vocabulary
 

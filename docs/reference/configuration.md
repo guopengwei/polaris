@@ -1,0 +1,92 @@
+# Configuration reference
+
+Polaris has three configuration layers. Keep their responsibilities separate.
+
+| Layer | Source | Contains |
+| --- | --- | --- |
+| Inventory | `config/env.manifest.json` | documented variable defaults and required secrets |
+| Deployment | `wrangler*.jsonc` | Worker names, resources, schedules, non-secret vars, environment overrides |
+| Secret distribution | `scripts/env/push-secrets.mjs` | which secrets are pushed to which Worker |
+
+Generated types in `worker-configuration.d.ts` describe the resulting main-app
+binding surface. Regenerate them with `pnpm typegen` after configuration
+changes.
+
+## Local values
+
+```bash
+pnpm env:generate
+cp .dev.vars.example .dev.vars
+pnpm env:check
+```
+
+The manifest generator writes placeholders, never secret material. Validation
+reports missing, placeholder, or unknown values. `.dev.vars` is used both for
+local development and as the explicit input to secret-push scripts; review its
+target before a remote push.
+
+## Remote environments
+
+The default/top-level Wrangler configuration is production. Staging is a named
+`env.staging` block in every deployment target and uses isolated Worker names,
+D1, KV, R2, queues, and Analytics Engine datasets. Do not assume inherited
+bindings: Wrangler environment blocks must contain the bindings needed by that
+target.
+
+Production secrets:
+
+```bash
+pnpm env:push:production
+```
+
+Staging normally uses `pnpm staging:bootstrap-secrets` to create scoped auth and
+internal tokens, then `pnpm staging:enable-gemini` only when provider-backed
+testing is approved. A broad `pnpm env:push:staging` copies all mapped secrets
+from `.dev.vars` and should be used only when that is the intended staging
+policy.
+
+## Binding roles
+
+- `DB`: D1 relational state.
+- `R2`: documents and generated artifacts.
+- `APP_KV`: small shared values and operational state.
+- `METRICS`: Analytics Engine dataset where configured.
+- `EMAIL`: Cloudflare email-sending binding on approved production targets.
+- `*_QUEUE`: queue producers; consumers are configured by queue name.
+- `*_SERVICE`: synchronous Worker service bindings from the main app.
+- `ASSETS`: Vite-built static assets on the main app.
+
+Consult the target Wrangler file for the exact binding set. Not every Worker
+has every resource.
+
+## Variables, secrets, and release gates
+
+Use a Wrangler `vars` entry for non-sensitive operational configuration. Use a
+Wrangler secret for credentials, tokens, signing/encryption material, and
+provider keys. Never put a secret value in the manifest default or a Wrangler
+config.
+
+Flag parsing is not globally uniform. Patient Assistant, Molecular Tumor Board,
+report-schema, grounded-evidence, and Trial Candidate Assessment paths include
+exact `"true"` checks. PHI processing, research export, and the shared LLM job
+runtime normalize case and whitespace. Always write the canonical lowercase
+value and read the consuming code before changing a flag; superficially similar
+flags often protect independent concerns.
+
+Provider selection and model names are operational configuration. The checked
+in defaults may change independently for general generation, report stages,
+grounding, and Gemini Live. Do not expose internal model identifiers as product
+provenance unless the relevant artifact contract requires it.
+
+## Adding or rotating a secret
+
+1. Add or update the secret declaration in `config/env.manifest.json`.
+2. Map it only to consumers in `scripts/env/push-secrets.mjs`.
+3. Update local `.dev.vars` out of band.
+4. Run `pnpm env:generate` and `pnpm env:check`.
+5. Push to the explicit target environment.
+6. Deploy/restart consumers as required and verify without logging the value.
+
+Staging bootstrap state lives at `.wrangler/staging-bootstrap.json` with
+owner-only permissions. It contains a shared QA password and secret values and
+must never be copied into docs, issues, CI output, or commits.

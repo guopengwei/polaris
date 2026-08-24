@@ -1,0 +1,59 @@
+# Testing and quality
+authorization failure, payment failure where applicable, and translated or RTL
+presentation. Deployment checks are listed in
+[Deployment](../operations/deployment.md).
+The normal pre-merge gate is:
+
+```bash
+pnpm lint
+pnpm test
+pnpm build
+```
+
+`pnpm lint` is a composed gate: Biome checks, i18n scanning and locale
+coverage, the D1 write-model check, React Router type generation, and strict
+TypeScript checking. `pnpm build` additionally validates the production Vite
+and Cloudflare bundle.
+
+## Focused verification
+
+Start with the smallest test that covers the changed interface, then run the
+broader gate appropriate to the risk.
+
+| Change | Minimum focused verification |
+| --- | --- |
+| Route loader/action or service | matching `tests/*.test.ts` plus typecheck |
+| React UI or hook | matching `*.test.tsx`, keyboard/state checks, and affected viewport review |
+| Worker queue or scheduled handler | matching Worker test, retry/idempotency cases, and config inspection |
+| D1 schema or write flow | migration apply, focused tests, `pnpm d1:writes:check` |
+| Translation or visible copy | `pnpm i18n:check` plus affected locale rendering |
+| Acute clinical behavior | `pnpm clinical-safety:gate` and feature-specific tests |
+| Deployment or Wrangler binding | deployment-script tests, dry run, and built-config inspection |
+
+Vitest runs with globals and a jsdom default environment. Test files normally
+live under `tests/` and use `*.test.ts` or `*.test.tsx`. Test behavior through
+the same module interface used by production callers. Use mocks under
+`tests/mocks/` for actual runtime seams such as D1, R2, queues, time, and
+providers.
+
+## Additional gates
+
+```bash
+pnpm test:coverage
+pnpm security:dependencies
+pnpm security:repo-hygiene
+pnpm loadtest
+pnpm perf:route-budgets
+```
+
+The security dependency audit requires registry access. Load tests require an
+explicit target for anything other than their local default; never aim a load
+test at staging or production without authorization.
+
+## Manual release checks
+
+Clinical and asynchronous changes need more than a green unit test. Verify the
+durable state transition, queue retry behavior, source/provenance display,
+authorization failure, payment failure where applicable, and translated or RTL
+presentation. Deployment checks are listed in
+[Deployment](../operations/deployment.md).
