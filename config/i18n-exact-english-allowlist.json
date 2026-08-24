@@ -22,6 +22,11 @@
       "reason": "Language-neutral missing-value glyph"
     },
     {
+      "path": "dashboard.trials.resultsExperience.threeAnswer.distanceTemplate",
+      "category": "format_token",
+      "reason": "Language-neutral placeholder-only distance format"
+    },
+    {
       "path": "common.brand.google",
       "category": "product_identifier",
       "reason": "Product name"
@@ -2757,146 +2762,6 @@
       "category": "reviewed_shared_word_or_identifier",
       "reason": "Full AI bilingual review retained this exact value as an identifier, route, format token, or genuinely shared target-language term",
       "locales": ["fr", "de"]
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.portfolioHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.portfolioDescription",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.completeHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.whyHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.outlookHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.siteHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.confirmationHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.reviewDetails",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.noConfirmation",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.straightLine",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.siteUnavailable",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.sourceUpdated",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.locationPrecision",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.remoteParticipation",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.orderingHeading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.candidateLabelTemplate",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.distanceTemplate",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.allOutlooks",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.strongApparentFit",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.possibleFit",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.knownConflict",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.maximumDistance",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.loadFailed",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.loading",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.loadMore",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.englishFallbackNotice",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "Visible provenance notice for staging-only English clinical-copy fallback"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.freshness",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
-    },
-    {
-      "path": "dashboard.trials.resultsExperience.threeAnswer.allFreshness",
-      "category": "staging_clinical_copy_fallback",
-      "reason": "V5 is staging-only; exact English fallback is explicit until attributable clinical localization review is complete"
     }
   ]
 }

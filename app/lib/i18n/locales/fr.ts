@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const fr: TranslationDictionary = {
   languageName: "Français",
@@ -5491,7 +5490,40 @@ export const fr: TranslationDictionary = {
           copied: "Sélection copiée en toute sécurité.",
           copyFailed: "Impossible de copier la sélection.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "Sélection à examiner",
+          portfolioDescription:
+            "Un ensemble limité d’options viables et sensiblement différentes à examiner en priorité.",
+          completeHeading: "Ensemble complet des candidats retenus",
+          whyHeading: "Pourquoi cette option pourrait convenir",
+          outlookHeading: "Perspective de présélection",
+          siteHeading: "Centre recruteur le plus proche",
+          confirmationHeading: "Éléments restant à confirmer",
+          reviewDetails: "Examiner les détails de la présélection",
+          noConfirmation:
+            "Cette politique n’a relevé aucun besoin important de confirmation.",
+          straightLine: "distance à vol d’oiseau",
+          siteUnavailable: "Proximité fiable indisponible",
+          sourceUpdated: "Mise à jour de la source du registre",
+          locationPrecision: "Précision de la localisation",
+          remoteParticipation: "Participation à distance",
+          orderingHeading: "Justification de cet ordre",
+          candidateLabelTemplate: "Rang {rank} : {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "Toutes les perspectives de présélection",
+          strongApparentFit: "Forte adéquation apparente",
+          possibleFit: "Adéquation possible — confirmation nécessaire",
+          knownConflict: "Conflit connu",
+          maximumDistance: "Distance maximale du centre (km)",
+          freshness: "Actualisation du registre",
+          allFreshness: "Tous les états d’actualisation",
+          loadFailed:
+            "La page des candidats n’a pas pu être chargée. Réessayez sans modifier votre sélection.",
+          loading: "Chargement des candidats…",
+          loadMore: "Charger plus",
+          englishFallbackNotice:
+            "Les libellés des trois réponses et de l’examen automatique ont été traduits automatiquement pour l’évaluation en préproduction et n’ont pas encore été révisés par des spécialistes de la traduction clinique.",
+        },
         rankedTitle: "Essais candidats classés",
         rankTemplate: "Rang {rank}",
         score: {
@@ -5510,7 +5542,7 @@ export const fr: TranslationDictionary = {
           registryVersionTemplate: "Version du registre : {version}",
         },
         evidence: {
-          why: "Pourquoi cet essai peut être pertinent",
+          why: "Pourquoi un examen clinique est justifié",
           concern: "Préoccupation importante",
           confirmation: "Éléments restant à confirmer",
           noConflict:

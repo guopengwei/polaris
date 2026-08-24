@@ -5394,7 +5394,7 @@ export const en = {
           loading: "Loading candidates…",
           loadMore: "Load more",
           englishFallbackNotice:
-            "Three-answer and automatic-review labels are shown in English for staging qualification because clinical translation review is not yet released.",
+            "Three-answer and automatic-review labels are machine-translated for staging qualification and have not yet undergone specialist clinical translation review.",
         },
         rankTemplate: "Rank {rank}",
         score: {

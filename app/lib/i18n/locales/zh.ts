@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const zh: TranslationDictionary = {
   languageName: "简体中文",
@@ -5189,7 +5188,38 @@ export const zh: TranslationDictionary = {
           copied: "已安全复制候选清单。",
           copyFailed: "无法复制候选清单。",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "优先审查组合",
+          portfolioDescription:
+            "一组范围明确、切实可行且差异显著的选项，供您优先审查。",
+          completeHeading: "完整保留候选集",
+          whyHeading: "可能适合的原因",
+          outlookHeading: "筛选前景",
+          siteHeading: "最近的招募中心",
+          confirmationHeading: "仍需确认的事项",
+          reviewDetails: "查看筛选详情",
+          noConfirmation: "此政策未记录需要确认的重要事项。",
+          straightLine: "直线距离",
+          siteUnavailable: "无法获得可靠的邻近信息",
+          sourceUpdated: "注册库来源更新时间",
+          locationPrecision: "位置精度",
+          remoteParticipation: "远程参与",
+          orderingHeading: "如此排序的原因",
+          candidateLabelTemplate: "第 {rank} 名：{title}（{identifier}）",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "所有筛选前景",
+          strongApparentFit: "表面上高度匹配",
+          possibleFit: "可能匹配——需要确认",
+          knownConflict: "已知冲突",
+          maximumDistance: "距试验中心的最大距离（km）",
+          freshness: "注册库时效性",
+          allFreshness: "所有时效状态",
+          loadFailed: "无法加载候选页面。请在不更改候选清单的情况下重试。",
+          loading: "正在加载候选项…",
+          loadMore: "加载更多",
+          englishFallbackNotice:
+            "三项核心结论和自动审核标签已为测试阶段评估进行机器翻译，尚未经临床翻译专家审核。",
+        },
         rankedTitle: "排序后的候选临床试验",
         rankTemplate: "排名 {rank}",
         score: {
@@ -5207,7 +5237,7 @@ export const zh: TranslationDictionary = {
           registryVersionTemplate: "注册库版本：{version}",
         },
         evidence: {
-          why: "为何此试验可能相关",
+          why: "为何需要临床医生审核",
           concern: "重要疑虑",
           confirmation: "仍需确认的事项",
           noConflict: "未记录已确认的冲突；入组资格仍待确认。",

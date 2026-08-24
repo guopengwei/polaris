@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const my: TranslationDictionary = {
   languageName: "မြန်မာ",
@@ -5374,7 +5373,40 @@ export const my: TranslationDictionary = {
           copied: "ရွေးချယ်ထားသော စာရင်းကို ဘေးကင်းစွာ ကူးယူပြီးပါပြီ။",
           copyFailed: "ရွေးချယ်ထားသော စာရင်းကို ကူးယူ၍ မရနိုင်ပါ။",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "ပြန်လည်သုံးသပ်ရန် ရွေးချယ်ထားသည့် စုစည်းမှု",
+          portfolioDescription:
+            "ဦးစွာပြန်လည်သုံးသပ်ရန် ဖြစ်နိုင်ခြေရှိပြီး အဓိပ္ပာယ်ရှိစွာ ကွဲပြားသော ရွေးချယ်စရာများကို ကန့်သတ်စုစည်းထားခြင်း ဖြစ်သည်။",
+          completeHeading: "ဆက်လက်ထားရှိသော ကိုယ်စားလှယ်လောင်း အစုအဝေးအပြည့်အစုံ",
+          whyHeading: "ကိုက်ညီနိုင်သည့် အကြောင်းရင်း",
+          outlookHeading: "စိစစ်မှု အလားအလာ",
+          siteHeading: "အနီးဆုံး လူနာလက်ခံနေသော စင်တာ",
+          confirmationHeading: "အတည်ပြုရန် လိုအပ်နေသေးသည့် အချက်များ",
+          reviewDetails: "စိစစ်မှု အသေးစိတ်ကို ပြန်လည်သုံးသပ်ပါ",
+          noConfirmation:
+            "ဤမူဝါဒအရ အရေးကြီးသော အတည်ပြုရန်လိုအပ်ချက် မည်သည့်အရာမျှ မှတ်တမ်းမတင်ထားပါ။",
+          straightLine: "မျဉ်းဖြောင့်အကွာအဝေး",
+          siteUnavailable: "ယုံကြည်စိတ်ချရသော နီးကပ်မှုအချက်အလက် မရရှိနိုင်ပါ",
+          sourceUpdated: "မှတ်ပုံတင်စာရင်း အရင်းအမြစ် အပ်ဒိတ်လုပ်ချိန်",
+          locationPrecision: "တည်နေရာ တိကျမှု",
+          remoteParticipation: "အဝေးမှ ပါဝင်ခြင်း",
+          orderingHeading: "ဤအစီအစဉ်ဖြစ်ရသည့် အကြောင်းရင်း",
+          candidateLabelTemplate: "အဆင့် {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "စိစစ်မှု အလားအလာအားလုံး",
+          strongApparentFit: "သိသာစွာ ကိုက်ညီမှုမြင့်မားသည်",
+          possibleFit: "ကိုက်ညီနိုင်သည်—အတည်ပြုရန် လိုအပ်သည်",
+          knownConflict: "သိရှိပြီးသော မကိုက်ညီမှု",
+          maximumDistance: "စင်တာသို့ အများဆုံးအကွာအဝေး (km)",
+          freshness: "မှတ်ပုံတင်စာရင်း၏ နောက်ဆုံးအခြေအနေ",
+          allFreshness: "နောက်ဆုံးအခြေအနေအားလုံး",
+          loadFailed:
+            "ကိုယ်စားလှယ်လောင်း စာမျက်နှာကို ဖွင့်၍မရပါ။ ရွေးချယ်ထားသောစာရင်းကို မပြောင်းဘဲ ထပ်မံကြိုးစားပါ။",
+          loading: "ကိုယ်စားလှယ်လောင်းများကို ဖွင့်နေသည်…",
+          loadMore: "ထပ်မံဖွင့်ပါ",
+          englishFallbackNotice:
+            "အဓိကအဖြေသုံးခုနှင့် အလိုအလျောက်ပြန်လည်သုံးသပ်မှု အညွှန်းများကို စမ်းသပ်အဆင့် အကဲဖြတ်မှုအတွက် စက်ဖြင့်ဘာသာပြန်ထားပြီး ဆေးဘက်ဆိုင်ရာဘာသာပြန် ကျွမ်းကျင်သူများက မသုံးသပ်ရသေးပါ။",
+        },
         rankedTitle: "အဆင့်ခွဲထားသော ကိုက်ညီနိုင်သည့် စမ်းသပ်မှုများ",
         rankTemplate: "အဆင့် {rank}",
         score: {
@@ -5392,7 +5424,7 @@ export const my: TranslationDictionary = {
           registryVersionTemplate: "မှတ်ပုံတင်စာရင်း ဗားရှင်း- {version}",
         },
         evidence: {
-          why: "ဤစမ်းသပ်မှုသည် အဘယ်ကြောင့် သက်ဆိုင်နိုင်သနည်း",
+          why: "ဆေးဘက်ကျွမ်းကျင်သူ၏ ပြန်လည်သုံးသပ်မှု လိုအပ်သည့် အကြောင်းရင်း",
           concern: "အရေးကြီးသော သတိပြုဖွယ်ရာ",
           confirmation: "အတည်ပြုရန် လိုအပ်နေသေးသည့် အချက်များ",
           noConflict:

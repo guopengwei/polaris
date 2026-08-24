@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const th: TranslationDictionary = {
   languageName: "ไทย",
@@ -5249,7 +5248,39 @@ export const th: TranslationDictionary = {
           copied: "คัดลอกรายการที่เลือกแล้วอย่างปลอดภัย",
           copyFailed: "ไม่สามารถคัดลอกรายการที่เลือกได้",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "ชุดตัวเลือกสำหรับทบทวน",
+          portfolioDescription:
+            "ชุดตัวเลือกที่เป็นไปได้ มีขอบเขตชัดเจน และแตกต่างกันอย่างมีนัยสำคัญสำหรับทบทวนก่อน",
+          completeHeading: "ชุดผู้สมัครที่คงไว้ทั้งหมด",
+          whyHeading: "เหตุผลที่อาจเหมาะสม",
+          outlookHeading: "แนวโน้มการคัดกรอง",
+          siteHeading: "สถานที่รับสมัครที่ใกล้ที่สุด",
+          confirmationHeading: "สิ่งที่ยังต้องยืนยัน",
+          reviewDetails: "ทบทวนรายละเอียดการคัดกรอง",
+          noConfirmation: "นโยบายนี้ไม่ได้บันทึกประเด็นสำคัญที่ต้องยืนยัน",
+          straightLine: "ระยะทางเส้นตรง",
+          siteUnavailable: "ไม่มีข้อมูลระยะใกล้เคียงที่เชื่อถือได้",
+          sourceUpdated: "อัปเดตแหล่งข้อมูลทะเบียนเมื่อ",
+          locationPrecision: "ความแม่นยำของตำแหน่ง",
+          remoteParticipation: "การเข้าร่วมจากระยะไกล",
+          orderingHeading: "เหตุผลของลำดับนี้",
+          candidateLabelTemplate: "อันดับ {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "แนวโน้มการคัดกรองทั้งหมด",
+          strongApparentFit: "ดูเหมือนเหมาะสมอย่างมาก",
+          possibleFit: "อาจเหมาะสม—ต้องยืนยัน",
+          knownConflict: "ข้อขัดแย้งที่ทราบแล้ว",
+          maximumDistance: "ระยะทางสูงสุดถึงสถานที่ทดลอง (km)",
+          freshness: "ความเป็นปัจจุบันของทะเบียน",
+          allFreshness: "สถานะความเป็นปัจจุบันทั้งหมด",
+          loadFailed:
+            "ไม่สามารถโหลดหน้าผู้สมัครได้ โปรดลองอีกครั้งโดยไม่เปลี่ยนรายชื่อที่เลือกไว้",
+          loading: "กำลังโหลดผู้สมัคร…",
+          loadMore: "โหลดเพิ่มเติม",
+          englishFallbackNotice:
+            "ป้ายกำกับคำตอบหลักสามข้อและการทบทวนอัตโนมัติได้รับการแปลด้วยเครื่องสำหรับการประเมินในขั้นทดสอบ และยังไม่ได้รับการทบทวนโดยผู้เชี่ยวชาญด้านการแปลทางคลินิก",
+        },
         rankedTitle: "อันดับการทดลองที่เป็นตัวเลือก",
         rankTemplate: "อันดับที่ {rank}",
         score: {
@@ -5268,7 +5299,7 @@ export const th: TranslationDictionary = {
           registryVersionTemplate: "เวอร์ชันทะเบียน: {version}",
         },
         evidence: {
-          why: "เหตุผลที่การทดลองนี้อาจมีความเกี่ยวข้อง",
+          why: "เหตุผลที่ควรให้แพทย์ทบทวน",
           concern: "ข้อกังวลสำคัญ",
           confirmation: "สิ่งที่ยังคงต้องได้รับการยืนยัน",
           noConflict: "ไม่พบการบันทึกข้อขัดแย้งที่ได้รับการยืนยัน คุณสมบัติยังไม่ได้รับการยืนยัน",

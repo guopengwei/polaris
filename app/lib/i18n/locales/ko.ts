@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const ko: TranslationDictionary = {
   languageName: "한국어",
@@ -5332,7 +5331,40 @@ export const ko: TranslationDictionary = {
           copied: "최종 후보 목록이 안전하게 복사되었습니다.",
           copyFailed: "최종 후보 목록을 복사하지 못했습니다.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "우선 검토 목록",
+          portfolioDescription:
+            "실행 가능하며 의미 있게 서로 다른 선택지를 한정하여 우선 검토할 수 있도록 한 목록입니다.",
+          completeHeading: "유지된 전체 후보군",
+          whyHeading: "적합할 수 있는 이유",
+          outlookHeading: "선별 전망",
+          siteHeading: "가장 가까운 모집 기관",
+          confirmationHeading: "추가 확인이 필요한 사항",
+          reviewDetails: "선별 세부정보 검토",
+          noConfirmation:
+            "이 정책에서는 중요한 확인 필요 사항이 기록되지 않았습니다.",
+          straightLine: "직선거리",
+          siteUnavailable: "신뢰할 수 있는 근접 정보를 이용할 수 없음",
+          sourceUpdated: "등록정보 출처 업데이트",
+          locationPrecision: "위치 정확도",
+          remoteParticipation: "원격 참여",
+          orderingHeading: "이 순서로 정렬된 이유",
+          candidateLabelTemplate: "순위 {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "모든 선별 전망",
+          strongApparentFit: "겉보기 적합도가 높음",
+          possibleFit: "적합 가능성 있음—확인 필요",
+          knownConflict: "알려진 불일치",
+          maximumDistance: "시험기관까지의 최대 거리(km)",
+          freshness: "등록정보 최신성",
+          allFreshness: "모든 최신성 상태",
+          loadFailed:
+            "후보 페이지를 불러올 수 없습니다. 후보 목록을 변경하지 말고 다시 시도하세요.",
+          loading: "후보를 불러오는 중…",
+          loadMore: "더 불러오기",
+          englishFallbackNotice:
+            "세 가지 핵심 답변 및 자동 검토 라벨은 스테이징 평가를 위해 기계 번역되었으며 아직 임상 번역 전문가의 검토를 거치지 않았습니다.",
+        },
         rankedTitle: "순위별 후보 임상시험",
         rankTemplate: "{rank}위",
         score: {
@@ -5350,7 +5382,7 @@ export const ko: TranslationDictionary = {
           registryVersionTemplate: "등록정보 버전: {version}",
         },
         evidence: {
-          why: "이 임상시험이 관련될 수 있는 이유",
+          why: "임상의 검토가 필요한 이유",
           concern: "중요 우려 사항",
           confirmation: "추가 확인이 필요한 사항",
           noConflict:

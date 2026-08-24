@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const ar: TranslationDictionary = {
   languageName: "العربية",
@@ -5334,7 +5333,39 @@ export const ar: TranslationDictionary = {
           copied: "تم نسخ القائمة المختصرة بأمان.",
           copyFailed: "تعذر نسخ القائمة المختصرة.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "مجموعة المراجعة",
+          portfolioDescription:
+            "مجموعة محدودة من الخيارات القابلة للتطبيق والمختلفة بوضوح لمراجعتها أولًا.",
+          completeHeading: "المجموعة الكاملة للخيارات المرشحة المحتفظ بها",
+          whyHeading: "سبب احتمال الملاءمة",
+          outlookHeading: "توقعات الفحص الأولي",
+          siteHeading: "أقرب مركز يُجري التوظيف",
+          confirmationHeading: "ما لا يزال بحاجة إلى تأكيد",
+          reviewDetails: "مراجعة تفاصيل الفحص الأولي",
+          noConfirmation: "لم تسجل هذه السياسة أي احتياجات جوهرية للتأكيد.",
+          straightLine: "المسافة في خط مستقيم",
+          siteUnavailable: "لا تتوفر معلومات موثوقة عن القرب",
+          sourceUpdated: "تاريخ تحديث مصدر السجل",
+          locationPrecision: "دقة الموقع",
+          remoteParticipation: "المشاركة عن بُعد",
+          orderingHeading: "سبب هذا الترتيب",
+          candidateLabelTemplate: "الترتيب {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "جميع توقعات الفحص الأولي",
+          strongApparentFit: "ملاءمة ظاهرية قوية",
+          possibleFit: "ملاءمة محتملة—يلزم التأكيد",
+          knownConflict: "تعارض معروف",
+          maximumDistance: "أقصى مسافة إلى المركز (km)",
+          freshness: "حداثة بيانات السجل",
+          allFreshness: "جميع حالات حداثة البيانات",
+          loadFailed:
+            "تعذر تحميل صفحة الخيارات المرشحة. أعد المحاولة من دون تغيير قائمتك المختصرة.",
+          loading: "جارٍ تحميل الخيارات المرشحة…",
+          loadMore: "تحميل المزيد",
+          englishFallbackNotice:
+            "تُرجمت تسميات الإجابات الثلاث والمراجعة التلقائية آليًا لتقييم مرحلة الاختبار، ولم يراجعها بعد متخصصون في الترجمة السريرية.",
+        },
         rankedTitle: "التجارب السريرية المرشحة المصنفة",
         rankTemplate: "المرتبة {rank}",
         score: {
@@ -5352,7 +5383,7 @@ export const ar: TranslationDictionary = {
           registryVersionTemplate: "إصدار السجل: {version}",
         },
         evidence: {
-          why: "سبب احتمال ملاءمة هذه التجربة السريرية",
+          why: "سبب الحاجة إلى مراجعة الطبيب المختص",
           concern: "شاغل مهم",
           confirmation: "ما لا يزال بحاجة إلى تأكيد",
           noConflict: "لم يُسجَّل أي تعارض مؤكد؛ ولا تزال الأهلية غير مؤكدة.",

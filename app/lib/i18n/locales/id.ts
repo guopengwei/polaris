@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const id: TranslationDictionary = {
   languageName: "Bahasa Indonesia",
@@ -5433,7 +5432,40 @@ export const id: TranslationDictionary = {
           copied: "Daftar pendek berhasil disalin dengan aman.",
           copyFailed: "Daftar pendek tidak dapat disalin.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "Portofolio Tinjauan",
+          portfolioDescription:
+            "Sekumpulan terbatas pilihan yang layak dan berbeda secara bermakna untuk ditinjau terlebih dahulu.",
+          completeHeading: "Kumpulan lengkap kandidat yang dipertahankan",
+          whyHeading: "Alasan kemungkinan cocok",
+          outlookHeading: "Prospek skrining",
+          siteHeading: "Lokasi perekrutan terdekat",
+          confirmationHeading: "Hal yang masih perlu dikonfirmasi",
+          reviewDetails: "Tinjau detail skrining",
+          noConfirmation:
+            "Tidak ada kebutuhan konfirmasi penting yang dicatat oleh kebijakan ini.",
+          straightLine: "jarak garis lurus",
+          siteUnavailable: "Jarak terdekat yang andal tidak tersedia",
+          sourceUpdated: "Sumber registri diperbarui",
+          locationPrecision: "Ketepatan lokasi",
+          remoteParticipation: "Partisipasi jarak jauh",
+          orderingHeading: "Alasan urutan ini",
+          candidateLabelTemplate: "Peringkat {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "Semua prospek skrining",
+          strongApparentFit: "Tampak sangat cocok",
+          possibleFit: "Mungkin cocok—perlu konfirmasi",
+          knownConflict: "Konflik yang diketahui",
+          maximumDistance: "Jarak maksimum ke lokasi (km)",
+          freshness: "Kemutakhiran registri",
+          allFreshness: "Semua status kemutakhiran",
+          loadFailed:
+            "Halaman kandidat tidak dapat dimuat. Coba lagi tanpa mengubah daftar pilihan Anda.",
+          loading: "Memuat kandidat…",
+          loadMore: "Muat lebih banyak",
+          englishFallbackNotice:
+            "Label tiga jawaban utama dan tinjauan otomatis diterjemahkan oleh mesin untuk evaluasi tahap uji dan belum ditinjau oleh spesialis penerjemahan klinis.",
+        },
         rankedTitle: "Kandidat Uji Klinis Berperingkat",
         rankTemplate: "Peringkat {rank}",
         score: {
@@ -5452,7 +5484,7 @@ export const id: TranslationDictionary = {
           registryVersionTemplate: "Versi registri: {version}",
         },
         evidence: {
-          why: "Mengapa uji klinis ini mungkin relevan",
+          why: "Alasan tinjauan klinisi diperlukan",
           concern: "Perhatian penting",
           confirmation: "Hal yang masih memerlukan konfirmasi",
           noConflict:

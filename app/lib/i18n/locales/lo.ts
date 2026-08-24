@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const lo: TranslationDictionary = {
   languageName: "ລາວ",
@@ -5294,7 +5293,38 @@ export const lo: TranslationDictionary = {
           copied: "ສຳເນົາລາຍການທີ່ຄັດເລືອກສຳເລັດແລ້ວຢ່າງປອດໄພ.",
           copyFailed: "ບໍ່ສາມາດສຳເນົາລາຍການທີ່ຄັດເລືອກໄດ້.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "ຊຸດລາຍການສຳລັບກວດສອບ",
+          portfolioDescription:
+            "ຊຸດຕົວເລືອກທີ່ຈຳກັດ ເຊິ່ງມີຄວາມເປັນໄປໄດ້ ແລະ ແຕກຕ່າງກັນຢ່າງມີຄວາມໝາຍ ເພື່ອກວດສອບກ່ອນ.",
+          completeHeading: "ຊຸດຜູ້ສະໝັກທີ່ຄົງໄວ້ທັງໝົດ",
+          whyHeading: "ເຫດຜົນທີ່ອາດເໝາະສົມ",
+          outlookHeading: "ແນວໂນ້ມການກວດຄັດກອງ",
+          siteHeading: "ສູນຮັບສະໝັກທີ່ໃກ້ທີ່ສຸດ",
+          confirmationHeading: "ສິ່ງທີ່ຍັງຕ້ອງຢືນຢັນ",
+          reviewDetails: "ກວດສອບລາຍລະອຽດການຄັດກອງ",
+          noConfirmation: "ນະໂຍບາຍນີ້ບໍ່ໄດ້ບັນທຶກສິ່ງສຳຄັນທີ່ຕ້ອງຢືນຢັນ.",
+          straightLine: "ໄລຍະທາງເສັ້ນຊື່",
+          siteUnavailable: "ບໍ່ມີຂໍ້ມູນຄວາມໃກ້ທີ່ເຊື່ອຖືໄດ້",
+          sourceUpdated: "ອັບເດດແຫຼ່ງຂໍ້ມູນທະບຽນ",
+          locationPrecision: "ຄວາມແມ່ນຍຳຂອງສະຖານທີ່",
+          remoteParticipation: "ການເຂົ້າຮ່ວມທາງໄກ",
+          orderingHeading: "ເຫດຜົນຂອງລຳດັບນີ້",
+          candidateLabelTemplate: "ອັນດັບ {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "ແນວໂນ້ມການຄັດກອງທັງໝົດ",
+          strongApparentFit: "ເບິ່ງຄືວ່າເໝາະສົມຫຼາຍ",
+          possibleFit: "ອາດເໝາະສົມ—ຕ້ອງຢືນຢັນ",
+          knownConflict: "ຂໍ້ຂັດແຍ່ງທີ່ຮູ້ແລ້ວ",
+          maximumDistance: "ໄລຍະທາງສູງສຸດເຖິງສູນ (km)",
+          freshness: "ຄວາມໃໝ່ຂອງທະບຽນ",
+          allFreshness: "ສະຖານະຄວາມໃໝ່ທັງໝົດ",
+          loadFailed: "ບໍ່ສາມາດໂຫຼດໜ້າຜູ້ສະໝັກໄດ້. ລອງໃໝ່ໂດຍບໍ່ປ່ຽນລາຍການທີ່ເລືອກໄວ້.",
+          loading: "ກຳລັງໂຫຼດຜູ້ສະໝັກ…",
+          loadMore: "ໂຫຼດເພີ່ມ",
+          englishFallbackNotice:
+            "ປ້າຍກຳກັບຄຳຕອບຫຼັກສາມຂໍ້ ແລະ ການກວດສອບອັດຕະໂນມັດໄດ້ຮັບການແປດ້ວຍເຄື່ອງສຳລັບການປະເມີນຂັ້ນທົດລອງ ແລະ ຍັງບໍ່ໄດ້ຮັບການກວດສອບໂດຍຜູ້ຊ່ຽວຊານການແປທາງຄລີນິກ.",
+        },
         rankedTitle: "ໂຄງການທົດລອງທີ່ເຂົ້າເກນຕາມລຳດັບ",
         rankTemplate: "ອັນດັບ {rank}",
         score: {
@@ -5313,7 +5343,7 @@ export const lo: TranslationDictionary = {
           registryVersionTemplate: "ເວີຊັນທະບຽນ: {version}",
         },
         evidence: {
-          why: "ເຫດຜົນທີ່ການທົດລອງນີ້ອາດມີຄວາມກ່ຽວຂ້ອງ",
+          why: "ເຫດຜົນທີ່ຄວນໃຫ້ແພດກວດສອບ",
           concern: "ຂໍ້ຄວນລະວັງທີ່ສຳຄັນ",
           confirmation: "ສິ່ງທີ່ຍັງຕ້ອງໄດ້ຮັບການຢືນຢັນ",
           noConflict: "ບໍ່ມີການບັນທຶກຂໍ້ຂັດແຍ່ງທີ່ໄດ້ຮັບການຢືນຢັນ; ສິດການເຂົ້າຮ່ວມຍັງບໍ່ໄດ້ຮັບການຢືນຢັນ.",

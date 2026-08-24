@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const ja: TranslationDictionary = {
   languageName: "日本語",
@@ -5383,7 +5382,40 @@ export const ja: TranslationDictionary = {
           copied: "候補リストを安全にコピーしました。",
           copyFailed: "候補リストをコピーできませんでした。",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "優先レビュー候補",
+          portfolioDescription:
+            "実行可能で、意味のある違いを持つ選択肢を絞り込み、優先的に確認できるようにしたものです。",
+          completeHeading: "保持された候補の全一覧",
+          whyHeading: "適合する可能性がある理由",
+          outlookHeading: "スクリーニングの見通し",
+          siteHeading: "最寄りの募集中の実施施設",
+          confirmationHeading: "確認が必要な項目",
+          reviewDetails: "スクリーニングの詳細を確認",
+          noConfirmation:
+            "このポリシーでは、重要な確認事項は記録されていません。",
+          straightLine: "直線距離",
+          siteUnavailable: "信頼できる距離情報はありません",
+          sourceUpdated: "レジストリ情報源の更新日",
+          locationPrecision: "位置情報の精度",
+          remoteParticipation: "遠隔参加",
+          orderingHeading: "この順序になった理由",
+          candidateLabelTemplate: "順位 {rank}：{title}（{identifier}）",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "すべてのスクリーニング見通し",
+          strongApparentFit: "見かけ上の適合度が高い",
+          possibleFit: "適合する可能性あり—確認が必要",
+          knownConflict: "既知の不一致",
+          maximumDistance: "実施施設までの最大距離（km）",
+          freshness: "レジストリの鮮度",
+          allFreshness: "すべての鮮度状態",
+          loadFailed:
+            "候補ページを読み込めませんでした。候補リストを変更せずに再試行してください。",
+          loading: "候補を読み込んでいます…",
+          loadMore: "さらに読み込む",
+          englishFallbackNotice:
+            "3つの主要回答と自動レビューのラベルはステージング評価用に機械翻訳されており、臨床翻訳の専門家によるレビューはまだ行われていません。",
+        },
         rankedTitle: "順位付けされた臨床試験候補",
         rankTemplate: "ランク {rank}",
         score: {
@@ -5402,7 +5434,7 @@ export const ja: TranslationDictionary = {
           registryVersionTemplate: "レジストリバージョン: {version}",
         },
         evidence: {
-          why: "この臨床試験が関連している可能性がある理由",
+          why: "臨床医によるレビューが必要な理由",
           concern: "重要な懸念事項",
           confirmation: "確認が必要な項目",
           noConflict:

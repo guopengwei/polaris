@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const de: TranslationDictionary = {
   languageName: "Deutsch",
@@ -5506,7 +5505,40 @@ export const de: TranslationDictionary = {
           copied: "Auswahlliste sicher kopiert.",
           copyFailed: "Auswahlliste konnte nicht kopiert werden.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "Prüfauswahl",
+          portfolioDescription:
+            "Eine begrenzte Auswahl tragfähiger, deutlich unterschiedlicher Optionen, die zuerst geprüft werden sollten.",
+          completeHeading: "Vollständige Auswahl beibehaltener Kandidaten",
+          whyHeading: "Warum die Studie passen könnte",
+          outlookHeading: "Screening-Aussicht",
+          siteHeading: "Nächstgelegenes rekrutierendes Studienzentrum",
+          confirmationHeading: "Was noch bestätigt werden muss",
+          reviewDetails: "Screening-Details prüfen",
+          noConfirmation:
+            "Nach dieser Richtlinie wurde kein wesentlicher Bestätigungsbedarf erfasst.",
+          straightLine: "Luftlinie",
+          siteUnavailable: "Keine verlässliche Entfernungsangabe verfügbar",
+          sourceUpdated: "Registerquelle aktualisiert",
+          locationPrecision: "Standortgenauigkeit",
+          remoteParticipation: "Teilnahme aus der Ferne",
+          orderingHeading: "Begründung dieser Reihenfolge",
+          candidateLabelTemplate: "Rang {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "Alle Screening-Aussichten",
+          strongApparentFit: "Offenbar hohe Übereinstimmung",
+          possibleFit: "Mögliche Übereinstimmung – Bestätigung erforderlich",
+          knownConflict: "Bekannter Konflikt",
+          maximumDistance: "Maximale Entfernung zum Studienzentrum (km)",
+          freshness: "Registeraktualität",
+          allFreshness: "Alle Aktualitätsstände",
+          loadFailed:
+            "Die Kandidatenseite konnte nicht geladen werden. Versuchen Sie es erneut, ohne Ihre Auswahlliste zu ändern.",
+          loading: "Kandidaten werden geladen…",
+          loadMore: "Mehr laden",
+          englishFallbackNotice:
+            "Die Bezeichnungen für die drei Antworten und die automatische Prüfung wurden für die Staging-Qualifizierung maschinell übersetzt und noch nicht fachlich auf klinische Übersetzungsqualität geprüft.",
+        },
         rankedTitle: "Rangierte Studienkandidaten",
         rankTemplate: "Rang {rank}",
         score: {
@@ -5525,7 +5557,7 @@ export const de: TranslationDictionary = {
           registryVersionTemplate: "Registerversion: {version}",
         },
         evidence: {
-          why: "Warum diese Studie relevant sein könnte",
+          why: "Warum eine ärztliche Prüfung angezeigt ist",
           concern: "Wichtiges Bedenken",
           confirmation: "Was noch bestätigt werden muss",
           noConflict:

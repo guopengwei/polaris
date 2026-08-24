@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const zh_Hant: TranslationDictionary = {
   languageName: "繁體中文",
@@ -5186,7 +5185,38 @@ export const zh_Hant: TranslationDictionary = {
           copied: "已安全複製候選名單。",
           copyFailed: "無法複製候選名單。",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "優先審查組合",
+          portfolioDescription:
+            "一組範圍明確、切實可行且具有實質差異的選項，供您優先審查。",
+          completeHeading: "完整保留候選項目集",
+          whyHeading: "可能適合的原因",
+          outlookHeading: "篩選前景",
+          siteHeading: "最近的招募中心",
+          confirmationHeading: "仍需確認的事項",
+          reviewDetails: "檢視篩選詳情",
+          noConfirmation: "此政策未記錄需要確認的重要事項。",
+          straightLine: "直線距離",
+          siteUnavailable: "無法取得可靠的鄰近資訊",
+          sourceUpdated: "註冊資料來源更新時間",
+          locationPrecision: "位置精確度",
+          remoteParticipation: "遠端參與",
+          orderingHeading: "如此排序的原因",
+          candidateLabelTemplate: "第 {rank} 名：{title}（{identifier}）",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "所有篩選前景",
+          strongApparentFit: "表面上高度符合",
+          possibleFit: "可能符合——需要確認",
+          knownConflict: "已知衝突",
+          maximumDistance: "距試驗中心的最遠距離（km）",
+          freshness: "註冊資料時效性",
+          allFreshness: "所有時效狀態",
+          loadFailed: "無法載入候選項目頁面。請在不變更候選清單的情況下重試。",
+          loading: "正在載入候選項目…",
+          loadMore: "載入更多",
+          englishFallbackNotice:
+            "三項核心結論與自動審查標籤已為測試階段評估進行機器翻譯，尚未經臨床翻譯專家審查。",
+        },
         rankedTitle: "候選試驗排名",
         rankTemplate: "第 {rank} 名",
         score: {
@@ -5204,7 +5234,7 @@ export const zh_Hant: TranslationDictionary = {
           registryVersionTemplate: "註冊版本：{version}",
         },
         evidence: {
-          why: "為何此試驗可能具相關性",
+          why: "為何需要臨床醫師審查",
           concern: "重要注意事項",
           confirmation: "仍需確認之事項",
           noConflict: "未記錄已確認衝突；資格仍待確認。",

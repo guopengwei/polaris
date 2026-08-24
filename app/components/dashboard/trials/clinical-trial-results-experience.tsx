@@ -1507,8 +1507,6 @@ export function ClinicalTrialResultsExperience({
         ].includes(presentation.contractVersion) ? (
           <p
             role="note"
-            lang="en"
-            dir="ltr"
             className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm"
           >
             {threeAnswerCopy.englishFallbackNotice}

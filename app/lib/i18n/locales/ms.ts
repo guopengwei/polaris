@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const ms: TranslationDictionary = {
   languageName: "Bahasa Melayu",
@@ -5447,7 +5446,41 @@ export const ms: TranslationDictionary = {
           copied: "Senarai pendek disalin dengan selamat.",
           copyFailed: "Senarai pendek tidak dapat disalin.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "Portfolio Semakan",
+          portfolioDescription:
+            "Set terhad pilihan yang berdaya maju dan berbeza secara bermakna untuk disemak terlebih dahulu.",
+          completeHeading: "Set lengkap calon yang dikekalkan",
+          whyHeading: "Sebab ia mungkin sesuai",
+          outlookHeading: "Prospek saringan",
+          siteHeading: "Pusat pengambilan peserta terdekat",
+          confirmationHeading: "Perkara yang masih perlu disahkan",
+          reviewDetails: "Semak butiran saringan",
+          noConfirmation:
+            "Tiada keperluan pengesahan penting direkodkan oleh dasar ini.",
+          straightLine: "jarak garis lurus",
+          siteUnavailable:
+            "Maklumat jarak berdekatan yang boleh dipercayai tidak tersedia",
+          sourceUpdated: "Sumber daftar dikemas kini",
+          locationPrecision: "Ketepatan lokasi",
+          remoteParticipation: "Penyertaan jarak jauh",
+          orderingHeading: "Sebab susunan ini",
+          candidateLabelTemplate: "Kedudukan {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "Semua prospek saringan",
+          strongApparentFit: "Kelihatan sangat sepadan",
+          possibleFit: "Mungkin sepadan—pengesahan diperlukan",
+          knownConflict: "Konflik yang diketahui",
+          maximumDistance: "Jarak maksimum ke pusat (km)",
+          freshness: "Kemutakhiran daftar",
+          allFreshness: "Semua status kemutakhiran",
+          loadFailed:
+            "Halaman calon tidak dapat dimuatkan. Cuba lagi tanpa mengubah senarai pendek anda.",
+          loading: "Memuatkan calon…",
+          loadMore: "Muatkan lagi",
+          englishFallbackNotice:
+            "Label tiga jawapan utama dan semakan automatik diterjemahkan oleh mesin untuk penilaian peringkat ujian dan belum disemak oleh pakar terjemahan klinikal.",
+        },
         rankedTitle: "Calon Ujian Mengikut Kedudukan",
         rankTemplate: "Kedudukan {rank}",
         score: {
@@ -5466,7 +5499,7 @@ export const ms: TranslationDictionary = {
           registryVersionTemplate: "Versi pendaftaran: {version}",
         },
         evidence: {
-          why: "Mengapa ujian ini mungkin relevan",
+          why: "Sebab semakan pakar klinikal diperlukan",
           concern: "Kebimbangan penting",
           confirmation: "Perkara yang masih memerlukan pengesahan",
           noConflict:

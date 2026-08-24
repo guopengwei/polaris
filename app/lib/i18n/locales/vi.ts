@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const vi: TranslationDictionary = {
   languageName: "Tiếng Việt",
@@ -5427,7 +5426,40 @@ export const vi: TranslationDictionary = {
           copied: "Đã sao chép danh sách rút gọn an toàn.",
           copyFailed: "Không thể sao chép danh sách rút gọn.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "Danh mục ưu tiên xem xét",
+          portfolioDescription:
+            "Một nhóm giới hạn gồm các lựa chọn khả thi và khác biệt đáng kể để xem xét trước.",
+          completeHeading: "Toàn bộ nhóm ứng viên được giữ lại",
+          whyHeading: "Lý do có thể phù hợp",
+          outlookHeading: "Triển vọng sàng lọc",
+          siteHeading: "Cơ sở đang tuyển gần nhất",
+          confirmationHeading: "Những điểm vẫn cần xác nhận",
+          reviewDetails: "Xem chi tiết sàng lọc",
+          noConfirmation:
+            "Chính sách này không ghi nhận nhu cầu xác nhận quan trọng nào.",
+          straightLine: "khoảng cách đường thẳng",
+          siteUnavailable: "Không có thông tin khoảng cách đáng tin cậy",
+          sourceUpdated: "Nguồn dữ liệu đăng ký được cập nhật",
+          locationPrecision: "Độ chính xác của vị trí",
+          remoteParticipation: "Tham gia từ xa",
+          orderingHeading: "Lý do sắp xếp theo thứ tự này",
+          candidateLabelTemplate: "Hạng {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "Tất cả triển vọng sàng lọc",
+          strongApparentFit: "Có vẻ rất phù hợp",
+          possibleFit: "Có thể phù hợp—cần xác nhận",
+          knownConflict: "Xung đột đã biết",
+          maximumDistance: "Khoảng cách tối đa đến cơ sở (km)",
+          freshness: "Độ mới của dữ liệu đăng ký",
+          allFreshness: "Tất cả trạng thái độ mới",
+          loadFailed:
+            "Không thể tải trang ứng viên. Hãy thử lại mà không thay đổi danh sách rút gọn của bạn.",
+          loading: "Đang tải ứng viên…",
+          loadMore: "Tải thêm",
+          englishFallbackNotice:
+            "Các nhãn cho ba câu trả lời chính và phần xem xét tự động được dịch bằng máy để đánh giá trong giai đoạn thử nghiệm và chưa được chuyên gia dịch thuật lâm sàng xem xét.",
+        },
         rankedTitle: "Thử nghiệm tiềm năng đã xếp hạng",
         rankTemplate: "Hạng {rank}",
         score: {
@@ -5446,7 +5478,7 @@ export const vi: TranslationDictionary = {
           registryVersionTemplate: "Phiên bản sổ đăng ký: {version}",
         },
         evidence: {
-          why: "Lý do thử nghiệm này có thể phù hợp",
+          why: "Lý do cần bác sĩ lâm sàng xem xét",
           concern: "Mối quan ngại quan trọng",
           confirmation: "Những điểm vẫn cần xác nhận",
           noConflict:

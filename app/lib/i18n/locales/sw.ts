@@ -1,5 +1,4 @@
 import type { TranslationDictionary } from "../types";
-import { en } from "./en";
 
 export const sw: TranslationDictionary = {
   languageName: "Kiswahili",
@@ -5459,7 +5458,40 @@ export const sw: TranslationDictionary = {
           copied: "Orodha fupi imenakiliwa kwa usalama.",
           copyFailed: "Orodha fupi haikuweza kunakiliwa.",
         },
-        threeAnswer: en.dashboard.trials.resultsExperience.threeAnswer,
+        threeAnswer: {
+          portfolioHeading: "Orodha ya Kipaumbele ya Kukaguliwa",
+          portfolioDescription:
+            "Seti yenye mipaka ya chaguo zinazowezekana na zinazotofautiana kwa maana, za kukaguliwa kwanza.",
+          completeHeading: "Seti kamili ya wagombea waliobaki",
+          whyHeading: "Kwa nini inaweza kufaa",
+          outlookHeading: "Mtazamo wa uchunguzi wa awali",
+          siteHeading: "Kituo cha karibu zaidi kinachoandikisha washiriki",
+          confirmationHeading: "Mambo ambayo bado yanahitaji kuthibitishwa",
+          reviewDetails: "Kagua maelezo ya uchunguzi wa awali",
+          noConfirmation:
+            "Hakuna mahitaji muhimu ya uthibitisho yaliyorekodiwa na sera hii.",
+          straightLine: "umbali wa mstari ulionyooka",
+          siteUnavailable: "Taarifa ya kuaminika ya ukaribu haipatikani",
+          sourceUpdated: "Chanzo cha sajili kilisasishwa",
+          locationPrecision: "Usahihi wa eneo",
+          remoteParticipation: "Ushiriki wa mbali",
+          orderingHeading: "Sababu ya mpangilio huu",
+          candidateLabelTemplate: "Nafasi {rank}: {title} ({identifier})",
+          distanceTemplate: "{distance} · {kind}",
+          allOutlooks: "Mitazamo yote ya uchunguzi wa awali",
+          strongApparentFit: "Inaonekana kufaa sana",
+          possibleFit: "Huenda ikafaa—uthibitisho unahitajika",
+          knownConflict: "Mgongano unaojulikana",
+          maximumDistance: "Umbali wa juu zaidi hadi kituoni (km)",
+          freshness: "Usasa wa sajili",
+          allFreshness: "Hali zote za usasa",
+          loadFailed:
+            "Ukurasa wa wagombea haukuweza kupakiwa. Jaribu tena bila kubadilisha orodha yako fupi.",
+          loading: "Inapakia wagombea…",
+          loadMore: "Pakia zaidi",
+          englishFallbackNotice:
+            "Lebo za majibu matatu makuu na ukaguzi wa kiotomatiki zimetafsiriwa kwa mashine kwa tathmini ya hatua ya majaribio na bado hazijakaguliwa na wataalamu wa tafsiri za kimatibabu.",
+        },
         rankedTitle: "Majaribio Tarajiwa Yaliyoorodheshwa",
         rankTemplate: "Nafasi {rank}",
         score: {
@@ -5478,7 +5510,7 @@ export const sw: TranslationDictionary = {
           registryVersionTemplate: "Toleo la sajili: {version}",
         },
         evidence: {
-          why: "Kwa nini jaribio hili linaweza kuwa na umuhimu",
+          why: "Sababu inayohitaji ukaguzi wa mtaalamu wa kliniki",
           concern: "Suala muhimu la kutilia maanani",
           confirmation: "Kile kinachohitaji uthibitisho bado",
           noConflict:
