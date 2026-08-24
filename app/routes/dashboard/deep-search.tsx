@@ -17,6 +17,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PaymentRequiredPrompt } from "~/components/billing";
+import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
@@ -812,7 +813,12 @@ export default function DeepSearchDashboardPage() {
                 <p className="text-muted-foreground text-sm">
                   {t.newSearch.description}
                 </p>
-                <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(20rem,2fr)] xl:gap-8">
+                <div
+                  className={cn(
+                    DASHBOARD_SPLIT_PANE_CLASS_NAME,
+                    "items-start xl:gap-8",
+                  )}
+                >
                   <div className="space-y-6">
                     <DeepSearchSearchForm
                       key={selectedQuery}
@@ -859,7 +865,7 @@ export default function DeepSearchDashboardPage() {
           </TabsContent>
 
           <TabsContent value="previous-searches" className="mt-0">
-            <div className="grid gap-4 md:gap-6 lg:grid-cols-[minmax(18rem,24rem)_minmax(0,1fr)]">
+            <div className={DASHBOARD_SPLIT_PANE_CLASS_NAME}>
               <div className="space-y-4">
                 <Card>
                   <CardHeader className="space-y-3">

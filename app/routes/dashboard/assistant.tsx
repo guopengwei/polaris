@@ -35,7 +35,10 @@ import {
 import { Message, MessageContent } from "~/components/ai-elements/message";
 import { MessageResponse } from "~/components/ai-elements/response";
 import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
-import { MOBILE_CONTENT_CANVAS_CLASS_NAME } from "~/components/layout/mobile-content-canvas";
+import {
+  DASHBOARD_SPLIT_PANE_CLASS_NAME,
+  DashboardPage,
+} from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import {
@@ -803,12 +806,7 @@ export default function AssistantWorkspaceRoute({
   const formatRelativeTime = useRelativeTimeFormatter();
 
   return (
-    <div
-      className={cn(
-        MOBILE_CONTENT_CANVAS_CLASS_NAME,
-        "flex min-h-0 flex-col gap-0 md:h-auto md:gap-6",
-      )}
-    >
+    <DashboardPage presentation="canvas" className={cn("gap-0 md:gap-6")}>
       <Card className="hidden border border-border/60 bg-muted/20 shadow-sm md:flex dark:bg-muted/10">
         <CardHeader>
           <PageHeader
@@ -834,7 +832,12 @@ export default function AssistantWorkspaceRoute({
         </CardHeader>
       </Card>
 
-      <div className="grid min-h-0 flex-1 gap-0 lg:h-[70svh] lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:gap-6">
+      <div
+        className={cn(
+          DASHBOARD_SPLIT_PANE_CLASS_NAME,
+          "min-h-0 flex-1 gap-0 lg:gap-6",
+        )}
+      >
         {/* Sidebar - Conversations */}
         <Card className="order-2 hidden min-h-0 flex-col border-slate-200 shadow-sm lg:order-1 lg:flex dark:border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-slate-100 border-b pb-4 dark:border-slate-800">
@@ -1157,7 +1160,7 @@ export default function AssistantWorkspaceRoute({
           </div>
         </section>
       </div>
-    </div>
+    </DashboardPage>
   );
 }
 

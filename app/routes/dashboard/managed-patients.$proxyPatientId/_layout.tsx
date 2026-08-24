@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm";
 import { CalendarClockIcon, SparklesIcon, UploadCloudIcon } from "lucide-react";
-import type { CSSProperties } from "react";
 import { createContext, useContext, useMemo } from "react";
 import {
   data,
@@ -10,11 +9,10 @@ import {
   redirect,
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
-import { Container } from "~/components/layout/container";
+import { DashboardShell } from "~/components/layout/dashboard-shell";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { BottomNavigation } from "~/components/ui/bottom-navigation";
-import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles } from "~/lib/database/schema";
@@ -129,77 +127,62 @@ export default function ProxyDashboardLayout({
 
   return (
     <ProxyContext.Provider value={proxyContextValue}>
-      <SidebarProvider
-        defaultOpen
-        style={
-          {
-            "--sidebar-width": "12rem",
-            "--sidebar-width-icon": "3.5rem",
-          } as CSSProperties
+      <DashboardShell
+        navigation={
+          <PatientSidebar
+            profile={profile}
+            basePath={basePath}
+            hideMessages
+            hideCaregivers
+            tasksSegment="tasks"
+            backTo={{
+              label: t.caregiver.proxy.backToOverview,
+              to: href("/dashboard/support"),
+            }}
+          />
         }
-      >
-        <PatientSidebar
-          profile={profile}
-          basePath={basePath}
-          hideMessages
-          hideCaregivers
-          tasksSegment="tasks"
-          backTo={{
-            label: t.caregiver.proxy.backToOverview,
-            to: href("/dashboard/support"),
-          }}
-        />
-        <SidebarInset>
+        topBar={
           <PatientHeader
             greeting={greeting}
             careTeamSummary={{ supportTeamMembers: 1 }}
             quickActions={quickActions}
           />
-          <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
-            <Container
-              maxWidth="120rem"
-              align="start"
-              padding="app"
-              className="flex min-w-0 flex-1 flex-col gap-4 py-4 pb-[calc(4rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
-            >
-              <div className="flex min-h-11 flex-wrap items-center gap-x-2 border-border border-y py-2 text-sm md:rounded-lg md:border md:bg-background md:px-3">
-                <span className="font-medium text-foreground">
-                  {formatTranslation(t.caregiver.proxy.managingBanner, {
-                    patientName: displayName,
-                  })}
-                </span>
-                <span className="text-border/60" aria-hidden>
-                  |
-                </span>
-                <Link
-                  to={href("/dashboard/support")}
-                  className="font-medium text-primary hover:underline"
-                  prefetch="intent"
-                >
-                  {t.caregiver.proxy.backToOverview}
-                </Link>
-                <span className="text-border/60" aria-hidden>
-                  |
-                </span>
-                <Link
-                  to={href(
-                    "/dashboard/managed-patients/:proxyPatientId/settings",
-                    {
-                      proxyPatientId: proxyPatient.id,
-                    },
-                  )}
-                  className="font-medium text-primary hover:underline"
-                  prefetch="intent"
-                >
-                  {t.caregiver.proxy.settingsTitle}
-                </Link>
-              </div>
-              <Outlet context={proxyContextValue} />
-            </Container>
-          </div>
-          <BottomNavigation userRole="proxy" basePath={basePath} />
-        </SidebarInset>
-      </SidebarProvider>
+        }
+        bottomNavigation={
+          <BottomNavigation mode="managed-patient" basePath={basePath} />
+        }
+      >
+        <div className="flex min-h-11 flex-wrap items-center gap-x-2 border-border border-y py-2 text-sm md:rounded-lg md:border md:bg-background md:px-3">
+          <span className="font-medium text-foreground">
+            {formatTranslation(t.caregiver.proxy.managingBanner, {
+              patientName: displayName,
+            })}
+          </span>
+          <span className="text-border/60" aria-hidden>
+            |
+          </span>
+          <Link
+            to={href("/dashboard/support")}
+            className="font-medium text-primary hover:underline"
+            prefetch="intent"
+          >
+            {t.caregiver.proxy.backToOverview}
+          </Link>
+          <span className="text-border/60" aria-hidden>
+            |
+          </span>
+          <Link
+            to={href("/dashboard/managed-patients/:proxyPatientId/settings", {
+              proxyPatientId: proxyPatient.id,
+            })}
+            className="font-medium text-primary hover:underline"
+            prefetch="intent"
+          >
+            {t.caregiver.proxy.settingsTitle}
+          </Link>
+        </div>
+        <Outlet context={proxyContextValue} />
+      </DashboardShell>
     </ProxyContext.Provider>
   );
 }

@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { ErrorList, LoadingButton } from "~/components/forms";
+import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -275,7 +276,10 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
       <div className="flex items-center gap-3">
         <Label htmlFor={filterSelectId}>{tPage.filterLabel}</Label>
         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger id={filterSelectId} className="w-[200px]">
+          <SelectTrigger
+            id={filterSelectId}
+            className={DASHBOARD_COMPACT_FILTER_CLASS_NAME}
+          >
             <SelectValue placeholder={tPage.filterPlaceholder} />
           </SelectTrigger>
           <SelectContent>

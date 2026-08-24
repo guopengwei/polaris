@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { ArrowLeftIcon } from "lucide-react";
 import {
   data,
   Link,
@@ -8,9 +9,11 @@ import {
   useOutletContext,
 } from "react-router";
 
-import { WorkspaceMobileNav } from "~/components/caregiver/workspace/workspace-mobile-nav";
-import { WorkspaceSidebar } from "~/components/caregiver/workspace/workspace-sidebar";
+import { SupportPatientSidebar } from "~/components/caregiver/workspace/support-patient-sidebar";
+import { DashboardShell } from "~/components/layout/dashboard-shell";
+import { DashboardTopBar } from "~/components/layout/dashboard-top-bar";
 import { Badge } from "~/components/ui/badge";
+import { BottomNavigation } from "~/components/ui/bottom-navigation";
 import { Button } from "~/components/ui/button";
 import { db } from "~/lib/database/db.server";
 import {
@@ -23,7 +26,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { supportPatientRoutes } from "~/lib/routes";
+import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import type { Route } from "./+types/_layout";
@@ -74,6 +77,24 @@ export const meta: Route.MetaFunction = ({ data, matches }) => {
       ? ` – ${data.patient.id}`
       : "";
   return [{ title: `${t.metaTitle}${suffix}` }];
+};
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string, loaderData?: LoaderData) => {
+    if (!loaderData) return [];
+    const displayName =
+      loaderData.patient.preferredName ?? loaderData.patient.name;
+    return [
+      {
+        label: t("dashboard.sidebarCaregiver.supportHub"),
+        to: supportRoutes.hub(),
+      },
+      {
+        label: displayName,
+        to: supportPatientRoutes.workspace(loaderData.patient.id),
+      },
+    ];
+  },
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -153,13 +174,46 @@ export default function SupportPatientWorkspaceLayout() {
   const translations = useTranslations();
   const t = translations.supportWorkspace.layout;
 
-  const currentTab = resolveTabFromPath(location.pathname);
   const displayName = patient.preferredName ?? patient.name;
+  const currentTab = resolveTabFromPath(location.pathname);
+  const basePath = supportPatientRoutes.workspace(patient.id);
 
   const context: PatientWorkspaceContext = loaderData;
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 md:gap-6">
+    <DashboardShell
+      navigation={
+        <SupportPatientSidebar
+          patientId={patient.id}
+          patientName={displayName}
+          currentTab={currentTab}
+          tabs={tabs}
+          unreadCounts={unreadCounts}
+        />
+      }
+      topBar={
+        <DashboardTopBar
+          mobileNavigation="menu"
+          showTasksAction={false}
+          beforeActions={
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="hidden sm:inline-flex"
+            >
+              <Link to="/dashboard/support" prefetch="intent">
+                <ArrowLeftIcon aria-hidden />
+                {translations.dashboard.sidebarCaregiver.supportHub}
+              </Link>
+            </Button>
+          }
+        />
+      }
+      bottomNavigation={
+        <BottomNavigation mode="support-patient" basePath={basePath} />
+      }
+    >
       <section className="border-border border-y py-3 md:overflow-hidden md:rounded-xl md:border md:bg-background md:py-0 md:shadow-sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-6 md:p-6">
           <div className="min-w-0 flex-1 space-y-3">
@@ -220,34 +274,8 @@ export default function SupportPatientWorkspaceLayout() {
           </div>
         </div>
       </section>
-
-      <div className="flex min-h-0 flex-1 flex-col gap-4 md:gap-8 lg:flex-row">
-        {/* Sidebar Nav (Desktop) */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-6">
-            <WorkspaceSidebar
-              patientId={patient.id}
-              currentTab={currentTab}
-              tabs={tabs}
-              unreadCounts={unreadCounts}
-            />
-          </div>
-        </aside>
-
-        {/* Mobile Nav */}
-        <WorkspaceMobileNav
-          patientId={patient.id}
-          patientName={displayName}
-          currentTab={currentTab}
-          tabs={tabs}
-          unreadCounts={unreadCounts}
-        />
-
-        <main className="flex min-w-0 flex-1 flex-col">
-          <Outlet context={context} />
-        </main>
-      </div>
-    </div>
+      <Outlet context={context} />
+    </DashboardShell>
   );
 }
 

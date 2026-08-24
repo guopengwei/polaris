@@ -75,13 +75,28 @@ export const Breadcrumbs: React.FC<{ mobileOnly?: boolean }> = ({
       }
     }
 
+    const supportPatientMatch = pathname.match(
+      /^\/dashboard\/support\/patients\/[^/]+(?:\/([^/]+))?/,
+    );
+    if (supportPatientMatch) {
+      const supportTab = supportPatientMatch[1] ?? "summary";
+      const supportTabs = translations.supportWorkspace.layout.tabs;
+      const supportTabTitle =
+        supportTab in supportTabs
+          ? supportTabs[supportTab as keyof typeof supportTabs]
+          : null;
+      if (supportTabTitle) {
+        allItems.push({ label: supportTabTitle, isCurrentPage: false });
+      }
+    }
+
     const lastItem = allItems[allItems.length - 1];
     if (lastItem) {
       lastItem.isCurrentPage = true;
     }
 
     return allItems;
-  }, [matches, translations]);
+  }, [matches, pathname, translations]);
 
   if (mobileOnly) {
     const supportPatientMatch = pathname.match(

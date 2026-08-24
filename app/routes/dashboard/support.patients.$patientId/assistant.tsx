@@ -9,13 +9,16 @@ import {
 } from "react-router";
 
 import { Message, MessageContent } from "~/components/ai-elements/message";
+import {
+  DASHBOARD_SPLIT_PANE_CLASS_NAME,
+  DashboardPage,
+} from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import { Separator } from "~/components/ui/separator";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -29,6 +32,7 @@ import {
 } from "~/lib/services/assistant-workspace.server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
+import { cn } from "~/lib/utils";
 
 type ThreadMessage = {
   id: string;
@@ -129,7 +133,7 @@ export default function SupportPatientAssistantRoute() {
   };
 
   return (
-    <div className="space-y-6">
+    <DashboardPage presentation="canvas" className="gap-6">
       <Alert>
         <AlertTitle>
           <MessageSquareIcon className="mr-2 inline size-4" />
@@ -150,14 +154,19 @@ export default function SupportPatientAssistantRoute() {
         description={t.cardDescription}
       />
 
-      <Card>
-        <CardContent>
+      <Card className="flex min-h-0 flex-1 flex-col">
+        <CardContent className="flex min-h-0 flex-1 flex-col">
           {threads.length === 0 ? (
             <div className="text-center text-muted-foreground">{t.empty}</div>
           ) : (
-            <div className="flex flex-col gap-6 lg:h-[70svh] lg:flex-row lg:items-stretch">
+            <div
+              className={cn(
+                DASHBOARD_SPLIT_PANE_CLASS_NAME,
+                "min-h-0 flex-1 items-stretch",
+              )}
+            >
               {/* Thread List Sidebar */}
-              <div className="w-full shrink-0 lg:w-64">
+              <div className="w-full min-w-0">
                 <div className="flex min-h-0 flex-col gap-2">
                   <h3 className="font-semibold text-sm">{t.sidebarTitle}</h3>
                   <ScrollArea className="h-56 min-h-0 flex-1">
@@ -189,12 +198,6 @@ export default function SupportPatientAssistantRoute() {
                 </div>
               </div>
 
-              <Separator orientation="horizontal" className="lg:hidden" />
-              <Separator
-                orientation="vertical"
-                className="hidden h-auto lg:block"
-              />
-
               {/* Thread Messages */}
               <div className="flex min-h-0 flex-1 flex-col">
                 {selectedThread ? (
@@ -213,7 +216,7 @@ export default function SupportPatientAssistantRoute() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </DashboardPage>
   );
 }
 

@@ -8,29 +8,32 @@ function source(path: string) {
 
 describe("authenticated mobile surface policy", () => {
   it("uses compact app gutters and spacing in each authenticated shell", () => {
-    const dashboardLayout = source("app/routes/dashboard/layout.tsx");
+    const dashboardShell = source("app/components/layout/dashboard-shell.tsx");
     const adminLayout = source("app/routes/admin/layout.tsx");
     const settingsLayout = source("app/routes/layout.tsx");
 
-    for (const layout of [dashboardLayout, adminLayout, settingsLayout]) {
+    expect(dashboardShell).toContain("gap-4 px-3 py-4");
+    expect(dashboardShell).toContain("safe-area-inset-bottom");
+    for (const layout of [adminLayout, settingsLayout]) {
       expect(layout).toContain('padding="app"');
     }
-    expect(dashboardLayout).toContain("gap-4 py-4");
     expect(adminLayout).toContain("gap-4 py-4");
     expect(settingsLayout).toContain("data-authenticated-surface");
   });
 
   it("shares the safe-area-aware full-canvas contract across chat surfaces", () => {
-    const canvas = source("app/components/layout/mobile-content-canvas.ts");
+    const shell = source("app/components/layout/dashboard-shell.tsx");
     const assistant = source("app/routes/dashboard/assistant.tsx");
     const messaging = source(
       "app/components/messaging/redesign/conversation-layout.tsx",
     );
 
-    expect(canvas).toContain("100dvh-7rem");
-    expect(canvas).toContain("safe-area-inset-bottom");
-    expect(assistant).toContain("MOBILE_CONTENT_CANVAS_CLASS_NAME");
-    expect(messaging).toContain("MOBILE_CONTENT_CANVAS_CLASS_NAME");
+    expect(shell).toContain('presentation?: "flow" | "canvas"');
+    expect(shell).toContain('presentation === "canvas"');
+    expect(assistant).toContain('presentation="canvas"');
+    expect(messaging).toContain('presentation="canvas"');
+    expect(assistant).not.toContain("100dvh");
+    expect(messaging).not.toContain("100vh");
     expect(assistant).toContain("AssistantMobileSessions");
   });
 
@@ -60,14 +63,14 @@ describe("authenticated mobile surface policy", () => {
     expect(supportTimeline).toContain("<MobileRecord");
   });
 
-  it("keeps the complete support navigation available through a sheet", () => {
+  it("keeps the complete support navigation in the standard sidebar sheet", () => {
     const navigation = source(
-      "app/components/caregiver/workspace/workspace-mobile-nav.tsx",
+      "app/components/caregiver/workspace/support-patient-sidebar.tsx",
     );
 
-    expect(navigation).toContain("<Sheet");
+    expect(navigation).toContain("<Sidebar");
     expect(navigation).toContain("<WorkspaceSidebar");
-    expect(navigation).not.toContain("overflow-x-auto");
+    expect(navigation).not.toContain("<Sheet");
   });
 
   it("preserves framed presentation for clinical processing states", () => {

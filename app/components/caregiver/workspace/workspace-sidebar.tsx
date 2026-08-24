@@ -95,6 +95,7 @@ function WorkspaceNavItem({
       key={tab}
       to={buildPath(tab)}
       onClick={onSelect}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
         isActive
@@ -125,6 +126,7 @@ type WorkspaceSidebarProps = {
     tasks?: number;
   };
   onSelect?: () => void;
+  className?: string;
 };
 
 function ConditionalNavItem({
@@ -164,6 +166,7 @@ export function WorkspaceSidebar({
   tabs,
   unreadCounts,
   onSelect,
+  className,
 }: WorkspaceSidebarProps) {
   const translations = useTranslations();
   const t = translations.supportWorkspace.layout;
@@ -171,7 +174,7 @@ export function WorkspaceSidebar({
   const categories = t.categories;
 
   return (
-    <div className="flex w-full max-w-[240px] shrink-0 flex-col gap-6">
+    <div className={cn("flex w-full min-w-0 flex-col gap-6", className)}>
       <WorkspaceNavCategory label={categories.overview}>
         <ConditionalNavItem
           tab="summary"

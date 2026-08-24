@@ -26,20 +26,21 @@ const isPathMatch = (pathname: string, match: string) =>
  pathname === match || pathname.startsWith(`${match}/`);
 
 interface BottomNavigationProps {
- userRole?: "patient" | "caregiver" | "proxy";
+ mode: "patient" | "caregiver" | "managed-patient" | "support-patient";
  basePath?: string;
 }
 
 export function BottomNavigation({
- userRole = "patient",
+ mode,
  basePath,
 }: BottomNavigationProps) {
  const location = useLocation();
  const { setOpenMobile } = useSidebar();
- const t = useTranslations().dashboard.bottomNav;
+ const translations = useTranslations();
+ const t = translations.dashboard.bottomNav;
 
  const items = useMemo((): NavItem[] => {
- if (userRole === "caregiver") {
+ if (mode === "caregiver") {
  return [
  {
  id: "home",
@@ -73,8 +74,8 @@ export function BottomNavigation({
  ];
  }
 
- if (userRole === "proxy") {
- const normalizedBase = (basePath ?? "/dashboard").replace(/\/$/, "");
+ if (mode === "managed-patient") {
+ const normalizedBase = requireWorkspaceBasePath(mode, basePath);
  return [
  {
  id: "home",
@@ -93,6 +94,41 @@ export function BottomNavigation({
  icon: SparklesIcon,
  href: `${normalizedBase}/assistant`,
  match: `${normalizedBase}/assistant`,
+ },
+ {
+ id: "todos",
+ icon: ListTodoIcon,
+ href: `${normalizedBase}/tasks`,
+ match: `${normalizedBase}/tasks`,
+ },
+ {
+ id: "more",
+ icon: MoreHorizontalIcon,
+ onClick: () => setOpenMobile(true),
+ },
+ ];
+ }
+
+ if (mode === "support-patient") {
+ const normalizedBase = requireWorkspaceBasePath(mode, basePath);
+ return [
+ {
+ id: "summary",
+ icon: HomeIcon,
+ href: normalizedBase,
+ match: [normalizedBase, `${normalizedBase}/`],
+ },
+ {
+ id: "documents",
+ icon: FileTextIcon,
+ href: `${normalizedBase}/documents`,
+ match: `${normalizedBase}/documents`,
+ },
+ {
+ id: "messages",
+ icon: MessageSquareIcon,
+ href: `${normalizedBase}/messages`,
+ match: `${normalizedBase}/messages`,
  },
  {
  id: "todos",
@@ -139,7 +175,7 @@ export function BottomNavigation({
  onClick: () => setOpenMobile(true),
  },
  ];
- }, [basePath, setOpenMobile, userRole]);
+ }, [basePath, mode, setOpenMobile]);
 
  const isActive = (item: NavItem): boolean => {
  if (!item.match) return false;
@@ -161,7 +197,10 @@ export function BottomNavigation({
  {items.map((item) => {
  const active = isActive(item);
  const Icon = item.icon;
- const label = t.items[item.id as keyof typeof t.items];
+ const label =
+ mode === "support-patient" && item.id === "summary"
+ ? translations.supportWorkspace.layout.tabs.summary
+ : t.items[item.id as keyof typeof t.items];
 
  const content = (
  <>
@@ -218,4 +257,14 @@ export function BottomNavigation({
  </div>
  </nav>
  );
+}
+
+function requireWorkspaceBasePath(
+ mode: "managed-patient" | "support-patient",
+ basePath: string | undefined,
+) {
+ if (!basePath) {
+ throw new Error(`BottomNavigation mode "${mode}" requires a basePath`);
+ }
+ return basePath.replace(/\/$/, "");
 }

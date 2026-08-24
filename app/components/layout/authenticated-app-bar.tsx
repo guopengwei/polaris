@@ -9,6 +9,7 @@ type AuthenticatedAppBarProps = {
   actions?: ReactNode;
   className?: string;
   desktopPresentation?: "inset" | "flat";
+  containerWidth?: "capped" | "fluid";
   headerRef?: Ref<HTMLElement>;
 };
 
@@ -19,6 +20,7 @@ export function AuthenticatedAppBar({
   actions,
   className,
   desktopPresentation = "inset",
+  containerWidth = "capped",
   headerRef,
 }: AuthenticatedAppBarProps) {
   const isInset = desktopPresentation === "inset";
@@ -34,7 +36,7 @@ export function AuthenticatedAppBar({
       )}
     >
       <Container
-        maxWidth="120rem"
+        maxWidth={containerWidth === "fluid" ? "none" : "120rem"}
         align="start"
         padding="app"
         className={cn(isInset && "md:px-0")}

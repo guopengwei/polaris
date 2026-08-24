@@ -18,6 +18,8 @@ export function DashboardTopBar({
   afterActions,
   mobileContext,
   mobileRootPaths = ["/dashboard"],
+  mobileNavigation = "contextual",
+  showTasksAction = true,
   children,
   className,
 }: {
@@ -25,6 +27,8 @@ export function DashboardTopBar({
   afterActions?: ReactNode;
   mobileContext?: ReactNode;
   mobileRootPaths?: string[];
+  mobileNavigation?: "contextual" | "menu";
+  showTasksAction?: boolean;
   children?: ReactNode;
   className?: string;
 }) {
@@ -38,10 +42,11 @@ export function DashboardTopBar({
   return (
     <>
       <AuthenticatedAppBar
+        containerWidth="fluid"
         className={className}
         leading={
           <>
-            {!isDashboardRoot ? (
+            {mobileNavigation === "contextual" && !isDashboardRoot ? (
               <MobileBackButton className="size-11 md:hidden" />
             ) : (
               <SidebarTrigger className="size-11 md:hidden" />
@@ -66,16 +71,18 @@ export function DashboardTopBar({
         actions={
           <>
             {beforeActions}
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              className="hidden sm:inline-flex sm:size-10"
-            >
-              <Link to={patientRoutes.tasks()} aria-label={todosLabel}>
-                <CircleFadingPlusIcon aria-hidden />
-              </Link>
-            </Button>
+            {showTasksAction ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                asChild
+                className="hidden sm:inline-flex sm:size-10"
+              >
+                <Link to={patientRoutes.tasks()} aria-label={todosLabel}>
+                  <CircleFadingPlusIcon aria-hidden />
+                </Link>
+              </Button>
+            ) : null}
             <ColorSchemeToggle className="hidden sm:inline-flex sm:size-10" />
             {afterActions}
           </>
@@ -87,7 +94,7 @@ export function DashboardTopBar({
           data-slot="dashboard-mobile-context"
           className="border-border/70 border-b bg-background md:hidden print:hidden"
         >
-          <Container maxWidth="120rem" align="start" padding="none">
+          <Container maxWidth="none" align="start" padding="none">
             <div className="overflow-x-auto overscroll-x-contain">
               {mobileContext}
             </div>
@@ -99,7 +106,7 @@ export function DashboardTopBar({
           data-slot="dashboard-desktop-context"
           className="hidden px-4 pb-3 sm:px-6 md:block md:pb-4 lg:px-8 print:hidden"
         >
-          <Container maxWidth="120rem" align="start" padding="none">
+          <Container maxWidth="none" align="start" padding="none">
             <div className="rounded-2xl border border-border/60 bg-background px-3 py-3 shadow-sm sm:px-4">
               <div className="flex flex-col gap-3">{children}</div>
             </div>

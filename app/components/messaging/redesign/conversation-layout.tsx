@@ -1,4 +1,7 @@
-import { MOBILE_CONTENT_CANVAS_CLASS_NAME } from "~/components/layout/mobile-content-canvas";
+import {
+  DASHBOARD_SPLIT_PANE_CLASS_NAME,
+  DashboardPage,
+} from "~/components/layout/dashboard-shell";
 import { cn } from "~/lib/utils";
 
 interface ConversationLayoutProps {
@@ -15,10 +18,11 @@ export function ConversationLayout({
   className,
 }: ConversationLayoutProps) {
   return (
-    <div
+    <DashboardPage
+      presentation="canvas"
       className={cn(
-        MOBILE_CONTENT_CANVAS_CLASS_NAME,
-        "grid grid-cols-1 grid-rows-1 overflow-hidden bg-background md:h-[calc(100vh-theme(spacing.16))] lg:grid-cols-[320px_1fr] lg:rounded-xl lg:border lg:shadow-sm xl:grid-cols-[360px_1fr]",
+        DASHBOARD_SPLIT_PANE_CLASS_NAME,
+        "grid grid-cols-1 grid-rows-1 overflow-hidden bg-background lg:rounded-xl lg:border lg:shadow-sm",
         className,
       )}
     >
@@ -42,6 +46,6 @@ export function ConversationLayout({
       >
         {children}
       </main>
-    </div>
+    </DashboardPage>
   );
 }

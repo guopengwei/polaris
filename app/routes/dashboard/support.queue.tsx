@@ -11,6 +11,7 @@ import {
   useNavigate,
   useRevalidator,
 } from "react-router";
+import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { PatientQueueCard } from "~/components/support/patient-queue-card";
@@ -393,7 +394,9 @@ export default function SupportQueueRoute() {
             {activeFilter !== "all" ? (
               <input type="hidden" name="filter" value={activeFilter} />
             ) : null}
-            <div className="relative flex-1 sm:w-[250px]">
+            <div
+              className={`${DASHBOARD_COMPACT_FILTER_CLASS_NAME} relative flex-1`}
+            >
               <Input
                 type="search"
                 name="q"
@@ -418,7 +421,7 @@ export default function SupportQueueRoute() {
               onValueChange={(value) => setSortBy(value as QueueSortOption)}
             >
               <SelectTrigger
-                className="h-9 w-[160px]"
+                className={`h-9 ${DASHBOARD_COMPACT_FILTER_CLASS_NAME}`}
                 aria-label={t.controls.sortAriaLabel}
               >
                 <SelectValue placeholder={t.controls.sortPlaceholder} />

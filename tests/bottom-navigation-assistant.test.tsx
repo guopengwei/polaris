@@ -24,6 +24,9 @@ vi.mock("~/lib/i18n/context", () => ({
         },
       },
     },
+    supportWorkspace: {
+      layout: { tabs: { summary: "Summary" } },
+    },
   }),
 }));
 
@@ -42,7 +45,7 @@ describe("BottomNavigation Assistant shortcut", () => {
   it("places Assistant in the center of the patient navigation and marks it current", () => {
     render(
       <MemoryRouter initialEntries={["/dashboard/assistant"]}>
-        <BottomNavigation userRole="patient" />
+        <BottomNavigation mode="patient" />
       </MemoryRouter>,
     );
 
@@ -68,7 +71,7 @@ describe("BottomNavigation Assistant shortcut", () => {
       <MemoryRouter
         initialEntries={["/dashboard/managed-patients/patient-7/assistant"]}
       >
-        <BottomNavigation userRole="proxy" basePath={basePath} />
+        <BottomNavigation mode="managed-patient" basePath={basePath} />
       </MemoryRouter>,
     );
 
@@ -90,7 +93,7 @@ describe("BottomNavigation Assistant shortcut", () => {
   it("does not add the patient Assistant shortcut to caregiver navigation", () => {
     render(
       <MemoryRouter initialEntries={["/dashboard/support/patients"]}>
-        <BottomNavigation userRole="caregiver" />
+        <BottomNavigation mode="caregiver" />
       </MemoryRouter>,
     );
 
@@ -100,7 +103,7 @@ describe("BottomNavigation Assistant shortcut", () => {
   it("keeps every caregiver destination inside the support workspace", () => {
     render(
       <MemoryRouter initialEntries={["/dashboard/support"]}>
-        <BottomNavigation userRole="caregiver" />
+        <BottomNavigation mode="caregiver" />
       </MemoryRouter>,
     );
 
@@ -115,5 +118,30 @@ describe("BottomNavigation Assistant shortcut", () => {
     expect(
       screen.getByRole("link", { name: "Home" }).getAttribute("href"),
     ).toBe("/dashboard/support");
+  });
+
+  it("uses support-patient workspace destinations and opens its sidebar", () => {
+    const basePath = "/dashboard/support/patients/patient-7";
+    render(
+      <MemoryRouter initialEntries={[`${basePath}/documents`]}>
+        <BottomNavigation mode="support-patient" basePath={basePath} />
+      </MemoryRouter>,
+    );
+
+    expect(orderedItemLabels()).toEqual([
+      "Summary",
+      "Records",
+      "Messages",
+      "Tasks",
+      "More",
+    ]);
+    expect(
+      screen.getByRole("link", { name: "Summary" }).getAttribute("href"),
+    ).toBe(basePath);
+    expect(
+      screen.getByRole("link", { name: "Records" }).getAttribute("href"),
+    ).toBe(`${basePath}/documents`);
+    screen.getByRole("button", { name: "More" }).click();
+    expect(setOpenMobile).toHaveBeenCalledWith(true);
   });
 });

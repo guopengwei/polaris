@@ -3,6 +3,7 @@ import { Suspense, useId, useMemo, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { Await, data, useLoaderData } from "react-router";
 
+import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -307,7 +308,10 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
               {t.filters.eventTypeLabel}
             </Label>
             <Select value={eventType} onValueChange={setEventType}>
-              <SelectTrigger id={filterSelectId} className="w-[180px]">
+              <SelectTrigger
+                id={filterSelectId}
+                className={DASHBOARD_COMPACT_FILTER_CLASS_NAME}
+              >
                 <SelectValue placeholder={timelineT.filters.allEvents} />
               </SelectTrigger>
               <SelectContent>
@@ -330,7 +334,10 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
               value={viewMode}
               onValueChange={(v) => setViewMode(v as "classic" | "enhanced")}
             >
-              <SelectTrigger id="view-mode" className="w-[140px]">
+              <SelectTrigger
+                id="view-mode"
+                className={DASHBOARD_COMPACT_FILTER_CLASS_NAME}
+              >
                 <SelectValue
                   placeholder={
                     viewMode === "classic"

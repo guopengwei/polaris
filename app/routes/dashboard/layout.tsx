@@ -1,16 +1,14 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
-import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { data, href, Outlet, useLocation } from "react-router";
 
 import { SupportTeamHeader } from "~/components/caregiver/layout/header";
 import { SupportTeamSidebar } from "~/components/caregiver/layout/sidebar";
-import { Container } from "~/components/layout/container";
+import { DashboardShell } from "~/components/layout/dashboard-shell";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { BottomNavigation } from "~/components/ui/bottom-navigation";
-import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -229,36 +227,20 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       { userRole: "caregiver" }
     >;
     return (
-      <SidebarProvider
-        defaultOpen
-        style={
-          {
-            "--sidebar-width": "14rem",
-            "--sidebar-width-icon": "3.5rem",
-          } as CSSProperties
+      <DashboardShell
+        navigation={
+          <SupportTeamSidebar
+            patientCount={caregiverData.patientCount}
+            proxyCount={caregiverData.proxyCount}
+            recentPatients={caregiverData.recentPatients}
+            unreadCounts={caregiverData.unreadCounts}
+          />
         }
+        topBar={<SupportTeamHeader />}
+        bottomNavigation={<BottomNavigation mode="caregiver" />}
       >
-        <SupportTeamSidebar
-          patientCount={caregiverData.patientCount}
-          proxyCount={caregiverData.proxyCount}
-          recentPatients={caregiverData.recentPatients}
-          unreadCounts={caregiverData.unreadCounts}
-        />
-        <SidebarInset>
-          <SupportTeamHeader />
-          <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
-            <Container
-              maxWidth="120rem"
-              align="start"
-              padding="app"
-              className="flex min-w-0 flex-1 flex-col gap-4 py-4 pb-[calc(4rem+env(safe-area-inset-bottom))] md:gap-8 md:py-8 md:pb-8"
-            >
-              <Outlet />
-            </Container>
-          </div>
-          <BottomNavigation userRole="caregiver" />
-        </SidebarInset>
-      </SidebarProvider>
+        <Outlet />
+      </DashboardShell>
     );
   }
 
@@ -273,34 +255,20 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     : t.greetingFallback;
 
   return (
-    <SidebarProvider
-      defaultOpen
-      style={
-        {
-          "--sidebar-width": "12rem",
-          "--sidebar-width-icon": "3.5rem",
-        } as CSSProperties
+    <DashboardShell
+      navigation={
+        <PatientSidebar profile={profile} hideExplore showExploreToolLinks />
       }
-    >
-      <PatientSidebar profile={profile} hideExplore showExploreToolLinks />
-      <SidebarInset>
+      topBar={
         <PatientHeader
           greeting={greeting}
           careTeamSummary={careTeamSummary}
           quickActions={normalizedPathname === "/dashboard" ? [] : quickActions}
         />
-        <div className="flex flex-1 flex-col bg-background md:bg-muted/10">
-          <Container
-            maxWidth="120rem"
-            align="start"
-            padding="app"
-            className="flex min-w-0 flex-1 flex-col gap-4 py-4 pb-[calc(4rem+env(safe-area-inset-bottom))] text-base md:gap-8 md:py-8 md:pb-8"
-          >
-            <Outlet />
-          </Container>
-        </div>
-        <BottomNavigation userRole="patient" />
-      </SidebarInset>
-    </SidebarProvider>
+      }
+      bottomNavigation={<BottomNavigation mode="patient" />}
+    >
+      <Outlet />
+    </DashboardShell>
   );
 }

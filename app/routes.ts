@@ -42,87 +42,6 @@ const dashboardRoutes = prefix("dashboard", [
     route("support/messages", "routes/dashboard/messages.tsx", {
       id: "routes/dashboard/support.messages",
     }),
-    route(
-      "support/patients/:patientId",
-      "routes/dashboard/support.patients.$patientId/_layout.tsx",
-      [
-        index("routes/dashboard/support.patients.$patientId/summary.tsx"),
-        route(
-          "timeline",
-          "routes/dashboard/support.patients.$patientId/timeline.tsx",
-        ),
-        route(
-          "biomarkers",
-          "routes/dashboard/support.patients.$patientId/biomarkers.tsx",
-        ),
-        route(
-          "documents",
-          "routes/dashboard/support.patients.$patientId/documents.tsx",
-          [
-            route(
-              ":documentId/preview",
-              "routes/dashboard/support.patients.$patientId/documents.$documentId.preview.tsx",
-            ),
-          ],
-        ),
-        route(
-          "messages",
-          "routes/dashboard/support.patients.$patientId/messages.tsx",
-        ),
-        route(
-          "tasks",
-          "routes/dashboard/support.patients.$patientId/tasks.tsx",
-        ),
-        route(
-          "tasks/:taskId/activity",
-          "routes/dashboard/support.patients.$patientId/tasks.$taskId.activity.ts",
-        ),
-        route(
-          "guidelines",
-          "routes/dashboard/support.patients.$patientId/guidelines.tsx",
-        ),
-        route(
-          "trials",
-          "routes/dashboard/support.patients.$patientId/trials.tsx",
-        ),
-        route(
-          "trial-candidate-assessments/:assessmentId",
-          "routes/dashboard/support.patients.$patientId/trial-candidate-assessments.$assessmentId.tsx",
-        ),
-        route(
-          "second-opinion",
-          "routes/dashboard/support.patients.$patientId/second-opinion.tsx",
-        ),
-        route(
-          "deep-search",
-          "routes/dashboard/support.patients.$patientId/deep-search.tsx",
-        ),
-        route(
-          "molecular-tumor-board",
-          "routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
-        ),
-        route(
-          "assistant",
-          "routes/dashboard/support.patients.$patientId/assistant.tsx",
-        ),
-        route(
-          "self-reports",
-          "routes/dashboard/support.patients.$patientId/self-reports.tsx",
-        ),
-        route(
-          "access",
-          "routes/dashboard/support.patients.$patientId/access.tsx",
-        ),
-        route(
-          "research-contribution/receipt/:consentId",
-          "routes/dashboard/support.patients.$patientId/research-contribution.receipt.$consentId.tsx",
-        ),
-        route(
-          "research-contribution",
-          "routes/dashboard/support.patients.$patientId/research-contribution.tsx",
-        ),
-      ],
-    ),
     route("documents", "routes/dashboard/documents/index.tsx"),
     route(
       "documents/:documentId",
@@ -135,6 +54,87 @@ const dashboardRoutes = prefix("dashboard", [
     route("self-reports", "routes/dashboard/self-reports.tsx"),
     route("tasks", "routes/dashboard/tasks.tsx"),
   ]),
+]);
+
+const dashboardSupportPatientRoutes = prefix("dashboard", [
+  route(
+    "support/patients/:patientId",
+    "routes/dashboard/support.patients.$patientId/_layout.tsx",
+    [
+      index("routes/dashboard/support.patients.$patientId/summary.tsx"),
+      route(
+        "timeline",
+        "routes/dashboard/support.patients.$patientId/timeline.tsx",
+      ),
+      route(
+        "biomarkers",
+        "routes/dashboard/support.patients.$patientId/biomarkers.tsx",
+      ),
+      route(
+        "documents",
+        "routes/dashboard/support.patients.$patientId/documents.tsx",
+        [
+          route(
+            ":documentId/preview",
+            "routes/dashboard/support.patients.$patientId/documents.$documentId.preview.tsx",
+          ),
+        ],
+      ),
+      route(
+        "messages",
+        "routes/dashboard/support.patients.$patientId/messages.tsx",
+      ),
+      route("tasks", "routes/dashboard/support.patients.$patientId/tasks.tsx"),
+      route(
+        "tasks/:taskId/activity",
+        "routes/dashboard/support.patients.$patientId/tasks.$taskId.activity.ts",
+      ),
+      route(
+        "guidelines",
+        "routes/dashboard/support.patients.$patientId/guidelines.tsx",
+      ),
+      route(
+        "trials",
+        "routes/dashboard/support.patients.$patientId/trials.tsx",
+      ),
+      route(
+        "trial-candidate-assessments/:assessmentId",
+        "routes/dashboard/support.patients.$patientId/trial-candidate-assessments.$assessmentId.tsx",
+      ),
+      route(
+        "second-opinion",
+        "routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+      ),
+      route(
+        "deep-search",
+        "routes/dashboard/support.patients.$patientId/deep-search.tsx",
+      ),
+      route(
+        "molecular-tumor-board",
+        "routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+      ),
+      route(
+        "assistant",
+        "routes/dashboard/support.patients.$patientId/assistant.tsx",
+      ),
+      route(
+        "self-reports",
+        "routes/dashboard/support.patients.$patientId/self-reports.tsx",
+      ),
+      route(
+        "access",
+        "routes/dashboard/support.patients.$patientId/access.tsx",
+      ),
+      route(
+        "research-contribution/receipt/:consentId",
+        "routes/dashboard/support.patients.$patientId/research-contribution.receipt.$consentId.tsx",
+      ),
+      route(
+        "research-contribution",
+        "routes/dashboard/support.patients.$patientId/research-contribution.tsx",
+      ),
+    ],
+  ),
 ]);
 
 const dashboardManagedPatientRoutes = prefix("dashboard", [
@@ -227,6 +227,7 @@ const settingsRoutes = prefix("settings", [
 
 const authenticatedRoutes = layout("routes/layout.tsx", [
   ...dashboardRoutes,
+  ...dashboardSupportPatientRoutes,
   ...dashboardManagedPatientRoutes,
   ...settingsRoutes,
 ]);

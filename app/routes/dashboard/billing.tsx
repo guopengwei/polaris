@@ -14,7 +14,7 @@ import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, useLoaderData, useRouteLoaderData } from "react-router";
 
 import { CreditBalance, PurchaseCreditsDialog } from "~/components/billing";
-import { Container } from "~/components/layout/container";
+import { DashboardPage } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -228,7 +228,7 @@ export default function BillingPage() {
   }, [dateFormatter]);
 
   return (
-    <Container maxWidth="7xl" padding="none" className="space-y-6">
+    <DashboardPage>
       <PageHeader
         size="lg"
         title={t.pageTitle}
@@ -425,6 +425,6 @@ export default function BillingPage() {
         open={purchaseDialogOpen}
         onOpenChange={setPurchaseDialogOpen}
       />
-    </Container>
+    </DashboardPage>
   );
 }

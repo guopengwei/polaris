@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner";
 
 import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
+import { DashboardPage } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import {
@@ -564,7 +565,7 @@ export default function DocumentDetailRoute({
   const documentInlineUrl = `${documentDownloadUrl}?disposition=inline`;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <DashboardPage measure="reader" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" asChild>
           <Link to={documentsBasePath} prefetch="intent">
@@ -618,7 +619,7 @@ export default function DocumentDetailRoute({
         metadataFetcher={metadataFetcher}
         deleteFetcher={deleteFetcher}
       />
-    </div>
+    </DashboardPage>
   );
 }
 

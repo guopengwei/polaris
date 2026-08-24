@@ -11,6 +11,7 @@ import {
 import { Suspense, useId, useMemo, useState } from "react";
 import { Await, data, href, Link, redirect, useParams } from "react-router";
 import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
+import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -293,7 +294,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
           <Select value={eventType} onValueChange={setEventType}>
             <SelectTrigger
               id={filterSelectId}
-              className="w-full max-w-60 sm:w-60"
+              className={DASHBOARD_COMPACT_FILTER_CLASS_NAME}
             >
               <SelectValue placeholder={t.filters.placeholder} />
             </SelectTrigger>

@@ -39,11 +39,13 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
+import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { cn } from "~/lib/utils";
 
 function useRnDContributionTranslations(): NonNullable<
   TranslationDictionary["dashboard"]["marketplace"]
@@ -908,7 +910,7 @@ export default function RndContributionRoute({
               }
             />
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-[220px,1fr]">
+          <CardContent className={DASHBOARD_SPLIT_PANE_CLASS_NAME}>
             <div className="flex flex-col items-center gap-3 bg-muted/30 p-4 text-center md:rounded-xl md:border md:border-border/60">
               <SparklesIcon className="size-6 text-primary" aria-hidden />
               <p className="font-medium text-sm">{t.safety.title}</p>
@@ -1040,7 +1042,7 @@ export default function RndContributionRoute({
           ))}
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-[280px,1fr]">
+        <div className={cn(DASHBOARD_SPLIT_PANE_CLASS_NAME, "items-start")}>
           <Card className="h-fit border-border/70 bg-background">
             <CardHeader className="space-y-2">
               <CardTitle id={tablistLabelId} className="text-lg">

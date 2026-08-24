@@ -24,6 +24,7 @@ import {
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
+import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
 import { MtbRawMarkdownFallback } from "~/components/patient/molecular-tumor-board/MtbRawMarkdownFallback";
@@ -975,7 +976,7 @@ export default function MolecularTumorBoardRoute() {
           }
         />
 
-        <div className="grid gap-4 md:gap-6 lg:grid-cols-[360px,1fr]">
+        <div className={DASHBOARD_SPLIT_PANE_CLASS_NAME}>
           <div className="space-y-6 print:hidden" ref={generationPanelRef}>
             <MtbGenerationCard
               title={boardT.actions.generate}
