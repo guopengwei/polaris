@@ -31,6 +31,7 @@ const mockResolveRequestLanguage = vi.fn();
 const mockResolveEffectiveAiLanguageResolution = vi.fn();
 const mockStreamText = vi.fn();
 const mockCreateGoogleGenerativeAI = vi.fn();
+const mockGoogleSearch = vi.fn();
 const mockEnsureLatestSnapshot = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -110,10 +111,16 @@ describe("chat API model context", () => {
       storedPreference: null,
       effectiveSource: "default",
     });
-    mockCreateGoogleGenerativeAI.mockReturnValue((model: string) => ({
-      provider: "google",
-      model,
-    }));
+    mockGoogleSearch.mockReturnValue({ type: "provider-defined" });
+    mockCreateGoogleGenerativeAI.mockReturnValue(
+      Object.assign(
+        (model: string) => ({
+          provider: "google",
+          model,
+        }),
+        { tools: { googleSearch: mockGoogleSearch } },
+      ),
+    );
     mockStreamText.mockReturnValue({
       toTextStreamResponse: () => new Response("ok"),
     });
@@ -319,7 +326,12 @@ describe("chat API model context", () => {
     } as never);
 
     const systemPrompt = mockStreamText.mock.calls[0]?.[0]?.system;
+    const tools = mockStreamText.mock.calls[0]?.[0]?.tools;
 
+    expect(mockGoogleSearch).toHaveBeenCalledWith({});
+    expect(tools).toEqual({
+      google_search: { type: "provider-defined" },
+    });
     expect(systemPrompt).toContain("Current Patient Context");
     expect(systemPrompt).toContain("Additional Clinical Intelligence");
     expect(systemPrompt).toContain("Guideline Analysis");

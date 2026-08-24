@@ -432,6 +432,10 @@ describe("guideline audience separation", () => {
 
     expect(result.diagnosis.molecularProfile).toHaveLength(1);
     expect(generateContent).toHaveBeenCalledTimes(1);
+    const request = (generateContent.mock.calls as unknown[][])[0]?.[0] as {
+      config?: Record<string, unknown>;
+    };
+    expect(request.config).not.toHaveProperty("tools");
   });
 
   it("drops unlinked clinical array rows instead of failing the report", async () => {

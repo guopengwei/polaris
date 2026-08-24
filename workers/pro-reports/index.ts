@@ -235,7 +235,7 @@ export async function processHisExportJob(
     generateContent:
       options.generateContent ??
       ((prompt) =>
-        generateGeminiText(env, prompt, HIS_EXPORT_GENERATION_CONFIG)),
+        generateGeminiText(env, prompt, HIS_EXPORT_GENERATION_CONFIG, false)),
   });
 
   const resultKey = `pro-reports/his-export/${job.id}.json`;
@@ -358,6 +358,7 @@ async function generateGeminiText(
   env: ProReportsWorkerEnv,
   prompt: string,
   config: Record<string, unknown>,
+  enableSearch = true,
 ): Promise<string> {
   if (!env.GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY is not configured");
@@ -370,7 +371,10 @@ async function generateGeminiText(
   const response = await client.models.generateContent({
     model: env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config,
+    config: {
+      ...config,
+      ...(enableSearch ? { tools: [{ googleSearch: {} }] } : {}),
+    },
   });
 
   const text = getResponseText(response).trim();

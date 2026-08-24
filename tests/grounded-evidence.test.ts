@@ -409,7 +409,7 @@ describe("grounded claim validation and rendering", () => {
     expect(request?.config.responseSchema.properties.claims).not.toHaveProperty(
       "maxItems",
     );
-    expect(generateContent.mock.calls[0]?.[0]).not.toHaveProperty("tools");
+    expect(request?.config).not.toHaveProperty("tools");
   });
 
   it("assigns stable internal claim IDs instead of trusting model IDs", async () => {

@@ -384,6 +384,9 @@ ${supplementalContext}
     const result = streamText({
       model: google(env.GEMINI_MODEL),
       messages: convertToModelMessages(normalizedMessages),
+      tools: {
+        google_search: google.tools.googleSearch({}),
+      },
       system: [systemPrompt, contextPrompt, supplementalContextPrompt]
         .filter(Boolean)
         .join("\n\n"),

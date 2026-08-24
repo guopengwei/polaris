@@ -67,7 +67,7 @@ describe("second-opinion generation safety boundary", () => {
     expect(prompt).not.toContain("5-10 questions");
     expect(prompt).toContain("Every array may be empty");
     expect(prompt).toContain("never include a dose or schedule");
-    expect(request.config).not.toHaveProperty("tools");
+    expect(request.config.tools).toEqual([{ googleSearch: {} }]);
   });
 
   it("rejects malformed or partial model output instead of synthesizing success", async () => {

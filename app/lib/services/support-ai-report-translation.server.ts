@@ -130,6 +130,7 @@ async function translateJsonWithGemini(
     config: {
       maxOutputTokens: 65536,
       responseMimeType: "application/json",
+      tools: [{ googleSearch: {} }],
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.HIGH,
       },

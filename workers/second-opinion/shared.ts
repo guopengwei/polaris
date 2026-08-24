@@ -838,6 +838,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
     config: {
       maxOutputTokens: 65536,
       responseMimeType: "application/json",
+      tools: [{ googleSearch: {} }],
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.MEDIUM,
       },

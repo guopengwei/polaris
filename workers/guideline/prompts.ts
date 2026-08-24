@@ -83,6 +83,7 @@ Important:
       config: {
         maxOutputTokens: 4096,
         responseMimeType: "application/json",
+        tools: [{ googleSearch: {} }],
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
         },

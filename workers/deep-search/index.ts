@@ -1306,6 +1306,7 @@ async function translateMarkdownReport(
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       maxOutputTokens: 65536,
+      tools: [{ googleSearch: {} }],
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.MEDIUM,
       },
