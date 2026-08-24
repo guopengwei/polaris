@@ -50,6 +50,45 @@ const ENGLISH_MTB_PROMPT_V5_HEADINGS: MolecularTumorBoardPromptV5Headings = {
   references: "References",
 };
 
+const ENGLISH_GROUNDED_REPORT_COPY = {
+  noRecordEvidence:
+    "No explicit information for this section was found in the supplied reports.",
+  noExternalEvidence:
+    "No cited external evidence was available for this section. Review the source reports and current evidence with the treating care team.",
+  noCellTherapyEvidence:
+    "No cited cell-therapy evidence was identified for this molecular context. This does not determine eligibility; a specialist should review current programs and trial criteria.",
+  noHereditaryEvidence:
+    "The supplied reports and cited evidence did not establish a hereditary or germline interpretation. Review personal and family history and whether genetics evaluation is appropriate with the care team.",
+  noExternalReferences:
+    "No external references were available; this section is based on the supplied records only.",
+  actionabilityQuestion:
+    "Which reported molecular findings are clinically actionable in this tumor type and disease setting?",
+  evidenceLimitsQuestion:
+    "Which regulatory status, resistance mechanisms, and treatment limitations should be confirmed before making a care decision?",
+  missingInformationQuestionTemplate:
+    "What additional information could address: {gap}?",
+  unavailableValue: "not provided in the supplied reports",
+} as const;
+
+function getGroundedReportCopy(language: LanguageCode) {
+  if (language === "en") return ENGLISH_GROUNDED_REPORT_COPY;
+
+  const dictionary = getMergedDictionary(language);
+  const unavailable = dictionary.common.aiFallbacks.rationaleUnavailable;
+  const reviewRequired = dictionary.common.aiFallbacks.manualReviewRequired;
+  return {
+    noRecordEvidence: unavailable,
+    noExternalEvidence: reviewRequired,
+    noCellTherapyEvidence: reviewRequired,
+    noHereditaryEvidence: reviewRequired,
+    noExternalReferences: unavailable,
+    actionabilityQuestion: reviewRequired,
+    evidenceLimitsQuestion: reviewRequired,
+    missingInformationQuestionTemplate: `${reviewRequired} {gap}`,
+    unavailableValue: unavailable,
+  };
+}
+
 export function buildMolecularTumorBoardPrompt(input: {
   promptVersion: number;
   language: LanguageCode;
@@ -214,8 +253,7 @@ export function buildDeterministicMolecularTumorBoardReport(input: {
   claims: GroundedClaimV1[];
 }) {
   const headings = getMolecularTumorBoardPromptV5Headings(input.language);
-  const notAssessedLabel = getMergedDictionary(input.language).dashboard
-    .biomarkers.status.notAssessed;
+  const reportCopy = getGroundedReportCopy(input.language);
   const extraction = input.extraction;
   const sourceNumber = new Map(
     (input.bundle?.sources ?? []).map((source, index) => [
@@ -234,11 +272,14 @@ export function buildDeterministicMolecularTumorBoardReport(input: {
           .join("");
         return `- ${claim.statement} ${citations}`;
       });
-  const notAssessed = [`- ${notAssessedLabel}`];
-  const externalLines = (topics: GroundedClaimV1["topic"][]) => {
-    if (input.groundingStatus === "partial") return notAssessed;
+  const noExternalEvidence = [`- ${reportCopy.noExternalEvidence}`];
+  const externalLines = (
+    topics: GroundedClaimV1["topic"][],
+    fallback = noExternalEvidence,
+  ) => {
+    if (input.groundingStatus === "partial") return fallback;
     const lines = claimLines(topics);
-    return lines.length > 0 ? lines : [`- ${notAssessedLabel}`];
+    return lines.length > 0 ? lines : fallback;
   };
   const values = (record: Record<string, unknown> | null | undefined) =>
     record
@@ -271,13 +312,22 @@ export function buildDeterministicMolecularTumorBoardReport(input: {
     ...(extraction?.notReportedOrNotFound ?? []),
     ...(extraction?.conflicts ?? []).map(
       (conflict) =>
-        `${conflict.topic}: pathology=${conflict.pathologyValue ?? notAssessedLabel}; genomics=${conflict.genomicsValue ?? notAssessedLabel}`,
+        `${conflict.topic}: pathology=${conflict.pathologyValue ?? reportCopy.unavailableValue}; genomics=${conflict.genomicsValue ?? reportCopy.unavailableValue}`,
+    ),
+  ];
+  const nextSteps = [
+    ...claimLines(["care_team_question"]),
+    `- ${reportCopy.actionabilityQuestion}`,
+    `- ${reportCopy.evidenceLimitsQuestion}`,
+    ...(extraction?.sourceGaps ?? []).map(
+      (gap) =>
+        `- ${reportCopy.missingInformationQuestionTemplate.replace("{gap}", gap)}`,
     ),
   ];
   const section = (number: number, heading: string, lines: string[]) => [
     formatMolecularTumorBoardHeading(number, heading),
     "",
-    ...(lines.length > 0 ? lines : [`- ${notAssessedLabel}`]),
+    ...(lines.length > 0 ? lines : [`- ${reportCopy.noRecordEvidence}`]),
   ];
   const references =
     input.bundle?.sources.map(
@@ -316,16 +366,27 @@ export function buildDeterministicMolecularTumorBoardReport(input: {
     ...section(
       7,
       headings.immunotherapy,
-      externalLines(["emerging_therapy", "guideline"]),
+      externalLines(["immunotherapy", "emerging_therapy", "guideline"]),
     ),
     "",
-    ...section(8, headings.cellTherapy, externalLines(["emerging_therapy"])),
+    ...section(
+      8,
+      headings.cellTherapy,
+      externalLines(
+        ["cell_therapy"],
+        [`- ${reportCopy.noCellTherapyEvidence}`],
+      ),
+    ),
     "",
-    ...section(9, headings.hereditary, notAssessed),
+    ...section(
+      9,
+      headings.hereditary,
+      externalLines(["hereditary"], [`- ${reportCopy.noHereditaryEvidence}`]),
+    ),
     "",
     ...section(10, headings.trials, externalLines(["trial"])),
     "",
-    ...section(11, headings.nextSteps, externalLines(["care_team_question"])),
+    ...section(11, headings.nextSteps, nextSteps),
     "",
     ...section(
       12,
@@ -336,7 +397,9 @@ export function buildDeterministicMolecularTumorBoardReport(input: {
     ...section(
       13,
       headings.references,
-      references.length > 0 ? references : [`- ${notAssessedLabel}`],
+      references.length > 0
+        ? references
+        : [`- ${reportCopy.noExternalReferences}`],
     ),
   ].join("\n");
 }

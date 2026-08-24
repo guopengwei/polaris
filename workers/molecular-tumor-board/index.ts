@@ -1359,6 +1359,9 @@ async function processTask(
             "treatment_alternative",
             "trial",
             "emerging_therapy",
+            "immunotherapy",
+            "cell_therapy",
+            "hereditary",
             "care_team_question",
             "guideline",
             "resistance",
@@ -1766,7 +1769,9 @@ export function buildMolecularTumorBoardExternalEvidencePrompt(
   }
   const brief = buildDeidentifiedResearchBrief(extraction);
   return [
-    "Use Google Search to research current therapy evidence, guidelines, resistance mechanisms, emerging therapies, and clinical trials for this molecular tumor context.",
+    "Use Google Search to research current therapy evidence, guidelines, resistance mechanisms, immunotherapy, cell therapy (including CAR-T, CAR-NK, and TCR-T), hereditary or germline implications, and clinical trials for this molecular tumor context.",
+    "Search each of immunotherapy, cell therapy, and hereditary or germline implications explicitly rather than assuming a general therapy search covers them.",
+    "Include evidence-grounded questions that the patient can discuss with the treating care team.",
     "Answer in natural text and attach a provider citation to every external clinical statement.",
     "Do not output JSON, URLs, patient identifiers, treatment directives, or dosing instructions.",
     `Response language: ${language}.`,

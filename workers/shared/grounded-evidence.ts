@@ -169,6 +169,9 @@ export type GroundedClaimTopic =
   | "treatment_alternative"
   | "trial"
   | "emerging_therapy"
+  | "immunotherapy"
+  | "cell_therapy"
+  | "hereditary"
   | "care_team_question"
   | "guideline"
   | "resistance";

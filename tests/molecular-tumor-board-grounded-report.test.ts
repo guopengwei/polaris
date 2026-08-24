@@ -40,6 +40,33 @@ const claims: GroundedClaimV1[] = [
   },
 ];
 
+const completeSectionClaims: GroundedClaimV1[] = [
+  {
+    id: "claim:cell",
+    statement: "A cited study described a cell-therapy program.",
+    citedText: "A cited study described a cell-therapy program.",
+    spanRefs: ["span:1"],
+    sourceRefs: ["external:1234567890abcdef"],
+    topic: "cell_therapy",
+  },
+  {
+    id: "claim:hereditary",
+    statement: "A cited guideline described germline review criteria.",
+    citedText: "A cited guideline described germline review criteria.",
+    spanRefs: ["span:1"],
+    sourceRefs: ["external:1234567890abcdef"],
+    topic: "hereditary",
+  },
+  {
+    id: "claim:question",
+    statement: "Ask whether confirmatory testing would change interpretation.",
+    citedText: "Ask whether confirmatory testing would change interpretation.",
+    spanRefs: ["span:1"],
+    sourceRefs: ["external:1234567890abcdef"],
+    topic: "care_team_question",
+  },
+];
+
 const extraction = {
   tumorContext: {
     tumorType: "Lung cancer",
@@ -90,6 +117,19 @@ describe("grounded molecular tumor board rendering", () => {
     ).toThrow("Structured source extraction is required");
   });
 
+  it("requests dedicated evidence for sections that require it", () => {
+    const prompt = buildMolecularTumorBoardExternalEvidencePrompt(
+      extraction,
+      "en",
+    );
+
+    expect(prompt).toContain(
+      "cell therapy (including CAR-T, CAR-NK, and TCR-T)",
+    );
+    expect(prompt).toContain("hereditary or germline implications");
+    expect(prompt).toContain("questions that the patient can discuss");
+  });
+
   it("renders only provider sources and deterministic inline citations", () => {
     const report = buildDeterministicMolecularTumorBoardReport({
       language: "en",
@@ -118,8 +158,45 @@ describe("grounded molecular tumor board rendering", () => {
     });
 
     expect(report).toContain("EGFR; exon 19 deletion");
-    expect(report).toContain("Not assessed");
+    expect(report).not.toContain("Not assessed");
+    expect(report).toContain("No cited external evidence was available");
     expect(report).not.toContain("https://");
+  });
+
+  it("populates cell therapy, hereditary, and next steps independently", () => {
+    const report = buildDeterministicMolecularTumorBoardReport({
+      language: "en",
+      extraction,
+      groundingStatus: "verified",
+      bundle,
+      claims: completeSectionClaims,
+    });
+
+    expect(report).toContain(
+      "## 8. Cell Therapy Assessment\n\n- A cited study described a cell-therapy program. [1]",
+    );
+    expect(report).toContain(
+      "## 9. Hereditary / Germline Considerations\n\n- A cited guideline described germline review criteria. [1]",
+    );
+    expect(report).toContain(
+      "Ask whether confirmatory testing would change interpretation. [1]",
+    );
+    expect(report).not.toContain("Not assessed");
+  });
+
+  it("provides useful next-step questions when research has no question claim", () => {
+    const report = buildDeterministicMolecularTumorBoardReport({
+      language: "en",
+      extraction,
+      groundingStatus: "verified",
+      bundle,
+      claims,
+    });
+
+    expect(report).toContain(
+      "Which reported molecular findings are clinically actionable",
+    );
+    expect(report).toContain("What additional information could address");
   });
 
   it("localizes deterministic partial headings and markers", () => {
