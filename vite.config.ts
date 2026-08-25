@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { markdownAsText } from "./config/markdown-as-text.vite";
+import { reactPdfKitCloudflareCompat } from "./config/react-pdf-kit-cloudflare.vite";
 
 export default defineConfig(({ command }) => ({
   plugins: [
@@ -23,6 +24,11 @@ export default defineConfig(({ command }) => ({
       ? {
           ssr: {
             optimizeDeps: { noDiscovery: true },
+            build: {
+              rollupOptions: {
+                plugins: [reactPdfKitCloudflareCompat()],
+              },
+            },
           },
         }
       : undefined,
