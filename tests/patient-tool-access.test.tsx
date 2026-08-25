@@ -217,6 +217,9 @@ describe("patient caregiver-only Explore tools", () => {
         .getByRole("link", { name: /research contribution/i })
         .getAttribute("href"),
     ).toBe("/dashboard/research-contribution");
+    expect(
+      screen.getByRole("link", { name: "Tasks" }).getAttribute("href"),
+    ).toBe("/dashboard/tasks");
     expect(screen.queryByRole("link", { name: /explore/i })).toBeNull();
   });
 
