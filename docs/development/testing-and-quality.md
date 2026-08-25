@@ -11,9 +11,11 @@ pnpm build
 ```
 
 `pnpm lint` is a composed gate: Biome checks, i18n scanning and locale
-coverage, the D1 write-model check, React Router type generation, and strict
-TypeScript checking. `pnpm build` additionally validates the production Vite
-and Cloudflare bundle.
+coverage, the D1 write-model check, the production module-size growth gate,
+React Router type generation, and strict TypeScript checking. New production
+TypeScript modules are limited to 1,000 lines; existing exceptions may not
+grow beyond `config/module-size-baseline.json`. `pnpm build` additionally
+validates the production Vite and Cloudflare bundle.
 
 ## Focused verification
 

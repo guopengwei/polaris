@@ -15,6 +15,18 @@ type DrizzleSnapshot = {
 };
 
 describe("drizzle metadata", () => {
+  it("assigns stable credential and Google account issuers", () => {
+    const migration = readFileSync(
+      "drizzle/0053_better_auth_account_issuers.sql",
+      "utf8",
+    );
+    expect(migration).toContain("'local:credential'");
+    expect(migration).toContain("'https://accounts.google.com'");
+    expect(migration).toContain(
+      "CREATE UNIQUE INDEX `account_issuer_accountId_uidx`",
+    );
+  });
+
   it("keeps condition analysis orchestration v2 additive and auditable", () => {
     const migration = readFileSync(
       "drizzle/0047_condition_analysis_orchestration_v2.sql",

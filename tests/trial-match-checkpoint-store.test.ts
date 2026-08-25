@@ -1,0 +1,221 @@
+import {
+  cleanupOrphanedTrialMatchCheckpointArtifacts,
+  D1R2TrialMatchCheckpointStore,
+  saveCheckpoint,
+  type TrialMatchCheckpoint,
+  TrialMatchCheckpointArtifactError,
+} from "@workers/trial-matcher/checkpoint";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTestContext } from "./utils/test-env";
+
+function checkpoint(): TrialMatchCheckpoint {
+  return {
+    searchTerms: {
+      condition: "lung cancer",
+      biomarkers: [],
+      location: "",
+      conditionKeywords: [],
+      keywords: [],
+      mutationKeywords: [],
+      negativeKeywords: [],
+      demographics: {},
+    },
+    trials: [],
+    pendingAssessments: [],
+    assessmentBatches: [],
+    assessedResults: {},
+    currentBatchIndex: 0,
+    contextSummary: "summary",
+    contextHash: "hash",
+    language: "en",
+    patientId: "patient-1",
+    preAssessmentReasons: {},
+  };
+}
+
+describe("D1/R2 trial match checkpoint store", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeEach(async () => {
+    context = await createTestContext({ seed: false });
+  });
+
+  afterEach(() => context.dispose());
+
+  async function artifactKey(jobId: string): Promise<string> {
+    const row = await context.env.DB.prepare(
+      "SELECT artifact_key AS artifactKey FROM trial_match_checkpoints WHERE job_id = ?",
+    )
+      .bind(jobId)
+      .first<{ artifactKey: string }>();
+    if (!row) throw new Error("checkpoint pointer missing");
+    return row.artifactKey;
+  }
+
+  it("survives beyond the former KV TTL and replays deterministically", async () => {
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+      legacyKv: context.env.APP_KV,
+    });
+    await store.save("job-1", checkpoint(), { phase: "search", cursor: 0 });
+    expect(await store.load("job-1")).toEqual(checkpoint());
+    expect(await store.load("job-1")).toEqual(checkpoint());
+  });
+
+  it("rejects a stale cursor replay without corrupting the published object", async () => {
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+    });
+    const current = { ...checkpoint(), currentBatchIndex: 2 };
+    await store.save("job-ordered", current, { phase: "assess", cursor: 2 });
+    await store.save(
+      "job-ordered",
+      { ...checkpoint(), currentBatchIndex: 1, contextSummary: "stale" },
+      { phase: "assess", cursor: 1 },
+    );
+    expect(await store.load("job-ordered")).toEqual(current);
+  });
+
+  it("does not publish a D1 pointer when the R2 write is interrupted", async () => {
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: {
+        get: context.env.R2.get.bind(context.env.R2),
+        delete: context.env.R2.delete.bind(context.env.R2),
+        put: vi.fn().mockRejectedValue(new Error("r2 unavailable")),
+      },
+    });
+    await expect(
+      store.save("job-interrupted", checkpoint(), {
+        phase: "search",
+        cursor: 0,
+      }),
+    ).rejects.toThrow("r2 unavailable");
+    const row = await context.env.DB.prepare(
+      "SELECT job_id FROM trial_match_checkpoints WHERE job_id = ?",
+    )
+      .bind("job-interrupted")
+      .first();
+    expect(row).toBeNull();
+  });
+
+  it("removes the R2 artifact when D1 pointer publication is interrupted", async () => {
+    const deleteObject = vi.fn();
+    const db = {
+      prepare: (sql: string) => ({
+        bind: () => ({
+          first: () =>
+            sql.startsWith("SELECT")
+              ? Promise.resolve(null)
+              : Promise.reject(new Error("D1 publication interrupted")),
+        }),
+      }),
+    } as unknown as D1Database;
+    const store = new D1R2TrialMatchCheckpointStore({
+      db,
+      r2: {
+        put: vi.fn(),
+        get: vi.fn(),
+        delete: deleteObject,
+      },
+    });
+    await expect(
+      store.save("job-d1-interrupted", checkpoint(), {
+        phase: "search",
+        cursor: 0,
+      }),
+    ).rejects.toThrow("D1 publication interrupted");
+    expect(deleteObject).toHaveBeenCalledOnce();
+  });
+
+  it("detects digest mismatch and missing R2 objects", async () => {
+    const notify = vi.fn();
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+      notify,
+    });
+    await store.save("job-corrupt", checkpoint(), {
+      phase: "assess",
+      cursor: 1,
+    });
+    await context.env.R2.put(await artifactKey("job-corrupt"), "tampered");
+    await expect(store.load("job-corrupt")).rejects.toMatchObject({
+      kind: "corrupt",
+    });
+
+    await store.save("job-missing", checkpoint(), {
+      phase: "assess",
+      cursor: 1,
+    });
+    await context.env.R2.delete(await artifactKey("job-missing"));
+    await expect(store.load("job-missing")).rejects.toBeInstanceOf(
+      TrialMatchCheckpointArtifactError,
+    );
+    expect(notify).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects digest-valid artifacts with an invalid nested schema", async () => {
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+    });
+    await store.save(
+      "job-schema-invalid",
+      { ...checkpoint(), currentBatchIndex: 0.5 },
+      { phase: "assess", cursor: 1 },
+    );
+    await expect(store.load("job-schema-invalid")).rejects.toMatchObject({
+      kind: "corrupt",
+    });
+  });
+
+  it("promotes a surviving KV checkpoint and cleans terminal state", async () => {
+    await saveCheckpoint(context.env.APP_KV, "job-legacy", checkpoint());
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+      legacyKv: context.env.APP_KV,
+    });
+    expect(await store.load("job-legacy")).toEqual(checkpoint());
+    expect(
+      await context.env.APP_KV.get("trial-checkpoint:job-legacy"),
+    ).toBeNull();
+    await store.delete("job-legacy");
+    expect(await store.load("job-legacy")).toBeNull();
+  });
+
+  it("sweeps aged pointerless R2 artifacts without deleting live pointers", async () => {
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+    });
+    await store.save("job-live", checkpoint(), { phase: "search", cursor: 0 });
+    const liveKey = await artifactKey("job-live");
+    const orphanKey =
+      "trial-match-checkpoints/orphan/v1/assess-1-deadbeef.json";
+    const deleteObject = vi.fn();
+    const uploaded = new Date("2029-01-01T00:00:00.000Z");
+
+    expect(
+      await cleanupOrphanedTrialMatchCheckpointArtifacts({
+        db: context.env.DB,
+        r2: {
+          delete: deleteObject,
+          list: vi.fn().mockResolvedValue({
+            objects: [
+              { key: liveKey, uploaded },
+              { key: orphanKey, uploaded },
+            ],
+            truncated: false,
+            delimitedPrefixes: [],
+          }),
+        },
+        now: new Date("2030-01-01T00:00:00.000Z"),
+      }),
+    ).toBe(1);
+    expect(deleteObject).toHaveBeenCalledExactlyOnceWith(orphanKey);
+  });
+});

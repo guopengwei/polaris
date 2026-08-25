@@ -138,7 +138,7 @@ async function translateJsonWithGemini(
   });
 
   const rawText = getResponseText(response);
-  return parseGeminiJson<unknown>(rawText);
+  return parseGeminiJson(rawText);
 }
 
 function applyGuidelineEnumOverrides(options: {

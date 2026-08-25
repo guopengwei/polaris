@@ -3,9 +3,9 @@
  * Gemini frequently wraps JSON in code fences or helper envelopes; this helper
  * normalises those responses so downstream parsers receive predictable output.
  */
-export function parseGeminiJson<T>(
+export function parseGeminiJson(
   rawText: string | null | undefined,
-): T | null {
+): unknown | null {
   if (!rawText) {
     return null;
   }
@@ -22,7 +22,7 @@ export function parseGeminiJson<T>(
   }
 
   for (const variant of variants) {
-    const parsed = extractStructuredPayload<T>(variant);
+    const parsed = extractStructuredPayload(variant);
     if (parsed !== null) {
       return parsed;
     }
@@ -31,11 +31,11 @@ export function parseGeminiJson<T>(
   return null;
 }
 
-function extractStructuredPayload<T>(input: string): T | null {
+function extractStructuredPayload(input: string): unknown | null {
   const codeFenceMatch = input.match(/```(?:json)?\s*([\s\S]*?)```/i);
   if (codeFenceMatch) {
-    const candidate = attemptParse<unknown>(codeFenceMatch[1]?.trim());
-    const normalised = normaliseParsedValue<T>(candidate);
+    const candidate = attemptParse(codeFenceMatch[1]?.trim());
+    const normalised = normaliseParsedValue(candidate);
     if (normalised !== null) {
       return normalised;
     }
@@ -43,25 +43,25 @@ function extractStructuredPayload<T>(input: string): T | null {
 
   const balanced = findBalancedJsonBlock(input);
   if (balanced) {
-    const candidate = attemptParse<unknown>(balanced.trim());
-    const normalised = normaliseParsedValue<T>(candidate);
+    const candidate = attemptParse(balanced.trim());
+    const normalised = normaliseParsedValue(candidate);
     if (normalised !== null) {
       return normalised;
     }
   }
 
-  const direct = attemptParse<unknown>(input);
-  return normaliseParsedValue<T>(direct);
+  const direct = attemptParse(input);
+  return normaliseParsedValue(direct);
 }
 
-function attemptParse<T>(candidate: string | null | undefined): T | null {
+function attemptParse(candidate: string | null | undefined): unknown | null {
   if (!candidate) {
     return null;
   }
 
   try {
     // First, try to parse the original string. This is the fastest path.
-    return JSON.parse(candidate) as T;
+    return JSON.parse(candidate);
   } catch (_e) {
     // If parsing fails, attempt to clean up common LLM-induced errors.
     try {
@@ -73,7 +73,7 @@ function attemptParse<T>(candidate: string | null | undefined): T | null {
         // Remove multi-line comments.
         .replace(/\/\*[\s\S]*?\*\//g, "");
 
-      return JSON.parse(cleaned) as T;
+      return JSON.parse(cleaned);
     } catch (_e2) {
       // If even the cleaned version fails, we give up.
       return null;
@@ -81,18 +81,18 @@ function attemptParse<T>(candidate: string | null | undefined): T | null {
   }
 }
 
-function normaliseParsedValue<T>(value: unknown): T | null {
+function normaliseParsedValue(value: unknown): unknown | null {
   if (value == null) {
     return null;
   }
 
   if (typeof value === "string") {
-    const reparsed = attemptParse<unknown>(value.trim());
-    return normaliseParsedValue<T>(reparsed ?? value);
+    const reparsed = attemptParse(value.trim());
+    return normaliseParsedValue(reparsed ?? value);
   }
 
   if (Array.isArray(value)) {
-    return value as T;
+    return value;
   }
 
   if (typeof value === "object") {
@@ -106,45 +106,45 @@ function normaliseParsedValue<T>(value: unknown): T | null {
       singleKey &&
       ["json", "data", "output", "result", "response"].includes(singleKey)
     ) {
-      return normaliseParsedValue<T>(candidate[singleKey]);
+      return normaliseParsedValue(candidate[singleKey]);
     }
 
     if (typeof candidate.json === "string") {
-      const nested = attemptParse<unknown>(candidate.json);
-      const normalised = normaliseParsedValue<T>(nested);
+      const nested = attemptParse(candidate.json);
+      const normalised = normaliseParsedValue(nested);
       if (normalised !== null) {
         return normalised;
       }
     }
 
     if (typeof candidate.output === "string") {
-      const nested = attemptParse<unknown>(candidate.output);
-      const normalised = normaliseParsedValue<T>(nested);
+      const nested = attemptParse(candidate.output);
+      const normalised = normaliseParsedValue(nested);
       if (normalised !== null) {
         return normalised;
       }
     }
 
     if (typeof candidate.result === "string") {
-      const nested = attemptParse<unknown>(candidate.result);
-      const normalised = normaliseParsedValue<T>(nested);
+      const nested = attemptParse(candidate.result);
+      const normalised = normaliseParsedValue(nested);
       if (normalised !== null) {
         return normalised;
       }
     }
 
     if (typeof candidate.response === "string") {
-      const nested = attemptParse<unknown>(candidate.response);
-      const normalised = normaliseParsedValue<T>(nested);
+      const nested = attemptParse(candidate.response);
+      const normalised = normaliseParsedValue(nested);
       if (normalised !== null) {
         return normalised;
       }
     }
 
-    return candidate as T;
+    return candidate;
   }
 
-  return value as T;
+  return value;
 }
 
 function replaceSmartQuotes(input: string): string {

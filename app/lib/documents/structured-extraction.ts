@@ -19,6 +19,10 @@ import { getResponseText } from "~/lib/gemini/response";
 import { normalizeLanguage } from "~/lib/i18n/config";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import {
+  type GeminiStructuredPayload,
+  geminiStructuredPayloadSchema,
+} from "./structured-extraction-schema";
 
 const MODEL_NAME = "gemini-3.7-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
@@ -321,39 +325,6 @@ export type StructuredExtractionResult = {
   dateReview: StructuredDateReview;
 };
 
-type GeminiStructuredLabResultEntry = {
-  name?: string;
-  value?: number | string;
-  unit?: string;
-  date?: string;
-  qualitativeValue?: string;
-  referenceMin?: number | string;
-  referenceMax?: number | string;
-  category?: string;
-  relevanceReasons?: string[];
-  abnormalFlag?: boolean;
-  sourcePanel?: string;
-  clinicalNote?: string;
-};
-
-type GeminiStructuredPayload = {
-  clinicalImplications?: string | null;
-  documentDate?: string | null;
-  entities?: {
-    diagnoses?: string[];
-    treatments?: string[];
-    medications?: string[];
-  };
-  labResults?: GeminiStructuredLabResultEntry[];
-  biomarkers?: GeminiStructuredLabResultEntry[];
-  timelineEvents?: Array<{
-    eventType?: string;
-    eventDate?: string;
-    title?: string;
-    description?: string;
-  }>;
-};
-
 type PatientExtractionContextDate = {
   date: string;
   dateSource?: string | null;
@@ -441,12 +412,15 @@ export async function extractStructuredInsights(
       );
     }
     const rawText = getResponseText(response);
-    const parsed = parseGeminiJson<GeminiStructuredPayload>(rawText);
-    if (!parsed) {
+    const parsedResult = geminiStructuredPayloadSchema.safeParse(
+      parseGeminiJson(rawText),
+    );
+    if (!parsedResult.success) {
       throw new Error(
         `Structured extraction chunk ${index + 1}/${chunks.length} returned invalid JSON`,
       );
     }
+    const parsed = parsedResult.data;
     results.push(
       normaliseStructuredPayload(
         parsed,

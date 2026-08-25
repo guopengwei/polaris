@@ -1131,7 +1131,7 @@ Return ONLY the JSON object, no additional text.`;
     }
 
     const raw = getResponseText(response);
-    const parsed = parseGeminiJson<unknown>(raw);
+    const parsed = parseGeminiJson(raw);
     normalized = validateGuidelineAnalysisPayload(parsed);
     if (normalized && useEnhancedPrompt) {
       normalized = sanitizeGuidelineEvidenceBindings(normalized);

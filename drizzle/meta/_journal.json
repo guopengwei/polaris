@@ -379,6 +379,13 @@
       "when": 1787588076082,
       "tag": "0053_better_auth_account_issuers",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1787628407966,
+      "tag": "0054_durable_artifact_workflows",
+      "breakpoints": true
     }
   ]
 }

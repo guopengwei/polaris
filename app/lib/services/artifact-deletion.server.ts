@@ -1,0 +1,324 @@
+import { and, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+
+import type * as schema from "~/lib/database/schema";
+import {
+  artifactDeletionItems,
+  artifactDeletionJobs,
+  documentAttachments,
+  documentInsights,
+  documentRecoveryBatches,
+  documentRecoveryPages,
+  documents,
+  documentUploadAttempts,
+} from "~/lib/database/schema";
+
+const PROCESSING_STALE_MS = 15 * 60 * 1000;
+
+export type DocumentArtifactReference = {
+  artifactType:
+    | "original-upload"
+    | "upload-attempt"
+    | "extracted-text"
+    | "markdown"
+    | "recovery-page"
+    | "attachment";
+  artifactKey: string;
+};
+
+export class ArtifactDeletionPendingError extends Error {
+  constructor(readonly jobId: string) {
+    super("artifact-deletion-pending");
+    this.name = "ArtifactDeletionPendingError";
+  }
+}
+
+export async function collectDocumentArtifactReferences(
+  db: DrizzleD1Database<typeof schema>,
+  documentId: string,
+): Promise<DocumentArtifactReference[]> {
+  const [documentRows, uploadRows, insightRows, recoveryRows, attachmentRows] =
+    await Promise.all([
+      db
+        .select({ artifactKey: documents.storageKey })
+        .from(documents)
+        .where(eq(documents.id, documentId)),
+      db
+        .select({ artifactKey: documentUploadAttempts.storageKey })
+        .from(documentUploadAttempts)
+        .where(eq(documentUploadAttempts.documentId, documentId)),
+      db
+        .select({
+          extractedText: documentInsights.extractedTextStorageKey,
+          markdown: documentInsights.markdownStorageKey,
+        })
+        .from(documentInsights)
+        .where(eq(documentInsights.documentId, documentId)),
+      db
+        .select({ artifactKey: documentRecoveryPages.storageKey })
+        .from(documentRecoveryPages)
+        .innerJoin(
+          documentRecoveryBatches,
+          eq(documentRecoveryPages.batchId, documentRecoveryBatches.id),
+        )
+        .where(eq(documentRecoveryBatches.recoveredDocumentId, documentId)),
+      db
+        .select({ artifactKey: documentAttachments.storageKey })
+        .from(documentAttachments)
+        .where(eq(documentAttachments.documentId, documentId)),
+    ]);
+
+  const references: DocumentArtifactReference[] = [];
+  const add = (
+    artifactType: DocumentArtifactReference["artifactType"],
+    artifactKey: string | null,
+  ) => {
+    if (artifactKey?.trim()) references.push({ artifactType, artifactKey });
+  };
+  for (const row of documentRows) add("original-upload", row.artifactKey);
+  for (const row of uploadRows) add("upload-attempt", row.artifactKey);
+  for (const row of insightRows) {
+    add("extracted-text", row.extractedText);
+    add("markdown", row.markdown);
+  }
+  for (const row of recoveryRows) add("recovery-page", row.artifactKey);
+  for (const row of attachmentRows) add("attachment", row.artifactKey);
+
+  return Array.from(
+    new Map(
+      references.map((reference) => [reference.artifactKey, reference]),
+    ).values(),
+  );
+}
+
+export async function prepareDocumentArtifactDeletion(
+  db: DrizzleD1Database<typeof schema>,
+  documentId: string,
+): Promise<string> {
+  const references = await collectDocumentArtifactReferences(db, documentId);
+  const candidateJobId = crypto.randomUUID();
+  const now = new Date();
+  await db
+    .insert(artifactDeletionJobs)
+    .values({
+      id: candidateJobId,
+      sourceType: "document",
+      sourceId: documentId,
+      status: "preparing",
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing({
+      target: [artifactDeletionJobs.sourceType, artifactDeletionJobs.sourceId],
+    });
+  const job = await db.query.artifactDeletionJobs.findFirst({
+    where: and(
+      eq(artifactDeletionJobs.sourceType, "document"),
+      eq(artifactDeletionJobs.sourceId, documentId),
+    ),
+  });
+  if (!job) throw new Error("artifact-deletion-job-registration-failed");
+
+  if (references.length > 0) {
+    await db
+      .insert(artifactDeletionItems)
+      .values(
+        references.map((reference) => ({
+          id: crypto.randomUUID(),
+          jobId: job.id,
+          artifactType: reference.artifactType,
+          artifactKey: reference.artifactKey,
+          status: "pending" as const,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      )
+      .onConflictDoNothing({
+        target: [
+          artifactDeletionItems.jobId,
+          artifactDeletionItems.artifactKey,
+        ],
+      });
+  }
+  return job.id;
+}
+
+export async function commitDocumentArtifactDeletion(
+  db: DrizzleD1Database<typeof schema>,
+  input: { jobId: string; documentId: string; patientId: string },
+): Promise<void> {
+  await db
+    .delete(documents)
+    .where(
+      and(
+        eq(documents.id, input.documentId),
+        eq(documents.patientId, input.patientId),
+      ),
+    );
+  const documentStillExists = await db.query.documents.findFirst({
+    columns: { id: true },
+    where: eq(documents.id, input.documentId),
+  });
+  if (documentStillExists) throw new Error("document-deletion-guard-failed");
+  await db
+    .update(artifactDeletionJobs)
+    .set({ status: "pending", nextAttemptAt: null, updatedAt: new Date() })
+    .where(
+      and(
+        eq(artifactDeletionJobs.id, input.jobId),
+        eq(artifactDeletionJobs.status, "preparing"),
+      ),
+    );
+}
+
+export async function processArtifactDeletionJob(input: {
+  db: DrizzleD1Database<typeof schema>;
+  r2: Pick<R2Bucket, "delete">;
+  jobId: string;
+  now?: Date;
+  notify?: (error: Error, jobId: string) => Promise<void> | void;
+}): Promise<"completed" | "pending" | "skipped"> {
+  const now = input.now ?? new Date();
+  const processingStaleBefore = new Date(now.getTime() - PROCESSING_STALE_MS);
+  const job = await input.db.query.artifactDeletionJobs.findFirst({
+    where: eq(artifactDeletionJobs.id, input.jobId),
+  });
+  if (!job || job.status === "completed") return "skipped";
+  if (job.status === "preparing") {
+    const source = await input.db.query.documents.findFirst({
+      columns: { id: true },
+      where: eq(documents.id, job.sourceId),
+    });
+    if (source) return "skipped";
+    await input.db
+      .update(artifactDeletionJobs)
+      .set({ status: "pending", updatedAt: now })
+      .where(
+        and(
+          eq(artifactDeletionJobs.id, job.id),
+          eq(artifactDeletionJobs.status, "preparing"),
+        ),
+      );
+  }
+
+  const [claimed] = await input.db
+    .update(artifactDeletionJobs)
+    .set({
+      status: "processing",
+      attempts: job.attempts + 1,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(artifactDeletionJobs.id, job.id),
+        or(
+          inArray(artifactDeletionJobs.status, ["pending", "failed"]),
+          and(
+            eq(artifactDeletionJobs.status, "processing"),
+            lte(artifactDeletionJobs.updatedAt, processingStaleBefore),
+          ),
+        ),
+        or(
+          isNull(artifactDeletionJobs.nextAttemptAt),
+          lte(artifactDeletionJobs.nextAttemptAt, now),
+        ),
+      ),
+    )
+    .returning();
+  if (!claimed) return "skipped";
+
+  const items = await input.db.query.artifactDeletionItems.findMany({
+    where: and(
+      eq(artifactDeletionItems.jobId, job.id),
+      inArray(artifactDeletionItems.status, ["pending", "failed"]),
+    ),
+  });
+  const failures: Error[] = [];
+  for (const item of items) {
+    try {
+      await input.r2.delete(item.artifactKey);
+      await input.db
+        .update(artifactDeletionItems)
+        .set({
+          status: "completed",
+          attempts: item.attempts + 1,
+          lastError: null,
+          completedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(artifactDeletionItems.id, item.id));
+    } catch (cause) {
+      const error = cause instanceof Error ? cause : new Error(String(cause));
+      failures.push(error);
+      await input.db
+        .update(artifactDeletionItems)
+        .set({
+          status: "failed",
+          attempts: item.attempts + 1,
+          lastError: error.message,
+          updatedAt: now,
+        })
+        .where(eq(artifactDeletionItems.id, item.id));
+    }
+  }
+
+  if (failures.length > 0) {
+    const error = new Error(
+      failures.map((failure) => failure.message).join("; "),
+    );
+    const delayMinutes = Math.min(24 * 60, 2 ** Math.min(claimed.attempts, 10));
+    await input.db
+      .update(artifactDeletionJobs)
+      .set({
+        status: "failed",
+        lastError: error.message,
+        nextAttemptAt: new Date(now.getTime() + delayMinutes * 60_000),
+        updatedAt: now,
+      })
+      .where(eq(artifactDeletionJobs.id, job.id));
+    await input.notify?.(error, job.id);
+    return "pending";
+  }
+
+  await input.db
+    .update(artifactDeletionJobs)
+    .set({
+      status: "completed",
+      lastError: null,
+      nextAttemptAt: null,
+      completedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(artifactDeletionJobs.id, job.id));
+  return "completed";
+}
+
+export async function listDueArtifactDeletionJobIds(
+  db: DrizzleD1Database<typeof schema>,
+  now = new Date(),
+): Promise<string[]> {
+  const processingStaleBefore = new Date(now.getTime() - PROCESSING_STALE_MS);
+  const jobs = await db
+    .select({ id: artifactDeletionJobs.id })
+    .from(artifactDeletionJobs)
+    .where(
+      or(
+        and(
+          inArray(artifactDeletionJobs.status, [
+            "preparing",
+            "pending",
+            "failed",
+          ]),
+          or(
+            isNull(artifactDeletionJobs.nextAttemptAt),
+            lte(artifactDeletionJobs.nextAttemptAt, now),
+          ),
+        ),
+        and(
+          eq(artifactDeletionJobs.status, "processing"),
+          lte(artifactDeletionJobs.updatedAt, processingStaleBefore),
+        ),
+      ),
+    );
+  return jobs.map((job) => job.id);
+}

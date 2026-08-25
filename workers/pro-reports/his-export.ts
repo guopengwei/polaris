@@ -22,7 +22,7 @@ export async function processHisExport(
     input.language,
   );
   const raw = await input.generateContent(prompt);
-  const parsed = parseGeminiJson<unknown>(raw);
+  const parsed = parseGeminiJson(raw);
 
   return hisExportResultSchema.parse(parsed);
 }

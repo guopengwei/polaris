@@ -70,6 +70,12 @@ import {
   TRIAL_CRITERION_REFERENCE_CONTRACT,
 } from "./criteria";
 import {
+  assessmentResponseSchema,
+  batchAssessmentResponseSchema,
+  candidateEligibilityResponseSchema,
+  trialSearchTermsResponseSchema,
+} from "./gemini-schemas";
+import {
   createTrialMatchRecord as createTrialMatchRecordValue,
   type InsertClinicalTrialMatch,
   replaceTrialMatches as replaceTrialMatchesValue,
@@ -83,8 +89,8 @@ import {
   buildSearchTermsPrompt,
   formatSearchSignals,
 } from "./prompts";
+import { stableStringify } from "./stable-json";
 import type {
-  BatchAssessmentResponseItem,
   ClinicalTrial,
   ClinicalTrialsApiResponse,
   LocationMatchTier,
@@ -131,25 +137,9 @@ export class TrialMatcherEngine {
     schemaVersion = 1,
   ): string {
     const normalizedLanguage = normalizeQueueLanguage(language);
-    const overrideSignature = overrides ? this.stableStringify(overrides) : "";
+    const overrideSignature = overrides ? stableStringify(overrides) : "";
 
     return `${contextHash}:${normalizedLanguage}:prompt-${promptVersion}:schema-${schemaVersion}:${overrideSignature}:${guidelineSeed ?? ""}`;
-  }
-
-  private stableStringify(value: unknown): string {
-    if (Array.isArray(value)) {
-      return `[${value.map((item) => this.stableStringify(item)).join(",")}]`;
-    }
-    if (value && typeof value === "object") {
-      return `{${Object.entries(value)
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(
-          ([key, item]) =>
-            `${JSON.stringify(key)}:${this.stableStringify(item)}`,
-        )
-        .join(",")}}`;
-    }
-    return JSON.stringify(value) ?? "null";
   }
 
   private setSearchTermsCache(key: string, terms: TrialSearchTerms): void {
@@ -951,7 +941,10 @@ export class TrialMatcherEngine {
           ttlSeconds: 60 * 60 * 6, // 6h
         },
       );
-      const parsed = parseGeminiJson<Partial<TrialSearchTerms>>(raw);
+      const parsedResult = trialSearchTermsResponseSchema.safeParse(
+        parseGeminiJson(raw),
+      );
+      const parsed = parsedResult.success ? parsedResult.data : undefined;
       this.logger.info("Extracted trial search terms", {
         condition: parsed?.condition,
         biomarkerCount: parsed?.biomarkers?.length ?? 0,
@@ -1716,12 +1709,10 @@ export class TrialMatcherEngine {
             ttlSeconds: 60 * 60 * 12,
           },
         );
-    const parsed = parseGeminiJson<{
-      candidates?: Array<{
-        candidateId?: unknown;
-        outputs?: unknown;
-      }>;
-    }>(raw);
+    const parsedResult = candidateEligibilityResponseSchema.safeParse(
+      parseGeminiJson(raw),
+    );
+    const parsed = parsedResult.success ? parsedResult.data : undefined;
     const candidates = Array.isArray(parsed?.candidates)
       ? parsed.candidates
       : [];
@@ -1871,16 +1862,15 @@ export class TrialMatcherEngine {
           ttlSeconds: 60 * 60 * 12, // 12h
         },
       );
-      type AssessmentResponse = Partial<TrialAssessment> & {
-        matchedCriteria?: string[];
-        missingInformation?: string[];
-        relevance_score?: number;
-        relevanceScore?: number;
-      };
-      const parsed = parseGeminiJson<AssessmentResponse>(raw);
+      const parsedResult = assessmentResponseSchema.safeParse(
+        parseGeminiJson(raw),
+      );
+      const parsed = parsedResult.success ? parsedResult.data : undefined;
 
       if (parsed) {
-        const decision = this.normalizeDecision(parsed.decision);
+        const decision = this.normalizeDecision(
+          typeof parsed.decision === "string" ? parsed.decision : undefined,
+        );
         const rationale =
           typeof parsed.rationale === "string" && parsed.rationale.trim()
             ? parsed.rationale.trim()
@@ -2164,9 +2154,10 @@ export class TrialMatcherEngine {
           ttlSeconds: 60 * 60 * 6, // 6h
         },
       );
-      const parsed = parseGeminiJson<
-        BatchAssessmentResponseItem | BatchAssessmentResponseItem[]
-      >(raw);
+      const parsedResult = batchAssessmentResponseSchema.safeParse(
+        parseGeminiJson(raw),
+      );
+      const parsed = parsedResult.success ? parsedResult.data : undefined;
       const entries = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
       const expectedTrials = new Map(
         batch.map((trial) => [trial.trialKey, trial.nctId.toUpperCase()]),

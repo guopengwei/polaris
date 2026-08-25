@@ -383,6 +383,11 @@ request seam for administrators and oncology caregivers. Other roles retain the
 explicitly labeled Legacy Assessment refresh path. An authorized current request
 fails closed with no legacy fallback when Patient Snapshot evidence, a primary
 condition, or an enabled source admission is unavailable.
+The patient-scoped assessment POST body is strictly
+`{ "expectedSnapshotId"?: string }`. IDs, timestamps, contracts, policies,
+Patient Snapshots, evidence manifests, model inputs, source admissions, and
+discovery limits are derived server-side. Unknown or legacy request fields are
+rejected with 400; stale snapshots and missing prerequisites return 409.
 Aggregate shadow runs are stored without patient identity and exposed only by
 the authenticated administrator operational endpoint. Schema drift, source
 degradation, and evaluation gaps set warning or shutdown state and dispatch an

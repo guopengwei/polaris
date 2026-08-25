@@ -69,9 +69,10 @@ import {
   TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
 } from "~/lib/trial-candidate-assessment";
 
-import { deleteCheckpoint, loadCheckpoint, saveCheckpoint } from "./checkpoint";
+import { createWorkerTrialMatchCheckpointStore as createCheckpointStore } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
 import { TrialMatcherEngine } from "./engine";
+import { TrialMatchPhaseRunner } from "./runner";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
   ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string;
@@ -219,7 +220,7 @@ function toTrialPhase(value: unknown): "search" | "assess" | "finalize" | null {
   return null;
 }
 
-function hydrateTrialMatchingMessageFromCanonicalJob(
+export function hydrateTrialMatchingMessageFromCanonicalJob(
   job: typeof llmJobs.$inferSelect,
   requestedPhase?: string,
 ): TrialMatchingQueueMessage {
@@ -1196,7 +1197,10 @@ async function processSearchPhase(
   );
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
-  const result = await engine.runSearchPhase(input, assertOwned);
+  const result = await new TrialMatchPhaseRunner(engine).runSearch(
+    input,
+    assertOwned,
+  );
   await assertOwned?.();
 
   if (result.trials.length === 0 || result.assessmentBatches.length === 0) {
@@ -1247,33 +1251,34 @@ async function processSearchPhase(
     return;
   }
 
-  // Save checkpoint to KV
-  const kv = context.env.APP_KV;
-  const kvKey = `trial-checkpoint:${message.jobId}`;
-  await saveCheckpoint(kv, message.jobId, {
-    searchTerms: result.searchTerms,
-    trials: result.trials,
-    pendingAssessments: result.pendingAssessments,
-    assessmentBatches: result.assessmentBatches,
-    assessedResults: {},
-    currentBatchIndex: 0,
-    contextSummary: snapshot.summary,
-    contextHash: message.contextHash,
-    language,
-    guidelineSeed,
-    patientId: message.patientId,
-    searchOverrides: message.metadata?.searchOverrides as
-      | Record<string, unknown>
-      | undefined,
-    strictLocation:
-      typeof message.metadata?.strictLocation === "boolean"
-        ? message.metadata.strictLocation
-        : undefined,
-    assessmentLimit: message.assessmentLimit,
-    preAssessmentReasons: result.preAssessmentReasons,
-  });
+  const checkpointStore = createCheckpointStore(context);
+  await checkpointStore.save(
+    message.jobId,
+    {
+      searchTerms: result.searchTerms,
+      trials: result.trials,
+      pendingAssessments: result.pendingAssessments,
+      assessmentBatches: result.assessmentBatches,
+      assessedResults: {},
+      currentBatchIndex: 0,
+      contextSummary: snapshot.summary,
+      contextHash: message.contextHash,
+      language,
+      guidelineSeed,
+      patientId: message.patientId,
+      searchOverrides: message.metadata?.searchOverrides as
+        | Record<string, unknown>
+        | undefined,
+      strictLocation:
+        typeof message.metadata?.strictLocation === "boolean"
+          ? message.metadata.strictLocation
+          : undefined,
+      assessmentLimit: message.assessmentLimit,
+      preAssessmentReasons: result.preAssessmentReasons,
+    },
+    { phase: "search", cursor: 0 },
+  );
 
-  // Enqueue first assess batch
   if (canonicalRuntime) {
     const queued = await queueCanonicalContinuation(
       context,
@@ -1287,7 +1292,7 @@ async function processSearchPhase(
   } else {
     const continuation = createTrialMatchingContinuationMessage(message, {
       phase: "assess",
-      kvCheckpointKey: kvKey,
+      kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
       assessBatchIndex: 0,
       totalBatches: result.assessmentBatches.length,
     });
@@ -1314,12 +1319,10 @@ async function processAssessPhase(
     patientId: message.patientId,
   });
 
-  const kv = context.env.APP_KV;
-  const checkpoint = await loadCheckpoint(kv, message.jobId);
+  const checkpointStore = createCheckpointStore(context);
+  const checkpoint = await checkpointStore.load(message.jobId);
   if (!checkpoint) {
-    throw new Error(
-      "Checkpoint not found in KV — may have expired. Marking job failed.",
-    );
+    throw new Error("Trial matching checkpoint not found.");
   }
 
   const expectedBatchIndex = checkpoint.currentBatchIndex;
@@ -1343,15 +1346,14 @@ async function processAssessPhase(
     const cache = await resolveCache(context);
     const engine = createEngine(context, db, logger, cache);
 
-    const batchResults = await engine.runAssessBatch(
+    const batchResults = await new TrialMatchPhaseRunner(engine).runAssessment({
       batch,
-      checkpoint.contextSummary,
-      checkpoint.searchTerms,
-      checkpoint.language,
-      checkpoint.guidelineSeed,
-      message.promptVersion,
-    );
-    // Merge results into checkpoint
+      contextSummary: checkpoint.contextSummary,
+      searchTerms: checkpoint.searchTerms,
+      language: checkpoint.language,
+      guidelineSeed: checkpoint.guidelineSeed,
+      promptVersion: message.promptVersion,
+    });
     for (const [key, value] of Object.entries(batchResults)) {
       checkpoint.assessedResults[key] = value;
     }
@@ -1360,9 +1362,11 @@ async function processAssessPhase(
   await createCanonicalOwnershipGuard(db, canonicalRuntime)?.();
 
   checkpoint.currentBatchIndex = batchIndex + 1;
-  await saveCheckpoint(kv, message.jobId, checkpoint);
+  await checkpointStore.save(message.jobId, checkpoint, {
+    phase: "assess",
+    cursor: checkpoint.currentBatchIndex,
+  });
 
-  // Update matchCount with assessed-so-far count
   const assessedCount = Object.keys(checkpoint.assessedResults).length;
   await db
     .update(trialMatchingJobs)
@@ -1374,7 +1378,6 @@ async function processAssessPhase(
 
   const totalBatches = checkpoint.assessmentBatches.length;
   if (checkpoint.currentBatchIndex < totalBatches) {
-    // More batches to process
     if (canonicalRuntime) {
       const queued = await queueCanonicalContinuation(
         context,
@@ -1401,7 +1404,6 @@ async function processAssessPhase(
       assessedSoFar: assessedCount,
     });
   } else {
-    // All batches done — enqueue finalize
     if (canonicalRuntime) {
       const queued = await queueCanonicalContinuation(
         context,
@@ -1560,12 +1562,10 @@ async function processFinalizePhase(
     patientId: message.patientId,
   });
 
-  const kv = context.env.APP_KV;
-  const checkpoint = await loadCheckpoint(kv, message.jobId);
+  const checkpointStore = createCheckpointStore(context);
+  const checkpoint = await checkpointStore.load(message.jobId);
   if (!checkpoint) {
-    throw new Error(
-      "Checkpoint not found in KV — may have expired. Marking job failed.",
-    );
+    throw new Error("Trial matching checkpoint not found.");
   }
 
   const cache = await resolveCache(context);
@@ -1579,14 +1579,14 @@ async function processFinalizePhase(
   );
   const assertOwned = createCanonicalOwnershipGuard(db, canonicalRuntime);
 
-  const matchCount = await engine.runFinalizePhase(
-    input,
-    checkpoint.trials,
-    checkpoint.assessedResults,
-    checkpoint.pendingAssessments,
-    checkpoint.preAssessmentReasons,
-    assertOwned,
-  );
+  const matchCount = await new TrialMatchPhaseRunner(engine).runPublication({
+    matchInput: input,
+    trials: checkpoint.trials,
+    assessments: checkpoint.assessedResults,
+    pendingAssessments: checkpoint.pendingAssessments,
+    preAssessmentReasons: checkpoint.preAssessmentReasons,
+    beforePersist: assertOwned,
+  });
   await assertOwned?.();
 
   const completedAt = new Date();
@@ -1631,7 +1631,7 @@ async function processFinalizePhase(
     },
   });
 
-  await deleteCheckpoint(kv, message.jobId);
+  await checkpointStore.delete(message.jobId);
 
   await recordTrialMatchingLineage(db, message, logger);
 
@@ -1780,8 +1780,7 @@ async function publishCurrentAssessmentForTrialRun(
 }
 
 /**
- * Legacy single-phase processing — used when no queue producer binding
- * is available or when the message has no phase metadata.
+ * Legacy single-phase processing when phased queue delivery is unavailable.
  */
 async function processTrialMatchingLegacy(
   context: WorkerContext<TrialMatcherWorkerEnv>,
@@ -1826,7 +1825,9 @@ async function processTrialMatchingLegacy(
     language,
     guidelineSeed,
   );
-  const matchCount = await engine.matchTrials(input);
+  const matchCount = await new TrialMatchPhaseRunner(engine).runCanonical(
+    input,
+  );
 
   const completedAt = new Date();
   await persistTrialReportManifest(db, message, language, matchCount);
@@ -1840,7 +1841,6 @@ async function processTrialMatchingLegacy(
     })
     .where(eq(trialMatchingJobs.id, message.jobId));
 
-  // Finalize payment - confirm credit usage on success
   await completeTrialUpgrade(db, message, completedAt);
   await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
 

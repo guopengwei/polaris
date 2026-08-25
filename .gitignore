@@ -29,3 +29,4 @@ package-lock.json
 
 # Worktrees
 .worktrees/
+/graft/.cache/

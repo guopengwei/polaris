@@ -102,7 +102,7 @@ Important:
     }
 
     const raw = getResponseText(response);
-    const parsed = parseGeminiJson<unknown>(raw);
+    const parsed = parseGeminiJson(raw);
     const validated = extractGuidelineRecommendations(
       parsed,
       guidelineNames,

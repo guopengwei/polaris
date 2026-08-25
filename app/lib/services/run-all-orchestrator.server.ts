@@ -7,12 +7,10 @@ import { db } from "~/lib/database/db.server";
 import {
   guidelineJobs,
   jobPaymentRecords,
-  molecularTumorBoardReports,
   patientContextSnapshots,
   runAllChildDependencies,
   runAllChildJobs,
   runAllRuns,
-  trialMatchingJobs,
   userGuidelineSelections,
 } from "~/lib/database/schema";
 import {
@@ -21,50 +19,34 @@ import {
 } from "~/lib/documents/metadata-contracts";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
-import {
-  enqueueGuidelineAnalysisJobWithReservedPayment,
-  enqueueGuidelineRecommendationJobWithReservedPayment,
-} from "./guideline-worker.server";
-import {
-  startMolecularTumorBoardTask,
-  type TumorBoardSources,
-} from "./molecular-tumor-board.server";
+import { runWithConcurrencyLimit } from "./bounded-concurrency";
+import type { TumorBoardSources } from "./molecular-tumor-board.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
 import {
   createRunAllPlanWithPayments,
   recoverRunAllPaymentPlanning,
 } from "./run-all-payments.server";
-import { enqueueSecondOpinionJobWithReservedPayment } from "./second-opinion-worker.server";
+import {
+  type ChildPayload,
+  type DispatchChildResult,
+  parseRunAllChildPayload,
+  RUN_ALL_TOOL_ADAPTERS,
+  type RunAllChildRow,
+  type RunAllRunRow,
+  type RunAllTool,
+  type RunAllToolAdapter,
+  stringifyRunAllChildPayload,
+} from "./run-all-tool-adapters.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "./trial-matching/constants";
-import { triggerTrialMatchingJob } from "./trial-matching.worker.server";
 
-export type RunAllTool =
-  | "guidelineRecommendation"
-  | "guidelineAnalysis"
-  | "secondOpinion"
-  | "trials"
-  | "molecularTumorBoard";
+export {
+  RUN_ALL_TOOL_ADAPTERS,
+  type RunAllTool,
+  type RunAllToolAdapter,
+} from "./run-all-tool-adapters.server";
 
 type RunAllChildStatus = (typeof runAllChildJobs.$inferSelect)["status"];
-type RunAllChildRow = typeof runAllChildJobs.$inferSelect;
-type RunAllRunRow = typeof runAllRuns.$inferSelect;
-
-type ChildPayload = {
-  patientId: string;
-  language: string;
-  userRole: string;
-  guidelineId?: string | null;
-  audience?: "patient" | "caregiver";
-  limit?: number;
-  assessmentLimit?: number;
-  sources?: TumorBoardSources;
-  recommendationResult?: unknown;
-  linkedJobId?: string | null;
-  patientSnapshotId?: string;
-  patientSnapshotHash?: string;
-  conditionKey?: string;
-};
 
 export type StartRunAllResult =
   | {
@@ -100,20 +82,6 @@ type BuildInitialChildPlansInput = {
   conditionKey?: string;
 };
 
-type DispatchChildResult =
-  | {
-      status: "queued";
-      linkedJobId?: string;
-      refundReason?: string;
-    }
-  | {
-      status: "completed";
-      linkedJobId?: string;
-      result?: unknown;
-      refundReason?: string;
-    }
-  | { status: "skipped"; reason: string };
-
 const ACTIVE_RUN_STATUSES = [
   "planning",
   "waiting_for_recommendation",
@@ -142,26 +110,11 @@ const TERMINAL_RUN_STATUSES = [
 const REFUNDABLE_PAYMENT_STATUSES = ["reserved", "free_trial"] as const;
 
 function parsePayload(payload: string | null): ChildPayload {
-  if (!payload) {
-    return {
-      patientId: "",
-      language: DEFAULT_LANGUAGE,
-      userRole: "patient",
-    };
-  }
-  try {
-    return JSON.parse(payload) as ChildPayload;
-  } catch {
-    return {
-      patientId: "",
-      language: DEFAULT_LANGUAGE,
-      userRole: "patient",
-    };
-  }
+  return parseRunAllChildPayload(payload);
 }
 
 function stringifyPayload(payload: ChildPayload): string {
-  return JSON.stringify(payload);
+  return stringifyRunAllChildPayload(payload);
 }
 
 function resolveLanguageCode(language: string): LanguageCode {
@@ -325,23 +278,24 @@ async function persistV2Dependencies(
   now: Date,
 ): Promise<void> {
   const byTool = new Map(childPlans.map((child) => [child.tool, child]));
-  for (const [childTool, prerequisiteTool] of [
-    ["guidelineAnalysis", "guidelineRecommendation"],
-    ["secondOpinion", "guidelineAnalysis"],
-  ] as const) {
-    const child = byTool.get(childTool);
-    const prerequisite = byTool.get(prerequisiteTool);
-    if (!child || !prerequisite) continue;
-    await db
-      .insert(runAllChildDependencies)
-      .values({
-        id: crypto.randomUUID(),
-        runId,
-        childJobId: child.id,
-        prerequisiteChildJobId: prerequisite.id,
-        createdAt: now,
-      })
-      .onConflictDoNothing();
+  for (const [childTool, adapter] of Object.entries(
+    RUN_ALL_TOOL_ADAPTERS,
+  ) as Array<[RunAllTool, RunAllToolAdapter]>) {
+    for (const prerequisiteTool of adapter.dependencies) {
+      const child = byTool.get(childTool);
+      const prerequisite = byTool.get(prerequisiteTool);
+      if (!child || !prerequisite) continue;
+      await db
+        .insert(runAllChildDependencies)
+        .values({
+          id: crypto.randomUUID(),
+          runId,
+          childJobId: child.id,
+          prerequisiteChildJobId: prerequisite.id,
+          createdAt: now,
+        })
+        .onConflictDoNothing();
+    }
   }
 }
 
@@ -617,11 +571,10 @@ export async function dispatchReadyChildren(
     orderBy: (table, { asc }) => [asc(table.createdAt)],
   });
 
-  for (const child of readyChildren) {
+  await runWithConcurrencyLimit(readyChildren, 4, async (child) => {
     const claimed = await claimChildForDispatch(child.id, now);
-    if (!claimed) continue;
-    await dispatchClaimedChild(env, claimed);
-  }
+    if (claimed) await dispatchClaimedChild(env, claimed);
+  });
 }
 
 async function recoverStaleDispatchingChildren(runId: string): Promise<void> {
@@ -850,107 +803,13 @@ async function dispatchChildByTool(
 ): Promise<DispatchChildResult> {
   const payload = parsePayload(child.payload);
   const language = payload.language || run.language;
-
-  switch (child.tool) {
-    case "guidelineRecommendation": {
-      const result = await enqueueGuidelineRecommendationJobWithReservedPayment(
-        env,
-        {
-          jobId: child.jobId,
-          patientId: run.patientId,
-          limit: payload.limit ?? 1,
-          language,
-          snapshotId: payload.patientSnapshotId,
-          snapshotHash: payload.patientSnapshotHash,
-        },
-      );
-      return normalizeRecommendationResponse({
-        expectedJobId: child.jobId,
-        actualJobId: result.jobId,
-        queued: result.queued,
-        cached: result.cached,
-        result: result.result,
-      });
-    }
-    case "guidelineAnalysis": {
-      const guidelineId = requireGuidelineId(payload);
-      const result = await enqueueGuidelineAnalysisJobWithReservedPayment(env, {
-        jobId: child.jobId,
-        patientId: run.patientId,
-        guidelineId,
-        audience: payload.audience ?? "caregiver",
-        language,
-        snapshotId: payload.patientSnapshotId,
-        snapshotHash: payload.patientSnapshotHash,
-      });
-      return normalizeQueuedResponse({
-        expectedJobId: child.jobId,
-        actualJobId: result.jobId,
-        queued: result.queued,
-        cached: result.cached,
-      });
-    }
-    case "secondOpinion": {
-      const guidelineId = requireGuidelineId(payload);
-      const result = await enqueueSecondOpinionJobWithReservedPayment(env, {
-        jobId: child.jobId,
-        patientId: run.patientId,
-        guidelineId,
-        contextHash: payload.patientSnapshotHash,
-        language,
-      });
-      return normalizeQueuedResponse({
-        expectedJobId: child.jobId,
-        actualJobId: result.jobId,
-        queued: result.queued,
-        cached: result.cached,
-      });
-    }
-    case "trials": {
-      const result = await triggerTrialMatchingJob(env, {
-        patientId: run.patientId,
-        requestedBy: run.billingUserId,
-        userRole: payload.userRole,
-        jobId: child.jobId,
-        paymentMode: "reserved",
-        assessmentLimit:
-          payload.assessmentLimit ?? DEFAULT_TRIAL_ASSESSMENT_LIMIT,
-        language,
-        snapshotId: payload.patientSnapshotId,
-        snapshotHash: payload.patientSnapshotHash,
-      });
-      return result.jobId === child.jobId
-        ? { status: "queued" }
-        : { status: "skipped", reason: "trial_matching_reused" };
-    }
-    case "molecularTumorBoard": {
-      if (!payload.sources) {
-        throw new Error("molecular_tumor_board_sources_missing");
-      }
-      const result = await startMolecularTumorBoardTask(env, {
-        patientId: run.patientId,
-        billingUserId: run.billingUserId,
-        userRole: payload.userRole,
-        sources: payload.sources,
-        language: resolveLanguageCode(language),
-        taskId: child.jobId,
-        paymentMode: "reserved",
-      });
-      if (result.cached || result.taskId !== child.jobId) {
-        if (result.taskId === child.jobId) {
-          return { status: "completed" };
-        }
-        return { status: "skipped", reason: "molecular_tumor_board_cached" };
-      }
-      if (result.status === "completed") {
-        return { status: "completed" };
-      }
-      if (result.status === "queued" || result.status === "processing") {
-        return { status: "queued" };
-      }
-      return { status: "skipped", reason: "molecular_tumor_board_reused" };
-    }
-  }
+  return RUN_ALL_TOOL_ADAPTERS[child.tool].dispatch(
+    env,
+    run,
+    child,
+    payload,
+    language,
+  );
 }
 
 function mergeDispatchResultIntoPayload(
@@ -964,75 +823,6 @@ function mergeDispatchResultIntoPayload(
       ? {}
       : { recommendationResult: result.result }),
   };
-}
-
-function normalizeQueuedResponse(input: {
-  expectedJobId: string;
-  actualJobId: string | null;
-  queued: boolean;
-  cached?: boolean;
-}): DispatchChildResult {
-  const sameJob = input.actualJobId === input.expectedJobId;
-
-  if (input.cached) {
-    if (sameJob) {
-      return { status: "completed" };
-    }
-    return { status: "skipped", reason: "cached_result_reused" };
-  }
-  if (!sameJob) {
-    return { status: "skipped", reason: "existing_job_reused" };
-  }
-  return { status: "queued" };
-}
-
-function normalizeRecommendationResponse(input: {
-  expectedJobId: string;
-  actualJobId: string | null;
-  queued: boolean;
-  cached?: boolean;
-  result?: unknown;
-}): DispatchChildResult {
-  const actualJobId = input.actualJobId;
-  const returnedJobId = actualJobId ?? input.expectedJobId;
-  const reusedDifferentJob = Boolean(
-    actualJobId && actualJobId !== input.expectedJobId,
-  );
-
-  if (input.queued && !reusedDifferentJob) {
-    return { status: "queued" };
-  }
-
-  if (input.cached) {
-    return {
-      status: "completed",
-      linkedJobId: reusedDifferentJob ? returnedJobId : undefined,
-      result: input.result,
-      refundReason: reusedDifferentJob
-        ? "guideline_recommendation_cached"
-        : undefined,
-    };
-  }
-
-  if (actualJobId) {
-    return {
-      status: "queued",
-      linkedJobId: reusedDifferentJob ? actualJobId : undefined,
-      refundReason: reusedDifferentJob
-        ? "guideline_recommendation_reused"
-        : undefined,
-    };
-  }
-
-  return { status: "skipped", reason: "guideline_recommendation_reused" };
-}
-
-function requireGuidelineId(payload: ChildPayload): string {
-  const guidelineId = payload.guidelineId?.trim();
-  if (!guidelineId) {
-    throw new Error("guideline_id_missing");
-  }
-  return guidelineId;
 }
 
 function nextRetryAt(now: Date, attempts: number): Date {
@@ -1480,57 +1270,7 @@ async function readUnderlyingChildStatus(child: RunAllChildRow): Promise<{
   completedAt: Date | null;
   lastError: string | null;
 } | null> {
-  if (
-    child.tool === "guidelineRecommendation" ||
-    child.tool === "guidelineAnalysis" ||
-    child.tool === "secondOpinion"
-  ) {
-    const payload = parsePayload(child.payload);
-    const jobId =
-      child.tool === "guidelineRecommendation" && payload.linkedJobId
-        ? payload.linkedJobId
-        : child.jobId;
-    const job = await db.query.guidelineJobs.findFirst({
-      where: eq(guidelineJobs.id, jobId),
-    });
-    if (!job) return null;
-    if (job.status === "completed" || job.status === "failed") {
-      return {
-        status: job.status,
-        completedAt: job.completedAt,
-        lastError: job.lastError,
-      };
-    }
-    return { status: "active", completedAt: null, lastError: null };
-  }
-
-  if (child.tool === "trials") {
-    const job = await db.query.trialMatchingJobs.findFirst({
-      where: eq(trialMatchingJobs.id, child.jobId),
-    });
-    if (!job) return null;
-    if (job.status === "completed" || job.status === "failed") {
-      return {
-        status: job.status,
-        completedAt: job.completedAt,
-        lastError: job.lastError,
-      };
-    }
-    return { status: "active", completedAt: null, lastError: null };
-  }
-
-  const report = await db.query.molecularTumorBoardReports.findFirst({
-    where: eq(molecularTumorBoardReports.id, child.jobId),
-  });
-  if (!report) return null;
-  if (report.status === "completed" || report.status === "failed") {
-    return {
-      status: report.status,
-      completedAt: report.completedAt,
-      lastError: report.lastError,
-    };
-  }
-  return { status: "active", completedAt: null, lastError: null };
+  return RUN_ALL_TOOL_ADAPTERS[child.tool].readUnderlyingStatus(child);
 }
 
 async function reconcileParentStatus(runId: string): Promise<void> {

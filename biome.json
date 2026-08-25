@@ -78,6 +78,7 @@
       "!**/.react-router/**/*",
       "!**/worker-configuration.d.ts",
       "!**/components/ui/**/*",
+      "!graft/.cache/**/*",
       "!old_system/**/*",
       "!**/app/styles/app.css"
     ]

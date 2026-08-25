@@ -11,8 +11,6 @@ import {
   biomarkerResults,
   documentAuditEntries,
   documentProcessingJobs,
-  documentRecoveryBatches,
-  documentRecoveryPages,
   documents,
   documentUploadAttempts,
   jobPaymentRecords,
@@ -29,6 +27,12 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  ArtifactDeletionPendingError,
+  commitDocumentArtifactDeletion,
+  prepareDocumentArtifactDeletion,
+  processArtifactDeletionJob,
+} from "~/lib/services/artifact-deletion.server";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import {
   checkPaymentEligibility,
@@ -774,40 +778,7 @@ export async function deletePatientDocument({
     throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
-  const r2 = getR2Binding(env);
-  const recoveryBatch = await db.query.documentRecoveryBatches.findFirst({
-    where: and(
-      eq(documentRecoveryBatches.patientId, patientId),
-      eq(documentRecoveryBatches.recoveredDocumentId, record.id),
-    ),
-  });
-
-  if (recoveryBatch) {
-    const recoveryPages = await db
-      .select({ storageKey: documentRecoveryPages.storageKey })
-      .from(documentRecoveryPages)
-      .where(eq(documentRecoveryPages.batchId, recoveryBatch.id));
-
-    await Promise.all(
-      recoveryPages.map((page) =>
-        r2.delete(page.storageKey).catch((error) => {
-          reportWarning("Failed to delete recovery source page from R2", {
-            operation: "deletePatientDocument",
-            storageKey: page.storageKey,
-            documentId,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }),
-      ),
-    );
-  }
-
-  await r2.delete(record.storageKey).catch((error) => {
-    reportWarning("Failed to delete document binary from R2", {
-      operation: "deletePatientDocument",
-      error: error instanceof Error ? error.message : String(error),
-    });
-  });
+  const deletionJobId = await prepareDocumentArtifactDeletion(db, documentId);
 
   // Delete patient context snapshots that reference this document
   // The documentIds field is a JSON array stored as text, so we use LIKE to match
@@ -820,11 +791,26 @@ export async function deletePatientDocument({
       ),
     );
 
-  await db
-    .delete(documents)
-    .where(
-      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-    );
+  await commitDocumentArtifactDeletion(db, {
+    jobId: deletionJobId,
+    documentId,
+    patientId,
+  });
+  const deletionStatus = await processArtifactDeletionJob({
+    db,
+    r2: getR2Binding(env),
+    jobId: deletionJobId,
+    notify: (error) => {
+      reportError("Document artifacts retained for deletion retry", error, {
+        operation: "deletePatientDocument",
+        documentId,
+        deletionJobId,
+      });
+    },
+  });
+  if (deletionStatus === "pending") {
+    throw new ArtifactDeletionPendingError(deletionJobId);
+  }
 }
 
 function createDocumentUploadLogger(traceId: string) {

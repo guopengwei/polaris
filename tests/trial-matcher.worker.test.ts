@@ -6,7 +6,9 @@ import {
   createTrialMatchingQueueMessage,
   type TrialMatchingQueueMessage,
 } from "@workers/shared/queues";
-import trialMatcherWorker from "@workers/trial-matcher";
+import trialMatcherWorker, {
+  hydrateTrialMatchingMessageFromCanonicalJob,
+} from "@workers/trial-matcher";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -88,6 +90,48 @@ function createMessageBatch(
 }
 
 describe("trial matcher worker payment settlement", () => {
+  it("normalizes legacy and canonical ingress to equivalent trial payloads", () => {
+    const input = {
+      jobId: "parity-job",
+      patientId: "patient-1",
+      requestedBy: "user-0001",
+      contextHash: "context-hash",
+      snapshotId: "snapshot-1",
+      assessmentLimit: 12,
+      language: "en",
+      promptVersion: 2,
+      schemaVersion: 3,
+      traceId: "trace-0001",
+      metadata: { phase: "search" },
+    } as const;
+    const legacy = createTrialMatchingQueueMessage(input);
+    const canonical = hydrateTrialMatchingMessageFromCanonicalJob(
+      {
+        id: input.jobId,
+        patientId: input.patientId,
+        requestedBy: input.requestedBy,
+        payload: JSON.stringify({
+          patientId: input.patientId,
+          requestedBy: input.requestedBy,
+          contextHash: input.contextHash,
+          snapshotId: input.snapshotId,
+          assessmentLimit: input.assessmentLimit,
+          language: input.language,
+          metadata: input.metadata,
+        }),
+        promptVersion: input.promptVersion,
+        schemaVersion: input.schemaVersion,
+        traceId: input.traceId,
+        phase: "search",
+      } as never,
+      "search",
+    );
+    const { queuedAt: legacyQueuedAt, ...legacyPayload } = legacy;
+    const { queuedAt: canonicalQueuedAt, ...canonicalPayload } = canonical;
+    expect(canonicalPayload).toEqual(legacyPayload);
+    expect(canonicalQueuedAt).toBeGreaterThanOrEqual(legacyQueuedAt);
+  });
+
   let context: Awaited<ReturnType<typeof createTestContext>>;
 
   beforeAll(async () => {
@@ -472,7 +516,7 @@ describe("trial matcher worker payment settlement", () => {
     );
     expect(payment.canProceed).toBe(true);
 
-    vi.spyOn(TrialMatcherEngine.prototype, "matchTrials").mockRejectedValue(
+    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockRejectedValue(
       new TypeError("fetch failed"),
     );
 
@@ -1183,12 +1227,14 @@ describe("trial matcher worker payment settlement", () => {
       ),
     });
 
-    const { loadCheckpoint } = await import(
+    const { D1R2TrialMatchCheckpointStore } = await import(
       "~/../workers/trial-matcher/checkpoint"
     );
-    const checkpoint = (await loadCheckpoint(context.env.APP_KV, jobId)) as {
-      guidelineSeed?: string | null;
-    } | null;
+    const checkpoint = await new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+      legacyKv: context.env.APP_KV,
+    }).load(jobId);
     expect(checkpoint?.guidelineSeed).toContain(
       "guideline-supported treatment path",
     );
@@ -1287,10 +1333,14 @@ describe("trial matcher worker payment settlement", () => {
     expect(seedText).not.toContain("unbounded-tail-marker");
     expect(seedText.length).toBeLessThanOrEqual(TRIAL_GUIDELINE_SEED_MAX_CHARS);
 
-    const { loadCheckpoint } = await import(
+    const { D1R2TrialMatchCheckpointStore } = await import(
       "~/../workers/trial-matcher/checkpoint"
     );
-    const checkpoint = await loadCheckpoint(context.env.APP_KV, jobId);
+    const checkpoint = await new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+      legacyKv: context.env.APP_KV,
+    }).load(jobId);
     expect(checkpoint?.guidelineSeed).toBe(seedText);
   });
 
@@ -2142,8 +2192,27 @@ describe("trial matcher worker payment settlement", () => {
 
     await seedSnapshot({ snapshotId, patientId, contextHash });
     await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
-    const matchTrials = vi
-      .spyOn(TrialMatcherEngine.prototype, "matchTrials")
+    const runSearch = vi
+      .spyOn(TrialMatcherEngine.prototype, "runSearchPhase")
+      .mockResolvedValue({
+        searchTerms: {
+          condition: "cancer",
+          biomarkers: [],
+          location: "",
+          conditionKeywords: [],
+          keywords: [],
+          mutationKeywords: [],
+          negativeKeywords: [],
+          demographics: {},
+        },
+        trials: [],
+        pendingAssessments: [],
+        assessmentBatches: [],
+        provisionalCount: 0,
+        preAssessmentReasons: {},
+      });
+    const runPublication = vi
+      .spyOn(TrialMatcherEngine.prototype, "runFinalizePhase")
       .mockResolvedValue(0);
 
     const message = createTrialMatchingQueueMessage({
@@ -2164,7 +2233,8 @@ describe("trial matcher worker payment settlement", () => {
       createExecutionContext(),
     );
 
-    expect(matchTrials).toHaveBeenCalledOnce();
+    expect(runSearch).toHaveBeenCalledOnce();
+    expect(runPublication).toHaveBeenCalledOnce();
     expect(ack).toHaveBeenCalledOnce();
     expect(retry).not.toHaveBeenCalled();
 

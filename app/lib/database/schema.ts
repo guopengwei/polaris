@@ -3094,7 +3094,6 @@ export const taskActivityLog = sqliteTable(
 );
 
 // ---------------------------------------------------------------------------
-// Billing & Credits System
 // ---------------------------------------------------------------------------
 
 /**
@@ -3575,10 +3574,6 @@ export const molecularTumorBoardReports = sqliteTable(
   ],
 );
 
-// ---------------------------------------------------------------------------
-// Exported helper types
-// ---------------------------------------------------------------------------
-
 export type SelectTodo = typeof todo.$inferSelect;
 export type InsertTodo = typeof todo.$inferInsert;
 export type SelectDocument = typeof documents.$inferSelect;
@@ -3587,3 +3582,8 @@ export type SelectPatientAttentionEvent =
   typeof patientAttentionEvents.$inferSelect;
 export type SelectSupportAuditEntry = typeof supportAuditEntries.$inferSelect;
 export type SelectCaregiverRoleEvent = typeof caregiverRoleEvents.$inferSelect;
+export {
+  artifactDeletionItems,
+  artifactDeletionJobs,
+  trialMatchCheckpoints,
+} from "./durable-artifact-schema";

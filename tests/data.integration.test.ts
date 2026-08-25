@@ -69,6 +69,10 @@ describe("data migrations", () => {
         ),
       );
     expect(credentialAccount.length).toBe(1);
+    expect(credentialAccount[0]?.issuer).toBe("local:credential");
+    expect(credentialAccount[0]?.accountId).toBe(
+      "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
+    );
     expect(credentialAccount[0]?.password).toBeTruthy();
   });
 

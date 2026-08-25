@@ -3,8 +3,10 @@
  * Scheduled job to clean up expired data and maintain database hygiene
  */
 
+import { createAlertDispatcher } from "@workers/shared/alerts";
 import type { Env } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
+import { createLogger } from "@workers/shared/logger";
 import { and, eq, isNull, lt } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { drizzle } from "drizzle-orm/d1";
@@ -19,6 +21,11 @@ import {
   trialCriterionReviewBatchPublications,
   trialCriterionReviewEvents,
 } from "../../app/lib/database/schema";
+import {
+  listDueArtifactDeletionJobIds,
+  processArtifactDeletionJob,
+} from "../../app/lib/services/artifact-deletion.server";
+import { cleanupOrphanedTrialMatchCheckpointArtifacts } from "../trial-matcher/checkpoint";
 
 export default {
   /**
@@ -32,6 +39,11 @@ export default {
   ): Promise<void> {
     const bindings = getBindingRegistry(env);
     const db = drizzle(bindings.db, { schema: databaseSchema });
+    const alerts = createAlertDispatcher(
+      env,
+      createLogger("cleanup-worker"),
+      "cleanup-worker",
+    );
 
     try {
       // Run cleanup tasks
@@ -44,6 +56,24 @@ export default {
           new Date(),
         ),
         cleanupIncompleteTrialCriterionReviewBatches(db, new Date()),
+        cleanupPendingArtifactDeletions(
+          db,
+          bindings.r2,
+          new Date(),
+          (error, jobId) =>
+            alerts.notify({
+              worker: "cleanup-worker",
+              severity: "critical",
+              kind: "artifact_deletion_failed",
+              message: "A durable artifact deletion retry failed.",
+              context: { jobId, error: error.message },
+            }),
+        ),
+        cleanupOrphanedTrialMatchCheckpointArtifacts({
+          db: env.DB,
+          r2: bindings.r2,
+          now: new Date(),
+        }),
       ]);
 
       const [
@@ -51,6 +81,8 @@ export default {
         clearedAttentionEvents,
         assessmentOrphans,
         incompleteCriterionReviews,
+        artifactDeletions,
+        orphanedTrialMatchCheckpoints,
       ] = results;
 
       // Log cleanup results
@@ -64,6 +96,8 @@ export default {
             clearedAttentionEvents,
             assessmentOrphans,
             incompleteCriterionReviews,
+            artifactDeletions,
+            orphanedTrialMatchCheckpoints,
           },
         }),
       );
@@ -88,6 +122,27 @@ export default {
     }
   },
 };
+
+export async function cleanupPendingArtifactDeletions(
+  db: DrizzleD1Database<typeof databaseSchema>,
+  r2: Pick<R2Bucket, "delete">,
+  now = new Date(),
+  notify?: (error: Error, jobId: string) => Promise<void> | void,
+): Promise<{ processed: number; pending: number }> {
+  const jobIds = await listDueArtifactDeletionJobIds(db, now);
+  let pending = 0;
+  for (const jobId of jobIds) {
+    const result = await processArtifactDeletionJob({
+      db,
+      r2,
+      jobId,
+      now,
+      notify,
+    });
+    if (result === "pending") pending += 1;
+  }
+  return { processed: jobIds.length, pending };
+}
 
 /**
  * Clean up expired caregiver invitations

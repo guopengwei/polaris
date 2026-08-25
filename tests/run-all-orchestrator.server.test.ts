@@ -21,6 +21,7 @@ import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
   dispatchRunAllRun,
+  RUN_ALL_TOOL_ADAPTERS,
   reconcileRunAllRun,
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
@@ -139,6 +140,22 @@ function createGuidelineReadRaceDbBinding(
 }
 
 describe("run-all orchestrator", () => {
+  it("has an exhaustive adapter registry with explicit dependencies", () => {
+    expect(Object.keys(RUN_ALL_TOOL_ADAPTERS).sort()).toEqual([
+      "guidelineAnalysis",
+      "guidelineRecommendation",
+      "molecularTumorBoard",
+      "secondOpinion",
+      "trials",
+    ]);
+    expect(RUN_ALL_TOOL_ADAPTERS.guidelineAnalysis.dependencies).toEqual([
+      "guidelineRecommendation",
+    ]);
+    expect(RUN_ALL_TOOL_ADAPTERS.secondOpinion.dependencies).toEqual([
+      "guidelineAnalysis",
+    ]);
+  });
+
   let context: Awaited<ReturnType<typeof createTestContext>>;
   const runtime = globalThis as typeof globalThis & {
     __CLOUDFLARE_ENV__?: unknown;

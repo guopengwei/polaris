@@ -61,6 +61,20 @@ operations, so writers use deterministic keys and repairable ordering.
 durability are unnecessary. KV is not the source of truth for job state,
 patient access, billing, consent, or report provenance.
 
+Trial matching checkpoints use deterministic R2 objects with SHA-256, size,
+schema version, phase, and cursor metadata in D1. During the rollout window,
+the checkpoint store may read and promote a surviving legacy KV checkpoint;
+production code does not create new KV checkpoints. Missing or corrupt objects
+fail closed and raise an operational alert. The cleanup Worker removes aged R2
+checkpoint objects that are not referenced by D1, covering interrupted and
+concurrent publications without racing active uploads.
+
+Document deletion first records every known object key in source-independent
+`artifact_deletion_jobs` and `artifact_deletion_items` rows. The document is
+then deleted and the guarded job becomes pending. Immediate deletion and the
+cleanup Worker share the same idempotent processor; failed keys remain durable
+with backoff and operational alerts until R2 confirms deletion.
+
 ## Queues
 
 Queue messages carry references to durable state. Producers and consumers are

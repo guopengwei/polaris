@@ -846,7 +846,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
   });
 
   const raw = getResponseText(response);
-  const parsed = parseGeminiJson<unknown>(raw);
+  const parsed = parseGeminiJson(raw);
   const normalized = normalizeSecondOpinionPayload(parsed);
   if (!normalized) {
     throw new Error(

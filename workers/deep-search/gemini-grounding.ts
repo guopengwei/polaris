@@ -11,7 +11,6 @@ import {
   GoogleInteractionsGroundedEvidenceCollector,
   type GroundedEvidenceBundleV1,
 } from "@workers/shared/grounded-evidence";
-
 import {
   buildCommonAnalysisPromptRules,
   buildEvidencePacket,
@@ -23,6 +22,10 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import {
+  type GeminiRoundPayload,
+  geminiRoundPayloadSchema,
+} from "./gemini-schema";
 
 const ROUND_MODEL = DEEP_SEARCH_MODEL;
 const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
@@ -183,23 +186,6 @@ export type DeepSearchReportInput = {
   }>;
 };
 
-type GeminiRoundPayload = {
-  queryUsed?: string;
-  roundSummary?: string;
-  keyFindings?: Array<{
-    statement?: string;
-    rationale?: string;
-    focus?: string;
-  }>;
-  recommendations?: Array<{
-    action?: string;
-  }>;
-  contradictions?: Array<{
-    topic?: string;
-    statement?: string;
-  }>;
-};
-
 export async function runDeepSearchRound(
   client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
@@ -221,13 +207,14 @@ export async function runDeepSearchRound(
     throw new DeepSearchGroundingUnavailableError(raw ?? null);
   }
 
-  const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
-  if (!parsed) {
+  const parsedResult = geminiRoundPayloadSchema.safeParse(parseGeminiJson(raw));
+  if (!parsedResult.success) {
     throw new GeminiStructuredOutputError(
       "Gemini did not return structured round output",
       raw ?? null,
     );
   }
+  const parsed = parsedResult.data;
   if (
     (input.promptVersion ?? 1) >= 2 &&
     !Array.isArray(parsed.contradictions)

@@ -30,7 +30,10 @@ import {
   resolveCurrentAssessmentGenerationAccess,
 } from "./trial-candidate-assessment-access.server";
 import type { GenerationOptions } from "./trial-candidate-assessment-generation.server";
-import { createAndSaveActiveTrialCandidateAssessment } from "./trial-candidate-assessment-generation.server";
+import {
+  createAndSaveActiveTrialCandidateAssessment,
+  createAndSaveShadowTrialCandidateAssessment,
+} from "./trial-candidate-assessment-generation.server";
 
 const CURRENT_POLICY_VERSIONS = {
   conflict: "conflict/1",
@@ -171,6 +174,8 @@ export type TrialCandidateAssessmentSystemGenerationInput = {
 
 type SystemGenerationOptions = {
   artifacts?: R2Bucket;
+  mode?: "active" | "shadow";
+  notify?: GenerationOptions["notify"];
 };
 
 export async function generateCurrentTrialCandidateAssessmentForPatient(
@@ -250,7 +255,11 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
   const conditionQueries = planClinicalTrialsGovConditionQueries(
     snapshot.evidence[0]?.value ?? "",
   );
-  return createAndSaveActiveTrialCandidateAssessment(
+  const saveAssessment =
+    options.mode === "shadow"
+      ? createAndSaveShadowTrialCandidateAssessment
+      : createAndSaveActiveTrialCandidateAssessment;
+  return saveAssessment(
     db,
     {
       assessmentId: input.assessmentId,
@@ -276,6 +285,7 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
     {
       artifacts: options.artifacts,
       runtime,
+      notify: options.notify,
       ...(manifest
         ? { sourceDriftGuard: manifest.assertSourcesUnchanged }
         : {}),
