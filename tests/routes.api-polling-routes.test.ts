@@ -13,6 +13,9 @@ describe("API poll route registration", () => {
     expect(routesConfig).toContain(
       'route("poll/report-pdfs", "routes/api/poll.report-pdfs.ts")',
     );
+    expect(routesConfig).toContain(
+      'route(\n    "reports/:reportType/:reportId/pdf/retry",',
+    );
   });
 
   it("registers the explore polling endpoint", () => {

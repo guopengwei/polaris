@@ -33,6 +33,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return data({
       signature: buildReportPdfPollSignature(null),
       state: "missing" as const,
+      updatedAt: null,
     });
   }
 
@@ -41,5 +42,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return data({
     signature: buildReportPdfPollSignature(record),
     state: record.state,
+    updatedAt: record.updatedAt,
   });
 }

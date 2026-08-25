@@ -50,7 +50,6 @@ import type {
   GuidelineAnalysisView,
   GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
-import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { GuidelinesActionData } from "~/lib/services/guidelines-page.server";
 import { cn, formatDate } from "~/lib/utils";
 
@@ -137,7 +136,9 @@ export function GuidelineAnalysisCard({
   const hasComprehensiveReport =
     analysis.comprehensiveReport?.diagnosis &&
     analysis.comprehensiveReport.executiveSummary;
-  const pdfState = resolveReportPdfState({
+  const { pdfState } = useReportPdfPolling({
+    reportType: "guideline",
+    reportId: analysis.id,
     reportStatus: analysis.status,
     pdfKey: analysis.pdfKey,
   });
@@ -150,12 +151,6 @@ export function GuidelineAnalysisCard({
   );
   const reportEmailEndpoint = buildReportPdfEmailPath("guideline", analysis.id);
 
-  useReportPdfPolling({
-    reportType: "guideline",
-    reportId: analysis.id,
-    reportStatus: analysis.status,
-    pdfKey: analysis.pdfKey,
-  });
   const analysisPaymentData = useMemo(() => {
     const payload = analysisFetcher.data;
     if (

@@ -102,6 +102,10 @@
       {
         "queue": "polaris-analysis-orchestration-events",
         "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+      },
+      {
+        "queue": "polaris-report-pdf",
+        "binding": "PDF_QUEUE"
       }
     ],
     "consumers": [
@@ -264,6 +268,10 @@
           {
             "queue": "polaris-analysis-orchestration-events-staging",
             "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+          },
+          {
+            "queue": "polaris-report-pdf-staging",
+            "binding": "PDF_QUEUE"
           }
         ],
         "consumers": [

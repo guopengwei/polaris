@@ -384,6 +384,10 @@ const apiRoutes = prefix("api", [
     "routes/api/reports.$reportType.$reportId.pdf.ts",
   ),
   route(
+    "reports/:reportType/:reportId/pdf/retry",
+    "routes/api/reports.$reportType.$reportId.pdf.retry.ts",
+  ),
+  route(
     "reports/:reportType/:reportId/email",
     "routes/api/reports.$reportType.$reportId.email.ts",
   ),

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useRevalidator } from "react-router";
+import { useFetcher, useRevalidator } from "react-router";
 
 import type { ReportPdfType } from "~/lib/constants/report-pdf";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
@@ -20,7 +20,10 @@ type UseReportPdfPollingOptions = {
 type ReportPdfPollPayload = {
   signature?: string;
   state?: ReportPdfState;
+  updatedAt?: string | null;
 };
+
+const STALE_PDF_GENERATION_MS = 2 * 60 * 1_000;
 
 export function useReportPdfPolling({
   reportType,
@@ -30,13 +33,18 @@ export function useReportPdfPolling({
   isEnabled = true,
 }: UseReportPdfPollingOptions) {
   const revalidator = useRevalidator();
+  const retryFetcher = useFetcher<{ ok?: boolean }>();
   const previousSignatureRef = useRef<string | null>(null);
+  const retryRequestedRef = useRef(false);
+  const activeReportIdRef = useRef("");
 
   const normalizedReportId = reportId?.trim() ?? "";
   const pdfState = resolveReportPdfState({
     reportStatus,
     pdfKey,
   });
+  const effectivePdfState =
+    retryFetcher.data?.ok === false ? "failed" : pdfState;
 
   const shouldPoll =
     isEnabled &&
@@ -57,10 +65,12 @@ export function useReportPdfPolling({
   }, [normalizedReportId, reportType, shouldPoll]);
 
   useEffect(() => {
-    if (!shouldPoll) {
+    if (!shouldPoll || activeReportIdRef.current !== normalizedReportId) {
       previousSignatureRef.current = null;
+      retryRequestedRef.current = false;
     }
-  }, [shouldPoll]);
+    activeReportIdRef.current = normalizedReportId;
+  }, [normalizedReportId, shouldPoll]);
 
   useTargetedPolling<ReportPdfPollPayload>({
     url: pollUrl,
@@ -85,13 +95,34 @@ export function useReportPdfPolling({
       if (previousSignatureRef.current !== signature) {
         previousSignatureRef.current = signature;
         revalidator.revalidate();
+        return;
+      }
+
+      const updatedAtMs = payload.updatedAt
+        ? Date.parse(payload.updatedAt)
+        : Number.NaN;
+      const isStaleGeneratingPdf =
+        reportType === "guideline" &&
+        payload.state === "generating" &&
+        Number.isFinite(updatedAtMs) &&
+        updatedAtMs <= Date.now() - STALE_PDF_GENERATION_MS;
+
+      if (isStaleGeneratingPdf && !retryRequestedRef.current) {
+        retryRequestedRef.current = true;
+        retryFetcher.submit(
+          {},
+          {
+            method: "post",
+            action: `/api/reports/guideline/${encodeURIComponent(normalizedReportId)}/pdf/retry`,
+          },
+        );
       }
     },
   });
 
   return {
-    isPolling: shouldPoll,
-    pdfState,
+    isPolling: shouldPoll && effectivePdfState === "generating",
+    pdfState: effectivePdfState,
     pollUrl,
   };
 }

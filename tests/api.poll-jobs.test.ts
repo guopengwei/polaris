@@ -472,6 +472,7 @@ describe("poll job APIs", () => {
       data: {
         signature: string;
         state: string;
+        updatedAt: string | null;
       };
     };
 
@@ -504,6 +505,7 @@ describe("poll job APIs", () => {
       data: {
         signature: string;
         state: string;
+        updatedAt: string | null;
       };
     };
 
@@ -514,5 +516,6 @@ describe("poll job APIs", () => {
     );
     expect(response.data.state).toBe("ready");
     expect(response.data.signature).toBe("ready|signature");
+    expect(response.data.updatedAt).toBe("2026-02-28T00:00:00.000Z");
   });
 });

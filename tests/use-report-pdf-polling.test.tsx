@@ -2,17 +2,25 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRevalidate = vi.fn();
+const mockRetrySubmit = vi.fn();
+let retryData: { ok?: boolean } | undefined;
 let capturedOptions: {
   url: string | null;
   isEnabled: boolean;
   onData?: (payload: {
     signature?: string;
     state?: "ready" | "generating" | "failed" | "missing";
+    updatedAt?: string | null;
   }) => void;
 } | null = null;
 
 vi.mock("react-router", () => ({
   useRevalidator: () => ({ revalidate: mockRevalidate }),
+  useFetcher: () => ({
+    state: "idle",
+    submit: mockRetrySubmit,
+    data: retryData,
+  }),
 }));
 
 vi.mock("~/lib/hooks/use-targeted-polling", () => ({
@@ -23,6 +31,7 @@ vi.mock("~/lib/hooks/use-targeted-polling", () => ({
       onData?: (payload: {
         signature?: string;
         state?: "ready" | "generating" | "failed" | "missing";
+        updatedAt?: string | null;
       }) => void;
     }) => {
       capturedOptions = options;
@@ -36,6 +45,8 @@ import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 describe("useReportPdfPolling", () => {
   beforeEach(() => {
     mockRevalidate.mockReset();
+    mockRetrySubmit.mockReset();
+    retryData = undefined;
     capturedOptions = null;
   });
 
@@ -89,6 +100,41 @@ describe("useReportPdfPolling", () => {
     expect(mockRevalidate).toHaveBeenCalledTimes(1);
   });
 
+  it("repairs a stale generating PDF instead of polling forever", () => {
+    renderHook(() =>
+      useReportPdfPolling({
+        reportType: "guideline",
+        reportId: "report-1",
+        reportStatus: "completed",
+        pdfKey: null,
+      }),
+    );
+
+    act(() => {
+      capturedOptions?.onData?.({
+        signature: "stale-generating",
+        state: "generating",
+        updatedAt: "2026-08-25T12:00:00.000Z",
+      });
+    });
+    act(() => {
+      capturedOptions?.onData?.({
+        signature: "stale-generating",
+        state: "generating",
+        updatedAt: "2026-08-25T12:00:00.000Z",
+      });
+    });
+
+    expect(mockRetrySubmit).toHaveBeenCalledOnce();
+    expect(mockRetrySubmit).toHaveBeenCalledWith(
+      {},
+      {
+        action: "/api/reports/guideline/report-1/pdf/retry",
+        method: "post",
+      },
+    );
+  });
+
   it("disables polling when report does not need PDF refresh", () => {
     renderHook(() =>
       useReportPdfPolling({
@@ -101,6 +147,22 @@ describe("useReportPdfPolling", () => {
 
     expect(capturedOptions?.url).toBeNull();
     expect(capturedOptions?.isEnabled).toBe(false);
+  });
+
+  it("stops claiming a PDF is generating when repair cannot be queued", () => {
+    retryData = { ok: false };
+
+    const { result } = renderHook(() =>
+      useReportPdfPolling({
+        reportType: "guideline",
+        reportId: "report-1",
+        reportStatus: "completed",
+        pdfKey: null,
+      }),
+    );
+
+    expect(result.current.pdfState).toBe("failed");
+    expect(result.current.isPolling).toBe(false);
   });
 
   it("does not poll PDF state while analysis is still running", () => {

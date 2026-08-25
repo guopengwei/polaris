@@ -62,8 +62,8 @@ multiple adapters.
 ## Queue topology
 
 The app produces work for documents, AI, notifications, payments, Deep Search,
-guidelines, second opinion, trials, exports, MTB, pro reports, and analysis
-orchestration. Analysis Workers may also produce PDF jobs and orchestration
-events. Several consumers can enqueue a continuation on their own queue. Exact
-queue names and retry/dead-letter settings are environment-specific and live in
-the matching Wrangler config.
+guidelines, second opinion, trials, exports, MTB, pro reports, analysis
+orchestration, and stale guideline PDF repair. Analysis Workers may also
+produce PDF jobs and orchestration events. Several consumers can enqueue a
+continuation on their own queue. Exact queue names and retry/dead-letter
+settings are environment-specific and live in the matching Wrangler config.
