@@ -137,6 +137,10 @@ describe("TrialMatcherEngine", () => {
         }),
       ],
     });
+    const request = mockGenerateContent.mock.calls[0]?.[0] as {
+      config?: Record<string, unknown>;
+    };
+    expect(request.config).not.toHaveProperty("tools");
   });
 
   it("uses the abortable Gemini REST path for worker eligibility calls", async () => {

@@ -3535,7 +3535,6 @@ export class TrialMatcherEngine {
           abortSignal: controller.signal,
           httpOptions: { timeout: requestTimeoutMs },
           maxOutputTokens: config.maxTokens,
-          tools: [{ googleSearch: {} }],
           ...(config.responseMimeType
             ? { responseMimeType: config.responseMimeType }
             : {}),
