@@ -6705,7 +6705,7 @@ export const my: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "{time} တွင် ပိုင်းခြားစိတ်ဖြာခဲ့သည်",
         selectedGuidelineTitle: "ရွေးချယ်ထားသော လမ်းညွှန်ချက် အနက်ဖွင့်ဆိုချက်",
         changeButtonLabel: "ပြောင်းလဲပါ။",
-        step2Title: "အဆင့် 2- ခွဲခြမ်းစိတ်ဖြာမှုကို လုပ်ဆောင်ပါ။",
+        analysisReportTitle: "ခွဲခြမ်းစိတ်ဖြာမှု အစီရင်ခံစာ",
         step2DescriptionTemplate:
           "သင်၏စောင့်ရှောက်မှုအစီအစဉ်ကို NCCN {guideline} လမ်းညွှန်ချက် အနက်ဖွင့်ဆိုချက်နှင့် နှိုင်းယှဉ် ခွဲခြမ်းစိတ်ဖြာပါ။",
         runAnalysis: "▶ ခွဲခြမ်းစိတ်ဖြာမှုကို လုပ်ဆောင်ပါ။",

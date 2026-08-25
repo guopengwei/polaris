@@ -6693,7 +6693,7 @@ export const en = {
         previousAnalysesAnalyzedTemplate: "Analyzed {time}",
         selectedGuidelineTitle: "Selected Guideline Interpretation",
         changeButtonLabel: "Change",
-        step2Title: "Step 2: Run Analysis",
+        analysisReportTitle: "Analysis Report",
         step2DescriptionTemplate:
           "Analyze your care plan against the NCCN {guideline} guideline interpretation.",
         runAnalysis: "▶ Run Analysis",

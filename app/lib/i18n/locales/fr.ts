@@ -6855,7 +6855,7 @@ export const fr: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "Analysé {time}",
         selectedGuidelineTitle: "Protocole sélectionné",
         changeButtonLabel: "Changer",
-        step2Title: "Étape 2 : Lancer l'analyse",
+        analysisReportTitle: "Rapport d’analyse",
         step2DescriptionTemplate:
           "Analysez votre plan de soins par rapport à l'interprétation des recommandations {guideline} du NCCN.",
         runAnalysis: "▶ Lancer l'analyse",

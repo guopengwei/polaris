@@ -6451,7 +6451,7 @@ export const zh: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "分析于 {time}",
         selectedGuidelineTitle: "已选指南解读",
         changeButtonLabel: "更改",
-        step2Title: "第二步：运行分析",
+        analysisReportTitle: "分析报告",
         step2DescriptionTemplate:
           "将您的治疗方案与 NCCN {guideline} 指南解读比对分析。",
         runAnalysis: "▶ 运行分析",

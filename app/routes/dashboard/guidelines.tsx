@@ -139,6 +139,9 @@ export default function GuidelinesPage() {
   const selectedGuidelineSummary = selectedGuidelineId
     ? (guidelineLookup.get(selectedGuidelineId) ?? null)
     : null;
+  const completedGuidelineSummary = completedAnalysis
+    ? (guidelineLookup.get(completedAnalysis.guidelineId) ?? null)
+    : null;
 
   const analysisPaymentData = useMemo(() => {
     const payload = analysisFetcher.data;
@@ -262,7 +265,7 @@ export default function GuidelinesPage() {
       uiLanguage={uiLanguage}
       onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
       optimisticAnalysisPending={optimisticAnalysisPending}
-      guidelineSummary={selectedGuidelineSummary}
+      guidelineSummary={completedGuidelineSummary}
     />
   ) : null;
 
@@ -281,7 +284,7 @@ export default function GuidelinesPage() {
       uiLanguage={uiLanguage}
       onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
       optimisticAnalysisPending={optimisticAnalysisPending}
-      guidelineSummary={selectedGuidelineSummary}
+      guidelineSummary={completedGuidelineSummary}
       presentation="clinical-section"
     />
   ) : null;
@@ -670,8 +673,16 @@ export default function GuidelinesPage() {
                 reportManifest: completedAnalysis.reportManifest,
               }}
               legacyViewer={completedAnalysisCard}
-              title={selection.step2Title}
-              conditionContext={selectedGuidelineSummary?.title ?? null}
+              title={selection.analysisReportTitle}
+              conditionContext={completedGuidelineSummary?.title ?? null}
+              sourcePresentation={{
+                guideline: {
+                  title:
+                    completedGuidelineSummary?.title ??
+                    completedAnalysis.guidelineId,
+                  detail: completedGuidelineSummary?.metaLabel ?? null,
+                },
+              }}
               defaultView="simple"
               exclusiveClinicalView
               hasNewerPatientData={Boolean(
@@ -682,7 +693,7 @@ export default function GuidelinesPage() {
               productSections={[
                 {
                   id: "clinical-report",
-                  title: selection.step2Title,
+                  title: selection.analysisReportTitle,
                   content: completedClinicalAnalysisCard,
                   clinicalOnly: true,
                   showTitle: false,
@@ -692,7 +703,7 @@ export default function GuidelinesPage() {
           ) : (
             <Card mobilePresentation="card">
               <CardHeader>
-                <CardTitle>{selection.step2Title}</CardTitle>
+                <CardTitle>{selection.analysisReportTitle}</CardTitle>
                 <CardDescription>
                   {(() => {
                     const template = selection.step2DescriptionTemplate;

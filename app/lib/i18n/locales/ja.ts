@@ -6709,7 +6709,7 @@ export const ja: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "分析日時: {time}",
         selectedGuidelineTitle: "選択中のガイドライン",
         changeButtonLabel: "変更",
-        step2Title: "ステップ2：分析を実行",
+        analysisReportTitle: "分析レポート",
         step2DescriptionTemplate:
           "治療計画をNCCN {guideline}ガイドラインと比較して分析します。",
         runAnalysis: "▶ 分析を実行",

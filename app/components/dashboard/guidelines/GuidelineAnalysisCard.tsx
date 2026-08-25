@@ -98,7 +98,6 @@ export function GuidelineAnalysisCard({
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
   const isClinicalSection = presentation === "clinical-section";
-  const patientOverviewCopy = analysisCopy.patientOverview;
   const { user } = useAuthUser();
   const guidelineLabel = guidelineSummary?.title ?? analysis.guidelineId;
   const guidelineMetaLabel = guidelineSummary?.metaLabel ?? null;
@@ -413,15 +412,6 @@ export function GuidelineAnalysisCard({
                         "rounded-lg border border-border/60 bg-muted/10 p-4",
                     )}
                   >
-                    <div className="space-y-1">
-                      <h3 className="font-semibold text-sm">
-                        {patientOverviewCopy.clinicalDetailsTitle}
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {patientOverviewCopy.clinicalDetailsDescription}
-                      </p>
-                    </div>
-
                     <div className="rounded-lg border border-border/60 bg-background">
                       <Tabs
                         value={detailsTab}

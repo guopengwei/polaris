@@ -6768,7 +6768,7 @@ export const vi: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "Đã phân tích {time}",
         selectedGuidelineTitle: "Phác đồ đã chọn",
         changeButtonLabel: "Thay đổi",
-        step2Title: "Bước 2: Chạy phân tích",
+        analysisReportTitle: "Báo cáo phân tích",
         step2DescriptionTemplate:
           "Phân tích kế hoạch chăm sóc của bạn so với phác đồ NCCN {guideline}.",
         runAnalysis: "▶ Chạy phân tích",

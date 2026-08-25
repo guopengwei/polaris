@@ -6591,7 +6591,7 @@ export const lo: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "ວິເຄາະ {time}",
         selectedGuidelineTitle: "ການຕີຄວາມໝາຍຂອງແນວທາງທີ່ເລືອກ",
         changeButtonLabel: "ປ່ຽນແປງ",
-        step2Title: "ຂັ້ນຕອນທີ 2: ດໍາເນີນການວິເຄາະ",
+        analysisReportTitle: "ບົດລາຍງານການວິເຄາະ",
         step2DescriptionTemplate:
           "ວິເຄາະແຜນການດູແລຂອງທ່ານທຽບກັບການຕີຄວາມໝາຍຂອງແນວທາງ NCCN {guideline}.",
         runAnalysis: "▶ ດຳເນີນການວິເຄາະ",

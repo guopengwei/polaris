@@ -6648,7 +6648,7 @@ export const ar: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "أجريت في {time}",
         selectedGuidelineTitle: "تفسير الإرشادات المختار",
         changeButtonLabel: "تغيير",
-        step2Title: "الخطوة 2: تشغيل التحليل",
+        analysisReportTitle: "تقرير التحليل",
         step2DescriptionTemplate:
           "تحليل خطة رعايتك مقارنةً بتفسير إرشادات NCCN لـ {guideline}.",
         runAnalysis: "▶ تشغيل التحليل",

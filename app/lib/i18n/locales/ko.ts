@@ -6653,7 +6653,7 @@ export const ko: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "{time}에 분석됨",
         selectedGuidelineTitle: "선택된 가이드라인",
         changeButtonLabel: "변경",
-        step2Title: "2단계: 분석 실행",
+        analysisReportTitle: "분석 보고서",
         step2DescriptionTemplate:
           "치료 계획을 NCCN {guideline} 가이드라인과 비교해 분석합니다.",
         runAnalysis: "▶ 분석 실행",

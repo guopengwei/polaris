@@ -20,7 +20,10 @@ import {
 } from "~/components/ui/markdown-renderer";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import type { AnalysisReportManifestV2 } from "~/lib/analysis-report/manifest";
-import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
+import {
+  type AnalysisReportSourceType,
+  analysisReportManifestV2Schema,
+} from "~/lib/analysis-report/manifest";
 import {
   type AnalysisReportCompatibility,
   type AnalysisReportEngine,
@@ -46,6 +49,16 @@ export type AnalysisReportArtifact = {
   schemaVersion?: number | null;
   reportManifest?: unknown;
 };
+
+export type AnalysisReportSourcePresentation = Partial<
+  Record<
+    AnalysisReportSourceType,
+    {
+      title: string;
+      detail?: string | null;
+    }
+  >
+>;
 
 type UpgradeActionResult = {
   ok: boolean;
@@ -195,6 +208,7 @@ export function VersionedAnalysisReportWorkspace({
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
   showHeaderTitle = true,
+  sourcePresentation,
   labels,
 }: {
   artifact: AnalysisReportArtifact;
@@ -209,6 +223,7 @@ export function VersionedAnalysisReportWorkspace({
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
   showHeaderTitle?: boolean;
+  sourcePresentation?: AnalysisReportSourcePresentation;
   labels?: AnalysisReportWorkspaceLabels;
 }) {
   const upgradeFetcher = useFetcher<UpgradeActionResult>();
@@ -251,6 +266,7 @@ export function VersionedAnalysisReportWorkspace({
         embeddedInReportCard={embeddedInReportCard}
         exclusiveClinicalView={exclusiveClinicalView}
         showHeaderTitle={showHeaderTitle}
+        sourcePresentation={sourcePresentation}
         upgradePending={upgradeFetcher.state !== "idle"}
         onUpgrade={
           versions.compatibility === "legacy"
@@ -290,6 +306,7 @@ export function AnalysisReportWorkspace({
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
   showHeaderTitle = true,
+  sourcePresentation,
   onUpgrade,
   upgradePending = false,
   labels = DEFAULT_ANALYSIS_REPORT_WORKSPACE_LABELS,
@@ -305,6 +322,7 @@ export function AnalysisReportWorkspace({
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
   showHeaderTitle?: boolean;
+  sourcePresentation?: AnalysisReportSourcePresentation;
   onUpgrade?: () => void;
   upgradePending?: boolean;
   labels?: AnalysisReportWorkspaceLabels;
@@ -414,6 +432,15 @@ export function AnalysisReportWorkspace({
   };
   const hasHeaderSummary =
     showHeaderTitle || Boolean(conditionContext) || hasNewerPatientData;
+  const presentedManifest = sourcePresentation
+    ? {
+        ...manifest,
+        sources: manifest.sources.map((source) => ({
+          ...source,
+          title: sourcePresentation[source.type]?.title ?? source.title,
+        })),
+      }
+    : manifest;
 
   return (
     <article className="space-y-5" data-testid="analysis-report-workspace">
@@ -502,7 +529,7 @@ export function AnalysisReportWorkspace({
           )}
         >
           <OverviewSection
-            manifest={manifest}
+            manifest={presentedManifest}
             labels={labels}
             sourceHref={sourceHref}
           />
@@ -537,7 +564,7 @@ export function AnalysisReportWorkspace({
           )}
         >
           <DecisionSection
-            manifest={manifest}
+            manifest={presentedManifest}
             labels={labels}
             sourceHref={sourceHref}
           />
@@ -548,7 +575,11 @@ export function AnalysisReportWorkspace({
             "print:block",
           )}
         >
-          <EvidenceSection manifest={manifest} labels={labels} />
+          <EvidenceSection
+            manifest={presentedManifest}
+            labels={labels}
+            sourcePresentation={sourcePresentation}
+          />
         </div>
       </div>
     </article>
@@ -642,9 +673,11 @@ function OverviewSection({
 function EvidenceSection({
   manifest,
   labels,
+  sourcePresentation,
 }: {
   manifest: AnalysisReportManifestV2;
   labels: AnalysisReportWorkspaceLabels;
+  sourcePresentation?: AnalysisReportSourcePresentation;
 }) {
   const referencedSourceIds = new Set([
     ...manifest.keyFindings.flatMap((finding) => finding.evidenceRefs),
@@ -673,10 +706,18 @@ function EvidenceSection({
                 <BookOpen className="mt-1 size-5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="font-semibold">{source.title}</p>
-                  <p className="mt-1 text-muted-foreground text-sm">
-                    {source.type} · {source.freshness}
-                    {source.date ? ` · ${source.date}` : ""}
-                  </p>
+                  {sourcePresentation?.[source.type] ? (
+                    sourcePresentation[source.type]?.detail ? (
+                      <p className="mt-1 text-muted-foreground text-sm">
+                        {sourcePresentation[source.type]?.detail}
+                      </p>
+                    ) : null
+                  ) : (
+                    <p className="mt-1 text-muted-foreground text-sm">
+                      {source.type} · {source.freshness}
+                      {source.date ? ` · ${source.date}` : ""}
+                    </p>
+                  )}
                   {source.url ? (
                     <a
                       className="mt-2 inline-flex min-h-11 items-center font-medium text-primary text-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

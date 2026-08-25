@@ -6793,7 +6793,7 @@ export const ms: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "Dianalisis pada {time}",
         selectedGuidelineTitle: "Garis panduan yang dipilih",
         changeButtonLabel: "Tukar",
-        step2Title: "Langkah 2: Jalankan analisis",
+        analysisReportTitle: "Laporan Analisis",
         step2DescriptionTemplate:
           "Analisis pelan penjagaan anda berbanding garis panduan NCCN {guideline}.",
         runAnalysis: "▶ Jalankan analisis",

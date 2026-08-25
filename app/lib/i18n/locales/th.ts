@@ -6533,7 +6533,7 @@ export const th: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "วิเคราะห์เมื่อ {time}",
         selectedGuidelineTitle: "แนวทางที่เลือก",
         changeButtonLabel: "เปลี่ยน",
-        step2Title: "ขั้นตอนที่ 2: เริ่มการวิเคราะห์",
+        analysisReportTitle: "รายงานการวิเคราะห์",
         step2DescriptionTemplate:
           "เริ่มวิเคราะห์แผนการรักษาของคุณเทียบกับแนวทาง NCCN {guideline}",
         runAnalysis: "▶ เริ่มการวิเคราะห์",

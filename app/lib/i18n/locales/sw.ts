@@ -6812,7 +6812,7 @@ export const sw: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "Imechambuliwa {time}",
         selectedGuidelineTitle: "Tafsiri ya mwongozo iliyochaguliwa",
         changeButtonLabel: "Badilisha",
-        step2Title: "Hatua ya 2: Endesha uchambuzi",
+        analysisReportTitle: "Ripoti ya Uchambuzi",
         step2DescriptionTemplate:
           "Chambua mpango wako wa utunzaji dhidi ya tafsiri ya mwongozo wa NCCN {guideline}.",
         runAnalysis: "▶ Endesha uchambuzi",

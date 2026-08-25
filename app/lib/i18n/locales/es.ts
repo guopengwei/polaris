@@ -6852,7 +6852,7 @@ export const es: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "Analizado {time}",
         selectedGuidelineTitle: "Guía Seleccionada",
         changeButtonLabel: "Cambiar",
-        step2Title: "Paso 2: Ejecutar Análisis",
+        analysisReportTitle: "Informe de análisis",
         step2DescriptionTemplate:
           "Analice su plan de atención con las guías NCCN {guideline}.",
         runAnalysis: "▶ Ejecutar Análisis",

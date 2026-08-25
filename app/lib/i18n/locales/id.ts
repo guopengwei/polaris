@@ -6778,7 +6778,7 @@ export const id: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "Dianalisis {time}",
         selectedGuidelineTitle: "Pedoman Terpilih",
         changeButtonLabel: "Ubah",
-        step2Title: "Langkah 2: Jalankan Analisis",
+        analysisReportTitle: "Laporan Analisis",
         step2DescriptionTemplate:
           "Analisis rencana perawatan Anda terhadap pedoman NCCN {guideline}.",
         runAnalysis: "▶ Jalankan Analisis",

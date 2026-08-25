@@ -91,6 +91,7 @@ function renderWorkspace({
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
   showHeaderTitle = true,
+  sourcePresentation,
 }: {
   entry?: string;
   compatibility?: "current" | "legacy" | "unsupported";
@@ -102,6 +103,9 @@ function renderWorkspace({
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
   showHeaderTitle?: boolean;
+  sourcePresentation?: {
+    guideline?: { title: string; detail?: string | null };
+  };
 } = {}) {
   return render(
     <I18nProvider dictionary={en} language="en">
@@ -116,6 +120,7 @@ function renderWorkspace({
           embeddedInReportCard={embeddedInReportCard}
           exclusiveClinicalView={exclusiveClinicalView}
           showHeaderTitle={showHeaderTitle}
+          sourcePresentation={sourcePresentation}
           productSections={
             withClinicalSection
               ? [
@@ -262,6 +267,37 @@ describe("AnalysisReportWorkspace", () => {
     expect(reference.textContent).toBe("Governed patient snapshot");
     expect(screen.queryByText("patient:record-1")).toBeNull();
     expect(screen.queryByText("General cancer background")).toBeNull();
+  });
+
+  it("presents the selected guideline instead of generic source metadata", () => {
+    renderWorkspace({
+      entry: "/report?view=simple&section=evidence",
+      reportManifest: {
+        ...manifest,
+        sources: manifest.sources.map((source) =>
+          source.type === "guideline"
+            ? {
+                ...source,
+                title: "Authorized guideline package",
+                freshness: "unknown" as const,
+              }
+            : source,
+        ),
+      },
+      sourcePresentation: {
+        guideline: {
+          title: "Pancreatic Adenocarcinoma",
+          detail: "Version 2.2026 (April 22, 2026)",
+        },
+      },
+    });
+
+    expect(screen.getAllByText("Pancreatic Adenocarcinoma")).not.toHaveLength(
+      0,
+    );
+    expect(screen.getByText("Version 2.2026 (April 22, 2026)")).toBeTruthy();
+    expect(screen.queryByText("Authorized guideline package")).toBeNull();
+    expect(screen.queryByText("guideline · unknown")).toBeNull();
   });
 
   it("keeps technical provenance collapsed and condition context explicit", () => {

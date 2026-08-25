@@ -6447,7 +6447,7 @@ export const zh_Hant: TranslationDictionary = {
         previousAnalysesAnalyzedTemplate: "分析時間 {time}",
         selectedGuidelineTitle: "已選擇的指南",
         changeButtonLabel: "變更",
-        step2Title: "步驟 2：執行分析",
+        analysisReportTitle: "分析報告",
         step2DescriptionTemplate:
           "將您的治療計畫與 NCCN {guideline} 指南進行對照分析。",
         runAnalysis: "▶ 執行分析",
