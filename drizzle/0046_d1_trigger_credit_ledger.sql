@@ -7,7 +7,7 @@ CREATE TRIGGER `credit_transactions_trigger_v1_validate`
 BEFORE INSERT ON `credit_transactions`
 WHEN NEW.`mutation_mode` = 'trigger_v1'
 BEGIN
-  SELECT CASE
+  SELECT (CASE
     WHEN NOT EXISTS (
       SELECT 1 FROM `credit_balances` WHERE `user_id` = NEW.`user_id`
     ) THEN RAISE(ABORT, 'credit_wallet_missing')
@@ -89,7 +89,7 @@ BEGIN
       END
       FROM `credit_balances` WHERE `user_id` = NEW.`user_id`
     ) THEN RAISE(ABORT, 'credit_balance_after_inconsistent')
-  END;
+  END);
 END;--> statement-breakpoint
 
 CREATE TRIGGER `credit_transactions_trigger_v1_apply`

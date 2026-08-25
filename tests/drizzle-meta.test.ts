@@ -258,6 +258,8 @@ describe("drizzle metadata", () => {
     expect(migration).toContain("credit_transactions_trigger_v1_validate");
     expect(migration).toContain("credit_transactions_trigger_v1_apply");
     expect(migration).toContain("payment_batch_items_ledger_unique");
+    expect(migration).toContain("SELECT (CASE");
+    expect(migration).toContain("END);\nEND;--> statement-breakpoint");
     const applyTrigger = migration.slice(
       migration.indexOf(
         "CREATE TRIGGER `credit_transactions_trigger_v1_apply`",
