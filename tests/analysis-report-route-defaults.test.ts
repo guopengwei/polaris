@@ -111,6 +111,9 @@ describe("analysis report route audience defaults", () => {
     const source = routeSource("app/routes/dashboard/guidelines.tsx");
 
     expect(source).toMatch(
+      /<VersionedAnalysisReportWorkspace[\s\S]*?exclusiveClinicalView/,
+    );
+    expect(source).toMatch(
       /<GuidelineAnalysisCard[\s\S]*?presentation="clinical-section"/,
     );
     expect(source).toMatch(/id: "clinical-report",[\s\S]*?showTitle: false/);

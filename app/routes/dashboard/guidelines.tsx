@@ -676,6 +676,7 @@ export default function GuidelinesPage() {
               title={selection.step2Title}
               conditionContext={selectedGuidelineSummary?.title ?? null}
               defaultView="simple"
+              exclusiveClinicalView
               hasNewerPatientData={Boolean(
                 latestSnapshotDataHash &&
                   analysisSnapshotDataHash &&
