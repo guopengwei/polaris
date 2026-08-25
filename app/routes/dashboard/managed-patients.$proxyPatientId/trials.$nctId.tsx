@@ -6,12 +6,12 @@ import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.se
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   getPatientTrialDetail,
-  getPatientTrialMatchById,
+  getPublishedPatientTrialMatchById,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import {
-  getLatestTrialMatchingJob,
+  getLatestCompletedTrialMatchingJob,
   triggerSingleTrialAssessment,
 } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -62,16 +62,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
-  const job = await getLatestTrialMatchingJob(proxyPatient.id);
+  const publishedJob = await getLatestCompletedTrialMatchingJob(
+    proxyPatient.id,
+  );
   const trial = await getPatientTrialDetail(
     proxyPatient.id,
     nctId,
-    job
-      ? {
-          contextHash: job.contextHash,
-          promptVersion: job.promptVersion,
-          schemaVersion: job.schemaVersion,
-        }
+    publishedJob
+      ? { ...publishedJob, resultSetId: publishedJob.id }
       : undefined,
   );
 
@@ -135,17 +133,13 @@ export async function action({
   }
 
   const normalizedNctId = nctId.trim().toUpperCase();
-  const latestJob = await getLatestTrialMatchingJob(proxyPatient.id);
-  const match = await getPatientTrialMatchById(
+  const publishedJob = await getLatestCompletedTrialMatchingJob(
+    proxyPatient.id,
+  );
+  const match = await getPublishedPatientTrialMatchById(
     proxyPatient.id,
     trialId,
-    latestJob
-      ? {
-          contextHash: latestJob.contextHash,
-          promptVersion: latestJob.promptVersion,
-          schemaVersion: latestJob.schemaVersion,
-        }
-      : undefined,
+    publishedJob ? { ...publishedJob, resultSetId: publishedJob.id } : null,
   );
   const matchNctId = match?.nctId?.trim().toUpperCase();
 

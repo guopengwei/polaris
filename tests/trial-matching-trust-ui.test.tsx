@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -38,18 +38,20 @@ function trial(overrides: Partial<TrialMatch> = {}): TrialMatch {
 }
 
 function renderCard(overrides: Partial<TrialMatch> = {}) {
+  const onViewDetails = vi.fn();
   render(
     <TrialCard
       trial={trial(overrides)}
       isSelected={false}
       onToggle={vi.fn()}
-      onViewDetails={vi.fn()}
+      onViewDetails={onViewDetails}
       onAssess={vi.fn()}
       isAssessing={false}
       isJobRunning={false}
       t={t}
     />,
   );
+  return { onViewDetails };
 }
 
 describe("clinical trial matching trust UI", () => {
@@ -88,5 +90,31 @@ describe("clinical trial matching trust UI", () => {
     ).not.toBeNull();
     expect(screen.queryByText(/no gaps flagged/i)).toBeNull();
     expect(screen.queryByText(/strong fit/i)).toBeNull();
+  });
+
+  it("collapses and expands the relevance review independently of card navigation", () => {
+    const { onViewDetails } = renderCard({
+      criteriaAssessments: [
+        {
+          criterion: "Confirmed EGFR exon 19 deletion",
+          result: "met",
+          patientEvidenceRefs: ["patient:1"],
+          missingInformation: [],
+        },
+      ],
+    });
+
+    const trigger = screen.getByRole("button", { name: /Relevance Review/i });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("Confirmed EGFR exon 19 deletion")).toBeNull();
+
+    fireEvent.click(trigger);
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Confirmed EGFR exon 19 deletion")).not.toBeNull();
+    expect(onViewDetails).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /EGFR study/i }));
+    expect(onViewDetails).toHaveBeenCalledOnce();
   });
 });

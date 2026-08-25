@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { useFetcher } from "react-router";
+import { TrialRelevanceReview } from "~/components/dashboard/trials/trial-relevance-review";
 import { formatTemplate } from "~/components/dashboard/trials/trials-route-utils";
 import type { TrialsTranslations } from "~/components/dashboard/trials/use-trials-translations";
 import { PageHeader } from "~/components/layout/page-header";
@@ -603,7 +604,7 @@ export function TrialCard({
       <button
         onClick={onViewDetails}
         type="button"
-        className="flex flex-1 cursor-pointer flex-col bg-transparent text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="w-full cursor-pointer bg-transparent text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <CardHeader className="space-y-2 pt-4 pb-3 pl-12">
           <div className="space-y-1">
@@ -658,156 +659,126 @@ export function TrialCard({
             </div>
           </div>
         </CardHeader>
+      </button>
 
-        <Separator className="opacity-50" />
+      <Separator className="opacity-50" />
 
-        <CardContent className="flex flex-1 flex-col gap-4 p-4">
-          {trial.rationale && (
-            <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm leading-relaxed">
-              <div className="mb-1 flex items-center gap-1.5 font-medium text-foreground text-xs">
-                <ClipboardIcon className="size-3.5 opacity-70" />
-                {t.card.analysis}
-              </div>
-              <Markdown className="[&>*]:overflow-wrap-anywhere">
-                {trial.rationale}
-              </Markdown>
+      <CardContent className="flex flex-1 flex-col gap-4 p-4">
+        {trial.rationale && (
+          <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm leading-relaxed">
+            <div className="mb-1 flex items-center gap-1.5 font-medium text-foreground text-xs">
+              <ClipboardIcon className="size-3.5 opacity-70" />
+              {t.card.analysis}
             </div>
-          )}
+            <Markdown className="[&>*]:overflow-wrap-anywhere">
+              {trial.rationale}
+            </Markdown>
+          </div>
+        )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-lg border border-amber-200/80 bg-amber-50/50 p-3 sm:col-span-2 dark:border-amber-900/70 dark:bg-amber-950/20">
-              <p className="flex items-center gap-1.5 font-semibold text-amber-700 text-xs dark:text-amber-400">
-                <AlertCircleIcon className="size-3.5" aria-hidden />
-                {t.eligibility.labels.nextSteps}
-              </p>
-              {trial.missingInformation.length > 0 ? (
-                <ul className="space-y-1.5">
-                  {trial.missingInformation.slice(0, 3).map((info) => (
-                    <li
-                      key={info}
-                      className="flex items-start gap-2 text-muted-foreground text-xs"
-                    >
-                      <AlertCircleIcon
-                        className="mt-0.5 size-3 shrink-0 text-amber-500"
-                        aria-hidden
-                      />
-                      <span className="line-clamp-2">{info}</span>
-                    </li>
-                  ))}
-                  {trial.missingInformation.length > 3 && (
-                    <li className="pl-5 font-medium text-muted-foreground text-xs">
-                      {t.card.moreTemplate.replace(
-                        "{count}",
-                        String(trial.missingInformation.length - 3),
-                      )}
-                    </li>
-                  )}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  {t.eligibility.labels.nothingOutstanding}
-                </p>
-              )}
-            </div>
-
-            {trial.matchedCriteria.length > 0 && (
-              <div className="space-y-2 sm:col-span-2">
-                <p className="flex items-center gap-1.5 font-semibold text-foreground text-xs">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-sky-500"
-                    aria-hidden
-                  />
-                  {t.eligibility.labels.matchedCriteria}
-                </p>
-                <ul className="grid gap-1.5 sm:grid-cols-2">
-                  {trial.matchedCriteria.slice(0, 4).map((criterion) => (
-                    <li
-                      key={criterion}
-                      className="flex items-start gap-2 text-muted-foreground text-xs"
-                    >
-                      <span
-                        className="mt-1.5 size-1 shrink-0 rounded-full bg-slate-400"
-                        aria-hidden
-                      />
-                      <span className="line-clamp-2">{criterion}</span>
-                    </li>
-                  ))}
-                  {trial.matchedCriteria.length > 4 && (
-                    <li className="pl-3 font-medium text-muted-foreground text-xs">
-                      {t.card.moreTemplate.replace(
-                        "{count}",
-                        String(trial.matchedCriteria.length - 4),
-                      )}
-                    </li>
-                  )}
-                </ul>
-              </div>
-            )}
-
-            {trial.criteriaAssessments.length > 0 && (
-              <div className="space-y-2 sm:col-span-2">
-                <p className="font-semibold text-foreground text-xs">
-                  {t.detailModal.sections.eligibility}
-                </p>
-                <ul className="space-y-1.5">
-                  {trial.criteriaAssessments.map((assessment) => (
-                    <li
-                      key={`${assessment.criterion}:${assessment.result}`}
-                      className="rounded-md border border-border/60 p-2 text-xs"
-                    >
-                      <span className="font-medium">
-                        {assessment.result === "met"
-                          ? t.detailModal.labels.criteriaMet
-                          : assessment.result === "not_met"
-                            ? t.detailModal.labels.criteriaNotMet
-                            : t.detailModal.labels.criteriaUnclear}
-                      </span>{" "}
-                      <span className="text-muted-foreground">
-                        {assessment.criterion}
-                      </span>
-                      {assessment.missingInformation.length > 0 && (
-                        <p className="mt-1 text-amber-700 dark:text-amber-300">
-                          {assessment.missingInformation.join("; ")}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {trial.scoreBreakdown.length > 0 && (
-              <div className="space-y-2 sm:col-span-2">
-                <p className="font-semibold text-foreground text-xs">
-                  {t.detailModal.labels.scoreBreakdown}
-                </p>
-                <ul className="grid gap-1.5 sm:grid-cols-2">
-                  {trial.scoreBreakdown.map((factor) => (
-                    <li
-                      key={factor.factor}
-                      className="flex justify-between gap-3 rounded-md bg-muted/40 px-2 py-1.5 text-xs"
-                    >
-                      <span>{factor.factor}</span>
-                      <span className="font-medium tabular-nums">
-                        {factor.score}/100
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {trial.registryUpdatedAt && (
-              <p className="text-muted-foreground text-xs sm:col-span-2">
-                {t.detailModal.labels.registryUpdated.replace(
-                  "{date}",
-                  new Date(trial.registryUpdatedAt).toLocaleDateString(),
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2 rounded-lg border border-amber-200/80 bg-amber-50/50 p-3 sm:col-span-2 dark:border-amber-900/70 dark:bg-amber-950/20">
+            <p className="flex items-center gap-1.5 font-semibold text-amber-700 text-xs dark:text-amber-400">
+              <AlertCircleIcon className="size-3.5" aria-hidden />
+              {t.eligibility.labels.nextSteps}
+            </p>
+            {trial.missingInformation.length > 0 ? (
+              <ul className="space-y-1.5">
+                {trial.missingInformation.slice(0, 3).map((info) => (
+                  <li
+                    key={info}
+                    className="flex items-start gap-2 text-muted-foreground text-xs"
+                  >
+                    <AlertCircleIcon
+                      className="mt-0.5 size-3 shrink-0 text-amber-500"
+                      aria-hidden
+                    />
+                    <span className="line-clamp-2">{info}</span>
+                  </li>
+                ))}
+                {trial.missingInformation.length > 3 && (
+                  <li className="pl-5 font-medium text-muted-foreground text-xs">
+                    {t.card.moreTemplate.replace(
+                      "{count}",
+                      String(trial.missingInformation.length - 3),
+                    )}
+                  </li>
                 )}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                {t.eligibility.labels.nothingOutstanding}
               </p>
             )}
           </div>
-        </CardContent>
-      </button>
+
+          {trial.matchedCriteria.length > 0 && (
+            <div className="space-y-2 sm:col-span-2">
+              <p className="flex items-center gap-1.5 font-semibold text-foreground text-xs">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-sky-500"
+                  aria-hidden
+                />
+                {t.eligibility.labels.matchedCriteria}
+              </p>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {trial.matchedCriteria.slice(0, 4).map((criterion) => (
+                  <li
+                    key={criterion}
+                    className="flex items-start gap-2 text-muted-foreground text-xs"
+                  >
+                    <span
+                      className="mt-1.5 size-1 shrink-0 rounded-full bg-slate-400"
+                      aria-hidden
+                    />
+                    <span className="line-clamp-2">{criterion}</span>
+                  </li>
+                ))}
+                {trial.matchedCriteria.length > 4 && (
+                  <li className="pl-3 font-medium text-muted-foreground text-xs">
+                    {t.card.moreTemplate.replace(
+                      "{count}",
+                      String(trial.matchedCriteria.length - 4),
+                    )}
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+
+          <TrialRelevanceReview assessments={trial.criteriaAssessments} t={t} />
+
+          {trial.scoreBreakdown.length > 0 && (
+            <div className="space-y-2 sm:col-span-2">
+              <p className="font-semibold text-foreground text-xs">
+                {t.detailModal.labels.scoreBreakdown}
+              </p>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {trial.scoreBreakdown.map((factor) => (
+                  <li
+                    key={factor.factor}
+                    className="flex justify-between gap-3 rounded-md bg-muted/40 px-2 py-1.5 text-xs"
+                  >
+                    <span>{factor.factor}</span>
+                    <span className="font-medium tabular-nums">
+                      {factor.score}/100
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {trial.registryUpdatedAt && (
+            <p className="text-muted-foreground text-xs sm:col-span-2">
+              {t.detailModal.labels.registryUpdated.replace(
+                "{date}",
+                new Date(trial.registryUpdatedAt).toLocaleDateString(),
+              )}
+            </p>
+          )}
+        </div>
+      </CardContent>
 
       {needsAssessment && (
         <div className="mt-auto border-t bg-muted/20 p-3">
