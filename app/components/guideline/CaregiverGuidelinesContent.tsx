@@ -514,10 +514,7 @@ function CaregiverGuidelineAnalysisView({
             {t.languageToggle.automatedNotice}
           </p>
         ) : null}
-        <CaregiverGuidelineReport
-          report={report}
-          guidelineReference={guidelineReference}
-        />
+        <CaregiverGuidelineReport report={report} />
       </>
     );
 
@@ -586,10 +583,8 @@ function CaregiverGuidelineAnalysisView({
 
 export function CaregiverGuidelineReport({
   report,
-  guidelineReference,
 }: {
   report: GuidelineAnalysisPayload;
-  guidelineReference: NccnGuidelineView | null;
 }) {
   const urgentGaps = report.diagnosis.criticalDataGaps.filter(
     (gap) => gap.urgency === "immediate" || gap.urgency === "high",
@@ -602,10 +597,6 @@ export function CaregiverGuidelineReport({
   const questions = report.questionsForDoctor;
   const nutrition = report.holisticCare.nutritionalStrategy;
   const psychosocial = report.holisticCare.psychosocial;
-  const primaryGuidelineSection =
-    guidelineReference?.sections.keyPoints ??
-    guidelineReference?.sections.diseaseScope ??
-    guidelineReference?.referenceSections[0];
   const translations = useTranslations();
   const t = translations.supportWorkspace.guidelines.caregiverReport;
   const assessmentT =
@@ -831,16 +822,6 @@ export function CaregiverGuidelineReport({
                 {psychosocial.caregiverGuidance}
               </Markdown>
             </div>
-            {primaryGuidelineSection ? (
-              <div className="rounded-md border border-border/60 bg-muted/20 p-3">
-                <p className="font-medium text-sm">
-                  {primaryGuidelineSection.heading}
-                </p>
-                <Markdown className="mt-2 line-clamp-6 text-muted-foreground text-sm">
-                  {primaryGuidelineSection.content}
-                </Markdown>
-              </div>
-            ) : null}
           </CardContent>
         </Card>
       </div>

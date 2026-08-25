@@ -43,10 +43,7 @@ import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
 } from "~/lib/constants/report-pdf";
-import type {
-  NccnGuidelineSummary,
-  NccnGuidelineView,
-} from "~/lib/guidelines/nccn-data.server";
+import type { NccnGuidelineSummary } from "~/lib/guidelines/nccn-data.server";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import type {
@@ -70,7 +67,6 @@ export function GuidelineAnalysisCard({
   onSubmitAnalysis,
   optimisticAnalysisPending,
   guidelineSummary,
-  guidelineReference,
   presentation = "standalone",
 }: {
   analysis: GuidelineAnalysisView;
@@ -85,7 +81,6 @@ export function GuidelineAnalysisCard({
   onSubmitAnalysis: () => void;
   optimisticAnalysisPending: boolean;
   guidelineSummary: NccnGuidelineSummary | null;
-  guidelineReference: NccnGuidelineView | null;
   presentation?: "standalone" | "clinical-section";
 }) {
   const dictionary = useTranslations();
@@ -185,7 +180,6 @@ export function GuidelineAnalysisCard({
       report: analysis.comprehensiveReport,
       guidelineId: analysis.guidelineId,
       guidelineSummary,
-      guidelineReference,
       patientName,
       generatedAt: analysis.generatedAt,
       referenceId: analysis.id,
@@ -407,7 +401,6 @@ export function GuidelineAnalysisCard({
                     report={analysis.comprehensiveReport}
                     onShowClinicalDetails={() => openClinicalDetails()}
                     onViewAllQuestions={() => openClinicalDetails("questions")}
-                    guidelineReference={guidelineReference}
                   />
                 ) : null}
 
@@ -488,7 +481,6 @@ export function GuidelineAnalysisCard({
                           <ExecutiveSummaryTab
                             report={analysis.comprehensiveReport}
                             showReportContainsCard={false}
-                            guidelineReference={guidelineReference}
                           />
                         </TabsContent>
 
@@ -525,7 +517,6 @@ export function GuidelineAnalysisCard({
                             questions={
                               analysis.comprehensiveReport.questionsForDoctor
                             }
-                            guidelineReference={guidelineReference}
                           />
                         </TabsContent>
                       </Tabs>
@@ -545,7 +536,6 @@ export function GuidelineAnalysisCard({
                 <ExecutiveSummaryTab
                   report={analysis.comprehensiveReport}
                   showReportContainsCard={false}
-                  guidelineReference={guidelineReference}
                 />
               </section>
 
@@ -591,7 +581,6 @@ export function GuidelineAnalysisCard({
                 </h2>
                 <DoctorQuestionsTab
                   questions={analysis.comprehensiveReport.questionsForDoctor}
-                  guidelineReference={guidelineReference}
                 />
               </section>
             </div>

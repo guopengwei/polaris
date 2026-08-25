@@ -88,7 +88,6 @@ export default function GuidelinesPage() {
     analysisSnapshotDocumentCount,
     analysisSnapshotDataHash,
     selectedGuidelineId,
-    selectedGuidelineReference,
     currentAnalysis,
     allAnalyses,
     jobs,
@@ -264,7 +263,6 @@ export default function GuidelinesPage() {
       onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
       optimisticAnalysisPending={optimisticAnalysisPending}
       guidelineSummary={selectedGuidelineSummary}
-      guidelineReference={selectedGuidelineReference}
     />
   ) : null;
 
@@ -284,7 +282,6 @@ export default function GuidelinesPage() {
       onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
       optimisticAnalysisPending={optimisticAnalysisPending}
       guidelineSummary={selectedGuidelineSummary}
-      guidelineReference={selectedGuidelineReference}
       presentation="clinical-section"
     />
   ) : null;

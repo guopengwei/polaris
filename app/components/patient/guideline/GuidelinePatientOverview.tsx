@@ -2,12 +2,7 @@ import type {
   DoctorQuestion,
   GuidelineAnalysisPayload,
 } from "@workers/guideline/types";
-import {
-  BookOpenCheckIcon,
-  CheckCircle2Icon,
-  HelpCircleIcon,
-  ListTodoIcon,
-} from "lucide-react";
+import { CheckCircle2Icon, HelpCircleIcon, ListTodoIcon } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -18,14 +13,12 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Markdown } from "~/components/ui/markdown";
-import type { NccnGuidelineView } from "~/lib/guidelines/nccn-data.server";
 import { useTranslations } from "~/lib/i18n/context";
 
 type GuidelinePatientOverviewProps = {
   report: GuidelineAnalysisPayload;
   onViewAllQuestions?: () => void;
   onShowClinicalDetails?: () => void;
-  guidelineReference?: NccnGuidelineView | null;
 };
 
 const PRIORITY_ORDER: Record<DoctorQuestion["priority"], number> = {
@@ -38,33 +31,11 @@ export function GuidelinePatientOverview({
   report,
   onViewAllQuestions,
   onShowClinicalDetails,
-  guidelineReference,
 }: GuidelinePatientOverviewProps) {
   const {
     dashboard: { guidelines: tg },
   } = useTranslations();
   const t = tg.analysis.patientOverview;
-  const guidelineKeyPoints = guidelineReference?.sections.keyPoints;
-  const primaryGuidelineSection =
-    guidelineKeyPoints ??
-    guidelineReference?.sections.diseaseScope ??
-    guidelineReference?.referenceSections[0];
-  const guidelineMeta = (() => {
-    if (!guidelineReference) return null;
-    if (guidelineReference.version && guidelineReference.updatedAt) {
-      return tg.versionWithDateTemplate
-        .replace("{version}", guidelineReference.version)
-        .replace("{date}", guidelineReference.updatedAt);
-    }
-    if (guidelineReference.version) {
-      return tg.versionTemplate.replace(
-        "{version}",
-        guidelineReference.version,
-      );
-    }
-    return guidelineReference.updatedAt ?? null;
-  })();
-
   const topQuestions = [...report.questionsForDoctor]
     .sort(
       (left, right) =>
@@ -167,25 +138,6 @@ export function GuidelinePatientOverview({
           ) : null}
         </CardContent>
       </Card>
-
-      {primaryGuidelineSection ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BookOpenCheckIcon className="size-4" aria-hidden />
-              {primaryGuidelineSection.heading}
-            </CardTitle>
-            {guidelineMeta ? (
-              <CardDescription>{guidelineMeta}</CardDescription>
-            ) : null}
-          </CardHeader>
-          <CardContent>
-            <Markdown className="[&>*]:overflow-wrap-anywhere line-clamp-6 text-sm leading-relaxed">
-              {primaryGuidelineSection.content}
-            </Markdown>
-          </CardContent>
-        </Card>
-      ) : null}
     </div>
   );
 }

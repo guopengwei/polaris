@@ -1,7 +1,4 @@
-import type {
-  NccnGuidelineSummary,
-  NccnGuidelineView,
-} from "~/lib/guidelines/nccn-data.server";
+import type { NccnGuidelineSummary } from "~/lib/guidelines/nccn-data.server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import type {
@@ -45,7 +42,6 @@ export function formatGuidelineReportMarkdown(input: {
   report: GuidelineAnalysisView["comprehensiveReport"];
   guidelineId: string;
   guidelineSummary: NccnGuidelineSummary | null;
-  guidelineReference: NccnGuidelineView | null;
   patientName: string | null;
   generatedAt: string | null;
   referenceId: string;
@@ -292,40 +288,6 @@ export function formatGuidelineReportMarkdown(input: {
       }
       lines.push("");
     }
-  }
-
-  if (input.guidelineReference?.sections.keyPoints) {
-    lines.push("", `## ${input.guidelineReference.sections.keyPoints.heading}`);
-    lines.push(input.guidelineReference.sections.keyPoints.content.trim());
-  }
-
-  if (input.guidelineReference?.sections.questionsToAsk) {
-    lines.push(
-      "",
-      `## ${input.guidelineReference.sections.questionsToAsk.heading}`,
-    );
-    lines.push(input.guidelineReference.sections.questionsToAsk.content.trim());
-  }
-
-  if (input.guidelineReference?.sections.glossary) {
-    lines.push("", `## ${input.guidelineReference.sections.glossary.heading}`);
-    lines.push(input.guidelineReference.sections.glossary.content.trim());
-  }
-
-  const includedReferenceHeadings = new Set(
-    [
-      input.guidelineReference?.sections.keyPoints?.heading,
-      input.guidelineReference?.sections.questionsToAsk?.heading,
-      input.guidelineReference?.sections.glossary?.heading,
-    ].filter((heading): heading is string => Boolean(heading)),
-  );
-  const referenceSections =
-    input.guidelineReference?.referenceSections.filter(
-      (section) => !includedReferenceHeadings.has(section.heading),
-    ) ?? [];
-  for (const section of referenceSections.slice(0, 4)) {
-    lines.push("", `## ${section.heading}`);
-    lines.push(section.content.trim());
   }
 
   lines.push(

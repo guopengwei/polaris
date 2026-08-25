@@ -102,7 +102,6 @@ describe("guideline page utilities", () => {
         version: "2026",
         updatedAt: "2026-01-01",
       },
-      guidelineReference: null,
       patientName: "Patient A",
       generatedAt: "2026-06-11T00:00:00.000Z",
       referenceId: "analysis-1",
