@@ -385,7 +385,7 @@ describe("TrialMatcherEngine", () => {
     ]);
   });
 
-  it("rejects enhanced criterion IDs that are absent from registry evidence", () => {
+  it("abstains on enhanced criterion IDs absent from registry evidence", () => {
     const normalizer = engine as unknown as {
       normalizeCriteriaAssessments(
         value: unknown,
@@ -395,7 +395,7 @@ describe("TrialMatcherEngine", () => {
       ): Array<{ criterion: string; result: string }>;
     };
 
-    expect(() =>
+    expect(
       normalizer.normalizeCriteriaAssessments(
         [
           {
@@ -410,7 +410,73 @@ describe("TrialMatcherEngine", () => {
         new Set(["patient:1"]),
         "- Age 18 years or older",
       ),
-    ).toThrow("unknown registry criterion ID");
+    ).toEqual([
+      {
+        criterion: "Age 18 years or older",
+        result: "unclear",
+        patient_evidence_refs: [],
+        missing_information: ["Trial site must verify: Age 18 years or older"],
+      },
+    ]);
+  });
+
+  it("does not fail an enhanced batch when the model invents a criterion ID", async () => {
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify([
+        {
+          trialKey: "NCT00000001-0",
+          nctId: "NCT00000001",
+          decision: "More Information Needed",
+          rationale: "The trial site must verify eligibility.",
+          matched_criteria: [],
+          missing_information: ["Confirm eligibility"],
+          criteria_assessments: [
+            {
+              criterion_id: "criterion:2",
+              result: "unclear",
+              patient_evidence_refs: [],
+              missing_information: ["Confirm criterion"],
+            },
+          ],
+        },
+      ]),
+    });
+
+    await expect(
+      engine.runAssessBatch(
+        [
+          {
+            trialKey: "NCT00000001-0",
+            trialTitle: "Registry trial",
+            nctId: "NCT00000001",
+            eligibilityCriteria: "- Age 18 years or older",
+          },
+        ],
+        "Patient context",
+        {
+          condition: "Lung cancer",
+          biomarkers: [],
+          location: "",
+          conditionKeywords: [],
+          keywords: [],
+          mutationKeywords: [],
+          negativeKeywords: [],
+          demographics: {},
+        },
+        "en",
+        null,
+        2,
+      ),
+    ).resolves.toMatchObject({
+      "NCT00000001-0": {
+        criteria_assessments: [
+          {
+            criterion: "Age 18 years or older",
+            result: "unclear",
+          },
+        ],
+      },
+    });
   });
 
   it("supplies stable criterion IDs in enhanced assessment prompts", () => {

@@ -3316,7 +3316,7 @@ export class TrialMatcherEngine {
     );
     const assessedCriterionIds = new Set<string>();
 
-    const normalized = value.map((entry) => {
+    const normalized = value.flatMap((entry) => {
       if (!entry || typeof entry !== "object") {
         throw new Error("Trial criterion assessment must be an object");
       }
@@ -3354,9 +3354,7 @@ export class TrialMatcherEngine {
               normalizeRegistryCriterionText(suppliedCriterion),
             );
         if (!resolvedCriterion) {
-          throw new Error(
-            "Trial criterion uses an unknown registry criterion ID",
-          );
+          return [];
         }
         criterion = resolvedCriterion.text;
         criterionKind = resolvedCriterion.kind;
@@ -3394,13 +3392,15 @@ export class TrialMatcherEngine {
       if (strict && result === "unclear" && missingInformation.length === 0) {
         missingInformation.push(`Trial site must verify: ${criterion}`);
       }
-      return {
-        criterion,
-        ...(criterionKind ? { criterion_kind: criterionKind } : {}),
-        result: result as "met" | "not_met" | "unclear",
-        patient_evidence_refs: evidenceRefs,
-        missing_information: missingInformation,
-      };
+      return [
+        {
+          criterion,
+          ...(criterionKind ? { criterion_kind: criterionKind } : {}),
+          result: result as "met" | "not_met" | "unclear",
+          patient_evidence_refs: evidenceRefs,
+          missing_information: missingInformation,
+        },
+      ];
     });
     if (
       strict &&
