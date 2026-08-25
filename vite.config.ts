@@ -4,7 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { markdownAsText } from "./config/markdown-as-text.vite";
-import { reactPdfKitCloudflareCompat } from "./config/react-pdf-kit-cloudflare.vite";
+import {
+  pdfKitPackageBrowserEntry,
+  reactPdfKitCloudflareCompat,
+} from "./config/react-pdf-kit-cloudflare.vite";
 
 export default defineConfig(({ command }) => ({
   plugins: [
@@ -19,6 +22,11 @@ export default defineConfig(({ command }) => ({
   // `react-router build` uses Vite's Environment API. Keep dependency
   // discovery disabled during build to avoid Cloudflare hot-channel asserts.
   optimizeDeps: command === "build" ? { noDiscovery: true } : undefined,
+  resolve: {
+    alias: {
+      pdfkit: pdfKitPackageBrowserEntry,
+    },
+  },
   environments:
     command === "build"
       ? {
