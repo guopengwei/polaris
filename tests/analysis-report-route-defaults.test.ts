@@ -13,15 +13,25 @@ function expectUntitledProductSection(source: string, sectionId: string) {
 }
 
 describe("analysis report route audience defaults", () => {
+  it("renders trial cards directly without generic report view modes", () => {
+    const patientTrials = routeSource("app/routes/dashboard/trials.tsx");
+    const supportTrials = routeSource(
+      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+    );
+
+    expect(patientTrials).toContain("<TrialsGroupedGrid");
+    expect(patientTrials).not.toContain("VersionedAnalysisReportWorkspace");
+    expect(supportTrials).toContain("<TrialsList");
+    expect(supportTrials).not.toContain("VersionedAnalysisReportWorkspace");
+  });
+
   it("routes governed analysis surfaces through the shared report workspace", () => {
     const reportSurfaceSources = [
       "app/routes/dashboard/guidelines.tsx",
       "app/routes/dashboard/second-opinion.tsx",
-      "app/routes/dashboard/trials.tsx",
       "app/routes/dashboard/molecular-tumor-board.tsx",
       "app/components/guideline/CaregiverGuidelinesContent.tsx",
       "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
-      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
       "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
     ];
 
@@ -70,9 +80,6 @@ describe("analysis report route audience defaults", () => {
     expect(routeSource("app/routes/dashboard/guidelines.tsx")).toContain(
       'defaultView="simple"',
     );
-    expect(routeSource("app/routes/dashboard/trials.tsx")).toContain(
-      'defaultView={proxyPatientId ? "clinical" : "simple"}',
-    );
     expect(routeSource("app/routes/dashboard/second-opinion.tsx")).toContain(
       'defaultView={proxyPatientId ? "clinical" : "simple"}',
     );
@@ -83,7 +90,6 @@ describe("analysis report route audience defaults", () => {
       "app/components/guideline/CaregiverGuidelinesContent.tsx",
       "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
       "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
-      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
     ];
 
     for (const sourcePath of caregiverWorkspaceSources) {
@@ -125,11 +131,6 @@ describe("analysis report route audience defaults", () => {
         "app/components/guideline/CaregiverGuidelinesContent.tsx",
         "clinical-report",
       ],
-      ["app/routes/dashboard/trials.tsx", "trial-matches"],
-      [
-        "app/routes/dashboard/support.patients.$patientId/trials.tsx",
-        "trial-matches",
-      ],
       [
         "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
         "clinical-report",
@@ -149,9 +150,6 @@ describe("analysis report route audience defaults", () => {
     const supportSecondOpinion = routeSource(
       "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
     );
-    const supportTrials = routeSource(
-      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
-    );
     const supportTumorBoard = routeSource(
       "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
     );
@@ -159,20 +157,8 @@ describe("analysis report route audience defaults", () => {
     expect(supportSecondOpinion).toMatch(
       /<SecondOpinionReport[\s\S]*?embeddedInWorkspace/,
     );
-    expect(supportTrials).toMatch(/<TrialsList[\s\S]*?embeddedInWorkspace/);
     expect(supportTumorBoard).toMatch(
       /<VersionedAnalysisReportWorkspace[\s\S]*?embeddedInReportCard/,
     );
-  });
-
-  it("defers duplicate workspace titles below trial page headings", () => {
-    for (const sourcePath of [
-      "app/routes/dashboard/trials.tsx",
-      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
-    ]) {
-      expect(routeSource(sourcePath), sourcePath).toContain(
-        "showHeaderTitle={false}",
-      );
-    }
   });
 });

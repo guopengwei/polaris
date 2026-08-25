@@ -17,7 +17,6 @@ import {
 import { toast } from "sonner";
 import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { PageHeader } from "~/components/layout/page-header";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -434,10 +433,6 @@ export default function SupportPatientTrialsRoute() {
     );
   }
 
-  const embeddedTrialResults = (
-    <TrialsList trials={trials} filters={filters} embeddedInWorkspace />
-  );
-
   return (
     <div className="space-y-6">
       {!canManage && (
@@ -469,31 +464,7 @@ export default function SupportPatientTrialsRoute() {
         </CardContent>
       </Card>
 
-      {job ? (
-        <VersionedAnalysisReportWorkspace
-          enabled={analysisReportV2Enabled}
-          artifact={{
-            id: job.id,
-            engine: "trial_matcher",
-            promptVersion: job.promptVersion,
-            schemaVersion: job.schemaVersion,
-            reportManifest: job.reportManifest,
-          }}
-          legacyViewer={<TrialsList trials={trials} filters={filters} />}
-          title={t.cardTitle}
-          defaultView="clinical"
-          showHeaderTitle={false}
-          productSections={[
-            {
-              id: "trial-matches",
-              title: t.cardTitle,
-              content: embeddedTrialResults,
-              clinicalOnly: true,
-              showTitle: false,
-            },
-          ]}
-        />
-      ) : trials.length > 0 ? (
+      {trials.length > 0 ? (
         <TrialsList trials={trials} filters={filters} />
       ) : null}
     </div>
@@ -761,11 +732,9 @@ function TrialMatchingSection({
 function TrialsList({
   trials,
   filters,
-  embeddedInWorkspace = false,
 }: {
   trials: TrialMatch[];
   filters: TrialFilters;
-  embeddedInWorkspace?: boolean;
 }) {
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
@@ -798,21 +767,11 @@ function TrialsList({
   }, [trials, countryFilter, decisionFilter, phaseFilter]);
 
   return (
-    <Card
-      className={
-        embeddedInWorkspace
-          ? "border-0 bg-transparent py-0 shadow-none md:py-0"
-          : undefined
-      }
-    >
-      {!embeddedInWorkspace ? (
-        <CardHeader>
-          <CardTitle>{supportCopy.cardTitle}</CardTitle>
-        </CardHeader>
-      ) : null}
-      <CardContent
-        className={embeddedInWorkspace ? "space-y-4 px-0 md:px-0" : "space-y-4"}
-      >
+    <Card>
+      <CardHeader>
+        <CardTitle>{supportCopy.cardTitle}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
         {/* Filters */}
         <div className="flex flex-wrap gap-4">
           {filters.countries.length > 0 && (

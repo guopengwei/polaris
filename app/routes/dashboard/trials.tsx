@@ -29,7 +29,6 @@ import {
 } from "~/components/dashboard/trials/trials-route-utils";
 import { useTrialsTranslations } from "~/components/dashboard/trials/use-trials-translations";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
@@ -1034,33 +1033,7 @@ export default function TrialsRoute({
           hideFormOnMobile
         />
         {paymentAlert}
-        {job ? (
-          <VersionedAnalysisReportWorkspace
-            enabled={analysisReportV2Enabled}
-            artifact={{
-              id: job.id,
-              engine: "trial_matcher",
-              promptVersion: job.promptVersion,
-              schemaVersion: job.schemaVersion,
-              reportManifest: job.reportManifest,
-            }}
-            legacyViewer={trialResults}
-            title={matchingCopy.title}
-            defaultView={proxyPatientId ? "clinical" : "simple"}
-            showHeaderTitle={false}
-            productSections={[
-              {
-                id: "trial-matches",
-                title: matchingCopy.title,
-                content: trialResults,
-                clinicalOnly: true,
-                showTitle: false,
-              },
-            ]}
-          />
-        ) : (
-          trialResults
-        )}
+        {trialResults}
       </div>
 
       <ReportEmailDialog
