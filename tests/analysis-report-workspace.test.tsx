@@ -90,6 +90,7 @@ function renderWorkspace({
   conditionContext,
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
+  showHeaderTitle = true,
 }: {
   entry?: string;
   compatibility?: "current" | "legacy" | "unsupported";
@@ -100,6 +101,7 @@ function renderWorkspace({
   conditionContext?: string;
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
+  showHeaderTitle?: boolean;
 } = {}) {
   return render(
     <I18nProvider dictionary={en} language="en">
@@ -113,6 +115,7 @@ function renderWorkspace({
           onUpgrade={onUpgrade}
           embeddedInReportCard={embeddedInReportCard}
           exclusiveClinicalView={exclusiveClinicalView}
+          showHeaderTitle={showHeaderTitle}
           productSections={
             withClinicalSection
               ? [
@@ -133,6 +136,20 @@ function renderWorkspace({
 }
 
 describe("AnalysisReportWorkspace", () => {
+  it("can defer a repeated page title while retaining report controls", () => {
+    renderWorkspace({ showHeaderTitle: false });
+
+    expect(
+      screen.queryByRole("heading", { name: "Guideline analysis" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: /in plain words/i }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("navigation", { name: "Report section" }),
+    ).toBeTruthy();
+  });
+
   it("defers shared header controls and restores card padding when embedded", () => {
     renderWorkspace({ embeddedInReportCard: true });
 

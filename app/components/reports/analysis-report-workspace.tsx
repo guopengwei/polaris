@@ -194,6 +194,7 @@ export function VersionedAnalysisReportWorkspace({
   hasNewerPatientData,
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
+  showHeaderTitle = true,
   labels,
 }: {
   artifact: AnalysisReportArtifact;
@@ -207,6 +208,7 @@ export function VersionedAnalysisReportWorkspace({
   hasNewerPatientData?: boolean;
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
+  showHeaderTitle?: boolean;
   labels?: AnalysisReportWorkspaceLabels;
 }) {
   const upgradeFetcher = useFetcher<UpgradeActionResult>();
@@ -248,6 +250,7 @@ export function VersionedAnalysisReportWorkspace({
         hasNewerPatientData={hasNewerPatientData}
         embeddedInReportCard={embeddedInReportCard}
         exclusiveClinicalView={exclusiveClinicalView}
+        showHeaderTitle={showHeaderTitle}
         upgradePending={upgradeFetcher.state !== "idle"}
         onUpgrade={
           versions.compatibility === "legacy"
@@ -286,6 +289,7 @@ export function AnalysisReportWorkspace({
   hasNewerPatientData = false,
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
+  showHeaderTitle = true,
   onUpgrade,
   upgradePending = false,
   labels = DEFAULT_ANALYSIS_REPORT_WORKSPACE_LABELS,
@@ -300,6 +304,7 @@ export function AnalysisReportWorkspace({
   hasNewerPatientData?: boolean;
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
+  showHeaderTitle?: boolean;
   onUpgrade?: () => void;
   upgradePending?: boolean;
   labels?: AnalysisReportWorkspaceLabels;
@@ -407,6 +412,8 @@ export function AnalysisReportWorkspace({
     const sourceId = reference.replace(/[^a-zA-Z0-9_-]/gu, "-");
     return `?${next.toString()}#source-${sourceId}`;
   };
+  const hasHeaderSummary =
+    showHeaderTitle || Boolean(conditionContext) || hasNewerPatientData;
 
   return (
     <article className="space-y-5" data-testid="analysis-report-workspace">
@@ -414,32 +421,40 @@ export function AnalysisReportWorkspace({
 
       {embeddedInReportCard ? null : (
         <header className="border-b pb-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <h1 className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
-                {title}
-              </h1>
-              {conditionContext ? (
-                <p className="mt-1 text-pretty text-muted-foreground text-sm leading-6">
-                  {conditionContext}
-                </p>
+          {hasHeaderSummary || actions ? (
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              {hasHeaderSummary ? (
+                <div className="min-w-0">
+                  {showHeaderTitle ? (
+                    <h1 className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
+                      {title}
+                    </h1>
+                  ) : null}
+                  {conditionContext ? (
+                    <p className="mt-1 text-pretty text-muted-foreground text-sm leading-6">
+                      {conditionContext}
+                    </p>
+                  ) : null}
+                  {hasNewerPatientData ? (
+                    <p className="mt-3 font-medium text-amber-800 text-sm dark:text-amber-200">
+                      {labels.newerData}
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
-              {hasNewerPatientData ? (
-                <p className="mt-3 font-medium text-amber-800 text-sm dark:text-amber-200">
-                  {labels.newerData}
-                </p>
+              {actions ? (
+                <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
+                  {actions}
+                </div>
               ) : null}
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
-              {actions}
-            </div>
-          </div>
+          ) : null}
           <ReportViewModeToggle
             value={initialState.view}
             onChange={(view) =>
               updateSearchState({ view, section: "overview" })
             }
-            className="mt-5"
+            className={hasHeaderSummary || actions ? "mt-5" : undefined}
           />
         </header>
       )}

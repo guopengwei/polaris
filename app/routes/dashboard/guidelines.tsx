@@ -268,6 +268,27 @@ export default function GuidelinesPage() {
     />
   ) : null;
 
+  const completedClinicalAnalysisCard = completedAnalysis ? (
+    <GuidelineAnalysisCard
+      analysis={completedAnalysis}
+      analysisFetcher={analysisFetcher}
+      jobs={jobs}
+      patientName={patient.name}
+      snapshotHash={snapshotHash}
+      latestSnapshotDataHash={latestSnapshotDataHash}
+      analysisSnapshotDataHash={analysisSnapshotDataHash}
+      documentCount={
+        analysisSnapshotDocumentCount ?? latestSnapshotDocumentCount
+      }
+      uiLanguage={uiLanguage}
+      onSubmitAnalysis={() => setOptimisticAnalysisPending(true)}
+      optimisticAnalysisPending={optimisticAnalysisPending}
+      guidelineSummary={selectedGuidelineSummary}
+      guidelineReference={selectedGuidelineReference}
+      presentation="clinical-section"
+    />
+  ) : null;
+
   useEffect(() => {
     const selectionData = consumeFetcherDataOnce(
       selectionFetcher.state,
@@ -664,8 +685,9 @@ export default function GuidelinesPage() {
                 {
                   id: "clinical-report",
                   title: selection.step2Title,
-                  content: completedAnalysisCard,
+                  content: completedClinicalAnalysisCard,
                   clinicalOnly: true,
+                  showTitle: false,
                 },
               ]}
             />

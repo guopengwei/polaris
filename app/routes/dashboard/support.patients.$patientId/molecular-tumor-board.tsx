@@ -138,6 +138,8 @@ export default function SupportPatientMolecularTumorBoardRoute() {
     selectedTask?.compatibility !== "unsupported" &&
       (!analysisReportV2Enabled || currentManifest),
   );
+  const embedCurrentReport =
+    analysisReportV2Enabled && Boolean(currentManifest);
   const pdfState = resolveReportPdfState({
     reportStatus: selectedTask?.status ?? null,
     pdfKey: selectedTask?.pdfKey ?? null,
@@ -202,35 +204,40 @@ export default function SupportPatientMolecularTumorBoardRoute() {
     window.setTimeout(() => window.print(), 0);
   }, []);
 
-  const reportBody = selectedTask ? (
-    selectedTask.reportMarkdown ? (
-      <>
-        <ScrollArea className="h-full print:hidden">
-          <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
-            {selectedTask.reportMarkdown}
-          </Markdown>
-        </ScrollArea>
-        <ReportMedicalNotice className="mt-6" />
-        <div className="hidden space-y-6 print:block print:p-8 print:pt-6">
-          <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
-            {selectedTask.reportMarkdown}
-          </Markdown>
-          <PrintMedicalDisclaimer className="print:mt-8" />
+  const renderReportBody = (includeMedicalNotice: boolean) =>
+    selectedTask ? (
+      selectedTask.reportMarkdown ? (
+        <>
+          <ScrollArea className="h-full print:hidden">
+            <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
+              {selectedTask.reportMarkdown}
+            </Markdown>
+          </ScrollArea>
+          {includeMedicalNotice ? (
+            <ReportMedicalNotice className="mt-6" />
+          ) : null}
+          <div className="hidden space-y-6 print:block print:p-8 print:pt-6">
+            <Markdown className="report-rich-text [&>*]:overflow-wrap-anywhere text-sm">
+              {selectedTask.reportMarkdown}
+            </Markdown>
+            <PrintMedicalDisclaimer className="print:mt-8" />
+          </div>
+        </>
+      ) : (
+        <div className="space-y-2 text-muted-foreground text-sm">
+          <p>{boardT.viewer.emptyReportHint}</p>
+          {selectedTask.lastError ? (
+            <p className="text-destructive text-xs">
+              {redactAiModelNames(selectedTask.lastError)}
+            </p>
+          ) : null}
         </div>
-      </>
+      )
     ) : (
-      <div className="space-y-2 text-muted-foreground text-sm">
-        <p>{boardT.viewer.emptyReportHint}</p>
-        {selectedTask.lastError ? (
-          <p className="text-destructive text-xs">
-            {redactAiModelNames(selectedTask.lastError)}
-          </p>
-        ) : null}
-      </div>
-    )
-  ) : (
-    <p className="text-muted-foreground text-sm">{t.empty}</p>
-  );
+      <p className="text-muted-foreground text-sm">{t.empty}</p>
+    );
+  const reportBody = renderReportBody(true);
+  const embeddedReportBody = renderReportBody(false);
 
   return (
     <div className="space-y-6">
@@ -350,7 +357,11 @@ export default function SupportPatientMolecularTumorBoardRoute() {
             </div>
           ) : null}
         </CardHeader>
-        <CardContent className="min-h-0 flex-1">
+        <CardContent
+          className={
+            embedCurrentReport ? "min-h-0 flex-1 p-0" : "min-h-0 flex-1"
+          }
+        >
           {selectedTask ? (
             <VersionedAnalysisReportWorkspace
               enabled={analysisReportV2Enabled}
@@ -364,12 +375,14 @@ export default function SupportPatientMolecularTumorBoardRoute() {
               legacyViewer={reportBody}
               title={t.reportTitle}
               defaultView="clinical"
+              embeddedInReportCard={embedCurrentReport}
               productSections={[
                 {
                   id: "tumor-board-report",
                   title: t.reportTitle,
-                  content: reportBody,
+                  content: embeddedReportBody,
                   clinicalOnly: true,
+                  showTitle: false,
                 },
               ]}
             />

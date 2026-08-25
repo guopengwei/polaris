@@ -1033,9 +1033,7 @@ export default function TrialsRoute({
           matchFetcher={matchFetcher}
           hideFormOnMobile
         />
-
         {paymentAlert}
-
         {job ? (
           <VersionedAnalysisReportWorkspace
             enabled={analysisReportV2Enabled}
@@ -1049,12 +1047,14 @@ export default function TrialsRoute({
             legacyViewer={trialResults}
             title={matchingCopy.title}
             defaultView={proxyPatientId ? "clinical" : "simple"}
+            showHeaderTitle={false}
             productSections={[
               {
                 id: "trial-matches",
                 title: matchingCopy.title,
                 content: trialResults,
                 clinicalOnly: true,
+                showTitle: false,
               },
             ]}
           />

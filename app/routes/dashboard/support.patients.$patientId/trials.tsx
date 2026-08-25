@@ -434,6 +434,10 @@ export default function SupportPatientTrialsRoute() {
     );
   }
 
+  const embeddedTrialResults = (
+    <TrialsList trials={trials} filters={filters} embeddedInWorkspace />
+  );
+
   return (
     <div className="space-y-6">
       {!canManage && (
@@ -478,12 +482,14 @@ export default function SupportPatientTrialsRoute() {
           legacyViewer={<TrialsList trials={trials} filters={filters} />}
           title={t.cardTitle}
           defaultView="clinical"
+          showHeaderTitle={false}
           productSections={[
             {
               id: "trial-matches",
               title: t.cardTitle,
-              content: <TrialsList trials={trials} filters={filters} />,
+              content: embeddedTrialResults,
               clinicalOnly: true,
+              showTitle: false,
             },
           ]}
         />
@@ -755,9 +761,11 @@ function TrialMatchingSection({
 function TrialsList({
   trials,
   filters,
+  embeddedInWorkspace = false,
 }: {
   trials: TrialMatch[];
   filters: TrialFilters;
+  embeddedInWorkspace?: boolean;
 }) {
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
@@ -790,11 +798,21 @@ function TrialsList({
   }, [trials, countryFilter, decisionFilter, phaseFilter]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{supportCopy.cardTitle}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Card
+      className={
+        embeddedInWorkspace
+          ? "border-0 bg-transparent py-0 shadow-none md:py-0"
+          : undefined
+      }
+    >
+      {!embeddedInWorkspace ? (
+        <CardHeader>
+          <CardTitle>{supportCopy.cardTitle}</CardTitle>
+        </CardHeader>
+      ) : null}
+      <CardContent
+        className={embeddedInWorkspace ? "space-y-4 px-0 md:px-0" : "space-y-4"}
+      >
         {/* Filters */}
         <div className="flex flex-wrap gap-4">
           {filters.countries.length > 0 && (

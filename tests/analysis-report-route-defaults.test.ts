@@ -6,6 +6,12 @@ function routeSource(path: string): string {
   return readFileSync(join(process.cwd(), path), "utf8");
 }
 
+function expectUntitledProductSection(source: string, sectionId: string) {
+  expect(source).toMatch(
+    new RegExp(`id: "${sectionId}",[\\s\\S]*?showTitle: false`),
+  );
+}
+
 describe("analysis report route audience defaults", () => {
   it("routes governed analysis surfaces through the shared report workspace", () => {
     const reportSurfaceSources = [
@@ -99,5 +105,71 @@ describe("analysis report route audience defaults", () => {
       /<VersionedAnalysisReportWorkspace[\s\S]*?exclusiveClinicalView/,
     );
     expect(source).toMatch(/id: "tumor-board-report",[\s\S]*?showTitle: false/);
+  });
+
+  it("presents guideline clinical detail without nesting a second report shell", () => {
+    const source = routeSource("app/routes/dashboard/guidelines.tsx");
+
+    expect(source).toMatch(
+      /<GuidelineAnalysisCard[\s\S]*?presentation="clinical-section"/,
+    );
+    expect(source).toMatch(/id: "clinical-report",[\s\S]*?showTitle: false/);
+  });
+
+  it("suppresses repeated clinical-section headings across report routes", () => {
+    const sections = [
+      [
+        "app/components/guideline/CaregiverGuidelinesContent.tsx",
+        "clinical-report",
+      ],
+      ["app/routes/dashboard/trials.tsx", "trial-matches"],
+      [
+        "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+        "trial-matches",
+      ],
+      [
+        "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+        "clinical-report",
+      ],
+      [
+        "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+        "tumor-board-report",
+      ],
+    ] as const;
+
+    for (const [sourcePath, sectionId] of sections) {
+      expectUntitledProductSection(routeSource(sourcePath), sectionId);
+    }
+  });
+
+  it("adapts report viewers that already own their presentation chrome", () => {
+    const supportSecondOpinion = routeSource(
+      "app/routes/dashboard/support.patients.$patientId/second-opinion.tsx",
+    );
+    const supportTrials = routeSource(
+      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+    );
+    const supportTumorBoard = routeSource(
+      "app/routes/dashboard/support.patients.$patientId/molecular-tumor-board.tsx",
+    );
+
+    expect(supportSecondOpinion).toMatch(
+      /<SecondOpinionReport[\s\S]*?embeddedInWorkspace/,
+    );
+    expect(supportTrials).toMatch(/<TrialsList[\s\S]*?embeddedInWorkspace/);
+    expect(supportTumorBoard).toMatch(
+      /<VersionedAnalysisReportWorkspace[\s\S]*?embeddedInReportCard/,
+    );
+  });
+
+  it("defers duplicate workspace titles below trial page headings", () => {
+    for (const sourcePath of [
+      "app/routes/dashboard/trials.tsx",
+      "app/routes/dashboard/support.patients.$patientId/trials.tsx",
+    ]) {
+      expect(routeSource(sourcePath), sourcePath).toContain(
+        "showHeaderTitle={false}",
+      );
+    }
   });
 });

@@ -550,6 +550,7 @@ function CaregiverGuidelineAnalysisView({
             title: t.caregiverReport.summaryTitle,
             content: reportContent,
             clinicalOnly: true,
+            showTitle: false,
           },
         ]}
       />

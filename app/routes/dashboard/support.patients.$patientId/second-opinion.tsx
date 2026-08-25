@@ -560,6 +560,17 @@ function SecondOpinionContent({
         reportRecord={selectedReport}
       />
     );
+    const embeddedReportView = (
+      <SecondOpinionReport
+        patientId={patientId}
+        patientAiLanguage={patientAiLanguage}
+        supportAiLanguage={supportAiLanguage}
+        reportId={reportId}
+        report={normalizedReport}
+        reportRecord={selectedReport}
+        embeddedInWorkspace
+      />
+    );
     return (
       <VersionedAnalysisReportWorkspace
         enabled={analysisReportV2Enabled}
@@ -577,8 +588,9 @@ function SecondOpinionContent({
           {
             id: "clinical-report",
             title: t.report.title,
-            content: reportView,
+            content: embeddedReportView,
             clinicalOnly: true,
+            showTitle: false,
           },
         ]}
       />
@@ -673,6 +685,7 @@ function SecondOpinionReport({
   reportId,
   report,
   reportRecord,
+  embeddedInWorkspace = false,
 }: {
   patientId: string;
   patientAiLanguage: LanguageCode;
@@ -680,6 +693,7 @@ function SecondOpinionReport({
   reportId: string | null;
   report: SecondOpinionPayload;
   reportRecord: SecondOpinionReportView;
+  embeddedInWorkspace?: boolean;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [displayLanguageMode, setDisplayLanguageMode] = useState<
@@ -786,7 +800,9 @@ function SecondOpinionReport({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-lg">{t.report.title}</h3>
+          {!embeddedInWorkspace ? (
+            <h3 className="font-semibold text-lg">{t.report.title}</h3>
+          ) : null}
           <p className="text-muted-foreground text-sm">
             {t.report.subtitleTemplate.replace(
               "{guideline}",

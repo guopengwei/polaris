@@ -55,7 +55,7 @@ import type {
 } from "~/lib/queries/guidelines.server";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import type { GuidelinesActionData } from "~/lib/services/guidelines-page.server";
-import { formatDate } from "~/lib/utils";
+import { cn, formatDate } from "~/lib/utils";
 
 export function GuidelineAnalysisCard({
   analysis,
@@ -71,6 +71,7 @@ export function GuidelineAnalysisCard({
   optimisticAnalysisPending,
   guidelineSummary,
   guidelineReference,
+  presentation = "standalone",
 }: {
   analysis: GuidelineAnalysisView;
   analysisFetcher: ReturnType<typeof useFetcher<GuidelinesActionData>>;
@@ -85,6 +86,7 @@ export function GuidelineAnalysisCard({
   optimisticAnalysisPending: boolean;
   guidelineSummary: NccnGuidelineSummary | null;
   guidelineReference: NccnGuidelineView | null;
+  presentation?: "standalone" | "clinical-section";
 }) {
   const dictionary = useTranslations();
   const t = dictionary.dashboard.guidelines;
@@ -100,6 +102,7 @@ export function GuidelineAnalysisCard({
     useState<ReportViewMode>("simple");
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const clinicalDetailsRef = useRef<HTMLDivElement | null>(null);
+  const isClinicalSection = presentation === "clinical-section";
   const patientOverviewCopy = analysisCopy.patientOverview;
   const { user } = useAuthUser();
   const guidelineLabel = guidelineSummary?.title ?? analysis.guidelineId;
@@ -381,11 +384,13 @@ export function GuidelineAnalysisCard({
         {hasComprehensiveReport && analysis.comprehensiveReport ? (
           <CardContent>
             <div className="print:hidden">
-              <div className="space-y-6 pt-4">
-                <ReportViewModeToggle
-                  value={reportViewMode}
-                  onChange={handleReportViewModeChange}
-                />
+              <div className={cn("space-y-6", !isClinicalSection && "pt-4")}>
+                {!isClinicalSection ? (
+                  <ReportViewModeToggle
+                    value={reportViewMode}
+                    onChange={handleReportViewModeChange}
+                  />
+                ) : null}
 
                 <AiDataQualityCard
                   updatedAt={analysis.generatedAt}
@@ -397,17 +402,23 @@ export function GuidelineAnalysisCard({
                   hasNewerData={hasNewerData}
                 />
 
-                <GuidelinePatientOverview
-                  report={analysis.comprehensiveReport}
-                  onShowClinicalDetails={() => openClinicalDetails()}
-                  onViewAllQuestions={() => openClinicalDetails("questions")}
-                  guidelineReference={guidelineReference}
-                />
+                {!isClinicalSection ? (
+                  <GuidelinePatientOverview
+                    report={analysis.comprehensiveReport}
+                    onShowClinicalDetails={() => openClinicalDetails()}
+                    onViewAllQuestions={() => openClinicalDetails("questions")}
+                    guidelineReference={guidelineReference}
+                  />
+                ) : null}
 
-                {reportViewMode === "clinical" ? (
+                {isClinicalSection || reportViewMode === "clinical" ? (
                   <div
                     ref={clinicalDetailsRef}
-                    className="space-y-3 rounded-lg border border-border/60 bg-muted/10 p-4"
+                    className={cn(
+                      "space-y-3",
+                      !isClinicalSection &&
+                        "rounded-lg border border-border/60 bg-muted/10 p-4",
+                    )}
                   >
                     <div className="space-y-1">
                       <h3 className="font-semibold text-sm">
@@ -522,7 +533,7 @@ export function GuidelineAnalysisCard({
                   </div>
                 ) : null}
 
-                <ReportMedicalNotice />
+                {!isClinicalSection ? <ReportMedicalNotice /> : null}
               </div>
             </div>
 
