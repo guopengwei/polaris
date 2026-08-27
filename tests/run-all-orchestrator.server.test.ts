@@ -866,22 +866,86 @@ describe("run-all orchestrator", () => {
         payments.find((payment) => payment.id === child.paymentRecordId),
       ]),
     );
-    for (const child of children.filter(
-      (candidate) => candidate.tool !== "guidelineRecommendation",
-    )) {
+    for (const child of children) {
       expect(paymentByChildId.get(child.id)?.paymentStatus).toBe("refunded");
     }
-    expect(paymentByChildId.get(recommendation.id)?.paymentStatus).toBe(
-      "reserved",
-    );
 
     const balance = await context.db.query.creditBalances.findFirst({
       where: eq(creditBalances.userId, caregiverId),
     });
     expect(balance).toMatchObject({
-      balance: CREDITS_PER_ANALYSIS * 3,
-      reservedBalance: CREDITS_PER_ANALYSIS,
+      balance: CREDITS_PER_ANALYSIS * 4,
+      reservedBalance: 0,
     });
+  });
+
+  it("preserves a no-recommendations reason from a terminal recommendation job", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    (
+      context.env as Env & {
+        GUIDELINE_SERVICE: Fetcher;
+      }
+    ).GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 4,
+    });
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: {
+        pathologyReport: null,
+        genomicsReport: null,
+      },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) {
+      throw new Error(`Expected run-all start success, got ${started.error}`);
+    }
+
+    const recommendation = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineRecommendation"),
+        ),
+    });
+    if (!recommendation) {
+      throw new Error("Expected recommendation child");
+    }
+    const now = new Date();
+    await context.db.insert(guidelineJobs).values({
+      id: recommendation.jobId,
+      type: "recommendation",
+      patientId,
+      contextHash: "ctx-no-applicable-guideline",
+      language: "en",
+      status: "failed",
+      lastError: "guideline_recommendation_not_applicable",
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await dispatchRunAllRun(context.env, started.runId);
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, started.runId),
+    });
+    const payment = await context.db.query.jobPaymentRecords.findFirst({
+      where: eq(jobPaymentRecords.id, recommendation.paymentRecordId ?? ""),
+    });
+    expect(run).toMatchObject({
+      status: "failed",
+      lastError: "no_recommendations",
+    });
+    expect(payment?.paymentStatus).toBe("refunded");
   });
 
   it("uses cached recommendation results to resolve dependents instead of failing the run", async () => {

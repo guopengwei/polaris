@@ -3757,7 +3757,7 @@ export const ko: TranslationDictionary = {
             "AI가 추출한 정보는 불완전하거나 부정확할 수 있습니다. 이 분석을 사용하기 전에 원본 기록과 비교하세요.",
         },
         toasts: {
-          started: "모든 분석을 시작했습니다.",
+          started: "분석이 진행 중입니다.",
           partialFailureTemplate:
             "일부 문제가 발생하여 시작되었습니다. 시작 실패: {tools}.",
           allFailedTemplate: "분석을 시작할 수 없습니다. 시작 실패: {tools}.",

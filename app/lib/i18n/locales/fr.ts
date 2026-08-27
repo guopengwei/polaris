@@ -3866,7 +3866,7 @@ export const fr: TranslationDictionary = {
             "Les informations extraites par l’IA peuvent être incomplètes ou incorrectes. Comparez-les au document original avant d’utiliser ces analyses.",
         },
         toasts: {
-          started: "Toutes les analyses ont été lancées.",
+          started: "Les analyses sont en cours.",
           partialFailureTemplate:
             "Lancé avec des problèmes. Échec du lancement : {tools}.",
           allFailedTemplate:

@@ -3828,7 +3828,7 @@ export const ms: TranslationDictionary = {
             "Butiran yang diekstrak AI mungkin tidak lengkap atau tidak tepat. Bandingkan dengan rekod asal sebelum menggunakan analisis ini.",
         },
         toasts: {
-          started: "Semua analisis telah dimulakan.",
+          started: "Analisis sedang dijalankan.",
           partialFailureTemplate:
             "Dimulakan dengan isu. Gagal memulakan: {tools}.",
           allFailedTemplate:

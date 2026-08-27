@@ -3838,7 +3838,7 @@ export const sw: TranslationDictionary = {
             "Taarifa zilizotolewa na AI zinaweza kuwa pungufu au si sahihi. Zilinganishe na rekodi asili kabla ya kutumia uchambuzi huu.",
         },
         toasts: {
-          started: "Uchambuzi wote umeanza.",
+          started: "Uchambuzi unaendelea sasa.",
           partialFailureTemplate:
             "Imeanza na matatizo. Imeshindwa kuanza: {tools}.",
           allFailedTemplate:

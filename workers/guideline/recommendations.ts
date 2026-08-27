@@ -36,6 +36,11 @@ type GuidelineLookup = {
 
 type RankedRecommendation = GuidelineRecommendation & { order: number };
 
+export type GuidelineRecommendationPayloadInspection = {
+  recognized: boolean;
+  candidates: unknown[];
+};
+
 export function extractGuidelineRecommendations(
   parsed: unknown,
   guidelineNames: readonly string[],
@@ -231,23 +236,30 @@ function clampLimit(limit: number): number {
 }
 
 function extractRecommendationArray(parsed: unknown, depth = 0): unknown[] {
+  return inspectGuidelineRecommendationPayload(parsed, depth).candidates;
+}
+
+export function inspectGuidelineRecommendationPayload(
+  parsed: unknown,
+  depth = 0,
+): GuidelineRecommendationPayloadInspection {
   if (Array.isArray(parsed)) {
-    return parsed;
+    return { recognized: true, candidates: parsed };
   }
 
   if (!parsed || typeof parsed !== "object" || depth > 2) {
-    return [];
+    return { recognized: false, candidates: [] };
   }
 
   const record = parsed as Record<string, unknown>;
   if (readGuidelineIdentifier(record)) {
-    return [record];
+    return { recognized: true, candidates: [record] };
   }
 
   for (const key of RECOMMENDATION_CONTAINER_KEYS) {
     const candidate = record[key];
     if (Array.isArray(candidate)) {
-      return candidate;
+      return { recognized: true, candidates: candidate };
     }
   }
 
@@ -256,13 +268,13 @@ function extractRecommendationArray(parsed: unknown, depth = 0): unknown[] {
     if (!candidate || typeof candidate !== "object") {
       continue;
     }
-    const nested = extractRecommendationArray(candidate, depth + 1);
-    if (nested.length > 0) {
+    const nested = inspectGuidelineRecommendationPayload(candidate, depth + 1);
+    if (nested.recognized) {
       return nested;
     }
   }
 
-  return [];
+  return { recognized: false, candidates: [] };
 }
 
 function createGuidelineLookup(

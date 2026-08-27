@@ -26,6 +26,7 @@ import { toast } from "sonner";
 
 import { HisExportCard } from "~/components/explore/his-export-card";
 import { PatientEducationCard } from "~/components/explore/patient-education-card";
+import { RunAllFailureNotice } from "~/components/explore/run-all-failure-notice";
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
 import { Badge } from "~/components/ui/badge";
@@ -60,6 +61,10 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import type { AnalysisStatus } from "~/lib/services/explore-status";
 import {
+  buildRunAllServiceFailureMessage,
+  resolveRunAllActionFailureFeedback,
+  resolveRunAllTerminalChildStatus,
+  resolveRunAllTerminalFailureMessage,
   resolveSecondOpinionStatus,
   resolveUpdatedAt,
   toIsoString,
@@ -94,16 +99,6 @@ const ACTIVE_RUN_ALL_CHILD_STATUSES = new Set([
   "running",
   "retrying",
 ]);
-const COMPLETED_RUN_ALL_CHILD_REASONS = new Set([
-  "cached_result_reused",
-  "existing_job_reused",
-  "guideline_recommendation_cached",
-  "guideline_recommendation_reused",
-  "molecular_tumor_board_cached",
-  "molecular_tumor_board_reused",
-  "trial_matching_reused",
-]);
-
 type ToolStatus = {
   label: string;
   status: StatusBadgeProps["status"];
@@ -177,32 +172,6 @@ type ExploreLoaderData = {
   patientEducationResult: string | null;
   latestRunAll: Awaited<ReturnType<typeof getLatestRunAllPollingSnapshot>>;
 };
-
-type RunAllPollingSnapshot = NonNullable<ExploreLoaderData["latestRunAll"]>;
-type RunAllPollingChild = RunAllPollingSnapshot["children"][number];
-
-function resolveRunAllTerminalChildStatus(
-  child: RunAllPollingChild,
-  runStatus: string | null | undefined,
-): Extract<StatusBadgeProps["status"], "completed" | "failed"> | null {
-  if (child.status === "completed") {
-    return "completed";
-  }
-
-  if (child.status === "skipped") {
-    const reason = child.lastError ?? "";
-    return runStatus === "completed" ||
-      COMPLETED_RUN_ALL_CHILD_REASONS.has(reason)
-      ? "completed"
-      : "failed";
-  }
-
-  if (child.status === "failed" || child.status === "canceled") {
-    return "failed";
-  }
-
-  return null;
-}
 
 export type RunAllToolId =
   | "guidelineRecommendation"
@@ -397,6 +366,7 @@ export default function ExploreRoute() {
       : null;
   const translations = useTranslations();
   const t = translations.dashboard.explore;
+  const runAllToasts = t.runAll.toasts;
   const sidebar = translations.dashboard.sidebar.items;
   const formatRelativeTime = useRelativeTimeFormatter();
   const navigation = useNavigation();
@@ -449,6 +419,16 @@ export default function ExploreRoute() {
     );
   const isRunAllDisabled =
     isRunAllSubmitting || isRunAllActive || hasRunAllProcessingJobs;
+  const runAllServiceFailureMessage = buildRunAllServiceFailureMessage(
+    runAllToasts.failed,
+    translations.common.messages.pleaseTryAgain,
+  );
+  const runAllFailureMessage = resolveRunAllTerminalFailureMessage({
+    status: latestRunAllRun?.status,
+    lastError: latestRunAllRun?.lastError,
+    noRecommendations: runAllToasts.noRecommendations,
+    serviceFailureMessage: runAllServiceFailureMessage,
+  });
   const pendingPollItems = useMemo(() => {
     const items: Array<{ queuedAt: string | null }> = [];
     if (isRunAllActive && latestRunAllRun) {
@@ -577,35 +557,26 @@ export default function ExploreRoute() {
       if (actionData.error === "primary_condition_ambiguous") {
         return;
       }
-      if (actionData.error === "no_recommendations") {
-        toast.error(t.runAll.toasts.noRecommendations);
-        return;
-      }
-
-      if (actionData.error === "payment_required") {
-        toast.error(t.runAll.toasts.paymentRequired);
-        return;
-      }
-
       const failedToolLabels = (actionData.failedTools ?? [])
         .map((tool) => runAllToolLabelMap[tool])
         .join(", ");
-      if (failedToolLabels.length > 0) {
-        toast.error(
-          formatTranslation(t.runAll.toasts.allFailedTemplate, {
-            tools: failedToolLabels,
-          }),
-        );
-        return;
-      }
-
-      toast.error(t.runAll.toasts.failed);
+      const feedback = resolveRunAllActionFailureFeedback({
+        error: actionData.error,
+        copy: runAllToasts,
+        serviceFailureMessage: runAllServiceFailureMessage,
+        allFailedMessage: failedToolLabels
+          ? formatTranslation(runAllToasts.allFailedTemplate, {
+              tools: failedToolLabels,
+            })
+          : undefined,
+      });
+      toast[feedback.level](feedback.message);
       return;
     }
 
     if (actionData.failedTools.length > 0) {
       toast.warning(
-        formatTranslation(t.runAll.toasts.partialFailureTemplate, {
+        formatTranslation(runAllToasts.partialFailureTemplate, {
           tools: actionData.failedTools
             .map((tool) => runAllToolLabelMap[tool])
             .join(", "),
@@ -614,19 +585,15 @@ export default function ExploreRoute() {
       return;
     }
 
-    toast.success(t.runAll.toasts.started);
+    toast.success(runAllToasts.started);
   }, [
     actionData,
     navigation.formData,
     navigation.state,
     proxyPatientId,
+    runAllServiceFailureMessage,
+    runAllToasts,
     runAllToolLabelMap,
-    t.runAll.toasts.allFailedTemplate,
-    t.runAll.toasts.failed,
-    t.runAll.toasts.noRecommendations,
-    t.runAll.toasts.partialFailureTemplate,
-    t.runAll.toasts.paymentRequired,
-    t.runAll.toasts.started,
   ]);
 
   const analysisStages = translations.dashboard.guidelines.progress.stages;
@@ -940,6 +907,7 @@ export default function ExploreRoute() {
               </div>
             </CardContent>
           ) : null}
+          <RunAllFailureNotice message={runAllFailureMessage} />
           {primaryConditionTie ? (
             <CardContent className="pb-4">
               <div className="rounded-lg border border-amber-600/40 bg-amber-50/70 p-4 text-amber-950 dark:bg-amber-950/20 dark:text-amber-100">

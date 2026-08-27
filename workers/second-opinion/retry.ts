@@ -1,4 +1,18 @@
 import { getGovernedRetryDelaySeconds } from "../shared/retry-policy";
+import type { SecondOpinionPayloadFailureCode } from "./serialize";
+
+export type SecondOpinionOutputFailureCode = SecondOpinionPayloadFailureCode;
+
+export class SecondOpinionOutputValidationError extends Error {
+  override readonly name = "SecondOpinionOutputValidationError";
+
+  constructor(readonly code: SecondOpinionOutputFailureCode) {
+    super(
+      "Second-opinion generation returned malformed or incomplete output " +
+        `(second_opinion_output_invalid:${code})`,
+    );
+  }
+}
 
 export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays
 export const RETRY_SCHEDULE_SECONDS = [15, 60] as const;

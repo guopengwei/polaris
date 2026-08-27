@@ -1,4 +1,7 @@
-import { computeSecondOpinionRetryPlan } from "@workers/second-opinion/retry";
+import {
+  computeSecondOpinionRetryPlan,
+  SecondOpinionOutputValidationError,
+} from "@workers/second-opinion/retry";
 import { describe, expect, it } from "vitest";
 
 describe("second opinion retry plan", () => {
@@ -75,5 +78,22 @@ describe("second opinion retry plan", () => {
         nowMs,
       }),
     ).toEqual({ retry: true, delaySeconds: 120 });
+  });
+
+  it("retries schema validation failures while attempts remain", () => {
+    const nowMs = Date.UTC(2026, 2, 2, 10, 0, 0);
+
+    expect(
+      computeSecondOpinionRetryPlan({
+        queuedAt: new Date(nowMs - 30_000),
+        attempts: 1,
+        messageAttempts: 1,
+        maxAttempts: 3,
+        error: new SecondOpinionOutputValidationError(
+          "invalid_treatment_review",
+        ),
+        nowMs,
+      }),
+    ).toEqual({ retry: true, delaySeconds: 15 });
   });
 });

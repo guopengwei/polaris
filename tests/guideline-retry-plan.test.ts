@@ -1,5 +1,6 @@
 import {
   computeGuidelineRetryPlan,
+  GuidelineRecommendationError,
   GuidelineStructuredOutputError,
 } from "@workers/guideline/retry";
 import { describe, expect, it } from "vitest";
@@ -75,5 +76,39 @@ describe("guideline retry plan", () => {
         nowMs,
       }),
     ).toEqual({ retry: true, delaySeconds: 300 });
+  });
+
+  it("retries malformed recommendation output within the attempt budget", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+
+    expect(
+      computeGuidelineRetryPlan({
+        queuedAt: new Date(nowMs - 30_000),
+        attempts: 1,
+        maxAttempts: 3,
+        error: new GuidelineRecommendationError(
+          "guideline_recommendation_invalid_output",
+          true,
+        ),
+        nowMs,
+      }),
+    ).toEqual({ retry: true, delaySeconds: 15 });
+  });
+
+  it("does not retry a valid no-applicable-guideline result", () => {
+    const nowMs = Date.UTC(2026, 2, 1, 14, 41, 15);
+
+    expect(
+      computeGuidelineRetryPlan({
+        queuedAt: new Date(nowMs - 30_000),
+        attempts: 1,
+        maxAttempts: 3,
+        error: new GuidelineRecommendationError(
+          "guideline_recommendation_not_applicable",
+          false,
+        ),
+        nowMs,
+      }),
+    ).toEqual({ retry: false });
   });
 });

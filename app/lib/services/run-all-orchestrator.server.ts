@@ -909,6 +909,7 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
         await advanceV2Dependencies(runId);
         return;
       }
+      await refundChildPayment(recommendationChild, "no_recommendations");
       await failRunAndRefundBlockedChildren(runId, "no_recommendations");
       return;
     }
@@ -925,7 +926,12 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
       await advanceV2Dependencies(runId);
       return;
     }
-    await failRunAndRefundBlockedChildren(runId, "recommendation_unavailable");
+    const reason =
+      recommendationChild.lastError ===
+      "guideline_recommendation_not_applicable"
+        ? "no_recommendations"
+        : "recommendation_unavailable";
+    await failRunAndRefundBlockedChildren(runId, reason);
   }
 }
 

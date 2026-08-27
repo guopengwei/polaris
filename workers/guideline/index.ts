@@ -59,8 +59,11 @@ import {
   resetFailedGuidelineAnalysisRun,
   updateGuidelineAnalysisStage,
 } from "./persistence";
-import { createGuidelineRecommendations } from "./prompts";
-import { GUIDELINE_MAX_JOB_LATENCY_MS } from "./retry";
+import { runGuidelineRecommendationJob } from "./recommendation-job";
+import {
+  GUIDELINE_MAX_JOB_LATENCY_MS,
+  isGuidelineRecommendationNoResult,
+} from "./retry";
 import {
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
@@ -70,7 +73,6 @@ import {
   upsertAnalysisRun,
 } from "./shared";
 import {
-  DEFAULT_RECOMMENDATION_LIMIT,
   GUIDELINE_QUEUE_NAME,
   GUIDELINE_RUNTIME_V2_LEASE_MS,
   GUIDELINE_RUNTIME_V2_RETRY_DELAY_SECONDS,
@@ -458,7 +460,8 @@ async function handleQueue(
         requestId: routeContext.requestId,
         error: failure.message,
       });
-      if (!retryPlan.retry) {
+      const expectedNoResult = isGuidelineRecommendationNoResult(failure);
+      if (!retryPlan.retry && !expectedNoResult) {
         await alerts.notify({
           worker: "guideline-worker",
           severity: "warning",
@@ -495,6 +498,12 @@ async function handleQueue(
       }
 
       message.ack();
+      if (expectedNoResult) {
+        jobLogger.info("Guideline recommendation found no applicable result", {
+          code: failure.code,
+        });
+        continue;
+      }
       jobLogger.error("Guideline job moved to dead letter", {
         error: failure.message,
       });
@@ -575,7 +584,12 @@ async function processGuidelineJob(
 
   switch (payload.type) {
     case "recommendation": {
-      const result = await runRecommendationJob(context, job, payload, logger);
+      const result = await runGuidelineRecommendationJob(
+        context,
+        job,
+        payload,
+        logger,
+      );
       return markGuidelineJobCompleted(
         context,
         job,
@@ -655,42 +669,6 @@ async function recoverCompletedAnalysisJob(
     { resultId: analysis.id, result: serializedAnalysis },
     "analysis",
   );
-}
-
-async function runRecommendationJob(
-  context: GuidelineRouteContext,
-  job: GuidelineJobRow,
-  payload: GuidelineQueueMessage,
-  logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
-) {
-  const contextHash = job.contextHash;
-  if (!contextHash) {
-    throw new Error("Guideline job missing context hash");
-  }
-  const snapshot = await loadSnapshotByHash(
-    context,
-    job.patientId,
-    contextHash,
-  );
-  if (!snapshot) {
-    throw new Error("No context snapshot available for recommendations");
-  }
-  const client = createGeminiClient(context);
-  const recommendations = await createGuidelineRecommendations(
-    client,
-    snapshot.summary,
-    payload.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
-    logger,
-    payload.language,
-  );
-  logger.info("Generated guideline recommendations", {
-    count: recommendations.length,
-  });
-  return {
-    patientId: job.patientId,
-    contextHash: snapshot.inputHash,
-    recommendations,
-  };
 }
 
 async function runAnalysisJob(

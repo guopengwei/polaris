@@ -9,6 +9,21 @@ const mockUseParams = vi.fn();
 const mockRevalidate = vi.fn();
 const mockPollingLoad = vi.fn();
 const mockHandlePollingSignature = vi.fn();
+const { mockToastError, mockToastSuccess, mockToastWarning } = vi.hoisted(
+  () => ({
+    mockToastError: vi.fn(),
+    mockToastSuccess: vi.fn(),
+    mockToastWarning: vi.fn(),
+  }),
+);
+
+vi.mock("sonner", () => ({
+  toast: {
+    error: mockToastError,
+    success: mockToastSuccess,
+    warning: mockToastWarning,
+  },
+}));
 
 vi.mock("react-router", () => ({
   data: (payload: unknown, init?: ResponseInit) => ({ data: payload, init }),
@@ -39,6 +54,9 @@ vi.mock("react-router", () => ({
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
     common: {
+      messages: {
+        pleaseTryAgain: "Please try again",
+      },
       reports: {
         fields: {
           trials: "Trials",
@@ -69,7 +87,7 @@ vi.mock("~/lib/i18n/context", () => ({
           conditionTieDescription:
             "The records contain multiple possible primary diagnoses. Select the diagnosis confirmed by the care team before running analyses.",
           toasts: {
-            started: "Started all analyses.",
+            started: "The analyses are now in progress.",
             partialFailureTemplate: "Partial: {tools}",
             allFailedTemplate: "Failed: {tools}",
             noRecommendations: "No recommendations",
@@ -271,6 +289,56 @@ describe("Explore run-all status", () => {
     mockUseParams.mockReturnValue({ proxyPatientId: "proxy-1" });
     mockUseActionData.mockReturnValue(undefined);
     mockUseNavigation.mockReturnValue({ state: "idle", formData: null });
+  });
+
+  it("explains that an existing run is already in progress", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    const formData = new FormData();
+    formData.set("intent", "run-all");
+    mockUseActionData.mockReturnValue({
+      success: false,
+      intent: "run-all",
+      error: "active_run_exists",
+    });
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: null,
+    });
+    mockUseNavigation.mockReturnValue({ state: "submitting", formData });
+
+    const rendered = render(<ExploreRoute />);
+    mockUseNavigation.mockReturnValue({ state: "idle", formData: null });
+    rendered.rerender(<ExploreRoute />);
+
+    expect(mockToastWarning).toHaveBeenCalledWith(
+      "The analyses are now in progress.",
+    );
+  });
+
+  it("shows the durable no-recommendations reason after an async failure", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: {
+        run: {
+          id: "run-all-empty-recommendation",
+          status: "failed",
+          lastError: "no_recommendations",
+          createdAt: "2026-08-27T07:58:50.000Z",
+          updatedAt: "2026-08-27T08:00:55.000Z",
+          completedAt: "2026-08-27T08:00:55.000Z",
+        },
+        children: [],
+      },
+    });
+
+    render(<ExploreRoute />);
+
+    expect(screen.getByText("No recommendations")).toBeTruthy();
   });
 
   it("shows active run-all state while child jobs are still blocked", async () => {

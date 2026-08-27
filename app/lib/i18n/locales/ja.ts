@@ -3795,7 +3795,7 @@ export const ja: TranslationDictionary = {
             "AIが抽出した情報は不完全または不正確な場合があります。分析を利用する前に、元の記録と照合してください。",
         },
         toasts: {
-          started: "すべての分析を開始しました。",
+          started: "分析を実行中です。",
           partialFailureTemplate:
             "一部で問題が発生しました。開始に失敗: {tools}。",
           allFailedTemplate:

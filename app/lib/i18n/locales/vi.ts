@@ -3807,7 +3807,7 @@ export const vi: TranslationDictionary = {
             "Thông tin do AI trích xuất có thể thiếu hoặc không chính xác. Hãy đối chiếu với hồ sơ gốc trước khi sử dụng các phân tích này.",
         },
         toasts: {
-          started: "Đã bắt đầu tất cả các phân tích.",
+          started: "Các phân tích đang được thực hiện.",
           partialFailureTemplate:
             "Đã bắt đầu với một số lỗi. Không thể bắt đầu: {tools}.",
           allFailedTemplate:

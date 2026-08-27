@@ -3662,7 +3662,7 @@ export const zh: TranslationDictionary = {
             "AI 提取的信息可能不完整或不准确。使用这些分析前，请与原始记录进行核对。",
         },
         toasts: {
-          started: "已启动所有分析。",
+          started: "分析已启动，正在运行。",
           partialFailureTemplate: "部分启动成功。以下分析启动失败：{tools}。",
           allFailedTemplate: "无法启动分析。启动失败：{tools}。",
           noRecommendations: "指南建议尚未准备就绪，请稍后再试。",

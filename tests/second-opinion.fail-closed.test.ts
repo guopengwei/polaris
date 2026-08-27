@@ -68,6 +68,17 @@ describe("second-opinion generation safety boundary", () => {
     expect(prompt).toContain("Every array may be empty");
     expect(prompt).toContain("never include a dose or schedule");
     expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+    expect(request.config.responseJsonSchema).toMatchObject({
+      type: "object",
+      additionalProperties: false,
+      required: expect.arrayContaining([
+        "assessmentStatus",
+        "executiveSummary",
+        "diagnosticCertainty",
+        "treatmentReview",
+        "candidAssessment",
+      ]),
+    });
   });
 
   it("rejects malformed or partial model output instead of synthesizing success", async () => {
@@ -82,7 +93,25 @@ describe("second-opinion generation safety boundary", () => {
         null,
         "en",
       ),
-    ).rejects.toThrow("malformed or incomplete output");
+    ).rejects.toThrow("second_opinion_output_invalid:missing_top_level_fields");
+  });
+
+  it("classifies truncated model output before attempting to persist it", async () => {
+    const generateContent = vi.fn(async () => ({
+      text: "{}",
+      candidates: [{ finishReason: "MAX_TOKENS" }],
+    }));
+
+    await expect(
+      performSecondOpinion(
+        { google: { models: { generateContent } } } as never,
+        "Partial summary",
+        "{}",
+        "current-care-plan",
+        null,
+        "en",
+      ),
+    ).rejects.toThrow("second_opinion_output_invalid:incomplete_response");
   });
 
   it("delivers record-only partial mode without external evidence arrays", () => {

@@ -3697,7 +3697,7 @@ export const th: TranslationDictionary = {
             "ข้อมูลที่ AI สกัดอาจไม่ครบถ้วนหรือไม่ถูกต้อง โปรดเปรียบเทียบกับเอกสารต้นฉบับก่อนใช้การวิเคราะห์เหล่านี้",
         },
         toasts: {
-          started: "เริ่มการวิเคราะห์ทั้งหมดแล้ว",
+          started: "กำลังดำเนินการวิเคราะห์",
           partialFailureTemplate: "เริ่มงานแล้วแต่พบปัญหา ไม่สามารถเริ่ม: {tools}",
           allFailedTemplate: "ไม่สามารถเริ่มการวิเคราะห์ได้ ไม่สามารถเริ่ม: {tools}",
           noRecommendations:

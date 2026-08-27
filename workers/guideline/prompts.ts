@@ -10,7 +10,9 @@ import { getLanguageName } from "~/lib/i18n/language-names";
 import {
   extractGuidelineRecommendations,
   type GuidelineRecommendation,
+  inspectGuidelineRecommendationPayload,
 } from "./recommendations";
+import { GuidelineRecommendationError } from "./retry";
 import { MODEL_NAME } from "./shared";
 
 type LoggerLike = {
@@ -41,6 +43,27 @@ export async function createGuidelineRecommendations(
     resolvedLanguage !== "en"
       ? `\n# LANGUAGE REQUIREMENT\nWrite every human-facing \`rationale\` value in ${languageName}, including diagnoses, staging, treatments, and explanations. Do NOT translate \`guidelineId\` values; preserve immutable identifiers, codes, citation keys, and verbatim source quotations.\n`
       : "";
+  const responseJsonSchema = {
+    type: "array",
+    maxItems: boundedLimit,
+    items: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        guidelineId: {
+          type: "string",
+          enum: guidelineNames,
+        },
+        rationale: { type: "string" },
+        confidence: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+        },
+      },
+      required: ["guidelineId", "rationale", "confidence"],
+    },
+  } as const;
 
   const prompt = `${languageInstruction}You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.
 
@@ -83,6 +106,7 @@ Important:
       config: {
         maxOutputTokens: 4096,
         responseMimeType: "application/json",
+        responseJsonSchema,
         tools: [{ googleSearch: {} }],
         thinkingConfig: {
           thinkingLevel: ThinkingLevel.MEDIUM,
@@ -96,13 +120,33 @@ Important:
       finishReason !== "STOP" &&
       finishReason !== "FINISH_REASON_UNSPECIFIED"
     ) {
-      throw new Error(
-        `Guideline recommendation did not complete (${finishReason})`,
+      throw new GuidelineRecommendationError(
+        "guideline_recommendation_incomplete",
+        true,
       );
     }
 
     const raw = getResponseText(response);
     const parsed = parseGeminiJson(raw);
+    if (parsed == null) {
+      throw new GuidelineRecommendationError(
+        "guideline_recommendation_unparseable",
+        true,
+      );
+    }
+    const inspected = inspectGuidelineRecommendationPayload(parsed);
+    if (!inspected.recognized) {
+      throw new GuidelineRecommendationError(
+        "guideline_recommendation_invalid_output",
+        true,
+      );
+    }
+    if (inspected.candidates.length === 0) {
+      throw new GuidelineRecommendationError(
+        "guideline_recommendation_not_applicable",
+        false,
+      );
+    }
     const validated = extractGuidelineRecommendations(
       parsed,
       guidelineNames,
@@ -111,20 +155,34 @@ Important:
 
     if (validated.length === 0) {
       logger.warn("Guideline recommendation LLM returned empty set", {
-        reason: parsed ? "no_valid_recommendations" : "no_parsed_results",
+        reason: "no_valid_recommendations",
         summaryLength: summary.length,
         responseLength: raw?.length ?? 0,
       });
+      throw new GuidelineRecommendationError(
+        "guideline_recommendation_invalid_output",
+        true,
+      );
     }
 
     return validated;
   } catch (error) {
-    // Log error and return fallback
+    if (error instanceof GuidelineRecommendationError) {
+      logger.warn("Guideline recommendation generation rejected", {
+        code: error.code,
+        retryable: error.retryable,
+        summaryLength: summary.length,
+      });
+      throw error;
+    }
     logger.error("Error generating guideline recommendations", {
       summaryLength: summary.length,
       error: error instanceof Error ? error.message : String(error),
     });
-
-    return [];
+    throw new GuidelineRecommendationError(
+      "guideline_recommendation_provider_error",
+      true,
+      { cause: error },
+    );
   }
 }

@@ -22,6 +22,16 @@ type DiagnosticCertaintyAssessment =
   SecondOpinionPayload["diagnosticCertainty"]["assessment"];
 type RedFlagSeverity = RedFlag["severity"];
 
+export type SecondOpinionPayloadFailureCode =
+  | "incomplete_response"
+  | "not_an_object"
+  | "missing_top_level_fields"
+  | "invalid_diagnostic_certainty"
+  | "inconsistent_assessment_status"
+  | "invalid_treatment_review"
+  | "invalid_action_sections"
+  | "invalid_payload";
+
 export function serializeSecondOpinion(row: SecondOpinionRow) {
   const parsedReport = safeParseJson<unknown>(row.report);
   const report = normalizeSecondOpinionPayload(parsedReport);
@@ -327,6 +337,82 @@ export function normalizeSecondOpinionPayload(
     candidAssessment,
     keyTakeaways,
   };
+}
+
+/**
+ * Returns only a PHI-safe structural failure category. It deliberately avoids
+ * values, excerpts, and raw model output so the code is safe to persist in job
+ * state, metrics, and alerts.
+ */
+export function classifySecondOpinionPayloadFailure(
+  value: unknown,
+): SecondOpinionPayloadFailureCode {
+  if (!isRecord(value)) return "not_an_object";
+
+  if (
+    !exactEnum(value.assessmentStatus, [
+      "assessed",
+      "partial",
+      "insufficient_evidence",
+      "not_assessed",
+    ] as const) ||
+    !requiredString(value.executiveSummary) ||
+    !exactEnum(value.overallConfidence, ["high", "moderate", "low"] as const) ||
+    !requiredString(value.candidAssessment) ||
+    !stringArray(value.keyTakeaways) ||
+    !isRecord(value.diagnosticCertainty) ||
+    !isRecord(value.treatmentReview)
+  ) {
+    return "missing_top_level_fields";
+  }
+
+  const diagnostic = value.diagnosticCertainty;
+  const diagnosticAssessment = exactEnum(diagnostic.assessment, [
+    "high",
+    "moderate",
+    "needs_verification",
+    "not_assessed",
+  ] as const);
+  if (
+    !diagnosticAssessment ||
+    !exactEnum(diagnostic.confidence, ["high", "moderate", "low"] as const) ||
+    !requiredString(diagnostic.explanation) ||
+    !requiredString(diagnostic.diagnosticQuality) ||
+    !Array.isArray(diagnostic.differentialDiagnoses) ||
+    !Array.isArray(diagnostic.recommendedTests)
+  ) {
+    return "invalid_diagnostic_certainty";
+  }
+
+  if (
+    value.assessmentStatus !== "assessed" &&
+    value.assessmentStatus !== "partial" &&
+    diagnosticAssessment !== "not_assessed"
+  ) {
+    return "inconsistent_assessment_status";
+  }
+
+  const treatment = value.treatmentReview;
+  if (
+    !requiredString(treatment.currentApproachAssessment) ||
+    !requiredString(treatment.alignmentWithStandards) ||
+    !Array.isArray(treatment.alternativeOptions) ||
+    !Array.isArray(treatment.clinicalTrialMatching) ||
+    !Array.isArray(treatment.emergingTherapies)
+  ) {
+    return "invalid_treatment_review";
+  }
+
+  if (
+    !Array.isArray(value.gapsIdentified) ||
+    !Array.isArray(value.redFlags) ||
+    !Array.isArray(value.questionsForOncologist) ||
+    !Array.isArray(value.patientActions)
+  ) {
+    return "invalid_action_sections";
+  }
+
+  return "invalid_payload";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

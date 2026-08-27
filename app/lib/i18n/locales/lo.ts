@@ -3728,7 +3728,7 @@ export const lo: TranslationDictionary = {
             "ຂໍ້ມູນທີ່ AI ສະກັດອາດບໍ່ຄົບ ຫຼື ບໍ່ຖືກຕ້ອງ. ກະລຸນາທຽບກັບເອກະສານຕົ້ນສະບັບກ່ອນໃຊ້ການວິເຄາະເຫຼົ່ານີ້.",
         },
         toasts: {
-          started: "ເລີ່ມການວິເຄາະທັງໝົດແລ້ວ.",
+          started: "ການວິເຄາະກຳລັງດຳເນີນຢູ່.",
           partialFailureTemplate: "ເລີ່ມຕົ້ນແລ້ວແຕ່ພົບບັນຫາ. ບໍ່ສາມາດເລີ່ມ: {tools}.",
           allFailedTemplate: "ບໍ່ສາມາດເລີ່ມການວິເຄາະໄດ້. ບໍ່ສາມາດເລີ່ມ: {tools}.",
           noRecommendations:

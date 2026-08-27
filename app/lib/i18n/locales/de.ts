@@ -3876,7 +3876,7 @@ export const de: TranslationDictionary = {
             "KI-extrahierte Angaben können unvollständig oder fehlerhaft sein. Vergleichen Sie sie mit dem Originaldokument, bevor Sie diese Analysen verwenden.",
         },
         toasts: {
-          started: "Alle Analysen wurden gestartet.",
+          started: "Die Analysen werden jetzt ausgeführt.",
           partialFailureTemplate:
             "Mit Problemen gestartet. Fehler beim Start von: {tools}.",
           allFailedTemplate:

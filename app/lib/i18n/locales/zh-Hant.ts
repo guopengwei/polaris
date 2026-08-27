@@ -3660,7 +3660,7 @@ export const zh_Hant: TranslationDictionary = {
             "AI 擷取的資訊可能不完整或不準確。使用這些分析前，請與原始紀錄核對。",
         },
         toasts: {
-          started: "已啟動所有分析。",
+          started: "分析已啟動，正在執行。",
           partialFailureTemplate: "部分啟動成功。以下分析啟動失敗：{tools}。",
           allFailedTemplate: "無法啟動分析。啟動失敗：{tools}。",
           noRecommendations: "指引建議尚未準備就緒，請稍後再試。",

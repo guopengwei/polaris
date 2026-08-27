@@ -1,9 +1,10 @@
+import { createGuidelineRecommendations } from "@workers/guideline/prompts";
 import {
   buildGuidelineRecommendationFallback,
   extractGuidelineRecommendations,
   mergeGuidelineRecommendations,
 } from "@workers/guideline/recommendations";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const GUIDELINES = [
   "Acute Myeloid Leukemia",
@@ -143,5 +144,82 @@ describe("mergeGuidelineRecommendations", () => {
         confidence: 0,
       },
     ]);
+  });
+});
+
+describe("createGuidelineRecommendations", () => {
+  const logger = {
+    warn: vi.fn(),
+    error: vi.fn(),
+  };
+
+  it("uses an explicit response schema with Google Search", async () => {
+    const generateContent = vi.fn(async (_request: unknown) => ({
+      text: JSON.stringify([
+        {
+          guidelineId: "Breast Cancer",
+          rationale: "The supplied record identifies a breast primary.",
+          confidence: 0.9,
+        },
+      ]),
+      candidates: [{ finishReason: "STOP" }],
+    }));
+
+    await expect(
+      createGuidelineRecommendations(
+        { models: { generateContent } } as never,
+        "The supplied record identifies a breast primary.",
+        1,
+        logger,
+        "en",
+      ),
+    ).resolves.toHaveLength(1);
+
+    const request = generateContent.mock.calls[0]?.[0] as {
+      config: Record<string, unknown>;
+    };
+    expect(request.config.tools).toEqual([{ googleSearch: {} }]);
+    expect(request.config.responseJsonSchema).toMatchObject({
+      type: "array",
+      maxItems: 1,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["guidelineId", "rationale", "confidence"],
+      },
+    });
+  });
+
+  it("classifies provider failures instead of completing with an empty set", async () => {
+    const generateContent = vi.fn(async () => {
+      throw new Error("provider unavailable");
+    });
+
+    await expect(
+      createGuidelineRecommendations(
+        { models: { generateContent } } as never,
+        "The supplied record identifies a breast primary.",
+        1,
+        logger,
+        "en",
+      ),
+    ).rejects.toThrow("guideline_recommendation_provider_error");
+  });
+
+  it("classifies a valid empty response as not applicable", async () => {
+    const generateContent = vi.fn(async () => ({
+      text: "[]",
+      candidates: [{ finishReason: "STOP" }],
+    }));
+
+    await expect(
+      createGuidelineRecommendations(
+        { models: { generateContent } } as never,
+        "The supplied record does not identify a supported diagnosis.",
+        1,
+        logger,
+        "en",
+      ),
+    ).rejects.toThrow("guideline_recommendation_not_applicable");
   });
 });

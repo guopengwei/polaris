@@ -3755,7 +3755,7 @@ export const ar: TranslationDictionary = {
             "قد تكون التفاصيل المستخرجة بالذكاء الاصطناعي غير مكتملة أو غير دقيقة. قارنها بالسجل الأصلي قبل استخدام هذه التحليلات.",
         },
         toasts: {
-          started: "بدأت جميع التحليلات.",
+          started: "التحليلات قيد التشغيل الآن.",
           partialFailureTemplate: "بدأت مع وجود مشكلات. فشل بدء: {tools}.",
           allFailedTemplate: "تعذر بدء التحليلات. فشل بدء: {tools}.",
           noRecommendations:

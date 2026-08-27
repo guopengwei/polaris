@@ -3782,7 +3782,7 @@ export const en = {
             "AI-extracted details can be incomplete or incorrect. Compare them with the original record before using these analyses.",
         },
         toasts: {
-          started: "Started all analyses.",
+          started: "The analyses are now in progress.",
           partialFailureTemplate:
             "Started with issues. Failed to start: {tools}.",
           allFailedTemplate:

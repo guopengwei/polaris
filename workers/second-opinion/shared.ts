@@ -25,13 +25,16 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import { SECOND_OPINION_RESPONSE_JSON_SCHEMA } from "./response-schema";
 import {
   MAX_JOB_LATENCY_MS,
   RETRY_SCHEDULE_SECONDS,
   SECOND_OPINION_MAX_ATTEMPTS,
+  SecondOpinionOutputValidationError,
 } from "./retry";
 import {
   buildSecondOpinionLanguageCandidates,
+  classifySecondOpinionPayloadFailure,
   normaliseSecondOpinionLanguage,
   normalizeSecondOpinionPayload,
 } from "./serialize";
@@ -838,6 +841,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
     config: {
       maxOutputTokens: 65536,
       responseMimeType: "application/json",
+      responseJsonSchema: SECOND_OPINION_RESPONSE_JSON_SCHEMA,
       tools: [{ googleSearch: {} }],
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.MEDIUM,
@@ -845,12 +849,21 @@ Generate your second opinion now, following the 5-step reasoning framework above
     },
   });
 
+  const finishReason = response.candidates?.[0]?.finishReason;
+  if (
+    finishReason &&
+    finishReason !== "STOP" &&
+    finishReason !== "FINISH_REASON_UNSPECIFIED"
+  ) {
+    throw new SecondOpinionOutputValidationError("incomplete_response");
+  }
+
   const raw = getResponseText(response);
   const parsed = parseGeminiJson(raw);
   const normalized = normalizeSecondOpinionPayload(parsed);
   if (!normalized) {
-    throw new Error(
-      "Second-opinion generation returned malformed or incomplete output",
+    throw new SecondOpinionOutputValidationError(
+      classifySecondOpinionPayloadFailure(parsed),
     );
   }
   return normalized;
