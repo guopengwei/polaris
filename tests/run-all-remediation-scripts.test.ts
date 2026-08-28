@@ -72,6 +72,9 @@ describe("run-all remediation operations", () => {
       "remediation:empty-guideline:payment-2",
     );
     expect(query.mock.calls[1]?.[0]).toContain("support_audit_entries");
+    expect(query.mock.calls[1]?.[0]).not.toMatch(
+      /from credit_transactions as transaction\b/iu,
+    );
   });
 
   it("selects second-opinion recovery only from the current snapshot", () => {

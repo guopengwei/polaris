@@ -197,14 +197,6 @@ export async function updatePatientContextSnapshot(
   return { hash: context.hash, updated: true };
 }
 
-/**
- * Ensures the latest snapshot exists for a patient.
- * - Builds current context and computes hash
- * - If hash matches existing snapshot, returns it (no regeneration)
- * - If hash differs or no snapshot exists, creates new snapshot
- *
- * All LLM services should call this before processing.
- */
 export async function ensureLatestSnapshot(
   db: PolarisDb,
   patientId: string,
@@ -240,7 +232,12 @@ export async function ensureLatestSnapshot(
     const needsCandidates =
       context.conditionCandidates.length > 1 &&
       !existingMetadata?.conditionCandidates?.length;
-    if (needsCondition || needsCandidates) {
+    const needsSchemaUpgrade =
+      existingSnapshot.schemaVersion !==
+        PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION ||
+      existingMetadata?.schemaVersion !==
+        PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION;
+    if (needsCondition || needsCandidates || needsSchemaUpgrade) {
       const metadata = buildSnapshotMetadata(
         existingSnapshot.metadata,
         context.dataHash,
@@ -251,7 +248,10 @@ export async function ensureLatestSnapshot(
       );
       await db
         .update(patientContextSnapshots)
-        .set({ metadata })
+        .set({
+          metadata,
+          schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+        })
         .where(
           and(
             eq(patientContextSnapshots.id, existingSnapshot.id),

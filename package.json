@@ -61,6 +61,7 @@
     "queue:process-stuck": "vitest run scripts/process-stuck-document.test.ts",
     "queue:replay:guideline-dead-letters": "node ./scripts/queue/replay-guideline-dead-letters.mjs",
     "run-all:audit": "node ./scripts/run-all/readiness-audit.mjs",
+    "run-all:backfill-snapshots": "node ./scripts/run-all/snapshot-backfill.mjs",
     "run-all:remediate-empty-guidelines": "node ./scripts/run-all/remediate-empty-guidelines.mjs",
     "run-all:recover-second-opinion": "node ./scripts/run-all/recover-second-opinion.mjs"
   },

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -7,10 +8,15 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  patientContextSnapshots,
   patientProfiles,
   timelineEvents,
   user,
 } from "~/lib/database/schema";
+import {
+  PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+  parsePatientSnapshotMetadata,
+} from "~/lib/documents/metadata-contracts";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 
 import { createTestContext } from "./utils/test-env";
@@ -149,5 +155,59 @@ describe("patient context latest-extraction inclusion", () => {
     expect(snapshot?.summary).toContain("Unsafe dose recommendation");
     expect(snapshot?.summary).toContain("AI LAB");
     expect(snapshot?.summary).toContain("AI-derived treatment event");
+  });
+
+  it("upgrades a matching legacy snapshot to the canonical schema", async () => {
+    const now = new Date("2026-08-08T12:00:00.000Z");
+    const patientId = randomUUID();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Legacy Snapshot Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      role: "patient",
+      banned: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Breast cancer",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const canonical = await ensureLatestSnapshot(context.db, patientId, {
+      language: "en",
+    });
+    expect(canonical).not.toBeNull();
+
+    await context.db
+      .update(patientContextSnapshots)
+      .set({
+        schemaVersion: 1,
+        metadata: JSON.stringify({
+          schemaVersion: 1,
+          condition: {
+            label: "Breast cancer",
+            source: "patient_profile",
+            selectionRule: "explicit_profile",
+          },
+        }),
+      })
+      .where(eq(patientContextSnapshots.id, canonical?.id ?? ""));
+
+    const upgraded = await ensureLatestSnapshot(context.db, patientId, {
+      language: "en",
+    });
+
+    expect(upgraded?.id).toBe(canonical?.id);
+    expect(upgraded?.schemaVersion).toBe(
+      PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+    );
+    expect(
+      parsePatientSnapshotMetadata(upgraded?.metadata)?.schemaVersion,
+    ).toBe(PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION);
   });
 });

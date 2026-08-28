@@ -403,9 +403,6 @@ export async function startProxyPatientRunAll(
     }
     conditionLabel = selectedCandidate.label;
   }
-  if (orchestrationVersion === 2 && !conditionLabel) {
-    return { success: false, error: "server_error" };
-  }
   const resolvedConditionLabel = conditionLabel ?? "";
   const conditionKey = createConditionKey(
     resolvedConditionLabel,
@@ -441,8 +438,7 @@ export async function startProxyPatientRunAll(
         patientSnapshotId: snapshot?.id ?? null,
         patientSnapshotHash: snapshot?.inputHash ?? null,
         conditionKey: orchestrationVersion === 2 ? conditionKey : null,
-        conditionLabel:
-          orchestrationVersion === 2 ? resolvedConditionLabel : null,
+        conditionLabel: orchestrationVersion === 2 ? conditionLabel : null,
         revision: orchestrationVersion === 2 ? 1 : 0,
         status: "planning",
         traceId,

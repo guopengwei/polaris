@@ -1,0 +1,16 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "polaris-run-all-snapshot-backfill-maintenance",
+  "main": "../../workers/maintenance/run-all-snapshot-backfill.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "polaris-prod-db",
+      "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+      "remote": true,
+      "migrations_dir": "../../drizzle"
+    }
+  ]
+}

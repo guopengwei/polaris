@@ -53,6 +53,20 @@ canonical procedure and recovery notes are in
 
 ## Safety contract
 
+Run-all snapshot modernization uses the canonical application snapshot builder
+through an ephemeral, token-protected maintenance Worker. It is dry-run by
+default and bounded to 100 latest legacy snapshots per invocation:
+
+```bash
+pnpm run-all:backfill-snapshots -- --remote --limit=100
+pnpm run-all:backfill-snapshots -- --remote --write --limit=100 \
+  --admin-user-id=<admin-user-id>
+```
+
+The write mode never starts analyses or charges credits. It upgrades snapshot
+schema and condition evidence only, records one stable support audit entry per
+source snapshot, and leaves ambiguous conditions for caregiver selection.
+
 - A command is local unless its implementation or arguments explicitly select
   `--remote` or a named Wrangler environment.
 - Production is the top-level Wrangler configuration; staging is

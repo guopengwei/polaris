@@ -456,6 +456,71 @@ describe("run-all orchestrator", () => {
     }
   });
 
+  it("starts independent v2 tools when no supported condition can be resolved", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const env = context.env as Env & {
+      RUN_ALL_ORCHESTRATION_V2?: string;
+      RUN_ALL_ORCHESTRATION_V2_PERCENT?: string;
+      GUIDELINE_SERVICE: Fetcher;
+    };
+    env.RUN_ALL_ORCHESTRATION_V2 = "true";
+    env.RUN_ALL_ORCHESTRATION_V2_PERCENT = "100";
+    env.GUIDELINE_SERVICE = createGuidelineResponseService(
+      requests,
+      ({ body }) => ({
+        jobId: body.jobId,
+        queued: false,
+        cached: true,
+        outcome: "not_applicable",
+        contextHash: body.patientSnapshotHash,
+        result: {
+          patientId: body.patientId,
+          contextHash: body.patientSnapshotHash,
+          recommendations: [],
+        },
+      }),
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 3,
+    });
+
+    const started = await startProxyPatientRunAll(env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: { pathologyReport: null, genomicsReport: null },
+    });
+
+    expect(started.success).toBe(true);
+    if (!started.success) throw new Error(started.error);
+    expect(requests).toHaveLength(1);
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, started.runId),
+    });
+    expect(run).toMatchObject({
+      orchestrationVersion: 2,
+      conditionLabel: null,
+    });
+    expect(run?.conditionKey).toMatch(/^condition-[a-f0-9]{16}$/u);
+
+    const children = await context.db.query.runAllChildJobs.findMany({
+      where: eq(runAllChildJobs.runId, started.runId),
+    });
+    expect(
+      children.find((child) => child.tool === "guidelineRecommendation"),
+    ).toMatchObject({
+      status: "skipped",
+      lastError: "guideline_recommendation_not_applicable",
+    });
+    expect(children.find((child) => child.tool === "trials")).toMatchObject({
+      status: "running",
+      lastError: null,
+    });
+  });
+
   it("returns tied conditions for caregiver selection before starting a v2 run", async () => {
     const requests: CapturedWorkerRequest[] = [];
     const env = context.env as Env & {

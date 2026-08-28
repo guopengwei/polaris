@@ -95,14 +95,14 @@ where exists (
 )
 on conflict(id) do nothing;
 select
-  transaction.id as transaction_id,
-  transaction.user_id,
-  transaction.amount,
+  credit_txn.id as transaction_id,
+  credit_txn.user_id,
+  credit_txn.amount,
   balance.balance as wallet_balance,
-  transaction.balance_after
-from credit_transactions as transaction
-join credit_balances as balance on balance.user_id = transaction.user_id
-where transaction.id = ${sqlText(transactionId)};`;
+  credit_txn.balance_after
+from credit_transactions as credit_txn
+join credit_balances as balance on balance.user_id = credit_txn.user_id
+where credit_txn.id = ${sqlText(transactionId)};`;
 }
 
 export async function runEmptyGuidelineRemediation(input) {
