@@ -24,6 +24,7 @@ import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
   dispatchRunAllRun,
+  getLatestRunAllPollingStatus,
   RUN_ALL_TOOL_ADAPTERS,
   reconcileRunAllRun,
   startProxyPatientRunAll,
@@ -284,14 +285,22 @@ describe("run-all orchestrator", () => {
     });
     expect(requests[0]?.body.jobId).toBe(recommendation?.jobId);
 
-    for (const child of children.filter(
-      (child) => child.tool !== "guidelineRecommendation",
-    )) {
-      expect(child).toMatchObject({
-        status: "blocked",
-        dependencyTool: "guidelineRecommendation",
-      });
-    }
+    expect(
+      children.find((child) => child.tool === "guidelineAnalysis"),
+    ).toMatchObject({
+      status: "blocked",
+      dependencyTool: "guidelineRecommendation",
+    });
+    expect(children.find((child) => child.tool === "trials")).toMatchObject({
+      status: "blocked",
+      dependencyTool: "guidelineRecommendation",
+    });
+    expect(
+      children.find((child) => child.tool === "secondOpinion"),
+    ).toMatchObject({
+      status: "blocked",
+      dependencyTool: "guidelineAnalysis",
+    });
 
     const payments = await context.db.query.jobPaymentRecords.findMany({
       orderBy: asc(jobPaymentRecords.jobId),
@@ -1255,17 +1264,22 @@ describe("run-all orchestrator", () => {
       recommendationPayload.recommendationResult.recommendations[0].guidelineId,
     ).toBe("cached-guideline");
     expect(
-      children
-        .filter((child) => child.tool !== "guidelineRecommendation")
-        .every((child) => child.dependencyTool === null),
-    ).toBe(true);
+      children.find((child) => child.tool === "secondOpinion"),
+    ).toMatchObject({
+      status: "blocked",
+      dependencyTool: "guidelineAnalysis",
+    });
     expect(
       children
-        .filter((child) => child.tool !== "guidelineRecommendation")
+        .filter(
+          (child) =>
+            child.tool === "guidelineAnalysis" || child.tool === "trials",
+        )
         .every(
           (child) =>
+            child.dependencyTool === null &&
             JSON.parse(child.payload ?? "{}").guidelineId ===
-            "cached-guideline",
+              "cached-guideline",
         ),
     ).toBe(true);
 
@@ -1348,7 +1362,16 @@ describe("run-all orchestrator", () => {
           equals(table.dependencyTool, "guidelineRecommendation"),
         ),
     });
-    expect(blockedChildren).toHaveLength(3);
+    expect(blockedChildren).toHaveLength(2);
+    await expect(
+      context.db.query.runAllChildJobs.findFirst({
+        where: (table, { and: all, eq: equals }) =>
+          all(
+            equals(table.runId, started.runId),
+            equals(table.tool, "secondOpinion"),
+          ),
+      }),
+    ).resolves.toMatchObject({ dependencyTool: "guidelineAnalysis" });
 
     const recommendationPayment =
       await context.db.query.jobPaymentRecords.findFirst({
@@ -1688,7 +1711,36 @@ describe("run-all orchestrator", () => {
 
     await dispatchRunAllRun(context.env, started.runId);
 
+    const analysis = await context.db.query.runAllChildJobs.findFirst({
+      where: (table, { and: all, eq: equals }) =>
+        all(
+          equals(table.runId, started.runId),
+          equals(table.tool, "guidelineAnalysis"),
+        ),
+    });
+    if (!analysis) throw new Error("Expected guideline-analysis child");
+    await context.db.insert(guidelineJobs).values({
+      id: analysis.jobId,
+      type: "analysis",
+      patientId,
+      guidelineId: "second-opinion-guideline",
+      contextHash: "ctx-analysis",
+      language: "en",
+      promptVersion: 2,
+      schemaVersion: 2,
+      status: "completed",
+      resultId: "analysis-run-pinned",
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await dispatchRunAllRun(context.env, started.runId);
+
     expect(secondOpinionRequests).toHaveLength(1);
+    expect(secondOpinionRequests[0]?.body.analysisRunId).toBe(
+      "analysis-run-pinned",
+    );
     const updatedSecondOpinion =
       await context.db.query.runAllChildJobs.findFirst({
         where: eq(runAllChildJobs.id, secondOpinion.id),
@@ -1776,6 +1828,65 @@ describe("run-all orchestrator", () => {
       status: "completed",
     });
     expect(run?.completedAt).toBeInstanceOf(Date);
+  });
+
+  it("reconciles completed underlying jobs before returning polling status", async () => {
+    const now = new Date();
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS,
+    });
+    const runId = randomUUID();
+    const childId = randomUUID();
+    const jobId = randomUUID();
+    await context.db.insert(runAllRuns).values({
+      id: runId,
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      audience: "caregiver",
+      language: "en",
+      status: "processing",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(runAllChildJobs).values({
+      id: childId,
+      runId,
+      tool: "secondOpinion",
+      serviceType: "second_opinion",
+      jobId,
+      status: "queued",
+      requiresPayment: false,
+      creditsRequired: CREDITS_PER_ANALYSIS,
+      dispatchAttempts: 1,
+      maxDispatchAttempts: 5,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(guidelineJobs).values({
+      id: jobId,
+      type: "second-opinion",
+      patientId,
+      guidelineId: "Breast Cancer",
+      contextHash: "polling-context",
+      questionHash: "default",
+      language: "en",
+      status: "completed",
+      result: JSON.stringify({ reportId: "report-1" }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const run = await getLatestRunAllPollingStatus(patientId, context.env);
+
+    expect(run?.status).toBe("completed");
+    await expect(
+      context.db.query.runAllChildJobs.findFirst({
+        where: eq(runAllChildJobs.id, childId),
+      }),
+    ).resolves.toMatchObject({ status: "completed" });
   });
 
   it("does not overwrite a child that fails while reconciliation is reading the underlying job", async () => {

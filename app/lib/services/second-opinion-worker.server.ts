@@ -53,6 +53,7 @@ export async function triggerSecondOpinion(
   input: {
     patientId: string;
     guidelineId: string;
+    analysisRunId?: string;
     contextHash?: string;
     questions?: string[];
     force?: boolean;
@@ -79,6 +80,7 @@ export async function enqueueSecondOpinionJobWithReservedPayment(
     jobId: string;
     patientId: string;
     guidelineId: string;
+    analysisRunId?: string;
     contextHash?: string;
     questions?: string[];
     force?: boolean;

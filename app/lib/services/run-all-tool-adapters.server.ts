@@ -52,6 +52,7 @@ export type ChildPayload = {
   conditionKey?: string;
   force?: boolean;
   recoverySourceId?: string;
+  analysisRunId?: string;
 };
 
 export type DispatchChildResult =
@@ -199,6 +200,7 @@ async function dispatchSecondOpinion(
     contextHash: payload.patientSnapshotHash,
     language,
     force: payload.force,
+    analysisRunId: payload.analysisRunId,
   });
   return normalizeQueuedResponse({
     expectedJobId: child.jobId,

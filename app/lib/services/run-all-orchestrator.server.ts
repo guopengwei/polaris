@@ -257,7 +257,7 @@ export function buildInitialChildPlans({
       tool: "secondOpinion",
       serviceType: "second_opinion",
       status: isV2 ? "waiting" : "blocked",
-      dependencyTool: isV2 ? "guidelineAnalysis" : "guidelineRecommendation",
+      dependencyTool: "guidelineAnalysis",
       payload: {
         ...basePayload,
         guidelineId: null,
@@ -542,11 +542,19 @@ export async function startProxyPatientRunAll(
 
 export async function getLatestRunAllPollingStatus(
   patientId: string,
+  env?: Env,
 ): Promise<RunAllRunRow | null> {
-  const run = await db.query.runAllRuns.findFirst({
+  let run = await db.query.runAllRuns.findFirst({
     where: eq(runAllRuns.patientId, patientId),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
+
+  if (run && env && ACTIVE_RUN_STATUSES.includes(run.status as never)) {
+    await dispatchRunAllRun(env, run.id);
+    run = await db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, run.id),
+    });
+  }
 
   return run ?? null;
 }
@@ -601,13 +609,61 @@ export async function dispatchRunAllRun(
   await recoverStaleDispatchingChildren(runId);
   await resolveRecommendationAndUnblock(runId);
   await advanceV2Dependencies(runId);
+  await advanceLegacySecondOpinion(runId);
   await dispatchReadyChildren(env, runId);
   await reconcileRunAllRun(runId, env);
   await recoverStaleDispatchingChildren(runId);
   await resolveRecommendationAndUnblock(runId);
   await advanceV2Dependencies(runId);
+  await advanceLegacySecondOpinion(runId);
   await dispatchReadyChildren(env, runId);
   await reconcileRunAllRun(runId, env);
+}
+
+async function advanceLegacySecondOpinion(runId: string): Promise<void> {
+  const run = await db.query.runAllRuns.findFirst({
+    where: eq(runAllRuns.id, runId),
+  });
+  if (!run || run.orchestrationVersion === 2 || !run.recommendedGuidelineId) {
+    return;
+  }
+  const [analysisChild, secondOpinionChild] = await Promise.all([
+    getChild(runId, "guidelineAnalysis"),
+    getChild(runId, "secondOpinion"),
+  ]);
+  if (
+    analysisChild?.status !== "completed" ||
+    secondOpinionChild?.status !== "blocked" ||
+    secondOpinionChild.dependencyTool !== "guidelineAnalysis"
+  ) {
+    return;
+  }
+  const analysisJob = await db.query.guidelineJobs.findFirst({
+    where: eq(guidelineJobs.id, analysisChild.jobId),
+  });
+  if (!analysisJob?.resultId) return;
+  const now = new Date();
+  await db
+    .update(runAllChildJobs)
+    .set({
+      status: "planned",
+      dependencyTool: null,
+      payload: stringifyPayload({
+        ...parsePayload(secondOpinionChild.payload),
+        patientId: run.patientId,
+        language: run.language,
+        guidelineId: run.recommendedGuidelineId,
+        analysisRunId: analysisJob.resultId,
+      }),
+      nextAttemptAt: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(runAllChildJobs.id, secondOpinionChild.id),
+        eq(runAllChildJobs.status, "blocked"),
+      ),
+    );
 }
 
 export async function dispatchReadyChildren(

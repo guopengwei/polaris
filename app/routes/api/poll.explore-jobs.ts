@@ -26,7 +26,7 @@ const ACTIVE_RUN_ALL_POLLING_STATUSES = new Set([
   "processing",
 ]);
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, context }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
   const isProfessional = isUserProfessional(user);
   const url = new URL(request.url);
@@ -76,7 +76,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     isProfessional
       ? getPatientEducationStatus(patientId)
       : Promise.resolve(null),
-    getLatestRunAllPollingStatus(patientId),
+    context?.cloudflare?.env
+      ? getLatestRunAllPollingStatus(patientId, context.cloudflare.env)
+      : getLatestRunAllPollingStatus(patientId),
   ]);
 
   const latestDeepSearch = deepSearchReports[0] ?? null;
