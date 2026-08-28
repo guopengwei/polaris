@@ -39,12 +39,8 @@ const ARTIFACT_TABLES = Object.freeze({
   current_run_all: "patient_context_snapshots",
 });
 
-export function buildClinicalReworkInventorySql({ patientId, limit }) {
-  const patientFilter = patientId
-    ? `where inventory.patient_id = ${sqlText(patientId)}`
-    : "";
-  return `with inventory as (
-  select 'guideline_recommendation' as artifact_type, id as artifact_id,
+const INVENTORY_SELECTS = {
+  guideline: `select 'guideline_recommendation' as artifact_type, id as artifact_id,
     patient_id, context_hash as snapshot_hash, null as snapshot_id,
     json_array(pdf_key) as r2_keys,
     json_object('language', language, 'limit', json_extract(payload, '$.limit')) as parameters
@@ -64,12 +60,13 @@ export function buildClinicalReworkInventorySql({ patientId, limit }) {
   select 'trial_matching', id, patient_id, context_hash, snapshot_id,
     json_array(json_extract(report_manifest, '$.pdfKey')),
     json_object('language', language, 'assessmentLimit', assessment_limit)
-    from trial_matching_jobs
-  union all
-  select 'molecular_tumor_board', id, patient_id, input_hash, null,
-    json_array(pdf_key),
+    from trial_matching_jobs`,
+  other: `select 'molecular_tumor_board' as artifact_type, id as artifact_id,
+    patient_id, input_hash as snapshot_hash, null as snapshot_id,
+    json_array(pdf_key) as r2_keys,
     json_object('language', language, 'pathologyDocumentId', pathology_document_id,
-      'genomicsDocumentId', genomics_document_id) from molecular_tumor_board_reports
+      'genomicsDocumentId', genomics_document_id) as parameters
+    from molecular_tumor_board_reports
   union all
   select 'run_all', id, patient_id, patient_snapshot_hash, patient_snapshot_id,
     json_array(), json_object('language', language) from run_all_runs
@@ -83,7 +80,19 @@ export function buildClinicalReworkInventorySql({ patientId, limit }) {
     where latest.patient_id = snapshot.patient_id
     order by latest.generated_at desc, latest.created_at desc, latest.id desc
     limit 1
-  )
+  )`,
+};
+
+export function buildClinicalReworkInventorySql({
+  patientId,
+  limit,
+  group = "guideline",
+}) {
+  const patientFilter = patientId
+    ? `where inventory.patient_id = ${sqlText(patientId)}`
+    : "";
+  return `with inventory as (
+${INVENTORY_SELECTS[group] ?? INVENTORY_SELECTS.guideline}
 )
 select inventory.*, snapshot.id as resolved_snapshot_id,
   payment.id as payment_record_id
@@ -316,9 +325,31 @@ export async function runClinicalHistoryRework(input) {
     processedCount: 0,
   };
   if (phase === "inventory") {
-    const rows = await input.db.query(
-      buildClinicalReworkInventorySql({ patientId: input.patientId, limit }),
+    const groupedRows = await Promise.all(
+      ["guideline", "other"].map((group) =>
+        input.db.query(
+          buildClinicalReworkInventorySql({
+            patientId: input.patientId,
+            limit,
+            group,
+          }),
+        ),
+      ),
     );
+    const rows = groupedRows
+      .flat()
+      .sort((left, right) => {
+        if (input.patientId) {
+          const patientOrder =
+            Number(right.patient_id === input.patientId) -
+            Number(left.patient_id === input.patientId);
+          if (patientOrder !== 0) return patientOrder;
+        }
+        return `${left.artifact_type}:${left.artifact_id}`.localeCompare(
+          `${right.artifact_type}:${right.artifact_id}`,
+        );
+      })
+      .slice(0, limit);
     report.candidateCount = rows.length;
     if (!input.write) return report;
     if (!input.adminUserId || !input.batchId)

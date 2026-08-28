@@ -29,12 +29,15 @@ function item(state: string) {
 
 describe("clinical history rework", () => {
   it("keeps inventory read-only by default and caps a batch at ten", async () => {
-    const query = vi.fn(async () => [
-      {
-        artifact_type: "guideline_analysis",
-        artifact_id: "analysis-1",
-      },
-    ]);
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce([
+        {
+          artifact_type: "guideline_analysis",
+          artifact_id: "analysis-1",
+        },
+      ])
+      .mockResolvedValueOnce([]);
     const report = await runClinicalHistoryRework({
       db: { query },
       phase: "inventory",
@@ -44,7 +47,7 @@ describe("clinical history rework", () => {
       now,
     });
     expect(report).toMatchObject({ mode: "dry-run", candidateCount: 1 });
-    expect(query).toHaveBeenCalledTimes(1);
+    expect(query).toHaveBeenCalledTimes(2);
     expect((query.mock.calls as unknown as Array<[string]>)[0]?.[0]).toMatch(
       /^with inventory/iu,
     );

@@ -72,7 +72,11 @@ export function createWranglerD1Adapter(options = {}) {
           error && typeof error === "object" && "stderr" in error
             ? String(error.stderr).trim()
             : "";
-        throw new Error(stderr || "wrangler_d1_execute_failed", {
+        const stdout =
+          error && typeof error === "object" && "stdout" in error
+            ? String(error.stdout).trim()
+            : "";
+        throw new Error(stdout || stderr || "wrangler_d1_execute_failed", {
           cause: error,
         });
       }
