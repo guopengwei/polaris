@@ -325,17 +325,18 @@ export async function runClinicalHistoryRework(input) {
     processedCount: 0,
   };
   if (phase === "inventory") {
-    const groupedRows = await Promise.all(
-      ["guideline", "other"].map((group) =>
-        input.db.query(
+    const groupedRows = [];
+    for (const group of ["guideline", "other"]) {
+      groupedRows.push(
+        await input.db.query(
           buildClinicalReworkInventorySql({
             patientId: input.patientId,
             limit,
             group,
           }),
         ),
-      ),
-    );
+      );
+    }
     const rows = groupedRows
       .flat()
       .sort((left, right) => {
