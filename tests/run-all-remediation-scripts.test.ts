@@ -114,6 +114,9 @@ describe("run-all remediation operations", () => {
     expect(query.mock.calls[1]?.[0]).not.toMatch(
       /update job_payment_records/iu,
     );
+    expect(query.mock.calls[1]?.[0]).toContain(
+      "from credit_transactions as credit_txn",
+    );
   });
 
   it("selects second-opinion recovery only from the current snapshot", () => {

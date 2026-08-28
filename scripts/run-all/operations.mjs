@@ -204,12 +204,12 @@ select ${sqlText(auditId)}, ${sqlText(adminUserId)},
   'compensated_failed_mtb_charge', ${sqlText(metadata)}, ${createdAt}
 where exists (select 1 from credit_transactions where id = ${sqlText(transactionId)})
 on conflict(id) do nothing;
-select transaction.id as transaction_id, transaction.user_id,
-  transaction.amount, transaction.balance_after,
+select credit_txn.id as transaction_id, credit_txn.user_id,
+  credit_txn.amount, credit_txn.balance_after,
   balance.balance as wallet_balance
-from credit_transactions as transaction
-join credit_balances as balance on balance.user_id = transaction.user_id
-where transaction.id = ${sqlText(transactionId)};`;
+from credit_transactions as credit_txn
+join credit_balances as balance on balance.user_id = credit_txn.user_id
+where credit_txn.id = ${sqlText(transactionId)};`;
 }
 
 export async function runFailedMtbCompensation(input) {
