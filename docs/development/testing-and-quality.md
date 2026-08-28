@@ -27,6 +27,7 @@ broader gate appropriate to the risk.
 | Route loader/action or service | matching `tests/*.test.ts` plus typecheck |
 | React UI or hook | matching `*.test.tsx`, keyboard/state checks, and affected viewport review |
 | Worker queue or scheduled handler | matching Worker test, retry/idempotency cases, and config inspection |
+| Provider structured-output boundary | request-schema assertion, valid/empty/malformed/truncated fixtures, retry classification, terminal payment, and dead-letter behavior |
 | D1 schema or write flow | migration apply, focused tests, `pnpm d1:writes:check` |
 | Translation or visible copy | `pnpm i18n:check` plus affected locale rendering |
 | Acute clinical behavior | `pnpm clinical-safety:gate` and feature-specific tests |

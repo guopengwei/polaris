@@ -54,6 +54,42 @@ pnpm queue:process-stuck
 The upload idempotency key is patient-scoped. A retry with the same key should
 reuse the durable attempt/document instead of creating a second charge.
 
+### Guideline recommendation and run-all
+
+Inspect `run_all_runs`, `run_all_child_jobs`, both the legacy `guideline_jobs`
+row and canonical `llm_jobs` row, and every linked `job_payment_records` row.
+For a completed recommendation, verify that its persisted result contains at
+least one usable recommendation before treating the child as successful.
+
+Recommendation failures use these safe terminal or retry categories:
+
+- `guideline_recommendation_not_applicable` means the provider returned a
+  valid empty set. This is an expected no-result outcome: the job is refunded,
+  acknowledged, and not copied to `integration_dead_letters`.
+- `guideline_recommendation_provider_error`,
+  `guideline_recommendation_incomplete`,
+  `guideline_recommendation_unparseable`, and
+  `guideline_recommendation_invalid_output` are retryable while the attempt and
+  latency budgets permit. Exhausted failures are refunded and dead-lettered.
+
+In legacy run-all orchestration, a no-result recommendation produces parent
+error `no_recommendations`; a provider or exhausted output failure produces
+`recommendation_unavailable`. Both outcomes refund blocked dependents. A
+legacy completed recommendation with an empty result also refunds its own
+reservation before the parent is failed. Verify every child payment rather
+than inferring settlement from the parent status.
+
+`active_run_exists` is a rejected duplicate request and does not create another
+`run_all_runs` row. The Explore page reports the existing run as in progress.
+After polling observes a failed parent, it renders `no_recommendations`
+separately from a temporary service failure.
+
+Do not rewrite a historical charged payment to `refunded`. If an older empty
+recommendation was charged before this behavior shipped, use the reviewed
+admin credit-adjustment path with a stable idempotency key, retain the original
+payment and usage entries, and verify the compensating ledger entry and wallet
+balance.
+
 ### Guideline dead letters
 
 Use the repository replay command only after classifying the failure and
@@ -67,6 +103,32 @@ pnpm queue:replay:guideline-dead-letters -- \
 
 The command can create provider traffic and new writes. Use a bounded selection
 and verify terminal state after replay.
+
+Do not replay `guideline_recommendation_not_applicable`; it is intentionally
+not a dead letter. Before replaying an exhausted structured-output failure,
+confirm that the deployed Worker includes the compatible provider response
+schema and runtime validator.
+
+### Second-opinion structured-output failures
+
+Inspect the matching `guideline_jobs` and `llm_jobs` rows, referenced completed
+guideline analysis, `second_opinion_reports`, `job_payment_records`, and
+`integration_dead_letters`. A terminal generation failure has no successful
+report row and should have a refunded payment.
+
+The safe marker appended to the public error begins with
+`second_opinion_output_invalid:`. Current categories distinguish a truncated
+response, a non-object response, missing top-level fields, invalid diagnostic
+certainty, inconsistent assessment status, invalid treatment review, invalid
+action sections, and other invalid payloads. These categories never contain
+provider output or patient text.
+
+The Worker retries validation failures while the attempt and latency budgets
+permit. After exhaustion it persists both legacy and canonical failure state,
+refunds the payment, records the dead letter, and acknowledges the queue
+message. Do not replay until the deployed schema/validator version is known to
+accept the intended contract; after replay, verify the report row, both job
+states, payment settlement, PDF dispatch, and dead-letter disposition.
 
 ## Document artifact backfill
 

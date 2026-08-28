@@ -26,6 +26,23 @@ pnpm build
 pnpm deploy:all:dry-run
 ```
 
+`pnpm env:check` validates a local `.dev.vars` file; it does not inspect remote
+Worker secrets. A release host that intentionally has no `.dev.vars` must not
+create or copy production secret values merely to satisfy that local check.
+Instead, verify the required secret names for every affected target against
+`WORKER_SECRETS` in `scripts/env/push-secrets.mjs` using read-only Wrangler
+inventory, for example:
+
+```bash
+pnpm exec wrangler secret list \
+  --config wrangler.guideline.jsonc \
+  --format json
+```
+
+Record the missing-local-file exception and the remote inventory result in the
+release record. Do not use this exception when the release adds or rotates a
+secret; that change must follow the reviewed secret-push procedure.
+
 The dry run validates discovery and order but does not build or contact
 Cloudflare. Review its list against [Worker topology](../architecture/workers.md).
 

@@ -95,6 +95,34 @@ External calls use bounded retries, circuit breaking, public-safe errors, and
 PHI-safe structured logging where implemented. Report and queue consumers must
 write failure state before dropping terminal work.
 
+Provider responses that become persisted clinical artifacts have two separate
+boundaries. Tool-enabled Gemini requests supply an explicit JSON response schema
+to constrain generation, and the owning Worker validates the returned value
+again before persistence. Raw provider output, prompts, and report bodies are
+not written to job errors, metrics, alerts, or dead letters. Structural failures
+use PHI-safe codes that identify the failed boundary without copying content.
+
+Guideline recommendation generation distinguishes three outcomes:
+
+- a valid recommendation set completes and can unblock dependent analyses;
+- an explicit valid empty set becomes
+  `guideline_recommendation_not_applicable`, is refunded, and is acknowledged
+  without creating a dead letter; and
+- provider, incomplete, unparseable, or structurally invalid output remains a
+  retryable failure until the job budget is exhausted.
+
+Second-opinion generation uses the same schema-then-validation boundary.
+Truncated and invalid responses remain retryable and persist a safe
+`second_opinion_output_invalid:<category>` marker with the public-safe error.
+No report is published from a partial value.
+
+For legacy run-all orchestration, a recommendation that produces no usable
+guideline fails the parent with `no_recommendations`. The recommendation
+reservation and every blocked dependent reservation are refunded. A rejected
+duplicate start returns `active_run_exists` without creating a second durable
+run; Explore presents the existing run as in progress and shows terminal
+run-all failure reasons from the persisted parent.
+
 ## Security model
 
 - Better Auth establishes identity and sessions.
