@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { spawn } from "node:child_process";
 import {
   createWranglerD1Adapter,
   isDirectExecution,
@@ -7,6 +8,74 @@ import {
   parseLimit,
 } from "./cli.mjs";
 import { runClinicalHistoryRework } from "./history-rework-operations.mjs";
+
+function runR2Command(args, input) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("wrangler", args, {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    const stdout = [];
+    const stderr = [];
+    child.stdout.on("data", (chunk) => stdout.push(chunk));
+    child.stderr.on("data", (chunk) => stderr.push(chunk));
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) {
+        resolve(Buffer.concat(stdout));
+        return;
+      }
+      reject(
+        new Error(
+          Buffer.concat(stderr).toString("utf8").trim() ||
+            "clinical_rework_r2_command_failed",
+        ),
+      );
+    });
+    if (input !== undefined) child.stdin.end(input);
+    else child.stdin.end();
+  });
+}
+
+function createR2ArchiveAdapter(input) {
+  const target = (key) => `${input.bucket}/${key}`;
+  const environmentArgs = input.environment ? ["--env", input.environment] : [];
+  return {
+    async put(key, content) {
+      await runR2Command(
+        [
+          "r2",
+          "object",
+          "put",
+          target(key),
+          "--remote",
+          "--pipe",
+          "--content-type",
+          "application/json",
+          "--config",
+          input.config,
+          ...environmentArgs,
+        ],
+        content,
+      );
+    },
+    async get(key) {
+      const value = await runR2Command([
+        "r2",
+        "object",
+        "get",
+        target(key),
+        "--remote",
+        "--pipe",
+        "--config",
+        input.config,
+        ...environmentArgs,
+      ]);
+      return value.toString("utf8");
+    },
+  };
+}
 
 function createRecoveryAdapter(serviceUrl, apiKey) {
   async function request(path, body) {
@@ -51,14 +120,28 @@ export async function main(argv = process.argv.slice(2)) {
     args["service-url"] ?? process.env.CLINICAL_REWORK_SERVICE_URL,
     args["api-key"] ?? process.env.API_AUTH_TOKEN,
   );
+  const environment = args.env;
+  const config = args.config ?? "wrangler.jsonc";
+  const archive = args["service-url"]
+    ? recovery.archive
+    : createR2ArchiveAdapter({
+        bucket:
+          args.bucket ??
+          (environment === "staging"
+            ? "polaris-staging-storage"
+            : "polaris-prod-storage"),
+        config,
+        environment,
+      });
   const report = await runClinicalHistoryRework({
     db: createWranglerD1Adapter({
       database: args.database ?? "DB",
-      config: args.config ?? "wrangler.jsonc",
+      config,
       remote: args.remote === "true",
-      environment: args.env,
+      environment,
     }),
-    ...recovery,
+    archive,
+    generator: recovery.generator,
     phase: args.phase ?? "inventory",
     batchId: args["batch-id"],
     patientId: args["patient-id"],
