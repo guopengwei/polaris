@@ -61,11 +61,21 @@ export function createWranglerD1Adapter(options = {}) {
         config,
       ];
       if (environment) args.push("--env", environment);
-      const { stdout } = await execFileAsync("wrangler", args, {
-        cwd: projectRoot,
-        maxBuffer: 10 * 1024 * 1024,
-      });
-      return parseWranglerRows(stdout);
+      try {
+        const { stdout } = await execFileAsync("wrangler", args, {
+          cwd: projectRoot,
+          maxBuffer: 10 * 1024 * 1024,
+        });
+        return parseWranglerRows(stdout);
+      } catch (error) {
+        const stderr =
+          error && typeof error === "object" && "stderr" in error
+            ? String(error.stderr).trim()
+            : "";
+        throw new Error(stderr || "wrangler_d1_execute_failed", {
+          cause: error,
+        });
+      }
     },
   };
 }
