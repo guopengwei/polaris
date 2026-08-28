@@ -17,6 +17,10 @@ import {
   startMolecularTumorBoardTask,
   type TumorBoardSources,
 } from "./molecular-tumor-board.server";
+import {
+  type GuidelineSchedulingOutcome,
+  resolveGuidelineSchedulingOutcome,
+} from "./run-all-outcome";
 import { enqueueSecondOpinionJobWithReservedPayment } from "./second-opinion-worker.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "./trial-matching/constants";
 import { triggerTrialMatchingJob } from "./trial-matching.worker.server";
@@ -41,6 +45,7 @@ export type ChildPayload = {
   assessmentLimit?: number;
   sources?: TumorBoardSources;
   recommendationResult?: unknown;
+  recommendationOutcome?: GuidelineSchedulingOutcome;
   linkedJobId?: string | null;
   patientSnapshotId?: string;
   patientSnapshotHash?: string;
@@ -57,6 +62,7 @@ export type DispatchChildResult =
       status: "completed";
       linkedJobId?: string;
       result?: unknown;
+      outcome?: GuidelineSchedulingOutcome;
       refundReason?: string;
     }
   | { status: "skipped"; reason: string };
@@ -148,6 +154,7 @@ async function dispatchGuidelineRecommendation(
     queued: result.queued,
     cached: result.cached,
     result: result.result,
+    outcome: result.outcome,
   });
 }
 
@@ -323,6 +330,7 @@ function normalizeRecommendationResponse(input: {
   queued: boolean;
   cached?: boolean;
   result?: unknown;
+  outcome?: GuidelineSchedulingOutcome;
 }): DispatchChildResult {
   const returnedJobId = input.actualJobId ?? input.expectedJobId;
   const reused = Boolean(
@@ -330,10 +338,15 @@ function normalizeRecommendationResponse(input: {
   );
   if (input.queued && !reused) return { status: "queued" };
   if (input.cached) {
+    const outcome = resolveGuidelineSchedulingOutcome({
+      outcome: input.outcome,
+      result: input.result,
+    });
     return {
       status: "completed",
       linkedJobId: reused ? returnedJobId : undefined,
       result: input.result,
+      outcome,
       refundReason: reused ? "guideline_recommendation_cached" : undefined,
     };
   }

@@ -711,7 +711,7 @@ export function SecondOpinionHero({
                 value={targetContextHash}
               />
             ) : null}
-
+            {failedJob ? <input type="hidden" name="force" value="1" /> : null}
             {pendingJob && (
               <div
                 className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"

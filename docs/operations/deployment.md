@@ -162,6 +162,24 @@ schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
 version upload/promotion for the main app; they do not version the entire
 multi-Worker graph.
 
+### Run-all v2 canary
+
+Deploy the guideline and second-opinion Workers before the app while the
+production percentage remains `0`. Verify staging with percentage `100` for a
+positive guideline result, an expected empty result, and a provider failure.
+Then run the read-only production audit:
+
+```bash
+pnpm run-all:audit -- --remote
+```
+
+After review, use `5` for 24 hours, `25` for 24 hours, then `100`. Disable
+`RUN_ALL_ORCHESTRATION_V2` immediately if any duplicate charge occurs, a
+terminal run retains a reservation, more than 1% of runs remain active beyond
+15 minutes, or unexpected failures exceed both 2% and twice the preceding
+seven-day v1 baseline. Preserve v2 rows for forward recovery; do not delete or
+rewrite them during rollback.
+
 ## Verification
 
 Record the commit, environment, migrations, secret rotations, flag changes,

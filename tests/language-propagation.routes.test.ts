@@ -78,12 +78,14 @@ describe("Route language propagation", () => {
       jobId: "job-1",
       queued: true,
       cached: false,
+      outcome: "result",
       paymentRecordId: null,
     });
     vi.mocked(scheduleGuidelineAnalysisJob).mockResolvedValue({
       jobId: "analysis-job-1",
       queued: true,
       cached: false,
+      outcome: "result",
       paymentRecordId: null,
     });
 

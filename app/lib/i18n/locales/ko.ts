@@ -3749,6 +3749,21 @@ export const ko: TranslationDictionary = {
         running: "시작 중...",
         earlierSnapshot:
           "이 결과는 이전 환자 스냅샷을 기준으로 합니다. 최신 기록을 포함하려면 새 분석을 시작하세요.",
+        noGuidelineNotice:
+          "이 환자 스냅샷에 지원되는 가이드라인을 찾지 못했습니다.",
+        statuses: {
+          notApplicable: "해당 없음",
+          guidelineUnavailable: "사용 불가 — 지원되는 가이드라인이 필요합니다",
+        },
+        secondOpinionErrors: {
+          incomplete: "보고서가 완료되기 전에 종료되어 게시되지 않았습니다.",
+          missingSections: "보고서에 필수 섹션이 없어 게시되지 않았습니다.",
+          diagnosticReview: "진단 검토를 안전하게 검증할 수 없었습니다.",
+          treatmentReview: "치료 검토를 안전하게 검증할 수 없었습니다.",
+          actionSections: "조치 섹션을 안전하게 검증할 수 없었습니다.",
+          invalid: "보고서를 안전하게 검증할 수 없었습니다.",
+          retry: "다시 시도",
+        },
         conditionTieDescription:
           "기록에 가능한 원발 진단이 여러 개 있습니다. 분석을 실행하기 전에 의료진이 확인한 진단을 선택하세요.",
         verificationReminder: {

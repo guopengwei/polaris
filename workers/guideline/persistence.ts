@@ -247,6 +247,7 @@ export async function markGuidelineJobCompleted(
   job: GuidelineJobRow,
   result: { result?: unknown; resultId?: string | null },
   jobType?: "recommendation" | "analysis",
+  recommendationOutcome: "result" | "not_applicable" = "result",
 ): Promise<GuidelineJobRow> {
   const db = getWorkerDb(context.env);
   const now = new Date();
@@ -289,7 +290,12 @@ export async function markGuidelineJobCompleted(
       completedAt: now.toISOString(),
     });
   }
-  await finalizeJobPayment(db, job.id, serviceType, true);
+  await finalizeJobPayment(
+    db,
+    job.id,
+    serviceType,
+    recommendationOutcome !== "not_applicable",
+  );
 
   return {
     ...job,

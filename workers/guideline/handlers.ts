@@ -27,6 +27,7 @@ import {
 import { guidelineJobs } from "~/lib/database/schema";
 import { validateGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
+import { resolveGuidelineSchedulingOutcome } from "~/lib/services/run-all-outcome";
 import type { GuidelineJobRow } from "./persistence";
 import { createGuidelineRecommendations } from "./prompts";
 import { GUIDELINE_MAX_JOB_LATENCY_MS } from "./retry";
@@ -698,6 +699,9 @@ async function reuseSuppliedGuidelineJob(
     contextHash: job.contextHash,
     cached: job.status === "completed",
     queued: job.status !== "completed",
+    outcome: resolveGuidelineSchedulingOutcome({
+      result: parsedResult ?? undefined,
+    }),
     ...(parsedResult !== null ? { result: parsedResult } : {}),
   };
 }
@@ -829,7 +833,7 @@ async function createGuidelineJob(
         language?: string;
         languageContext?: LanguageContext;
       },
-) {
+): Promise<GuidelineScheduleJobResult> {
   const db = getWorkerDb(context.env);
   const runtimeV2Enabled = isGuidelineRuntimeV2Enabled(context.env);
   const queue = context.env.GUIDELINE_QUEUE;
@@ -993,6 +997,7 @@ async function createGuidelineJob(
     contextHash: snapshot.inputHash,
     cached: false,
     queued: true,
+    outcome: "result",
   };
 }
 
@@ -1043,22 +1048,14 @@ function toIsoString(value: Date | null) {
 }
 
 function guidelineJobJsonResponse(job: GuidelineScheduleJobResult) {
-  const body: {
-    jobId: string;
-    queued: boolean;
-    cached: boolean;
-    contextHash: string | null;
-    result?: unknown;
-  } = {
+  return jsonResponse({
     jobId: job.id,
     queued: job.queued,
     cached: job.cached,
     contextHash: job.contextHash,
-  };
-  if (job.result !== undefined) {
-    body.result = job.result;
-  }
-  return jsonResponse(body);
+    outcome: job.outcome,
+    ...(job.result === undefined ? {} : { result: job.result }),
+  });
 }
 
 export async function handleScheduleRecommendationJob(
@@ -1153,6 +1150,7 @@ export async function handleScheduleRecommendationJob(
       queued: false as const,
       cached: false as const,
       contextHash: snapshot.inputHash,
+      outcome: "result" as const,
     });
   }
 
@@ -1169,6 +1167,7 @@ export async function handleScheduleRecommendationJob(
       queued: false as const,
       cached: true as const,
       contextHash: snapshot.inputHash,
+      outcome: resolveGuidelineSchedulingOutcome({ result: existing.result }),
       result: existing.result,
     });
   }

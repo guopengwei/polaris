@@ -317,7 +317,11 @@ describe("Wrangler config invariants", () => {
 
     const app = readWranglerConfig("wrangler.jsonc");
     expect(app.vars?.RUN_ALL_ORCHESTRATION_V2).toBe("false");
+    expect(app.vars?.RUN_ALL_ORCHESTRATION_V2_PERCENT).toBe("0");
     expect(app.env?.staging?.vars?.RUN_ALL_ORCHESTRATION_V2).toBe("true");
+    expect(app.env?.staging?.vars?.RUN_ALL_ORCHESTRATION_V2_PERCENT).toBe(
+      "100",
+    );
     for (const queues of [app.queues, app.env?.staging?.queues]) {
       const consumer = queues?.consumers?.find(({ queue }) =>
         queue.includes("analysis-orchestration-events"),

@@ -3799,6 +3799,24 @@ export const vi: TranslationDictionary = {
         running: "Đang bắt đầu...",
         earlierSnapshot:
           "Các kết quả này sử dụng bản chụp hồ sơ bệnh nhân trước đó. Hãy bắt đầu phân tích mới để bao gồm các hồ sơ mới hơn.",
+        noGuidelineNotice:
+          "Không tìm thấy hướng dẫn được hỗ trợ cho bản chụp hồ sơ bệnh nhân này.",
+        statuses: {
+          notApplicable: "Không áp dụng",
+          guidelineUnavailable: "Không khả dụng — cần có hướng dẫn được hỗ trợ",
+        },
+        secondOpinionErrors: {
+          incomplete:
+            "Báo cáo kết thúc trước khi hoàn tất và không được công bố.",
+          missingSections:
+            "Báo cáo thiếu các phần bắt buộc và không được công bố.",
+          diagnosticReview:
+            "Không thể xác thực an toàn phần đánh giá chẩn đoán.",
+          treatmentReview: "Không thể xác thực an toàn phần đánh giá điều trị.",
+          actionSections: "Không thể xác thực an toàn các phần hành động.",
+          invalid: "Không thể xác thực an toàn báo cáo.",
+          retry: "Thử lại",
+        },
         conditionTieDescription:
           "Hồ sơ có nhiều chẩn đoán chính có thể phù hợp. Hãy chọn chẩn đoán đã được nhóm chăm sóc xác nhận trước khi chạy phân tích.",
         verificationReminder: {

@@ -2,6 +2,11 @@ import type {
   guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import type {
+  RunAllChildState,
+  SecondOpinionFailureCategory,
+} from "./run-all-outcome";
+import { resolveSecondOpinionFailureCategory } from "./run-all-outcome";
 
 export type AnalysisStatus =
   | "not_started"
@@ -13,16 +18,6 @@ export type AnalysisStatus =
 
 type SecondOpinionJob = typeof guidelineJobs.$inferSelect;
 type SecondOpinionReport = typeof secondOpinionReports.$inferSelect;
-
-const COMPLETED_RUN_ALL_CHILD_REASONS = new Set([
-  "cached_result_reused",
-  "existing_job_reused",
-  "guideline_recommendation_cached",
-  "guideline_recommendation_reused",
-  "molecular_tumor_board_cached",
-  "molecular_tumor_board_reused",
-  "trial_matching_reused",
-]);
 
 export type SecondOpinionStatus = {
   state: AnalysisStatus;
@@ -75,26 +70,71 @@ export function resolveRunAllTerminalFailureMessage(input: {
   noRecommendations: string;
   serviceFailureMessage: string;
 }): string | null {
-  if (input.status !== "failed") return null;
+  if (input.status !== "failed" && input.status !== "partial_failed") {
+    return null;
+  }
   return input.lastError === "no_recommendations"
     ? input.noRecommendations
     : input.serviceFailureMessage;
 }
 
-export function resolveRunAllTerminalChildStatus(
-  child: { status: string; lastError?: string | null },
-  runStatus: string | null | undefined,
-): "completed" | "failed" | null {
-  if (child.status === "completed") return "completed";
-  if (child.status === "skipped") {
-    const completed =
-      runStatus === "completed" ||
-      COMPLETED_RUN_ALL_CHILD_REASONS.has(child.lastError ?? "");
-    return completed ? "completed" : "failed";
+export function resolveRunAllTerminalPresentation(input: {
+  state: Extract<RunAllChildState, { phase: "terminal" }>;
+  tool: string;
+  completed: string;
+  failed: string;
+  notApplicable: string;
+  guidelineUnavailable: string;
+}): { label: string; status: "completed" | "canceled" | "failed" } {
+  if (input.state.outcome === "completed") {
+    return { label: input.completed, status: "completed" };
   }
-  return child.status === "failed" || child.status === "canceled"
-    ? "failed"
-    : null;
+  const expectedDependency =
+    input.state.outcome === "dependency_unavailable" &&
+    input.state.code === "prerequisite_not_applicable";
+  if (input.state.outcome === "not_applicable" || expectedDependency) {
+    return {
+      label:
+        expectedDependency && input.tool !== "guidelineAnalysis"
+          ? input.guidelineUnavailable
+          : input.notApplicable,
+      status: "canceled",
+    };
+  }
+  return { label: input.failed, status: "failed" };
+}
+
+export function resolveSecondOpinionFailureMessage(
+  category: SecondOpinionFailureCategory | null,
+  copy: {
+    incomplete: string;
+    missingSections: string;
+    diagnosticReview: string;
+    treatmentReview: string;
+    actionSections: string;
+    invalid: string;
+  },
+): string | undefined {
+  if (!category) return undefined;
+  return {
+    incomplete: copy.incomplete,
+    missing_sections: copy.missingSections,
+    diagnostic_review: copy.diagnosticReview,
+    treatment_review: copy.treatmentReview,
+    action_sections: copy.actionSections,
+    invalid: copy.invalid,
+  }[category];
+}
+
+export function resolveSecondOpinionFailureMessageFromState(
+  state: RunAllChildState | null,
+  copy: Parameters<typeof resolveSecondOpinionFailureMessage>[1],
+): string | undefined {
+  const category =
+    state?.phase === "terminal" && state.outcome === "failed"
+      ? resolveSecondOpinionFailureCategory(state.code)
+      : null;
+  return resolveSecondOpinionFailureMessage(category, copy);
 }
 
 export function toIsoString(value: Date | string | number | null | undefined) {

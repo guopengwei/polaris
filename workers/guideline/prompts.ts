@@ -142,10 +142,11 @@ Important:
       );
     }
     if (inspected.candidates.length === 0) {
-      throw new GuidelineRecommendationError(
-        "guideline_recommendation_not_applicable",
-        false,
-      );
+      logger.warn("Guideline recommendation found no applicable result", {
+        code: "guideline_recommendation_not_applicable",
+        summaryLength: summary.length,
+      });
+      return [];
     }
     const validated = extractGuidelineRecommendations(
       parsed,

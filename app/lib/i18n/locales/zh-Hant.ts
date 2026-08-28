@@ -3652,6 +3652,20 @@ export const zh_Hant: TranslationDictionary = {
         running: "啟動中...",
         earlierSnapshot:
           "這些結果使用較早的患者快照。請開始新的分析以納入較新的紀錄。",
+        noGuidelineNotice: "未找到適用於此患者快照的受支援指引。",
+        statuses: {
+          notApplicable: "不適用",
+          guidelineUnavailable: "無法使用 — 需要受支援的指引",
+        },
+        secondOpinionErrors: {
+          incomplete: "報告在完成前中斷，因此未發布。",
+          missingSections: "報告缺少必要部分，因此未發布。",
+          diagnosticReview: "診斷檢視未能通過安全驗證。",
+          treatmentReview: "治療檢視未能通過安全驗證。",
+          actionSections: "行動建議部分未能通過安全驗證。",
+          invalid: "報告未能通過安全驗證。",
+          retry: "重試",
+        },
         conditionTieDescription:
           "記錄中包含多個可能的原發診斷。執行分析前，請選擇由照護團隊確認的診斷。",
         verificationReminder: {

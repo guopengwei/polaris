@@ -1,6 +1,7 @@
 import { resolveCaregiverGuideContent } from "@workers/shared/guideline-content";
 import { isLlmJobRuntimeV2GuidelineEnabled } from "@workers/shared/llm-jobs/flags";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
+import type { GuidelineSchedulingOutcome } from "~/lib/services/run-all-outcome";
 import type { GuidelineAnalysisAudience, GuidelineWorkerEnv } from "./shared";
 
 export type LanguageContext = {
@@ -15,6 +16,7 @@ export type GuidelineScheduleJobResult = {
   contextHash: string | null;
   cached: boolean;
   queued: boolean;
+  outcome: GuidelineSchedulingOutcome;
   result?: unknown;
 };
 

@@ -107,9 +107,9 @@ use PHI-safe codes that identify the failed boundary without copying content.
 Guideline recommendation generation distinguishes three outcomes:
 
 - a valid recommendation set completes and can unblock dependent analyses;
-- an explicit valid empty set becomes
-  `guideline_recommendation_not_applicable`, is refunded, and is acknowledged
-  without creating a dead letter; and
+- an explicit valid empty set completes as the cacheable, snapshot- and
+  language-bound `guideline_recommendation_not_applicable` outcome, is
+  refunded, and is acknowledged without creating a dead letter; and
 - provider, incomplete, unparseable, or structurally invalid output remains a
   retryable failure until the job budget is exhausted.
 
@@ -118,12 +118,14 @@ Truncated and invalid responses remain retryable and persist a safe
 `second_opinion_output_invalid:<category>` marker with the public-safe error.
 No report is published from a partial value.
 
-For legacy run-all orchestration, a recommendation that produces no usable
-guideline fails the parent with `no_recommendations`. The recommendation
-reservation and every blocked dependent reservation are refunded. A rejected
-duplicate start returns `active_run_exists` without creating a second durable
-run; Explore presents the existing run as in progress and shows terminal
-run-all failure reasons from the persisted parent.
+Run-all v2 classifies child outcomes centrally as completed, not applicable,
+failed, or dependency unavailable. A valid empty recommendation skips only
+guideline-dependent analyses with `prerequisite_not_applicable`; Trials and
+Molecular Tumor Board continue from the pinned Patient Snapshot. The parent
+completes when all runnable analyses complete and all remaining skips are
+expected. Legacy v1 retains the historical `no_recommendations` failure while
+the canary is in progress. A rejected duplicate start returns
+`active_run_exists` without creating a second durable run.
 
 ## Security model
 

@@ -409,6 +409,16 @@ function serialiseStructured(options: {
         secondary: stringFromDims(options.dims, "expectedLanguage"),
         doubles: [1],
       };
+    case "run_all.outcome":
+      return {
+        status: stringFromDims(options.dims, "parentOutcome"),
+        primary: stringFromDims(options.dims, "childTool"),
+        secondary: stringFromDims(options.dims, "outcomeCode"),
+        doubles: [
+          valueFor(options.values, "count"),
+          valueFor(options.values, "durationMs"),
+        ],
+      };
     case "report.quality":
       return {
         status: stringFromDims(options.dims, "stage"),

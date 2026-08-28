@@ -1,3 +1,4 @@
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   CREDITS_PER_ANALYSIS,
@@ -23,6 +24,16 @@ import { runWithConcurrencyLimit } from "./bounded-concurrency";
 import type { TumorBoardSources } from "./molecular-tumor-board.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
+import { resolveRunAllOrchestrationVersion } from "./run-all-canary";
+import { buildRunAllOutcomeMetrics } from "./run-all-metrics";
+import {
+  classifyRunAllChildState,
+  classifyRunAllParentOutcome,
+  GUIDELINE_NOT_APPLICABLE_CODE,
+  isEmptyGuidelineRecommendationResult,
+  normalizeRunAllOutcomeCode,
+  PREREQUISITE_NOT_APPLICABLE_CODE,
+} from "./run-all-outcome";
 import {
   createRunAllPlanWithPayments,
   recoverRunAllPaymentPlanning,
@@ -317,11 +328,15 @@ export async function startProxyPatientRunAll(
   const now = new Date();
   const runId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
-  const orchestrationVersion =
-    (env as Env & { RUN_ALL_ORCHESTRATION_V2?: string })
-      .RUN_ALL_ORCHESTRATION_V2 === "true"
-      ? 2
-      : 1;
+  const rolloutEnv = env as Env & {
+    RUN_ALL_ORCHESTRATION_V2?: string;
+    RUN_ALL_ORCHESTRATION_V2_PERCENT?: string;
+  };
+  const orchestrationVersion = resolveRunAllOrchestrationVersion({
+    patientId: input.patientId,
+    enabled: rolloutEnv.RUN_ALL_ORCHESTRATION_V2,
+    percent: rolloutEnv.RUN_ALL_ORCHESTRATION_V2_PERCENT,
+  });
   const snapshot =
     orchestrationVersion === 2
       ? await ensureLatestSnapshot(db, input.patientId, {
@@ -540,17 +555,17 @@ export async function dispatchRunAllRun(
     if (!paymentPlanComplete) return;
   }
 
-  await reconcileRunAllRun(runId);
+  await reconcileRunAllRun(runId, env);
   await recoverStaleDispatchingChildren(runId);
   await resolveRecommendationAndUnblock(runId);
   await advanceV2Dependencies(runId);
   await dispatchReadyChildren(env, runId);
-  await reconcileRunAllRun(runId);
+  await reconcileRunAllRun(runId, env);
   await recoverStaleDispatchingChildren(runId);
   await resolveRecommendationAndUnblock(runId);
   await advanceV2Dependencies(runId);
   await dispatchReadyChildren(env, runId);
-  await reconcileRunAllRun(runId);
+  await reconcileRunAllRun(runId, env);
 }
 
 export async function dispatchReadyChildren(
@@ -822,6 +837,7 @@ function mergeDispatchResultIntoPayload(
     ...(result.result === undefined
       ? {}
       : { recommendationResult: result.result }),
+    ...(result.outcome ? { recommendationOutcome: result.outcome } : {}),
   };
 }
 
@@ -896,12 +912,17 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
     if (!guidelineId) {
       if (run.orchestrationVersion === 2) {
         const now = new Date();
+        const notApplicable =
+          await recommendationIsNotApplicable(recommendationChild);
+        const code = notApplicable
+          ? GUIDELINE_NOT_APPLICABLE_CODE
+          : "guideline_recommendation_invalid_output";
         await db
           .update(runAllChildJobs)
           .set({
-            status: "failed",
-            sanitizedErrorCode: "condition_resolution_unavailable",
-            lastError: "condition_resolution_unavailable",
+            status: notApplicable ? "skipped" : "failed",
+            sanitizedErrorCode: code,
+            lastError: code,
             completedAt: now,
             updatedAt: now,
           })
@@ -923,6 +944,26 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
     recommendationChild.status === "canceled"
   ) {
     if (run.orchestrationVersion === 2) {
+      const state = classifyRunAllChildState(recommendationChild);
+      if (
+        state.phase === "terminal" &&
+        state.outcome === "not_applicable" &&
+        (recommendationChild.status !== "skipped" ||
+          recommendationChild.sanitizedErrorCode !==
+            GUIDELINE_NOT_APPLICABLE_CODE)
+      ) {
+        const now = new Date();
+        await db
+          .update(runAllChildJobs)
+          .set({
+            status: "skipped",
+            sanitizedErrorCode: GUIDELINE_NOT_APPLICABLE_CODE,
+            lastError: GUIDELINE_NOT_APPLICABLE_CODE,
+            completedAt: recommendationChild.completedAt ?? now,
+            updatedAt: now,
+          })
+          .where(eq(runAllChildJobs.id, recommendationChild.id));
+      }
       await advanceV2Dependencies(runId);
       return;
     }
@@ -933,6 +974,37 @@ async function resolveRecommendationAndUnblock(runId: string): Promise<void> {
         : "recommendation_unavailable";
     await failRunAndRefundBlockedChildren(runId, reason);
   }
+}
+
+async function recommendationIsNotApplicable(
+  child: RunAllChildRow,
+): Promise<boolean> {
+  const payload = parsePayload(child.payload);
+  if (
+    payload.recommendationOutcome === "not_applicable" ||
+    isEmptyGuidelineRecommendationResult(payload.recommendationResult)
+  ) {
+    return true;
+  }
+
+  const jobIds = [payload.linkedJobId, child.jobId].filter(
+    (jobId, index, values): jobId is string =>
+      Boolean(jobId) && values.indexOf(jobId) === index,
+  );
+  for (const jobId of jobIds) {
+    const job = await db.query.guidelineJobs.findFirst({
+      where: eq(guidelineJobs.id, jobId),
+    });
+    if (!job?.result) continue;
+    try {
+      if (isEmptyGuidelineRecommendationResult(JSON.parse(job.result))) {
+        return true;
+      }
+    } catch {
+      // Invalid persisted output is an unexpected failure, not no-result.
+    }
+  }
+  return false;
 }
 
 async function getChild(
@@ -1039,16 +1111,31 @@ async function advanceV2Dependencies(runId: string): Promise<void> {
         return prerequisite ? [prerequisite] : [];
       });
     if (prerequisites.length === 0) continue;
-    const failedPrerequisite = prerequisites.find((prerequisite) =>
-      ["failed", "skipped", "canceled"].includes(prerequisite.status),
+    const prerequisiteStates = prerequisites.map((prerequisite) => ({
+      prerequisite,
+      state: classifyRunAllChildState(prerequisite),
+    }));
+    const unavailablePrerequisite = prerequisiteStates.find(
+      ({ state }) =>
+        state.phase === "terminal" && state.outcome !== "completed",
     );
-    if (failedPrerequisite) {
+    if (unavailablePrerequisite) {
+      const prerequisiteState = unavailablePrerequisite.state;
+      if (prerequisiteState.phase !== "terminal") continue;
+      const expected =
+        prerequisiteState.outcome === "not_applicable" ||
+        (prerequisiteState.outcome === "dependency_unavailable" &&
+          prerequisiteState.code === PREREQUISITE_NOT_APPLICABLE_CODE);
+      const code = expected
+        ? PREREQUISITE_NOT_APPLICABLE_CODE
+        : (normalizeRunAllOutcomeCode(prerequisiteState.code) ??
+          "dependency_unavailable");
       await db
         .update(runAllChildJobs)
         .set({
           status: "skipped",
-          sanitizedErrorCode: "prerequisite_failed",
-          lastError: "prerequisite_failed",
+          sanitizedErrorCode: code,
+          lastError: code,
           completedAt: now,
           updatedAt: now,
         })
@@ -1058,7 +1145,7 @@ async function advanceV2Dependencies(runId: string): Promise<void> {
             eq(runAllChildJobs.status, "waiting"),
           ),
         );
-      await refundChildPayment(child, "prerequisite_failed");
+      await refundChildPayment(child, code);
       continue;
     }
     if (
@@ -1199,7 +1286,10 @@ function findGuidelineId(value: unknown): string | null {
   return null;
 }
 
-export async function reconcileRunAllRun(runId: string): Promise<void> {
+export async function reconcileRunAllRun(
+  runId: string,
+  env?: Env,
+): Promise<void> {
   const children = await db.query.runAllChildJobs.findMany({
     where: eq(runAllChildJobs.runId, runId),
   });
@@ -1208,7 +1298,7 @@ export async function reconcileRunAllRun(runId: string): Promise<void> {
     await reconcileChildStatus(child);
   }
 
-  await reconcileParentStatus(runId);
+  await reconcileParentStatus(runId, env);
 }
 
 async function reconcileChildStatus(child: RunAllChildRow): Promise<void> {
@@ -1279,7 +1369,7 @@ async function readUnderlyingChildStatus(child: RunAllChildRow): Promise<{
   return RUN_ALL_TOOL_ADAPTERS[child.tool].readUnderlyingStatus(child);
 }
 
-async function reconcileParentStatus(runId: string): Promise<void> {
+async function reconcileParentStatus(runId: string, env?: Env): Promise<void> {
   const currentRun = await db.query.runAllRuns.findFirst({
     where: eq(runAllRuns.id, runId),
   });
@@ -1295,6 +1385,27 @@ async function reconcileParentStatus(runId: string): Promise<void> {
   const children = await db.query.runAllChildJobs.findMany({
     where: eq(runAllChildJobs.runId, runId),
   });
+  if (currentRun.orchestrationVersion === 2) {
+    const outcome = classifyRunAllParentOutcome(children);
+    const now = new Date();
+    const terminal = outcome.status !== "active";
+    const updated = await db
+      .update(runAllRuns)
+      .set({
+        status: outcome.status === "active" ? "processing" : outcome.status,
+        lastError: outcome.code,
+        completedAt: outcome.status === "active" ? null : now,
+        updatedAt: now,
+      })
+      .where(
+        and(eq(runAllRuns.id, runId), eq(runAllRuns.status, currentRun.status)),
+      )
+      .returning();
+    if (terminal && updated[0]) {
+      await emitRunAllOutcomeMetrics(env, updated[0], children);
+    }
+    return;
+  }
   const nonSkipped = children.filter(
     (child) => child.status !== "skipped" && child.status !== "canceled",
   );
@@ -1339,14 +1450,44 @@ async function reconcileParentStatus(runId: string): Promise<void> {
     status = "processing";
   }
 
-  await db
+  const updated = await db
     .update(runAllRuns)
     .set({
       status,
       completedAt,
       updatedAt: now,
     })
-    .where(eq(runAllRuns.id, runId));
+    .where(
+      and(eq(runAllRuns.id, runId), eq(runAllRuns.status, currentRun.status)),
+    )
+    .returning();
+  if (completedAt && updated[0]) {
+    await emitRunAllOutcomeMetrics(env, updated[0], children);
+  }
+}
+
+async function emitRunAllOutcomeMetrics(
+  env: Env | undefined,
+  run: RunAllRunRow,
+  children: RunAllChildRow[],
+): Promise<void> {
+  if (!env?.METRICS) return;
+  const paymentIds = children.flatMap((child) =>
+    child.paymentRecordId ? [child.paymentRecordId] : [],
+  );
+  const payments =
+    paymentIds.length > 0
+      ? await db.query.jobPaymentRecords.findMany({
+          where: inArray(jobPaymentRecords.id, paymentIds),
+        })
+      : [];
+  const metrics = createMetricsDispatcher({
+    dataset: env.METRICS,
+    scope: "app",
+  });
+  for (const event of buildRunAllOutcomeMetrics({ run, children, payments })) {
+    metrics.record("run_all.outcome", event);
+  }
 }
 
 export async function recoverRunAllDispatches(env: Env): Promise<void> {

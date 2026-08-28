@@ -3851,6 +3851,26 @@ export const es: TranslationDictionary = {
         running: "Iniciando...",
         earlierSnapshot:
           "Estos resultados usan una instantánea anterior del paciente. Inicia un nuevo análisis para incluir los registros más recientes.",
+        noGuidelineNotice:
+          "No se encontró una guía compatible para esta instantánea del paciente.",
+        statuses: {
+          notApplicable: "No aplicable",
+          guidelineUnavailable: "No disponible — requiere una guía compatible",
+        },
+        secondOpinionErrors: {
+          incomplete:
+            "El informe terminó antes de completarse y no se publicó.",
+          missingSections:
+            "Al informe le faltaban secciones obligatorias y no se publicó.",
+          diagnosticReview:
+            "La revisión diagnóstica no pudo validarse de forma segura.",
+          treatmentReview:
+            "La revisión del tratamiento no pudo validarse de forma segura.",
+          actionSections:
+            "Las secciones de acciones no pudieron validarse de forma segura.",
+          invalid: "El informe no pudo validarse de forma segura.",
+          retry: "Reintentar",
+        },
         conditionTieDescription:
           "Los registros contienen varios diagnósticos primarios posibles. Selecciona el diagnóstico confirmado por el equipo asistencial antes de ejecutar los análisis.",
         verificationReminder: {

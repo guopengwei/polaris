@@ -21,6 +21,7 @@ Use the task-oriented documentation before running a remote mutation:
 | `staging/` | create scoped staging secrets and canonical QA identities |
 | `db/` | admin provisioning and D1 write-model validation |
 | `queue/` | bounded dead-letter replay tooling |
+| `run-all/` | readiness audit and bounded idempotent run-all remediation |
 | `i18n/` | translation generation/review and locale-contract checks |
 | `perf/` | load tests and route budgets |
 | `security/` | repository hygiene checks |

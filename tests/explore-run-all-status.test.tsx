@@ -9,17 +9,18 @@ const mockUseParams = vi.fn();
 const mockRevalidate = vi.fn();
 const mockPollingLoad = vi.fn();
 const mockHandlePollingSignature = vi.fn();
-const { mockToastError, mockToastSuccess, mockToastWarning } = vi.hoisted(
-  () => ({
+const { mockToastError, mockToastInfo, mockToastSuccess, mockToastWarning } =
+  vi.hoisted(() => ({
     mockToastError: vi.fn(),
+    mockToastInfo: vi.fn(),
     mockToastSuccess: vi.fn(),
     mockToastWarning: vi.fn(),
-  }),
-);
+  }));
 
 vi.mock("sonner", () => ({
   toast: {
     error: mockToastError,
+    info: mockToastInfo,
     success: mockToastSuccess,
     warning: mockToastWarning,
   },
@@ -79,6 +80,27 @@ vi.mock("~/lib/i18n/context", () => ({
           running: "Running...",
           earlierSnapshot:
             "These results use an earlier patient snapshot. Start a new run to include newer records.",
+          noGuidelineNotice:
+            "No supported guideline was found for this patient snapshot.",
+          statuses: {
+            notApplicable: "Not applicable",
+            guidelineUnavailable:
+              "Unavailable — requires a supported guideline",
+          },
+          secondOpinionErrors: {
+            incomplete:
+              "The report ended before it was complete and was not published.",
+            missingSections:
+              "The report was missing required sections and was not published.",
+            diagnosticReview:
+              "The diagnostic review could not be safely validated.",
+            treatmentReview:
+              "The treatment review could not be safely validated.",
+            actionSections:
+              "The action sections could not be safely validated.",
+            invalid: "The report could not be safely validated.",
+            retry: "Retry",
+          },
           verificationReminder: {
             title: "Check extracted information",
             description:
@@ -338,7 +360,105 @@ describe("Explore run-all status", () => {
 
     render(<ExploreRoute />);
 
-    expect(screen.getByText("No recommendations")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "No supported guideline was found for this patient snapshot.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("shows an informational no-guideline outcome after reload", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      trials: {
+        job: { status: "completed", matchCount: 2 },
+        updatedAt: "2026-08-27T08:00:55.000Z",
+      },
+      latestRunAll: {
+        run: {
+          id: "run-all-v2-empty-recommendation",
+          status: "completed",
+          orchestrationVersion: 2,
+          lastError: null,
+          createdAt: "2026-08-27T07:58:50.000Z",
+          updatedAt: "2026-08-27T08:00:55.000Z",
+          completedAt: "2026-08-27T08:00:55.000Z",
+        },
+        children: [
+          {
+            tool: "guidelineRecommendation",
+            status: "skipped",
+            sanitizedErrorCode: "guideline_recommendation_not_applicable",
+          },
+          {
+            tool: "guidelineAnalysis",
+            status: "skipped",
+            sanitizedErrorCode: "prerequisite_not_applicable",
+          },
+          {
+            tool: "secondOpinion",
+            status: "skipped",
+            sanitizedErrorCode: "prerequisite_not_applicable",
+          },
+          { tool: "trials", status: "completed" },
+        ],
+      },
+    });
+
+    render(<ExploreRoute />);
+
+    expect(
+      screen.getByText(
+        "No supported guideline was found for this patient snapshot.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Not applicable")).toBeTruthy();
+    expect(
+      screen.getByText("Unavailable — requires a supported guideline"),
+    ).toBeTruthy();
+    expect(screen.getByText("Completed")).toBeTruthy();
+  });
+
+  it("shows a safe structured-output category and retry action", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: {
+        run: {
+          id: "run-all-v2-invalid-opinion",
+          status: "partial_failed",
+          orchestrationVersion: 2,
+          lastError: "second_opinion_output_invalid_incomplete_response",
+          createdAt: "2026-08-27T07:58:50.000Z",
+          updatedAt: "2026-08-27T08:00:55.000Z",
+          completedAt: "2026-08-27T08:00:55.000Z",
+        },
+        children: [
+          { tool: "guidelineAnalysis", status: "completed" },
+          {
+            tool: "secondOpinion",
+            status: "failed",
+            sanitizedErrorCode:
+              "second_opinion_output_invalid_incomplete_response",
+          },
+          { tool: "trials", status: "completed" },
+        ],
+      },
+    });
+
+    render(<ExploreRoute />);
+
+    expect(
+      screen.getByText(
+        "The report ended before it was complete and was not published.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Retry" })).toBeTruthy();
   });
 
   it("shows active run-all state while child jobs are still blocked", async () => {

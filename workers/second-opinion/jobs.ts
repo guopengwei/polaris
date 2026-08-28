@@ -35,6 +35,18 @@ import type { SecondOpinionRouteContext } from "./shared";
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
+export type SecondOpinionScheduleRequest = {
+  jobId?: string;
+  patientId: string;
+  guidelineId: string;
+  contextHash?: string;
+  questions?: unknown[];
+  force?: boolean;
+  language?: string;
+  recoveryDeadLetterId?: string;
+  recoveryOriginalJobId?: string;
+};
+
 type SecondOpinionScheduleJobResult = {
   id: string | null;
   contextHash: string;
@@ -144,6 +156,8 @@ export async function createSecondOpinionJobImpl(
     questionHash: string;
     force?: boolean;
     language?: string;
+    recoveryDeadLetterId?: string;
+    recoveryOriginalJobId?: string;
   },
 ): Promise<{
   id: string | null;
@@ -266,6 +280,21 @@ export async function createSecondOpinionJobImpl(
 
   const jobId = suppliedJobId ?? crypto.randomUUID();
   const now = new Date();
+  const recovery =
+    input.recoveryDeadLetterId && input.recoveryOriginalJobId
+      ? {
+          deadLetterId: input.recoveryDeadLetterId,
+          originalJobId: input.recoveryOriginalJobId,
+        }
+      : undefined;
+  const dependencyKeyBase = guidelineDependency
+    ? `${guidelineDependency.id}:${input.questionHash}`
+    : input.questionHash;
+  const dependencyKey = recovery
+    ? `${dependencyKeyBase}:recovery:${recovery.deadLetterId}`
+    : input.force
+      ? `${dependencyKeyBase}:forced-job:${jobId}`
+      : dependencyKeyBase;
   try {
     await db.insert(guidelineJobs).values({
       id: jobId,
@@ -282,9 +311,7 @@ export async function createSecondOpinionJobImpl(
         inputHash: snapshot.inputHash,
         language,
         audience: "patient",
-        dependencyKey: guidelineDependency
-          ? `${guidelineDependency.id}:${input.questionHash}`
-          : input.questionHash,
+        dependencyKey,
       }),
       status: "queued",
       attempts: 0,
@@ -294,6 +321,7 @@ export async function createSecondOpinionJobImpl(
         questions: input.questions,
         force: input.force ?? false,
         language,
+        recovery,
       }),
       queuedAt: now,
       createdAt: now,
@@ -336,6 +364,7 @@ export async function createSecondOpinionJobImpl(
         questions: input.questions,
         force: input.force ?? false,
         language,
+        recovery,
       },
       availableAt: now,
       queuedAt: now,
@@ -355,6 +384,7 @@ export async function createSecondOpinionJobImpl(
     force: input.force ?? false,
     language,
     ...versions,
+    metadata: recovery ? { recovery } : undefined,
   });
   const canonicalMessage = createLlmJobQueueMessage({
     jobId,

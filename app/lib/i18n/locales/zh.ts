@@ -3654,6 +3654,20 @@ export const zh: TranslationDictionary = {
         running: "启动中…",
         earlierSnapshot:
           "这些结果基于较早的患者快照。请开始新的运行以包含更新的记录。",
+        noGuidelineNotice: "未找到适用于此患者快照的受支持指南。",
+        statuses: {
+          notApplicable: "不适用",
+          guidelineUnavailable: "不可用 — 需要受支持的指南",
+        },
+        secondOpinionErrors: {
+          incomplete: "报告在完成前中断，因此未发布。",
+          missingSections: "报告缺少必需部分，因此未发布。",
+          diagnosticReview: "诊断复核未能通过安全验证。",
+          treatmentReview: "治疗复核未能通过安全验证。",
+          actionSections: "行动建议部分未能通过安全验证。",
+          invalid: "报告未能通过安全验证。",
+          retry: "重试",
+        },
         conditionTieDescription:
           "记录中包含多个可能的原发诊断。运行分析前，请选择由医疗团队确认的诊断。",
         verificationReminder: {

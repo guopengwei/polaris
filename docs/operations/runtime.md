@@ -58,8 +58,9 @@ reuse the durable attempt/document instead of creating a second charge.
 
 Inspect `run_all_runs`, `run_all_child_jobs`, both the legacy `guideline_jobs`
 row and canonical `llm_jobs` row, and every linked `job_payment_records` row.
-For a completed recommendation, verify that its persisted result contains at
-least one usable recommendation before treating the child as successful.
+For a completed recommendation, classify its persisted result through the
+run-all outcome rules: at least one usable recommendation is a result, while a
+valid empty recommendation array is the expected not-applicable outcome.
 
 Recommendation failures use these safe terminal or retry categories:
 
@@ -72,12 +73,13 @@ Recommendation failures use these safe terminal or retry categories:
   `guideline_recommendation_invalid_output` are retryable while the attempt and
   latency budgets permit. Exhausted failures are refunded and dead-lettered.
 
-In legacy run-all orchestration, a no-result recommendation produces parent
-error `no_recommendations`; a provider or exhausted output failure produces
-`recommendation_unavailable`. Both outcomes refund blocked dependents. A
-legacy completed recommendation with an empty result also refunds its own
-reservation before the parent is failed. Verify every child payment rather
-than inferring settlement from the parent status.
+In run-all v2, a no-result recommendation produces the expected child code
+`guideline_recommendation_not_applicable`. Guideline analysis and second
+opinion are skipped with `prerequisite_not_applicable`, while Trials and
+Molecular Tumor Board continue. Provider and structured-output failures remain
+unexpected and produce `partial_failed` or `failed`. Legacy v1 retains parent
+error `no_recommendations`. Verify every child payment rather than inferring
+settlement from the parent status.
 
 `active_run_exists` is a rejected duplicate request and does not create another
 `run_all_runs` row. The Explore page reports the existing run as in progress.
@@ -89,6 +91,26 @@ recommendation was charged before this behavior shipped, use the reviewed
 admin credit-adjustment path with a stable idempotency key, retain the original
 payment and usage entries, and verify the compensating ledger entry and wallet
 balance.
+
+Inventory charged historical empty recommendations locally by default, or
+against production with an explicit remote target:
+
+```bash
+pnpm run-all:remediate-empty-guidelines -- --remote --limit=100
+```
+
+Save and review the reported payment IDs and total credits. An approved batch
+of at most 100 requires the admin actor and preserves the original payment and
+usage rows:
+
+```bash
+pnpm run-all:remediate-empty-guidelines -- \
+  --remote --write --limit=100 --admin-user-id=<admin-user-id>
+```
+
+Use `--patient-id=<id>` to put a specifically reported patient first in the
+reviewed batch. The compensating transaction ID is
+`remediation:empty-guideline:<payment-record-id>`; reruns are no-ops.
 
 ### Guideline dead letters
 
@@ -129,6 +151,29 @@ refunds the payment, records the dead letter, and acknowledges the queue
 message. Do not replay until the deployed schema/validator version is known to
 accept the intended contract; after replay, verify the report row, both job
 states, payment settlement, PDF dispatch, and dead-letter disposition.
+
+The admin recovery command is also report-only by default. It selects only
+pending structured-output dead letters whose snapshot is still current, whose
+guideline analysis remains complete, whose failed payment was refunded, and
+which have no successful replacement:
+
+```bash
+pnpm run-all:recover-second-opinion -- --remote --limit=100
+```
+
+After reviewing the IDs, schedule a bounded free-admin replacement through the
+deployed second-opinion Worker:
+
+```bash
+pnpm run-all:recover-second-opinion -- \
+  --remote --write --limit=100 --admin-user-id=<admin-user-id> \
+  --worker-url=https://<second-opinion-worker> --api-key=<API_AUTH_TOKEN>
+```
+
+The replacement ID is deterministic and retains the original job/dead-letter
+provenance. The historical job is never reopened. Rerun the command after
+processing; it resolves the dead letter only when the replacement report is
+completed, and otherwise keeps a PHI-safe recovery code on the pending row.
 
 ## Document artifact backfill
 

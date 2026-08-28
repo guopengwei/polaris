@@ -3747,6 +3747,21 @@ export const ar: TranslationDictionary = {
         running: "جارٍ البدء...",
         earlierSnapshot:
           "تستند هذه النتائج إلى لقطة سابقة لبيانات المريض. ابدأ تحليلاً جديدًا لتضمين السجلات الأحدث.",
+        noGuidelineNotice:
+          "لم يتم العثور على إرشاد مدعوم لهذه اللقطة من بيانات المريض.",
+        statuses: {
+          notApplicable: "غير منطبق",
+          guidelineUnavailable: "غير متاح — يتطلب إرشادًا مدعومًا",
+        },
+        secondOpinionErrors: {
+          incomplete: "انتهى التقرير قبل اكتماله ولم يتم نشره.",
+          missingSections: "افتقد التقرير أقسامًا مطلوبة ولم يتم نشره.",
+          diagnosticReview: "تعذر التحقق الآمن من مراجعة التشخيص.",
+          treatmentReview: "تعذر التحقق الآمن من مراجعة العلاج.",
+          actionSections: "تعذر التحقق الآمن من أقسام الإجراءات.",
+          invalid: "تعذر التحقق الآمن من التقرير.",
+          retry: "إعادة المحاولة",
+        },
         conditionTieDescription:
           "تحتوي السجلات على عدة تشخيصات أولية محتملة. اختر التشخيص الذي أكده فريق الرعاية قبل تشغيل التحليلات.",
         verificationReminder: {

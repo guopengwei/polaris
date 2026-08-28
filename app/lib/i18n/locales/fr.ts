@@ -3858,6 +3858,27 @@ export const fr: TranslationDictionary = {
         running: "Démarrage...",
         earlierSnapshot:
           "Ces résultats utilisent un instantané antérieur du patient. Lancez une nouvelle analyse pour inclure les dossiers plus récents.",
+        noGuidelineNotice:
+          "Aucune recommandation prise en charge n’a été trouvée pour cet instantané du patient.",
+        statuses: {
+          notApplicable: "Non applicable",
+          guidelineUnavailable:
+            "Indisponible — nécessite une recommandation prise en charge",
+        },
+        secondOpinionErrors: {
+          incomplete:
+            "Le rapport s’est interrompu avant la fin et n’a pas été publié.",
+          missingSections:
+            "Des sections obligatoires manquaient au rapport, qui n’a pas été publié.",
+          diagnosticReview:
+            "L’examen diagnostique n’a pas pu être validé en toute sécurité.",
+          treatmentReview:
+            "L’examen du traitement n’a pas pu être validé en toute sécurité.",
+          actionSections:
+            "Les sections d’actions n’ont pas pu être validées en toute sécurité.",
+          invalid: "Le rapport n’a pas pu être validé en toute sécurité.",
+          retry: "Réessayer",
+        },
         conditionTieDescription:
           "Les dossiers contiennent plusieurs diagnostics principaux possibles. Sélectionnez le diagnostic confirmé par l’équipe soignante avant de lancer les analyses.",
         verificationReminder: {

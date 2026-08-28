@@ -24,6 +24,18 @@ TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED="true"
 # Exact-true owner authorization for authenticated patient-facing Trial Candidate Assessment activation while preserving clinical warnings and patient scoping.
 TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED="true"
 
+# Exact-true staging-only gate for trial-candidate-assessment/2 package generation.
+TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING="false"
+
+# Exact-true staging-only gate for trial-candidate-assessment/3 corrected generation; mutually exclusive with v2.
+TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING="replace-with-trial-candidate-assessment-v3-staging"
+
+# Exact-true staging-only gate for trial-candidate-assessment/4 eligibility assessment generation; mutually exclusive with v2 and v3.
+TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING="replace-with-trial-candidate-assessment-v4-staging"
+
+# Exact-true staging-only gate for trial-candidate-assessment/5 three-answer generation; mutually exclusive with v2, v3, and v4.
+TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING="replace-with-trial-candidate-assessment-v5-staging"
+
 # Exact-true rollout gate for deep-search report schema v2.
 ANALYSIS_REPORT_V2_DEEP_SEARCH="true"
 
@@ -32,6 +44,9 @@ ANALYSIS_REPORT_V2_MTB="true"
 
 # Exact-true additive rollout gate for snapshot-bound event-driven run-all orchestration.
 RUN_ALL_ORCHESTRATION_V2="false"
+
+# Deterministic patient canary percentage for run-all orchestration v2 (integer 0-100).
+RUN_ALL_ORCHESTRATION_V2_PERCENT="0"
 
 # Exact-true runtime gate for the shared AI job runtime v2.
 LLM_JOB_RUNTIME_V2_AI="true"

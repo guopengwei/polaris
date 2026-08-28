@@ -83,6 +83,8 @@ export async function enqueueSecondOpinionJobWithReservedPayment(
     questions?: string[];
     force?: boolean;
     language?: string;
+    recoveryDeadLetterId?: string;
+    recoveryOriginalJobId?: string;
   },
 ): Promise<SecondOpinionJobResponse> {
   return requestSecondOpinionWorker<SecondOpinionJobResponse>(

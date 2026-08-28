@@ -3774,6 +3774,25 @@ export const en = {
         running: "Starting...",
         earlierSnapshot:
           "These results use an earlier patient snapshot. Start a new run to include newer records.",
+        noGuidelineNotice:
+          "No supported guideline was found for this patient snapshot.",
+        statuses: {
+          notApplicable: "Not applicable",
+          guidelineUnavailable: "Unavailable — requires a supported guideline",
+        },
+        secondOpinionErrors: {
+          incomplete:
+            "The report ended before it was complete and was not published.",
+          missingSections:
+            "The report was missing required sections and was not published.",
+          diagnosticReview:
+            "The diagnostic review could not be safely validated.",
+          treatmentReview:
+            "The treatment review could not be safely validated.",
+          actionSections: "The action sections could not be safely validated.",
+          invalid: "The report could not be safely validated.",
+          retry: "Retry",
+        },
         conditionTieDescription:
           "The records contain multiple possible primary diagnoses. Select the diagnosis confirmed by the care team before running analyses.",
         verificationReminder: {

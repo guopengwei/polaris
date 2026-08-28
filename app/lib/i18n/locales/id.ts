@@ -3807,6 +3807,26 @@ export const id: TranslationDictionary = {
         running: "Memulai...",
         earlierSnapshot:
           "Hasil ini menggunakan snapshot pasien sebelumnya. Mulai analisis baru untuk menyertakan catatan yang lebih baru.",
+        noGuidelineNotice:
+          "Tidak ditemukan pedoman yang didukung untuk snapshot pasien ini.",
+        statuses: {
+          notApplicable: "Tidak berlaku",
+          guidelineUnavailable:
+            "Tidak tersedia — memerlukan pedoman yang didukung",
+        },
+        secondOpinionErrors: {
+          incomplete:
+            "Laporan berhenti sebelum selesai dan tidak dipublikasikan.",
+          missingSections:
+            "Laporan tidak memiliki bagian wajib dan tidak dipublikasikan.",
+          diagnosticReview:
+            "Tinjauan diagnostik tidak dapat divalidasi dengan aman.",
+          treatmentReview:
+            "Tinjauan pengobatan tidak dapat divalidasi dengan aman.",
+          actionSections: "Bagian tindakan tidak dapat divalidasi dengan aman.",
+          invalid: "Laporan tidak dapat divalidasi dengan aman.",
+          retry: "Coba lagi",
+        },
         conditionTieDescription:
           "Catatan berisi beberapa kemungkinan diagnosis utama. Pilih diagnosis yang telah dikonfirmasi oleh tim perawatan sebelum menjalankan analisis.",
         verificationReminder: {

@@ -88,6 +88,19 @@ async function main() {
     }
   }
 
+  const invalidKeys = [];
+  const runAllV2Percent = values.get("RUN_ALL_ORCHESTRATION_V2_PERCENT");
+  if (
+    runAllV2Percent !== undefined &&
+    (!/^\d{1,3}$/u.test(runAllV2Percent) ||
+      Number(runAllV2Percent) < 0 ||
+      Number(runAllV2Percent) > 100)
+  ) {
+    invalidKeys.push(
+      "RUN_ALL_ORCHESTRATION_V2_PERCENT must be an integer from 0 to 100",
+    );
+  }
+
   if (missingKeys.length > 0) {
     console.error("❌ Missing environment entries:");
     for (const key of missingKeys) {
@@ -104,7 +117,14 @@ async function main() {
     }
   }
 
-  if (missingKeys.length === 0) {
+  if (invalidKeys.length > 0) {
+    console.error("❌ Invalid environment entries:");
+    for (const error of invalidKeys) {
+      console.error(`  - ${error}`);
+    }
+  }
+
+  if (missingKeys.length === 0 && invalidKeys.length === 0) {
     console.log("✅ .dev.vars contains all manifest keys.");
   } else {
     process.exitCode = 1;

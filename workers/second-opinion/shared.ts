@@ -81,6 +81,7 @@ export const SECOND_OPINION_QUESTIONS = [
   "Which uncertainties and discussion points should the treating team review before any care decision?",
 ];
 
+export type { SecondOpinionScheduleRequest } from "./jobs";
 export {
   createSecondOpinionJobImpl,
   loadJob,

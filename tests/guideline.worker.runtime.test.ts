@@ -610,9 +610,11 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     const first = (await firstResponse.json()) as {
       jobId: string;
       queued: boolean;
+      outcome: string;
     };
     expect(first.jobId).toBe(jobId);
     expect(first.queued).toBe(true);
+    expect(first.outcome).toBe("result");
     context.queues.ai.drain();
 
     const secondExecution = createExecutionContext();
@@ -634,9 +636,11 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     const second = (await secondResponse.json()) as {
       jobId: string;
       queued: boolean;
+      outcome: string;
     };
     expect(second.jobId).toBe(jobId);
     expect(second.queued).toBe(true);
+    expect(second.outcome).toBe("result");
 
     const retriedMessages = context.queues.ai.drain();
     expect(
@@ -644,6 +648,133 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
         (message) => (message as { jobId?: string }).jobId === jobId,
       ),
     ).toBe(true);
+  });
+
+  it("reuses a snapshot-bound empty recommendation as not applicable", async () => {
+    const patientId = randomUUID();
+    const completedJobId = randomUUID();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-guideline-empty-recommendation-cache";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+    await context.db.insert(guidelineJobs).values({
+      id: completedJobId,
+      type: "recommendation",
+      patientId,
+      contextHash,
+      language: "en",
+      status: "completed",
+      attempts: 1,
+      maxAttempts: 5,
+      payload: JSON.stringify({ limit: 3 }),
+      result: JSON.stringify({
+        patientId,
+        contextHash,
+        recommendations: [],
+      }),
+      queuedAt: now,
+      startedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const execution = createExecutionContext();
+    const response = await guidelineWorker.fetch(
+      new Request("https://guideline.internal/v1/guidelines/jobs/recommend", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": "test-token",
+        },
+        body: JSON.stringify({
+          patientId,
+          limit: 3,
+          language: "en",
+          snapshotId,
+          snapshotHash: contextHash,
+        }),
+      }),
+      context.env as unknown as Env,
+      execution,
+    );
+    await execution.flush();
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      jobId: completedJobId,
+      queued: false,
+      cached: true,
+      outcome: "not_applicable",
+      result: { recommendations: [] },
+    });
+    expect(context.queues.ai.drain()).toEqual([]);
+
+    const newerSnapshotId = randomUUID();
+    const newerContextHash = "ctx-guideline-empty-recommendation-new-snapshot";
+    await seedSnapshot({
+      snapshotId: newerSnapshotId,
+      patientId,
+      contextHash: newerContextHash,
+      at: new Date(now.getTime() + 1_000),
+    });
+    const newerExecution = createExecutionContext();
+    const newerResponse = await guidelineWorker.fetch(
+      new Request("https://guideline.internal/v1/guidelines/jobs/recommend", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": "test-token",
+        },
+        body: JSON.stringify({
+          patientId,
+          limit: 3,
+          language: "en",
+          snapshotId: newerSnapshotId,
+          snapshotHash: newerContextHash,
+        }),
+      }),
+      context.env as unknown as Env,
+      newerExecution,
+    );
+    await newerExecution.flush();
+    await expect(newerResponse.json()).resolves.toMatchObject({
+      queued: true,
+      cached: false,
+      outcome: "result",
+      contextHash: newerContextHash,
+    });
+    expect(context.queues.ai.drain()).toHaveLength(1);
+
+    const translatedExecution = createExecutionContext();
+    const translatedResponse = await guidelineWorker.fetch(
+      new Request("https://guideline.internal/v1/guidelines/jobs/recommend", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-api-key": "test-token",
+        },
+        body: JSON.stringify({
+          patientId,
+          limit: 3,
+          language: "zh",
+          snapshotId: newerSnapshotId,
+          snapshotHash: newerContextHash,
+        }),
+      }),
+      context.env as unknown as Env,
+      translatedExecution,
+    );
+    await translatedExecution.flush();
+    await expect(translatedResponse.json()).resolves.toMatchObject({
+      queued: true,
+      cached: false,
+      outcome: "result",
+      contextHash: newerContextHash,
+    });
+    expect(context.queues.ai.drain()).toHaveLength(1);
   });
 
   it("retries scheduling a recommendation job with the same supplied job id", async () => {

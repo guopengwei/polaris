@@ -220,6 +220,6 @@ describe("createGuidelineRecommendations", () => {
         logger,
         "en",
       ),
-    ).rejects.toThrow("guideline_recommendation_not_applicable");
+    ).resolves.toEqual([]);
   });
 });

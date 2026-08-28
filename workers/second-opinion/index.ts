@@ -79,6 +79,7 @@ import {
   SECOND_OPINION_QUESTIONS,
   SECOND_OPINION_QUEUE_NAME,
   type SecondOpinionRouteContext,
+  type SecondOpinionScheduleRequest,
   type SecondOpinionWorkerEnv,
   serializeSecondOpinion,
   updateSecondOpinionStage,
@@ -387,15 +388,9 @@ async function handleScheduleSecondOpinionJob(
     questions,
     force,
     language,
-  } = await parseJsonBody<{
-    jobId?: string;
-    patientId: string;
-    guidelineId: string;
-    contextHash?: string;
-    questions?: unknown[];
-    force?: boolean;
-    language?: string;
-  }>(context.request, {
+    recoveryDeadLetterId,
+    recoveryOriginalJobId,
+  } = await parseJsonBody<SecondOpinionScheduleRequest>(context.request, {
     jobId: "string?",
     patientId: "string",
     guidelineId: "string",
@@ -403,6 +398,8 @@ async function handleScheduleSecondOpinionJob(
     questions: "array?",
     force: "boolean?",
     language: "string?",
+    recoveryDeadLetterId: "string?",
+    recoveryOriginalJobId: "string?",
   });
 
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
@@ -419,6 +416,8 @@ async function handleScheduleSecondOpinionJob(
     questionHash,
     force,
     language: resolvedLanguage,
+    recoveryDeadLetterId,
+    recoveryOriginalJobId,
   });
 
   if (job.cached) {

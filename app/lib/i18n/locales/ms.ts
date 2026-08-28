@@ -3820,6 +3820,26 @@ export const ms: TranslationDictionary = {
         running: "Memulakan...",
         earlierSnapshot:
           "Keputusan ini menggunakan gambaran pesakit yang terdahulu. Mulakan analisis baharu untuk memasukkan rekod yang lebih terkini.",
+        noGuidelineNotice:
+          "Tiada garis panduan yang disokong ditemui untuk gambaran pesakit ini.",
+        statuses: {
+          notApplicable: "Tidak berkenaan",
+          guidelineUnavailable:
+            "Tidak tersedia — memerlukan garis panduan yang disokong",
+        },
+        secondOpinionErrors: {
+          incomplete: "Laporan terhenti sebelum selesai dan tidak diterbitkan.",
+          missingSections:
+            "Laporan kehilangan bahagian wajib dan tidak diterbitkan.",
+          diagnosticReview:
+            "Semakan diagnostik tidak dapat disahkan dengan selamat.",
+          treatmentReview:
+            "Semakan rawatan tidak dapat disahkan dengan selamat.",
+          actionSections:
+            "Bahagian tindakan tidak dapat disahkan dengan selamat.",
+          invalid: "Laporan tidak dapat disahkan dengan selamat.",
+          retry: "Cuba lagi",
+        },
         conditionTieDescription:
           "Rekod mengandungi beberapa kemungkinan diagnosis utama. Pilih diagnosis yang disahkan oleh pasukan penjagaan sebelum menjalankan analisis.",
         verificationReminder: {

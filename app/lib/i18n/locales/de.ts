@@ -3868,6 +3868,27 @@ export const de: TranslationDictionary = {
         running: "Wird gestartet...",
         earlierSnapshot:
           "Diese Ergebnisse basieren auf einem früheren Patientenstand. Starten Sie einen neuen Lauf, um neuere Unterlagen einzubeziehen.",
+        noGuidelineNotice:
+          "Für diesen Patientenstand wurde keine unterstützte Leitlinie gefunden.",
+        statuses: {
+          notApplicable: "Nicht zutreffend",
+          guidelineUnavailable:
+            "Nicht verfügbar — erfordert eine unterstützte Leitlinie",
+        },
+        secondOpinionErrors: {
+          incomplete:
+            "Der Bericht endete vorzeitig und wurde nicht veröffentlicht.",
+          missingSections:
+            "Im Bericht fehlten erforderliche Abschnitte; er wurde nicht veröffentlicht.",
+          diagnosticReview:
+            "Die diagnostische Prüfung konnte nicht sicher validiert werden.",
+          treatmentReview:
+            "Die Therapieprüfung konnte nicht sicher validiert werden.",
+          actionSections:
+            "Die Handlungsabschnitte konnten nicht sicher validiert werden.",
+          invalid: "Der Bericht konnte nicht sicher validiert werden.",
+          retry: "Erneut versuchen",
+        },
         conditionTieDescription:
           "Die Unterlagen enthalten mehrere mögliche Primärdiagnosen. Wählen Sie vor dem Start der Analysen die vom Behandlungsteam bestätigte Diagnose aus.",
         verificationReminder: {

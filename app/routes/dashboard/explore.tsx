@@ -26,7 +26,10 @@ import { toast } from "sonner";
 
 import { HisExportCard } from "~/components/explore/his-export-card";
 import { PatientEducationCard } from "~/components/explore/patient-education-card";
-import { RunAllFailureNotice } from "~/components/explore/run-all-failure-notice";
+import {
+  RunAllFailureNotice,
+  type RunAllNotice,
+} from "~/components/explore/run-all-failure-notice";
 import { PageHeader } from "~/components/layout/page-header";
 import { PageFeedback } from "~/components/patient/page-feedback";
 import { Badge } from "~/components/ui/badge";
@@ -63,8 +66,9 @@ import type { AnalysisStatus } from "~/lib/services/explore-status";
 import {
   buildRunAllServiceFailureMessage,
   resolveRunAllActionFailureFeedback,
-  resolveRunAllTerminalChildStatus,
   resolveRunAllTerminalFailureMessage,
+  resolveRunAllTerminalPresentation,
+  resolveSecondOpinionFailureMessageFromState,
   resolveSecondOpinionStatus,
   resolveUpdatedAt,
   toIsoString,
@@ -72,6 +76,7 @@ import {
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import type { getLatestRunAllPollingSnapshot } from "~/lib/services/run-all-orchestrator.server";
+import { classifyRunAllChildState } from "~/lib/services/run-all-outcome";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 import { cn } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
@@ -89,21 +94,12 @@ const ACTIVE_RUN_ALL_STATUSES = new Set([
   "dispatching",
   "processing",
 ]);
-const ACTIVE_RUN_ALL_CHILD_STATUSES = new Set([
-  "planned",
-  "blocked",
-  "waiting",
-  "ready",
-  "dispatching",
-  "queued",
-  "running",
-  "retrying",
-]);
 type ToolStatus = {
   label: string;
   status: StatusBadgeProps["status"];
   updatedAt: string | null;
   pulse?: boolean;
+  message?: string;
 };
 
 type ToolStat = {
@@ -119,6 +115,7 @@ type ToolCard = {
   icon: typeof BookOpenCheckIcon;
   status?: ToolStatus;
   stats?: ToolStat[];
+  actionLabel?: string;
 };
 
 type ProReportJob = {
@@ -429,6 +426,21 @@ export default function ExploreRoute() {
     noRecommendations: runAllToasts.noRecommendations,
     serviceFailureMessage: runAllServiceFailureMessage,
   });
+  const recommendationOutcome = (() => {
+    const child = runAllChildrenByTool.get("guidelineRecommendation");
+    return child ? classifyRunAllChildState(child) : null;
+  })();
+  const noGuidelineApplies = Boolean(
+    latestRunAllRun?.lastError === "no_recommendations" ||
+      (isRunAllV2 &&
+        recommendationOutcome?.phase === "terminal" &&
+        recommendationOutcome.outcome === "not_applicable"),
+  );
+  const runAllNotice: RunAllNotice | null = noGuidelineApplies
+    ? { level: "info", message: t.runAll.noGuidelineNotice }
+    : runAllFailureMessage
+      ? { level: "error", message: runAllFailureMessage }
+      : null;
   const pendingPollItems = useMemo(() => {
     const items: Array<{ queuedAt: string | null }> = [];
     if (isRunAllActive && latestRunAllRun) {
@@ -549,12 +561,16 @@ export default function ExploreRoute() {
     }
     hasPendingRunAllToast.current = false;
 
-    if (!actionData || actionData.intent !== "run-all") {
+    if (actionData?.intent !== "run-all") {
       return;
     }
 
     if (!actionData.success) {
       if (actionData.error === "primary_condition_ambiguous") {
+        return;
+      }
+      if (actionData.error === "no_recommendations") {
+        toast.info(t.runAll.noGuidelineNotice);
         return;
       }
       const failedToolLabels = (actionData.failedTools ?? [])
@@ -594,6 +610,7 @@ export default function ExploreRoute() {
     runAllServiceFailureMessage,
     runAllToasts,
     runAllToolLabelMap,
+    t.runAll.noGuidelineNotice,
   ]);
 
   const analysisStages = translations.dashboard.guidelines.progress.stages;
@@ -650,7 +667,7 @@ export default function ExploreRoute() {
     tool: RunAllToolId,
     fallback: ToolStatus,
   ): ToolStatus => {
-    if (!isRunAllActive && !isSubmittedRunAllSnapshot) {
+    if (!isRunAllActive && !isSubmittedRunAllSnapshot && !isRunAllV2) {
       return fallback;
     }
 
@@ -659,25 +676,18 @@ export default function ExploreRoute() {
       return fallback;
     }
 
-    if (!ACTIVE_RUN_ALL_CHILD_STATUSES.has(child.status)) {
-      if (!isSubmittedRunAllSnapshot) {
-        return fallback;
-      }
-
-      const terminalStatus = resolveRunAllTerminalChildStatus(
-        child,
-        latestRunAllRun?.status,
-      );
-      if (!terminalStatus) {
-        return fallback;
-      }
-
+    const state = classifyRunAllChildState(child);
+    if (state.phase === "terminal") {
+      const presentation = resolveRunAllTerminalPresentation({
+        state,
+        tool,
+        completed: analysisStages.completed.title,
+        failed: analysisStages.failed.title,
+        notApplicable: t.runAll.statuses.notApplicable,
+        guidelineUnavailable: t.runAll.statuses.guidelineUnavailable,
+      });
       return {
-        label:
-          terminalStatus === "completed"
-            ? analysisStages.completed.title
-            : analysisStages.failed.title,
-        status: terminalStatus,
+        ...presentation,
         updatedAt:
           toIsoString(child.completedAt) ??
           toIsoString(child.updatedAt) ??
@@ -686,7 +696,7 @@ export default function ExploreRoute() {
       };
     }
 
-    const status = ["dispatching", "running", "retrying"].includes(child.status)
+    const status = ["dispatching", "running", "retrying"].includes(state.status)
       ? "processing"
       : "queued";
     return {
@@ -708,6 +718,15 @@ export default function ExploreRoute() {
     "secondOpinion",
     buildAnalysisStatus(secondOpinion.state, secondOpinion.updatedAt),
   );
+  const secondOpinionChild = runAllChildrenByTool.get("secondOpinion");
+  const secondOpinionChildState = secondOpinionChild
+    ? classifyRunAllChildState(secondOpinionChild)
+    : null;
+  const secondOpinionFailureMessage =
+    resolveSecondOpinionFailureMessageFromState(
+      secondOpinionChildState,
+      t.runAll.secondOpinionErrors,
+    );
 
   const deepSearchStatusKey = deepSearch.latestReport?.status ?? "pending";
   const deepSearchStatusInfo: ToolStatus = {
@@ -794,7 +813,13 @@ export default function ExploreRoute() {
           })
         : href("/dashboard/second-opinion"),
       icon: StethoscopeIcon,
-      status: secondOpinionStatusInfo,
+      status: {
+        ...secondOpinionStatusInfo,
+        message: secondOpinionFailureMessage,
+      },
+      actionLabel: secondOpinionFailureMessage
+        ? t.runAll.secondOpinionErrors.retry
+        : undefined,
     },
     {
       id: "deepSearch",
@@ -907,7 +932,7 @@ export default function ExploreRoute() {
               </div>
             </CardContent>
           ) : null}
-          <RunAllFailureNotice message={runAllFailureMessage} />
+          <RunAllFailureNotice notice={runAllNotice} />
           {primaryConditionTie ? (
             <CardContent className="pb-4">
               <div className="rounded-lg border border-amber-600/40 bg-amber-50/70 p-4 text-amber-950 dark:bg-amber-950/20 dark:text-amber-100">
@@ -1054,11 +1079,16 @@ export default function ExploreRoute() {
                   ))}
                 </div>
               ) : null}
+              {tool.status?.message ? (
+                <p className="text-destructive text-sm leading-relaxed">
+                  {tool.status.message}
+                </p>
+              ) : null}
             </CardContent>
             <CardFooter className="mt-auto">
               <Button variant="outline" size="sm" asChild>
                 <Link to={tool.to} prefetch="intent">
-                  {t.openTool}
+                  {tool.actionLabel ?? t.openTool}
                 </Link>
               </Button>
             </CardFooter>

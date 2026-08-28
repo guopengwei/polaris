@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
@@ -12,9 +13,11 @@ import {
   guidelineJobs,
   jobPaymentRecords,
   patientContextSnapshots,
+  patientProfiles,
   patientSelfReports,
   runAllChildJobs,
   runAllRuns,
+  trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
@@ -178,6 +181,16 @@ describe("run-all orchestrator", () => {
 
   beforeEach(async () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
+    (
+      context.env as Env & {
+        RUN_ALL_ORCHESTRATION_V2?: string;
+        RUN_ALL_ORCHESTRATION_V2_PERCENT?: string;
+      }
+    ).RUN_ALL_ORCHESTRATION_V2 = "false";
+    Reflect.deleteProperty(
+      context.env as Env & { RUN_ALL_ORCHESTRATION_V2_PERCENT?: string },
+      "RUN_ALL_ORCHESTRATION_V2_PERCENT",
+    );
     process.env.FREE_TRIAL_CREDITS = "200";
     context.queues.trialMatching.drain();
     context.queues.molecularTumorBoard.drain();
@@ -946,6 +959,119 @@ describe("run-all orchestrator", () => {
       lastError: "no_recommendations",
     });
     expect(payment?.paymentStatus).toBe("refunded");
+  });
+
+  it("completes v2 with expected guideline skips while trials continue", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const env = context.env as Env & {
+      RUN_ALL_ORCHESTRATION_V2?: string;
+      RUN_ALL_ORCHESTRATION_V2_PERCENT?: string;
+      GUIDELINE_SERVICE: Fetcher;
+    };
+    env.RUN_ALL_ORCHESTRATION_V2 = "true";
+    env.RUN_ALL_ORCHESTRATION_V2_PERCENT = "100";
+    env.GUIDELINE_SERVICE = createGuidelineResponseService(
+      requests,
+      ({ body }) => ({
+        jobId: body.jobId,
+        queued: false,
+        cached: true,
+        outcome: "not_applicable",
+        contextHash: "ctx-v2-empty",
+        result: {
+          patientId: body.patientId,
+          contextHash: "ctx-v2-empty",
+          recommendations: [],
+        },
+      }),
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: CREDITS_PER_ANALYSIS * 3,
+    });
+    const now = new Date();
+    await context.db.insert(patientProfiles).values({
+      patientId,
+      primaryDiagnosis: "Rare unsupported malignancy",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const started = await startProxyPatientRunAll(env, {
+      patientId,
+      requestedBy: caregiverId,
+      billingUserId: caregiverId,
+      userRole: "caregiver_support",
+      language: "en",
+      sources: { pathologyReport: null, genomicsReport: null },
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) throw new Error(started.error);
+
+    let children = await context.db.query.runAllChildJobs.findMany({
+      where: eq(runAllChildJobs.runId, started.runId),
+    });
+    const trialChild = children.find((child) => child.tool === "trials");
+    expect(trialChild?.status).toBe("running");
+    await context.db
+      .update(trialMatchingJobs)
+      .set({
+        status: "completed",
+        completedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(trialMatchingJobs.id, trialChild?.jobId ?? ""));
+    await finalizeJobPayment(
+      context.db,
+      trialChild?.jobId ?? "",
+      "trial_matcher",
+      true,
+    );
+    await dispatchRunAllRun(env, started.runId);
+
+    const run = await context.db.query.runAllRuns.findFirst({
+      where: eq(runAllRuns.id, started.runId),
+    });
+    children = await context.db.query.runAllChildJobs.findMany({
+      where: eq(runAllChildJobs.runId, started.runId),
+      orderBy: asc(runAllChildJobs.tool),
+    });
+    expect(run).toMatchObject({ status: "completed", lastError: null });
+    expect(
+      children.map((child) => ({
+        tool: child.tool,
+        status: child.status,
+        code: child.sanitizedErrorCode,
+      })),
+    ).toEqual([
+      {
+        tool: "guidelineAnalysis",
+        status: "skipped",
+        code: "prerequisite_not_applicable",
+      },
+      {
+        tool: "guidelineRecommendation",
+        status: "skipped",
+        code: "guideline_recommendation_not_applicable",
+      },
+      {
+        tool: "secondOpinion",
+        status: "skipped",
+        code: "prerequisite_not_applicable",
+      },
+      { tool: "trials", status: "completed", code: null },
+    ]);
+    const payments = await context.db.query.jobPaymentRecords.findMany();
+    expect(payments).toHaveLength(3);
+    expect(
+      payments.some((payment) => payment.paymentStatus === "reserved"),
+    ).toBe(false);
+    expect(
+      payments.filter((payment) => payment.paymentStatus === "refunded"),
+    ).toHaveLength(2);
+    expect(
+      payments.filter((payment) => payment.paymentStatus === "charged"),
+    ).toHaveLength(1);
+    expect(requests).toHaveLength(1);
   });
 
   it("uses cached recommendation results to resolve dependents instead of failing the run", async () => {

@@ -3830,6 +3830,25 @@ export const sw: TranslationDictionary = {
         running: "Inaanza...",
         earlierSnapshot:
           "Matokeo haya yanatumia picha ya awali ya taarifa za mgonjwa. Anza uchambuzi mpya ili kujumuisha rekodi za hivi karibuni.",
+        noGuidelineNotice:
+          "Hakuna mwongozo unaotumika uliopatikana kwa picha hii ya taarifa za mgonjwa.",
+        statuses: {
+          notApplicable: "Haitumiki",
+          guidelineUnavailable: "Haipatikani — inahitaji mwongozo unaotumika",
+        },
+        secondOpinionErrors: {
+          incomplete: "Ripoti ilikatika kabla ya kukamilika na haikuchapishwa.",
+          missingSections:
+            "Ripoti ilikosa sehemu zinazohitajika na haikuchapishwa.",
+          diagnosticReview:
+            "Mapitio ya uchunguzi hayakuweza kuthibitishwa kwa usalama.",
+          treatmentReview:
+            "Mapitio ya matibabu hayakuweza kuthibitishwa kwa usalama.",
+          actionSections:
+            "Sehemu za hatua hazikuweza kuthibitishwa kwa usalama.",
+          invalid: "Ripoti haikuweza kuthibitishwa kwa usalama.",
+          retry: "Jaribu tena",
+        },
         conditionTieDescription:
           "Rekodi zina utambuzi kadhaa unaowezekana kuwa wa msingi. Chagua utambuzi uliothibitishwa na timu ya huduma kabla ya kuendesha uchanganuzi.",
         verificationReminder: {

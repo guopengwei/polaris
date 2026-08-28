@@ -3787,6 +3787,22 @@ export const ja: TranslationDictionary = {
         running: "開始中...",
         earlierSnapshot:
           "これらの結果は以前の患者スナップショットに基づいています。新しい記録を含めるには、もう一度実行してください。",
+        noGuidelineNotice:
+          "この患者スナップショットに対応するガイドラインは見つかりませんでした。",
+        statuses: {
+          notApplicable: "該当なし",
+          guidelineUnavailable: "利用不可 — 対応するガイドラインが必要です",
+        },
+        secondOpinionErrors: {
+          incomplete: "レポートは完了前に終了したため、公開されませんでした。",
+          missingSections:
+            "必須セクションが不足していたため、レポートは公開されませんでした。",
+          diagnosticReview: "診断レビューを安全に検証できませんでした。",
+          treatmentReview: "治療レビューを安全に検証できませんでした。",
+          actionSections: "対応項目を安全に検証できませんでした。",
+          invalid: "レポートを安全に検証できませんでした。",
+          retry: "再試行",
+        },
         conditionTieDescription:
           "記録には原発診断の候補が複数あります。分析を実行する前に、医療チームが確認した診断を選択してください。",
         verificationReminder: {

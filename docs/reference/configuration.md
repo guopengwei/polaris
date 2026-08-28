@@ -73,6 +73,12 @@ runtime normalize case and whitespace. Always write the canonical lowercase
 value and read the consuming code before changing a flag; superficially similar
 flags often protect independent concerns.
 
+Run-all v2 uses two app variables. `RUN_ALL_ORCHESTRATION_V2` is the immediate
+exact-`"true"` kill switch. `RUN_ALL_ORCHESTRATION_V2_PERCENT` is an integer
+from `0` through `100`; enabled patients are assigned deterministically from
+their patient ID so retries stay on one version. Checked-in production is `0`
+and staging is `100`.
+
 Provider selection and model names are operational configuration. The checked
 in defaults may change independently for general generation, report stages,
 grounding, and Gemini Live. Do not expose internal model identifiers as product

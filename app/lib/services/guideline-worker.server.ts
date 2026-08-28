@@ -10,6 +10,10 @@ import {
   refundPaymentRecord,
   updateJobPaymentRecord,
 } from "./payment-gate.server";
+import {
+  type GuidelineSchedulingOutcome,
+  resolveGuidelineSchedulingOutcome,
+} from "./run-all-outcome";
 
 type GuidelineRecommendationResponse = {
   patientId: string;
@@ -71,8 +75,13 @@ type GuidelineJobResponse = {
   jobId: string;
   queued: boolean;
   cached?: boolean;
+  outcome: GuidelineSchedulingOutcome;
   contextHash?: string | null;
   result?: unknown;
+};
+
+type GuidelineWorkerJobResponse = Omit<GuidelineJobResponse, "outcome"> & {
+  outcome?: GuidelineSchedulingOutcome;
 };
 
 type GuidelineRequestInit = {
@@ -157,7 +166,7 @@ export async function enqueueGuidelineRecommendationJobWithReservedPayment(
     ),
   );
 
-  return requestGuidelineWorker<GuidelineJobResponse>(
+  const response = await requestGuidelineWorker<GuidelineWorkerJobResponse>(
     env,
     "/v1/guidelines/jobs/recommend",
     {
@@ -176,6 +185,10 @@ export async function enqueueGuidelineRecommendationJobWithReservedPayment(
       },
     },
   );
+  return {
+    ...response,
+    outcome: resolveGuidelineSchedulingOutcome(response),
+  };
 }
 
 export async function enqueueGuidelineAnalysisJobWithReservedPayment(
@@ -195,7 +208,7 @@ export async function enqueueGuidelineAnalysisJobWithReservedPayment(
     snapshotHash?: string;
   },
 ): Promise<GuidelineJobResponse> {
-  return requestGuidelineWorker<GuidelineJobResponse>(
+  const response = await requestGuidelineWorker<GuidelineWorkerJobResponse>(
     env,
     "/v1/guidelines/jobs/analyze",
     {
@@ -216,6 +229,10 @@ export async function enqueueGuidelineAnalysisJobWithReservedPayment(
       },
     },
   );
+  return {
+    ...response,
+    outcome: resolveGuidelineSchedulingOutcome(response),
+  };
 }
 
 export async function scheduleGuidelineRecommendationJob(
@@ -267,6 +284,9 @@ export async function scheduleGuidelineRecommendationJob(
         cached: true,
         contextHash: snapshot.inputHash,
         result: existingJob.result,
+        outcome: resolveGuidelineSchedulingOutcome({
+          result: existingJob.result,
+        }),
         paymentRecordId: null,
       };
     }
@@ -277,6 +297,7 @@ export async function scheduleGuidelineRecommendationJob(
         queued: false,
         cached: false,
         contextHash: snapshot.inputHash,
+        outcome: "result",
         paymentRecordId: null,
       };
     }
@@ -385,6 +406,7 @@ export async function scheduleGuidelineAnalysisJob(
         cached: true,
         contextHash: snapshot.inputHash,
         paymentRecordId: null,
+        outcome: "result",
       };
     }
   }
@@ -412,6 +434,7 @@ export async function scheduleGuidelineAnalysisJob(
           cached: true,
           contextHash: snapshot.inputHash,
           result: existingJob.result,
+          outcome: "result",
           paymentRecordId: null,
         };
       }
@@ -423,6 +446,7 @@ export async function scheduleGuidelineAnalysisJob(
         queued: false,
         cached: false,
         contextHash: snapshot.inputHash,
+        outcome: "result",
         paymentRecordId: null,
       };
     }

@@ -545,6 +545,57 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
     expect((queuedMessages[0] as { jobId: string }).jobId).toBe(jobId);
   });
 
+  it("persists admin recovery provenance on a forced replacement job", async () => {
+    const patientId = randomUUID();
+    const snapshotId = randomUUID();
+    const contextHash = "ctx-second-opinion-admin-recovery";
+    const jobId = "remediation:second-opinion:dead-letter-1";
+    const now = new Date();
+
+    await seedPatient(patientId);
+    await seedSnapshot({ snapshotId, patientId, contextHash, at: now });
+
+    const execution = createExecutionContext();
+    const response = await secondOpinionWorker.fetch(
+      new Request(
+        "https://second-opinion.internal/v1/guidelines/jobs/second-opinion",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": "test-token",
+          },
+          body: JSON.stringify({
+            jobId,
+            patientId,
+            guidelineId: "current-care-plan",
+            contextHash,
+            force: true,
+            language: "en",
+            recoveryDeadLetterId: "dead-letter-1",
+            recoveryOriginalJobId: "failed-job-1",
+          }),
+        },
+      ),
+      context.env as unknown as Env,
+      execution,
+    );
+    await execution.flush();
+
+    expect(response.status).toBe(200);
+    const job = await context.db.query.guidelineJobs.findFirst({
+      where: eq(guidelineJobs.id, jobId),
+    });
+    expect(JSON.parse(job?.payload ?? "{}")).toMatchObject({
+      force: true,
+      recovery: {
+        deadLetterId: "dead-letter-1",
+        originalJobId: "failed-job-1",
+      },
+    });
+    expect(job?.generationKey).toContain("dead-letter-1");
+  });
+
   it("retries scheduling with the same supplied job id", async () => {
     const patientId = randomUUID();
     const jobId = randomUUID();

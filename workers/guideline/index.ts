@@ -595,6 +595,7 @@ async function processGuidelineJob(
         job,
         { result, resultId: null },
         "recommendation",
+        result.recommendations.length === 0 ? "not_applicable" : "result",
       );
     }
     case "analysis": {
