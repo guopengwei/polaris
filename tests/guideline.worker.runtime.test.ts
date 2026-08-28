@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   type GuidelineAnalysisPayload,
   type GuidelineRouteContext,
@@ -32,6 +32,7 @@ import {
   patientProfiles,
   user,
 } from "~/lib/database/schema";
+import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 
 import {
   seedLineageDocumentWithInsights,
@@ -238,6 +239,27 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       ...input,
       summary: "Patient summary with completed updated guideline analysis.",
     });
+    await context.db
+      .update(patientContextSnapshots)
+      .set({
+        schemaVersion: 3,
+        metadata: serializePatientSnapshotMetadata({
+          condition: {
+            label: "current-care-plan",
+            source: "profile",
+            selectionRule: "explicit_profile",
+            resolverVersion: 3,
+            conditionFingerprint: conditionFingerprint(input.contextHash),
+            sourceDocumentIds: [],
+            sourceJobIds: [],
+          },
+        }),
+      })
+      .where(eq(patientContextSnapshots.id, input.snapshotId));
+  }
+
+  function conditionFingerprint(contextHash: string) {
+    return createHash("sha256").update(contextHash).digest("hex");
   }
 
   async function seedCompletedAnalysisRun(input: {
@@ -668,7 +690,11 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
       status: "completed",
       attempts: 1,
       maxAttempts: 5,
-      payload: JSON.stringify({ limit: 3 }),
+      payload: JSON.stringify({
+        limit: 3,
+        recommendationContractVersion: 2,
+        conditionFingerprint: conditionFingerprint(contextHash),
+      }),
       result: JSON.stringify({
         patientId,
         contextHash,

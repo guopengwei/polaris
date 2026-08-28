@@ -2,6 +2,7 @@ import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { resolveCanonicalGuidelineForCondition } from "~/lib/guidelines/condition-mapping";
 import {
   getNccnGuidelineAliasHints,
   NCCN_GUIDELINE_IDS,
@@ -26,9 +27,27 @@ export async function createGuidelineRecommendations(
   limit: number,
   logger: LoggerLike,
   language?: string,
+  condition?: { label: string; canonicalGuidelineId?: string } | null,
 ): Promise<GuidelineRecommendation[]> {
   const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
   const guidelineNames = NCCN_GUIDELINE_IDS;
+  const canonicalGuidelineId = condition?.canonicalGuidelineId
+    ? resolveCanonicalGuidelineForCondition(
+        condition.canonicalGuidelineId,
+        guidelineNames,
+      )
+    : condition?.label
+      ? resolveCanonicalGuidelineForCondition(condition.label, guidelineNames)
+      : null;
+  if (canonicalGuidelineId) {
+    return [
+      {
+        guidelineId: canonicalGuidelineId,
+        rationale: condition?.label ?? canonicalGuidelineId,
+        confidence: 1,
+      },
+    ];
+  }
   const aliasHints = guidelineNames
     .map((guidelineId) => {
       const aliases = getNccnGuidelineAliasHints(guidelineId);
@@ -66,6 +85,9 @@ export async function createGuidelineRecommendations(
   } as const;
 
   const prompt = `${languageInstruction}You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.
+
+Resolved primary condition:
+${condition?.label ?? "Not resolved"}
 
 Patient Summary:
 ${summary}

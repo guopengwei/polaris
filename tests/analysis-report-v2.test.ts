@@ -100,6 +100,42 @@ describe("AnalysisReportManifestV2", () => {
     );
   });
 
+  it("accepts the MTB prompt-6/schema-2 transitional manifest only", () => {
+    const manifest = {
+      ...createManifest(),
+      engine: "molecular_tumor_board" as const,
+      promptVersion: 6,
+      sources: [
+        {
+          id: "patient:1",
+          type: "patient" as const,
+          title: "Governed patient source",
+          date: "2026-08-12",
+          freshness: "current" as const,
+        },
+      ],
+      discussionItems: [],
+    };
+    const finding = manifest.keyFindings[0];
+    if (!finding) throw new Error("Expected finding");
+    finding.evidenceRefs = ["patient:1"];
+    expect(analysisReportManifestV2Schema.safeParse(manifest).success).toBe(
+      true,
+    );
+    expect(
+      analysisReportManifestV2Schema.safeParse({
+        ...manifest,
+        promptVersion: 5,
+      }).success,
+    ).toBe(false);
+    expect(
+      analysisReportManifestV2Schema.safeParse({
+        ...manifest,
+        promptVersion: 8,
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects finding references that are not in the source registry", () => {
     const manifest = createManifest();
     const [finding] = manifest.keyFindings;

@@ -133,12 +133,12 @@ export async function runRunAllSnapshotBackfill(
     await db
       .insert(supportAuditEntries)
       .values({
-        id: `run-all-snapshot-backfill:v2:${candidate.snapshotId}`,
+        id: `run-all-snapshot-backfill:v3:${candidate.snapshotId}`,
         actorId: options.adminUserId ?? "",
         patientId: candidate.patientId,
         resourceType: "patient_snapshot",
         resourceId: snapshot.id,
-        action: "backfilled_run_all_snapshot_v2",
+        action: "backfilled_run_all_snapshot_v3",
         metadata: JSON.stringify({
           sourceSnapshotId: candidate.snapshotId,
           resultSnapshotId: snapshot.id,

@@ -29,6 +29,42 @@ export function isRetryableMolecularTumorBoardError(error: Error): boolean {
   return false;
 }
 
+export type MolecularTumorBoardFailureCode =
+  | "mtb_manifest_version_mismatch"
+  | "mtb_structured_output_invalid"
+  | "mtb_source_unavailable"
+  | "mtb_provider_error";
+
+export function classifyMolecularTumorBoardFailure(
+  error: Error,
+): MolecularTumorBoardFailureCode {
+  const message = error.message.toLocaleLowerCase("en-US");
+  if (
+    message.includes("manifest versions") ||
+    message.includes("contract mismatch")
+  ) {
+    return "mtb_manifest_version_mismatch";
+  }
+  if (
+    message.includes("structured") ||
+    message.includes("schema") ||
+    message.includes("quality validation") ||
+    message.includes("invalid output")
+  ) {
+    return "mtb_structured_output_invalid";
+  }
+  if (
+    message.includes("source") ||
+    message.includes("pathology") ||
+    message.includes("genomics") ||
+    message.includes("ocr") ||
+    message.includes("document")
+  ) {
+    return "mtb_source_unavailable";
+  }
+  return "mtb_provider_error";
+}
+
 function parseStatusCodeFromError(message: string): number | null {
   const match = message.match(/(?:\(|\s)([1-5]\d{2})(?:\)|\s)/);
   const statusSegment = match?.[1];

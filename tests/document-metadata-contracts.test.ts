@@ -101,7 +101,7 @@ describe("document metadata contracts", () => {
         documentIds: ["doc-1", "doc-2"],
       }),
     ).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       dataHash: "hash-1",
       documentIds: ["doc-1", "doc-2"],
     });
@@ -115,7 +115,7 @@ describe("document metadata contracts", () => {
     });
 
     expect(parsePatientSnapshotMetadata(serialized)).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       dataHash: "hash-1",
       documentIds: ["doc-1", "doc-2"],
       source: "snapshot-builder",

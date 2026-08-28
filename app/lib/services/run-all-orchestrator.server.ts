@@ -4,6 +4,8 @@ import {
   CREDITS_PER_ANALYSIS,
   MOLECULAR_TUMOR_BOARD_CREDITS,
 } from "~/lib/constants/credits";
+import { isAdminRole } from "~/lib/constants/roles";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
   guidelineJobs,
@@ -91,6 +93,8 @@ type BuildInitialChildPlansInput = {
   patientSnapshotId?: string;
   patientSnapshotHash?: string;
   conditionKey?: string;
+  force?: boolean;
+  recoverySourceId?: string;
 };
 
 const ACTIVE_RUN_STATUSES = [
@@ -161,19 +165,27 @@ function createChildPlan(input: {
   requiresPayment?: boolean;
   paymentRecordId?: string | null;
   now: Date;
+  deterministic?: boolean;
 }): typeof runAllChildJobs.$inferInsert {
   return {
-    id: crypto.randomUUID(),
+    id: input.deterministic
+      ? `${input.runId}:${input.tool}:child`
+      : crypto.randomUUID(),
     runId: input.runId,
     tool: input.tool,
     serviceType: input.serviceType,
-    jobId: crypto.randomUUID(),
+    jobId: input.deterministic
+      ? `${input.runId}:${input.tool}:job`
+      : crypto.randomUUID(),
     status: input.status,
     requiresPayment: input.requiresPayment ?? true,
     paymentRecordId:
       input.requiresPayment === false
         ? null
-        : (input.paymentRecordId ?? crypto.randomUUID()),
+        : (input.paymentRecordId ??
+          (input.deterministic
+            ? `${input.runId}:${input.tool}:payment`
+            : crypto.randomUUID())),
     creditsRequired: input.creditsRequired ?? CREDITS_PER_ANALYSIS,
     dependencyTool: input.dependencyTool ?? null,
     payload: stringifyPayload(input.payload),
@@ -198,6 +210,8 @@ export function buildInitialChildPlans({
   patientSnapshotId,
   patientSnapshotHash,
   conditionKey,
+  force,
+  recoverySourceId,
 }: BuildInitialChildPlansInput): Array<typeof runAllChildJobs.$inferInsert> {
   const isV2 = orchestrationVersion === 2;
   const basePayload = {
@@ -207,6 +221,8 @@ export function buildInitialChildPlans({
     patientSnapshotId,
     patientSnapshotHash,
     conditionKey,
+    force,
+    recoverySourceId,
   };
   const plans: Array<typeof runAllChildJobs.$inferInsert> = [
     createChildPlan({
@@ -219,6 +235,7 @@ export function buildInitialChildPlans({
         limit: 1,
       },
       now,
+      deterministic: Boolean(recoverySourceId),
       ...(isV2 ? { requiresPayment: false, paymentRecordId: null } : {}),
     }),
     createChildPlan({
@@ -233,6 +250,7 @@ export function buildInitialChildPlans({
         audience: "caregiver",
       },
       now,
+      deterministic: Boolean(recoverySourceId),
     }),
     createChildPlan({
       runId,
@@ -245,6 +263,7 @@ export function buildInitialChildPlans({
         guidelineId: null,
       },
       now,
+      deterministic: Boolean(recoverySourceId),
     }),
     createChildPlan({
       runId,
@@ -258,6 +277,7 @@ export function buildInitialChildPlans({
         assessmentLimit: DEFAULT_TRIAL_ASSESSMENT_LIMIT,
       },
       now,
+      deterministic: Boolean(recoverySourceId),
     }),
   ];
 
@@ -276,6 +296,7 @@ export function buildInitialChildPlans({
           sources,
         },
         now,
+        deterministic: Boolean(recoverySourceId),
       }),
     );
   }
@@ -323,10 +344,18 @@ export async function startProxyPatientRunAll(
       patientSnapshotId: string;
       label: string;
     };
+    recovery?: { sourceRunId?: string; sourceArtifactId?: string };
   },
 ): Promise<StartRunAllResult> {
   const now = new Date();
-  const runId = crypto.randomUUID();
+  const recoverySourceId =
+    input.recovery?.sourceRunId ?? input.recovery?.sourceArtifactId;
+  if (recoverySourceId && !isAdminRole(input.userRole)) {
+    return { success: false, error: "server_error" };
+  }
+  const runId = recoverySourceId
+    ? `rework:v3:run-all:${recoverySourceId}`
+    : crypto.randomUUID();
   const traceId = crypto.randomUUID();
   const rolloutEnv = env as Env & {
     RUN_ALL_ORCHESTRATION_V2?: string;
@@ -374,6 +403,17 @@ export async function startProxyPatientRunAll(
       };
     }
 
+    const conditionFingerprint = await sha256Hex(
+      JSON.stringify({
+        resolverVersion: 3,
+        label: selectedCandidate.label
+          .normalize("NFKC")
+          .toLocaleLowerCase("en-US"),
+        selectionRule: "caregiver_selected_diagnosis_v1",
+        sourceDocumentIds: [selectedCandidate.sourceDocumentId],
+        sourceJobIds: [selectedCandidate.sourceJobId],
+      }),
+    );
     const metadata = serializePatientSnapshotMetadata({
       ...snapshotMetadata,
       condition: {
@@ -384,6 +424,10 @@ export async function startProxyPatientRunAll(
         sourceJobId: selectedCandidate.sourceJobId,
         selectedByUserId: input.requestedBy,
         selectedAt: now.toISOString(),
+        resolverVersion: 3,
+        conditionFingerprint,
+        sourceDocumentIds: [selectedCandidate.sourceDocumentId],
+        sourceJobIds: [selectedCandidate.sourceJobId],
       },
     });
     const updated = await db
@@ -423,6 +467,8 @@ export async function startProxyPatientRunAll(
     patientSnapshotId: snapshot?.id,
     patientSnapshotHash: snapshot?.inputHash,
     conditionKey,
+    force: Boolean(recoverySourceId),
+    recoverySourceId,
   });
 
   try {

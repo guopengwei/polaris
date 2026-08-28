@@ -1203,6 +1203,7 @@ function resolveMolecularTumorBoardLastError(
 ) {
   const normalized = lastError.toLowerCase();
   if (
+    normalized.startsWith("mtb_") ||
     normalized.includes("deep research fetch failed (499)") ||
     normalized.includes("gemini failed") ||
     normalized.includes("gemini did not return")

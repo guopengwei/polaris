@@ -121,6 +121,19 @@ function hydrateGuidelineMessageFromCanonicalJob(
   const limit =
     typeof payload.limit === "number" ? Math.trunc(payload.limit) : undefined;
   const force = typeof payload.force === "boolean" ? payload.force : undefined;
+  const recommendationContractVersion =
+    payload.recommendationContractVersion === 2 ? 2 : undefined;
+  const condition =
+    payload.condition && typeof payload.condition === "object"
+      ? (payload.condition as GuidelineQueueMessage["condition"])
+      : undefined;
+  const conditionFingerprint =
+    typeof payload.conditionFingerprint === "string"
+      ? payload.conditionFingerprint
+      : undefined;
+  const conditionCandidates = Array.isArray(payload.conditionCandidates)
+    ? (payload.conditionCandidates as GuidelineQueueMessage["conditionCandidates"])
+    : undefined;
   const language =
     typeof payload.language === "string"
       ? payload.language
@@ -141,6 +154,10 @@ function hydrateGuidelineMessageFromCanonicalJob(
     contextHash,
     limit,
     force,
+    recommendationContractVersion,
+    condition,
+    conditionFingerprint,
+    conditionCandidates,
     language,
     promptVersion: job.promptVersion,
     schemaVersion: job.schemaVersion,

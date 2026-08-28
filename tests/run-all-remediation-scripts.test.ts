@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   buildSecondOpinionCandidateSql,
   runEmptyGuidelineRemediation,
+  runFailedMtbCompensation,
   runRunAllReadinessAudit,
   runSecondOpinionRecovery,
 } from "../scripts/run-all/operations.mjs";
@@ -74,6 +75,44 @@ describe("run-all remediation operations", () => {
     expect(query.mock.calls[1]?.[0]).toContain("support_audit_entries");
     expect(query.mock.calls[1]?.[0]).not.toMatch(
       /from credit_transactions as transaction\b/iu,
+    );
+  });
+
+  it("compensates charged failed MTB reports with an append-only stable id", async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce([
+        {
+          payment_record_id: "mtb-payment-1",
+          job_id: "mtb-1",
+          credits_charged: 18,
+          user_id: "billing-1",
+          patient_id: "patient-1",
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          transaction_id: "remediation:failed-mtb:mtb-payment-1",
+          user_id: "billing-1",
+          amount: 18,
+          wallet_balance: 38,
+          balance_after: 38,
+        },
+      ]);
+    const report = await runFailedMtbCompensation({
+      db: { query },
+      write: true,
+      adminUserId: "admin-1",
+      limit: 100,
+      now: new Date("2026-08-28T00:00:00.000Z"),
+    });
+    expect(report).toMatchObject({ appliedCount: 1, totalCredits: 18 });
+    expect(query.mock.calls[1]?.[0]).toContain(
+      "remediation:failed-mtb:mtb-payment-1",
+    );
+    expect(query.mock.calls[1]?.[0]).toContain("compensated_failed_mtb_charge");
+    expect(query.mock.calls[1]?.[0]).not.toMatch(
+      /update job_payment_records/iu,
     );
   });
 

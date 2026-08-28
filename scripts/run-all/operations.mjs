@@ -149,6 +149,112 @@ export async function runEmptyGuidelineRemediation(input) {
   return report;
 }
 
+export function buildFailedMtbCompensationCandidateSql({ limit, patientId }) {
+  const patientFilter = patientId
+    ? `and report.patient_id = ${sqlText(patientId)}`
+    : "";
+  return `select payment.id as payment_record_id, payment.job_id,
+  payment.credits_charged, payment.user_id, report.patient_id
+from molecular_tumor_board_reports as report
+join job_payment_records as payment
+  on payment.job_id = report.id
+ and payment.service_type = 'molecular_tumor_board'
+where report.status = 'failed'
+  and payment.payment_status = 'charged'
+  and payment.credits_charged > 0
+  ${patientFilter}
+  and not exists (
+    select 1 from credit_transactions as remediation
+    where remediation.id = 'remediation:failed-mtb:' || payment.id
+  )
+order by ${priorityOrder(patientId)}report.completed_at asc
+limit ${boundedLimit(limit)};`;
+}
+
+function buildFailedMtbCompensationSql(candidate, adminUserId, now) {
+  const paymentId = String(candidate.payment_record_id);
+  const transactionId = `remediation:failed-mtb:${paymentId}`;
+  const auditId = `audit:${transactionId}`;
+  const amount = Number(candidate.credits_charged);
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new Error("failed_mtb_compensation_credit_invalid");
+  }
+  const createdAt = timestampSeconds(now);
+  const metadata = JSON.stringify({
+    reason: "charged_failed_molecular_tumor_board",
+    paymentRecordId: paymentId,
+  });
+  return `insert into credit_transactions (
+  id, user_id, type, amount, balance_after, service_type, job_id,
+  description, metadata, mutation_mode, created_at
+)
+select ${sqlText(transactionId)}, balance.user_id, 'adjustment', ${amount},
+  balance.balance + ${amount}, 'molecular_tumor_board',
+  ${sqlText(candidate.job_id)}, 'Compensating credit for failed MTB report',
+  ${sqlText(metadata)}, 'trigger_v1', ${createdAt}
+from credit_balances as balance
+where balance.user_id = ${sqlText(candidate.user_id)}
+on conflict(id) do nothing;
+insert into support_audit_entries (
+  id, actor_id, patient_id, resource_type, resource_id, action, metadata,
+  created_at
+)
+select ${sqlText(auditId)}, ${sqlText(adminUserId)},
+  ${sqlText(candidate.patient_id)}, 'credits', ${sqlText(transactionId)},
+  'compensated_failed_mtb_charge', ${sqlText(metadata)}, ${createdAt}
+where exists (select 1 from credit_transactions where id = ${sqlText(transactionId)})
+on conflict(id) do nothing;
+select transaction.id as transaction_id, transaction.user_id,
+  transaction.amount, transaction.balance_after,
+  balance.balance as wallet_balance
+from credit_transactions as transaction
+join credit_balances as balance on balance.user_id = transaction.user_id
+where transaction.id = ${sqlText(transactionId)};`;
+}
+
+export async function runFailedMtbCompensation(input) {
+  const candidates = await input.db.query(
+    buildFailedMtbCompensationCandidateSql({
+      limit: input.limit,
+      patientId: input.patientId,
+    }),
+  );
+  const report = {
+    mode: input.write ? "write" : "dry-run",
+    candidateCount: candidates.length,
+    totalCredits: candidates.reduce(
+      (total, candidate) => total + Number(candidate.credits_charged ?? 0),
+      0,
+    ),
+    candidateIds: candidates.map((candidate) => candidate.payment_record_id),
+    appliedCount: 0,
+  };
+  if (!input.write) return report;
+  if (!input.adminUserId)
+    throw new Error("failed_mtb_compensation_admin_required");
+  for (const candidate of candidates) {
+    const [verified] = await input.db.query(
+      buildFailedMtbCompensationSql(
+        candidate,
+        input.adminUserId,
+        input.now ?? new Date(),
+      ),
+    );
+    if (
+      !verified ||
+      Number(verified.amount) !== Number(candidate.credits_charged) ||
+      verified.user_id !== candidate.user_id ||
+      Number(verified.wallet_balance) !== Number(verified.balance_after)
+    ) {
+      throw new Error(
+        `failed_mtb_compensation_verification_failed:${candidate.payment_record_id}`,
+      );
+    }
+    report.appliedCount += 1;
+  }
+  return report;
+}
+
 export function buildSecondOpinionCompletionSql({ limit, patientId }) {
   const patientFilter = patientId
     ? `and failed.patient_id = ${sqlText(patientId)}`
@@ -414,6 +520,10 @@ from latest;`,
     or (json_type(result, '$.recommendations') = 'array'
       and json_array_length(json_extract(result, '$.recommendations')) = 0)
   ) then 1 else 0 end) as empty_count,
+  sum(case when json_extract(payload, '$.recommendationContractVersion') = 2
+    then 1 else 0 end) as contract_v2_count,
+  sum(case when coalesce(json_extract(payload, '$.recommendationContractVersion'), 1) <> 2
+    then 1 else 0 end) as legacy_contract_count,
   case when count(*) = 0 then 0.0 else
     1.0 * sum(case when json_valid(result) and (
       (json_type(result) = 'array' and json_array_length(result) = 0)

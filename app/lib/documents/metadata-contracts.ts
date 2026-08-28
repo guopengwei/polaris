@@ -1,7 +1,7 @@
 import { z } from "zod/v3";
 
 export const DOCUMENT_METADATA_SCHEMA_VERSION = 1;
-export const PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION = 2;
+export const PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION = 3;
 
 const schemaVersion = z.literal(DOCUMENT_METADATA_SCHEMA_VERSION).default(1);
 
@@ -44,6 +44,7 @@ export const patientSnapshotMetadataSchema = z
     schemaVersion: z
       .union([
         z.literal(DOCUMENT_METADATA_SCHEMA_VERSION),
+        z.literal(2),
         z.literal(PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION),
       ])
       .default(PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION),
@@ -53,9 +54,14 @@ export const patientSnapshotMetadataSchema = z
       .object({
         label: z.string(),
         source: z.enum(["profile", "diagnosis_entity"]),
+        evidenceSource: z
+          .enum(["profile", "diagnosis_entity", "admin_resolver"])
+          .optional(),
         selectionRule: z.enum([
           "explicit_profile",
           "oncology_primary_diagnosis_v1",
+          "broad_profile_oncology_evidence_v3",
+          "oncology_primary_diagnosis_admin_v3",
           "oncology_primary_diagnosis_ai_tie_break_v1",
           "caregiver_selected_diagnosis_v1",
         ]),
@@ -65,6 +71,17 @@ export const patientSnapshotMetadataSchema = z
         selectedAt: z.string().datetime().optional(),
         resolverModel: z.string().optional(),
         resolverPromptVersion: z.number().int().positive().optional(),
+        resolverVersion: z.literal(3).optional(),
+        conditionFingerprint: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/u)
+          .optional(),
+        canonicalGuidelineId: z.string().optional(),
+        sourceDocumentIds: z.array(z.string()).optional(),
+        sourceJobIds: z.array(z.string()).optional(),
+        resolverConfidence: z.number().min(0).max(1).optional(),
+        resolvedByAdminUserId: z.string().optional(),
+        resolvedAt: z.string().datetime().optional(),
       })
       .optional(),
     conditionCandidates: z

@@ -109,6 +109,7 @@ import type {
   MolecularTumorBoardWorkerEnv,
 } from "./types";
 import {
+  classifyMolecularTumorBoardFailure,
   isRetryableMolecularTumorBoardError,
   parsePositiveInt,
   resolveD1Changes,
@@ -614,13 +615,14 @@ export default {
             continue;
           }
 
+          const failureCode = classifyMolecularTumorBoardFailure(failure);
           const failedCanonical = await failLlmJob(
             db,
             {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              error: failure.message,
+              error: failureCode,
             },
             {
               metrics,
@@ -632,7 +634,7 @@ export default {
           const markedFailed = await markMolecularTumorBoardFailure(db, {
             taskId: payload.taskId,
             patientId: payload.patientId,
-            error: failure.message,
+            error: failureCode,
             expectedAttempts: taskWriteGuard?.expectedAttempts,
             expectedTraceId: taskWriteGuard?.expectedTraceId,
           });
@@ -724,7 +726,7 @@ export default {
         const markedFailed = await markMolecularTumorBoardFailure(db, {
           taskId: payload.taskId,
           patientId: payload.patientId,
-          error: failure.message,
+          error: classifyMolecularTumorBoardFailure(failure),
           expectedAttempts: taskWriteGuard?.expectedAttempts,
           expectedTraceId: taskWriteGuard?.expectedTraceId,
         });
@@ -1031,8 +1033,7 @@ async function processTask(
     const processingAgeMs = startedAtMs ? nowMs - startedAtMs : null;
 
     if (processingAgeMs && processingAgeMs > maxProcessingSeconds * 1000) {
-      const minutes = Math.round(maxProcessingSeconds / 60);
-      const error = `Molecular tumor board generation timed out after ${minutes}m.`;
+      const error = "mtb_provider_error";
       logger.error("Molecular Tumor Board task timed out", {
         taskId: message.taskId,
         reason: "processing_timeout",
@@ -1049,8 +1050,7 @@ async function processTask(
     }
 
     if (totalAgeMs > maxTotalSeconds * 1000) {
-      const hours = Math.round(maxTotalSeconds / 3600);
-      const error = `Molecular tumor board task exceeded max age (${hours}h).`;
+      const error = "mtb_provider_error";
       logger.error("Molecular Tumor Board task timed out", {
         taskId: message.taskId,
         reason: "total_timeout",

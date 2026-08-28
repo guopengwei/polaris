@@ -440,9 +440,9 @@ describe("run-all orchestrator", () => {
           where: eq(patientContextSnapshots.id, run?.patientSnapshotId ?? ""),
         },
       );
-      expect(snapshot?.schemaVersion).toBe(2);
+      expect(snapshot?.schemaVersion).toBe(3);
       expect(parsePatientSnapshotMetadata(snapshot?.metadata)).toMatchObject({
-        schemaVersion: 2,
+        schemaVersion: 3,
         condition: {
           label: "肺癌",
           source: "diagnosis_entity",

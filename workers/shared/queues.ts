@@ -186,6 +186,30 @@ export const guidelineQueueMessageSchema = z.object({
   guidelineId: z.string().min(1).optional(),
   contextHash: z.string().min(8).optional(),
   limit: z.number().int().positive().max(10).optional(),
+  recommendationContractVersion: z.literal(2).optional(),
+  condition: z
+    .object({
+      label: z.string().min(1),
+      canonicalGuidelineId: z.string().min(1).optional(),
+      selectionRule: z.string().min(1),
+      resolverVersion: z.number().int().positive(),
+      sourceDocumentIds: z.array(z.string()),
+      sourceJobIds: z.array(z.string()),
+    })
+    .optional(),
+  conditionFingerprint: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/u)
+    .optional(),
+  conditionCandidates: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        sourceDocumentId: z.string().min(1),
+        sourceJobId: z.string().min(1),
+      }),
+    )
+    .optional(),
   force: z.boolean().optional(),
   language: z.string().optional().default("en"),
   traceId: z.string().min(8),

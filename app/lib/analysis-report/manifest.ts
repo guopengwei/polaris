@@ -2,7 +2,7 @@ import { z } from "zod/v3";
 
 import {
   type AnalysisReportEngine,
-  getAnalysisReportVersions,
+  resolveAnalysisReportCompatibility,
 } from "./versioning";
 
 export const ANALYSIS_REPORT_SOURCE_TYPES = [
@@ -173,11 +173,11 @@ export const analysisReportManifestV2Schema = z
   })
   .strict()
   .superRefine((manifest, context) => {
-    const target = getAnalysisReportVersions(manifest.engine);
-    if (
-      manifest.promptVersion !== target.promptVersion ||
-      manifest.schemaVersion !== target.schemaVersion
-    ) {
+    const compatibility = resolveAnalysisReportCompatibility(
+      manifest.engine,
+      manifest,
+    );
+    if (compatibility.compatibility !== "current") {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["promptVersion"],

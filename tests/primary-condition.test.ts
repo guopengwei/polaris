@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyAdminConditionResolution,
   type PrimaryConditionEvidence,
   resolvePrimaryConditionEvidence,
 } from "~/lib/clinical/primary-condition";
@@ -119,6 +120,98 @@ describe("primary condition resolution", () => {
         selectionRule: "explicit_profile",
       },
     });
+  });
+
+  it("enriches a broad oncology profile from one stronger diagnosis", () => {
+    expect(
+      resolvePrimaryConditionEvidence({
+        profileCondition: "Cancer",
+        evidence: [
+          {
+            label: "HER2-positive breast adenocarcinoma",
+            documentId: "document-pathology",
+            sourceJobId: "job-pathology",
+          },
+        ],
+      }),
+    ).toEqual({
+      status: "resolved",
+      selection: {
+        label: "HER2-positive breast adenocarcinoma",
+        documentId: "document-pathology",
+        sourceJobId: "job-pathology",
+        selectionRule: "broad_profile_oncology_evidence_v3",
+      },
+    });
+  });
+
+  it("enriches an organ-level profile only with compatible subtype evidence", () => {
+    expect(
+      resolvePrimaryConditionEvidence({
+        profileCondition: "Lung cancer",
+        evidence: [
+          {
+            label: "Non-small cell lung cancer",
+            documentId: "document-lung-subtype",
+            sourceJobId: "job-lung-subtype",
+          },
+          evidence[1],
+        ],
+      }),
+    ).toMatchObject({
+      status: "resolved",
+      selection: {
+        label: "Non-small cell lung cancer",
+        selectionRule: "broad_profile_oncology_evidence_v3",
+      },
+    });
+  });
+
+  it("fails closed when a broad profile has conflicting primary sites", () => {
+    expect(
+      resolvePrimaryConditionEvidence({
+        profileCondition: "Cancer",
+        evidence,
+      }),
+    ).toEqual({ status: "ambiguous", candidates: evidence });
+  });
+
+  it("accepts only a high-confidence admin choice from recorded evidence", () => {
+    expect(
+      applyAdminConditionResolution({
+        candidates: evidence,
+        decision: {
+          selectedLabel: "Breast cancer",
+          confidence: 0.91,
+          evidenceDocumentIds: ["document-breast"],
+        },
+        model: "resolver-model",
+        promptVersion: 1,
+        adminUserId: "admin-1",
+        resolvedAt: "2026-08-28T00:00:00.000Z",
+      }),
+    ).toMatchObject({
+      status: "resolved",
+      selection: {
+        label: "Breast cancer",
+        selectionRule: "oncology_primary_diagnosis_admin_v3",
+        resolverConfidence: 0.91,
+      },
+    });
+    expect(
+      applyAdminConditionResolution({
+        candidates: evidence,
+        decision: {
+          selectedLabel: "Breast cancer",
+          confidence: 0.79,
+          evidenceDocumentIds: ["document-breast"],
+        },
+        model: "resolver-model",
+        promptVersion: 1,
+        adminUserId: "admin-1",
+        resolvedAt: "2026-08-28T00:00:00.000Z",
+      }),
+    ).toEqual({ status: "ambiguous", candidates: evidence });
   });
 
   it("reports missing evidence separately from ambiguity", () => {

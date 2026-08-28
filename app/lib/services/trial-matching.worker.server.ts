@@ -170,6 +170,7 @@ export async function triggerTrialMatchingJob(
     strictLocation?: boolean;
     snapshotId?: string;
     snapshotHash?: string;
+    force?: boolean;
   },
 ): Promise<TrialMatchingJobResult> {
   const runtimeV2Enabled = isTrialMatcherRuntimeV2Enabled(env);
@@ -203,7 +204,7 @@ export async function triggerTrialMatchingJob(
     }
   }
 
-  if (runtimeV2Enabled) {
+  if (runtimeV2Enabled && !input.force) {
     const activeCanonicalJob = await findActiveCanonicalTrialMatchingJob(
       input.patientId,
       versions,
@@ -213,7 +214,9 @@ export async function triggerTrialMatchingJob(
     }
   }
 
-  const activeJob = await findActiveTrialMatchingJob(input.patientId, versions);
+  const activeJob = input.force
+    ? null
+    : await findActiveTrialMatchingJob(input.patientId, versions);
   if (activeJob) {
     return { jobId: activeJob.id, paymentRecordId: null };
   }

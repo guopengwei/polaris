@@ -2,6 +2,7 @@ import type { GuidelineAnalysisAudience } from "@workers/guideline/types";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
+import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import {
@@ -156,6 +157,7 @@ export async function enqueueGuidelineRecommendationJobWithReservedPayment(
     languageEffectiveSource?: string;
     snapshotId?: string;
     snapshotHash?: string;
+    force?: boolean;
   },
 ): Promise<GuidelineJobResponse> {
   const requestedLimit = Math.max(
@@ -182,6 +184,7 @@ export async function enqueueGuidelineRecommendationJobWithReservedPayment(
         languageEffectiveSource: input.languageEffectiveSource,
         snapshotId: input.snapshotId,
         snapshotHash: input.snapshotHash,
+        force: input.force,
       },
     },
   );
@@ -247,6 +250,7 @@ export async function scheduleGuidelineRecommendationJob(
     languageRequestSource?: string;
     languageStoredPreference?: string;
     languageEffectiveSource?: string;
+    force?: boolean;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
   // Ensure we have an up-to-date snapshot before charging credits
@@ -263,13 +267,28 @@ export async function scheduleGuidelineRecommendationJob(
     1,
     Math.min(requestedLimit, DEFAULT_RECOMMENDATION_LIMIT),
   );
+  if (input.force && !["admin", "support"].includes(input.userRole)) {
+    throw new Error("guideline_recommendation_force_forbidden");
+  }
+  const snapshotMetadata = parsePatientSnapshotMetadata(snapshot.metadata);
+  const conditionFingerprint =
+    snapshotMetadata?.schemaVersion === 3 &&
+    snapshotMetadata.condition?.resolverVersion === 3
+      ? snapshotMetadata.condition.conditionFingerprint
+      : null;
+  if (!conditionFingerprint) {
+    throw new Error("condition_unresolved");
+  }
 
-  const existingJob = await findReusableRecommendationJob({
-    patientId: input.patientId,
-    contextHash: snapshot.inputHash,
-    requestedLimit: boundedRequestedLimit,
-    requestedLanguage,
-  });
+  const existingJob = input.force
+    ? null
+    : await findReusableRecommendationJob({
+        patientId: input.patientId,
+        contextHash: snapshot.inputHash,
+        requestedLimit: boundedRequestedLimit,
+        requestedLanguage,
+        conditionFingerprint,
+      });
 
   if (existingJob) {
     const isPending = isActiveOrPendingLlmJobStatus(existingJob.status);
@@ -334,6 +353,9 @@ export async function scheduleGuidelineRecommendationJob(
         languageRequestSource: input.languageRequestSource,
         languageStoredPreference: input.languageStoredPreference,
         languageEffectiveSource: input.languageEffectiveSource,
+        snapshotId: snapshot.id,
+        snapshotHash: snapshot.inputHash,
+        force: input.force,
       },
     );
 
@@ -603,6 +625,7 @@ async function findReusableRecommendationJob(input: {
   contextHash: string;
   requestedLimit: number;
   requestedLanguage: string;
+  conditionFingerprint: string;
 }): Promise<(GuidelineJobRow & { result?: unknown }) | null> {
   const [job] = await db
     .select()
@@ -619,7 +642,11 @@ async function findReusableRecommendationJob(input: {
 
   if (!job) return null;
 
-  const payload = safeParseJson<{ limit?: number }>(job.payload);
+  const payload = safeParseJson<{
+    limit?: number;
+    recommendationContractVersion?: number;
+    conditionFingerprint?: string;
+  }>(job.payload);
   const jobLimit = Math.max(
     1,
     Math.min(
@@ -632,7 +659,9 @@ async function findReusableRecommendationJob(input: {
   // Only reuse if the payload matches the current request
   if (
     jobLimit !== input.requestedLimit ||
-    jobLanguage !== input.requestedLanguage
+    jobLanguage !== input.requestedLanguage ||
+    payload?.recommendationContractVersion !== 2 ||
+    payload.conditionFingerprint !== input.conditionFingerprint
   ) {
     return null;
   }

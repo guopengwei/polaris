@@ -56,6 +56,13 @@ reuse the durable attempt/document instead of creating a second charge.
 
 ### Guideline recommendation and run-all
 
+Patient snapshots use condition resolver v3. The snapshot hash includes the
+resolved condition, its candidates, source identifiers, and resolver version.
+Guideline recommendation contract v2 reuses work only when snapshot hash,
+language, limit, condition fingerprint, and contract version all match. A
+schema-v2 snapshot or recommendation job without
+`recommendationContractVersion: 2` is intentionally not reusable.
+
 Inspect `run_all_runs`, `run_all_child_jobs`, both the legacy `guideline_jobs`
 row and canonical `llm_jobs` row, and every linked `job_payment_records` row.
 For a completed recommendation, classify its persisted result through the
@@ -91,6 +98,38 @@ recommendation was charged before this behavior shipped, use the reviewed
 admin credit-adjustment path with a stable idempotency key, retain the original
 payment and usage entries, and verify the compensating ledger entry and wallet
 balance.
+
+Failed charged MTB reports use the same append-only rule:
+
+```sh
+pnpm run-all:compensate-failed-mtb -- --remote
+pnpm run-all:compensate-failed-mtb -- --remote --write \
+  --admin-user-id=<admin-user-id>
+```
+
+The transaction ID is `remediation:failed-mtb:<payment-record-id>`. The
+command is dry-run by default and verifies the resulting wallet balance.
+
+### Clinical history rework
+
+Historical clinical rows are reworked with the resumable phase runner. Run
+each phase in order; writes are capped at ten generation units with concurrency
+two. Inventory is always safe to run without service credentials.
+
+```sh
+pnpm run-all:rework-history -- --remote --phase=inventory --batch-id=<batch>
+pnpm run-all:rework-history -- --remote --phase=inventory --batch-id=<batch> \
+  --write --admin-user-id=<admin-user-id>
+pnpm run-all:rework-history -- --remote --phase=archive --batch-id=<batch> \
+  --write --admin-user-id=<admin-user-id>
+```
+
+Continue with `regenerate`, `promote`, then `verify`. Write phases require the
+access-controlled clinical rework service URL and API token. The runner
+archives and checksum-verifies the original row before generation, binds each
+replacement to the original snapshot and parameters, creates `free_admin`
+payment rows, and promotes only validated replacements. Missing historical
+inputs become `manual_source_unavailable`; they are never silently promoted.
 
 Inventory charged historical empty recommendations locally by default, or
 against production with an explicit remote target:

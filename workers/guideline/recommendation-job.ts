@@ -1,6 +1,7 @@
 import { createGeminiClient } from "@workers/shared/gemini";
 import { loadSnapshotByHash } from "@workers/shared/patient-snapshot";
 import type { GuidelineQueueMessage } from "@workers/shared/queues";
+import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
 
 import type { GuidelineJobRow } from "./persistence";
 import { createGuidelineRecommendations } from "./prompts";
@@ -24,12 +25,23 @@ export async function runGuidelineRecommendationJob(
   if (!snapshot) {
     throw new Error("No context snapshot available for recommendations");
   }
+  const metadata = parsePatientSnapshotMetadata(snapshot.metadata);
+  if (
+    payload.recommendationContractVersion !== 2 ||
+    !payload.condition ||
+    !payload.conditionFingerprint ||
+    metadata?.schemaVersion !== 3 ||
+    metadata.condition?.conditionFingerprint !== payload.conditionFingerprint
+  ) {
+    throw new Error("guideline_recommendation_contract_mismatch");
+  }
   const recommendations = await createGuidelineRecommendations(
     createGeminiClient(context),
     snapshot.summary,
     payload.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     logger,
     payload.language,
+    payload.condition,
   );
   logger.info("Generated guideline recommendations", {
     count: recommendations.length,

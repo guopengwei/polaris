@@ -106,15 +106,15 @@ describe("run-all snapshot backfill", () => {
       await context.db.query.patientContextSnapshots.findFirst({
         where: eq(patientContextSnapshots.id, snapshot.id),
       }),
-    ).toMatchObject({ schemaVersion: 2 });
+    ).toMatchObject({ schemaVersion: 3 });
     expect(await context.db.select().from(supportAuditEntries)).toMatchObject([
       {
-        id: `run-all-snapshot-backfill:v2:${snapshot.id}`,
+        id: `run-all-snapshot-backfill:v3:${snapshot.id}`,
         actorId: adminId,
         patientId,
         resourceType: "patient_snapshot",
         resourceId: snapshot.id,
-        action: "backfilled_run_all_snapshot_v2",
+        action: "backfilled_run_all_snapshot_v3",
       },
     ]);
 

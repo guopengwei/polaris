@@ -63,6 +63,16 @@ pnpm run-all:backfill-snapshots -- --remote --write --limit=100 \
   --admin-user-id=<admin-user-id>
 ```
 
+Clinical re-resolution and historical rework are dry-run by default:
+
+```sh
+pnpm run-all:rework-history -- --remote --phase=inventory --batch-id=<batch>
+pnpm run-all:compensate-failed-mtb -- --remote
+```
+
+See `docs/operations/runtime.md` for the ordered write phases, service
+credentials, stop conditions, and verification requirements.
+
 The write mode never starts analyses or charges credits. It upgrades snapshot
 schema and condition evidence only, records one stable support audit entry per
 source snapshot, and leaves ambiguous conditions for caregiver selection.

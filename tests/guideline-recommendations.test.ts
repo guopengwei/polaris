@@ -153,6 +153,21 @@ describe("createGuidelineRecommendations", () => {
     error: vi.fn(),
   };
 
+  it("returns an exact canonical condition mapping without a provider call", async () => {
+    const generateContent = vi.fn();
+    await expect(
+      createGuidelineRecommendations(
+        { models: { generateContent } } as never,
+        "Patient summary",
+        5,
+        logger,
+        "en",
+        { label: "Breast Cancer", canonicalGuidelineId: "Breast Cancer" },
+      ),
+    ).resolves.toMatchObject([{ guidelineId: "Breast Cancer", confidence: 1 }]);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
   it("uses an explicit response schema with Google Search", async () => {
     const generateContent = vi.fn(async (_request: unknown) => ({
       text: JSON.stringify([

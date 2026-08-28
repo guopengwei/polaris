@@ -3534,6 +3534,108 @@ export const runAllEvents = sqliteTable(
   ],
 );
 
+export const clinicalReworkBatches = sqliteTable(
+  "clinical_rework_batches",
+  {
+    id: text("id").primaryKey(),
+    resolverVersion: integer("resolver_version").notNull(),
+    phase: text("phase", {
+      enum: ["inventory", "archive", "regenerate", "promote", "verify"],
+    })
+      .notNull()
+      .default("inventory"),
+    status: text("status", {
+      enum: ["pending", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("pending"),
+    adminUserId: text("admin_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    patientId: text("patient_id").references(() => user.id, {
+      onDelete: "restrict",
+    }),
+    itemCount: integer("item_count").notNull().default(0),
+    metadata: text("metadata"),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("clinical_rework_batches_status_idx").on(table.status, table.phase),
+    index("clinical_rework_batches_patient_idx").on(table.patientId),
+  ],
+);
+
+export const clinicalReworkItems = sqliteTable(
+  "clinical_rework_items",
+  {
+    id: text("id").primaryKey(),
+    batchId: text("batch_id")
+      .notNull()
+      .references(() => clinicalReworkBatches.id, { onDelete: "cascade" }),
+    artifactType: text("artifact_type").notNull(),
+    artifactId: text("artifact_id").notNull(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    originalSnapshotId: text("original_snapshot_id").references(
+      () => patientContextSnapshots.id,
+      { onDelete: "restrict" },
+    ),
+    originalSnapshotHash: text("original_snapshot_hash"),
+    originalPaymentRecordId: text("original_payment_record_id").references(
+      () => jobPaymentRecords.id,
+      { onDelete: "set null" },
+    ),
+    archiveId: text("archive_id").notNull(),
+    archiveR2Key: text("archive_r2_key"),
+    archiveChecksum: text("archive_checksum"),
+    referencedR2Keys: text("referenced_r2_keys"),
+    originalParameters: text("original_parameters"),
+    replacementId: text("replacement_id").notNull(),
+    replacementPaymentRecordId: text(
+      "replacement_payment_record_id",
+    ).references(() => jobPaymentRecords.id, { onDelete: "set null" }),
+    state: text("state", {
+      enum: [
+        "inventoried",
+        "archived",
+        "regenerating",
+        "validated",
+        "promoted",
+        "verified",
+        "manual_source_unavailable",
+        "failed",
+      ],
+    })
+      .notNull()
+      .default("inventoried"),
+    attempts: integer("attempts").notNull().default(0),
+    errorCode: text("error_code"),
+    leasedUntil: integer("leased_until", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("clinical_rework_items_artifact_unique").on(
+      table.artifactType,
+      table.artifactId,
+    ),
+    uniqueIndex("clinical_rework_items_archive_unique").on(table.archiveId),
+    uniqueIndex("clinical_rework_items_replacement_unique").on(
+      table.replacementId,
+    ),
+    index("clinical_rework_items_batch_state_idx").on(
+      table.batchId,
+      table.state,
+    ),
+    index("clinical_rework_items_patient_idx").on(table.patientId),
+  ],
+);
+
 export const molecularTumorBoardReports = sqliteTable(
   "molecular_tumor_board_reports",
   {

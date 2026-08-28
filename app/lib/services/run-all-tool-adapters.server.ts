@@ -50,6 +50,8 @@ export type ChildPayload = {
   patientSnapshotId?: string;
   patientSnapshotHash?: string;
   conditionKey?: string;
+  force?: boolean;
+  recoverySourceId?: string;
 };
 
 export type DispatchChildResult =
@@ -146,6 +148,7 @@ async function dispatchGuidelineRecommendation(
       language,
       snapshotId: payload.patientSnapshotId,
       snapshotHash: payload.patientSnapshotHash,
+      force: payload.force,
     },
   );
   return normalizeRecommendationResponse({
@@ -173,6 +176,7 @@ async function dispatchGuidelineAnalysis(
     language,
     snapshotId: payload.patientSnapshotId,
     snapshotHash: payload.patientSnapshotHash,
+    force: payload.force,
   });
   return normalizeQueuedResponse({
     expectedJobId: child.jobId,
@@ -194,6 +198,7 @@ async function dispatchSecondOpinion(
     guidelineId: requireGuidelineId(payload),
     contextHash: payload.patientSnapshotHash,
     language,
+    force: payload.force,
   });
   return normalizeQueuedResponse({
     expectedJobId: child.jobId,
@@ -219,6 +224,7 @@ async function dispatchTrials(
     language,
     snapshotId: payload.patientSnapshotId,
     snapshotHash: payload.patientSnapshotHash,
+    force: payload.force,
   });
   return result.jobId === child.jobId
     ? { status: "queued" }
@@ -243,6 +249,7 @@ async function dispatchMolecularTumorBoard(
     language: resolveLanguageCode(language),
     taskId: child.jobId,
     paymentMode: "reserved",
+    force: payload.force,
   });
   if (result.cached || result.taskId !== child.jobId) {
     return result.taskId === child.jobId

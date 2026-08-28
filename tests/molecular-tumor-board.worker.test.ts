@@ -25,7 +25,6 @@ import {
   molecularTumorBoardReports,
   user,
 } from "~/lib/database/schema";
-import { MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE } from "~/lib/services/molecular-tumor-board-release";
 import { createTestContext } from "./utils/test-env";
 
 type WorkerModule =
@@ -446,11 +445,11 @@ describe("molecular tumor board worker", () => {
 
     expect(task).toMatchObject({
       status: "failed",
-      lastError: MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
+      lastError: "mtb_provider_error",
     });
     expect(report).toMatchObject({
       status: "failed",
-      lastError: MOLECULAR_TUMOR_BOARD_RELEASE_NOT_APPROVED_MESSAGE,
+      lastError: "mtb_provider_error",
     });
     expect(paymentAfter?.paymentStatus).toBe("refunded");
   });

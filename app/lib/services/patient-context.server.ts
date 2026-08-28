@@ -1,10 +1,8 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { MEDICATION_RECONCILIATION_NOT_ASSESSED_CONTEXT } from "~/lib/clinical/medication-reconciliation";
-import {
-  type PrimaryConditionSelection,
-  resolvePrimaryConditionEvidence,
-} from "~/lib/clinical/primary-condition";
+import { resolvePrimaryConditionEvidence } from "~/lib/clinical/primary-condition";
+import { toSnapshotConditionEvidence } from "~/lib/clinical/resolved-condition";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
@@ -403,12 +401,21 @@ async function buildPatientContext(
     profileCondition: sanitizeMarkdownText(profile?.primaryDiagnosis),
     evidence: clinicalEntities.diagnosisEvidence,
   });
+  const condition =
+    conditionResolution.status === "resolved"
+      ? await toSnapshotConditionEvidence(conditionResolution.selection)
+      : null;
 
   const hash = await sha256Hex(
     JSON.stringify({
       schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
       summary: rawSummary,
       sourceInsights,
+      condition,
+      conditionCandidates:
+        conditionResolution.status === "ambiguous"
+          ? conditionResolution.candidates
+          : [],
     }),
   );
   const dataHash = await sha256Hex(
@@ -421,10 +428,7 @@ async function buildPatientContext(
   return {
     summary,
     documentIds,
-    condition:
-      conditionResolution.status === "resolved"
-        ? toSnapshotConditionEvidence(conditionResolution.selection)
-        : null,
+    condition,
     conditionCandidates:
       conditionResolution.status === "ambiguous"
         ? conditionResolution.candidates.map((candidate) => ({
@@ -703,27 +707,6 @@ async function fetchPatientContextData(
         latestReadyInsightDocumentIds.has(event.documentId),
     ),
     todos,
-  };
-}
-
-function toSnapshotConditionEvidence(
-  selection: PrimaryConditionSelection | null,
-): SnapshotConditionEvidence | null {
-  if (!selection) return null;
-  if (selection.selectionRule === "explicit_profile") {
-    return {
-      label: selection.label,
-      source: "profile",
-      selectionRule: selection.selectionRule,
-    };
-  }
-
-  return {
-    label: selection.label,
-    source: "diagnosis_entity",
-    selectionRule: selection.selectionRule,
-    sourceDocumentId: selection.documentId,
-    sourceJobId: selection.sourceJobId,
   };
 }
 
