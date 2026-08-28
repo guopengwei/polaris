@@ -12,5 +12,18 @@
       "remote": true,
       "migrations_dir": "../../drizzle"
     }
-  ]
+  ],
+  "env": {
+    "staging": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "polaris-staging-db",
+          "database_id": "f4633917-94b2-44f1-b162-2be74bef6a12",
+          "remote": true,
+          "migrations_dir": "../../drizzle"
+        }
+      ]
+    }
+  }
 }

@@ -65,6 +65,7 @@ export async function runSnapshotBackfillCli(argv = process.argv.slice(2)) {
   const write = args.write === "true";
   const remote = args.remote === "true";
   const adminUserId = args["admin-user-id"];
+  const environment = args.env;
   if (!remote) {
     throw new Error("snapshot_backfill_remote_confirmation_required");
   }
@@ -88,6 +89,7 @@ export async function runSnapshotBackfillCli(argv = process.argv.slice(2)) {
   if (adminUserId) {
     wranglerArgs.push("--var", `BACKFILL_ADMIN_USER_ID:${adminUserId}`);
   }
+  if (environment) wranglerArgs.push("--env", environment);
 
   let operationError;
   let report;
@@ -132,7 +134,14 @@ export async function runSnapshotBackfillCli(argv = process.argv.slice(2)) {
     try {
       await execFileAsync(
         "wrangler",
-        ["delete", workerName, "--config", CONFIG_PATH, "--force"],
+        [
+          "delete",
+          workerName,
+          "--config",
+          CONFIG_PATH,
+          "--force",
+          ...(environment ? ["--env", environment] : []),
+        ],
         { cwd: projectRoot, env: process.env, maxBuffer: 10 * 1024 * 1024 },
       );
     } catch (error) {
