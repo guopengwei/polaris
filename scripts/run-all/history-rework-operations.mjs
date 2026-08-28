@@ -31,8 +31,8 @@ function sha256(value) {
 
 const ARTIFACT_TABLES = Object.freeze({
   guideline_recommendation: "guideline_jobs",
-  guideline_analysis: "guideline_analysis_runs",
-  second_opinion: "second_opinion_reports",
+  guideline_analysis: "guideline_jobs",
+  second_opinion: "guideline_jobs",
   trial_matching: "trial_matching_jobs",
   molecular_tumor_board: "molecular_tumor_board_reports",
   run_all: "run_all_runs",
@@ -46,16 +46,18 @@ const INVENTORY_SELECTS = {
     json_object('language', language, 'limit', json_extract(payload, '$.limit')) as parameters
   from guideline_jobs where type = 'recommendation'
   union all
-  select 'guideline_analysis', id, patient_id, context_hash, snapshot_id,
+  select 'guideline_analysis', id, patient_id, context_hash, null,
     json_array(pdf_key),
     json_object('language', language, 'guidelineId', guideline_id,
-      'audience', audience) from guideline_analysis_runs
+      'audience', audience, 'resultId', result_id)
+    from guideline_jobs where type = 'analysis'
   union all
   select 'second_opinion', id, patient_id, context_hash, null,
     json_array(pdf_key),
     json_object('language', language, 'guidelineId', guideline_id,
-      'questions', questions, 'questionHash', question_hash)
-    from second_opinion_reports
+      'questions', json_extract(payload, '$.questions'),
+      'questionHash', question_hash, 'resultId', result_id)
+    from guideline_jobs where type = 'second-opinion'
   union all
   select 'trial_matching', id, patient_id, context_hash, snapshot_id,
     json_array(json_extract(report_manifest, '$.pdfKey')),
@@ -220,6 +222,21 @@ async function archiveItem(input, item) {
     await markManual(input, item, "manual_source_unavailable");
     return;
   }
+  const companionRows = [];
+  if (item.artifact_type === "guideline_analysis" && row.result_id) {
+    companionRows.push(
+      ...(await input.db.query(
+        `select * from guideline_analysis_runs where id = ${sqlText(row.result_id)} limit 1;`,
+      )),
+    );
+  }
+  if (item.artifact_type === "second_opinion" && row.result_id) {
+    companionRows.push(
+      ...(await input.db.query(
+        `select * from second_opinion_reports where id = ${sqlText(row.result_id)} limit 1;`,
+      )),
+    );
+  }
   const envelope = JSON.stringify({
     archiveVersion: 1,
     archiveId: item.archive_id,
@@ -233,6 +250,7 @@ async function archiveItem(input, item) {
       Boolean,
     ),
     row,
+    companionRows,
   });
   const checksum = sha256(envelope);
   const key = `clinical-rework/v3/${item.artifact_type}/${item.artifact_id}.json`;
