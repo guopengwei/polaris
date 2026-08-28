@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGUAGES } from "./config";
+import { KNOWN_LANGUAGES } from "./config";
 import type { LanguageCode } from "./types";
 
 /**
@@ -6,7 +6,7 @@ import type { LanguageCode } from "./types";
  * Falls back to "English" if the code is not recognized.
  */
 export function getLanguageName(code: LanguageCode | string): string {
-  const language = SUPPORTED_LANGUAGES.find((lang) => lang.code === code);
+  const language = KNOWN_LANGUAGES.find((lang) => lang.code === code);
   return language?.label ?? "English";
 }
 

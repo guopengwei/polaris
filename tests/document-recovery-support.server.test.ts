@@ -8,7 +8,6 @@ import {
   documents,
   user,
 } from "~/lib/database/schema";
-import { getRecoveryBatchForSupport } from "~/lib/services/document-recovery-support.server";
 import { deletePatientDocument } from "~/lib/services/document-storage.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -33,18 +32,6 @@ describe("document recovery support service", () => {
     await context.db.delete(documentRecoveryBatches).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
-  });
-
-  it("returns ordered source pages for support debugging", async () => {
-    const seeded = await seedRecoveredDocument(context);
-
-    const result = await getRecoveryBatchForSupport({
-      patientId: seeded.patientId,
-      documentId: seeded.documentId,
-    });
-
-    expect(result?.batch.id).toBe(seeded.batchId);
-    expect(result?.pages.map((page) => page.pageNumber)).toEqual([1, 2]);
   });
 
   it("deletes hidden source page binaries when deleting recovered document", async () => {

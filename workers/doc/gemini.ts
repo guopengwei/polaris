@@ -1365,15 +1365,3 @@ function extractChatCompletionText(
   }
   return null;
 }
-
-function _extractChatCompletionJson(
-  response: OpenAI.Chat.Completions.ChatCompletion,
-) {
-  const text = extractChatCompletionText(response);
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}

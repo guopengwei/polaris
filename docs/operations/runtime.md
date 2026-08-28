@@ -181,11 +181,10 @@ latency, upgrade state, viewer failures, and export failures.
 
 ## Analytics
 
-The merged analytics Worker is canonical. Production schedules are hourly for
-cost, every 15 minutes for document ingestion, and every 30 minutes for queue,
-streaming, and smoke checks. Staging schedules are disabled. Investigate alert
-duplicates against the five legacy overlap Workers before concluding that an
-event was emitted twice by one consumer.
+The merged analytics Worker is the only analytics deployment and schedule
+owner. Production schedules are hourly for cost, every 15 minutes for document
+ingestion, and every 30 minutes for queue, streaming, and smoke checks. Staging
+schedules are disabled.
 
 ## Performance checks
 

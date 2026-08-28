@@ -12,6 +12,12 @@ type PackageJson = {
 };
 
 describe("env push worker secret mappings", () => {
+  it("pushes ANALYTICS_API_TOKEN only to the merged analytics worker", () => {
+    expect(getWorkerSecretTargets("ANALYTICS_API_TOKEN")).toEqual([
+      "wrangler.analytics.jsonc",
+    ]);
+  });
+
   it("pushes GEMINI_API_KEY to the pro reports worker", () => {
     expect(WORKER_SECRETS["wrangler.pro-reports.jsonc"]).toEqual([
       "GEMINI_API_KEY",

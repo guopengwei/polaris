@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
+import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { I18nProvider } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { en } from "~/lib/i18n/locales/en";
@@ -120,7 +120,7 @@ describe("landing page feature introductions", () => {
     ).toBeTruthy();
   });
 
-  it.each(SUPPORTED_LANGUAGES)(
+  it.each(KNOWN_LANGUAGES)(
     "omits illustrative care-journey examples in $label",
     ({ code }) => {
       const dictionary = getMergedDictionary(code);

@@ -20,7 +20,7 @@ import {
   queueCampaignPayout,
   requestAdminCampaignExport,
   updateCampaignStatus,
-} from "~/lib/services/admin-marketplace.server";
+} from "~/lib/services/admin-rnd-contribution.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("admin marketplace service", () => {

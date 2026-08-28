@@ -38,13 +38,8 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.molecular-tumor-board.jsonc",
   "wrangler.cleanup.jsonc",
 
-  // Phase 4: Analytics workers (independent)
+  // Phase 4: Analytics worker (independent)
   "wrangler.analytics.jsonc",
-  "wrangler.analytics-cost.jsonc",
-  "wrangler.analytics-stream.jsonc",
-  "wrangler.analytics-doc-ingestion.jsonc",
-  "wrangler.analytics-queue.jsonc",
-  "wrangler.analytics-smoke.jsonc",
 ];
 
 function sleep(ms) {
@@ -73,7 +68,7 @@ export function resolveDeploymentEnvironment(envName) {
  * 1. Service workers (guideline, deep-search, ai, doc, second-opinion) - deployed first as they're bound to main app
  * 2. Main app - depends on service workers
  * 3. Queue consumers and scheduled workers - can be deployed in any order
- * 4. Analytics workers - can be deployed in any order
+ * 4. Analytics worker
  */
 export function findWranglerConfigs() {
   const entries = readdirSync(projectRoot, { withFileTypes: true });

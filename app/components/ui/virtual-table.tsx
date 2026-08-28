@@ -28,7 +28,6 @@ interface VirtualTableProps<T> {
  onRowClick?: (item: T, index: number) => void;
  emptyState?: ReactNode;
  loading?: boolean;
- estimatedItemHeight?: number;
 }
 
 export function VirtualTable<T extends Record<string, any>>({
@@ -39,8 +38,7 @@ export function VirtualTable<T extends Record<string, any>>({
  height = "400px",
  onRowClick,
  emptyState,
- loading = false,
- estimatedItemHeight
+ loading = false
 }: VirtualTableProps<T>) {
  // Transform data for virtual scroll
  const items = useMemo(() =>
@@ -114,7 +112,6 @@ export function VirtualTable<T extends Record<string, any>>({
  <VirtualScroll
  items={items}
  itemHeight={itemHeight}
- estimatedItemHeight={estimatedItemHeight}
  height={height}
  renderItem={renderVirtualRow}
  />
@@ -201,66 +198,3 @@ const MemoizedVirtualTableRow = memo(
  prevProps.onClick === nextProps.onClick &&
  prevProps.gridTemplateColumns === nextProps.gridTemplateColumns,
 ) as typeof VirtualTableRow;
-
-// Mobile-optimized virtual card view for responsive design
-interface VirtualCardViewProps<T> {
- data: T[];
- renderItem: (item: T, index: number) => ReactNode;
- itemHeight?: number;
- className?: string;
- height?: number | string;
- emptyState?: ReactNode;
- loading?: boolean;
-}
-
-export function VirtualCardView<T>({
- data,
- renderItem,
- itemHeight = 120,
- className,
- height = "400px",
- emptyState,
- loading = false
-}: VirtualCardViewProps<T>) {
- const items = useMemo(() =>
- data.map((item, index) => ({
- id: (item as any).id || index,
- height: itemHeight,
- data: item
- })),
- [data, itemHeight]
- );
-
- // Extract inline render function to avoid recreation on every render
- const renderVirtualItem = useCallback(({ data: item, index }: { data: T; index?: number }) => (
- <div className="w-full">
- {renderItem(item, index || 0)}
- </div>
- ), [renderItem]);
-
- if (loading) {
- return (
- <div className="flex items-center justify-center h-96">
- <div className="animate-spin motion-reduce:animate-none rounded-full h-8 w-8 border-b-2 border-primary"></div>
- </div>
- );
- }
-
- if (data.length === 0 && emptyState) {
- return (
- <div className={cn("flex items-center justify-center h-96", className)}>
- {emptyState}
- </div>
- );
- }
-
- return (
- <VirtualScroll
- items={items}
- itemHeight={itemHeight}
- height={height}
- className={cn("space-y-3 p-4", className)}
- renderItem={renderVirtualItem}
- />
- );
-}

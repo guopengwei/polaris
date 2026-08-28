@@ -1,6 +1,6 @@
 # Worker topology
 
-The repository contains 23 Wrangler deployment targets. `wrangler*.jsonc` is
+The repository contains 18 Wrangler deployment targets. `wrangler*.jsonc` is
 authoritative for names, entrypoints, bindings, queues, cron schedules, and
 environment overrides. `scripts/deploy-all-workers.mjs` is authoritative for
 deployment order.
@@ -31,24 +31,14 @@ The main app has service bindings named `DOC_SERVICE`, `AI_SERVICE`,
 `GUIDELINE_SERVICE`, `SECOND_OPINION_SERVICE`, and `DEEP_SEARCH_SERVICE`.
 Production and staging bind them to environment-specific Worker names.
 
-## Analytics targets
+## Analytics target
 
-`wrangler.analytics.jsonc` is the canonical merged dispatcher. It runs cost
-checks hourly, document-ingestion checks every 15 minutes, and queue,
-streaming, and smoke checks every 30 minutes. Its HTTP handler exposes scoped
+`wrangler.analytics.jsonc` is the sole analytics deployment and schedule
+owner. It runs cost checks hourly, document-ingestion checks every 15 minutes,
+and queue, streaming, and smoke checks every 30 minutes. Its HTTP handler
+exposes scoped
 manual checks.
-
-Five legacy overlap configs remain deployable:
-
-- `wrangler.analytics-cost.jsonc`
-- `wrangler.analytics-doc-ingestion.jsonc`
-- `wrangler.analytics-queue.jsonc`
-- `wrangler.analytics-smoke.jsonc`
-- `wrangler.analytics-stream.jsonc`
-
-They duplicate the merged schedules in production and exist only for the
-analytics cutover/rollback window. Staging disables every analytics cron. Do
-not add new monitor behavior only to a legacy target.
+Staging disables every analytics cron.
 
 ## Shared Worker modules
 

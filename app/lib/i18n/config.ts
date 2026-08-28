@@ -51,18 +51,6 @@ export const KNOWN_LANGUAGE_CODES = KNOWN_LANGUAGES.map(
   (lang) => lang.code,
 ) as LanguageCode[];
 
-/** @deprecated All known locales are available; use KNOWN_LANGUAGE_CODES. */
-export const RELEASED_LANGUAGE_CODES = KNOWN_LANGUAGE_CODES;
-
-/** @deprecated All known locales are available; use KNOWN_LANGUAGES. */
-export const RELEASED_LANGUAGES = KNOWN_LANGUAGES;
-
-/** @deprecated Use KNOWN_LANGUAGES. */
-export const SUPPORTED_LANGUAGES = KNOWN_LANGUAGES;
-
-/** @deprecated Use KNOWN_LANGUAGE_CODES. */
-export const SUPPORTED_LANGUAGE_CODES = KNOWN_LANGUAGE_CODES;
-
 const LANGUAGE_LOCALE_ALIASES: Record<string, LanguageCode> = {
   zh: "zh",
   "zh-cn": "zh",
@@ -81,10 +69,6 @@ export function isLanguageCode(value: unknown): value is LanguageCode {
     typeof value === "string" &&
     KNOWN_LANGUAGE_CODES.includes(value as LanguageCode)
   );
-}
-
-export function isReleasedLanguageCode(value: unknown): value is LanguageCode {
-  return isLanguageCode(value);
 }
 
 export function resolveKnownLanguageCode(

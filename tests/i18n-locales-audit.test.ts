@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
+import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import {
   dictionaries,
   fallbackDictionary,
@@ -309,7 +309,7 @@ describe("i18n locale overrides", () => {
   });
 
   it("defines self-report dictation copy for every supported language", () => {
-    for (const { code } of SUPPORTED_LANGUAGES) {
+    for (const { code } of KNOWN_LANGUAGES) {
       const dict = getMergedDictionary(code);
       const dictation = dict.dashboard.selfReports.dialog.dictation;
       expect(dictation.start, code).toBeTruthy();
@@ -332,7 +332,7 @@ describe("i18n locale overrides", () => {
   });
 
   it("omits removed landing testimonials from every locale", () => {
-    for (const { code } of SUPPORTED_LANGUAGES) {
+    for (const { code } of KNOWN_LANGUAGES) {
       expect(getMergedDictionary(code).landing, code).not.toHaveProperty(
         "testimonials",
       );
@@ -345,7 +345,7 @@ describe("i18n locale overrides", () => {
     const permanentAuditClaims =
       /immutable audit|permanent audit|سجل مراجعة دائم|dauerhaften Prüfprotokoll|pista de auditoría permanente|piste d'audit permanente|jejak audit permanen|永続的な監査証跡|영구 감사 추적|ເສັ້ນທາງການກວດສອບຖາວອນ|jejak audit kekal|အမြဲတမ်းစာရင်းစစ်လမ်းကြောင်း|kumbukumbu ya ukaguzi ya kudumu|บันทึกการตรวจสอบถาวร|nhật ký kiểm toán vĩnh viễn|永久审计|永久稽核/i;
 
-    for (const { code } of SUPPORTED_LANGUAGES) {
+    for (const { code } of KNOWN_LANGUAGES) {
       const dict = getMergedDictionary(code);
       const claims = [
         dict.landing.hero.trustBadges[2],

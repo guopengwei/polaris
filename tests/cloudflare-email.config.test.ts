@@ -26,11 +26,6 @@ const workerConfigFiles = [
   "wrangler.second-opinion.jsonc",
   "wrangler.exports.jsonc",
   "wrangler.analytics.jsonc",
-  "wrangler.analytics-cost.jsonc",
-  "wrangler.analytics-doc-ingestion.jsonc",
-  "wrangler.analytics-queue.jsonc",
-  "wrangler.analytics-smoke.jsonc",
-  "wrangler.analytics-stream.jsonc",
 ] as const;
 
 const senderConfiguredWorkerFiles = [
@@ -43,21 +38,11 @@ const senderConfiguredWorkerFiles = [
   "wrangler.second-opinion.jsonc",
   "wrangler.exports.jsonc",
   "wrangler.analytics.jsonc",
-  "wrangler.analytics-cost.jsonc",
-  "wrangler.analytics-doc-ingestion.jsonc",
-  "wrangler.analytics-queue.jsonc",
-  "wrangler.analytics-smoke.jsonc",
-  "wrangler.analytics-stream.jsonc",
 ] as const;
 
 const namedEnvironmentWorkerFiles = [
   "wrangler.payments.jsonc",
   "wrangler.analytics.jsonc",
-  "wrangler.analytics-cost.jsonc",
-  "wrangler.analytics-doc-ingestion.jsonc",
-  "wrangler.analytics-queue.jsonc",
-  "wrangler.analytics-smoke.jsonc",
-  "wrangler.analytics-stream.jsonc",
 ] as const;
 
 type WranglerConfig = {

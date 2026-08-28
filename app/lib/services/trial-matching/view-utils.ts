@@ -52,13 +52,6 @@ export function getTrialMatchingProgress(
   }
 }
 
-/** @deprecated Use getTrialMatchingProgress instead */
-export function getTrialMatchingJobProgress(
-  status: TrialMatchingJobStatus,
-): number {
-  return getTrialMatchingProgress(status).percent;
-}
-
 const PHASE_SORT_ORDER = [
   "I",
   "I/II",

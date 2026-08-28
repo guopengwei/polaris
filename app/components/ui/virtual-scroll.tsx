@@ -23,7 +23,6 @@ interface VirtualScrollProps {
  className?: string;
  height?: number | string;
  overscan?: number;
- estimatedItemHeight?: number;
  onScroll?: (scrollTop: number) => void;
 }
 
@@ -34,7 +33,6 @@ export function VirtualScroll({
  className,
  height = "400px",
  overscan = 5,
- estimatedItemHeight = 50,
  onScroll
 }: VirtualScrollProps) {
  const containerRef = useRef<HTMLDivElement>(null);

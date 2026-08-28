@@ -1071,47 +1071,4 @@ export default function TrialsRoute({
   );
 }
 
-function _generateTrialsCSV(
-  trials: TrialMatch[],
-  t: ReturnType<typeof useTrialsTranslations>,
-): string {
-  const csvFormulaPrefix = /^[=+@-]/;
-
-  function sanitizeCsvValue(value: string) {
-    const trimmedStart = value.trimStart();
-    if (!trimmedStart) return value;
-    return csvFormulaPrefix.test(trimmedStart) ? `'${value}` : value;
-  }
-
-  function csvEscape(value: unknown) {
-    const normalized = sanitizeCsvValue(String(value ?? ""));
-    const escaped = normalized.replaceAll('"', '""');
-    return `"${escaped}"`;
-  }
-
-  const h = t.csvHeaders;
-  const headers = [
-    h.nctId,
-    h.title,
-    h.phase,
-    h.location,
-    h.decision,
-    h.rationale,
-    h.score,
-  ];
-  const rows = trials.map((trial) =>
-    [
-      trial.nctId,
-      trial.title,
-      trial.phase ?? "",
-      trial.location ?? "",
-      trial.decision ?? "",
-      trial.rationale ?? "",
-      trial.rankingScore ?? "",
-    ].map(csvEscape),
-  );
-
-  return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-}
-
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

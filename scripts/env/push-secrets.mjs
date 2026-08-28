@@ -247,11 +247,6 @@ export const WORKER_SECRETS = {
   "wrangler.exports.jsonc": [],
   "wrangler.cohorts.jsonc": [],
   "wrangler.analytics.jsonc": ["ANALYTICS_API_TOKEN"],
-  "wrangler.analytics-cost.jsonc": ["ANALYTICS_API_TOKEN"],
-  "wrangler.analytics-stream.jsonc": ["ANALYTICS_API_TOKEN"],
-  "wrangler.analytics-doc-ingestion.jsonc": ["ANALYTICS_API_TOKEN"],
-  "wrangler.analytics-queue.jsonc": ["ANALYTICS_API_TOKEN"],
-  "wrangler.analytics-smoke.jsonc": ["ANALYTICS_API_TOKEN"],
   "wrangler.second-opinion.jsonc": [
     "API_AUTH_TOKEN",
     "GEMINI_API_KEY",

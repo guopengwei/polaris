@@ -33,12 +33,6 @@ describe("deploy-all-workers script", () => {
     ).toBeLessThan(DEPLOYMENT_ORDER.indexOf("wrangler.jsonc"));
   });
 
-  it("deploys the merged analytics worker before legacy analytics monitors during overlap", () => {
-    expect(DEPLOYMENT_ORDER.indexOf("wrangler.analytics.jsonc")).toBeLessThan(
-      DEPLOYMENT_ORDER.indexOf("wrangler.analytics-cost.jsonc"),
-    );
-  });
-
   it("normalizes production to the top-level Wrangler config", () => {
     expect(resolveDeploymentEnvironment(undefined)).toBeUndefined();
     expect(resolveDeploymentEnvironment("production")).toBeUndefined();
@@ -48,7 +42,7 @@ describe("deploy-all-workers script", () => {
   it("flags configs that do not define the requested named environment", () => {
     expect(
       findConfigsMissingEnvironment(
-        ["wrangler.analytics-smoke.jsonc", "wrangler.jsonc"],
+        ["wrangler.analytics.jsonc", "wrangler.jsonc"],
         "staging",
       ),
     ).toEqual([]);
@@ -110,6 +104,7 @@ describe("deploy-all-workers script", () => {
   it("orders configs according to the explicit dependency list", () => {
     const ordered = findWranglerConfigs();
 
+    expect(ordered).toHaveLength(18);
     expect(ordered[0]).toBe("wrangler.guideline.jsonc");
     expect(ordered.indexOf("wrangler.second-opinion.jsonc")).toBeLessThan(
       ordered.indexOf("wrangler.jsonc"),
@@ -184,7 +179,9 @@ describe("deploy-all-workers script", () => {
     const analyticsConfigs = configs.filter(({ path }) =>
       path.startsWith("wrangler.analytics"),
     );
-    expect(analyticsConfigs).not.toHaveLength(0);
+    expect(analyticsConfigs.map(({ path }) => path)).toEqual([
+      "wrangler.analytics.jsonc",
+    ]);
     expect(
       analyticsConfigs.every(
         ({ config }) => config.env.staging.triggers?.crons?.length === 0,

@@ -1,1 +1,0 @@
-export { loadMergedDictionary } from "./dictionaries";
