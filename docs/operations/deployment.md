@@ -53,7 +53,7 @@ Cloudflare. Review its list against [Worker topology](../architecture/workers.md
 1. service-bound Workers: guideline, Deep Search, AI, document, second opinion;
 2. the built main application;
 3. queue consumers and scheduled operational Workers; and
-4. the merged analytics Worker.
+4. the sole analytics Worker.
 
 Each target is retried up to five times. The script stops at the first target
 that still fails, leaving a partial release that must be assessed before
@@ -200,7 +200,7 @@ durable jobs or artifacts. Database migrations are not automatically rolled
 back; destructive reverse migrations require a separately reviewed recovery
 plan.
 
-The merged `polaris-analytics` target is the only analytics deployment and
+The `polaris-analytics` target is the only analytics deployment and
 schedule owner. Its monitor implementations remain separate modules under
 `workers/analytics/`, but they are deployed together through
 `wrangler.analytics.jsonc`.

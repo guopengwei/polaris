@@ -84,7 +84,7 @@ Retries and dead-letter behavior are part of each consumer's interface.
 ## Analytics Engine and logs
 
 Workers write PHI-safe counters and dimensions to the `METRICS` Analytics
-Engine binding where configured. The merged analytics Worker queries those
+Engine binding where configured. The sole analytics Worker queries those
 signals and emits alerts. Logs are for operational identifiers, state,
 duration, attempt counts, and safe error categories—not prompts, report bodies,
 patient names, source excerpts, or raw clinical content.

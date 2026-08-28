@@ -54,7 +54,7 @@ and calls five internal Workers through service bindings.
 Specialized Workers own document processing, general AI tasks, guideline
 analysis, second opinion, Deep Search, trial assessment, Molecular Tumor Board,
 professional reports, PDFs, notifications, research exports, payments,
-scheduled maintenance, and analytics. The 23 deployment targets and their
+scheduled maintenance, and analytics. The 18 deployment targets and their
 interfaces are listed in [Worker topology](docs/architecture/workers.md).
 
 Asynchronous work is durable-first and retryable. A request records its job and

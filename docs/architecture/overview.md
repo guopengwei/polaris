@@ -20,7 +20,9 @@ flowchart LR
   Jobs --> Providers[Gemini / registries / payment provider]
   Jobs --> PDF[PDF Worker]
   App --> Metrics[Analytics Engine]
-  Monitors[Analytics monitors] --> Metrics
+  Jobs --> Metrics
+  Metrics --> Analytics[polaris-analytics\nscheduled monitors]
+  Analytics --> Alerts[PHI-safe alerts]
 ```
 
 ## Web application

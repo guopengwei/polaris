@@ -181,8 +181,8 @@ latency, upgrade state, viewer failures, and export failures.
 
 ## Analytics
 
-The merged analytics Worker is the only analytics deployment and schedule
-owner. Production schedules are hourly for cost, every 15 minutes for document
+The analytics Worker is the only analytics deployment and schedule owner.
+Production schedules are hourly for cost, every 15 minutes for document
 ingestion, and every 30 minutes for queue, streaming, and smoke checks. Staging
 schedules are disabled.
 
