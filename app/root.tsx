@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import {
   data,
   Links,
@@ -12,6 +12,7 @@ import { getToast } from "remix-toast";
 import { showToast } from "~/lib/toast.client";
 import type { Route } from "./+types/root";
 import { GeneralErrorBoundary } from "./components/error-boundary";
+import { LazyToaster } from "./components/lazy-toaster";
 import { ProgressBar } from "./components/progress-bar";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { useNonce } from "./hooks/use-nonce";
@@ -47,12 +48,6 @@ import { reportError } from "./lib/utils/error-reporting.server";
 import stylesheet from "./styles/app.css?url";
 
 const FALLBACK_SKIP_TO_MAIN_CONTENT = "Skip to main content";
-const LazyToaster = lazy(() =>
-  import("~/components/sonner.client").then((module) => ({
-    default: module.Toaster,
-  })),
-);
-
 export const links: Route.LinksFunction = () => [
   {
     rel: "preload",
@@ -237,9 +232,7 @@ export function Layout({
             <div>{children}</div>
             <ScrollRestoration nonce={nonce} />
             <Scripts nonce={nonce} />
-            <Suspense fallback={null}>
-              <LazyToaster position="top-center" theme={colorScheme} />
-            </Suspense>
+            <LazyToaster position="top-center" theme={colorScheme} />
           </TooltipProvider>
         </I18nProviderWithSync>
       </body>
