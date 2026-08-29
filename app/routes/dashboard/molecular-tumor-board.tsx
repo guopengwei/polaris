@@ -965,7 +965,7 @@ export default function MolecularTumorBoardRoute() {
           description={boardT.description}
           actions={
             <Button size="sm" onClick={() => scrollToGenerationPanel()}>
-              <PlusIcon className="mr-2 h-4 w-4" />
+              <PlusIcon className="me-2 h-4 w-4" />
               {boardT.actions.generate}
             </Button>
           }
@@ -1056,7 +1056,7 @@ export default function MolecularTumorBoardRoute() {
                         onClick={handleManualRefresh}
                       >
                         <RefreshCwIcon
-                          className={`mr-2 size-3.5 ${refreshFetcher.state !== "idle" ? "animate-spin" : ""}`}
+                          className={`me-2 size-3.5 ${refreshFetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
                           aria-hidden
                         />
 
@@ -1070,7 +1070,7 @@ export default function MolecularTumorBoardRoute() {
                             size="sm"
                             onClick={handleCopyReport}
                           >
-                            <CopyIcon className="mr-2 size-3.5" aria-hidden />
+                            <CopyIcon className="me-2 size-3.5" aria-hidden />
 
                             {boardT.actions.copy}
                           </Button>

@@ -1,4 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { z } from "zod/v3";
@@ -86,6 +85,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   }
 
   const model = env?.GEMINI_MODEL || "gemini-3.7-flash";
+  const { GoogleGenAI } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey });
   const draft = await createSelfReportDraftFromTranscript({
     transcript: parsed.data.transcript,

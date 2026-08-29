@@ -1,0 +1,53 @@
+import { asc, like, or } from "drizzle-orm";
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { user } from "~/lib/database/schema";
+
+export type AdminSearchResult = {
+  id: string;
+  name: string;
+  email: string;
+  kind: "user" | "patient" | "caregiver";
+  href: string;
+};
+
+export async function searchAdminDirectory(
+  query: string,
+  limit = 20,
+): Promise<AdminSearchResult[]> {
+  const normalized = query.trim().slice(0, 80);
+  if (normalized.length < 2) return [];
+  const boundedLimit = Math.max(1, Math.min(limit, 20));
+  const pattern = `%${normalized.replaceAll("%", "").replaceAll("_", "")}%`;
+  const rows = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    })
+    .from(user)
+    .where(or(like(user.name, pattern), like(user.email, pattern)))
+    .orderBy(asc(user.name), asc(user.email))
+    .limit(boundedLimit);
+
+  return rows.map((row) => {
+    const kind = isPatientRole(row.role)
+      ? "patient"
+      : isCaregiverRole(row.role)
+        ? "caregiver"
+        : "user";
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      kind,
+      href:
+        kind === "patient"
+          ? `/admin/patients/${row.id}`
+          : kind === "caregiver"
+            ? `/admin/caregivers/${row.id}`
+            : "/admin/users",
+    };
+  });
+}

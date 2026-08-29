@@ -246,7 +246,7 @@ function PatientCard({
               to={supportPatientRoutes.workspace(relationship.patientId)}
               prefetch="intent"
             >
-              <FolderOpenIcon className="mr-2 size-4" />
+              <FolderOpenIcon className="me-2 size-4" />
               {t.card.actions.viewWorkspace}
             </Link>
           </Button>
@@ -258,7 +258,7 @@ function PatientCard({
               )}
               prefetch="intent"
             >
-              <MessageSquareIcon className="mr-2 size-4" />
+              <MessageSquareIcon className="me-2 size-4" />
               {t.card.actions.message}
             </Link>
           </Button>

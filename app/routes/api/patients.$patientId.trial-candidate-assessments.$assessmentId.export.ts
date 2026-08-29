@@ -1,6 +1,6 @@
 import { data } from "react-router";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { buildTrialCandidateAssessmentPdf } from "~/lib/services/trial-candidate-assessment-pdf.server";
 import { loadTrialCandidateAssessmentForExport } from "~/lib/services/trial-candidate-assessment-read.server";
 import {
@@ -29,7 +29,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!patientId || !assessmentId) {
     return data({ error: "assessment_identifier_required" }, { status: 400 });
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "clinical-report.read",
+    "Forbidden",
+  );
   const rawFormat = new URL(request.url).searchParams.get("format") ?? "pdf";
   if (!FORMATS.has(rawFormat as AssessmentExportFormat | "pdf")) {
     return data({ error: "unsupported_export_format" }, { status: 400 });

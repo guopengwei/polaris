@@ -494,6 +494,8 @@ export async function addSupportConnection(
     relationship: normalizeNullable(input.relationship),
     accessLevel: input.accessLevel,
     role: mapCaregiverAccessLevelToRole(input.accessLevel),
+    manageConfirmedAt: null,
+    manageConfirmedBy: null,
     invitationExpiresAt:
       status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
     invitedBy: input.actorId,
@@ -553,6 +555,8 @@ export async function updateSupportConnection(
   if (input.accessLevel) {
     updates.accessLevel = input.accessLevel;
     updates.role = mapCaregiverAccessLevelToRole(input.accessLevel);
+    updates.manageConfirmedAt = null;
+    updates.manageConfirmedBy = null;
   }
 
   if (input.status && input.status !== relationship.status) {
@@ -570,6 +574,8 @@ export async function updateSupportConnection(
       updates.invitationExpiresAt = null;
     } else if (input.status === "revoked") {
       updates.revokedAt = now;
+      updates.manageConfirmedAt = null;
+      updates.manageConfirmedBy = null;
     }
   }
 

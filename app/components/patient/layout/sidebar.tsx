@@ -2,16 +2,15 @@ import type { LucideIcon } from "lucide-react";
 import {
   ActivityIcon,
   ArrowLeftIcon,
-  BookOpenCheckIcon,
   CalendarClockIcon,
   CompassIcon,
   FileTextIcon,
-  FlaskConicalIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareIcon,
   MicroscopeIcon,
   NotebookPenIcon,
+  NotebookTabsIcon,
   PlusIcon,
   SparklesIcon,
   UserPlusIcon,
@@ -132,14 +131,9 @@ function useNavItems(options: NavOptions): NavItem[] {
   if (options.showExploreToolLinks) {
     baseItems.push(
       {
-        label: t.guidelines,
-        to: buildPatientPath(options.basePath, "guidelines"),
-        icon: BookOpenCheckIcon,
-      },
-      {
-        label: t.trials,
-        to: buildPatientPath(options.basePath, "trials"),
-        icon: FlaskConicalIcon,
+        label: translations.supportWorkspace.layout.categories.clinical,
+        to: buildPatientPath(options.basePath, "reports"),
+        icon: NotebookTabsIcon,
       },
       {
         label: t.marketplace,

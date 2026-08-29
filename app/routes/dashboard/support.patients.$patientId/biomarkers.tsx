@@ -424,7 +424,7 @@ function BiomarkerReadingsTable({
                 <TableCell>
                   {isAbnormal ? (
                     <Badge variant="destructive">
-                      <AlertTriangleIcon className="mr-1 size-3" />
+                      <AlertTriangleIcon className="me-1 size-3" />
                       {t.status.outOfRange}
                     </Badge>
                   ) : assessment === "within_range" ? (
@@ -675,7 +675,7 @@ function BiomarkerEntryDialog() {
     <ResponsiveDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
         <Button>
-          <PlusIcon className="mr-2 size-4" />
+          <PlusIcon className="me-2 size-4" />
           {dialogCopy.trigger}
         </Button>
       </ResponsiveDialogTrigger>

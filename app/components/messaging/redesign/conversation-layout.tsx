@@ -28,7 +28,7 @@ export function ConversationLayout({
     >
       <aside
         className={cn(
-          "col-start-1 row-start-1 flex h-full flex-col border-r bg-muted/5 transition-transform duration-200 ease-out lg:col-auto lg:row-auto lg:translate-x-0", // Always visible on desktop
+          "col-start-1 row-start-1 flex h-full flex-col border-e bg-muted/5 transition-transform duration-200 ease-out lg:col-auto lg:row-auto lg:translate-x-0", // Always visible on desktop
           isSidebarOpen
             ? "translate-x-0"
             : "ltr:-translate-x-full rtl:translate-x-full",
@@ -36,7 +36,7 @@ export function ConversationLayout({
       >
         {sidebar}
       </aside>
-      <main
+      <section
         className={cn(
           "col-start-1 row-start-1 flex h-full min-w-0 flex-col bg-background transition-transform duration-200 ease-out lg:col-auto lg:row-auto lg:translate-x-0", // Always visible on desktop
           isSidebarOpen
@@ -45,7 +45,7 @@ export function ConversationLayout({
         )}
       >
         {children}
-      </main>
+      </section>
     </DashboardPage>
   );
 }

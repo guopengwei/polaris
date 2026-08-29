@@ -16,16 +16,14 @@ import {
   useRouteLoaderData,
   useSubmit,
 } from "react-router";
-import { z } from "zod/v3";
 import { serializeJsonForScript } from "~/lib/security/script";
 import type { loader as rootLoader } from "~/root";
 
-export const ColorSchemeSchema = z.object({
-  colorScheme: z.enum(["light", "dark", "system"]),
-  returnTo: z.string().optional(),
-});
-
-export type ColorScheme = z.infer<typeof ColorSchemeSchema>["colorScheme"];
+export const COLOR_SCHEMES = ["light", "dark", "system"] as const;
+export type ColorScheme = (typeof COLOR_SCHEMES)[number];
+export function isColorScheme(value: unknown): value is ColorScheme {
+  return COLOR_SCHEMES.includes(value as ColorScheme);
+}
 
 /**
  * This hook is used to get the color scheme from the fetcher or the root loader

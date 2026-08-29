@@ -1,5 +1,3 @@
-import { z } from "zod/v3";
-
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export const PENDING_USER_ROLE = "pending" as const;
@@ -42,9 +40,6 @@ export const ROLE_PERSONA_MAP: Record<ActiveUserRole, RolePersona> = {
   caregiver_oncologist: "caregiver",
   admin: "admin",
 };
-
-export const userRoleSchema = z.enum(ALL_USER_ROLE_VALUES);
-export const signUpRoleSchema = z.enum(SIGN_UP_ROLE_VALUES);
 
 export function isCaregiverRole(role: unknown): role is CaregiverRole {
   return (

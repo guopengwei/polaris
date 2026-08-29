@@ -65,7 +65,7 @@ export function MessageActionsMenu({
         <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={handleCopy}>
-            <CopyIcon className="mr-2 size-4" aria-hidden />
+            <CopyIcon className="me-2 size-4" aria-hidden />
             {t.actions.copy}
           </DropdownMenuItem>
           {isOwn && (
@@ -73,7 +73,7 @@ export function MessageActionsMenu({
               onClick={() => setShowDeleteConfirm(true)}
               className="text-destructive focus:text-destructive"
             >
-              <TrashIcon className="mr-2 size-4" aria-hidden />
+              <TrashIcon className="me-2 size-4" aria-hidden />
               {t.actions.delete}
             </DropdownMenuItem>
           )}

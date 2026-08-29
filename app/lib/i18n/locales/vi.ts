@@ -745,7 +745,7 @@ export const vi: TranslationDictionary = {
         supportTeam: {
           title: "Thử nghiệm lâm sàng",
           description:
-            "Tìm các nghiên cứu đang tuyển người có thể phù hợp với chẩn đoán, dấu ấn sinh học, địa điểm và lịch sử điều trị của bạn, rồi xem chi tiết điều kiện tham gia trước khi trao đổi lựa chọn với bác sĩ.",
+            "Tìm các nghiên cứu đang tuyển có thể liên quan đến chẩn đoán, dấu ấn sinh học, địa điểm và lịch sử điều trị của bạn, rồi cùng bác sĩ xem triển vọng sàng lọc và các tiêu chí cần trung tâm thử nghiệm xác minh.",
         },
         documentHub: {
           title: "Đóng góp nghiên cứu",
@@ -785,7 +785,7 @@ export const vi: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Đối chiếu thử nghiệm lâm sàng",
           description:
-            "Đối chiếu chẩn đoán, dấu ấn sinh học, vị trí và lịch sử điều trị của bệnh nhân với các nghiên cứu đang tuyển, sau đó cùng nhóm lâm sàng xem xét mức độ phù hợp và chi tiết điều kiện tham gia.",
+            "So sánh chẩn đoán, dấu ấn sinh học, vị trí và lịch sử điều trị của bệnh nhân với các nghiên cứu đang tuyển, sau đó cùng nhóm lâm sàng xem xét mức độ liên quan lâm sàng, triển vọng sàng lọc và các tiêu chí cần trung tâm thử nghiệm xác minh.",
         },
       },
     },
@@ -1074,7 +1074,7 @@ export const vi: TranslationDictionary = {
             {
               title: "Trích xuất AI thông minh",
               description:
-                "Tự động trích xuất các chẩn đoán, phương pháp điều trị và ngày báo cáo từ tệp PDF và hình ảnh với độ chính xác cao.",
+                "Tự động trích xuất các chẩn đoán, phương pháp điều trị và ngày báo cáo từ tệp PDF và hình ảnh vào các trường có cấu trúc để xem xét.",
             },
             {
               title: "Theo dõi dấu ấn sinh học",

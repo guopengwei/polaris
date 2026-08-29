@@ -37,7 +37,7 @@ vi.mock("~/lib/services/patient-dashboard.server", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: vi.fn(),
+  assertPatientCapability: vi.fn(),
 }));
 
 vi.mock("~/lib/services/document-insights.server", () => {
@@ -60,7 +60,7 @@ import {
   DocumentInsightError,
   updateDocumentMarkdown,
 } from "~/lib/services/document-insights.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getPatientDocumentText } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action, loader } from "~/routes/api/documents.$documentId.markdown";
@@ -77,7 +77,7 @@ describe("document markdown API", () => {
       extractedText: "Plain text fallback",
       updatedAt: "2026-01-01T00:00:00.000Z",
     } as never);
-    vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
+    vi.mocked(assertPatientCapability).mockResolvedValue(undefined as never);
     vi.mocked(updateDocumentMarkdown).mockResolvedValue({
       impactedAnalyses: [],
       impactedAnalysisCount: 0,
@@ -102,10 +102,10 @@ describe("document markdown API", () => {
       "patient-1",
       "document-1",
     );
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
-      "patient",
       "patient-1",
+      "document.read",
     );
     expect(response.data).toMatchObject({
       documentId: "document-1",
@@ -126,10 +126,10 @@ describe("document markdown API", () => {
       params: { documentId: "document-1" },
     } as never);
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "proxy-patient-1",
+      "document.read",
     );
     expect(getPatientDocumentText).toHaveBeenCalledWith(
       "proxy-patient-1",

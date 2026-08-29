@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import {
-  ColorSchemeSchema,
+  COLOR_SCHEMES,
   useColorScheme,
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
@@ -50,7 +50,7 @@ export function ColorSchemeToggle({ className }: { className?: string }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {ColorSchemeSchema.shape.colorScheme.options.map((value) => (
+        {COLOR_SCHEMES.map((value) => (
           <DropdownMenuItem
             key={value}
             onClick={() => setColorScheme(value)}

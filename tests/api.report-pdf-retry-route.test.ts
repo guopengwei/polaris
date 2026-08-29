@@ -17,7 +17,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: vi.fn(),
+  assertPatientCapability: vi.fn(),
 }));
 
 vi.mock("~/lib/services/report-pdf.server", () => ({
@@ -28,7 +28,7 @@ vi.mock("~/lib/services/report-pdf.server", () => ({
 }));
 
 import { enqueueReportPdfMessage } from "@workers/shared/queues";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action } from "~/routes/api/reports.$reportType.$reportId.pdf.retry";
@@ -72,16 +72,16 @@ describe("report PDF retry route", () => {
       data: { ok: true, status: "queued" },
       init: { status: 202 },
     });
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
-      "patient",
       "patient-1",
+      "analysis.standard.run",
     );
     expect(enqueueReportPdfMessage).toHaveBeenCalledOnce();
   });
 
   it("does not enqueue before patient access is authorized", async () => {
-    vi.mocked(assertPatientAccess).mockRejectedValueOnce(
+    vi.mocked(assertPatientCapability).mockRejectedValueOnce(
       new Response(null, { status: 403 }),
     );
 

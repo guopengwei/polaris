@@ -47,7 +47,7 @@ describe("support patient access service", () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
-  it("uses the authoritative role field when checking manage access", async () => {
+  it("requires patient confirmation when checking Manage access", async () => {
     const patientId = randomUUID();
     const caregiverId = randomUUID();
 
@@ -99,10 +99,10 @@ describe("support patient access service", () => {
         userId: caregiverId,
         userRole: "caregiver_support",
       }),
-    ).resolves.toBe(true);
+    ).resolves.toBe(false);
   });
 
-  it("derives displayed access level from the authoritative role field", async () => {
+  it("shows unconfirmed Manage as pending View access", async () => {
     const patientId = randomUUID();
     const caregiverId = randomUUID();
 
@@ -154,7 +154,8 @@ describe("support patient access service", () => {
       viewerRole: "caregiver_support",
     });
 
-    expect(summary.viewer.caregiverAccess?.accessLevel).toBe("edit");
+    expect(summary.viewer.caregiverAccess?.accessLevel).toBe("view");
+    expect(summary.viewer.caregiverAccess?.confirmationState).toBe("pending");
     expect(summary.viewer.canRequestElevation).toBe(false);
   });
 });

@@ -210,13 +210,25 @@ describe("landing page feature introductions", () => {
       ).toBe(true);
     }
 
-    const signupLinks = screen.getAllByRole("link", {
-      name: en.landing.hero.primaryCta,
-    });
-    expect(signupLinks).toHaveLength(3);
     expect(
-      new Set(signupLinks.map((link) => link.textContent?.trim())),
-    ).toEqual(new Set([en.landing.hero.primaryCta]));
+      screen
+        .getByRole("link", { name: en.auth.signUp.roles.patient.label })
+        .getAttribute("href"),
+    ).toBe("/auth/sign-up?intent=patient");
+    expect(
+      screen
+        .getByRole("link", {
+          name: en.auth.signUp.roles.caregiver_support.label,
+        })
+        .getAttribute("href"),
+    ).toBe("/auth/sign-up?intent=caregiver");
+    expect(
+      screen
+        .getByRole("link", {
+          name: en.common.roles.caregiver_family_doctor,
+        })
+        .getAttribute("href"),
+    ).toBe("/auth/sign-up?intent=clinician");
 
     const main = container.querySelector("main");
     expect(main).not.toBeNull();

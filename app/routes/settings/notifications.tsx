@@ -1,6 +1,12 @@
-import { BellIcon } from "lucide-react";
-import { useId, useMemo } from "react";
-import { data, Form, useLoaderData, useNavigation } from "react-router";
+import { BellIcon, MailIcon } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
+import {
+  data,
+  Form,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+} from "react-router";
 import { dataWithError, dataWithSuccess } from "remix-toast";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { Badge } from "~/components/ui/badge";
@@ -31,6 +37,10 @@ import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
+  getNotificationPreferencesForUser,
+  updateNotificationPreferencesForUser,
+} from "~/lib/services/email-notifications.server";
+import {
   normaliseSendMinutes,
   REMINDER_CADENCES,
   REMINDER_CHANNELS,
@@ -45,15 +55,6 @@ import { formatDateTime as formatDateTimeValue } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications";
 
-const timezoneOptions = [
-  "UTC",
-  "America/New_York",
-  "America/Los_Angeles",
-  "Europe/London",
-  "Europe/Berlin",
-  "Asia/Singapore",
-];
-
 export const meta: Route.MetaFunction = ({ matches }) => {
   const title =
     getMetaDictionary(matches).dashboard.settings.pages.notifications.title;
@@ -62,8 +63,11 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
-  const reminders = await getReminderState(user.id);
-  return data({ reminders });
+  const [reminders, emailPreferences] = await Promise.all([
+    getReminderState(user.id),
+    getNotificationPreferencesForUser(user.id),
+  ]);
+  return data({ reminders, emailPreferences });
 }
 
 function parseTimeToMinutes(value: string | null): number {
@@ -94,6 +98,44 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 
   const formData = await request.clone().formData();
   const intent = formData.get("intent");
+  if (intent === "update-email-preferences") {
+    const emailT = getMergedDictionary(language).dashboard.settings.pages.email;
+    try {
+      await updateNotificationPreferencesForUser(user.id, {
+        email: String(formData.get("email") ?? user.email),
+        enabled: formData.get("emailEnabled") === "on",
+        frequency: String(formData.get("frequency") ?? "daily") as
+          | "immediate"
+          | "daily"
+          | "weekly"
+          | "never",
+        digestTime: String(formData.get("digestTime") ?? "09:00"),
+        categories: {
+          appointments: formData.get("category:appointments") === "on",
+          documents: formData.get("category:documents") === "on",
+          messages: formData.get("category:messages") === "on",
+          biomarkers: formData.get("category:biomarkers") === "on",
+          tasks: formData.get("category:tasks") === "on",
+          system: formData.get("category:system") === "on",
+          marketing: formData.get("category:marketing") === "on",
+        },
+      });
+      return data({
+        intent,
+        status: "success" as const,
+        message: emailT.toasts.saveSuccess,
+      });
+    } catch {
+      return data(
+        {
+          intent,
+          status: "error" as const,
+          message: emailT.toasts.saveError,
+        },
+        { status: 400 },
+      );
+    }
+  }
   if (intent !== "update-preferences") {
     return dataWithError(null, notificationsT.toasts.unsupportedAction);
   }
@@ -128,18 +170,34 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 }
 
 export default function NotificationSettingsRoute() {
-  const { reminders } = useLoaderData<typeof loader>();
+  const { reminders, emailPreferences } = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state !== "idle";
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const t = useTranslations().dashboard.settings.pages.notifications;
+  const emailT = useTranslations().dashboard.settings.pages.email;
   const cadenceId = useId();
   const sendTimeId = useId();
   const timezoneId = useId();
+  const timezoneListId = useId();
 
   const { settings, deliveries } = reminders as ReminderState;
+  const [timezone, setTimezone] = useState(settings.timezone);
+  const timezoneOptions = useMemo(() => {
+    const supported =
+      typeof Intl.supportedValuesOf === "function"
+        ? Intl.supportedValuesOf("timeZone")
+        : [];
+    return Array.from(new Set(["UTC", settings.timezone, ...supported]));
+  }, [settings.timezone]);
+  useEffect(() => {
+    if (settings.scheduleId) return;
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detected) setTimezone(detected);
+  }, [settings.scheduleId]);
   const defaultTime = minutesToTimeString(settings.sendMinutes);
   const nativeSelectClassName =
     "w-full rounded-md border border-border bg-background px-3 py-2 text-sm " +
@@ -216,18 +274,22 @@ export default function NotificationSettingsRoute() {
 
                 <div className="space-y-2">
                   <Label htmlFor={timezoneId}>{t.form.timezoneLabel}</Label>
-                  <select
+                  <Input
                     id={timezoneId}
                     name="timezone"
-                    defaultValue={settings.timezone}
+                    list={timezoneListId}
+                    value={timezone}
+                    onChange={(event) => setTimezone(event.target.value)}
+                    autoComplete="off"
                     className={nativeSelectClassName}
-                  >
+                  />
+                  <datalist id={timezoneListId}>
                     {timezoneOptions.map((option) => (
                       <option key={option} value={option}>
                         {option}
                       </option>
                     ))}
-                  </select>
+                  </datalist>
                   <p className="text-muted-foreground text-xs">
                     {t.form.timezoneFootnote}
                   </p>
@@ -268,6 +330,129 @@ export default function NotificationSettingsRoute() {
                   </Button>
                 </div>
               </StickyFormFooter>
+            </Form>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/60 bg-background shadow-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <MailIcon className="size-4" aria-hidden /> {emailT.cardTitle}
+            </CardTitle>
+            <CardDescription>{emailT.cardDescription}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form method="post" className="space-y-5">
+              <input
+                type="hidden"
+                name="intent"
+                value="update-email-preferences"
+              />
+              <input
+                type="hidden"
+                name="email"
+                value={emailPreferences.email}
+              />
+              <Label className="flex min-h-11 items-center gap-3 rounded-lg border p-3">
+                <Checkbox
+                  name="emailEnabled"
+                  defaultChecked={emailPreferences.enabled}
+                />
+                <span>
+                  {emailT.enableDescriptionTemplate.replace(
+                    "{email}",
+                    emailPreferences.email,
+                  )}
+                </span>
+              </Label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="email-frequency">
+                    {emailT.frequencyLabel}
+                  </Label>
+                  <select
+                    id="email-frequency"
+                    name="frequency"
+                    defaultValue={emailPreferences.frequency}
+                    className={nativeSelectClassName}
+                  >
+                    <option value="immediate">
+                      {emailT.frequencyOptions.instant}
+                    </option>
+                    <option value="daily">
+                      {emailT.frequencyOptions.daily}
+                    </option>
+                    <option value="weekly">
+                      {emailT.frequencyOptions.weekly}
+                    </option>
+                    <option value="never">
+                      {emailT.frequencyOptions.never}
+                    </option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email-digest-time">
+                    {emailT.digestTimeLabel}
+                  </Label>
+                  <Input
+                    id="email-digest-time"
+                    name="digestTime"
+                    type="time"
+                    defaultValue={emailPreferences.digestTime}
+                  />
+                </div>
+              </div>
+              <fieldset className="space-y-3">
+                <legend className="font-medium text-sm">
+                  {emailT.categoriesLabel}
+                </legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(emailT.categories).map(([key, category]) => (
+                    <Label
+                      key={key}
+                      className="flex min-h-11 items-start gap-3 rounded-lg border p-3"
+                    >
+                      <Checkbox
+                        name={`category:${key}`}
+                        defaultChecked={
+                          emailPreferences.categories[
+                            key as keyof typeof emailPreferences.categories
+                          ]
+                        }
+                      />
+                      <span>
+                        <span className="block font-medium">
+                          {category.name}
+                        </span>
+                        <span className="block text-muted-foreground text-xs">
+                          {category.description}
+                        </span>
+                      </span>
+                    </Label>
+                  ))}
+                </div>
+              </fieldset>
+              {actionData &&
+              "intent" in actionData &&
+              actionData.intent === "update-email-preferences" ? (
+                <p
+                  aria-live="polite"
+                  className={
+                    actionData.status === "error"
+                      ? "text-destructive text-sm"
+                      : "text-sm text-success"
+                  }
+                >
+                  {actionData.message}
+                </p>
+              ) : null}
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="min-h-11"
+              >
+                {isSubmitting ? emailT.saving : emailT.save}
+              </Button>
             </Form>
           </CardContent>
         </Card>

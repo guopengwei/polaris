@@ -3,18 +3,58 @@ import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const BUILD_ASSET_DIR = join(process.cwd(), "build", "client", "assets");
-const TARGET_ROUTE_ID = "routes/dashboard/assistant";
 const BUDGETS = Object.freeze({
-  javascriptFiles: 110,
-  javascriptGzipBytes: 270 * 1024,
-  cssGzipBytes: 35 * 1024,
+  javascriptFiles: 90,
+  javascriptGzipBytes: 220 * 1024,
+  cssGzipBytes: 32 * 1024,
+});
+const REGRESSION_ALLOWANCE = 1.05;
+const ROUTE_BASELINES = Object.freeze({
+  public: {
+    routeId: "routes/index",
+    javascriptFiles: 56,
+    javascriptGzipBytes: 190_975,
+    cssGzipBytes: 32_748,
+  },
+  patient: {
+    routeId: "routes/dashboard/index",
+    javascriptFiles: 76,
+    javascriptGzipBytes: 212_397,
+    cssGzipBytes: 32_748,
+  },
+  caregiver: {
+    routeId: "routes/dashboard/support",
+    javascriptFiles: 90,
+    javascriptGzipBytes: 255_113,
+    cssGzipBytes: 32_748,
+  },
+  report: {
+    routeId: "routes/dashboard/guidelines",
+    javascriptFiles: 106,
+    javascriptGzipBytes: 268_109,
+    cssGzipBytes: 32_748,
+  },
+  admin: {
+    routeId: "routes/admin/dashboard",
+    javascriptFiles: 74,
+    javascriptGzipBytes: 220_313,
+    cssGzipBytes: 32_748,
+  },
 });
 
 async function loadReactRouterManifest() {
   const filenames = await readdir(BUILD_ASSET_DIR);
-  const manifestFilename = filenames.find(
-    (filename) => filename.startsWith("manifest-") && filename.endsWith(".js"),
-  );
+  let manifestFilename;
+  for (const filename of filenames) {
+    if (!filename.startsWith("manifest-") || !filename.endsWith(".js")) {
+      continue;
+    }
+    const candidate = await readFile(join(BUILD_ASSET_DIR, filename), "utf8");
+    if (candidate.startsWith("window.__reactRouterManifest=")) {
+      manifestFilename = filename;
+      break;
+    }
+  }
   if (!manifestFilename) {
     throw new Error(
       "React Router asset manifest is missing. Run the production build first.",
@@ -84,30 +124,45 @@ function formatKiB(bytes) {
   return `${(bytes / 1024).toFixed(1)} KiB`;
 }
 
-const manifest = await loadReactRouterManifest();
-const assetUrls = new Set();
-addManifestAssets(assetUrls, manifest.entry);
-for (const route of collectRouteChain(manifest, TARGET_ROUTE_ID)) {
-  addManifestAssets(assetUrls, route);
-}
-for (const filename of await readdir(BUILD_ASSET_DIR)) {
-  if (filename.endsWith(".css")) assetUrls.add(`/assets/${filename}`);
-}
-
-const measured = await measureAssets(assetUrls);
-console.log(
-  [
-    `Assistant initial route: ${measured.javascriptFiles} JavaScript files`,
-    `${formatKiB(measured.javascriptGzipBytes)} JavaScript gzip`,
-    `${formatKiB(measured.cssGzipBytes)} CSS gzip`,
-  ].join(", "),
-);
-
 const failures = [];
+const manifest = await loadReactRouterManifest();
+const stylesheetUrls = new Set();
+for (const filename of await readdir(BUILD_ASSET_DIR)) {
+  if (filename.endsWith(".css")) stylesheetUrls.add(`/assets/${filename}`);
+}
+
+async function measureRoute(routeId) {
+  const assetUrls = new Set(stylesheetUrls);
+  addManifestAssets(assetUrls, manifest.entry);
+  for (const route of collectRouteChain(manifest, routeId)) {
+    addManifestAssets(assetUrls, route);
+  }
+  return measureAssets(assetUrls);
+}
+
+const measured = await measureRoute("routes/dashboard/assistant");
+console.log(formatMeasurement("Assistant initial route", measured));
 if (measured.javascriptFiles > BUDGETS.javascriptFiles) {
   failures.push(
     `JavaScript file count ${measured.javascriptFiles} exceeds ${BUDGETS.javascriptFiles}`,
   );
+}
+
+for (const [name, baseline] of Object.entries(ROUTE_BASELINES)) {
+  const routeMeasured = await measureRoute(baseline.routeId);
+  console.log(formatMeasurement(`${name} representative route`, routeMeasured));
+  for (const metric of [
+    "javascriptFiles",
+    "javascriptGzipBytes",
+    "cssGzipBytes",
+  ]) {
+    const maximum = Math.ceil(baseline[metric] * REGRESSION_ALLOWANCE);
+    if (routeMeasured[metric] > maximum) {
+      failures.push(
+        `${name} ${metric} ${routeMeasured[metric]} exceeds 105% baseline ${maximum}`,
+      );
+    }
+  }
 }
 if (measured.javascriptGzipBytes > BUDGETS.javascriptGzipBytes) {
   failures.push(
@@ -124,4 +179,12 @@ if (failures.length > 0) {
   throw new Error(
     `Route performance budget failed:\n- ${failures.join("\n- ")}`,
   );
+}
+
+function formatMeasurement(label, value) {
+  return [
+    `${label}: ${value.javascriptFiles} JavaScript files`,
+    `${formatKiB(value.javascriptGzipBytes)} JavaScript gzip`,
+    `${formatKiB(value.cssGzipBytes)} CSS gzip`,
+  ].join(", ");
 }

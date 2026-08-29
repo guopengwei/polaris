@@ -11,6 +11,7 @@ import {
   type LucideIcon,
   MessageSquare,
   Microscope,
+  NotebookTabs,
   Search,
   Shield,
   Stethoscope,
@@ -29,6 +30,8 @@ const TAB_ICONS: Record<PatientWorkspaceTab, LucideIcon> = {
   documents: FileText,
   messages: MessageSquare,
   tasks: CheckSquare,
+  reports: NotebookTabs,
+  "professional-tools": Stethoscope,
   "self-reports": Activity,
   timeline: Calendar,
   guidelines: BookOpen,
@@ -64,6 +67,8 @@ function WorkspaceNavItem({
       documents: "documents",
       messages: "messages",
       tasks: "tasks",
+      reports: "reports",
+      "professional-tools": "professional-tools",
       access: "access",
       "research-contribution": "research-contribution",
       guidelines: "guidelines",
@@ -99,7 +104,7 @@ function WorkspaceNavItem({
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
         isActive
-          ? "bg-primary/10 text-primary"
+          ? "bg-primary/10 text-link"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
@@ -170,7 +175,12 @@ export function WorkspaceSidebar({
 }: WorkspaceSidebarProps) {
   const translations = useTranslations();
   const t = translations.supportWorkspace.layout;
-  const labels = t.tabs;
+  const labels: Record<PatientWorkspaceTab, string> = {
+    ...t.tabs,
+    reports: t.categories.clinical,
+    "professional-tools":
+      translations.dashboard.caregiver.professionalTools.title,
+  };
   const categories = t.categories;
 
   return (
@@ -237,34 +247,7 @@ export function WorkspaceSidebar({
 
       <WorkspaceNavCategory label={categories.clinical}>
         <ConditionalNavItem
-          tab="guidelines"
-          tabs={tabs}
-          patientId={patientId}
-          currentTab={currentTab}
-          labels={labels}
-          unreadCounts={unreadCounts}
-          onSelect={onSelect}
-        />
-        <ConditionalNavItem
-          tab="biomarkers"
-          tabs={tabs}
-          patientId={patientId}
-          currentTab={currentTab}
-          labels={labels}
-          unreadCounts={unreadCounts}
-          onSelect={onSelect}
-        />
-        <ConditionalNavItem
-          tab="trials"
-          tabs={tabs}
-          patientId={patientId}
-          currentTab={currentTab}
-          labels={labels}
-          unreadCounts={unreadCounts}
-          onSelect={onSelect}
-        />
-        <ConditionalNavItem
-          tab="molecular-tumor-board"
+          tab="reports"
           tabs={tabs}
           patientId={patientId}
           currentTab={currentTab}
@@ -285,16 +268,7 @@ export function WorkspaceSidebar({
           onSelect={onSelect}
         />
         <ConditionalNavItem
-          tab="deep-search"
-          tabs={tabs}
-          patientId={patientId}
-          currentTab={currentTab}
-          labels={labels}
-          unreadCounts={unreadCounts}
-          onSelect={onSelect}
-        />
-        <ConditionalNavItem
-          tab="second-opinion"
+          tab="professional-tools"
           tabs={tabs}
           patientId={patientId}
           currentTab={currentTab}

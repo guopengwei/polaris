@@ -294,7 +294,7 @@ function DocumentPreviewSheet({
                       {insight.summary ?? t.summary.pending}
                     </Markdown>
                     {insight.highlights.length > 0 ? (
-                      <ul className="mt-3 list-disc space-y-1 pl-4 text-sm">
+                      <ul className="mt-3 list-disc space-y-1 ps-4 text-sm">
                         {insight.highlights.map((highlight) => (
                           <li key={highlight}>{highlight}</li>
                         ))}

@@ -746,7 +746,7 @@ export const sw: TranslationDictionary = {
         supportTeam: {
           title: "Majaribio ya kliniki",
           description:
-            "Onyesha tafiti zinazowaandikisha washiriki ambazo zinaweza kufaa utambuzi wako, biomaka, eneo, na historia ya matibabu, kisha pitia maelezo ya ustahiki kabla ya kujadili chaguo na madaktari.",
+            "Onyesha tafiti zinazowaandikisha washiriki ambazo zinaweza kuhusiana na utambuzi wako, biomaka, eneo na historia ya matibabu, kisha pitia matarajio ya uchunguzi na vigezo vinavyohitaji uthibitisho wa kituo cha jaribio pamoja na daktari wako.",
         },
         documentHub: {
           title: "Mchango wa utafiti",
@@ -786,7 +786,7 @@ export const sw: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Ulinganishaji wa Majaribio ya Kliniki",
           description:
-            "Linganisha utambuzi, biomaka, eneo na historia ya matibabu ya mgonjwa na tafiti zinazoandikisha washiriki, kisha pitia ulinganifu na maelezo ya ustahiki pamoja na timu ya kliniki.",
+            "Linganisha utambuzi, biomaka, eneo na historia ya matibabu ya mgonjwa na tafiti zinazoandikisha washiriki, kisha pitia umuhimu wa kliniki, matarajio ya uchunguzi na vigezo vinavyohitaji uthibitisho wa kituo cha jaribio pamoja na timu ya kliniki.",
         },
       },
     },

@@ -54,4 +54,25 @@ describe("PasswordField", () => {
     expect(input.type).toBe("text");
     expect(toggle.getAttribute("aria-label")).toBe("Hide password");
   });
+
+  it("keeps helper and validation descriptions connected", () => {
+    render(
+      <>
+        <p id="password-help">Use a strong password.</p>
+        <PasswordField
+          labelProps={{ children: "Password" }}
+          inputProps={{
+            name: "password",
+            "aria-describedby": "password-help",
+          }}
+          errors={["Password is too short."]}
+        />
+      </>,
+    );
+
+    const input = screen.getByLabelText("Password");
+    const describedBy = input.getAttribute("aria-describedby")?.split(" ");
+    expect(describedBy).toContain("password-help");
+    expect(describedBy).toContain(`${input.id}-error`);
+  });
 });

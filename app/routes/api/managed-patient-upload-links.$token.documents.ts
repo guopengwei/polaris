@@ -156,7 +156,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       {
         status: "success",
         message: uiCopy.dashboard.documents.upload.messages.processingStarted,
-        documentId: result.documentId,
+        submissionReference: submission.id,
+        submittedAt: agreementAcceptedAt.toISOString(),
         warnings: result.warnings,
       },
       { status: 201 },

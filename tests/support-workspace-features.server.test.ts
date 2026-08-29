@@ -24,6 +24,10 @@ vi.mock("~/lib/services/support-patient-access.server", () => ({
   canManageSupportPatient: vi.fn(),
 }));
 
+vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
+  requirePatientWorkspaceCapability: vi.fn(),
+}));
+
 vi.mock("~/lib/services/support-workspace-access.server", () => ({
   requireSupportWorkspaceUser: vi.fn(),
 }));

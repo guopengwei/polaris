@@ -374,6 +374,32 @@ describe("i18n locale overrides", () => {
     }
   });
 
+  it("does not advertise unsupported extraction accuracy", () => {
+    const unsupportedAccuracyClaim =
+      /high accuracy|alta precisión|hoher genauigkeit|높은 정확도|ketepatan tinggi|دقة عالية|độ chính xác cao|akurasi tinggi|ความแม่นยำสูง|ຄວາມຖືກຕ້ອງສູງ/i;
+
+    for (const { code } of KNOWN_LANGUAGES) {
+      const extraction =
+        getMergedDictionary(code).staticPages.features.sections[0]?.items[0]
+          ?.description;
+      expect(extraction, code).not.toMatch(unsupportedAccuracyClaim);
+    }
+  });
+
+  it("uses screening language instead of eligibility marketing claims", () => {
+    const eligibilityMarketing =
+      /eligibility details|资格详情|資格詳情|critères d’éligibilité|Eignungsdetails|適格性の詳細|적격성 세부|rincian kelayakan|butiran kelayakan|รายละเอียดคุณสมบัติ|chi tiết điều kiện tham gia|تفاصيل الأهلية|detalles de elegibilidad|maelezo ya ustahiki|ລາຍລະອຽດເງື່ອນໄຂ|ကိုက်ညီမှုအရည်အချင်း အသေးစိတ်|ပါဝင်ခွင့်အသေးစိတ်/i;
+
+    for (const { code } of KNOWN_LANGUAGES) {
+      const landing = getMergedDictionary(code).landing;
+      const publicTrialCopy = [
+        landing.patients.features.supportTeam.description,
+        landing.caregivers.features.clinicalTrialMatching.description,
+      ].join(" ");
+      expect(publicTrialCopy, code).not.toMatch(eligibilityMarketing);
+    }
+  });
+
   it("fully localizes public upload copy in non-English locales", () => {
     const englishLeaves = collectStringLeaves(en.publicUpload, "publicUpload");
     const errors: string[] = [];

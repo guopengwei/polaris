@@ -198,7 +198,7 @@ export function TrialsHero({
               </div>
 
               {showAdvanced && (
-                <div className="fade-in slide-in-from-top-2 animate-in space-y-4 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                <div className="fade-in slide-in-from-top-2 animate-in space-y-4 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4 motion-reduce:animate-none dark:border-indigo-900/50 dark:bg-indigo-950/20">
                   <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-100">
                     <Settings2 className="size-4" />
                     <p className="font-semibold text-sm">{advancedT.title}</p>
@@ -633,7 +633,7 @@ export function TrialCard({
                 </Badge>
               )}
             </div>
-            <CardTitle className="line-clamp-2 font-semibold text-base text-foreground leading-tight tracking-tight transition-colors group-hover:text-primary">
+            <CardTitle className="line-clamp-2 font-semibold text-base text-foreground leading-tight tracking-tight transition-colors group-hover:text-link">
               {trial.title}
             </CardTitle>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">

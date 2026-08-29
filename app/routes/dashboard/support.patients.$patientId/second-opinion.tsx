@@ -573,6 +573,7 @@ function SecondOpinionContent({
     );
     return (
       <VersionedAnalysisReportWorkspace
+        headingLevel="h2"
         enabled={analysisReportV2Enabled}
         artifact={{
           id: selectedReport.id,

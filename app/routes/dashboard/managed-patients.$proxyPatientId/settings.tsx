@@ -13,6 +13,17 @@ import {
 import { ProxyPatientProfileForm } from "~/components/caregiver/proxy/proxy-patient-profile-form";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription } from "~/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { isCaregiverRole } from "~/lib/constants/roles";
@@ -214,7 +225,7 @@ function getSafeReturnTo(
 }
 
 export default function ProxyPatientSettingsRoute() {
-  const { dashboard: t } = useTranslations();
+  const { common, dashboard: t } = useTranslations();
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
   const { proxyPatient, profile } = useLoaderData<typeof loader>();
@@ -274,21 +285,36 @@ export default function ProxyPatientSettingsRoute() {
           <p className="text-muted-foreground text-sm">
             {proxyT.deleteConfirm}
           </p>
-          <Form
-            method="post"
-            onSubmit={(event) => {
-              if (typeof window === "undefined") return;
-              const confirmed = window.confirm(proxyT.deleteConfirm);
-              if (!confirmed) {
-                event.preventDefault();
-              }
-            }}
-          >
-            <input type="hidden" name="intent" value="delete-proxy-patient" />
-            <Button type="submit" variant="destructive" disabled={isDeleting}>
-              {proxyT.deleteButton}
-            </Button>
-          </Form>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button type="button" variant="destructive" disabled={isDeleting}>
+                {proxyT.deleteButton}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{proxyT.deleteButton}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {proxyT.deleteConfirm}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{common.actions.cancel}</AlertDialogCancel>
+                <Form method="post">
+                  <input
+                    type="hidden"
+                    name="intent"
+                    value="delete-proxy-patient"
+                  />
+                  <AlertDialogAction asChild>
+                    <Button type="submit" variant="destructive">
+                      {proxyT.deleteButton}
+                    </Button>
+                  </AlertDialogAction>
+                </Form>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
     </div>

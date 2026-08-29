@@ -550,7 +550,7 @@ export default function GuidelinesPage() {
                 className="w-full"
                 size="lg"
               >
-                <SparklesIcon className="mr-2 size-4" />
+                <SparklesIcon className="me-2 size-4" />
                 {isLoadingSuggestions || pendingRecommendationJob
                   ? selection.getSuggestionsLoading
                   : selection.getSuggestions}
@@ -573,7 +573,7 @@ export default function GuidelinesPage() {
                 className="w-full"
                 size="lg"
               >
-                <BookOpenCheckIcon className="mr-2 size-4" />
+                <BookOpenCheckIcon className="me-2 size-4" />
                 {(() => {
                   const count = guidelineIds.length;
                   const template = selection.browseAllLabelTemplate;

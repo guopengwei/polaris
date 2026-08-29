@@ -27,7 +27,7 @@ export function WorkspaceNavCategory({
           <ChevronRight className="size-3" />
         )}
       </CollapsibleTrigger>
-      <CollapsibleContent className="ml-1 space-y-1 border-border/40 border-l pl-2">
+      <CollapsibleContent className="ms-1 space-y-1 border-border/40 border-s ps-2">
         {children}
       </CollapsibleContent>
     </Collapsible>

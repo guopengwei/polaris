@@ -752,7 +752,7 @@ export const es: TranslationDictionary = {
         supportTeam: {
           title: "Ensayos clínicos",
           description:
-            "Encuentra estudios en reclutamiento que puedan ajustarse a tu diagnóstico, biomarcadores, ubicación e historial de tratamiento; luego revisa los detalles de elegibilidad antes de conversar las opciones con tus médicos.",
+            "Encuentra estudios en reclutamiento que puedan ser relevantes para tu diagnóstico, biomarcadores, ubicación e historial de tratamiento; luego revisa con tu médico el panorama de preselección y los criterios que debe verificar el centro del ensayo.",
         },
         documentHub: {
           title: "Contribución a la investigación",
@@ -792,7 +792,7 @@ export const es: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Coincidencia con ensayos clínicos",
           description:
-            "Compara el diagnóstico, los biomarcadores, la ubicación y el historial de tratamiento del paciente con estudios en reclutamiento; luego revisa la compatibilidad y los detalles de elegibilidad con el equipo clínico.",
+            "Compara el diagnóstico, los biomarcadores, la ubicación y el historial de tratamiento del paciente con estudios en reclutamiento; luego revisa con el equipo clínico la relevancia clínica, el panorama de preselección y los criterios que debe verificar el centro del ensayo.",
         },
       },
     },
@@ -1081,7 +1081,7 @@ export const es: TranslationDictionary = {
             {
               title: "Extracción inteligente con IA",
               description:
-                "Extraiga automáticamente diagnósticos, tratamientos y fechas de informes de archivos PDF e imágenes con alta precisión.",
+                "Extraiga automáticamente diagnósticos, tratamientos y fechas de informes de archivos PDF e imágenes en campos estructurados para su revisión.",
             },
             {
               title: "Seguimiento de biomarcadores",

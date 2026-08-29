@@ -744,7 +744,7 @@ export const id: TranslationDictionary = {
         supportTeam: {
           title: "Uji klinis",
           description:
-            "Temukan studi yang sedang merekrut dan mungkin sesuai dengan diagnosis, biomarker, lokasi, serta riwayat pengobatan Anda, lalu tinjau detail kelayakan sebelum mendiskusikan opsi dengan klinisi.",
+            "Temukan studi yang sedang merekrut dan mungkin relevan dengan diagnosis, biomarker, lokasi, serta riwayat pengobatan Anda, lalu tinjau prospek penyaringan dan kriteria yang perlu diverifikasi lokasi uji bersama klinisi.",
         },
         documentHub: {
           title: "Kontribusi riset",
@@ -784,7 +784,7 @@ export const id: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Pencocokan Uji Klinis",
           description:
-            "Cocokkan diagnosis, biomarker, lokasi, dan riwayat pengobatan pasien dengan studi yang sedang merekrut, lalu tinjau kecocokan dan rincian kelayakan bersama tim klinis.",
+            "Bandingkan diagnosis, biomarker, lokasi, dan riwayat pengobatan pasien dengan studi yang sedang merekrut, lalu tinjau relevansi klinis, prospek penyaringan, dan kriteria yang perlu diverifikasi lokasi uji bersama tim klinis.",
         },
       },
     },
@@ -1073,7 +1073,7 @@ export const id: TranslationDictionary = {
             {
               title: "Ekstraksi AI Cerdas",
               description:
-                "Ekstrak diagnosis, perawatan, dan tanggal laporan secara otomatis dari PDF dan gambar dengan akurasi tinggi.",
+                "Ekstrak diagnosis, perawatan, dan tanggal laporan secara otomatis dari PDF dan gambar ke dalam bidang terstruktur untuk ditinjau.",
             },
             {
               title: "Pelacakan Biomarker",

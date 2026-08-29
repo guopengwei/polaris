@@ -6,7 +6,7 @@ import {
   buildContentDisposition,
   buildDownloadFilename,
 } from "~/lib/security/content-disposition";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents.$documentId.download";
 
@@ -28,10 +28,10 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     return new Response(messages.documentNotFound, { status: 404 });
   }
 
-  await assertPatientAccess(
+  await assertPatientCapability(
     user.id,
-    user.role,
     record.patientId,
+    "document.read",
     uiCopy.common.messages.forbidden,
   );
 

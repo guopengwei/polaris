@@ -5,7 +5,7 @@ import {
   fetchGuidelinePollingJobs,
   isPendingPollingStatus,
 } from "~/lib/services/llm-jobs.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -44,7 +44,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const patientId = patientIdParam?.trim() ?? user.id;
-  await assertPatientAccess(user.id, user.role, patientId);
+  await assertPatientCapability(user.id, patientId, "clinical-report.read");
   const guidelineAudience =
     audienceParam === "caregiver" ? ("caregiver" as const) : "patient";
   const language =

@@ -42,12 +42,7 @@ export function WorkspaceActionCard({
           </p>
         </div>
         {cta ? (
-          <Button
-            variant="link"
-            size="sm"
-            className="px-0 text-primary"
-            asChild
-          >
+          <Button variant="link" size="sm" className="px-0 text-link" asChild>
             <Link to={cta.to}>{cta.label}</Link>
           </Button>
         ) : null}

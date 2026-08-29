@@ -56,8 +56,18 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - name: Install Playwright Chromium
+        if: ${{ vars.PLAYWRIGHT_BASE_URL != '' }}
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run browser accessibility checks
+        if: ${{ vars.PLAYWRIGHT_BASE_URL != '' }}
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ vars.PLAYWRIGHT_BASE_URL }}
+        run: pnpm test:e2e
+
       - name: Build production bundles
         run: pnpm build
 
-      - name: Enforce patient Assistant route budgets
+      - name: Enforce multi-route performance budgets
         run: pnpm perf:route-budgets

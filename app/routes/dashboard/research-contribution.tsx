@@ -40,6 +40,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
+import { handleRovingFocusKey } from "~/lib/accessibility/roving-focus";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -495,7 +496,6 @@ export default function RndContributionRoute({
   );
   const [copiedReceiptHash, setCopiedReceiptHash] = useState(false);
   const patientTableHeadClassName = "normal-case tracking-normal text-sm";
-
   const campaignMap = useMemo(
     () => new Map(campaigns.map((campaign) => [campaign.id, campaign])),
     [campaigns],
@@ -848,7 +848,7 @@ export default function RndContributionRoute({
                 entry.exportFormat,
               )}
             >
-              <DownloadIcon className="mr-1 size-4" aria-hidden />
+              <DownloadIcon className="me-1 size-4" aria-hidden />
               {exportCopy.actions.download}
             </a>
           </Button>
@@ -1032,7 +1032,7 @@ export default function RndContributionRoute({
                 {card.key === "consents" ? (
                   <Badge variant="outline" className="self-start text-xs">
                     {summaryCopy.consents.activeLabel}
-                    <span className="ml-1 font-semibold">
+                    <span className="ms-1 font-semibold">
                       {activeConsentCount} / {consents.length || 0}
                     </span>
                   </Badge>
@@ -1057,7 +1057,7 @@ export default function RndContributionRoute({
               role="tablist"
               aria-labelledby={tablistLabelId}
             >
-              {campaigns.map((campaign) => {
+              {campaigns.map((campaign, index) => {
                 const consent = consentMap.get(campaign.id) ?? null;
                 const isSelected = selectedCampaignId === campaign.id;
                 return (
@@ -1066,11 +1066,20 @@ export default function RndContributionRoute({
                     type="button"
                     id={campaign.id}
                     onClick={() => setSelectedCampaignId(campaign.id)}
+                    onKeyDown={(event) =>
+                      handleRovingFocusKey({
+                        event,
+                        index,
+                        items: campaigns,
+                        onSelect: setSelectedCampaignId,
+                      })
+                    }
                     className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition hover:border-primary/50 ${isSelected ? "border-primary bg-primary/5" : "border-border/60 bg-muted/20"}`}
                     role="tab"
                     aria-selected={isSelected}
                     aria-controls={activeConsentPanelId}
                     aria-describedby={`${campaign.id}-summary`}
+                    tabIndex={isSelected ? 0 : -1}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1">
@@ -1419,7 +1428,7 @@ export default function RndContributionRoute({
                       >
                         {isExportPendingForSelection &&
                         exportFetcher.state !== "idle" ? (
-                          <Loader2Icon className="mr-1 size-4 animate-spin motion-reduce:animate-none" />
+                          <Loader2Icon className="me-1 size-4 animate-spin motion-reduce:animate-none" />
                         ) : null}
                         {isExportPendingForSelection &&
                         exportFetcher.state !== "idle"

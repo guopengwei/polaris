@@ -33,7 +33,7 @@ export function MobilePageSummary({
         size="sm"
         variant="ghost"
         type={nextStepTo ? undefined : "button"}
-        className="min-h-11 max-w-[45%] shrink-0 gap-1 whitespace-normal px-2 text-end text-primary leading-tight"
+        className="min-h-11 max-w-[45%] shrink-0 gap-1 whitespace-normal px-2 text-end text-link leading-tight"
         asChild={Boolean(nextStepTo)}
         onClick={nextStepOnClick}
       >

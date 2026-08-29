@@ -28,7 +28,10 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     reporters: ["default"],
-    pool: "threads",
+    pool: "forks",
+    // D1-backed suites create isolated sql.js databases. Bound worker
+    // concurrency so initialization does not starve route and auth tests.
+    maxWorkers: 1,
     coverage: {
       enabled: false,
     },
@@ -37,6 +40,7 @@ export default defineConfig({
       "**/dist/**",
       "**/.react-router/**",
       "**/cypress/**",
+      "**/e2e/**",
       "**/.{idea,git,cache,output,temp}/**",
       "**/app/routes/**/*.test.ts",
       "**/old_system/**",

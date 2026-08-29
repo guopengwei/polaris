@@ -157,7 +157,9 @@ function PermissionCard({
           : t.permission.labels.none;
 
   const statusLabel = viewer.caregiverAccess
-    ? formatRelationshipStatus(viewer.caregiverAccess.status, t)
+    ? viewer.caregiverAccess.confirmationState === "pending"
+      ? t.permission.status.waiting
+      : formatRelationshipStatus(viewer.caregiverAccess.status, t)
     : viewer.role === "admin"
       ? t.permission.status.fullAccess
       : t.permission.status.waiting;
@@ -397,7 +399,7 @@ function AuditTimeline({
           filteredEntries.map((entry) => (
             <div
               key={entry.id}
-              className="border-muted-foreground/40 border-l-2 pl-4"
+              className="border-muted-foreground/40 border-s-2 ps-4"
             >
               <p className="font-medium">
                 {formatActionLabel(entry.action, t, common)} ·{" "}

@@ -1,7 +1,7 @@
 import { data } from "react-router";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import type { DocumentStatus } from "~/lib/services/patient-dashboard.server";
 import {
   getDocumentStatusSummary,
@@ -35,10 +35,10 @@ export async function loader({
     );
   }
 
-  await assertPatientAccess(
+  await assertPatientCapability(
     user.id,
-    user.role,
     patientId,
+    "document.read",
     uiCopy.common.messages.forbidden,
   );
 

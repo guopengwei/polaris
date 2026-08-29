@@ -434,7 +434,7 @@ function BiomarkersTable({
           onClick={() => setShowFlaggedOnly((current) => !current)}
           className="min-h-9"
         >
-          <AlertTriangleIcon className="mr-2 size-4" aria-hidden />
+          <AlertTriangleIcon className="me-2 size-4" aria-hidden />
           <span className="hidden sm:inline">
             {showFlaggedOnly ? t.header.toggleAll : t.header.toggleFlaggedOnly}
           </span>
@@ -601,7 +601,7 @@ function BiomarkerCardView({
                 <HoverCardTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-muted-foreground/30 text-muted-foreground text-xs transition-colors hover:border-primary hover:text-primary md:size-5"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-muted-foreground/30 text-muted-foreground text-xs transition-colors hover:border-primary hover:text-link md:size-5"
                     aria-label={t.card.viewDescriptionAria.replace(
                       "{biomarker}",
                       biomarker,
@@ -762,7 +762,7 @@ function BiomarkerRow({
                 <HoverCardTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-link"
                     aria-label={t.card.viewDescriptionAria.replace(
                       "{biomarker}",
                       biomarker,
@@ -928,7 +928,7 @@ function BiomarkerEntryDialog() {
           className="min-h-11 md:min-h-9"
           data-biomarker-trigger
         >
-          <PlusIcon className="mr-2 size-4" aria-hidden />
+          <PlusIcon className="me-2 size-4" aria-hidden />
           <span className="hidden sm:inline">{t.dialog.trigger}</span>
           <span className="sm:hidden">
             {t.dialog.trigger.split(" ")?.[0] ?? t.dialog.trigger}

@@ -2,8 +2,7 @@ import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { CheckCircle2Icon, ShieldCheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Form, Link, redirect } from "react-router";
-import { toast } from "sonner";
+import { data, Form, Link, redirect } from "react-router";
 
 import { AuthLayout } from "~/components/auth-layout";
 import {
@@ -15,12 +14,17 @@ import {
 import { LegalModal } from "~/components/legal/legal-modal";
 import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
-import { authClient } from "~/lib/auth/auth.client";
+import { serializeCheckEmail } from "~/lib/auth/check-email.server";
+import {
+  isOnboardingIntent,
+  serializeOnboardingIntent,
+} from "~/lib/auth/onboarding-intent.server";
 import { AppInfo } from "~/lib/config";
 import { KNOWN_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 import { createSignUpSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-up";
@@ -38,8 +42,19 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getRuntimeDictionary();
+export async function loader({ request }: Route.LoaderArgs) {
+  const intent = new URL(request.url).searchParams.get("intent");
+  return data(
+    {},
+    isOnboardingIntent(intent)
+      ? { headers: { "Set-Cookie": await serializeOnboardingIntent(intent) } }
+      : undefined,
+  );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
   const authErrors = dictionary.auth.errors;
   const formData = await request.formData();
   const submission = parseWithZod(formData, {
@@ -51,29 +66,24 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 
   const { email, name, password, preferredLanguage } = submission.value;
-  const profileFields = { preferredLanguage };
-  const { error } = await authClient.signUp.email({
-    callbackURL: "/dashboard",
-    email,
-    name,
-    password,
-    ...profileFields,
-  });
-
-  if (error) {
-    return toast.error(error.message || authErrors.unexpectedError);
+  try {
+    const { signUpWithEmail } = await import("~/lib/auth/email-sign-up.server");
+    await signUpWithEmail({
+      request,
+      email,
+      name,
+      password,
+      preferredLanguage,
+    });
+  } catch {
+    return data(
+      submission.reply({ formErrors: [authErrors.unexpectedError] }),
+      { status: 400 },
+    );
   }
-
-  toast.success(authErrors.signUpSuccessful, {
-    action: {
-      label: authErrors.didntReceiveIt,
-      onClick: () => {
-        window.location.href = "/auth/resend-verification";
-      },
-    },
-    duration: 10000,
+  return redirect("/auth/check-email", {
+    headers: { "Set-Cookie": await serializeCheckEmail(email) },
   });
-  return redirect("/auth/sign-in");
 }
 
 export default function SignUpRoute() {
@@ -267,7 +277,7 @@ export default function SignUpRoute() {
                   .split(/:::(terms|privacy|medicalDisclaimer):::/);
 
                 const legalLinkClass =
-                  "relative inline rounded-sm text-primary underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30";
+                  "relative inline rounded-sm text-link underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50";
 
                 return parts.map((part: string) => {
                   switch (part) {
@@ -333,7 +343,7 @@ export default function SignUpRoute() {
         {signUp.hasAccount}{" "}
         <Link
           to="/auth/sign-in"
-          className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex min-h-11 items-center rounded-sm font-medium text-link underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {signUp.hasAccountCta}
         </Link>

@@ -20,7 +20,7 @@ vi.mock("~/lib/i18n/dictionaries.sync.server", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: vi.fn(),
+  assertPatientCapability: vi.fn(),
 }));
 
 vi.mock("~/lib/services/patient-dashboard.server", () => ({
@@ -28,7 +28,7 @@ vi.mock("~/lib/services/patient-dashboard.server", () => ({
   getPatientDocuments: vi.fn(),
 }));
 
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   getDocumentStatusSummary,
   getPatientDocuments,
@@ -42,7 +42,7 @@ describe("patient documents API", () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "patient-1", role: "patient" },
     } as never);
-    vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
+    vi.mocked(assertPatientCapability).mockResolvedValue(undefined as never);
     vi.mocked(getPatientDocuments).mockResolvedValue([
       {
         id: "document-1",
@@ -86,10 +86,10 @@ describe("patient documents API", () => {
       };
     };
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
-      "patient",
       "patient-1",
+      "document.read",
       "Forbidden",
     );
     expect(getPatientDocuments).toHaveBeenCalledWith("patient-1", {

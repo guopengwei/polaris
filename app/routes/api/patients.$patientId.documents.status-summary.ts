@@ -1,7 +1,7 @@
 import { data } from "react-router";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getDocumentStatusSummary } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.documents.status-summary";
@@ -18,10 +18,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     );
   }
 
-  await assertPatientAccess(
+  await assertPatientCapability(
     user.id,
-    user.role,
     patientId,
+    "document.read",
     uiCopy.common.messages.forbidden,
   );
   const summary = await getDocumentStatusSummary(patientId);

@@ -10,6 +10,7 @@ describe("route helpers", () => {
   it("builds patient self workspace paths", () => {
     expect(patientRoutes.home()).toBe("/dashboard");
     expect(patientRoutes.tasks()).toBe("/dashboard/tasks");
+    expect(patientRoutes.reports()).toBe("/dashboard/reports");
     expect(patientRoutes.researchContribution()).toBe(
       "/dashboard/research-contribution",
     );

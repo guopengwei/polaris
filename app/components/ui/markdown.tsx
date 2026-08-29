@@ -21,6 +21,12 @@ const MarkdownRenderer = lazy(() =>
  })),
 );
 
+const InlineMarkdownRenderer = lazy(() =>
+  import("./markdown-renderer").then((module) => ({
+    default: module.InlineMarkdownRenderer,
+  })),
+);
+
 function PlainTextFallback({
  children,
  className,
@@ -53,4 +59,26 @@ export function Markdown({
  />
  </Suspense>
  );
+}
+
+export function InlineMarkdown({
+  children = "",
+  className,
+  components,
+}: Omit<MarkdownProps, "forceMarkdown">) {
+  return (
+    <Suspense
+      fallback={
+        <span className={cn("whitespace-pre-wrap break-words", className)}>
+          {children}
+        </span>
+      }
+    >
+      <InlineMarkdownRenderer
+        className={className}
+        components={components}
+        children={children}
+      />
+    </Suspense>
+  );
 }

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { useEffect, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -6,12 +7,12 @@ import type {
 } from "react-router";
 import {
   data,
+  redirect,
   useFetcher,
   useRevalidator,
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
-
 import {
   EmptyThreads,
   SelectThreadPlaceholder,
@@ -21,10 +22,13 @@ import { ConversationSidebar } from "~/components/messaging/redesign/conversatio
 import { ConversationView } from "~/components/messaging/redesign/conversation-view";
 import { useMessagePolling } from "~/components/messaging/use-message-polling";
 import { toCareRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { messages as messageRows, messageThreads } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { patientRoutes, supportRoutes, withQuery } from "~/lib/routes";
 import type {
   Message,
   MessageThreadWithParticipants,
@@ -38,9 +42,10 @@ import {
   sendMessage,
   toggleThreadArchive,
 } from "~/lib/services/messaging.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-type LoaderData = {
+export type MessagesLoaderData = {
   threads: MessageThreadWithParticipants[];
   currentThread?: MessageThreadWithParticipants;
   messages?: Message[];
@@ -48,6 +53,8 @@ type LoaderData = {
   userRole: "patient" | "caregiver";
   userId: string;
   includeArchived: boolean;
+  canonicalRoute?: string;
+  canWriteMessages?: boolean;
 };
 
 const MESSAGES_ROUTE = "/dashboard/messages" as const;
@@ -57,12 +64,12 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export const handle = {
-  breadcrumb: (t: (key: string) => string, _loaderData?: LoaderData) => {
+  breadcrumb: (t: (key: string) => string, loaderData?: MessagesLoaderData) => {
     const items: Array<{ label: string; to?: string }> = [];
 
     items.push({
       label: t("dashboard.messages.breadcrumb"),
-      to: MESSAGES_ROUTE,
+      to: loaderData?.canonicalRoute ?? MESSAGES_ROUTE,
     });
 
     return items;
@@ -80,6 +87,16 @@ export async function loader({
   const includeArchived = url.searchParams.get("includeArchived") === "true";
 
   const userRole = toCareRole(user.role);
+  const canonicalRoute =
+    userRole === "patient"
+      ? patientRoutes.messages()
+      : supportRoutes.messages();
+  const isAggregateAlias =
+    url.pathname === patientRoutes.messages() ||
+    url.pathname === supportRoutes.messages();
+  if (isAggregateAlias && url.pathname !== canonicalRoute) {
+    throw redirect(withQuery(canonicalRoute, url.searchParams));
+  }
 
   const threads = await getUserThreads({
     userId: user.id,
@@ -92,6 +109,16 @@ export async function loader({
   let unreadCount = 0;
 
   if (relationshipId) {
+    const relationship = await db.query.patientCaregivers.findFirst({
+      where: (fields, operators) => operators.eq(fields.id, relationshipId),
+    });
+    if (relationship) {
+      await requirePatientWorkspaceCapability(
+        request,
+        relationship.patientId,
+        "message.write",
+      );
+    }
     try {
       currentThread = await getOrCreateThread({
         relationshipId,
@@ -140,7 +167,7 @@ export async function loader({
     }
   }
 
-  return data<LoaderData>({
+  return data<MessagesLoaderData>({
     threads,
     currentThread,
     messages,
@@ -148,6 +175,7 @@ export async function loader({
     userRole,
     userId: user.id,
     includeArchived,
+    canonicalRoute,
   });
 }
 
@@ -161,6 +189,14 @@ export async function action({
 
   const formData = await request.formData();
   const actionType = formData.get("action");
+  const targetPatientId = await resolveMessageTargetPatientId(formData);
+  if (targetPatientId) {
+    await requirePatientWorkspaceCapability(
+      request,
+      targetPatientId,
+      "message.write",
+    );
+  }
 
   if (actionType === "send") {
     const threadId = formData.get("threadId");
@@ -271,7 +307,7 @@ export async function action({
 export default function MessagesRoute({
   loaderData,
 }: {
-  loaderData: LoaderData;
+  loaderData: MessagesLoaderData;
 }) {
   const {
     threads,
@@ -376,6 +412,7 @@ export default function MessagesRoute({
               unreadCount={unreadCount}
               fetcher={sendFetcher}
               onBack={handleBack}
+              canWrite={loaderData.canWriteMessages !== false}
             />
           ) : (
             <div className="hidden h-full flex-col items-center justify-center bg-muted/5 text-center lg:flex">
@@ -386,4 +423,25 @@ export default function MessagesRoute({
       )}
     </>
   );
+}
+
+async function resolveMessageTargetPatientId(formData: FormData) {
+  const threadId = formData.get("threadId");
+  if (typeof threadId === "string") {
+    const thread = await db.query.messageThreads.findFirst({
+      where: eq(messageThreads.id, threadId),
+    });
+    return thread?.patientId ?? null;
+  }
+
+  const messageId = formData.get("messageId");
+  if (typeof messageId !== "string") return null;
+  const message = await db.query.messages.findFirst({
+    where: eq(messageRows.id, messageId),
+  });
+  if (!message) return null;
+  const thread = await db.query.messageThreads.findFirst({
+    where: eq(messageThreads.id, message.threadId),
+  });
+  return thread?.patientId ?? null;
 }

@@ -137,7 +137,7 @@ export function TodoFilters({
                       className={cn(
                         "rounded-full border px-4 py-2 text-sm transition",
                         currentPriority === p.value
-                          ? "border-primary bg-primary/10 text-primary"
+                          ? "border-primary bg-primary/10 text-link"
                           : "border-border/60 text-muted-foreground",
                       )}
                     >
@@ -157,7 +157,7 @@ export function TodoFilters({
                       className={cn(
                         "rounded-full border px-4 py-2 text-sm transition",
                         currentCategory === c.value
-                          ? "border-primary bg-primary/10 text-primary"
+                          ? "border-primary bg-primary/10 text-link"
                           : "border-border/60 text-muted-foreground",
                       )}
                     >

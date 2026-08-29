@@ -1,8 +1,9 @@
-import { ShieldCheckIcon } from "lucide-react";
+import { CheckCircle2Icon, ShieldCheckIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { data } from "react-router";
+import { data, Link } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
@@ -70,7 +71,12 @@ export default function ManagedPatientUploadRoute({
   const [agreementAccepted, setAgreementAccepted] = useState(
     loaderData.agreementAccepted,
   );
-  const [submissionCompleted, setSubmissionCompleted] = useState(false);
+  const [submissionReceipt, setSubmissionReceipt] = useState<{
+    fileName: string;
+    submissionReference?: string;
+    submittedAt?: string;
+  } | null>(null);
+  const submissionCompleted = submissionReceipt !== null;
   const copy = loaderData.dictionary.publicUpload;
   const subtitle = loaderData.unavailable
     ? copy.subtitle
@@ -110,6 +116,8 @@ export default function ManagedPatientUploadRoute({
       dictionary={loaderData.dictionary}
     >
       <main
+        id="app-main-content"
+        tabIndex={-1}
         dir={loaderData.direction}
         className="min-h-screen bg-muted/20 px-4 py-6 sm:px-6 lg:px-8"
       >
@@ -118,11 +126,69 @@ export default function ManagedPatientUploadRoute({
           {loaderData.unavailable ? (
             <Card>
               <CardHeader>
-                <CardTitle>{copy.unavailable.title}</CardTitle>
+                <CardTitle>
+                  <h1>{copy.unavailable.title}</h1>
+                </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
                 <p className="text-muted-foreground">
                   {copy.unavailable.message}
+                </p>
+                <Button asChild variant="outline" className="min-h-11">
+                  <Link to="/contact">
+                    {loaderData.dictionary.common.actions.contactSupport}
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : submissionReceipt ? (
+            <Card>
+              <CardHeader>
+                <CheckCircle2Icon className="size-8 text-success" aria-hidden />
+                <CardTitle>
+                  <h1>
+                    {
+                      loaderData.dictionary.dashboard.documents.upload.messages
+                        .processingStarted
+                    }
+                  </h1>
+                </CardTitle>
+                <CardDescription>{copy.acceptedNotice}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid gap-4 rounded-lg border border-border/60 p-4 text-sm">
+                  <div>
+                    <dt className="text-muted-foreground">
+                      {loaderData.dictionary.common.form.name}
+                    </dt>
+                    <dd className="break-all font-medium">
+                      {submissionReceipt.fileName}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">
+                      {loaderData.dictionary.common.reports.fields.generated}
+                    </dt>
+                    <dd>
+                      {submissionReceipt.submittedAt
+                        ? new Intl.DateTimeFormat(loaderData.language, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(new Date(submissionReceipt.submittedAt))
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">
+                      {loaderData.dictionary.common.reports.fields.reference}
+                    </dt>
+                    <dd className="break-all font-mono">
+                      {submissionReceipt.submissionReference ?? "—"}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-4 text-muted-foreground text-sm">
+                  {loaderData.dictionary.common.actions.close}
                 </p>
               </CardContent>
             </Card>
@@ -130,7 +196,7 @@ export default function ManagedPatientUploadRoute({
             <>
               <header className="flex flex-col gap-2">
                 {/* i18n-scan-ignore-next-line -- product name */}
-                <p className="font-semibold text-primary text-sm">Polaris</p>{" "}
+                <p className="font-semibold text-link text-sm">Polaris</p>{" "}
                 <h1 className="font-semibold text-3xl tracking-tight">
                   {copy.title}
                 </h1>
@@ -173,7 +239,7 @@ export default function ManagedPatientUploadRoute({
                     ? copy.unavailable.message
                     : copy.agreement.requiredMessage
                 }
-                onUploadComplete={() => setSubmissionCompleted(true)}
+                onUploadComplete={setSubmissionReceipt}
                 singleSubmission
                 maxFileSizeMb={20}
                 showFeatures={false}

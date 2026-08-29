@@ -287,7 +287,10 @@ export default function TrialDetailRoute({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" size="sm" asChild>
             <Link to={trialsBasePath} prefetch="intent">
-              <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
+              <ArrowLeftIcon
+                className="me-2 size-4 rtl:rotate-180"
+                aria-hidden
+              />
               {commonT.actions.back}
             </Link>
           </Button>
@@ -320,7 +323,7 @@ export default function TrialDetailRoute({
                       href={ctgovUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                      className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline"
                     >
                       {t.card.nctPrefix} {trial.nctId}
                       <ExternalLinkIcon className="size-3" aria-hidden />
@@ -506,7 +509,7 @@ export default function TrialDetailRoute({
                     href={ctgovUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                    className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline"
                   >
                     {trial.nctId}
                     <ExternalLinkIcon className="size-3" aria-hidden />

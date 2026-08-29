@@ -2,7 +2,7 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { data } from "react-router";
 
 import { db } from "~/lib/database/db.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { requestCurrentTrialCandidateAssessment } from "~/lib/services/trial-candidate-assessment-request.server";
 import {
@@ -27,7 +27,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!patientId || !assessmentId) {
     return data({ error: "identifier_required" }, { status: 400 });
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "clinical-report.read",
+    "Forbidden",
+  );
   const permissions = resolveAssessmentPresentationPermissions({
     role: user.role,
     patientId,
@@ -54,7 +59,12 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!patientId || !assessmentId) {
     return data({ error: "identifier_required" }, { status: 400 });
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "document.review",
+    "Forbidden",
+  );
   const permissions = resolveAssessmentPresentationPermissions({
     role: user.role,
     patientId,

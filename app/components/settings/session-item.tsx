@@ -42,14 +42,14 @@ export function SessionItem({
             {browserLabel}
           </span>
           {isCurrentSession && (
-            <span className="flex h-5 flex-shrink-0 items-center gap-1 rounded-full border border-primary/60 bg-primary/10 px-2 text-primary text-xs">
+            <span className="flex h-5 flex-shrink-0 items-center gap-1 rounded-full border border-primary/60 bg-primary/10 px-2 text-link text-xs">
               <span className="size-1.5 rounded-full bg-primary" />
               <span className="hidden sm:inline">{t.labels.currentDevice}</span>
             </span>
           )}
         </div>
 
-        <div className="space-x-2 text-muted-foreground text-xs">
+        <div className="flex flex-wrap gap-x-2 text-muted-foreground text-xs">
           <span>
             {formatTranslation(t.labels.ipAddress, { address: ipAddress })}
           </span>

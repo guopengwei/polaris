@@ -91,7 +91,7 @@ export function CreditSummaryCard({
         </div>
 
         {/* Content: two-column on desktop, stacked on mobile */}
-        <div className="flex flex-col gap-5 pl-[3.25rem] sm:flex-row sm:items-start sm:gap-8">
+        <div className="flex flex-col gap-5 ps-[3.25rem] sm:flex-row sm:items-start sm:gap-8">
           {/* Left: hero metric + progress */}
           <div className="min-w-0 flex-1 space-y-3">
             <div>

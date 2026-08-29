@@ -152,6 +152,9 @@ vi.mock("~/lib/i18n/context", () => ({
         },
       },
     },
+    supportWorkspace: {
+      layout: { categories: { clinical: "Reports" } },
+    },
   }),
 }));
 
@@ -193,7 +196,7 @@ describe("patient caregiver-only Explore tools", () => {
     mockGetLatestTrialMatchingJob.mockResolvedValue(null);
   });
 
-  it("shows patient-available tools directly in the sidebar and omits Explore", async () => {
+  it("groups patient reports behind one index and omits Explore", async () => {
     const { PatientSidebar } = await import(
       "~/components/patient/layout/sidebar"
     );
@@ -205,18 +208,15 @@ describe("patient caregiver-only Explore tools", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: /care guidance/i }).getAttribute("href"),
-    ).toBe("/dashboard/guidelines");
-    expect(
-      screen
-        .getByRole("link", { name: /clinical trials/i })
-        .getAttribute("href"),
-    ).toBe("/dashboard/trials");
+      screen.getByRole("link", { name: /reports/i }).getAttribute("href"),
+    ).toBe("/dashboard/reports");
     expect(
       screen
         .getByRole("link", { name: /research contribution/i })
         .getAttribute("href"),
     ).toBe("/dashboard/research-contribution");
+    expect(screen.queryByRole("link", { name: /care guidance/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /clinical trials/i })).toBeNull();
     expect(
       screen.getByRole("link", { name: "Tasks" }).getAttribute("href"),
     ).toBe("/dashboard/tasks");

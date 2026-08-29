@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRequireUser = vi.fn();
 const mockResolveRequestLanguage = vi.fn();
-const mockAssertPatientAccess = vi.fn();
-const mockHasCaregiverCapability = vi.fn();
+const mockAssertPatientCapability = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
@@ -20,11 +19,7 @@ vi.mock("~/lib/env.server", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: mockAssertPatientAccess,
-}));
-
-vi.mock("~/lib/services/caregiver-access.server", () => ({
-  hasCaregiverCapability: mockHasCaregiverCapability,
+  assertPatientCapability: mockAssertPatientCapability,
 }));
 
 describe("patient todo API caregiver capabilities", () => {
@@ -43,40 +38,33 @@ describe("patient todo API caregiver capabilities", () => {
       language: "en",
       source: "default",
     });
-    mockAssertPatientAccess.mockResolvedValue(undefined as never);
-    mockHasCaregiverCapability.mockResolvedValue(false);
+    mockAssertPatientCapability.mockRejectedValue(
+      new Response("Forbidden", { status: 403 }),
+    );
   });
 
   it("returns forbidden when a view-only caregiver tries to create a todo", async () => {
     const { action } = await import("~/routes/api/patients.$patientId.todos");
 
-    const result = (await action({
-      params: { patientId: "patient-1" },
-      request: new Request(
-        "https://polaris.test/api/patients/patient-1/todos",
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ title: "Arrange transportation" }),
-        },
-      ),
-      context: {},
-    } as never)) as {
-      init?: { status?: number };
-      data: { error: string };
-    };
-
-    expect(result.init?.status).toBe(403);
-    expect(mockAssertPatientAccess).toHaveBeenCalledWith(
+    await expect(
+      action({
+        params: { patientId: "patient-1" },
+        request: new Request(
+          "https://polaris.test/api/patients/patient-1/todos",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ title: "Arrange transportation" }),
+          },
+        ),
+        context: {},
+      } as never),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(mockAssertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "patient-1",
+      "task.write",
       expect.any(String),
     );
-    expect(mockHasCaregiverCapability).toHaveBeenCalledWith({
-      patientId: "patient-1",
-      caregiverId: "caregiver-1",
-      requiredAccessLevel: "edit",
-    });
   });
 });

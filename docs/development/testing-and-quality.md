@@ -35,7 +35,9 @@ broader gate appropriate to the risk.
 | Acute clinical behavior | `pnpm clinical-safety:gate` and feature-specific tests |
 | Deployment or Wrangler binding | deployment-script tests, dry run, and built-config inspection |
 
-Vitest runs with globals and a jsdom default environment. Test files normally
+Vitest runs with globals and a jsdom default environment. It uses a serialized
+fork pool so sql.js-backed D1 fixtures remain isolated from one
+another and do not share WebAssembly/JIT state. Test files normally
 live under `tests/` and use `*.test.ts` or `*.test.tsx`. Test behavior through
 the same module interface used by production callers. Use mocks under
 `tests/mocks/` for actual runtime seams such as D1, R2, queues, time, and
@@ -49,7 +51,20 @@ pnpm security:dependencies
 pnpm security:repo-hygiene
 pnpm loadtest
 pnpm perf:route-budgets
+pnpm test:e2e
 ```
+
+The route-budget gate enforces the strict Assistant ceiling and five-percent
+regression ceilings for representative public, patient, caregiver, report, and
+admin routes. Accessibility guardrails cover shell ownership, skip targets,
+embedded heading levels, reduced motion, logical RTL utilities, link contrast,
+and explicit anchor colors.
+Playwright plus axe runs representative public, authentication, upload, and
+error states at 375, 768, 1024, and 1440 pixels, including skip navigation,
+single-landmark/heading checks, serious WCAG violations, overflow, and Arabic
+RTL. Set `PLAYWRIGHT_BASE_URL` to an authorized staging deployment. CI runs
+this gate when the repository variable of the same name is configured and
+installs its pinned Chromium build first.
 
 The security dependency audit requires registry access. Load tests require an
 explicit target for anything other than their local default; never aim a load

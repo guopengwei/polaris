@@ -168,7 +168,7 @@ export function RecentActivity({
             type="button"
             variant="ghost"
             size="sm"
-            className="px-0 text-primary"
+            className="px-0 text-link"
             onClick={() => setIsExpanded((prev) => !prev)}
           >
             {isExpanded ? t.actions.showLess : t.actions.showMore}

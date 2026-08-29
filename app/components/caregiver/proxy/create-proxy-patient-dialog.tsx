@@ -65,7 +65,7 @@ export function CreateProxyPatientDialog() {
     >
       <ResponsiveDialogTrigger asChild>
         <Button className="min-h-11 px-4 md:min-h-9 md:px-3" size="sm">
-          <PlusCircleIcon className="mr-2 size-4" aria-hidden />
+          <PlusCircleIcon className="me-2 size-4" aria-hidden />
           {proxyT.createButton}
         </Button>
       </ResponsiveDialogTrigger>

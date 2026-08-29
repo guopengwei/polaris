@@ -15,6 +15,7 @@ interface MessageBubbleProps {
   isGrouped?: boolean; // If true, this message is close to the previous one
   isLastInGroup?: boolean; // If true, this is the last in the group (show tail)
   showTimestamp?: boolean;
+  canMutate?: boolean;
 }
 
 function MessageBubbleComponent({
@@ -25,6 +26,7 @@ function MessageBubbleComponent({
   isGrouped = false,
   isLastInGroup = true,
   showTimestamp = true,
+  canMutate = true,
 }: MessageBubbleProps) {
   const formatRelativeTime = useRelativeTimeFormatter();
 
@@ -61,8 +63,8 @@ function MessageBubbleComponent({
 
               // Rounding logic
               "rounded-2xl",
-              isOwn && isLastInGroup && "rounded-br-sm", // Tail for own
-              !isOwn && isLastInGroup && "rounded-bl-sm", // Tail for other
+              isOwn && isLastInGroup && "rounded-ee-sm", // Tail for own
+              !isOwn && isLastInGroup && "rounded-es-sm", // Tail for other
 
               isOptimistic && "opacity-70",
             )}
@@ -80,11 +82,11 @@ function MessageBubbleComponent({
           </div>
 
           {/* Action Menu Trigger (Visible on Hover) */}
-          {!isOptimistic && (
+          {!isOptimistic && canMutate && (
             <div
               className={cn(
                 "absolute top-1/2 -translate-y-1/2 opacity-100 transition-opacity md:opacity-0 md:group-hover/bubble:opacity-100",
-                isOwn ? "-left-12" : "-right-12",
+                isOwn ? "-start-12" : "-end-12",
               )}
             >
               <MessageActionsMenu
@@ -110,14 +112,14 @@ function MessageBubbleComponent({
         <div
           className={cn(
             "mt-1 flex items-center gap-1 text-[10px] text-muted-foreground",
-            isOwn ? "justify-end" : "ml-1 justify-start",
+            isOwn ? "justify-end" : "ms-1 justify-start",
           )}
         >
           <time dateTime={message.createdAt.toISOString()}>
             {formatRelativeTime(message.createdAt.toISOString())}
           </time>
           {isOwn && isLastInGroup && (
-            <span className="ml-1">
+            <span className="ms-1">
               {messageStatus === "read" && (
                 <CheckCheckIcon className="size-3 text-primary" />
               )}
@@ -128,7 +130,7 @@ function MessageBubbleComponent({
                 <CheckIcon className="size-3 text-muted-foreground" />
               )}
               {messageStatus === "sending" && (
-                <span className="size-2 animate-pulse rounded-full bg-muted-foreground" />
+                <span className="size-2 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none" />
               )}
             </span>
           )}
@@ -147,6 +149,7 @@ export const MessageBubble = memo(
     prevProps.isGrouped === nextProps.isGrouped &&
     prevProps.isLastInGroup === nextProps.isLastInGroup &&
     prevProps.showTimestamp === nextProps.showTimestamp &&
+    prevProps.canMutate === nextProps.canMutate &&
     prevProps.message.id === nextProps.message.id &&
     prevProps.message.content === nextProps.message.content &&
     prevProps.message.readByPatient === nextProps.message.readByPatient &&

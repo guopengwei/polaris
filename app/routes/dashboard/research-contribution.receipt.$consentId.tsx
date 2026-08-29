@@ -113,13 +113,16 @@ export default function RndContributionReceiptRoute({
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" size="sm">
             <Link to="/dashboard/research-contribution">
-              <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
+              <ArrowLeftIcon
+                className="me-2 size-4 rtl:rotate-180"
+                aria-hidden
+              />
               {commonActions.back}
             </Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
             <a href="?format=json" rel="noreferrer">
-              <DownloadIcon className="mr-2 size-4" aria-hidden />
+              <DownloadIcon className="me-2 size-4" aria-hidden />
               {commonActions.download}
             </a>
           </Button>

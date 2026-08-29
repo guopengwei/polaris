@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   buildReportPdfPollSignature,
   parseReportPdfType,
@@ -37,7 +37,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     });
   }
 
-  await assertPatientAccess(user.id, user.role, record.patientId);
+  await assertPatientCapability(
+    user.id,
+    record.patientId,
+    "clinical-report.read",
+  );
 
   return data({
     signature: buildReportPdfPollSignature(record),

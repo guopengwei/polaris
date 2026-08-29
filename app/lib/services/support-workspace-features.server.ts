@@ -1,10 +1,10 @@
-import { isCaregiverRole, type UserRole } from "~/lib/constants/roles";
+import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries } from "~/lib/database/schema";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
-import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import {
+  type PatientWorkspaceCapability,
+  requirePatientWorkspaceCapability,
+} from "~/lib/services/patient-workspace-access-request.server";
 
 export type FeatureAccessContext = {
   user: {
@@ -33,45 +33,56 @@ type EnsureFeatureAccessParams = {
 export async function ensureFeatureAccess({
   request,
   patientId,
-  feature: _feature,
+  feature,
   requireManage = false,
 }: EnsureFeatureAccessParams): Promise<FeatureAccessContext> {
-  // Verify user has access to this patient's workspace
-  const user = await requireSupportWorkspaceUser(request, patientId);
-
-  // Check if user has manage permissions
-  const rawCanManage = await canManageSupportPatient({
-    patientId,
-    userId: user.id,
-    userRole: user.role as UserRole,
+  const capability = resolveFeatureCapability({
+    feature,
+    mutation: request.method !== "GET" || requireManage,
   });
-
-  // Caregivers are read-only in the support workspace, even if an "edit"
-  // relationship exists.
-  const canManage = isCaregiverRole(user.role as UserRole)
-    ? false
-    : rawCanManage;
-
-  // If manage permission is required but user only has view access, deny
-  if (requireManage && !canManage) {
-    const { language } = await resolveRequestLanguage(request);
-    const uiCopy = getMergedDictionary(language);
-    throw new Response(
-      uiCopy.supportWorkspace.messages.errors["manage-required"],
-      {
-        status: 403,
-      },
-    );
-  }
+  const access = await requirePatientWorkspaceCapability(
+    request,
+    patientId,
+    capability,
+  );
+  const canManage = access.effectiveAccess !== "view";
 
   return {
     user: {
-      id: user.id,
-      role: user.role as UserRole,
+      id: access.actor.id,
+      role: access.actor.role,
     },
     patientId,
     canManage,
   };
+}
+
+function resolveFeatureCapability({
+  feature,
+  mutation,
+}: {
+  feature: string;
+  mutation: boolean;
+}): PatientWorkspaceCapability {
+  if (feature === "assistant") return "assistant.use";
+  if (feature === "tasks") return mutation ? "task.write" : "task.read";
+  if (feature === "data-marketplace") {
+    return mutation ? "research.consent" : "research.read";
+  }
+  if (
+    feature === "deep-search" ||
+    feature === "second-opinion" ||
+    feature === "molecular-tumor-board"
+  ) {
+    return mutation ? "analysis.advanced.run" : "clinical-report.read";
+  }
+  if (feature === "guidelines" || feature === "trials") {
+    return mutation ? "analysis.standard.run" : "clinical-report.read";
+  }
+  if (feature === "support.translate-ai-report") {
+    return mutation ? "document.write" : "clinical-report.read";
+  }
+  return mutation ? "document.write" : "document.read";
 }
 
 type AuditLogOptions = {

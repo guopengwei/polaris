@@ -5,7 +5,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: vi.fn(),
+  assertPatientCapability: vi.fn(),
 }));
 
 vi.mock("~/lib/services/report-pdf.server", () => ({
@@ -35,7 +35,7 @@ vi.mock("~/lib/i18n/server", () => ({
 }));
 
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   getAnalysisReportDistributionBlock,
   resolveReportPdfRecord,
@@ -67,7 +67,7 @@ describe("report email route", () => {
       user: { id: "patient-1", role: "patient" },
     } as never);
 
-    vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
+    vi.mocked(assertPatientCapability).mockResolvedValue(undefined as never);
     vi.mocked(resolveRequestLanguage).mockResolvedValue({
       language: "es",
       effectiveLanguage: "es",
@@ -145,7 +145,7 @@ describe("report email route", () => {
       updatedAt: "2026-02-28T00:00:00.000Z",
     } as never);
 
-    vi.mocked(assertPatientAccess).mockRejectedValue(
+    vi.mocked(assertPatientCapability).mockRejectedValue(
       new Response("forbidden", { status: 403 }),
     );
 

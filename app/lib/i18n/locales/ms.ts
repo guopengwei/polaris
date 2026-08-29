@@ -748,7 +748,7 @@ export const ms: TranslationDictionary = {
         supportTeam: {
           title: "Ujian klinikal",
           description:
-            "Kenal pasti kajian yang sedang merekrut dan mungkin sesuai dengan diagnosis, biomarker, lokasi, serta sejarah rawatan anda, kemudian semak butiran kelayakan sebelum membincangkan pilihan dengan klinisyen.",
+            "Kenal pasti kajian yang sedang merekrut dan mungkin berkaitan dengan diagnosis, biomarker, lokasi serta sejarah rawatan anda, kemudian semak prospek saringan dan kriteria yang perlu disahkan oleh tapak percubaan bersama klinisyen.",
         },
         documentHub: {
           title: "Sumbangan penyelidikan",
@@ -788,7 +788,7 @@ export const ms: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Pemadanan Ujian Klinikal",
           description:
-            "Padankan diagnosis, biomarker, lokasi dan sejarah rawatan pesakit dengan kajian yang sedang merekrut, kemudian semak kesesuaian dan butiran kelayakan bersama pasukan klinikal.",
+            "Bandingkan diagnosis, biomarker, lokasi dan sejarah rawatan pesakit dengan kajian yang sedang merekrut, kemudian semak kaitan klinikal, prospek saringan dan kriteria yang perlu disahkan oleh tapak percubaan bersama pasukan klinikal.",
         },
       },
     },
@@ -1077,7 +1077,7 @@ export const ms: TranslationDictionary = {
             {
               title: "Pengekstrakan AI Pintar",
               description:
-                "Ekstrak diagnosis, rawatan dan tarikh laporan secara automatik daripada PDF dan imej dengan ketepatan tinggi.",
+                "Ekstrak diagnosis, rawatan dan tarikh laporan secara automatik daripada PDF dan imej ke dalam medan berstruktur untuk semakan.",
             },
             {
               title: "Penjejakan Biomarker",

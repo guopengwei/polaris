@@ -1,6 +1,6 @@
 import { data } from "react-router";
 
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { loadTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
 import { resolveAssessmentPresentationPermissions } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -13,7 +13,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!patientId || !assessmentId) {
     return data({ error: "assessment_identifier_required" }, { status: 400 });
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "clinical-report.read",
+    "Forbidden",
+  );
 
   const permissions = resolveAssessmentPresentationPermissions({
     role: user.role,

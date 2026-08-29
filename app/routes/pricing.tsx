@@ -74,10 +74,11 @@ function formatUsd(cents: number, localeTag: string): string {
 }
 
 export default function PricingRoute() {
-  const { staticPages } = useTranslations();
+  const { staticPages, common, dashboard } = useTranslations();
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
   const pricing = staticPages.pricing;
+  const caregiverWithManage = `${common.roles.caregiver_support} / ${dashboard.caregiver.manageAccess}`;
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const pricePerCreditCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100;
   const advancedRunCredits = CREDITS_PER_ANALYSIS;
@@ -86,6 +87,7 @@ export default function PricingRoute() {
       credits: CREDITS_PER_DOCUMENT_UPLOAD,
       copy: pricing.tiers.basic.items.documentUpload,
       icon: FileTextIcon,
+      badges: [common.roles.patient, caregiverWithManage],
     },
   ];
   const advancedItems = [
@@ -93,31 +95,37 @@ export default function PricingRoute() {
       credits: CREDITS_PER_ANALYSIS,
       copy: pricing.tiers.advanced.items.guidelineAnalysis,
       icon: ClipboardCheckIcon,
+      badges: [common.roles.patient, caregiverWithManage],
     },
     {
       credits: CREDITS_PER_ANALYSIS,
       copy: pricing.tiers.advanced.items.guidelineSuggestions,
       icon: SparklesIcon,
+      badges: [common.roles.patient, caregiverWithManage],
     },
     {
       credits: CREDITS_PER_ANALYSIS,
       copy: pricing.tiers.advanced.items.secondOpinion,
       icon: StethoscopeIcon,
+      badges: [caregiverWithManage],
     },
     {
       credits: CREDITS_PER_ANALYSIS,
       copy: pricing.tiers.advanced.items.trialMatching,
       icon: TestTubeDiagonalIcon,
+      badges: [caregiverWithManage],
     },
     {
       credits: CREDITS_PER_ANALYSIS,
       copy: pricing.tiers.advanced.items.deepSearch,
       icon: SearchIcon,
+      badges: [caregiverWithManage],
     },
     {
       credits: MOLECULAR_TUMOR_BOARD_CREDITS,
       copy: pricing.tiers.advanced.items.molecularTumorBoard,
       icon: MicroscopeIcon,
+      badges: [caregiverWithManage],
     },
   ];
   const pricePerCreditCopy = formatTranslation(
@@ -260,6 +268,7 @@ function PricingTierCard({
     credits: number;
     copy: { title: string; description: string; unit: string };
     icon: IconComponent;
+    badges: string[];
   }>;
   pricePerCreditCents: number;
   labels: {
@@ -296,6 +305,17 @@ function PricingTierCard({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {item.badges.map((badge) => (
+                      <Badge
+                        key={badge}
+                        variant="outline"
+                        className="font-medium text-[11px]"
+                      >
+                        {badge}
+                      </Badge>
+                    ))}
+                  </div>
                   <div className="flex items-center gap-2">
                     <Icon className="size-4 text-primary" />
                     <p className="font-medium">{item.copy.title}</p>

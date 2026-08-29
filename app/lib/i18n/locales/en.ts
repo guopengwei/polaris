@@ -739,7 +739,7 @@ export const en = {
         supportTeam: {
           title: "Clinical trials",
           description:
-            "Surface recruiting studies that may fit your diagnosis, biomarkers, location, and treatment history, then review eligibility details before discussing options with clinicians.",
+            "Surface recruiting studies that may fit your diagnosis, biomarkers, location, and treatment history, then review the Screening Outlook and criteria requiring trial-site verification with your clinician.",
         },
         documentHub: {
           title: "Research contribution",
@@ -779,7 +779,7 @@ export const en = {
         clinicalTrialMatching: {
           title: "Clinical Trial Matching",
           description:
-            "Match the patient's diagnosis, biomarkers, location, and treatment history against recruiting studies, then review fit and eligibility details with the clinical team.",
+            "Compare the patient's diagnosis, biomarkers, location, and treatment history with recruiting studies, then review Clinical Relevance, Screening Outlook, and criteria requiring trial-site verification with the clinical team.",
         },
       },
     },
@@ -1066,7 +1066,7 @@ export const en = {
             {
               title: "Smart AI Extraction",
               description:
-                "Automatically extract diagnoses, treatments, and report dates from PDFs and images with high accuracy.",
+                "Automatically extract diagnoses, treatments, and report dates from PDFs and images into structured fields for review.",
             },
             {
               title: "Biomarker Tracking",

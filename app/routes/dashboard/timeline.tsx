@@ -409,7 +409,7 @@ function TimelineGroupedList({
             <CalendarRangeIcon className="size-4" aria-hidden />
             {group.label}
           </h3>
-          <ol className="relative space-y-4 border-border/60 border-s pl-4 md:space-y-6 md:pl-6">
+          <ol className="relative space-y-4 border-border/60 border-s ps-4 md:space-y-6 md:ps-6">
             {group.events.map((event) => (
               <TimelineEventItem
                 key={event.id}
@@ -455,7 +455,7 @@ function TimelineEventItem({
 
   return (
     <li className="group">
-      <span className="absolute left-[-0.5rem] mt-1 flex size-3 rounded-full border-2 border-background bg-primary md:left-[-0.6rem]" />
+      <span className="absolute start-[-0.5rem] mt-1 flex size-3 rounded-full border-2 border-background bg-primary md:start-[-0.6rem]" />
       <div className="rounded-lg border border-border/60 bg-muted/40 p-3 transition group-hover:border-primary/60 md:p-4">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
           <div className="min-w-0 flex-1">
@@ -485,7 +485,7 @@ function TimelineEventItem({
           <p className="mt-3 text-xs">
             <Link
               to={documentLink}
-              className="inline-flex items-center gap-1 text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-link hover:underline"
             >
               {t.event.sourceLinked}
               <ArrowUpRightIcon className="size-3" aria-hidden />

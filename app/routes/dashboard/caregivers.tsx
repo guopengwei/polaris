@@ -578,6 +578,10 @@ export default function SupportTeamRoute({
           | string
           | null,
         accessLevel: "view" as CaregiverAccessLevel,
+        permissionRole: "view" as const,
+        manageConfirmationState: "not-required" as const,
+        manageConfirmedAt: null,
+        manageConfirmedBy: null,
         invitedBy: "",
         invitedAt: new Date(),
         invitationExpiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),

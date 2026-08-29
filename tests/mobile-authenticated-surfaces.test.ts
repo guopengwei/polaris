@@ -40,7 +40,7 @@ describe("authenticated mobile surface policy", () => {
   it("uses mobile records and accessible overflow actions for datasets", () => {
     const documents = source("app/components/documents/documents-client.tsx");
     const adminTable = source("app/components/admin/mobile-data-cards.tsx");
-    const billing = source("app/routes/dashboard/billing.tsx");
+    const credits = source("app/routes/settings/credits.tsx");
     const audit = source("app/routes/admin.audit-log.tsx");
     const supportSelfReports = source(
       "app/routes/dashboard/support.patients.$patientId/self-reports.tsx",
@@ -56,7 +56,7 @@ describe("authenticated mobile surface policy", () => {
     );
     expect(adminTable).toContain("renderMobileRow");
     expect(adminTable).not.toContain("renderCard");
-    expect(billing).toContain("<MobileRecord");
+    expect(credits).toContain("<MobileRecord");
     expect(audit).toContain("<MobileRecord");
     expect(audit).toContain("<MetricStrip>");
     expect(supportSelfReports).toContain("<MobileRecord");

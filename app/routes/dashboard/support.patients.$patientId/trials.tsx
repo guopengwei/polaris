@@ -399,6 +399,7 @@ export default function SupportPatientTrialsRoute() {
           </Alert>
         ) : null}
         <ClinicalTrialResultsExperience
+          headingLevel="h2"
           presentation={trialResultsPresentation}
           patientName={
             workspace.patient.preferredName ?? workspace.patient.name
@@ -686,12 +687,12 @@ function TrialMatchingSection({
           >
             {isRunning ? (
               <>
-                <Loader2Icon className="mr-2 size-4 animate-spin motion-reduce:animate-none" />
+                <Loader2Icon className="me-2 size-4 animate-spin motion-reduce:animate-none" />
                 {matchingButtons.running}
               </>
             ) : (
               <>
-                <SparklesIcon className="mr-2 size-4" />
+                <SparklesIcon className="me-2 size-4" />
                 {job ? matchingButtons.rerun : matchingButtons.start}
               </>
             )}
@@ -879,7 +880,7 @@ function TrialCard({ trial }: { trial: TrialMatch }) {
         )}
         {trial.location && (
           <div className="text-muted-foreground text-xs">
-            <CompassIcon className="mr-1 inline size-3" />
+            <CompassIcon className="me-1 inline size-3" />
             {trial.location}
           </div>
         )}

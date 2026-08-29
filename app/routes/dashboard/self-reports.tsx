@@ -680,7 +680,7 @@ export function SelfReportEntryDialog({
     >
       <ResponsiveDialogTrigger asChild>
         <Button size="sm">
-          <PlusIcon className="mr-2 size-4" aria-hidden />
+          <PlusIcon className="me-2 size-4" aria-hidden />
           {t.dialog.trigger}
         </Button>
       </ResponsiveDialogTrigger>
@@ -822,12 +822,12 @@ export function SelfReportEntryDialog({
                     }
                     aria-label={dictationCopy.startAria}
                   >
-                    <MicIcon className="mr-2 size-4" aria-hidden />
+                    <MicIcon className="me-2 size-4" aria-hidden />
                     {dictationCopy.start}
                   </Button>
                   {dictation.isListening ? (
                     <Button type="button" size="sm" onClick={dictation.stop}>
-                      <SquareIcon className="mr-2 size-4" aria-hidden />
+                      <SquareIcon className="me-2 size-4" aria-hidden />
                       {dictationCopy.stop}
                     </Button>
                   ) : null}
@@ -838,7 +838,7 @@ export function SelfReportEntryDialog({
                       size="sm"
                       onClick={dictation.cancel}
                     >
-                      <XIcon className="mr-2 size-4" aria-hidden />
+                      <XIcon className="me-2 size-4" aria-hidden />
                       {dictationCopy.cancel}
                     </Button>
                   ) : null}

@@ -1,9 +1,11 @@
-import { ChevronDownIcon } from "lucide-react";
-import { useState } from "react";
+import { ChevronDownIcon, SearchIcon } from "lucide-react";
+import { useDeferredValue, useId, useState } from "react";
 import { Link } from "react-router";
 import { Container } from "~/components/layout/container";
 import { StaticPageLayout } from "~/components/static-page-layout";
 import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { ScrollReveal } from "~/components/ui/reveal";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
@@ -37,13 +39,18 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 
 function FAQItem({ question, answer }: { question: string; answer: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerId = useId();
+  const panelId = useId();
 
   return (
     <div className="border-border/60 border-b">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex w-full items-center justify-between py-4 text-left"
+        id={triggerId}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="flex min-h-11 w-full items-center justify-between gap-4 py-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="font-medium">{question}</span>
         <ChevronDownIcon
@@ -53,30 +60,45 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
           )}
         />
       </button>
-      <div
-        className={cn(
-          "overflow-hidden transition duration-200",
-          isOpen ? "max-h-96 pb-4" : "max-h-0",
-        )}
+      <section
+        id={panelId}
+        aria-labelledby={triggerId}
+        hidden={!isOpen}
+        className="pb-4"
       >
         <p className="text-muted-foreground leading-relaxed">{answer}</p>
-      </div>
+      </section>
     </div>
   );
 }
 
 export default function HelpRoute() {
-  const { staticPages } = useTranslations();
+  const { common, staticPages } = useTranslations();
   const { help } = staticPages;
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query.trim().toLocaleLowerCase());
+  const searchId = useId();
 
   const categoryKeys = Object.keys(help.categories).filter(
     (k) => k !== "all",
   ) as Array<keyof typeof help.categories>;
 
-  const filteredFaqs = activeCategory
-    ? help.faqs.filter((faq) => faq.category === activeCategory)
-    : help.faqs;
+  const filteredFaqs = help.faqs.filter((faq) => {
+    const categoryMatches = activeCategory
+      ? faq.category === activeCategory
+      : true;
+    const searchMatches = deferredQuery
+      ? `${faq.question} ${faq.answer}`
+          .toLocaleLowerCase()
+          .includes(deferredQuery)
+      : true;
+    return categoryMatches && searchMatches;
+  });
+  const resetFilters = () => {
+    setQuery("");
+    setActiveCategory(null);
+  };
 
   return (
     <StaticPageLayout>
@@ -91,6 +113,23 @@ export default function HelpRoute() {
               <p className="text-lg text-muted-foreground sm:text-xl">
                 {help.hero.description}
               </p>
+              <div className="relative mx-auto mt-8 max-w-xl">
+                <Label htmlFor={searchId} className="sr-only">
+                  {common.actions.search}
+                </Label>
+                <SearchIcon
+                  className="absolute start-3 top-3.5 size-5 text-muted-foreground"
+                  aria-hidden
+                />
+                <Input
+                  id={searchId}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={common.search.quickPlaceholder}
+                  className="min-h-12 ps-11 text-base"
+                />
+              </div>
             </ScrollReveal>
           </div>
         </Container>
@@ -104,6 +143,7 @@ export default function HelpRoute() {
               variant={activeCategory === null ? "default" : "outline"}
               size="sm"
               onClick={() => setActiveCategory(null)}
+              aria-pressed={activeCategory === null}
             >
               {help.categories.all}
             </Button>
@@ -113,6 +153,7 @@ export default function HelpRoute() {
                 variant={activeCategory === key ? "default" : "outline"}
                 size="sm"
                 onClick={() => setActiveCategory(key)}
+                aria-pressed={activeCategory === key}
               >
                 {help.categories[key]}
               </Button>
@@ -126,15 +167,31 @@ export default function HelpRoute() {
         <Container maxWidth="7xl">
           <div className="mx-auto max-w-3xl">
             <ScrollReveal>
-              <div className="rounded-xl border border-border/60 bg-background">
-                {filteredFaqs.map((faq) => (
-                  <FAQItem
-                    key={`${faq.category}-${faq.question}`}
-                    question={faq.question}
-                    answer={faq.answer}
-                  />
-                ))}
-              </div>
+              {filteredFaqs.length > 0 ? (
+                <div className="rounded-xl border border-border/60 bg-background px-4">
+                  {filteredFaqs.map((faq) => (
+                    <FAQItem
+                      key={`${faq.category}-${faq.question}`}
+                      question={faq.question}
+                      answer={faq.answer}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed p-8 text-center">
+                  <p className="text-muted-foreground">
+                    {common.messages.noResultsFound}
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <Button variant="outline" onClick={resetFilters}>
+                      {common.actions.clear}
+                    </Button>
+                    <Button asChild>
+                      <Link to="/contact">{help.contact.button}</Link>
+                    </Button>
+                  </div>
+                </div>
+              )}
             </ScrollReveal>
           </div>
         </Container>

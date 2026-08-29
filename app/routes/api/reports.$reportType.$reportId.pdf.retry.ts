@@ -10,7 +10,7 @@ import {
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   buildAnalysisReportDistributionError,
   getAnalysisReportDistributionBlock,
@@ -33,7 +33,11 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     return response({ ok: false, error: "report_not_found" }, 404);
   }
 
-  await assertPatientAccess(user.id, user.role, record.patientId);
+  await assertPatientCapability(
+    user.id,
+    record.patientId,
+    "analysis.standard.run",
+  );
 
   let env = (context as { cloudflare?: { env?: Env } } | undefined)?.cloudflare
     ?.env;

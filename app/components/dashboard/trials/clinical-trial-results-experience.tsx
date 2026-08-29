@@ -6,13 +6,18 @@ import {
   SearchIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-
+import { Button } from "~/components/ui/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 import type { TranslationDictionary } from "~/lib/i18n/types";
@@ -75,6 +80,14 @@ const V4_COPY = {
     "These automatic findings are unconfirmed and do not change review priority or study ordering.",
   confirmAllTemplate: "Confirm all {count} automatic findings",
   reviewStatusTemplate: "Criterion review {status}",
+  reasonLabel: "Review reason",
+  replacementStateLabel: "Replacement state",
+  priorEventLabel: "Prior review event reference",
+  replacementKindLabel: "Corrected evidence kind",
+  replacementValueLabel: "Corrected evidence value",
+  cancel: "Cancel",
+  submit: "Submit review",
+  required: "Complete every required field before submitting.",
 } as const;
 
 function formatCopy(template: string, values: Record<string, string | number>) {
@@ -126,6 +139,7 @@ export interface ClinicalTrialResultsExperienceProps {
   canRerun?: boolean;
   rerunCreatesCurrentAssessment?: boolean;
   onRerun?: () => void;
+  headingLevel?: "h1" | "h2";
 }
 
 interface CandidateBrowseFilterState {
@@ -466,6 +480,162 @@ function FindingList({
   );
 }
 
+type ClinicalReviewValues = {
+  reason: string;
+  replacementState?: FindingState;
+  priorEventId?: string;
+  replacementKind?: string;
+  replacementValue?: string;
+};
+
+function StructuredClinicalReviewDialog({
+  open,
+  title,
+  correctionKind,
+  onOpenChange,
+  onSubmit,
+}: {
+  open: boolean;
+  title: string;
+  correctionKind: "none" | "criterion" | "evidence";
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (values: ClinicalReviewValues) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [replacementState, setReplacementState] =
+    useState<FindingState>("unknown");
+  const [priorEventId, setPriorEventId] = useState("");
+  const [replacementKind, setReplacementKind] = useState("");
+  const [replacementValue, setReplacementValue] = useState("");
+  const [showError, setShowError] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setReason("");
+    setReplacementState("unknown");
+    setPriorEventId("");
+    setReplacementKind("");
+    setReplacementValue("");
+    setShowError(false);
+  }, [open]);
+  const submit = () => {
+    const valid =
+      reason.trim().length > 0 &&
+      (correctionKind !== "criterion" || priorEventId.trim().length > 0) &&
+      (correctionKind !== "evidence" ||
+        (replacementKind.trim().length > 0 &&
+          replacementValue.trim().length > 0));
+    if (!valid) {
+      setShowError(true);
+      return;
+    }
+    onSubmit({
+      reason: reason.trim(),
+      ...(correctionKind === "criterion"
+        ? { replacementState, priorEventId: priorEventId.trim() }
+        : {}),
+      ...(correctionKind === "evidence"
+        ? {
+            replacementKind: replacementKind.trim(),
+            replacementValue: replacementValue.trim(),
+          }
+        : {}),
+    });
+    onOpenChange(false);
+  };
+  if (!open) return null;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{V4_COPY.confirmReason}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="clinical-review-reason">
+              {V4_COPY.reasonLabel}
+            </Label>
+            <Input
+              id="clinical-review-reason"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              autoFocus
+            />
+          </div>
+          {correctionKind === "criterion" ? (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="clinical-review-state">
+                  {V4_COPY.replacementStateLabel}
+                </Label>
+                <select
+                  id="clinical-review-state"
+                  value={replacementState}
+                  onChange={(event) =>
+                    setReplacementState(event.target.value as FindingState)
+                  }
+                  className="min-h-11 w-full rounded-md border bg-background px-3"
+                >
+                  {/* i18n-scan-ignore-next-line -- governed criterion enum */}
+                  <option value="met">met</option>
+                  <option value="not_met">not_met</option>
+                  {/* i18n-scan-ignore-next-line -- governed criterion enum */}
+                  <option value="unknown">unknown</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="clinical-review-prior">
+                  {V4_COPY.priorEventLabel}
+                </Label>
+                <Input
+                  id="clinical-review-prior"
+                  value={priorEventId}
+                  onChange={(event) => setPriorEventId(event.target.value)}
+                />
+              </div>
+            </>
+          ) : null}
+          {correctionKind === "evidence" ? (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="clinical-review-kind">
+                  {V4_COPY.replacementKindLabel}
+                </Label>
+                <Input
+                  id="clinical-review-kind"
+                  value={replacementKind}
+                  onChange={(event) => setReplacementKind(event.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="clinical-review-value">
+                  {V4_COPY.replacementValueLabel}
+                </Label>
+                <Input
+                  id="clinical-review-value"
+                  value={replacementValue}
+                  onChange={(event) => setReplacementValue(event.target.value)}
+                />
+              </div>
+            </>
+          ) : null}
+          {showError ? (
+            <p className="text-destructive text-sm" role="alert">
+              {V4_COPY.required}
+            </p>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">{V4_COPY.cancel}</Button>
+          </DialogClose>
+          <Button onClick={submit}>{V4_COPY.submit}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function CandidateCard({
   candidate,
   rank,
@@ -499,6 +669,10 @@ function CandidateCard({
   const [criterionReviewStatus, setCriterionReviewStatus] = useState<
     string | null
   >(null);
+  const [criterionReviewDraft, setCriterionReviewDraft] = useState<{
+    finding: CriterionFinding | null;
+    decision: "confirm" | "reject" | "correct";
+  } | null>(null);
   const automaticFindingCount = candidate.criterionFindings.filter(
     (finding) => finding.reviewState === "automatic-unconfirmed",
   ).length;
@@ -517,6 +691,7 @@ function CandidateCard({
       replacementState?: FindingState;
       priorEventId?: string;
     }>,
+    reason: string,
   ) {
     const registry = presentation.sensitiveEvidence?.registryVersions.find(
       (version) => version.id === candidate.registryVersionId,
@@ -524,8 +699,6 @@ function CandidateCard({
     const patientManifestDigest =
       presentation.sensitiveEvidence?.patientManifestDigest;
     if (!registry || !patientManifestDigest) return;
-    const reason = window.prompt(V4_COPY.confirmReason);
-    if (!reason?.trim()) return;
     setCriterionReviewStatus("saving");
     const response = await fetch(
       `/api/patients/${encodeURIComponent(presentation.patientId)}/trial-candidate-assessments/${encodeURIComponent(presentation.assessmentId)}/criterion-reviews`,
@@ -537,7 +710,7 @@ function CandidateCard({
         },
         body: JSON.stringify({
           candidateId: candidate.id,
-          reason: reason.trim(),
+          reason,
           registryDigest: registry.payloadDigest,
           patientManifestDigest,
           exceptions,
@@ -547,43 +720,15 @@ function CandidateCard({
     setCriterionReviewStatus(response.ok ? "saved" : "failed");
   }
 
-  async function confirmAutomaticFindings() {
-    await submitCriterionReview([]);
+  function confirmAutomaticFindings() {
+    setCriterionReviewDraft({ finding: null, decision: "confirm" });
   }
 
   function reviewAutomaticException(
     finding: CriterionFinding,
     decision: "reject" | "correct",
   ) {
-    const reason = window.prompt(
-      formatCopy(V4_COPY.exceptionReasonTemplate, { decision }),
-    );
-    if (!reason?.trim()) return;
-    if (decision === "reject") {
-      void submitCriterionReview([
-        { criterionId: finding.criterionId, decision, reason: reason.trim() },
-      ]);
-      return;
-    }
-    const replacementState = window.prompt(V4_COPY.replacementStatePrompt);
-    const priorEventId = window.prompt(V4_COPY.priorEventPrompt);
-    if (
-      !priorEventId?.trim() ||
-      (replacementState !== "met" &&
-        replacementState !== "not_met" &&
-        replacementState !== "unknown")
-    ) {
-      return;
-    }
-    void submitCriterionReview([
-      {
-        criterionId: finding.criterionId,
-        decision,
-        reason: reason.trim(),
-        replacementState,
-        priorEventId: priorEventId.trim(),
-      },
-    ]);
+    setCriterionReviewDraft({ finding, decision });
   }
 
   return (
@@ -609,7 +754,7 @@ function CandidateCard({
                 href={candidate.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 font-medium text-link underline-offset-4 hover:underline"
                 dir="ltr"
               >
                 {candidate.nctId}
@@ -1083,10 +1228,49 @@ function CandidateCard({
           </button>
         </div>
       </footer>
+      <StructuredClinicalReviewDialog
+        open={criterionReviewDraft !== null}
+        title={
+          criterionReviewDraft?.decision === "confirm"
+            ? V4_COPY.confirmReason
+            : formatCopy(V4_COPY.exceptionReasonTemplate, {
+                decision: criterionReviewDraft?.decision ?? "review",
+              })
+        }
+        correctionKind={
+          criterionReviewDraft?.decision === "correct" ? "criterion" : "none"
+        }
+        onOpenChange={(open) => {
+          if (!open) setCriterionReviewDraft(null);
+        }}
+        onSubmit={(values) => {
+          const draft = criterionReviewDraft;
+          if (!draft) return;
+          if (!draft.finding || draft.decision === "confirm") {
+            void submitCriterionReview([], values.reason);
+            return;
+          }
+          void submitCriterionReview(
+            [
+              {
+                criterionId: draft.finding.criterionId,
+                decision: draft.decision,
+                reason: values.reason,
+                ...(draft.decision === "correct"
+                  ? {
+                      replacementState: values.replacementState,
+                      priorEventId: values.priorEventId,
+                    }
+                  : {}),
+              },
+            ],
+            values.reason,
+          );
+        }}
+      />
     </article>
   );
 }
-
 export function ClinicalTrialResultsExperience({
   presentation,
   condition,
@@ -1097,6 +1281,7 @@ export function ClinicalTrialResultsExperience({
   canRerun = false,
   rerunCreatesCurrentAssessment = false,
   onRerun,
+  headingLevel = "h1",
 }: ClinicalTrialResultsExperienceProps) {
   const copy = useResultsCopy();
   const { language } = useI18n();
@@ -1128,6 +1313,10 @@ export function ClinicalTrialResultsExperience({
   const [evidenceReviewStatus, setEvidenceReviewStatus] = useState<
     string | null
   >(null);
+  const [evidenceReviewDraft, setEvidenceReviewDraft] = useState<{
+    fact: PatientEvidence;
+    decision: "verify" | "reject" | "correct";
+  } | null>(null);
   const [detailCandidate, setDetailCandidate] =
     useState<CandidatePresentation | null>(null);
   const detailReturnFocusRef = useRef<HTMLElement | null>(null);
@@ -1332,26 +1521,9 @@ export function ClinicalTrialResultsExperience({
   async function reviewEvidence(
     fact: PatientEvidence,
     decision: "verify" | "reject" | "correct",
+    values: ClinicalReviewValues,
   ) {
-    // i18n-scan-ignore-next-line -- clinician-only v3 qualification control
-    const reason = window.prompt("Reason for this evidence review");
-    if (!reason?.trim() || !fact.sourceDigest) return;
-    const replacementKind =
-      decision === "correct"
-        ? // i18n-scan-ignore-next-line -- clinician-only v3 qualification control
-          window.prompt("Corrected evidence kind")
-        : null;
-    const replacementValue =
-      decision === "correct"
-        ? // i18n-scan-ignore-next-line -- clinician-only v3 qualification control
-          window.prompt("Corrected evidence value")
-        : null;
-    if (
-      decision === "correct" &&
-      (!replacementKind?.trim() || !replacementValue?.trim())
-    ) {
-      return;
-    }
+    if (!fact.sourceDigest) return;
     setEvidenceReviewStatus("saving");
     const response = await fetch(
       `/api/patients/${encodeURIComponent(presentation.patientId)}/trial-candidate-assessments/${encodeURIComponent(presentation.assessmentId)}/evidence-reviews`,
@@ -1363,13 +1535,13 @@ export function ClinicalTrialResultsExperience({
           evidenceId: fact.id,
           sourceDigest: fact.sourceDigest,
           decision,
-          reason: reason.trim(),
+          reason: values.reason,
           ...(fact.review ? { priorEventId: fact.review.eventId } : {}),
-          ...(replacementKind
-            ? { replacementKind: replacementKind.trim() }
+          ...(values.replacementKind
+            ? { replacementKind: values.replacementKind }
             : {}),
-          ...(replacementValue
-            ? { replacementValue: replacementValue.trim() }
+          ...(values.replacementValue
+            ? { replacementValue: values.replacementValue }
             : {}),
         }),
       },
@@ -1388,7 +1560,6 @@ export function ClinicalTrialResultsExperience({
     anchor.click();
     URL.revokeObjectURL(url);
   }
-
   async function copyShortlist() {
     try {
       await copyText(buildPresentationShareText(presentation, shortlist));
@@ -1397,18 +1568,18 @@ export function ClinicalTrialResultsExperience({
       setShareStatus(copy.exports.copyFailed);
     }
   }
-
+  const Heading = headingLevel;
   return (
     <div className="mx-auto w-full min-w-0 max-w-6xl space-y-5 px-3 py-4 sm:px-6">
       <header className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-medium text-primary text-sm">{copy.eyebrow}</p>
-            <h1 className="font-bold text-2xl sm:text-3xl">
+            <p className="font-medium text-link text-sm">{copy.eyebrow}</p>
+            <Heading className="font-bold text-2xl sm:text-3xl">
               {condition
                 ? formatCopy(copy.conditionTitleTemplate, { condition })
                 : copy.title}
-            </h1>
+            </Heading>
             {patientName ? (
               <p className="mt-1 font-medium text-sm">
                 {formatCopy(copy.patientContextTemplate, {
@@ -2032,7 +2203,12 @@ export function ClinicalTrialResultsExperience({
                             <div className="mt-2 flex flex-wrap gap-2 print:hidden">
                               <button
                                 type="button"
-                                onClick={() => reviewEvidence(fact, "verify")}
+                                onClick={() =>
+                                  setEvidenceReviewDraft({
+                                    fact,
+                                    decision: "verify",
+                                  })
+                                }
                                 className="rounded border px-2 py-1"
                               >
                                 {/* i18n-scan-ignore-next-line -- clinician-only v3 qualification control */}
@@ -2040,7 +2216,12 @@ export function ClinicalTrialResultsExperience({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => reviewEvidence(fact, "reject")}
+                                onClick={() =>
+                                  setEvidenceReviewDraft({
+                                    fact,
+                                    decision: "reject",
+                                  })
+                                }
                                 className="rounded border px-2 py-1"
                               >
                                 {/* i18n-scan-ignore-next-line -- clinician-only v3 qualification control */}
@@ -2048,7 +2229,12 @@ export function ClinicalTrialResultsExperience({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => reviewEvidence(fact, "correct")}
+                                onClick={() =>
+                                  setEvidenceReviewDraft({
+                                    fact,
+                                    decision: "correct",
+                                  })
+                                }
                                 className="rounded border px-2 py-1"
                               >
                                 {/* i18n-scan-ignore-next-line -- clinician-only v3 qualification control */}
@@ -2101,6 +2287,21 @@ export function ClinicalTrialResultsExperience({
           </DialogContent>
         ) : null}
       </Dialog>
+      <StructuredClinicalReviewDialog
+        open={evidenceReviewDraft !== null}
+        title={V4_COPY.reasonLabel}
+        correctionKind={
+          evidenceReviewDraft?.decision === "correct" ? "evidence" : "none"
+        }
+        onOpenChange={(open) => {
+          if (!open) setEvidenceReviewDraft(null);
+        }}
+        onSubmit={(values) => {
+          const draft = evidenceReviewDraft;
+          if (!draft) return;
+          void reviewEvidence(draft.fact, draft.decision, values);
+        }}
+      />
     </div>
   );
 }

@@ -302,27 +302,16 @@ describe("professional caregiver explore integration", () => {
     formData.set("intent", "scheduleHisExport");
     formData.set("guidelineJobId", guidelineJobId);
 
-    const result = (await action({
-      request: new Request(
-        "https://polaris.test/dashboard/managed-patients/proxy/explore",
-        {
-          method: "POST",
-          body: formData,
-        },
-      ),
-      params: { proxyPatientId },
-      context: { cloudflare: { env: context.env } },
-    } as never)) as {
-      data: {
-        success: boolean;
-        intent: string;
-        error: string;
-      };
-    };
-
-    expect(result.data.success).toBe(false);
-    expect(result.data.intent).toBe("scheduleHisExport");
-    expect(result.data.error).toBe("PROFESSIONAL_REQUIRED");
+    await expect(
+      action({
+        request: new Request(
+          "https://polaris.test/dashboard/managed-patients/proxy/explore",
+          { method: "POST", body: formData },
+        ),
+        params: { proxyPatientId },
+        context: { cloudflare: { env: context.env } },
+      } as never),
+    ).rejects.toMatchObject({ status: 403 });
     expect(context.queues.proReports.drain()).toHaveLength(0);
   });
 

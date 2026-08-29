@@ -16,6 +16,11 @@ import { LegalModal } from "~/components/legal/legal-modal";
 import { StickyFormFooter } from "~/components/ui/sticky-form-footer";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { serverAuth } from "~/lib/auth/auth.server";
+import {
+  clearOnboardingIntent,
+  onboardingIntentRole,
+  readOnboardingIntent,
+} from "~/lib/auth/onboarding-intent.server";
 import { resolvePostProfileRedirectTarget } from "~/lib/auth/redirects";
 import {
   isSignUpRole,
@@ -23,7 +28,6 @@ import {
   PENDING_USER_ROLE,
   SIGN_UP_ROLE_VALUES,
   type SignUpRole,
-  signUpRoleSchema,
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { user } from "~/lib/database/schema";
@@ -34,6 +38,7 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
+import { signUpRoleSchema } from "~/lib/validations/roles";
 
 function createCompleteProfileSchema(
   agreementRequiredMessage: string,
@@ -79,9 +84,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard");
   }
 
-  const defaultRole = isSignUpRole(session.user.role)
-    ? session.user.role
-    : "patient";
+  const defaultRole =
+    onboardingIntentRole(await readOnboardingIntent(request)) ??
+    (isSignUpRole(session.user.role) ? session.user.role : "patient");
   const preferredLanguage = isLanguageCode(session.user.preferredLanguage)
     ? session.user.preferredLanguage
     : null;
@@ -185,6 +190,7 @@ export async function action({ request }: ActionFunctionArgs) {
     "Set-Cookie",
     await serializeLanguage(submission.value.preferredLanguage),
   );
+  response.headers.append("Set-Cookie", await clearOnboardingIntent());
 
   return response;
 }
@@ -346,7 +352,7 @@ export default function CompleteProfileRoute({
                           key="terms"
                           type="button"
                           onClick={() => setActiveLegalDoc("terms")}
-                          className="text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30"
+                          className="text-link hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {signUp.terms.termsLabel}
                         </button>
@@ -357,7 +363,7 @@ export default function CompleteProfileRoute({
                           key="privacy"
                           type="button"
                           onClick={() => setActiveLegalDoc("privacy")}
-                          className="text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30"
+                          className="text-link hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {signUp.terms.privacyLabel}
                         </button>
@@ -368,7 +374,7 @@ export default function CompleteProfileRoute({
                           key="medicalDisclaimer"
                           type="button"
                           onClick={() => setActiveLegalDoc("medical")}
-                          className="text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30"
+                          className="text-link hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {signUp.terms.medicalDisclaimerLabel}
                         </button>

@@ -26,7 +26,6 @@ import {
   useRevalidator,
   useRouteLoaderData,
 } from "react-router";
-import { toast } from "sonner";
 import {
   Conversation,
   ConversationContent,
@@ -40,6 +39,17 @@ import {
   DashboardPage,
 } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -82,6 +92,7 @@ import {
   slugifyId,
 } from "~/lib/services/assistant-workspace.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { showToast } from "~/lib/toast.client";
 import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -439,12 +450,12 @@ export default function AssistantWorkspaceRoute({
       }
 
       if (!activeSessionId) {
-        toast.error(t.toasts.selectConversation);
+        void showToast("error", t.toasts.selectConversation);
         return;
       }
 
       if (status !== "idle") {
-        toast.info(t.toasts.waitStreaming);
+        void showToast("info", t.toasts.waitStreaming);
         return;
       }
 
@@ -555,14 +566,14 @@ export default function AssistantWorkspaceRoute({
           } catch {
             // Fall back to the default error copy.
           }
-          toast.error(errorMessage);
+          void showToast("error", errorMessage);
           setSendIssue({ kind: "failed", prompt: trimmed });
           restoreDraft();
           return;
         }
 
         if (!response.body) {
-          toast.error(t.toasts.sendFailed);
+          void showToast("error", t.toasts.sendFailed);
           setSendIssue({ kind: "failed", prompt: trimmed });
           restoreDraft();
           return;
@@ -676,7 +687,7 @@ export default function AssistantWorkspaceRoute({
         if (!assistantMessageId) {
           setSendIssue({ kind: "failed", prompt: trimmed });
           restoreDraft();
-          toast.error(t.toasts.sendFailed);
+          void showToast("error", t.toasts.sendFailed);
           return;
         }
         setMessages((previous) =>
@@ -719,7 +730,7 @@ export default function AssistantWorkspaceRoute({
               setSendIssue({ kind: "failed", prompt: trimmed });
             }
             restoreDraft();
-            toast.error(t.toasts.sendFailed);
+            void showToast("error", t.toasts.sendFailed);
           }
           return;
         }
@@ -734,7 +745,7 @@ export default function AssistantWorkspaceRoute({
           setSendIssue({ kind: "failed", prompt: trimmed });
           restoreDraft();
         }
-        toast.error(t.toasts.sendFailed);
+        void showToast("error", t.toasts.sendFailed);
       } finally {
         clearResponseDeadline();
         if (abortControllerRef.current === controller) {
@@ -861,7 +872,7 @@ export default function AssistantWorkspaceRoute({
               </Button>
             </Form>
           </CardHeader>
-          <CardContent className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 pr-1">
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 pe-1">
             {threads.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
                 <div className="flex size-12 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-950/50">
@@ -1017,7 +1028,7 @@ export default function AssistantWorkspaceRoute({
                       <div
                         role="alert"
                         data-response-state={sendIssue.kind}
-                        className="ml-10 flex max-w-xl flex-col gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-amber-950 text-sm dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-100"
+                        className="ms-10 flex max-w-xl flex-col gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-amber-950 text-sm dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-100"
                       >
                         <p>
                           {sendIssue.kind === "incomplete"
@@ -1341,7 +1352,7 @@ function ThreadLink({
         prefetch="intent"
         className={({ isPending }) =>
           cn(
-            "group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border/60 bg-background py-3 pr-20 pl-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border border-border/60 bg-background py-3 ps-4 pe-20 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             isActive ? "border-primary/40 bg-muted/20" : "hover:bg-muted/30",
             isPending ? "opacity-70" : "",
           )
@@ -1349,7 +1360,7 @@ function ThreadLink({
       >
         <div
           className={cn(
-            "absolute top-0 left-0 h-full w-1",
+            "absolute start-0 top-0 h-full w-1",
             isActive ? "bg-primary" : "bg-transparent",
           )}
         />
@@ -1380,7 +1391,7 @@ function ThreadLink({
           <span>{formatRelativeTime(thread.lastActiveAt)}</span>
         </div>
       </NavLink>
-      <Form method="post" className="absolute top-1.5 right-11 z-10">
+      <Form method="post" className="absolute end-11 top-1.5 z-10">
         <input type="hidden" name="_intent" value="archive-session" />
         <input type="hidden" name="sessionId" value={thread.id} />
         <button
@@ -1392,26 +1403,38 @@ function ThreadLink({
           <ArchiveIcon className="size-4" aria-hidden />
         </button>
       </Form>
-      <Form
-        method="post"
-        className="absolute top-1.5 right-1.5 z-10"
-        onSubmit={(event) => {
-          if (!window.confirm(commonActions.deleteConfirmation)) {
-            event.preventDefault();
-          }
-        }}
-      >
-        <input type="hidden" name="_intent" value="delete-session" />
-        <input type="hidden" name="sessionId" value={thread.id} />
-        <button
-          type="submit"
-          className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          aria-label={`${commonActions.delete}: ${thread.title}`}
-          title={commonActions.delete}
-        >
-          <Trash2Icon className="size-4" aria-hidden />
-        </button>
-      </Form>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <button
+            type="button"
+            className="absolute end-1.5 top-1.5 z-10 inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            aria-label={`${commonActions.delete}: ${thread.title}`}
+            title={commonActions.delete}
+          >
+            <Trash2Icon className="size-4" aria-hidden />
+          </button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{commonActions.delete}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {commonActions.deleteConfirmation}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{commonActions.cancel}</AlertDialogCancel>
+            <Form method="post">
+              <input type="hidden" name="_intent" value="delete-session" />
+              <input type="hidden" name="sessionId" value={thread.id} />
+              <AlertDialogAction asChild>
+                <Button type="submit" variant="destructive">
+                  {commonActions.delete}
+                </Button>
+              </AlertDialogAction>
+            </Form>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

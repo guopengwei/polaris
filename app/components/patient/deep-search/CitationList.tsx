@@ -53,7 +53,7 @@ export function DeepSearchCitationList({
           key={citation.id}
           className="grid min-w-0 grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-border/70 border-b pb-3 last:border-b-0 last:pb-0"
         >
-          <span className="font-semibold text-primary tabular-nums">
+          <span className="font-semibold text-link tabular-nums">
             {`[${index + 1}]`}
           </span>
           <div className="min-w-0 space-y-1">
@@ -85,7 +85,7 @@ export function DeepSearchCitationList({
                 href={citation.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 font-medium text-primary text-xs underline-offset-2 hover:underline sm:min-h-0"
+                className="inline-flex min-h-11 items-center gap-1 font-medium text-link text-xs underline-offset-2 hover:underline sm:min-h-0"
               >
                 {t.citations.viewSource}
                 <ExternalLinkIcon className="size-3.5" aria-hidden />

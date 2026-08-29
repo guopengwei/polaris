@@ -6,7 +6,6 @@ import {
   FileTextIcon,
   FlaskConicalIcon,
   ListChecksIcon,
-  MenuIcon,
   MicroscopeIcon,
   SearchIcon,
   StethoscopeIcon,
@@ -16,10 +15,8 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { href, Link } from "react-router";
-import { AppLogo } from "~/components/app-logo";
-import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
-import { LanguageSwitcher } from "~/components/language-switcher";
 import { Container } from "~/components/layout/container";
+import { PublicShell } from "~/components/public-shell";
 import { Button } from "~/components/ui/button";
 import { AppInfo } from "~/lib/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -150,21 +147,6 @@ export default function LandingRoute() {
   const { landing, common } = useTranslations();
   const { language } = useI18n();
   const { hero, patients, caregivers, howItWorks, cta, footer } = landing;
-  const currentYear = new Date().getFullYear().toString();
-  const legalText = footer.legal
-    .replace("{year}", currentYear)
-    .replace("{app}", AppInfo.name);
-  const topNavLinkClassName =
-    "inline-flex min-h-11 items-center border-transparent border-b-2 px-2 " +
-    "text-muted-foreground text-sm transition-[border-color,color] " +
-    "duration-200 hover:border-primary/40 hover:text-foreground " +
-    "focus-visible:rounded-lg focus-visible:outline-none " +
-    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
-  const footerLinkClassName =
-    "inline-flex min-h-11 items-center rounded-lg text-muted-foreground " +
-    "transition-colors duration-200 " +
-    "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 " +
-    "focus-visible:ring-ring focus-visible:ring-offset-2";
 
   // Structured Data (JSON-LD)
   const jsonLd = {
@@ -188,14 +170,10 @@ export default function LandingRoute() {
   const jsonLdScript = serializeJsonForScript(jsonLd);
 
   return (
-    <div className="relative flex min-h-svh flex-col bg-background [--primary:oklch(0.488_0.243_264.376)] dark:[--primary:oklch(0.546_0.245_262.881)]">
-      <script type="application/ld+json">{jsonLdScript}</script>
-      <LandingHeader
-        common={common}
-        footer={footer}
-        hero={hero}
-        topNavLinkClassName={topNavLinkClassName}
-      />
+    <PublicShell
+      className="[--primary:oklch(0.488_0.243_264.376)] dark:[--primary:oklch(0.546_0.245_262.881)]"
+      beforeHeader={<script type="application/ld+json">{jsonLdScript}</script>}
+    >
       <LandingMain
         caregivers={caregivers}
         common={common}
@@ -206,166 +184,12 @@ export default function LandingRoute() {
         language={language}
         patients={patients}
       />
-      <LandingFooter
-        footer={footer}
-        footerLinkClassName={footerLinkClassName}
-        legalText={legalText}
-      />
-    </div>
+    </PublicShell>
   );
 }
 
 type LandingCopy = TranslationDictionary["landing"];
 type CommonCopy = TranslationDictionary["common"];
-
-type LandingHeaderProps = {
-  common: CommonCopy;
-  footer: LandingCopy["footer"];
-  hero: LandingCopy["hero"];
-  topNavLinkClassName: string;
-};
-
-function LandingHeader({
-  common,
-  footer,
-  hero,
-  topNavLinkClassName,
-}: LandingHeaderProps) {
-  const closeNavigationMenu = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const destinationHash = event.currentTarget.hash;
-    event.currentTarget.closest("details")?.removeAttribute("open");
-
-    if (!destinationHash) {
-      return;
-    }
-
-    requestAnimationFrame(() => {
-      const destination = document.getElementById(destinationHash.slice(1));
-      const focusTarget =
-        destination?.querySelector<HTMLElement>("h2, h3") ?? destination;
-      if (!focusTarget) {
-        return;
-      }
-
-      focusTarget.tabIndex = -1;
-      focusTarget.focus({ preventScroll: true });
-      focusTarget.addEventListener(
-        "blur",
-        () => focusTarget.removeAttribute("tabindex"),
-        { once: true },
-      );
-    });
-  };
-
-  return (
-    <header className="sticky top-0 z-app-header border-border/70 border-b bg-background/95 pt-safe backdrop-blur-md">
-      <Container
-        maxWidth="7xl"
-        className="flex min-h-16 items-center justify-between gap-3 py-2"
-      >
-        <Link
-          to="/"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          <AppLogo compact />
-        </Link>
-        <nav
-          className="hidden min-w-0 items-center justify-center gap-2 xl:flex"
-          aria-label={footer.product.title}
-        >
-          <Link to="#patients" className={topNavLinkClassName}>
-            {footer.product.links.patients}
-          </Link>
-          <Link to="#caregivers" className={topNavLinkClassName}>
-            {footer.product.links.support}
-          </Link>
-          <Link to={`#${HOW_IT_WORKS_ID}`} className={topNavLinkClassName}>
-            {hero.secondaryCta}
-          </Link>
-          <Link to="/pricing" className={topNavLinkClassName}>
-            {footer.product.links.pricing}
-          </Link>
-        </nav>
-        <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
-          <details className="group relative xl:hidden">
-            <summary
-              aria-label={footer.product.title}
-              className="flex size-11 list-none items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
-            >
-              <MenuIcon className="size-5" aria-hidden />
-              <span className="sr-only">{footer.product.title}</span>
-            </summary>
-            <nav
-              aria-label={footer.product.title}
-              className="fixed inset-x-4 top-[calc(4.75rem+env(safe-area-inset-top))] max-h-[calc(100dvh-5.75rem-env(safe-area-inset-top))] w-auto overflow-y-auto overscroll-contain rounded-2xl border border-border/70 bg-background p-3 shadow-lg sm:start-auto sm:end-4 sm:w-80"
-            >
-              <div className="grid gap-1">
-                <Link
-                  to="#patients"
-                  className={topNavLinkClassName}
-                  onClick={closeNavigationMenu}
-                >
-                  {footer.product.links.patients}
-                </Link>
-                <Link
-                  to="#caregivers"
-                  className={topNavLinkClassName}
-                  onClick={closeNavigationMenu}
-                >
-                  {footer.product.links.support}
-                </Link>
-                <Link
-                  to={`#${HOW_IT_WORKS_ID}`}
-                  className={topNavLinkClassName}
-                  onClick={closeNavigationMenu}
-                >
-                  {hero.secondaryCta}
-                </Link>
-                <Link
-                  to="/pricing"
-                  className={topNavLinkClassName}
-                  onClick={closeNavigationMenu}
-                >
-                  {footer.product.links.pricing}
-                </Link>
-                <Link
-                  to={href("/auth/sign-in")}
-                  className={topNavLinkClassName}
-                  onClick={closeNavigationMenu}
-                >
-                  {common.actions.signIn}
-                </Link>
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3 border-border/70 border-t pt-3 sm:hidden">
-                <ColorSchemeToggle />
-                <LanguageSwitcher size="sm" />
-              </div>
-            </nav>
-          </details>
-          <div className="hidden items-center gap-1 sm:flex sm:gap-2">
-            <ColorSchemeToggle />
-            <LanguageSwitcher size="sm" />
-          </div>
-          <Button
-            asChild
-            size="sm"
-            variant="ghost"
-            className="hidden min-h-11 rounded-lg px-3 lg:inline-flex"
-          >
-            <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
-          </Button>
-          <Button
-            asChild
-            size="sm"
-            className="min-h-11 rounded-lg px-3 max-[359px]:hidden sm:px-4"
-          >
-            <Link to={href("/auth/sign-up")}>{hero.primaryCta}</Link>
-          </Button>
-        </div>
-      </Container>
-    </header>
-  );
-}
 
 type LandingMainProps = {
   caregivers: LandingCopy["caregivers"];
@@ -389,14 +213,14 @@ function LandingMain({
   patients,
 }: LandingMainProps) {
   return (
-    <main id="main-content" className="flex-1">
+    <>
       <HeroSection hero={hero} summary={footer.description} />
       <TrustSection hero={hero} />
       <PatientsSection language={language} patients={patients} />
       <CaregiversSection caregivers={caregivers} language={language} />
       <HowItWorksSection howItWorks={howItWorks} language={language} />
       <CtaSection common={common} cta={cta} primaryCta={hero.primaryCta} />
-    </main>
+    </>
   );
 }
 
@@ -406,6 +230,7 @@ type HeroSectionProps = {
 };
 
 function HeroSection({ hero, summary }: HeroSectionProps) {
+  const translations = useTranslations();
   return (
     <section className="relative overflow-hidden">
       <Container
@@ -414,7 +239,7 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
       >
         <div className="lg:col-span-7">
           <h1>
-            <span className="mb-5 block font-mono font-semibold text-primary text-xs uppercase tracking-[0.16em] dark:text-blue-400">
+            <span className="mb-5 block font-mono font-semibold text-link text-xs uppercase tracking-[0.16em]">
               {hero.title}
             </span>
             <span className="block max-w-2xl text-balance font-semibold text-[2.75rem] leading-[1.02] tracking-[-0.045em] sm:text-[3.5rem] lg:text-5xl xl:text-[3.5rem]">
@@ -430,8 +255,8 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
               asChild
               className="min-h-12 w-full rounded-lg px-6 sm:w-auto"
             >
-              <Link to={href("/auth/sign-up")}>
-                {hero.primaryCta}
+              <Link to="/auth/sign-up?intent=patient">
+                {translations.auth.signUp.roles.patient.label}
                 <ArrowRightIcon className="size-5 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
@@ -443,6 +268,20 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
             >
               <Link to={`#${HOW_IT_WORKS_ID}`}>{hero.secondaryCta}</Link>
             </Button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2 text-sm">
+            <Link
+              className="text-link underline-offset-4 hover:underline"
+              to="/auth/sign-up?intent=caregiver"
+            >
+              {translations.auth.signUp.roles.caregiver_support.label}
+            </Link>
+            <Link
+              className="text-link underline-offset-4 hover:underline"
+              to="/auth/sign-up?intent=clinician"
+            >
+              {translations.common.roles.caregiver_family_doctor}
+            </Link>
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-xl lg:col-span-5 lg:max-w-none">
@@ -594,7 +433,7 @@ function CaregiversSection({ caregivers, language }: CaregiversSectionProps) {
     >
       <Container maxWidth="7xl">
         <div className="max-w-3xl">
-          <p className="mb-4 font-mono font-semibold text-primary text-xs uppercase tracking-[0.16em] dark:text-blue-400">
+          <p className="mb-4 font-mono font-semibold text-link text-xs uppercase tracking-[0.16em]">
             {caregivers.badge}
           </p>
           <h2 className="text-balance font-semibold text-3xl tracking-[-0.03em] sm:text-4xl lg:text-5xl">
@@ -783,108 +622,5 @@ function CtaSection({ common, cta, primaryCta }: CtaSectionProps) {
         </div>
       </Container>
     </section>
-  );
-}
-
-type LandingFooterProps = {
-  footer: LandingCopy["footer"];
-  footerLinkClassName: string;
-  legalText: string;
-};
-
-function LandingFooter({
-  footer,
-  footerLinkClassName,
-  legalText,
-}: LandingFooterProps) {
-  return (
-    <footer className="border-border/70 border-t bg-background py-12 sm:py-16">
-      <Container maxWidth="7xl">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div className="col-span-2 max-w-sm lg:col-span-1">
-            <div className="mb-4">
-              <AppLogo />
-            </div>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              {footer.description}
-            </p>
-          </div>
-          <div>
-            <h3 className="mb-4 font-semibold text-foreground text-sm">
-              {footer.product.title}
-            </h3>
-            <ul className="space-y-2 text-muted-foreground text-sm">
-              <li>
-                <Link to="#patients" className={footerLinkClassName}>
-                  {footer.product.links.patients}
-                </Link>
-              </li>
-              <li>
-                <Link to="#caregivers" className={footerLinkClassName}>
-                  {footer.product.links.support}
-                </Link>
-              </li>
-              <li>
-                <Link to="/features" className={footerLinkClassName}>
-                  {footer.product.links.features}
-                </Link>
-              </li>
-              <li>
-                <Link to="/pricing" className={footerLinkClassName}>
-                  {footer.product.links.pricing}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="mb-4 font-semibold text-foreground text-sm">
-              {footer.company.title}
-            </h3>
-            <ul className="space-y-2 text-muted-foreground text-sm">
-              <li>
-                <Link to="/about" className={footerLinkClassName}>
-                  {footer.company.links.about}
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy" className={footerLinkClassName}>
-                  {footer.company.links.privacy}
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className={footerLinkClassName}>
-                  {footer.company.links.terms}
-                </Link>
-              </li>
-              <li>
-                <Link to="/security" className={footerLinkClassName}>
-                  {footer.company.links.security}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="mb-4 font-semibold text-foreground text-sm">
-              {footer.support.title}
-            </h3>
-            <ul className="space-y-2 text-muted-foreground text-sm">
-              <li>
-                <Link to="/help" className={footerLinkClassName}>
-                  {footer.support.links.help}
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className={footerLinkClassName}>
-                  {footer.support.links.contact}
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="mt-12 border-border/70 border-t pt-8 text-muted-foreground text-sm leading-relaxed">
-          <p className="max-w-5xl">{legalText}</p>
-        </div>
-      </Container>
-    </footer>
   );
 }

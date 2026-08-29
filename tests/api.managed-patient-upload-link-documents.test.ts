@@ -119,7 +119,7 @@ describe("public managed patient upload documents API", () => {
       formData,
     );
 
-    await action({
+    const response = await action({
       request: new Request(
         "https://polaris.test/api/managed-patient-upload-links/token-1/documents",
         {
@@ -166,6 +166,14 @@ describe("public managed patient upload documents API", () => {
       submissionId: "submission-1",
       documentId: "doc-1",
     });
+    expect((response as { data: Record<string, unknown> }).data).toMatchObject({
+      status: "success",
+      submissionReference: "submission-1",
+      submittedAt: expect.any(String),
+    });
+    expect(
+      (response as { data: Record<string, unknown> }).data,
+    ).not.toHaveProperty("documentId");
   });
 
   it("does not upload when a racing request already consumed the link", async () => {

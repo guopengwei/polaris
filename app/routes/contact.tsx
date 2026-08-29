@@ -70,7 +70,7 @@ export default function ContactRoute() {
               </p>
               <a
                 href={`mailto:${contact.email.address}`}
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-link hover:underline"
               >
                 {contact.email.address}
               </a>
@@ -89,7 +89,7 @@ export default function ContactRoute() {
               </p>
               <a
                 href={`mailto:${contact.security.address}`}
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-link hover:underline"
               >
                 {contact.security.address}
               </a>

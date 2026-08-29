@@ -35,7 +35,7 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
-import { supportPatientRoutes, supportRoutes, withQuery } from "~/lib/routes";
+import { supportPatientRoutes, withQuery } from "~/lib/routes";
 import {
   normalizeSecondOpinionReport,
   type SecondOpinionFallbackCopy,
@@ -417,10 +417,10 @@ function SummaryTab({
   const defaultThreadId = recentMessages[0]?.threadId ?? null;
   const messagesHref = defaultThreadId
     ? withQuery(
-        supportRoutes.messages(),
+        supportPatientRoutes.messages(patient.id),
         new URLSearchParams({ threadId: defaultThreadId }),
       )
-    : supportRoutes.messages();
+    : supportPatientRoutes.messages(patient.id);
   const secondOpinionFallbackCopy =
     translations.dashboard.secondOpinionPage.report.fallback;
   const secondOpinionDescription = secondOpinionSummary?.report
@@ -457,7 +457,7 @@ function SummaryTab({
             className="min-h-11 shadow-sm md:min-h-8"
           >
             <Link to={`${caregiverBase}/documents`}>
-              <FileTextIcon className="mr-2 size-3.5" />
+              <FileTextIcon className="me-2 size-3.5" />
               {t.overview.buttons.documents}
             </Link>
           </Button>
@@ -468,7 +468,7 @@ function SummaryTab({
             className="min-h-11 shadow-sm md:min-h-8"
           >
             <Link to={`${caregiverBase}/tasks`}>
-              <ListTodoIcon className="mr-2 size-3.5" />
+              <ListTodoIcon className="me-2 size-3.5" />
               {t.overview.buttons.tasks}
             </Link>
           </Button>
@@ -479,14 +479,14 @@ function SummaryTab({
             className="min-h-11 shadow-sm md:min-h-8"
           >
             <Link to={messagesHref}>
-              <MessageSquareIcon className="mr-2 size-3.5" />
+              <MessageSquareIcon className="me-2 size-3.5" />
               {t.overview.buttons.messages}
             </Link>
           </Button>
         </div>
       </div>
 
-      <Card className="border-primary/20 border-l-4 bg-primary/[0.02] shadow-sm">
+      <Card className="border-primary/20 border-s-4 bg-primary/[0.02] shadow-sm">
         <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <SparklesIcon className="size-4" />
@@ -600,7 +600,7 @@ function SummaryTab({
             <div className="mt-auto border-border/50 border-t pt-3">
               <Link
                 to={`${caregiverBase}/documents`}
-                className="flex items-center gap-1 text-primary text-xs hover:underline"
+                className="flex items-center gap-1 text-link text-xs hover:underline"
               >
                 {t.documents.viewAll}
                 <ArrowRightIcon className="size-3" />
@@ -654,7 +654,7 @@ function SummaryTab({
             <div className="mt-auto flex items-center justify-between border-border/50 border-t pt-3">
               <Link
                 to={`${caregiverBase}/tasks`}
-                className="flex items-center gap-1 text-primary text-xs hover:underline"
+                className="flex items-center gap-1 text-link text-xs hover:underline"
               >
                 {t.tasks.viewAll}
                 <ArrowRightIcon className="size-3" />
@@ -680,7 +680,7 @@ function SummaryTab({
             {t.messages.title}
           </CardTitle>
           {unreadMessages > 0 && (
-            <Badge variant="secondary" className="ml-auto">
+            <Badge variant="secondary" className="ms-auto">
               {t.messages.unreadTemplate
                 .replace("{count}", unreadMessages.toString())
                 .replace(
@@ -699,7 +699,10 @@ function SummaryTab({
               {recentMessages.slice(0, 3).map((message) => (
                 <Link
                   key={message.id}
-                  to={`/dashboard/messages?threadId=${message.threadId}`}
+                  to={withQuery(
+                    supportPatientRoutes.messages(patient.id),
+                    new URLSearchParams({ threadId: message.threadId }),
+                  )}
                   className="block p-3 transition-colors hover:bg-muted/50"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -726,7 +729,7 @@ function SummaryTab({
           <div className="pt-2">
             <Link
               to={messagesHref}
-              className="flex items-center gap-1 text-primary text-xs hover:underline"
+              className="flex items-center gap-1 text-link text-xs hover:underline"
             >
               {t.messages.viewAll}
               <ArrowRightIcon className="size-3" />
@@ -782,7 +785,7 @@ function InsightCard({
           </span>
           <Link
             to={ctaHref}
-            className="flex items-center gap-1 font-medium text-primary hover:underline"
+            className="flex items-center gap-1 font-medium text-link hover:underline"
           >
             {ctaLabel}
             <ArrowRightIcon className="size-3" />

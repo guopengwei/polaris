@@ -18,6 +18,7 @@ interface MessageListProps {
   onLoadMore: () => void;
   optimisticMessage?: Message | null;
   unreadCount: number;
+  canMutate?: boolean;
 }
 
 export function MessageList({
@@ -29,6 +30,7 @@ export function MessageList({
   onLoadMore,
   optimisticMessage,
   unreadCount,
+  canMutate = true,
 }: MessageListProps) {
   const prefersReducedMotion = useReducedMotion();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -126,7 +128,7 @@ export function MessageList({
       {hasMore && (
         <div ref={sentinelRef} className="flex justify-center py-4">
           {isLoadingMore && (
-            <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
+            <Loader2Icon className="size-5 animate-spin text-muted-foreground motion-reduce:animate-none" />
           )}
         </div>
       )}
@@ -147,6 +149,7 @@ export function MessageList({
               isGrouped={metadata?.isGroupedWithPrevious}
               isLastInGroup={metadata?.isLastInGroup}
               showTimestamp={metadata?.showTimestamp}
+              canMutate={canMutate}
             />
           </div>
         );
@@ -160,6 +163,7 @@ export function MessageList({
           isOptimistic={true}
           isGrouped={false}
           isLastInGroup={true}
+          canMutate={canMutate}
         />
       )}
       <div ref={messagesEndRef} className="h-px" />

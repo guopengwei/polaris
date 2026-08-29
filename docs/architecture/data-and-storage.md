@@ -27,6 +27,10 @@ relationships. Read the latest relevant migration when behavior depends on a
 trigger, data conversion, or rollout order that the Drizzle declaration cannot
 express.
 
+Caregiver Manage grants include patient-confirmation provenance. Null
+confirmation fields deliberately make historical Manage rows effectively View;
+downgrade, revoke, and deletion clear the confirmation.
+
 ## D1 consistency rules
 
 Every workflow must tolerate stopping between statements.

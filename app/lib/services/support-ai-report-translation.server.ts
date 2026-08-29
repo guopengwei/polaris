@@ -1,4 +1,3 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import { normalizeSecondOpinionPayload } from "@workers/second-opinion/serialize";
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
@@ -123,6 +122,7 @@ async function translateJsonWithGemini(
   if (!env.GEMINI_API_KEY) {
     return null;
   }
+  const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
   const response = await client.models.generateContent({
     model: env.GEMINI_MODEL,

@@ -91,7 +91,11 @@ export function AuthLayout({
         </div>
       </header>
       {isSignUp ? (
-        <main className="flex flex-1 justify-center px-3 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <main
+          id="app-main-content"
+          tabIndex={-1}
+          className="flex flex-1 justify-center px-3 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10"
+        >
           <div className="mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(32rem,1fr)] lg:items-start lg:gap-12 xl:gap-20">
             {aside ? (
               <aside
@@ -117,7 +121,11 @@ export function AuthLayout({
           </div>
         </main>
       ) : isSignIn ? (
-        <main className="flex flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <main
+          id="app-main-content"
+          tabIndex={-1}
+          className="flex flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12"
+        >
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[minmax(0,0.9fr)_minmax(30rem,0.72fr)] lg:items-stretch lg:gap-12 xl:gap-20">
             {aside ? (
               <aside
@@ -144,7 +152,11 @@ export function AuthLayout({
           </div>
         </main>
       ) : (
-        <main className="flex flex-1 items-start justify-center px-4 py-8 sm:items-center sm:py-12">
+        <main
+          id="app-main-content"
+          tabIndex={-1}
+          className="flex flex-1 items-start justify-center px-4 py-8 sm:items-center sm:py-12"
+        >
           <div className="mx-auto w-full max-w-md md:max-w-lg">
             <div className="rounded-3xl border border-border/60 bg-background p-6 shadow-sm sm:p-8">
               <div className="flex flex-col gap-6">

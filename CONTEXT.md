@@ -4,6 +4,26 @@ Polaris helps patients and their care teams understand clinical evidence and
 identify decisions that warrant qualified human review. Its outputs support,
 but do not replace, clinical judgment or enrollment verification.
 
+## Care collaboration
+
+**Patient Workspace**:
+The patient-scoped record and collaboration area available to the patient and
+to explicitly authorized care-team members.
+
+**Manage Confirmation**:
+The patient's explicit activation of a caregiver's Manage grant. A Manage
+grant without Manage Confirmation remains effectively View.
+
+**Effective Access**:
+The access actually available after relationship status, Manage Confirmation,
+professional standing, proxy ownership, and release controls are considered.
+_Avoid_: Stored role, nominal permission
+
+**Billing Owner**:
+The person whose credit wallet pays for initiated work. Patient-initiated work
+uses the patient's wallet; caregiver-initiated work uses the caregiver's
+wallet.
+
 ## Internationalization
 
 **Requested Language**:

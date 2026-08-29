@@ -723,7 +723,7 @@ export const zh_Hant: TranslationDictionary = {
         supportTeam: {
           title: "臨床試驗",
           description:
-            "找出可能符合您的診斷、生物標記、所在地與治療史的招募中研究，並在與臨床醫師討論選項前查看資格詳情。",
+            "找出可能與您的診斷、生物標記、所在地與治療史相關的招募中研究，並與臨床醫師查看篩選展望及需要試驗中心核實的標準。",
         },
         documentHub: {
           title: "研究貢獻",
@@ -762,7 +762,7 @@ export const zh_Hant: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "臨床試驗配對",
           description:
-            "依患者的診斷、生物標記、地點與治療史，配對正在招募的研究，再與臨床團隊檢視適配程度及資格細節。",
+            "將患者的診斷、生物標記、所在地與治療史和招募中研究比較，再與臨床團隊檢視臨床相關性、篩選展望及需要試驗中心核實的標準。",
         },
       },
     },

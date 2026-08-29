@@ -21,6 +21,7 @@ Use the task-oriented documentation before running a remote mutation:
 | `staging/` | create scoped staging secrets and canonical QA identities |
 | `db/` | admin provisioning and D1 write-model validation |
 | `queue/` | bounded dead-letter replay tooling |
+| `caregiver/` | caregiver-access rollout inventory and idempotent notification tooling |
 | `run-all/` | readiness audit and bounded idempotent run-all remediation |
 | `i18n/` | translation generation/review and locale-contract checks |
 | `perf/` | load tests and route budgets |
@@ -52,6 +53,20 @@ canonical procedure and recovery notes are in
 [Runtime operations](../docs/operations/runtime.md#document-artifact-backfill).
 
 ## Safety contract
+
+Legacy Manage relationships remain effectively View until the patient
+re-confirms them. Inventory and notify in bounded, resume-safe batches:
+
+```sh
+pnpm caregiver:manage-reconfirmation -- --remote --limit=100
+pnpm caregiver:manage-reconfirmation -- --remote --write --limit=100
+pnpm caregiver:manage-reconfirmation -- --remote --write --limit=100 \
+  --after=<next-cursor>
+```
+
+The default is report-only. Write mode creates stable audit and email records;
+rerunning a batch does not duplicate either record. Output contains opaque IDs
+only and never prints names, email addresses, or clinical data.
 
 Run-all snapshot modernization uses the canonical application snapshot builder
 through an ephemeral, token-protected maintenance Worker. It is dry-run by

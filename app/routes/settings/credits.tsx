@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { MobileRecord, MobileRecordField } from "~/components/ui/data-table";
 import {
   Table,
   TableBody,
@@ -168,53 +169,85 @@ export default function CreditSettingsRoute() {
                 {settingsT.history.empty}
               </p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{historyHeaders.date}</TableHead>
-                    <TableHead>{historyHeaders.type}</TableHead>
-                    <TableHead>{historyHeaders.description}</TableHead>
-                    <TableHead className="text-right">
-                      {historyHeaders.amount}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              <>
+                <div className="divide-y divide-border border-y md:hidden">
                   {transactions.map((tx: TransactionHistoryEntry) => (
-                    <TableRow key={tx.id}>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {formatTransactionDate(tx.createdAt)}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          {getTransactionIcon(tx.type)}
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-foreground text-xs">
+                    <MobileRecord key={tx.id}>
+                      <MobileRecordField
+                        label={historyHeaders.date}
+                        value={formatTransactionDate(tx.createdAt)}
+                      />
+                      <MobileRecordField
+                        label={historyHeaders.type}
+                        value={
+                          <span className="flex items-center justify-end gap-2">
+                            {getTransactionIcon(tx.type)}
                             {badgeCopy[tx.type as keyof typeof badgeCopy] ??
                               tx.type}
                           </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-[220px] truncate text-muted-foreground text-sm">
-                        {tx.description ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-right font-medium">
-                        <span
-                          className={
-                            tx.amount > 0
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : tx.amount < 0
-                                ? "text-destructive dark:text-destructive"
-                                : ""
-                          }
-                        >
-                          {tx.amount > 0 ? "+" : ""}
-                          {tx.amount}
-                        </span>
-                      </TableCell>
-                    </TableRow>
+                        }
+                      />
+                      <MobileRecordField
+                        label={historyHeaders.description}
+                        value={tx.description ?? "—"}
+                      />
+                      <MobileRecordField
+                        label={historyHeaders.amount}
+                        value={`${tx.amount > 0 ? "+" : ""}${tx.amount}`}
+                      />
+                    </MobileRecord>
                   ))}
-                </TableBody>
-              </Table>
+                </div>
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{historyHeaders.date}</TableHead>
+                        <TableHead>{historyHeaders.type}</TableHead>
+                        <TableHead>{historyHeaders.description}</TableHead>
+                        <TableHead className="text-right">
+                          {historyHeaders.amount}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {transactions.map((tx: TransactionHistoryEntry) => (
+                        <TableRow key={tx.id}>
+                          <TableCell className="text-muted-foreground text-sm">
+                            {formatTransactionDate(tx.createdAt)}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {getTransactionIcon(tx.type)}
+                              <span className="rounded-full bg-muted px-2 py-0.5 text-foreground text-xs">
+                                {badgeCopy[tx.type as keyof typeof badgeCopy] ??
+                                  tx.type}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-[220px] truncate text-muted-foreground text-sm">
+                            {tx.description ?? "—"}
+                          </TableCell>
+                          <TableCell className="text-right font-medium">
+                            <span
+                              className={
+                                tx.amount > 0
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : tx.amount < 0
+                                    ? "text-destructive dark:text-destructive"
+                                    : ""
+                              }
+                            >
+                              {tx.amount > 0 ? "+" : ""}
+                              {tx.amount}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>

@@ -18,9 +18,11 @@ note, or old design document as current behavior.
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
 | Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
+| Roll out caregiver Manage and professional workflows | [Caregiver Manage rollout](operations/caregiver-manage-rollout.md) |
 | Review the Analytics retirement and production release evidence | [Analytics retirement validation](validation/analytics-worker-retirement-2026-08-28.md) |
 | Understand or operate Molecular Tumor Board reports | [Molecular Tumor Board](molecular-tumor-board.md) |
 | Review the August 28–29 stabilization and production evidence | [Two-day stabilization validation](validation/production-stabilization-2026-08-28-29.md) |
+| Review the full UX remediation evidence | [UX remediation validation](validation/ux-remediation-2026-08-30.md) |
 | Work on Trial Candidate Assessments | [Trial Candidate Assessment](trial-candidate-assessment.md) |
 | Validate the trial-results UI | [Clinical Trial Results Experience](clinical-trial-results-experience.md) |
 | Use repository-specific agent workflows | [Agent documentation](agents/README.md) |

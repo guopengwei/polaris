@@ -1,4 +1,3 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   formatIsoDate,
   isValidDateString,
@@ -379,6 +378,7 @@ export async function extractStructuredInsights(
     return emptyStructuredResult();
   }
 
+  const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey: options.apiKey });
   const chunks = chunkClinicalDocument(text, MAX_CONTEXT_LENGTH, 1_500);
   const results: StructuredExtractionResult[] = [];

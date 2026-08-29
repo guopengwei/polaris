@@ -74,8 +74,30 @@ const SECURITY_ITEM_ICONS: IconComponent[] = [
 ];
 
 export default function FeaturesRoute() {
-  const { staticPages, common } = useTranslations();
+  const { staticPages, common, dashboard } = useTranslations();
   const { features } = staticPages;
+  const patient = common.roles.patient;
+  const caregiver = common.roles.caregiver_support;
+  const manageAccess = dashboard.caregiver.manageAccess;
+  const caregiverWithManage = `${caregiver} / ${manageAccess}`;
+  const audienceBadges: Record<string, string[][]> = {
+    "health-records": [
+      [patient, caregiverWithManage],
+      [patient, caregiver],
+      [patient, caregiver],
+    ],
+    "ai-insights": [
+      [patient, caregiverWithManage],
+      [caregiverWithManage],
+      [caregiverWithManage],
+    ],
+    collaboration: [
+      [patient, caregiver],
+      [patient],
+      [patient, caregiverWithManage],
+    ],
+    research: [[caregiverWithManage], [caregiverWithManage], [patient]],
+  };
 
   return (
     <StaticPageLayout>
@@ -142,6 +164,19 @@ export default function FeaturesRoute() {
                         <ItemIcon className="size-6 text-muted-foreground transition-colors group-hover:text-primary" />
                       </div>
                       <div>
+                        <div className="mb-3 flex flex-wrap gap-2">
+                          {(audienceBadges[section.id]?.[itemIdx] ?? []).map(
+                            (label) => (
+                              <Badge
+                                key={label}
+                                variant="secondary"
+                                className="font-medium text-xs"
+                              >
+                                {label}
+                              </Badge>
+                            ),
+                          )}
+                        </div>
                         <h3 className="mb-2 font-semibold text-foreground text-xl">
                           {item.title}
                         </h3>

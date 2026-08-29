@@ -1,17 +1,16 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { useMemo } from "react";
-import { data, Form, Link, redirect } from "react-router";
-import { toast } from "sonner";
+import { data, Form, Link, redirect, useActionData } from "react-router";
 
 import { AuthLayout } from "~/components/auth-layout";
 import { LoadingButton, PasswordField } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
-import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createResetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/reset-password";
 
@@ -27,8 +26,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data({ token });
 }
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getRuntimeDictionary();
+export async function action({ request }: Route.ActionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
   const authCopy = dictionary.auth;
   const resetPasswordSchema = createResetPasswordSchema(dictionary);
   const formData = await request.formData();
@@ -38,17 +38,24 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     return submission.reply();
   }
 
-  const { error } = await authClient.resetPassword({
-    newPassword: submission.value.newPassword,
-    token: submission.value.token,
-  });
-
-  if (error) {
-    return toast.error(error.message || authCopy.errors.unexpectedError);
+  try {
+    const { resetPassword } = await import(
+      "~/lib/auth/password-recovery.server"
+    );
+    const response = await resetPassword({
+      request,
+      newPassword: submission.value.newPassword,
+      token: submission.value.token,
+    });
+    if (!response.ok) throw new Error("password-reset-failed");
+  } catch (error) {
+    console.error("Password reset failed", error);
+    return data(
+      submission.reply({ formErrors: [authCopy.errors.unexpectedError] }),
+      { status: 400 },
+    );
   }
-
-  toast.success(authCopy.resetPassword.successToast);
-  return redirect("/auth/sign-in");
+  return redirect("/auth/sign-in?passwordReset=true");
 }
 
 export default function ResetPasswordRoute({
@@ -61,17 +68,20 @@ export default function ResetPasswordRoute({
   const resetPasswordSchema = useMemo(() => {
     return createResetPasswordSchema(dictionary);
   }, [dictionary]);
+  const actionData = useActionData<typeof action>();
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: resetPasswordSchema });
     },
     constraint: getZodConstraint(resetPasswordSchema),
     shouldRevalidate: "onInput",
+    lastResult: actionData,
   });
 
   const isPending = useIsPending({
     formMethod: "POST",
   });
+  const requirementsId = "password-requirements";
 
   return (
     <AuthLayout
@@ -80,10 +90,19 @@ export default function ResetPasswordRoute({
     >
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <input type="hidden" name="token" value={token} />
+        <div
+          id={requirementsId}
+          className="rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-muted-foreground text-sm"
+        >
+          <p>{dictionary.validation.password.minLength}</p>
+          <p>{dictionary.validation.password.maxLength}</p>
+        </div>
         <PasswordField
           labelProps={{ children: authCommon.newPasswordLabel }}
           inputProps={{
             ...getInputProps(fields.newPassword, { type: "password" }),
+            "aria-describedby": requirementsId,
+            autoComplete: "new-password",
           }}
           errors={fields.newPassword.errors}
         />
@@ -91,6 +110,8 @@ export default function ResetPasswordRoute({
           labelProps={{ children: authCommon.confirmPasswordLabel }}
           inputProps={{
             ...getInputProps(fields.confirmPassword, { type: "password" }),
+            "aria-describedby": requirementsId,
+            autoComplete: "new-password",
           }}
           errors={fields.confirmPassword.errors}
         />
@@ -102,7 +123,7 @@ export default function ResetPasswordRoute({
       </Form>
 
       <div className="text-center text-sm">
-        <Link to="/auth/sign-in" className="text-primary hover:underline">
+        <Link to="/auth/sign-in" className="text-link hover:underline">
           {authCommon.backToSignIn}
         </Link>
       </div>

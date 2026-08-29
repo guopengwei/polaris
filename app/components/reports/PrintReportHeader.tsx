@@ -36,9 +36,9 @@ export function PrintReportHeader({
           <div className="flex items-start gap-3">
             <img src={logoSrc} alt="" className="h-7 w-auto object-contain" />
             <div className="min-w-0 space-y-1">
-              <h1 className="break-words font-semibold text-slate-900 text-xl tracking-tight">
+              <p className="break-words font-semibold text-slate-900 text-xl tracking-tight">
                 {title}
-              </h1>
+              </p>
               {subtitle ? (
                 <p className="text-slate-600 text-sm">{subtitle}</p>
               ) : null}

@@ -3,7 +3,7 @@ import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { cache } from "react";
-import { PENDING_USER_ROLE, userRoleSchema } from "~/lib/constants/roles";
+import { PENDING_USER_ROLE } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isSecureDeployment } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
@@ -11,6 +11,7 @@ import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
+import { userRoleSchema } from "~/lib/validations/roles";
 
 // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects its internal ZodType interface.
 const roleValidator = userRoleSchema as unknown as any;

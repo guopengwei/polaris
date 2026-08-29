@@ -3,7 +3,7 @@ import { data } from "react-router";
 
 import { db } from "~/lib/database/db.server";
 import { trialAssessmentApiError } from "~/lib/i18n/api-errors.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   appendReviewDisposition,
   createTrialCandidateAssessmentStore,
@@ -24,7 +24,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       400,
     );
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "clinical-report.read",
+    "Forbidden",
+  );
   const events = await listReviewDispositions(db, patientId, assessmentId);
   return data(events, {
     headers: { "Cache-Control": "private, no-store" },
@@ -42,7 +47,12 @@ export async function action({ request, params }: Route.ActionArgs) {
       400,
     );
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "document.review",
+    "Forbidden",
+  );
   if (
     !resolveAssessmentPresentationPermissions({ role: user.role, patientId })
       .canAppendDisposition

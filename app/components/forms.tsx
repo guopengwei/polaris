@@ -90,7 +90,12 @@ export function PasswordField({
   const fallbackId = useId();
   const id = inputProps.id || fallbackId;
   const errorId = errors?.length ? `${id}-error` : undefined;
-  const { type: _type, ...restInputProps } = inputProps;
+  const {
+    type: _type,
+    "aria-describedby": describedBy,
+    ...restInputProps
+  } = inputProps;
+  const descriptionIds = [describedBy, errorId].filter(Boolean).join(" ");
 
   return (
     <div className={cn(className, "flex flex-col gap-2")}>
@@ -108,7 +113,7 @@ export function PasswordField({
           className="pr-9"
           type={isVisible ? "text" : "password"}
           aria-invalid={errorId ? true : undefined}
-          aria-describedby={errorId}
+          aria-describedby={descriptionIds || undefined}
           {...restInputProps}
         />
         <Button

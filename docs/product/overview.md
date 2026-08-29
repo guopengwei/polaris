@@ -12,7 +12,9 @@ judgment.
   tasks, messages, analyses, preferences, and billing.
 - **Caregivers and support users** work in explicitly granted patient
   workspaces. Access checks are patient-scoped and distinguish viewing from
-  management actions.
+  management actions. A stored Manage role is effective only after the patient
+  confirms it; legacy and administrator-created Manage grants remain View
+  until that confirmation.
 - **Professionals** can use professional report workflows when the relevant
   role and release controls allow them.
 - **Administrators** manage users, access, audit data, research operations, and
@@ -61,6 +63,8 @@ Consent-governed research workflows support cohorts, export jobs, campaign
 artifacts, reward ledgers, payment batches, and integration dead letters.
 Stripe-backed credit wallets pay for eligible compute workflows. Job charging
 is associated with durable job records and idempotent ledger mutations.
+Patient-initiated work uses the patient wallet, while caregiver-initiated work
+uses the initiating caregiver's wallet.
 
 ## Safety and release boundary
 

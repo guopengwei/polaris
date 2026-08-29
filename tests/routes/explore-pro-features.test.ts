@@ -20,6 +20,8 @@ const mockGetPatientEducationResult = vi.fn();
 const mockScheduleHisExportJob = vi.fn();
 const mockSchedulePatientEducationJob = vi.fn();
 const mockGetLatestRunAllPollingSnapshot = vi.fn();
+const mockResolvePatientWorkspaceAccess = vi.fn();
+const mockRequirePatientWorkspaceCapability = vi.fn();
 
 const mockDbSelect = vi.fn();
 const mockDbSelectFrom = vi.fn();
@@ -33,6 +35,11 @@ vi.mock("~/middlewares/auth-guard", () => ({
 
 vi.mock("~/lib/services/proxy-patient.server", () => ({
   resolveProxyContext: mockResolveProxyContext,
+}));
+
+vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
+  resolvePatientWorkspaceAccess: mockResolvePatientWorkspaceAccess,
+  requirePatientWorkspaceCapability: mockRequirePatientWorkspaceCapability,
 }));
 
 vi.mock("~/lib/i18n/effective-language.server", () => ({
@@ -135,6 +142,23 @@ describe("proxy explore pro features", () => {
     mockResolveProxyContext.mockResolvedValue({
       proxyPatient: { id: "proxy-1" },
       billingUserId: "caregiver-1",
+    });
+    const resolveAccess = async () => {
+      const { user } = await mockRequireUser();
+      const allowed = Boolean(user.isProfessional);
+      return {
+        actor: { id: user.id, role: user.role },
+        capabilities: { "professional-report.run": allowed },
+        billingOwner: { userId: user.id },
+      };
+    };
+    mockResolvePatientWorkspaceAccess.mockImplementation(resolveAccess);
+    mockRequirePatientWorkspaceCapability.mockImplementation(async () => {
+      const access = await resolveAccess();
+      if (!access.capabilities["professional-report.run"]) {
+        throw new Response(null, { status: 403 });
+      }
+      return access;
     });
 
     mockResolveEffectiveAiLanguageResolution.mockResolvedValue({

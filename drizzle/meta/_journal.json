@@ -393,6 +393,13 @@
       "when": 1787926400251,
       "tag": "0055_clinical_rework_state_machine",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1788009649462,
+      "tag": "0056_caregiver_manage_confirmation",
+      "breakpoints": true
     }
   ]
 }

@@ -4,8 +4,8 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { Switch } from "~/components/ui/switch";
 import {
+  COLOR_SCHEMES,
   type ColorScheme,
-  ColorSchemeSchema,
   useColorScheme,
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
@@ -69,7 +69,7 @@ export default function AppearanceRoute() {
           defaultValue={colorScheme}
           onValueChange={(value: ColorScheme) => setColorScheme(value)}
         >
-          {ColorSchemeSchema.shape.colorScheme.options.map((value) => (
+          {COLOR_SCHEMES.map((value) => (
             <label key={value} htmlFor={value} className="relative">
               <RadioGroupItem
                 id={value}

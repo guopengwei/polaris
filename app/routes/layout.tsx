@@ -1,7 +1,6 @@
 import { CircleFadingPlusIcon } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { href, Link, Outlet, redirect, useLocation } from "react-router";
-import { toast } from "sonner";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { AuthenticatedAppBar } from "~/components/layout/authenticated-app-bar";
@@ -10,13 +9,13 @@ import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
 import { Button } from "~/components/ui/button";
 import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { PageTransition } from "~/components/ui/page-transition";
-import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation } from "~/lib/i18n/format";
 import { patientRoutes } from "~/lib/routes";
 import { getCreditBalance } from "~/lib/services/credits.server";
+import { showToast } from "~/lib/toast.client";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
@@ -132,7 +131,7 @@ export default function AuthenticatedLayout({
 
     const deductedCredits = previousTotal - totalCredits;
     const balanceT = dashboardT.billing.balance;
-    toast.info(balanceT.creditDeductedToastTitle, {
+    void showToast("info", balanceT.creditDeductedToastTitle, {
       description: formatCountTranslation(
         balanceT.creditDeductedToastMessage,
         deductedCredits,
@@ -151,78 +150,81 @@ export default function AuthenticatedLayout({
   const todosLabel = dashboardT.bottomNav.items.todos;
 
   return (
-    <ToastProvider>
-      <div
-        ref={layoutRef}
-        style={
-          {
-            "--app-header-height": defaultHeaderHeight,
-          } as CSSProperties
-        }
-      >
-        {isFullShellRoute ? null : (
-          <AuthenticatedAppBar
-            headerRef={headerRef}
-            desktopPresentation="flat"
-            leading={
-              <>
-                <MobileBackButton
-                  className="size-11 md:hidden"
-                  fallbackTo={href("/dashboard")}
-                />
-                <Link
-                  to={href("/dashboard")}
-                  discover="none"
-                  className="hidden items-center gap-2 md:flex"
-                >
-                  <AppLogo compact />
-                </Link>
-              </>
-            }
-            title={<span className="truncate">{settingsTitle}</span>}
-            actions={
-              <>
-                {showCreditBalance ? (
-                  <CreditBalanceBadge
-                    balance={paidCredits}
-                    freeTrialCredits={freeTrialCredits}
-                    className="hidden md:inline-flex"
-                  />
-                ) : null}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  asChild
+    <div
+      ref={layoutRef}
+      style={
+        {
+          "--app-header-height": defaultHeaderHeight,
+        } as CSSProperties
+      }
+    >
+      {isFullShellRoute ? null : (
+        <AuthenticatedAppBar
+          headerRef={headerRef}
+          desktopPresentation="flat"
+          leading={
+            <>
+              <MobileBackButton
+                className="size-11 md:hidden"
+                fallbackTo={href("/dashboard")}
+              />
+              <Link
+                to={href("/dashboard")}
+                discover="none"
+                className="hidden items-center gap-2 md:flex"
+              >
+                <AppLogo compact />
+              </Link>
+            </>
+          }
+          title={<span className="truncate">{settingsTitle}</span>}
+          actions={
+            <>
+              {showCreditBalance ? (
+                <CreditBalanceBadge
+                  balance={paidCredits}
+                  freeTrialCredits={freeTrialCredits}
                   className="hidden md:inline-flex"
+                />
+              ) : null}
+              <Button
+                variant="ghost"
+                size="icon"
+                asChild
+                className="hidden md:inline-flex"
+              >
+                <Link
+                  to={patientRoutes.tasks()}
+                  discover="none"
+                  aria-label={todosLabel}
                 >
-                  <Link
-                    to={patientRoutes.tasks()}
-                    discover="none"
-                    aria-label={todosLabel}
-                  >
-                    <CircleFadingPlusIcon />
-                  </Link>
-                </Button>
-                <ColorSchemeToggle className="hidden md:inline-flex" />
-              </>
-            }
-            accountAction={<UserNav />}
-          />
-        )}
-        <main className="w-full" data-authenticated-surface>
-          {isFullShellRoute ? (
+                  <CircleFadingPlusIcon />
+                </Link>
+              </Button>
+              <ColorSchemeToggle className="hidden md:inline-flex" />
+            </>
+          }
+          accountAction={<UserNav />}
+        />
+      )}
+      <main
+        id="app-main-content"
+        tabIndex={-1}
+        className="w-full"
+        data-authenticated-surface
+      >
+        {isFullShellRoute ? (
+          <PageTransition type="fade" duration={250}>
+            <Outlet />
+          </PageTransition>
+        ) : (
+          <Container maxWidth="120rem" padding="app" className="pb-8">
             <PageTransition type="fade" duration={250}>
               <Outlet />
             </PageTransition>
-          ) : (
-            <Container maxWidth="120rem" padding="app" className="pb-8">
-              <PageTransition type="fade" duration={250}>
-                <Outlet />
-              </PageTransition>
-            </Container>
-          )}
-        </main>
-      </div>
-    </ToastProvider>
+          </Container>
+        )}
+      </main>
+    </div>
   );
 }

@@ -73,8 +73,8 @@ export async function action({ request }: ActionFunctionArgs) {
       name: user.name,
       credits,
       language,
-      successUrl: `${baseUrl}/dashboard/billing?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancelUrl: `${baseUrl}/dashboard/billing?canceled=true`,
+      successUrl: `${baseUrl}/settings/credits?success=true&session_id={CHECKOUT_SESSION_ID}`,
+      cancelUrl: `${baseUrl}/settings/credits?canceled=true`,
     });
 
     return data({ sessionId, url: checkoutUrl });

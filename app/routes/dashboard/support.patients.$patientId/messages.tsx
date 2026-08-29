@@ -1,42 +1,101 @@
-import type { LoaderFunctionArgs } from "react-router";
-import { redirect } from "react-router";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { data } from "react-router";
 
 import { toCareRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { getUserThreads } from "~/lib/services/messaging.server";
-import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import { supportPatientRoutes } from "~/lib/routes";
+import {
+  getThreadMessages,
+  getUserThreads,
+  type Message,
+  markMessagesAsRead,
+} from "~/lib/services/messaging.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
+import MessagesRoute, {
+  type MessagesLoaderData,
+  action as messagesAction,
+} from "~/routes/dashboard/messages";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-  const patientId = params.patientId;
-  if (!patientId) {
-    const { language } = await resolveRequestLanguage(request);
-    throw new Response(
-      getMergedDictionary(language).supportWorkspace.messages.errors[
-        "patient-id-required"
-      ],
-      { status: 400 },
-    );
-  }
-
-  const user = await requireSupportWorkspaceUser(request, patientId);
-  const userRole = toCareRole(user.role);
-  const threads = await getUserThreads({
-    userId: user.id,
-    userRole,
-    includeArchived: false,
-  });
-  const patientThread = threads.find(
-    (thread) => thread.patientId === patientId,
+  const patientId = await requirePatientId(request, params.patientId);
+  const access = await requirePatientWorkspaceCapability(
+    request,
+    patientId,
+    "message.read",
   );
+  const userRole = toCareRole(access.actor.role);
+  const url = new URL(request.url);
+  const includeArchived = url.searchParams.get("includeArchived") === "true";
+  const requestedThreadId = url.searchParams.get("threadId");
 
-  if (patientThread) {
-    return redirect(`/dashboard/messages?threadId=${patientThread.id}`);
+  const threads = (
+    await getUserThreads({
+      userId: access.actor.id,
+      userRole,
+      includeArchived,
+    })
+  ).filter((thread) => thread.patientId === patientId);
+  const currentThread = requestedThreadId
+    ? threads.find((thread) => thread.id === requestedThreadId)
+    : threads[0];
+
+  let messages: Message[] | undefined;
+  let unreadCount = 0;
+  if (currentThread) {
+    unreadCount = currentThread.unreadCountCaregiver;
+    messages = await getThreadMessages({
+      threadId: currentThread.id,
+      userId: access.actor.id,
+      limit: 100,
+    });
+    if (access.capabilities["message.write"]) {
+      await markMessagesAsRead({
+        threadId: currentThread.id,
+        userId: access.actor.id,
+        userRole,
+      });
+    }
   }
 
-  return redirect("/dashboard/messages");
+  return data<MessagesLoaderData>({
+    threads,
+    currentThread,
+    messages,
+    unreadCount,
+    userRole,
+    userId: access.actor.id,
+    includeArchived,
+    canonicalRoute: supportPatientRoutes.messages(patientId),
+    canWriteMessages: access.capabilities["message.write"],
+  });
 }
 
-export default function SupportPatientMessagesRedirect() {
-  return null;
+export async function action(args: ActionFunctionArgs) {
+  const patientId = await requirePatientId(args.request, args.params.patientId);
+  await requirePatientWorkspaceCapability(
+    args.request,
+    patientId,
+    "message.write",
+  );
+  return messagesAction(args);
+}
+
+export default function SupportPatientMessages({
+  loaderData,
+}: {
+  loaderData: MessagesLoaderData;
+}) {
+  return <MessagesRoute loaderData={loaderData} />;
+}
+
+async function requirePatientId(request: Request, patientId?: string) {
+  if (patientId) return patientId;
+  const { language } = await resolveRequestLanguage(request);
+  throw new Response(
+    getMergedDictionary(language).supportWorkspace.messages.errors[
+      "patient-id-required"
+    ],
+    { status: 400 },
+  );
 }

@@ -304,7 +304,7 @@ export default function AdminCacheRoute() {
               disabled={isBusy}
             >
               <RefreshCwIcon
-                className={`mr-2 size-4 ${revalidator.state !== "idle" ? "animate-spin" : ""}`}
+                className={`me-2 size-4 ${revalidator.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
               />
               {cacheT.actions.refresh}
             </Button>

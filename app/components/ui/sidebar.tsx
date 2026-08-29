@@ -330,9 +330,9 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
  );
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+function SidebarInset({ className, ...props }: React.ComponentProps<"div">) {
  return (
- <main
+ <div
  data-slot="sidebar-inset"
  className={cn(
  "relative flex w-full flex-1 flex-col bg-background",
@@ -622,7 +622,7 @@ function SidebarMenuButton({
  <span
  key={ripple.id}
  aria-hidden="true"
- className="pointer-events-none absolute animate-ripple rounded-full bg-current/10"
+ className="pointer-events-none absolute animate-ripple rounded-full bg-current/10 motion-reduce:hidden"
  style={{
  left: ripple.x,
  top: ripple.y,

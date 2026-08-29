@@ -73,7 +73,7 @@ export function MtbClinicalReportPanel({
                 className={cn(
                   "min-h-10 shrink-0 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:w-full lg:whitespace-normal",
                   isActive
-                    ? "bg-primary/10 font-medium text-primary"
+                    ? "bg-primary/10 font-medium text-link"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
                 title={tab.label}

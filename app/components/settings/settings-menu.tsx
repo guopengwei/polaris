@@ -97,7 +97,7 @@ export function Menu() {
                 cn(
                   "relative inline-flex min-h-11 items-center justify-start gap-2 border-transparent border-b-2 px-3 py-2 text-muted-foreground text-sm transition-colors duration-200 md:rounded-full md:border",
                   {
-                    "border-primary font-medium text-primary md:border-border/70 md:bg-background md:text-foreground md:shadow-sm":
+                    "border-primary font-medium text-link md:border-border/70 md:bg-background md:text-foreground md:shadow-sm":
                       isActive,
                     "hover:border-border/60 hover:bg-background hover:text-foreground":
                       !isActive,

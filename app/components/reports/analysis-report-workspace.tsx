@@ -14,10 +14,7 @@ import { ReportViewModeToggle } from "~/components/patient/report-view-mode-togg
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import {
-  InlineMarkdownRenderer,
-  MarkdownRenderer,
-} from "~/components/ui/markdown-renderer";
+import { InlineMarkdown, Markdown } from "~/components/ui/markdown";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import type { AnalysisReportManifestV2 } from "~/lib/analysis-report/manifest";
 import {
@@ -208,6 +205,7 @@ export function VersionedAnalysisReportWorkspace({
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
   showHeaderTitle = true,
+  headingLevel = "h1",
   pending = false,
   sourcePresentation,
   labels,
@@ -224,6 +222,7 @@ export function VersionedAnalysisReportWorkspace({
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
   showHeaderTitle?: boolean;
+  headingLevel?: "h1" | "h2";
   pending?: boolean;
   sourcePresentation?: AnalysisReportSourcePresentation;
   labels?: AnalysisReportWorkspaceLabels;
@@ -272,6 +271,7 @@ export function VersionedAnalysisReportWorkspace({
         embeddedInReportCard={embeddedInReportCard}
         exclusiveClinicalView={exclusiveClinicalView}
         showHeaderTitle={showHeaderTitle}
+        headingLevel={headingLevel}
         sourcePresentation={sourcePresentation}
         upgradePending={upgradeFetcher.state !== "idle"}
         onUpgrade={
@@ -312,6 +312,7 @@ export function AnalysisReportWorkspace({
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
   showHeaderTitle = true,
+  headingLevel = "h1",
   sourcePresentation,
   onUpgrade,
   upgradePending = false,
@@ -328,12 +329,14 @@ export function AnalysisReportWorkspace({
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
   showHeaderTitle?: boolean;
+  headingLevel?: "h1" | "h2";
   sourcePresentation?: AnalysisReportSourcePresentation;
   onUpgrade?: () => void;
   upgradePending?: boolean;
   labels?: AnalysisReportWorkspaceLabels;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const Heading = headingLevel;
 
   if (compatibility !== "current" || !manifest) {
     const legacy = compatibility === "legacy";
@@ -459,9 +462,9 @@ export function AnalysisReportWorkspace({
               {hasHeaderSummary ? (
                 <div className="min-w-0">
                   {showHeaderTitle ? (
-                    <h1 className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
+                    <Heading className="text-balance font-semibold text-2xl tracking-tight sm:text-3xl">
                       {title}
-                    </h1>
+                    </Heading>
                   ) : null}
                   {conditionContext ? (
                     <p className="mt-1 text-pretty text-muted-foreground text-sm leading-6">
@@ -726,7 +729,7 @@ function EvidenceSection({
                   )}
                   {source.url ? (
                     <a
-                      className="mt-2 inline-flex min-h-11 items-center font-medium text-primary text-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="mt-2 inline-flex min-h-11 items-center font-medium text-link text-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       href={source.url}
                       target="_blank"
                       rel="noreferrer"
@@ -866,9 +869,9 @@ function ReportMarkdown({
       )}
       data-testid={testId}
     >
-      <MarkdownRenderer className="w-full max-w-none text-inherit">
+      <Markdown className="w-full max-w-none text-inherit" forceMarkdown>
         {children}
-      </MarkdownRenderer>
+      </Markdown>
     </div>
   );
 }
@@ -881,11 +884,11 @@ function ReportInlineMarkdown({
   className?: string;
 }) {
   return (
-    <InlineMarkdownRenderer
+    <InlineMarkdown
       className={cn("w-full max-w-none break-words text-inherit", className)}
     >
       {children}
-    </InlineMarkdownRenderer>
+    </InlineMarkdown>
   );
 }
 
@@ -909,7 +912,7 @@ function EvidenceReferenceLinks({
       <a
         key={reference}
         href={sourceHref(reference)}
-        className="inline-flex min-h-11 items-center rounded-md border px-3 font-medium text-primary text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="inline-flex min-h-11 items-center rounded-md border px-3 font-medium text-link text-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={`${labels.openSource}: ${sourceTitle}`}
       >
         {sourceTitle}

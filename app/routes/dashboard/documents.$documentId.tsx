@@ -569,7 +569,7 @@ export default function DocumentDetailRoute({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" asChild>
           <Link to={documentsBasePath} prefetch="intent">
-            <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
+            <ArrowLeftIcon className="me-2 size-4 rtl:rotate-180" aria-hidden />
             {t.detail.backToDocuments}
           </Link>
         </Button>
@@ -589,7 +589,7 @@ export default function DocumentDetailRoute({
         <div className="pt-2">
           <Button variant="secondary" size="sm" asChild>
             <a href={documentDownloadUrl} download>
-              <DownloadIcon className="mr-2 size-4" />
+              <DownloadIcon className="me-2 size-4" />
               {t.detail.downloadOriginalButton}
             </a>
           </Button>
@@ -897,7 +897,7 @@ function DocumentPreviewPanel({
                 <div className="border-border/50 border-t bg-background px-4 py-2 text-right text-muted-foreground text-xs">
                   <a
                     href={downloadUrl}
-                    className="font-medium text-primary underline-offset-4 hover:underline"
+                    className="font-medium text-link underline-offset-4 hover:underline"
                   >
                     {t.downloadOriginal}
                   </a>
@@ -1034,7 +1034,7 @@ function DocumentPreviewPanel({
                     className="rounded-lg border border-border/60 bg-muted/20 p-3 text-sm"
                   >
                     {annotation.excerpt ? (
-                      <blockquote className="border-primary/40 border-l-2 pl-3 text-muted-foreground text-xs italic">
+                      <blockquote className="border-primary/40 border-s-2 ps-3 text-muted-foreground text-xs italic">
                         "{annotation.excerpt}"
                       </blockquote>
                     ) : null}

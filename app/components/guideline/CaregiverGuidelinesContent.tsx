@@ -722,7 +722,7 @@ export function CaregiverGuidelineReport({
                   key={`${phase.sequence}-${phase.phase}`}
                   className="flex gap-3"
                 >
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary text-xs">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-link text-xs">
                     {phase.sequence}
                   </div>
                   <div className="min-w-0 space-y-1">

@@ -755,7 +755,7 @@ export const fr: TranslationDictionary = {
         supportTeam: {
           title: "Essais cliniques",
           description:
-            "Repérez les études en recrutement susceptibles de correspondre à votre diagnostic, à vos biomarqueurs, à votre localisation et à vos traitements passés, puis examinez les critères d’éligibilité avant d’en parler aux cliniciens.",
+            "Repérez les études en recrutement potentiellement pertinentes pour votre diagnostic, vos biomarqueurs, votre localisation et vos traitements passés, puis examinez les perspectives de présélection et les critères à vérifier par le centre avec votre clinicien.",
         },
         documentHub: {
           title: "Contribution à la recherche",
@@ -795,7 +795,7 @@ export const fr: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Mise en correspondance avec des essais cliniques",
           description:
-            "Comparez le diagnostic, les biomarqueurs, la localisation et les antécédents thérapeutiques du patient aux études en recrutement, puis examinez la pertinence et les critères d’éligibilité avec l’équipe clinique.",
+            "Comparez le diagnostic, les biomarqueurs, la localisation et les antécédents thérapeutiques du patient aux études en recrutement, puis examinez la pertinence clinique, les perspectives de présélection et les critères à vérifier par le centre avec l’équipe clinique.",
         },
       },
     },

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   data,
+  redirect,
   useActionData,
   useLoaderData,
   useSearchParams,
@@ -37,8 +38,17 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
+import {
+  managedPatientRoutes,
+  patientRoutes,
+  supportRoutes,
+  withQuery,
+} from "~/lib/routes";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
+import {
+  type PatientWorkspaceCapability,
+  resolvePatientWorkspaceAccess,
+} from "~/lib/services/patient-workspace-access-request.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { createTodoSchema } from "~/lib/validations/todo";
@@ -78,16 +88,23 @@ export const handle = {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user: currentUser } = await requireUser(request);
+  redirectAggregateTaskAlias(request, currentUser.role);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const patientFallbackName = uiCopy.common.labels.patient;
   const selfFallbackName = uiCopy.common.labels.you;
 
   const isPatient = currentUser.role === "patient";
-  const patientAccessMap = await getAccessiblePatientMap(currentUser, {
-    patientFallbackName,
-    selfFallbackName,
-  });
+  const [patientAccessMap, writablePatientMap] = await Promise.all([
+    getAccessiblePatientMap(request, currentUser, "task.read", {
+      patientFallbackName,
+      selfFallbackName,
+    }),
+    getAccessiblePatientMap(request, currentUser, "task.write", {
+      patientFallbackName,
+      selfFallbackName,
+    }),
+  ]);
   const accessiblePatientIds = Array.from(patientAccessMap.keys());
 
   let todos: DashboardTodo[] = [];
@@ -114,9 +131,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const patientOptions: PatientOption[] = isPatient
     ? []
-    : accessiblePatientIds.map((id) => ({
+    : Array.from(writablePatientMap.keys()).map((id) => ({
         id,
-        name: patientAccessMap.get(id) ?? patientFallbackName,
+        name: writablePatientMap.get(id) ?? patientFallbackName,
       }));
 
   return data({
@@ -134,10 +151,15 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const errorsT = uiCopy.todos.errors;
   const patientFallbackName = uiCopy.common.labels.patient;
   const selfFallbackName = uiCopy.common.labels.you;
-  const patientAccessMap = await getAccessiblePatientMap(currentUser, {
-    patientFallbackName,
-    selfFallbackName,
-  });
+  const patientAccessMap = await getAccessiblePatientMap(
+    request,
+    currentUser,
+    "task.write",
+    {
+      patientFallbackName,
+      selfFallbackName,
+    },
+  );
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, {
@@ -388,7 +410,7 @@ export default function TodosRoute() {
           <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <ResponsiveDialogTrigger asChild>
               <Button size="sm" disabled={!canCreateTask}>
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="me-2 h-4 w-4" />
                 {t.addTask}
               </Button>
             </ResponsiveDialogTrigger>
@@ -466,12 +488,14 @@ export default function TodosRoute() {
 }
 
 async function getAccessiblePatientMap(
+  request: Request,
   userAccount: {
     id: string;
     role: string;
     email: string | null;
     name?: string | null;
   },
+  capability: PatientWorkspaceCapability,
   options: {
     patientFallbackName: string;
     selfFallbackName: string;
@@ -509,14 +533,34 @@ async function getAccessiblePatientMap(
         )
     : [];
 
+  const proxyPatients = await db
+    .select({ patientId: user.id })
+    .from(user)
+    .where(eq(user.proxyOwnerId, userAccount.id));
+
   const uniquePatientIds = Array.from(
     new Set([
       ...caregiverRelationships.map((entry) => entry.patientId),
       ...careTeamRelationships.map((entry) => entry.patientId),
+      ...proxyPatients.map((entry) => entry.patientId),
     ]),
   );
 
   if (uniquePatientIds.length === 0) {
+    return new Map<string, string>();
+  }
+
+  const accessResults = await Promise.all(
+    uniquePatientIds.map(async (patientId) => {
+      const access = await resolvePatientWorkspaceAccess(request, patientId);
+      return access.capabilities[capability] ? patientId : null;
+    }),
+  );
+  const permittedPatientIds = accessResults.filter(
+    (patientId): patientId is string => patientId !== null,
+  );
+
+  if (permittedPatientIds.length === 0) {
     return new Map<string, string>();
   }
 
@@ -527,18 +571,32 @@ async function getAccessiblePatientMap(
       email: user.email,
     })
     .from(user)
-    .where(inArray(user.id, uniquePatientIds));
+    .where(inArray(user.id, permittedPatientIds));
 
   const map = new Map<string, string>();
   for (const record of patientRecords) {
     map.set(record.id, record.name ?? record.email ?? patientFallbackName);
   }
-  for (const patientId of uniquePatientIds) {
+  for (const patientId of permittedPatientIds) {
     if (!map.has(patientId)) {
       map.set(patientId, patientFallbackName);
     }
   }
   return map;
+}
+
+function redirectAggregateTaskAlias(request: Request, role: string) {
+  const url = new URL(request.url);
+  const isAggregateAlias =
+    url.pathname === patientRoutes.tasks() ||
+    url.pathname === supportRoutes.tasks();
+  if (!isAggregateAlias) return;
+
+  const canonicalRoute =
+    role === "patient" ? patientRoutes.tasks() : supportRoutes.tasks();
+  if (url.pathname !== canonicalRoute) {
+    throw redirect(withQuery(canonicalRoute, url.searchParams));
+  }
 }
 
 function ensurePatientAccess(

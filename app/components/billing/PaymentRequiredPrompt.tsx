@@ -114,7 +114,7 @@ export function PaymentRequiredPrompt({
               asChild
               className="border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-900"
             >
-              <Link to="/dashboard/billing">{t.actions.viewBilling}</Link>
+              <Link to="/settings/credits">{t.actions.viewBilling}</Link>
             </Button>
           </div>
         </AlertDescription>

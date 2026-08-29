@@ -1,7 +1,7 @@
 import type { Env } from "@workers/shared/bindings";
 import { getR2Binding } from "@workers/shared/bindings";
 import type { LoaderFunctionArgs } from "react-router";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   buildAnalysisReportDistributionError,
   getAnalysisReportDistributionBlock,
@@ -45,7 +45,11 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
     return createJsonErrorResponse("report_not_found", 404);
   }
 
-  await assertPatientAccess(user.id, user.role, record.patientId);
+  await assertPatientCapability(
+    user.id,
+    record.patientId,
+    "clinical-report.read",
+  );
 
   const runtimeEnv = (context as { cloudflare?: { env?: Env } } | undefined)
     ?.cloudflare?.env;

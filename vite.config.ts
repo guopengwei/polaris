@@ -9,6 +9,45 @@ import {
   reactPdfKitCloudflareCompat,
 } from "./config/react-pdf-kit-cloudflare.vite";
 
+const INITIAL_SHELL_LUCIDE_ICONS = new Set([
+  "activity",
+  "alert-triangle",
+  "archive",
+  "arrow-down",
+  "arrow-left",
+  "book-open-check",
+  "calendar-clock",
+  "circle-alert",
+  "circle-check-big",
+  "circle-user",
+  "circle-x",
+  "cloud-upload",
+  "coins",
+  "compass",
+  "ellipsis",
+  "file-text",
+  "flask-conical",
+  "gift",
+  "house",
+  "info",
+  "layout-dashboard",
+  "list-todo",
+  "menu",
+  "message-square",
+  "microscope",
+  "notebook-pen",
+  "notebook-tabs",
+  "plus",
+  "refresh-cw",
+  "sparkles",
+  "square",
+  "trash-2",
+  "triangle-alert",
+  "user-plus",
+  "users",
+  "x",
+]);
+
 export default defineConfig(({ command }) => ({
   plugins: [
     markdownAsText(),
@@ -45,5 +84,17 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     minify: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const match = id.match(
+            /lucide-react\/dist\/esm\/icons\/([^/?]+)\.mjs/u,
+          );
+          if (match?.[1] && INITIAL_SHELL_LUCIDE_ICONS.has(match[1])) {
+            return "initial-shell-icons";
+          }
+        },
+      },
+    },
   },
 }));

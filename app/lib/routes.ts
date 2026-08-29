@@ -27,7 +27,7 @@ export const patientRoutes = {
     join(dashboard, "research-contribution", "receipt", consentId),
   deepSearch: () => join(dashboard, "deep-search"),
   molecularTumorBoard: () => join(dashboard, "molecular-tumor-board"),
-  billing: () => join(dashboard, "billing"),
+  billing: () => "/settings/credits",
   documents: () => join(dashboard, "documents"),
   document: (documentId: string) => join(dashboard, "documents", documentId),
   messages: () => join(dashboard, "messages"),
@@ -36,6 +36,7 @@ export const patientRoutes = {
   biomarkers: () => join(dashboard, "biomarkers"),
   selfReports: () => join(dashboard, "self-reports"),
   tasks: () => join(dashboard, "tasks"),
+  reports: () => join(dashboard, "reports"),
 };
 
 export const supportRoutes = {
@@ -44,6 +45,7 @@ export const supportRoutes = {
   patients: () => join(dashboard, "support", "patients"),
   tasks: () => join(dashboard, "support", "tasks"),
   messages: () => join(dashboard, "support", "messages"),
+  reports: () => join(dashboard, "support", "reports"),
 };
 
 const supportPatientBase = (patientId: string) =>
@@ -58,6 +60,10 @@ export const supportPatientRoutes = {
   messages: (patientId: string) =>
     join(supportPatientBase(patientId), "messages"),
   tasks: (patientId: string) => join(supportPatientBase(patientId), "tasks"),
+  reports: (patientId: string) =>
+    join(supportPatientBase(patientId), "reports"),
+  professionalTools: (patientId: string) =>
+    join(supportPatientBase(patientId), "professional-tools"),
   taskActivity: (patientId: string, taskId: string) =>
     join(supportPatientBase(patientId), "tasks", taskId, "activity"),
   access: (patientId: string) => join(supportPatientBase(patientId), "access"),

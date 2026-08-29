@@ -2,21 +2,26 @@ import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v3";
 import { useMemo } from "react";
 import {
+  data,
   Form,
   href,
   Link,
   redirect,
   redirectDocument,
+  useActionData,
   useNavigation,
   useRouteLoaderData,
   useSearchParams,
 } from "react-router";
-import { toast } from "sonner";
 
 import { AuthLayout } from "~/components/auth-layout";
-import { InputField, LoadingButton, PasswordField } from "~/components/forms";
+import {
+  ErrorList,
+  InputField,
+  LoadingButton,
+  PasswordField,
+} from "~/components/forms";
 import { Button } from "~/components/ui/button";
-import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
 import {
   buildPostSignInRedirectUrl,
@@ -26,8 +31,9 @@ import {
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
 import { env as appEnv } from "~/lib/env.server";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { createSignInSchema } from "~/lib/validations/auth";
 import type { loader as rootLoader } from "~/root";
 import type { Route } from "./+types/sign-in";
@@ -37,77 +43,16 @@ export const meta: Route.MetaFunction = ({ matches }) => {
   return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
-// Server-side action handles form POST when client JS hasn't hydrated yet.
-// This prevents the "Application Error" flash on mobile devices with slower JS loading.
 export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const provider = formData.get("provider")?.toString();
-  const redirectCandidate = formData.get("redirectTo")?.toString();
-  const redirectTo =
-    sanitizeRedirectPath(redirectCandidate) ?? DEFAULT_SIGN_IN_REDIRECT;
-  const postSignInUrl = buildPostSignInRedirectUrl(redirectTo);
-
-  if (provider === "google") {
-    if (!appEnv.GOOGLE_CLIENT_ID || !appEnv.GOOGLE_CLIENT_SECRET) {
-      return redirect(
-        `/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`,
-      );
-    }
-    const onboardingUrl = `${href(
-      "/auth/complete-profile",
-    )}?reason=role_required&next=${encodeURIComponent(redirectTo)}`;
-    // Use Better Auth's server-side API to generate OAuth URL
-    const result = await serverAuth.api.signInSocial({
-      body: {
-        provider: "google",
-        callbackURL: postSignInUrl,
-        newUserCallbackURL: onboardingUrl,
-      },
-      headers: request.headers,
-      returnHeaders: true,
-    });
-
-    // Better Auth returns { url, redirect } - redirect to the OAuth URL
-    if (result.response.url) {
-      // Preserve Better Auth's Set-Cookie headers (OAuth state cookie) on the
-      // redirect response.
-      const headers = new Headers();
-      result.headers?.forEach((value, key) => {
-        if (key.toLowerCase() === "set-cookie") {
-          headers.append(key, value);
-          return;
-        }
-        headers.set(key, value);
-      });
-
-      return redirectDocument(result.response.url, { headers });
-    }
-  }
-
-  // For email/password, redirect back to let client-side handle it
-  // (forms without JS should still work after page loads)
-  return redirect(`/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`);
-}
-
-export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getRuntimeDictionary();
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
   const authErrors = dictionary.auth.errors;
-  const showCredentialRecoveryError = () =>
-    toast.error(authErrors.signInFailed, {
-      action: {
-        label: dictionary.auth.common.forgotPasswordLink,
-        onClick: () => {
-          window.location.href = "/auth/forget-password";
-        },
-      },
-    });
-  const formData = await request.clone().formData();
+  const formData = await request.formData();
   const submission = parseWithZod(formData, {
     schema: createSignInSchema(dictionary),
   });
-
   if (submission.status !== "success") {
-    return toast.error(authErrors.invalidFormData);
+    return data(submission.reply(), { status: 400 });
   }
 
   const redirectCandidate = submission.value.redirectTo;
@@ -115,76 +60,75 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     sanitizeRedirectPath(redirectCandidate) ?? DEFAULT_SIGN_IN_REDIRECT;
   const postSignInUrl = buildPostSignInRedirectUrl(redirectTo);
 
-  let shouldRedirectAfterAuth = false;
-
-  switch (submission.value.provider) {
-    case "sign-in": {
-      const { email, password } = submission.value;
-      const { error } = await authClient.signIn.email({
-        email,
-        password,
+  if (submission.value.provider === "google") {
+    if (!appEnv.GOOGLE_CLIENT_ID || !appEnv.GOOGLE_CLIENT_SECRET) {
+      return data(submission.reply({ formErrors: [authErrors.signInFailed] }), {
+        status: 400,
       });
-      if (error) {
-        // Check if error is due to unverified email (403 status)
-        if (error.status === 403) {
-          toast.error(authErrors.verifyEmailBeforeSignIn, {
-            action: {
-              label: authErrors.resendEmail,
-              onClick: () => {
-                window.location.href = "/auth/resend-verification";
-              },
-            },
-            duration: 8000,
-          });
-          return null;
-        }
-        return showCredentialRecoveryError();
-      }
-      shouldRedirectAfterAuth = true;
-      break;
     }
-
-    case "google": {
-      const { provider } = submission.value;
-      const onboardingUrl = `/auth/complete-profile?reason=role_required&next=${encodeURIComponent(
-        redirectTo,
-      )}`;
-      try {
-        const { data, error } = await authClient.signIn.social({
-          provider,
+    const onboardingUrl = `${href(
+      "/auth/complete-profile",
+    )}?reason=role_required&next=${encodeURIComponent(redirectTo)}`;
+    try {
+      const result = await serverAuth.api.signInSocial({
+        body: {
+          provider: "google",
           callbackURL: postSignInUrl,
           newUserCallbackURL: onboardingUrl,
-          // Disable Better Auth's automatic `window.location` redirect. We'll
-          // let React Router handle the document redirect to avoid flashing the
-          // error boundary during OAuth navigation.
-          disableRedirect: true,
+        },
+        headers: request.headers,
+        returnHeaders: true,
+      });
+      if (result.response.url) {
+        return redirectDocument(result.response.url, {
+          headers: copyResponseHeaders(result.headers),
         });
-
-        if (error) {
-          return toast.error(authErrors.signInFailed);
-        }
-
-        if (data?.url) {
-          return redirectDocument(data.url);
-        }
-
-        return toast.error(authErrors.signInFailed);
-      } catch (error) {
-        console.error("Google social sign-in failed", error);
-        return toast.error(authErrors.signInFailed);
       }
+    } catch (error) {
+      console.error("Google social sign-in failed", error);
     }
-
-    default:
-      return toast.error(authErrors.invalidLoginMethod);
+    return data(submission.reply({ formErrors: [authErrors.signInFailed] }), {
+      status: 400,
+    });
   }
 
-  if (shouldRedirectAfterAuth) {
-    return redirect(postSignInUrl);
+  try {
+    const { signInWithEmail } = await import("~/lib/auth/email-sign-in.server");
+    const response = await signInWithEmail({
+      request,
+      email: submission.value.email,
+      password: submission.value.password,
+    });
+    if (!response.ok) {
+      const errorMessage =
+        response.status === 403
+          ? authErrors.verifyEmailBeforeSignIn
+          : authErrors.signInFailed;
+      return data(submission.reply({ formErrors: [errorMessage] }), {
+        status: response.status === 429 ? 429 : 400,
+      });
+    }
+    return redirect(postSignInUrl, {
+      headers: copyResponseHeaders(response.headers),
+    });
+  } catch (error) {
+    console.error("Email sign-in failed", error);
+    return data(submission.reply({ formErrors: [authErrors.signInFailed] }), {
+      status: 400,
+    });
   }
+}
 
-  // No redirect; keep the user on the sign-in page.
-  return null;
+function copyResponseHeaders(source?: Headers | null) {
+  const headers = new Headers();
+  source?.forEach((value, key) => {
+    if (key.toLowerCase() === "set-cookie") {
+      headers.append(key, value);
+    } else {
+      headers.set(key, value);
+    }
+  });
+  return headers;
 }
 
 export default function SignInRoute() {
@@ -200,12 +144,14 @@ export default function SignInRoute() {
     () => createSignInSchema(dictionary),
     [dictionary],
   );
+  const actionData = useActionData<typeof action>();
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: signInSchema });
     },
     constraint: getZodConstraint(signInSchema),
     shouldRevalidate: "onInput",
+    lastResult: actionData,
   });
 
   const [searchParams] = useSearchParams();
@@ -213,6 +159,7 @@ export default function SignInRoute() {
     sanitizeRedirectPath(searchParams.get("redirectTo")) ??
     DEFAULT_SIGN_IN_REDIRECT;
   const requiresReauth = searchParams.get("reason") === "reauth";
+  const passwordWasReset = searchParams.get("passwordReset") === "true";
 
   const navigation = useNavigation();
   const isPending = (provider: string) =>
@@ -246,8 +193,17 @@ export default function SignInRoute() {
           {authCommon.sessionExpired}
         </div>
       )}
+      {passwordWasReset && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950 text-sm dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100"
+        >
+          {dictionary.auth.resetPassword.successToast}
+        </div>
+      )}
       {/* Sign in form */}
       <Form method="post" className="grid gap-5" {...getFormProps(form)}>
+        <ErrorList errors={form.errors} id={form.errorId} />
         <InputField
           labelProps={{ children: authCommon.emailLabel }}
           inputProps={{
@@ -265,7 +221,7 @@ export default function SignInRoute() {
           labelAction={
             <Link
               to="/auth/forget-password"
-              className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary text-sm underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="inline-flex min-h-11 items-center rounded-sm font-medium text-link text-sm underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {authCommon.forgotPasswordLink}
             </Link>
@@ -328,7 +284,7 @@ export default function SignInRoute() {
         {signIn.noAccount}{" "}
         <Link
           to="/auth/sign-up"
-          className="inline-flex min-h-11 items-center rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex min-h-11 items-center rounded-sm font-medium text-link underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {signIn.noAccountCta}
         </Link>

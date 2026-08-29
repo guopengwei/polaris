@@ -27,6 +27,8 @@ export type PatientWorkspaceTab =
   | "documents"
   | "messages"
   | "tasks"
+  | "reports"
+  | "professional-tools"
   | "access"
   | "research-contribution"
   | "guidelines"

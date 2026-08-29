@@ -35,7 +35,7 @@ export function ConversationItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex min-h-[44px] w-full items-start gap-3 rounded-lg p-3.5 text-left transition-colors md:p-3",
+        "flex min-h-[44px] w-full items-start gap-3 rounded-lg p-3.5 text-start transition-colors md:p-3",
         isActive ? "bg-accent text-accent-foreground" : "hover:bg-muted/50",
       )}
     >
@@ -50,8 +50,8 @@ export function ConversationItem({
           </AvatarFallback>
         </Avatar>
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex size-3">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+          <span className="absolute -end-1 -top-1 flex size-3">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
             <span className="relative inline-flex size-3 rounded-full bg-primary" />
           </span>
         )}

@@ -11,7 +11,7 @@ import {
   DocumentInsightError,
   updateDocumentMarkdown,
 } from "~/lib/services/document-insights.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getPatientDocumentText } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
@@ -30,7 +30,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   }
   const patientId = patientIdParam?.trim() ?? user.id;
 
-  await assertPatientAccess(user.id, user.role, patientId);
+  await assertPatientCapability(user.id, patientId, "document.read");
 
   const text = await getPatientDocumentText(patientId, params.documentId);
   if (!text) {

@@ -13,7 +13,7 @@ function DevErrorDisplay({
   stack?: string;
 }) {
   return (
-    <main className="space-y-4 p-4 sm:p-8">
+    <main id="app-main-content" tabIndex={-1} className="space-y-4 p-4 sm:p-8">
       <div className="space-y-1">
         <h1 className="font-semibold text-lg">{message}</h1>
         <p className="break-words text-base text-muted-foreground">{detail}</p>
@@ -44,7 +44,11 @@ export function ErrorDisplay({
   const resolvedActionLabel =
     actionLabel ?? translations.common.actions.backToHome;
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
+    <main
+      id="app-main-content"
+      tabIndex={-1}
+      className="flex min-h-svh items-center justify-center p-6"
+    >
       <div className="mx-auto flex max-w-sm flex-col items-center gap-4 text-center">
         <div className="rounded-full bg-muted p-3">
           <MehIcon className="size-6" />

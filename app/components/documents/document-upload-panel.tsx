@@ -22,10 +22,12 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import type { DocumentUploadPanelProps } from "~/components/documents/document-upload-panel.types";
 import {
   SUPPORTED_DOCUMENT_MIME_SET,
   SUPPORTED_DOCUMENT_MIME_TYPES,
 } from "~/lib/documents/ingest-strategy";
+import { toDocumentUploadReceipt } from "~/lib/documents/upload-receipt";
 import { useTranslations } from "~/lib/i18n/context";
 import type { DocumentMutationResponse } from "~/types/documents";
 
@@ -85,22 +87,6 @@ type RetryPayload =
       kind: "recovered-report";
       pages: File[];
     };
-
-type DocumentUploadPanelProps = {
-  onUploadComplete?: () => void;
-  onPaymentRequired?: () => void;
-  documentsBasePath?: string;
-  targetPatientId?: string;
-  showDetailLinks?: boolean;
-  uploadEndpoint?: string;
-  recoveredReportEndpoint?: string;
-  getAdditionalFormFields?: () => Record<string, string> | null;
-  disabled?: boolean;
-  disabledMessage?: string;
-  showFeatures?: boolean;
-  singleSubmission?: boolean;
-  maxFileSizeMb?: number;
-};
 
 export function DocumentUploadPanel({
   onUploadComplete,
@@ -276,7 +262,7 @@ export function DocumentUploadPanel({
                 messages.successTemplate.replace("{file}", file.name),
               );
             }
-            onUploadComplete?.();
+            onUploadComplete?.(toDocumentUploadReceipt(file.name, response));
             scheduleRemoval(id);
             return;
           }
@@ -704,7 +690,7 @@ export function DocumentUploadPanel({
             toast.success(recovered.successTemplate.replace("{file}", title));
           }
           setRecoveryPages([]);
-          onUploadComplete?.();
+          onUploadComplete?.(toDocumentUploadReceipt(title, response));
           scheduleRemoval(id);
           return;
         }
@@ -984,7 +970,7 @@ export function DocumentUploadPanel({
             {mode === "multipage"
               ? tu.recoveredReport.description
               : tu.dragDrop}{" "}
-            <span className="font-semibold text-primary underline-offset-2 group-hover:underline">
+            <span className="font-semibold text-link underline-offset-2 group-hover:underline">
               {mode === "multipage" ? tu.recoveredReport.addPages : tu.browse}
             </span>
           </span>

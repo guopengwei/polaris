@@ -33,7 +33,7 @@ export function ConnectionItem({
               : t.notConnected}
           </p>
         </div>
-        <div className="ml-auto">
+        <div className="ms-auto">
           <ConnectionAction
             provider={connection.provider}
             accountId={connection.accountId}

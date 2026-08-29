@@ -1,5 +1,21 @@
 # Local development
 
+## Repair incompatible Wrangler state
+
+If Wrangler reports that local persisted state is incompatible, preview the
+repair target first and then opt into the move:
+
+```sh
+pnpm wrangler:state-repair
+pnpm wrangler:state-repair -- --write
+```
+
+Write mode renames `.wrangler/state` to a timestamped
+`.wrangler/state-backup-*` directory and creates a fresh empty state directory;
+it never deletes the backup. To restore it, stop local Wrangler, move the new
+`.wrangler/state` aside, and rename the reported backup path back to
+`.wrangler/state`.
+
 Polaris uses pnpm, React Router, Vite, and Wrangler. Local commands run against
 local Cloudflare emulation unless the command explicitly includes `--remote`
 or a named remote environment.

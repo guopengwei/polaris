@@ -7,6 +7,8 @@ const tabs = {
   documents: "Documents",
   messages: "Messages",
   tasks: "Tasks",
+  reports: "Reports",
+  "professional-tools": "Professional tools",
   access: "Access",
   "research-contribution": "Research contribution",
   guidelines: "Guidelines",
@@ -22,6 +24,9 @@ const tabs = {
 
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
+    dashboard: {
+      caregiver: { professionalTools: { title: "Professional tools" } },
+    },
     supportWorkspace: {
       layout: {
         tabs,

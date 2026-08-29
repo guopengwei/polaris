@@ -904,7 +904,7 @@ export default function DeepSearchDashboardPage() {
                         {previousSearchesCopy.noMatches}
                       </div>
                     ) : (
-                      <ScrollArea className="pr-2 lg:max-h-[min(60svh,28rem)]">
+                      <ScrollArea className="pe-2 lg:max-h-[min(60svh,28rem)]">
                         <div className="space-y-3">
                           {filteredReports.map((report) => (
                             <DeepSearchReportCard
@@ -946,7 +946,7 @@ export default function DeepSearchDashboardPage() {
                               size="sm"
                               onClick={handleCopyReport}
                             >
-                              <CopyIcon className="mr-2 size-3.5" aria-hidden />
+                              <CopyIcon className="me-2 size-3.5" aria-hidden />
                               {t.reportViewer.actions.copy}
                             </Button>
                             <ReportActionMenu

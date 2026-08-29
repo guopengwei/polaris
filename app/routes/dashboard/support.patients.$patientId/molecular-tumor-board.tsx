@@ -333,7 +333,7 @@ export default function SupportPatientMolecularTumorBoardRoute() {
                     variant="outline"
                     onClick={handleCopyReport}
                   >
-                    <CopyIcon className="mr-2 size-4" aria-hidden />
+                    <CopyIcon className="me-2 size-4" aria-hidden />
                     {boardT.actions.copy}
                   </Button>
                   <ReportActionMenu
@@ -364,6 +364,7 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         >
           {selectedTask ? (
             <VersionedAnalysisReportWorkspace
+              headingLevel="h2"
               enabled={analysisReportV2Enabled}
               artifact={{
                 id: selectedTask.taskId,

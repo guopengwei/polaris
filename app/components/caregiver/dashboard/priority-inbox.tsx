@@ -33,7 +33,7 @@ export function PriorityInbox({ items }: { items: PatientQueueItem[] }) {
           >
             <Link to={supportRoutes.queue()}>
               {t.viewAll}
-              <ArrowRightIcon className="ml-2 size-4" />
+              <ArrowRightIcon className="ms-2 size-4 rtl:rotate-180" />
             </Link>
           </Button>
         </div>

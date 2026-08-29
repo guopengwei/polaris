@@ -599,7 +599,7 @@ export default function SupportMarketplaceRoute() {
                                 rel="noreferrer"
                               >
                                 <DownloadIcon
-                                  className="mr-1 size-4"
+                                  className="me-1 size-4"
                                   aria-hidden
                                 />
                                 {t.exports.download}

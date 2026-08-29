@@ -42,6 +42,7 @@ const dashboardRoutes = prefix("dashboard", [
     route("support/messages", "routes/dashboard/messages.tsx", {
       id: "routes/dashboard/support.messages",
     }),
+    route("support/reports", "routes/dashboard/support.reports.tsx"),
     route("documents", "routes/dashboard/documents/index.tsx"),
     route(
       "documents/:documentId",
@@ -53,6 +54,7 @@ const dashboardRoutes = prefix("dashboard", [
     route("biomarkers", "routes/dashboard/biomarkers.tsx"),
     route("self-reports", "routes/dashboard/self-reports.tsx"),
     route("tasks", "routes/dashboard/tasks.tsx"),
+    route("reports", "routes/dashboard/reports.tsx"),
   ]),
 ]);
 
@@ -85,6 +87,14 @@ const dashboardSupportPatientRoutes = prefix("dashboard", [
         "routes/dashboard/support.patients.$patientId/messages.tsx",
       ),
       route("tasks", "routes/dashboard/support.patients.$patientId/tasks.tsx"),
+      route(
+        "reports",
+        "routes/dashboard/support.patients.$patientId/reports.tsx",
+      ),
+      route(
+        "professional-tools",
+        "routes/dashboard/support.patients.$patientId/professional-tools.tsx",
+      ),
       route(
         "tasks/:taskId/activity",
         "routes/dashboard/support.patients.$patientId/tasks.$taskId.activity.ts",
@@ -213,6 +223,7 @@ const dashboardManagedPatientRoutes = prefix("dashboard", [
 
 const settingsRoutes = prefix("settings", [
   layout("routes/settings/layout.tsx", [
+    index("routes/settings/index.ts"),
     route("account", "routes/settings/account.tsx"),
     route("credits", "routes/settings/credits.tsx"),
     route("appearance", "routes/settings/appearance.tsx"),
@@ -238,6 +249,7 @@ const authRoutes = prefix("auth", [
     route("sign-up", "routes/auth/sign-up.tsx"),
     route("sign-out", "routes/auth/sign-out.tsx"),
     route("resend-verification", "routes/auth/resend-verification.tsx"),
+    route("check-email", "routes/auth/check-email.tsx"),
     route("complete-profile", "routes/auth/complete-profile.tsx"),
     route("post-sign-in", "routes/auth/post-sign-in.tsx"),
   ]),
@@ -248,6 +260,9 @@ const authRoutes = prefix("auth", [
 const adminRoutes = prefix("admin", [
   layout("routes/admin/layout.tsx", [
     index("routes/admin/dashboard.tsx"),
+    route("research", "routes/admin/research.tsx"),
+    route("operations", "routes/admin/operations.tsx"),
+    route("search", "routes/admin/search.tsx"),
     route("audit-log", "routes/admin.audit-log.tsx"),
     route(
       "consents/:consentId/receipt",

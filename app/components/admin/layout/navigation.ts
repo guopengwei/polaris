@@ -1,8 +1,11 @@
 import {
+  ActivityIcon,
   DatabaseIcon,
+  FlaskConicalIcon,
   GaugeIcon,
   HeartHandshakeIcon,
   ScrollTextIcon,
+  SearchIcon,
   StethoscopeIcon,
   UsersIcon,
 } from "lucide-react";
@@ -46,6 +49,9 @@ export type AdminNavLabels = {
   auditLog: string;
   systemSettings: string;
   cache: string;
+  research: string;
+  operations: string;
+  search: string;
 };
 
 export function buildNavigationGroups(labels: AdminNavLabels): NavGroupData[] {
@@ -73,12 +79,27 @@ export function buildNavigationGroups(labels: AdminNavLabels): NavGroupData[] {
           title: labels.caregivers,
           url: "/admin/caregivers",
         },
+        {
+          icon: SearchIcon,
+          title: labels.search,
+          url: "/admin/search",
+        },
       ],
     },
     {
       id: "nav-b",
       title: labels.systemSettings,
       items: [
+        {
+          icon: FlaskConicalIcon,
+          title: labels.research,
+          url: "/admin/research",
+        },
+        {
+          icon: ActivityIcon,
+          title: labels.operations,
+          url: "/admin/operations",
+        },
         {
           icon: ScrollTextIcon,
           title: labels.auditLog,

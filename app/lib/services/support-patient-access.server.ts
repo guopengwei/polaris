@@ -43,6 +43,19 @@ type AuditEntrySummary = {
   actorRole: UserRole | null;
 };
 
+function hasConfirmedManage(
+  relationship: Pick<
+    typeof patientCaregivers.$inferSelect,
+    "patientId" | "role" | "manageConfirmedAt" | "manageConfirmedBy"
+  >,
+) {
+  return (
+    relationship.role === "manage" &&
+    relationship.manageConfirmedAt !== null &&
+    relationship.manageConfirmedBy === relationship.patientId
+  );
+}
+
 export type ManageAccessRequest = {
   id: string;
   relationshipId: string;
@@ -60,6 +73,7 @@ export type SupportPatientAccessSummary = {
       id: string;
       accessLevel: CaregiverAccessLevel;
       status: CaregiverRelationshipStatus;
+      confirmationState: "not-required" | "pending" | "confirmed";
       acceptedAt: string | null;
       invitedAt: string | null;
       revokedAt: string | null;
@@ -100,9 +114,21 @@ export async function getSupportPatientAccessSummary({
         ? {
             id: viewerRelationship.id,
             accessLevel: resolveCaregiverAccessLevel({
-              role: viewerRelationship.role,
-              accessLevel: viewerRelationship.accessLevel,
+              role:
+                viewerRelationship.role === "manage" &&
+                viewerRelationship.manageConfirmedAt &&
+                viewerRelationship.manageConfirmedBy === patientId
+                  ? "manage"
+                  : "view",
+              accessLevel: "view",
             }) as CaregiverAccessLevel,
+            confirmationState:
+              viewerRelationship.role === "manage"
+                ? viewerRelationship.manageConfirmedAt &&
+                  viewerRelationship.manageConfirmedBy === patientId
+                  ? "confirmed"
+                  : "pending"
+                : "not-required",
             status: viewerRelationship.status as CaregiverRelationshipStatus,
             acceptedAt: iso(viewerRelationship.acceptedAt),
             invitedAt: iso(viewerRelationship.invitedAt),
@@ -156,8 +182,13 @@ export async function canManageSupportPatient({
   });
 
   return hasCaregiverManagePermission({
-    role: relationship?.role,
-    accessLevel: relationship?.accessLevel,
+    role:
+      relationship?.role === "manage" &&
+      relationship.manageConfirmedAt &&
+      relationship.manageConfirmedBy === patientId
+        ? "manage"
+        : "view",
+    accessLevel: "view",
   });
 }
 
@@ -182,6 +213,8 @@ async function fetchCaregivers(patientId: string): Promise<
       email: users.email,
       role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
+      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
       status: patientCaregivers.status,
       invitedAt: patientCaregivers.invitedAt,
       acceptedAt: patientCaregivers.acceptedAt,
@@ -203,8 +236,13 @@ async function fetchCaregivers(patientId: string): Promise<
     name: row.name,
     email: row.email,
     accessLevel: resolveCaregiverAccessLevel({
-      role: row.role,
-      accessLevel: row.accessLevel,
+      role:
+        row.role === "manage" &&
+        row.manageConfirmedAt &&
+        row.manageConfirmedBy === patientId
+          ? "manage"
+          : "view",
+      accessLevel: "view",
     }) as CaregiverAccessLevel,
     status: row.status as CaregiverRelationshipStatus,
     invitedAt: row.invitedAt ?? null,
@@ -378,10 +416,9 @@ export async function requestSupportAccessElevation({
     throw new Error("caregiver-not-active");
   }
 
-  const relationshipAccessLevel = resolveCaregiverAccessLevel({
-    role: relationship.role,
-    accessLevel: relationship.accessLevel,
-  });
+  const relationshipAccessLevel = hasConfirmedManage(relationship)
+    ? "edit"
+    : "view";
 
   if (relationshipAccessLevel === "edit") {
     throw new Error("already-has-manage-access");
@@ -425,21 +462,20 @@ export async function approveSupportManageAccess({
     relationshipId,
   });
 
-  const previousAccessLevel = resolveCaregiverAccessLevel({
-    role: context.relationship.role,
-    accessLevel: context.relationship.accessLevel,
-  });
+  const previousAccessLevel = hasConfirmedManage(context.relationship)
+    ? "edit"
+    : "view";
 
-  if (previousAccessLevel !== "edit") {
-    await db
-      .update(patientCaregivers)
-      .set({
-        accessLevel: "edit",
-        role: mapCaregiverAccessLevelToRole("edit"),
-        updatedAt: new Date(),
-      })
-      .where(eq(patientCaregivers.id, relationshipId));
-  }
+  await db
+    .update(patientCaregivers)
+    .set({
+      accessLevel: "edit",
+      role: mapCaregiverAccessLevelToRole("edit"),
+      manageConfirmedAt: new Date(),
+      manageConfirmedBy: actorId,
+      updatedAt: new Date(),
+    })
+    .where(eq(patientCaregivers.id, relationshipId));
 
   await logManageAccessDecision({
     patientId,
@@ -480,10 +516,7 @@ export async function denySupportManageAccess({
     relationshipId,
     decision: "deny_manage_access",
     request: context.request,
-    previousLevel: resolveCaregiverAccessLevel({
-      role: context.relationship.role,
-      accessLevel: context.relationship.accessLevel,
-    }),
+    previousLevel: hasConfirmedManage(context.relationship) ? "edit" : "view",
   });
 
   await notifyCaregiverManageAccessDecision({
@@ -509,6 +542,8 @@ export async function getManageAccessRequests(
         metadata: supportAuditEntries.metadata,
         role: patientCaregivers.role,
         accessLevel: patientCaregivers.accessLevel,
+        manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+        manageConfirmedBy: patientCaregivers.manageConfirmedBy,
       })
       .from(supportAuditEntries)
       .leftJoin(
@@ -519,7 +554,10 @@ export async function getManageAccessRequests(
       .where(
         and(
           eq(supportAuditEntries.patientId, patientId),
-          eq(supportAuditEntries.action, "request_manage_access"),
+          inArray(supportAuditEntries.action, [
+            "request_manage_access",
+            "manage_reconfirmation_required",
+          ]),
           isNull(patientCaregivers.deletedAt),
         ),
       )
@@ -588,8 +626,13 @@ export async function getManageAccessRequests(
             : "denied";
       } else if (
         resolveCaregiverAccessLevel({
-          role: request.role,
-          accessLevel: request.accessLevel,
+          role:
+            request.role === "manage" &&
+            request.manageConfirmedAt &&
+            request.manageConfirmedBy === patientId
+              ? "manage"
+              : "view",
+          accessLevel: "view",
         }) === "edit"
       ) {
         status = "granted";
@@ -629,7 +672,10 @@ async function assertPendingManageAccessRequest({
     where: and(
       eq(supportAuditEntries.patientId, patientId),
       eq(supportAuditEntries.resourceId, relationshipId),
-      eq(supportAuditEntries.action, "request_manage_access"),
+      inArray(supportAuditEntries.action, [
+        "request_manage_access",
+        "manage_reconfirmation_required",
+      ]),
     ),
     orderBy: desc(supportAuditEntries.createdAt),
   });

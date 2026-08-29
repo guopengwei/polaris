@@ -7,7 +7,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: vi.fn(),
+  assertPatientCapability: vi.fn(),
 }));
 
 vi.mock("~/lib/i18n/effective-language.server", () => ({
@@ -77,7 +77,7 @@ import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-langu
 import { fetchGuidelineJobs } from "~/lib/queries/guidelines.server";
 import { listDeepSearchReports } from "~/lib/services/deep-search-worker.server";
 import { listMolecularTumorBoardTasks } from "~/lib/services/molecular-tumor-board.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
 import {
   getHisExportStatus,
@@ -183,10 +183,10 @@ describe("poll job APIs", () => {
       };
     };
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
-      "patient",
       "patient-1",
+      "document.read",
     );
     expect(response.data).toMatchObject({
       documentStatus: "processing",
@@ -208,10 +208,10 @@ describe("poll job APIs", () => {
     const request = new Request("https://polaris.test/api/poll/guideline-jobs");
     await guidelinePollLoader({ request } as never);
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
-      "patient",
       "patient-1",
+      "clinical-report.read",
     );
     expect(fetchGuidelineJobs).toHaveBeenCalledWith("patient-1", {
       language: "en",
@@ -230,10 +230,10 @@ describe("poll job APIs", () => {
     );
     await guidelinePollLoader({ request } as never);
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "proxy-1",
+      "clinical-report.read",
     );
     expect(getUserLanguage).toHaveBeenCalledWith("proxy-1");
     expect(fetchGuidelineJobs).toHaveBeenCalledWith("proxy-1", {
@@ -255,10 +255,10 @@ describe("poll job APIs", () => {
     );
     await guidelinePollLoader({ request } as never);
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "proxy-1",
+      "clinical-report.read",
     );
     expect(getUserLanguage).not.toHaveBeenCalled();
     expect(fetchGuidelineJobs).toHaveBeenCalledWith("proxy-1", {
@@ -277,10 +277,10 @@ describe("poll job APIs", () => {
     );
     await trialPollLoader({ request } as never);
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "proxy-1",
+      "clinical-report.read",
     );
     expect(getLatestTrialMatchingJob).toHaveBeenCalledWith("proxy-1");
   });
@@ -317,10 +317,10 @@ describe("poll job APIs", () => {
       };
     };
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "proxy-1",
+      "clinical-report.read",
     );
     expect(getUserLanguage).not.toHaveBeenCalled();
     expect(getPatientGuidelineStatus).toHaveBeenCalledWith(
@@ -454,10 +454,10 @@ describe("poll job APIs", () => {
       };
     };
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
-      "patient",
       "patient-1",
+      "clinical-report.read",
     );
     expect(response.data.hasPendingJobs).toBe(false);
     expect(response.data.signature).toContain("not_started");
@@ -509,10 +509,10 @@ describe("poll job APIs", () => {
       };
     };
 
-    expect(assertPatientAccess).toHaveBeenCalledWith(
+    expect(assertPatientCapability).toHaveBeenCalledWith(
       "caregiver-1",
-      "caregiver_support",
       "proxy-1",
+      "clinical-report.read",
     );
     expect(response.data.state).toBe("ready");
     expect(response.data.signature).toBe("ready|signature");

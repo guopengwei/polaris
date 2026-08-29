@@ -27,7 +27,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mocks.requireUser,
 }));
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: mocks.assertAccess,
+  assertPatientCapability: mocks.assertAccess,
 }));
 vi.mock("~/lib/services/trial-candidate-assessment-access.server", () => ({
   isCurrentAssessmentOwnerActivationApproved: mocks.active,

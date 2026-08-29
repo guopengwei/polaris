@@ -3,6 +3,8 @@ import {
   LayoutDashboardIcon,
   ListTodoIcon,
   MessageSquareIcon,
+  MoreHorizontalIcon,
+  NotebookTabsIcon,
   UserCircleIcon,
   UserPlusIcon,
   UsersIcon,
@@ -48,11 +50,12 @@ function useNavItems(unreadCounts?: {
   messages: number;
   todos: number;
 }): NavItem[] {
-  const t = useTranslations().dashboard.sidebarCaregiver.items;
+  const translations = useTranslations();
+  const t = translations.dashboard.sidebarCaregiver.items;
   return [
     {
-      label: t.overview,
-      to: supportRoutes.hub(),
+      label: translations.dashboard.caregiver.quickActions.openQueue,
+      to: supportRoutes.queue(),
       icon: LayoutDashboardIcon,
       end: true,
     },
@@ -62,16 +65,27 @@ function useNavItems(unreadCounts?: {
       icon: UsersIcon,
     },
     {
+      label: t.messages,
+      to: supportRoutes.messages(),
+      icon: MessageSquareIcon,
+      unreadCount: unreadCounts?.messages,
+    },
+    {
       label: t.todos,
       to: supportRoutes.tasks(),
       icon: ListTodoIcon,
       unreadCount: unreadCounts?.todos,
     },
     {
-      label: t.messages,
-      to: supportRoutes.messages(),
-      icon: MessageSquareIcon,
-      unreadCount: unreadCounts?.messages,
+      label: translations.supportWorkspace.layout.categories.clinical,
+      to: supportRoutes.reports(),
+      icon: NotebookTabsIcon,
+    },
+    {
+      label: translations.dashboard.bottomNav.items.more,
+      to: supportRoutes.hub(),
+      icon: MoreHorizontalIcon,
+      end: true,
     },
   ];
 }
@@ -98,7 +112,7 @@ function SidebarNavItem({ item }: { item: NavItem }) {
           {item.unreadCount && item.unreadCount > 0 && (
             <Badge
               variant="default"
-              className="ml-auto flex size-5 items-center justify-center p-0 text-[10px]"
+              className="ms-auto flex size-5 items-center justify-center p-0 text-[10px]"
             >
               {item.unreadCount > 99 ? "99+" : item.unreadCount}
             </Badge>
@@ -270,7 +284,7 @@ export function SupportTeamSidebar({
                           )}
                       </div>
                       {patient.diagnosis && (
-                        <span className="ml-5 max-w-[120px] truncate text-[10px] text-muted-foreground">
+                        <span className="ms-5 max-w-[120px] truncate text-[10px] text-muted-foreground">
                           {patient.diagnosis}
                         </span>
                       )}

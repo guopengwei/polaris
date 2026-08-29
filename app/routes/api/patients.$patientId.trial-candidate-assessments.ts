@@ -5,7 +5,7 @@ import { data } from "react-router";
 
 import { db } from "~/lib/database/db.server";
 import { trialAssessmentApiError } from "~/lib/i18n/api-errors.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   isCurrentAssessmentOwnerActivationApproved,
   resolveCurrentAssessmentGenerationAccess,
@@ -53,7 +53,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!patientId) {
     return trialAssessmentApiError(request, "patient_identifier_required", 400);
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "clinical-report.read",
+    "Forbidden",
+  );
   return data(
     {
       latestAssessmentId: await getLatestAccessibleTrialCandidateAssessmentId({
@@ -79,7 +84,12 @@ export async function action({ params, request }: Route.ActionArgs) {
   if (!patientId) {
     return trialAssessmentApiError(request, "patient_identifier_required", 400);
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "analysis.standard.run",
+    "Forbidden",
+  );
   if (!resolveCurrentAssessmentGenerationAccess(user.role)) {
     throw new Response(null, { status: 404 });
   }

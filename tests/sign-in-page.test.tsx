@@ -6,11 +6,7 @@ import { I18nProvider } from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 
 const authMocks = vi.hoisted(() => ({
-  email: vi.fn(),
-  social: vi.fn(),
-}));
-const toastMocks = vi.hoisted(() => ({
-  error: vi.fn(() => "toast-id"),
+  signInWithEmail: vi.fn(),
 }));
 
 vi.mock("~/components/color-scheme-toggle", () => ({
@@ -21,17 +17,16 @@ vi.mock("~/components/language-switcher", () => ({
   LanguageSwitcher: () => <button type="button">Page language</button>,
 }));
 
-vi.mock("~/lib/auth/auth.client", () => ({
-  authClient: {
-    signIn: {
-      email: authMocks.email,
-      social: authMocks.social,
-    },
-  },
+vi.mock("~/lib/auth/email-sign-in.server", () => ({
+  signInWithEmail: authMocks.signInWithEmail,
 }));
 
-vi.mock("sonner", () => ({
-  toast: toastMocks,
+vi.mock("~/lib/i18n/server", () => ({
+  resolveRequestLanguage: vi.fn().mockResolvedValue({ language: "en" }),
+}));
+
+vi.mock("~/lib/i18n/dictionaries.sync.server", () => ({
+  getMergedDictionary: vi.fn(() => en),
 }));
 
 vi.mock("~/lib/auth/auth.server", () => ({
@@ -42,7 +37,7 @@ vi.mock("~/lib/env.server", () => ({
   env: {},
 }));
 
-import SignInRoute, { clientAction } from "~/routes/auth/sign-in";
+import SignInRoute, { action } from "~/routes/auth/sign-in";
 
 function renderSignIn(initialEntry = "/auth/sign-in") {
   const router = createMemoryRouter(
@@ -111,17 +106,18 @@ describe("sign-in page", () => {
     );
   });
 
-  it("keeps provider details private and offers credential recovery", async () => {
-    Object.assign(window, {
-      __POLARIS_I18N__: {
-        language: "en",
-        direction: "ltr",
-        dictionary: en,
-      },
-    });
-    authMocks.email.mockResolvedValueOnce({
-      error: { status: 401, message: "Provider rejected credential token" },
-    });
+  it("shows durable confirmation after a successful password reset", () => {
+    renderSignIn("/auth/sign-in?passwordReset=true");
+
+    expect(screen.getByRole("status").textContent).toBe(
+      en.auth.resetPassword.successToast,
+    );
+  });
+
+  it("keeps provider details private in durable server errors", async () => {
+    authMocks.signInWithEmail.mockResolvedValueOnce(
+      new Response("Provider rejected credential token", { status: 401 }),
+    );
     const body = new URLSearchParams({
       email: "patient@example.com",
       password: "correct-horse-battery-staple",
@@ -129,23 +125,45 @@ describe("sign-in page", () => {
       redirectTo: "/dashboard",
     });
 
-    await clientAction({
+    const result = await action({
       request: new Request("http://localhost/auth/sign-in", {
         method: "POST",
         body,
       }),
-    } as Parameters<typeof clientAction>[0]);
+    } as Parameters<typeof action>[0]);
 
-    expect(toastMocks.error).toHaveBeenCalledWith(
-      en.auth.errors.signInFailed,
-      expect.objectContaining({
-        action: expect.objectContaining({
-          label: en.auth.common.forgotPasswordLink,
-        }),
+    const serialized = JSON.stringify(result);
+    expect(serialized).toContain(en.auth.errors.signInFailed);
+    expect(serialized).not.toContain("Provider rejected");
+  });
+
+  it("preserves the session cookie on a safe post-sign-in redirect", async () => {
+    authMocks.signInWithEmail.mockResolvedValueOnce(
+      new Response(null, {
+        status: 200,
+        headers: { "Set-Cookie": "session=test-session; Path=/; HttpOnly" },
       }),
     );
-    expect(toastMocks.error).not.toHaveBeenCalledWith(
-      expect.stringContaining("Provider rejected"),
+    const body = new URLSearchParams({
+      email: "patient@example.com",
+      password: "correct-horse-battery-staple",
+      provider: "sign-in",
+      redirectTo: "/dashboard/reports?view=latest",
+    });
+
+    const result = await action({
+      request: new Request("http://localhost/auth/sign-in", {
+        method: "POST",
+        body,
+      }),
+    } as Parameters<typeof action>[0]);
+
+    expect(result).toBeInstanceOf(Response);
+    expect((result as Response).headers.get("location")).toBe(
+      "/auth/post-sign-in?next=%2Fdashboard%2Freports%3Fview%3Dlatest",
+    );
+    expect((result as Response).headers.get("set-cookie")).toContain(
+      "session=test-session",
     );
   });
 });

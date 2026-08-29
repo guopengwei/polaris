@@ -19,6 +19,10 @@ import {
   listMolecularTumorBoardTasks,
 } from "~/lib/services/molecular-tumor-board.server";
 import { getPatientGuidelineStatus } from "~/lib/services/patient-dashboard.server";
+import {
+  requirePatientWorkspaceCapability,
+  resolvePatientWorkspaceAccess,
+} from "~/lib/services/patient-workspace-access-request.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import {
   getHisExportResult,
@@ -36,7 +40,7 @@ import {
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
 import { getLatestTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
-import { isUserProfessional, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type {
   RunAllActionData,
   RunAllToolId,
@@ -102,13 +106,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const workspaceAccess = await resolvePatientWorkspaceAccess(
+    request,
+    proxyPatient.id,
+  );
 
   const languageResolution = await resolveEffectiveAiLanguageResolution({
     request,
     user,
   });
   const aiLanguage = languageResolution.language;
-  const isProfessional = isUserProfessional(user);
+  const isProfessional =
+    workspaceAccess.capabilities["professional-report.run"];
 
   const [
     guidelineStatus,
@@ -248,6 +257,16 @@ export async function action({
       user.id,
       proxyPatientId,
     );
+    if (
+      normalizedIntent === SCHEDULE_HIS_EXPORT_INTENT ||
+      normalizedIntent === SCHEDULE_PATIENT_EDUCATION_INTENT
+    ) {
+      await requirePatientWorkspaceCapability(
+        request,
+        proxyPatient.id,
+        "professional-report.run",
+      );
+    }
 
     let env = context.cloudflare?.env as Env | undefined;
     if (!env) {

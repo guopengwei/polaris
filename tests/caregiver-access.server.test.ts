@@ -377,7 +377,7 @@ describe("caregiver access service", () => {
     expect(patients.every((p) => p.status === "accepted")).toBe(true);
   });
 
-  it("derives relationship access level from the authoritative role field", async () => {
+  it("keeps an unconfirmed authoritative Manage role effectively View", async () => {
     const patientId = await seedPatient();
     const caregiverId = await seedCaregiver();
 
@@ -397,8 +397,8 @@ describe("caregiver access service", () => {
     const patientCaregiversList = await getPatientCaregivers(patientId);
     const caregiverPatients = await getCaregiverPatients(caregiverId);
 
-    expect(patientCaregiversList[0]?.accessLevel).toBe("edit");
-    expect(caregiverPatients[0]?.accessLevel).toBe("edit");
+    expect(patientCaregiversList[0]?.accessLevel).toBe("view");
+    expect(caregiverPatients[0]?.accessLevel).toBe("view");
   });
 
   it("updates both the legacy and authoritative permission fields", async () => {
@@ -431,6 +431,19 @@ describe("caregiver access service", () => {
 
     expect(relationship?.accessLevel).toBe("edit");
     expect(relationship?.role).toBe("manage");
+    expect(relationship?.manageConfirmedAt).toBeInstanceOf(Date);
+    expect(relationship?.manageConfirmedBy).toBe(patientId);
+
+    await updateCaregiverAccessLevel({
+      relationshipId,
+      actorId: patientId,
+      accessLevel: "view",
+    });
+    const downgraded = await context.db.query.patientCaregivers.findFirst({
+      where: (table, { eq }) => eq(table.id, relationshipId),
+    });
+    expect(downgraded?.manageConfirmedAt).toBeNull();
+    expect(downgraded?.manageConfirmedBy).toBeNull();
   });
 
   it("prevents duplicate invitations", async () => {

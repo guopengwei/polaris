@@ -35,5 +35,5 @@
     "strict": true,
     "verbatimModuleSyntax": true
   },
-  "exclude": ["old_system"]
+  "exclude": ["e2e", "old_system", "playwright.config.ts"]
 }

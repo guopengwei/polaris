@@ -448,7 +448,7 @@ function PatientRow({
               asChild
             >
               <Link
-                to={`/dashboard/messages?relationshipId=${relationship.id}`}
+                to={supportPatientRoutes.messages(relationship.patientId)}
                 prefetch="intent"
               >
                 {t.viewMessages}
@@ -649,7 +649,7 @@ function ProxyPatientCard({
               className="h-11 w-full px-4 text-sm sm:w-auto md:h-9"
               onClick={() => setIsEditing(true)}
             >
-              <PencilIcon className="mr-2 size-4" aria-hidden />
+              <PencilIcon className="me-2 size-4" aria-hidden />
               {common.actions.edit}
             </Button>
             <AlertDialog>

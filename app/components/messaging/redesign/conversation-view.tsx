@@ -26,6 +26,7 @@ interface ConversationViewProps {
   unreadCount: number;
   fetcher: ReturnType<typeof useFetcher>;
   onBack?: () => void;
+  canWrite?: boolean;
 }
 
 export function ConversationView({
@@ -36,8 +37,10 @@ export function ConversationView({
   unreadCount,
   fetcher,
   onBack,
+  canWrite = true,
 }: ConversationViewProps) {
-  const t = useTranslations().dashboard.messages;
+  const translations = useTranslations();
+  const t = translations.dashboard.messages;
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
 
   // State for pagination (same logic as original)
@@ -71,25 +74,26 @@ export function ConversationView({
   );
 
   // Optimistic message
-  const optimisticMessage = fetcher.formData
-    ? {
-        id: `temp-${Date.now()}`,
-        content: fetcher.formData.get("content") as string,
-        senderId: userId,
-        senderRole: userRole,
-        createdAt: new Date(),
-        threadId: thread.id,
-        readByPatient: userRole === "patient",
-        readByCaregiver: userRole === "caregiver",
-        readByPatientAt: null,
-        readByCaregiverAt: null,
-        contentType: "text/markdown" as const,
-        editedAt: null,
-        deletedAt: null,
-        metadata: null,
-        updatedAt: new Date(),
-      }
-    : null;
+  const optimisticMessage =
+    canWrite && fetcher.formData
+      ? {
+          id: `temp-${Date.now()}`,
+          content: fetcher.formData.get("content") as string,
+          senderId: userId,
+          senderRole: userRole,
+          createdAt: new Date(),
+          threadId: thread.id,
+          readByPatient: userRole === "patient",
+          readByCaregiver: userRole === "caregiver",
+          readByPatientAt: null,
+          readByCaregiverAt: null,
+          contentType: "text/markdown" as const,
+          editedAt: null,
+          deletedAt: null,
+          metadata: null,
+          updatedAt: new Date(),
+        }
+      : null;
 
   // Pagination Logic
   const loadMore = useCallback(async () => {
@@ -167,7 +171,7 @@ export function ConversationView({
             <Button
               variant="ghost"
               size="icon"
-              className="-ml-2 h-11 w-11 lg:hidden"
+              className="-ms-2 h-11 w-11 lg:hidden"
               onClick={onBack}
             >
               <ArrowLeftIcon className="size-5" />
@@ -195,10 +199,14 @@ export function ConversationView({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem>{t.dropdown.viewProfile}</DropdownMenuItem>
-            <DropdownMenuItem>{t.dropdown.archiveThread}</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive">
-              {t.dropdown.blockUser}
-            </DropdownMenuItem>
+            {canWrite ? (
+              <>
+                <DropdownMenuItem>{t.dropdown.archiveThread}</DropdownMenuItem>
+                <DropdownMenuItem className="text-destructive">
+                  {t.dropdown.blockUser}
+                </DropdownMenuItem>
+              </>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
@@ -219,14 +227,24 @@ export function ConversationView({
             onLoadMore={loadMore}
             optimisticMessage={optimisticMessage}
             unreadCount={unreadCount}
+            canMutate={canWrite}
           />
         )}
       </div>
 
       {/* Composer */}
-      <div className="border-t bg-background">
-        <MessageComposer threadId={thread.id} fetcher={fetcher} />
-      </div>
+      {canWrite ? (
+        <div className="border-t bg-background">
+          <MessageComposer threadId={thread.id} fetcher={fetcher} />
+        </div>
+      ) : (
+        <p
+          className="border-t bg-muted/30 px-4 py-4 text-center text-muted-foreground text-sm"
+          role="status"
+        >
+          {translations.supportWorkspace.messages.errors["manage-required"]}
+        </p>
+      )}
     </div>
   );
 }

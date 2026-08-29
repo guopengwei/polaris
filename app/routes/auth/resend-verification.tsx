@@ -107,7 +107,7 @@ export default function ResendVerificationRoute() {
 
       <div className="text-center text-sm">
         {pageCopy.alreadyVerified}{" "}
-        <Link to="/auth/sign-in" className="text-primary hover:underline">
+        <Link to="/auth/sign-in" className="text-link hover:underline">
           {pageCopy.signInCta}
         </Link>
       </div>

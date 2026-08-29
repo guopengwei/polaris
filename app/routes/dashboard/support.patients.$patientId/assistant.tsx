@@ -136,7 +136,7 @@ export default function SupportPatientAssistantRoute() {
     <DashboardPage presentation="canvas" className="gap-6">
       <Alert>
         <AlertTitle>
-          <MessageSquareIcon className="mr-2 inline size-4" />
+          <MessageSquareIcon className="me-2 inline size-4" />
           {t.bannerTitle}
         </AlertTitle>
         <AlertDescription>{t.bannerDescription}</AlertDescription>
@@ -182,7 +182,7 @@ export default function SupportPatientAssistantRoute() {
                           className="w-full justify-start text-left"
                           onClick={() => handleSelectThread(thread.id)}
                         >
-                          <MessageSquareIcon className="mr-2 size-4 text-muted-foreground" />
+                          <MessageSquareIcon className="me-2 size-4 text-muted-foreground" />
                           <div className="truncate">
                             <div className="truncate font-medium text-sm">
                               {thread.title || t.threadFallbackTitle}
@@ -249,7 +249,7 @@ function ThreadView({
         </p>
       </div>
 
-      <ScrollArea className="flex-1 pr-4">
+      <ScrollArea className="flex-1 pe-4">
         <div className="space-y-6">
           {messages.map((message) => (
             <Message key={message.id} from={message.role}>

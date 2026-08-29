@@ -22,7 +22,7 @@ type MarkdownRendererProps = {
 type InlineMarkdownRendererProps = MarkdownRendererProps;
 
 const defaultClasses: Partial<Record<MarkdownComponentTag, string>> = {
-  a: "underline underline-offset-4 text-primary hover:text-primary/90",
+  a: "text-link underline underline-offset-4 hover:text-link/85",
   blockquote:
     "my-4 border-muted-foreground/30 border-l-4 pl-4 text-muted-foreground italic",
   code: "font-mono text-xs",

@@ -5,7 +5,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
 }));
 
 vi.mock("~/lib/services/patient-access.server", () => ({
-  assertPatientAccess: vi.fn(),
+  assertPatientCapability: vi.fn(),
 }));
 
 vi.mock("~/lib/services/report-pdf.server", () => ({
@@ -35,7 +35,7 @@ vi.mock("@workers/shared/bindings", () => ({
 }));
 
 import { getR2Binding } from "@workers/shared/bindings";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   getAnalysisReportDistributionBlock,
   resolveReportPdfRecord,
@@ -80,7 +80,7 @@ describe("report PDF download route", () => {
       user: { id: "patient-1", role: "patient" },
     } as never);
 
-    vi.mocked(assertPatientAccess).mockResolvedValue(undefined as never);
+    vi.mocked(assertPatientCapability).mockResolvedValue(undefined as never);
     vi.mocked(resolveReportPdfRecord).mockResolvedValue(null as never);
     vi.mocked(getAnalysisReportDistributionBlock).mockReturnValue(null);
 
@@ -116,7 +116,7 @@ describe("report PDF download route", () => {
       updatedAt: "2026-02-28T00:00:00.000Z",
     } as never);
 
-    vi.mocked(assertPatientAccess).mockRejectedValue(
+    vi.mocked(assertPatientCapability).mockRejectedValue(
       new Response("forbidden", { status: 403 }),
     );
 

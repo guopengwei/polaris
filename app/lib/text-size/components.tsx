@@ -4,16 +4,14 @@ import {
   useRouteLoaderData,
   useSubmit,
 } from "react-router";
-import { z } from "zod/v3";
 
 import type { loader as rootLoader } from "~/root";
 
-export const TextSizeSchema = z.object({
-  textSize: z.enum(["default", "large"]),
-  returnTo: z.string().optional(),
-});
-
-export type TextSize = z.infer<typeof TextSizeSchema>["textSize"];
+export const TEXT_SIZES = ["default", "large"] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+export function isTextSize(value: unknown): value is TextSize {
+  return TEXT_SIZES.includes(value as TextSize);
+}
 
 export function useTextSize(): TextSize {
   const rootLoaderData = useRouteLoaderData<typeof rootLoader>("root");

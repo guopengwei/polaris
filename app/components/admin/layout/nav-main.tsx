@@ -3,8 +3,13 @@ import { NavGroup } from "./nav-group";
 import { buildNavigationGroups } from "./navigation";
 
 export function NavMain() {
-  const { admin } = useTranslations();
-  const navigationGroups = buildNavigationGroups(admin.nav);
+  const { admin, common } = useTranslations();
+  const navigationGroups = buildNavigationGroups({
+    ...admin.nav,
+    research: admin.dashboard.researchOperations.title,
+    operations: admin.nav.systemSettings,
+    search: common.actions.search,
+  });
 
   return (
     <>

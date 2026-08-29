@@ -5,6 +5,8 @@ export type DocumentMutationResponse = {
   creditBalance?: number;
   freeTrialRemaining?: number;
   documentId?: string;
+  submissionReference?: string;
+  submittedAt?: string;
   recoveryBatchId?: string;
   warnings?: string[];
   traceId?: string;

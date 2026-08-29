@@ -27,6 +27,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
+import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import type { Route } from "./+types/_layout";
@@ -56,6 +57,8 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   documents: "documents",
   messages: "messages",
   tasks: "tasks",
+  reports: "reports",
+  "professional-tools": "professional-tools",
   access: "access",
   "research-contribution": "research-contribution",
   guidelines: "guidelines",
@@ -108,6 +111,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     getMergedDictionary(language).supportWorkspace.layout;
 
   const user = await requireSupportWorkspaceUser(request, patientId);
+  const workspaceAccess = await resolvePatientWorkspaceAccess(
+    request,
+    patientId,
+  );
 
   const [patient, profile, thread, taskCount] = await Promise.all([
     db.query.user.findFirst({
@@ -151,12 +158,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       "self-reports",
       "timeline",
       "biomarkers",
-      "guidelines",
-      "trials",
-      "molecular-tumor-board",
-      "assistant",
-      "deep-search",
-      "second-opinion",
+      "reports",
+      ...(workspaceAccess.capabilities["assistant.use"]
+        ? (["assistant"] as const)
+        : []),
+      ...(workspaceAccess.capabilities["professional-report.run"]
+        ? (["professional-tools"] as const)
+        : []),
       "access",
       "research-contribution",
     ],

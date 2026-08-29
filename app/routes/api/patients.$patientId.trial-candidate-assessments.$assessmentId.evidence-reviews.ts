@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { patientEvidenceReviewEvents } from "~/lib/database/schema";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
   constructPatientEvidenceManifest,
@@ -79,7 +79,12 @@ export async function action({ params, request }: Route.ActionArgs) {
   if (!patientId || !assessmentId) {
     return data({ error: "identifier_required" }, { status: 400 });
   }
-  await assertPatientAccess(user.id, user.role, patientId, "Forbidden");
+  await assertPatientCapability(
+    user.id,
+    patientId,
+    "document.review",
+    "Forbidden",
+  );
   const permissions = resolveAssessmentPresentationPermissions({
     role: user.role,
     patientId,

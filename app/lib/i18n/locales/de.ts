@@ -755,7 +755,7 @@ export const de: TranslationDictionary = {
         supportTeam: {
           title: "Klinische Studien",
           description:
-            "Finden Sie rekrutierende Studien, die zu Diagnose, Biomarkern, Standort und Behandlungshistorie passen könnten, und prüfen Sie anschließend die Einschlusskriterien, bevor Sie Optionen mit Ärzten besprechen.",
+            "Finden Sie rekrutierende Studien, die für Diagnose, Biomarker, Standort und Behandlungshistorie relevant sein könnten, und prüfen Sie mit Ihrem Arzt den Screening-Ausblick sowie Kriterien, die das Studienzentrum bestätigen muss.",
         },
         documentHub: {
           title: "Forschungsbeitrag",
@@ -795,7 +795,7 @@ export const de: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "Klinische Studienzuordnung",
           description:
-            "Gleichen Sie Diagnose, Biomarker, Standort und Behandlungsverlauf des Patienten mit rekrutierenden Studien ab und prüfen Sie anschließend Passung und Eignungsdetails mit dem Behandlungsteam.",
+            "Vergleichen Sie Diagnose, Biomarker, Standort und Behandlungsverlauf des Patienten mit rekrutierenden Studien und prüfen Sie mit dem Behandlungsteam klinische Relevanz, Screening-Ausblick und vom Studienzentrum zu bestätigende Kriterien.",
         },
       },
     },
@@ -1084,7 +1084,7 @@ export const de: TranslationDictionary = {
             {
               title: "Smarte KI-Extraktion",
               description:
-                "Extrahieren Sie Diagnosen, Behandlungen und Berichtsdaten mit hoher Genauigkeit automatisch aus PDFs und Bildern.",
+                "Extrahieren Sie Diagnosen, Behandlungen und Berichtsdaten automatisch aus PDFs und Bildern in strukturierte Felder zur Überprüfung.",
             },
             {
               title: "Biomarker-Tracking",

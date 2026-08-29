@@ -1,6 +1,5 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { data } from "react-router";
-import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
@@ -8,9 +7,8 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
-import { hasCaregiverCapability } from "~/lib/services/caregiver-access.server";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -33,10 +31,10 @@ export async function loader({
     );
   }
 
-  await assertPatientAccess(
+  await assertPatientCapability(
     currentUser.id,
-    currentUser.role,
     patientId,
+    "task.read",
     uiCopy.common.messages.forbidden,
   );
 
@@ -118,26 +116,14 @@ export async function action({
     );
   }
 
-  await assertPatientAccess(
+  await assertPatientCapability(
     currentUser.id,
-    currentUser.role,
     patientId,
+    "task.write",
     uiCopy.common.messages.forbidden,
   );
 
   const method = request.method;
-
-  if (isCaregiverRole(currentUser.role)) {
-    const hasEditCapability = await hasCaregiverCapability({
-      patientId,
-      caregiverId: currentUser.id,
-      requiredAccessLevel: "edit",
-    });
-
-    if (!hasEditCapability) {
-      return data({ error: uiCopy.common.messages.forbidden }, { status: 403 });
-    }
-  }
 
   if (method === "POST") {
     return handleCreate(request, patientId, currentUser.id, uiCopy);

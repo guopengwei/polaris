@@ -91,7 +91,7 @@ export function TreatmentStrategyTab({
                 href="https://clinicaltrials.gov"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-primary underline"
+                className="font-medium text-link underline"
               >
                 {common.sources.clinicalTrialsGov}
               </a>{" "}

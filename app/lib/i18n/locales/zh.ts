@@ -723,7 +723,7 @@ export const zh: TranslationDictionary = {
         supportTeam: {
           title: "临床试验",
           description:
-            "发现可能符合您的诊断、生物标志物、所在地和治疗史的招募中研究，然后在与临床医生讨论选项前查看资格详情。",
+            "发现可能与您的诊断、生物标志物、所在地和治疗史相关的招募中研究，然后与临床医生查看筛选展望以及需要试验中心核实的标准。",
         },
         documentHub: {
           title: "研究贡献",
@@ -762,7 +762,7 @@ export const zh: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "临床试验匹配",
           description:
-            "根据患者的诊断、生物标志物、所在地和治疗史，匹配正在招募的研究，再与临床团队审查匹配度和资格详情。",
+            "将患者的诊断、生物标志物、所在地和治疗史与招募中研究进行比较，再与临床团队审查临床相关性、筛选展望以及需要试验中心核实的标准。",
         },
       },
     },

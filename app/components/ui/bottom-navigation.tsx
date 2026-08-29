@@ -224,7 +224,7 @@ export function BottomNavigation({
  const className = cn(
  "relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 outline-none transition-colors after:absolute after:inset-x-auto after:top-0 after:h-0.5 after:w-6 after:rounded-full after:bg-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60",
  active
- ? "text-primary after:bg-primary"
+ ? "text-link after:bg-primary"
  : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
  );
 

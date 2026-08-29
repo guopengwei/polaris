@@ -24,8 +24,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { HisExportCard } from "~/components/explore/his-export-card";
-import { PatientEducationCard } from "~/components/explore/patient-education-card";
+import { ProfessionalToolsPanel } from "~/components/explore/professional-tools-panel";
 import {
   RunAllFailureNotice,
   type RunAllNotice,
@@ -1097,17 +1096,13 @@ export default function ExploreRoute() {
       </div>
 
       {proxyPatientId && isProfessional ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <HisExportCard
-            latestGuideline={latestGuideline}
-            job={hisExportJob}
-            result={hisExportResult}
-          />
-          <PatientEducationCard
-            job={patientEducationJob}
-            result={patientEducationResult}
-          />
-        </div>
+        <ProfessionalToolsPanel
+          latestGuideline={latestGuideline}
+          hisExportJob={hisExportJob}
+          hisExportResult={hisExportResult}
+          patientEducationJob={patientEducationJob}
+          patientEducationResult={patientEducationResult}
+        />
       ) : null}
 
       <PageFeedback page="dashboard_explore" />

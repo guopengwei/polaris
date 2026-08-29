@@ -11,13 +11,13 @@ import {
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import {
-  type CaregiverAccessLevel,
-  hasCaregiverCapability,
-} from "~/lib/services/caregiver-access.server";
-import {
   getNotificationPreferencesForUser,
   resolveNotificationRecipientUser,
 } from "~/lib/services/email-notifications.server";
+import {
+  type PatientWorkspaceCapability,
+  resolvePatientWorkspaceAccessForActor,
+} from "~/lib/services/patient-workspace-access.server";
 
 export type MessageThread = {
   id: string;
@@ -87,11 +87,11 @@ async function getActiveCaregiverRelationshipIds(caregiverId: string) {
 async function assertThreadAccess({
   thread,
   userId,
-  requiredCaregiverAccessLevel = "view",
+  capability = "message.read",
 }: {
   thread: typeof messageThreads.$inferSelect;
   userId: string;
-  requiredCaregiverAccessLevel?: CaregiverAccessLevel;
+  capability?: PatientWorkspaceCapability;
 }) {
   if (thread.patientId !== userId && thread.caregiverId !== userId) {
     throw new Error("thread-access-denied");
@@ -101,13 +101,12 @@ async function assertThreadAccess({
     return "patient" as const;
   }
 
-  const hasAccess = await hasCaregiverCapability({
-    patientId: thread.patientId,
-    caregiverId: userId,
-    requiredAccessLevel: requiredCaregiverAccessLevel,
-  });
+  const access = await resolvePatientWorkspaceAccessForActor(
+    userId,
+    thread.patientId,
+  );
 
-  if (!hasAccess) {
+  if (!access.capabilities[capability]) {
     throw new Error("thread-access-denied");
   }
 
@@ -283,7 +282,7 @@ export async function sendMessage({
   const expectedRole = await assertThreadAccess({
     thread,
     userId: senderId,
-    requiredCaregiverAccessLevel: "view",
+    capability: "message.write",
   });
   if (senderRole !== expectedRole) {
     throw new Error("sender-role-mismatch");
@@ -453,7 +452,7 @@ export async function markMessagesAsRead({
   await assertThreadAccess({
     thread,
     userId,
-    requiredCaregiverAccessLevel: userRole === "caregiver" ? "view" : undefined,
+    capability: "message.write",
   });
 
   const now = new Date();
@@ -652,7 +651,7 @@ export async function toggleThreadArchive({
   await assertThreadAccess({
     thread,
     userId,
-    requiredCaregiverAccessLevel: userRole === "caregiver" ? "view" : undefined,
+    capability: "message.write",
   });
 
   const now = new Date();
@@ -705,8 +704,7 @@ export async function deleteMessage({
   await assertThreadAccess({
     thread,
     userId,
-    requiredCaregiverAccessLevel:
-      thread.caregiverId === userId ? "view" : undefined,
+    capability: "message.write",
   });
 
   // Only the sender can delete their message

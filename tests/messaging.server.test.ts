@@ -103,6 +103,10 @@ describe("messaging service", () => {
       caregiverId,
       status: "accepted",
       relationship: "Family",
+      accessLevel: "edit",
+      role: "manage",
+      manageConfirmedAt: now,
+      manageConfirmedBy: patientId,
       invitedBy: patientId,
       invitedAt: now,
       acceptedAt: now,
@@ -178,6 +182,10 @@ describe("messaging service", () => {
       caregiverId,
       status: "accepted",
       relationship: "Family",
+      accessLevel: "edit",
+      role: "manage",
+      manageConfirmedAt: now,
+      manageConfirmedBy: proxyPatientId,
       invitedBy: proxyOwnerId,
       invitedAt: now,
       acceptedAt: now,
@@ -262,7 +270,7 @@ describe("messaging service", () => {
     expect(message.readByCaregiver).toBe(true);
   });
 
-  it("allows caregiver messaging while the relationship remains view-only", async () => {
+  it("denies caregiver messaging while the relationship remains view-only", async () => {
     const { caregiverId, relationshipId } = await seedPatientAndCaregiver();
 
     await context.db
@@ -279,15 +287,14 @@ describe("messaging service", () => {
       userId: caregiverId,
     });
 
-    const message = await sendMessage({
-      threadId: thread.id,
-      senderId: caregiverId,
-      senderRole: "caregiver",
-      content: "Hello from view-access caregiver.",
-    });
-
-    expect(message.senderRole).toBe("caregiver");
-    expect(message.content).toBe("Hello from view-access caregiver.");
+    await expect(
+      sendMessage({
+        threadId: thread.id,
+        senderId: caregiverId,
+        senderRole: "caregiver",
+        content: "Hello from view-access caregiver.",
+      }),
+    ).rejects.toThrow("thread-access-denied");
   });
 
   it("updates thread metadata when message sent", async () => {

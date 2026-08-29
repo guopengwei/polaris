@@ -6,7 +6,7 @@ import {
 } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { hasCaregiverAccess } from "~/lib/services/caregiver-access.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/images";
 
@@ -74,7 +74,7 @@ export const loader = async ({
   }
 
   try {
-    await assertPatientAccess(user.id, user.role, record.patientId);
+    await assertPatientCapability(user.id, record.patientId, "document.read");
   } catch {
     // Do not leak whether a key exists when access is denied.
     return new Response(null, { status: 404 });

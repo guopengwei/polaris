@@ -1,4 +1,3 @@
-import { GoogleGenAI, Modality } from "@google/genai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 
@@ -83,6 +82,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
   const language = languageResolution.language;
   const model = env?.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL;
+  const { GoogleGenAI, Modality } = await import("@google/genai");
   const client = new GoogleGenAI({
     apiKey,
     httpOptions: { apiVersion: "v1alpha" },

@@ -1,11 +1,9 @@
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 
-import {
-  mapCaregiverAccessLevelToRole,
-  resolveCaregiverAccessLevel,
-} from "~/lib/constants/roles";
+import { mapCaregiverAccessLevelToRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, todo, user } from "~/lib/database/schema";
+import { resolvePatientWorkspaceAccessForActor } from "~/lib/services/patient-workspace-access.server";
 import type { SupportTaskItem } from "~/lib/types/support";
 
 export type CaregiverRelationshipStatus = "pending" | "accepted" | "revoked";
@@ -19,6 +17,10 @@ export type CaregiverRelationship = {
   status: CaregiverRelationshipStatus;
   relationship: string | null;
   accessLevel: CaregiverAccessLevel;
+  permissionRole: "view" | "manage";
+  manageConfirmationState: "not-required" | "pending" | "confirmed";
+  manageConfirmedAt: Date | null;
+  manageConfirmedBy: string | null;
   invitedBy: string | null;
   invitedAt: Date;
   invitationExpiresAt: Date | null;
@@ -66,15 +68,16 @@ function isInvitationExpired(
 function resolveRelationshipAccessLevel(input: {
   role: string | null;
   accessLevel: string | null;
+  manageConfirmedAt?: Date | null;
+  manageConfirmedBy?: string | null;
+  patientId?: string;
 }) {
-  if (input.role === null && input.accessLevel === null) {
-    return "edit" as const;
-  }
-
-  return resolveCaregiverAccessLevel({
-    role: input.role,
-    accessLevel: input.accessLevel,
-  }) as CaregiverAccessLevel;
+  return input.role === "manage" &&
+    input.manageConfirmedAt !== null &&
+    input.manageConfirmedAt !== undefined &&
+    (!input.patientId || input.manageConfirmedBy === input.patientId)
+    ? "edit"
+    : "view";
 }
 
 /**
@@ -155,6 +158,8 @@ export async function inviteCaregiver({
           relationship: relationship ?? existing.relationship,
           accessLevel: restoredAccessLevel,
           role: mapCaregiverAccessLevelToRole(restoredAccessLevel),
+          manageConfirmedAt: null,
+          manageConfirmedBy: null,
           invitedBy,
           invitedAt: now,
           invitationExpiresAt: expiresAt,
@@ -179,6 +184,8 @@ export async function inviteCaregiver({
     relationship: relationship ?? null,
     accessLevel: "view",
     role: "view",
+    manageConfirmedAt: null,
+    manageConfirmedBy: null,
     invitedBy,
     invitedAt: now,
     invitationExpiresAt: expiresAt,
@@ -310,6 +317,8 @@ export async function revokeAccess({
     .update(patientCaregivers)
     .set({
       status: "revoked",
+      manageConfirmedAt: null,
+      manageConfirmedBy: null,
       revokedAt: now,
       updatedAt: now,
     })
@@ -331,6 +340,8 @@ export async function getPatientCaregivers(
       relationship: patientCaregivers.relationship,
       role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
+      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
       invitationExpiresAt: patientCaregivers.invitationExpiresAt,
@@ -379,6 +390,15 @@ export async function getPatientCaregivers(
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
       accessLevel: resolveRelationshipAccessLevel(r),
+      permissionRole: r.role,
+      manageConfirmationState:
+        r.role === "manage"
+          ? resolveRelationshipAccessLevel(r) === "edit"
+            ? "confirmed"
+            : "pending"
+          : "not-required",
+      manageConfirmedAt: r.manageConfirmedAt,
+      manageConfirmedBy: r.manageConfirmedBy,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       invitationExpiresAt: r.invitationExpiresAt,
@@ -417,6 +437,8 @@ export async function getCaregiverPatients(
       relationship: patientCaregivers.relationship,
       role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
+      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
       invitationExpiresAt: patientCaregivers.invitationExpiresAt,
@@ -466,6 +488,15 @@ export async function getCaregiverPatients(
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
       accessLevel: resolveRelationshipAccessLevel(r),
+      permissionRole: r.role,
+      manageConfirmationState:
+        r.role === "manage"
+          ? resolveRelationshipAccessLevel(r) === "edit"
+            ? "confirmed"
+            : "pending"
+          : "not-required",
+      manageConfirmedAt: r.manageConfirmedAt,
+      manageConfirmedBy: r.manageConfirmedBy,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       invitationExpiresAt: r.invitationExpiresAt,
@@ -522,6 +553,8 @@ export async function updateCaregiverAccessLevel({
     .set({
       accessLevel,
       role: mapCaregiverAccessLevelToRole(accessLevel),
+      manageConfirmedAt: accessLevel === "edit" ? now : null,
+      manageConfirmedBy: accessLevel === "edit" ? actorId : null,
       updatedAt: now,
     })
     .where(eq(patientCaregivers.id, relationshipId));
@@ -554,32 +587,17 @@ export async function hasCaregiverCapability({
   caregiverId: string;
   requiredAccessLevel?: CaregiverAccessLevel;
 }): Promise<boolean> {
-  const relationship = await db.query.patientCaregivers.findFirst({
-    where: and(
-      eq(patientCaregivers.patientId, patientId),
-      eq(patientCaregivers.caregiverId, caregiverId),
-      isNull(patientCaregivers.deletedAt),
-    ),
-  });
-
-  if (relationship?.status === "accepted") {
-    const accessLevel = resolveRelationshipAccessLevel(relationship);
-    if (requiredAccessLevel === "view" || accessLevel === "edit") {
-      return true;
-    }
+  try {
+    const access = await resolvePatientWorkspaceAccessForActor(
+      caregiverId,
+      patientId,
+    );
+    return access.capabilities[
+      requiredAccessLevel === "edit" ? "document.write" : "document.read"
+    ];
+  } catch {
+    return false;
   }
-
-  const proxyPatient = await db.query.user.findFirst({
-    where: and(
-      eq(user.id, patientId),
-      eq(user.isProxy, true),
-      eq(user.proxyOwnerId, caregiverId),
-      eq(user.banned, false),
-    ),
-    columns: { id: true },
-  });
-
-  return !!proxyPatient;
 }
 
 /**
@@ -597,6 +615,8 @@ export async function getRelationship(
       relationship: patientCaregivers.relationship,
       role: patientCaregivers.role,
       accessLevel: patientCaregivers.accessLevel,
+      manageConfirmedAt: patientCaregivers.manageConfirmedAt,
+      manageConfirmedBy: patientCaregivers.manageConfirmedBy,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
       invitationExpiresAt: patientCaregivers.invitationExpiresAt,
@@ -636,6 +656,15 @@ export async function getRelationship(
     status: r.status as CaregiverRelationshipStatus,
     relationship: r.relationship,
     accessLevel: resolveRelationshipAccessLevel(r),
+    permissionRole: r.role,
+    manageConfirmationState:
+      r.role === "manage"
+        ? resolveRelationshipAccessLevel(r) === "edit"
+          ? "confirmed"
+          : "pending"
+        : "not-required",
+    manageConfirmedAt: r.manageConfirmedAt,
+    manageConfirmedBy: r.manageConfirmedBy,
     invitedBy: r.invitedBy,
     invitedAt: r.invitedAt,
     invitationExpiresAt: r.invitationExpiresAt,

@@ -3,6 +3,17 @@ import { useState } from "react";
 import { useFetcher } from "react-router";
 import { TodoCategoryBadge } from "~/components/todos/todo-category-badge";
 import { TodoPriorityBadge } from "~/components/todos/todo-priority-badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
@@ -112,27 +123,43 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
                   )}
                 </Button>
               )}
-              <Button
-                type="button"
-                className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:size-6"
-                size="icon"
-                variant="ghost"
-                disabled={isSubmitting}
-                aria-label={common.actions.delete}
-                onClick={() => {
-                  if (confirm(common.actions.deleteConfirmation)) {
-                    fetcher.submit(
-                      {
-                        intent: "delete",
-                        id,
-                      },
-                      { method: "POST", preventScrollReset: true },
-                    );
-                  }
-                }}
-              >
-                <TrashIcon className="size-4 md:size-3.5" />
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    type="button"
+                    className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive md:size-6"
+                    size="icon"
+                    variant="ghost"
+                    disabled={isSubmitting}
+                    aria-label={common.actions.delete}
+                  >
+                    <TrashIcon className="size-4 md:size-3.5" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{common.actions.delete}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {common.actions.deleteConfirmation}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>
+                      {common.actions.cancel}
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() =>
+                        fetcher.submit(
+                          { intent: "delete", id },
+                          { method: "POST", preventScrollReset: true },
+                        )
+                      }
+                    >
+                      {common.actions.delete}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
 
@@ -140,7 +167,7 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
             {todo.patientName ? (
               <Badge
                 variant="outline"
-                className="border-primary/20 bg-primary/5 font-bold text-[10px] text-primary uppercase tracking-wider"
+                className="border-primary/20 bg-primary/5 font-bold text-[10px] text-link uppercase tracking-wider"
               >
                 {todo.patientName}
               </Badge>

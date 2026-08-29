@@ -359,11 +359,11 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={exportCsv}>
-            <DownloadIcon className="mr-2 size-4" />
+            <DownloadIcon className="me-2 size-4" />
             {timelineT.actions.exportCsv ?? common.actions.export}
           </Button>
           <Button variant="outline" size="sm" onClick={handlePrint}>
-            <PrinterIcon className="mr-2 size-4" />
+            <PrinterIcon className="me-2 size-4" />
             {timelineT.actions.print}
           </Button>
         </div>
@@ -407,7 +407,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
                         </p>
                       ) : null}
                     </MobileRecord>
-                    <Card className="hidden border-l-4 border-l-primary md:flex">
+                    <Card className="hidden border-s-4 border-s-primary md:flex">
                       <CardHeader className="pb-3">
                         <div className="flex items-start justify-between gap-2">
                           <CardTitle className="text-base">

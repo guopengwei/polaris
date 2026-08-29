@@ -163,7 +163,7 @@ export default function ProxyDashboardLayout({
           </span>
           <Link
             to={href("/dashboard/support")}
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-link hover:underline"
             prefetch="intent"
           >
             {t.caregiver.proxy.backToOverview}
@@ -175,7 +175,7 @@ export default function ProxyDashboardLayout({
             to={href("/dashboard/managed-patients/:proxyPatientId/settings", {
               proxyPatientId: proxyPatient.id,
             })}
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-link hover:underline"
             prefetch="intent"
           >
             {t.caregiver.proxy.settingsTitle}

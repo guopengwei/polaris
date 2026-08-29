@@ -234,16 +234,14 @@ export const patientCaregivers = sqliteTable(
     })
       .notNull()
       .default("view"),
-    /**
-     * Current permission model: "view" (read-only) | "manage" (full access)
-     * This is the authoritative field for permissions.
-     * Use helper functions from ~/lib/constants/roles.ts to check capabilities.
-     */
+    /** Authoritative requested role; effective access also needs confirmation. */
     role: text("role", {
       enum: ["view", "manage"],
     })
       .notNull()
       .default("view"),
+    manageConfirmedAt: integer("manage_confirmed_at", { mode: "timestamp" }),
+    manageConfirmedBy: text("manage_confirmed_by").references(() => user.id),
     featureFlags: text("feature_flags"),
     invitationExpiresAt: integer("invitation_expires_at", {
       mode: "timestamp",

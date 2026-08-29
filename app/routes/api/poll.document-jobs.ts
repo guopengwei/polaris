@@ -4,7 +4,7 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { documentProcessingJobs, documents } from "~/lib/database/schema";
 import { isPendingPollingStatus } from "~/lib/services/llm-jobs.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function toIsoString(value: Date | null) {
@@ -60,7 +60,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     );
   }
 
-  await assertPatientAccess(user.id, user.role, document.patientId);
+  await assertPatientCapability(user.id, document.patientId, "document.read");
 
   const jobs = await db
     .select({

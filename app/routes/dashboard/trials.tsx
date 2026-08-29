@@ -617,7 +617,7 @@ export default function TrialsRoute({
               onClick={() => setShowPurchaseDialog(true)}
               className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
             >
-              <SparklesIcon className="mr-2 h-4 w-4" />
+              <SparklesIcon className="me-2 h-4 w-4" />
               {t.payment.purchaseButton}
             </Button>
           </div>

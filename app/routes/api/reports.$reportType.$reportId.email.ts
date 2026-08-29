@@ -6,7 +6,7 @@ import {
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import {
   REPORT_EMAIL_RATE_LIMIT,
   reportEmailRequestSchema,
@@ -111,7 +111,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     );
   }
 
-  await assertPatientAccess(user.id, user.role, record.patientId);
+  await assertPatientCapability(user.id, record.patientId, "document.write");
 
   const runtimeEnv = (
     context as unknown as {

@@ -736,7 +736,7 @@ export const ko: TranslationDictionary = {
         supportTeam: {
           title: "임상시험",
           description:
-            "진단, 바이오마커, 위치, 치료 이력에 맞을 수 있는 모집 중인 연구를 찾아보고, 의료진과 옵션을 논의하기 전에 적격성 세부 정보를 검토하세요.",
+            "진단, 바이오마커, 위치, 치료 이력과 관련될 수 있는 모집 중인 연구를 찾아보고, 의료진과 선별 전망 및 시험 기관의 확인이 필요한 기준을 검토하세요.",
         },
         documentHub: {
           title: "연구 기여",
@@ -775,7 +775,7 @@ export const ko: TranslationDictionary = {
         clinicalTrialMatching: {
           title: "임상시험 매칭",
           description:
-            "환자의 진단, 바이오마커, 위치, 치료 이력을 모집 중인 연구와 대조한 후 적합성과 참여 요건을 의료진과 함께 검토합니다.",
+            "환자의 진단, 바이오마커, 위치, 치료 이력을 모집 중인 연구와 비교한 후 임상적 관련성, 선별 전망 및 시험 기관의 확인이 필요한 기준을 의료진과 검토합니다.",
         },
       },
     },
@@ -1061,7 +1061,7 @@ export const ko: TranslationDictionary = {
             {
               title: "스마트 AI 추출",
               description:
-                "PDF 및 이미지에서 진단, 치료 및 보고서 날짜를 높은 정확도로 자동 추출합니다.",
+                "PDF 및 이미지에서 진단, 치료 및 보고서 날짜를 검토 가능한 구조화된 필드로 자동 추출합니다.",
             },
             {
               title: "생체표지자(Biomarker) 추적",

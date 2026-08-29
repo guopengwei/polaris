@@ -52,12 +52,12 @@ export function ConversationSidebar({
 
       <div className="px-4 pb-2">
         <div className="relative">
-          <SearchIcon className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+          <SearchIcon className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
             placeholder={t.search.placeholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-11 bg-muted/50 pl-10 md:pl-10"
+            className="h-11 bg-muted/50 ps-10 md:ps-10"
           />
         </div>
       </div>
