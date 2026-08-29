@@ -18,3 +18,19 @@ export async function runWithConcurrencyLimit<T>(
     Array.from({ length: Math.min(limit, items.length) }, () => worker()),
   );
 }
+
+export async function mapWithConcurrencyLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  map: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  await runWithConcurrencyLimit(
+    items.map((item, index) => ({ item, index })),
+    limit,
+    async ({ item, index }) => {
+      results[index] = await map(item, index);
+    },
+  );
+  return results;
+}

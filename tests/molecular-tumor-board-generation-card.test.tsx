@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
+import { MtbReportStatusPlaceholder } from "~/components/patient/molecular-tumor-board/MtbReportStatusPlaceholder";
 
 describe("MtbGenerationCard", () => {
   it("shows a combined report as both detected requirements and enables generation", () => {
@@ -48,5 +49,28 @@ describe("MtbGenerationCard", () => {
     expect(
       screen.getByRole("button", { name: "Generate" }).hasAttribute("disabled"),
     ).toBe(false);
+  });
+});
+
+describe("MtbReportStatusPlaceholder", () => {
+  it("announces processing status without relying on animation", () => {
+    render(
+      <MtbReportStatusPlaceholder
+        status="processing"
+        processingHint="Generating the molecular tumor board report."
+        queuedHint="Queued."
+        failedHint="Generation failed."
+        emptyReportHint="No report."
+        retryLabel="Retry"
+        isRetrying={false}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    const status = screen.getByRole("status");
+    expect(status.getAttribute("aria-live")).toBe("polite");
+    expect(status.textContent).toContain(
+      "Generating the molecular tumor board report.",
+    );
   });
 });

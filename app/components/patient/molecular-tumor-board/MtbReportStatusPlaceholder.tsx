@@ -24,7 +24,12 @@ export function MtbReportStatusPlaceholder({
   onRetry: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center p-12 text-center text-muted-foreground print:hidden">
+    <div
+      className="flex h-full flex-col items-center justify-center p-12 text-center text-muted-foreground print:hidden"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       {status === "processing" ? (
         <div className="space-y-3">
           <div className="relative mx-auto flex size-12">

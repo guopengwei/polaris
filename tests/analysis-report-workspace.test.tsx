@@ -1,11 +1,17 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useLocation } from "react-router";
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  RouterProvider,
+  useLocation,
+} from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   AnalysisReportWorkspace,
   buildAnalysisReportPlainText,
+  VersionedAnalysisReportWorkspace,
 } from "~/components/reports/analysis-report-workspace";
 import type { AnalysisReportManifestV2 } from "~/lib/analysis-report/manifest";
 import { I18nProvider } from "~/lib/i18n/context";
@@ -141,6 +147,40 @@ function renderWorkspace({
 }
 
 describe("AnalysisReportWorkspace", () => {
+  it("renders the pending viewer before a current manifest exists", () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/report",
+          element: (
+            <I18nProvider dictionary={en} language="en">
+              <VersionedAnalysisReportWorkspace
+                artifact={{
+                  id: "pending-report",
+                  engine: "guideline",
+                  promptVersion: 2,
+                  schemaVersion: 2,
+                  reportManifest: null,
+                }}
+                enabled
+                pending
+                legacyViewer={<p role="status">Generating report</p>}
+                title="Guideline analysis"
+                defaultView="clinical"
+              />
+            </I18nProvider>
+          ),
+        },
+      ],
+      { initialEntries: ["/report"] },
+    );
+
+    render(<RouterProvider router={router} />);
+
+    expect(screen.getByRole("status").textContent).toBe("Generating report");
+    expect(screen.queryByText(/newer format/i)).toBeNull();
+  });
+
   it("can defer a repeated page title while retaining report controls", () => {
     renderWorkspace({ showHeaderTitle: false });
 

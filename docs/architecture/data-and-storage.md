@@ -56,6 +56,11 @@ not been backfilled. New read paths should load metadata first and fetch the
 large artifact only when required. R2 writes and D1 pointer writes are separate
 operations, so writers use deterministic keys and repairable ordering.
 
+Molecular Tumor Board source discovery can inspect many ready documents, but
+it resolves only three documents concurrently. Each document may read both a
+Markdown and extracted-text object, keeping concurrent R2 reads bounded while
+preserving newest-first source ranking.
+
 ## KV
 
 `APP_KV` supports small shared values where relational querying and strong

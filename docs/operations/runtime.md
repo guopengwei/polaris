@@ -110,6 +110,29 @@ pnpm run-all:compensate-failed-mtb -- --remote --write \
 The transaction ID is `remediation:failed-mtb:<payment-record-id>`. The
 command is dry-run by default and verifies the resulting wallet balance.
 
+### Molecular Tumor Board
+
+Use [Molecular Tumor Board](../molecular-tumor-board.md) for the current source,
+job, retry, report-version, UI, and polling contract.
+
+For a reported route 500, compare the managed-patient MTB route with another
+child route for the same authorized session, then isolate source discovery,
+task loading, and patient-name lookup. A source failure after the document and
+insight queries usually points to R2 artifact resolution. Verify the referenced
+objects individually, but also check fan-out: successful individual reads do
+not prove that an unbounded concurrent loader is safe.
+
+Do not reopen a terminal `llm_jobs` row. A user retry of terminal failed MTB
+work must create a new replacement identity with retry-suffixed idempotency and
+generation keys. Confirm that the original failed payment remains refunded and
+that the replacement progresses together across `ai_tasks`,
+`molecular_tumor_board_reports`, `llm_jobs`, and `job_payment_records`.
+
+Queued and processing reports have no completed manifest. The page must render
+its pending status surface directly and poll the refresh action; a missing
+manifest during active work is not an unsupported completed report. The UI is
+single-column: generation controls precede a full-width report surface.
+
 ### Clinical history rework
 
 Historical clinical rows are reworked with the resumable phase runner. Run

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { runWithConcurrencyLimit } from "~/lib/services/bounded-concurrency";
+import {
+  mapWithConcurrencyLimit,
+  runWithConcurrencyLimit,
+} from "~/lib/services/bounded-concurrency";
 
 describe("bounded concurrency", () => {
   it("never dispatches more than four independent children", async () => {
@@ -18,5 +21,18 @@ describe("bounded concurrency", () => {
     );
     expect(maximum).toBe(4);
     expect(active).toBe(0);
+  });
+
+  it("preserves input order while mapping concurrently", async () => {
+    const result = await mapWithConcurrencyLimit(
+      [3, 1, 2],
+      2,
+      async (value) => {
+        await Promise.resolve();
+        return value * 10;
+      },
+    );
+
+    expect(result).toEqual([30, 10, 20]);
   });
 });

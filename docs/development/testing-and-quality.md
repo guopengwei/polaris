@@ -26,6 +26,8 @@ broader gate appropriate to the risk.
 | --- | --- |
 | Route loader/action or service | matching `tests/*.test.ts` plus typecheck |
 | React UI or hook | matching `*.test.tsx`, keyboard/state checks, and affected viewport review |
+| R2-backed loader fan-out | artifact-backed fixtures above the platform connection boundary plus a bounded-concurrency assertion |
+| Terminal job retry | original terminal row remains unchanged; replacement identity, payment, canonical job, and queue message are verified |
 | Worker queue or scheduled handler | matching Worker test, retry/idempotency cases, and config inspection |
 | Provider structured-output boundary | request-schema assertion, valid/empty/malformed/truncated fixtures, retry classification, terminal payment, and dead-letter behavior |
 | D1 schema or write flow | migration apply, focused tests, `pnpm d1:writes:check` |

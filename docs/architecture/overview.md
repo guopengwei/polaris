@@ -72,6 +72,12 @@ The shared runtime-v2 job model under `workers/shared/llm-jobs/` and
 The condition-analysis orchestration queue tracks dependencies between a
 run-all parent and its child analyses.
 
+Terminal canonical jobs are immutable. When a user explicitly retries a
+failed Molecular Tumor Board run whose canonical job is terminal, the
+application creates a replacement task/report/job identity rather than
+reopening historical state. The original payment outcome and failure remain
+auditable.
+
 ## Clinical context and report lineage
 
 Document extraction creates versioned insight records and can refresh a
@@ -96,6 +102,12 @@ validation and mutation happen in one D1 statement.
 External calls use bounded retries, circuit breaking, public-safe errors, and
 PHI-safe structured logging where implemented. Report and queue consumers must
 write failure state before dropping terminal work.
+
+Bounded concurrency is part of the request reliability contract. In
+particular, Molecular Tumor Board source discovery processes three documents
+at a time because each document can open two R2 artifact reads. This keeps the
+route below the six simultaneous outgoing-connection boundary even for
+patients with many ready documents.
 
 Provider responses that become persisted clinical artifacts have two separate
 boundaries. Tool-enabled Gemini requests supply an explicit JSON response schema

@@ -156,7 +156,7 @@ the package command accordingly.
    pnpm deploy:all:production
    ```
 
-`pnpm deploy` deploys only the built main application. Use it only for an
+`pnpm run deploy` deploys only the built main application. Use it only for an
 intentional app-only release whose Worker interfaces, bindings, queues, and
 schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
 version upload/promotion for the main app; they do not version the entire

@@ -24,7 +24,6 @@ import {
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
-import { DASHBOARD_SPLIT_PANE_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
 import { MtbRawMarkdownFallback } from "~/components/patient/molecular-tumor-board/MtbRawMarkdownFallback";
@@ -200,7 +199,6 @@ export function shouldRevalidate({
     return defaultShouldRevalidate;
   }
 
-  // If only search params changed (like 'run' or 'section'), don't revalidate the loader
   if (currentUrl.pathname === nextUrl.pathname) {
     return false;
   }
@@ -395,7 +393,6 @@ export async function action({
       { status: 400 },
     );
   } catch (error) {
-    // Re-throw redirect responses
     if (error instanceof Response) {
       throw error;
     }
@@ -712,7 +709,6 @@ export default function MolecularTumorBoardRoute() {
   useEffect(() => {
     if (!selectedTask?.taskId) return;
 
-    // Sync state FROM url on mount or manual url change
     if (
       sectionParam !== lastSyncedSectionRef.current ||
       viewParam !== lastSyncedViewRef.current
@@ -781,7 +777,6 @@ export default function MolecularTumorBoardRoute() {
   useEffect(() => {
     if (!selectedTask?.taskId) return;
 
-    // Sync url FROM state when state changes internally
     const resolvedActiveReportTab = reportTabs.some(
       (tab) => tab.value === activeReportTab,
     )
@@ -976,8 +971,11 @@ export default function MolecularTumorBoardRoute() {
           }
         />
 
-        <div className={DASHBOARD_SPLIT_PANE_CLASS_NAME}>
-          <div className="space-y-6 print:hidden" ref={generationPanelRef}>
+        <div className="space-y-6">
+          <div
+            className="max-w-xl space-y-6 print:hidden"
+            ref={generationPanelRef}
+          >
             <MtbGenerationCard
               title={boardT.actions.generate}
               description={boardT.description}
@@ -1141,6 +1139,7 @@ export default function MolecularTumorBoardRoute() {
                   hasNewerPatientData={hasNewerSourceDocuments}
                   embeddedInReportCard
                   exclusiveClinicalView
+                  pending={isActiveOrPendingLlmJobStatus(selectedTask.status)}
                   productSections={[
                     {
                       id: "tumor-board-report",

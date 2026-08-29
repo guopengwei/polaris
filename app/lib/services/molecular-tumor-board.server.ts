@@ -10,7 +10,6 @@ import {
   type AnalysisReportGroundingSidecar,
   parseAnalysisReportGroundingSidecar,
 } from "~/lib/analysis-report/grounding-sidecar";
-import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
   type AnalysisReportCompatibility,
   resolveAnalysisReportCompatibility,
@@ -27,6 +26,12 @@ import {
 } from "~/lib/database/schema";
 import { readInsightTextArtifacts } from "~/lib/documents/insight-artifacts";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { mapWithConcurrencyLimit } from "~/lib/services/bounded-concurrency";
+import {
+  buildMolecularTumorBoardGenerationIdentity,
+  isTerminalMolecularTumorBoardJobStatus,
+  resolveMolecularTumorBoardReportVersions,
+} from "~/lib/services/molecular-tumor-board-generation";
 import { assertMolecularTumorBoardReleaseApproved } from "~/lib/services/molecular-tumor-board-release";
 import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import {
@@ -45,59 +50,8 @@ const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 
 export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.7-flash" as const;
 
-const PROMPT_VERSION = 5 as const;
-const ENHANCED_PROMPT_VERSION = 6 as const;
-const GROUNDED_PROMPT_VERSION = 7 as const;
-const LEGACY_PROMPT_VERSION = 4 as const;
-const MTB_PROMPT_V5_FLAG = "MTB_PROMPT_V5" as const;
-
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
 type MolecularTumorBoardPaymentMode = "charge" | "reserved";
-
-function isFeatureFlagEnabled(
-  value: string | undefined,
-  defaultValue = true,
-): boolean {
-  if (!value) return defaultValue;
-
-  const normalized = value.trim().toLowerCase();
-  if (["0", "false", "off", "no", "disabled"].includes(normalized)) {
-    return false;
-  }
-  if (["1", "true", "on", "yes", "enabled"].includes(normalized)) {
-    return true;
-  }
-
-  return defaultValue;
-}
-
-function readFeatureFlag(env: Env, name: string): string | undefined {
-  const value = (env as unknown as Record<string, unknown>)[name];
-  return typeof value === "string" ? value : undefined;
-}
-
-function resolveReportVersions(env: Env): {
-  promptVersion: 4 | 5 | 6 | 7;
-  schemaVersion: 1 | 2;
-} {
-  const v5Approved = isFeatureFlagEnabled(
-    readFeatureFlag(env, MTB_PROMPT_V5_FLAG),
-    true,
-  );
-  if (!v5Approved) {
-    return { promptVersion: LEGACY_PROMPT_VERSION, schemaVersion: 1 };
-  }
-  if (readFeatureFlag(env, "ANALYSIS_REPORT_V2_MTB") === "true") {
-    return {
-      promptVersion:
-        readFeatureFlag(env, "GROUNDED_EVIDENCE_V1_MTB") === "true"
-          ? GROUNDED_PROMPT_VERSION
-          : ENHANCED_PROMPT_VERSION,
-      schemaVersion: 2,
-    };
-  }
-  return { promptVersion: PROMPT_VERSION, schemaVersion: 1 };
-}
 
 function isMtbRuntimeV2Enabled(env: Env): boolean {
   return isLlmJobRuntimeV2MtbEnabled(
@@ -347,25 +301,23 @@ async function resolveTumorBoardSourceDocuments(
   insights: Awaited<ReturnType<typeof loadLatestDocumentInsights>>,
 ) {
   const r2 = getR2Binding();
-  return Promise.all(
-    candidateDocs.map(async (doc) => {
-      const insight = insights.get(doc.id);
-      const text = insight
-        ? await readInsightTextArtifacts({ r2, insight })
-        : null;
-      const extractedText = text?.markdown ?? text?.extractedText ?? null;
-      return {
-        ...doc,
+  return mapWithConcurrencyLimit(candidateDocs, 3, async (doc) => {
+    const insight = insights.get(doc.id);
+    const text = insight
+      ? await readInsightTextArtifacts({ r2, insight })
+      : null;
+    const extractedText = text?.markdown ?? text?.extractedText ?? null;
+    return {
+      ...doc,
+      extractedText,
+      insightUpdatedAt: insight?.updatedAt ?? null,
+      classification: classifyMolecularTumorBoardSource({
+        title: doc.title,
+        documentType: doc.documentType,
         extractedText,
-        insightUpdatedAt: insight?.updatedAt ?? null,
-        classification: classifyMolecularTumorBoardSource({
-          title: doc.title,
-          documentType: doc.documentType,
-          extractedText,
-        }),
-      };
-    }),
-  );
+      }),
+    };
+  });
 }
 
 export async function getTumorBoardSources(
@@ -382,7 +334,6 @@ export async function getTumorBoardSources(
     ],
     limit: 80,
   });
-
   if (candidateDocs.length === 0) {
     return { pathologyReport: null, genomicsReport: null };
   }
@@ -641,7 +592,7 @@ export async function startMolecularTumorBoardTask(
   }
 
   const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
-  const versions = resolveReportVersions(env);
+  const versions = resolveMolecularTumorBoardReportVersions(env);
   const { promptVersion, schemaVersion } = versions;
   const runtimeV2Enabled = isMtbRuntimeV2Enabled(env);
   const suppliedTaskId = normalizeSuppliedMolecularTumorBoardTaskId(
@@ -757,8 +708,9 @@ export async function startMolecularTumorBoardTask(
     }
   }
 
-  // Check for any existing task with the same inputs (idempotency key)
-  // This handles in-flight tasks as well as failed tasks that are being retried
+  // Reuse active work. A failed legacy task can be reset only while its
+  // canonical job remains claimable; terminal canonical history gets a new
+  // replacement generation identity below.
   const [existingTask] = await db
     .select({
       id: aiTasks.id,
@@ -774,8 +726,9 @@ export async function startMolecularTumorBoardTask(
     )
     .limit(1);
 
+  let replacesFailedTaskId: string | null = null;
   if (existingTask) {
-    // If the task failed, we can retry it by resetting its status
+    // Retry a failed task in place only while the canonical job is claimable.
     if (existingTask.status === "failed") {
       const now = new Date();
       const payload: MolecularTumorBoardPayload = {
@@ -810,66 +763,85 @@ export async function startMolecularTumorBoardTask(
         : null;
 
       if (ensuredCanonicalJob && !ensuredCanonicalJob.shouldEnqueue) {
-        return { taskId: existingTask.id, status: existingTask.status };
-      }
-
-      const retryStatements = [
-        db
-          .update(aiTasks)
-          .set({
-            status: "queued",
-            lastError: null,
-            attempts: 0,
-            queuedAt: now,
-            completedAt: null,
-            updatedAt: now,
-          })
-          .where(eq(aiTasks.id, existingTask.id)),
-
-        db
-          .update(molecularTumorBoardReports)
-          .set({
-            status: "queued",
-            lastError: null,
-            completedAt: null,
-            updatedAt: now,
-          })
-          .where(eq(molecularTumorBoardReports.id, existingTask.id)),
-      ];
-      for (const statement of retryStatements) await statement;
-
-      if (runtimeV2Enabled) {
-        if (!ensuredCanonicalJob) {
-          throw new Error(
-            `Missing canonical molecular tumor board retry state for task ${existingTask.id}`,
-          );
+        if (
+          isTerminalMolecularTumorBoardJobStatus(ensuredCanonicalJob.job.status)
+        ) {
+          replacesFailedTaskId = existingTask.id;
+        } else {
+          return { taskId: existingTask.id, status: existingTask.status };
         }
-        const message = createLlmJobQueueMessage({
-          jobId: existingTask.id,
-          worker: "molecular-tumor-board",
-          jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-          phase: ensuredCanonicalJob.job.phase,
-          attempt: ensuredCanonicalJob.job.attempt,
-        });
-        await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(message);
-      } else {
-        await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
-          taskId: existingTask.id,
-          patientId: input.patientId,
-          language: input.language,
-          action: "start",
-        });
       }
 
-      return { taskId: existingTask.id, status: "queued" };
+      if (!replacesFailedTaskId) {
+        const retryStatements = [
+          db
+            .update(aiTasks)
+            .set({
+              status: "queued",
+              lastError: null,
+              attempts: 0,
+              queuedAt: now,
+              completedAt: null,
+              updatedAt: now,
+            })
+            .where(eq(aiTasks.id, existingTask.id)),
+
+          db
+            .update(molecularTumorBoardReports)
+            .set({
+              status: "queued",
+              lastError: null,
+              completedAt: null,
+              updatedAt: now,
+            })
+            .where(eq(molecularTumorBoardReports.id, existingTask.id)),
+        ];
+        for (const statement of retryStatements) await statement;
+
+        if (runtimeV2Enabled) {
+          if (!ensuredCanonicalJob) {
+            throw new Error(
+              `Missing canonical molecular tumor board retry state for task ${existingTask.id}`,
+            );
+          }
+          const message = createLlmJobQueueMessage({
+            jobId: existingTask.id,
+            worker: "molecular-tumor-board",
+            jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+            phase: ensuredCanonicalJob.job.phase,
+            attempt: ensuredCanonicalJob.job.attempt,
+          });
+          await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(message);
+        } else {
+          await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
+            taskId: existingTask.id,
+            patientId: input.patientId,
+            language: input.language,
+            action: "start",
+          });
+        }
+
+        return { taskId: existingTask.id, status: "queued" };
+      }
     }
 
     // For queued, processing, or completed, return the existing status
-    return { taskId: existingTask.id, status: existingTask.status };
+    if (!replacesFailedTaskId) {
+      return { taskId: existingTask.id, status: existingTask.status };
+    }
   }
 
   const now = new Date();
   const taskId = suppliedTaskId ?? crypto.randomUUID();
+  const { idempotencyKey, generationKey } =
+    buildMolecularTumorBoardGenerationIdentity({
+      ...versions,
+      inputHash,
+      language: input.language,
+      audience: input.userRole === "patient" ? "patient" : "support",
+      taskId,
+      replacesFailedTask: Boolean(replacesFailedTaskId),
+    });
   let paymentRecordId: string | null = null;
 
   try {
@@ -912,7 +884,7 @@ export async function startMolecularTumorBoardTask(
         priority: "interactive",
         attempts: 0,
         lastError: null,
-        idempotencyKey: inputHash,
+        idempotencyKey,
         payload: JSON.stringify(payload),
         traceId: null,
         queuedAt: now,
@@ -929,13 +901,7 @@ export async function startMolecularTumorBoardTask(
         language: input.language,
         promptVersion,
         schemaVersion,
-        generationKey: buildVersionedAnalysisKey({
-          engine: "molecular_tumor_board",
-          ...versions,
-          inputHash,
-          language: input.language,
-          audience: input.userRole === "patient" ? "patient" : "support",
-        }),
+        generationKey,
         createdAt: now,
         updatedAt: now,
       }),
@@ -953,7 +919,7 @@ export async function startMolecularTumorBoardTask(
         priority: "interactive",
         maxAttempts: 3,
         ...versions,
-        idempotencyKey: inputHash,
+        idempotencyKey,
         payload,
         availableAt: now,
         queuedAt: now,

@@ -208,6 +208,7 @@ export function VersionedAnalysisReportWorkspace({
   embeddedInReportCard = false,
   exclusiveClinicalView = false,
   showHeaderTitle = true,
+  pending = false,
   sourcePresentation,
   labels,
 }: {
@@ -223,6 +224,7 @@ export function VersionedAnalysisReportWorkspace({
   embeddedInReportCard?: boolean;
   exclusiveClinicalView?: boolean;
   showHeaderTitle?: boolean;
+  pending?: boolean;
   sourcePresentation?: AnalysisReportSourcePresentation;
   labels?: AnalysisReportWorkspaceLabels;
 }) {
@@ -247,6 +249,10 @@ export function VersionedAnalysisReportWorkspace({
   useEffect(() => {
     if (upgradeFetcher.data?.ok) revalidator.revalidate();
   }, [revalidator, upgradeFetcher.data]);
+
+  if (pending) {
+    return legacyViewer;
+  }
 
   if (!enabled && versions.compatibility !== "unsupported") {
     return legacyViewer;

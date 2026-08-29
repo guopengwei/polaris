@@ -113,6 +113,16 @@ describe("analysis report route audience defaults", () => {
     expect(source).toMatch(/id: "tumor-board-report",[\s\S]*?showTitle: false/);
   });
 
+  it("gives the molecular tumor board report the full dashboard width", () => {
+    const source = routeSource(
+      "app/routes/dashboard/molecular-tumor-board.tsx",
+    );
+
+    expect(source).not.toContain("DASHBOARD_SPLIT_PANE_CLASS_NAME");
+    expect(source).toContain('<div className="space-y-6">');
+    expect(source).toContain('className="max-w-xl space-y-6 print:hidden"');
+  });
+
   it("presents guideline clinical detail without nesting a second report shell", () => {
     const source = routeSource("app/routes/dashboard/guidelines.tsx");
 

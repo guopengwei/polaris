@@ -50,6 +50,11 @@ lineage where the workflow supports it. A completed extraction may refresh the
 latest Patient Snapshot. Downstream analysis does not imply that extracted
 facts were clinician verified.
 
+The current Molecular Tumor Board workflow is documented in
+[Molecular Tumor Board](../molecular-tumor-board.md), including its governed
+source selection, payment/retry lifecycle, report-version boundary, and
+pending/completed presentation.
+
 ### Research and payment operations
 
 Consent-governed research workflows support cohorts, export jobs, campaign

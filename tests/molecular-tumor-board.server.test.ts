@@ -104,7 +104,10 @@ describe("molecular tumor board service", () => {
 
   async function seedDocuments(
     patientId: string,
-    { artifactBacked = false }: { artifactBacked?: boolean } = {},
+    {
+      artifactBacked = false,
+      seedKey = "",
+    }: { artifactBacked?: boolean; seedKey?: string } = {},
   ) {
     const { db } = context;
     const now = new Date();
@@ -116,8 +119,8 @@ describe("molecular tumor board service", () => {
       title: "Pathology Report",
       documentType: "Pathology",
       status: "ready",
-      storageKey: "pathology-key",
-      checksum: "checksum-1",
+      storageKey: `pathology-key${seedKey}`,
+      checksum: `checksum-1${seedKey}`,
       contentType: "application/pdf",
       sizeBytes: 1024,
       uploadedAt: now,
@@ -175,8 +178,8 @@ describe("molecular tumor board service", () => {
       title: "Genomics Report",
       documentType: "Genomics",
       status: "ready",
-      storageKey: "genomics-key",
-      checksum: "checksum-2",
+      storageKey: `genomics-key${seedKey}`,
+      checksum: `checksum-2${seedKey}`,
       contentType: "application/pdf",
       sizeBytes: 1024,
       uploadedAt: now,
@@ -403,6 +406,47 @@ describe("molecular tumor board service", () => {
       documentId: seededSources.genomicsReport.documentId,
       extractedText: "Genomics findings from R2: KRAS mutation detected.",
     });
+  });
+
+  it("bounds concurrent R2 reads while resolving many source documents", async () => {
+    const patientId = await seedPatient();
+    for (let index = 0; index < 4; index += 1) {
+      await seedDocuments(patientId, {
+        artifactBacked: true,
+        seedKey: `-${index}`,
+      });
+    }
+
+    const r2 = context.env.R2 as unknown as {
+      get: (...args: unknown[]) => Promise<unknown>;
+    };
+    const originalGet = r2.get.bind(context.env.R2);
+    let activeReads = 0;
+    let maxActiveReads = 0;
+    r2.get = async (...args: unknown[]) => {
+      activeReads += 1;
+      maxActiveReads = Math.max(maxActiveReads, activeReads);
+      try {
+        if (activeReads > 6) {
+          throw new Error("r2_connection_limit");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return await originalGet(...args);
+      } finally {
+        activeReads -= 1;
+      }
+    };
+
+    try {
+      await expect(getTumorBoardSources(patientId)).resolves.toMatchObject({
+        pathologyReport: expect.any(Object),
+        genomicsReport: expect.any(Object),
+      });
+      expect(maxActiveReads).toBeLessThanOrEqual(6);
+    } finally {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      r2.get = originalGet;
+    }
   });
 
   it("discovers one generic combined report for both source roles", async () => {
@@ -837,7 +881,7 @@ describe("molecular tumor board service", () => {
     expect(task?.status).toBe("failed");
   });
 
-  it("does not reset or enqueue a terminal canonical job when retrying a failed runtime-v2 task", async () => {
+  it("creates a replacement generation when retrying a terminal runtime-v2 task", async () => {
     (
       context.env as Env & { LLM_JOB_RUNTIME_V2_MTB?: string }
     ).LLM_JOB_RUNTIME_V2_MTB = "true";
@@ -874,8 +918,9 @@ describe("molecular tumor board service", () => {
       language: "en",
     });
 
-    expect(second).toEqual({ taskId: first.taskId, status: "failed" });
-    expect(context.queues.molecularTumorBoard.drain()).toEqual([]);
+    expect(second.taskId).not.toBe(first.taskId);
+    expect(second.status).toBe("queued");
+    expect(context.queues.molecularTumorBoard.drain()).toHaveLength(1);
 
     const canonicalJob = await context.db.query.llmJobs.findFirst({
       where: (table, { eq }) => eq(table.id, first.taskId),
@@ -887,6 +932,28 @@ describe("molecular tumor board service", () => {
       where: (table, { eq }) => eq(table.id, first.taskId),
     });
     expect(task?.status).toBe("failed");
+
+    const replacementTask = await context.db.query.aiTasks.findFirst({
+      where: (table, { eq }) => eq(table.id, second.taskId),
+    });
+    expect(replacementTask?.status).toBe("queued");
+    expect(replacementTask?.idempotencyKey).toContain(
+      `:retry-${second.taskId}`,
+    );
+
+    const replacementReport =
+      await context.db.query.molecularTumorBoardReports.findFirst({
+        where: (table, { eq }) => eq(table.id, second.taskId),
+      });
+    expect(replacementReport?.status).toBe("queued");
+    expect(replacementReport?.generationKey).toContain(
+      `:retry-${second.taskId}`,
+    );
+
+    const replacementCanonical = await context.db.query.llmJobs.findFirst({
+      where: (table, { eq }) => eq(table.id, second.taskId),
+    });
+    expect(replacementCanonical?.status).toBe("queued");
   });
 
   it("charges the billing user when provided", async () => {
