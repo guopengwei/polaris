@@ -9,11 +9,15 @@ note, or old design document as current behavior.
 | If you need to… | Read |
 | --- | --- |
 | Understand the product and its safety boundary | [Product overview](product/overview.md) |
+| Follow a patient, caregiver, clinician, proxy, uploader, or admin journey | [User journeys](product/user-journeys.md) |
 | Understand the runtime and request/job flows | [Architecture overview](architecture/overview.md) |
+| Apply the patient-workspace capability policy | [Patient-workspace access](architecture/patient-workspace-access.md) |
 | Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
+| Find canonical pages and compatibility redirects | [Routes and navigation](reference/routes-and-navigation.md) |
 | Run the application locally | [Local development](development/local-development.md) |
 | Choose and run verification | [Testing and quality](development/testing-and-quality.md) |
+| Build accessible, localized, RTL-safe UI | [Accessibility and UI contracts](development/accessibility-and-ui.md) |
 | Configure an environment | [Configuration reference](reference/configuration.md) |
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
@@ -23,6 +27,7 @@ note, or old design document as current behavior.
 | Understand or operate Molecular Tumor Board reports | [Molecular Tumor Board](molecular-tumor-board.md) |
 | Review the August 28–29 stabilization and production evidence | [Two-day stabilization validation](validation/production-stabilization-2026-08-28-29.md) |
 | Review the full UX remediation evidence | [UX remediation validation](validation/ux-remediation-2026-08-30.md) |
+| Review the production UX deployment and hotfix | [Production UX deployment](validation/production-ux-remediation-deployment-2026-08-30.md) |
 | Work on Trial Candidate Assessments | [Trial Candidate Assessment](trial-candidate-assessment.md) |
 | Validate the trial-results UI | [Clinical Trial Results Experience](clinical-trial-results-experience.md) |
 | Use repository-specific agent workflows | [Agent documentation](agents/README.md) |
@@ -55,6 +60,8 @@ configuration. When sources disagree, use this order and correct the docs:
 | --- | --- |
 | Package commands and tool versions | `package.json`, `pnpm-lock.yaml` |
 | Routes | `app/routes.ts`, then modules under `app/routes/` |
+| Canonical URL builders | `app/lib/routes.ts` |
+| Patient-workspace authorization | `app/lib/services/patient-workspace-access.server.ts` |
 | Database shape | `app/lib/database/schema.ts`, then `drizzle/` migrations |
 | Worker names, bindings, queues, schedules, and environment overrides | `wrangler*.jsonc` |
 | Deployment order | `scripts/deploy-all-workers.mjs` |

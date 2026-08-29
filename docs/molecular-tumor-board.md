@@ -8,10 +8,13 @@ diagnosis, treatment directive, or substitute for qualified clinical judgment.
 ## Access and route model
 
 The patient-facing report component is reused by authorized managed-patient
-caregivers. The managed route performs its own caregiver-role and proxy-owner
-authorization before reading patient data. Support workspaces use their
-separately authorized support route. Parent layouts are not treated as the
-authorization boundary for child loaders or actions.
+caregivers. Every patient-scoped loader and action enforces the shared
+patient-workspace policy; parent layouts and navigation visibility are not the
+authorization boundary. Reading requires `clinical-report.read`. Starting or
+retrying MTB requires `analysis.advanced.run`, which is unavailable to patient
+self and View/pending-Manage caregivers. Proxy owners retain the advanced
+capability, and confirmed Manage caregivers receive it only while the Manage
+release flag is enabled.
 
 The principal implementation surfaces are:
 
@@ -45,7 +48,8 @@ connection budget.
 
 Starting a report requires both source roles and the exact MTB release approval.
 The current price is defined by `MOLECULAR_TUMOR_BOARD_CREDITS` and is nine
-credits. The authorized caregiver is the billing owner for a managed patient.
+credits. Patient-workspace access supplies the billing owner: caregiver,
+clinician, and proxy-owner starts charge the initiating actor.
 
 A new runtime-v2 start creates coordinated durable state in:
 

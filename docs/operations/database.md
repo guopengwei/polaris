@@ -20,7 +20,7 @@ and explicit target.
    ```bash
    pnpm db:apply
    pnpm d1:writes:check
-   pnpm test -- tests/<affected-test>.test.ts
+   pnpm exec vitest run tests/<affected-test>.test.ts
    ```
 
 5. Commit the schema and migration together.

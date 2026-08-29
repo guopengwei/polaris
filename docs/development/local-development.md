@@ -60,7 +60,7 @@ the repository provides targeted tests and queue harnesses for those paths.
 | Generate Wrangler and route types | `pnpm typegen` |
 | Run the full static-quality gate | `pnpm lint` |
 | Run all tests once | `pnpm test` |
-| Run one test file | `pnpm test -- tests/<file>.test.ts` |
+| Run one test file | `pnpm exec vitest run tests/<file>.test.ts` |
 | Run tests in watch mode | `pnpm test:watch` |
 | Apply local D1 migrations | `pnpm db:apply` |
 | Load the canonical local seed | `pnpm db:seed` |

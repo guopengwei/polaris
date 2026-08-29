@@ -15,14 +15,21 @@ judgment.
   management actions. A stored Manage role is effective only after the patient
   confirms it; legacy and administrator-created Manage grants remain View
   until that confirmation.
-- **Professionals** can use professional report workflows when the relevant
-  role and release controls allow them.
-- **Administrators** manage users, access, audit data, research operations, and
-  controlled rollout surfaces.
+- **Verified professionals** are professional family doctors or oncologists.
+  They can use professional report workflows only for proxy patients or
+  confirmed-Manage grants and only while the professional release flag is
+  enabled.
+- **Administrators** manage users, access, audit data, and research operations.
+  Their operations surface reports job, queue, cache, and release health but
+  does not mutate deployment configuration.
 
 Authentication uses Better Auth with credential and Google identity support.
 Routes enforce session, role, patient-access, and feature-specific checks on
 the server. UI visibility is never the authorization boundary.
+
+See [User journeys](user-journeys.md) for the supported persona flows and
+[Patient-workspace access](../architecture/patient-workspace-access.md) for the
+complete capability and billing matrix.
 
 ## Product capabilities
 
@@ -64,7 +71,8 @@ artifacts, reward ledgers, payment batches, and integration dead letters.
 Stripe-backed credit wallets pay for eligible compute workflows. Job charging
 is associated with durable job records and idempotent ledger mutations.
 Patient-initiated work uses the patient wallet, while caregiver-initiated work
-uses the initiating caregiver's wallet.
+uses the initiating caregiver's wallet. Verified-clinician and proxy-owner
+work likewise uses the initiating actor's wallet.
 
 ## Safety and release boundary
 
@@ -82,6 +90,11 @@ Polaris output is decision support. In particular:
 Release flags in Wrangler configuration use exact string checks in several
 paths. The value `"true"` is enabled; other truthy-looking values may remain
 disabled. See [Configuration](../reference/configuration.md).
+
+Advanced Second Opinion, Deep Search, and Molecular Tumor Board initiation is
+caregiver-managed. Patient requests to those routes do not schedule or charge
+work. The patient Explore entry returns to care guidance and caregiver
+invitation; direct advanced loaders and all mutations remain server-denied.
 
 ## Localization
 

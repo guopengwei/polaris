@@ -73,10 +73,23 @@ runtime normalize case and whitespace. Always write the canonical lowercase
 value and read the consuming code before changing a flag; superficially similar
 flags often protect independent concerns.
 
+Patient-workspace rollout uses two exact-string flags:
+
+| Variable | Effect when `"true"` | Checked-in production | Checked-in staging |
+| --- | --- | --- | --- |
+| `CAREGIVER_MANAGE_CAPABILITIES_V1` | confirmed Manage relationships resolve to the Manage capability set | `false` | `true` |
+| `PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS` | eligible confirmed-Manage clinicians and proxy owners gain `professional-report.run` | `false` | `true` |
+
+The professional flag does not bypass the Manage flag for ordinary caregiver
+relationships. Proxy ownership is independently authoritative but still
+requires verified professional membership and the professional flag. Changing
+either production value requires the sequence in
+[Caregiver Manage rollout](../operations/caregiver-manage-rollout.md).
+
 Run-all v2 uses two app variables. `RUN_ALL_ORCHESTRATION_V2` is the immediate
 exact-`"true"` kill switch. `RUN_ALL_ORCHESTRATION_V2_PERCENT` is an integer
 from `0` through `100`; enabled patients are assigned deterministically from
-their patient ID so retries stay on one version. Checked-in production is `0`
+their patient ID so retries stay on one version. Checked-in production is `5`
 and staging is `100`.
 
 Provider selection and model names are operational configuration. The checked

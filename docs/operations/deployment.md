@@ -164,10 +164,11 @@ multi-Worker graph.
 
 ### Run-all v2 canary
 
-Deploy the guideline and second-opinion Workers before the app while the
-production percentage remains `0`. Verify staging with percentage `100` for a
-positive guideline result, an expected empty result, and a provider failure.
-Then run the read-only production audit:
+An initial rollout deploys the guideline and second-opinion Workers before the
+app while the production percentage remains `0`. The checked-in production
+percentage is currently `5`, representing the first monitored canary stage;
+staging is `100`. Verify staging for a positive guideline result, an expected
+empty result, and a provider failure. Then run the read-only production audit:
 
 ```bash
 pnpm run-all:audit -- --remote
@@ -196,6 +197,16 @@ the release:
 - document upload, lazy full-text retrieval, and snapshot refresh for document
   pipeline changes; and
 - mobile, large-text, dark-mode, long-label, and RTL presentation for UI work.
+
+For route-shell changes, make the HTTP status part of the smoke test rather
+than checking only that HTML exists. React streaming can emit a complete shell
+while an SSR error changes the response status. Check at least one public,
+authentication, authenticated redirect, and affected persona route. Confirm
+one main landmark and one page heading on rendered pages.
+
+Client-only libraries loaded from the root shell must not use `React.lazy`
+during SSR. Load them after browser mount, then verify both a normal user agent
+and a bot/full-ready render when changing streaming behavior.
 
 For staging, inspect the immutable deployed main-app version when a flag value
 is part of acceptance:

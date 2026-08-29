@@ -71,22 +71,27 @@ Assistant retains the absolute 90-file, 220-KiB JavaScript, and 32-KiB CSS
 ceilings. The other representative routes enforce a five-percent regression
 limit from their recorded baselines.
 
-## External rollout still required
+## Rollout status
 
-No staging or production state was mutated during this validation. A release
-operator must follow
+This local validation did not mutate staging or production. Production was
+subsequently deployed under the separate
+[production deployment record](production-ux-remediation-deployment-2026-08-30.md).
+That release applied migration `0056`, deployed all Workers, found no legacy
+relationships in the report-only reconfirmation inventory, and retained both
+capability flags as disabled.
+
+The release operator must still follow the remaining steps in
 [the caregiver Manage rollout runbook](../operations/caregiver-manage-rollout.md):
 
-1. apply schema migration `0056`;
-2. deploy with both capability flags disabled;
-3. run and review the reconfirmation inventory and notification dry run;
-4. complete seeded persona and Arabic RTL acceptance in staging;
-5. write the bounded notification backfill;
-6. enable Manage, then professional workflows;
-7. repeat the controlled sequence in production and monitor aggregate metrics.
+1. complete seeded persona, keyboard, accessibility, and Arabic RTL acceptance
+   in staging;
+2. review whether any staging notification backfill is required;
+3. record acceptance against the immutable staging version;
+4. activate production Manage and verify it under monitoring; and
+5. activate professional workflows separately and verify clinician billing.
 
-These steps require live Cloudflare/D1 authority and human acceptance; they are
-not implied by the local green gates.
+These activation steps require live Cloudflare authority and human acceptance;
+they are not implied by the local green gates or the safe schema deployment.
 
 The Playwright + axe harness is committed and type-checked, but was not run
 against a live deployment in this local validation. Configure the authorized

@@ -293,6 +293,14 @@ Production schedules are hourly for cost, every 15 minutes for document
 ingestion, and every 30 minutes for queue, streaming, and smoke checks. Staging
 schedules are disabled.
 
+Patient-workspace decisions emit `patient_workspace.capability` with the
+capability, allow/deny result, actor mode and role, effective access,
+confirmation state, verified-professional state, and billing source. These
+dimensions contain no patient or actor identifiers. During Manage and
+professional rollout, monitor denied attempts, pending confirmations,
+collaboration writes, professional starts and charges, and compatibility-route
+usage before consulting patient-scoped audit data.
+
 ## Performance checks
 
 ```bash

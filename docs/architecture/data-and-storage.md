@@ -31,6 +31,13 @@ Caregiver Manage grants include patient-confirmation provenance. Null
 confirmation fields deliberately make historical Manage rows effectively View;
 downgrade, revoke, and deletion clear the confirmation.
 
+Migration `0056_caregiver_manage_confirmation.sql` added
+`manage_confirmed_at` and `manage_confirmed_by` as nullable columns. It did not
+backfill confirmation, so deployment was privilege-preserving. Manage request,
+approval, denial, reconfirmation-required, downgrade, and revocation events are
+retained in the support audit history. The operational notification backfill
+is idempotent and separate from schema application.
+
 ## D1 consistency rules
 
 Every workflow must tolerate stopping between statements.

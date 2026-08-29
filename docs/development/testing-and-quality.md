@@ -1,7 +1,10 @@
 # Testing and quality
-authorization failure, payment failure where applicable, and translated or RTL
-presentation. Deployment checks are listed in
-[Deployment](../operations/deployment.md).
+
+Verification should exercise the production seam and the failure modes that
+matter to users: authorization, payment where applicable, durable job state,
+accessibility, localization, and RTL presentation. Deployment checks are
+listed in [Deployment](../operations/deployment.md).
+
 The normal pre-merge gate is:
 
 ```bash
@@ -25,7 +28,9 @@ broader gate appropriate to the risk.
 | Change | Minimum focused verification |
 | --- | --- |
 | Route loader/action or service | matching `tests/*.test.ts` plus typecheck |
+| Patient-workspace behavior | D1-backed actor/capability matrix, confirmation and flag states, billing owner, and denied mutation |
 | React UI or hook | matching `*.test.tsx`, keyboard/state checks, and affected viewport review |
+| Canonical route or redirect | source and destination persona, query retention, breadcrumb, return URL, and dead-end CTA checks |
 | R2-backed loader fan-out | artifact-backed fixtures above the platform connection boundary plus a bounded-concurrency assertion |
 | Terminal job retry | original terminal row remains unchanged; replacement identity, payment, canonical job, and queue message are verified |
 | Worker queue or scheduled handler | matching Worker test, retry/idempotency cases, and config inspection |
@@ -58,7 +63,9 @@ The route-budget gate enforces the strict Assistant ceiling and five-percent
 regression ceilings for representative public, patient, caregiver, report, and
 admin routes. Accessibility guardrails cover shell ownership, skip targets,
 embedded heading levels, reduced motion, logical RTL utilities, link contrast,
-and explicit anchor colors.
+and explicit anchor colors. The durable contracts are documented in
+[Accessibility and UI contracts](accessibility-and-ui.md).
+
 Playwright plus axe runs representative public, authentication, upload, and
 error states at 375, 768, 1024, and 1440 pixels, including skip navigation,
 single-landmark/heading checks, serious WCAG violations, overflow, and Arabic

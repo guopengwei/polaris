@@ -53,6 +53,12 @@ Route loaders and actions access D1, R2, KV, and queue producers through the
 Cloudflare load context. Server modules must not manufacture global binding
 clients because tests and runtime environments supply those bindings.
 
+Patient-scoped routes and resources use one capability seam rather than
+re-reading caregiver roles independently. Its serializable result combines
+actor mode, effective access, Manage confirmation, professional eligibility,
+capabilities, relationship provenance, and billing ownership. See
+[Patient-workspace access](patient-workspace-access.md).
+
 ## Asynchronous work
 
 User-facing requests first persist enough state to make the requested work
@@ -142,7 +148,8 @@ the canary is in progress. A rejected duplicate start returns
 ## Security model
 
 - Better Auth establishes identity and sessions.
-- Route and service modules enforce role and patient-scoped access.
+- Route and service modules enforce role and patient-scoped capabilities;
+  missing relationships resolve as 404 and missing capabilities as 403.
 - Static bearer tokens protect selected Worker-to-Worker HTTP interfaces.
 - Secrets are Wrangler secrets, never checked-in vars.
 - PHI-bearing content is excluded from logs, metrics, and alert payloads.
@@ -153,4 +160,5 @@ the canary is in progress. A rejected duplicate start returns
 
 See [Data and storage](data-and-storage.md), [Worker topology](workers.md), and
 [Configuration](../reference/configuration.md) for the concrete deployment
-shape.
+shape. The stable page hierarchy is documented in
+[Routes and navigation](../reference/routes-and-navigation.md).
