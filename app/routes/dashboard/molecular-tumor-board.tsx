@@ -968,10 +968,8 @@ export default function MolecularTumorBoardRoute() {
 
         <div className="space-y-6">
           <div
-            className={cn(
-              "max-w-xl space-y-6 print:hidden",
-              !canRunAdvancedAnalysis && "hidden",
-            )}
+            hidden={!canRunAdvancedAnalysis}
+            className="max-w-xl space-y-6 print:hidden"
             ref={generationPanelRef}
           >
             <MtbGenerationCard
