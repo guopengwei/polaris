@@ -46,7 +46,6 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import type { MarkdownComponents } from "~/components/ui/markdown-types";
-import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { Separator } from "~/components/ui/separator";
 import {
   StatusBadge,
@@ -952,15 +951,6 @@ export default function MolecularTumorBoardRoute() {
   return (
     <div className="flex flex-col gap-4 md:gap-8">
       <div className="flex flex-col gap-4 md:gap-8">
-        {canRunAdvancedAnalysis ? (
-          <MobilePageSummary
-            className="print:hidden"
-            summary={boardT.mobileSummary.text}
-            nextStepLabel={boardT.mobileSummary.nextStep}
-            nextStepOnClick={() => scrollToGenerationPanel()}
-          />
-        ) : null}
-
         <PageHeader
           className="print:hidden"
           size="lg"
@@ -977,38 +967,39 @@ export default function MolecularTumorBoardRoute() {
         />
 
         <div className="space-y-6">
-          {canRunAdvancedAnalysis ? (
-            <div
-              className="max-w-xl space-y-6 print:hidden"
-              ref={generationPanelRef}
-            >
-              <MtbGenerationCard
-                title={boardT.actions.generate}
-                description={boardT.description}
-                pathologyTitle={boardT.requirements.pathology}
-                pathologySource={sources.pathologyReport}
-                missingPathologyLabel={boardT.requirements.missingPathology}
-                genomicsTitle={boardT.requirements.genomics}
-                genomicsSource={sources.genomicsReport}
-                missingGenomicsLabel={boardT.requirements.missingGenomics}
-                requirementsHint={boardT.requirements.hint}
-                openDocumentsHref={openDocumentsHref}
-                openDocumentsLabel={boardT.actions.openDocuments}
-                recheckSourcesLabel={boardT.actions.recheckSources}
-                requirementsMet={requirementsMet}
-                isRevalidating={isRevalidating}
-                generateLabel={boardT.actions.generate}
-                onStart={handleStartReport}
-                isStarting={startFetcher.state !== "idle"}
-                startDisabled={startDisabled}
-                creditCostLabel={creditCostLabel}
-                paymentData={paymentData}
-                serviceName={boardT.title}
-                creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
-                onRecheckSources={handleRecheckSources}
-              />
-            </div>
-          ) : null}
+          <div
+            className={cn(
+              "max-w-xl space-y-6 print:hidden",
+              !canRunAdvancedAnalysis && "hidden",
+            )}
+            ref={generationPanelRef}
+          >
+            <MtbGenerationCard
+              title={boardT.actions.generate}
+              description={boardT.description}
+              pathologyTitle={boardT.requirements.pathology}
+              pathologySource={sources.pathologyReport}
+              missingPathologyLabel={boardT.requirements.missingPathology}
+              genomicsTitle={boardT.requirements.genomics}
+              genomicsSource={sources.genomicsReport}
+              missingGenomicsLabel={boardT.requirements.missingGenomics}
+              requirementsHint={boardT.requirements.hint}
+              openDocumentsHref={openDocumentsHref}
+              openDocumentsLabel={boardT.actions.openDocuments}
+              recheckSourcesLabel={boardT.actions.recheckSources}
+              requirementsMet={requirementsMet}
+              isRevalidating={isRevalidating}
+              generateLabel={boardT.actions.generate}
+              onStart={handleStartReport}
+              isStarting={startFetcher.state !== "idle"}
+              startDisabled={startDisabled}
+              creditCostLabel={creditCostLabel}
+              paymentData={paymentData}
+              serviceName={boardT.title}
+              creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
+              onRecheckSources={handleRecheckSources}
+            />
+          </div>
 
           <div className="min-w-0 space-y-4">
             {!selectedTask ? (

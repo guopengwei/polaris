@@ -672,16 +672,9 @@ export function SecondOpinionHero({
         title={t.title}
         description={t.description}
         mobilePresentation="content"
-        actions={
-          pendingJob ? (
-            <Badge variant="outline" className="text-xs">
-              {formatGuidelineJobStatus(pendingJob, t.statuses)}
-            </Badge>
-          ) : undefined
-        }
         pageHeaderClassName="sm:flex-col lg:flex-row"
       />
-      <Card mobilePresentation="card">
+      <Card hidden={!canRunAdvancedAnalysis}>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">
             {latestAnalysisTimestamp
@@ -703,64 +696,57 @@ export function SecondOpinionHero({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {canRunAdvancedAnalysis ? (
-            <opinionFetcher.Form method="post" className="space-y-3">
-              <input type="hidden" name="intent" value="second-opinion" />
+          <opinionFetcher.Form method="post" className="space-y-3">
+            <input type="hidden" name="intent" value="second-opinion" />
+            <input
+              type="hidden"
+              name="guidelineId"
+              value={targetGuidelineId ?? ""}
+            />
+            {targetContextHash ? (
               <input
                 type="hidden"
-                name="guidelineId"
-                value={targetGuidelineId ?? ""}
+                name="contextHash"
+                value={targetContextHash}
               />
-              {targetContextHash ? (
-                <input
-                  type="hidden"
-                  name="contextHash"
-                  value={targetContextHash}
-                />
-              ) : null}
-              {failedJob ? (
-                <input type="hidden" name="force" value="1" />
-              ) : null}
-              {pendingJob && (
-                <div
-                  className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"
-                  aria-live="polite"
-                >
-                  {t.form.refreshingHelper}
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Button
-                  type="submit"
-                  disabled={
-                    opinionFetcher.state !== "idle" ||
-                    !!pendingJob ||
-                    !targetGuidelineId
-                  }
-                  className="w-full sm:w-auto"
-                >
-                  <SparklesIcon className="me-2 h-4 w-4" />
-                  {pendingJob
-                    ? formatGuidelineJobStatus(pendingJob, t.statuses)
-                    : t.form.submitLabel}
-                </Button>
-                {!targetGuidelineId && (
-                  <p className="text-muted-foreground text-xs">
-                    {t.errors.missingGuideline}
-                  </p>
-                )}
-                {pendingJob && (
-                  <p
-                    className="text-muted-foreground text-xs"
-                    aria-live="polite"
-                  >
-                    {t.form.queuedHelper}
-                  </p>
-                )}
+            ) : null}
+            {failedJob ? <input type="hidden" name="force" value="1" /> : null}
+            {pendingJob && (
+              <div
+                className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"
+                aria-live="polite"
+              >
+                {t.form.refreshingHelper}
               </div>
-            </opinionFetcher.Form>
-          ) : null}
+            )}
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button
+                type="submit"
+                disabled={
+                  opinionFetcher.state !== "idle" ||
+                  !!pendingJob ||
+                  !targetGuidelineId
+                }
+                className="w-full sm:w-auto"
+              >
+                <SparklesIcon className="me-2 h-4 w-4" />
+                {pendingJob
+                  ? formatGuidelineJobStatus(pendingJob, t.statuses)
+                  : t.form.submitLabel}
+              </Button>
+              {!targetGuidelineId && (
+                <p className="text-muted-foreground text-xs">
+                  {t.errors.missingGuideline}
+                </p>
+              )}
+              {pendingJob && (
+                <p className="text-muted-foreground text-xs" aria-live="polite">
+                  {t.form.queuedHelper}
+                </p>
+              )}
+            </div>
+          </opinionFetcher.Form>
 
           {failedJob && (
             <Alert variant="destructive">
@@ -770,7 +756,7 @@ export function SecondOpinionHero({
             </Alert>
           )}
 
-          {canRunAdvancedAnalysis && shouldPromptForPayment && (
+          {shouldPromptForPayment && (
             <Alert
               variant="destructive"
               className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
@@ -841,12 +827,10 @@ export function SecondOpinionHero({
           )}
         </CardContent>
       </Card>
-      {canRunAdvancedAnalysis ? (
-        <PurchaseCreditsDialog
-          open={showPurchaseDialog}
-          onOpenChange={setShowPurchaseDialog}
-        />
-      ) : null}
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
+      />
     </div>
   );
 }
