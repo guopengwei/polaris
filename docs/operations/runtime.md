@@ -43,6 +43,14 @@ Canonical LLM jobs record dispatch separately from execution. Inspect
 as a slow model call. Pending dispatches are retried by each owning Worker every
 minute; execution leases retain their longer stuck-job thresholds.
 
+Scheduled email processing claims only due `pending` rows and expired
+`processing` leases. Retry counts 1 and 2 remain eligible; a due row already at
+the three-attempt limit is claimed and moved to `failed` without another send.
+Future `scheduled_at` rows remain untouched. If pending email health does not
+drain after the 15-minute notification cron, group rows by `status` and
+`retry_count`, then inspect due time and lease expiry without selecting the
+recipient, subject, or payload.
+
 Audit legacy jobs whose completed result was not mirrored to terminal job state
 without writes by default:
 

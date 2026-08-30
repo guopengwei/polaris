@@ -1,5 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, eq, isNull, lt, lte, or } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import { db } from "~/lib/database/db.server";
@@ -252,10 +252,6 @@ export async function processEmailNotifications(
         or(
           isNull(emailNotifications.scheduledAt),
           lte(emailNotifications.scheduledAt, now),
-        ),
-        or(
-          isNull(emailNotifications.retryCount),
-          lt(emailNotifications.retryCount, maxRetries),
         ),
       ),
     )

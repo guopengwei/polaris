@@ -190,6 +190,11 @@ pnpm jobs:reconcile-terminal-state -- --remote --limit=100
 Review every returned job/result pair before using `--write`. This cleanup is
 not required for new dispatches to function and must not delay rollback.
 
+For a notification retry change, also verify that no due email remains
+`pending` at or above the retry limit after the next 15-minute cron. Exhausted
+rows must become `failed` without a provider send, retry counts below the limit
+remain eligible, and future `scheduled_at` rows must remain pending.
+
 `pnpm run deploy` deploys only the built main application. Use it only for an
 intentional app-only release whose Worker interfaces, bindings, queues, and
 schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler
