@@ -73,4 +73,21 @@ describe("MtbReportStatusPlaceholder", () => {
       "Generating the molecular tumor board report.",
     );
   });
+
+  it("hides retry when the viewer cannot run advanced analysis", () => {
+    render(
+      <MtbReportStatusPlaceholder
+        status="failed"
+        processingHint="Generating."
+        queuedHint="Queued."
+        failedHint="Generation failed."
+        emptyReportHint="No report."
+        retryLabel="Retry"
+        isRetrying={false}
+      />,
+    );
+
+    expect(screen.getByText("Generation failed.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
 });

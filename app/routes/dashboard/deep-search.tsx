@@ -88,6 +88,7 @@ import {
   listDeepSearchReports,
   triggerDeepSearch,
 } from "~/lib/services/deep-search-worker.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -174,14 +175,14 @@ export const handle = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
-  const isDirectPatientToolRequest =
-    new URL(request.url).pathname.replace(/\/$/, "") === DEEP_SEARCH_ROUTE;
-  if (isPatientRole(user.role) && isDirectPatientToolRequest) {
-    throw new Response("forbidden", { status: 403 });
-  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
+  await requirePatientWorkspaceCapability(
+    request,
+    user.id,
+    "clinical-report.read",
+  );
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
   const url = new URL(request.url);
@@ -357,6 +358,7 @@ export default function DeepSearchDashboardPage() {
   const { language } = useI18n();
   const translations = useTranslations();
   const { user } = useAuthUser();
+  const canRunAdvancedAnalysis = !isPatientRole(user.role);
   const t = translations.dashboard.deepSearch;
   const reportCopy = translations.common.reports;
   const reportPdfActions = translations.common.reportPdfActions;
@@ -371,7 +373,9 @@ export default function DeepSearchDashboardPage() {
   const [researchTab, setResearchTab] = useState<
     "new-search" | "previous-searches"
   >(
-    startNewSearch || reports.length === 0 ? "new-search" : "previous-searches",
+    canRunAdvancedAnalysis && (startNewSearch || reports.length === 0)
+      ? "new-search"
+      : "previous-searches",
   );
   const filteredReports = useMemo(() => {
     const trimmed = historyFilter.trim().toLowerCase();
@@ -438,19 +442,19 @@ export default function DeepSearchDashboardPage() {
   }, [prefersReducedMotion]);
 
   useEffect(() => {
-    if (!startNewSearch) return;
+    if (!canRunAdvancedAnalysis || !startNewSearch) return;
     scrollToSearchPanel({ focus: true });
-  }, [scrollToSearchPanel, startNewSearch]);
+  }, [canRunAdvancedAnalysis, scrollToSearchPanel, startNewSearch]);
 
   useEffect(() => {
-    if (startNewSearch) {
+    if (canRunAdvancedAnalysis && startNewSearch) {
       setResearchTab("new-search");
       return;
     }
     if (activeReport) {
       setResearchTab("previous-searches");
     }
-  }, [activeReport, startNewSearch]);
+  }, [activeReport, canRunAdvancedAnalysis, startNewSearch]);
 
   useEffect(() => {
     if (!paymentRequired) return;
@@ -547,6 +551,7 @@ export default function DeepSearchDashboardPage() {
 
   const handleResearchTabChange = (value: string) => {
     if (value === "new-search") {
+      if (!canRunAdvancedAnalysis) return;
       setResearchTab("new-search");
       navigate(
         `${deepSearchBasePath}?${DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM}=${DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE}`,
@@ -775,11 +780,13 @@ export default function DeepSearchDashboardPage() {
   return (
     <div className="flex flex-col gap-4 md:gap-8">
       <div className="flex flex-col gap-4 md:gap-8 print:hidden">
-        <MobilePageSummary
-          summary={t.mobileSummary.text}
-          nextStepLabel={t.mobileSummary.nextStep}
-          nextStepOnClick={() => handleResearchTabChange("new-search")}
-        />
+        {canRunAdvancedAnalysis ? (
+          <MobilePageSummary
+            summary={t.mobileSummary.text}
+            nextStepLabel={t.mobileSummary.nextStep}
+            nextStepOnClick={() => handleResearchTabChange("new-search")}
+          />
+        ) : null}
         <PageHeader
           size="lg"
           title={t.pageTitle}
@@ -798,71 +805,84 @@ export default function DeepSearchDashboardPage() {
           onValueChange={handleResearchTabChange}
           className="space-y-6"
         >
-          <TabsList className="grid h-auto w-full grid-cols-2">
-            <TabsTrigger value="new-search" className="min-h-11">
-              {t.newSearch.title}
-            </TabsTrigger>
+          <TabsList
+            className={cn(
+              "grid h-auto w-full",
+              canRunAdvancedAnalysis ? "grid-cols-2" : "grid-cols-1",
+            )}
+          >
+            {canRunAdvancedAnalysis ? (
+              <TabsTrigger value="new-search" className="min-h-11">
+                {t.newSearch.title}
+              </TabsTrigger>
+            ) : null}
             <TabsTrigger value="previous-searches" className="min-h-11">
               {t.previousSearches.title}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="new-search" className="mt-0" ref={searchPanelRef}>
-            <Card>
-              <CardContent className="space-y-6 pt-6">
-                <p className="text-muted-foreground text-sm">
-                  {t.newSearch.description}
-                </p>
-                <div
-                  className={cn(
-                    DASHBOARD_SPLIT_PANE_CLASS_NAME,
-                    "items-start xl:gap-8",
-                  )}
-                >
-                  <div className="space-y-6">
-                    <DeepSearchSearchForm
-                      key={selectedQuery}
-                      fetcher={fetcher}
-                      defaultQuery={selectedQuery}
-                      language={language}
-                    />
-
-                    {paymentRequired && paymentData && (
-                      <PaymentRequiredPrompt
-                        reason={
-                          paymentData.freeTrialRemaining > 0
-                            ? "insufficient_credits"
-                            : "free_trial_expired"
-                        }
-                        freeTrialRemaining={paymentData.freeTrialRemaining}
-                        creditBalance={paymentData.creditBalance}
-                        serviceName={t.pageTitle}
-                      />
+          {canRunAdvancedAnalysis ? (
+            <TabsContent
+              value="new-search"
+              className="mt-0"
+              ref={searchPanelRef}
+            >
+              <Card>
+                <CardContent className="space-y-6 pt-6">
+                  <p className="text-muted-foreground text-sm">
+                    {t.newSearch.description}
+                  </p>
+                  <div
+                    className={cn(
+                      DASHBOARD_SPLIT_PANE_CLASS_NAME,
+                      "items-start xl:gap-8",
                     )}
-                  </div>
+                  >
+                    <div className="space-y-6">
+                      <DeepSearchSearchForm
+                        key={selectedQuery}
+                        fetcher={fetcher}
+                        defaultQuery={selectedQuery}
+                        language={language}
+                      />
 
-                  <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
-                    <p className="font-medium text-muted-foreground text-sm">
-                      {suggestionsLabel}
-                    </p>
-                    <ul className="space-y-2 text-muted-foreground text-sm">
-                      {suggestions.map((suggestion: string) => (
-                        <li key={suggestion}>
-                          <button
-                            type="button"
-                            className="w-full cursor-pointer rounded-md bg-background/60 p-3 text-left shadow-sm transition-colors hover:bg-background"
-                            onClick={() => setSelectedQuery(suggestion)}
-                          >
-                            {suggestion}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
+                      {paymentRequired && paymentData && (
+                        <PaymentRequiredPrompt
+                          reason={
+                            paymentData.freeTrialRemaining > 0
+                              ? "insufficient_credits"
+                              : "free_trial_expired"
+                          }
+                          freeTrialRemaining={paymentData.freeTrialRemaining}
+                          creditBalance={paymentData.creditBalance}
+                          serviceName={t.pageTitle}
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
+                      <p className="font-medium text-muted-foreground text-sm">
+                        {suggestionsLabel}
+                      </p>
+                      <ul className="space-y-2 text-muted-foreground text-sm">
+                        {suggestions.map((suggestion: string) => (
+                          <li key={suggestion}>
+                            <button
+                              type="button"
+                              className="w-full cursor-pointer rounded-md bg-background/60 p-3 text-left shadow-sm transition-colors hover:bg-background"
+                              onClick={() => setSelectedQuery(suggestion)}
+                            >
+                              {suggestion}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          ) : null}
 
           <TabsContent value="previous-searches" className="mt-0">
             <div className={DASHBOARD_SPLIT_PANE_CLASS_NAME}>

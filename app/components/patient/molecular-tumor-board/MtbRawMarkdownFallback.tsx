@@ -28,7 +28,7 @@ export function MtbRawMarkdownFallback({
   emptyReportHint: string;
   retryLabel: string;
   isRetrying: boolean;
-  onRetry: () => void;
+  onRetry?: () => void;
 }) {
   return (
     <CardContent className="flex flex-col p-0">

@@ -107,7 +107,8 @@ disabled. See [Configuration](../reference/configuration.md).
 Advanced Second Opinion, Deep Search, and Molecular Tumor Board initiation is
 caregiver-managed. Patient requests to those routes do not schedule or charge
 work. The patient Explore entry returns to care guidance and caregiver
-invitation; direct advanced loaders and all mutations remain server-denied.
+invitation. Patient GET requests may read existing artifacts through
+`clinical-report.read`; all advanced-workflow mutations remain server-denied.
 
 ## Localization
 

@@ -32,6 +32,7 @@ describe("second-opinion request layout", () => {
                 selectedGuidelineId="guideline-1"
                 latestSnapshotHash="snapshot-1"
                 onJobQueued={vi.fn()}
+                canRunAdvancedAnalysis
               />
             </I18nProvider>
           ),
@@ -58,5 +59,37 @@ describe("second-opinion request layout", () => {
       ),
     ).toBeNull();
     expect(screen.queryByText("Diagnostic certainty:")).toBeNull();
+  });
+
+  it("keeps generation controls out of the patient read-only view", () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/dashboard/second-opinion",
+          element: (
+            <I18nProvider dictionary={en} language="en">
+              <SecondOpinionHero
+                report={null}
+                jobs={[]}
+                selectedGuidelineId="guideline-1"
+                latestSnapshotHash="snapshot-1"
+                onJobQueued={vi.fn()}
+                canRunAdvancedAnalysis={false}
+              />
+            </I18nProvider>
+          ),
+        },
+      ],
+      { initialEntries: ["/dashboard/second-opinion"] },
+    );
+
+    render(<RouterProvider router={router} />);
+
+    expect(
+      screen.getByRole("heading", { name: "Independent Second Opinion" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Request Second Opinion" }),
+    ).toBeNull();
   });
 });

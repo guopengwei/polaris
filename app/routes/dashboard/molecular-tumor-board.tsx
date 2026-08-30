@@ -100,6 +100,7 @@ import {
   resolveMolecularTumorBoardInitialViewMode,
   resolveMolecularTumorBoardReportUrlUpdate,
 } from "~/lib/services/molecular-tumor-board-view-state";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { cn, formatDate } from "~/lib/utils";
 import { trackUxEvent } from "~/lib/ux-analytics/client";
@@ -235,15 +236,14 @@ export async function loader({
   context,
 }: LoaderFunctionArgs & { context: RouteContext }) {
   const { user } = await requireUser(request);
-  const isDirectPatientToolRequest =
-    new URL(request.url).pathname.replace(/\/$/, "") ===
-    MOLECULAR_TUMOR_BOARD_ROUTE;
-  if (isPatientRole(user.role) && isDirectPatientToolRequest) {
-    throw new Response("forbidden", { status: 403 });
-  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
+  await requirePatientWorkspaceCapability(
+    request,
+    user.id,
+    "clinical-report.read",
+  );
 
   let env = context.cloudflare?.env as Env | undefined;
   if (!env) {
@@ -429,6 +429,7 @@ export default function MolecularTumorBoardRoute() {
   const revalidator = useRevalidator();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuthUser();
+  const canRunAdvancedAnalysis = !isPatientRole(user.role);
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
   const reportCopy = t.common.reports;
@@ -929,7 +930,7 @@ export default function MolecularTumorBoardRoute() {
         emptyReportHint={boardT.viewer.emptyReportHint}
         retryLabel={boardT.actions.retry}
         isRetrying={startFetcher.state !== "idle"}
-        onRetry={handleStartReport}
+        onRetry={canRunAdvancedAnalysis ? handleStartReport : undefined}
       />
     ) : (
       <MtbRawMarkdownFallback
@@ -943,7 +944,7 @@ export default function MolecularTumorBoardRoute() {
         emptyReportHint={boardT.viewer.emptyReportHint}
         retryLabel={boardT.actions.retry}
         isRetrying={startFetcher.state !== "idle"}
-        onRetry={handleStartReport}
+        onRetry={canRunAdvancedAnalysis ? handleStartReport : undefined}
       />
     )
   ) : null;
@@ -951,12 +952,14 @@ export default function MolecularTumorBoardRoute() {
   return (
     <div className="flex flex-col gap-4 md:gap-8">
       <div className="flex flex-col gap-4 md:gap-8">
-        <MobilePageSummary
-          className="print:hidden"
-          summary={boardT.mobileSummary.text}
-          nextStepLabel={boardT.mobileSummary.nextStep}
-          nextStepOnClick={() => scrollToGenerationPanel()}
-        />
+        {canRunAdvancedAnalysis ? (
+          <MobilePageSummary
+            className="print:hidden"
+            summary={boardT.mobileSummary.text}
+            nextStepLabel={boardT.mobileSummary.nextStep}
+            nextStepOnClick={() => scrollToGenerationPanel()}
+          />
+        ) : null}
 
         <PageHeader
           className="print:hidden"
@@ -964,44 +967,48 @@ export default function MolecularTumorBoardRoute() {
           title={boardT.pageTitle}
           description={boardT.description}
           actions={
-            <Button size="sm" onClick={() => scrollToGenerationPanel()}>
-              <PlusIcon className="me-2 h-4 w-4" />
-              {boardT.actions.generate}
-            </Button>
+            canRunAdvancedAnalysis ? (
+              <Button size="sm" onClick={() => scrollToGenerationPanel()}>
+                <PlusIcon className="me-2 h-4 w-4" />
+                {boardT.actions.generate}
+              </Button>
+            ) : undefined
           }
         />
 
         <div className="space-y-6">
-          <div
-            className="max-w-xl space-y-6 print:hidden"
-            ref={generationPanelRef}
-          >
-            <MtbGenerationCard
-              title={boardT.actions.generate}
-              description={boardT.description}
-              pathologyTitle={boardT.requirements.pathology}
-              pathologySource={sources.pathologyReport}
-              missingPathologyLabel={boardT.requirements.missingPathology}
-              genomicsTitle={boardT.requirements.genomics}
-              genomicsSource={sources.genomicsReport}
-              missingGenomicsLabel={boardT.requirements.missingGenomics}
-              requirementsHint={boardT.requirements.hint}
-              openDocumentsHref={openDocumentsHref}
-              openDocumentsLabel={boardT.actions.openDocuments}
-              recheckSourcesLabel={boardT.actions.recheckSources}
-              requirementsMet={requirementsMet}
-              isRevalidating={isRevalidating}
-              generateLabel={boardT.actions.generate}
-              onStart={handleStartReport}
-              isStarting={startFetcher.state !== "idle"}
-              startDisabled={startDisabled}
-              creditCostLabel={creditCostLabel}
-              paymentData={paymentData}
-              serviceName={boardT.title}
-              creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
-              onRecheckSources={handleRecheckSources}
-            />
-          </div>
+          {canRunAdvancedAnalysis ? (
+            <div
+              className="max-w-xl space-y-6 print:hidden"
+              ref={generationPanelRef}
+            >
+              <MtbGenerationCard
+                title={boardT.actions.generate}
+                description={boardT.description}
+                pathologyTitle={boardT.requirements.pathology}
+                pathologySource={sources.pathologyReport}
+                missingPathologyLabel={boardT.requirements.missingPathology}
+                genomicsTitle={boardT.requirements.genomics}
+                genomicsSource={sources.genomicsReport}
+                missingGenomicsLabel={boardT.requirements.missingGenomics}
+                requirementsHint={boardT.requirements.hint}
+                openDocumentsHref={openDocumentsHref}
+                openDocumentsLabel={boardT.actions.openDocuments}
+                recheckSourcesLabel={boardT.actions.recheckSources}
+                requirementsMet={requirementsMet}
+                isRevalidating={isRevalidating}
+                generateLabel={boardT.actions.generate}
+                onStart={handleStartReport}
+                isStarting={startFetcher.state !== "idle"}
+                startDisabled={startDisabled}
+                creditCostLabel={creditCostLabel}
+                paymentData={paymentData}
+                serviceName={boardT.title}
+                creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
+                onRecheckSources={handleRecheckSources}
+              />
+            </div>
+          ) : null}
 
           <div className="min-w-0 space-y-4">
             {!selectedTask ? (

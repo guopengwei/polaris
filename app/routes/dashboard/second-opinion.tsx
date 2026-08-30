@@ -95,6 +95,7 @@ import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { resolveSecondOpinionDisplayLayout } from "~/lib/second-opinion/display-layout";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { formatDate } from "~/lib/utils";
@@ -172,14 +173,14 @@ export const handle = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
-  const isDirectPatientToolRequest =
-    new URL(request.url).pathname.replace(/\/$/, "") === ROUTE_PATH;
-  if (isPatientRole(user.role) && isDirectPatientToolRequest) {
-    throw new Response("forbidden", { status: 403 });
-  }
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
+  await requirePatientWorkspaceCapability(
+    request,
+    user.id,
+    "clinical-report.read",
+  );
 
   const languageResolution = await resolveEffectiveAiLanguageResolution({
     request,
@@ -436,6 +437,8 @@ export default function SecondOpinionPage() {
     analysisReportV2Enabled,
   } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
+  const { user } = useAuthUser();
+  const canRunAdvancedAnalysis = !isPatientRole(user.role);
   const t = useTranslations().dashboard.secondOpinionPage;
   const latestReport = useMemo(() => {
     const sortedReports = [...reports].sort((a, b) => {
@@ -502,6 +505,7 @@ export default function SecondOpinionPage() {
         selectedGuidelineId={selectedGuidelineId}
         latestSnapshotHash={latestSnapshotHash}
         onJobQueued={notifyJobQueued}
+        canRunAdvancedAnalysis={canRunAdvancedAnalysis}
       />
 
       {hasPendingJobs && (
@@ -538,12 +542,14 @@ export function SecondOpinionHero({
   selectedGuidelineId,
   latestSnapshotHash,
   onJobQueued,
+  canRunAdvancedAnalysis,
 }: {
   report: SecondOpinionReportView | null;
   jobs: SecondOpinionJobView[];
   selectedGuidelineId: string | null;
   latestSnapshotHash: string | null;
   onJobQueued: (jobId?: string | null) => void;
+  canRunAdvancedAnalysis: boolean;
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const formatRelativeTime = useRelativeTimeFormatter();
@@ -697,57 +703,64 @@ export function SecondOpinionHero({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <opinionFetcher.Form method="post" className="space-y-3">
-            <input type="hidden" name="intent" value="second-opinion" />
-            <input
-              type="hidden"
-              name="guidelineId"
-              value={targetGuidelineId ?? ""}
-            />
-            {targetContextHash ? (
+          {canRunAdvancedAnalysis ? (
+            <opinionFetcher.Form method="post" className="space-y-3">
+              <input type="hidden" name="intent" value="second-opinion" />
               <input
                 type="hidden"
-                name="contextHash"
-                value={targetContextHash}
+                name="guidelineId"
+                value={targetGuidelineId ?? ""}
               />
-            ) : null}
-            {failedJob ? <input type="hidden" name="force" value="1" /> : null}
-            {pendingJob && (
-              <div
-                className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"
-                aria-live="polite"
-              >
-                {t.form.refreshingHelper}
-              </div>
-            )}
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Button
-                type="submit"
-                disabled={
-                  opinionFetcher.state !== "idle" ||
-                  !!pendingJob ||
-                  !targetGuidelineId
-                }
-                className="w-full sm:w-auto"
-              >
-                <SparklesIcon className="me-2 h-4 w-4" />
-                {pendingJob
-                  ? formatGuidelineJobStatus(pendingJob, t.statuses)
-                  : t.form.submitLabel}
-              </Button>
-              {!targetGuidelineId && (
-                <p className="text-muted-foreground text-xs">
-                  {t.errors.missingGuideline}
-                </p>
-              )}
+              {targetContextHash ? (
+                <input
+                  type="hidden"
+                  name="contextHash"
+                  value={targetContextHash}
+                />
+              ) : null}
+              {failedJob ? (
+                <input type="hidden" name="force" value="1" />
+              ) : null}
               {pendingJob && (
-                <p className="text-muted-foreground text-xs" aria-live="polite">
-                  {t.form.queuedHelper}
-                </p>
+                <div
+                  className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"
+                  aria-live="polite"
+                >
+                  {t.form.refreshingHelper}
+                </div>
               )}
-            </div>
-          </opinionFetcher.Form>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Button
+                  type="submit"
+                  disabled={
+                    opinionFetcher.state !== "idle" ||
+                    !!pendingJob ||
+                    !targetGuidelineId
+                  }
+                  className="w-full sm:w-auto"
+                >
+                  <SparklesIcon className="me-2 h-4 w-4" />
+                  {pendingJob
+                    ? formatGuidelineJobStatus(pendingJob, t.statuses)
+                    : t.form.submitLabel}
+                </Button>
+                {!targetGuidelineId && (
+                  <p className="text-muted-foreground text-xs">
+                    {t.errors.missingGuideline}
+                  </p>
+                )}
+                {pendingJob && (
+                  <p
+                    className="text-muted-foreground text-xs"
+                    aria-live="polite"
+                  >
+                    {t.form.queuedHelper}
+                  </p>
+                )}
+              </div>
+            </opinionFetcher.Form>
+          ) : null}
 
           {failedJob && (
             <Alert variant="destructive">
@@ -757,7 +770,7 @@ export function SecondOpinionHero({
             </Alert>
           )}
 
-          {shouldPromptForPayment && (
+          {canRunAdvancedAnalysis && shouldPromptForPayment && (
             <Alert
               variant="destructive"
               className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
@@ -828,10 +841,12 @@ export function SecondOpinionHero({
           )}
         </CardContent>
       </Card>
-      <PurchaseCreditsDialog
-        open={showPurchaseDialog}
-        onOpenChange={setShowPurchaseDialog}
-      />
+      {canRunAdvancedAnalysis ? (
+        <PurchaseCreditsDialog
+          open={showPurchaseDialog}
+          onOpenChange={setShowPurchaseDialog}
+        />
+      ) : null}
     </div>
   );
 }

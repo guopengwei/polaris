@@ -66,7 +66,7 @@ export function MtbReportContent({
   emptyReportHint: string;
   retryLabel: string;
   isRetrying: boolean;
-  onRetry: () => void;
+  onRetry?: () => void;
 }) {
   const summaryMarkdown = findMolecularTumorBoardTabMarkdown(reportTabs, [
     "patient-bottom-line",

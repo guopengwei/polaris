@@ -21,7 +21,7 @@ export function MtbReportStatusPlaceholder({
   emptyReportHint: string;
   retryLabel: string;
   isRetrying: boolean;
-  onRetry: () => void;
+  onRetry?: () => void;
 }) {
   return (
     <div
@@ -45,17 +45,19 @@ export function MtbReportStatusPlaceholder({
       ) : status === "failed" ? (
         <div className="flex flex-col items-center gap-4">
           <p>{failedHint}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={isRetrying}
-            onClick={onRetry}
-          >
-            <RefreshCwIcon
-              className={`mr-2 size-4 ${isRetrying ? "animate-spin motion-reduce:animate-none" : ""}`}
-            />
-            {retryLabel}
-          </Button>
+          {onRetry ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isRetrying}
+              onClick={onRetry}
+            >
+              <RefreshCwIcon
+                className={`mr-2 size-4 ${isRetrying ? "animate-spin motion-reduce:animate-none" : ""}`}
+              />
+              {retryLabel}
+            </Button>
+          ) : null}
         </div>
       ) : (
         <p>{emptyReportHint}</p>

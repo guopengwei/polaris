@@ -83,6 +83,29 @@ type NormalizedRow = {
   failureText: string | null;
 };
 
+const EARLIEST_PLAUSIBLE_REPORT_TIME = Date.UTC(2020, 0, 1);
+const LATEST_PLAUSIBLE_REPORT_TIME = Date.UTC(2100, 0, 1);
+
+function normalizeReportDate(value: Date): Date {
+  const timestamp = value.getTime();
+  if (
+    !Number.isFinite(timestamp) ||
+    timestamp <= LATEST_PLAUSIBLE_REPORT_TIME
+  ) {
+    return value;
+  }
+
+  const timestampFromMicroseconds = Math.trunc(timestamp / 1000);
+  if (
+    timestampFromMicroseconds >= EARLIEST_PLAUSIBLE_REPORT_TIME &&
+    timestampFromMicroseconds <= LATEST_PLAUSIBLE_REPORT_TIME
+  ) {
+    return new Date(timestampFromMicroseconds);
+  }
+
+  return value;
+}
+
 export async function getReportIndex({
   patientIds,
   scope,
@@ -150,8 +173,8 @@ export async function getReportIndex({
       patientId: row.patientId,
       family: "guideline" as const,
       status: normalizeStatus(row.status),
-      generatedAt: row.generatedAt,
-      updatedAt: row.updatedAt,
+      generatedAt: normalizeReportDate(row.generatedAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: row.snapshotId,
       pdfAvailable: Boolean(row.pdfKey),
@@ -162,8 +185,8 @@ export async function getReportIndex({
       patientId: row.patientId,
       family: "trial-candidate" as const,
       status: normalizeStatus(row.status),
-      generatedAt: row.completedAt ?? row.createdAt,
-      updatedAt: row.updatedAt,
+      generatedAt: normalizeReportDate(row.completedAt ?? row.createdAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: row.snapshotId,
       pdfAvailable: trialPdfKeys.has(`${row.patientId}:${row.contextHash}`),
@@ -175,8 +198,8 @@ export async function getReportIndex({
       patientId: report.patientId,
       family: "second-opinion" as const,
       status: normalizeStatus(report.status),
-      generatedAt: report.generatedAt,
-      updatedAt: report.updatedAt,
+      generatedAt: normalizeReportDate(report.generatedAt),
+      updatedAt: normalizeReportDate(report.updatedAt),
       language: report.language,
       snapshotId,
       pdfAvailable: Boolean(report.pdfKey),
@@ -188,8 +211,8 @@ export async function getReportIndex({
       patientId: row.patientId,
       family: "deep-search" as const,
       status: normalizeStatus(row.status),
-      generatedAt: row.completedAt ?? row.createdAt,
-      updatedAt: row.updatedAt,
+      generatedAt: normalizeReportDate(row.completedAt ?? row.createdAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
       language: readManifestLanguage(row.reportManifest),
       snapshotId: row.patientSnapshotId,
       pdfAvailable: Boolean(row.pdfKey),
@@ -200,8 +223,8 @@ export async function getReportIndex({
       patientId: row.patientId,
       family: "molecular-tumor-board" as const,
       status: normalizeStatus(row.status),
-      generatedAt: row.completedAt ?? row.createdAt,
-      updatedAt: row.updatedAt,
+      generatedAt: normalizeReportDate(row.completedAt ?? row.createdAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: null,
       pdfAvailable: Boolean(row.pdfKey),

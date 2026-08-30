@@ -60,9 +60,9 @@ calls the read-only index service directly after enforcing
 `clinical-report.read`; there is no report-index API endpoint. Existing family
 links and Deep Search `reportId` selection remain compatible.
 
-Patients cannot initiate caregiver-only advanced workflows. GET requests to
-those tools are redirected or denied with care guidance and an Invite
-Caregiver path as appropriate; mutation requests are always denied at the
+Patients cannot initiate caregiver-only advanced workflows. GET requests may
+read existing artifacts through `clinical-report.read` and present the tools
+without generation controls; mutation requests are always denied at the
 server before scheduling or charging work.
 
 ## Caregiver aggregate workspace

@@ -49,8 +49,9 @@ freshness, and PDF availability.
 Patients retain report access allowed by the relevant clinical policy but do
 not directly initiate caregiver-only Second Opinion, Deep Search, or Molecular
 Tumor Board work. The Explore entry explains the restriction and points to care
-guidance and caregiver invitation. Direct advanced loaders and mutations are
-server-denied before work can be scheduled or charged.
+guidance and caregiver invitation. Existing artifacts remain readable through
+`clinical-report.read`; advanced-workflow mutations are server-denied before
+work can be scheduled or charged.
 
 ## View caregiver
 

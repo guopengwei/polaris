@@ -16,6 +16,9 @@ describe("report index service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   const patientId = "report-index-patient";
   const now = new Date("2026-08-30T08:00:00.000Z");
+  const legacyMicrosecondsDate = new Date(
+    Date.parse("2026-06-19T09:40:00.000Z") * 1000,
+  );
 
   beforeAll(async () => {
     context = await createTestContext();
@@ -119,6 +122,19 @@ describe("report index service", () => {
       createdAt: now,
       updatedAt: now,
     });
+    await context.db.insert(molecularTumorBoardReports).values({
+      id: "mtb-legacy-microseconds",
+      patientId,
+      pathologyDocumentId: "legacy-pathology",
+      genomicsDocumentId: "legacy-genomics",
+      inputHash: "mtb-legacy-input",
+      status: "failed",
+      agent: "test",
+      language: "zh",
+      lastError: "legacy failure",
+      createdAt: legacyMicrosecondsDate,
+      updatedAt: legacyMicrosecondsDate,
+    });
   });
 
   afterAll(async () => {
@@ -173,6 +189,14 @@ describe("report index service", () => {
       result.artifacts.find((artifact) => artifact.family === "deep-search")
         ?.destination,
     ).toContain("reportId=deep-search-artifact");
+    expect(
+      result.families.find(
+        (family) => family.family === "molecular-tumor-board",
+      ),
+    ).toMatchObject({
+      latestStatus: "completed",
+      updatedAt: "2026-08-30T08:00:00.000Z",
+    });
   });
 
   it("applies family and date filters before stable pagination", async () => {

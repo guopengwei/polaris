@@ -13,6 +13,7 @@ const mockGetTumorBoardSources = vi.fn();
 const mockStartMolecularTumorBoardTask = vi.fn();
 const mockGetPatientGuidelineStatus = vi.fn();
 const mockGetLatestTrialMatchingJob = vi.fn();
+const mockRequirePatientWorkspaceCapability = vi.fn();
 
 vi.mock("@workers/shared/bindings", () => ({
   getRuntimeEnv: vi.fn(() => ({})),
@@ -20,6 +21,10 @@ vi.mock("@workers/shared/bindings", () => ({
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
+}));
+
+vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
+  requirePatientWorkspaceCapability: mockRequirePatientWorkspaceCapability,
 }));
 
 vi.mock("~/lib/i18n/server", () => ({
@@ -194,6 +199,7 @@ describe("patient caregiver-only Explore tools", () => {
       updatedAt: null,
     });
     mockGetLatestTrialMatchingJob.mockResolvedValue(null);
+    mockRequirePatientWorkspaceCapability.mockResolvedValue({});
   });
 
   it("groups patient reports behind one index and omits Explore", async () => {
@@ -274,16 +280,21 @@ describe("patient caregiver-only Explore tools", () => {
       "/dashboard/molecular-tumor-board",
     ],
   ])(
-    "blocks patient direct loader access to %s",
+    "allows patient report-read loader access to %s",
     async (_label, loadLoader, path) => {
       const loader = await loadLoader();
+      const request = new Request(`https://polaris.test${path}`);
 
-      await expect(
-        loader({
-          request: new Request(`https://polaris.test${path}`),
-          context: { cloudflare: { env: {} as Env } },
-        } as never),
-      ).rejects.toMatchObject({ status: 403 });
+      await loader({
+        request,
+        context: { cloudflare: { env: {} as Env } },
+      } as never);
+
+      expect(mockRequirePatientWorkspaceCapability).toHaveBeenCalledWith(
+        request,
+        "patient-1",
+        "clinical-report.read",
+      );
     },
   );
 
