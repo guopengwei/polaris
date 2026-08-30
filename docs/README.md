@@ -31,6 +31,7 @@ migration note, or old design document as current behavior.
 | Review the August 28–29 stabilization and production evidence | [Two-day stabilization validation](validation/production-stabilization-2026-08-28-29.md) |
 | Review the full UX remediation evidence | [UX remediation validation](validation/ux-remediation-2026-08-30.md) |
 | Review the production UX deployment and hotfix | [Production UX deployment](validation/production-ux-remediation-deployment-2026-08-30.md) |
+| Review the production journey/Reports/Queue deployment | [Production journey and UX deployment](validation/production-journey-ux-remediation-deployment-2026-08-30.md) |
 | Work on Trial Candidate Assessments | [Trial Candidate Assessment](trial-candidate-assessment.md) |
 | Validate the trial-results UI | [Clinical Trial Results Experience](clinical-trial-results-experience.md) |
 | Use repository-specific agent workflows | [Agent documentation](agents/README.md) |

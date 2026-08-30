@@ -116,8 +116,8 @@ gate at all four target viewport widths. Public cases run with that URL;
 authenticated patient, caregiver, and admin cases additionally require their
 `PLAYWRIGHT_*_EMAIL` and `PLAYWRIGHT_*_PASSWORD` pairs.
 
-The production deployment record linked above predates the follow-on Reports,
-Queue, navigation-focus, onboarding, Operations, and bundle-budget changes
-captured in this local record. It proves the earlier deployed capability
-baseline only; it is not evidence that these follow-on working-tree changes
-have been deployed.
+The earlier production deployment record linked above predates the follow-on
+Reports, Queue, navigation-focus, onboarding, Operations, and bundle-budget
+changes captured in this local record. Those follow-on changes were later
+deployed in the separate
+[production journey and UX deployment record](production-journey-ux-remediation-deployment-2026-08-30.md).
