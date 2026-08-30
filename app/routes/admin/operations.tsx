@@ -35,6 +35,11 @@ export default function AdminOperationsRoute({
   const operations = admin.operations;
   const metrics = [
     [operations.activeJobs, health.activeJobs, "/admin/audit-log"],
+    [
+      operations.pendingDispatches,
+      health.pendingDispatches,
+      "/admin/audit-log",
+    ],
     [operations.failedJobs, health.failedJobs, "/admin/audit-log"],
     [operations.pendingEmails, health.pendingEmails, "/admin/audit-log"],
     [operations.deadLetters, health.deadLetters, "/admin/audit-log"],
@@ -74,7 +79,7 @@ export default function AdminOperationsRoute({
           {formatDateTime(health.refreshedAt, getIntlLocaleTag(language))}
         </span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {metrics.map(([label, value, destination]) => (
           <Card key={label}>
             <CardHeader className="pb-2">

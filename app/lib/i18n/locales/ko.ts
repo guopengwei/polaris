@@ -1758,6 +1758,7 @@ export const ko: TranslationDictionary = {
     },
     operations: {
       activeJobs: "활성 작업",
+      pendingDispatches: "대기 중인 디스패치",
       failedJobs: "실패한 작업",
       pendingEmails: "대기 중인 이메일",
       deadLetters: "데드 레터",
@@ -3385,6 +3386,7 @@ export const ko: TranslationDictionary = {
         regenerate: "다시 생성",
         regeneratingToast: "임상 요약을 다시 생성 중…",
         generating: "생성 중…",
+        delayed: "지연됨—자동으로 다시 시도 중…",
         failed: "임상 요약을 생성할 수 없습니다.",
         queueFailed: "임상 요약 작업을 대기열에 추가할 수 없습니다.",
         regenerateFailed: "임상 요약을 다시 생성할 수 없습니다.",

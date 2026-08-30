@@ -1787,6 +1787,7 @@ export const id: TranslationDictionary = {
     },
     operations: {
       activeJobs: "Pekerjaan aktif",
+      pendingDispatches: "Pengiriman tertunda",
       failedJobs: "Pekerjaan gagal",
       pendingEmails: "Email tertunda",
       deadLetters: "Pesan gagal permanen",
@@ -3441,6 +3442,7 @@ export const id: TranslationDictionary = {
         regenerate: "Buat ulang",
         regeneratingToast: "Membuat ulang ringkasan klinis…",
         generating: "Membuat…",
+        delayed: "Tertunda—mencoba lagi secara otomatis…",
         failed: "Tidak dapat membuat ringkasan klinis.",
         queueFailed: "Tidak dapat mengantrekan tugas ringkasan klinis.",
         regenerateFailed: "Tidak dapat membuat ulang ringkasan klinis.",

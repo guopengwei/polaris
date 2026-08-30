@@ -6,6 +6,7 @@ import {
   completeLlmJob,
   failLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
+import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { createLogger } from "@workers/shared/logger";
 import { finalizeJobPayment } from "@workers/shared/payment";
@@ -100,6 +101,7 @@ export default {
         jobId: canonicalMessage.jobId,
         worker: "pro-reports",
         traceId: canonicalMessage.traceId,
+        dispatchGeneration: canonicalMessage.dispatchGeneration,
         leaseMs: PRO_REPORTS_LEASE_MS,
       });
 
@@ -183,6 +185,21 @@ export default {
 
       message.ack();
     }
+  },
+
+  async scheduled(
+    event: ScheduledEvent,
+    env: ProReportsWorkerEnv,
+  ): Promise<void> {
+    const queue = env.PRO_REPORTS_QUEUE;
+    if (!queue) {
+      throw new Error("PRO_REPORTS_QUEUE binding is not configured");
+    }
+    const db = getWorkerDb(env);
+    await recoverAndSweepLlmJobs(db, queue, {
+      worker: "pro-reports",
+      nowMs: event.scheduledTime,
+    });
   },
 };
 

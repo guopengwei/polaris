@@ -1770,6 +1770,7 @@ export const my: TranslationDictionary = {
     },
     operations: {
       activeJobs: "လုပ်ဆောင်နေသော အလုပ်များ",
+      pendingDispatches: "ဆိုင်းငံ့ပေးပို့မှုများ",
       failedJobs: "မအောင်မြင်သော အလုပ်များ",
       pendingEmails: "စောင့်ဆိုင်းနေသော အီးမေးလ်များ",
       deadLetters: "အပြီးတိုင် မအောင်မြင်သော စာများ",
@@ -3405,6 +3406,7 @@ export const my: TranslationDictionary = {
         regenerate: "ပြန်လည်ထုတ်ယူပါ",
         regeneratingToast: "ဆေးဘက်ဆိုင်ရာ အကျဉ်းချုပ်ကို ပြန်လည်ထုတ်ပေးနေသည်...",
         generating: "ထုတ်လုပ်နေသည်...",
+        delayed: "နှောင့်နှေးနေသည်—အလိုအလျောက် ထပ်မံကြိုးစားနေသည်…",
         failed: "ဆေးဘက်ဆိုင်ရာ အကျဉ်းချုပ်ကို ထုတ်ပေး၍မရပါ။",
         queueFailed: "ဆေးဘက်ဆိုင်ရာ အကျဉ်းချုပ် လုပ်ဆောင်ချက်ကို စီတန်း၍မရပါ။",
         regenerateFailed: "ဆေးဘက်ဆိုင်ရာ အကျဉ်းချုပ်ကို ပြန်လည်ထုတ်ပေး၍မရပါ။",

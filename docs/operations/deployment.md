@@ -156,6 +156,40 @@ the package command accordingly.
    pnpm deploy:all:production
    ```
 
+### Durable-dispatch releases
+
+For releases that add or change canonical dispatch state, apply migrations
+`0057_durable_llm_job_dispatch.sql` and
+`0058_durable_campaign_export_dispatch.sql` before deploying any Worker. The
+migrations are additive and old consumers ignore the new queue field, so the
+normal complete-graph deployment order remains compatible.
+
+After deployment, confirm that all changed workload Workers expose the
+one-minute schedule and their own producer binding. Then query durable state:
+
+```bash
+pnpm exec wrangler d1 execute polaris-prod-db --remote \
+  --config wrangler.jsonc --command \
+  "SELECT worker, job_type, COUNT(*) AS pending_dispatches
+   FROM llm_jobs
+   WHERE status = 'queued'
+     AND queue_enqueued_at IS NULL
+     AND COALESCE(dispatch_pending_at, queued_at) < strftime('%s','now') - 90
+   GROUP BY worker, job_type;"
+```
+
+The result must be empty. Also verify that no campaign export has remained
+queued without `queue_enqueued_at` for more than 90 seconds and that failed
+dispatches have only the PHI-safe `queue_send_failed` marker. Run terminal
+state reconciliation in dry-run mode:
+
+```bash
+pnpm jobs:reconcile-terminal-state -- --remote --limit=100
+```
+
+Review every returned job/result pair before using `--write`. This cleanup is
+not required for new dispatches to function and must not delay rollback.
+
 `pnpm run deploy` deploys only the built main application. Use it only for an
 intentional app-only release whose Worker interfaces, bindings, queues, and
 schema remain compatible. `deploy:version` and `deploy:promote` expose Wrangler

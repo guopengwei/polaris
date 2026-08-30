@@ -8,6 +8,10 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import {
+  dispatchLlmJob,
+  prepareLlmJobDispatch,
+} from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   advanceLlmJobPhase,
@@ -18,7 +22,7 @@ import {
   renewLlmJobLease,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
-import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
@@ -31,7 +35,7 @@ import {
   assertLlmJobQueueMessage,
   assertSingleTrialAssessmentMessage,
   assertTrialMatchingMessage,
-  createLlmJobQueueMessage,
+  createSingleTrialAssessmentQueueMessage,
   createTrialMatchingContinuationMessage,
   createTrialMatchingQueueMessage,
   enqueueTrialMatchingMessage,
@@ -404,10 +408,19 @@ export default {
 
     for (const msg of batch.messages) {
       const startedAt = Date.now();
-      // Detect message type by presence of trialId field
       const body = msg.body as Record<string, unknown>;
+      let canonicalMessage: ReturnType<typeof assertLlmJobQueueMessage> | null =
+        null;
+      if (runtimeV2Enabled) {
+        try {
+          canonicalMessage = assertLlmJobQueueMessage(msg.body);
+        } catch {
+          // The legacy parsers below own non-canonical payload validation.
+        }
+      }
       const isSingleTrialAssessment =
-        "trialId" in body && typeof body.trialId === "string";
+        ("trialId" in body && typeof body.trialId === "string") ||
+        canonicalMessage?.jobType === SINGLE_TRIAL_ASSESSMENT_JOB_TYPE;
       let traceId: string | undefined =
         typeof body.traceId === "string" ? body.traceId : undefined;
       const jobType = isSingleTrialAssessment
@@ -418,21 +431,66 @@ export default {
 
       try {
         if (isSingleTrialAssessment) {
-          const payload = assertSingleTrialAssessmentMessage(msg.body);
+          let payload: SingleTrialAssessmentQueueMessage;
+          if (canonicalMessage) {
+            if (canonicalMessage.worker !== "trial-matcher") {
+              msg.ack();
+              continue;
+            }
+            const claimed = await claimLlmJob(db, {
+              jobId: canonicalMessage.jobId,
+              worker: "trial-matcher",
+              traceId: canonicalMessage.traceId,
+              dispatchGeneration: canonicalMessage.dispatchGeneration,
+              leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+            });
+            if (!claimed?.job.traceId) {
+              msg.ack();
+              continue;
+            }
+            canonicalRuntime = {
+              guard: {
+                jobId: claimed.job.id,
+                attempt: claimed.job.attempt,
+                maxAttempts: claimed.job.maxAttempts,
+                traceId: claimed.job.traceId,
+              },
+              phase: "assess",
+            };
+            const stored = safeParseObject(claimed.job.payload) ?? {};
+            payload = createSingleTrialAssessmentQueueMessage({
+              jobId: claimed.job.id,
+              patientId: claimed.job.patientId,
+              trialId: typeof stored.trialId === "string" ? stored.trialId : "",
+              nctId: typeof stored.nctId === "string" ? stored.nctId : "",
+              requestedBy:
+                typeof stored.requestedBy === "string"
+                  ? stored.requestedBy
+                  : claimed.job.patientId,
+              contextHash:
+                typeof stored.contextHash === "string"
+                  ? stored.contextHash
+                  : "",
+              snapshotId:
+                typeof stored.snapshotId === "string"
+                  ? stored.snapshotId
+                  : undefined,
+              language:
+                typeof stored.language === "string" ? stored.language : "en",
+              promptVersion: claimed.job.promptVersion,
+              schemaVersion: claimed.job.schemaVersion,
+              traceId: claimed.job.traceId,
+              metadata:
+                stored.metadata && typeof stored.metadata === "object"
+                  ? (stored.metadata as Record<string, unknown>)
+                  : undefined,
+            });
+          } else {
+            payload = assertSingleTrialAssessmentMessage(msg.body);
+          }
           traceId = payload.traceId;
           await processSingleTrialAssessment(context, payload);
         } else {
-          let canonicalMessage: ReturnType<
-            typeof assertLlmJobQueueMessage
-          > | null = null;
-          if (runtimeV2Enabled) {
-            try {
-              canonicalMessage = assertLlmJobQueueMessage(msg.body);
-            } catch {
-              // The legacy parser below owns non-canonical payload validation.
-            }
-          }
-
           if (canonicalMessage) {
             if (canonicalMessage.worker !== "trial-matcher") {
               msg.ack();
@@ -468,6 +526,7 @@ export default {
                   jobId: canonicalMessage.jobId,
                   worker: "trial-matcher",
                   traceId: canonicalMessage.traceId,
+                  dispatchGeneration: canonicalMessage.dispatchGeneration,
                   leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
                   consumeAttempt: requestedPhase === "search",
                   nowMs: Date.now(),
@@ -840,7 +899,8 @@ export default {
       scope: "trial-matcher",
       logger: context.logger.child({ channel: "scheduled" }),
     });
-    await sweepStuckLlmJobs(getWorkerDb(env), queue, {
+    const db = getWorkerDb(env);
+    await recoverAndSweepLlmJobs(db, queue, {
       worker: "trial-matcher",
       maxSweepAttempts: MAX_QUEUE_ATTEMPTS,
       metrics,
@@ -1137,17 +1197,22 @@ async function queueCanonicalContinuation(
     return false;
   }
 
-  await queue.send(
-    createLlmJobQueueMessage({
-      jobId: canonicalRuntime.guard.jobId,
-      worker: "trial-matcher",
-      jobType: "trial-matching",
-      phase,
-      attempt: canonicalRuntime.guard.attempt,
+  const prepared = await prepareLlmJobDispatch(db, {
+    jobId: canonicalRuntime.guard.jobId,
+    worker: "trial-matcher",
+  });
+  if (!prepared) return false;
+  const dispatched = await dispatchLlmJob(
+    db,
+    queue,
+    { jobId: canonicalRuntime.guard.jobId, worker: "trial-matcher" },
+    {
+      metrics,
+      logger: context.logger,
       traceId: canonicalRuntime.guard.traceId,
-    }),
+    },
   );
-  return true;
+  return dispatched.disposition === "enqueued";
 }
 
 async function processSearchPhase(

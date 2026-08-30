@@ -20,7 +20,7 @@
   },
 
   "triggers": {
-    "crons": ["*/5 * * * *"]
+    "crons": ["* * * * *"]
   },
 
   // KV namespaces configuration.
@@ -182,6 +182,7 @@
   "env": {
     "staging": {
       "name": "polaris-app-staging",
+      "triggers": { "crons": ["* * * * *"] },
       "kv_namespaces": [
         {
           "binding": "APP_KV",

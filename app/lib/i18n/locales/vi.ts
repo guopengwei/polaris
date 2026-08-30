@@ -1786,6 +1786,7 @@ export const vi: TranslationDictionary = {
     },
     operations: {
       activeJobs: "Công việc đang chạy",
+      pendingDispatches: "Lượt điều phối đang chờ",
       failedJobs: "Công việc thất bại",
       pendingEmails: "Email đang chờ",
       deadLetters: "Thông báo lỗi vĩnh viễn",
@@ -3432,6 +3433,7 @@ export const vi: TranslationDictionary = {
         regenerate: "Tạo lại",
         regeneratingToast: "Đang tạo lại tóm tắt lâm sàng…",
         generating: "Đang tạo…",
+        delayed: "Bị chậm—đang tự động thử lại…",
         failed: "Không thể tạo tóm tắt lâm sàng.",
         queueFailed: "Không thể đưa tác vụ tóm tắt lâm sàng vào hàng đợi.",
         regenerateFailed: "Không thể tạo lại tóm tắt lâm sàng.",

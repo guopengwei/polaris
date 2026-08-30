@@ -70,13 +70,20 @@ export const aiQueueMessageSchema = z.object({
 
 export type AiQueueMessage = z.infer<typeof aiQueueMessageSchema>;
 
-export const llmJobQueueMessageSchema: z.ZodType<LlmJobMessage> = z.object({
+export const llmJobQueueMessageSchema: z.ZodType<
+  LlmJobMessage,
+  z.ZodTypeDef,
+  Omit<LlmJobMessage, "dispatchGeneration"> & {
+    dispatchGeneration?: number;
+  }
+> = z.object({
   version: z.literal(1),
   jobId: z.string().min(8),
   worker: z.enum(LLM_JOB_WORKERS),
   jobType: z.string().min(1),
   phase: z.string().min(1),
   attempt: z.number().int().nonnegative(),
+  dispatchGeneration: z.number().int().positive().default(1),
   traceId: z.string().min(8),
   enqueuedAt: z.number().int().nonnegative(),
 });
@@ -306,9 +313,9 @@ const QUEUE_MESSAGE_VERSION = 1 as const;
 
 type CreateLlmJobQueueMessageInput = Omit<
   LlmJobMessage,
-  "version" | "traceId" | "enqueuedAt"
+  "version" | "traceId" | "enqueuedAt" | "dispatchGeneration"
 > &
-  Partial<Pick<LlmJobMessage, "traceId" | "enqueuedAt">>;
+  Partial<Pick<LlmJobMessage, "traceId" | "enqueuedAt" | "dispatchGeneration">>;
 
 export function normalizeQueueLanguage(language: unknown): LanguageCode {
   return normalizeLanguage(language);
@@ -447,6 +454,7 @@ export function createLlmJobQueueMessage(
   return llmJobQueueMessageSchema.parse({
     version: QUEUE_MESSAGE_VERSION,
     ...input,
+    dispatchGeneration: input.dispatchGeneration ?? 1,
     traceId: input.traceId ?? crypto.randomUUID(),
     enqueuedAt: input.enqueuedAt ?? Date.now(),
   });

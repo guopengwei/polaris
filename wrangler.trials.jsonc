@@ -8,7 +8,7 @@
     "nodejs_compat_populate_process_env"
   ],
   "observability": { "enabled": true },
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": { "crons": ["* * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",
@@ -73,6 +73,7 @@
   },
   "env": {
     "staging": {
+      "triggers": { "crons": ["* * * * *"] },
       "kv_namespaces": [
         { "binding": "APP_KV", "id": "2992c482d64d44a5b3e909e6ee3808bc" }
       ],

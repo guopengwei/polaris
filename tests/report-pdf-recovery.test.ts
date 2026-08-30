@@ -1,27 +1,34 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { recoverStaleGuidelinePdfs } from "~/lib/services/report-pdf-recovery.server";
+import { recoverStaleReportPdfs } from "~/lib/services/report-pdf-recovery.server";
 
-describe("stale guideline PDF recovery", () => {
-  it("enqueues stale completed reports without requiring an open browser", async () => {
+describe("stale report PDF recovery", () => {
+  it("recovers every supported report family without requiring an open browser", async () => {
     const loadCandidates = vi.fn().mockResolvedValue([
       {
         id: "report-1",
         patientId: "patient-1",
         language: "en",
+        reportType: "guideline",
+      },
+      {
+        id: "report-2",
+        patientId: "patient-2",
+        language: "zh",
+        reportType: "mtb",
       },
     ]);
     const enqueue = vi.fn().mockResolvedValue(true);
     const now = new Date("2026-08-25T15:00:00.000Z");
 
-    const result = await recoverStaleGuidelinePdfs({} as Env, {
+    const result = await recoverStaleReportPdfs({} as Env, {
       now,
       dependencies: { loadCandidates, enqueue },
     });
 
     expect(loadCandidates).toHaveBeenCalledWith(
       expect.anything(),
-      new Date("2026-08-25T14:58:00.000Z"),
+      new Date("2026-08-25T14:59:30.000Z"),
     );
     expect(enqueue).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -31,6 +38,14 @@ describe("stale guideline PDF recovery", () => {
         language: "en",
       }),
     );
-    expect(result).toEqual({ scanned: 1, enqueued: 1, failed: 0 });
+    expect(enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reportType: "mtb",
+        reportId: "report-2",
+        patientId: "patient-2",
+        language: "zh",
+      }),
+    );
+    expect(result).toEqual({ scanned: 2, enqueued: 2, failed: 0 });
   });
 });

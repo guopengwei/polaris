@@ -1815,6 +1815,7 @@ export const de: TranslationDictionary = {
     },
     operations: {
       activeJobs: "Aktive Aufträge",
+      pendingDispatches: "Ausstehende Auftragszustellungen",
       failedJobs: "Fehlgeschlagene Aufträge",
       pendingEmails: "Ausstehende E-Mails",
       deadLetters: "Nicht zustellbare Nachrichten",
@@ -3499,6 +3500,7 @@ export const de: TranslationDictionary = {
         regenerate: "Neu generieren",
         regeneratingToast: "Klinische Zusammenfassung wird neu generiert…",
         generating: "Wird generiert…",
+        delayed: "Verzögert – automatischer Neuversuch…",
         failed: "Klinische Zusammenfassung konnte nicht generiert werden.",
         queueFailed:
           "Aufgabe für klinische Zusammenfassung konnte nicht in die Warteschlange gestellt werden.",

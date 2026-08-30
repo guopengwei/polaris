@@ -1789,6 +1789,7 @@ export const sw: TranslationDictionary = {
     },
     operations: {
       activeJobs: "Kazi zinazoendelea",
+      pendingDispatches: "Utumaji unaosubiri",
       failedJobs: "Kazi zilizoshindwa",
       pendingEmails: "Barua pepe zinazosubiri",
       deadLetters: "Ujumbe ulioshindikana kabisa",
@@ -3459,6 +3460,7 @@ export const sw: TranslationDictionary = {
         regenerate: "Zalisha tena",
         regeneratingToast: "Inazalisha upya muhtasari wa kliniki…",
         generating: "Inazalisha…",
+        delayed: "Imechelewa—inajaribu tena kiotomatiki…",
         failed: "Hatujaweza kuzalisha muhtasari wa kliniki.",
         queueFailed:
           "Hatujaweza kuweka kazi ya muhtasari wa kliniki kwenye foleni.",

@@ -1716,6 +1716,7 @@ export const zh_Hant: TranslationDictionary = {
     },
     operations: {
       activeJobs: "活動作業",
+      pendingDispatches: "待分派工作",
       failedJobs: "失敗作業",
       pendingEmails: "待傳送郵件",
       deadLetters: "死信",
@@ -3300,6 +3301,7 @@ export const zh_Hant: TranslationDictionary = {
         regenerate: "重新產生",
         regeneratingToast: "正在重新產生臨床摘要…",
         generating: "正在產生…",
+        delayed: "處理延遲，正在自動重試…",
         failed: "無法產生臨床摘要。",
         queueFailed: "無法將臨床摘要任務加入佇列。",
         regenerateFailed: "無法重新產生臨床摘要。",

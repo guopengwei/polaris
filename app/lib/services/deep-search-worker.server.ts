@@ -1,7 +1,6 @@
-import {
-  createDeepSearchQueueMessage,
-  enqueueDeepSearchMessage,
-} from "@workers/shared/queues";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { createDeepSearchQueueMessage } from "@workers/shared/queues";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { parseAnalysisReportGroundingSidecar } from "~/lib/analysis-report/grounding-sidecar";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
@@ -459,7 +458,24 @@ export async function triggerDeepSearch(
       ...versions,
     });
 
-    await enqueueDeepSearchMessage(queue, message);
+    await createLlmJob(db, {
+      id: reportId,
+      worker: "deep-search",
+      jobType: "deep-search",
+      patientId: input.patientId,
+      requestedBy: input.requestedBy,
+      phase: "researching",
+      priority: "interactive",
+      maxAttempts: 3,
+      ...versions,
+      idempotencyKey: generationKey,
+      payload: message,
+      availableAt: now,
+      queuedAt: now,
+      legacyTable: "deep_search_reports",
+      legacyJobId: reportId,
+    });
+    await dispatchLlmJob(db, queue, { jobId: reportId, worker: "deep-search" });
     enqueued = true;
 
     // Update payment record with the actual job ID

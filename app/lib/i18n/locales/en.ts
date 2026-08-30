@@ -1773,6 +1773,7 @@ export const en = {
     },
     operations: {
       activeJobs: "Active jobs",
+      pendingDispatches: "Pending dispatches",
       failedJobs: "Failed jobs",
       pendingEmails: "Pending emails",
       deadLetters: "Dead letters",
@@ -3415,6 +3416,7 @@ export const en = {
         regenerate: "Regenerate",
         regeneratingToast: "Regenerating clinical summary…",
         generating: "Generating…",
+        delayed: "Delayed—retrying automatically…",
         failed: "Unable to generate clinical summary.",
         queueFailed: "Unable to queue clinical summary task.",
         regenerateFailed: "Unable to regenerate clinical summary.",

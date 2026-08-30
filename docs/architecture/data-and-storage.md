@@ -56,6 +56,9 @@ is idempotent and separate from schema application.
 Every workflow must tolerate stopping between statements.
 
 - Create durable request/job state before sending a queue message.
+- Record queue acknowledgement separately from job execution state; a received
+  message may confirm acknowledgement if the producer's follow-up write was
+  interrupted.
 - Use stable idempotency keys and unique indexes to collapse retries.
 - Claim work and advance state with guarded conditional updates.
 - Make terminal writes repeatable.

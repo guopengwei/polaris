@@ -7,6 +7,7 @@
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
   ],
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true },
   "kv_namespaces": [
     {
@@ -42,7 +43,13 @@
         "max_retries": 3
       }
     ],
-    "producers": [{ "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }]
+    "producers": [
+      {
+        "queue": "polaris-pro-reports-queue",
+        "binding": "PRO_REPORTS_QUEUE"
+      },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
+    ]
   },
   "vars": {
     "ENVIRONMENT": "production",
@@ -51,6 +58,7 @@
   },
   "env": {
     "staging": {
+      "triggers": { "crons": ["* * * * *"] },
       "kv_namespaces": [
         { "binding": "APP_KV", "id": "2992c482d64d44a5b3e909e6ee3808bc" }
       ],
@@ -77,6 +85,10 @@
           }
         ],
         "producers": [
+          {
+            "queue": "polaris-pro-reports-queue-staging",
+            "binding": "PRO_REPORTS_QUEUE"
+          },
           { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
         ]
       },

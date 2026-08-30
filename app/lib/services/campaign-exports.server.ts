@@ -1,11 +1,14 @@
 import {
+  assertCampaignExportMessage,
   createCampaignExportQueueMessage,
   enqueueCampaignExportMessage,
 } from "@workers/shared/queues";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { nanoid } from "nanoid";
 
 import { db } from "~/lib/database/db.server";
+import type * as schema from "~/lib/database/schema";
 import { campaignExportJobs } from "~/lib/database/schema";
 import { en } from "~/lib/i18n/locales/en";
 
@@ -68,16 +71,6 @@ export async function scheduleCampaignExport(
 
   const jobId = nanoid();
   const now = new Date();
-  await db.insert(campaignExportJobs).values({
-    id: jobId,
-    campaignId: options.campaignId,
-    patientId: options.patientId,
-    status: "queued",
-    requestedBy: options.requestedBy,
-    priority: options.priority ?? "standard",
-    createdAt: now,
-  });
-
   const message = createCampaignExportQueueMessage({
     jobId,
     patientId: options.patientId,
@@ -88,9 +81,20 @@ export async function scheduleCampaignExport(
     includeTimeline,
     metadata: options.metadata,
   });
+  await db.insert(campaignExportJobs).values({
+    id: jobId,
+    campaignId: options.campaignId,
+    patientId: options.patientId,
+    status: "queued",
+    requestedBy: options.requestedBy,
+    priority: options.priority ?? "standard",
+    payload: JSON.stringify(message),
+    createdAt: now,
+    updatedAt: now,
+  });
 
   try {
-    await enqueueCampaignExportMessage(env.CAMPAIGN_EXPORT_QUEUE, message);
+    await dispatchCampaignExportJob(db, env.CAMPAIGN_EXPORT_QUEUE, jobId, now);
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     const failedAt = new Date();
@@ -109,4 +113,88 @@ export async function scheduleCampaignExport(
   }
 
   return { jobId };
+}
+
+async function dispatchCampaignExportJob(
+  database: DrizzleD1Database<typeof schema>,
+  queue: Queue,
+  jobId: string,
+  now = new Date(),
+): Promise<"enqueued" | "pending_recovery"> {
+  const [job] = await database
+    .select({
+      status: campaignExportJobs.status,
+      payload: campaignExportJobs.payload,
+      queueEnqueuedAt: campaignExportJobs.queueEnqueuedAt,
+    })
+    .from(campaignExportJobs)
+    .where(eq(campaignExportJobs.id, jobId))
+    .limit(1);
+  if (job?.status !== "queued" || !job.payload) {
+    throw new Error("campaign_export_dispatch_target_invalid");
+  }
+  if (job.queueEnqueuedAt) return "enqueued";
+  const message = assertCampaignExportMessage(JSON.parse(job.payload));
+  await database
+    .update(campaignExportJobs)
+    .set({
+      dispatchAttempts: sql`${campaignExportJobs.dispatchAttempts} + 1`,
+      lastDispatchError: null,
+      updatedAt: now,
+    })
+    .where(eq(campaignExportJobs.id, jobId));
+  try {
+    await enqueueCampaignExportMessage(queue, message);
+    await database
+      .update(campaignExportJobs)
+      .set({
+        queueEnqueuedAt: now,
+        lastDispatchError: null,
+        updatedAt: now,
+      })
+      .where(eq(campaignExportJobs.id, jobId));
+    return "enqueued";
+  } catch {
+    await database
+      .update(campaignExportJobs)
+      .set({ lastDispatchError: "queue_send_failed", updatedAt: now })
+      .where(eq(campaignExportJobs.id, jobId));
+    return "pending_recovery";
+  }
+}
+
+export async function recoverPendingCampaignExportDispatches(
+  env: CampaignExportQueueEnv & Env,
+  options: { now?: Date; database?: DrizzleD1Database<typeof schema> } = {},
+) {
+  const queue = env.CAMPAIGN_EXPORT_QUEUE;
+  if (!queue)
+    throw new Error("CAMPAIGN_EXPORT_QUEUE binding is not configured");
+  const database = options.database ?? db;
+  const now = options.now ?? new Date();
+  const staleBefore = new Date(now.getTime() - 30_000);
+  const candidates = await database
+    .select({ id: campaignExportJobs.id })
+    .from(campaignExportJobs)
+    .where(
+      and(
+        eq(campaignExportJobs.status, "queued"),
+        isNull(campaignExportJobs.queueEnqueuedAt),
+        lt(campaignExportJobs.createdAt, staleBefore),
+      ),
+    )
+    .limit(25);
+  let enqueued = 0;
+  let pending = 0;
+  for (const candidate of candidates) {
+    const result = await dispatchCampaignExportJob(
+      database,
+      queue,
+      candidate.id,
+      now,
+    );
+    if (result === "enqueued") enqueued += 1;
+    else pending += 1;
+  }
+  return { scanned: candidates.length, enqueued, pending };
 }

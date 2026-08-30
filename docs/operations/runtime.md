@@ -37,6 +37,25 @@ Do not reset status to `queued` or publish an improvised message before checking
 the consumer's claim and idempotency rules. A stale writer can otherwise
 overwrite a newer result or charge twice.
 
+Canonical LLM jobs record dispatch separately from execution. Inspect
+`dispatch_pending_at`, `queue_enqueued_at`, `dispatch_attempts`,
+`dispatch_generation`, and `last_dispatch_error` before treating a queued job
+as a slow model call. Pending dispatches are retried by each owning Worker every
+minute; execution leases retain their longer stuck-job thresholds.
+
+Audit legacy jobs whose completed result was not mirrored to terminal job state
+without writes by default:
+
+```bash
+pnpm jobs:reconcile-terminal-state -- --remote --limit=100
+```
+
+After reviewing the exact job/result pairs, apply the guarded reconciliation:
+
+```bash
+pnpm jobs:reconcile-terminal-state -- --remote --write --limit=100
+```
+
 ### Read-only Operations surface
 
 `/admin/operations` is a first inspection surface, not a recovery console. It

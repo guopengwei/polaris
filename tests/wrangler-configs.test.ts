@@ -312,7 +312,8 @@ describe("Wrangler config invariants", () => {
           path,
         ).toBe(true);
       }
-      expect(config.triggers?.crons, path).toContain("*/5 * * * *");
+      expect(config.triggers?.crons, path).toContain("* * * * *");
+      expect(config.env?.staging?.triggers?.crons, path).toContain("* * * * *");
     }
 
     const app = readWranglerConfig("wrangler.jsonc");

@@ -1803,6 +1803,7 @@ export const es: TranslationDictionary = {
     },
     operations: {
       activeJobs: "Trabajos activos",
+      pendingDispatches: "Envíos pendientes",
       failedJobs: "Trabajos fallidos",
       pendingEmails: "Correos pendientes",
       deadLetters: "Mensajes no procesados",
@@ -3482,6 +3483,7 @@ export const es: TranslationDictionary = {
         regenerate: "Regenerar",
         regeneratingToast: "Regenerando resumen clínico…",
         generating: "Generando…",
+        delayed: "Con demora; reintentando automáticamente…",
         failed: "No se pudo generar el resumen clínico.",
         queueFailed: "No se pudo poner en cola la tarea de resumen clínico.",
         regenerateFailed: "No se pudo regenerar el resumen clínico.",

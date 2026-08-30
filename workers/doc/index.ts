@@ -11,6 +11,7 @@ import {
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import {
@@ -29,7 +30,6 @@ import {
   assertDocumentQueueMessage,
   createAiQueueMessage,
   createDocumentQueueMessage,
-  createLlmJobQueueMessage,
   type DocumentQueueEnvelope,
   type DocumentQueueMessage,
   enqueueAiMessage,
@@ -37,7 +37,7 @@ import {
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, asc, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
   aiTasks,
   biomarkerResults,
@@ -1096,6 +1096,11 @@ async function enqueueAiFollowUp(
           leaseExpiresAt: null,
           completedAt: null,
           lastError: null,
+          dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+          dispatchAttempts: 0,
+          dispatchPendingAt: now,
+          queueEnqueuedAt: null,
+          lastDispatchError: null,
           availableAt: now,
           queuedAt: now,
           updatedAt: now,
@@ -1126,17 +1131,7 @@ async function enqueueAiFollowUp(
       })),
     },
   });
-  const llmMessage = createLlmJobQueueMessage({
-    jobId: resolvedTaskId,
-    worker: "ai",
-    jobType: task.taskType,
-    phase: "default",
-    attempt: 0,
-    traceId: message.traceId,
-  });
-  const messageTraceId = runtimeV2Enabled
-    ? llmMessage.traceId
-    : aiMessage.traceId;
+  const messageTraceId = runtimeV2Enabled ? message.traceId : aiMessage.traceId;
 
   const enqueueStartedAt = Date.now();
   logger.info("Enqueuing AI follow-up task", {
@@ -1149,7 +1144,12 @@ async function enqueueAiFollowUp(
 
   try {
     if (runtimeV2Enabled) {
-      await queue.send(llmMessage);
+      await dispatchLlmJob(
+        db,
+        queue,
+        { jobId: resolvedTaskId, worker: "ai" },
+        { metrics, logger, traceId: message.traceId },
+      );
     } else {
       await enqueueAiMessage(queue, aiMessage);
     }

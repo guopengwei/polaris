@@ -11,7 +11,7 @@ import {
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
-import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
@@ -608,7 +608,7 @@ async function processAiMessage(
             model: result.model,
             promptVersion: payload.promptVersion,
             contextHash: snapshot.inputHash,
-            generatedAt: now.toISOString(),
+            generatedAt: new Date().toISOString(),
           },
         };
 
@@ -714,12 +714,13 @@ async function processAiMessage(
         });
     }
 
+    const completedAt = new Date();
     await db
       .update(aiTasks)
       .set({
         status: "completed",
-        completedAt: now,
-        updatedAt: now,
+        completedAt,
+        updatedAt: completedAt,
         attempts: taskRow.attempts,
       })
       .where(eq(aiTasks.id, message.taskId));
@@ -796,6 +797,7 @@ async function handleQueue(
             jobId: canonicalMessage.jobId,
             worker: "ai",
             traceId: canonicalMessage.traceId,
+            dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: AI_RUNTIME_V2_LEASE_MS,
             nowMs: Date.now(),
           },
@@ -807,7 +809,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed || !claimed.job.traceId) {
+        if (!claimed?.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "ai",
@@ -1040,7 +1042,7 @@ async function handleScheduled(
     const db = getWorkerDb(context.env);
     const sweep = runtimeV2Enabled
       ? await (async () => {
-          const canonicalSweep = await sweepStuckLlmJobs(db, queue, {
+          const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "ai",
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,

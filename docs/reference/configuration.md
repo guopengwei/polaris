@@ -56,6 +56,18 @@ policy.
 - `*_SERVICE`: synchronous Worker service bindings from the main app.
 - `ASSETS`: Vite-built static assets on the main app.
 
+Workers that own canonical LLM jobs also bind their own queue as a producer so
+their scheduled handler can recover a dispatch without an open browser. AI,
+guideline, second opinion, trial matcher, Molecular Tumor Board, Deep Search,
+and Pro Reports run every minute. Campaign exports use the same self-producer
+pattern. These schedules recover delivery state; provider and execution retry
+budgets remain separate.
+
+Durable dispatch does not add a secret or environment variable. Its source of
+truth is D1 (`dispatch_generation`, `dispatch_pending_at`,
+`queue_enqueued_at`, `dispatch_attempts`, and `last_dispatch_error`), with the
+queue bindings and cron triggers defined in the owning `wrangler*.jsonc` file.
+
 Consult the target Wrangler file for the exact binding set. Not every Worker
 has every resource.
 

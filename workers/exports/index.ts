@@ -17,6 +17,7 @@ import {
   campaignExportJobs,
   integrationDeadLetters,
 } from "~/lib/database/schema";
+import { recoverPendingCampaignExportDispatches } from "~/lib/services/campaign-exports.server";
 import { DataExportError } from "~/lib/services/errors";
 import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
 
@@ -194,8 +195,11 @@ async function processCampaignExportMessage(
     .set({
       status: "processing",
       startedAt: now,
+      queueEnqueuedAt: job.queueEnqueuedAt ?? now,
+      lastDispatchError: null,
       errorCode: null,
       errorMessage: null,
+      updatedAt: now,
     })
     .where(
       and(
@@ -247,6 +251,7 @@ async function processCampaignExportMessage(
         status: "completed",
         recordCount: result.recordCount,
         completedAt: new Date(),
+        updatedAt: new Date(),
       })
       .where(
         and(
@@ -390,6 +395,12 @@ export default {
     execution: ExecutionContext,
   ) {
     await handleQueue(batch, env, execution);
+  },
+  async scheduled(event: ScheduledEvent, env: ExportWorkerEnv) {
+    await recoverPendingCampaignExportDispatches(env, {
+      now: new Date(event.scheduledTime),
+      database: getWorkerDb(env),
+    });
   },
 };
 type CampaignExportJob = typeof campaignExportJobs.$inferSelect;

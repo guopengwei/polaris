@@ -1823,7 +1823,7 @@ describe("document worker binary ingest", () => {
     expect(aiMessages).toHaveLength(0);
   });
 
-  it("fails canonical follow-up jobs when runtime-v2 enqueue throws", async () => {
+  it("keeps canonical follow-up dispatch recoverable when queue delivery fails", async () => {
     const patientId = randomUUID();
     const documentId = randomUUID();
     const jobId = randomUUID();
@@ -1966,12 +1966,15 @@ describe("document worker binary ingest", () => {
       const metricPoints = context.metrics.drain();
 
       expect(canonicalJob?.status).toBe("queued");
-      expect(canonicalJob?.lastError).toContain("queue unavailable");
+      expect(canonicalJob?.lastError).toBeNull();
+      expect(canonicalJob?.lastDispatchError).toBe("queue_send_failed");
+      expect(canonicalJob?.queueEnqueuedAt).toBeNull();
+      expect(canonicalJob?.dispatchAttempts).toBe(1);
       expect(legacyTask?.status).toBe("queued");
-      expect(legacyTask?.lastError).toContain("queue unavailable");
+      expect(legacyTask?.lastError).toBeNull();
       expect(
         metricPoints.some(
-          (point) => point.indexes?.[0] === "doc:llm_job.enqueue_recovery",
+          (point) => point.indexes?.[0] === "doc:llm_job.dispatch_pending",
         ),
       ).toBe(true);
     } finally {

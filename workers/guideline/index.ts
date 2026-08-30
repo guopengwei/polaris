@@ -14,7 +14,7 @@ import {
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
-import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import {
   createMetricsDispatcher,
@@ -215,6 +215,7 @@ async function handleQueue(
             jobId: canonicalMessage.jobId,
             worker: "guideline",
             traceId: canonicalMessage.traceId,
+            dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: GUIDELINE_RUNTIME_V2_LEASE_MS,
           },
           {
@@ -979,7 +980,7 @@ async function handleScheduled(
 
   try {
     const db = getWorkerDb(context.env);
-    const sweep = await sweepStuckLlmJobs(db, queue, {
+    const sweep = await recoverAndSweepLlmJobs(db, queue, {
       worker: "guideline",
       nowMs: event.scheduledTime,
       maxProcessingStalenessMs: GUIDELINE_MAX_JOB_LATENCY_MS,

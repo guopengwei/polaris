@@ -1085,9 +1085,9 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     expect(canonicalJob?.legacyJobId).toBe(jobId);
   });
 
-  it("uses canonical llm sweep when runtime-v2 flag is on", async () => {
+  it("recovers a pending canonical dispatch before the stale-job sweep", async () => {
     const nowMs = Date.now();
-    const staleAt = new Date(nowMs - 8 * 60_000);
+    const staleAt = new Date(nowMs - 60_000);
     const patientId = randomUUID();
     const jobId = randomUUID();
 
@@ -1120,11 +1120,17 @@ describe("guideline worker runtime-v2 scheduled sweep", () => {
     expect(legacyJob?.status).toBe("queued");
 
     const [canonicalJob] = await context.db
-      .select({ sweepAttempts: llmJobs.sweepAttempts })
+      .select({
+        sweepAttempts: llmJobs.sweepAttempts,
+        dispatchAttempts: llmJobs.dispatchAttempts,
+        queueEnqueuedAt: llmJobs.queueEnqueuedAt,
+      })
       .from(llmJobs)
       .where(eq(llmJobs.id, jobId))
       .limit(1);
-    expect(canonicalJob?.sweepAttempts).toBe(1);
+    expect(canonicalJob?.sweepAttempts).toBe(0);
+    expect(canonicalJob?.dispatchAttempts).toBe(1);
+    expect(canonicalJob?.queueEnqueuedAt).not.toBeNull();
   });
 
   it("skips canonical sweep when runtime-v2 flag is off", async () => {

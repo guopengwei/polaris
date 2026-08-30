@@ -5,7 +5,7 @@ import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { reconcileTransitionalJobPayments } from "@workers/shared/payment";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { acceptRunAllJobTransitionEvent } from "~/lib/services/condition-analysis-events.server";
-import { recoverStaleGuidelinePdfs } from "~/lib/services/report-pdf-recovery.server";
+import { recoverStaleReportPdfs } from "~/lib/services/report-pdf-recovery.server";
 import { recoverRunAllDispatches } from "~/lib/services/run-all-orchestrator.server";
 
 declare module "react-router" {
@@ -116,9 +116,9 @@ export default {
       }),
     );
     ctx.waitUntil(
-      recoverStaleGuidelinePdfs(env).catch((error) => {
+      recoverStaleReportPdfs(env).catch((error) => {
         console.error(
-          "Scheduled stale guideline PDF recovery failed",
+          "Scheduled stale report PDF recovery failed",
           normalizeUnknownError(error),
         );
       }),

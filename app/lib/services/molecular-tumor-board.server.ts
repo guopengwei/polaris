@@ -1,10 +1,10 @@
 import { getR2Binding } from "@workers/shared/bindings";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   createLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
-import { createLlmJobQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   type AnalysisReportGroundingSidecar,
@@ -541,15 +541,10 @@ async function enqueueMolecularTumorBoardTaskMessage(
       return;
     }
 
-    await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(
-      createLlmJobQueueMessage({
-        jobId: input.taskId,
-        worker: "molecular-tumor-board",
-        jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-        phase: ensured.job.phase,
-        attempt: ensured.job.attempt,
-      }),
-    );
+    await dispatchLlmJob(db, env.MOLECULAR_TUMOR_BOARD_QUEUE, {
+      jobId: input.taskId,
+      worker: "molecular-tumor-board",
+    });
     return;
   }
 
@@ -804,14 +799,10 @@ export async function startMolecularTumorBoardTask(
               `Missing canonical molecular tumor board retry state for task ${existingTask.id}`,
             );
           }
-          const message = createLlmJobQueueMessage({
+          await dispatchLlmJob(db, env.MOLECULAR_TUMOR_BOARD_QUEUE, {
             jobId: existingTask.id,
             worker: "molecular-tumor-board",
-            jobType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-            phase: ensuredCanonicalJob.job.phase,
-            attempt: ensuredCanonicalJob.job.attempt,
           });
-          await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(message);
         } else {
           await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
             taskId: existingTask.id,

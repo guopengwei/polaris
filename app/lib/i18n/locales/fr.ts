@@ -1812,6 +1812,7 @@ export const fr: TranslationDictionary = {
     },
     operations: {
       activeJobs: "Tâches actives",
+      pendingDispatches: "Envois en attente",
       failedJobs: "Tâches en échec",
       pendingEmails: "E-mails en attente",
       deadLetters: "Messages en échec définitif",
@@ -3487,6 +3488,7 @@ export const fr: TranslationDictionary = {
         regenerate: "Régénérer",
         regeneratingToast: "Régénération du résumé clinique…",
         generating: "Génération…",
+        delayed: "Retardé — nouvelle tentative automatique…",
         failed: "Impossible de générer le résumé clinique.",
         queueFailed:
           "Impossible de mettre en file d’attente la tâche de résumé clinique.",

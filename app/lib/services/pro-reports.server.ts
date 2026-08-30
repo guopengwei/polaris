@@ -1,7 +1,7 @@
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { createLlmJobQueueMessage } from "@workers/shared/queues";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   HIS_EXPORT_CREDITS,
   PATIENT_EDUCATION_CREDITS,
@@ -333,6 +333,11 @@ async function scheduleProReportJob(
           attempt: 0,
           maxAttempts: 5,
           sweepAttempts: 0,
+          dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+          dispatchAttempts: 0,
+          dispatchPendingAt: now,
+          queueEnqueuedAt: null,
+          lastDispatchError: null,
           traceId,
           idempotencyKey: input.idempotencyKey,
           payload: JSON.stringify(input.payload),
@@ -369,16 +374,7 @@ async function scheduleProReportJob(
       });
     }
 
-    const message = createLlmJobQueueMessage({
-      jobId,
-      worker: "pro-reports",
-      jobType: input.jobType,
-      phase: "default",
-      attempt: 0,
-      traceId,
-    });
-
-    await queue.send(message);
+    await dispatchLlmJob(db, queue, { jobId, worker: "pro-reports" });
 
     return jobId;
   } catch (error) {

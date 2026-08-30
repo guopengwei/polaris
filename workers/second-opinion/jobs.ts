@@ -1,5 +1,6 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   createLlmJob,
@@ -9,10 +10,7 @@ import {
   loadLatestSnapshot,
   loadSnapshotByHash,
 } from "@workers/shared/patient-snapshot";
-import {
-  createLlmJobQueueMessage,
-  createSecondOpinionQueueMessage,
-} from "@workers/shared/queues";
+import { createSecondOpinionQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { buildVersionedAnalysisKey } from "~/lib/analysis-report/prompt-contract";
 import {
@@ -386,15 +384,8 @@ export async function createSecondOpinionJobImpl(
     ...versions,
     metadata: recovery ? { recovery } : undefined,
   });
-  const canonicalMessage = createLlmJobQueueMessage({
-    jobId,
-    worker: "second-opinion",
-    jobType: "second-opinion",
-    phase: "default",
-    attempt: 0,
-  });
   if (runtimeV2Enabled) {
-    await queue.send(canonicalMessage);
+    await dispatchLlmJob(db, queue, { jobId, worker: "second-opinion" });
   } else {
     await queue.send(message);
   }
@@ -518,15 +509,10 @@ async function enqueueSecondOpinionJobMessage(
       return;
     }
 
-    await queue.send(
-      createLlmJobQueueMessage({
-        jobId: job.id,
-        worker: "second-opinion",
-        jobType: "second-opinion",
-        phase: ensured.job.phase,
-        attempt: ensured.job.attempt,
-      }),
-    );
+    await dispatchLlmJob(db, queue, {
+      jobId: job.id,
+      worker: "second-opinion",
+    });
     return;
   }
 

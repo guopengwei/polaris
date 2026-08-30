@@ -1,7 +1,9 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, isNull, lt, lte, or } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import { db } from "~/lib/database/db.server";
+import type * as schema from "~/lib/database/schema";
 import { emailNotifications } from "~/lib/database/schema";
 import {
   DEFAULT_LANGUAGE,
@@ -216,26 +218,44 @@ ${copy.common.signature}
  * Process pending email notifications from the database
  * This should be called periodically by the notifications worker
  */
-export async function processEmailNotifications(_env?: Env) {
+export async function processEmailNotifications(
+  _env?: Env,
+  options: {
+    database?: DrizzleD1Database<typeof schema>;
+    send?: typeof sendEmail;
+    now?: Date;
+  } = {},
+) {
   console.log("[Email Processor] Starting to process pending emails...");
 
-  const now = new Date();
+  const database = options.database ?? db;
+  const send = options.send ?? sendEmail;
+  const now = options.now ?? new Date();
   const maxRetries = 3;
 
   // Fetch pending notifications that are ready to be sent
-  const pendingEmails = await db
+  const pendingEmails = await database
     .select()
     .from(emailNotifications)
     .where(
       and(
-        eq(emailNotifications.status, "pending"),
+        or(
+          eq(emailNotifications.status, "pending"),
+          and(
+            eq(emailNotifications.status, "processing"),
+            or(
+              isNull(emailNotifications.leaseExpiresAt),
+              lte(emailNotifications.leaseExpiresAt, now),
+            ),
+          ),
+        ),
         or(
           isNull(emailNotifications.scheduledAt),
-          eq(emailNotifications.scheduledAt, emailNotifications.scheduledAt), // Get all for now, can add time check later
+          lte(emailNotifications.scheduledAt, now),
         ),
         or(
           isNull(emailNotifications.retryCount),
-          eq(emailNotifications.retryCount, 0), // Only process if retry count is null or 0 initially
+          lt(emailNotifications.retryCount, maxRetries),
         ),
       ),
     )
@@ -246,15 +266,42 @@ export async function processEmailNotifications(_env?: Env) {
   let sent = 0;
   let failed = 0;
 
-  for (const notification of pendingEmails) {
+  for (const candidate of pendingEmails) {
+    const leaseExpiresAt = new Date(now.getTime() + 5 * 60_000);
+    const [notification] = await database
+      .update(emailNotifications)
+      .set({
+        status: "processing",
+        leaseExpiresAt,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(emailNotifications.id, candidate.id),
+          or(
+            eq(emailNotifications.status, "pending"),
+            and(
+              eq(emailNotifications.status, "processing"),
+              or(
+                isNull(emailNotifications.leaseExpiresAt),
+                lte(emailNotifications.leaseExpiresAt, now),
+              ),
+            ),
+          ),
+        ),
+      )
+      .returning();
+    if (!notification) continue;
     try {
       // Skip if already retried too many times
       if ((notification.retryCount ?? 0) >= maxRetries) {
-        await db
+        await database
           .update(emailNotifications)
           .set({
             status: "failed",
             lastError: `Max retries (${maxRetries}) exceeded`,
+            leaseExpiresAt: null,
+            updatedAt: now,
           })
           .where(eq(emailNotifications.id, notification.id));
         failed++;
@@ -288,11 +335,13 @@ export async function processEmailNotifications(_env?: Env) {
 
       if (!template) {
         console.error(`Unknown email template: ${notification.template}`);
-        await db
+        await database
           .update(emailNotifications)
           .set({
             status: "failed",
             lastError: `Unknown template: ${notification.template}`,
+            leaseExpiresAt: null,
+            updatedAt: now,
           })
           .where(eq(emailNotifications.id, notification.id));
         failed++;
@@ -314,7 +363,7 @@ export async function processEmailNotifications(_env?: Env) {
       });
 
       // Send email using the real email sender
-      const result = await sendEmail({
+      const result = await send({
         to: notification.to,
         subject,
         html,
@@ -323,18 +372,20 @@ export async function processEmailNotifications(_env?: Env) {
 
       if (result.success) {
         // Mark as sent
-        await db
+        await database
           .update(emailNotifications)
           .set({
             status: "sent",
             sentAt: now,
             lastError: null,
+            leaseExpiresAt: null,
+            updatedAt: now,
           })
           .where(eq(emailNotifications.id, notification.id));
         sent++;
       } else {
         // Mark as failed and increment retry count
-        await db
+        await database
           .update(emailNotifications)
           .set({
             status:
@@ -343,6 +394,8 @@ export async function processEmailNotifications(_env?: Env) {
                 : "pending",
             lastError: result.error ?? "Unknown error",
             retryCount: (notification.retryCount ?? 0) + 1,
+            leaseExpiresAt: null,
+            updatedAt: now,
           })
           .where(eq(emailNotifications.id, notification.id));
         failed++;
@@ -355,7 +408,7 @@ export async function processEmailNotifications(_env?: Env) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
 
-      await db
+      await database
         .update(emailNotifications)
         .set({
           status:
@@ -364,6 +417,8 @@ export async function processEmailNotifications(_env?: Env) {
               : "pending",
           lastError: errorMessage,
           retryCount: (notification.retryCount ?? 0) + 1,
+          leaseExpiresAt: null,
+          updatedAt: now,
         })
         .where(eq(emailNotifications.id, notification.id));
 

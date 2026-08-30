@@ -1764,6 +1764,7 @@ export const ar: TranslationDictionary = {
     },
     operations: {
       activeJobs: "المهام النشطة",
+      pendingDispatches: "عمليات الإرسال المعلّقة",
       failedJobs: "المهام الفاشلة",
       pendingEmails: "رسائل البريد المعلقة",
       deadLetters: "الرسائل غير القابلة للمعالجة",
@@ -3387,6 +3388,7 @@ export const ar: TranslationDictionary = {
         regenerate: "إعادة التوليد",
         regeneratingToast: "جارٍ إعادة توليد الملخص السريري…",
         generating: "جارٍ التوليد…",
+        delayed: "حدث تأخير—تجري إعادة المحاولة تلقائيًا…",
         failed: "تعذر توليد الملخص السريري.",
         queueFailed: "تعذر إضافة مهمة الملخص السريري إلى قائمة الانتظار.",
         regenerateFailed: "تعذر إعادة توليد الملخص السريري.",

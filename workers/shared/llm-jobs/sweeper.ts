@@ -1,6 +1,5 @@
 import type { MetricsDispatcher } from "@workers/shared/metrics";
-import { createLlmJobQueueMessage } from "@workers/shared/queues";
-import { and, eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { analysisReportUpgradeGrants, llmJobs } from "~/lib/database/schema";
@@ -8,7 +7,7 @@ import {
   applyLlmJobTransition,
   type LlmJobMachineSnapshot,
 } from "~/lib/llm-jobs/fsm";
-
+import { dispatchLlmJob, recoverPendingLlmJobDispatches } from "./dispatch";
 import type { LlmJobWorker } from "./types";
 
 export const MAX_LLM_QUEUED_STALENESS_MS = 5 * 60_000;
@@ -190,6 +189,7 @@ export async function sweepStuckLlmJobs(
           status: next.status,
           lastError: next.lastError,
           completedAt: next.completedAt,
+          dispatchPendingAt: null,
           traceId: next.traceId,
           claimedAt: next.claimedAt,
           leaseExpiresAt: next.leaseExpiresAt,
@@ -260,6 +260,11 @@ export async function sweepStuckLlmJobs(
         leaseExpiresAt: next.leaseExpiresAt,
         completedAt: next.completedAt,
         lastError: next.lastError,
+        dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+        dispatchAttempts: 0,
+        dispatchPendingAt: now,
+        queueEnqueuedAt: null,
+        lastDispatchError: null,
         updatedAt: next.updatedAt,
       })
       .where(
@@ -287,33 +292,18 @@ export async function sweepStuckLlmJobs(
       },
     });
 
-    const message = createLlmJobQueueMessage({
-      jobId: job.id,
-      worker: options.worker,
-      jobType: job.jobType,
-      phase: job.phase,
-      attempt: job.attempt,
-      enqueuedAt: nowMs,
-    });
-
-    try {
-      await queue.send(message);
-      await db
-        .update(llmJobs)
-        .set({
-          queuedAt: now,
-          availableAt: now,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(llmJobs.id, job.id),
-            eq(llmJobs.status, next.status),
-            eq(llmJobs.sweepAttempts, next.sweepAttempts),
-            eq(llmJobs.updatedAt, next.updatedAt),
-          ),
-        )
-        .run();
+    const dispatch = await dispatchLlmJob(
+      db,
+      queue,
+      { jobId: job.id, worker: options.worker },
+      {
+        nowMs,
+        metrics: options.metrics,
+        requestId: options.requestId,
+        traceId: options.traceId,
+      },
+    );
+    if (dispatch.disposition === "enqueued") {
       requeued += 1;
       recordSweepMetric(options, {
         name: "llm_job.requeued",
@@ -329,13 +319,7 @@ export async function sweepStuckLlmJobs(
           reason: "sweeper",
         },
       });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error("Failed to re-enqueue swept llm job", {
-        jobId: job.id,
-        worker: options.worker,
-        error: message,
-      });
+    } else if (dispatch.disposition === "pending_recovery") {
       recordSweepMetric(options, {
         name: "llm_job.swept",
         worker: job.worker,
@@ -346,7 +330,7 @@ export async function sweepStuckLlmJobs(
           attempt: job.attempt,
           sweepAttempts: next.sweepAttempts,
         },
-        error: message,
+        error: "queue_send_failed",
       });
     }
   }
@@ -365,4 +349,23 @@ export async function sweepStuckLlmJobs(
   });
 
   return { requeued, markedFailed };
+}
+
+export async function recoverAndSweepLlmJobs(
+  db: DrizzleD1Database<typeof schema>,
+  queue: Queue,
+  options: SweepOptions,
+): Promise<{ requeued: number; markedFailed: number }> {
+  const swept = await sweepStuckLlmJobs(db, queue, options);
+  const recovered = await recoverPendingLlmJobDispatches(db, queue, {
+    worker: options.worker,
+    nowMs: options.nowMs,
+    metrics: options.metrics,
+    requestId: options.requestId,
+    traceId: options.traceId,
+  });
+  return {
+    requeued: swept.requeued + recovered.enqueued,
+    markedFailed: swept.markedFailed,
+  };
 }

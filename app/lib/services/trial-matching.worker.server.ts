@@ -1,13 +1,12 @@
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
 import {
   createLlmJob,
   ensureClaimableLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import {
-  createLlmJobQueueMessage,
   createSingleTrialAssessmentQueueMessage,
   createTrialMatchingQueueMessage,
-  enqueueSingleTrialAssessmentMessage,
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
@@ -403,17 +402,8 @@ export async function triggerTrialMatchingJob(
         strictLocation: input.strictLocation,
       },
     });
-    const canonicalMessage = createLlmJobQueueMessage({
-      jobId,
-      worker: "trial-matcher",
-      jobType: "trial-matching",
-      phase: "search",
-      attempt: 0,
-      traceId,
-    });
-
     if (runtimeV2Enabled) {
-      await queue.send(canonicalMessage);
+      await dispatchLlmJob(db, queue, { jobId, worker: "trial-matcher" });
     } else {
       await enqueueTrialMatchingMessage(queue, legacyMessage);
     }
@@ -525,6 +515,22 @@ export async function triggerSingleTrialAssessment(
     }
     paymentRecordId = paymentResult.paymentRecordId;
 
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId: input.patientId,
+      trialId: input.trialId,
+      nctId: validatedNctId,
+      requestedBy: input.requestedBy,
+      contextHash: snapshot.inputHash,
+      snapshotId: snapshot.id ?? undefined,
+      language: input.language,
+      traceId,
+      ...versions,
+      metadata: {
+        snapshotGeneratedAt: snapshot.generatedAt,
+      },
+    });
+
     try {
       await createLlmJob(db, {
         id: jobId,
@@ -538,18 +544,7 @@ export async function triggerSingleTrialAssessment(
         traceId,
         idempotencyKey,
         ...versions,
-        payload: {
-          patientId: input.patientId,
-          trialId: input.trialId,
-          nctId: validatedNctId,
-          requestedBy: input.requestedBy,
-          snapshotId: snapshot.id ?? undefined,
-          contextHash: snapshot.inputHash,
-          language: input.language,
-          metadata: {
-            snapshotGeneratedAt: snapshot.generatedAt,
-          },
-        },
+        payload: message,
         availableAt: new Date(),
         queuedAt: new Date(),
       });
@@ -569,23 +564,7 @@ export async function triggerSingleTrialAssessment(
       throw error;
     }
 
-    const message = createSingleTrialAssessmentQueueMessage({
-      jobId,
-      patientId: input.patientId,
-      trialId: input.trialId,
-      nctId: validatedNctId,
-      requestedBy: input.requestedBy,
-      contextHash: snapshot.inputHash,
-      snapshotId: snapshot.id ?? undefined,
-      language: input.language,
-      traceId,
-      ...versions,
-      metadata: {
-        snapshotGeneratedAt: snapshot.generatedAt,
-      },
-    });
-
-    await enqueueSingleTrialAssessmentMessage(queue, message);
+    await dispatchLlmJob(db, queue, { jobId, worker: "trial-matcher" });
 
     // Update payment record with the actual job ID (id already set, but keep metadata in sync)
     if (paymentRecordId) {
@@ -733,16 +712,10 @@ async function enqueueTrialMatchingJobForRecord(
       return;
     }
 
-    await queue.send(
-      createLlmJobQueueMessage({
-        jobId: job.id,
-        worker: "trial-matcher",
-        jobType: "trial-matching",
-        phase: ensured.job.phase,
-        attempt: ensured.job.attempt,
-        traceId: job.traceId ?? undefined,
-      }),
-    );
+    await dispatchLlmJob(db, queue, {
+      jobId: job.id,
+      worker: "trial-matcher",
+    });
     return;
   }
 

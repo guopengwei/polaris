@@ -11,6 +11,7 @@ describe("admin operations semantics", () => {
 
     for (const label of [
       "activeJobs",
+      "pendingDispatches",
       "failedJobs",
       "pendingEmails",
       "deadLetters",

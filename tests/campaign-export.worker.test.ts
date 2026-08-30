@@ -94,6 +94,7 @@ describe("campaign export worker", () => {
     await context.db.delete(integrationDeadLetters).run();
     await context.db.delete(dataCampaigns).run();
     await context.db.delete(user).run();
+    context.queues.campaignExport.drain();
     vi.resetAllMocks();
   });
 
@@ -278,5 +279,37 @@ describe("campaign export worker", () => {
     const [queuedMessage] = batch.messages;
     expect(queuedMessage?.ack).toHaveBeenCalledTimes(1);
     expect(queuedMessage?.retry).not.toHaveBeenCalled();
+  });
+
+  it("recovers a campaign export persisted before queue delivery", async () => {
+    const { jobId, campaignId, patientId, requesterId } = await seedJob();
+    const now = new Date("2026-08-30T10:00:00.000Z");
+    const payload = createCampaignExportQueueMessage({
+      jobId,
+      campaignId,
+      patientId,
+      requestedBy: requesterId,
+      includeDocuments: true,
+      includeBiomarkers: true,
+      includeTimeline: true,
+    });
+    await context.db
+      .update(campaignExportJobs)
+      .set({
+        payload: JSON.stringify(payload),
+        createdAt: new Date(now.getTime() - 60_000),
+        updatedAt: new Date(now.getTime() - 60_000),
+        queueEnqueuedAt: null,
+      })
+      .where(eq(campaignExportJobs.id, jobId));
+
+    await worker.scheduled(
+      { scheduledTime: now.getTime(), cron: "* * * * *" } as ScheduledEvent,
+      env,
+    );
+
+    expect(context.queues.campaignExport.drain()).toEqual([
+      expect.objectContaining({ jobId, campaignId, patientId }),
+    ]);
   });
 });

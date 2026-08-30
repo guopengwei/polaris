@@ -1732,6 +1732,7 @@ export const th: TranslationDictionary = {
     },
     operations: {
       activeJobs: "งานที่กำลังทำงาน",
+      pendingDispatches: "การส่งงานที่รอดำเนินการ",
       failedJobs: "งานที่ล้มเหลว",
       pendingEmails: "อีเมลที่รอส่ง",
       deadLetters: "ข้อความที่ประมวลผลไม่สำเร็จ",
@@ -3333,6 +3334,7 @@ export const th: TranslationDictionary = {
         regenerate: "สร้างใหม่",
         regeneratingToast: "กำลังสร้างสรุปทางคลินิกใหม่…",
         generating: "กำลังสร้าง…",
+        delayed: "ล่าช้า—กำลังลองใหม่โดยอัตโนมัติ…",
         failed: "ไม่สามารถสร้างสรุปทางคลินิกได้",
         queueFailed: "ไม่สามารถเพิ่มงานสรุปทางคลินิกเข้าคิวได้",
         regenerateFailed: "ไม่สามารถสร้างสรุปทางคลินิกใหม่ได้",

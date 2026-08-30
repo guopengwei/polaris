@@ -84,6 +84,11 @@ export type CreateLlmJobInput = {
    */
   readonly maxAttempts?: number;
   readonly sweepAttempts?: number;
+  readonly dispatchGeneration?: number;
+  readonly dispatchAttempts?: number;
+  readonly dispatchPendingAt?: Date | null;
+  readonly queueEnqueuedAt?: Date | null;
+  readonly lastDispatchError?: string | null;
   readonly traceId?: string | null;
   readonly idempotencyKey?: string | null;
   readonly payload?: unknown;
@@ -121,6 +126,7 @@ export type ClaimLlmJobInput = {
   readonly jobId: string;
   readonly worker: LlmJobWorker;
   readonly traceId: string;
+  readonly dispatchGeneration?: number;
   readonly leaseMs: number;
   readonly consumeAttempt?: boolean;
   readonly nowMs?: number;
@@ -385,6 +391,7 @@ export async function createLlmJob(
   const createdAt = input.createdAt ?? now;
   const updatedAt = input.updatedAt ?? createdAt;
   const payload = serializePayload(input.payload);
+  const status = input.status ?? "queued";
 
   const [inserted] = await db
     .insert(llmJobs)
@@ -394,12 +401,18 @@ export async function createLlmJob(
       jobType: input.jobType,
       patientId: input.patientId,
       requestedBy: input.requestedBy ?? null,
-      status: input.status ?? "queued",
+      status,
       phase: input.phase ?? "default",
       priority: input.priority ?? "interactive",
       attempt: input.attempt ?? 0,
       maxAttempts: input.maxAttempts ?? 5,
       sweepAttempts: input.sweepAttempts ?? 0,
+      dispatchGeneration: input.dispatchGeneration ?? 1,
+      dispatchAttempts: input.dispatchAttempts ?? 0,
+      dispatchPendingAt:
+        input.dispatchPendingAt ?? (status === "queued" ? queuedAt : null),
+      queueEnqueuedAt: input.queueEnqueuedAt ?? null,
+      lastDispatchError: input.lastDispatchError ?? null,
       traceId: input.traceId ?? null,
       idempotencyKey: input.idempotencyKey ?? null,
       payload,
@@ -524,6 +537,11 @@ async function ensureExistingLlmJobIsClaimable(
         attempt: input.attempt ?? current.attempt,
         maxAttempts: input.maxAttempts ?? current.maxAttempts,
         sweepAttempts: input.sweepAttempts ?? current.sweepAttempts,
+        dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+        dispatchAttempts: 0,
+        dispatchPendingAt: now,
+        queueEnqueuedAt: null,
+        lastDispatchError: null,
         traceId: input.traceId ?? current.traceId,
         idempotencyKey: input.idempotencyKey ?? current.idempotencyKey,
         payload,
@@ -629,6 +647,9 @@ export async function claimLlmJob(
       leaseExpiresAt: next.leaseExpiresAt,
       completedAt: next.completedAt,
       lastError: next.lastError,
+      queueEnqueuedAt: sql<Date>`coalesce(${llmJobs.queueEnqueuedAt}, unixepoch(${now.toISOString()}))`,
+      dispatchPendingAt: null,
+      lastDispatchError: null,
       updatedAt: next.updatedAt,
     })
     .where(
@@ -640,6 +661,9 @@ export async function claimLlmJob(
           ? sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`
           : sql`${llmJobs.attempt} <= ${llmJobs.maxAttempts}`,
         lte(llmJobs.availableAt, now),
+        input.dispatchGeneration == null
+          ? undefined
+          : eq(llmJobs.dispatchGeneration, input.dispatchGeneration),
       ),
     )
     .returning();

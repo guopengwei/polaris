@@ -1,5 +1,20 @@
 # Operational scripts
 
+## Terminal job-state reconciliation
+
+Report legacy guideline jobs whose completed result exists while the job still
+claims to be queued or processing:
+
+```bash
+pnpm jobs:reconcile-terminal-state -- --remote --limit=100
+```
+
+The command is dry-run by default. An approved guarded write is explicit:
+
+```bash
+pnpm jobs:reconcile-terminal-state -- --remote --write --limit=100
+```
+
 `scripts/` contains executable support tooling. Package-level interfaces and
 their exact commands are defined in `package.json`; implementation-specific
 arguments are defined by each script.

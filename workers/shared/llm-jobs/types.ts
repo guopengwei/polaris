@@ -18,6 +18,7 @@ export type LlmJobMessage = {
   readonly jobType: string;
   readonly phase: string;
   readonly attempt: number;
+  readonly dispatchGeneration: number;
   readonly traceId: string;
   readonly enqueuedAt: number;
 };

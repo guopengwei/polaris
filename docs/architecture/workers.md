@@ -11,16 +11,16 @@ deployment order.
 | --- | --- | --- | --- |
 | `wrangler.jsonc` | `workers/app.ts` | React Router SSR, APIs, orchestration | HTTP, 5-minute cron, orchestration queue; five service bindings |
 | `wrangler.doc.jsonc` | `workers/doc/index.ts` | document ingestion, extraction, recovery, snapshot refresh | document queue, 5-minute sweeper, internal fetch |
-| `wrangler.ai.jsonc` | `workers/ai/index.ts` | shared AI tasks and clinical summaries | AI queue, 5-minute sweeper, internal fetch |
-| `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | guideline analysis and recommendations | guideline queue, 5-minute sweeper, internal fetch |
-| `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | second-opinion reports | queue, 5-minute sweeper, internal fetch |
-| `wrangler.deep-search.jsonc` | `workers/deep-search/index.ts` | grounded multi-round research reports | queue, internal fetch |
-| `wrangler.trials.jsonc` | `workers/trial-matcher/index.ts` | trial discovery, assessment, and publication | queue, 5-minute sweeper |
-| `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | source-selected MTB reports | queue, 5-minute sweeper |
-| `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | patient education and HIS/EMR drafts | queue |
+| `wrangler.ai.jsonc` | `workers/ai/index.ts` | shared AI tasks and clinical summaries | AI queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
+| `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | guideline analysis and recommendations | guideline queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
+| `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | second-opinion reports | queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
+| `wrangler.deep-search.jsonc` | `workers/deep-search/index.ts` | grounded multi-round research reports | queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
+| `wrangler.trials.jsonc` | `workers/trial-matcher/index.ts` | trial discovery, assessment, and publication | queue, 1-minute dispatch recovery/stuck-job sweep |
+| `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | source-selected MTB reports | queue, 1-minute dispatch recovery/stuck-job sweep |
+| `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | patient education and HIS/EMR drafts | queue, 1-minute dispatch recovery/stuck-job sweep |
 | `wrangler.pdf.jsonc` | `workers/pdf/index.ts` | report PDF rendering and storage | PDF queue |
 | `wrangler.notifications.jsonc` | `workers/notifications/index.ts` | reminders and report email delivery | queue, 15-minute cron |
-| `wrangler.exports.jsonc` | `workers/exports/index.ts` | consented campaign export bundles | queue |
+| `wrangler.exports.jsonc` | `workers/exports/index.ts` | consented campaign export bundles | queue, 1-minute dispatch recovery |
 | `wrangler.payments.jsonc` | `workers/payments/index.ts` | external reward/payment batch delivery | queue |
 | `wrangler.payouts.jsonc` | `workers/payouts/index.ts` | schedules pending payout work | 30-minute cron, payment producer |
 | `wrangler.cohorts.jsonc` | `workers/cohorts/index.ts` | campaign cohort matching | daily cron, operational fetch |

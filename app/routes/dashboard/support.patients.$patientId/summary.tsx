@@ -1,13 +1,10 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import {
-  createAiQueueMessage,
-  createLlmJobQueueMessage,
-  enqueueAiMessage,
-} from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
+import { and, eq, sql } from "drizzle-orm";
 import {
   ArrowRightIcon,
   BookOpenCheckIcon,
@@ -66,6 +63,7 @@ type LoaderData = {
     task: {
       taskId: string;
       status: ClinicalSummaryStatus;
+      dispatchPending?: boolean;
     } | null;
     snapshotReady: boolean;
   };
@@ -117,6 +115,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   let clinicalSummaryTask: {
     taskId: string;
     status: ClinicalSummaryStatus;
+    dispatchPending?: boolean;
   } | null = null;
 
   if (snapshot?.id && snapshot.summary && !clinicalSummary && queue) {
@@ -158,16 +157,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
     const enqueueTask = async (taskId: string, traceId: string) => {
       if (runtimeV2Enabled) {
-        const message = createLlmJobQueueMessage({
+        const result = await dispatchLlmJob(db, queue, {
           jobId: taskId,
           worker: "ai",
-          jobType: CLINICAL_SUMMARY_TASK_TYPE,
-          phase: "default",
-          attempt: 0,
-          traceId,
         });
-        await queue.send(message);
-        return;
+        return result.disposition === "pending_recovery";
       }
 
       const message = createAiQueueMessage({
@@ -181,13 +175,26 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         payload: canonicalPayload.payload,
       });
       await enqueueAiMessage(queue, message);
+      return false;
     };
 
     if (existing) {
       if (isActiveOrPendingLlmJobStatus(existing.status)) {
+        const [canonicalDispatch] = runtimeV2Enabled
+          ? await db
+              .select({ queueEnqueuedAt: llmJobs.queueEnqueuedAt })
+              .from(llmJobs)
+              .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
+              .limit(1)
+          : [];
         clinicalSummaryTask = {
           taskId: existing.id,
           status: existing.status as ClinicalSummaryStatus,
+          dispatchPending: Boolean(
+            runtimeV2Enabled &&
+              canonicalDispatch &&
+              !canonicalDispatch.queueEnqueuedAt,
+          ),
         };
       } else {
         const now = new Date();
@@ -224,6 +231,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
                 leaseExpiresAt: null,
                 completedAt: null,
                 lastError: null,
+                dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+                dispatchAttempts: 0,
+                dispatchPendingAt: now,
+                queueEnqueuedAt: null,
+                lastDispatchError: null,
                 availableAt: now,
                 queuedAt: now,
                 updatedAt: now,
@@ -250,8 +262,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         }
 
         try {
-          await enqueueTask(existing.id, traceId);
-          clinicalSummaryTask = { taskId: existing.id, status: "queued" };
+          const dispatchPending = await enqueueTask(existing.id, traceId);
+          clinicalSummaryTask = {
+            taskId: existing.id,
+            status: "queued",
+            dispatchPending,
+          };
         } catch (error) {
           const failure =
             error instanceof Error ? error : new Error(String(error));
@@ -331,7 +347,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           }
 
           try {
-            await enqueueTask(taskId, traceId);
+            const dispatchPending = await enqueueTask(taskId, traceId);
+            clinicalSummaryTask = {
+              taskId,
+              status: "queued",
+              dispatchPending,
+            };
           } catch (error) {
             const failure =
               error instanceof Error ? error : new Error(String(error));
@@ -502,7 +523,9 @@ function SummaryTab({
                     formatRelative(clinicalSummary.generatedAt),
                   )
                 : clinicalSummary.task
-                  ? t.clinicalSummary.generating
+                  ? clinicalSummary.task.dispatchPending
+                    ? t.clinicalSummary.delayed
+                    : t.clinicalSummary.generating
                   : t.insightCard.noActivity}
             </p>
           </div>
@@ -522,7 +545,9 @@ function SummaryTab({
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
               <p className="text-muted-foreground text-xs">
-                {t.clinicalSummary.generating}
+                {clinicalSummary.task.dispatchPending
+                  ? t.clinicalSummary.delayed
+                  : t.clinicalSummary.generating}
               </p>
             </div>
           ) : clinicalSummary.snapshotReady ? (

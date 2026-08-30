@@ -19,12 +19,21 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import {
+  claimLlmJob,
+  completeLlmJob,
+  failLlmJob,
+  rescheduleLlmJob,
+} from "@workers/shared/llm-jobs/runtime";
+import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { safeParseObject } from "@workers/shared/llm-jobs/utils";
+import {
   createMetricsDispatcher,
   type MetricsDispatcher,
 } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDeepSearchMessage,
+  assertLlmJobQueueMessage,
   type DeepSearchQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
@@ -140,7 +149,7 @@ export default {
   },
 
   async queue(
-    batch: MessageBatch<DeepSearchQueueMessage>,
+    batch: MessageBatch<unknown>,
     env: DeepSearchWorkerEnv,
     execution: ExecutionContext,
   ) {
@@ -155,12 +164,57 @@ export default {
       scope: "deep-search",
       logger: context.logger.child({ channel: "queue" }),
     });
+    const db = getWorkerDb(env);
 
     for (const msg of batch.messages) {
-      const payload = assertDeepSearchMessage(msg.body);
+      let payload: DeepSearchQueueMessage;
+      let canonicalGuard: {
+        jobId: string;
+        attempt: number;
+        traceId: string;
+      } | null = null;
+      let canonicalMessage: ReturnType<typeof assertLlmJobQueueMessage> | null =
+        null;
+      try {
+        canonicalMessage = assertLlmJobQueueMessage(msg.body);
+      } catch {
+        // The legacy parser below owns non-canonical payload validation.
+      }
+
+      if (canonicalMessage) {
+        if (
+          canonicalMessage.worker !== "deep-search" ||
+          canonicalMessage.jobType !== "deep-search"
+        ) {
+          msg.ack();
+          continue;
+        }
+        const claimed = await claimLlmJob(db, {
+          jobId: canonicalMessage.jobId,
+          worker: "deep-search",
+          traceId: canonicalMessage.traceId,
+          dispatchGeneration: canonicalMessage.dispatchGeneration,
+          leaseMs: ACTIVE_RUN_STALE_MS,
+        });
+        if (!claimed?.job.traceId) {
+          msg.ack();
+          continue;
+        }
+        payload = assertDeepSearchMessage(safeParseObject(claimed.job.payload));
+        canonicalGuard = {
+          jobId: claimed.job.id,
+          attempt: claimed.job.attempt,
+          traceId: claimed.job.traceId,
+        };
+      } else {
+        payload = assertDeepSearchMessage(msg.body);
+      }
       const startedAt = Date.now();
       try {
         await processDeepSearchTask(context, payload, metrics, msg);
+        if (canonicalGuard) {
+          await completeLlmJob(db, canonicalGuard);
+        }
         msg.ack();
         metrics.queueJob({
           queue: DEEP_SEARCH_QUEUE_NAME,
@@ -196,6 +250,13 @@ export default {
         });
         if (retryable && msg.attempts < MAX_QUEUE_ATTEMPTS) {
           const retryDelaySeconds = computeRetryDelaySeconds(msg.attempts);
+          if (canonicalGuard) {
+            await rescheduleLlmJob(db, {
+              ...canonicalGuard,
+              availableAt: new Date(Date.now() + retryDelaySeconds * 1000),
+              error: failure.message,
+            });
+          }
           msg.retry({ delaySeconds: retryDelaySeconds });
           context.logger.warn("Retrying deep search task after failure", {
             reportId: payload.reportId,
@@ -207,9 +268,45 @@ export default {
           continue;
         }
 
+        if (canonicalGuard) {
+          await failLlmJob(db, {
+            ...canonicalGuard,
+            error: failure.message,
+          });
+        }
         msg.ack();
       }
     }
+  },
+
+  async scheduled(
+    event: ScheduledEvent,
+    env: DeepSearchWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const queue = env.DEEP_SEARCH_QUEUE;
+    if (!queue) {
+      throw new Error("DEEP_SEARCH_QUEUE binding is not configured");
+    }
+    const context = createWorkerContext(
+      "deep-search-worker",
+      new Request("https://scheduled.internal/deep-search"),
+      env,
+      execution,
+    );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "deep-search",
+      logger: context.logger.child({ channel: "scheduled" }),
+    });
+    const db = getWorkerDb(env);
+    await recoverAndSweepLlmJobs(db, queue, {
+      worker: "deep-search",
+      nowMs: event.scheduledTime,
+      metrics,
+      requestId: context.requestId,
+      traceId: context.traceId,
+    });
   },
 };
 
@@ -231,7 +328,7 @@ async function processDeepSearchTask(
   context: WorkerContext<DeepSearchWorkerEnv>,
   message: DeepSearchQueueMessage,
   metrics: MetricsDispatcher,
-  queueMessage: Message<DeepSearchQueueMessage>,
+  queueMessage: Message<unknown>,
 ) {
   const messageAttempts = queueMessage.attempts;
   const logger = context.logger.child({

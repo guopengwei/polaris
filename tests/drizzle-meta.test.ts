@@ -159,6 +159,24 @@ describe("drizzle metadata", () => {
     expect(migration).not.toContain("COMMIT");
   });
 
+  it("adds durable dispatch state without rebuilding unrelated tables", () => {
+    const llmMigration = readFileSync(
+      "drizzle/0057_durable_llm_job_dispatch.sql",
+      "utf8",
+    );
+    expect(llmMigration).toContain("dispatch_generation");
+    expect(llmMigration).toContain("queue_enqueued_at");
+    expect(llmMigration).not.toMatch(/DROP TABLE|BEGIN|COMMIT/u);
+
+    const campaignMigration = readFileSync(
+      "drizzle/0058_durable_campaign_export_dispatch.sql",
+      "utf8",
+    );
+    expect(campaignMigration).toContain("campaign_export_jobs_dispatch_idx");
+    expect(campaignMigration).toContain("last_dispatch_error");
+    expect(campaignMigration).not.toMatch(/DROP TABLE|BEGIN|COMMIT/u);
+  });
+
   it("adds document insight artifact references", () => {
     const migration = readFileSync(
       "drizzle/0031_document_artifact_storage_metadata.sql",

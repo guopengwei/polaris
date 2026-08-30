@@ -37,7 +37,7 @@ import {
   failLlmJob,
   rescheduleLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
-import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -402,6 +402,7 @@ export default {
               jobId: canonicalMessage.jobId,
               worker: "molecular-tumor-board",
               traceId: canonicalMessage.traceId,
+              dispatchGeneration: canonicalMessage.dispatchGeneration,
               leaseMs,
               nowMs: Date.now(),
             },
@@ -806,7 +807,7 @@ async function handleScheduled(
     const db = getWorkerDb(context.env);
     const sweep = runtimeV2Enabled
       ? await (async () => {
-          const canonicalSweep = await sweepStuckLlmJobs(db, queue, {
+          const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "molecular-tumor-board",
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_MTB_QUEUED_STALENESS_MS,

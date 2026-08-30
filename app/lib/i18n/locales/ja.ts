@@ -1778,6 +1778,7 @@ export const ja: TranslationDictionary = {
     },
     operations: {
       activeJobs: "実行中のジョブ",
+      pendingDispatches: "保留中のディスパッチ",
       failedJobs: "失敗したジョブ",
       pendingEmails: "保留中のメール",
       deadLetters: "デッドレター",
@@ -3424,6 +3425,7 @@ export const ja: TranslationDictionary = {
         regenerate: "再生成",
         regeneratingToast: "臨床サマリーを再生成しています…",
         generating: "生成中…",
+        delayed: "遅延しています—自動的に再試行中…",
         failed: "臨床サマリーを生成できませんでした。",
         queueFailed: "臨床サマリーのタスクをキューに追加できませんでした。",
         regenerateFailed: "臨床サマリーを再生成できませんでした。",

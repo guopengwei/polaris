@@ -1,13 +1,10 @@
 import { parseWithZod } from "@conform-to/zod/v3";
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import {
-  createAiQueueMessage,
-  createLlmJobQueueMessage,
-  enqueueAiMessage,
-} from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
+import { and, eq, sql } from "drizzle-orm";
 import {
   CalendarIcon,
   GlobeIcon,
@@ -160,6 +157,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   let clinicalSummaryTask: {
     taskId: string;
     status: ClinicalSummaryStatus;
+    dispatchPending?: boolean;
   } | null = null;
 
   if (snapshot?.id && snapshot.summary && !clinicalSummary && queue) {
@@ -202,16 +200,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
     const enqueueTask = async (taskId: string, traceId: string) => {
       if (runtimeV2Enabled) {
-        const message = createLlmJobQueueMessage({
+        const result = await dispatchLlmJob(db, queue, {
           jobId: taskId,
           worker: "ai",
-          jobType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
-          phase: "default",
-          attempt: 0,
-          traceId,
         });
-        await queue.send(message);
-        return;
+        return result.disposition === "pending_recovery";
       }
 
       const message = createAiQueueMessage({
@@ -225,13 +218,26 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         payload: canonicalPayload.payload,
       });
       await enqueueAiMessage(queue, message);
+      return false;
     };
 
     if (existing) {
       if (isActiveOrPendingLlmJobStatus(existing.status)) {
+        const [canonicalDispatch] = runtimeV2Enabled
+          ? await db
+              .select({ queueEnqueuedAt: llmJobs.queueEnqueuedAt })
+              .from(llmJobs)
+              .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
+              .limit(1)
+          : [];
         clinicalSummaryTask = {
           taskId: existing.id,
           status: existing.status as ClinicalSummaryStatus,
+          dispatchPending: Boolean(
+            runtimeV2Enabled &&
+              canonicalDispatch &&
+              !canonicalDispatch.queueEnqueuedAt,
+          ),
         };
       } else {
         const now = new Date();
@@ -268,6 +274,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
                 leaseExpiresAt: null,
                 completedAt: null,
                 lastError: null,
+                dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+                dispatchAttempts: 0,
+                dispatchPendingAt: now,
+                queueEnqueuedAt: null,
+                lastDispatchError: null,
                 availableAt: now,
                 queuedAt: now,
                 updatedAt: now,
@@ -294,8 +305,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
         }
 
         try {
-          await enqueueTask(existing.id, traceId);
-          clinicalSummaryTask = { taskId: existing.id, status: "queued" };
+          const dispatchPending = await enqueueTask(existing.id, traceId);
+          clinicalSummaryTask = {
+            taskId: existing.id,
+            status: "queued",
+            dispatchPending,
+          };
         } catch (error) {
           const failure =
             error instanceof Error ? error : new Error(String(error));
@@ -380,7 +395,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
           }
 
           try {
-            await enqueueTask(taskId, traceId);
+            const dispatchPending = await enqueueTask(taskId, traceId);
+            clinicalSummaryTask = {
+              taskId,
+              status: "queued",
+              dispatchPending,
+            };
           } catch (error) {
             const failure =
               error instanceof Error ? error : new Error(String(error));
@@ -434,6 +454,9 @@ export async function action({ request, context }: Route.ActionArgs) {
 
     const env = getRuntimeEnv();
     const queue = env.AI_QUEUE;
+    const runtimeV2Enabled = isLlmJobRuntimeV2AiEnabled(
+      env as { LLM_JOB_RUNTIME_V2_AI?: string },
+    );
     if (!queue) {
       return data<ClinicalSummaryRegenerateResponse>(
         { status: "error", message: commonMessages.internalServerError },
@@ -491,7 +514,21 @@ export async function action({ request, context }: Route.ActionArgs) {
         )
         .limit(1);
 
+      const canonicalPayload = {
+        documentIds: [] as string[],
+        payload: {
+          snapshotId: snapshot.id,
+          snapshotHash: snapshot.inputHash,
+          promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+        },
+        language,
+      };
+
       const enqueueTask = async (taskId: string, traceId: string) => {
+        if (runtimeV2Enabled) {
+          await dispatchLlmJob(db, queue, { jobId: taskId, worker: "ai" });
+          return;
+        }
         const message = createAiQueueMessage({
           taskId,
           patientId,
@@ -532,6 +569,50 @@ export async function action({ request, context }: Route.ActionArgs) {
             updatedAt: now,
           })
           .where(eq(aiTasks.id, existing.id));
+
+        if (runtimeV2Enabled) {
+          const [canonical] = await db
+            .select({ id: llmJobs.id })
+            .from(llmJobs)
+            .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
+            .limit(1);
+          if (canonical) {
+            await db
+              .update(llmJobs)
+              .set({
+                status: "queued",
+                payload: JSON.stringify(canonicalPayload),
+                traceId: null,
+                claimedAt: null,
+                leaseExpiresAt: null,
+                completedAt: null,
+                lastError: null,
+                dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+                dispatchAttempts: 0,
+                dispatchPendingAt: now,
+                queueEnqueuedAt: null,
+                lastDispatchError: null,
+                availableAt: now,
+                queuedAt: now,
+                updatedAt: now,
+              })
+              .where(eq(llmJobs.id, existing.id));
+          } else {
+            await createLlmJob(db, {
+              id: existing.id,
+              worker: "ai",
+              jobType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+              patientId,
+              requestedBy: patientId,
+              idempotencyKey,
+              payload: canonicalPayload,
+              availableAt: now,
+              queuedAt: now,
+              legacyTable: "ai_tasks",
+              legacyJobId: existing.id,
+            });
+          }
+        }
 
         try {
           await enqueueTask(existing.id, traceId);
@@ -619,6 +700,21 @@ export async function action({ request, context }: Route.ActionArgs) {
 
       if (created.id === taskId) {
         try {
+          if (runtimeV2Enabled) {
+            await createLlmJob(db, {
+              id: taskId,
+              worker: "ai",
+              jobType: ADMIN_CLINICAL_SUMMARY_TASK_TYPE,
+              patientId,
+              requestedBy: patientId,
+              idempotencyKey,
+              payload: canonicalPayload,
+              availableAt: now,
+              queuedAt: now,
+              legacyTable: "ai_tasks",
+              legacyJobId: taskId,
+            });
+          }
           await enqueueTask(taskId, traceId);
         } catch (error) {
           const failure =
@@ -978,7 +1074,9 @@ export default function AdminPatientDetailRoute({
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-5/6" />
                   <p className="text-muted-foreground text-xs">
-                    {clinicalSummaryT.generating}
+                    {clinicalSummaryTask.dispatchPending
+                      ? clinicalSummaryT.delayed
+                      : clinicalSummaryT.generating}
                   </p>
                 </div>
               ) : (

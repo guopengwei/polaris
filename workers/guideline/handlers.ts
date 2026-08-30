@@ -3,6 +3,7 @@ import { HttpError } from "@workers/shared/errors";
 import { createGeminiClient } from "@workers/shared/gemini";
 import { resolveGuidelineContent } from "@workers/shared/guideline-content";
 import { jsonResponse } from "@workers/shared/http";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import {
   createLlmJob,
   ensureClaimableLlmJob,
@@ -14,7 +15,6 @@ import {
 } from "@workers/shared/patient-snapshot";
 import {
   createGuidelineQueueMessage,
-  createLlmJobQueueMessage,
   type GuidelineQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
@@ -711,15 +711,10 @@ async function enqueueGuidelineJobMessage(
       return;
     }
 
-    await queue.send(
-      createLlmJobQueueMessage({
-        jobId: job.id,
-        worker: "guideline",
-        jobType: job.type,
-        phase: ensured.job.phase,
-        attempt: ensured.job.attempt,
-      }),
-    );
+    await dispatchLlmJob(db, queue, {
+      jobId: job.id,
+      worker: "guideline",
+    });
     return;
   }
 
@@ -961,15 +956,8 @@ async function createGuidelineJob(
       ? { languageContext: input.languageContext }
       : undefined,
   });
-  const canonicalMessage = createLlmJobQueueMessage({
-    jobId,
-    worker: "guideline",
-    jobType: input.type,
-    phase: "default",
-    attempt: 0,
-  });
   if (runtimeV2Enabled) {
-    await queue.send(canonicalMessage);
+    await dispatchLlmJob(db, queue, { jobId, worker: "guideline" });
   } else {
     await queue.send(message);
   }

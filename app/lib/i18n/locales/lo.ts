@@ -1741,6 +1741,7 @@ export const lo: TranslationDictionary = {
     },
     operations: {
       activeJobs: "ວຽກທີ່ກຳລັງເຮັດ",
+      pendingDispatches: "ການສົ່ງວຽກທີ່ລໍຖ້າ",
       failedJobs: "ວຽກທີ່ລົ້ມເຫຼວ",
       pendingEmails: "ອີເມວທີ່ລໍຖ້າ",
       deadLetters: "ຂໍ້ຄວາມທີ່ປະມວນຜົນບໍ່ໄດ້",
@@ -3359,6 +3360,7 @@ export const lo: TranslationDictionary = {
         regenerate: "ສ້າງໃໝ່",
         regeneratingToast: "ກຳລັງສ້າງບົດສະຫຼຸບທາງຄລີນິກຄືນໃໝ່...",
         generating: "ກຳລັງສ້າງ...",
+        delayed: "ຊັກຊ້າ—ກຳລັງລອງໃໝ່ອັດຕະໂນມັດ…",
         failed: "ບໍ່ສາມາດສ້າງບົດສະຫຼຸບທາງຄລີນິກໄດ້.",
         queueFailed: "ບໍ່ສາມາດຈັດຄິວໜ້າວຽກສະຫຼຸບທາງຄລີນິກໄດ້.",
         regenerateFailed: "ບໍ່ສາມາດສ້າງບົດສະຫຼຸບທາງຄລີນິກຄືນໃໝ່ໄດ້.",

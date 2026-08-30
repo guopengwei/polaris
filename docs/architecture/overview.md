@@ -80,6 +80,13 @@ at-least-once delivery:
 - scheduled sweepers recover persisted work that was never successfully
   enqueued or whose lease expired.
 
+Canonical LLM jobs make queue delivery explicit. A queued generation records a
+dispatch generation, pending time, enqueue acknowledgement, attempt count, and
+safe dispatch error. Each owning Worker retries unacknowledged dispatches every
+minute; consumers confirm receipt while claiming and reject messages from an
+older dispatch generation. The longer stuck-job sweeper remains responsible for
+messages that were enqueued but never claimed and for expired processing leases.
+
 The shared runtime-v2 job model under `workers/shared/llm-jobs/` and
 `app/lib/services/llm-jobs.server.ts` coordinates several analysis families.
 The condition-analysis orchestration queue tracks dependencies between a
