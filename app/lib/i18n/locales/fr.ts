@@ -64,6 +64,7 @@ export const fr: TranslationDictionary = {
       caregiver_support: "Équipe d’aidants",
       caregiver_family_doctor: "Médecin de famille",
       caregiver_oncologist: "Oncologue",
+      apply_as_clinician: "Postuler comme clinicien",
       admin: "Administrateur",
     },
     recommendations: {
@@ -1803,10 +1804,20 @@ export const fr: TranslationDictionary = {
       patients: "Patients",
       caregivers: "Aidants",
       systemSettings: "Système",
+      operations: "Opérations",
       roles: "Rôles",
       permissions: "Autorisations",
       settings: "Paramètres",
       cache: "Cache",
+    },
+    operations: {
+      activeJobs: "Tâches actives",
+      failedJobs: "Tâches en échec",
+      pendingEmails: "E-mails en attente",
+      deadLetters: "Messages en échec définitif",
+      activeRuns: "Exécutions actives",
+      releaseState: "État de diffusion",
+      unavailable: "Indisponible",
     },
     userMenu: {
       accountSettings: "Paramètres",
@@ -4024,6 +4035,8 @@ export const fr: TranslationDictionary = {
         addTask: "Ajouter une tâche",
         steps: {
           upload: "Téléverser un dossier",
+          reviewProcessed:
+            "Attendre puis consulter le contenu traité du dossier",
           invite: "Inviter quelqu’un dans votre cercle de soins",
           tasksOrNotes: "Ajouter une tâche ou une note de symptômes",
         },
@@ -4290,6 +4303,8 @@ export const fr: TranslationDictionary = {
         emptyState:
           "Aucun patient géré pour le moment. Créez-en un pour gérer ses dossiers en son nom.",
         managingBanner: "Gestion au nom de {patientName}",
+        scopeDescription:
+          "Les dossiers, tâches et workflows approuvés sont disponibles. La messagerie et le consentement à la recherche ne sont pas disponibles.",
         backToOverview: "Retour à la vue d'ensemble",
         deleteConfirm:
           "Êtes-vous sûr de vouloir supprimer ce patient géré ? Ses données ne seront plus accessibles.",

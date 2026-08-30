@@ -27,7 +27,7 @@ import {
 } from "~/components/patient/report-view-mode-toggle";
 import { SecondOpinionPatientOverview } from "~/components/patient/second-opinion/SecondOpinionPatientOverview";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
+import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";

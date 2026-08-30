@@ -9,6 +9,10 @@ import {
   BreadcrumbSeparator,
 } from "~/components/ui/breadcrumb";
 import { useTranslations } from "~/lib/i18n/context";
+import {
+  getPatientWorkspaceTabLabel,
+  resolvePatientWorkspaceTab,
+} from "~/lib/patient-workspace-presentation";
 
 export interface BreadcrumbItemInfo {
   label: string;
@@ -79,12 +83,10 @@ export const Breadcrumbs: React.FC<{ mobileOnly?: boolean }> = ({
       /^\/dashboard\/support\/patients\/[^/]+(?:\/([^/]+))?/,
     );
     if (supportPatientMatch) {
-      const supportTab = supportPatientMatch[1] ?? "summary";
-      const supportTabs = translations.supportWorkspace.layout.tabs;
-      const supportTabTitle =
-        supportTab in supportTabs
-          ? supportTabs[supportTab as keyof typeof supportTabs]
-          : null;
+      const supportTabTitle = getPatientWorkspaceTabLabel(
+        translations,
+        resolvePatientWorkspaceTab(pathname),
+      );
       if (supportTabTitle) {
         allItems.push({ label: supportTabTitle, isCurrentPage: false });
       }

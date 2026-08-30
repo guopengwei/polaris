@@ -15,7 +15,7 @@ import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { AiDataQualityCard } from "~/components/patient/ai-data-quality-card";
-import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
+import { DeferredGuidelineAnalysisProgressCard as GuidelineAnalysisProgressCard } from "~/components/patient/guideline/deferred-guideline-analysis-progress-card";
 import { GuidelinePatientOverview } from "~/components/patient/guideline/GuidelinePatientOverview";
 import {
   type ReportViewMode,

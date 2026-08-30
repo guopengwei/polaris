@@ -62,6 +62,7 @@ export const id: TranslationDictionary = {
       caregiver_support: "Tim Pengasuh",
       caregiver_family_doctor: "Dokter Keluarga",
       caregiver_oncologist: "Dokter Onkologi",
+      apply_as_clinician: "Daftar sebagai klinisi",
       admin: "Administrator",
     },
     recommendations: {
@@ -1778,10 +1779,20 @@ export const id: TranslationDictionary = {
       patients: "Pasien",
       caregivers: "Pendamping",
       systemSettings: "Pengaturan Sistem",
+      operations: "Operasi",
       roles: "Peran",
       permissions: "Izin",
       settings: "Pengaturan",
       cache: "Manajemen Cache",
+    },
+    operations: {
+      activeJobs: "Pekerjaan aktif",
+      failedJobs: "Pekerjaan gagal",
+      pendingEmails: "Email tertunda",
+      deadLetters: "Pesan gagal permanen",
+      activeRuns: "Proses aktif",
+      releaseState: "Status rilis",
+      unavailable: "Tidak tersedia",
     },
     userMenu: {
       accountSettings: "Pengaturan Akun",
@@ -3970,6 +3981,7 @@ export const id: TranslationDictionary = {
         addTask: "Tambah tugas",
         steps: {
           upload: "Unggah rekam medis",
+          reviewProcessed: "Tunggu dan tinjau isi rekam medis yang diproses",
           invite: "Undang seseorang ke lingkaran dukungan Anda",
           tasksOrNotes: "Tambah tugas atau catatan gejala",
         },
@@ -4236,6 +4248,8 @@ export const id: TranslationDictionary = {
         emptyState:
           "Belum ada pasien kuasa. Buat satu untuk mengelola catatan pasien atas nama mereka.",
         managingBanner: "Mengelola atas nama {patientName}",
+        scopeDescription:
+          "Catatan, tugas, dan alur kerja yang disetujui tersedia. Pesan dan persetujuan riset tidak tersedia.",
         backToOverview: "Kembali ke ringkasan",
         deleteConfirm:
           "Apakah Anda yakin ingin menghapus pasien kuasa ini? Data mereka tidak akan bisa diakses lagi.",

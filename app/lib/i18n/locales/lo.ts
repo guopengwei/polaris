@@ -60,6 +60,7 @@ export const lo: TranslationDictionary = {
       caregiver_support: "ຜູ້ເບິ່ງແຍງ",
       caregiver_family_doctor: "ທ່ານໝໍຄອບຄົວ",
       caregiver_oncologist: "ແພດຊ່ຽວຊານມະເຮັງ",
+      apply_as_clinician: "ສະໝັກເປັນແພດຄລີນິກ",
       admin: "ຜູ້ບໍລິຫານ",
     },
     recommendations: {
@@ -1732,10 +1733,20 @@ export const lo: TranslationDictionary = {
       patients: "ຄົນເຈັບ",
       caregivers: "ຜູ້ເບິ່ງແຍງ",
       systemSettings: "ການຕັ້ງຄ່າລະບົບ",
+      operations: "ການດຳເນີນງານ",
       roles: "ບົດບາດ",
       permissions: "ການອະນຸຍາດ",
       settings: "ການຕັ້ງຄ່າ",
       cache: "ການຈັດການແຄຊ໌",
+    },
+    operations: {
+      activeJobs: "ວຽກທີ່ກຳລັງເຮັດ",
+      failedJobs: "ວຽກທີ່ລົ້ມເຫຼວ",
+      pendingEmails: "ອີເມວທີ່ລໍຖ້າ",
+      deadLetters: "ຂໍ້ຄວາມທີ່ປະມວນຜົນບໍ່ໄດ້",
+      activeRuns: "ການເຮັດວຽກທີ່ກຳລັງດຳເນີນ",
+      releaseState: "ສະຖານະການເຜີຍແຜ່",
+      unavailable: "ບໍ່ພ້ອມໃຊ້",
     },
     userMenu: {
       accountSettings: "ການຕັ້ງຄ່າບັນຊີ",
@@ -3872,6 +3883,7 @@ export const lo: TranslationDictionary = {
         addTask: "ເພີ່ມໜ້າວຽກ",
         steps: {
           upload: "ອັບໂຫຼດບັນທຶກ",
+          reviewProcessed: "ລໍຖ້າ ແລະກວດຄືນເນື້ອຫາບັນທຶກທີ່ປະມວນຜົນແລ້ວ",
           invite: "ເຊີນຜູ້ອື່ນເຂົ້າຮ່ວມກຸ່ມດູແລຂອງທ່ານ",
           tasksOrNotes: "ເພີ່ມໜ້າວຽກ ຫຼືບັນທຶກອາການ",
         },
@@ -4132,6 +4144,8 @@ export const lo: TranslationDictionary = {
         emptyState:
           "ບໍ່ມີຄົນເຈັບຕົວແທນເທື່ອ. ສ້າງອັນໜຶ່ງເພື່ອຈັດການບັນທຶກຂອງຄົນເຈັບໃນນາມຂອງເຂົາເຈົ້າ.",
         managingBanner: "ກຳລັງຈັດການໃນນາມຕາງໜ້າ {patientName}",
+        scopeDescription:
+          "ສາມາດໃຊ້ບັນທຶກ, ວຽກ ແລະຂັ້ນຕອນທີ່ອະນຸມັດແລ້ວ. ການສົ່ງຂໍ້ຄວາມ ແລະການຍິນຍອມວິໄຈບໍ່ພ້ອມໃຊ້.",
         backToOverview: "ກັບໄປທີ່ພາບລວມ",
         deleteConfirm:
           "ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບຄົນເຈັບຕົວແທນນີ້? ຂໍ້ມູນຂອງເຂົາເຈົ້າຈະບໍ່ສາມາດເຂົ້າເຖິງໄດ້ອີກຕໍ່ໄປ.",

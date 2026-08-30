@@ -33,7 +33,7 @@ import {
   type ReportViewMode,
   ReportViewModeToggle,
 } from "~/components/patient/report-view-mode-toggle";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
+import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";

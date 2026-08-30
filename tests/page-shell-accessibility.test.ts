@@ -5,7 +5,6 @@ const MAIN_OWNERS = [
   "app/components/auth-layout.tsx",
   "app/components/error-boundary.tsx",
   "app/components/public-shell.tsx",
-  "app/routes/admin/layout.tsx",
   "app/routes/layout.tsx",
   "app/routes/upload.managed-patient.$token.tsx",
 ] as const;
@@ -42,5 +41,11 @@ describe("document landmark and heading contracts", () => {
     expect(
       readFileSync("app/components/reports/PrintReportHeader.tsx", "utf8"),
     ).not.toContain("<h1");
+  });
+
+  it("keeps admin content inside the authenticated shell landmark", () => {
+    const adminLayout = readFileSync("app/routes/admin/layout.tsx", "utf8");
+    expect(adminLayout).not.toContain("<main");
+    expect(adminLayout).not.toContain('id="app-main-content"');
   });
 });

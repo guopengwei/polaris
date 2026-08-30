@@ -62,6 +62,7 @@ export const vi: TranslationDictionary = {
       caregiver_support: "Người chăm sóc",
       caregiver_family_doctor: "Bác sĩ gia đình",
       caregiver_oncologist: "Bác sĩ ung bướu",
+      apply_as_clinician: "Đăng ký với vai trò bác sĩ lâm sàng",
       admin: "Quản trị viên",
     },
     recommendations: {
@@ -1777,10 +1778,20 @@ export const vi: TranslationDictionary = {
       patients: "Bệnh nhân",
       caregivers: "Người chăm sóc",
       systemSettings: "Cài đặt hệ thống",
+      operations: "Vận hành",
       roles: "Vai trò",
       permissions: "Quyền",
       settings: "Cài đặt",
       cache: "Quản lý bộ nhớ đệm",
+    },
+    operations: {
+      activeJobs: "Công việc đang chạy",
+      failedJobs: "Công việc thất bại",
+      pendingEmails: "Email đang chờ",
+      deadLetters: "Thông báo lỗi vĩnh viễn",
+      activeRuns: "Lượt chạy đang hoạt động",
+      releaseState: "Trạng thái phát hành",
+      unavailable: "Không khả dụng",
     },
     userMenu: {
       accountSettings: "Cài đặt tài khoản",
@@ -3959,6 +3970,7 @@ export const vi: TranslationDictionary = {
         addTask: "Thêm việc",
         steps: {
           upload: "Tải lên hồ sơ",
+          reviewProcessed: "Chờ và xem nội dung hồ sơ đã xử lý",
           invite: "Mời ai đó vào vòng chăm sóc của bạn",
           tasksOrNotes: "Thêm việc hoặc ghi chú triệu chứng",
         },
@@ -4229,6 +4241,8 @@ export const vi: TranslationDictionary = {
         emptyState:
           "Chưa có bệnh nhân ủy quyền nào. Hãy tạo một tài khoản để quản lý hồ sơ thay mặt họ.",
         managingBanner: "Đang quản lý thay mặt cho {patientName}",
+        scopeDescription:
+          "Có thể dùng hồ sơ, nhiệm vụ và quy trình đã phê duyệt. Không thể dùng nhắn tin và chấp thuận nghiên cứu.",
         backToOverview: "Quay lại tổng quan",
         deleteConfirm:
           "Bạn có chắc chắn muốn xóa bệnh nhân ủy quyền này không? Dữ liệu của họ sẽ không còn truy cập được nữa.",

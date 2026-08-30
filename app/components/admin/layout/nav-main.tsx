@@ -7,7 +7,7 @@ export function NavMain() {
   const navigationGroups = buildNavigationGroups({
     ...admin.nav,
     research: admin.dashboard.researchOperations.title,
-    operations: admin.nav.systemSettings,
+    operations: admin.nav.operations,
     search: common.actions.search,
   });
 

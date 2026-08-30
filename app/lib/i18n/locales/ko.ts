@@ -60,6 +60,7 @@ export const ko: TranslationDictionary = {
       caregiver_support: "돌봄팀",
       caregiver_family_doctor: "가정의",
       caregiver_oncologist: "종양 전문의",
+      apply_as_clinician: "임상의로 신청",
       admin: "관리자",
     },
     recommendations: {
@@ -1749,10 +1750,20 @@ export const ko: TranslationDictionary = {
       patients: "환자",
       caregivers: "보호자",
       systemSettings: "시스템 설정",
+      operations: "운영",
       roles: "역할",
       permissions: "권한",
       settings: "설정",
       cache: "캐시 관리",
+    },
+    operations: {
+      activeJobs: "활성 작업",
+      failedJobs: "실패한 작업",
+      pendingEmails: "대기 중인 이메일",
+      deadLetters: "데드 레터",
+      activeRuns: "활성 실행",
+      releaseState: "릴리스 상태",
+      unavailable: "사용할 수 없음",
     },
     userMenu: {
       accountSettings: "계정 설정",
@@ -3901,6 +3912,7 @@ export const ko: TranslationDictionary = {
         addTask: "할 일 추가",
         steps: {
           upload: "기록 업로드",
+          reviewProcessed: "처리된 기록 내용을 기다렸다가 검토하기",
           invite: "케어 서클에 구성원 초대하기",
           tasksOrNotes: "할 일 또는 증상 메모 추가",
         },
@@ -4164,6 +4176,8 @@ export const ko: TranslationDictionary = {
         emptyState:
           "대리 환자가 아직 없습니다. 환자의 기록을 대신 관리하려면 계정을 생성하세요.",
         managingBanner: "{patientName} 환자 대리 관리 중",
+        scopeDescription:
+          "기록, 작업 및 승인된 워크플로를 사용할 수 있습니다. 메시지와 연구 동의는 사용할 수 없습니다.",
         backToOverview: "개요로 돌아가기",
         deleteConfirm:
           "이 대리 환자를 삭제하시겠습니까? 해당 데이터에 더 이상 액세스할 수 없습니다.",

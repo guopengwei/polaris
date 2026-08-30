@@ -61,6 +61,7 @@ export const my: TranslationDictionary = {
       caregiver_support: "ပြုစုစောင့်ရှောက်သူ",
       caregiver_family_doctor: "မိသားစုဆရာဝန်",
       caregiver_oncologist: "ကင်ဆာအထူးကု",
+      apply_as_clinician: "ဆေးဘက်ဆိုင်ရာ ကျွမ်းကျင်သူအဖြစ် လျှောက်ထားရန်",
       admin: "စီမံခန့်ခွဲသူ",
     },
     recommendations: {
@@ -1761,10 +1762,20 @@ export const my: TranslationDictionary = {
       patients: "လူနာများ",
       caregivers: "ပြုစုစောင့်ရှောက်သူများ",
       systemSettings: "စနစ်ဆက်တင်များ",
+      operations: "လုပ်ငန်းဆောင်ရွက်မှု",
       roles: "ရာထူးတာဝန်များ",
       permissions: "ခွင့်ပြုချက်များ",
       settings: "ဆက်တင်များ",
       cache: "ကက်ရှ်စီမံခန့်ခွဲမှု",
+    },
+    operations: {
+      activeJobs: "လုပ်ဆောင်နေသော အလုပ်များ",
+      failedJobs: "မအောင်မြင်သော အလုပ်များ",
+      pendingEmails: "စောင့်ဆိုင်းနေသော အီးမေးလ်များ",
+      deadLetters: "အပြီးတိုင် မအောင်မြင်သော စာများ",
+      activeRuns: "လုပ်ဆောင်နေသော အကြိမ်များ",
+      releaseState: "ထုတ်ပြန်မှု အခြေအနေ",
+      unavailable: "မရရှိနိုင်ပါ",
     },
     userMenu: {
       accountSettings: "အကောင့်ဆက်တင်များ",
@@ -3925,6 +3936,8 @@ export const my: TranslationDictionary = {
         addTask: "အလုပ်တစ်ခုကို ထည့်ပါ။",
         steps: {
           upload: "မှတ်တမ်းတစ်ခု တင်ပါ။",
+          reviewProcessed:
+            "မှတ်တမ်းလုပ်ဆောင်ပြီးသည်အထိ စောင့်ပြီး အကြောင်းအရာကို ပြန်လည်သုံးသပ်ပါ။",
           invite: "သင့်စောင့်ရှောက်ရေး အသိုင်းအဝိုင်းသို့ တစ်စုံတစ်ဦးကို ဖိတ်ကြားပါ။",
           tasksOrNotes: "လုပ်ဆောင်စရာ သို့မဟုတ် လက္ခဏာမှတ်စုကို ထည့်ပါ။",
         },
@@ -4188,6 +4201,8 @@ export const my: TranslationDictionary = {
         emptyState:
           "ပရောက်စီလူနာ မရှိသေးပါ။ လူနာ၏ မှတ်တမ်းများကို ၎င်းတို့ကိုယ်စား စီမံခန့်ခွဲရန် တစ်ခု ဖန်တီးပါ။",
         managingBanner: "{patientName} ၏ ကိုယ်စား စီမံခန့်ခွဲနေသည်",
+        scopeDescription:
+          "မှတ်တမ်းများ၊ လုပ်ဆောင်စရာများနှင့် အတည်ပြုထားသော လုပ်ငန်းစဉ်များကို အသုံးပြုနိုင်သည်။ စာတိုပေးပို့ခြင်းနှင့် သုတေသနသဘောတူညီချက်ကို အသုံးမပြုနိုင်ပါ။",
         backToOverview: "ခြုံငုံသုံးသပ်ချက်သို့ ပြန်သွားရန်",
         deleteConfirm:
           "ဤပရောက်စီလူနာကို ဖျက်လိုသည်မှာ သေချာပါသလား။ ၎င်းတို့၏ဒေတာကို သုံးစွဲနိုင်တော့မည်မဟုတ်ပါ။",

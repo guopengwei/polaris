@@ -319,9 +319,9 @@ describe("caregiver overview proxy patients", () => {
       screen.getByRole("button", { name: en.common.actions.edit }),
     );
 
-    expect((screen.getByLabelText("Full name") as HTMLInputElement).value).toBe(
-      "Proxy Patient",
-    );
+    expect(
+      ((await screen.findByLabelText("Full name")) as HTMLInputElement).value,
+    ).toBe("Proxy Patient");
     expect(
       (screen.getByLabelText("Date of birth") as HTMLInputElement).value,
     ).toBe("1980-01-02");

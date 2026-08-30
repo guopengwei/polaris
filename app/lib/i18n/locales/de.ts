@@ -64,6 +64,7 @@ export const de: TranslationDictionary = {
       caregiver_support: "Betreuungsteam",
       caregiver_family_doctor: "Hausarzt",
       caregiver_oncologist: "Onkologe",
+      apply_as_clinician: "Als klinische Fachkraft bewerben",
       admin: "Administrator",
     },
     recommendations: {
@@ -1806,10 +1807,20 @@ export const de: TranslationDictionary = {
       patients: "Patienten",
       caregivers: "Betreuungspersonen",
       systemSettings: "Systemeinstellungen",
+      operations: "Betrieb",
       roles: "Rollen",
       permissions: "Berechtigungen",
       settings: "Einstellungen",
       cache: "Cache",
+    },
+    operations: {
+      activeJobs: "Aktive Aufträge",
+      failedJobs: "Fehlgeschlagene Aufträge",
+      pendingEmails: "Ausstehende E-Mails",
+      deadLetters: "Nicht zustellbare Nachrichten",
+      activeRuns: "Aktive Läufe",
+      releaseState: "Freigabestatus",
+      unavailable: "Nicht verfügbar",
     },
     userMenu: {
       accountSettings: "Einstellungen",
@@ -4034,6 +4045,7 @@ export const de: TranslationDictionary = {
         addTask: "Aufgabe hinzufügen",
         steps: {
           upload: "Unterlage hochladen",
+          reviewProcessed: "Verarbeitete Unterlagen abwarten und prüfen",
           invite: "Jemanden in Ihren Betreuungskreis einladen",
           tasksOrNotes: "Eine Aufgabe oder Symptomnotiz hinzufügen",
         },
@@ -4307,6 +4319,8 @@ export const de: TranslationDictionary = {
         emptyState:
           "Noch keine Proxy-Patienten vorhanden. Erstellen Sie einen, um die Patientenakten in deren Namen zu verwalten.",
         managingBanner: "Verwaltung im Namen von {patientName}",
+        scopeDescription:
+          "Akten, Aufgaben und genehmigte Abläufe sind verfügbar. Nachrichten und Forschungseinwilligung sind nicht verfügbar.",
         backToOverview: "Zurück zur Übersicht",
         deleteConfirm:
           "Sind Sie sicher, dass Sie diesen Proxy-Patienten löschen möchten? Auf deren Daten kann nicht mehr zugegriffen werden.",

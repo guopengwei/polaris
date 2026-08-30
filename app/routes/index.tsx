@@ -280,7 +280,7 @@ function HeroSection({ hero, summary }: HeroSectionProps) {
               className="text-link underline-offset-4 hover:underline"
               to="/auth/sign-up?intent=clinician"
             >
-              {translations.common.roles.caregiver_family_doctor}
+              {translations.common.roles.apply_as_clinician}
             </Link>
           </div>
         </div>

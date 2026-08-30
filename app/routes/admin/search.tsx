@@ -1,25 +1,43 @@
-import { Form, Link } from "react-router";
+import { Form, href, Link, useNavigation } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { searchAdminDirectory } from "~/lib/services/admin-cross-search.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/search";
+
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).common.actions.search },
+];
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("common.actions.search"),
+    to: href("/admin/search"),
+  }),
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (user.role !== "admin") throw new Response(null, { status: 403 });
   const query = new URL(request.url).searchParams.get("q")?.trim() ?? "";
-  return { query, results: await searchAdminDirectory(query) };
+  try {
+    return { query, results: await searchAdminDirectory(query), failed: false };
+  } catch {
+    return { query, results: [], failed: true };
+  }
 }
 
 export default function AdminSearchRoute({
-  loaderData: { query, results },
+  loaderData: { query, results, failed },
 }: Route.ComponentProps) {
   const { admin, common } = useTranslations();
+  const navigation = useNavigation();
+  const isLoading = navigation.state === "loading";
   return (
     <div className="space-y-6">
       <PageHeader title={common.actions.search} />
@@ -38,7 +56,27 @@ export default function AdminSearchRoute({
           {common.actions.search}
         </Button>
       </Form>
-      <div className="grid gap-3">
+      <div className="grid gap-3" aria-live="polite" aria-busy={isLoading}>
+        {isLoading ? (
+          <p className="text-muted-foreground">{common.status.loading}</p>
+        ) : failed ? (
+          <p className="text-destructive" role="alert">
+            {common.messages.pleaseTryAgain}
+          </p>
+        ) : query.length < 2 ? (
+          <p className="text-muted-foreground">
+            {admin.users.table.search.placeholder}
+          </p>
+        ) : results.length === 0 ? (
+          <p className="text-muted-foreground">
+            {common.messages.noResultsFound}
+          </p>
+        ) : null}
+        {results.length === 20 ? (
+          <p className="text-muted-foreground text-sm" role="status">
+            {common.status.info}: {results.length}
+          </p>
+        ) : null}
         {results.map((result) => (
           <Card key={result.id}>
             <CardContent className="p-0">

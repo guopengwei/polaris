@@ -59,6 +59,7 @@ export const zh: TranslationDictionary = {
       caregiver_support: "照护团队",
       caregiver_family_doctor: "家庭医生",
       caregiver_oncologist: "肿瘤医生",
+      apply_as_clinician: "申请成为临床医生",
       admin: "管理员",
     },
     recommendations: {
@@ -1706,10 +1707,20 @@ export const zh: TranslationDictionary = {
       patients: "患者",
       caregivers: "照护者",
       systemSettings: "系统设置",
+      operations: "运营",
       roles: "角色",
       permissions: "权限",
       settings: "设置",
       cache: "缓存管理",
+    },
+    operations: {
+      activeJobs: "活动作业",
+      failedJobs: "失败作业",
+      pendingEmails: "待发送邮件",
+      deadLetters: "死信",
+      activeRuns: "活动运行",
+      releaseState: "发布状态",
+      unavailable: "不可用",
     },
     userMenu: {
       accountSettings: "账户设置",
@@ -3799,6 +3810,7 @@ export const zh: TranslationDictionary = {
         addTask: "添加任务",
         steps: {
           upload: "上传记录",
+          reviewProcessed: "等待并查看已处理的记录内容",
           invite: "邀请他人加入您的护理圈",
           tasksOrNotes: "添加任务或症状笔记",
         },
@@ -4051,6 +4063,8 @@ export const zh: TranslationDictionary = {
         stagePlaceholder: "例如：II 期",
         emptyState: "尚无代理患者。请创建一个以代为管理患者记录。",
         managingBanner: "正在代 {patientName} 管理",
+        scopeDescription:
+          "可以使用记录、任务和已批准的工作流。消息和研究同意不可用。",
         backToOverview: "返回总览",
         deleteConfirm: "您确定要删除此代理患者吗？其数据将无法再访问。",
         deleteButton: "删除代理患者",

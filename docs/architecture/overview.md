@@ -59,6 +59,13 @@ actor mode, effective access, Manage confirmation, professional eligibility,
 capabilities, relationship provenance, and billing ownership. See
 [Patient-workspace access](patient-workspace-access.md).
 
+Reports and the caregiver Queue are read models over existing durable rows.
+They are assembled by route loaders through server services and do not own a
+new endpoint or persistence layer. The Reports index normalizes five immutable
+artifact families; Queue filters and globally sorts before pagination and
+returns page-independent metrics. See
+[Report and Queue read models](report-and-queue-read-models.md).
+
 ## Asynchronous work
 
 User-facing requests first persist enough state to make the requested work
@@ -96,6 +103,12 @@ Guideline, second-opinion, trial, Deep Search, and Molecular Tumor Board paths
 can reuse eligible fresh context, but each report family owns its result and
 quality rules. Manual insight edits use exact insight lineage to identify
 potentially impacted analyses.
+
+The Reports index is discovery and status presentation, not another report
+engine. Pending and failed rows remain family status; only completed rows enter
+chronological history. Existing deep routes, report immutability, Translated
+Derivatives, payment outcomes, and provenance remain owned by their family
+services.
 
 ## Reliability model
 

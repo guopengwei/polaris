@@ -1,5 +1,13 @@
 import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -13,16 +21,15 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PaymentRequiredPrompt } from "~/components/billing";
-import { GuidelineAnalysisCard } from "~/components/dashboard/guidelines/GuidelineAnalysisCard";
 import {
   extractRecommendationResults,
   isGuidelineJobPending,
 } from "~/components/dashboard/guidelines/guideline-report-utils";
 import { useRelativeTimeLabel } from "~/components/dashboard/guidelines/use-relative-time-label";
 import { DashboardFeatureHero } from "~/components/layout/dashboard-feature-hero";
-import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
+import { DeferredGuidelineAnalysisProgressCard as GuidelineAnalysisProgressCard } from "~/components/patient/guideline/deferred-guideline-analysis-progress-card";
 import { PageFeedback } from "~/components/patient/page-feedback";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
+import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -40,6 +47,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
+import { Skeleton } from "~/components/ui/skeleton";
 import { consumeFetcherDataOnce } from "~/lib/fetcher/consume-fetcher-data-once";
 import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
@@ -53,6 +61,11 @@ import {
 } from "~/lib/services/guidelines-page.server";
 
 const GUIDELINES_ROUTE = "/dashboard/guidelines" as const;
+const GuidelineAnalysisCard = lazy(() =>
+  import("~/components/dashboard/guidelines/GuidelineAnalysisCard").then(
+    (module) => ({ default: module.GuidelineAnalysisCard }),
+  ),
+);
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.guidelines.pageTitle },
@@ -663,43 +676,57 @@ export default function GuidelinesPage() {
 
           {/* Step 2: Analysis */}
           {completedAnalysis ? (
-            <VersionedAnalysisReportWorkspace
-              enabled={analysisReportV2Enabled}
-              artifact={{
-                id: completedAnalysis.id,
-                engine: "guideline",
-                promptVersion: completedAnalysis.promptVersion,
-                schemaVersion: completedAnalysis.schemaVersion,
-                reportManifest: completedAnalysis.reportManifest,
-              }}
-              legacyViewer={completedAnalysisCard}
-              title={selection.analysisReportTitle}
-              conditionContext={completedGuidelineSummary?.title ?? null}
-              sourcePresentation={{
-                guideline: {
-                  title:
-                    completedGuidelineSummary?.title ??
-                    completedAnalysis.guidelineId,
-                  detail: completedGuidelineSummary?.metaLabel ?? null,
-                },
-              }}
-              defaultView="simple"
-              exclusiveClinicalView
-              hasNewerPatientData={Boolean(
-                latestSnapshotDataHash &&
-                  analysisSnapshotDataHash &&
-                  latestSnapshotDataHash !== analysisSnapshotDataHash,
-              )}
-              productSections={[
-                {
-                  id: "clinical-report",
-                  title: selection.analysisReportTitle,
-                  content: completedClinicalAnalysisCard,
-                  clinicalOnly: true,
-                  showTitle: false,
-                },
-              ]}
-            />
+            <Suspense
+              fallback={
+                <Card aria-busy="true">
+                  <CardHeader>
+                    <CardTitle>{selection.analysisReportTitle}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <Skeleton className="h-8 w-1/3" />
+                    <Skeleton className="h-32 w-full" />
+                  </CardContent>
+                </Card>
+              }
+            >
+              <VersionedAnalysisReportWorkspace
+                enabled={analysisReportV2Enabled}
+                artifact={{
+                  id: completedAnalysis.id,
+                  engine: "guideline",
+                  promptVersion: completedAnalysis.promptVersion,
+                  schemaVersion: completedAnalysis.schemaVersion,
+                  reportManifest: completedAnalysis.reportManifest,
+                }}
+                legacyViewer={completedAnalysisCard}
+                title={selection.analysisReportTitle}
+                conditionContext={completedGuidelineSummary?.title ?? null}
+                sourcePresentation={{
+                  guideline: {
+                    title:
+                      completedGuidelineSummary?.title ??
+                      completedAnalysis.guidelineId,
+                    detail: completedGuidelineSummary?.metaLabel ?? null,
+                  },
+                }}
+                defaultView="simple"
+                exclusiveClinicalView
+                hasNewerPatientData={Boolean(
+                  latestSnapshotDataHash &&
+                    analysisSnapshotDataHash &&
+                    latestSnapshotDataHash !== analysisSnapshotDataHash,
+                )}
+                productSections={[
+                  {
+                    id: "clinical-report",
+                    title: selection.analysisReportTitle,
+                    content: completedClinicalAnalysisCard,
+                    clinicalOnly: true,
+                    showTitle: false,
+                  },
+                ]}
+              />
+            </Suspense>
           ) : (
             <Card mobilePresentation="card">
               <CardHeader>

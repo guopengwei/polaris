@@ -36,6 +36,12 @@ the patient exists. A known actor missing a requested capability receives 403.
 Every allow or deny decision records PHI-safe aggregate telemetry without actor
 or patient identifiers.
 
+The patient-workspace shell presents this result persistently. View, pending
+Manage, confirmed Manage, and Professional badges are derived from Effective
+Access, confirmation state, and `professional-report.run`; they are not
+reconstructed from the stored caregiver role. Route navigation, including
+Biomarkers and Reports, remains capability-aware.
+
 ## Capabilities
 
 The capability vocabulary is deliberately narrower than routes or UI labels:
@@ -109,6 +115,8 @@ View until explicitly reconfirmed.
 - Caregiver, clinician, and proxy-owner work uses the initiating actor's
   wallet.
 - Reading a completed artifact is not charged as a new run.
+- The Reports index is a read-only discovery surface and never changes billing
+  ownership or creates a charge.
 - Research consent is always patient-only. Neither caregiver Manage,
   professional status, proxy ownership, nor administrator navigation should be
   used to infer patient consent.

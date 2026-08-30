@@ -38,6 +38,7 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { supportRoutes, withQuery } from "~/lib/routes";
 import {
   getSupportQueue,
+  type QueueSortOption,
   type SupportQueueQuickFilterValue,
 } from "~/lib/services/support-queue.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
@@ -48,9 +49,8 @@ const QUEUE_PREF_KEY = "support_queue_preferences";
 type QueuePreferences = {
   filter: SupportQueueQuickFilterValue;
   search: string;
+  sort: QueueSortOption;
 };
-
-type QueueSortOption = "attention" | "severity" | "unread" | "name";
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).supportWorkspace.queue.metaTitle },
@@ -78,12 +78,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
     "all") as SupportQueueQuickFilterValue;
   const search = url.searchParams.get("q")?.trim() ?? "";
   const page = Number.parseInt(url.searchParams.get("page") ?? "1", 10);
+  const sort = (url.searchParams.get("sort") ?? "attention") as QueueSortOption;
 
   try {
     const queueResult = await getSupportQueue({
       caregiverId: user.id,
       filter: filterParam,
       search,
+      sort,
       page: Number.isNaN(page) ? 1 : page,
       pageSize: 25,
     });
@@ -102,6 +104,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
         total: queueResult.total,
       },
       search,
+      sort: queueResult.sort,
+      metrics: queueResult.metrics,
     });
   } catch (error) {
     reportError("support_queue_loader_failed", error, {
@@ -113,8 +117,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function SupportQueueRoute() {
   const loaderData = useLoaderData<typeof loader>();
-  const { caregiver, queue, quickFilters, activeFilter, pagination, search } =
-    loaderData;
+  const {
+    caregiver,
+    queue,
+    quickFilters,
+    activeFilter,
+    pagination,
+    search,
+    sort,
+    metrics,
+  } = loaderData;
   const translations = useTranslations();
   const t = translations.supportWorkspace.queue;
   const navigate = useNavigate();
@@ -122,7 +134,6 @@ export default function SupportQueueRoute() {
   const revalidator = useRevalidator();
   // Initialize from URL param but don't sync (controlled input for immediate feedback)
   const [searchValue, setSearchValue] = useState(search);
-  const [sortBy, setSortBy] = useState<QueueSortOption>("attention");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const hasAppliedPrefsRef = useRef(false);
   const isRevalidating = revalidator.state !== "idle";
@@ -138,11 +149,16 @@ export default function SupportQueueRoute() {
 
   const trackInteraction = useQueueAnalytics();
   const persistPreferences = useCallback(
-    (filter: SupportQueueQuickFilterValue, nextSearch: string) => {
+    (
+      filter: SupportQueueQuickFilterValue,
+      nextSearch: string,
+      nextSort: QueueSortOption,
+    ) => {
       if (typeof window === "undefined") return;
       const payload: QueuePreferences = {
         filter,
         search: nextSearch,
+        sort: nextSort,
       };
       window.localStorage.setItem(QUEUE_PREF_KEY, JSON.stringify(payload));
     },
@@ -163,11 +179,15 @@ export default function SupportQueueRoute() {
           ? parsed.filter
           : activeFilter;
       const savedSearch = parsed?.search ?? "";
+      const savedSort = parsed?.sort ?? "attention";
       if (savedFilter && savedFilter !== "all") {
         params.set("filter", savedFilter);
       }
       if (savedSearch) {
         params.set("q", savedSearch);
+      }
+      if (savedSort !== "attention") {
+        params.set("sort", savedSort);
       }
       const query = params.toString();
       if (!query) return;
@@ -235,7 +255,7 @@ export default function SupportQueueRoute() {
   const handleFilterClick = useCallback(
     (value: SupportQueueQuickFilterValue) => {
       trackInteraction("filter_change", { filter: value });
-      persistPreferences(value, searchValue);
+      persistPreferences(value, searchValue, sort);
       navigate(buildFilterLink(value));
     },
     [
@@ -243,6 +263,7 @@ export default function SupportQueueRoute() {
       navigate,
       persistPreferences,
       searchValue,
+      sort,
       trackInteraction,
     ],
   );
@@ -255,37 +276,20 @@ export default function SupportQueueRoute() {
 
   const handleConfigureAlerts = useCallback(() => {
     trackInteraction("configure_alerts_clicked", {});
-  }, [trackInteraction]);
+    navigate("/settings/notifications?source=support-queue#email-categories");
+  }, [navigate, trackInteraction]);
 
-  const sortedQueue = useMemo(() => {
-    if (sortBy === "attention") return queue;
-    const severityScore: Record<string, number> = {
-      low: 1,
-      medium: 2,
-      high: 3,
-      critical: 4,
-    };
-    const copy = [...queue];
-    if (sortBy === "severity") {
-      return copy.sort(
-        (a, b) =>
-          (severityScore[b.attention.severity] ?? 0) -
-          (severityScore[a.attention.severity] ?? 0),
-      );
-    }
-    if (sortBy === "unread") {
-      return copy.sort(
-        (a, b) =>
-          b.unreadCounts.messages +
-          b.unreadCounts.tasks +
-          b.unreadCounts.documents -
-          (a.unreadCounts.messages +
-            a.unreadCounts.tasks +
-            a.unreadCounts.documents),
-      );
-    }
-    return copy.sort((a, b) => a.displayName.localeCompare(b.displayName));
-  }, [queue, sortBy]);
+  const handleSortChange = useCallback(
+    (nextSort: QueueSortOption) => {
+      const params = new URLSearchParams(location.search);
+      if (nextSort === "attention") params.delete("sort");
+      else params.set("sort", nextSort);
+      params.delete("page");
+      persistPreferences(activeFilter, searchValue, nextSort);
+      navigate(withQuery(supportRoutes.queue(), params.toString()));
+    },
+    [activeFilter, location.search, navigate, persistPreferences, searchValue],
+  );
 
   const groupedQueue = useMemo(() => {
     const groups: Record<AttentionSeverity, typeof queue> = {
@@ -294,21 +298,11 @@ export default function SupportQueueRoute() {
       medium: [],
       low: [],
     };
-    for (const item of sortedQueue) {
+    for (const item of queue) {
       groups[item.attention.severity].push(item);
     }
     return groups;
-  }, [sortedQueue]);
-
-  const highSeverityCount = queue.filter((item) =>
-    ["high", "critical"].includes(item.attention.severity),
-  ).length;
-  const unreadMessageCount = queue.filter((item) =>
-    item.attention.reasons.includes("unread_message"),
-  ).length;
-  const pendingInviteCount = queue.filter((item) =>
-    item.attention.reasons.includes("pending_invite"),
-  ).length;
+  }, [queue]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -324,28 +318,28 @@ export default function SupportQueueRoute() {
           <MetricStrip>
             <MetricCard
               title={t.stats.patientsInView.label}
-              value={pagination.total}
+              value={metrics.total}
               icon={Users}
               onClick={() => handleFilterClick("all")}
               className={activeFilter === "all" ? "ring-2 ring-primary" : ""}
             />
             <MetricCard
               title={t.stats.highPriority.label}
-              value={highSeverityCount}
+              value={metrics.highPriority}
               icon={AlertTriangle}
               onClick={() => handleFilterClick("high")}
               className={activeFilter === "high" ? "ring-2 ring-primary" : ""}
             />
             <MetricCard
               title={t.stats.unreadMessages.label}
-              value={unreadMessageCount}
+              value={metrics.unreadMessages}
               icon={MessageSquare}
               onClick={() => handleFilterClick("unread")}
               className={activeFilter === "unread" ? "ring-2 ring-primary" : ""}
             />
             <MetricCard
               title={t.stats.pendingInvites.label}
-              value={pendingInviteCount}
+              value={metrics.pendingInvites}
               icon={Mail}
               onClick={() => handleFilterClick("pending-invite")}
               className={
@@ -394,6 +388,9 @@ export default function SupportQueueRoute() {
             {activeFilter !== "all" ? (
               <input type="hidden" name="filter" value={activeFilter} />
             ) : null}
+            {sort !== "attention" ? (
+              <input type="hidden" name="sort" value={sort} />
+            ) : null}
             <div
               className={`${DASHBOARD_COMPACT_FILTER_CLASS_NAME} relative flex-1`}
             >
@@ -405,7 +402,7 @@ export default function SupportQueueRoute() {
                 onChange={(event) => {
                   const value = event.currentTarget.value;
                   setSearchValue(value);
-                  persistPreferences(activeFilter, value);
+                  persistPreferences(activeFilter, value, sort);
                 }}
                 className="h-9"
                 aria-label={t.controls.searchAriaLabel}
@@ -417,8 +414,10 @@ export default function SupportQueueRoute() {
           </Form>
           <div className="flex items-center gap-2">
             <Select
-              value={sortBy}
-              onValueChange={(value) => setSortBy(value as QueueSortOption)}
+              value={sort}
+              onValueChange={(value) =>
+                handleSortChange(value as QueueSortOption)
+              }
             >
               <SelectTrigger
                 className={`h-9 ${DASHBOARD_COMPACT_FILTER_CLASS_NAME}`}
@@ -458,7 +457,7 @@ export default function SupportQueueRoute() {
               type="button"
               onClick={handleConfigureAlerts}
             >
-              {t.controls.configureAlerts}
+              {translations.dashboard.settings.menu.notifications}
             </Button>
           </div>
         </div>

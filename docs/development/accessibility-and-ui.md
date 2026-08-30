@@ -14,6 +14,16 @@ rather than solving accessibility route by route.
   content hierarchy at `h2` because the workspace shell owns the page heading.
 - Page title, breadcrumb, visible heading, and canonical route must describe
   the same destination.
+- Patient-workspace child route presentation is centralized in
+  `app/lib/patient-workspace-presentation.ts`; add new segments there before
+  wiring route-specific labels.
+
+Authenticated pathname navigation commits the new route content immediately;
+the transition wrapper never holds the old child tree while a timer expires.
+After a pathname change, the shell focuses `#app-main-content` without
+scrolling and announces the localized `document.title` through a polite,
+atomic live region. Initial render, hash-only changes, query-only changes, and
+same-page form submissions do not move focus.
 
 ## Interaction
 
@@ -42,6 +52,9 @@ rather than solving accessibility route by route.
 - Do not encode clinical or operational state by color alone.
 - Motion responds to `prefers-reduced-motion`; essential state changes remain
   understandable without animation.
+- Page-entry animation is applied to the newly committed content and is absent
+  when reduced motion is requested. Contextual anchor scrolling uses automatic
+  rather than smooth behavior under the same preference.
 - Authenticated, report, messaging, and settings surfaces use logical inline
   spacing, positioning, and borders. Arabic must render RTL without horizontal
   overflow at every supported viewport.
@@ -72,12 +85,20 @@ mount; do not place `React.lazy` client modules in the server-rendered root
 shell. Keep Markdown rendering and provider SDKs behind their owning runtime
 seams, and lazy-load development tooling.
 
+Low-frequency caregiver dialogs, professional/activity panels, detailed
+clinical report workspaces, Markdown-heavy sections, and progress panels use
+route-owned deferred boundaries. Each boundary keeps the loader-provided
+status or safety summary in the first render and supplies a structural
+skeleton while its client module loads. Do not move D1, R2, authorization, or
+provider code into those deferred client graphs.
+
 `pnpm perf:route-budgets` enforces:
 
 - Assistant: at most 90 initial JavaScript files, 220 KiB gzip JavaScript, and
   32 KiB gzip CSS under the budget script's normalized measurement; and
-- representative public, patient, caregiver, report, and admin routes: no more
-  than five-percent regression from the recorded baseline.
+- representative patient, caregiver, report-index, and admin routes: at most
+  90 initial JavaScript files, 220 KiB gzip JavaScript, and 32 KiB gzip CSS;
+  the public route retains its five-percent regression guard.
 
 ## Verification
 

@@ -5,6 +5,7 @@ import {
   Form,
   useActionData,
   useLoaderData,
+  useLocation,
   useNavigation,
 } from "react-router";
 import { dataWithError, dataWithSuccess } from "remix-toast";
@@ -173,6 +174,7 @@ export default function NotificationSettingsRoute() {
   const { reminders, emailPreferences } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const navigation = useNavigation();
+  const location = useLocation();
   const isSubmitting = navigation.state !== "idle";
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
@@ -183,6 +185,8 @@ export default function NotificationSettingsRoute() {
   const sendTimeId = useId();
   const timezoneId = useId();
   const timezoneListId = useId();
+  const fromSupportQueue =
+    new URLSearchParams(location.search).get("source") === "support-queue";
 
   const { settings, deliveries } = reminders as ReminderState;
   const [timezone, setTimezone] = useState(settings.timezone);
@@ -198,6 +202,18 @@ export default function NotificationSettingsRoute() {
     const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (detected) setTimezone(detected);
   }, [settings.scheduleId]);
+  useEffect(() => {
+    if (!fromSupportQueue || location.hash !== "#email-categories") return;
+    const section = document.getElementById("email-categories");
+    section?.focus({ preventScroll: true });
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    section?.scrollIntoView({
+      block: "start",
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [fromSupportQueue, location.hash]);
   const defaultTime = minutesToTimeString(settings.sendMinutes);
   const nativeSelectClassName =
     "w-full rounded-md border border-border bg-background px-3 py-2 text-sm " +
@@ -212,6 +228,14 @@ export default function NotificationSettingsRoute() {
   return (
     <SettingsLayout title={t.title} description={t.description}>
       <div className="space-y-6 px-4 py-6 sm:px-6">
+        {fromSupportQueue ? (
+          <div
+            className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm"
+            role="status"
+          >
+            {emailT.cardDescription}
+          </div>
+        ) : null}
         <Card className="border-border/60 bg-background shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -334,7 +358,11 @@ export default function NotificationSettingsRoute() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/60 bg-background shadow-sm">
+        <Card
+          id="email-categories"
+          tabIndex={-1}
+          className="scroll-mt-24 border-border/60 bg-background shadow-sm focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <MailIcon className="size-4" aria-hidden /> {emailT.cardTitle}

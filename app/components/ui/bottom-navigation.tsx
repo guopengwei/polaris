@@ -42,11 +42,11 @@ export function BottomNavigation({
  const items = useMemo((): NavItem[] => {
  if (mode === "caregiver") {
  return [
- {
- id: "home",
- icon: HomeIcon,
- href: supportRoutes.hub(),
- match: [supportRoutes.hub(), `${supportRoutes.hub()}/`],
+      {
+        id: "home",
+        icon: HomeIcon,
+        href: supportRoutes.queue(),
+        match: supportRoutes.queue(),
  },
  {
  id: "patients",
@@ -197,10 +197,12 @@ export function BottomNavigation({
  {items.map((item) => {
  const active = isActive(item);
  const Icon = item.icon;
- const label =
- mode === "support-patient" && item.id === "summary"
- ? translations.supportWorkspace.layout.tabs.summary
- : t.items[item.id as keyof typeof t.items];
+      const label =
+        mode === "support-patient" && item.id === "summary"
+          ? translations.supportWorkspace.layout.tabs.summary
+          : mode === "caregiver" && item.id === "home"
+            ? translations.dashboard.caregiver.quickActions.openQueue
+            : t.items[item.id as keyof typeof t.items];
 
  const content = (
  <>

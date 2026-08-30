@@ -225,7 +225,7 @@ describe("landing page feature introductions", () => {
     expect(
       screen
         .getByRole("link", {
-          name: en.common.roles.caregiver_family_doctor,
+          name: en.common.roles.apply_as_clinician,
         })
         .getAttribute("href"),
     ).toBe("/auth/sign-up?intent=clinician");

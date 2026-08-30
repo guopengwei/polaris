@@ -44,6 +44,15 @@ export type SupportQueueQuickFilterValue =
   | "high"
   | "pending-invite";
 
+export type QueueSortOption = "attention" | "severity" | "unread" | "name";
+
+export type SupportQueueMetrics = {
+  total: number;
+  highPriority: number;
+  unreadMessages: number;
+  pendingInvites: number;
+};
+
 export type SupportQueueFilterOption = {
   value: SupportQueueQuickFilterValue;
   label: string;
@@ -99,6 +108,7 @@ type GetSupportQueueArgs = {
   caregiverId: string;
   filter?: SupportQueueQuickFilterValue | null;
   search?: string | null;
+  sort?: QueueSortOption | null;
   page?: number;
   pageSize?: number;
 };
@@ -110,12 +120,15 @@ type QueueResult = {
   pageSize: number;
   filters: SupportQueueFilterOption[];
   activeFilter: SupportQueueQuickFilterValue;
+  sort: QueueSortOption;
+  metrics: SupportQueueMetrics;
 };
 
 export async function getSupportQueue({
   caregiverId,
   filter = "all",
   search,
+  sort = "attention",
   page = 1,
   pageSize = 25,
 }: GetSupportQueueArgs): Promise<QueueResult> {
@@ -123,6 +136,12 @@ export async function getSupportQueue({
   const acceptedRelationships = relationships.filter(
     (relationship) => relationship.status === "accepted",
   );
+
+  const allPatientIds = acceptedRelationships.map(
+    (relationship) => relationship.patient.id,
+  );
+  const attentionEvents = await fetchAttentionEvents(allPatientIds);
+  const attentionByPatient = groupAttentionByPatient(attentionEvents);
 
   const normalizedSearch = search?.toLowerCase().trim();
   const searchFiltered = normalizedSearch
@@ -133,13 +152,6 @@ export async function getSupportQueue({
       })
     : acceptedRelationships;
 
-  const allPatientIds = searchFiltered.map(
-    (relationship) => relationship.patient.id,
-  );
-
-  const attentionEvents = await fetchAttentionEvents(allPatientIds);
-  const attentionByPatient = groupAttentionByPatient(attentionEvents);
-
   const filterConfig = resolveFilter(filter ?? "all");
 
   const attentionFiltered = searchFiltered.filter((relationship) =>
@@ -148,32 +160,22 @@ export async function getSupportQueue({
     ),
   );
 
-  const totalEntries = attentionFiltered.length;
-  const totalPages =
-    totalEntries === 0 ? 1 : Math.max(1, Math.ceil(totalEntries / pageSize));
-  const safePage = Math.min(Math.max(page, 1), totalPages);
-  const offset = (safePage - 1) * pageSize;
-  const paginatedRelationships = attentionFiltered.slice(
-    offset,
-    offset + pageSize,
-  );
-  const paginatedPatientIds = paginatedRelationships.map(
+  const filteredPatientIds = attentionFiltered.map(
     (relationship) => relationship.patient.id,
   );
 
-  // Optimize: Fetch all data in parallel instead of sequentially
   const [unreadCounts, profileMap, todoCounts, documentCounts] =
     await Promise.all([
       fetchUnreadCounts({
         caregiverId,
-        patientIds: paginatedPatientIds,
+        patientIds: filteredPatientIds,
       }),
-      fetchPatientProfiles(paginatedPatientIds),
-      fetchTodoCounts(paginatedPatientIds),
-      fetchDocumentCounts(paginatedPatientIds),
+      fetchPatientProfiles(filteredPatientIds),
+      fetchTodoCounts(filteredPatientIds),
+      fetchDocumentCounts(filteredPatientIds),
     ]);
 
-  const items: PatientQueueItem[] = paginatedRelationships.flatMap(
+  const filteredItems: PatientQueueItem[] = attentionFiltered.flatMap(
     (relationship) => {
       const events = attentionByPatient.get(relationship.patient.id) ?? [];
       if (events.length === 0) {
@@ -209,6 +211,15 @@ export async function getSupportQueue({
     },
   );
 
+  const resolvedSort = resolveSort(sort);
+  const sortedItems = [...filteredItems].sort(queueComparator(resolvedSort));
+  const totalEntries = sortedItems.length;
+  const totalPages =
+    totalEntries === 0 ? 1 : Math.max(1, Math.ceil(totalEntries / pageSize));
+  const safePage = Math.min(Math.max(page, 1), totalPages);
+  const offset = (safePage - 1) * pageSize;
+  const items = sortedItems.slice(offset, offset + pageSize);
+
   return {
     items,
     total: totalEntries,
@@ -216,6 +227,68 @@ export async function getSupportQueue({
     pageSize,
     filters: QUICK_FILTERS.map(({ predicate, ...option }) => option),
     activeFilter: filterConfig.value,
+    sort: resolvedSort,
+    metrics: buildQueueMetrics(acceptedRelationships, attentionByPatient),
+  };
+}
+
+function resolveSort(value: QueueSortOption | null): QueueSortOption {
+  return value && ["attention", "severity", "unread", "name"].includes(value)
+    ? value
+    : "attention";
+}
+
+function queueComparator(sort: QueueSortOption) {
+  return (left: PatientQueueItem, right: PatientQueueItem) => {
+    let delta = 0;
+    if (sort === "attention") {
+      delta =
+        Date.parse(right.attention.detectedAt) -
+        Date.parse(left.attention.detectedAt);
+    } else if (sort === "severity") {
+      delta =
+        SEVERITY_SCORE[right.attention.severity] -
+        SEVERITY_SCORE[left.attention.severity];
+    } else if (sort === "unread") {
+      const unreadTotal = (item: PatientQueueItem) =>
+        item.unreadCounts.messages +
+        item.unreadCounts.tasks +
+        item.unreadCounts.documents;
+      delta = unreadTotal(right) - unreadTotal(left);
+    } else {
+      delta = left.displayName.localeCompare(right.displayName);
+    }
+
+    return (
+      delta ||
+      left.displayName.localeCompare(right.displayName) ||
+      left.patientId.localeCompare(right.patientId)
+    );
+  };
+}
+
+function buildQueueMetrics(
+  relationships: Awaited<ReturnType<typeof getCaregiverPatients>>,
+  attentionByPatient: Map<string, QueueEvent[]>,
+): SupportQueueMetrics {
+  const eventSets = relationships
+    .map(
+      (relationship) => attentionByPatient.get(relationship.patient.id) ?? [],
+    )
+    .filter((events) => events.length > 0);
+  return {
+    total: eventSets.length,
+    highPriority: eventSets.filter((events) =>
+      events.some(
+        (event) => event.severity === "high" || event.severity === "critical",
+      ),
+    ).length,
+    unreadMessages: eventSets.filter((events) =>
+      events.some((event) => event.reason === "unread_message"),
+    ).length,
+    pendingInvites: eventSets.filter((events) =>
+      events.some((event) => event.reason === "pending_invite"),
+    ).length,
   };
 }
 

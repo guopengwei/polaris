@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
+import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";

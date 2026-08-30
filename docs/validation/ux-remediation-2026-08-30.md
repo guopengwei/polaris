@@ -33,6 +33,22 @@ workspace capability policy.
   workspace reports use child headings. Browser confirms/prompts are removed,
   Help uses semantic disclosures, research tabs use roving focus, and reduced
   motion and logical RTL utilities are guarded.
+- Pathname navigation commits current content immediately, then focuses the
+  authenticated main landmark and announces the localized document title.
+  Hash-only movement, initial load, and same-page submissions do not move
+  focus.
+- Patient and caregiver Reports normalize five immutable artifact families,
+  expose status, Effective Language and Patient Snapshot provenance, and keep
+  authorized history filters in URL state. Queue sorting and global metrics
+  are server-backed and stable across pages.
+- The patient home presents a four-step progressive checklist. Caregiver
+  mobile navigation starts at Queue, granted-patient workspaces expose their
+  Effective Access badge, proxy scope is explicit, and the Queue notification
+  handoff focuses email categories.
+- Admin Operations has dedicated metric and release labels, partial-query
+  unavailable states, explicit overall health, refresh time, and read-only
+  destinations. Admin Search distinguishes initial, loading, empty, capped,
+  failed, and populated states.
 - Link text uses a separate token with measured contrast of 6.75:1 in light
   mode and 8.01:1 in dark mode. Public extraction and trial language avoids
   unsupported accuracy or eligibility claims across every supported locale.
@@ -44,7 +60,7 @@ workspace capability policy.
 | Gate | Result |
 | --- | --- |
 | `pnpm lint` | Passed |
-| `pnpm test` | 404 files passed; 2 skipped; 2,547 tests passed; 3 skipped |
+| `pnpm test` | 408 files passed; 2 skipped; 2,556 tests passed; 3 skipped |
 | `pnpm clinical-safety:gate` | 5 tests passed |
 | `pnpm security:repo-hygiene` | Passed; 1,932 tracked files scanned |
 | `pnpm security:dependencies` | Passed; no known production vulnerabilities |
@@ -60,16 +76,16 @@ past their existing timeout; no timeout was increased.
 
 | Route profile | JS files | JS gzip | CSS gzip |
 | --- | ---: | ---: | ---: |
-| Assistant | 69 | 212.8 KiB | 32.0 KiB |
+| Assistant | 69 | 213.2 KiB | 32.0 KiB |
 | Public | 56 | 186.6 KiB | 32.0 KiB |
-| Patient | 76 | 207.5 KiB | 32.0 KiB |
-| Caregiver | 90 | 249.2 KiB | 32.0 KiB |
-| Report | 106 | 261.9 KiB | 32.0 KiB |
-| Admin | 74 | 215.2 KiB | 32.0 KiB |
+| Patient | 76 | 207.7 KiB | 32.0 KiB |
+| Caregiver | 77 | 210.8 KiB | 32.0 KiB |
+| Report index | 65 | 198.2 KiB | 32.0 KiB |
+| Admin | 74 | 215.6 KiB | 32.0 KiB |
 
-Assistant retains the absolute 90-file, 220-KiB JavaScript, and 32-KiB CSS
-ceilings. The other representative routes enforce a five-percent regression
-limit from their recorded baselines.
+Assistant, patient, caregiver, report-index, and admin representatives enforce
+the absolute 90-file, 220-KiB JavaScript, and 32-KiB CSS ceilings. Public keeps
+its five-percent regression limit.
 
 ## Rollout status
 
@@ -96,4 +112,12 @@ they are not implied by the local green gates or the safe schema deployment.
 The Playwright + axe harness is committed and type-checked, but was not run
 against a live deployment in this local validation. Configure the authorized
 staging URL as `PLAYWRIGHT_BASE_URL` to activate the conditional CI browser
-gate at all four target viewport widths.
+gate at all four target viewport widths. Public cases run with that URL;
+authenticated patient, caregiver, and admin cases additionally require their
+`PLAYWRIGHT_*_EMAIL` and `PLAYWRIGHT_*_PASSWORD` pairs.
+
+The production deployment record linked above predates the follow-on Reports,
+Queue, navigation-focus, onboarding, Operations, and bundle-budget changes
+captured in this local record. It proves the earlier deployed capability
+baseline only; it is not evidence that these follow-on working-tree changes
+have been deployed.

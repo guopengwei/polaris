@@ -59,6 +59,7 @@ export const en = {
       caregiver_support: "Caregivers",
       caregiver_family_doctor: "Family Doctor",
       caregiver_oncologist: "Oncologist",
+      apply_as_clinician: "Apply as a clinician",
       admin: "Administrator",
     },
     recommendations: {
@@ -1764,10 +1765,20 @@ export const en = {
       patients: "Patients",
       caregivers: "Caregivers",
       systemSettings: "System Settings",
+      operations: "Operations",
       roles: "Roles",
       permissions: "Permissions",
       settings: "Settings",
       cache: "Cache Management",
+    },
+    operations: {
+      activeJobs: "Active jobs",
+      failedJobs: "Failed jobs",
+      pendingEmails: "Pending emails",
+      deadLetters: "Dead letters",
+      activeRuns: "Active runs",
+      releaseState: "Release state",
+      unavailable: "Unavailable",
     },
     userMenu: {
       accountSettings: "Account Settings",
@@ -3934,6 +3945,7 @@ export const en = {
         addTask: "Add a task",
         steps: {
           upload: "Upload a record",
+          reviewProcessed: "Wait for and review processed record content",
           invite: "Invite someone to your care circle",
           tasksOrNotes: "Add a task or symptom note",
         },
@@ -4201,6 +4213,8 @@ export const en = {
         emptyState:
           "No proxy patients yet. Create one to manage a patient's records on their behalf.",
         managingBanner: "Managing on behalf of {patientName}",
+        scopeDescription:
+          "Records, tasks, and approved workflows are available. Messaging and research consent are unavailable.",
         backToOverview: "Back to overview",
         deleteConfirm:
           "Are you sure you want to delete this proxy patient? Their data will no longer be accessible.",

@@ -6,7 +6,7 @@ import { data, Link, useLoaderData, useParams } from "react-router";
 import { toast } from "sonner";
 
 import { PageHeader } from "~/components/layout/page-header";
-import { VersionedAnalysisReportWorkspace } from "~/components/reports/analysis-report-workspace";
+import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
 import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";

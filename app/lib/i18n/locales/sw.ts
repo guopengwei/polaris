@@ -62,6 +62,7 @@ export const sw: TranslationDictionary = {
       caregiver_support: "Watunzaji",
       caregiver_family_doctor: "Daktari wa Familia",
       caregiver_oncologist: "Daktari Bingwa wa Saratani",
+      apply_as_clinician: "Omba kuwa mtaalamu wa kliniki",
       admin: "Msimamizi",
     },
     recommendations: {
@@ -1780,10 +1781,20 @@ export const sw: TranslationDictionary = {
       patients: "Wagonjwa",
       caregivers: "Timu ya Watunzaji",
       systemSettings: "Mipangilio ya Mfumo",
+      operations: "Uendeshaji",
       roles: "Majukumu",
       permissions: "Ruhusa",
       settings: "Mipangilio",
       cache: "Usimamizi wa Kache",
+    },
+    operations: {
+      activeJobs: "Kazi zinazoendelea",
+      failedJobs: "Kazi zilizoshindwa",
+      pendingEmails: "Barua pepe zinazosubiri",
+      deadLetters: "Ujumbe ulioshindikana kabisa",
+      activeRuns: "Uendeshaji unaoendelea",
+      releaseState: "Hali ya toleo",
+      unavailable: "Haipatikani",
     },
     userMenu: {
       accountSettings: "Mipangilio ya Akaunti",
@@ -3992,6 +4003,8 @@ export const sw: TranslationDictionary = {
         addTask: "Ongeza kazi",
         steps: {
           upload: "Pakia rekodi",
+          reviewProcessed:
+            "Subiri kisha ukague maudhui ya rekodi iliyochakatwa",
           invite: "Alika mtu kwenye mzunguko wako wa huduma",
           tasksOrNotes: "Ongeza kazi au dokezo la dalili",
         },
@@ -4264,6 +4277,8 @@ export const sw: TranslationDictionary = {
         emptyState:
           "Hakuna wagonjwa wa wakala bado. Tengeneza mmoja ili kusimamia rekodi za mgonjwa kwa niaba yao.",
         managingBanner: "Kusimamia kwa niaba ya {patientName}",
+        scopeDescription:
+          "Rekodi, kazi na mtiririko ulioidhinishwa vinapatikana. Ujumbe na idhini ya utafiti havipatikani.",
         backToOverview: "Rudi kwenye muhtasari",
         deleteConfirm:
           "Je, una uhakika unataka kufuta mgonjwa huyu wa wakala? Data zao hazitaweza kupatikana tena.",

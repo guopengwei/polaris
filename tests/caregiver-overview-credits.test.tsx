@@ -292,7 +292,7 @@ describe("caregiver overview credits", () => {
       ).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getByText(en.dashboard.caregiver.professionalTools.title),
+      await screen.findByText(en.dashboard.caregiver.professionalTools.title),
     ).toBeTruthy();
     expect(
       screen.getByText(en.dashboard.caregiver.professionalTools.hisExportTitle),

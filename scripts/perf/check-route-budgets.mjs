@@ -29,9 +29,9 @@ const ROUTE_BASELINES = Object.freeze({
     cssGzipBytes: 32_748,
   },
   report: {
-    routeId: "routes/dashboard/guidelines",
-    javascriptFiles: 106,
-    javascriptGzipBytes: 268_109,
+    routeId: "routes/dashboard/reports",
+    javascriptFiles: 76,
+    javascriptGzipBytes: 212_397,
     cssGzipBytes: 32_748,
   },
   admin: {
@@ -151,6 +151,21 @@ if (measured.javascriptFiles > BUDGETS.javascriptFiles) {
 for (const [name, baseline] of Object.entries(ROUTE_BASELINES)) {
   const routeMeasured = await measureRoute(baseline.routeId);
   console.log(formatMeasurement(`${name} representative route`, routeMeasured));
+  if (name !== "public") {
+    for (const metric of ["javascriptFiles", "javascriptGzipBytes"]) {
+      if (routeMeasured[metric] > BUDGETS[metric]) {
+        failures.push(
+          `${name} ${metric} ${routeMeasured[metric]} exceeds absolute budget ${BUDGETS[metric]}`,
+        );
+      }
+    }
+    if (routeMeasured.cssGzipBytes > BUDGETS.cssGzipBytes) {
+      failures.push(
+        `${name} cssGzipBytes ${routeMeasured.cssGzipBytes} exceeds absolute budget ${BUDGETS.cssGzipBytes}`,
+      );
+    }
+    continue;
+  }
   for (const metric of [
     "javascriptFiles",
     "javascriptGzipBytes",

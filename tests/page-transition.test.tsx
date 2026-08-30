@@ -50,7 +50,7 @@ describe("PageTransition", () => {
     );
   });
 
-  it("still fades for a real pathname change", () => {
+  it("animates the newly committed content for a real pathname change", () => {
     const { container } = render(
       <MemoryRouter initialEntries={["/report"]}>
         <Harness />
@@ -59,8 +59,9 @@ describe("PageTransition", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Change page" }));
 
+    expect(screen.getByLabelText("location").textContent).toBe("/other");
     expect(container.querySelector(".page-transition")?.className).toContain(
-      "opacity-0",
+      "animate-in",
     );
   });
 });

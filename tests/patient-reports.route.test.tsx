@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRequireUser = vi.fn();
 const mockRequireCapability = vi.fn();
+const mockGetReportIndex = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
   requireUser: mockRequireUser,
@@ -12,9 +13,22 @@ vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
   requirePatientWorkspaceCapability: mockRequireCapability,
 }));
 
+vi.mock("~/lib/services/report-index.server", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("~/lib/services/report-index.server")>();
+  return { ...actual, getReportIndex: mockGetReportIndex };
+});
+
 describe("patient report index", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetReportIndex.mockResolvedValue({
+      families: [],
+      artifacts: [],
+      page: 1,
+      pageSize: 20,
+      total: 0,
+    });
   });
 
   it("requires patient-owned clinical report access", async () => {

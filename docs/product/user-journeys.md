@@ -24,18 +24,27 @@ navigation.
 ## Patient
 
 1. Complete a patient profile and enter the patient dashboard.
-2. Upload and organize records; review extracted content, timeline,
+2. Follow the setup checklist: upload a record, wait for and review processed
+   content, add a task or symptom note, and invite a care-circle member.
+   Completed steps remain visible while each incomplete step has one action.
+3. Upload and organize records; review extracted content, timeline,
    biomarkers, and self-reports.
-3. Coordinate through patient-canonical Messages and Tasks.
-4. Use standard analyses and Assistant when their independent release and
+4. Coordinate through patient-canonical Messages and Tasks.
+5. Use standard analyses and Assistant when their independent release and
    safety gates permit.
-5. Review completed report families through the Reports index.
-6. Invite care-circle members with View or requested Manage access.
-7. Review pending Manage cards, which enumerate the capabilities being
+6. Review completed report families through the Reports index.
+7. Invite care-circle members with View or requested Manage access.
+8. Review pending Manage cards, which enumerate the capabilities being
    granted, then approve or deny them.
-8. Control research participation directly; no delegate can consent for the
+9. Control research participation directly; no delegate can consent for the
    patient.
-9. Manage credits and notification schedule in Settings.
+10. Manage credits and notification schedule in Settings.
+
+Reports shows the latest state for Care Guidance, Trial Candidates, Second
+Opinion, Deep Search, and Molecular Pathology Interpretations. Pending and
+failed work stays in family cards; completed immutable artifacts appear in
+filtered, paginated history with Effective Language, Patient Snapshot
+freshness, and PDF availability.
 
 Patients retain report access allowed by the relevant clinical policy but do
 not directly initiate caregiver-only Second Opinion, Deep Search, or Molecular
@@ -52,6 +61,12 @@ server-denied before work can be scheduled or charged.
 4. Remain unable to mutate records, mark or send messages, change tasks,
    correct clinical evidence, run analyses, or spend credits for that patient.
 5. Request Manage when additional collaboration is needed.
+
+Queue is the caregiver mobile home. Search, quick filter, sort, and page remain
+in the URL; global header counts do not shrink to the current page. Aggregate
+Reports filters only the caregiver's authorized patient set. Notification
+settings is available through More and the Queue handoff focuses email
+categories in context.
 
 The relationship may store `role = "manage"` while still behaving as View if
 patient confirmation is missing or the Manage release flag is disabled.
@@ -70,6 +85,10 @@ initiating caregiver's wallet.
 Downgrade, revoke, removal, or relationship deletion immediately removes the
 expanded capability set and clears confirmation provenance.
 
+Every granted-patient workspace keeps an access badge visible: View, pending
+Manage, confirmed Manage, or Professional. The badge follows Effective Access,
+not merely the stored relationship role.
+
 ## Verified clinician
 
 A verified professional is a professional member whose caregiver role is
@@ -83,6 +102,10 @@ The same Professional Tools module is used in granted-patient and
 proxy-managed workspaces. The clinician is the billing owner for work they
 initiate. Professional status alone never bypasses patient access or consent.
 
+Biomarkers and Reports remain discoverable inside the patient workspace under
+the same capability policy; professional status does not create an independent
+patient directory.
+
 ## Proxy owner
 
 A proxy owner creates and manages a patient profile that does not have an
@@ -91,6 +114,9 @@ approved clinical workflows and Assistant, and manage the proxy profile.
 Messaging and research consent are absent by design. Unsupported Marketplace
 and messaging cards are not displayed or redirected to unrelated caregiver
 pages.
+
+The persistent proxy banner states the boundary directly: records, tasks, and
+approved workflows are available; messaging and research consent are not.
 
 ## External uploader
 
@@ -113,3 +139,9 @@ Manage creates a pending patient decision rather than activating it.
 The operations surface is observational: job, queue, cache, dead-letter, and
 release-state health. Destructive recovery, deployment, schema changes, and
 flag activation remain authenticated CLI/runbook procedures.
+
+Operations uses dedicated labels for active jobs, failed jobs, pending emails,
+dead letters, active runs, and release state. It shows explicit
+healthy/warning/critical/unavailable state plus a localized last-refreshed
+time. Search distinguishes its initial, loading, empty, capped, failure, and
+result states.

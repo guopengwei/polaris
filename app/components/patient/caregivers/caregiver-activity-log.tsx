@@ -1,4 +1,4 @@
-import { RecentActivity } from "~/components/patient/recent-activity";
+import { DeferredRecentActivity as RecentActivity } from "~/components/patient/deferred-recent-activity";
 import { useTranslations } from "~/lib/i18n/context";
 import type { PatientAuditEntry } from "~/lib/services/patient-audit.server";
 

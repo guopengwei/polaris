@@ -130,7 +130,7 @@ describe("CaregiverGuidelinesContent", () => {
     expect(screen.getByText("Generated 1 month ago")).toBeTruthy();
   });
 
-  it("shows a terminal failure instead of presenting an empty artifact as generated", () => {
+  it("shows a terminal failure instead of presenting an empty artifact as generated", async () => {
     render(
       <I18nProvider dictionary={en} language="en">
         <CaregiverGuidelinesContent
@@ -191,7 +191,7 @@ describe("CaregiverGuidelinesContent", () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText("Needs attention")).toBeTruthy();
+    expect(await screen.findByText("Needs attention")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: /re-run analysis/i }),
     ).toBeTruthy();

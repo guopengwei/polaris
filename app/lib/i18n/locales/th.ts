@@ -61,6 +61,7 @@ export const th: TranslationDictionary = {
       caregiver_support: "ทีมผู้ดูแล",
       caregiver_family_doctor: "แพทย์ประจำตัว/แพทย์ครอบครัว",
       caregiver_oncologist: "อายุรแพทย์โรคมะเร็ง",
+      apply_as_clinician: "สมัครเป็นแพทย์ผู้เชี่ยวชาญ",
       admin: "ผู้ดูแลระบบ",
     },
     recommendations: {
@@ -1723,10 +1724,20 @@ export const th: TranslationDictionary = {
       patients: "ผู้ป่วย",
       caregivers: "ผู้ดูแล",
       systemSettings: "ตั้งค่าระบบ",
+      operations: "การดำเนินงาน",
       roles: "บทบาท",
       permissions: "สิทธิ์การใช้งาน",
       settings: "การตั้งค่า",
       cache: "จัดการแคช",
+    },
+    operations: {
+      activeJobs: "งานที่กำลังทำงาน",
+      failedJobs: "งานที่ล้มเหลว",
+      pendingEmails: "อีเมลที่รอส่ง",
+      deadLetters: "ข้อความที่ประมวลผลไม่สำเร็จ",
+      activeRuns: "การทำงานที่กำลังดำเนินอยู่",
+      releaseState: "สถานะการเผยแพร่",
+      unavailable: "ไม่พร้อมใช้งาน",
     },
     userMenu: {
       accountSettings: "ตั้งค่าบัญชี",
@@ -3838,6 +3849,7 @@ export const th: TranslationDictionary = {
         addTask: "เพิ่มงาน",
         steps: {
           upload: "อัปโหลดบันทึก",
+          reviewProcessed: "รอและตรวจสอบเนื้อหาเวชระเบียนที่ประมวลผลแล้ว",
           invite: "เชิญใครสักคนเข้าวงดูแลของคุณ",
           tasksOrNotes: "เพิ่มงานหรือบันทึกอาการ",
         },
@@ -4097,6 +4109,8 @@ export const th: TranslationDictionary = {
         stagePlaceholder: "เช่น ระยะที่ II",
         emptyState: "ยังไม่มีผู้ป่วยตัวแทน สร้างขึ้นเพื่อจัดการประวัติผู้ป่วยในนามของพวกเขา",
         managingBanner: "กำลังจัดการในนามของ {patientName}",
+        scopeDescription:
+          "ใช้เวชระเบียน งาน และขั้นตอนที่ได้รับอนุมัติได้ แต่ใช้ข้อความและความยินยอมในการวิจัยไม่ได้",
         backToOverview: "กลับไปยังภาพรวม",
         deleteConfirm:
           "คุณแน่ใจหรือไม่ว่าต้องการลบผู้ป่วยตัวแทนนี้? ข้อมูลของพวกเขาจะไม่สามารถเข้าถึงได้อีกต่อไป",

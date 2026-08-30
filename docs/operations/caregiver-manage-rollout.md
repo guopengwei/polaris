@@ -74,6 +74,8 @@ the acceptance and monitoring checks after each activation.
 - View and legacy-unconfirmed Manage caregivers can read but cannot mutate
   documents, messages, tasks, clinical corrections, or paid workflows.
 - Pending caregivers see the awaiting-confirmation state.
+- View, pending Manage, confirmed Manage, and Professional workspaces show the
+  corresponding persistent Effective Access badge.
 - Patient confirmation records provenance and writes an audit event; Manage
   becomes effective when its release flag is enabled.
 - Downgrade, revoke, and deletion clear confirmation.
@@ -81,9 +83,19 @@ the acceptance and monitoring checks after each activation.
 - Verified family doctors and oncologists can open Professional Tools and are
   the billing owner for work they initiate.
 - Proxy owners retain managed-patient capabilities without messaging or
-  research consent.
+  research consent, and the proxy banner states that boundary.
+- Queue remains the caregiver mobile home; its global counts, server sort, URL
+  state, and Notification settings handoff work for the seeded caregiver.
+- Aggregate Reports excludes unauthorized patients and keeps every result link
+  under its selected patient workspace.
 - Canonical task, message, billing, notification, and settings redirects retain
   their query strings.
+
+The authenticated Playwright cases can exercise patient Reports, caregiver
+Queue, and Admin Operations at all four configured widths. Provide the
+`PLAYWRIGHT_*_EMAIL` and `PLAYWRIGHT_*_PASSWORD` pairs described in
+[Testing and quality](../development/testing-and-quality.md); do not place
+those credentials in tracked files.
 
 ## Monitoring and rollback
 

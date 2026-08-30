@@ -61,6 +61,7 @@ export const ar: TranslationDictionary = {
       caregiver_support: "فريق مقدمي الرعاية",
       caregiver_family_doctor: "طبيب الأسرة",
       caregiver_oncologist: "طبيب الأورام",
+      apply_as_clinician: "التقديم بصفة طبيب سريري",
       admin: "المسؤول",
     },
     recommendations: {
@@ -1755,10 +1756,20 @@ export const ar: TranslationDictionary = {
       patients: "المرضى",
       caregivers: "مقدمو الرعاية",
       systemSettings: "إعدادات النظام",
+      operations: "العمليات",
       roles: "الأدوار",
       permissions: "الصلاحيات",
       settings: "الإعدادات",
       cache: "إدارة الذاكرة المؤقتة",
+    },
+    operations: {
+      activeJobs: "المهام النشطة",
+      failedJobs: "المهام الفاشلة",
+      pendingEmails: "رسائل البريد المعلقة",
+      deadLetters: "الرسائل غير القابلة للمعالجة",
+      activeRuns: "عمليات التشغيل النشطة",
+      releaseState: "حالة الإصدار",
+      unavailable: "غير متاح",
     },
     userMenu: {
       accountSettings: "إعدادات الحساب",
@@ -3897,6 +3908,7 @@ export const ar: TranslationDictionary = {
         addTask: "أضف مهمة",
         steps: {
           upload: "ارفع سجلًا",
+          reviewProcessed: "انتظر ثم راجع محتوى السجل بعد معالجته",
           invite: "ادعُ شخصًا إلى دائرة الرعاية",
           tasksOrNotes: "أضف مهمة أو ملاحظة أعراض",
         },
@@ -4158,6 +4170,8 @@ export const ar: TranslationDictionary = {
         emptyState:
           "لا يوجد مرضى مُدارون بعد. أنشئ حساباً لإدارة سجلات المريض نيابة عنه.",
         managingBanner: "الإدارة نيابة عن {patientName}",
+        scopeDescription:
+          "السجلات والمهام ومسارات العمل المعتمدة متاحة. المراسلة والموافقة على البحث غير متاحتين.",
         backToOverview: "العودة إلى النظرة العامة",
         deleteConfirm:
           "هل أنت متأكد من رغبتك في حذف هذا المريض المُدار؟ لن يكون من الممكن الوصول إلى بياناته بعد الآن.",

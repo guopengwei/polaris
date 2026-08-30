@@ -27,6 +27,19 @@ relationships. Read the latest relevant migration when behavior depends on a
 trigger, data conversion, or rollout order that the Drizzle declaration cannot
 express.
 
+## Read models without new storage
+
+The Reports index and caregiver Queue add no tables or migrations. Reports
+reads the five existing report/job families, Patient Snapshots, trial PDF
+rows, and authorized patient display identity into one serializable result.
+Queue reads accepted caregiver relationships, open attention events, and the
+message/task/document counts needed for global sorting and metrics.
+
+Both services are read-only. Report history never copies report bodies or
+creates a mutable aggregate artifact, and Queue preferences remain browser and
+URL state rather than durable clinical state. See
+[Report and Queue read models](report-and-queue-read-models.md).
+
 Caregiver Manage grants include patient-confirmation provenance. Null
 confirmation fields deliberately make historical Manage rows effectively View;
 downgrade, revoke, and deletion clear the confirmation.

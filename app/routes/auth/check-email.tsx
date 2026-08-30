@@ -9,8 +9,13 @@ import {
 } from "~/lib/auth/check-email.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { Route } from "./+types/check-email";
+
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).auth.errors.signUpSuccessful },
+];
 
 export async function loader({ request }: Route.LoaderArgs) {
   const email = await readCheckEmail(request);

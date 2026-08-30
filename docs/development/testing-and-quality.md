@@ -29,6 +29,8 @@ broader gate appropriate to the risk.
 | --- | --- |
 | Route loader/action or service | matching `tests/*.test.ts` plus typecheck |
 | Patient-workspace behavior | D1-backed actor/capability matrix, confirmation and flag states, billing owner, and denied mutation |
+| Reports index | all five families, completed-only history, authorization filtering, Effective Language, snapshot freshness, PDF availability, scoped links, date/family filters, and page boundaries |
+| Caregiver Queue | search/filter/sort before pagination, deterministic ties, page-independent metrics, invalid URL fallback, and query/preference retention |
 | React UI or hook | matching `*.test.tsx`, keyboard/state checks, and affected viewport review |
 | Canonical route or redirect | source and destination persona, query retention, breadcrumb, return URL, and dead-end CTA checks |
 | R2-backed loader fan-out | artifact-backed fixtures above the platform connection boundary plus a bounded-concurrency assertion |
@@ -59,19 +61,32 @@ pnpm perf:route-budgets
 pnpm test:e2e
 ```
 
-The route-budget gate enforces the strict Assistant ceiling and five-percent
-regression ceilings for representative public, patient, caregiver, report, and
-admin routes. Accessibility guardrails cover shell ownership, skip targets,
+The route-budget gate enforces absolute ceilings of 90 initial JavaScript
+files, 220 KiB gzip JavaScript, and 32 KiB gzip CSS for Assistant and the
+representative patient, caregiver, report-index, and admin routes. The public
+route retains a five-percent regression ceiling from its recorded baseline.
+The gate reads the built React Router manifest, so run `pnpm build` first.
+Accessibility guardrails cover shell ownership, skip targets,
 embedded heading levels, reduced motion, logical RTL utilities, link contrast,
 and explicit anchor colors. The durable contracts are documented in
 [Accessibility and UI contracts](accessibility-and-ui.md).
 
-Playwright plus axe runs representative public, authentication, upload, and
-error states at 375, 768, 1024, and 1440 pixels, including skip navigation,
-single-landmark/heading checks, serious WCAG violations, overflow, and Arabic
-RTL. Set `PLAYWRIGHT_BASE_URL` to an authorized staging deployment. CI runs
-this gate when the repository variable of the same name is configured and
-installs its pinned Chromium build first.
+Playwright plus axe runs representative public, authentication, upload, error,
+and authenticated persona states at 375, 768, 1024, and 1440 pixels. Coverage
+includes skip navigation, single-landmark/heading checks, keyboard focus,
+serious WCAG violations, dark mode, reduced motion, overflow, and public Arabic
+RTL.
+
+Set `PLAYWRIGHT_BASE_URL` to an authorized staging deployment. Authenticated
+tests are present but skip unless their corresponding pairs are configured:
+
+- `PLAYWRIGHT_PATIENT_EMAIL` and `PLAYWRIGHT_PATIENT_PASSWORD`;
+- `PLAYWRIGHT_CAREGIVER_EMAIL` and `PLAYWRIGHT_CAREGIVER_PASSWORD`; and
+- `PLAYWRIGHT_ADMIN_EMAIL` and `PLAYWRIGHT_ADMIN_PASSWORD`.
+
+CI runs the browser gate when the base URL is configured and installs its
+pinned Chromium build first. Live staging execution is a release-validation
+step, not a local implementation completion gate.
 
 The security dependency audit requires registry access. Load tests require an
 explicit target for anything other than their local default; never aim a load

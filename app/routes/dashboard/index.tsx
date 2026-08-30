@@ -234,53 +234,30 @@ function HeroSection({
   const translations = useTranslations().dashboard;
   const t = translations.overview;
 
-  if (isBrandNew) {
-    return (
-      <Card className="gap-4 border border-border/60 bg-muted/20 py-4 shadow-sm">
-        <CardHeader className="px-4">
-          <PageHeader
-            size="md"
-            mobilePresentation="content"
-            title={t.nextSteps.firstTimeTitle}
-            description={t.nextSteps.firstTimeDescription}
-            titleClassName="text-xl leading-tight sm:text-2xl"
-          />
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 px-4 sm:flex-row sm:flex-wrap">
-          <Button size="sm" className="w-full sm:w-auto" asChild>
-            <Link
-              to={href("/dashboard/documents")}
-              prefetch="intent"
-              onClick={() => void trackUxEvent("upload_records_clicked")}
-            >
-              {translations.uploadDocument}
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto"
-            asChild
-          >
-            <Link to={href("/dashboard/assistant")} prefetch="intent">
-              {translations.sidebar.items.assistant}
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
   const steps = [
     {
       id: "upload",
       done: metrics.totalDocuments > 0,
       title: t.nextSteps.steps.upload,
+      to: href("/dashboard/documents"),
+    },
+    {
+      id: "review",
+      done: metrics.readyDocuments > 0,
+      title: t.nextSteps.steps.reviewProcessed,
+      to: href("/dashboard/documents"),
     },
     {
       id: "tasks",
       done: hasTasks || hasSymptomNotes,
       title: t.nextSteps.steps.tasksOrNotes,
+      to: patientRoutes.tasks(),
+    },
+    {
+      id: "invite",
+      done: supportTeamMembers > 0,
+      title: t.nextSteps.steps.invite,
+      to: patientRoutes.caregivers(),
     },
   ] as const;
 
@@ -291,121 +268,78 @@ function HeroSection({
     total: steps.length,
   });
 
-  const primaryAction = (() => {
-    const nextStep = steps.find((step) => !step.done);
-    if (!nextStep) {
-      return {
-        label: translations.reviewTimeline,
-        to: href("/dashboard/timeline"),
-      };
-    }
-
-    switch (nextStep.id) {
-      case "upload":
-        return {
-          label: translations.uploadDocument,
-          to: href("/dashboard/documents"),
-        };
-      case "tasks":
-        return {
-          label: t.nextSteps.addTask,
-          to: patientRoutes.tasks(),
-        };
-      default:
-        return {
-          label: translations.reviewTimeline,
-          to: href("/dashboard/timeline"),
-        };
-    }
-  })();
-
-  const trackUpload =
-    primaryAction.to === href("/dashboard/documents")
-      ? () => void trackUxEvent("upload_records_clicked")
-      : undefined;
-
   return (
     <Card className="gap-4 border border-border/60 bg-muted/20 py-4 shadow-sm">
       <CardHeader className="px-4">
         <PageHeader
           size="md"
           mobilePresentation="content"
-          title={isAllDone ? t.nextSteps.allSetTitle : t.nextSteps.title}
+          title={
+            isAllDone
+              ? t.nextSteps.allSetTitle
+              : isBrandNew
+                ? t.nextSteps.firstTimeTitle
+                : t.nextSteps.title
+          }
           description={
-            isAllDone ? t.nextSteps.allSetDescription : t.nextSteps.description
+            isAllDone
+              ? t.nextSteps.allSetDescription
+              : isBrandNew
+                ? t.nextSteps.firstTimeDescription
+                : t.nextSteps.description
           }
           titleClassName="text-xl leading-tight sm:text-2xl"
         />
       </CardHeader>
       <CardContent className="space-y-4 px-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <Button size="sm" className="w-full sm:w-auto" asChild>
-            <Link to={primaryAction.to} prefetch="intent" onClick={trackUpload}>
-              {primaryAction.label}
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full sm:w-auto"
-            asChild
-          >
-            <Link to="/dashboard/guidelines" prefetch="intent">
-              {translations.sidebar.items.guidelines}
-            </Link>
-          </Button>
-          {supportTeamMembers === 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full sm:w-auto"
-              asChild
+        <div className="text-muted-foreground text-sm">{progress}</div>
+        <div className="grid gap-2">
+          {steps.map((step) => (
+            <div
+              key={step.id}
+              className={
+                step.done
+                  ? "flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2"
+                  : "flex items-center gap-3 rounded-lg border border-border/60 bg-background p-2 sm:p-3"
+              }
             >
-              <Link to={patientRoutes.caregivers()} prefetch="intent">
-                {translations.inviteSupportTeam}
-              </Link>
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="hidden w-full sm:w-auto md:inline-flex"
-            asChild
-          >
-            <Link to={href("/dashboard/assistant")} prefetch="intent">
-              {translations.sidebar.items.assistant}
-            </Link>
-          </Button>
-        </div>
-
-        {!isAllDone ? (
-          <>
-            <div className="text-muted-foreground text-sm">{progress}</div>
-            <div className="grid gap-2">
-              {steps.map((step) => (
-                <div
-                  key={step.id}
-                  className="flex items-center gap-3 rounded-lg border border-border/60 bg-background p-2 sm:p-3"
+              {step.done ? (
+                <CheckCircle2Icon
+                  className="size-4 text-emerald-600"
+                  aria-hidden
+                />
+              ) : (
+                <CircleIcon
+                  className="size-4 text-muted-foreground"
+                  aria-hidden
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium text-sm">{step.title}</p>
+              </div>
+              {!step.done ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11 shrink-0"
                 >
-                  {step.done ? (
-                    <CheckCircle2Icon
-                      className="size-4 text-emerald-600"
-                      aria-hidden
-                    />
-                  ) : (
-                    <CircleIcon
-                      className="size-4 text-muted-foreground"
-                      aria-hidden
-                    />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-sm">{step.title}</p>
-                  </div>
-                </div>
-              ))}
+                  <Link
+                    to={step.to}
+                    prefetch="intent"
+                    onClick={
+                      step.id === "upload"
+                        ? () => void trackUxEvent("upload_records_clicked")
+                        : undefined
+                    }
+                  >
+                    {step.title}
+                  </Link>
+                </Button>
+              ) : null}
             </div>
-          </>
-        ) : null}
+          ))}
+        </div>
       </CardContent>
     </Card>
   );

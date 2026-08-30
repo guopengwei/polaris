@@ -26,6 +26,11 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  getPatientWorkspaceTabLabel,
+  PATIENT_WORKSPACE_TAB_SEGMENTS,
+  resolvePatientWorkspaceTab,
+} from "~/lib/patient-workspace-presentation";
 import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
 import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
@@ -48,38 +53,26 @@ type LoaderData = {
     messages: number;
     tasks: number;
   };
+  access: {
+    effectiveAccess: "view" | "manage" | "owner" | "administrator" | "none";
+    confirmationState: "not-required" | "pending" | "confirmed";
+    professional: boolean;
+  };
 };
 
 type PatientWorkspaceContext = LoaderData;
 
-const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
-  summary: null,
-  documents: "documents",
-  messages: "messages",
-  tasks: "tasks",
-  reports: "reports",
-  "professional-tools": "professional-tools",
-  access: "access",
-  "research-contribution": "research-contribution",
-  guidelines: "guidelines",
-  trials: "trials",
-  biomarkers: "biomarkers",
-  timeline: "timeline",
-  assistant: "assistant",
-  "self-reports": "self-reports",
-  "deep-search": "deep-search",
-  "second-opinion": "second-opinion",
-  "molecular-tumor-board": "molecular-tumor-board",
-};
-
-export const meta: Route.MetaFunction = ({ data, matches }) => {
-  const t = getMetaDictionary(matches).supportWorkspace.layout;
+export const meta: Route.MetaFunction = ({ data, matches, location }) => {
+  const dictionary = getMetaDictionary(matches);
+  const t = dictionary.supportWorkspace.layout;
+  const tab = resolvePatientWorkspaceTab(location.pathname);
+  const destination = getPatientWorkspaceTabLabel(dictionary, tab);
   const suffix = data?.patient?.name
     ? ` – ${data.patient.name}`
     : data?.patient?.id
       ? ` – ${data.patient.id}`
       : "";
-  return [{ title: `${t.metaTitle}${suffix}` }];
+  return [{ title: `${destination} · ${t.metaTitle}${suffix}` }];
 };
 
 export const handle = {
@@ -172,21 +165,34 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       messages: thread?.unreadCountCaregiver ?? 0,
       tasks: taskCount.length,
     },
+    access: {
+      effectiveAccess: workspaceAccess.effectiveAccess,
+      confirmationState: workspaceAccess.confirmationState,
+      professional: workspaceAccess.capabilities["professional-report.run"],
+    },
   });
 }
 
 export default function SupportPatientWorkspaceLayout() {
   const loaderData = useLoaderData<typeof loader>();
-  const { patient, caregiver, tabs, unreadCounts } = loaderData;
+  const { patient, caregiver, tabs, unreadCounts, access } = loaderData;
   const location = useLocation();
   const translations = useTranslations();
   const t = translations.supportWorkspace.layout;
 
   const displayName = patient.preferredName ?? patient.name;
-  const currentTab = resolveTabFromPath(location.pathname);
+  const currentTab = resolvePatientWorkspaceTab(location.pathname);
   const basePath = supportPatientRoutes.workspace(patient.id);
 
   const context: PatientWorkspaceContext = loaderData;
+  const accessCopy = translations.supportWorkspace.access.permission;
+  const accessLabel = access.professional
+    ? translations.dashboard.caregiver.professionalTools.badge
+    : access.confirmationState === "pending"
+      ? accessCopy.status.waiting
+      : access.effectiveAccess === "manage"
+        ? accessCopy.labels.edit
+        : accessCopy.labels.view;
 
   return (
     <DashboardShell
@@ -230,6 +236,15 @@ export default function SupportPatientWorkspaceLayout() {
                 {displayName}
               </h1>
               <div className="flex flex-wrap items-center gap-2.5 text-muted-foreground text-sm">
+                <Badge
+                  variant={
+                    access.confirmationState === "pending"
+                      ? "secondary"
+                      : "outline"
+                  }
+                >
+                  {accessLabel}
+                </Badge>
                 <Badge
                   variant="outline"
                   className="h-5 gap-1 rounded-md px-1.5 font-medium font-mono text-[10px] text-muted-foreground uppercase tracking-wider"
@@ -291,23 +306,8 @@ export function usePatientWorkspaceContext() {
   return useOutletContext<PatientWorkspaceContext>();
 }
 
-function resolveTabFromPath(pathname: string): PatientWorkspaceTab {
-  const segments = pathname.split("/").filter(Boolean);
-  const patientsIndex = segments.indexOf("patients");
-  const patientIndex = patientsIndex >= 0 ? patientsIndex + 1 : -1;
-  const tabIndex = patientIndex >= 0 ? patientIndex + 1 : -1;
-  const tabSegment =
-    tabIndex >= 0 && tabIndex < segments.length ? segments[tabIndex] : null;
-
-  const match = (
-    Object.entries(TAB_SEGMENTS) as Array<[PatientWorkspaceTab, string | null]>
-  ).find(([, segment]) => segment && segment === tabSegment);
-
-  return match?.[0] ?? "summary";
-}
-
 function buildTabPath(patientId: string, tab: PatientWorkspaceTab) {
-  const segment = TAB_SEGMENTS[tab];
+  const segment = PATIENT_WORKSPACE_TAB_SEGMENTS[tab];
   if (!segment) {
     return supportPatientRoutes.workspace(patientId);
   }

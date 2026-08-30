@@ -10,7 +10,7 @@ import {
   useLoaderData,
   useNavigation,
 } from "react-router";
-import { ProxyPatientProfileForm } from "~/components/caregiver/proxy/proxy-patient-profile-form";
+import { DeferredProxyPatientProfileForm as ProxyPatientProfileForm } from "~/components/caregiver/proxy/deferred-proxy-patient-profile-form";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import {

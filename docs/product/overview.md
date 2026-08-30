@@ -23,6 +23,12 @@ judgment.
   Their operations surface reports job, queue, cache, and release health but
   does not mutate deployment configuration.
 
+The patient home uses a persistent four-step setup checklist: upload a record,
+wait for and review processed content, add a task or symptom note, and invite a
+care-circle member. Completed steps stay visible in compact form. Caregivers
+start on the server-backed Queue on mobile and retain the broader support hub
+under More.
+
 Authentication uses Better Auth with credential and Google identity support.
 Routes enforce session, role, patient-access, and feature-specific checks on
 the server. UI visibility is never the authorization boundary.
@@ -58,6 +64,13 @@ Generated artifacts preserve source, model, prompt, language, and input
 lineage where the workflow supports it. A completed extraction may refresh the
 latest Patient Snapshot. Downstream analysis does not imply that extracted
 facts were clinician verified.
+
+Reports is the discovery surface over five existing families. It separates
+latest pending/failed state from completed immutable history and exposes
+Effective Language, Patient Snapshot freshness, PDF availability, and
+patient-scoped destinations without creating another artifact or persistence
+model. See
+[Report and Queue read models](../architecture/report-and-queue-read-models.md).
 
 The current Molecular Tumor Board workflow is documented in
 [Molecular Tumor Board](../molecular-tumor-board.md), including its governed

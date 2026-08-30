@@ -64,6 +64,7 @@ export const es: TranslationDictionary = {
       caregiver_support: "Equipo de cuidadores",
       caregiver_family_doctor: "Médico de cabecera",
       caregiver_oncologist: "Oncólogo",
+      apply_as_clinician: "Solicitar acceso como profesional clínico",
       admin: "Administrador",
     },
     recommendations: {
@@ -1794,10 +1795,20 @@ export const es: TranslationDictionary = {
       patients: "Pacientes",
       caregivers: "Cuidadores",
       systemSettings: "Configuración del sistema",
+      operations: "Operaciones",
       roles: "Roles",
       permissions: "Permisos",
       settings: "Configuraciones",
       cache: "Gestión de caché",
+    },
+    operations: {
+      activeJobs: "Trabajos activos",
+      failedJobs: "Trabajos fallidos",
+      pendingEmails: "Correos pendientes",
+      deadLetters: "Mensajes no procesados",
+      activeRuns: "Ejecuciones activas",
+      releaseState: "Estado de lanzamiento",
+      unavailable: "No disponible",
     },
     userMenu: {
       accountSettings: "Configuración de cuenta",
@@ -4015,6 +4026,8 @@ export const es: TranslationDictionary = {
         addTask: "Añadir una tarea",
         steps: {
           upload: "Subir un registro",
+          reviewProcessed:
+            "Esperar y revisar el contenido procesado del registro",
           invite: "Invita a alguien a tu círculo de cuidado",
           tasksOrNotes: "Añade una tarea o una nota de síntomas",
         },
@@ -4293,6 +4306,8 @@ export const es: TranslationDictionary = {
         emptyState:
           "Aún no hay pacientes representados. Crea uno para administrar los registros del paciente en su nombre.",
         managingBanner: "Administrando en nombre de {patientName}",
+        scopeDescription:
+          "Los registros, las tareas y los flujos aprobados están disponibles. La mensajería y el consentimiento de investigación no están disponibles.",
         backToOverview: "Volver al resumen",
         deleteConfirm:
           "¿Estás seguro de que deseas eliminar a este paciente representado? Sus datos ya no serán accesibles.",

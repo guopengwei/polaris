@@ -258,5 +258,37 @@ describe("Support Queue Service", () => {
         expect.objectContaining({ value: "high" }),
       );
     });
+
+    it("sorts the complete filtered queue before pagination", async () => {
+      const result = await getSupportQueue({
+        caregiverId,
+        filter: "all",
+        sort: "name",
+        page: 2,
+        pageSize: 1,
+      });
+
+      expect(result.items.map((item) => item.displayName)).toEqual([
+        "Patient Two",
+      ]);
+      expect(result.sort).toBe("name");
+    });
+
+    it("returns global metrics independently of the selected page", async () => {
+      const result = await getSupportQueue({
+        caregiverId,
+        filter: "all",
+        page: 1,
+        pageSize: 1,
+      });
+
+      expect(result.items).toHaveLength(1);
+      expect(result.metrics).toEqual({
+        total: 2,
+        highPriority: 1,
+        unreadMessages: 1,
+        pendingInvites: 0,
+      });
+    });
   });
 });

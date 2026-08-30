@@ -1,8 +1,10 @@
 # Polaris documentation
 
-This directory describes the system that is currently deployed from this
-repository. Start here instead of treating an implementation plan, migration
-note, or old design document as current behavior.
+This directory describes the current system implemented by this repository.
+Deployment records under `docs/validation/` identify which immutable version
+actually reached an environment; current code documentation alone is not
+deployment evidence. Start here instead of treating an implementation plan,
+migration note, or old design document as current behavior.
 
 ## Read by task
 
@@ -12,6 +14,7 @@ note, or old design document as current behavior.
 | Follow a patient, caregiver, clinician, proxy, uploader, or admin journey | [User journeys](product/user-journeys.md) |
 | Understand the runtime and request/job flows | [Architecture overview](architecture/overview.md) |
 | Apply the patient-workspace capability policy | [Patient-workspace access](architecture/patient-workspace-access.md) |
+| Understand Reports and caregiver Queue read models | [Report and Queue read models](architecture/report-and-queue-read-models.md) |
 | Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
 | Find canonical pages and compatibility redirects | [Routes and navigation](reference/routes-and-navigation.md) |
@@ -61,6 +64,7 @@ configuration. When sources disagree, use this order and correct the docs:
 | Package commands and tool versions | `package.json`, `pnpm-lock.yaml` |
 | Routes | `app/routes.ts`, then modules under `app/routes/` |
 | Canonical URL builders | `app/lib/routes.ts` |
+| Reports and Queue read models | `app/lib/services/report-index.server.ts`, `app/lib/services/support-queue.server.ts` |
 | Patient-workspace authorization | `app/lib/services/patient-workspace-access.server.ts` |
 | Database shape | `app/lib/database/schema.ts`, then `drizzle/` migrations |
 | Worker names, bindings, queues, schedules, and environment overrides | `wrangler*.jsonc` |

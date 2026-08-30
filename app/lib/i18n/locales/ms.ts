@@ -62,6 +62,7 @@ export const ms: TranslationDictionary = {
       caregiver_support: "Penjaga",
       caregiver_family_doctor: "Doktor Keluarga",
       caregiver_oncologist: "Pakar Onkologi",
+      apply_as_clinician: "Mohon sebagai klinisian",
       admin: "Pentadbir",
     },
     recommendations: {
@@ -1784,10 +1785,20 @@ export const ms: TranslationDictionary = {
       patients: "Pesakit",
       caregivers: "Penjaga",
       systemSettings: "Tetapan sistem",
+      operations: "Operasi",
       roles: "Peranan",
       permissions: "Kebenaran",
       settings: "Tetapan",
       cache: "Pengurusan cache",
+    },
+    operations: {
+      activeJobs: "Kerja aktif",
+      failedJobs: "Kerja gagal",
+      pendingEmails: "E-mel tertunda",
+      deadLetters: "Mesej gagal kekal",
+      activeRuns: "Larian aktif",
+      releaseState: "Status keluaran",
+      unavailable: "Tidak tersedia",
     },
     userMenu: {
       accountSettings: "Tetapan akaun",
@@ -3986,6 +3997,7 @@ export const ms: TranslationDictionary = {
         addTask: "Tambah tugasan",
         steps: {
           upload: "Muat naik rekod",
+          reviewProcessed: "Tunggu dan semak kandungan rekod yang diproses",
           invite: "Jemput seseorang ke lingkaran penjagaan anda",
           tasksOrNotes: "Tambah tugasan atau catatan simptom",
         },
@@ -4253,6 +4265,8 @@ export const ms: TranslationDictionary = {
         emptyState:
           "Tiada pesakit proksi lagi. Cipta satu untuk mengurus rekod pesakit bagi pihak mereka.",
         managingBanner: "Menguruskan bagi pihak {patientName}",
+        scopeDescription:
+          "Rekod, tugasan dan aliran kerja yang diluluskan tersedia. Pemesejan dan persetujuan penyelidikan tidak tersedia.",
         backToOverview: "Kembali ke gambaran keseluruhan",
         deleteConfirm:
           "Adakah anda pasti mahu memadam pesakit proksi ini? Data mereka tidak lagi dapat diakses.",

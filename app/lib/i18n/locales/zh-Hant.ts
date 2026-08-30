@@ -59,6 +59,7 @@ export const zh_Hant: TranslationDictionary = {
       caregiver_support: "照護團隊",
       caregiver_family_doctor: "家庭醫師",
       caregiver_oncologist: "腫瘤科醫師",
+      apply_as_clinician: "申請成為臨床醫師",
       admin: "管理員",
     },
     recommendations: {
@@ -1707,10 +1708,20 @@ export const zh_Hant: TranslationDictionary = {
       patients: "病患",
       caregivers: "照護者",
       systemSettings: "系統設定",
+      operations: "營運",
       roles: "角色",
       permissions: "權限",
       settings: "設定",
       cache: "快取管理",
+    },
+    operations: {
+      activeJobs: "活動作業",
+      failedJobs: "失敗作業",
+      pendingEmails: "待傳送郵件",
+      deadLetters: "死信",
+      activeRuns: "活動執行",
+      releaseState: "發布狀態",
+      unavailable: "無法使用",
     },
     userMenu: {
       accountSettings: "帳戶設定",
@@ -3796,6 +3807,7 @@ export const zh_Hant: TranslationDictionary = {
         addTask: "新增任務",
         steps: {
           upload: "上傳記錄",
+          reviewProcessed: "等待並查看已處理的記錄內容",
           invite: "邀請他人加入你的照護圈",
           tasksOrNotes: "新增任務或症狀筆記",
         },
@@ -4048,6 +4060,8 @@ export const zh_Hant: TranslationDictionary = {
         stagePlaceholder: "例如：第二期",
         emptyState: "尚無代理患者。請建立一個以代為管理患者記錄。",
         managingBanner: "正在代 {patientName} 管理",
+        scopeDescription:
+          "可以使用記錄、任務和已核准的工作流程。訊息和研究同意不可用。",
         backToOverview: "返回總覽",
         deleteConfirm: "您確定要刪除此代理患者嗎？其資料將無法再存取。",
         deleteButton: "刪除代理患者",

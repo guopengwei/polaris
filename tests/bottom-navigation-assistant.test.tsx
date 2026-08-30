@@ -11,6 +11,7 @@ vi.mock("~/components/ui/sidebar", () => ({
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
     dashboard: {
+      caregiver: { quickActions: { openQueue: "Queue" } },
       bottomNav: {
         ariaLabel: "Mobile bottom navigation",
         items: {
@@ -108,7 +109,7 @@ describe("BottomNavigation Assistant shortcut", () => {
     );
 
     expect(orderedItemLabels()).toEqual([
-      "Home",
+      "Queue",
       "Patients",
       "Messages",
       "Tasks",
@@ -116,8 +117,8 @@ describe("BottomNavigation Assistant shortcut", () => {
     ]);
     expect(screen.queryByRole("link", { name: "Records" })).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Home" }).getAttribute("href"),
-    ).toBe("/dashboard/support");
+      screen.getByRole("link", { name: "Queue" }).getAttribute("href"),
+    ).toBe("/dashboard/support/queue");
   });
 
   it("uses support-patient workspace destinations and opens its sidebar", () => {

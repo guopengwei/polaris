@@ -24,6 +24,10 @@ Complete Profile but never locks the choice; completing the profile clears the
 cookie. Email signup and password authentication remain usable as server
 actions without client JavaScript.
 
+The public clinician entry is **Apply as a clinician**. Complete Profile still
+offers the concrete Family Doctor and Oncologist roles; the landing entry does
+not pre-commit the applicant to either one.
+
 `/auth/check-email` is the durable post-signup state. It shows a masked address
 and provides resend, change-email, and return-to-sign-in actions.
 
@@ -46,7 +50,15 @@ and provides resend, change-email, and return-to-sign-in actions.
 The Reports index is the primary discovery surface for Care Guidance, Trial
 Candidates, Second Opinion, Deep Search, and Molecular Tumor Board artifacts.
 Existing report-family routes remain deep-link destinations, not equal-weight
-primary navigation.
+primary navigation. Its URL state is `family`, `from`, `to`, and `page`. The
+index shows the latest state for all five families and keeps completed
+immutable artifacts in a chronological history with Effective Language,
+Patient Snapshot provenance/freshness, and PDF availability.
+
+Patient Reports accepts `family`, `from`, `to`, and `page`. The route loader
+calls the read-only index service directly after enforcing
+`clinical-report.read`; there is no report-index API endpoint. Existing family
+links and Deep Search `reportId` selection remain compatible.
 
 Patients cannot initiate caregiver-only advanced workflows. GET requests to
 those tools are redirected or denied with care guidance and an Invite
@@ -56,6 +68,7 @@ server before scheduling or charging work.
 ## Caregiver aggregate workspace
 
 The primary order is Queue, Patients, Messages, Tasks, Reports, then More.
+Queue is the caregiver mobile home; the support hub remains under More.
 
 | Purpose | Canonical route |
 | --- | --- |
@@ -66,9 +79,25 @@ The primary order is Queue, Patients, Messages, Tasks, Reports, then More.
 | Aggregate tasks | `/dashboard/support/tasks` |
 | Aggregate reports | `/dashboard/support/reports` |
 
+Aggregate Reports accepts `patientId`, `q`, `family`, `from`, `to`, and
+`page`. Every patient passes `clinical-report.read` before summaries or links
+are returned. Queue uses `filter`, `q`, `sort`, and `page`; filtering and
+global sorting happen before pagination, and global metrics are returned
+separately from page items.
+
+Queue sort values are `attention`, `severity`, `unread`, and `name`. Changing
+filter, search, or sort removes `page`; changing page preserves the other URL
+state. Saved browser preferences seed an otherwise empty Queue URL but never
+override explicit parameters.
+
 Patient-scoped work remains nested at
 `/dashboard/support/patients/:patientId`. Opening messages or a thread does not
 discard the patient-workspace shell.
+
+`app/lib/patient-workspace-presentation.ts` maps support and proxy child
+segments to canonical workspace tabs. The support workspace uses it for route
+metadata and current-tab resolution; breadcrumbs and future proxy metadata
+should reuse the same vocabulary instead of adding another segment map.
 
 The patient workspace groups navigation as:
 
@@ -91,6 +120,9 @@ They intentionally omit patient messaging, research consent, and unsupported
 Marketplace cards. Professional Tools reuse the same professional workflow
 module as granted-patient workspaces.
 
+The persistent proxy banner states the supported scope: records, tasks, and
+approved workflows are available; messaging and research consent are not.
+
 ## Settings
 
 | Purpose | Canonical route |
@@ -103,6 +135,9 @@ module as granted-patient workspaces.
 `/settings` redirects to `/settings/account`. Notification settings use one
 page and server action for reminder cadence, send time, searchable IANA
 timezone values, email frequency, and categories.
+Queue links to
+`/settings/notifications?source=support-queue#email-categories`; the target
+shows the handoff context and focuses the email-category section.
 
 ## Administration
 
@@ -113,6 +148,13 @@ timezone values, email frequency, and categories.
 | Read-only jobs, queues, dead letters, and release state | `/admin/operations` |
 | Capped user/patient/caregiver search | `/admin/search?q=` |
 | Full audit history | `/admin/audit-log` |
+
+Admin Search treats fewer than two query characters as the initial
+instruction state. Results are capped at 20 and the route visibly distinguishes
+loading, failure, no-result, capped, and populated states. Operations is
+read-only and displays dedicated metric labels, overall
+healthy/warning/critical/unavailable text, last refresh time, release flags,
+and links to the audit or research detail surfaces.
 
 Deployment, destructive recovery, and release mutation remain scripts or
 runbook operations. Admin operations pages report state; they do not edit

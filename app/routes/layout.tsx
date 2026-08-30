@@ -6,6 +6,7 @@ import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { AuthenticatedAppBar } from "~/components/layout/authenticated-app-bar";
 import { Container } from "~/components/layout/container";
 import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
+import { NavigationFocusManager } from "~/components/navigation-focus-manager";
 import { Button } from "~/components/ui/button";
 import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { PageTransition } from "~/components/ui/page-transition";
@@ -225,6 +226,7 @@ export default function AuthenticatedLayout({
           </Container>
         )}
       </main>
+      <NavigationFocusManager />
     </div>
   );
 }

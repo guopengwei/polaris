@@ -180,6 +180,9 @@ export default function ProxyDashboardLayout({
           >
             {t.caregiver.proxy.settingsTitle}
           </Link>
+          <span className="basis-full text-muted-foreground text-xs">
+            {t.caregiver.proxy.scopeDescription}
+          </span>
         </div>
         <Outlet context={proxyContextValue} />
       </DashboardShell>

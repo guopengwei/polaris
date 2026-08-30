@@ -37,6 +37,39 @@ Do not reset status to `queued` or publish an improvised message before checking
 the consumer's claim and idempotency rules. A stale writer can otherwise
 overwrite a newer result or charge twice.
 
+### Read-only Operations surface
+
+`/admin/operations` is a first inspection surface, not a recovery console. It
+reads active and failed LLM jobs, pending emails, pending integration dead
+letters, active run-all runs, and the two capability release flags. Each count
+is independently recoverable: a failed query renders unavailable rather than
+silently becoming zero. Overall state is:
+
+- `critical` when failed jobs or dead letters are non-zero;
+- `warning` when another available count is non-zero;
+- `healthy` when every available count is zero; or
+- `unavailable` when failed-job or dead-letter state cannot be read.
+
+The page records its read time and links to read-only audit or research detail
+surfaces. It cannot replay a queue, resolve a dead letter, change a release
+flag, deploy code, or alter schema. Continue with the owning section and
+reviewed CLI/runbook command before making any mutation.
+
+### Report-index discrepancies
+
+The Reports index is derived at request time; there is no aggregate row to
+repair. If a family card or history entry looks wrong, inspect the owning
+family table, its Patient Snapshot reference, report manifest/language, and PDF
+key. A pending or failed row belongs in the family card but not completed
+history. Missing snapshot provenance displays unavailable, and a snapshot
+other than the newest patient snapshot displays stale.
+
+For aggregate caregiver Reports, first verify the relationship and
+`clinical-report.read`; unauthorized patients are removed before the read
+model runs. Do not add a direct link that escapes the selected support-patient
+workspace. See
+[Report and Queue read models](../architecture/report-and-queue-read-models.md).
+
 ### Documents
 
 Inspect `documents`, `document_processing_jobs`, `document_upload_attempts`,

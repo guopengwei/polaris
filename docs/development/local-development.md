@@ -67,9 +67,17 @@ the repository provides targeted tests and queue harnesses for those paths.
 | Create/reset a local admin | `pnpm db:create-admin` |
 | Exercise local queue processing | `pnpm queue:process` |
 | Exercise stuck-document recovery | `pnpm queue:process-stuck` |
+| Check representative route budgets after a build | `pnpm perf:route-budgets` |
+| Run configured Playwright/axe staging checks | `pnpm test:e2e` |
 
 Run `pnpm <script> -- --help` for a script that implements argument help. The
 complete command inventory lives in `package.json`.
+
+`pnpm perf:route-budgets` reads `build/client`, so run `pnpm build` first.
+Browser checks require `PLAYWRIGHT_BASE_URL`. Authenticated persona checks also
+require the patient, caregiver, or admin email/password pairs documented in
+[Testing and quality](testing-and-quality.md); missing persona credentials skip
+only those authenticated cases.
 
 ## Repository map
 

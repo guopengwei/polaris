@@ -5,20 +5,18 @@ import {
   PencilIcon,
   UsersIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { data, Form, href, Link } from "react-router";
 import {
   type CaregiverCreditSummary,
   CreditSummaryCard,
 } from "~/components/caregiver/dashboard/credit-summary-card";
 import { PriorityInbox } from "~/components/caregiver/dashboard/priority-inbox";
-import { ProfessionalToolsPanel } from "~/components/caregiver/dashboard/professional-tools-panel";
 import { QuickActions } from "~/components/caregiver/dashboard/quick-actions";
 import { UpcomingTasks } from "~/components/caregiver/dashboard/upcoming-tasks";
-import { CreateProxyPatientDialog } from "~/components/caregiver/proxy/create-proxy-patient-dialog";
-import { ProxyPatientProfileForm } from "~/components/caregiver/proxy/proxy-patient-profile-form";
+import { DeferredProxyPatientProfileForm as ProxyPatientProfileForm } from "~/components/caregiver/proxy/deferred-proxy-patient-profile-form";
 import { PageHeader } from "~/components/layout/page-header";
-import { RecentActivity } from "~/components/patient/recent-activity";
+import { DeferredRecentActivity as RecentActivity } from "~/components/patient/deferred-recent-activity";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,6 +73,16 @@ import { reportError } from "~/lib/utils/error-reporting.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/support";
 
+const ProfessionalToolsPanel = lazy(() =>
+  import("~/components/caregiver/dashboard/professional-tools-panel").then(
+    (module) => ({ default: module.ProfessionalToolsPanel }),
+  ),
+);
+const CreateProxyPatientDialog = lazy(() =>
+  import("~/components/caregiver/proxy/create-proxy-patient-dialog").then(
+    (module) => ({ default: module.CreateProxyPatientDialog }),
+  ),
+);
 type LoaderData = {
   caregiver: {
     id: string;
@@ -264,7 +272,13 @@ export default function SupportTeamOverviewRoute({
       <CreditSummaryCard summary={creditSummary} to="/settings/credits" />
 
       {caregiver.isProfessional ? (
-        <ProfessionalToolsPanel proxyPatients={proxyPatients} />
+        <Suspense
+          fallback={
+            <DeferredPanelFallback label={translations.common.status.loading} />
+          }
+        >
+          <ProfessionalToolsPanel proxyPatients={proxyPatients} />
+        </Suspense>
       ) : null}
 
       <MetricStrip>
@@ -312,12 +326,20 @@ export default function SupportTeamOverviewRoute({
           <UpcomingTasks tasks={upcomingTasks} />
 
           {recentActivity.length > 0 && (
-            <RecentActivity
-              entries={recentActivity}
-              resourceTypes={auditResourceTypes}
-              title={t.recentActivity}
-              initialLimit={5}
-            />
+            <Suspense
+              fallback={
+                <DeferredPanelFallback
+                  label={translations.common.status.loading}
+                />
+              }
+            >
+              <RecentActivity
+                entries={recentActivity}
+                resourceTypes={auditResourceTypes}
+                title={t.recentActivity}
+                initialLimit={5}
+              />
+            </Suspense>
           )}
         </div>
       </div>
@@ -543,7 +565,7 @@ function ProxyPatientsSection({
 }: {
   proxyPatients: ProxyPatientListItem[];
 }) {
-  const { dashboard } = useTranslations();
+  const { common, dashboard } = useTranslations();
   const { caregiver: t } = dashboard;
   const proxyT = t.proxy;
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "auto" });
@@ -555,7 +577,13 @@ function ProxyPatientsSection({
           {proxyT.sectionTitle}
           <Badge variant="secondary">{proxyPatients.length}</Badge>
         </h2>
-        <CreateProxyPatientDialog />
+        <Suspense
+          fallback={
+            <DeferredPanelFallback label={common.status.loading} compact />
+          }
+        >
+          <CreateProxyPatientDialog />
+        </Suspense>
       </div>
 
       {proxyPatients.length === 0 ? (
@@ -617,18 +645,22 @@ function ProxyPatientCard({
         </div>
 
         {isEditing ? (
-          <ProxyPatientProfileForm
-            action={settingsAction}
-            formId={`proxy-patient-profile-${proxyPatient.id}`}
-            returnTo={href("/dashboard/support")}
-            values={{
-              name: displayName,
-              dateOfBirth: proxyPatient.dateOfBirth,
-              primaryDiagnosis: proxyPatient.primaryDiagnosis,
-              diagnosisStage: proxyPatient.diagnosisStage,
-            }}
-            onCancel={() => setIsEditing(false)}
-          />
+          <Suspense
+            fallback={<DeferredPanelFallback label={common.status.loading} />}
+          >
+            <ProxyPatientProfileForm
+              action={settingsAction}
+              formId={`proxy-patient-profile-${proxyPatient.id}`}
+              returnTo={href("/dashboard/support")}
+              values={{
+                name: displayName,
+                dateOfBirth: proxyPatient.dateOfBirth,
+                primaryDiagnosis: proxyPatient.primaryDiagnosis,
+                diagnosisStage: proxyPatient.diagnosisStage,
+              }}
+              onCancel={() => setIsEditing(false)}
+            />
+          </Suspense>
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Button
@@ -714,4 +746,25 @@ function deriveCaregiverStats(
     accepted,
     pending,
   };
+}
+
+function DeferredPanelFallback({
+  label,
+  compact = false,
+}: {
+  label: string;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className={
+        compact
+          ? "min-h-11 text-muted-foreground text-sm"
+          : "min-h-24 rounded-lg border p-4 text-muted-foreground text-sm"
+      }
+      role="status"
+    >
+      {label}
+    </div>
+  );
 }

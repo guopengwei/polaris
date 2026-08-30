@@ -1,9 +1,24 @@
+import { href } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getAdminMarketplaceDashboard } from "~/lib/services/admin-rnd-contribution.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/research";
+
+export const meta: Route.MetaFunction = ({ matches }) => [
+  {
+    title: getMetaDictionary(matches).admin.dashboard.researchOperations.title,
+  },
+];
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("admin.dashboard.researchOperations.title"),
+    to: href("/admin/research"),
+  }),
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);

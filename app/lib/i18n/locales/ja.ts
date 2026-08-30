@@ -61,6 +61,7 @@ export const ja: TranslationDictionary = {
       caregiver_support: "介護者",
       caregiver_family_doctor: "かかりつけ医",
       caregiver_oncologist: "腫瘍医",
+      apply_as_clinician: "臨床医として申請",
       admin: "管理者",
     },
     recommendations: {
@@ -1769,10 +1770,20 @@ export const ja: TranslationDictionary = {
       patients: "患者",
       caregivers: "介護者",
       systemSettings: "システム設定",
+      operations: "運用",
       roles: "ロール",
       permissions: "権限",
       settings: "設定",
       cache: "キャッシュ管理",
+    },
+    operations: {
+      activeJobs: "実行中のジョブ",
+      failedJobs: "失敗したジョブ",
+      pendingEmails: "保留中のメール",
+      deadLetters: "デッドレター",
+      activeRuns: "実行中の処理",
+      releaseState: "リリース状態",
+      unavailable: "利用不可",
     },
     userMenu: {
       accountSettings: "アカウント設定",
@@ -3942,6 +3953,7 @@ export const ja: TranslationDictionary = {
         addTask: "タスクを追加",
         steps: {
           upload: "記録をアップロード",
+          reviewProcessed: "処理済み記録の内容を待って確認する",
           invite: "ケアサークルに誰かを招待する",
           tasksOrNotes: "タスクまたは症状メモを追加",
         },
@@ -4203,6 +4215,8 @@ export const ja: TranslationDictionary = {
         emptyState:
           "代理患者はまだいません。患者の記録を代理で管理するために作成してください。",
         managingBanner: "{patientName} の代理で管理中",
+        scopeDescription:
+          "記録、タスク、承認済みワークフローを利用できます。メッセージと研究同意は利用できません。",
         backToOverview: "概要に戻る",
         deleteConfirm:
           "この代理患者を削除してもよろしいですか？データにはアクセスできなくなります。",
