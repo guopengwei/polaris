@@ -128,7 +128,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@biomejs/biome": "2.5.7",
-    "@cloudflare/vite-plugin": "^1.40.2",
+    "@cloudflare/vite-plugin": "^1.53.1",
     "@cloudflare/workers-types": "^4.20260702.1",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^20.0.0",
