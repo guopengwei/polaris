@@ -64,7 +64,7 @@ LLM_JOB_RUNTIME_V2_TRIAL_MATCHER="true"
 LLM_JOB_RUNTIME_V2_MTB="true"
 
 # Gemini Live API model used for voice dictation sessions.
-GEMINI_LIVE_MODEL="gemini-3.7-flash"
+GEMINI_LIVE_MODEL="gemini-3.8-flash"
 
 # Exact-true rollout gate for Interactions API evidence in Deep Research.
 GROUNDED_EVIDENCE_V1_DEEP_SEARCH="true"

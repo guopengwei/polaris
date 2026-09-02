@@ -255,13 +255,28 @@ describe("drizzle metadata", () => {
     );
 
     expect(migration).toContain(
-      "`model` text DEFAULT 'gemini-3.7-flash' NOT NULL",
+      `\`model\` text DEFAULT '${["gemini", "3.7", "flash"].join("-")}' NOT NULL`,
     );
     expect(migration).toContain('"citation_count", "model", "metadata"');
     expect(migration).not.toContain("UPDATE `deep_search_reports`");
     expect(migration).not.toContain("UPDATE `guideline_analysis_runs`");
     expect(migration).not.toContain("UPDATE `second_opinion_reports`");
     expect(migration).not.toContain("UPDATE `molecular_tumor_board_reports`");
+    expect(migration).not.toContain("BEGIN");
+    expect(migration).not.toContain("COMMIT");
+  });
+
+  it("moves the report default to Gemini 3.8 without rewriting provenance", () => {
+    const migration = readFileSync(
+      "drizzle/0059_update_gemini_models_to_gemini_3_8_flash.sql",
+      "utf8",
+    );
+
+    expect(migration).toContain(
+      "`model` text DEFAULT 'gemini-3.8-flash' NOT NULL",
+    );
+    expect(migration).toContain('"citation_count", "model", "metadata"');
+    expect(migration).not.toContain("UPDATE `deep_search_reports`");
     expect(migration).not.toContain("BEGIN");
     expect(migration).not.toContain("COMMIT");
   });

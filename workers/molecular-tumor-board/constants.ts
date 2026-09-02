@@ -2,7 +2,7 @@ import { getGovernedRetryDelaySeconds } from "../shared/retry-policy";
 
 export const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
-export const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.7-flash" as const;
+export const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.8-flash" as const;
 export const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 export const PROMPT_VERSION = 5;
 export const ENHANCED_PROMPT_VERSION = 6;

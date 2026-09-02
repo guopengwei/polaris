@@ -48,7 +48,7 @@ import {
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
 const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 
-export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.7-flash" as const;
+export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3.8-flash" as const;
 
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
 type MolecularTumorBoardPaymentMode = "charge" | "reserved";

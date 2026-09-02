@@ -1361,7 +1361,7 @@ export const deepSearchReports = sqliteTable(
     reportManifest: text("report_manifest"),
     pdfKey: text("pdf_key"),
     citationCount: integer("citation_count").notNull().default(0),
-    model: text("model").notNull().default("gemini-3.7-flash"),
+    model: text("model").notNull().default("gemini-3.8-flash"),
     metadata: text("metadata"),
     startedAt: integer("started_at", { mode: "timestamp" }),
     completedAt: integer("completed_at", { mode: "timestamp" }),

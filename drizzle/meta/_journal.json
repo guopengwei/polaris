@@ -414,6 +414,13 @@
       "when": 1788083648605,
       "tag": "0058_durable_campaign_export_dispatch",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1788389974231,
+      "tag": "0059_update_gemini_models_to_gemini_3_8_flash",
+      "breakpoints": true
     }
   ]
 }

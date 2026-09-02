@@ -266,7 +266,7 @@ describe("chat API model context", () => {
       genomicsDocumentId: "genomics-doc",
       inputHash: "ctx-molecular",
       status: "completed",
-      agent: "gemini-3.7-flash",
+      agent: "gemini-3.8-flash",
       language: "en",
       promptVersion: 5,
       reportMarkdown:
@@ -291,7 +291,7 @@ describe("chat API model context", () => {
       fullReport: "Research report summarizes MARIPOSA and resistance options.",
       pdfKey: null,
       citationCount: 7,
-      model: "gemini-3.7-flash",
+      model: "gemini-3.8-flash",
       metadata: null,
       startedAt: now,
       completedAt: now,

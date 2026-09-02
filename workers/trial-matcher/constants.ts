@@ -4,7 +4,7 @@ import {
   DISCOVERY_FIT_WEIGHTS,
 } from "~/lib/trial-candidate-assessment/discovery-fit";
 
-export const SEARCH_MODEL = "gemini-3.7-flash";
+export const SEARCH_MODEL = "gemini-3.8-flash";
 export const TRIAL_MATCHER_MODEL_TIMEOUT_MS = 5 * 60_000;
 export const DEFAULT_CONTEXT_HASH = "unknown";
 export const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;

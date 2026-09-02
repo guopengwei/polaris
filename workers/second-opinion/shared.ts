@@ -65,7 +65,7 @@ type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
-export const SECOND_OPINION_MODEL = "gemini-3.7-flash";
+export const SECOND_OPINION_MODEL = "gemini-3.8-flash";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
 export const SECOND_OPINION_QUESTIONS = [

@@ -78,7 +78,7 @@ describe("patient dashboard documents service", () => {
     const { documentId, patientId } = await seedDocumentWithInsight({
       extractionMetadata: JSON.stringify({
         schemaVersion: 1,
-        model: "gemini-3.7-flash",
+        model: "gemini-3.8-flash",
       }),
       insightMetadata: JSON.stringify({
         schemaVersion: 1,
@@ -105,7 +105,7 @@ describe("patient dashboard documents service", () => {
     });
     expect(detail?.insight?.extractionMetadata).toMatchObject({
       schemaVersion: 1,
-      model: "gemini-3.7-flash",
+      model: "gemini-3.8-flash",
     });
     expect(detail?.insight?.insightMetadata).toMatchObject({
       schemaVersion: 1,

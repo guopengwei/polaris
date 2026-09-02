@@ -84,7 +84,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     );
   }
 
-  const model = env?.GEMINI_MODEL || "gemini-3.7-flash";
+  const model = env?.GEMINI_MODEL || "gemini-3.8-flash";
   const { GoogleGenAI } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey });
   const draft = await createSelfReportDraftFromTranscript({

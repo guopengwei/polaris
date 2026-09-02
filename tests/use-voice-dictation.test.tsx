@@ -95,7 +95,7 @@ describe("useVoiceDictation", () => {
       Response.json({
         status: "success",
         token: "ephemeral-token",
-        model: "gemini-3.7-flash",
+        model: "gemini-3.8-flash",
         language: "en",
         expiresAt: "2026-06-01T00:30:00.000Z",
       }),
@@ -307,7 +307,7 @@ describe("useVoiceDictation", () => {
     const tokenPayload = {
       status: "success",
       token: "ephemeral-token",
-      model: "gemini-3.7-flash",
+      model: "gemini-3.8-flash",
       language: "en",
       expiresAt: "2026-06-01T00:30:00.000Z",
     };

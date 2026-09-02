@@ -717,7 +717,7 @@ async function main() {
   );
   const apiKey = process.env.GEMINI_API_KEY ?? fileEnv.GEMINI_API_KEY;
   const model =
-    process.env.GEMINI_MODEL ?? fileEnv.GEMINI_MODEL ?? "gemini-3.7-flash";
+    process.env.GEMINI_MODEL ?? fileEnv.GEMINI_MODEL ?? "gemini-3.8-flash";
   if (!apiKey) throw new Error("GEMINI_API_KEY is required");
   const requestedFlag = process.argv.indexOf("--locale");
   const requestedManyFlag = process.argv.indexOf("--locales");

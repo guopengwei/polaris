@@ -31,7 +31,7 @@ async function main() {
     console.error("  --file <path>    Path to PDF file (default: hu_full.pdf)");
     console.error("  --prompt <text>  Custom prompt for analysis");
     console.error(
-      "  --model <name>   Gemini model to use (default: gemini-3.7-flash)",
+      "  --model <name>   Gemini model to use (default: gemini-3.8-flash)",
     );
     process.exit(1);
   }
@@ -41,7 +41,7 @@ async function main() {
   const prompt =
     args.get("prompt") ??
     "Summarize this medical document and return markdown with key findings, labs, and follow-ups.";
-  const model = args.get("model") ?? "gemini-3.7-flash";
+  const model = args.get("model") ?? "gemini-3.8-flash";
 
   const resolvedPath = path.isAbsolute(pdfPath)
     ? pdfPath

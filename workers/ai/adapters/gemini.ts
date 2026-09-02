@@ -56,7 +56,7 @@ export interface GeminiResult {
 type GeminiProvider = "google" | "openai";
 type ProviderMode = "google" | "openai";
 
-const DEFAULT_GOOGLE_MODEL = "gemini-3.7-flash";
+const DEFAULT_GOOGLE_MODEL = "gemini-3.8-flash";
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_BASE_MS = 500;
 const DEFAULT_BACKOFF_MAX_MS = 5_000;

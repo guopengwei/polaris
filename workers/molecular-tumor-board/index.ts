@@ -319,7 +319,7 @@ async function translateMarkdownReport(
   ].join("\n");
 
   const response = await client.google.models.generateContent({
-    model: "gemini-3.7-flash",
+    model: "gemini-3.8-flash",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       maxOutputTokens: 65536,

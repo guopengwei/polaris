@@ -6,7 +6,7 @@ describe("AI display privacy", () => {
   it("redacts model identifiers and names from user-visible errors", () => {
     expect(
       redactAiModelNames(
-        "Google Gemini gemini-3.7-flash failed after Gemini timed out.",
+        "Google Gemini gemini-3.8-flash failed after Gemini timed out.",
       ),
     ).toBe("Google AI AI service failed after AI service timed out.");
   });

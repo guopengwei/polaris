@@ -102,7 +102,7 @@ describe("document recovery worker", () => {
     recoverMock.mockResolvedValueOnce({
       markdown: "# Pathology Report\nRecovered content.",
       summary: "Recovered report shows stable findings.",
-      model: "gemini-3.7-flash",
+      model: "gemini-3.8-flash",
       latencyMs: 100,
       documentType: "Pathology report",
       warnings: [],
@@ -209,7 +209,7 @@ describe("document recovery worker", () => {
     recoverMock.mockResolvedValueOnce({
       markdown: "# Partial Report\nPage 2 is unreadable.",
       summary: "Recovered with unreadable page warnings.",
-      model: "gemini-3.7-flash",
+      model: "gemini-3.8-flash",
       latencyMs: 100,
       documentType: "Recovered report",
       warnings: ["Page 2 is unreadable."],
@@ -373,7 +373,7 @@ describe("document recovery worker", () => {
       return {
         markdown: "# Stale Recovery\nOlder recovery completed late.",
         summary: "Older recovery result should not win.",
-        model: "gemini-3.7-flash",
+        model: "gemini-3.8-flash",
         latencyMs: 100,
         documentType: "Older recovery type",
         warnings: [],
