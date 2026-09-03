@@ -15,6 +15,17 @@ type DrizzleSnapshot = {
 };
 
 describe("drizzle metadata", () => {
+  it("allows each trial-search job to own its localized PDF", () => {
+    const migration = readFileSync(
+      "drizzle/0060_make_trial_pdfs_job_scoped.sql",
+      "utf8",
+    );
+
+    expect(migration.trim()).toBe(
+      "DROP INDEX `trial_search_pdfs_patient_context_unique`;",
+    );
+  });
+
   it("assigns stable credential and Google account issuers", () => {
     const migration = readFileSync(
       "drizzle/0053_better_auth_account_issuers.sql",

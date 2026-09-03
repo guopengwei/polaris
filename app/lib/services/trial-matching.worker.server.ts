@@ -107,12 +107,9 @@ export async function getLatestTrialMatchingJob(
 
   const trialSearchPdf = await db.query.trialSearchPdfs.findFirst({
     where: and(
+      eq(trialSearchPdfs.id, job.id),
       eq(trialSearchPdfs.patientId, patientId),
-      eq(trialSearchPdfs.contextHash, job.contextHash),
-      eq(trialSearchPdfs.promptVersion, job.promptVersion),
-      eq(trialSearchPdfs.schemaVersion, job.schemaVersion),
     ),
-    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
   const runtimeJob = await db.query.llmJobs.findFirst({
     where: and(

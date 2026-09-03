@@ -565,12 +565,9 @@ async function loadTrialSummaryById(
 
   const trialSearchPdf = await db.query.trialSearchPdfs.findFirst({
     where: and(
+      eq(trialSearchPdfs.id, job.id),
       eq(trialSearchPdfs.patientId, job.patientId),
-      eq(trialSearchPdfs.contextHash, job.contextHash),
-      eq(trialSearchPdfs.promptVersion, job.promptVersion),
-      eq(trialSearchPdfs.schemaVersion, job.schemaVersion),
     ),
-    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
   });
 
   return {

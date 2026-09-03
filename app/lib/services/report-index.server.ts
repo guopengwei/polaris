@@ -158,14 +158,11 @@ export async function getReportIndex({
 
   const trialPdfRows = await db
     .select({
-      patientId: trialSearchPdfs.patientId,
-      contextHash: trialSearchPdfs.contextHash,
+      id: trialSearchPdfs.id,
     })
     .from(trialSearchPdfs)
     .where(inArray(trialSearchPdfs.patientId, uniquePatientIds));
-  const trialPdfKeys = new Set(
-    trialPdfRows.map((row) => `${row.patientId}:${row.contextHash}`),
-  );
+  const trialPdfIds = new Set(trialPdfRows.map((row) => row.id));
 
   const rows: NormalizedRow[] = [
     ...guidelines.map((row) => ({
@@ -189,7 +186,7 @@ export async function getReportIndex({
       updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: row.snapshotId,
-      pdfAvailable: trialPdfKeys.has(`${row.patientId}:${row.contextHash}`),
+      pdfAvailable: trialPdfIds.has(row.id),
       failureText:
         row.status === "failed" ? recoverableFailure(row.lastError) : null,
     })),

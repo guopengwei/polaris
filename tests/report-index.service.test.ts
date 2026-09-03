@@ -7,6 +7,7 @@ import {
   patientContextSnapshots,
   secondOpinionReports,
   trialMatchingJobs,
+  trialSearchPdfs,
   user,
 } from "~/lib/database/schema";
 import { getReportIndex } from "~/lib/services/report-index.server";
@@ -83,6 +84,16 @@ describe("report index service", () => {
       completedAt: new Date("2026-08-29T02:00:00.000Z"),
       createdAt: now,
       updatedAt: now,
+    });
+    await context.db.insert(trialSearchPdfs).values({
+      id: "different-trial-artifact",
+      patientId,
+      contextHash: "trial-context",
+      promptVersion: 1,
+      schemaVersion: 1,
+      pdfKey: "reports/old-trial.pdf",
+      matchCount: 0,
+      createdAt: now,
     });
     await context.db.insert(secondOpinionReports).values({
       id: "second-opinion-artifact",
@@ -189,6 +200,11 @@ describe("report index service", () => {
       result.artifacts.find((artifact) => artifact.family === "deep-search")
         ?.destination,
     ).toContain("reportId=deep-search-artifact");
+    expect(
+      result.artifacts.find(
+        (artifact) => artifact.family === "trial-candidate",
+      ),
+    ).toMatchObject({ pdfAvailable: false });
     expect(
       result.families.find(
         (family) => family.family === "molecular-tumor-board",

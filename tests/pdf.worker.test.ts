@@ -21,6 +21,8 @@ import {
   guidelineAnalysisRuns,
   llmJobs,
   patientContextSnapshots,
+  trialMatchingJobs,
+  trialSearchPdfs,
   user,
 } from "~/lib/database/schema";
 
@@ -269,6 +271,126 @@ describe("pdf worker", () => {
 
     expect(updatedJob?.pdfKey).toBe(
       `reports/${patientId}/patient-education/${jobId}.pdf`,
+    );
+  });
+
+  it("persists localized trial PDFs for separate jobs with the same context", async () => {
+    const patientId = randomUUID();
+    const englishJobId = randomUUID();
+    const chineseJobId = randomUUID();
+    const now = new Date();
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Localized PDF Test Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const manifests = await Promise.all(
+      (["en", "zh"] as const).map((language) =>
+        buildAnalysisReportManifestV2({
+          engine: "trial_matcher",
+          audience: "patient",
+          language,
+          generatedAt: now,
+          inputSnapshotIdentity: "shared-trial-context",
+          assessmentStatus: "assessed",
+          bottomLine: "No trial candidates were retained.",
+          keyFindings: [],
+          limitations: ["Trial-site verification is required."],
+          sources: [
+            {
+              id: "patient:1",
+              type: "patient",
+              title: "Governed patient snapshot",
+              date: null,
+              freshness: "current",
+            },
+          ],
+        }),
+      ),
+    );
+
+    await context.db.insert(trialMatchingJobs).values([
+      {
+        id: englishJobId,
+        patientId,
+        requestedBy: patientId,
+        contextHash: "shared-trial-context",
+        language: "en",
+        promptVersion: 3,
+        schemaVersion: 2,
+        reportManifest: JSON.stringify(manifests[0]),
+        matchCount: 0,
+        status: "completed",
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: chineseJobId,
+        patientId,
+        requestedBy: patientId,
+        contextHash: "shared-trial-context",
+        language: "zh",
+        promptVersion: 3,
+        schemaVersion: 2,
+        reportManifest: JSON.stringify(manifests[1]),
+        matchCount: 0,
+        status: "completed",
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+
+    const workerEnv = {
+      ...context.env,
+      ANALYSIS_REPORT_V2_TRIAL_MATCHER: "true",
+    };
+    const acknowledgements = [vi.fn(), vi.fn()];
+    const retries = [vi.fn(), vi.fn()];
+
+    for (const [index, job] of [
+      { id: englishJobId, language: "en" },
+      { id: chineseJobId, language: "zh" },
+    ].entries()) {
+      const message = createReportPdfQueueMessage({
+        reportType: "trial-search",
+        reportId: job.id,
+        patientId,
+        language: job.language,
+      });
+      await pdfWorker.queue(
+        createMessageBatch(message, {
+          attempts: 1,
+          ack: acknowledgements[index] as () => void,
+          retry: retries[index] as () => void,
+        }),
+        workerEnv,
+        createExecutionContext(),
+      );
+    }
+
+    expect(acknowledgements[0]).toHaveBeenCalledOnce();
+    expect(acknowledgements[1]).toHaveBeenCalledOnce();
+    expect(retries[0]).not.toHaveBeenCalled();
+    expect(retries[1]).not.toHaveBeenCalled();
+
+    const pdfRows = await context.db.select().from(trialSearchPdfs);
+    expect(pdfRows).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: englishJobId }),
+        expect.objectContaining({ id: chineseJobId }),
+      ]),
     );
   });
 

@@ -2215,15 +2215,7 @@ export const trialSearchPdfs = sqliteTable(
     matchCount: integer("match_count").notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
-  (table) => [
-    index("trial_search_pdfs_patient_idx").on(table.patientId),
-    uniqueIndex("trial_search_pdfs_patient_context_unique").on(
-      table.patientId,
-      table.contextHash,
-      table.promptVersion,
-      table.schemaVersion,
-    ),
-  ],
+  (table) => [index("trial_search_pdfs_patient_idx").on(table.patientId)],
 );
 
 export const guidelineAnalysisRuns = sqliteTable(
