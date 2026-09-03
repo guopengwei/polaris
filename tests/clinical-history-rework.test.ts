@@ -3,7 +3,10 @@ import {
   buildClinicalReworkInventorySql,
   runClinicalHistoryRework,
 } from "../scripts/run-all/history-rework-operations.mjs";
-import { runWranglerOperationWithRetry } from "../scripts/run-all/rework-history.mjs";
+import {
+  createWranglerCommandError,
+  runWranglerOperationWithRetry,
+} from "../scripts/run-all/rework-history.mjs";
 
 const now = new Date("2026-08-28T00:00:00.000Z");
 
@@ -54,6 +57,17 @@ describe("clinical history rework", () => {
     ).rejects.toThrow("invalid api token");
     expect(operation).toHaveBeenCalledOnce();
     expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it("classifies stdout-only fetch failures without exposing stdout", () => {
+    const stdout = Buffer.from(
+      '{"error":{"text":"fetch failed"},"content":"patient data"}',
+    );
+
+    const error = createWranglerCommandError(stdout, Buffer.alloc(0));
+
+    expect(error.message).toBe("wrangler_transient_transport_failure");
+    expect(error.message).not.toContain("patient data");
   });
 
   it("keeps inventory read-only by default and caps a batch at ten", async () => {
