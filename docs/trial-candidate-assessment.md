@@ -4,6 +4,22 @@ Status: active for authenticated, patient-scoped audiences under explicit
 product-owner authorization. This is not an eligibility determination or a
 claim of independent clinical validation.
 
+## Queue-backed current generation
+
+Current-assessment HTTP requests only admit work. With
+`TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1=true`, the app pins the Patient Snapshot
+and enabled source admission, computes an immutable request key, and enqueues a
+canonical `trial-matcher/trial-candidate-assessment` job. Its job ID is also
+the planned assessment ID. Duplicate active requests collapse; retrying a
+failed request creates a new job with `replacesJobId` provenance.
+
+Clients poll the patient-scoped status resource at
+`/api/patients/:patientId/trial-candidate-assessments/:assessmentId/status`.
+Polling backs off, pauses while hidden, and navigates only after publication.
+Failures expose a safe code rather than provider output. Disabling the async
+flag fails closed and never restores synchronous or Legacy Assessment
+generation.
+
 ## Product and safety boundary
 
 The replacement supports oncology trial discovery, screening, and discussion.

@@ -14,6 +14,7 @@ import {
   guidelineJobs,
   jobPaymentRecords,
   patientCaregivers,
+  patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
@@ -84,6 +85,19 @@ describe("granted-patient professional tools", () => {
       acceptedAt: now,
       createdAt: now,
       updatedAt: now,
+    });
+    await context.db.insert(patientContextSnapshots).values({
+      id: randomUUID(),
+      patientId,
+      snapshotLevel: "full",
+      schemaVersion: 1,
+      inputHash: "support-pro-snapshot",
+      documentIds: "[]",
+      documentCount: 0,
+      summary: "{}",
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
     });
     const guidelineJobId = randomUUID();
     await context.db.insert(guidelineJobs).values({

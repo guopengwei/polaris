@@ -2,17 +2,17 @@
 
 ## Terminal job-state reconciliation
 
-Report legacy guideline jobs whose completed result exists while the job still
-claims to be queued or processing:
+Audit canonical/owner terminal mismatches, unsettled payments, stale document
+dispatches, and completed/refunded professional reports:
 
 ```bash
-pnpm jobs:reconcile-terminal-state -- --remote --limit=100
+pnpm jobs:reconcile-terminal-state -- --remote --limit=100 --worker=guideline
 ```
 
 The command is dry-run by default. An approved guarded write is explicit:
 
 ```bash
-pnpm jobs:reconcile-terminal-state -- --remote --write --limit=100
+pnpm jobs:reconcile-terminal-state -- --remote --write --limit=25 --job-id=<reviewed-job-id>
 ```
 
 `scripts/` contains executable support tooling. Package-level interfaces and

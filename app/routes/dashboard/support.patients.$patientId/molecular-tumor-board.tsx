@@ -1,11 +1,19 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { CopyIcon, MicroscopeIcon } from "lucide-react";
-import { useCallback, useState } from "react";
-import type { LoaderFunctionArgs } from "react-router";
-import { data, Link, useLoaderData, useParams } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import {
+  data,
+  Link,
+  useFetcher,
+  useLoaderData,
+  useParams,
+  useRevalidator,
+} from "react-router";
 import { toast } from "sonner";
 
 import { PageHeader } from "~/components/layout/page-header";
+import { MtbGenerationCard } from "~/components/patient/molecular-tumor-board/MtbGenerationCard";
 import { DeferredAnalysisReportWorkspace as VersionedAnalysisReportWorkspace } from "~/components/reports/deferred-analysis-report-workspace";
 import { PrintMedicalDisclaimer } from "~/components/reports/PrintMedicalDisclaimer";
 import { PrintReportHeader } from "~/components/reports/PrintReportHeader";
@@ -31,6 +39,7 @@ import { redactAiModelNames } from "~/lib/ai/display";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import { analysisReportManifestV2Schema } from "~/lib/analysis-report/manifest";
 import { isAnalysisReportV2Enabled } from "~/lib/analysis-report/versioning";
+import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import {
   buildReportPdfDownloadPath,
   buildReportPdfEmailPath,
@@ -38,6 +47,7 @@ import {
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { managedPatientRoutes, supportPatientRoutes } from "~/lib/routes";
@@ -46,8 +56,12 @@ import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   type MolecularTumorBoardTaskSummary,
+  refreshMolecularTumorBoardTask,
+  startMolecularTumorBoardTask,
   type TumorBoardSources,
 } from "~/lib/services/molecular-tumor-board.server";
+import { resolveTumorBoardStartSources } from "~/lib/services/molecular-tumor-board-source-resolution.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import { formatDate } from "~/lib/utils";
 
@@ -57,6 +71,15 @@ type LoaderData = {
   canManage: boolean;
   analysisReportV2Enabled: boolean;
 };
+
+type ActionResult =
+  | { success: true; taskId: string; status: string; cached?: boolean }
+  | {
+      success: false;
+      error: string;
+      creditBalance?: number;
+      freeTrialRemaining?: number;
+    };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
@@ -104,6 +127,78 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   });
 }
 
+export async function action({ request, params }: ActionFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId)
+    return data({ success: false, error: "patient_required" }, { status: 400 });
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "molecular-tumor-board",
+    requireManage: intent === "start",
+  });
+  const env = getRuntimeEnv();
+  try {
+    if (intent === "start") {
+      const sources = await resolveTumorBoardStartSources(patientId, formData);
+      if (!sources.pathologyReport || !sources.genomicsReport) {
+        return data<ActionResult>(
+          { success: false, error: "missing_sources" },
+          { status: 400 },
+        );
+      }
+      const language = await resolveEffectiveAiLanguageResolution({
+        request,
+        user: context.user,
+      });
+      const result = await startMolecularTumorBoardTask(env, {
+        patientId,
+        billingUserId: context.user.id,
+        userRole: context.user.role,
+        sources,
+        language: language.language,
+      });
+      return data<ActionResult>({ success: true, ...result });
+    }
+    if (intent === "refresh") {
+      const taskId = String(formData.get("taskId") ?? "").trim();
+      if (!taskId)
+        return data<ActionResult>(
+          { success: false, error: "task_id_required" },
+          { status: 400 },
+        );
+      const result = await refreshMolecularTumorBoardTask(env, {
+        patientId,
+        taskId,
+      });
+      return data<ActionResult>({
+        success: true,
+        taskId,
+        status: result.status,
+      });
+    }
+    return data<ActionResult>(
+      { success: false, error: "unknown_intent" },
+      { status: 400 },
+    );
+  } catch (error) {
+    if (error instanceof PaymentRequiredError) {
+      return data<ActionResult>(
+        {
+          success: false,
+          error: "payment_required",
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+        },
+        { status: 402 },
+      );
+    }
+    throw error;
+  }
+}
+
 export default function SupportPatientMolecularTumorBoardRoute() {
   const { sources, tasks, canManage, analysisReportV2Enabled } =
     useLoaderData<typeof loader>();
@@ -123,6 +218,16 @@ export default function SupportPatientMolecularTumorBoardRoute() {
   const reportPdfActions = translations.common.reportPdfActions;
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  const startFetcher = useFetcher<ActionResult>();
+  const revalidator = useRevalidator();
+  const previousState = useRef(startFetcher.state);
+
+  useEffect(() => {
+    if (previousState.current !== "idle" && startFetcher.state === "idle") {
+      revalidator.revalidate();
+    }
+    previousState.current = startFetcher.state;
+  }, [revalidator, startFetcher.state]);
 
   const selectedTask = tasks[0] ?? null;
   const parsedManifest = analysisReportManifestV2Schema.safeParse(
@@ -260,6 +365,50 @@ export default function SupportPatientMolecularTumorBoardRoute() {
         }
         description={t.cardDescription}
       />
+
+      {canManage && documentsPath ? (
+        <MtbGenerationCard
+          title={boardT.actions.generate}
+          description={boardT.description}
+          pathologyTitle={boardT.requirements.pathology}
+          pathologySource={sources.pathologyReport}
+          missingPathologyLabel={boardT.requirements.missingPathology}
+          genomicsTitle={boardT.requirements.genomics}
+          genomicsSource={sources.genomicsReport}
+          missingGenomicsLabel={boardT.requirements.missingGenomics}
+          requirementsHint={boardT.requirements.hint}
+          openDocumentsHref={documentsPath}
+          openDocumentsLabel={boardT.actions.openDocuments}
+          recheckSourcesLabel={boardT.actions.recheckSources}
+          requirementsMet={Boolean(
+            sources.pathologyReport && sources.genomicsReport,
+          )}
+          isRevalidating={revalidator.state !== "idle"}
+          generateLabel={boardT.actions.generate}
+          onStart={() =>
+            startFetcher.submit({ intent: "start" }, { method: "post" })
+          }
+          isStarting={startFetcher.state !== "idle"}
+          startDisabled={
+            startFetcher.state !== "idle" ||
+            !sources.pathologyReport ||
+            !sources.genomicsReport
+          }
+          creditCostLabel={`${MOLECULAR_TUMOR_BOARD_CREDITS}`}
+          paymentData={
+            startFetcher.data?.success === false &&
+            startFetcher.data.error === "payment_required"
+              ? {
+                  creditBalance: startFetcher.data.creditBalance ?? 0,
+                  freeTrialRemaining: startFetcher.data.freeTrialRemaining ?? 0,
+                }
+              : null
+          }
+          serviceName={boardT.title}
+          creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
+          onRecheckSources={() => revalidator.revalidate()}
+        />
+      ) : null}
 
       <Card className="print:hidden">
         <CardHeader>

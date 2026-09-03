@@ -18,6 +18,10 @@ import {
   type LlmJobMirrorErrorMode,
   type LlmJobRow,
 } from "./mirror";
+import {
+  type LlmJobOwnerTerminalizer,
+  terminalizeLlmJob,
+} from "./terminalizer";
 import { sanitizeTransitionError } from "./transition-errors";
 import type {
   LlmJobPriority,
@@ -26,6 +30,12 @@ import type {
   LlmJobWriteGuard,
 } from "./types";
 
+export {
+  type LlmJobOwnerTerminalizer,
+  type LlmJobOwnerTerminalizerResult,
+  type TerminalizeLlmJobInput,
+  terminalizeLlmJob,
+} from "./terminalizer";
 export { sanitizeTransitionError } from "./transition-errors";
 
 type RuntimeOptions = {
@@ -91,6 +101,7 @@ export type CreateLlmJobInput = {
   readonly lastDispatchError?: string | null;
   readonly traceId?: string | null;
   readonly idempotencyKey?: string | null;
+  readonly requestKey?: string | null;
   readonly payload?: unknown;
   readonly promptVersion?: number;
   readonly schemaVersion?: number;
@@ -130,7 +141,13 @@ export type ClaimLlmJobInput = {
   readonly leaseMs: number;
   readonly consumeAttempt?: boolean;
   readonly nowMs?: number;
+  readonly ownerTerminalizer?: LlmJobOwnerTerminalizer;
 };
+
+export type ClaimLlmJobResult =
+  | { readonly kind: "claimed"; readonly job: LlmJobRow }
+  | { readonly kind: "exhausted"; readonly job: LlmJobRow }
+  | { readonly kind: "not-claimable"; readonly job: LlmJobRow };
 
 export type CompleteLlmJobInput = LlmJobWriteGuard & {
   readonly resultRef?: string | null;
@@ -172,6 +189,9 @@ type LlmJobMetricName =
   | "llm_job.canceled"
   | "llm_job.phase_advanced"
   | "llm_job.requeued"
+  | "llm_job.terminalized"
+  | "llm_job.terminal_sync_failed"
+  | "llm_job.owner_state_repaired"
   | "llm_job.stale_write_skipped"
   | "llm_job.legacy_mirror_failed";
 
@@ -415,6 +435,7 @@ export async function createLlmJob(
       lastDispatchError: input.lastDispatchError ?? null,
       traceId: input.traceId ?? null,
       idempotencyKey: input.idempotencyKey ?? null,
+      requestKey: input.requestKey ?? null,
       payload,
       promptVersion: input.promptVersion ?? 1,
       schemaVersion: input.schemaVersion ?? 1,
@@ -544,6 +565,7 @@ async function ensureExistingLlmJobIsClaimable(
         lastDispatchError: null,
         traceId: input.traceId ?? current.traceId,
         idempotencyKey: input.idempotencyKey ?? current.idempotencyKey,
+        requestKey: input.requestKey ?? current.requestKey,
         payload,
         promptVersion: input.promptVersion ?? current.promptVersion,
         schemaVersion: input.schemaVersion ?? current.schemaVersion,
@@ -622,7 +644,7 @@ export async function claimLlmJob(
   db: DrizzleD1Database<typeof schema>,
   input: ClaimLlmJobInput,
   options: RuntimeOptions = {},
-): Promise<{ job: LlmJobRow } | null> {
+): Promise<ClaimLlmJobResult | null> {
   const nowMs = input.nowMs ?? Date.now();
   const now = new Date(nowMs);
   const consumeAttempt = input.consumeAttempt !== false;
@@ -681,51 +703,23 @@ export async function claimLlmJob(
       consumeAttempt &&
       current.attempt >= current.maxAttempts
     ) {
-      const [exhausted] = await db
-        .update(llmJobs)
-        .set({
-          status: "failed",
-          lastError: "attempt_budget_exhausted",
-          completedAt: now,
-          traceId: null,
-          claimedAt: null,
-          leaseExpiresAt: null,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(llmJobs.id, input.jobId),
-            eq(llmJobs.worker, input.worker),
-            eq(llmJobs.status, "queued"),
-            eq(llmJobs.attempt, current.attempt),
-            sql`${llmJobs.attempt} >= ${llmJobs.maxAttempts}`,
-          ),
-        )
-        .returning();
-
-      if (exhausted) {
-        await runMirrorHook(options, "onFailed", exhausted);
-        recordLlmJobMetric(options, {
-          name: "llm_job.failed",
-          context: {
-            worker: exhausted.worker,
-            jobType: exhausted.jobType,
-            phase: exhausted.phase,
-            status: exhausted.status,
-            traceId: exhausted.traceId,
+      if (input.ownerTerminalizer) {
+        await terminalizeLlmJob(
+          db,
+          {
+            jobId: current.id,
+            owner: input.ownerTerminalizer,
+            outcome: { status: "failed", code: "attempt_budget_exhausted" },
+            attempt: current.attempt,
+            traceId: current.traceId,
+            nowMs,
           },
-          values: {
-            attempt: exhausted.attempt,
-            sweepAttempts: exhausted.sweepAttempts,
-          },
-          dims: { reason: "attempt_budget_exhausted" },
-          error: "attempt_budget_exhausted",
-        });
-        await publishOrchestrationTransition(exhausted, "failed");
+          options,
+        );
       }
-      return null;
+      return { kind: "exhausted", job: current };
     }
-    return null;
+    return current ? { kind: "not-claimable", job: current } : null;
   }
 
   await runMirrorHook(options, "onClaimed", claimed);
@@ -744,7 +738,7 @@ export async function claimLlmJob(
     },
   });
   await publishOrchestrationTransition(claimed, "running");
-  return { job: claimed };
+  return { kind: "claimed", job: claimed };
 }
 
 export async function advanceLlmJobPhase(

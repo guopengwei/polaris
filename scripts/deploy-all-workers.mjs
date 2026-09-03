@@ -21,6 +21,10 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.ai.jsonc",
   "wrangler.doc.jsonc",
   "wrangler.second-opinion.jsonc",
+  "wrangler.trials.jsonc",
+  "wrangler.molecular-tumor-board.jsonc",
+  "wrangler.pro-reports.jsonc",
+  "wrangler.pdf.jsonc",
 
   // Phase 2: Main application (depends on services)
   "wrangler.jsonc",
@@ -28,14 +32,10 @@ export const DEPLOYMENT_ORDER = [
   // Phase 3: Queue consumers and scheduled workers (independent)
   "wrangler.payments.jsonc",
   "wrangler.notifications.jsonc",
-  "wrangler.pdf.jsonc",
-  "wrangler.pro-reports.jsonc",
   "wrangler.gemini-proxy.jsonc",
-  "wrangler.trials.jsonc",
   "wrangler.payouts.jsonc",
   "wrangler.cohorts.jsonc",
   "wrangler.exports.jsonc",
-  "wrangler.molecular-tumor-board.jsonc",
   "wrangler.cleanup.jsonc",
 
   // Phase 4: Analytics worker (independent)

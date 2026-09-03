@@ -1,17 +1,11 @@
-import { createAlertDispatcher } from "@workers/shared/alerts";
-import { getRuntimeEnv } from "@workers/shared/bindings";
-import { createLogger } from "@workers/shared/logger";
 import { data } from "react-router";
 
 import { db } from "~/lib/database/db.server";
 import { trialAssessmentApiError } from "~/lib/i18n/api-errors.server";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
-import {
-  isCurrentAssessmentOwnerActivationApproved,
-  resolveCurrentAssessmentGenerationAccess,
-} from "~/lib/services/trial-candidate-assessment-access.server";
+import { resolveCurrentAssessmentGenerationAccess } from "~/lib/services/trial-candidate-assessment-access.server";
 import { getLatestAccessibleTrialCandidateAssessmentId } from "~/lib/services/trial-candidate-assessment-read.server";
-import { generateCurrentTrialCandidateAssessmentForPatient } from "~/lib/services/trial-candidate-assessment-request.server";
+import { scheduleCurrentTrialCandidateAssessment } from "~/lib/services/trial-candidate-assessment-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments";
 
@@ -115,49 +109,22 @@ export async function action({ params, request }: Route.ActionArgs) {
     );
   }
   try {
-    const active = isCurrentAssessmentOwnerActivationApproved();
-    const runtimeEnv = getRuntimeEnv();
-    const alertDispatcher = createAlertDispatcher(
-      runtimeEnv,
-      createLogger(
-        `trial-candidate-assessment-${active ? "active" : "shadow"}`,
-      ),
-      `trial-candidate-assessment-${active ? "active" : "shadow"}`,
-    );
-    const result = await generateCurrentTrialCandidateAssessmentForPatient(
-      db,
-      {
-        assessmentId: crypto.randomUUID(),
-        patientId,
-        expectedSnapshotId: generationRequest.expectedSnapshotId,
-        createdAt: new Date(),
-        runtime: {
-          environment: runtimeEnv.ENVIRONMENT,
-          v2Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING,
-          v3Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING,
-          v4Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING,
-          v5Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING,
-        },
-      },
-      {
-        mode: active ? "active" : "shadow",
-        notify: (alert) =>
-          alertDispatcher.notify({
-            worker: `trial-candidate-assessment-${active ? "active" : "shadow"}`,
-            ...alert,
-          }),
-      },
-    );
+    const result = await scheduleCurrentTrialCandidateAssessment(db, {
+      patientId,
+      actorId: user.id,
+      actorRole: user.role,
+      expectedSnapshotId: generationRequest.expectedSnapshotId,
+    });
     return data(
       {
-        assessmentId: result.assessment.id,
-        lifecycle: result.assessment.lifecycle,
-        influenceAllowed: result.influenceAllowed,
-        releasedAssessmentId: result.releasedAssessmentId,
-        telemetry: result.telemetry,
+        assessmentId: result.assessmentId,
+        jobId: result.jobId,
+        status: result.status,
+        cached: result.cached,
+        assessmentFormat: "current" as const,
       },
       {
-        status: 201,
+        status: result.cached ? 200 : 202,
         headers: {
           "Cache-Control": "private, no-store",
           "X-Content-Type-Options": "nosniff",

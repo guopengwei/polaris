@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-ai",
   "main": "./workers/ai/index.ts",
-  "compatibility_date": "2025-04-04",
+  "compatibility_date": "2026-09-03",
   "compatibility_flags": [
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
@@ -41,6 +41,8 @@
       {
         "queue": "polaris-ai-tasks",
         "max_batch_size": 1,
+        "max_retries": 4,
+        "dead_letter_queue": "polaris-ai-tasks-dead-letter",
         "max_concurrency": 10
       }
     ],
@@ -87,6 +89,8 @@
           {
             "queue": "polaris-ai-tasks-staging",
             "max_batch_size": 1,
+            "max_retries": 4,
+            "dead_letter_queue": "polaris-ai-tasks-dead-letter-staging",
             "max_concurrency": 10
           }
         ],

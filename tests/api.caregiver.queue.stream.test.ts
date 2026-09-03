@@ -5,6 +5,7 @@ const getMergedDictionary = vi.fn(() => ({
   common: {
     messages: {
       unauthorized: "Unauthorized",
+      forbidden: "Forbidden",
       internalServerError: "Internal Server Error",
     },
   },
@@ -81,5 +82,17 @@ describe("caregiver queue stream route", () => {
     expect(nextText).toContain('"type":"queue:update"');
     expect(nextText).toContain('"cursor":"cursor-b"');
     expect(readSupportQueueStreamState).toHaveBeenCalledTimes(2);
+  });
+
+  it("denies authenticated patient roles before opening the stream", async () => {
+    getCurrentUser.mockResolvedValue({ id: "patient-1", role: "patient" });
+    const { loader } = await import("~/routes/api.caregiver.queue.stream");
+
+    const response = await loader({
+      request: new Request("http://localhost/api/caregiver/queue/stream"),
+    } as never);
+
+    expect(response.status).toBe(403);
+    expect(readSupportQueueStreamState).not.toHaveBeenCalled();
   });
 });

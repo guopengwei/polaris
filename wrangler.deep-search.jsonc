@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-deep-search",
   "main": "./workers/deep-search/index.ts",
-  "compatibility_date": "2025-04-04",
+  "compatibility_date": "2026-09-03",
   "compatibility_flags": [
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
@@ -41,6 +41,7 @@
         "queue": "polaris-deep-search-tasks",
         "max_batch_size": 1,
         "max_retries": 2,
+        "dead_letter_queue": "polaris-deep-search-tasks-dead-letter",
         "max_concurrency": 10
       }
     ],
@@ -86,6 +87,7 @@
             "queue": "polaris-deep-search-tasks-staging",
             "max_batch_size": 1,
             "max_retries": 2,
+            "dead_letter_queue": "polaris-deep-search-tasks-dead-letter-staging",
             "max_concurrency": 10
           }
         ],

@@ -131,6 +131,12 @@ async function handleQueue(
           patientId: payload.patientId,
           error: toErrorMessage(markError),
         });
+        if (message.attempts < MAX_QUEUE_ATTEMPTS) {
+          message.retry({
+            delaySeconds: computeRetryDelaySeconds(message.attempts + 1),
+          });
+        }
+        continue;
       }
 
       message.ack();

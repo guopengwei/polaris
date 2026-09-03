@@ -358,8 +358,9 @@ export async function recordGuidelineDeadLetter(
 ): Promise<void> {
   const db = getWorkerDb(context.env);
   const now = new Date();
-  await db.insert(integrationDeadLetters).values({
-    id: crypto.randomUUID(),
+  const id = `guideline:${job.id}`;
+  const values = {
+    id,
     queueName: GUIDELINE_QUEUE_NAME,
     payload: JSON.stringify({
       jobId: job.id,
@@ -368,10 +369,22 @@ export async function recordGuidelineDeadLetter(
     }),
     lastError: error.message,
     attempts: job.attempts,
-    status: "pending",
+    status: "pending" as const,
     createdAt: now,
     updatedAt: now,
-  });
+  };
+  await db
+    .insert(integrationDeadLetters)
+    .values(values)
+    .onConflictDoUpdate({
+      target: integrationDeadLetters.id,
+      set: {
+        payload: values.payload,
+        lastError: values.lastError,
+        attempts: values.attempts,
+        updatedAt: now,
+      },
+    });
 }
 
 export async function loadGuidelineJob(

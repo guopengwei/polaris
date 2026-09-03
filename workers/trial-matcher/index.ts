@@ -13,14 +13,14 @@ import {
   prepareLlmJobDispatch,
 } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
+import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   advanceLlmJobPhase,
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
   LlmJobEarlyDeliveryError,
   renewLlmJobLease,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
@@ -75,6 +75,7 @@ import {
 
 import { createWorkerTrialMatchCheckpointStore as createCheckpointStore } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
+import { consumeCurrentTrialCandidateAssessment } from "./current-assessment-consumer";
 import { TrialMatcherEngine } from "./engine";
 import { TrialMatchPhaseRunner } from "./runner";
 
@@ -418,6 +419,17 @@ export default {
           // The legacy parsers below own non-canonical payload validation.
         }
       }
+      if (canonicalMessage?.jobType === "trial-candidate-assessment") {
+        await consumeCurrentTrialCandidateAssessment({
+          db,
+          env,
+          message: msg,
+          canonicalMessage,
+          metrics,
+          requestId: context.requestId,
+        });
+        continue;
+      }
       const isSingleTrialAssessment =
         ("trialId" in body && typeof body.trialId === "string") ||
         canonicalMessage?.jobType === SINGLE_TRIAL_ASSESSMENT_JOB_TYPE;
@@ -443,8 +455,16 @@ export default {
               traceId: canonicalMessage.traceId,
               dispatchGeneration: canonicalMessage.dispatchGeneration,
               leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
+              ownerTerminalizer: createAnalysisOwnerTerminalizer(
+                db,
+                "trial-matcher",
+              ),
             });
-            if (!claimed?.job.traceId) {
+            if (
+              !claimed ||
+              claimed.kind !== "claimed" ||
+              !claimed.job.traceId
+            ) {
               msg.ack();
               continue;
             }
@@ -530,6 +550,10 @@ export default {
                   leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
                   consumeAttempt: requestedPhase === "search",
                   nowMs: Date.now(),
+                  ownerTerminalizer: createAnalysisOwnerTerminalizer(
+                    db,
+                    "trial-matcher",
+                  ),
                 },
                 {
                   metrics,
@@ -539,7 +563,11 @@ export default {
                 },
               );
 
-              if (!claimed?.job.traceId) {
+              if (
+                !claimed ||
+                claimed.kind !== "claimed" ||
+                !claimed.job.traceId
+              ) {
                 await synchronizeFailedCanonicalTrialJob(
                   db,
                   canonicalMessage.jobId,
@@ -617,6 +645,10 @@ export default {
                     leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
                     consumeAttempt: requestedPhase === "search",
                     nowMs: Date.now(),
+                    ownerTerminalizer: createAnalysisOwnerTerminalizer(
+                      db,
+                      "trial-matcher",
+                    ),
                   },
                   {
                     metrics,
@@ -640,7 +672,7 @@ export default {
                 }
                 throw error;
               }
-              if (claimed?.job.traceId) {
+              if (claimed?.kind === "claimed" && claimed.job.traceId) {
                 const continuationPhase =
                   toTrialPhase(extractContinuation(payload)?.phase) ??
                   toTrialPhase(claimed.job.phase) ??
@@ -682,12 +714,14 @@ export default {
               .limit(1);
 
             if (legacyJob?.status === "completed") {
-              const completed = await completeLlmJob(
+              const completed = await terminalizeLlmJob(
                 db,
                 {
                   jobId: canonicalRuntime.guard.jobId,
                   attempt: canonicalRuntime.guard.attempt,
                   traceId: canonicalRuntime.guard.traceId,
+                  owner: createAnalysisOwnerTerminalizer(db, "trial-matcher"),
+                  outcome: { status: "completed" },
                 },
                 {
                   metrics,
@@ -809,21 +843,34 @@ export default {
         }
 
         if (canonicalRuntime) {
-          const failedCanonical = await failLlmJob(
-            db,
-            {
-              jobId: canonicalRuntime.guard.jobId,
-              attempt: canonicalRuntime.guard.attempt,
-              traceId: canonicalRuntime.guard.traceId,
-              error: failure.message,
-            },
-            {
-              metrics,
-              logger: context.logger,
-              requestId: context.requestId,
-              traceId,
-            },
-          );
+          let failedCanonical = false;
+          try {
+            failedCanonical = await terminalizeLlmJob(
+              db,
+              {
+                jobId: canonicalRuntime.guard.jobId,
+                attempt: canonicalRuntime.guard.attempt,
+                traceId: canonicalRuntime.guard.traceId,
+                owner: createAnalysisOwnerTerminalizer(db, "trial-matcher"),
+                outcome: { status: "failed", code: failure.message },
+              },
+              {
+                metrics,
+                logger: context.logger,
+                requestId: context.requestId,
+                traceId,
+              },
+            );
+          } catch (terminalError) {
+            const delaySeconds = getGovernedRetryDelaySeconds(
+              msg.attempts,
+              terminalError instanceof Error
+                ? terminalError
+                : new Error(String(terminalError)),
+            );
+            msg.retry({ delaySeconds });
+            continue;
+          }
           if (!failedCanonical) {
             context.logger.warn(
               "Skipped stale canonical failure write for trial matcher",
@@ -902,6 +949,7 @@ export default {
     const db = getWorkerDb(env);
     await recoverAndSweepLlmJobs(db, queue, {
       worker: "trial-matcher",
+      ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "trial-matcher"),
       maxSweepAttempts: MAX_QUEUE_ATTEMPTS,
       metrics,
       requestId: context.requestId,

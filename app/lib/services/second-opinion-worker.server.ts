@@ -3,7 +3,6 @@ import {
   PaymentRequiredError,
   processJobPayment,
   refundPaymentRecord,
-  updateJobPaymentRecord,
 } from "./payment-gate.server";
 
 type SecondOpinionWorkerResponse = {
@@ -148,12 +147,6 @@ export async function scheduleSecondOpinionJob(
         result.cached ? "second_opinion_cached" : "second_opinion_reused",
       );
       return { ...result, paymentRecordId: null };
-    }
-
-    if (paymentRecordId && result.jobId) {
-      await updateJobPaymentRecord(paymentRecordId, {
-        jobId: result.jobId,
-      });
     }
 
     return { ...result, paymentRecordId };

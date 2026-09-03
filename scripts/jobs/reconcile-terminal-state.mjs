@@ -19,6 +19,8 @@ export async function main(argv = process.argv.slice(2)) {
     }),
     write: args.write === "true",
     limit: parseLimit(args.limit),
+    worker: args.worker,
+    jobId: args["job-id"],
     now: new Date(),
   });
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

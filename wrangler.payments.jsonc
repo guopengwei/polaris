@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-payments",
   "main": "./workers/payments/index.ts",
-  "compatibility_date": "2025-04-04",
+  "compatibility_date": "2026-09-03",
   "compatibility_flags": [
     "nodejs_compat",
     "nodejs_compat_populate_process_env"

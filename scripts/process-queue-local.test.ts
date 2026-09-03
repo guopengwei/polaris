@@ -96,6 +96,13 @@ describe("Manual Queue Processing", () => {
         // noop in local
       },
       props: {},
+      get exports(): never {
+        throw new Error("unused test execution exports");
+      },
+      get tracing(): never {
+        throw new Error("unused test execution tracing");
+      },
+      abort() {},
     };
 
     console.log("⚙️  Processing document queue batch...\n");

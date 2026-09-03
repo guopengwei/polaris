@@ -8,11 +8,11 @@ import {
   LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
+import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
@@ -217,6 +217,7 @@ async function handleQueue(
             traceId: canonicalMessage.traceId,
             dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: GUIDELINE_RUNTIME_V2_LEASE_MS,
+            ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "guideline"),
           },
           {
             metrics,
@@ -226,7 +227,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed?.job.traceId) {
+        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "guideline",
@@ -306,12 +307,14 @@ async function handleQueue(
       );
 
       if (canonicalGuard) {
-        const completed = await completeLlmJob(
+        const completed = await terminalizeLlmJob(
           db,
           {
             jobId: canonicalGuard.jobId,
             attempt: canonicalGuard.attempt,
             traceId: canonicalGuard.traceId,
+            owner: createAnalysisOwnerTerminalizer(db, "guideline"),
+            outcome: { status: "completed" },
           },
           {
             metrics,
@@ -408,13 +411,14 @@ async function handleQueue(
             });
           }
         } else {
-          const failedCanonical = await failLlmJob(
+          const failedCanonical = await terminalizeLlmJob(
             db,
             {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              error: failure.message,
+              owner: createAnalysisOwnerTerminalizer(db, "guideline"),
+              outcome: { status: "failed", code: failure.message },
             },
             {
               metrics,
@@ -515,8 +519,8 @@ async function handleQueue(
         continue;
       }
 
-      message.ack();
       if (expectedNoResult) {
+        message.ack();
         jobLogger.info("Guideline recommendation found no applicable result", {
           code: failure.code,
         });
@@ -526,18 +530,28 @@ async function handleQueue(
         error: failure.message,
       });
       await recordGuidelineDeadLetter(routeContext, job, payload, failure);
-      await alerts.notify({
-        worker: "guideline-worker",
-        severity: "critical",
-        message: "Guideline job moved to dead letter",
-        kind: "guideline.dead_letter",
-        context: {
-          jobId: job.id,
-          type: job.type,
-          attempts: job.attempts,
-          error: failure.message,
-        },
-      });
+      try {
+        await alerts.notify({
+          worker: "guideline-worker",
+          severity: "critical",
+          message: "Guideline job moved to dead letter",
+          kind: "guideline.dead_letter",
+          context: {
+            jobId: job.id,
+            type: job.type,
+            attempts: job.attempts,
+            error: failure.message,
+          },
+        });
+      } catch (alertError) {
+        jobLogger.warn("Guideline dead-letter alert failed", {
+          error:
+            alertError instanceof Error
+              ? alertError.message
+              : String(alertError),
+        });
+      }
+      message.ack();
     }
   }
 }
@@ -982,6 +996,7 @@ async function handleScheduled(
     const db = getWorkerDb(context.env);
     const sweep = await recoverAndSweepLlmJobs(db, queue, {
       worker: "guideline",
+      ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "guideline"),
       nowMs: event.scheduledTime,
       maxProcessingStalenessMs: GUIDELINE_MAX_JOB_LATENCY_MS,
       metrics,

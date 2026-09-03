@@ -356,6 +356,10 @@ const apiRoutes = prefix("api", [
     "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.ts",
   ),
   route(
+    "patients/:patientId/trial-candidate-assessments/:assessmentId/status",
+    "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.status.ts",
+  ),
+  route(
     "patients/:patientId/trial-candidate-assessments/:assessmentId/candidates",
     "routes/api/patients.$patientId.trial-candidate-assessments.$assessmentId.candidates.ts",
   ),

@@ -55,6 +55,7 @@ import {
 } from "./types";
 
 export type SecondOpinionWorkerEnv = Env & {
+  GEMINI_API_KEY?: string;
   ANALYSIS_REPORT_V2_SECOND_OPINION?: string;
   GROUNDED_EVIDENCE_V1_SECOND_OPINION?: string;
   LLM_JOB_RUNTIME_V2_SECOND_OPINION?: string;

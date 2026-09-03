@@ -164,6 +164,6 @@ describe("durable LLM job dispatch", () => {
       nowMs: createdAt.getTime() + 3_000,
     });
 
-    expect(staleClaim).toBeNull();
+    expect(staleClaim?.kind).toBe("not-claimable");
   });
 });

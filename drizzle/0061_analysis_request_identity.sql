@@ -1,0 +1,3 @@
+ALTER TABLE `llm_jobs` ADD `request_key` text;--> statement-breakpoint
+CREATE INDEX `llm_jobs_request_identity_idx` ON `llm_jobs` (`worker`,`job_type`,`patient_id`,`request_key`,`created_at`);--> statement-breakpoint
+CREATE UNIQUE INDEX `llm_jobs_active_request_key_unique` ON `llm_jobs` (`worker`,`job_type`,`patient_id`,`request_key`) WHERE "llm_jobs"."request_key" IS NOT NULL AND "llm_jobs"."status" IN ('queued', 'processing');

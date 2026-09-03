@@ -55,13 +55,13 @@ Audit legacy jobs whose completed result was not mirrored to terminal job state
 without writes by default:
 
 ```bash
-pnpm jobs:reconcile-terminal-state -- --remote --limit=100
+pnpm jobs:reconcile-terminal-state -- --remote --limit=100 --worker=guideline
 ```
 
 After reviewing the exact job/result pairs, apply the guarded reconciliation:
 
 ```bash
-pnpm jobs:reconcile-terminal-state -- --remote --write --limit=100
+pnpm jobs:reconcile-terminal-state -- --remote --write --limit=25 --job-id=<reviewed-job-id>
 ```
 
 ### Read-only Operations surface
@@ -101,9 +101,29 @@ workspace. See
 
 Inspect `documents`, `document_processing_jobs`, `document_upload_attempts`,
 the source R2 object, and `job_payment_records`. The document Worker runs a
-5-minute sweep for eligible jobs that were persisted but not enqueued. It skips
-jobs missing their required R2 object or payment record; resolve those causes
-instead of forcing a queue message.
+one-minute sweep for stale queued jobs (including prior enqueue
+acknowledgements) and expired 30-minute processing leases. Active leases delay
+redelivery until expiry. It skips jobs missing their required R2 object or
+payment record; resolve those causes instead of forcing a queue message.
+
+### Native queue dead letters
+
+AI, document, Deep Search, PDF, and professional-report queues use native DLQs
+in production and staging. Provision the names declared in their Wrangler
+files before deploying consumers. Inspect them with `wrangler queues list` and
+the Cloudflare dashboard. Replay only after fixing the cause: move a bounded
+set of unchanged canonical envelopes to the owning queue, verify guarded
+terminal state, and only then acknowledge the DLQ messages.
+
+Professional-report request identity pins snapshot, language,
+audience/source-result, and prompt/schema versions. Each retry after failure
+gets a new job, idempotency key, payment record, and `replacesJobId`; refunded
+history is never charged or reopened.
+
+Current Trial Candidate Assessments run on the trial-matcher queue only when
+`TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1=true`. Disabling the producer fails closed
+and does not restore synchronous or legacy generation. Keep the consumer
+deployed until queued assessments drain.
 
 For local or controlled test recovery:
 

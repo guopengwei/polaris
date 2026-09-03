@@ -149,6 +149,13 @@ describe("Process Stuck Document", () => {
         // noop in local script mode
       },
       props: {},
+      get exports(): never {
+        throw new Error("unused test execution exports");
+      },
+      get tracing(): never {
+        throw new Error("unused test execution tracing");
+      },
+      abort() {},
     };
 
     await docWorker.queue(

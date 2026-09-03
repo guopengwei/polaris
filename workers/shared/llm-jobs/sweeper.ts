@@ -2,12 +2,16 @@ import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
-import { analysisReportUpgradeGrants, llmJobs } from "~/lib/database/schema";
+import { llmJobs } from "~/lib/database/schema";
 import {
   applyLlmJobTransition,
   type LlmJobMachineSnapshot,
 } from "~/lib/llm-jobs/fsm";
 import { dispatchLlmJob, recoverPendingLlmJobDispatches } from "./dispatch";
+import {
+  type LlmJobOwnerTerminalizer,
+  terminalizeLlmJob,
+} from "./terminalizer";
 import type { LlmJobWorker } from "./types";
 
 export const MAX_LLM_QUEUED_STALENESS_MS = 5 * 60_000;
@@ -17,16 +21,9 @@ export const MAX_LLM_SWEEP_ATTEMPTS = 3;
 export const STALE_LLM_JOB_ERROR =
   "LLM job marked as failed by stuck-job sweeper";
 
-const analysisEngineByWorker = {
-  "deep-search": "deep_search",
-  "molecular-tumor-board": "molecular_tumor_board",
-  guideline: "guideline",
-  "second-opinion": "second_opinion",
-  "trial-matcher": "trial_matcher",
-} as const;
-
 type SweepOptions = {
   readonly worker: LlmJobWorker;
+  readonly ownerTerminalizer: LlmJobOwnerTerminalizer;
   readonly nowMs?: number;
   readonly maxQueuedStalenessMs?: number;
   readonly maxProcessingStalenessMs?: number;
@@ -177,64 +174,33 @@ export async function sweepStuckLlmJobs(
 
   for (const job of staleJobs) {
     if (job.sweepAttempts >= maxSweepAttempts) {
-      const next = applyLlmJobTransition(createSweepSnapshot(job), {
-        type: "sweep_fail",
-        error: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
-        now,
-      });
+      const failed = await terminalizeLlmJob(
+        db,
+        {
+          jobId: job.id,
+          owner: options.ownerTerminalizer,
+          outcome: {
+            status: "failed",
+            code: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
+          },
+          attempt: job.attempt,
+          traceId: job.traceId,
+          nowMs,
+        },
+        options,
+      );
 
-      const failed = await db
-        .update(llmJobs)
-        .set({
-          status: next.status,
-          lastError: next.lastError,
-          completedAt: next.completedAt,
-          dispatchPendingAt: null,
-          traceId: next.traceId,
-          claimedAt: next.claimedAt,
-          leaseExpiresAt: next.leaseExpiresAt,
-          updatedAt: next.updatedAt,
-        })
-        .where(
-          and(
-            eq(llmJobs.id, job.id),
-            eq(llmJobs.status, job.status),
-            eq(llmJobs.updatedAt, job.updatedAt),
-          ),
-        )
-        .returning({ id: llmJobs.id });
-
-      if (failed.length > 0) {
+      if (failed) {
         markedFailed += 1;
-        const engine =
-          analysisEngineByWorker[
-            job.worker as keyof typeof analysisEngineByWorker
-          ];
-        if (engine) {
-          await db
-            .update(analysisReportUpgradeGrants)
-            .set({
-              jobId: null,
-              lastError: STALE_LLM_JOB_ERROR,
-              updatedAt: now,
-            })
-            .where(
-              and(
-                eq(analysisReportUpgradeGrants.engine, engine),
-                eq(analysisReportUpgradeGrants.status, "active"),
-                eq(analysisReportUpgradeGrants.jobId, job.id),
-              ),
-            );
-        }
         recordSweepMetric(options, {
           name: "llm_job.failed",
           worker: job.worker,
           jobType: job.jobType,
           phase: job.phase,
-          status: next.status,
+          status: "failed",
           values: {
             attempt: job.attempt,
-            sweepAttempts: next.sweepAttempts,
+            sweepAttempts: job.sweepAttempts,
           },
           dims: {
             reason: "sweep_retry_cap",

@@ -220,6 +220,18 @@ terminal run retains a reservation, more than 1% of runs remain active beyond
 seven-day v1 baseline. Preserve v2 rows for forward recovery; do not delete or
 rewrite them during rollback.
 
+For the coordinated analysis remediation release, provision every configured
+production and staging DLQ first, apply migrations 0061 and 0062, then deploy
+all queue consumers (especially trial matcher, professional reports, PDF,
+documents, and analysis workers) before the app/SSR producer. Deploy analytics
+and operations targets last. Roll back by disabling
+`TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1`, retaining the trial consumer until its
+queue drains, and then rolling back code; keep additive migrations and DLQs.
+
+Monitor `llm_job.terminal_sync_failed`, queue attempts and DLQ depth,
+reserved-payment age, active run-all age, stale documents, PDF failure rate,
+and current-assessment queue-to-publication latency.
+
 ## Verification
 
 Record the commit, environment, migrations, secret rotations, flag changes,

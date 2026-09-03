@@ -1,7 +1,8 @@
 import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
-import { and, desc, eq } from "drizzle-orm";
+import { loadTrialPublicationRows } from "@workers/shared/trial-publication";
+import { and, eq } from "drizzle-orm";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import {
   type AnalysisReportManifestV2,
@@ -14,7 +15,6 @@ import {
   resolveAnalysisReportCompatibility,
 } from "~/lib/analysis-report/versioning";
 import {
-  clinicalTrialMatches,
   deepSearchReports,
   guidelineAnalysisRuns,
   llmJobs,
@@ -502,6 +502,7 @@ async function loadTrialSearchReport(
       promptVersion: trialMatchingJobs.promptVersion,
       schemaVersion: trialMatchingJobs.schemaVersion,
       reportManifest: trialMatchingJobs.reportManifest,
+      createdAt: trialMatchingJobs.createdAt,
     })
     .from(trialMatchingJobs)
     .where(
@@ -522,26 +523,15 @@ async function loadTrialSearchReport(
 
   assertCompletedStatus("trial-search", job.id, job.status);
 
-  const matches = await db
-    .select({
-      nctId: clinicalTrialMatches.nctId,
-      trialTitle: clinicalTrialMatches.trialTitle,
-      trialStatus: clinicalTrialMatches.trialStatus,
-      location: clinicalTrialMatches.location,
-      decision: clinicalTrialMatches.decision,
-      rationale: clinicalTrialMatches.rationale,
-      matchedCriteria: clinicalTrialMatches.matchedCriteria,
-    })
-    .from(clinicalTrialMatches)
-    .where(
-      and(
-        eq(clinicalTrialMatches.patientId, job.patientId),
-        eq(clinicalTrialMatches.contextHash, job.contextHash),
-        eq(clinicalTrialMatches.promptVersion, job.promptVersion),
-        eq(clinicalTrialMatches.schemaVersion, job.schemaVersion),
-      ),
-    )
-    .orderBy(desc(clinicalTrialMatches.rankingScore));
+  const matches = await loadTrialPublicationRows(db, {
+    id: job.id,
+    patientId: job.patientId,
+    contextHash: job.contextHash,
+    promptVersion: job.promptVersion,
+    schemaVersion: job.schemaVersion,
+    matchCount: job.matchCount,
+    createdAt: job.createdAt,
+  });
 
   const unknownLabel = dictionary.common.messages.unknown;
   const statusLabel = trimTranslatedLabel(

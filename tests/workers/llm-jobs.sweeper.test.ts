@@ -1,8 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  STALE_LLM_JOB_ERROR,
-  sweepStuckLlmJobs,
-} from "@workers/shared/llm-jobs/sweeper";
+import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { assertLlmJobQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
@@ -24,6 +21,14 @@ import { createTestContext } from "../utils/test-env";
 
 describe("shared llm job sweeper", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  const ownerTerminalizer = {
+    async complete() {
+      return { repaired: false };
+    },
+    async fail() {
+      return { repaired: true };
+    },
+  };
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
@@ -140,6 +145,7 @@ describe("shared llm job sweeper", () => {
       nowMs: now,
       maxQueuedStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
+      ownerTerminalizer,
     });
 
     const job = await readJob(jobId);
@@ -179,6 +185,7 @@ describe("shared llm job sweeper", () => {
       nowMs: now,
       maxProcessingStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
+      ownerTerminalizer,
     });
 
     const job = await readJob(jobId);
@@ -215,6 +222,7 @@ describe("shared llm job sweeper", () => {
       nowMs: now,
       maxProcessingStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
+      ownerTerminalizer,
     });
 
     expect(result).toEqual({ requeued: 0, markedFailed: 0 });
@@ -243,13 +251,14 @@ describe("shared llm job sweeper", () => {
       nowMs: now,
       maxQueuedStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
+      ownerTerminalizer,
     });
 
     const job = await readJob(jobId);
 
     expect(result).toEqual({ requeued: 0, markedFailed: 1 });
     expect(job?.status).toBe("failed");
-    expect(job?.lastError).toContain(STALE_LLM_JOB_ERROR);
+    expect(job?.lastError).toBe("stuck_job_exhausted");
     expect(job?.completedAt).not.toBeNull();
     expect(context.queues.ai.drain()).toHaveLength(0);
   });
@@ -290,6 +299,7 @@ describe("shared llm job sweeper", () => {
       nowMs: now,
       maxQueuedStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
+      ownerTerminalizer,
     });
     const [grant] = await context.db
       .select()
@@ -299,7 +309,7 @@ describe("shared llm job sweeper", () => {
     expect(result.markedFailed).toBe(1);
     expect(grant?.status).toBe("active");
     expect(grant?.jobId).toBeNull();
-    expect(grant?.lastError).toContain(STALE_LLM_JOB_ERROR);
+    expect(grant?.lastError).toBe("stuck_job_exhausted");
   });
 
   it("keeps rows queued for the next sweep when queue send fails", async () => {
@@ -327,6 +337,7 @@ describe("shared llm job sweeper", () => {
         nowMs: now,
         maxQueuedStalenessMs: 5 * 60_000,
         maxSweepAttempts: 3,
+        ownerTerminalizer,
       });
       const job = await readJob(jobId);
 
@@ -374,6 +385,7 @@ describe("shared llm job sweeper", () => {
       nowMs: now,
       maxProcessingStalenessMs: 5 * 60_000,
       maxSweepAttempts: 3,
+      ownerTerminalizer,
     });
     const job = await readJob(jobId);
 

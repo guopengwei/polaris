@@ -9,6 +9,13 @@ function createExecutionContext(): ExecutionContext {
     passThroughOnException() {},
     props: undefined,
     waitUntil() {},
+    get exports(): never {
+      throw new Error("unused test execution exports");
+    },
+    get tracing(): never {
+      throw new Error("unused test execution tracing");
+    },
+    abort() {},
   } satisfies ExecutionContext;
 }
 

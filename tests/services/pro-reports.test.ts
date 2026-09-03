@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { guidelineJobs, llmJobs, user } from "~/lib/database/schema";
+import {
+  guidelineJobs,
+  llmJobs,
+  patientContextSnapshots,
+  user,
+} from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import {
   getHisExportResult,
@@ -330,6 +335,19 @@ async function seedPatient(
     image: null,
     createdAt: now,
     updatedAt: now,
+  });
+  await context?.db.insert(patientContextSnapshots).values({
+    id: randomUUID(),
+    patientId,
+    snapshotLevel: "full",
+    schemaVersion: 1,
+    inputHash: `snapshot-${patientId}`,
+    documentIds: "[]",
+    documentCount: 0,
+    summary: "{}",
+    generatedAt: now,
+    lastAccessedAt: now,
+    createdAt: now,
   });
 
   return patientId;

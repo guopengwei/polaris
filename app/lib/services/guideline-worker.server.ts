@@ -9,7 +9,6 @@ import {
   PaymentRequiredError,
   processJobPayment,
   refundPaymentRecord,
-  updateJobPaymentRecord,
 } from "./payment-gate.server";
 import {
   type GuidelineSchedulingOutcome,
@@ -367,12 +366,6 @@ export async function scheduleGuidelineRecommendationJob(
       return { ...result, paymentRecordId: null };
     }
 
-    if (paymentRecordId && result.jobId) {
-      await updateJobPaymentRecord(paymentRecordId, {
-        jobId: result.jobId,
-      });
-    }
-
     return { ...result, paymentRecordId };
   } catch (error) {
     if (paymentRecordId) {
@@ -515,12 +508,6 @@ export async function scheduleGuidelineAnalysisJob(
           : "guideline_analysis_reused",
       );
       return { ...result, paymentRecordId: null };
-    }
-
-    if (paymentRecordId && result.jobId) {
-      await updateJobPaymentRecord(paymentRecordId, {
-        jobId: result.jobId,
-      });
     }
 
     return { ...result, paymentRecordId };

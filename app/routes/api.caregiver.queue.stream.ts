@@ -1,4 +1,5 @@
 import type { LoaderFunctionArgs } from "react-router";
+import { isAdminRole, isCaregiverRole } from "~/lib/constants/roles";
 import {
   QUEUE_STREAM_HEARTBEAT_INTERVAL_MS,
   QUEUE_STREAM_POLL_INTERVAL_MS,
@@ -23,6 +24,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
       return new Response(uiCopy.common.messages.unauthorized, {
         status: 401,
       });
+    }
+    if (!isCaregiverRole(user.role) && !isAdminRole(user.role)) {
+      return new Response(uiCopy.common.messages.forbidden, { status: 403 });
     }
 
     // Create SSE stream

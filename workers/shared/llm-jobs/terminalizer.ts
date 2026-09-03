@@ -1,0 +1,297 @@
+import { getRuntimeBindings } from "@workers/shared/bindings";
+import type { MetricsDispatcher } from "@workers/shared/metrics";
+import { finalizeJobPayment, type ServiceType } from "@workers/shared/payment";
+import { and, eq, isNull } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type * as schema from "~/lib/database/schema";
+import { analysisReportUpgradeGrants, llmJobs } from "~/lib/database/schema";
+import { isTerminalLlmJobState } from "~/lib/llm-jobs/fsm";
+import type { JobTransitionEventV1 } from "~/lib/services/condition-analysis-orchestrator";
+
+import {
+  invokeLlmJobMirrorHook,
+  type LlmJobMirror,
+  type LlmJobMirrorErrorMode,
+  type LlmJobRow,
+} from "./mirror";
+import { sanitizeTransitionError } from "./transition-errors";
+
+type Database = DrizzleD1Database<typeof schema>;
+
+export type LlmJobTerminalizationOptions = {
+  readonly mirror?: LlmJobMirror;
+  readonly mirrorErrorMode?: LlmJobMirrorErrorMode;
+  readonly logger?: Pick<Console, "error" | "warn">;
+  readonly metrics?: Pick<MetricsDispatcher, "record">;
+  readonly requestId?: string;
+  readonly traceId?: string;
+};
+
+export type LlmJobOwnerTerminalizerResult = { readonly repaired?: boolean };
+
+export interface LlmJobOwnerTerminalizer {
+  complete(
+    job: LlmJobRow,
+    result: unknown,
+  ): Promise<LlmJobOwnerTerminalizerResult | undefined>;
+  fail(
+    job: LlmJobRow,
+    code: string,
+  ): Promise<LlmJobOwnerTerminalizerResult | undefined>;
+}
+
+export type TerminalizeLlmJobInput = {
+  readonly jobId: string;
+  readonly owner: LlmJobOwnerTerminalizer;
+  readonly outcome:
+    | {
+        readonly status: "completed";
+        readonly result?: unknown;
+        readonly resultRef?: string | null;
+      }
+    | { readonly status: "failed"; readonly code: string };
+  readonly attempt?: number;
+  readonly traceId?: string | null;
+  readonly nowMs?: number;
+};
+
+const analysisEngineByWorker = {
+  "deep-search": "deep_search",
+  "molecular-tumor-board": "molecular_tumor_board",
+  guideline: "guideline",
+  "second-opinion": "second_opinion",
+  "trial-matcher": "trial_matcher",
+} as const;
+
+function paymentServiceForJob(job: LlmJobRow): ServiceType | null {
+  switch (job.worker) {
+    case "document":
+      return "document_ingestion";
+    case "deep-search":
+      return "deep_search";
+    case "molecular-tumor-board":
+      return "molecular_tumor_board";
+    case "second-opinion":
+      return "second_opinion";
+    case "trial-matcher":
+      return "trial_matcher";
+    case "guideline":
+      return job.jobType === "recommendation"
+        ? "guideline_recommendation"
+        : "guideline_analysis";
+    case "pro-reports":
+      return job.jobType === "his_export"
+        ? "his_export"
+        : job.jobType === "patient_education"
+          ? "patient_education"
+          : null;
+    default:
+      return null;
+  }
+}
+
+function recordMetric(
+  options: LlmJobTerminalizationOptions,
+  name:
+    | "llm_job.terminalized"
+    | "llm_job.terminal_sync_failed"
+    | "llm_job.owner_state_repaired"
+    | "llm_job.stale_write_skipped",
+  job: LlmJobRow,
+  failureCode: string,
+  error?: string,
+) {
+  options.metrics?.record(name, {
+    dims: {
+      worker: job.worker || "unknown",
+      jobType: job.jobType || "unknown",
+      phase: job.phase || "default",
+      status: job.status || "unknown",
+      failureCode,
+    },
+    values: {
+      count: 1,
+      attempt: job.attempt,
+      sweepAttempts: job.sweepAttempts,
+    },
+    traceId: job.traceId ?? options.traceId,
+    requestId: options.requestId,
+    error,
+  });
+}
+
+async function readJob(db: Database, jobId: string) {
+  const [job] = await db
+    .select()
+    .from(llmJobs)
+    .where(eq(llmJobs.id, jobId))
+    .limit(1);
+  return job ?? null;
+}
+
+async function releaseUpgrade(
+  db: Database,
+  job: LlmJobRow,
+  code: string,
+  now: Date,
+) {
+  const engine =
+    analysisEngineByWorker[job.worker as keyof typeof analysisEngineByWorker];
+  if (!engine) return;
+  await db
+    .update(analysisReportUpgradeGrants)
+    .set({ jobId: null, lastError: code, updatedAt: now })
+    .where(
+      and(
+        eq(analysisReportUpgradeGrants.engine, engine),
+        eq(analysisReportUpgradeGrants.status, "active"),
+        eq(analysisReportUpgradeGrants.jobId, job.id),
+      ),
+    );
+}
+
+async function publishTransition(
+  job: LlmJobRow,
+  state: "completed" | "failed",
+) {
+  try {
+    const queue = getRuntimeBindings().queues.analysisOrchestrationEvents;
+    if (!queue) return;
+    await queue.send({
+      eventId: crypto.randomUUID(),
+      jobId: job.id,
+      worker: job.worker,
+      state,
+      phase: job.phase,
+      attempt: Math.max(1, job.attempt),
+      maximumAttempts: job.maxAttempts,
+      nextRetryAt: null,
+      resultReference: state === "completed" ? job.resultRef : null,
+      sanitizedErrorCode: sanitizeTransitionError(job.lastError),
+      occurredAt: (job.updatedAt ?? new Date()).toISOString(),
+    } satisfies JobTransitionEventV1);
+  } catch (error) {
+    console.error("Analysis orchestration transition delivery failed", {
+      jobId: job.id,
+      worker: job.worker,
+      state,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+/**
+ * Owns the complete terminal ordering. Any owner or payment error is thrown
+ * before the guarded canonical transition, leaving the job recoverable.
+ */
+export async function terminalizeLlmJob(
+  db: Database,
+  input: TerminalizeLlmJobInput,
+  options: LlmJobTerminalizationOptions = {},
+): Promise<boolean> {
+  const job = await readJob(db, input.jobId);
+  if (!job) return false;
+  const desiredStatus = input.outcome.status;
+  const failureCode =
+    input.outcome.status === "failed" ? input.outcome.code : null;
+  const safeFailureCode = sanitizeTransitionError(failureCode) ?? "none";
+
+  try {
+    const ownerResult =
+      input.outcome.status === "completed"
+        ? await input.owner.complete(job, input.outcome.result)
+        : await input.owner.fail(job, safeFailureCode);
+    if (ownerResult?.repaired) {
+      recordMetric(
+        options,
+        "llm_job.owner_state_repaired",
+        job,
+        safeFailureCode,
+      );
+    }
+    const serviceType = paymentServiceForJob(job);
+    if (serviceType) {
+      await finalizeJobPayment(
+        db,
+        job.id,
+        serviceType,
+        desiredStatus === "completed",
+      );
+    }
+    if (desiredStatus === "failed") {
+      await releaseUpgrade(
+        db,
+        job,
+        safeFailureCode,
+        new Date(input.nowMs ?? Date.now()),
+      );
+    }
+  } catch (error) {
+    recordMetric(
+      options,
+      "llm_job.terminal_sync_failed",
+      job,
+      safeFailureCode,
+      sanitizeTransitionError(
+        error instanceof Error ? error.message : String(error),
+      ) ?? undefined,
+    );
+    throw error;
+  }
+
+  if (isTerminalLlmJobState(job.status)) {
+    if (job.status !== desiredStatus) {
+      throw new Error(`llm_job_terminal_state_conflict:${job.id}`);
+    }
+    return true;
+  }
+
+  const now = new Date(input.nowMs ?? Date.now());
+  const [terminal] = await db
+    .update(llmJobs)
+    .set({
+      status: desiredStatus,
+      resultRef:
+        input.outcome.status === "completed"
+          ? (input.outcome.resultRef ?? job.resultRef)
+          : job.resultRef,
+      lastError: desiredStatus === "failed" ? safeFailureCode : null,
+      completedAt: now,
+      claimedAt: null,
+      leaseExpiresAt: null,
+      dispatchPendingAt: null,
+      traceId: null,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(llmJobs.id, job.id),
+        eq(llmJobs.status, job.status),
+        eq(llmJobs.attempt, input.attempt ?? job.attempt),
+        input.traceId === undefined
+          ? undefined
+          : input.traceId === null
+            ? isNull(llmJobs.traceId)
+            : eq(llmJobs.traceId, input.traceId),
+      ),
+    )
+    .returning();
+
+  if (!terminal) {
+    recordMetric(options, "llm_job.stale_write_skipped", job, safeFailureCode);
+    return false;
+  }
+
+  await invokeLlmJobMirrorHook(
+    options.mirror,
+    desiredStatus === "completed" ? "onCompleted" : "onFailed",
+    { job: terminal },
+    {
+      mode: options.mirrorErrorMode,
+      logger: options.logger,
+    },
+  );
+  recordMetric(options, "llm_job.terminalized", terminal, safeFailureCode);
+  await publishTransition(terminal, desiredStatus);
+  return true;
+}

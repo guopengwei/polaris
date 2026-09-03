@@ -52,6 +52,7 @@ import {
 import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
+import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
@@ -154,6 +155,9 @@ export default function TrialsRoute({
     null,
   );
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+  const [pendingAssessmentId, setPendingAssessmentId] = useState<string | null>(
+    null,
+  );
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const trialResultsPresentation = useMemo(
     () =>
@@ -179,7 +183,14 @@ export default function TrialsRoute({
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
   const navigate = useNavigate();
   const matchFetcher = useFetcher<
-    | { success?: boolean; error?: string; jobId?: string }
+    | {
+        success?: boolean;
+        error?: string;
+        jobId?: string;
+        assessmentId?: string;
+        assessmentFormat?: "current" | "legacy";
+        status?: "queued" | "processing" | "completed" | "failed";
+      }
     | {
         success: false;
         error: "payment_required";
@@ -187,6 +198,28 @@ export default function TrialsRoute({
         freeTrialRemaining: number;
       }
   >();
+  const assessmentPatientId = proxyPatientId ?? user.id;
+  const onAssessmentCompleted = useCallback(
+    (assessmentId: string) => {
+      setPendingAssessmentId(null);
+      navigate(
+        proxyPatientId
+          ? `/dashboard/managed-patients/${proxyPatientId}/trial-candidate-assessments/${assessmentId}`
+          : `/dashboard/trial-candidate-assessments/${assessmentId}`,
+      );
+    },
+    [navigate, proxyPatientId],
+  );
+  const onAssessmentFailed = useCallback(() => {
+    setPendingAssessmentId(null);
+    toast.error(t.actions.currentAssessmentUnavailable);
+  }, [t.actions.currentAssessmentUnavailable]);
+  useTrialAssessmentJob({
+    patientId: assessmentPatientId,
+    assessmentId: pendingAssessmentId,
+    onCompleted: onAssessmentCompleted,
+    onFailed: onAssessmentFailed,
+  });
   const assessFetcher = useFetcher<
     | {
         success?: boolean;
@@ -524,6 +557,16 @@ export default function TrialsRoute({
     if (wasMatchSubmitting.current && !isSubmitting) {
       if (matchFetcher.data?.success) {
         toast.success(t.toasts.matchingStarted);
+        if (
+          matchFetcher.data.assessmentFormat === "current" &&
+          matchFetcher.data.assessmentId
+        ) {
+          if (matchFetcher.data.status === "completed") {
+            onAssessmentCompleted(matchFetcher.data.assessmentId);
+          } else {
+            setPendingAssessmentId(matchFetcher.data.assessmentId);
+          }
+        }
         revalidator.revalidate();
       } else if (
         matchFetcher.data?.error &&
@@ -537,6 +580,7 @@ export default function TrialsRoute({
     matchFetcher.data,
     matchFetcher.state,
     revalidator,
+    onAssessmentCompleted,
     t.toasts.matchingStarted,
   ]);
 

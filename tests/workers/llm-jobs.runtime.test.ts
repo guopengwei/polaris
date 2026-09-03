@@ -8,6 +8,7 @@ import {
   failLlmJob,
   LlmJobEarlyDeliveryError,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { eq } from "drizzle-orm";
@@ -100,6 +101,14 @@ describe("shared llm job runtime contract", () => {
       traceId: randomUUID(),
       leaseMs: 5 * 60_000,
       nowMs: Date.now(),
+      ownerTerminalizer: {
+        async complete() {
+          return { repaired: false };
+        },
+        async fail() {
+          return { repaired: true };
+        },
+      },
     });
   }
 
@@ -159,7 +168,7 @@ describe("shared llm job runtime contract", () => {
     const claimed = await claimJob(jobId);
     const job = await readJob(jobId);
 
-    expect(claimed).toBeNull();
+    expect(claimed?.kind).toBe("exhausted");
     expect(job?.status).toBe("failed");
     expect(job?.attempt).toBe(3);
     expect(job?.lastError).toBe("attempt_budget_exhausted");
@@ -533,5 +542,64 @@ describe("shared llm job runtime contract", () => {
         (point) => point.indexes?.[0] === "ai:llm_job.canceled",
       ),
     ).toBe(true);
+  });
+
+  it("keeps canonical state claimable until owner terminalization succeeds", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    await seedPatient(patientId);
+    await createQueuedJob(patientId, jobId);
+    const claimed = await claimJob(jobId);
+    if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+      throw new Error("Expected claimed job");
+    }
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "ai",
+    });
+    const ownerFailure = new Error("owner write unavailable");
+
+    await expect(
+      terminalizeLlmJob(
+        context.db,
+        {
+          jobId,
+          attempt: claimed.job.attempt,
+          traceId: claimed.job.traceId,
+          owner: {
+            complete: vi.fn().mockRejectedValue(ownerFailure),
+            fail: vi.fn(),
+          },
+          outcome: { status: "completed" },
+        },
+        { metrics },
+      ),
+    ).rejects.toBe(ownerFailure);
+    expect(await readJob(jobId)).toMatchObject({ status: "processing" });
+
+    await expect(
+      terminalizeLlmJob(
+        context.db,
+        {
+          jobId,
+          attempt: claimed.job.attempt,
+          traceId: claimed.job.traceId,
+          owner: {
+            complete: vi.fn().mockResolvedValue({ repaired: true }),
+            fail: vi.fn(),
+          },
+          outcome: { status: "completed", resultRef: "result:test" },
+        },
+        { metrics },
+      ),
+    ).resolves.toBe(true);
+    expect(await readJob(jobId)).toMatchObject({
+      status: "completed",
+      resultRef: "result:test",
+    });
+    const names = context.metrics.drain().map((point) => point.indexes?.[0]);
+    expect(names).toContain("ai:llm_job.terminal_sync_failed");
+    expect(names).toContain("ai:llm_job.owner_state_repaired");
+    expect(names).toContain("ai:llm_job.terminalized");
   });
 });

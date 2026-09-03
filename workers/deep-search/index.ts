@@ -18,11 +18,11 @@ import {
   LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
+import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
@@ -195,8 +195,9 @@ export default {
           traceId: canonicalMessage.traceId,
           dispatchGeneration: canonicalMessage.dispatchGeneration,
           leaseMs: ACTIVE_RUN_STALE_MS,
+          ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "deep-search"),
         });
-        if (!claimed?.job.traceId) {
+        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
           msg.ack();
           continue;
         }
@@ -213,7 +214,15 @@ export default {
       try {
         await processDeepSearchTask(context, payload, metrics, msg);
         if (canonicalGuard) {
-          await completeLlmJob(db, canonicalGuard);
+          await terminalizeLlmJob(
+            db,
+            {
+              ...canonicalGuard,
+              owner: createAnalysisOwnerTerminalizer(db, "deep-search"),
+              outcome: { status: "completed" },
+            },
+            { metrics, requestId: context.requestId, traceId: payload.traceId },
+          );
         }
         msg.ack();
         metrics.queueJob({
@@ -269,9 +278,10 @@ export default {
         }
 
         if (canonicalGuard) {
-          await failLlmJob(db, {
+          await terminalizeLlmJob(db, {
             ...canonicalGuard,
-            error: failure.message,
+            owner: createAnalysisOwnerTerminalizer(db, "deep-search"),
+            outcome: { status: "failed", code: failure.message },
           });
         }
         msg.ack();
@@ -302,6 +312,7 @@ export default {
     const db = getWorkerDb(env);
     await recoverAndSweepLlmJobs(db, queue, {
       worker: "deep-search",
+      ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "deep-search"),
       nowMs: event.scheduledTime,
       metrics,
       requestId: context.requestId,

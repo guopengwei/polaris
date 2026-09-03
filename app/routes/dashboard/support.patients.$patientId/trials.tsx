@@ -5,12 +5,13 @@ import {
   Loader2Icon,
   SparklesIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
   data,
   useFetcher,
   useLoaderData,
+  useNavigate,
   useOutletContext,
   useRevalidator,
 } from "react-router";
@@ -46,6 +47,7 @@ import {
 } from "~/lib/constants/report-pdf";
 import { db } from "~/lib/database/db.server";
 import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
+import { useTrialAssessmentJob } from "~/lib/hooks/use-trial-assessment-job";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -65,7 +67,7 @@ import {
 import { loadLatestTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
 import {
   canRequestCurrentTrialCandidateAssessment,
-  requestCurrentTrialCandidateAssessment,
+  scheduleCurrentTrialCandidateAssessment,
 } from "~/lib/services/trial-candidate-assessment-request.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
@@ -116,6 +118,8 @@ type ActionData = {
   assessmentId?: string;
   jobId?: string;
   assessmentFormat?: "current" | "legacy";
+  status?: "queued" | "processing" | "completed" | "failed";
+  cached?: boolean;
 };
 
 const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
@@ -281,12 +285,16 @@ export async function action({ request, params }: ActionFunctionArgs) {
       },
       async () => {
         if (currentAssessment) {
-          const generated = await requestCurrentTrialCandidateAssessment(db, {
+          const generated = await scheduleCurrentTrialCandidateAssessment(db, {
             patientId,
+            actorId: context.user.id,
             actorRole: context.user.role,
           });
           return {
-            assessmentId: generated.assessment.id,
+            assessmentId: generated.assessmentId,
+            jobId: generated.jobId,
+            status: generated.status,
+            cached: generated.cached,
             assessmentFormat: "current" as const,
           };
         }
@@ -351,6 +359,29 @@ export default function SupportPatientTrialsRoute() {
     };
   }>();
   const wasRedesignSubmitting = useRef(false);
+  const navigate = useNavigate();
+  const [pendingAssessmentId, setPendingAssessmentId] = useState<string | null>(
+    null,
+  );
+  const onAssessmentCompleted = useCallback(
+    (assessmentId: string) => {
+      setPendingAssessmentId(null);
+      navigate(
+        `/dashboard/support/patients/${patientId}/trial-candidate-assessments/${assessmentId}`,
+      );
+    },
+    [navigate, patientId],
+  );
+  const onAssessmentFailed = useCallback(() => {
+    setPendingAssessmentId(null);
+    toast.error(t.toasts.failed);
+  }, [t.toasts.failed]);
+  useTrialAssessmentJob({
+    patientId,
+    assessmentId: pendingAssessmentId,
+    onCompleted: onAssessmentCompleted,
+    onFailed: onAssessmentFailed,
+  });
 
   useEffect(() => {
     if (!isRunning) return;
@@ -363,10 +394,26 @@ export default function SupportPatientTrialsRoute() {
   useEffect(() => {
     const submitting = redesignFetcher.state !== "idle";
     if (wasRedesignSubmitting.current && !submitting) {
+      if (
+        redesignFetcher.data?.success &&
+        redesignFetcher.data.assessmentFormat === "current" &&
+        redesignFetcher.data.assessmentId
+      ) {
+        if (redesignFetcher.data.status === "completed") {
+          onAssessmentCompleted(redesignFetcher.data.assessmentId);
+        } else {
+          setPendingAssessmentId(redesignFetcher.data.assessmentId);
+        }
+      }
       redesignRevalidator.revalidate();
     }
     wasRedesignSubmitting.current = submitting;
-  }, [redesignFetcher.state, redesignRevalidator]);
+  }, [
+    redesignFetcher.data,
+    redesignFetcher.state,
+    redesignRevalidator,
+    onAssessmentCompleted,
+  ]);
   const trialResultsPresentation = useMemo(
     () =>
       trialResultsQaView?.presentation ??

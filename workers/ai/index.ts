@@ -5,11 +5,11 @@ import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
+import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import type { WorkerLogger } from "@workers/shared/logger";
@@ -800,6 +800,7 @@ async function handleQueue(
             dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: AI_RUNTIME_V2_LEASE_MS,
             nowMs: Date.now(),
+            ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "ai"),
           },
           {
             metrics,
@@ -809,7 +810,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed?.job.traceId) {
+        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "ai",
@@ -869,12 +870,14 @@ async function handleQueue(
       await processAiMessage(env, payload, jobLogger);
 
       if (canonicalGuard) {
-        const completed = await completeLlmJob(
+        const completed = await terminalizeLlmJob(
           db,
           {
             jobId: canonicalGuard.jobId,
             attempt: canonicalGuard.attempt,
             traceId: canonicalGuard.traceId,
+            owner: createAnalysisOwnerTerminalizer(db, "ai"),
+            outcome: { status: "completed" },
           },
           {
             metrics,
@@ -952,13 +955,14 @@ async function handleQueue(
 
           msg.retry({ delaySeconds: AI_RUNTIME_V2_RETRY_DELAY_SECONDS });
         } else {
-          await failLlmJob(
+          await terminalizeLlmJob(
             db,
             {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              error: failure.message,
+              owner: createAnalysisOwnerTerminalizer(db, "ai"),
+              outcome: { status: "failed", code: failure.message },
             },
             {
               metrics,
@@ -1044,6 +1048,7 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "ai",
+            ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "ai"),
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
             maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,

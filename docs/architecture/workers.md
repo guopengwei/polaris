@@ -9,8 +9,8 @@ deployment order.
 
 | Config | Entrypoint | Role | Trigger/interface |
 | --- | --- | --- | --- |
-| `wrangler.jsonc` | `workers/app.ts` | React Router SSR, APIs, orchestration | HTTP, 5-minute cron, orchestration queue; five service bindings |
-| `wrangler.doc.jsonc` | `workers/doc/index.ts` | document ingestion, extraction, recovery, snapshot refresh | document queue, 5-minute sweeper, internal fetch |
+| `wrangler.jsonc` | `workers/app.ts` | React Router SSR, APIs, orchestration | HTTP, 1-minute recovery cron, orchestration queue; five service bindings |
+| `wrangler.doc.jsonc` | `workers/doc/index.ts` | document ingestion, extraction, recovery, snapshot refresh | document queue, 1-minute sweeper, internal fetch |
 | `wrangler.ai.jsonc` | `workers/ai/index.ts` | shared AI tasks and clinical summaries | AI queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
 | `wrangler.guideline.jsonc` | `workers/guideline/index.ts` | guideline analysis and recommendations | guideline queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |
 | `wrangler.second-opinion.jsonc` | `workers/second-opinion/index.ts` | second-opinion reports | queue, 1-minute dispatch recovery/stuck-job sweep, internal fetch |

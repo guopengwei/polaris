@@ -36,7 +36,6 @@ import {
   PaymentRequiredError,
   processJobPayment,
   refundPaymentRecord,
-  updateJobPaymentRecord,
 } from "./payment-gate.server";
 
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
@@ -405,13 +404,6 @@ export async function triggerTrialMatchingJob(
       await enqueueTrialMatchingMessage(queue, legacyMessage);
     }
 
-    // Update payment record with the actual job ID (id already set, but keep metadata in sync)
-    if (paymentRecordId) {
-      await updateJobPaymentRecord(paymentRecordId, {
-        jobId,
-      });
-    }
-
     return { jobId, paymentRecordId };
   } catch (error) {
     if (paymentMode === "charge" && paymentRecordId) {
@@ -562,13 +554,6 @@ export async function triggerSingleTrialAssessment(
     }
 
     await dispatchLlmJob(db, queue, { jobId, worker: "trial-matcher" });
-
-    // Update payment record with the actual job ID (id already set, but keep metadata in sync)
-    if (paymentRecordId) {
-      await updateJobPaymentRecord(paymentRecordId, {
-        jobId,
-      });
-    }
 
     return { jobId, paymentRecordId };
   } catch (error) {

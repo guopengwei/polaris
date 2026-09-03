@@ -1,6 +1,18 @@
 export function sanitizeTransitionError(error: string | null): string | null {
   if (!error) return null;
   const value = error.toLowerCase();
+  if (value.includes("attempt_budget_exhausted")) {
+    return "attempt_budget_exhausted";
+  }
+  if (value.includes("sweeper") || value.includes("sweep retry cap")) {
+    return "stuck_job_exhausted";
+  }
+  if (value.includes("current-trial-assessment-contract")) {
+    return "trial_assessment_contract_failed";
+  }
+  if (value.includes("current-trial-assessment-retry")) {
+    return "trial_assessment_retry_exhausted";
+  }
   const secondOpinionCategory = value.match(
     /second_opinion_output_invalid:([a-z0-9_]+)/u,
   )?.[1];

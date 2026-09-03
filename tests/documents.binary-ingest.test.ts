@@ -256,6 +256,13 @@ describe("document worker binary ingest", () => {
       waitUntil() {},
       passThroughOnException() {},
       props: {},
+      get exports(): never {
+        throw new Error("unused test execution exports");
+      },
+      get tracing(): never {
+        throw new Error("unused test execution tracing");
+      },
+      abort() {},
     });
 
     const [updatedDocument] = await db
@@ -477,6 +484,13 @@ describe("document worker binary ingest", () => {
       waitUntil() {},
       passThroughOnException() {},
       props: {},
+      get exports(): never {
+        throw new Error("unused test execution exports");
+      },
+      get tracing(): never {
+        throw new Error("unused test execution tracing");
+      },
+      abort() {},
     });
 
     const [updatedJob] = await db
@@ -637,6 +651,13 @@ describe("document worker binary ingest", () => {
       waitUntil() {},
       passThroughOnException() {},
       props: {},
+      get exports(): never {
+        throw new Error("unused test execution exports");
+      },
+      get tracing(): never {
+        throw new Error("unused test execution tracing");
+      },
+      abort() {},
     });
 
     delete mutableEnv.DOC_WORKER_CONCURRENCY;
@@ -784,6 +805,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       },
     );
 
@@ -916,6 +944,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       },
     );
 
@@ -928,7 +963,7 @@ describe("document worker binary ingest", () => {
 
     expect(geminiMock).not.toHaveBeenCalled();
     expect(ack).not.toHaveBeenCalled();
-    expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 1800 });
     expect(job?.status).toBe("processing");
     expect(job?.attempts).toBe(2);
     expect(insights).toHaveLength(0);
@@ -1056,6 +1091,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       },
     );
 
@@ -1209,6 +1251,13 @@ describe("document worker binary ingest", () => {
           waitUntil() {},
           passThroughOnException() {},
           props: {},
+          get exports(): never {
+            throw new Error("unused test execution exports");
+          },
+          get tracing(): never {
+            throw new Error("unused test execution tracing");
+          },
+          abort() {},
         },
       );
     } finally {
@@ -1426,6 +1475,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       },
     );
 
@@ -1617,6 +1673,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       },
     );
 
@@ -1769,6 +1832,13 @@ describe("document worker binary ingest", () => {
       waitUntil() {},
       passThroughOnException() {},
       props: {},
+      get exports(): never {
+        throw new Error("unused test execution exports");
+      },
+      get tracing(): never {
+        throw new Error("unused test execution tracing");
+      },
+      abort() {},
     });
 
     const [jobRecord] = await db
@@ -1951,6 +2021,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       });
 
       const [canonicalJob] = await context.db
@@ -2110,6 +2187,13 @@ describe("document worker binary ingest", () => {
         waitUntil() {},
         passThroughOnException() {},
         props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
       });
 
       const [legacyTask] = await context.db

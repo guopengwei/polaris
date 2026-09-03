@@ -18,11 +18,11 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
+import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
@@ -496,6 +496,10 @@ async function handleQueue(
             traceId: canonicalMessage.traceId,
             dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: SECOND_OPINION_RUNTIME_V2_LEASE_MS,
+            ownerTerminalizer: createAnalysisOwnerTerminalizer(
+              db,
+              "second-opinion",
+            ),
           },
           {
             metrics,
@@ -505,7 +509,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed?.job.traceId) {
+        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "second-opinion",
@@ -586,12 +590,14 @@ async function handleQueue(
       );
 
       if (canonicalGuard) {
-        const completed = await completeLlmJob(
+        const completed = await terminalizeLlmJob(
           db,
           {
             jobId: canonicalGuard.jobId,
             attempt: canonicalGuard.attempt,
             traceId: canonicalGuard.traceId,
+            owner: createAnalysisOwnerTerminalizer(db, "second-opinion"),
+            outcome: { status: "completed" },
           },
           {
             metrics,
@@ -683,13 +689,14 @@ async function handleQueue(
             });
           }
         } else {
-          const failedCanonical = await failLlmJob(
+          const failedCanonical = await terminalizeLlmJob(
             db,
             {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              error: failure.message,
+              owner: createAnalysisOwnerTerminalizer(db, "second-opinion"),
+              outcome: { status: "failed", code: failure.message },
             },
             {
               metrics,
@@ -738,24 +745,33 @@ async function handleQueue(
       });
 
       if (!retryPlan.retry) {
-        await alerts.notify({
-          worker: "second-opinion-worker",
-          severity: "warning",
-          message: "Second opinion job failed permanently",
-          kind: "second_opinion.job_failed",
-          context: {
-            jobId: job.id,
-            attempts: job.attempts,
-            error: failure.message,
-          },
-        });
-        await message.ack();
         await recordSecondOpinionDeadLetter(
           routeContext,
           job,
           payload,
           failure,
         );
+        try {
+          await alerts.notify({
+            worker: "second-opinion-worker",
+            severity: "warning",
+            message: "Second opinion job failed permanently",
+            kind: "second_opinion.job_failed",
+            context: {
+              jobId: job.id,
+              attempts: job.attempts,
+              error: failure.message,
+            },
+          });
+        } catch (alertError) {
+          jobLogger.warn("Second-opinion dead-letter alert failed", {
+            error:
+              alertError instanceof Error
+                ? alertError.message
+                : String(alertError),
+          });
+        }
+        message.ack();
         continue;
       }
 
@@ -825,6 +841,10 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "second-opinion",
+            ownerTerminalizer: createAnalysisOwnerTerminalizer(
+              db,
+              "second-opinion",
+            ),
             nowMs: event.scheduledTime,
             maxProcessingStalenessMs: MAX_JOB_LATENCY_MS,
             metrics,
@@ -1175,8 +1195,10 @@ async function runSecondOpinionJob(
         ? storedPayload.groundedEvidenceBundle
         : null;
       if (!bundle) {
+        const apiKey = context.env.GEMINI_API_KEY;
+        if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
         const collector = new GoogleInteractionsGroundedEvidenceCollector({
-          apiKey: context.env.GEMINI_API_KEY,
+          apiKey,
         });
         bundle = await collector.collect({
           model: SECOND_OPINION_MODEL,
@@ -1586,16 +1608,29 @@ async function recordSecondOpinionDeadLetter(
 ) {
   const db = getWorkerDb(context.env);
   const now = new Date();
-  await db.insert(integrationDeadLetters).values({
-    id: crypto.randomUUID(),
+  const id = `second-opinion:${job.id}`;
+  const values = {
+    id,
     queueName: SECOND_OPINION_QUEUE_NAME,
     payload: JSON.stringify({ jobId: job.id, payload }),
     lastError: error.message,
     attempts: job.attempts,
-    status: "pending",
+    status: "pending" as const,
     createdAt: now,
     updatedAt: now,
-  });
+  };
+  await db
+    .insert(integrationDeadLetters)
+    .values(values)
+    .onConflictDoUpdate({
+      target: integrationDeadLetters.id,
+      set: {
+        payload: values.payload,
+        lastError: values.lastError,
+        attempts: values.attempts,
+        updatedAt: now,
+      },
+    });
 }
 
 function normaliseQuestionInput(input?: unknown[]): string[] {

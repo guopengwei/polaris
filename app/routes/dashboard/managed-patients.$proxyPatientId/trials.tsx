@@ -26,7 +26,7 @@ import {
 } from "~/lib/services/trial-candidate-assessment-read.server";
 import {
   canRequestCurrentTrialCandidateAssessment,
-  requestCurrentTrialCandidateAssessment,
+  scheduleCurrentTrialCandidateAssessment,
 } from "~/lib/services/trial-candidate-assessment-request.server";
 import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
@@ -388,13 +388,17 @@ export async function action({
 
     try {
       if (canRequestCurrentTrialCandidateAssessment(user.role)) {
-        const result = await requestCurrentTrialCandidateAssessment(db, {
+        const result = await scheduleCurrentTrialCandidateAssessment(db, {
           patientId: proxyPatient.id,
+          actorId: user.id,
           actorRole: user.role,
         });
         return data({
           success: true,
-          assessmentId: result.assessment.id,
+          assessmentId: result.assessmentId,
+          jobId: result.jobId,
+          status: result.status,
+          cached: result.cached,
           assessmentFormat: "current" as const,
         });
       }

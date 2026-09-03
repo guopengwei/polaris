@@ -1,15 +1,18 @@
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   HIS_EXPORT_CREDITS,
   PATIENT_EDUCATION_CREDITS,
 } from "~/lib/constants/credits";
+import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
+  guidelineAnalysisRuns,
   guidelineJobs,
   llmJobs,
+  patientContextSnapshots,
   user as userTable,
 } from "~/lib/database/schema";
 import {
@@ -70,7 +73,7 @@ type ScheduleProReportInput = {
   language: string;
   jobType: ProReportJobType;
   creditsRequired: number;
-  idempotencyKey: string;
+  requestKey: string;
   payload: Record<string, unknown>;
 };
 
@@ -178,6 +181,38 @@ export async function scheduleHisExportJob(
     throw new Error("GUIDELINE_NOT_FOUND");
   }
 
+  const analysis = guidelineJob.resultId
+    ? await db.query.guidelineAnalysisRuns.findFirst({
+        columns: { id: true, snapshotId: true, contextHash: true },
+        where: and(
+          eq(guidelineAnalysisRuns.id, guidelineJob.resultId),
+          eq(guidelineAnalysisRuns.patientId, input.patientId),
+        ),
+      })
+    : null;
+  const fallbackSnapshot = analysis
+    ? null
+    : await getLatestPinnedSnapshot(input.patientId);
+  const snapshotId = analysis?.snapshotId ?? fallbackSnapshot?.id;
+  const snapshotHash = analysis?.contextHash ?? fallbackSnapshot?.inputHash;
+  if (!snapshotId || !snapshotHash) {
+    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  }
+  const requestKey = await sha256Hex(
+    JSON.stringify({
+      type: "his_export",
+      patientId: input.patientId,
+      guidelineJobId: guidelineJob.id,
+      guidelineResultId: analysis?.id ?? guidelineJob.id,
+      snapshotId,
+      snapshotHash,
+      audience,
+      language: input.language,
+      promptVersion: 1,
+      schemaVersion: 1,
+    }),
+  );
+
   return scheduleProReportJob({
     env,
     patientId: input.patientId,
@@ -186,13 +221,15 @@ export async function scheduleHisExportJob(
     language: input.language,
     jobType: "his_export",
     creditsRequired: HIS_EXPORT_CREDITS,
-    idempotencyKey: `his_export:${input.patientId}:${input.guidelineJobId}`,
+    requestKey,
     payload: {
       patientId: input.patientId,
       userId: input.userId,
       language: input.language,
       guidelineJobId: input.guidelineJobId,
       audience,
+      snapshotId,
+      snapshotHash,
     },
   });
 }
@@ -203,6 +240,20 @@ export async function schedulePatientEducationJob(
 ): Promise<string> {
   await requireProfessional(input.userId);
 
+  const snapshot = await getLatestPinnedSnapshot(input.patientId);
+  if (!snapshot) throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  const requestKey = await sha256Hex(
+    JSON.stringify({
+      type: "patient_education",
+      patientId: input.patientId,
+      snapshotId: snapshot.id,
+      snapshotHash: snapshot.inputHash,
+      language: input.language,
+      promptVersion: 1,
+      schemaVersion: 1,
+    }),
+  );
+
   return scheduleProReportJob({
     env,
     patientId: input.patientId,
@@ -211,11 +262,13 @@ export async function schedulePatientEducationJob(
     language: input.language,
     jobType: "patient_education",
     creditsRequired: PATIENT_EDUCATION_CREDITS,
-    idempotencyKey: `patient_education:${input.patientId}`,
+    requestKey,
     payload: {
       patientId: input.patientId,
       userId: input.userId,
       language: input.language,
+      snapshotId: snapshot.id,
+      snapshotHash: snapshot.inputHash,
     },
   });
 }
@@ -232,6 +285,17 @@ async function requireProfessional(userId: string): Promise<void> {
   if (!caregiver?.isProfessional) {
     throw new Error("PROFESSIONAL_REQUIRED");
   }
+}
+
+async function getLatestPinnedSnapshot(patientId: string) {
+  return db.query.patientContextSnapshots.findFirst({
+    columns: { id: true, inputHash: true },
+    where: eq(patientContextSnapshots.patientId, patientId),
+    orderBy: (table, { desc: orderDesc }) => [
+      orderDesc(table.generatedAt),
+      orderDesc(table.createdAt),
+    ],
+  });
 }
 
 async function getLatestProReportStatus(
@@ -266,7 +330,7 @@ async function getLatestProReportStatus(
   return job ?? null;
 }
 
-async function findExistingProReportJob(idempotencyKey: string) {
+async function findReusableProReportJob(requestKey: string) {
   const [job] = await db
     .select({
       id: llmJobs.id,
@@ -276,12 +340,26 @@ async function findExistingProReportJob(idempotencyKey: string) {
     .where(
       and(
         eq(llmJobs.worker, "pro-reports"),
-        eq(llmJobs.idempotencyKey, idempotencyKey),
+        eq(llmJobs.requestKey, requestKey),
+        inArray(llmJobs.status, ["queued", "processing", "completed"]),
       ),
     )
+    .orderBy(desc(llmJobs.createdAt))
     .limit(1);
 
   return job ?? null;
+}
+
+async function findReplacedProReportJob(requestKey: string) {
+  return db.query.llmJobs.findFirst({
+    columns: { id: true },
+    where: and(
+      eq(llmJobs.worker, "pro-reports"),
+      eq(llmJobs.requestKey, requestKey),
+      eq(llmJobs.status, "failed"),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
 }
 
 async function scheduleProReportJob(
@@ -292,14 +370,16 @@ async function scheduleProReportJob(
     throw new Error("PRO_REPORTS_QUEUE binding is not configured");
   }
 
-  const existingJob = await findExistingProReportJob(input.idempotencyKey);
-  if (existingJob && existingJob.status !== "failed") {
+  const existingJob = await findReusableProReportJob(input.requestKey);
+  if (existingJob) {
     return existingJob.id;
   }
 
   const now = new Date();
-  const jobId = existingJob?.id ?? crypto.randomUUID();
+  const replacedJob = await findReplacedProReportJob(input.requestKey);
+  const jobId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
+  const idempotencyKey = `pro-report-attempt:${jobId}`;
   let paymentRecordId: string | null = null;
 
   try {
@@ -321,58 +401,26 @@ async function scheduleProReportJob(
 
     paymentRecordId = paymentResult.paymentRecordId;
 
-    if (existingJob) {
-      await db
-        .update(llmJobs)
-        .set({
-          patientId: input.patientId,
-          requestedBy: input.userId,
-          status: "queued",
-          phase: "default",
-          priority: "interactive",
-          attempt: 0,
-          maxAttempts: 5,
-          sweepAttempts: 0,
-          dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
-          dispatchAttempts: 0,
-          dispatchPendingAt: now,
-          queueEnqueuedAt: null,
-          lastDispatchError: null,
-          traceId,
-          idempotencyKey: input.idempotencyKey,
-          payload: JSON.stringify(input.payload),
-          resultRef: null,
-          lastError: null,
-          availableAt: now,
-          queuedAt: now,
-          claimedAt: null,
-          leaseExpiresAt: null,
-          completedAt: null,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(llmJobs.id, existingJob.id),
-            eq(llmJobs.worker, "pro-reports"),
-          ),
-        );
-    } else {
-      await createLlmJob(db, {
-        id: jobId,
-        worker: "pro-reports",
-        jobType: input.jobType,
-        patientId: input.patientId,
-        requestedBy: input.userId,
-        phase: "default",
-        priority: "interactive",
-        maxAttempts: 5,
-        traceId,
-        idempotencyKey: input.idempotencyKey,
-        payload: input.payload,
-        availableAt: now,
-        queuedAt: now,
-      });
-    }
+    await createLlmJob(db, {
+      id: jobId,
+      worker: "pro-reports",
+      jobType: input.jobType,
+      patientId: input.patientId,
+      requestedBy: input.userId,
+      phase: "default",
+      priority: "interactive",
+      maxAttempts: 5,
+      traceId,
+      requestKey: input.requestKey,
+      idempotencyKey,
+      payload: {
+        ...input.payload,
+        replacesJobId: replacedJob?.id ?? null,
+        requestKey: input.requestKey,
+      },
+      availableAt: now,
+      queuedAt: now,
+    });
 
     await dispatchLlmJob(db, queue, { jobId, worker: "pro-reports" });
 
@@ -380,6 +428,11 @@ async function scheduleProReportJob(
   } catch (error) {
     if (paymentRecordId) {
       await refundPaymentRecord(paymentRecordId, `${input.jobType}_error`);
+    }
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("llm_jobs_active_request_key_unique")) {
+      const winner = await findReusableProReportJob(input.requestKey);
+      if (winner) return winner.id;
     }
     throw error;
   }

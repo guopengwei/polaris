@@ -80,7 +80,7 @@ describe("gemini proxy configuration", () => {
   it("defines a dedicated Wrangler config", () => {
     expect(wranglerConfig.name).toBe("polaris-gemini-proxy");
     expect(wranglerConfig.main).toBe("./workers/gemini-proxy/index.ts");
-    expect(wranglerConfig.compatibility_date).toBe("2025-04-04");
+    expect(wranglerConfig.compatibility_date).toBe("2026-09-03");
     expect(wranglerConfig.observability?.enabled).toBe(true);
     expect(wranglerConfig.vars?.ENVIRONMENT).toBe("production");
     expect(wranglerConfig.env?.staging?.vars?.ENVIRONMENT).toBe("staging");

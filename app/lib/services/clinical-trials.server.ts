@@ -1,5 +1,5 @@
+import { loadTrialPublicationRows } from "@workers/shared/trial-publication";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-
 import { db } from "~/lib/database/db.server";
 import {
   clinicalTrialMatches,
@@ -65,6 +65,7 @@ export type TrialMatchScope = {
 export type PublishedTrialMatchScope = TrialMatchScope & {
   resultSetId: string;
   matchCount: number;
+  createdAt?: string | Date | null;
 };
 
 export type TrialEligibilityStats = {
@@ -159,16 +160,16 @@ export async function getPublishedPatientTrialMatches(
   publication: PublishedTrialMatchScope | null,
 ): Promise<TrialMatch[]> {
   if (!publication) return getUnscopedLegacyTrialMatches(patientId);
-
-  const matches = await getPatientTrialMatches(patientId, publication);
-  if (matches.length > 0 || publication.matchCount === 0) return matches;
-
-  return getPatientTrialMatches(patientId, {
+  const recommendations = await loadTrialPublicationRows(db, {
+    id: publication.resultSetId,
+    patientId,
     contextHash: publication.contextHash,
     promptVersion: publication.promptVersion,
     schemaVersion: publication.schemaVersion,
-    resultSetId: null,
+    matchCount: publication.matchCount,
+    createdAt: publication.createdAt,
   });
+  return normalizeTrialResults(recommendations, []);
 }
 
 export async function getPublishedPatientTrialMatchById(
@@ -177,16 +178,17 @@ export async function getPublishedPatientTrialMatchById(
   publication: PublishedTrialMatchScope | null,
 ): Promise<TrialMatch | null> {
   if (!publication) return getPatientTrialMatchById(patientId, trialId);
-
-  const match = await getPatientTrialMatchById(patientId, trialId, publication);
-  if (match || publication.matchCount === 0) return match;
-
-  return getPatientTrialMatchById(patientId, trialId, {
+  const rows = await loadTrialPublicationRows(db, {
+    id: publication.resultSetId,
+    patientId,
     contextHash: publication.contextHash,
     promptVersion: publication.promptVersion,
     schemaVersion: publication.schemaVersion,
-    resultSetId: null,
+    matchCount: publication.matchCount,
+    createdAt: publication.createdAt,
   });
+  const match = rows.find((row) => row.id === trialId);
+  return match ? normalizeMatch(match) : null;
 }
 
 export async function getPatientTrialMatchById(

@@ -2373,7 +2373,7 @@ describe("trial matcher worker payment settlement", () => {
     const canonicalJob = await context.db.query.llmJobs.findFirst({
       where: (table, { eq }) => eq(table.id, jobId),
     });
-    expect(canonicalJob?.status).toBe("failed");
+    expect(canonicalJob?.status).toBe("processing");
 
     const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
       where: (table, { eq }) => eq(table.id, jobId),

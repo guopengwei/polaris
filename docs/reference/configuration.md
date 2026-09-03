@@ -85,12 +85,13 @@ runtime normalize case and whitespace. Always write the canonical lowercase
 value and read the consuming code before changing a flag; superficially similar
 flags often protect independent concerns.
 
-Patient-workspace rollout uses two exact-string flags:
+Patient-workspace rollout uses these exact-string flags:
 
 | Variable | Effect when `"true"` | Checked-in production | Checked-in staging |
 | --- | --- | --- | --- |
 | `CAREGIVER_MANAGE_CAPABILITIES_V1` | confirmed Manage relationships resolve to the Manage capability set | `false` | `true` |
 | `PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS` | eligible confirmed-Manage clinicians and proxy owners gain `professional-report.run` | `false` | `true` |
+| `TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1` | schedules current assessments on the trial-matcher queue; false fails closed | `true` | `true` |
 
 The professional flag does not bypass the Manage flag for ordinary caregiver
 relationships. Proxy ownership is independently authoritative but still

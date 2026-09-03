@@ -40,8 +40,9 @@ completed artifact.
 - Guideline, trial, second-opinion, and Molecular Tumor Board language comes
   from the durable row. Deep Search reads `effectiveLanguage`, then `language`,
   from its report manifest.
-- Trial PDF availability is resolved by patient and context hash in
-  `trial_search_pdfs`; other families use their durable `pdfKey`.
+- Trial PDF availability is resolved by immutable trial job ID in
+  `trial_search_pdfs`. Every family uses `resolveReportPdfState`; the `failed`
+  sentinel is never presented as an available PDF.
 - A Translated Derivative remains attached to its immutable source. Translation
   caches and derivatives do not become independent history rows or rewrite the
   source.
@@ -64,6 +65,9 @@ Patient Reports accepts `family`, `from`, `to`, and `page`. Aggregate Reports
 also accepts `q` and `patientId`. Dates are inclusive UTC calendar boundaries.
 The default page size is 20, caller values are clamped to 1–50, invalid pages
 resolve to page 1, and out-of-range pages resolve to the last page.
+Counts are computed per family, page windows select metadata only, and family
+windows are merged with stable generated-time, family, and artifact-ID keys.
+Report bodies are not selected for this index.
 
 ## Caregiver attention Queue
 
@@ -87,6 +91,11 @@ fall back to `attention`. Quick filters are `all`, `unread`, `high`, and
 signal, plus global high-priority, unread-message, and pending-invite counts.
 These values intentionally do not describe only the visible page or selected
 quick filter.
+
+The Queue SSE cursor is available only to caregiver and administrator roles.
+It hashes aggregate count/max-updated state for relationships, attention,
+unread threads, open tasks, and actionable documents; it never loads those
+records into the streaming request.
 
 Queue URL state is `filter`, `q`, `sort`, and `page`. Changing filter, search,
 or sort resets `page`; pagination retains the other values. The browser stores

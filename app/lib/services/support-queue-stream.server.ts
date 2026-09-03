@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, count, eq, gt, isNull, max, sql, sum } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -17,160 +17,93 @@ export type SupportQueueStreamState = {
 export async function readSupportQueueStreamState(
   caregiverId: string,
 ): Promise<SupportQueueStreamState> {
-  const relationships = await db
-    .select({
-      id: patientCaregivers.id,
-      patientId: patientCaregivers.patientId,
-      role: patientCaregivers.role,
-      updatedAt: patientCaregivers.updatedAt,
-    })
-    .from(patientCaregivers)
-    .where(
-      and(
-        eq(patientCaregivers.caregiverId, caregiverId),
-        eq(patientCaregivers.status, "accepted"),
-        isNull(patientCaregivers.deletedAt),
-      ),
-    )
-    .orderBy(asc(patientCaregivers.patientId), asc(patientCaregivers.id));
-
-  const patientIds = relationships.map(
-    (relationship) => relationship.patientId,
+  const relationshipScope = and(
+    eq(patientCaregivers.caregiverId, caregiverId),
+    eq(patientCaregivers.status, "accepted"),
+    isNull(patientCaregivers.deletedAt),
   );
+  const [
+    relationships,
+    attentionEvents,
+    unreadThreads,
+    openTodos,
+    actionableDocuments,
+  ] = await Promise.all([
+    db
+      .select({
+        count: count(patientCaregivers.id),
+        updatedAt: max(patientCaregivers.updatedAt),
+      })
+      .from(patientCaregivers)
+      .where(relationshipScope),
+    db
+      .select({
+        count: count(patientAttentionEvents.id),
+        updatedAt: max(patientAttentionEvents.updatedAt),
+      })
+      .from(patientAttentionEvents)
+      .innerJoin(
+        patientCaregivers,
+        eq(patientCaregivers.patientId, patientAttentionEvents.patientId),
+      )
+      .where(and(relationshipScope, eq(patientAttentionEvents.status, "open"))),
+    db
+      .select({
+        count: count(messageThreads.id),
+        totalUnread: sum(messageThreads.unreadCountCaregiver),
+        updatedAt: max(messageThreads.updatedAt),
+      })
+      .from(messageThreads)
+      .where(
+        and(
+          eq(messageThreads.caregiverId, caregiverId),
+          gt(messageThreads.unreadCountCaregiver, 0),
+        ),
+      ),
+    db
+      .select({ count: count(todo.id), updatedAt: max(todo.updatedAt) })
+      .from(todo)
+      .innerJoin(
+        patientCaregivers,
+        eq(patientCaregivers.patientId, todo.patientId),
+      )
+      .where(
+        and(
+          relationshipScope,
+          eq(todo.completed, false),
+          isNull(todo.deletedAt),
+        ),
+      ),
+    db
+      .select({
+        count: count(documents.id),
+        updatedAt: max(documents.updatedAt),
+      })
+      .from(documents)
+      .innerJoin(
+        patientCaregivers,
+        eq(patientCaregivers.patientId, documents.patientId),
+      )
+      .where(
+        and(
+          relationshipScope,
+          sql`${documents.status} in ('pending', 'processing', 'failed')`,
+        ),
+      ),
+  ]);
 
-  const [attentionEvents, unreadThreads, openTodos, actionableDocuments] =
-    patientIds.length === 0
-      ? [[], [], [], []]
-      : await Promise.all([
-          db
-            .select({
-              id: patientAttentionEvents.id,
-              patientId: patientAttentionEvents.patientId,
-              reason: patientAttentionEvents.reason,
-              severity: patientAttentionEvents.severity,
-              updatedAt: patientAttentionEvents.updatedAt,
-            })
-            .from(patientAttentionEvents)
-            .where(
-              and(
-                inArray(patientAttentionEvents.patientId, patientIds),
-                eq(patientAttentionEvents.status, "open"),
-              ),
-            )
-            .orderBy(
-              asc(patientAttentionEvents.patientId),
-              asc(patientAttentionEvents.id),
-            ),
-          db
-            .select({
-              id: messageThreads.id,
-              patientId: messageThreads.patientId,
-              unreadCountCaregiver: messageThreads.unreadCountCaregiver,
-              lastMessageAt: messageThreads.lastMessageAt,
-              updatedAt: messageThreads.updatedAt,
-            })
-            .from(messageThreads)
-            .where(
-              and(
-                eq(messageThreads.caregiverId, caregiverId),
-                inArray(messageThreads.patientId, patientIds),
-                gt(messageThreads.unreadCountCaregiver, 0),
-              ),
-            )
-            .orderBy(asc(messageThreads.patientId), asc(messageThreads.id)),
-          db
-            .select({
-              id: todo.id,
-              patientId: todo.patientId,
-              dueDate: todo.dueDate,
-              updatedAt: todo.updatedAt,
-            })
-            .from(todo)
-            .where(
-              and(
-                inArray(todo.patientId, patientIds),
-                eq(todo.completed, false),
-                isNull(todo.deletedAt),
-              ),
-            )
-            .orderBy(asc(todo.patientId), asc(todo.id)),
-          db
-            .select({
-              id: documents.id,
-              patientId: documents.patientId,
-              status: documents.status,
-              updatedAt: documents.updatedAt,
-            })
-            .from(documents)
-            .where(
-              and(
-                inArray(documents.patientId, patientIds),
-                inArray(documents.status, ["pending", "processing", "failed"]),
-              ),
-            )
-            .orderBy(asc(documents.patientId), asc(documents.id)),
-        ]);
-
-  const snapshot = [
-    `relationships=${joinCursorEntries(relationships, (relationship) =>
-      [
-        relationship.id,
-        relationship.patientId,
-        relationship.role,
-        toTimestamp(relationship.updatedAt),
-      ].join(":"),
-    )}`,
-    `attentionEvents=${joinCursorEntries(attentionEvents, (event) =>
-      [
-        event.id,
-        event.patientId,
-        event.reason,
-        event.severity ?? "medium",
-        toTimestamp(event.updatedAt),
-      ].join(":"),
-    )}`,
-    `unreadThreads=${joinCursorEntries(unreadThreads, (thread) =>
-      [
-        thread.id,
-        thread.patientId,
-        Number(thread.unreadCountCaregiver ?? 0),
-        toTimestamp(thread.lastMessageAt),
-        toTimestamp(thread.updatedAt),
-      ].join(":"),
-    )}`,
-    `openTodos=${joinCursorEntries(openTodos, (item) =>
-      [
-        item.id,
-        item.patientId,
-        toTimestamp(item.dueDate),
-        toTimestamp(item.updatedAt),
-      ].join(":"),
-    )}`,
-    `actionableDocuments=${joinCursorEntries(actionableDocuments, (document) =>
-      [
-        document.id,
-        document.patientId,
-        document.status,
-        toTimestamp(document.updatedAt),
-      ].join(":"),
-    )}`,
-  ].join(";");
+  const snapshot = JSON.stringify({
+    relationships: relationships[0] ?? null,
+    attentionEvents: attentionEvents[0] ?? null,
+    unreadThreads: unreadThreads[0] ?? null,
+    openTodos: openTodos[0] ?? null,
+    actionableDocuments: actionableDocuments[0] ?? null,
+  });
 
   return {
     caregiverId,
     cursor: await hashCursor(snapshot),
   };
-}
-
-function toTimestamp(value: Date | null | undefined): number {
-  return value instanceof Date ? value.getTime() : 0;
-}
-
-function joinCursorEntries<T>(
-  rows: T[],
-  serialize: (row: T) => string,
-): string {
-  return rows.map(serialize).join("|");
 }
 
 async function hashCursor(snapshot: string): Promise<string> {

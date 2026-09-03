@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   requireUser: vi.fn(),
   resolveProxyContext: vi.fn(),
   canRequestCurrentTrialCandidateAssessment: vi.fn(),
-  requestCurrentTrialCandidateAssessment: vi.fn(),
+  scheduleCurrentTrialCandidateAssessment: vi.fn(),
   triggerTrialMatchingJob: vi.fn(),
   ensureFeatureAccess: vi.fn(),
   withAuditLog: vi.fn(),
@@ -26,8 +26,8 @@ vi.mock("~/lib/services/proxy-patient.server", () => ({
 vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({
   canRequestCurrentTrialCandidateAssessment:
     mocks.canRequestCurrentTrialCandidateAssessment,
-  requestCurrentTrialCandidateAssessment:
-    mocks.requestCurrentTrialCandidateAssessment,
+  scheduleCurrentTrialCandidateAssessment:
+    mocks.scheduleCurrentTrialCandidateAssessment,
 }));
 
 vi.mock("~/lib/services/trial-matching.worker.server", () => ({
@@ -94,8 +94,11 @@ describe("managed-patient trial assessment action", () => {
       proxyPatient: { id: "proxy-1", name: "Managed Patient" },
       billingUserId: "caregiver-1",
     });
-    mocks.requestCurrentTrialCandidateAssessment.mockResolvedValue({
-      assessment: { id: "assessment-current-1" },
+    mocks.scheduleCurrentTrialCandidateAssessment.mockResolvedValue({
+      assessmentId: "assessment-current-1",
+      jobId: "assessment-current-1",
+      status: "queued",
+      cached: false,
     });
     mocks.triggerTrialMatchingJob.mockResolvedValue({ jobId: "legacy-job-1" });
     mocks.ensureFeatureAccess.mockResolvedValue({
@@ -124,9 +127,13 @@ describe("managed-patient trial assessment action", () => {
       context: { cloudflare: { env: {} } },
     } as never)) as { data: Record<string, unknown> };
 
-    expect(mocks.requestCurrentTrialCandidateAssessment).toHaveBeenCalledWith(
+    expect(mocks.scheduleCurrentTrialCandidateAssessment).toHaveBeenCalledWith(
       db,
-      { patientId: "proxy-1", actorRole: "caregiver_oncologist" },
+      {
+        patientId: "proxy-1",
+        actorId: "caregiver-1",
+        actorRole: "caregiver_oncologist",
+      },
     );
     expect(mocks.triggerTrialMatchingJob).not.toHaveBeenCalled();
     expect(response.data).toMatchObject({
@@ -148,7 +155,9 @@ describe("managed-patient trial assessment action", () => {
       context: { cloudflare: { env: {} } },
     } as never)) as { data: Record<string, unknown> };
 
-    expect(mocks.requestCurrentTrialCandidateAssessment).not.toHaveBeenCalled();
+    expect(
+      mocks.scheduleCurrentTrialCandidateAssessment,
+    ).not.toHaveBeenCalled();
     expect(mocks.triggerTrialMatchingJob).toHaveBeenCalled();
     expect(response.data).toMatchObject({
       success: true,
@@ -170,9 +179,13 @@ describe("managed-patient trial assessment action", () => {
       params: { patientId: "patient-1" },
     } as never)) as { data: Record<string, unknown> };
 
-    expect(mocks.requestCurrentTrialCandidateAssessment).toHaveBeenCalledWith(
+    expect(mocks.scheduleCurrentTrialCandidateAssessment).toHaveBeenCalledWith(
       db,
-      { patientId: "patient-1", actorRole: "caregiver_oncologist" },
+      {
+        patientId: "patient-1",
+        actorId: "caregiver-1",
+        actorRole: "caregiver_oncologist",
+      },
     );
     expect(mocks.triggerTrialMatchingJob).not.toHaveBeenCalled();
     expect(response.data).toMatchObject({
@@ -188,7 +201,7 @@ describe("managed-patient trial assessment action", () => {
       user: { id: "caregiver-1", role: "caregiver_oncologist" },
     });
     mocks.canRequestCurrentTrialCandidateAssessment.mockReturnValue(true);
-    mocks.requestCurrentTrialCandidateAssessment.mockRejectedValue(
+    mocks.scheduleCurrentTrialCandidateAssessment.mockRejectedValue(
       new Error("current-trial-assessment-source-admission-required"),
     );
 

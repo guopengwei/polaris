@@ -189,5 +189,12 @@ function createExecutionContext(): ExecutionContext {
     waitUntil() {},
     passThroughOnException() {},
     props: {},
+    get exports(): never {
+      throw new Error("unused test execution exports");
+    },
+    get tracing(): never {
+      throw new Error("unused test execution tracing");
+    },
+    abort() {},
   } as ExecutionContext;
 }

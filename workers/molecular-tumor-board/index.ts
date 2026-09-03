@@ -31,11 +31,11 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
+import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
   rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import {
@@ -405,6 +405,10 @@ export default {
               dispatchGeneration: canonicalMessage.dispatchGeneration,
               leaseMs,
               nowMs: Date.now(),
+              ownerTerminalizer: createAnalysisOwnerTerminalizer(
+                db,
+                "molecular-tumor-board",
+              ),
             },
             {
               metrics,
@@ -414,7 +418,7 @@ export default {
             },
           );
 
-          if (!claimed?.job.traceId) {
+          if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
             metrics.record("llm_job.stale_write_skipped", {
               dims: {
                 worker: "molecular-tumor-board",
@@ -477,12 +481,17 @@ export default {
         );
 
         if (canonicalGuard) {
-          const completed = await completeLlmJob(
+          const completed = await terminalizeLlmJob(
             db,
             {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
+              owner: createAnalysisOwnerTerminalizer(
+                db,
+                "molecular-tumor-board",
+              ),
+              outcome: { status: "completed" },
             },
             {
               metrics,
@@ -617,13 +626,24 @@ export default {
           }
 
           const failureCode = classifyMolecularTumorBoardFailure(failure);
-          const failedCanonical = await failLlmJob(
+          const markedFailed = await markMolecularTumorBoardFailure(db, {
+            taskId: payload.taskId,
+            patientId: payload.patientId,
+            error: failureCode,
+            expectedAttempts: taskWriteGuard?.expectedAttempts,
+            expectedTraceId: taskWriteGuard?.expectedTraceId,
+          });
+          const failedCanonical = await terminalizeLlmJob(
             db,
             {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              error: failureCode,
+              owner: createAnalysisOwnerTerminalizer(
+                db,
+                "molecular-tumor-board",
+              ),
+              outcome: { status: "failed", code: failureCode },
             },
             {
               metrics,
@@ -632,13 +652,6 @@ export default {
               traceId: payload.taskId,
             },
           );
-          const markedFailed = await markMolecularTumorBoardFailure(db, {
-            taskId: payload.taskId,
-            patientId: payload.patientId,
-            error: failureCode,
-            expectedAttempts: taskWriteGuard?.expectedAttempts,
-            expectedTraceId: taskWriteGuard?.expectedTraceId,
-          });
           if (!failedCanonical) {
             context.logger.warn(
               "Skipping stale canonical failure write for MTB job",
@@ -809,6 +822,10 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "molecular-tumor-board",
+            ownerTerminalizer: createAnalysisOwnerTerminalizer(
+              db,
+              "molecular-tumor-board",
+            ),
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_MTB_QUEUED_STALENESS_MS,
             maxProcessingStalenessMs:

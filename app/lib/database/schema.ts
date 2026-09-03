@@ -1249,6 +1249,7 @@ export const llmJobs = sqliteTable(
     queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
     lastDispatchError: text("last_dispatch_error"),
     traceId: text("trace_id"),
+    requestKey: text("request_key"),
     idempotencyKey: text("idempotency_key"),
     payload: text("payload"),
     promptVersion: integer("prompt_version").notNull().default(1),
@@ -1279,6 +1280,18 @@ export const llmJobs = sqliteTable(
       table.dispatchPendingAt,
     ),
     index("llm_jobs_patient_created_idx").on(table.patientId, table.createdAt),
+    index("llm_jobs_request_identity_idx").on(
+      table.worker,
+      table.jobType,
+      table.patientId,
+      table.requestKey,
+      table.createdAt,
+    ),
+    uniqueIndex("llm_jobs_active_request_key_unique")
+      .on(table.worker, table.jobType, table.patientId, table.requestKey)
+      .where(
+        sql`${table.requestKey} IS NOT NULL AND ${table.status} IN ('queued', 'processing')`,
+      ),
     uniqueIndex("llm_jobs_idempotency_key_unique")
       .on(table.idempotencyKey)
       .where(sql`${table.idempotencyKey} IS NOT NULL`),
@@ -1371,6 +1384,11 @@ export const deepSearchReports = sqliteTable(
   (table) => [
     index("deep_search_reports_patient_idx").on(table.patientId),
     index("deep_search_reports_status_idx").on(table.status),
+    index("deep_search_reports_patient_status_completed_idx").on(
+      table.patientId,
+      table.status,
+      table.completedAt,
+    ),
     uniqueIndex("deep_search_reports_generation_key_unique")
       .on(table.generationKey)
       .where(sql`${table.generationKey} IS NOT NULL`),
@@ -1729,6 +1747,11 @@ export const trialMatchingJobs = sqliteTable(
   (table) => [
     index("trial_matching_jobs_patient_idx").on(table.patientId),
     index("trial_matching_jobs_status_idx").on(table.status),
+    index("trial_matching_jobs_patient_status_completed_idx").on(
+      table.patientId,
+      table.status,
+      table.completedAt,
+    ),
     uniqueIndex("trial_matching_jobs_active_patient_version_unique")
       .on(table.patientId, table.promptVersion, table.schemaVersion)
       .where(sql`${table.status} in ('pending', 'queued', 'processing')`),
@@ -2273,6 +2296,11 @@ export const guidelineAnalysisRuns = sqliteTable(
       table.schemaVersion,
     ),
     index("guideline_analysis_patient_idx").on(table.patientId),
+    index("guideline_analysis_patient_status_generated_idx").on(
+      table.patientId,
+      table.status,
+      table.generatedAt,
+    ),
     index("guideline_analysis_guideline_idx").on(table.guidelineId),
     index("guideline_analysis_audience_idx").on(table.audience),
     uniqueIndex("guideline_analysis_generation_key_unique")
@@ -2334,6 +2362,11 @@ export const secondOpinionReports = sqliteTable(
       table.schemaVersion,
     ),
     index("second_opinion_patient_idx").on(table.patientId),
+    index("second_opinion_patient_status_generated_idx").on(
+      table.patientId,
+      table.status,
+      table.generatedAt,
+    ),
     uniqueIndex("second_opinion_generation_key_unique")
       .on(table.generationKey)
       .where(sql`${table.generationKey} IS NOT NULL`),
@@ -3680,6 +3713,11 @@ export const molecularTumorBoardReports = sqliteTable(
   (table) => [
     index("molecular_tumor_board_reports_patient_idx").on(table.patientId),
     index("molecular_tumor_board_reports_status_idx").on(table.status),
+    index("molecular_tumor_board_patient_status_completed_idx").on(
+      table.patientId,
+      table.status,
+      table.completedAt,
+    ),
     index("molecular_tumor_board_reports_hash_idx").on(table.inputHash),
     uniqueIndex("molecular_tumor_board_reports_generation_key_unique")
       .on(table.generationKey)

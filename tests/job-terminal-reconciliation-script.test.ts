@@ -17,6 +17,17 @@ describe("terminal job-state reconciliation", () => {
       candidates: [
         { jobId: "job-1", jobType: "analysis", resultId: "result-1" },
       ],
+      findings: [
+        {
+          kind: "owner_completed_family_active",
+          worker: "guideline",
+          jobId: "job-1",
+          jobType: "analysis",
+          resultId: "result-1",
+          paymentStatus: null,
+          actionable: true,
+        },
+      ],
       reconciled: 0,
     });
   });

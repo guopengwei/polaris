@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "polaris-trial-matcher",
   "main": "./workers/trial-matcher/index.ts",
-  "compatibility_date": "2025-04-04",
+  "compatibility_date": "2026-09-03",
   "compatibility_flags": [
     "nodejs_compat",
     "nodejs_compat_populate_process_env"
@@ -64,6 +64,7 @@
     "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE": "active",
     "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED": "true",
     "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED": "true",
+    "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1": "true",
     "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING": "false",
     "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING": "false",
     "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING": "false",
@@ -120,6 +121,7 @@
         "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE": "active",
         "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED": "true",
         "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED": "true",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1": "true",
         "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING": "false",
         "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING": "false",
         "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING": "false",
@@ -136,6 +138,7 @@
         "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE": "active",
         "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED": "true",
         "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED": "true",
+        "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1": "true",
         "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING": "false",
         "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING": "false",
         "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING": "false",

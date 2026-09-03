@@ -141,6 +141,7 @@ const DEFAULT_STRUCTURED_ATTEMPTS = 3;
 const DEFAULT_STRUCTURED_BACKOFF_MS = 500;
 const DEFAULT_STRUCTURED_BACKOFF_MAX_MS = 5_000;
 const DOCUMENT_UPLOAD_SWEEP_STALENESS_MS = 60_000;
+const DOCUMENT_PROCESSING_LEASE_MS = 30 * 60_000;
 const DOCUMENT_UPLOAD_SWEEP_LIMIT = 25;
 const RECOVERABLE_DOCUMENT_PAYMENT_STATUSES = [
   "free_admin",
@@ -1707,7 +1708,11 @@ async function handleQueue(
         const failure =
           error instanceof Error ? error : new Error(String(error));
         if (failure instanceof DocumentJobClaimDeferredError) {
-          msg.retry({ delaySeconds: 30 });
+          const delaySeconds = Math.max(
+            1,
+            Math.ceil((failure.leaseExpiresAt.getTime() - Date.now()) / 1000),
+          );
+          msg.retry({ delaySeconds });
           metrics.queueJob({
             queue: "DOCUMENT_QUEUE",
             jobType:
@@ -1724,6 +1729,8 @@ async function handleQueue(
           logger.info("Retrying active document job delivery", {
             jobId: payload.jobId,
             status: failure.currentStatus,
+            leaseExpiresAt: failure.leaseExpiresAt.toISOString(),
+            delaySeconds,
           });
           return;
         }
@@ -1876,6 +1883,9 @@ export async function sweepUnenqueuedDocumentJobs(
   const db = getWorkerDb(env);
   const r2 = getR2Binding(env);
   const cutoff = new Date(now.getTime() - DOCUMENT_UPLOAD_SWEEP_STALENESS_MS);
+  const processingCutoff = new Date(
+    now.getTime() - DOCUMENT_PROCESSING_LEASE_MS,
+  );
   const rows = await db
     .select({
       jobId: documentProcessingJobs.id,
@@ -1907,9 +1917,19 @@ export async function sweepUnenqueuedDocumentJobs(
     .where(
       and(
         eq(documentProcessingJobs.jobType, "ingest"),
-        eq(documentProcessingJobs.status, "queued"),
-        isNull(documentProcessingJobs.queueEnqueuedAt),
-        lt(documentProcessingJobs.updatedAt, cutoff),
+        or(
+          and(
+            eq(documentProcessingJobs.status, "queued"),
+            lt(documentProcessingJobs.updatedAt, cutoff),
+          ),
+          and(
+            eq(documentProcessingJobs.status, "processing"),
+            or(
+              isNull(documentProcessingJobs.startedAt),
+              lt(documentProcessingJobs.startedAt, processingCutoff),
+            ),
+          ),
+        ),
         inArray(
           jobPaymentRecords.paymentStatus,
           RECOVERABLE_DOCUMENT_PAYMENT_STATUSES,
@@ -1927,7 +1947,13 @@ export async function sweepUnenqueuedDocumentJobs(
   };
 
   for (const row of rows) {
-    const claimed = await claimDocumentJobForSweep(db, row.jobId, cutoff, now);
+    const claimed = await claimDocumentJobForSweep(
+      db,
+      row.jobId,
+      cutoff,
+      processingCutoff,
+      now,
+    );
     if (!claimed) {
       continue;
     }
@@ -1960,7 +1986,13 @@ export async function sweepUnenqueuedDocumentJobs(
           queueEnqueueError: null,
           updatedAt: now,
         })
-        .where(eq(documentProcessingJobs.id, row.jobId));
+        .where(
+          and(
+            eq(documentProcessingJobs.id, row.jobId),
+            eq(documentProcessingJobs.status, "queued"),
+            eq(documentProcessingJobs.updatedAt, now),
+          ),
+        );
       result.requeued += 1;
       logger?.info("Stranded document job re-enqueued", {
         jobId: row.jobId,
@@ -1984,21 +2016,35 @@ export async function sweepUnenqueuedDocumentJobs(
 async function claimDocumentJobForSweep(
   db: ReturnType<typeof getWorkerDb>,
   jobId: string,
-  cutoff: Date,
+  queuedCutoff: Date,
+  processingCutoff: Date,
   now: Date,
 ): Promise<boolean> {
   const updated = await db
     .update(documentProcessingJobs)
     .set({
+      status: "queued",
+      startedAt: null,
+      queueEnqueuedAt: null,
       queueEnqueueError: "document upload sweep claimed job for enqueue",
       updatedAt: now,
     })
     .where(
       and(
         eq(documentProcessingJobs.id, jobId),
-        eq(documentProcessingJobs.status, "queued"),
-        isNull(documentProcessingJobs.queueEnqueuedAt),
-        lt(documentProcessingJobs.updatedAt, cutoff),
+        or(
+          and(
+            eq(documentProcessingJobs.status, "queued"),
+            lt(documentProcessingJobs.updatedAt, queuedCutoff),
+          ),
+          and(
+            eq(documentProcessingJobs.status, "processing"),
+            or(
+              isNull(documentProcessingJobs.startedAt),
+              lt(documentProcessingJobs.startedAt, processingCutoff),
+            ),
+          ),
+        ),
       ),
     )
     .returning({ id: documentProcessingJobs.id });

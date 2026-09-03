@@ -20,6 +20,7 @@ import {
   guidelineJobs,
   jobPaymentRecords,
   llmJobs,
+  patientContextSnapshots,
   user,
 } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
@@ -146,6 +147,7 @@ describe("professional caregiver explore integration", () => {
       diagnosisStage: "Stage IIIA",
       preferredLanguage: "en",
     });
+    await seedSnapshot(context, proxyPatientId);
     const guidelineJobId = await seedCompletedGuidelineJob(
       context,
       proxyPatientId,
@@ -214,6 +216,7 @@ describe("professional caregiver explore integration", () => {
       diagnosisStage: "Stage II",
       preferredLanguage: "en",
     });
+    await seedSnapshot(context, proxyPatientId);
 
     await exhaustFreeTrialCredits(context, caregiver.id);
     await addCredits(caregiver.id, 20, randomUUID());
@@ -287,6 +290,7 @@ describe("professional caregiver explore integration", () => {
       diagnosisStage: "Stage II",
       preferredLanguage: "en",
     });
+    await seedSnapshot(context, proxyPatientId);
     const guidelineJobId = await seedCompletedGuidelineJob(
       context,
       proxyPatientId,
@@ -325,6 +329,7 @@ describe("professional caregiver explore integration", () => {
       diagnosisStage: "Stage I",
       preferredLanguage: "en",
     });
+    await seedSnapshot(context, proxyPatientId);
 
     await exhaustFreeTrialCredits(context, caregiver.id);
     await addCredits(caregiver.id, 20, randomUUID());
@@ -459,6 +464,26 @@ async function seedCompletedGuidelineJob(
   });
 
   return jobId;
+}
+
+async function seedSnapshot(
+  context: Awaited<ReturnType<typeof createTestContext>>,
+  patientId: string,
+) {
+  const now = new Date();
+  await context.db.insert(patientContextSnapshots).values({
+    id: randomUUID(),
+    patientId,
+    snapshotLevel: "full",
+    schemaVersion: 1,
+    inputHash: `snapshot-${patientId}`,
+    documentIds: "[]",
+    documentCount: 0,
+    summary: "{}",
+    generatedAt: now,
+    lastAccessedAt: now,
+    createdAt: now,
+  });
 }
 
 async function exhaustFreeTrialCredits(

@@ -4,7 +4,7 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
-import { requestCurrentTrialCandidateAssessment } from "~/lib/services/trial-candidate-assessment-request.server";
+import { scheduleCurrentTrialCandidateAssessment } from "~/lib/services/trial-candidate-assessment-request.server";
 import {
   constructPatientEvidenceManifest,
   createTrialCandidateAssessmentStore,
@@ -172,8 +172,9 @@ export async function action({ request, params }: Route.ActionArgs) {
     reason,
     exceptions,
     enqueueReassessment: async () => {
-      await requestCurrentTrialCandidateAssessment(db, {
+      await scheduleCurrentTrialCandidateAssessment(db, {
         patientId,
+        actorId: user.id,
         actorRole: user.role ?? "",
       });
     },

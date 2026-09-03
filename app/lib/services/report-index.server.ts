@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   deepSearchReports,
@@ -10,6 +10,7 @@ import {
   trialSearchPdfs,
   user,
 } from "~/lib/database/schema";
+import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { patientRoutes, supportPatientRoutes, withQuery } from "~/lib/routes";
 
 export const REPORT_FAMILIES = [
@@ -120,21 +121,150 @@ export async function getReportIndex({
     return emptyResult(pageSize);
   }
 
+  const safePageSize = Math.max(1, Math.min(pageSize, 50));
+  const countFor = async (
+    reportFamily: ReportFamily,
+    query: Promise<Array<{ count: number }>>,
+  ) =>
+    !family || family === reportFamily
+      ? Number((await query)[0]?.count ?? 0)
+      : 0;
+  const counts = await Promise.all([
+    countFor(
+      "guideline",
+      db
+        .select({ count: count() })
+        .from(guidelineAnalysisRuns)
+        .where(
+          and(
+            inArray(guidelineAnalysisRuns.patientId, uniquePatientIds),
+            eq(guidelineAnalysisRuns.status, "completed"),
+            from ? gte(guidelineAnalysisRuns.generatedAt, from) : undefined,
+            to ? lte(guidelineAnalysisRuns.generatedAt, to) : undefined,
+          ),
+        ),
+    ),
+    countFor(
+      "trial-candidate",
+      db
+        .select({ count: count() })
+        .from(trialMatchingJobs)
+        .where(
+          and(
+            inArray(trialMatchingJobs.patientId, uniquePatientIds),
+            eq(trialMatchingJobs.status, "completed"),
+            from ? gte(trialMatchingJobs.completedAt, from) : undefined,
+            to ? lte(trialMatchingJobs.completedAt, to) : undefined,
+          ),
+        ),
+    ),
+    countFor(
+      "second-opinion",
+      db
+        .select({ count: count() })
+        .from(secondOpinionReports)
+        .where(
+          and(
+            inArray(secondOpinionReports.patientId, uniquePatientIds),
+            eq(secondOpinionReports.status, "completed"),
+            from ? gte(secondOpinionReports.generatedAt, from) : undefined,
+            to ? lte(secondOpinionReports.generatedAt, to) : undefined,
+          ),
+        ),
+    ),
+    countFor(
+      "deep-search",
+      db
+        .select({ count: count() })
+        .from(deepSearchReports)
+        .where(
+          and(
+            inArray(deepSearchReports.patientId, uniquePatientIds),
+            eq(deepSearchReports.status, "completed"),
+            from ? gte(deepSearchReports.completedAt, from) : undefined,
+            to ? lte(deepSearchReports.completedAt, to) : undefined,
+          ),
+        ),
+    ),
+    countFor(
+      "molecular-tumor-board",
+      db
+        .select({ count: count() })
+        .from(molecularTumorBoardReports)
+        .where(
+          and(
+            inArray(molecularTumorBoardReports.patientId, uniquePatientIds),
+            eq(molecularTumorBoardReports.status, "completed"),
+            from
+              ? gte(molecularTumorBoardReports.completedAt, from)
+              : undefined,
+            to ? lte(molecularTumorBoardReports.completedAt, to) : undefined,
+          ),
+        ),
+    ),
+  ]);
+  const total = counts.reduce((sum, value) => sum + value, 0);
+  const totalPages = Math.max(1, Math.ceil(total / safePageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const offset = (safePage - 1) * safePageSize;
+  const windowSize = offset + safePageSize;
+
   const [guidelines, trials, secondOpinions, deepSearches, tumorBoards] =
     await Promise.all([
       db
-        .select()
+        .select({
+          id: guidelineAnalysisRuns.id,
+          patientId: guidelineAnalysisRuns.patientId,
+          status: guidelineAnalysisRuns.status,
+          generatedAt: guidelineAnalysisRuns.generatedAt,
+          updatedAt: guidelineAnalysisRuns.updatedAt,
+          language: guidelineAnalysisRuns.language,
+          snapshotId: guidelineAnalysisRuns.snapshotId,
+          pdfKey: guidelineAnalysisRuns.pdfKey,
+        })
         .from(guidelineAnalysisRuns)
-        .where(inArray(guidelineAnalysisRuns.patientId, uniquePatientIds))
-        .orderBy(desc(guidelineAnalysisRuns.updatedAt)),
-      db
-        .select()
-        .from(trialMatchingJobs)
-        .where(inArray(trialMatchingJobs.patientId, uniquePatientIds))
-        .orderBy(desc(trialMatchingJobs.updatedAt)),
+        .where(
+          and(
+            inArray(guidelineAnalysisRuns.patientId, uniquePatientIds),
+            eq(guidelineAnalysisRuns.status, "completed"),
+            from ? gte(guidelineAnalysisRuns.generatedAt, from) : undefined,
+            to ? lte(guidelineAnalysisRuns.generatedAt, to) : undefined,
+          ),
+        )
+        .orderBy(desc(guidelineAnalysisRuns.generatedAt))
+        .limit(windowSize),
       db
         .select({
-          report: secondOpinionReports,
+          id: trialMatchingJobs.id,
+          patientId: trialMatchingJobs.patientId,
+          status: trialMatchingJobs.status,
+          completedAt: trialMatchingJobs.completedAt,
+          createdAt: trialMatchingJobs.createdAt,
+          updatedAt: trialMatchingJobs.updatedAt,
+          language: trialMatchingJobs.language,
+          snapshotId: trialMatchingJobs.snapshotId,
+          lastError: trialMatchingJobs.lastError,
+        })
+        .from(trialMatchingJobs)
+        .where(
+          and(
+            inArray(trialMatchingJobs.patientId, uniquePatientIds),
+            eq(trialMatchingJobs.status, "completed"),
+            from ? gte(trialMatchingJobs.completedAt, from) : undefined,
+            to ? lte(trialMatchingJobs.completedAt, to) : undefined,
+          ),
+        )
+        .orderBy(desc(trialMatchingJobs.completedAt))
+        .limit(windowSize),
+      db
+        .select({
+          id: secondOpinionReports.id,
+          patientId: secondOpinionReports.patientId,
+          status: secondOpinionReports.status,
+          generatedAt: secondOpinionReports.generatedAt,
+          updatedAt: secondOpinionReports.updatedAt,
+          language: secondOpinionReports.language,
+          pdfKey: secondOpinionReports.pdfKey,
           snapshotId: guidelineAnalysisRuns.snapshotId,
         })
         .from(secondOpinionReports)
@@ -142,27 +272,85 @@ export async function getReportIndex({
           guidelineAnalysisRuns,
           eq(secondOpinionReports.analysisRunId, guidelineAnalysisRuns.id),
         )
-        .where(inArray(secondOpinionReports.patientId, uniquePatientIds))
-        .orderBy(desc(secondOpinionReports.updatedAt)),
+        .where(
+          and(
+            inArray(secondOpinionReports.patientId, uniquePatientIds),
+            eq(secondOpinionReports.status, "completed"),
+            from ? gte(secondOpinionReports.generatedAt, from) : undefined,
+            to ? lte(secondOpinionReports.generatedAt, to) : undefined,
+          ),
+        )
+        .orderBy(desc(secondOpinionReports.generatedAt))
+        .limit(windowSize),
       db
-        .select()
+        .select({
+          id: deepSearchReports.id,
+          patientId: deepSearchReports.patientId,
+          status: deepSearchReports.status,
+          completedAt: deepSearchReports.completedAt,
+          createdAt: deepSearchReports.createdAt,
+          updatedAt: deepSearchReports.updatedAt,
+          reportManifest: deepSearchReports.reportManifest,
+          patientSnapshotId: deepSearchReports.patientSnapshotId,
+          pdfKey: deepSearchReports.pdfKey,
+        })
         .from(deepSearchReports)
-        .where(inArray(deepSearchReports.patientId, uniquePatientIds))
-        .orderBy(desc(deepSearchReports.updatedAt)),
+        .where(
+          and(
+            inArray(deepSearchReports.patientId, uniquePatientIds),
+            eq(deepSearchReports.status, "completed"),
+            from ? gte(deepSearchReports.completedAt, from) : undefined,
+            to ? lte(deepSearchReports.completedAt, to) : undefined,
+          ),
+        )
+        .orderBy(desc(deepSearchReports.completedAt))
+        .limit(windowSize),
       db
-        .select()
+        .select({
+          id: molecularTumorBoardReports.id,
+          patientId: molecularTumorBoardReports.patientId,
+          status: molecularTumorBoardReports.status,
+          completedAt: molecularTumorBoardReports.completedAt,
+          createdAt: molecularTumorBoardReports.createdAt,
+          updatedAt: molecularTumorBoardReports.updatedAt,
+          language: molecularTumorBoardReports.language,
+          pdfKey: molecularTumorBoardReports.pdfKey,
+          lastError: molecularTumorBoardReports.lastError,
+        })
         .from(molecularTumorBoardReports)
-        .where(inArray(molecularTumorBoardReports.patientId, uniquePatientIds))
-        .orderBy(desc(molecularTumorBoardReports.updatedAt)),
+        .where(
+          and(
+            inArray(molecularTumorBoardReports.patientId, uniquePatientIds),
+            eq(molecularTumorBoardReports.status, "completed"),
+            from
+              ? gte(molecularTumorBoardReports.completedAt, from)
+              : undefined,
+            to ? lte(molecularTumorBoardReports.completedAt, to) : undefined,
+          ),
+        )
+        .orderBy(desc(molecularTumorBoardReports.completedAt))
+        .limit(windowSize),
     ]);
 
-  const trialPdfRows = await db
-    .select({
-      id: trialSearchPdfs.id,
-    })
-    .from(trialSearchPdfs)
-    .where(inArray(trialSearchPdfs.patientId, uniquePatientIds));
-  const trialPdfIds = new Set(trialPdfRows.map((row) => row.id));
+  const trialPdfRows =
+    trials.length === 0
+      ? []
+      : await db
+          .select({
+            id: trialSearchPdfs.id,
+            pdfKey: trialSearchPdfs.pdfKey,
+          })
+          .from(trialSearchPdfs)
+          .where(
+            inArray(
+              trialSearchPdfs.id,
+              trials.map((row) => row.id),
+            ),
+          )
+          .limit(windowSize);
+  const trialPdfKeys = new Map(
+    trialPdfRows.map((row) => [row.id, row.pdfKey] as const),
+  );
 
   const rows: NormalizedRow[] = [
     ...guidelines.map((row) => ({
@@ -174,7 +362,12 @@ export async function getReportIndex({
       updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: row.snapshotId,
-      pdfAvailable: Boolean(row.pdfKey),
+      pdfAvailable:
+        resolveReportPdfState({
+          exists: true,
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
       failureText: row.status === "failed" ? "report_generation_failed" : null,
     })),
     ...trials.map((row) => ({
@@ -186,11 +379,16 @@ export async function getReportIndex({
       updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: row.snapshotId,
-      pdfAvailable: trialPdfIds.has(row.id),
+      pdfAvailable:
+        resolveReportPdfState({
+          exists: true,
+          reportStatus: row.status,
+          pdfKey: trialPdfKeys.get(row.id),
+        }) === "ready",
       failureText:
         row.status === "failed" ? recoverableFailure(row.lastError) : null,
     })),
-    ...secondOpinions.map(({ report, snapshotId }) => ({
+    ...secondOpinions.map(({ snapshotId, ...report }) => ({
       artifactId: report.id,
       patientId: report.patientId,
       family: "second-opinion" as const,
@@ -199,7 +397,12 @@ export async function getReportIndex({
       updatedAt: normalizeReportDate(report.updatedAt),
       language: report.language,
       snapshotId,
-      pdfAvailable: Boolean(report.pdfKey),
+      pdfAvailable:
+        resolveReportPdfState({
+          exists: true,
+          reportStatus: report.status,
+          pdfKey: report.pdfKey,
+        }) === "ready",
       failureText:
         report.status === "failed" ? "report_generation_failed" : null,
     })),
@@ -212,7 +415,12 @@ export async function getReportIndex({
       updatedAt: normalizeReportDate(row.updatedAt),
       language: readManifestLanguage(row.reportManifest),
       snapshotId: row.patientSnapshotId,
-      pdfAvailable: Boolean(row.pdfKey),
+      pdfAvailable:
+        resolveReportPdfState({
+          exists: true,
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
       failureText: row.status === "failed" ? "report_generation_failed" : null,
     })),
     ...tumorBoards.map((row) => ({
@@ -224,7 +432,12 @@ export async function getReportIndex({
       updatedAt: normalizeReportDate(row.updatedAt),
       language: row.language,
       snapshotId: null,
-      pdfAvailable: Boolean(row.pdfKey),
+      pdfAvailable:
+        resolveReportPdfState({
+          exists: true,
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
       failureText:
         row.status === "failed" ? recoverableFailure(row.lastError) : null,
     })),
@@ -232,11 +445,12 @@ export async function getReportIndex({
 
   const latestSnapshots = await getLatestSnapshots(uniquePatientIds);
   const patientNames = await getPatientNames(uniquePatientIds);
+  const latestFamilyRows = await getLatestReportFamilyRows(uniquePatientIds);
   const sortedRows = rows.sort(
     (left, right) => right.updatedAt.getTime() - left.updatedAt.getTime(),
   );
   const families = REPORT_FAMILIES.map((reportFamily) => {
-    const latest = sortedRows.find((row) => row.family === reportFamily);
+    const latest = latestFamilyRows.find((row) => row.family === reportFamily);
     return latest
       ? toFamilySummary(latest, latestSnapshots, scope)
       : emptyFamilySummary(reportFamily, uniquePatientIds[0] ?? "", scope);
@@ -250,19 +464,216 @@ export async function getReportIndex({
         (!from || row.generatedAt >= from) &&
         (!to || row.generatedAt <= to),
     )
-    .sort(
-      (left, right) => right.generatedAt.getTime() - left.generatedAt.getTime(),
-    );
-  const safePageSize = Math.max(1, Math.min(pageSize, 50));
-  const total = completed.length;
-  const totalPages = Math.max(1, Math.ceil(total / safePageSize));
-  const safePage = Math.min(Math.max(1, page), totalPages);
-  const offset = (safePage - 1) * safePageSize;
+    .sort((left, right) => {
+      const time = right.generatedAt.getTime() - left.generatedAt.getTime();
+      return (
+        time ||
+        left.family.localeCompare(right.family) ||
+        left.artifactId.localeCompare(right.artifactId)
+      );
+    });
   const artifacts = completed
     .slice(offset, offset + safePageSize)
     .map((row) => toArtifactSummary(row, latestSnapshots, patientNames, scope));
 
   return { families, artifacts, page: safePage, pageSize: safePageSize, total };
+}
+
+async function getLatestReportFamilyRows(
+  patientIds: string[],
+): Promise<NormalizedRow[]> {
+  const [guidelines, trials, secondOpinions, deepSearches, tumorBoards] =
+    await Promise.all([
+      db
+        .select({
+          id: guidelineAnalysisRuns.id,
+          patientId: guidelineAnalysisRuns.patientId,
+          status: guidelineAnalysisRuns.status,
+          generatedAt: guidelineAnalysisRuns.generatedAt,
+          updatedAt: guidelineAnalysisRuns.updatedAt,
+          language: guidelineAnalysisRuns.language,
+          snapshotId: guidelineAnalysisRuns.snapshotId,
+          pdfKey: guidelineAnalysisRuns.pdfKey,
+        })
+        .from(guidelineAnalysisRuns)
+        .where(inArray(guidelineAnalysisRuns.patientId, patientIds))
+        .orderBy(desc(guidelineAnalysisRuns.updatedAt))
+        .limit(10),
+      db
+        .select({
+          id: trialMatchingJobs.id,
+          patientId: trialMatchingJobs.patientId,
+          status: trialMatchingJobs.status,
+          completedAt: trialMatchingJobs.completedAt,
+          createdAt: trialMatchingJobs.createdAt,
+          updatedAt: trialMatchingJobs.updatedAt,
+          language: trialMatchingJobs.language,
+          snapshotId: trialMatchingJobs.snapshotId,
+          lastError: trialMatchingJobs.lastError,
+        })
+        .from(trialMatchingJobs)
+        .where(inArray(trialMatchingJobs.patientId, patientIds))
+        .orderBy(desc(trialMatchingJobs.updatedAt))
+        .limit(10),
+      db
+        .select({
+          id: secondOpinionReports.id,
+          patientId: secondOpinionReports.patientId,
+          status: secondOpinionReports.status,
+          generatedAt: secondOpinionReports.generatedAt,
+          updatedAt: secondOpinionReports.updatedAt,
+          language: secondOpinionReports.language,
+          pdfKey: secondOpinionReports.pdfKey,
+          snapshotId: guidelineAnalysisRuns.snapshotId,
+        })
+        .from(secondOpinionReports)
+        .leftJoin(
+          guidelineAnalysisRuns,
+          eq(secondOpinionReports.analysisRunId, guidelineAnalysisRuns.id),
+        )
+        .where(inArray(secondOpinionReports.patientId, patientIds))
+        .orderBy(desc(secondOpinionReports.updatedAt))
+        .limit(10),
+      db
+        .select({
+          id: deepSearchReports.id,
+          patientId: deepSearchReports.patientId,
+          status: deepSearchReports.status,
+          completedAt: deepSearchReports.completedAt,
+          createdAt: deepSearchReports.createdAt,
+          updatedAt: deepSearchReports.updatedAt,
+          reportManifest: deepSearchReports.reportManifest,
+          patientSnapshotId: deepSearchReports.patientSnapshotId,
+          pdfKey: deepSearchReports.pdfKey,
+        })
+        .from(deepSearchReports)
+        .where(inArray(deepSearchReports.patientId, patientIds))
+        .orderBy(desc(deepSearchReports.updatedAt))
+        .limit(10),
+      db
+        .select({
+          id: molecularTumorBoardReports.id,
+          patientId: molecularTumorBoardReports.patientId,
+          status: molecularTumorBoardReports.status,
+          completedAt: molecularTumorBoardReports.completedAt,
+          createdAt: molecularTumorBoardReports.createdAt,
+          updatedAt: molecularTumorBoardReports.updatedAt,
+          language: molecularTumorBoardReports.language,
+          pdfKey: molecularTumorBoardReports.pdfKey,
+          lastError: molecularTumorBoardReports.lastError,
+        })
+        .from(molecularTumorBoardReports)
+        .where(inArray(molecularTumorBoardReports.patientId, patientIds))
+        .orderBy(desc(molecularTumorBoardReports.updatedAt))
+        .limit(10),
+    ]);
+  const trialPdfs =
+    trials.length > 0
+      ? await db
+          .select({ id: trialSearchPdfs.id, pdfKey: trialSearchPdfs.pdfKey })
+          .from(trialSearchPdfs)
+          .where(
+            inArray(
+              trialSearchPdfs.id,
+              trials.map((row) => row.id),
+            ),
+          )
+          .limit(10)
+      : [];
+  const trialPdfKeys = new Map(
+    trialPdfs.map((row) => [row.id, row.pdfKey] as const),
+  );
+
+  const normalized: NormalizedRow[] = [
+    ...guidelines.map((row) => ({
+      artifactId: row.id,
+      patientId: row.patientId,
+      family: "guideline" as const,
+      status: normalizeStatus(row.status),
+      generatedAt: normalizeReportDate(row.generatedAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
+      language: row.language,
+      snapshotId: row.snapshotId,
+      pdfAvailable:
+        resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
+      failureText: row.status === "failed" ? "report_generation_failed" : null,
+    })),
+    ...trials.map((row) => ({
+      artifactId: row.id,
+      patientId: row.patientId,
+      family: "trial-candidate" as const,
+      status: normalizeStatus(row.status),
+      generatedAt: normalizeReportDate(row.completedAt ?? row.createdAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
+      language: row.language,
+      snapshotId: row.snapshotId,
+      pdfAvailable:
+        resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: trialPdfKeys.get(row.id),
+        }) === "ready",
+      failureText:
+        row.status === "failed" ? recoverableFailure(row.lastError) : null,
+    })),
+    ...secondOpinions.map((row) => ({
+      artifactId: row.id,
+      patientId: row.patientId,
+      family: "second-opinion" as const,
+      status: normalizeStatus(row.status),
+      generatedAt: normalizeReportDate(row.generatedAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
+      language: row.language,
+      snapshotId: row.snapshotId,
+      pdfAvailable:
+        resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
+      failureText: row.status === "failed" ? "report_generation_failed" : null,
+    })),
+    ...deepSearches.map((row) => ({
+      artifactId: row.id,
+      patientId: row.patientId,
+      family: "deep-search" as const,
+      status: normalizeStatus(row.status),
+      generatedAt: normalizeReportDate(row.completedAt ?? row.createdAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
+      language: readManifestLanguage(row.reportManifest),
+      snapshotId: row.patientSnapshotId,
+      pdfAvailable:
+        resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
+      failureText: row.status === "failed" ? "report_generation_failed" : null,
+    })),
+    ...tumorBoards.map((row) => ({
+      artifactId: row.id,
+      patientId: row.patientId,
+      family: "molecular-tumor-board" as const,
+      status: normalizeStatus(row.status),
+      generatedAt: normalizeReportDate(row.completedAt ?? row.createdAt),
+      updatedAt: normalizeReportDate(row.updatedAt),
+      language: row.language,
+      snapshotId: null,
+      pdfAvailable:
+        resolveReportPdfState({
+          reportStatus: row.status,
+          pdfKey: row.pdfKey,
+        }) === "ready",
+      failureText:
+        row.status === "failed" ? recoverableFailure(row.lastError) : null,
+    })),
+  ];
+  return normalized.sort(
+    (left, right) =>
+      left.family.localeCompare(right.family) ||
+      right.updatedAt.getTime() - left.updatedAt.getTime() ||
+      left.artifactId.localeCompare(right.artifactId),
+  );
 }
 
 function emptyResult(pageSize: number): ReportIndexResult {

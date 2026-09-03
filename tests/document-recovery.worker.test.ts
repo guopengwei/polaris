@@ -285,7 +285,7 @@ describe("document recovery worker", () => {
 
     expect(recoverMock).not.toHaveBeenCalled();
     expect(ack).not.toHaveBeenCalled();
-    expect(retry).toHaveBeenCalledWith({ delaySeconds: 30 });
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: 1800 });
     expect(job?.status).toBe("processing");
     expect(job?.attempts).toBe(2);
     expect(insights).toHaveLength(0);
@@ -592,5 +592,12 @@ function executionContext(): ExecutionContext {
     waitUntil() {},
     passThroughOnException() {},
     props: {},
+    get exports(): never {
+      throw new Error("unused test execution exports");
+    },
+    get tracing(): never {
+      throw new Error("unused test execution tracing");
+    },
+    abort() {},
   };
 }

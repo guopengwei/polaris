@@ -1,13 +1,17 @@
 import {
   type Env,
+  getQueueBinding,
   getR2Binding,
   getRuntimeEnv,
 } from "@workers/shared/bindings";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
+import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-
+import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
+  llmJobs,
   trialCandidateAssessments,
   trialCandidateShadowRuns,
   trialRegistrySourceAdmissions,
@@ -168,6 +172,8 @@ export type TrialCandidateAssessmentSystemGenerationInput = {
   assessmentId: string;
   patientId: string;
   expectedSnapshotId?: string;
+  expectedAdmissionId?: string;
+  expectedAdmissionEvidenceDigest?: string;
   createdAt: Date;
   runtime: TrialCandidateAssessmentRuntime;
 };
@@ -186,6 +192,13 @@ export async function generateCurrentTrialCandidateAssessmentForPatient(
   const admission = await findCurrentAssessmentSourceAdmission(db);
   if (!admission) {
     throw new Error("current-trial-assessment-source-admission-required");
+  }
+  if (
+    (input.expectedAdmissionId && admission.id !== input.expectedAdmissionId) ||
+    (input.expectedAdmissionEvidenceDigest &&
+      admission.evidenceDigest !== input.expectedAdmissionEvidenceDigest)
+  ) {
+    throw new Error("current-trial-assessment-source-admission-drift");
   }
   const contextSnapshot = await ensureLatestSnapshot(db, input.patientId);
   if (!contextSnapshot) {
@@ -314,4 +327,147 @@ export async function requestCurrentTrialCandidateAssessment(
       v5Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING,
     },
   });
+}
+
+export type ScheduledTrialCandidateAssessment = {
+  assessmentId: string;
+  jobId: string;
+  status: "queued" | "processing" | "completed";
+  cached: boolean;
+};
+
+export async function scheduleCurrentTrialCandidateAssessment(
+  db: DrizzleD1Database<typeof schema>,
+  input: {
+    patientId: string;
+    actorId: string;
+    actorRole: string;
+    expectedSnapshotId?: string;
+  },
+): Promise<ScheduledTrialCandidateAssessment> {
+  if (!canRequestCurrentTrialCandidateAssessment(input.actorRole)) {
+    throw new Error("current-trial-assessment-generation-denied");
+  }
+  const runtimeEnv = getRuntimeEnv() as Env &
+    Record<string, string | undefined>;
+  if (runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 !== "true") {
+    throw new Error("current-trial-assessment-async-disabled");
+  }
+  const queue = getQueueBinding(runtimeEnv, "trialMatching");
+  if (!queue) throw new Error("current-trial-assessment-queue-required");
+
+  const admission = await findCurrentAssessmentSourceAdmission(db);
+  if (!admission) {
+    throw new Error("current-trial-assessment-source-admission-required");
+  }
+  const snapshot = await ensureLatestSnapshot(db, input.patientId);
+  if (!snapshot) {
+    throw new Error("current-trial-assessment-snapshot-required");
+  }
+  if (input.expectedSnapshotId && snapshot.id !== input.expectedSnapshotId) {
+    throw new Error("current-trial-assessment-snapshot-stale");
+  }
+
+  const requestKey = await sha256Hex(
+    JSON.stringify({
+      patientId: input.patientId,
+      snapshotId: snapshot.id,
+      snapshotHash: snapshot.inputHash,
+      contractVersion: TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
+      policyVersions: CURRENT_POLICY_VERSIONS,
+      admissionId: admission.id,
+      admissionEvidenceDigest: admission.evidenceDigest,
+    }),
+  );
+  const reusable = await db.query.llmJobs.findFirst({
+    columns: { id: true, status: true },
+    where: and(
+      eq(llmJobs.worker, "trial-matcher"),
+      eq(llmJobs.jobType, "trial-candidate-assessment"),
+      eq(llmJobs.patientId, input.patientId),
+      eq(llmJobs.requestKey, requestKey),
+      inArray(llmJobs.status, ["queued", "processing", "completed"]),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
+  if (reusable) {
+    return {
+      assessmentId: reusable.id,
+      jobId: reusable.id,
+      status: reusable.status as "queued" | "processing" | "completed",
+      cached: true,
+    };
+  }
+
+  const replaced = await db.query.llmJobs.findFirst({
+    columns: { id: true },
+    where: and(
+      eq(llmJobs.worker, "trial-matcher"),
+      eq(llmJobs.jobType, "trial-candidate-assessment"),
+      eq(llmJobs.patientId, input.patientId),
+      eq(llmJobs.requestKey, requestKey),
+      eq(llmJobs.status, "failed"),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
+
+  const jobId = crypto.randomUUID();
+  const traceId = crypto.randomUUID();
+  const now = new Date();
+  try {
+    await createLlmJob(db, {
+      id: jobId,
+      worker: "trial-matcher",
+      jobType: "trial-candidate-assessment",
+      patientId: input.patientId,
+      requestedBy: input.actorId,
+      phase: "assess",
+      maxAttempts: 3,
+      requestKey,
+      idempotencyKey: `trial-candidate-assessment-attempt:${jobId}`,
+      traceId,
+      payload: {
+        patientId: input.patientId,
+        expectedSnapshotId: snapshot.id,
+        expectedSnapshotHash: snapshot.inputHash,
+        admissionId: admission.id,
+        admissionEvidenceDigest: admission.evidenceDigest,
+        replacesJobId: replaced?.id ?? null,
+        runtime: {
+          environment: runtimeEnv.ENVIRONMENT,
+          v2Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING,
+          v3Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING,
+          v4Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING,
+          v5Flag: runtimeEnv.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING,
+        },
+      },
+      availableAt: now,
+      queuedAt: now,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("llm_jobs_active_request_key_unique")) {
+      const winner = await db.query.llmJobs.findFirst({
+        columns: { id: true, status: true },
+        where: and(
+          eq(llmJobs.worker, "trial-matcher"),
+          eq(llmJobs.jobType, "trial-candidate-assessment"),
+          eq(llmJobs.patientId, input.patientId),
+          eq(llmJobs.requestKey, requestKey),
+          inArray(llmJobs.status, ["queued", "processing"]),
+        ),
+      });
+      if (winner) {
+        return {
+          assessmentId: winner.id,
+          jobId: winner.id,
+          status: winner.status as "queued" | "processing",
+          cached: true,
+        };
+      }
+    }
+    throw error;
+  }
+  await dispatchLlmJob(db, queue, { jobId, worker: "trial-matcher" });
+  return { assessmentId: jobId, jobId, status: "queued", cached: false };
 }

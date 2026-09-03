@@ -25,7 +25,10 @@ export type SendEmailBinding = {
   send(builder: SendEmailMessageBuilder): Promise<SendEmailResult>;
 };
 
-type WorkerEnv = Cloudflare.Env & {
+type WorkerEnv = Omit<
+  Cloudflare.Env,
+  "BETTER_AUTH_SECRET" | "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET"
+> & {
   APP_KV: KVNamespace;
   DB: D1Database;
   EMAIL?: SendEmailBinding;

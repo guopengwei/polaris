@@ -1,15 +1,17 @@
 import { GoogleGenAI } from "@google/genai";
 import { getQueueBinding, getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
+import { createDurableArtifactOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
-  completeLlmJob,
-  failLlmJob,
+  LlmJobEarlyDeliveryError,
+  rescheduleLlmJob,
+  terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
 import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import { createLogger } from "@workers/shared/logger";
-import { finalizeJobPayment } from "@workers/shared/payment";
+import { loadSnapshotByIdFromDb } from "@workers/shared/patient-snapshot";
 import {
   assertLlmJobQueueMessage,
   type LlmJobQueueMessage,
@@ -18,7 +20,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq } from "drizzle-orm";
 import { guidelineAnalysisRuns, guidelineJobs } from "~/lib/database/schema";
 import { getResponseText } from "~/lib/gemini/response";
-import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { hisExportResultSchema } from "~/lib/pro-reports/his-export";
 import { HIS_EXPORT_GENERATION_CONFIG, processHisExport } from "./his-export";
 import {
   PATIENT_EDUCATION_GENERATION_CONFIG,
@@ -27,6 +29,7 @@ import {
 
 const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash" as const;
 const PRO_REPORTS_LEASE_MS = 10 * 60_000;
+const PRO_REPORTS_MAX_ATTEMPTS = 5;
 
 type ProReportsWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -53,12 +56,16 @@ type HisExportPayload = {
   userId: string;
   language: string;
   guidelineJobId: string;
+  snapshotId?: string;
+  snapshotHash?: string;
 };
 
 type PatientEducationPayload = {
   patientId: string;
   userId: string;
   language: string;
+  snapshotId?: string;
+  snapshotHash?: string;
 };
 
 type ProReportPayload = HisExportPayload | PatientEducationPayload;
@@ -82,6 +89,7 @@ export default {
   ): Promise<void> {
     const db = getWorkerDb(env);
     const r2 = getR2Binding(env);
+    const ownerTerminalizer = createDurableArtifactOwnerTerminalizer(r2);
 
     for (const message of batch.messages) {
       let canonicalMessage: LlmJobQueueMessage;
@@ -97,15 +105,26 @@ export default {
         continue;
       }
 
-      const claimed = await claimLlmJob(db, {
-        jobId: canonicalMessage.jobId,
-        worker: "pro-reports",
-        traceId: canonicalMessage.traceId,
-        dispatchGeneration: canonicalMessage.dispatchGeneration,
-        leaseMs: PRO_REPORTS_LEASE_MS,
-      });
+      let claimed: Awaited<ReturnType<typeof claimLlmJob>>;
+      try {
+        claimed = await claimLlmJob(db, {
+          jobId: canonicalMessage.jobId,
+          worker: "pro-reports",
+          traceId: canonicalMessage.traceId,
+          dispatchGeneration: canonicalMessage.dispatchGeneration,
+          leaseMs: PRO_REPORTS_LEASE_MS,
+          ownerTerminalizer,
+        });
+      } catch (error) {
+        if (error instanceof LlmJobEarlyDeliveryError) {
+          message.retry({ delaySeconds: error.retryDelaySeconds });
+          continue;
+        }
+        message.retry();
+        continue;
+      }
 
-      if (!claimed?.job.traceId) {
+      if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
         message.ack();
         continue;
       }
@@ -150,40 +169,46 @@ export default {
           );
         }
 
-        const completed = await completeLlmJob(db, {
+        const completed = await terminalizeLlmJob(db, {
           jobId: guard.jobId,
           attempt: guard.attempt,
           traceId: guard.traceId,
-          resultRef,
+          owner: ownerTerminalizer,
+          outcome: { status: "completed", result: resultRef, resultRef },
         });
-
-        if (completed) {
-          await finalizeJobPayment(
-            db,
-            guard.jobId,
-            toServiceType(claimed.job.jobType),
-            true,
-          );
+        if (!completed) {
+          message.retry();
+          continue;
         }
+        message.ack();
       } catch (error) {
-        const failed = await failLlmJob(db, {
-          jobId: guard.jobId,
-          attempt: guard.attempt,
-          traceId: guard.traceId,
-          error: error instanceof Error ? error.message : String(error),
-        });
-
-        if (failed) {
-          await finalizeJobPayment(
-            db,
-            guard.jobId,
-            toServiceType(claimed.job.jobType),
-            false,
-          );
+        const code = classifyProReportFailure(error);
+        if (code.retryable && message.attempts < PRO_REPORTS_MAX_ATTEMPTS) {
+          const delaySeconds = Math.min(30 * 2 ** (message.attempts - 1), 600);
+          await rescheduleLlmJob(db, {
+            jobId: guard.jobId,
+            attempt: guard.attempt,
+            traceId: guard.traceId,
+            availableAt: new Date(Date.now() + delaySeconds * 1000),
+            error: code.code,
+          });
+          message.retry({ delaySeconds });
+          continue;
+        }
+        try {
+          const failed = await terminalizeLlmJob(db, {
+            jobId: guard.jobId,
+            attempt: guard.attempt,
+            traceId: guard.traceId,
+            owner: ownerTerminalizer,
+            outcome: { status: "failed", code: code.code },
+          });
+          if (failed) message.ack();
+          else message.retry();
+        } catch {
+          message.retry();
         }
       }
-
-      message.ack();
     }
   },
 
@@ -198,6 +223,9 @@ export default {
     const db = getWorkerDb(env);
     await recoverAndSweepLlmJobs(db, queue, {
       worker: "pro-reports",
+      ownerTerminalizer: createDurableArtifactOwnerTerminalizer(
+        getR2Binding(env),
+      ),
       nowMs: event.scheduledTime,
     });
   },
@@ -211,6 +239,18 @@ export async function processHisExportJob(
   payload: HisExportPayload,
   options: ProcessHisExportJobOptions = {},
 ): Promise<string> {
+  const resultKey = `pro-reports/his-export/${job.id}.json`;
+  const existing = await r2.get(resultKey);
+  if (existing) {
+    const raw = await existing.text();
+    try {
+      if (hisExportResultSchema.safeParse(JSON.parse(raw)).success) {
+        return resultKey;
+      }
+    } catch {
+      // Regenerate an invalid partial artifact.
+    }
+  }
   const guidelineJob = await db.query.guidelineJobs.findFirst({
     where: and(
       eq(guidelineJobs.id, payload.guidelineJobId),
@@ -239,10 +279,17 @@ export async function processHisExportJob(
   if (!analysis) {
     throw new Error("GUIDELINE_ANALYSIS_NOT_FOUND");
   }
+  if (!payload.snapshotId || !payload.snapshotHash) {
+    throw new Error("INVALID_HIS_EXPORT_PAYLOAD");
+  }
 
-  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
-  if (!snapshot) {
-    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
+  const snapshot = await loadSnapshotByIdFromDb(
+    db,
+    payload.patientId,
+    payload.snapshotId,
+  );
+  if (!snapshot || snapshot.inputHash !== payload.snapshotHash) {
+    throw new Error("SNAPSHOT_DRIFT");
   }
 
   const result = await processHisExport({
@@ -255,7 +302,6 @@ export async function processHisExportJob(
         generateGeminiText(env, prompt, HIS_EXPORT_GENERATION_CONFIG, false)),
   });
 
-  const resultKey = `pro-reports/his-export/${job.id}.json`;
   await r2.put(resultKey, JSON.stringify(result));
   return resultKey;
 }
@@ -268,22 +314,33 @@ export async function processPatientEducationJob(
   payload: PatientEducationPayload,
   options: ProcessPatientEducationJobOptions = {},
 ): Promise<string> {
-  const snapshot = await ensureLatestSnapshot(db, payload.patientId);
-  if (!snapshot) {
-    throw new Error("PATIENT_CONTEXT_NOT_FOUND");
-  }
-
-  const result = await processPatientEducation({
-    patientContext: snapshot,
-    language: payload.language,
-    generateContent:
-      options.generateContent ??
-      ((prompt) =>
-        generateGeminiText(env, prompt, PATIENT_EDUCATION_GENERATION_CONFIG)),
-  });
-
   const resultKey = `pro-reports/patient-education/${job.id}.md`;
-  await r2.put(resultKey, result.markdown);
+  const existing = await r2.get(resultKey);
+  const reusable = existing ? Boolean((await existing.text()).trim()) : false;
+  if (!reusable) {
+    if (!payload.snapshotId || !payload.snapshotHash) {
+      throw new Error("INVALID_PATIENT_EDUCATION_PAYLOAD");
+    }
+    const snapshot = await loadSnapshotByIdFromDb(
+      db,
+      payload.patientId,
+      payload.snapshotId,
+    );
+    if (!snapshot || snapshot.inputHash !== payload.snapshotHash) {
+      throw new Error("SNAPSHOT_DRIFT");
+    }
+
+    const result = await processPatientEducation({
+      patientContext: snapshot,
+      language: payload.language,
+      generateContent:
+        options.generateContent ??
+        ((prompt) =>
+          generateGeminiText(env, prompt, PATIENT_EDUCATION_GENERATION_CONFIG)),
+    });
+
+    await r2.put(resultKey, result.markdown);
+  }
 
   await enqueueReportPdfJob({
     queue: getQueueBinding(env, "pdf"),
@@ -308,13 +365,17 @@ function hydrateProReportPayloadFromCanonicalJob(
   const language =
     typeof payload.language === "string" ? payload.language : "en";
   const userId = typeof payload.userId === "string" ? payload.userId : "";
+  const snapshotId =
+    typeof payload.snapshotId === "string" ? payload.snapshotId : "";
+  const snapshotHash =
+    typeof payload.snapshotHash === "string" ? payload.snapshotHash : "";
 
   if (job.jobType === "his_export") {
     const guidelineJobId =
       typeof payload.guidelineJobId === "string"
         ? payload.guidelineJobId
         : undefined;
-    if (!userId || !guidelineJobId) {
+    if (!userId || !guidelineJobId || !snapshotId || !snapshotHash) {
       throw new Error("INVALID_HIS_EXPORT_PAYLOAD");
     }
 
@@ -323,11 +384,13 @@ function hydrateProReportPayloadFromCanonicalJob(
       userId,
       language,
       guidelineJobId,
+      snapshotId,
+      snapshotHash,
     };
   }
 
   if (job.jobType === "patient_education") {
-    if (!userId) {
+    if (!userId || !snapshotId || !snapshotHash) {
       throw new Error("INVALID_PATIENT_EDUCATION_PAYLOAD");
     }
 
@@ -335,6 +398,8 @@ function hydrateProReportPayloadFromCanonicalJob(
       patientId: job.patientId,
       userId,
       language,
+      snapshotId,
+      snapshotHash,
     };
   }
 
@@ -402,9 +467,24 @@ async function generateGeminiText(
   return text;
 }
 
-function toServiceType(jobType: string): "his_export" | "patient_education" {
-  if (jobType === "his_export" || jobType === "patient_education") {
-    return jobType;
-  }
-  throw new Error(`UNSUPPORTED_PRO_REPORT_JOB_TYPE:${jobType}`);
+function classifyProReportFailure(error: unknown): {
+  code: string;
+  retryable: boolean;
+} {
+  const message = error instanceof Error ? error.message : String(error);
+  const terminal = [
+    "INVALID_HIS_EXPORT_PAYLOAD",
+    "INVALID_PATIENT_EDUCATION_PAYLOAD",
+    "CROSS_PATIENT_MISMATCH",
+    "GUIDELINE_NOT_FOUND",
+    "GUIDELINE_ANALYSIS_NOT_FOUND",
+    "PATIENT_CONTEXT_NOT_FOUND",
+    "GEMINI_API_KEY is not configured",
+    "UNSUPPORTED_PRO_REPORT_JOB_TYPE",
+    "SNAPSHOT_DRIFT",
+  ].some((code) => message.includes(code));
+  return {
+    code: terminal ? message : "PRO_REPORT_TRANSIENT_FAILURE",
+    retryable: !terminal,
+  };
 }

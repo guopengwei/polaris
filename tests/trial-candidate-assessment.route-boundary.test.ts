@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  generate: vi.fn(),
+  schedule: vi.fn(),
   requireUser: vi.fn(),
   assertAccess: vi.fn(),
   active: vi.fn(),
@@ -37,7 +37,7 @@ vi.mock("~/lib/services/trial-candidate-assessment-read.server", () => ({
   getLatestAccessibleTrialCandidateAssessmentId: vi.fn(),
 }));
 vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({
-  generateCurrentTrialCandidateAssessmentForPatient: mocks.generate,
+  scheduleCurrentTrialCandidateAssessment: mocks.schedule,
 }));
 
 import { action } from "~/routes/api/patients.$patientId.trial-candidate-assessments";
@@ -61,11 +61,11 @@ describe("trial candidate assessment request boundary", () => {
     });
     mocks.allowed.mockReturnValue(true);
     mocks.active.mockReturnValue(true);
-    mocks.generate.mockResolvedValue({
-      assessment: { id: "assessment-1", lifecycle: "current" },
-      influenceAllowed: false,
-      releasedAssessmentId: "assessment-0",
-      telemetry: { candidateCount: 1 },
+    mocks.schedule.mockResolvedValue({
+      assessmentId: "assessment-1",
+      jobId: "assessment-1",
+      status: "queued",
+      cached: false,
     });
   });
 
@@ -87,7 +87,7 @@ describe("trial candidate assessment request boundary", () => {
       throw new Error("Expected a validation error response");
     }
     expect(response.status).toBe(400);
-    expect(mocks.generate).not.toHaveBeenCalled();
+    expect(mocks.schedule).not.toHaveBeenCalled();
   });
 
   it("passes only the optional expected snapshot to system generation", async () => {
@@ -96,13 +96,14 @@ describe("trial candidate assessment request boundary", () => {
       params: { patientId: "patient-1" },
       context: {},
     } as never);
-    expect(mocks.generate).toHaveBeenCalledOnce();
-    expect(mocks.generate.mock.calls[0]?.[1]).toMatchObject({
+    expect(mocks.schedule).toHaveBeenCalledOnce();
+    expect(mocks.schedule.mock.calls[0]?.[1]).toMatchObject({
       patientId: "patient-1",
+      actorId: "clinician-1",
       expectedSnapshotId: "snapshot-7",
     });
-    expect(mocks.generate.mock.calls[0]?.[1]).not.toHaveProperty("snapshot");
-    expect(mocks.generate.mock.calls[0]?.[1]).not.toHaveProperty("sources");
+    expect(mocks.schedule.mock.calls[0]?.[1]).not.toHaveProperty("snapshot");
+    expect(mocks.schedule.mock.calls[0]?.[1]).not.toHaveProperty("sources");
   });
 
   it.each([
@@ -113,7 +114,7 @@ describe("trial candidate assessment request boundary", () => {
     "eligibility-assessment-registry-required",
     "shadow-released-assessment-required",
   ])("returns 409 for the missing prerequisite %s", async (message) => {
-    mocks.generate.mockRejectedValue(new Error(message));
+    mocks.schedule.mockRejectedValue(new Error(message));
     const response = await action({
       request: post({ expectedSnapshotId: "stale" }),
       params: { patientId: "patient-1" },
