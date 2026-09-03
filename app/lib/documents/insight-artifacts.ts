@@ -89,26 +89,57 @@ function createArtifactRevisionId() {
   return crypto.randomUUID();
 }
 
+const INSIGHT_ARTIFACT_READ_TIMEOUT_MS = 8_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string) {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function readInsightTextArtifact(
+  r2: R2Reader,
+  storageKey: string,
+): Promise<string | null> {
+  const object = await withTimeout(
+    r2.get(storageKey),
+    INSIGHT_ARTIFACT_READ_TIMEOUT_MS,
+    `Timed out reading insight artifact ${storageKey} from R2`,
+  );
+  if (!object) return null;
+  return withTimeout(
+    object.text(),
+    INSIGHT_ARTIFACT_READ_TIMEOUT_MS,
+    `Timed out streaming insight artifact ${storageKey} from R2`,
+  );
+}
+
 export async function readInsightTextArtifacts(input: {
   r2: R2Reader;
   insight: InsightTextArtifactPayload & InsightTextArtifactReferences;
 }): Promise<InsightTextArtifactPayload> {
-  const [markdownObject, extractedTextObject] = await Promise.all([
+  const [markdown, extractedText] = await Promise.all([
     input.insight.markdownStorageKey
-      ? input.r2.get(input.insight.markdownStorageKey)
+      ? readInsightTextArtifact(input.r2, input.insight.markdownStorageKey)
       : Promise.resolve(null),
     input.insight.extractedTextStorageKey
-      ? input.r2.get(input.insight.extractedTextStorageKey)
+      ? readInsightTextArtifact(input.r2, input.insight.extractedTextStorageKey)
       : Promise.resolve(null),
   ]);
 
   return {
-    markdown:
-      (markdownObject ? await markdownObject.text() : null) ??
-      input.insight.markdown,
-    extractedText:
-      (extractedTextObject ? await extractedTextObject.text() : null) ??
-      input.insight.extractedText,
+    markdown: markdown ?? input.insight.markdown,
+    extractedText: extractedText ?? input.insight.extractedText,
   };
 }
 

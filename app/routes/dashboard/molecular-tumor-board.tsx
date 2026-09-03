@@ -87,6 +87,7 @@ import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   refreshMolecularTumorBoardTask,
+  resolveTumorBoardStartSources,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import {
@@ -328,7 +329,7 @@ export async function action({
     });
 
     if (intent === "start") {
-      const sources = await getTumorBoardSources(user.id);
+      const sources = await resolveTumorBoardStartSources(user.id, formData);
       if (!sources.pathologyReport || !sources.genomicsReport) {
         return data<ActionResult>(
           { success: false, error: "missing_sources" },
@@ -861,8 +862,19 @@ export default function MolecularTumorBoardRoute() {
   }, [activePendingTaskId, refreshFetcher]);
 
   const handleStartReport = useCallback(() => {
-    startFetcher.submit({ intent: "start" }, { method: "post" });
-  }, [startFetcher]);
+    startFetcher.submit(
+      {
+        intent: "start",
+        ...(sources.pathologyReport && sources.genomicsReport
+          ? {
+              pathologyDocumentId: sources.pathologyReport.documentId,
+              genomicsDocumentId: sources.genomicsReport.documentId,
+            }
+          : {}),
+      },
+      { method: "post" },
+    );
+  }, [sources, startFetcher]);
 
   const handleManualRefresh = useCallback(() => {
     if (!selectedTask?.taskId) return;

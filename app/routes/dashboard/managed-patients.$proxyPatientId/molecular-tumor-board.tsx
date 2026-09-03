@@ -10,6 +10,7 @@ import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   refreshMolecularTumorBoardTask,
+  resolveTumorBoardStartSources,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
@@ -228,7 +229,10 @@ export async function action({
     });
 
     if (intent === "start") {
-      const sources = await getTumorBoardSources(proxyPatient.id);
+      const sources = await resolveTumorBoardStartSources(
+        proxyPatient.id,
+        formData,
+      );
       if (!sources.pathologyReport || !sources.genomicsReport) {
         return data<ActionResult>(
           { success: false, error: "missing_sources" },
