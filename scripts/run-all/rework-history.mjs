@@ -2,50 +2,16 @@
 
 import { spawn } from "node:child_process";
 import {
+  createWranglerCommandError,
   createWranglerD1Adapter,
   isDirectExecution,
   parseArgs,
   parseLimit,
+  runWranglerOperationWithRetry,
 } from "./cli.mjs";
 import { runClinicalHistoryRework } from "./history-rework-operations.mjs";
 
 const WRANGLER_RETRY_DELAYS_MS = [1_000, 2_000, 4_000];
-const TRANSIENT_WRANGLER_ERROR =
-  /wrangler_transient_transport_failure|fetch failed|network|socket|connection reset|econnreset|etimedout|timed out|timeout|\b429\b|\b5\d\d\b|internal error|temporarily unavailable/iu;
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-export async function runWranglerOperationWithRetry(operation, options = {}) {
-  const sleep = options.sleep ?? delay;
-  const retryDelays = options.retryDelays ?? WRANGLER_RETRY_DELAYS_MS;
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await operation();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      const retryDelay = retryDelays[attempt];
-      if (retryDelay === undefined || !TRANSIENT_WRANGLER_ERROR.test(message)) {
-        throw error;
-      }
-      options.onRetry?.(attempt + 1, retryDelay);
-      await sleep(retryDelay);
-    }
-  }
-}
-
-export function createWranglerCommandError(stdout, stderr) {
-  const stdoutText = stdout.toString("utf8");
-  const stderrText = stderr.toString("utf8").trim();
-  if (
-    TRANSIENT_WRANGLER_ERROR.test(stdoutText) ||
-    TRANSIENT_WRANGLER_ERROR.test(stderrText)
-  ) {
-    return new Error("wrangler_transient_transport_failure");
-  }
-  return new Error(stderrText || "clinical_rework_r2_command_failed");
-}
 
 function runR2CommandOnce(args, input) {
   return new Promise((resolve, reject) => {
@@ -68,6 +34,7 @@ function runR2CommandOnce(args, input) {
         createWranglerCommandError(
           Buffer.concat(stdout),
           Buffer.concat(stderr),
+          "clinical_rework_r2_command_failed",
         ),
       );
     });

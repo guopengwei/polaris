@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  createWranglerCommandError,
+  createWranglerD1Adapter,
+  runWranglerOperationWithRetry,
+} from "../scripts/run-all/cli.mjs";
+import {
   buildClinicalReworkInventorySql,
   runClinicalHistoryRework,
 } from "../scripts/run-all/history-rework-operations.mjs";
-import {
-  createWranglerCommandError,
-  runWranglerOperationWithRetry,
-} from "../scripts/run-all/rework-history.mjs";
 
 const now = new Date("2026-08-28T00:00:00.000Z");
 
@@ -68,6 +69,27 @@ describe("clinical history rework", () => {
 
     expect(error.message).toBe("wrangler_transient_transport_failure");
     expect(error.message).not.toContain("patient data");
+  });
+
+  it("retries stdout-only transport failures from the D1 adapter", async () => {
+    const execute = vi
+      .fn()
+      .mockRejectedValueOnce({
+        stdout: '{"error":{"text":"fetch failed"},"data":"private"}',
+        stderr: "",
+      })
+      .mockResolvedValue({
+        stdout: '[{"results":[{"count":1}]}]',
+        stderr: "",
+      });
+    const sleep = vi.fn(async () => undefined);
+    const db = createWranglerD1Adapter({ execute, sleep, remote: true });
+
+    await expect(
+      db.query("select count(*) as count from jobs"),
+    ).resolves.toEqual([{ count: 1 }]);
+    expect(execute).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledWith(1_000);
   });
 
   it("keeps inventory read-only by default and caps a batch at ten", async () => {

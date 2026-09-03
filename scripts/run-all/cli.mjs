@@ -4,11 +4,52 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
+const WRANGLER_RETRY_DELAYS_MS = [1_000, 2_000, 4_000];
+const TRANSIENT_WRANGLER_ERROR =
+  /wrangler_transient_transport_failure|fetch failed|network|socket|connection reset|econnreset|etimedout|timed out|timeout|\b429\b|\b5\d\d\b|internal error|temporarily unavailable/iu;
 export const projectRoot = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
   "..",
 );
+
+function delay(ms) {
+  return new Promise((resolveDelay) => setTimeout(resolveDelay, ms));
+}
+
+export async function runWranglerOperationWithRetry(operation, options = {}) {
+  const sleep = options.sleep ?? delay;
+  const retryDelays = options.retryDelays ?? WRANGLER_RETRY_DELAYS_MS;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const retryDelay = retryDelays[attempt];
+      if (retryDelay === undefined || !TRANSIENT_WRANGLER_ERROR.test(message)) {
+        throw error;
+      }
+      options.onRetry?.(attempt + 1, retryDelay);
+      await sleep(retryDelay);
+    }
+  }
+}
+
+export function createWranglerCommandError(
+  stdout,
+  stderr,
+  fallback = "wrangler_command_failed",
+) {
+  const stdoutText = String(stdout ?? "");
+  const stderrText = String(stderr ?? "");
+  if (
+    TRANSIENT_WRANGLER_ERROR.test(stdoutText) ||
+    TRANSIENT_WRANGLER_ERROR.test(stderrText)
+  ) {
+    return new Error("wrangler_transient_transport_failure");
+  }
+  return new Error(fallback);
+}
 
 export function parseArgs(argv) {
   const result = {};
@@ -47,6 +88,7 @@ export function createWranglerD1Adapter(options = {}) {
   const config = options.config ?? "wrangler.jsonc";
   const remote = options.remote === true;
   const environment = options.environment;
+  const execute = options.execute ?? execFileAsync;
   return {
     async query(sql) {
       const args = [
@@ -62,23 +104,38 @@ export function createWranglerD1Adapter(options = {}) {
       ];
       if (environment) args.push("--env", environment);
       try {
-        const { stdout } = await execFileAsync("wrangler", args, {
-          cwd: projectRoot,
-          maxBuffer: 10 * 1024 * 1024,
-        });
+        const { stdout } = await runWranglerOperationWithRetry(
+          async () => {
+            try {
+              return await execute("wrangler", args, {
+                cwd: projectRoot,
+                maxBuffer: 10 * 1024 * 1024,
+              });
+            } catch (error) {
+              throw createWranglerCommandError(
+                error && typeof error === "object" && "stdout" in error
+                  ? error.stdout
+                  : "",
+                error && typeof error === "object" && "stderr" in error
+                  ? error.stderr
+                  : "",
+                "wrangler_d1_execute_failed",
+              );
+            }
+          },
+          {
+            sleep: options.sleep,
+            onRetry: options.onRetry,
+          },
+        );
         return parseWranglerRows(stdout);
       } catch (error) {
-        const stderr =
-          error && typeof error === "object" && "stderr" in error
-            ? String(error.stderr).trim()
-            : "";
-        const stdout =
-          error && typeof error === "object" && "stdout" in error
-            ? String(error.stdout).trim()
-            : "";
-        throw new Error(stdout || stderr || "wrangler_d1_execute_failed", {
-          cause: error,
-        });
+        throw new Error(
+          error instanceof Error ? error.message : "wrangler_d1_execute_failed",
+          {
+            cause: error,
+          },
+        );
       }
     },
   };
