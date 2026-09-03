@@ -15,7 +15,10 @@ import { ReportMedicalNotice } from "~/components/reports/ReportMedicalNotice";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { InlineMarkdown, Markdown } from "~/components/ui/markdown";
-import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
+import {
+  buildAnalysisReportMarkdown,
+  isPresentableAnalysisReportSource,
+} from "~/lib/analysis-report/distribution";
 import type { AnalysisReportManifestV2 } from "~/lib/analysis-report/manifest";
 import {
   type AnalysisReportSourceType,
@@ -693,8 +696,10 @@ function EvidenceSection({
     ...manifest.dataGaps.flatMap((gap) => gap.evidenceRefs),
     ...manifest.discussionItems.flatMap((item) => item.evidenceRefs),
   ]);
-  const relevantSources = manifest.sources.filter((source) =>
-    referencedSourceIds.has(source.id),
+  const relevantSources = manifest.sources.filter(
+    (source) =>
+      referencedSourceIds.has(source.id) &&
+      isPresentableAnalysisReportSource(source),
   );
 
   return (
@@ -907,6 +912,8 @@ function EvidenceReferenceLinks({
     sources.map((source) => [source.id, source.title]),
   );
   return references.map((reference) => {
+    const source = sources.find((candidate) => candidate.id === reference);
+    if (source && !isPresentableAnalysisReportSource(source)) return null;
     const sourceTitle = sourceTitles.get(reference) ?? labels.openSource;
     return (
       <a

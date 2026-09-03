@@ -261,6 +261,8 @@ describe("AnalysisReportManifestV2", () => {
     expect(markdown).toContain(ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING);
     expect(markdown).toContain("patient:1");
     expect(markdown).toContain("guideline:1");
+    expect(markdown).not.toContain("Governed patient snapshot");
+    expect(markdown).not.toContain("Authorized guideline package");
     expect(markdown).toContain("Structured clinical payload");
     expect(markdown).toContain("**Prompt version:** 2");
     expect(markdown.match(/UNVERIFIED AI DRAFT/gu)).toHaveLength(1);

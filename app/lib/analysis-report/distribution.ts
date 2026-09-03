@@ -21,6 +21,17 @@ export type AnalysisReportDistributionLabels = {
 export const ANALYSIS_REPORT_CLINICIAN_REVIEW_WARNING =
   "UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.";
 
+const REDUNDANT_SOURCE_TITLES = new Set([
+  "Governed patient snapshot",
+  "Authorized guideline package",
+]);
+
+export function isPresentableAnalysisReportSource(
+  source: AnalysisReportManifestV2["sources"][number],
+): boolean {
+  return !REDUNDANT_SOURCE_TITLES.has(source.title);
+}
+
 function safeLine(value: string): string {
   return value.replace(/[\r\n]+/gu, " ").trim();
 }
@@ -83,10 +94,12 @@ export function buildAnalysisReportMarkdown(input: {
     "",
     `## ${labels.evidence}`,
     "",
-    ...manifest.sources.map(
-      (source) =>
-        `- **${source.id}: ${safeLine(source.title)}.** ${source.type}; ${source.freshness}${source.date ? `; ${source.date}` : ""}${source.url ? `; [${safeLine(source.title)}](${source.url})` : ""}`,
-    ),
+    ...manifest.sources
+      .filter(isPresentableAnalysisReportSource)
+      .map(
+        (source) =>
+          `- **${source.id}: ${safeLine(source.title)}.** ${source.type}; ${source.freshness}${source.date ? `; ${source.date}` : ""}${source.url ? `; [${safeLine(source.title)}](${source.url})` : ""}`,
+      ),
     "",
     `## ${labels.limitations}`,
     "",

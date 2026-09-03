@@ -285,9 +285,7 @@ describe("AnalysisReportWorkspace", () => {
     expect(
       screen.getByRole("heading", { name: "Evidence and sources" }),
     ).toBeTruthy();
-    expect(screen.getAllByText("Governed patient snapshot")).not.toHaveLength(
-      0,
-    );
+    expect(screen.queryByText("Governed patient snapshot")).toBeNull();
     expect(
       screen
         .getByRole("link", { name: "Open source details" })
@@ -295,16 +293,10 @@ describe("AnalysisReportWorkspace", () => {
     ).toBe("https://example.org/guideline");
   });
 
-  it("links inline evidence to the mounted source panel with URL-backed state", () => {
+  it("omits redundant internal source links from inline evidence", () => {
     renderWorkspace({ entry: "/report?view=simple&section=overview" });
 
-    const reference = screen.getByRole("link", {
-      name: "Open source details: Governed patient snapshot",
-    });
-    expect(reference.getAttribute("href")).toBe(
-      "?view=simple&section=evidence#source-patient-record-1",
-    );
-    expect(reference.textContent).toBe("Governed patient snapshot");
+    expect(screen.queryByText("Governed patient snapshot")).toBeNull();
     expect(screen.queryByText("patient:record-1")).toBeNull();
     expect(screen.queryByText("General cancer background")).toBeNull();
   });
@@ -394,7 +386,7 @@ describe("AnalysisReportWorkspace", () => {
 
     expect(text).toContain("UNVERIFIED AI DRAFT — CLINICIAN REVIEW REQUIRED.");
     expect(text).toContain(manifest.bottomLine);
-    expect(text).toContain("Governed patient snapshot");
+    expect(text).not.toContain("Governed patient snapshot");
     expect(text).toContain("Only the supplied governed snapshot was assessed.");
   });
 
