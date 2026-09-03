@@ -10,9 +10,9 @@ import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   refreshMolecularTumorBoardTask,
-  resolveTumorBoardStartSources,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
+import { resolveTumorBoardStartSources } from "~/lib/services/molecular-tumor-board-source-resolution.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import {
   getProxyPatientName,

@@ -87,7 +87,6 @@ import {
   getTumorBoardSources,
   listMolecularTumorBoardTasks,
   refreshMolecularTumorBoardTask,
-  resolveTumorBoardStartSources,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
 import {
@@ -95,6 +94,7 @@ import {
   type MolecularTumorBoardReportTabWithShortLabel,
   resolveMolecularTumorBoardInitialSection,
 } from "~/lib/services/molecular-tumor-board-report-sections";
+import { resolveTumorBoardStartSources } from "~/lib/services/molecular-tumor-board-source-resolution.server";
 import {
   countDistinctMolecularTumorBoardSourceDocuments,
   resolveMolecularTumorBoardInitialViewMode,
@@ -748,10 +748,8 @@ export default function MolecularTumorBoardRoute() {
           })
         : formatMolecularTumorBoardMarkdown({
             reportMarkdown: selectedTask.reportMarkdown,
-            taskId: selectedTask.taskId,
             patientName,
             generatedAt: printDateLabel,
-            status: selectedTask.status,
             reportTitle: boardT.printHeader.title,
             reportCopy,
           });
@@ -865,12 +863,8 @@ export default function MolecularTumorBoardRoute() {
     startFetcher.submit(
       {
         intent: "start",
-        ...(sources.pathologyReport && sources.genomicsReport
-          ? {
-              pathologyDocumentId: sources.pathologyReport.documentId,
-              genomicsDocumentId: sources.genomicsReport.documentId,
-            }
-          : {}),
+        pathologyDocumentId: sources.pathologyReport?.documentId ?? "",
+        genomicsDocumentId: sources.genomicsReport?.documentId ?? "",
       },
       { method: "post" },
     );
@@ -1222,10 +1216,8 @@ function resolveMolecularTumorBoardLastError(
 
 function formatMolecularTumorBoardMarkdown(input: {
   reportMarkdown: string;
-  taskId: string;
   patientName: string | null;
   generatedAt: string;
-  status: string;
   reportTitle: string;
   reportCopy: TranslationDictionary["common"]["reports"];
 }): string {
