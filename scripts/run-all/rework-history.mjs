@@ -9,7 +9,33 @@ import {
 } from "./cli.mjs";
 import { runClinicalHistoryRework } from "./history-rework-operations.mjs";
 
-function runR2Command(args, input) {
+const WRANGLER_RETRY_DELAYS_MS = [1_000, 2_000, 4_000];
+const TRANSIENT_WRANGLER_ERROR =
+  /fetch failed|network|socket|connection reset|econnreset|etimedout|timed out|timeout|\b429\b|\b5\d\d\b|internal error|temporarily unavailable/iu;
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function runWranglerOperationWithRetry(operation, options = {}) {
+  const sleep = options.sleep ?? delay;
+  const retryDelays = options.retryDelays ?? WRANGLER_RETRY_DELAYS_MS;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const retryDelay = retryDelays[attempt];
+      if (retryDelay === undefined || !TRANSIENT_WRANGLER_ERROR.test(message)) {
+        throw error;
+      }
+      options.onRetry?.(attempt + 1, retryDelay);
+      await sleep(retryDelay);
+    }
+  }
+}
+
+function runR2CommandOnce(args, input) {
   return new Promise((resolve, reject) => {
     const child = spawn("wrangler", args, {
       cwd: process.cwd(),
@@ -35,6 +61,16 @@ function runR2Command(args, input) {
     });
     if (input !== undefined) child.stdin.end(input);
     else child.stdin.end();
+  });
+}
+
+function runR2Command(args, input) {
+  return runWranglerOperationWithRetry(() => runR2CommandOnce(args, input), {
+    onRetry: (attempt, retryDelay) => {
+      console.error(
+        `Transient Wrangler/R2 failure; retrying ${attempt}/${WRANGLER_RETRY_DELAYS_MS.length} in ${retryDelay}ms.`,
+      );
+    },
   });
 }
 

@@ -3,6 +3,7 @@ import {
   buildClinicalReworkInventorySql,
   runClinicalHistoryRework,
 } from "../scripts/run-all/history-rework-operations.mjs";
+import { runWranglerOperationWithRetry } from "../scripts/run-all/rework-history.mjs";
 
 const now = new Date("2026-08-28T00:00:00.000Z");
 
@@ -28,6 +29,33 @@ function item(state: string) {
 }
 
 describe("clinical history rework", () => {
+  it("retries transient Wrangler transport failures", async () => {
+    const operation = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('{"error":{"text":"fetch failed"}}'))
+      .mockRejectedValueOnce(new Error("network connection reset"))
+      .mockResolvedValue(Buffer.from("archived"));
+    const sleep = vi.fn(async () => undefined);
+
+    await expect(
+      runWranglerOperationWithRetry(operation, { sleep }),
+    ).resolves.toEqual(Buffer.from("archived"));
+    expect(operation).toHaveBeenCalledTimes(3);
+    expect(sleep).toHaveBeenNthCalledWith(1, 1_000);
+    expect(sleep).toHaveBeenNthCalledWith(2, 2_000);
+  });
+
+  it("does not retry permanent Wrangler failures", async () => {
+    const operation = vi.fn().mockRejectedValue(new Error("invalid api token"));
+    const sleep = vi.fn(async () => undefined);
+
+    await expect(
+      runWranglerOperationWithRetry(operation, { sleep }),
+    ).rejects.toThrow("invalid api token");
+    expect(operation).toHaveBeenCalledOnce();
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
   it("keeps inventory read-only by default and caps a batch at ten", async () => {
     const query = vi
       .fn()
