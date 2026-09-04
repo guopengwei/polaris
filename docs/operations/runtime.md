@@ -257,6 +257,9 @@ pnpm exec wrangler secret delete CLINICAL_REPROCESS_TOKEN \
   --config wrangler.jsonc
 ```
 
+Confirm the interactive deletion prompt. Wrangler 4.125 does not support a
+`--force` option for `secret delete`.
+
 Review `ambiguousCount`, `retryableFailureCount`, and the PHI-safe opaque issue
 IDs after every pass. An ambiguous primary condition requires authorized human
 selection and must never be guessed by a maintenance operation. Monitor the

@@ -38,14 +38,10 @@ async function putTemporaryToken(token) {
 }
 
 async function deleteTemporaryToken() {
-  await runWrangler([
-    "secret",
-    "delete",
-    SECRET_NAME,
-    "--config",
-    CONFIG_PATH,
-    "--force",
-  ]);
+  await runWrangler(
+    ["secret", "delete", SECRET_NAME, "--config", CONFIG_PATH],
+    "y",
+  );
 }
 
 async function invokeBatch({ origin, token, batchId, cursor, limit, write }) {
@@ -103,15 +99,17 @@ export async function runCurrentCaseReprocessingCli(
     tokenInstalled = true;
     let cursor;
     do {
-      const report = await runWranglerOperationWithRetry(() =>
-        invokeBatch({
-          origin,
-          token,
-          batchId,
-          cursor,
-          limit,
-          write,
-        }),
+      const report = await runWranglerOperationWithRetry(
+        () =>
+          invokeBatch({
+            origin,
+            token,
+            batchId,
+            cursor,
+            limit,
+            write,
+          }),
+        { retryDelays: [1_000, 2_000, 4_000, 8_000, 16_000, 30_000] },
       );
       aggregate.candidateCount += report.candidateCount;
       aggregate.startedCount += report.startedCount;
@@ -136,7 +134,9 @@ export async function runCurrentCaseReprocessingCli(
   if (operationError && cleanupError) {
     throw new AggregateError(
       [operationError, cleanupError],
-      "case_reprocessing_operation_and_cleanup_failed",
+      `case_reprocessing_operation_and_cleanup_failed:${
+        operationError instanceof Error ? operationError.message : "operation"
+      }:${cleanupError instanceof Error ? cleanupError.message : "cleanup"}`,
     );
   }
   if (operationError) throw operationError;
