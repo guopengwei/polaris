@@ -1,6 +1,6 @@
 # 01 — Resolve primary-condition exceptions
 
-Status: ready-for-human
+Status: wontfix
 
 Four refreshed production cases require clinical input: three have multiple
 condition candidates and one has no supported condition evidence. Automated
@@ -24,4 +24,5 @@ Completion criteria:
 ## Comments
 
 - 2026-09-04: Created from the production reprocessing completion audit.
-
+- 2026-09-04: Closed without clinical mutation after the operator instructed
+  the maintenance run to ignore these cases.

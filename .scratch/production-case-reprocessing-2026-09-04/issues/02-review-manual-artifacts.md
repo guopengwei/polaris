@@ -1,6 +1,6 @@
 # 02 — Review manual document and trial artifacts
 
-Status: ready-for-human
+Status: wontfix
 
 Thirty-two documents across three patients are intentionally in
 `manual_review`, including fourteen records that the latest document worker
@@ -26,4 +26,5 @@ Completion criteria:
 ## Comments
 
 - 2026-09-04: Created from the production reprocessing completion audit.
-
+- 2026-09-04: Closed without clinical mutation after the operator instructed
+  the maintenance run to ignore these cases.

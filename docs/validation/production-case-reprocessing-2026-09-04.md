@@ -79,3 +79,11 @@ exceptions are not represented as current results. Five deterministic
 PHI-safe reason metadata. Three additional patient-level events cover all 32
 manual-review documents. Human completion criteria are tracked in
 `.scratch/production-case-reprocessing-2026-09-04/`.
+
+## Operator disposition
+
+The operator subsequently instructed the maintenance run to ignore all eight
+human-gated follow-ups. Their attention events were cleared with
+`operatorDisposition=ignored_by_request`, and the local issues were closed as
+`wontfix`. This disposition did not select a diagnosis, approve a document,
+promote an artifact, or otherwise alter clinical content.
