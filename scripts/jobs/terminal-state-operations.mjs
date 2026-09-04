@@ -20,20 +20,22 @@ export async function reconcileTerminalJobStates({
   const candidates = await db.query(`
     SELECT * FROM (
       SELECT 'owner_completed_family_active' AS finding_kind,
-        'guideline' AS worker, g.id AS job_id, g.type AS job_type,
-        r.id AS result_id, NULL AS payment_status
+        CASE WHEN g.type = 'second-opinion' THEN 'second-opinion'
+          ELSE 'guideline' END AS worker,
+        g.id AS job_id, g.type AS job_type,
+        g.result_id, NULL AS payment_status
       FROM guideline_jobs g
-      JOIN guideline_analysis_runs r ON r.id = g.result_id
-      WHERE g.status IN ('queued', 'processing') AND r.status = 'completed'
-      UNION ALL
-      SELECT 'owner_completed_family_active' AS finding_kind,
-        'second-opinion' AS worker, g.id AS job_id, g.type AS job_type,
-        r.id AS result_id, NULL AS payment_status
-      FROM guideline_jobs g
-      JOIN second_opinion_reports r ON r.id = g.result_id
-      WHERE g.type = 'second-opinion'
+      LEFT JOIN guideline_analysis_runs analysis ON analysis.id = g.result_id
+      LEFT JOIN second_opinion_reports opinion ON opinion.id = g.result_id
+      WHERE (
+        g.type = 'analysis'
+        AND g.status IN ('queued', 'processing')
+        AND analysis.status = 'completed'
+      ) OR (
+        g.type = 'second-opinion'
         AND g.status IN ('queued', 'processing', 'failed')
-        AND r.status = 'completed'
+        AND opinion.status = 'completed'
+      )
       UNION ALL
       SELECT 'canonical_failed_owner_active', l.worker, l.id, l.job_type,
         l.result_ref, p.payment_status
