@@ -1,10 +1,11 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, like, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
   documents,
   patientProfiles,
   runAllRuns,
+  trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
@@ -13,6 +14,7 @@ import {
   type StartRunAllResult,
   startProxyPatientRunAll,
 } from "~/lib/services/run-all-orchestrator.server";
+import { triggerTrialMatchingJob } from "~/lib/services/trial-matching.worker.server";
 
 const MAX_BATCH_SIZE = 5;
 const BATCH_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,79}$/u;
@@ -43,6 +45,17 @@ export type CurrentCaseReprocessingReport = {
   startedCount: number;
   alreadyScheduledCount: number;
   ambiguousCount: number;
+  retryableFailureCount: number;
+  issues: Array<{ patientId: string; code: string }>;
+  nextCursor: string | null;
+};
+
+export type FailedTrialReprocessingReport = {
+  mode: "dry-run" | "write";
+  batchId: string;
+  candidateCount: number;
+  startedCount: number;
+  alreadyScheduledCount: number;
   retryableFailureCount: number;
   issues: Array<{ patientId: string; code: string }>;
   nextCursor: string | null;
@@ -191,6 +204,93 @@ export async function runCurrentCaseReprocessingBatch(
       report.issues.push({
         patientId: candidate.patientId,
         code: "case_reprocessing_start_failed",
+      });
+    }
+  }
+  return report;
+}
+
+export async function retryFailedCurrentCaseTrialsBatch(
+  env: Env,
+  options: {
+    write?: boolean;
+    batchId: string;
+    adminUserId: string;
+    cursor?: string;
+    limit?: number;
+  },
+): Promise<FailedTrialReprocessingReport> {
+  if (!BATCH_ID_PATTERN.test(options.batchId)) {
+    throw new Error("case_reprocessing_batch_id_invalid");
+  }
+  if (!(await productionDependencies.adminExists(options.adminUserId))) {
+    throw new Error("case_reprocessing_admin_invalid");
+  }
+  const limit = boundedLimit(options.limit);
+  const sourcePrefix = `rework:v3:run-all:case-refresh:${options.batchId}:%`;
+  const candidates = await db
+    .select({
+      originalJobId: trialMatchingJobs.id,
+      patientId: trialMatchingJobs.patientId,
+      snapshotId: trialMatchingJobs.snapshotId,
+      contextHash: trialMatchingJobs.contextHash,
+      assessmentLimit: trialMatchingJobs.assessmentLimit,
+      language: trialMatchingJobs.language,
+    })
+    .from(trialMatchingJobs)
+    .where(
+      and(
+        like(trialMatchingJobs.id, sourcePrefix),
+        eq(trialMatchingJobs.status, "failed"),
+        gt(trialMatchingJobs.id, options.cursor?.trim() ?? ""),
+      ),
+    )
+    .orderBy(trialMatchingJobs.id)
+    .limit(limit);
+  const report: FailedTrialReprocessingReport = {
+    mode: options.write ? "write" : "dry-run",
+    batchId: options.batchId,
+    candidateCount: candidates.length,
+    startedCount: 0,
+    alreadyScheduledCount: 0,
+    retryableFailureCount: 0,
+    issues: [],
+    nextCursor:
+      candidates.length === limit
+        ? (candidates.at(-1)?.originalJobId ?? null)
+        : null,
+  };
+  if (!options.write) return report;
+
+  for (const candidate of candidates) {
+    const replacementId = `case-refresh:trial-retry:${options.batchId}:${candidate.patientId}`;
+    const existing = await db.query.trialMatchingJobs.findFirst({
+      columns: { status: true },
+      where: eq(trialMatchingJobs.id, replacementId),
+    });
+    if (existing) {
+      report.alreadyScheduledCount += 1;
+      continue;
+    }
+    try {
+      await triggerTrialMatchingJob(env, {
+        patientId: candidate.patientId,
+        requestedBy: options.adminUserId,
+        userRole: "admin",
+        jobId: replacementId,
+        paymentMode: "charge",
+        assessmentLimit: candidate.assessmentLimit,
+        language: candidate.language,
+        snapshotId: candidate.snapshotId ?? undefined,
+        snapshotHash: candidate.contextHash,
+        force: true,
+      });
+      report.startedCount += 1;
+    } catch {
+      report.retryableFailureCount += 1;
+      report.issues.push({
+        patientId: candidate.patientId,
+        code: "trial_retry_start_failed",
       });
     }
   }

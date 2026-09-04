@@ -44,11 +44,20 @@ async function deleteTemporaryToken() {
   );
 }
 
-async function invokeBatch({ origin, token, batchId, cursor, limit, write }) {
+async function invokeBatch({
+  origin,
+  token,
+  batchId,
+  cursor,
+  limit,
+  write,
+  scope,
+}) {
   const url = new URL("/api/internal/case-reprocessing", origin);
   url.searchParams.set("batchId", batchId);
   url.searchParams.set("limit", String(limit));
   url.searchParams.set("write", String(write));
+  if (scope) url.searchParams.set("scope", scope);
   if (cursor) url.searchParams.set("cursor", cursor);
   const response = await fetch(url, {
     method: "POST",
@@ -80,6 +89,8 @@ export async function runCurrentCaseReprocessingCli(
   const write = args.write === "true";
   const limit = Math.min(parseLimit(args.limit, 5), 5);
   const origin = args.origin ?? DEFAULT_ORIGIN;
+  const scope = args.scope;
+  const delayMs = Math.max(0, Number.parseInt(args["delay-ms"] ?? "0", 10));
   const token = randomBytes(32).toString("hex");
   const aggregate = {
     mode: write ? "write" : "dry-run",
@@ -108,16 +119,20 @@ export async function runCurrentCaseReprocessingCli(
             cursor,
             limit,
             write,
+            scope,
           }),
         { retryDelays: [1_000, 2_000, 4_000, 8_000, 16_000, 30_000] },
       );
       aggregate.candidateCount += report.candidateCount;
       aggregate.startedCount += report.startedCount;
       aggregate.alreadyScheduledCount += report.alreadyScheduledCount;
-      aggregate.ambiguousCount += report.ambiguousCount;
+      aggregate.ambiguousCount += report.ambiguousCount ?? 0;
       aggregate.retryableFailureCount += report.retryableFailureCount;
       aggregate.issues.push(...report.issues);
       cursor = report.nextCursor ?? undefined;
+      if (cursor && delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
     } while (cursor);
   } catch (error) {
     operationError = error;

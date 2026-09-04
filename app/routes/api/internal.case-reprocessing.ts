@@ -1,6 +1,9 @@
 import type { ActionFunctionArgs } from "react-router";
 
-import { runCurrentCaseReprocessingBatch } from "~/lib/services/current-case-reprocessing.server";
+import {
+  retryFailedCurrentCaseTrialsBatch,
+  runCurrentCaseReprocessingBatch,
+} from "~/lib/services/current-case-reprocessing.server";
 
 type CaseReprocessingEnv = Env & {
   CLINICAL_REPROCESS_TOKEN?: string;
@@ -74,7 +77,11 @@ export async function action({
 
   const url = new URL(request.url);
   try {
-    const report = await runCurrentCaseReprocessingBatch(env, {
+    const operation =
+      url.searchParams.get("scope") === "failed-trials"
+        ? retryFailedCurrentCaseTrialsBatch
+        : runCurrentCaseReprocessingBatch;
+    const report = await operation(env, {
       write: url.searchParams.get("write") === "true",
       batchId: url.searchParams.get("batchId") ?? "",
       adminUserId,
