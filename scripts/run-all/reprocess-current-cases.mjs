@@ -32,14 +32,14 @@ function runWrangler(args, input) {
 
 async function putTemporaryToken(token) {
   await runWrangler(
-    ["secret", "put", SECRET_NAME, "--config", CONFIG_PATH],
+    ["secret", "put", SECRET_NAME, "--config", CONFIG_PATH, "--env", ""],
     token,
   );
 }
 
 async function deleteTemporaryToken() {
   await runWrangler(
-    ["secret", "delete", SECRET_NAME, "--config", CONFIG_PATH],
+    ["secret", "delete", SECRET_NAME, "--config", CONFIG_PATH, "--env", ""],
     "y",
   );
 }
@@ -58,7 +58,7 @@ async function invokeBatch({ origin, token, batchId, cursor, limit, write }) {
   const result = await response.json();
   if (!response.ok) {
     throw new Error(
-      `case_reprocessing_http_${response.status}:${
+      `case_reprocessing_http ${response.status}:${
         typeof result?.error === "string"
           ? result.error
           : "case_reprocessing_request_failed"
