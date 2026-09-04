@@ -3,7 +3,10 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { DEPLOYMENT_ORDER } from "../deploy-all-workers.mjs";
+import {
+  DEPLOYMENT_ORDER,
+  prepareAppBuildConfig,
+} from "../deploy-all-workers.mjs";
 
 const projectRoot = resolve(import.meta.dirname, "../..");
 const environment = process.argv[2] ?? "staging";
@@ -16,6 +19,8 @@ const outputPath = resolve(
 );
 const deploy = process.argv.includes("--deploy");
 const versions = {};
+
+prepareAppBuildConfig(environment === "production" ? undefined : environment);
 
 for (const sourceConfig of DEPLOYMENT_ORDER) {
   const config =

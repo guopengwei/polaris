@@ -9,6 +9,7 @@ import {
   findWranglerConfigs,
   mergeAppBuildEnvironment,
   parseJsonc,
+  prepareAppBuildConfig,
   resolveDeploymentEnvironment,
 } from "../scripts/deploy-all-workers.mjs";
 
@@ -99,6 +100,10 @@ describe("deploy-all-workers script", () => {
         d1_databases: [{ database_name: "polaris-staging-db" }],
       },
     });
+  });
+
+  it("exposes generated app environment preparation to release tooling", () => {
+    expect(prepareAppBuildConfig).toBeTypeOf("function");
   });
 
   it("orders configs according to the explicit dependency list", () => {

@@ -215,7 +215,7 @@ export function mergeAppBuildEnvironment(sourceConfig, buildConfig, envName) {
   };
 }
 
-function prepareAppBuildConfig(envName) {
+export function prepareAppBuildConfig(envName) {
   if (!envName) return;
 
   const sourcePath = join(projectRoot, APP_SOURCE_CONFIG);
