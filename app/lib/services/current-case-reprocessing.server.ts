@@ -1,4 +1,4 @@
-import { and, eq, gt, like, sql } from "drizzle-orm";
+import { and, eq, gt, like, notLike, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -218,6 +218,7 @@ export async function retryFailedCurrentCaseTrialsBatch(
     adminUserId: string;
     cursor?: string;
     limit?: number;
+    generation?: number;
   },
 ): Promise<FailedTrialReprocessingReport> {
   if (!BATCH_ID_PATTERN.test(options.batchId)) {
@@ -227,7 +228,20 @@ export async function retryFailedCurrentCaseTrialsBatch(
     throw new Error("case_reprocessing_admin_invalid");
   }
   const limit = boundedLimit(options.limit);
-  const sourcePrefix = `rework:v3:run-all:case-refresh:${options.batchId}:%`;
+  const generation = Math.max(1, Math.min(options.generation ?? 1, 5));
+  const retryPrefix = `case-refresh:trial-retry:${options.batchId}:`;
+  const sourceFilter =
+    generation === 1
+      ? like(
+          trialMatchingJobs.id,
+          `rework:v3:run-all:case-refresh:${options.batchId}:%`,
+        )
+      : generation === 2
+        ? and(
+            like(trialMatchingJobs.id, `${retryPrefix}%`),
+            notLike(trialMatchingJobs.id, `${retryPrefix}%:r%`),
+          )
+        : like(trialMatchingJobs.id, `${retryPrefix}%:r${generation - 1}`);
   const candidates = await db
     .select({
       originalJobId: trialMatchingJobs.id,
@@ -240,7 +254,7 @@ export async function retryFailedCurrentCaseTrialsBatch(
     .from(trialMatchingJobs)
     .where(
       and(
-        like(trialMatchingJobs.id, sourcePrefix),
+        sourceFilter,
         eq(trialMatchingJobs.status, "failed"),
         gt(trialMatchingJobs.id, options.cursor?.trim() ?? ""),
       ),
@@ -263,7 +277,9 @@ export async function retryFailedCurrentCaseTrialsBatch(
   if (!options.write) return report;
 
   for (const candidate of candidates) {
-    const replacementId = `case-refresh:trial-retry:${options.batchId}:${candidate.patientId}`;
+    const replacementBase = `${retryPrefix}${candidate.patientId}`;
+    const replacementId =
+      generation === 1 ? replacementBase : `${replacementBase}:r${generation}`;
     const existing = await db.query.trialMatchingJobs.findFirst({
       columns: { status: true },
       where: eq(trialMatchingJobs.id, replacementId),

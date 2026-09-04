@@ -87,6 +87,10 @@ export async function action({
       adminUserId,
       cursor: url.searchParams.get("cursor") ?? undefined,
       limit: Number.parseInt(url.searchParams.get("limit") ?? "5", 10),
+      generation: Number.parseInt(
+        url.searchParams.get("generation") ?? "1",
+        10,
+      ),
     });
     return Response.json(report, {
       headers: { "cache-control": "no-store" },
