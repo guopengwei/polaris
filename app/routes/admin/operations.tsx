@@ -348,7 +348,8 @@ export default function AdminOperationsRoute({
                   {release.memberCount}
                 </p>
               </div>
-              {release.status === "prepared" ? (
+              {release.status === "prepared" ||
+              release.id === health.releases.previousReleaseSetId ? (
                 <Form method="post" className="flex flex-wrap gap-2">
                   <input type="hidden" name="intent" value="activate-release" />
                   <input type="hidden" name="releaseSetId" value={release.id} />

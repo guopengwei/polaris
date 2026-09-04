@@ -187,6 +187,7 @@ export async function getAdminOperationsHealth() {
     refreshedAt: new Date().toISOString(),
     releases: {
       activeReleaseSetId: activation?.activeReleaseSetId ?? null,
+      previousReleaseSetId: activation?.previousReleaseSetId ?? null,
       activationRevision: activation?.revision ?? 0,
       preparedReleaseSetIds: preparedReleases.map(({ id }) => id),
       caregiverManage: env.CAREGIVER_MANAGE_CAPABILITIES_V1 === "true",

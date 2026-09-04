@@ -24,7 +24,11 @@ describe("admin operations semantics", () => {
     expect(route).toContain("health.refreshedAt");
     expect(route).toContain('"/admin/audit-log"');
     expect(route).toContain('"/admin/research"');
+    expect(route).toContain("health.releases.previousReleaseSetId");
     expect(service).toContain("Promise.allSettled");
+    expect(service).toContain(
+      "previousReleaseSetId: activation?.previousReleaseSetId ?? null",
+    );
     expect(service).toContain("status =\n    failedJobs === null");
   });
 });
