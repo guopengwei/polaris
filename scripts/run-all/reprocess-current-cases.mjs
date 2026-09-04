@@ -3,6 +3,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
+  createWranglerCommandError,
   isDirectExecution,
   parseArgs,
   parseLimit,
@@ -13,20 +14,38 @@ const SECRET_NAME = "CLINICAL_REPROCESS_TOKEN";
 const CONFIG_PATH = "wrangler.jsonc";
 const DEFAULT_ORIGIN = "https://polaris.dpath.ai";
 
-function runWrangler(args, input) {
+function runWranglerOnce(args, input) {
   return new Promise((resolve, reject) => {
     const child = spawn("wrangler", args, {
       cwd: process.cwd(),
       env: process.env,
-      stdio: ["pipe", "inherit", "inherit"],
+      stdio: ["pipe", "pipe", "pipe"],
     });
+    const stdout = [];
+    const stderr = [];
+    child.stdout.on("data", (chunk) => stdout.push(chunk));
+    child.stderr.on("data", (chunk) => stderr.push(chunk));
     child.once("error", reject);
     child.once("exit", (code) => {
       if (code === 0) resolve();
-      else reject(new Error("case_reprocessing_wrangler_failed"));
+      else {
+        reject(
+          createWranglerCommandError(
+            Buffer.concat(stdout),
+            Buffer.concat(stderr),
+            "case_reprocessing_wrangler_failed",
+          ),
+        );
+      }
     });
     if (input) child.stdin.end(`${input}\n`);
     else child.stdin.end();
+  });
+}
+
+function runWrangler(args, input) {
+  return runWranglerOperationWithRetry(() => runWranglerOnce(args, input), {
+    retryDelays: [1_000, 2_000, 4_000, 8_000, 16_000, 30_000],
   });
 }
 
