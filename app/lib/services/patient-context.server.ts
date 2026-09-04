@@ -88,6 +88,19 @@ type SnapshotConditionCandidate = NonNullable<
   PatientSnapshotMetadata["conditionCandidates"]
 >[number];
 
+function isCanonicalConditionEvidence(
+  condition: SnapshotConditionEvidence | null | undefined,
+): condition is SnapshotConditionEvidence & {
+  resolverVersion: 3;
+  conditionFingerprint: string;
+} {
+  return (
+    condition?.resolverVersion === 3 &&
+    typeof condition.conditionFingerprint === "string" &&
+    /^[a-f0-9]{64}$/u.test(condition.conditionFingerprint)
+  );
+}
+
 type PatientContextData = {
   profile: PatientProfileSnapshotData | null;
   insights: ContextDocumentInsight[];
@@ -226,7 +239,11 @@ export async function ensureLatestSnapshot(
     const existingMetadata = parsePatientSnapshotMetadata(
       existingSnapshot.metadata,
     );
-    const needsCondition = context.condition && !existingMetadata?.condition;
+    const existingCondition = existingMetadata?.condition;
+    const needsCondition =
+      !isCanonicalConditionEvidence(existingCondition) &&
+      (isCanonicalConditionEvidence(context.condition) ||
+        existingCondition !== undefined);
     const needsCandidates =
       context.conditionCandidates.length > 1 &&
       !existingMetadata?.conditionCandidates?.length;
@@ -240,7 +257,9 @@ export async function ensureLatestSnapshot(
         existingSnapshot.metadata,
         context.dataHash,
         context.documentIds,
-        existingMetadata?.condition ?? context.condition,
+        isCanonicalConditionEvidence(existingCondition)
+          ? existingCondition
+          : context.condition,
         existingMetadata?.conditionCandidates ?? context.conditionCandidates,
         context.sourceInsights,
       );

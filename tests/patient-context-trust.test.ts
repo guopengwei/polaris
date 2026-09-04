@@ -157,7 +157,7 @@ describe("patient context latest-extraction inclusion", () => {
     expect(snapshot?.summary).toContain("AI-derived treatment event");
   });
 
-  it("upgrades a matching legacy snapshot to the canonical schema", async () => {
+  it("repairs legacy condition evidence in a matching canonical snapshot", async () => {
     const now = new Date("2026-08-08T12:00:00.000Z");
     const patientId = randomUUID();
 
@@ -186,12 +186,12 @@ describe("patient context latest-extraction inclusion", () => {
     await context.db
       .update(patientContextSnapshots)
       .set({
-        schemaVersion: 1,
+        schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
         metadata: JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
           condition: {
             label: "Breast cancer",
-            source: "patient_profile",
+            source: "profile",
             selectionRule: "explicit_profile",
           },
         }),
@@ -206,8 +206,17 @@ describe("patient context latest-extraction inclusion", () => {
     expect(upgraded?.schemaVersion).toBe(
       PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
     );
-    expect(
-      parsePatientSnapshotMetadata(upgraded?.metadata)?.schemaVersion,
-    ).toBe(PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION);
+    const upgradedMetadata = parsePatientSnapshotMetadata(upgraded?.metadata);
+    expect(upgradedMetadata?.schemaVersion).toBe(
+      PATIENT_SNAPSHOT_METADATA_SCHEMA_VERSION,
+    );
+    expect(upgradedMetadata?.condition).toMatchObject({
+      label: "Breast cancer",
+      resolverVersion: 3,
+      selectionRule: "explicit_profile",
+    });
+    expect(upgradedMetadata?.condition?.conditionFingerprint).toMatch(
+      /^[a-f0-9]{64}$/u,
+    );
   });
 });

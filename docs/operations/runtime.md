@@ -249,8 +249,14 @@ The runner installs a random, temporary `CLINICAL_REPROCESS_TOKEN` on the main
 app, invokes batches of at most five cases, and deletes the token in cleanup.
 Admin recovery always uses the latest orchestration version, creates
 deterministic run identities, and uses `free_admin` payment rows so patient and
-caregiver balances are unchanged. Reusing a batch ID is idempotent. If cleanup
-fails, delete the temporary secret explicitly before retrying:
+caregiver balances are unchanged. Reusing a batch ID is idempotent.
+
+For a reviewed, targeted recovery, combine `--cursor=<previous-patient-id>`,
+`--limit=1`, and `--max-batches=1`. The cursor must be the immediately preceding
+eligible patient from a read-only production query; always dry-run the exact
+command before adding `--write`.
+
+If cleanup fails, delete the temporary secret explicitly before retrying:
 
 ```bash
 pnpm exec wrangler secret delete CLINICAL_REPROCESS_TOKEN \

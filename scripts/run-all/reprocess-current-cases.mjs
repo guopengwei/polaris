@@ -125,6 +125,13 @@ export async function runCurrentCaseReprocessingCli(
     Math.min(Number.parseInt(args["assessment-limit"] ?? "100", 10), 100),
   );
   const delayMs = Math.max(0, Number.parseInt(args["delay-ms"] ?? "0", 10));
+  const parsedMaxBatches = Number.parseInt(
+    args["max-batches"] ?? String(Number.MAX_SAFE_INTEGER),
+    10,
+  );
+  const maxBatches = Number.isSafeInteger(parsedMaxBatches)
+    ? Math.max(1, parsedMaxBatches)
+    : Number.MAX_SAFE_INTEGER;
   const token = randomBytes(32).toString("hex");
   const aggregate = {
     mode: write ? "write" : "dry-run",
@@ -142,7 +149,8 @@ export async function runCurrentCaseReprocessingCli(
   try {
     await putTemporaryToken(token);
     tokenInstalled = true;
-    let cursor;
+    let cursor = args.cursor;
+    let batchCount = 0;
     do {
       const report = await runWranglerOperationWithRetry(
         () =>
@@ -165,11 +173,12 @@ export async function runCurrentCaseReprocessingCli(
       aggregate.ambiguousCount += report.ambiguousCount ?? 0;
       aggregate.retryableFailureCount += report.retryableFailureCount;
       aggregate.issues.push(...report.issues);
+      batchCount += 1;
       cursor = report.nextCursor ?? undefined;
       if (cursor && delayMs > 0 && write && report.startedCount > 0) {
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
-    } while (cursor);
+    } while (cursor && batchCount < maxBatches);
   } catch (error) {
     operationError = error;
   }
