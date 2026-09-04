@@ -148,7 +148,7 @@
     "jsdom": "^30.0.1",
     "lefthook": "^2.0.4",
     "sql.js": "^1.13.0",
-    "tailwindcss": "^4.1.17",
+    "tailwindcss": "^4.3.3",
     "tsx": "4.23.11",
     "typescript": "^5.9.3",
     "vite": "^7.3.6",
