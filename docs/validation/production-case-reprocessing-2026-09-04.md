@@ -74,4 +74,6 @@ sufficient condition evidence. These conditions cannot be guessed by an
 automated maintenance operation. One additional resolved case requires manual
 review of its trial-matching inputs after repeated current-version assessment
 failures. The report index marks older-snapshot artifacts as stale, so these
-exceptions are not represented as current results.
+exceptions are not represented as current results. Five deterministic
+`manual_review` attention events place these cases in the support queue with
+PHI-safe reason metadata.
