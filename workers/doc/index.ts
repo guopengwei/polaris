@@ -86,6 +86,7 @@ import {
   claimDocumentJobForProcessing,
   DocumentJobClaimDeferredError,
 } from "./job-claim";
+import { markJobNeedsManualReview } from "./manual-review";
 import {
   isPhiAiProcessingApproved,
   PHI_AI_PROCESSING_BLOCKED_DETAIL,
@@ -105,6 +106,7 @@ import {
 export type DocumentWorkerEnv = WorkerEnv & {
   DOCUMENT_QUEUE?: Queue;
   AI_QUEUE?: Queue;
+  CASE_REFRESH_QUEUE?: Queue;
 };
 
 type DocContext = WorkerContext<DocumentWorkerEnv>;
@@ -610,40 +612,6 @@ async function markJobFailure(
     status: "failed",
     now,
   });
-}
-
-async function markJobNeedsManualReview(
-  env: DocumentWorkerEnv,
-  message: DocumentQueueMessage,
-  reason: string,
-): Promise<boolean> {
-  const db = getWorkerDb(env);
-  const now = new Date();
-
-  const statusUpdated = await writeLatestDocumentStatus(db, {
-    documentId: message.documentId,
-    jobId: message.jobId,
-    status: "manual_review",
-    now,
-  });
-
-  if (!statusUpdated) {
-    const latestJobId =
-      (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
-    await markJobSuperseded(env, message, latestJobId);
-    return false;
-  }
-
-  await db
-    .update(documentProcessingJobs)
-    .set({
-      status: "needs_manual_review",
-      lastError: reason,
-      updatedAt: now,
-    })
-    .where(eq(documentProcessingJobs.id, message.jobId));
-
-  return true;
 }
 
 async function markJobSuperseded(
@@ -1499,6 +1467,8 @@ async function processDocumentMessage(
         env,
         message,
         reasonDetail,
+        (staleMessage, latestJobId) =>
+          markJobSuperseded(env, staleMessage, latestJobId),
       );
       await finalizeJobPayment(
         db,
@@ -1582,6 +1552,7 @@ async function processDocumentMessage(
         jobId: message.jobId,
         language: jobLanguage,
         logger: jobLogger,
+        queue: env.CASE_REFRESH_QUEUE,
       });
       if (ingestion.chunkManifest.length > 0) {
         await enqueueAiFollowUp(

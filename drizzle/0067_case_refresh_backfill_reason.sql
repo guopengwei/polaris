@@ -1,0 +1,1 @@
+ALTER TABLE `case_refresh_migration_cohorts` ADD `reason` text DEFAULT 'operator_requested' NOT NULL;

@@ -11,6 +11,7 @@ import {
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { formatDateLabel } from "~/lib/utils";
+import { getPatientAnalysisState } from "./case-refresh.server";
 
 type PolarisDb = DrizzleD1Database<typeof databaseSchema>;
 
@@ -33,15 +34,18 @@ export async function buildAssistantSupplementalContext(
     trialMatches,
     molecularReports,
     researchReports,
+    analysisState,
   ] = await Promise.all([
     fetchGuidelineReports(db, patientId, currentContext.contextHash),
     fetchSecondOpinions(db, patientId, currentContext.contextHash),
     fetchTrialMatches(db, patientId, currentContext.contextHash),
     fetchMolecularReports(db, patientId, currentContext.documentIds),
     fetchResearchReports(db, patientId, currentContext.contextHash),
+    getPatientAnalysisState(patientId),
   ]);
 
   const sections = [
+    buildAnalysisCurrentnessSection(analysisState),
     buildGuidelineSection(guidelines),
     buildSecondOpinionSection(secondOpinions),
     buildTrialSearchSection(trialMatches),
@@ -57,6 +61,21 @@ export async function buildAssistantSupplementalContext(
     "The following completed Polaris analyses are available for this patient. Use them as supporting context when relevant, cite generated or completed dates when relying on them, and say when an answer depends on missing or stale information.",
     "",
     ...sections,
+  ].join("\n");
+}
+
+function buildAnalysisCurrentnessSection(
+  state: Awaited<ReturnType<typeof getPatientAnalysisState>>,
+): string | null {
+  if (state.families.length === 0) return null;
+  return [
+    "### Analysis Currentness",
+    ...state.families.map(
+      (family) =>
+        `- ${family.reportFamily}: ${family.currentness}${
+          family.reasonCode ? ` (${family.reasonCode})` : ""
+        }`,
+    ),
   ].join("\n");
 }
 

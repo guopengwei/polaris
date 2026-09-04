@@ -1,0 +1,76 @@
+# Case Refresh
+
+Case Refresh is the application seam for release-aware standard analysis work.
+Routes and staff workflows use four operations from
+`app/lib/services/case-refresh.server.ts`: request a refresh, read one refresh,
+read a patient's Analysis Currentness, and resolve a Clinical Review Task.
+Callers do not schedule family Workers, choose owner tables, reconcile jobs,
+or derive freshness themselves.
+
+## Durable model
+
+Migration `0063_case_refresh_foundation.sql` adds release sets and contracts,
+refresh parents and items, dependency edges and events, cross-family artifact
+provenance, the patient currentness projection, Clinical Review Tasks, and
+weighted admission reservations. Later additive migrations add the atomic
+release pointer, release audit events, resumable history inventory, active
+refresh deduplication, and immutable Trial Candidate Assessment manifests.
+
+`llm_jobs` is execution state for new Case Refresh work. Each row records the
+refresh item, billing owner, release set, policy version, and a structured
+PHI-safe failure. The workload registry binds each work type to its
+applicability, dependency, owner, queue, admission weight, result validation,
+PDF requirement, and failure mapper. Shared terminal code never infers the
+artifact owner from an encoded job identifier.
+
+`patient_analysis_state` is the read projection. “Current” requires the exact
+newest Patient Snapshot, the active release set and family contract, a
+validated result, and a validated PDF when that family requires one. Historical
+or `legacy_unknown` artifacts remain readable and are presented as stale.
+
+## Delivery and recovery
+
+`polaris-case-refresh` consumes identifier-only events and reconciles every
+minute. Requests are persisted before enqueue; queue acknowledgement is not
+the system of record. Event IDs, item revisions, terminal-state guards, and
+unique provenance identities make duplicate or reordered delivery harmless.
+
+Document ingestion emits `SnapshotChangedV1` after a changed Patient Snapshot
+is durable. Existing projections become stale without losing their artifact,
+and only previously available standard families receive an automatic,
+zero-credit replacement. Deep Search and professional report artifacts remain
+stale until their explicit replacement action is used.
+
+Analysis Workers emit `CanonicalJobTransitionV2`. A completed canonical job is
+not accepted as a completed refresh item until its result and required PDF can
+be resolved and validated. The reconciler reconstructs missed terminal events
+from D1, releases expired admission leases, and resumes planned work within the
+configured weighted capacity.
+
+## Clinical operations and release activation
+
+Admin Operations is the write-capable operational surface. Mutations require
+a fresh session, expected revision, and reason. Admins can act globally;
+verified family doctors and oncologists can resolve only tasks for Patient
+Workspaces where they have confirmed Manage access.
+
+A prepared release contains the Git SHA, lockfile and Wrangler digests,
+migration high-water mark, every Worker version ID, and every family contract.
+Activation first verifies all Worker members and required contracts, then
+compare-and-swaps the singleton release pointer. Compatibility status columns
+are repaired after the pointer changes and are not used to decide the active
+runtime.
+
+## Historical migration and compatibility
+
+The history cohort inventories durable jobs, family rows, reports, PDFs,
+run-all rows, rework records, and payments. It creates deterministic artifact
+provenance; missing snapshot links create migration-review tasks rather than
+fabricated provenance. The cohort captures a high-water mark, scans bounded
+pages, processes deltas, and completes only after two consecutive zero-delta
+passes.
+
+Trial matching writes one immutable search artifact and independent immutable
+assessment input/result objects with size and SHA-256 metadata. The D1 manifest
+advances through guarded statements. The old monolithic R2/KV loader remains
+read-only for the compatibility soak.

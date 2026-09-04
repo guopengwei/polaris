@@ -25,6 +25,7 @@ export const DEPLOYMENT_ORDER = [
   "wrangler.molecular-tumor-board.jsonc",
   "wrangler.pro-reports.jsonc",
   "wrangler.pdf.jsonc",
+  "wrangler.case-refresh.jsonc",
 
   // Phase 2: Main application (depends on services)
   "wrangler.jsonc",

@@ -11,6 +11,7 @@ export type MetricScope =
   | "notifications"
   | "payments"
   | "cohorts"
+  | "case-refresh"
   | "campaign-exports"
   | "molecular-tumor-board"
   | "trial-matcher"

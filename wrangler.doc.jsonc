@@ -47,7 +47,8 @@
     ],
     "producers": [
       { "queue": "polaris-documents", "binding": "DOCUMENT_QUEUE" },
-      { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }
+      { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" },
+      { "queue": "polaris-case-refresh", "binding": "CASE_REFRESH_QUEUE" }
     ]
   },
   // Configure GEMINI_API_KEY via `.dev.vars` or `wrangler secret put`
@@ -93,7 +94,11 @@
         ],
         "producers": [
           { "queue": "polaris-documents-staging", "binding": "DOCUMENT_QUEUE" },
-          { "queue": "polaris-ai-tasks-staging", "binding": "AI_QUEUE" }
+          { "queue": "polaris-ai-tasks-staging", "binding": "AI_QUEUE" },
+          {
+            "queue": "polaris-case-refresh-staging",
+            "binding": "CASE_REFRESH_QUEUE"
+          }
         ]
       },
       "vars": {

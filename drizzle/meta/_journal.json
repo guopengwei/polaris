@@ -442,6 +442,55 @@
       "when": 1788448905642,
       "tag": "0062_report_index_query_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1788525041784,
+      "tag": "0063_case_refresh_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1788526083317,
+      "tag": "0064_release_activation_pointer",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "6",
+      "when": 1788526109077,
+      "tag": "0065_release_activation_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "6",
+      "when": 1788526598451,
+      "tag": "0066_case_refresh_history_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1788526876104,
+      "tag": "0067_case_refresh_backfill_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "6",
+      "when": 1788526942363,
+      "tag": "0068_case_refresh_active_deduplication",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1788527146642,
+      "tag": "0069_immutable_trial_assessment_batches",
+      "breakpoints": true
     }
   ]
 }

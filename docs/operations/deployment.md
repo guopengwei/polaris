@@ -1,6 +1,6 @@
 # Deployment
 
-Polaris is deployed as a graph of 18 Cloudflare Workers. Use the repository
+Polaris is deployed as a graph of 19 Cloudflare Workers. Use the repository
 scripts so service-bound Workers exist before the main app and all targets use
 the same build. A deployment mutates remote state; always name the intended
 environment in the release record.
@@ -231,6 +231,26 @@ queue drains, and then rolling back code; keep additive migrations and DLQs.
 Monitor `llm_job.terminal_sync_failed`, queue attempts and DLQ depth,
 reserved-payment age, active run-all age, stale documents, PDF failure rate,
 and current-assessment queue-to-publication latency.
+
+## Case Refresh release preparation and cutover
+
+Run the manually dispatched `Prepare Case Refresh release` workflow. It applies
+only additive staging migrations, builds and tests the repository, uploads and
+deploys the exact staging Worker versions, creates a signed release manifest,
+and records the release as prepared. Download and retain the manifest artifact
+with the qualification evidence.
+
+Before activation, complete the history cohort from Admin Operations and
+verify that it reached `verify/completed` after two zero-delta scans. Confirm
+all prepared-release Worker members are verified and the Case Refresh
+invariant counts are zero. Rehearse activation and rollback in staging.
+
+Production activation is only the fresh-session, compare-and-swap action in
+Admin Operations. Do not deploy a flag or edit D1 manually to activate Case
+Refresh. Rollback selects the previous prepared release through the same
+action; v3 rows remain durable for forward recovery. Keep compatibility
+readers and mirror behavior for seven days and delete them only after no old
+runtime jobs remain and rollback is rehearsed again.
 
 ## Verification
 

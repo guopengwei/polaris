@@ -82,6 +82,7 @@ type WorkerEnv = Omit<
   TRIAL_MATCHING_QUEUE?: Queue;
   CAMPAIGN_EXPORT_QUEUE?: Queue;
   ANALYSIS_ORCHESTRATION_EVENTS?: Queue;
+  CASE_REFRESH_QUEUE?: Queue;
   DOC_SERVICE?: Fetcher;
   AI_SERVICE?: Fetcher;
   GUIDELINE_SERVICE?: Fetcher;
@@ -102,6 +103,7 @@ export type QueueRegistry = Readonly<{
   trialMatching?: Queue;
   campaignExport?: Queue;
   analysisOrchestrationEvents?: Queue;
+  caseRefresh?: Queue;
 }>;
 
 export type ServiceRegistry = Readonly<{
@@ -137,7 +139,8 @@ function resolveQueueBinding(
     | "PRO_REPORTS_QUEUE"
     | "TRIAL_MATCHING_QUEUE"
     | "CAMPAIGN_EXPORT_QUEUE"
-    | "ANALYSIS_ORCHESTRATION_EVENTS",
+    | "ANALYSIS_ORCHESTRATION_EVENTS"
+    | "CASE_REFRESH_QUEUE",
 ): Queue | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -570,6 +573,7 @@ function createRegistry(env: Env): BindingRegistry {
         env,
         "ANALYSIS_ORCHESTRATION_EVENTS",
       ),
+      caseRefresh: resolveQueueBinding(env, "CASE_REFRESH_QUEUE"),
     }),
     services: Object.freeze({
       doc: resolveServiceBinding(env, "DOC_SERVICE"),

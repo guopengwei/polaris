@@ -44,7 +44,7 @@ describe("D1/R2 trial match checkpoint store", () => {
 
   async function artifactKey(jobId: string): Promise<string> {
     const row = await context.env.DB.prepare(
-      "SELECT artifact_key AS artifactKey FROM trial_match_checkpoints WHERE job_id = ?",
+      "SELECT search_artifact_key AS artifactKey FROM trial_match_manifests WHERE job_id = ?",
     )
       .bind(jobId)
       .first<{ artifactKey: string }>();
@@ -94,7 +94,7 @@ describe("D1/R2 trial match checkpoint store", () => {
       }),
     ).rejects.toThrow("r2 unavailable");
     const row = await context.env.DB.prepare(
-      "SELECT job_id FROM trial_match_checkpoints WHERE job_id = ?",
+      "SELECT job_id FROM trial_match_manifests WHERE job_id = ?",
     )
       .bind("job-interrupted")
       .first();
@@ -110,6 +110,7 @@ describe("D1/R2 trial match checkpoint store", () => {
             sql.startsWith("SELECT")
               ? Promise.resolve(null)
               : Promise.reject(new Error("D1 publication interrupted")),
+          run: () => Promise.reject(new Error("D1 publication interrupted")),
         }),
       }),
     } as unknown as D1Database;
@@ -164,12 +165,83 @@ describe("D1/R2 trial match checkpoint store", () => {
     });
     await store.save(
       "job-schema-invalid",
-      { ...checkpoint(), currentBatchIndex: 0.5 },
+      {
+        ...checkpoint(),
+        searchTerms: {
+          ...checkpoint().searchTerms,
+          condition: undefined as unknown as string,
+        },
+      },
       { phase: "assess", cursor: 1 },
     );
     await expect(store.load("job-schema-invalid")).rejects.toMatchObject({
       kind: "corrupt",
     });
+  });
+
+  it("persists immutable assessment inputs and independently resumable results", async () => {
+    const store = new D1R2TrialMatchCheckpointStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+    });
+    const request = {
+      trialKey: "trial-1",
+      trialTitle: "Trial 1",
+      nctId: "NCT00000001",
+      eligibilityCriteria: "Adults",
+    };
+    const initial = {
+      ...checkpoint(),
+      assessmentBatches: [[request]],
+    };
+    await store.save("job-batches", initial, { phase: "search", cursor: 0 });
+    const completed = {
+      ...initial,
+      currentBatchIndex: 1,
+      assessedResults: {
+        "trial-1": {
+          decision: "Potential Fit" as const,
+          rationale: "Evidence requires clinician review.",
+          matched_criteria: [],
+          missing_information: ["confirmation"],
+        },
+      },
+    };
+    await store.save("job-batches", completed, { phase: "assess", cursor: 1 });
+    const pointer = await context.env.DB.prepare(
+      `SELECT input_artifact_key AS inputKey,
+              result_artifact_key AS resultKey
+       FROM trial_match_assessment_batches
+       WHERE job_id = ? AND batch_index = 0`,
+    )
+      .bind("job-batches")
+      .first<{ inputKey: string; resultKey: string }>();
+    expect(pointer?.inputKey).toContain("/v2/input-0-");
+    expect(pointer?.resultKey).toContain("/v2/result-0-");
+    await store.save(
+      "job-batches",
+      {
+        ...completed,
+        assessedResults: {
+          ...completed.assessedResults,
+          "trial-1": {
+            ...completed.assessedResults["trial-1"],
+            rationale: "late duplicate",
+          },
+        },
+      },
+      { phase: "assess", cursor: 1 },
+    );
+    expect(await store.load("job-batches")).toEqual(completed);
+    const after = await context.env.DB.prepare(
+      `SELECT input_artifact_key AS inputKey,
+              result_artifact_key AS resultKey
+       FROM trial_match_assessment_batches
+       WHERE job_id = ? AND batch_index = 0`,
+    )
+      .bind("job-batches")
+      .first<{ inputKey: string; resultKey: string }>();
+    expect(after).toEqual(pointer);
   });
 
   it("promotes a surviving KV checkpoint and cleans terminal state", async () => {

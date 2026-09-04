@@ -82,6 +82,11 @@ export function ReportIndex({
                 {common.reports.fields.reference}:{" "}
                 {freshnessLabels[summary.snapshotFreshness]}
               </p>
+              {summary.snapshotFreshness === "stale" ? (
+                <p className="font-medium text-destructive" role="alert">
+                  {common.status.warning}
+                </p>
+              ) : null}
               {summary.failureText ? (
                 <p className="text-destructive" role="status">
                   {common.status.failed}. {common.messages.pleaseTryAgain}.
@@ -196,9 +201,14 @@ export function ReportIndex({
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge
+                      role={
+                        artifact.snapshotFreshness === "stale"
+                          ? "alert"
+                          : undefined
+                      }
                       variant={
                         artifact.snapshotFreshness === "stale"
-                          ? "secondary"
+                          ? "destructive"
                           : "outline"
                       }
                     >

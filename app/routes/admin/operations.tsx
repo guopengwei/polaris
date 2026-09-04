@@ -1,4 +1,5 @@
-import { href, Link } from "react-router";
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { Form, href, Link, redirect } from "react-router";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -6,8 +7,15 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getAdminOperationsHealth } from "~/lib/services/admin-operations-health.server";
+import { resolveClinicalReview } from "~/lib/services/case-refresh.server";
+import { startCaseRefreshHistoryBackfill } from "~/lib/services/case-refresh-backfill.server";
+import {
+  getCaseRefreshOperations,
+  operateCaseRefresh,
+} from "~/lib/services/case-refresh-operations.server";
+import { activateReleaseSet } from "~/lib/services/case-refresh-release.server";
 import { formatDateTime } from "~/lib/utils";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/operations";
 
 export const meta: Route.MetaFunction = ({ matches }) => [
@@ -24,11 +32,91 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (user.role !== "admin") throw new Response(null, { status: 403 });
-  return { health: await getAdminOperationsHealth() };
+  const [health, caseRefresh] = await Promise.all([
+    getAdminOperationsHealth(),
+    getCaseRefreshOperations(),
+  ]);
+  return { health, caseRefresh };
+}
+
+function requiredFormString(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Response(null, { status: 400 });
+  }
+  return value.trim();
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const { user } = await ensureFreshSession(request);
+  if (user.role !== "admin") throw new Response(null, { status: 403 });
+  const formData = await request.formData();
+  const intent = requiredFormString(formData, "intent");
+  const reason = requiredFormString(formData, "reason");
+  if (intent === "activate-release") {
+    const expectedActiveReleaseSetId = formData.get(
+      "expectedActiveReleaseSetId",
+    );
+    await activateReleaseSet({
+      actorId: user.id,
+      releaseSetId: requiredFormString(formData, "releaseSetId"),
+      expectedActiveReleaseSetId:
+        typeof expectedActiveReleaseSetId === "string" &&
+        expectedActiveReleaseSetId
+          ? expectedActiveReleaseSetId
+          : null,
+      expectedRevision: Number.parseInt(
+        requiredFormString(formData, "expectedRevision"),
+        10,
+      ),
+      reason,
+    });
+  } else if (intent === "resolve-review" || intent === "exclude-review") {
+    await resolveClinicalReview({
+      taskId: requiredFormString(formData, "taskId"),
+      actorId: user.id,
+      expectedRevision: Number.parseInt(
+        requiredFormString(formData, "expectedRevision"),
+        10,
+      ),
+      reason,
+      action: intent === "resolve-review" ? "resolve" : "exclude",
+      freshSession: true,
+    });
+  } else if (intent === "start-history-backfill") {
+    await startCaseRefreshHistoryBackfill({
+      env: getRuntimeEnv(),
+      adminUserId: user.id,
+      reason,
+    });
+  } else if (
+    intent === "pause-refresh" ||
+    intent === "resume-refresh" ||
+    intent === "cancel-refresh" ||
+    intent === "exclude-refresh"
+  ) {
+    await operateCaseRefresh({
+      refreshId: requiredFormString(formData, "refreshId"),
+      actorId: user.id,
+      action: intent.replace("-refresh", "") as
+        | "pause"
+        | "resume"
+        | "cancel"
+        | "exclude",
+      expectedRevision: Number.parseInt(
+        requiredFormString(formData, "expectedRevision"),
+        10,
+      ),
+      reason,
+    });
+  } else {
+    throw new Response(null, { status: 400 });
+  }
+  return redirect(href("/admin/operations"));
 }
 
 export default function AdminOperationsRoute({
-  loaderData: { health },
+  loaderData: { health, caseRefresh },
 }: Route.ComponentProps) {
   const { admin, common } = useTranslations();
   const { language } = useI18n();
@@ -44,6 +132,8 @@ export default function AdminOperationsRoute({
     [operations.pendingEmails, health.pendingEmails, "/admin/audit-log"],
     [operations.deadLetters, health.deadLetters, "/admin/audit-log"],
     [operations.activeRuns, health.activeRuns, "/admin/research"],
+    [operations.activeRuns, health.activeRefreshes, "/admin/operations"],
+    [common.status.pending, health.openClinicalReviews, "/admin/operations"],
   ] as const;
   const healthLabel =
     health.status === "healthy"
@@ -79,7 +169,7 @@ export default function AdminOperationsRoute({
           {formatDateTime(health.refreshedAt, getIntlLocaleTag(language))}
         </span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map(([label, value, destination]) => (
           <Card key={label}>
             <CardHeader className="pb-2">
@@ -117,6 +207,181 @@ export default function AdminOperationsRoute({
               ? common.patientContextSnapshot.defaults.yes
               : common.patientContextSnapshot.defaults.no}
           </Badge>
+          {health.releases.activeReleaseSetId ? (
+            <Badge variant="default">
+              {health.releases.activeReleaseSetId}
+            </Badge>
+          ) : null}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{operations.activeRuns}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Form method="post" className="flex flex-wrap gap-2">
+            <input type="hidden" name="intent" value="start-history-backfill" />
+            <label className="flex-1 text-sm">
+              {common.actions.confirm}
+              <input
+                className="mt-1 w-full rounded-md border bg-background px-3 py-2"
+                name="reason"
+                required
+              />
+            </label>
+            <button
+              className="rounded-md border px-3 py-2 text-sm"
+              type="submit"
+            >
+              {common.actions.continue}
+            </button>
+          </Form>
+          {caseRefresh.refreshes.map((refresh) => (
+            <div
+              key={refresh.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
+            >
+              <div className="space-y-1">
+                <p className="font-medium">{refresh.id}</p>
+                <p className="text-muted-foreground text-sm">
+                  {refresh.trigger} · {refresh.itemCount} ·{" "}
+                  {refresh.releaseSetId}
+                </p>
+              </div>
+              <Badge variant="secondary">{refresh.status}</Badge>
+              <Form method="post" className="flex flex-wrap gap-2">
+                <input type="hidden" name="refreshId" value={refresh.id} />
+                <input
+                  type="hidden"
+                  name="expectedRevision"
+                  value={refresh.revision}
+                />
+                <label className="text-sm">
+                  {common.actions.confirm}
+                  <input
+                    className="ml-2 rounded-md border bg-background px-3 py-2"
+                    name="reason"
+                    required
+                  />
+                </label>
+                <button name="intent" type="submit" value="pause-refresh">
+                  {common.status.pending}
+                </button>
+                <button name="intent" type="submit" value="resume-refresh">
+                  {common.actions.continue}
+                </button>
+                <button name="intent" type="submit" value="cancel-refresh">
+                  {common.actions.cancel}
+                </button>
+                <button name="intent" type="submit" value="exclude-refresh">
+                  {common.actions.remove}
+                </button>
+              </Form>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{common.status.pending}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {caseRefresh.reviews.map((review) => (
+            <div key={review.id} className="space-y-3 rounded-md border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium">{review.patientName}</p>
+                  <p className="text-muted-foreground text-sm">{review.kind}</p>
+                </div>
+                <Badge variant="secondary">{review.status}</Badge>
+              </div>
+              <Form method="post" className="flex flex-wrap gap-2">
+                <input type="hidden" name="taskId" value={review.id} />
+                <input
+                  type="hidden"
+                  name="expectedRevision"
+                  value={review.revision}
+                />
+                <label className="flex-1 text-sm">
+                  {common.actions.confirm}
+                  <input
+                    className="mt-1 w-full rounded-md border bg-background px-3 py-2"
+                    name="reason"
+                    required
+                  />
+                </label>
+                <button
+                  className="rounded-md border px-3 py-2 text-sm"
+                  name="intent"
+                  type="submit"
+                  value="resolve-review"
+                >
+                  {common.actions.confirm}
+                </button>
+                <button
+                  className="rounded-md border px-3 py-2 text-sm"
+                  name="intent"
+                  type="submit"
+                  value="exclude-review"
+                >
+                  {common.actions.cancel}
+                </button>
+              </Form>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{operations.releaseState}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {caseRefresh.releases.map((release) => (
+            <div
+              key={release.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
+            >
+              <div>
+                <p className="font-medium">{release.id}</p>
+                <p className="text-muted-foreground text-sm">
+                  {release.gitSha} · {release.verifiedCount}/
+                  {release.memberCount}
+                </p>
+              </div>
+              {release.status === "prepared" ? (
+                <Form method="post" className="flex flex-wrap gap-2">
+                  <input type="hidden" name="intent" value="activate-release" />
+                  <input type="hidden" name="releaseSetId" value={release.id} />
+                  <input
+                    type="hidden"
+                    name="expectedActiveReleaseSetId"
+                    value={health.releases.activeReleaseSetId ?? ""}
+                  />
+                  <input
+                    type="hidden"
+                    name="expectedRevision"
+                    value={health.releases.activationRevision}
+                  />
+                  <label className="text-sm">
+                    {common.actions.confirm}
+                    <input
+                      className="ml-2 rounded-md border bg-background px-3 py-2"
+                      name="reason"
+                      required
+                    />
+                  </label>
+                  <button
+                    className="rounded-md border px-3 py-2 text-sm"
+                    type="submit"
+                  >
+                    {common.actions.confirm}
+                  </button>
+                </Form>
+              ) : (
+                <Badge variant="secondary">{release.status}</Badge>
+              )}
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>

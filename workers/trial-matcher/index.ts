@@ -13,7 +13,7 @@ import {
   prepareLlmJobDispatch,
 } from "@workers/shared/llm-jobs/dispatch";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   advanceLlmJobPhase,
   claimLlmJob,
@@ -455,10 +455,7 @@ export default {
               traceId: canonicalMessage.traceId,
               dispatchGeneration: canonicalMessage.dispatchGeneration,
               leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
-              ownerTerminalizer: createAnalysisOwnerTerminalizer(
-                db,
-                "trial-matcher",
-              ),
+              ownerTerminalizer: createTrialMatcherOwnerTerminalizer(db),
             });
             if (
               !claimed ||
@@ -550,10 +547,7 @@ export default {
                   leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
                   consumeAttempt: requestedPhase === "search",
                   nowMs: Date.now(),
-                  ownerTerminalizer: createAnalysisOwnerTerminalizer(
-                    db,
-                    "trial-matcher",
-                  ),
+                  ownerTerminalizer: createTrialMatcherOwnerTerminalizer(db),
                 },
                 {
                   metrics,
@@ -645,10 +639,7 @@ export default {
                     leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
                     consumeAttempt: requestedPhase === "search",
                     nowMs: Date.now(),
-                    ownerTerminalizer: createAnalysisOwnerTerminalizer(
-                      db,
-                      "trial-matcher",
-                    ),
+                    ownerTerminalizer: createTrialMatcherOwnerTerminalizer(db),
                   },
                   {
                     metrics,
@@ -720,7 +711,7 @@ export default {
                   jobId: canonicalRuntime.guard.jobId,
                   attempt: canonicalRuntime.guard.attempt,
                   traceId: canonicalRuntime.guard.traceId,
-                  owner: createAnalysisOwnerTerminalizer(db, "trial-matcher"),
+                  owner: createTrialMatcherOwnerTerminalizer(db),
                   outcome: { status: "completed" },
                 },
                 {
@@ -851,7 +842,7 @@ export default {
                 jobId: canonicalRuntime.guard.jobId,
                 attempt: canonicalRuntime.guard.attempt,
                 traceId: canonicalRuntime.guard.traceId,
-                owner: createAnalysisOwnerTerminalizer(db, "trial-matcher"),
+                owner: createTrialMatcherOwnerTerminalizer(db),
                 outcome: { status: "failed", code: failure.message },
               },
               {
@@ -949,7 +940,7 @@ export default {
     const db = getWorkerDb(env);
     await recoverAndSweepLlmJobs(db, queue, {
       worker: "trial-matcher",
-      ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "trial-matcher"),
+      ownerTerminalizer: createTrialMatcherOwnerTerminalizer(db),
       maxSweepAttempts: MAX_QUEUE_ATTEMPTS,
       metrics,
       requestId: context.requestId,

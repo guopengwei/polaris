@@ -8,7 +8,7 @@ import {
   LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createGuidelineOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
   rescheduleLlmJob,
@@ -217,7 +217,7 @@ async function handleQueue(
             traceId: canonicalMessage.traceId,
             dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: GUIDELINE_RUNTIME_V2_LEASE_MS,
-            ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "guideline"),
+            ownerTerminalizer: createGuidelineOwnerTerminalizer(db),
           },
           {
             metrics,
@@ -313,7 +313,7 @@ async function handleQueue(
             jobId: canonicalGuard.jobId,
             attempt: canonicalGuard.attempt,
             traceId: canonicalGuard.traceId,
-            owner: createAnalysisOwnerTerminalizer(db, "guideline"),
+            owner: createGuidelineOwnerTerminalizer(db),
             outcome: { status: "completed" },
           },
           {
@@ -417,7 +417,7 @@ async function handleQueue(
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              owner: createAnalysisOwnerTerminalizer(db, "guideline"),
+              owner: createGuidelineOwnerTerminalizer(db),
               outcome: { status: "failed", code: failure.message },
             },
             {
@@ -996,7 +996,7 @@ async function handleScheduled(
     const db = getWorkerDb(context.env);
     const sweep = await recoverAndSweepLlmJobs(db, queue, {
       worker: "guideline",
-      ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "guideline"),
+      ownerTerminalizer: createGuidelineOwnerTerminalizer(db),
       nowMs: event.scheduledTime,
       maxProcessingStalenessMs: GUIDELINE_MAX_JOB_LATENCY_MS,
       metrics,

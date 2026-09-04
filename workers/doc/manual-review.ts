@@ -1,0 +1,68 @@
+import type { Env } from "@workers/shared/bindings";
+import { getWorkerDb } from "@workers/shared/database";
+import type { DocumentQueueMessage } from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+
+import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+import {
+  clinicalReviewTasks,
+  documentProcessingJobs,
+  releaseContracts,
+} from "~/lib/database/schema";
+import { getLatestDocumentJobId, writeLatestDocumentStatus } from "./status";
+
+export async function markJobNeedsManualReview(
+  env: Env,
+  message: DocumentQueueMessage,
+  reason: string,
+  markSuperseded: (
+    message: DocumentQueueMessage,
+    newerJobId: string,
+  ) => Promise<void>,
+): Promise<boolean> {
+  const db = getWorkerDb(env);
+  const now = new Date();
+  const statusUpdated = await writeLatestDocumentStatus(db, {
+    documentId: message.documentId,
+    jobId: message.jobId,
+    status: "manual_review",
+    now,
+  });
+  if (!statusUpdated) {
+    const latestJobId =
+      (await getLatestDocumentJobId(db, message.documentId)) ?? "unknown";
+    await markSuperseded(message, latestJobId);
+    return false;
+  }
+  await db
+    .update(documentProcessingJobs)
+    .set({
+      status: "needs_manual_review",
+      lastError: reason,
+      updatedAt: now,
+    })
+    .where(eq(documentProcessingJobs.id, message.jobId));
+
+  const activeRelease = await getActiveReleaseSet(db);
+  if (!activeRelease) return true;
+  const policy = await db.query.releaseContracts.findFirst({
+    columns: { policyVersion: true },
+    where: eq(releaseContracts.releaseSetId, activeRelease.release.id),
+  });
+  if (!policy) return true;
+  await db
+    .insert(clinicalReviewTasks)
+    .values({
+      id: crypto.randomUUID(),
+      patientId: message.patientId,
+      kind: "document_review",
+      status: "open",
+      inputFingerprint: message.jobId,
+      policyVersion: policy.policyVersion,
+      evidenceReferences: JSON.stringify([message.documentId]),
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+  return true;
+}

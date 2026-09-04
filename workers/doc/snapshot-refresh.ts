@@ -1,6 +1,10 @@
 import { getWorkerDb } from "@workers/shared/database";
-import { and, asc, eq } from "drizzle-orm";
-import { documentProcessingJobs } from "~/lib/database/schema";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
+import {
+  documentProcessingJobs,
+  patientContextSnapshots,
+} from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 
@@ -20,12 +24,10 @@ export async function refreshPatientSnapshotAfterExtraction(input: {
   jobId: string;
   logger: SnapshotRefreshLogger;
   language?: LanguageCode;
+  queue?: Queue;
 }): Promise<void> {
   try {
-    await updatePatientContextSnapshot(input.db, input.patientId, {
-      language: input.language,
-      logger: input.logger,
-    });
+    await refreshAndEmitSnapshotChange(input);
     return;
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
@@ -79,7 +81,14 @@ export async function repairPendingPatientSnapshots(
   const result = { scanned: jobs.length, repaired: 0, failed: 0 };
   for (const job of jobs) {
     try {
-      await updatePatientContextSnapshot(db, job.patientId, { logger });
+      await refreshAndEmitSnapshotChange({
+        db,
+        patientId: job.patientId,
+        jobId: job.jobId,
+        logger,
+        queue: env.CASE_REFRESH_QUEUE,
+        forceEmit: true,
+      });
       await db
         .update(documentProcessingJobs)
         .set({ currentStage: "completed", updatedAt: new Date() })
@@ -102,4 +111,42 @@ export async function repairPendingPatientSnapshots(
   }
 
   return result;
+}
+
+async function refreshAndEmitSnapshotChange(input: {
+  db: WorkerDb;
+  patientId: string;
+  jobId: string;
+  logger: SnapshotRefreshLogger;
+  language?: LanguageCode;
+  queue?: Queue;
+  forceEmit?: boolean;
+}): Promise<void> {
+  const before = await input.db.query.patientContextSnapshots.findFirst({
+    columns: { id: true },
+    where: eq(patientContextSnapshots.patientId, input.patientId),
+    orderBy: [desc(patientContextSnapshots.generatedAt)],
+  });
+  const result = await updatePatientContextSnapshot(input.db, input.patientId, {
+    language: input.language,
+    logger: input.logger,
+  });
+  if (!result.snapshotId || (!result.updated && !input.forceEmit)) {
+    return;
+  }
+  if (!input.queue) throw new Error("case_refresh_queue_missing");
+  const eventId = await sha256Hex(
+    `snapshot-changed:${input.jobId}:${result.snapshotId}`,
+  );
+  await input.queue.send({
+    version: 1,
+    type: "snapshot_changed",
+    eventId,
+    patientId: input.patientId,
+    previousSnapshotId:
+      before?.id === result.snapshotId ? null : (before?.id ?? null),
+    currentSnapshotId: result.snapshotId,
+    changedInsightIds: [input.jobId],
+    occurredAt: Date.now(),
+  });
 }

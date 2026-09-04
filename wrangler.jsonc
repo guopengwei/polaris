@@ -105,6 +105,10 @@
       {
         "queue": "polaris-report-pdf",
         "binding": "PDF_QUEUE"
+      },
+      {
+        "queue": "polaris-case-refresh",
+        "binding": "CASE_REFRESH_QUEUE"
       }
     ],
     "consumers": [
@@ -276,6 +280,10 @@
           {
             "queue": "polaris-report-pdf-staging",
             "binding": "PDF_QUEUE"
+          },
+          {
+            "queue": "polaris-case-refresh-staging",
+            "binding": "CASE_REFRESH_QUEUE"
           }
         ],
         "consumers": [

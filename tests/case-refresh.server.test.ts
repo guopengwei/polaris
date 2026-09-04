@@ -1,0 +1,376 @@
+import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
+import type { Env } from "@workers/shared/bindings";
+import { and, asc, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  analysisAdmissionReservations,
+  analysisArtifactProvenance,
+  caseRefreshDependencies,
+  caseRefreshEvents,
+  caseRefreshes,
+  caseRefreshItems,
+  jobPaymentRecords,
+  llmJobs,
+  patientAnalysisState,
+  patientContextSnapshots,
+  releaseActivations,
+  releaseContracts,
+  releaseSets,
+  user,
+} from "~/lib/database/schema";
+import { serializePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import {
+  getPatientAnalysisState,
+  requestCaseRefresh,
+} from "~/lib/services/case-refresh.server";
+import {
+  getLatestRunAllPollingSnapshot,
+  startProxyPatientRunAll,
+} from "~/lib/services/run-all-orchestrator.server";
+import { createTestContext } from "./utils/test-env";
+
+const PATIENT_ID = "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ";
+
+describe("Case Refresh interface", () => {
+  const contextPromise = createTestContext();
+  const runtime = globalThis as typeof globalThis & {
+    __CLOUDFLARE_ENV__?: Env;
+  };
+  let context: Awaited<typeof contextPromise>;
+
+  beforeAll(async () => {
+    context = await contextPromise;
+    runtime.__CLOUDFLARE_ENV__ = context.env;
+    const env = context.env as Env & { CASE_REFRESH_QUEUE: Queue };
+    env.CASE_REFRESH_QUEUE = context.queues.caseRefresh;
+
+    const now = new Date("2026-09-04T08:00:00.000Z");
+    await context.db
+      .update(user)
+      .set({ role: "patient" })
+      .where(eq(user.id, PATIENT_ID));
+    await context.db.insert(releaseSets).values({
+      id: "release-2026-09-04",
+      gitSha: "0123456789abcdef0123456789abcdef01234567",
+      lockfileDigest: "sha256:lock",
+      migrationHighWaterMark: "0063",
+      manifestDigest: "sha256:manifest",
+      status: "active",
+      activatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (const family of [
+      "guideline_recommendation",
+      "guideline_analysis",
+      "second_opinion",
+      "trial_candidate_assessment",
+      "molecular_tumor_board",
+    ] as const) {
+      await context.db.insert(releaseContracts).values({
+        id: `contract-${family}`,
+        releaseSetId: "release-2026-09-04",
+        reportFamily: family,
+        model: "gemini-3.8-flash",
+        promptVersion: 1,
+        schemaVersion: 1,
+        policyVersion: "clinical-policy-1",
+        requiresPdf: family !== "guideline_recommendation",
+        createdAt: now,
+      });
+    }
+    await context.db.insert(patientContextSnapshots).values({
+      id: "snapshot-current-1",
+      patientId: PATIENT_ID,
+      snapshotLevel: "patient",
+      schemaVersion: 1,
+      inputHash: "snapshot-hash-current",
+      documentCount: 1,
+      summary: "fixture",
+      metadata: serializePatientSnapshotMetadata({
+        condition: {
+          label: "fixture condition",
+          source: "profile",
+          selectionRule: "explicit_profile",
+          resolverVersion: 3,
+          conditionFingerprint: "a".repeat(64),
+          sourceDocumentIds: [],
+          sourceJobIds: [],
+        },
+      }),
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+  });
+
+  afterAll(() => {
+    delete runtime.__CLOUDFLARE_ENV__;
+    context.dispose();
+  });
+
+  it("plans one release-bound standard bundle and deduplicates retries", async () => {
+    const command = {
+      patientId: PATIENT_ID,
+      trigger: "user_request" as const,
+      actorId: PATIENT_ID,
+      billingOwnerId: PATIENT_ID,
+      idempotencyKey: "user-refresh-fixture-1",
+    };
+
+    const first = await requestCaseRefresh(command);
+    const repeated = await requestCaseRefresh(command);
+
+    expect(repeated).toEqual(first);
+    expect(first).toMatchObject({
+      patientId: PATIENT_ID,
+      snapshotId: "snapshot-current-1",
+      releaseSetId: "release-2026-09-04",
+      status: "planned",
+      itemCount: 5,
+    });
+
+    const refreshRows = await context.db.select().from(caseRefreshes);
+    expect(refreshRows).toHaveLength(1);
+
+    const items = await context.db
+      .select()
+      .from(caseRefreshItems)
+      .where(eq(caseRefreshItems.refreshId, first.refreshId))
+      .orderBy(asc(caseRefreshItems.sequence));
+    expect(items.map((item) => [item.workType, item.status])).toEqual([
+      ["guideline_recommendation", "planned"],
+      ["guideline_analysis", "blocked"],
+      ["second_opinion", "blocked"],
+      ["trial_candidate_assessment", "planned"],
+      ["molecular_tumor_board", "planned"],
+    ]);
+
+    const dependencies = await context.db
+      .select()
+      .from(caseRefreshDependencies);
+    expect(dependencies).toHaveLength(2);
+
+    const messages = context.queues.caseRefresh.drain();
+    expect(messages).toEqual([
+      {
+        version: 1,
+        type: "refresh_requested",
+        eventId: expect.any(String),
+        refreshId: first.refreshId,
+        occurredAt: expect.any(Number),
+      },
+    ]);
+    expect(JSON.stringify(messages)).not.toContain(PATIENT_ID);
+
+    const state = await getPatientAnalysisState(PATIENT_ID);
+    expect(state.families).toHaveLength(5);
+    expect(
+      state.families.every((family) => family.currentness === "refreshing"),
+    ).toBe(true);
+    expect(await context.db.select().from(patientAnalysisState)).toHaveLength(
+      5,
+    );
+    const payments = await context.db.select().from(jobPaymentRecords);
+    expect(payments).toHaveLength(4);
+    expect(
+      payments.every(
+        (payment) =>
+          payment.paymentStatus === "free_trial" ||
+          payment.paymentStatus === "reserved",
+      ),
+    ).toBe(true);
+  });
+
+  it("publishes current provenance only after result and PDF validation", async () => {
+    const refresh = (await context.db.select().from(caseRefreshes))[0];
+    if (!refresh) throw new Error("refresh fixture missing");
+    const item = await context.db.query.caseRefreshItems.findFirst({
+      where: and(
+        eq(caseRefreshItems.refreshId, refresh.id),
+        eq(caseRefreshItems.workType, "guideline_analysis"),
+      ),
+    });
+    if (!item) throw new Error("refresh item fixture missing");
+    const now = new Date("2026-09-04T08:05:00.000Z");
+    await context.db.insert(llmJobs).values({
+      id: "case-refresh-guideline-job",
+      worker: "guideline",
+      jobType: "analysis",
+      patientId: PATIENT_ID,
+      requestedBy: PATIENT_ID,
+      status: "completed",
+      phase: "completed",
+      priority: "background",
+      attempt: 1,
+      maxAttempts: 3,
+      traceId: null,
+      idempotencyKey: "case-refresh-guideline-job",
+      payload: "{}",
+      promptVersion: 1,
+      schemaVersion: 1,
+      refreshItemId: item.id,
+      ownerKind: "patient",
+      ownerId: PATIENT_ID,
+      releaseSetId: refresh.releaseSetId,
+      policyVersion: refresh.policyVersion,
+      resultRef: "guideline-artifact-1",
+      pdfKey: "reports/guideline-artifact-1.pdf",
+      availableAt: now,
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db
+      .update(caseRefreshItems)
+      .set({
+        status: "running",
+        canonicalJobId: "case-refresh-guideline-job",
+        updatedAt: now,
+      })
+      .where(eq(caseRefreshItems.id, item.id));
+    await context.db.insert(analysisAdmissionReservations).values({
+      id: "reservation-guideline-1",
+      refreshItemId: item.id,
+      releaseSetId: refresh.releaseSetId,
+      worker: "guideline",
+      weight: 2,
+      leaseToken: "lease-guideline-1",
+      leaseExpiresAt: new Date("2026-09-04T08:10:00.000Z"),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const event = {
+      version: 2 as const,
+      type: "canonical_job_transition" as const,
+      eventId: "canonical-transition-complete-1",
+      refreshItemId: item.id,
+      canonicalJobId: "case-refresh-guideline-job",
+      state: "completed" as const,
+      resultArtifactId: "guideline-artifact-1",
+      occurredAt: now.getTime(),
+    };
+    await processCaseRefreshMessage(context.env, event);
+    await processCaseRefreshMessage(context.env, event);
+    await processCaseRefreshMessage(context.env, {
+      ...event,
+      eventId: "canonical-transition-late-running-1",
+      state: "running",
+      occurredAt: now.getTime() - 1_000,
+    });
+
+    const completed = await context.db.query.caseRefreshItems.findFirst({
+      where: eq(caseRefreshItems.id, item.id),
+    });
+    expect(completed).toMatchObject({
+      status: "completed",
+      resultArtifactId: "guideline-artifact-1",
+      terminalReason: "validated",
+    });
+    expect(await context.db.select().from(analysisArtifactProvenance)).toEqual([
+      expect.objectContaining({
+        patientId: PATIENT_ID,
+        reportFamily: "guideline_analysis",
+        artifactId: "guideline-artifact-1",
+        snapshotId: "snapshot-current-1",
+        releaseSetId: "release-2026-09-04",
+        resultValidatedAt: now,
+        pdfValidatedAt: now,
+      }),
+    ]);
+    const state = await context.db.query.patientAnalysisState.findFirst({
+      where: and(
+        eq(patientAnalysisState.patientId, PATIENT_ID),
+        eq(patientAnalysisState.reportFamily, "guideline_analysis"),
+      ),
+    });
+    expect(state).toMatchObject({
+      currentness: "current",
+      artifactId: "guideline-artifact-1",
+      snapshotId: "snapshot-current-1",
+      releaseSetId: "release-2026-09-04",
+    });
+    expect(
+      await context.db
+        .select()
+        .from(caseRefreshEvents)
+        .where(eq(caseRefreshEvents.eventId, event.eventId)),
+    ).toHaveLength(1);
+    expect(
+      await context.db
+        .select()
+        .from(analysisAdmissionReservations)
+        .where(eq(analysisAdmissionReservations.id, "reservation-guideline-1")),
+    ).toEqual([expect.objectContaining({ state: "released" })]);
+  });
+
+  it("admits bounded independent work and leaves dependencies blocked", async () => {
+    const refresh = (await context.db.select().from(caseRefreshes))[0];
+    if (!refresh) throw new Error("refresh fixture missing");
+    await processCaseRefreshMessage(context.env, {
+      version: 1,
+      type: "refresh_requested",
+      eventId: "refresh-admission-event-1",
+      refreshId: refresh.id,
+      occurredAt: Date.now(),
+    });
+
+    const items = await context.db
+      .select()
+      .from(caseRefreshItems)
+      .where(eq(caseRefreshItems.refreshId, refresh.id))
+      .orderBy(asc(caseRefreshItems.sequence));
+    expect(items.map(({ workType, status }) => [workType, status])).toEqual([
+      ["guideline_recommendation", "queued"],
+      ["guideline_analysis", "completed"],
+      ["second_opinion", "review_required"],
+      ["trial_candidate_assessment", "queued"],
+      ["molecular_tumor_board", "not_applicable"],
+    ]);
+    expect(
+      await context.db
+        .select()
+        .from(llmJobs)
+        .where(eq(llmJobs.releaseSetId, refresh.releaseSetId)),
+    ).toHaveLength(3);
+    expect(context.queues.guideline.drain()).toHaveLength(1);
+    expect(context.queues.trialMatching.drain()).toHaveLength(1);
+    expect(
+      await context.db.query.jobPaymentRecords.findFirst({
+        where: eq(jobPaymentRecords.serviceType, "molecular_tumor_board"),
+      }),
+    ).toMatchObject({ paymentStatus: "refunded" });
+  });
+
+  it("switches the legacy route adapter when the release pointer activates", async () => {
+    const now = new Date("2026-09-04T08:10:00.000Z");
+    await context.db.insert(releaseActivations).values({
+      id: "global",
+      activeReleaseSetId: "release-2026-09-04",
+      revision: 1,
+      activatedBy: "admin_user_default",
+      activatedAt: now,
+      updatedAt: now,
+    });
+    const existing = (await context.db.select().from(caseRefreshes))[0];
+    if (!existing) throw new Error("refresh fixture missing");
+
+    const started = await startProxyPatientRunAll(context.env, {
+      patientId: PATIENT_ID,
+      requestedBy: PATIENT_ID,
+      billingUserId: PATIENT_ID,
+      userRole: "patient",
+      language: "en",
+      sources: { pathologyReport: null, genomicsReport: null },
+    });
+    expect(started).toMatchObject({ success: true, runId: existing.id });
+    const polling = await getLatestRunAllPollingSnapshot(PATIENT_ID);
+    expect(polling?.run).toMatchObject({
+      id: existing.id,
+      orchestrationVersion: 3,
+    });
+    expect(polling?.children).toHaveLength(5);
+  });
+});

@@ -3,6 +3,8 @@ import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { finalizeJobPayment, type ServiceType } from "@workers/shared/payment";
 import { and, eq, isNull } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { mapCaseRefreshFailure } from "~/lib/case-refresh/failures";
+import type { CanonicalJobTransitionV2 } from "~/lib/case-refresh/types";
 import type * as schema from "~/lib/database/schema";
 import { analysisReportUpgradeGrants, llmJobs } from "~/lib/database/schema";
 import { isTerminalLlmJobState } from "~/lib/llm-jobs/fsm";
@@ -156,22 +158,50 @@ async function publishTransition(
 ) {
   try {
     const queue = getRuntimeBindings().queues.analysisOrchestrationEvents;
-    if (!queue) return;
-    await queue.send({
-      eventId: crypto.randomUUID(),
+    if (queue) {
+      await queue.send({
+        eventId: crypto.randomUUID(),
+        jobId: job.id,
+        worker: job.worker,
+        state,
+        phase: job.phase,
+        attempt: Math.max(1, job.attempt),
+        maximumAttempts: job.maxAttempts,
+        nextRetryAt: null,
+        resultReference: state === "completed" ? job.resultRef : null,
+        sanitizedErrorCode: sanitizeTransitionError(job.lastError),
+        occurredAt: (job.updatedAt ?? new Date()).toISOString(),
+      } satisfies JobTransitionEventV1);
+    }
+  } catch (error) {
+    console.error("Analysis orchestration transition delivery failed", {
       jobId: job.id,
       worker: job.worker,
       state,
-      phase: job.phase,
-      attempt: Math.max(1, job.attempt),
-      maximumAttempts: job.maxAttempts,
-      nextRetryAt: null,
-      resultReference: state === "completed" ? job.resultRef : null,
-      sanitizedErrorCode: sanitizeTransitionError(job.lastError),
-      occurredAt: (job.updatedAt ?? new Date()).toISOString(),
-    } satisfies JobTransitionEventV1);
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+  if (!job.refreshItemId) return;
+  try {
+    const caseRefreshQueue = getRuntimeBindings().queues.caseRefresh;
+    if (!caseRefreshQueue) return;
+    await caseRefreshQueue.send({
+      version: 2,
+      type: "canonical_job_transition",
+      eventId: crypto.randomUUID(),
+      refreshItemId: job.refreshItemId,
+      canonicalJobId: job.id,
+      state,
+      resultArtifactId:
+        state === "completed" ? (job.resultRef ?? undefined) : undefined,
+      failureCode:
+        state === "failed"
+          ? (job.failureCode ?? "orchestration_failure")
+          : undefined,
+      occurredAt: (job.updatedAt ?? new Date()).getTime(),
+    } satisfies CanonicalJobTransitionV2);
   } catch (error) {
-    console.error("Analysis orchestration transition delivery failed", {
+    console.error("Case Refresh transition delivery failed", {
       jobId: job.id,
       worker: job.worker,
       state,
@@ -247,6 +277,15 @@ export async function terminalizeLlmJob(
   }
 
   const now = new Date(input.nowMs ?? Date.now());
+  const structuredFailure =
+    desiredStatus === "failed"
+      ? await mapCaseRefreshFailure({
+          error: failureCode ?? "job_failed",
+          phase: job.phase,
+          attempt: job.attempt,
+          retryable: false,
+        })
+      : null;
   const [terminal] = await db
     .update(llmJobs)
     .set({
@@ -256,6 +295,11 @@ export async function terminalizeLlmJob(
           ? (input.outcome.resultRef ?? job.resultRef)
           : job.resultRef,
       lastError: desiredStatus === "failed" ? safeFailureCode : null,
+      failureCategory: structuredFailure?.category ?? null,
+      failureCode: structuredFailure?.code ?? null,
+      failurePhase: structuredFailure?.phase ?? null,
+      failureRetryable: structuredFailure?.retryable ?? null,
+      diagnosticFingerprint: structuredFailure?.diagnosticFingerprint ?? null,
       completedAt: now,
       claimedAt: null,
       leaseExpiresAt: null,

@@ -10,6 +10,9 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { ALL_USER_ROLE_VALUES } from "~/lib/constants/roles";
+import { patientContextSnapshots, releaseSets } from "./case-refresh-schema";
+
+export * from "./case-refresh-schema";
 
 // ---------------------------------------------------------------------------
 // Better Auth core tables
@@ -1171,54 +1174,6 @@ export const requestRateLimits = sqliteTable(
   (table) => [index("request_rate_limits_reset_idx").on(table.resetAt)],
 );
 
-export const patientContextSnapshots = sqliteTable(
-  "patient_context_snapshots",
-  {
-    id: text("id").primaryKey(),
-    patientId: text("patient_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    snapshotLevel: text("snapshot_level").notNull(),
-    schemaVersion: integer("schema_version").notNull().default(1),
-    inputHash: text("input_hash").notNull(),
-    documentIds: text("document_ids"),
-    documentCount: integer("document_count").notNull(),
-    summary: text("summary").notNull(),
-    metadata: text("metadata"),
-    tokenCount: integer("token_count"),
-    generatedAt: integer("generated_at", { mode: "timestamp" }).notNull(),
-    lastAccessedAt: integer("last_accessed_at", {
-      mode: "timestamp",
-    }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    uniqueIndex("patient_context_snapshot_unique").on(
-      table.patientId,
-      table.snapshotLevel,
-      table.inputHash,
-    ),
-    index("patient_context_snapshot_accessed_idx").on(table.lastAccessedAt),
-  ],
-);
-
-export const llmCacheEntries = sqliteTable(
-  "llm_cache_entries",
-  {
-    cacheKey: text("cache_key").primaryKey(),
-    namespace: text("namespace").notNull(),
-    payload: text("payload").notNull(),
-    version: integer("version").notNull().default(1),
-    expiresAt: integer("expires_at", { mode: "timestamp" }),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("llm_cache_namespace_idx").on(table.namespace),
-    index("llm_cache_expires_idx").on(table.expiresAt),
-  ],
-);
-
 export const llmJobs = sqliteTable(
   "llm_jobs",
   {
@@ -1254,9 +1209,34 @@ export const llmJobs = sqliteTable(
     payload: text("payload"),
     promptVersion: integer("prompt_version").notNull().default(1),
     schemaVersion: integer("schema_version").notNull().default(1),
+    refreshItemId: text("refresh_item_id"),
+    ownerKind: text("owner_kind", {
+      enum: ["patient", "initiating_actor", "system"],
+    }),
+    ownerId: text("owner_id"),
+    releaseSetId: text("release_set_id").references(() => releaseSets.id, {
+      onDelete: "restrict",
+    }),
+    policyVersion: text("policy_version"),
     resultRef: text("result_ref"),
     pdfKey: text("pdf_key"),
     lastError: text("last_error"),
+    failureCategory: text("failure_category", {
+      enum: [
+        "input",
+        "authorization",
+        "capacity",
+        "provider",
+        "validation",
+        "storage",
+        "dispatch",
+        "orchestration",
+      ],
+    }),
+    failureCode: text("failure_code"),
+    failurePhase: text("failure_phase"),
+    failureRetryable: integer("failure_retryable", { mode: "boolean" }),
+    diagnosticFingerprint: text("diagnostic_fingerprint"),
     availableAt: integer("available_at", { mode: "timestamp" }).notNull(),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
     claimedAt: integer("claimed_at", { mode: "timestamp" }),
@@ -1280,6 +1260,8 @@ export const llmJobs = sqliteTable(
       table.dispatchPendingAt,
     ),
     index("llm_jobs_patient_created_idx").on(table.patientId, table.createdAt),
+    index("llm_jobs_refresh_item_idx").on(table.refreshItemId),
+    index("llm_jobs_release_status_idx").on(table.releaseSetId, table.status),
     index("llm_jobs_request_identity_idx").on(
       table.worker,
       table.jobType,

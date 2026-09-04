@@ -1,9 +1,11 @@
 import { and, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { db } from "~/lib/database/db.server";
 import {
   deepSearchReports,
   guidelineAnalysisRuns,
   molecularTumorBoardReports,
+  patientAnalysisState,
   patientContextSnapshots,
   secondOpinionReports,
   trialMatchingJobs,
@@ -444,6 +446,19 @@ export async function getReportIndex({
   ];
 
   const latestSnapshots = await getLatestSnapshots(uniquePatientIds);
+  const [analysisStates, activeRelease] = await Promise.all([
+    db
+      .select()
+      .from(patientAnalysisState)
+      .where(inArray(patientAnalysisState.patientId, uniquePatientIds)),
+    getActiveReleaseSet(db),
+  ]);
+  const analysisStateByFamily = new Map(
+    analysisStates.map((state) => [
+      `${state.patientId}:${toAnalysisFamily(state.reportFamily)}`,
+      state,
+    ]),
+  );
   const patientNames = await getPatientNames(uniquePatientIds);
   const latestFamilyRows = await getLatestReportFamilyRows(uniquePatientIds);
   const sortedRows = rows.sort(
@@ -452,7 +467,13 @@ export async function getReportIndex({
   const families = REPORT_FAMILIES.map((reportFamily) => {
     const latest = latestFamilyRows.find((row) => row.family === reportFamily);
     return latest
-      ? toFamilySummary(latest, latestSnapshots, scope)
+      ? withProjectedFreshness(
+          toFamilySummary(latest, latestSnapshots, scope),
+          latest,
+          analysisStateByFamily,
+          latestSnapshots,
+          activeRelease?.release.id ?? null,
+        )
       : emptyFamilySummary(reportFamily, uniquePatientIds[0] ?? "", scope);
   });
 
@@ -474,9 +495,53 @@ export async function getReportIndex({
     });
   const artifacts = completed
     .slice(offset, offset + safePageSize)
-    .map((row) => toArtifactSummary(row, latestSnapshots, patientNames, scope));
+    .map((row) =>
+      withProjectedFreshness(
+        toArtifactSummary(row, latestSnapshots, patientNames, scope),
+        row,
+        analysisStateByFamily,
+        latestSnapshots,
+        activeRelease?.release.id ?? null,
+      ),
+    );
 
   return { families, artifacts, page: safePage, pageSize: safePageSize, total };
+}
+
+function toAnalysisFamily(reportFamily: string): ReportFamily | null {
+  switch (reportFamily) {
+    case "guideline_analysis":
+      return "guideline";
+    case "trial_candidate_assessment":
+      return "trial-candidate";
+    case "second_opinion":
+      return "second-opinion";
+    case "deep_search":
+      return "deep-search";
+    case "molecular_tumor_board":
+      return "molecular-tumor-board";
+    default:
+      return null;
+  }
+}
+
+function withProjectedFreshness<
+  T extends { snapshotFreshness: "current" | "stale" | "unavailable" },
+>(
+  value: T,
+  row: Pick<NormalizedRow, "artifactId" | "family" | "patientId">,
+  states: Map<string, typeof patientAnalysisState.$inferSelect>,
+  snapshots: Map<string, string>,
+  activeReleaseSetId: string | null,
+): T {
+  if (!activeReleaseSetId) return value;
+  const state = states.get(`${row.patientId}:${row.family}`);
+  const current =
+    state?.currentness === "current" &&
+    state.artifactId === row.artifactId &&
+    state.snapshotId === snapshots.get(row.patientId) &&
+    state.releaseSetId === activeReleaseSetId;
+  return { ...value, snapshotFreshness: current ? "current" : "stale" };
 }
 
 async function getLatestReportFamilyRows(

@@ -31,7 +31,7 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2MtbEnabled } from "@workers/shared/llm-jobs/flags";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createMtbOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
   rescheduleLlmJob,
@@ -405,10 +405,7 @@ export default {
               dispatchGeneration: canonicalMessage.dispatchGeneration,
               leaseMs,
               nowMs: Date.now(),
-              ownerTerminalizer: createAnalysisOwnerTerminalizer(
-                db,
-                "molecular-tumor-board",
-              ),
+              ownerTerminalizer: createMtbOwnerTerminalizer(db),
             },
             {
               metrics,
@@ -487,10 +484,7 @@ export default {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              owner: createAnalysisOwnerTerminalizer(
-                db,
-                "molecular-tumor-board",
-              ),
+              owner: createMtbOwnerTerminalizer(db),
               outcome: { status: "completed" },
             },
             {
@@ -639,10 +633,7 @@ export default {
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              owner: createAnalysisOwnerTerminalizer(
-                db,
-                "molecular-tumor-board",
-              ),
+              owner: createMtbOwnerTerminalizer(db),
               outcome: { status: "failed", code: failureCode },
             },
             {
@@ -822,10 +813,7 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "molecular-tumor-board",
-            ownerTerminalizer: createAnalysisOwnerTerminalizer(
-              db,
-              "molecular-tumor-board",
-            ),
+            ownerTerminalizer: createMtbOwnerTerminalizer(db),
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_MTB_QUEUED_STALENESS_MS,
             maxProcessingStalenessMs:

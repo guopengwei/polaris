@@ -18,7 +18,7 @@ import {
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
 import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/flags";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createSecondOpinionOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
   rescheduleLlmJob,
@@ -496,10 +496,7 @@ async function handleQueue(
             traceId: canonicalMessage.traceId,
             dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: SECOND_OPINION_RUNTIME_V2_LEASE_MS,
-            ownerTerminalizer: createAnalysisOwnerTerminalizer(
-              db,
-              "second-opinion",
-            ),
+            ownerTerminalizer: createSecondOpinionOwnerTerminalizer(db),
           },
           {
             metrics,
@@ -596,7 +593,7 @@ async function handleQueue(
             jobId: canonicalGuard.jobId,
             attempt: canonicalGuard.attempt,
             traceId: canonicalGuard.traceId,
-            owner: createAnalysisOwnerTerminalizer(db, "second-opinion"),
+            owner: createSecondOpinionOwnerTerminalizer(db),
             outcome: { status: "completed" },
           },
           {
@@ -695,7 +692,7 @@ async function handleQueue(
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              owner: createAnalysisOwnerTerminalizer(db, "second-opinion"),
+              owner: createSecondOpinionOwnerTerminalizer(db),
               outcome: { status: "failed", code: failure.message },
             },
             {
@@ -841,10 +838,7 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "second-opinion",
-            ownerTerminalizer: createAnalysisOwnerTerminalizer(
-              db,
-              "second-opinion",
-            ),
+            ownerTerminalizer: createSecondOpinionOwnerTerminalizer(db),
             nowMs: event.scheduledTime,
             maxProcessingStalenessMs: MAX_JOB_LATENCY_MS,
             metrics,

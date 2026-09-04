@@ -104,12 +104,13 @@ describe("deploy-all-workers script", () => {
   it("orders configs according to the explicit dependency list", () => {
     const ordered = findWranglerConfigs();
 
-    expect(ordered).toHaveLength(18);
+    expect(ordered).toHaveLength(19);
     expect(ordered[0]).toBe("wrangler.guideline.jsonc");
     expect(ordered.indexOf("wrangler.second-opinion.jsonc")).toBeLessThan(
       ordered.indexOf("wrangler.jsonc"),
     );
     expect(ordered).toContain("wrangler.molecular-tumor-board.jsonc");
+    expect(ordered).toContain("wrangler.case-refresh.jsonc");
     expect(ordered).toContain("wrangler.cleanup.jsonc");
   });
 

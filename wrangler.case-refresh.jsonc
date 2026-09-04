@@ -1,0 +1,151 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-case-refresh",
+  "main": "./workers/case-refresh/index.ts",
+  "compatibility_date": "2026-09-03",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "polaris-prod-db",
+      "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [{ "bucket_name": "polaris-prod-storage", "binding": "R2" }],
+  "kv_namespaces": [
+    {
+      "binding": "APP_KV",
+      "id": "f1966aed7e5744ddbd8b95f2f8bb65ca"
+    }
+  ],
+  "analytics_engine_datasets": [
+    { "binding": "METRICS", "dataset": "polaris-metrics" }
+  ],
+  "queues": {
+    "consumers": [
+      {
+        "queue": "polaris-case-refresh",
+        "max_batch_size": 1,
+        "max_retries": 4,
+        "dead_letter_queue": "polaris-case-refresh-dead-letter",
+        "max_concurrency": 4
+      }
+    ],
+    "producers": [
+      { "queue": "polaris-case-refresh", "binding": "CASE_REFRESH_QUEUE" },
+      { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
+      {
+        "queue": "polaris-second-opinion",
+        "binding": "SECOND_OPINION_QUEUE"
+      },
+      {
+        "queue": "polaris-trial-matching",
+        "binding": "TRIAL_MATCHING_QUEUE"
+      },
+      {
+        "queue": "polaris-molecular-tumor-board",
+        "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+      }
+    ]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CASE_REFRESH_CAPACITY_GUIDELINE": "10",
+    "CASE_REFRESH_CAPACITY_SECOND_OPINION": "6",
+    "CASE_REFRESH_CAPACITY_TRIAL_MATCHER": "10",
+    "CASE_REFRESH_CAPACITY_MTB": "8",
+    "LLM_JOB_RUNTIME_V2_GUIDELINE": "true",
+    "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "true",
+    "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "true",
+    "LLM_JOB_RUNTIME_V2_MTB": "true",
+    "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED": "true"
+  },
+  "env": {
+    "staging": {
+      "name": "polaris-case-refresh-staging",
+      "triggers": { "crons": ["* * * * *"] },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "polaris-staging-db",
+          "database_id": "f4633917-94b2-44f1-b162-2be74bef6a12",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "r2_buckets": [
+        { "bucket_name": "polaris-staging-storage", "binding": "R2" }
+      ],
+      "kv_namespaces": [
+        { "binding": "APP_KV", "id": "2992c482d64d44a5b3e909e6ee3808bc" }
+      ],
+      "analytics_engine_datasets": [
+        { "binding": "METRICS", "dataset": "polaris-staging-metrics" }
+      ],
+      "queues": {
+        "consumers": [
+          {
+            "queue": "polaris-case-refresh-staging",
+            "max_batch_size": 1,
+            "max_retries": 4,
+            "dead_letter_queue": "polaris-case-refresh-dead-letter-staging",
+            "max_concurrency": 4
+          }
+        ],
+        "producers": [
+          {
+            "queue": "polaris-case-refresh-staging",
+            "binding": "CASE_REFRESH_QUEUE"
+          },
+          {
+            "queue": "polaris-guideline-staging",
+            "binding": "GUIDELINE_QUEUE"
+          },
+          {
+            "queue": "polaris-second-opinion-staging",
+            "binding": "SECOND_OPINION_QUEUE"
+          },
+          {
+            "queue": "polaris-trial-matching-staging",
+            "binding": "TRIAL_MATCHING_QUEUE"
+          },
+          {
+            "queue": "polaris-molecular-tumor-board-staging",
+            "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
+          }
+        ]
+      },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "CASE_REFRESH_CAPACITY_GUIDELINE": "10",
+        "CASE_REFRESH_CAPACITY_SECOND_OPINION": "6",
+        "CASE_REFRESH_CAPACITY_TRIAL_MATCHER": "10",
+        "CASE_REFRESH_CAPACITY_MTB": "8",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE": "true",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "true",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "true",
+        "LLM_JOB_RUNTIME_V2_MTB": "true",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED": "true"
+      }
+    },
+    "development": {
+      "vars": {
+        "ENVIRONMENT": "development",
+        "CASE_REFRESH_CAPACITY_GUIDELINE": "10",
+        "CASE_REFRESH_CAPACITY_SECOND_OPINION": "6",
+        "CASE_REFRESH_CAPACITY_TRIAL_MATCHER": "10",
+        "CASE_REFRESH_CAPACITY_MTB": "8",
+        "LLM_JOB_RUNTIME_V2_GUIDELINE": "true",
+        "LLM_JOB_RUNTIME_V2_SECOND_OPINION": "true",
+        "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER": "true",
+        "LLM_JOB_RUNTIME_V2_MTB": "true",
+        "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED": "true"
+      }
+    }
+  }
+}

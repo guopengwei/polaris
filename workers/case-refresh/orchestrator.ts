@@ -1,0 +1,870 @@
+import { getWorkerDb } from "@workers/shared/database";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+import type {
+  CanonicalJobTransitionV2,
+  CaseRefreshQueueMessage,
+  CaseRefreshStatus,
+  CaseRefreshWorkType,
+  RefreshItemStatus,
+} from "~/lib/case-refresh/types";
+import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
+import { sha256Hex } from "~/lib/crypto/hash";
+import {
+  analysisAdmissionReservations,
+  analysisArtifactProvenance,
+  caseRefreshDependencies,
+  caseRefreshEvents,
+  caseRefreshes,
+  caseRefreshItems,
+  jobPaymentRecords,
+  llmJobs,
+  patientAnalysisState,
+  patientContextSnapshots,
+  releaseContracts,
+  user,
+} from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
+import { refundPaymentRecord } from "~/lib/services/payment-gate.server";
+import { claimAdmission, createReviewTask } from "./admission";
+
+type WorkerDb = ReturnType<typeof getWorkerDb>;
+
+const TERMINAL_ITEM_STATUSES: readonly RefreshItemStatus[] = [
+  "completed",
+  "not_applicable",
+  "review_required",
+  "failed",
+  "excluded",
+  "canceled",
+];
+
+const STATE_RANK: Readonly<Record<string, number>> = {
+  planned: 0,
+  blocked: 0,
+  admitted: 1,
+  queued: 2,
+  retrying: 2,
+  running: 3,
+  completed: 4,
+  not_applicable: 4,
+  review_required: 4,
+  failed: 4,
+  excluded: 4,
+  canceled: 4,
+};
+
+function asWorkType(value: string): CaseRefreshWorkType {
+  if (
+    value === "guideline_recommendation" ||
+    value === "guideline_analysis" ||
+    value === "second_opinion" ||
+    value === "trial_candidate_assessment" ||
+    value === "molecular_tumor_board"
+  ) {
+    return value;
+  }
+  throw new Error("case_refresh_workload_unknown");
+}
+
+async function eventAlreadyAccepted(
+  db: WorkerDb,
+  eventId: string,
+): Promise<boolean> {
+  const event = await db.query.caseRefreshEvents.findFirst({
+    columns: { eventId: true },
+    where: eq(caseRefreshEvents.eventId, eventId),
+  });
+  return Boolean(event);
+}
+
+async function appendAcceptedEvent(
+  db: WorkerDb,
+  input: {
+    eventId: string;
+    refreshId: string;
+    refreshItemId: string | null;
+    eventType: string;
+    fromState: string | null;
+    toState: string | null;
+    revision: number;
+    reasonCode?: string | null;
+    failureCode?: string | null;
+    occurredAt: number;
+  },
+): Promise<void> {
+  await db
+    .insert(caseRefreshEvents)
+    .values({
+      eventId: input.eventId,
+      refreshId: input.refreshId,
+      refreshItemId: input.refreshItemId,
+      actorId: null,
+      eventType: input.eventType,
+      fromState: input.fromState,
+      toState: input.toState,
+      revision: input.revision,
+      reasonCode: input.reasonCode ?? null,
+      failureCode: input.failureCode ?? null,
+      occurredAt: new Date(input.occurredAt),
+      acceptedAt: new Date(),
+    })
+    .onConflictDoNothing();
+}
+
+async function releaseAdmission(
+  db: WorkerDb,
+  refreshItemId: string,
+  now: Date,
+): Promise<void> {
+  await db
+    .update(analysisAdmissionReservations)
+    .set({ state: "released", releasedAt: now, updatedAt: now })
+    .where(
+      and(
+        eq(analysisAdmissionReservations.refreshItemId, refreshItemId),
+        eq(analysisAdmissionReservations.state, "active"),
+      ),
+    );
+}
+
+async function updateParentState(
+  db: WorkerDb,
+  refreshId: string,
+  now: Date,
+): Promise<void> {
+  const refresh = await db.query.caseRefreshes.findFirst({
+    where: eq(caseRefreshes.id, refreshId),
+  });
+  if (!refresh) return;
+  const items = await db
+    .select({ status: caseRefreshItems.status })
+    .from(caseRefreshItems)
+    .where(eq(caseRefreshItems.refreshId, refreshId));
+  if (items.length === 0) return;
+  const statuses = items.map((item) => item.status as RefreshItemStatus);
+  let status: CaseRefreshStatus;
+  let completedAt: Date | null = null;
+  if (statuses.some((value) => !TERMINAL_ITEM_STATUSES.includes(value))) {
+    status = statuses.some((value) => value === "running")
+      ? "running"
+      : statuses.some((value) => value === "queued" || value === "admitted")
+        ? "queued"
+        : "planned";
+  } else {
+    completedAt = now;
+    const failures = statuses.filter((value) => value === "failed").length;
+    const reviews = statuses.filter(
+      (value) => value === "review_required",
+    ).length;
+    const exclusions = statuses.filter((value) => value === "excluded").length;
+    status =
+      reviews > 0
+        ? "waiting_for_review"
+        : failures === statuses.length
+          ? "failed"
+          : failures > 0
+            ? "partial"
+            : exclusions === statuses.length
+              ? "excluded"
+              : "completed";
+  }
+  if (refresh.status === status) return;
+  await db
+    .update(caseRefreshes)
+    .set({
+      status,
+      revision: sql`${caseRefreshes.revision} + 1`,
+      completedAt,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(caseRefreshes.id, refresh.id),
+        eq(caseRefreshes.revision, refresh.revision),
+      ),
+    );
+}
+
+export async function admitReadyCaseRefreshItems(
+  env: Env,
+  refreshId: string,
+): Promise<{ admitted: number; capacityBlocked: number; terminal: number }> {
+  const db = getWorkerDb(env);
+  const refresh = await db.query.caseRefreshes.findFirst({
+    where: eq(caseRefreshes.id, refreshId),
+  });
+  if (
+    !refresh ||
+    refresh.reasonCode === "operator_paused" ||
+    ["completed", "failed", "excluded", "canceled"].includes(refresh.status)
+  ) {
+    return { admitted: 0, capacityBlocked: 0, terminal: 0 };
+  }
+  const [snapshot, actor] = await Promise.all([
+    db.query.patientContextSnapshots.findFirst({
+      where: and(
+        eq(patientContextSnapshots.id, refresh.snapshotId),
+        eq(patientContextSnapshots.patientId, refresh.patientId),
+      ),
+    }),
+    db.query.user.findFirst({
+      columns: { preferredLanguage: true },
+      where: eq(user.id, refresh.actorId ?? refresh.patientId),
+    }),
+  ]);
+  if (!snapshot) return { admitted: 0, capacityBlocked: 0, terminal: 0 };
+  const language = isLanguageCode(actor?.preferredLanguage)
+    ? actor.preferredLanguage
+    : DEFAULT_LANGUAGE;
+  const items = await db
+    .select()
+    .from(caseRefreshItems)
+    .where(
+      and(
+        eq(caseRefreshItems.refreshId, refresh.id),
+        inArray(caseRefreshItems.status, ["planned", "retrying"]),
+      ),
+    )
+    .orderBy(caseRefreshItems.sequence);
+  const result = { admitted: 0, capacityBlocked: 0, terminal: 0 };
+  for (const item of items) {
+    const workType = asWorkType(item.workType);
+    const definition = getWorkloadDefinition(workType);
+    const contract = await db.query.releaseContracts.findFirst({
+      where: and(
+        eq(releaseContracts.releaseSetId, refresh.releaseSetId),
+        eq(releaseContracts.reportFamily, workType),
+      ),
+    });
+    if (!contract) continue;
+    const existingJob = await db.query.llmJobs.findFirst({
+      where: eq(llmJobs.refreshItemId, item.id),
+    });
+    if (existingJob) {
+      await db
+        .update(caseRefreshItems)
+        .set({
+          canonicalJobId: existingJob.id,
+          status:
+            existingJob.status === "processing"
+              ? "running"
+              : existingJob.status === "queued"
+                ? "queued"
+                : item.status,
+          revision: sql`${caseRefreshItems.revision} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(eq(caseRefreshItems.id, item.id));
+      continue;
+    }
+    const applicable = await definition.isApplicable({
+      db,
+      env,
+      patientId: refresh.patientId,
+      snapshotId: snapshot.id,
+      snapshotHash: snapshot.inputHash,
+      snapshotMetadata: snapshot.metadata,
+      refreshItemId: item.id,
+      requestedBy: refresh.actorId,
+      billingOwnerId: refresh.billingOwnerId,
+      releaseSetId: refresh.releaseSetId,
+      policyVersion: refresh.policyVersion,
+      language,
+      contract,
+    });
+    if (!applicable) continue;
+    const now = new Date();
+    const admitted = await claimAdmission({
+      env,
+      db,
+      refreshItemId: item.id,
+      releaseSetId: refresh.releaseSetId,
+      worker: definition.worker,
+      weight: item.admissionWeight,
+      now,
+    });
+    if (!admitted) {
+      result.capacityBlocked += 1;
+      continue;
+    }
+    await db
+      .update(caseRefreshItems)
+      .set({
+        status: "admitted",
+        revision: sql`${caseRefreshItems.revision} + 1`,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(caseRefreshItems.id, item.id),
+          inArray(caseRefreshItems.status, ["planned", "retrying"]),
+        ),
+      );
+    try {
+      const dispatched = await definition.dispatch({
+        db,
+        env,
+        patientId: refresh.patientId,
+        snapshotId: snapshot.id,
+        snapshotHash: snapshot.inputHash,
+        snapshotMetadata: snapshot.metadata,
+        refreshItemId: item.id,
+        requestedBy: refresh.actorId,
+        billingOwnerId: refresh.billingOwnerId,
+        releaseSetId: refresh.releaseSetId,
+        policyVersion: refresh.policyVersion,
+        language,
+        contract,
+      });
+      if (dispatched.status === "queued") {
+        await db
+          .update(caseRefreshItems)
+          .set({
+            status: "queued",
+            canonicalJobId: dispatched.canonicalJobId,
+            revision: sql`${caseRefreshItems.revision} + 1`,
+            updatedAt: now,
+          })
+          .where(eq(caseRefreshItems.id, item.id));
+        if (item.paymentRecordId) {
+          await db
+            .update(jobPaymentRecords)
+            .set({ jobId: dispatched.canonicalJobId, updatedAt: now })
+            .where(eq(jobPaymentRecords.id, item.paymentRecordId));
+        }
+        result.admitted += 1;
+      } else {
+        if (dispatched.status === "not_applicable" && item.paymentRecordId) {
+          await refundPaymentRecord(
+            item.paymentRecordId,
+            "case_refresh_not_applicable",
+          );
+        }
+        await db
+          .update(caseRefreshItems)
+          .set({
+            status: dispatched.status,
+            terminalReason: dispatched.reason,
+            completedAt: now,
+            revision: sql`${caseRefreshItems.revision} + 1`,
+            updatedAt: now,
+          })
+          .where(eq(caseRefreshItems.id, item.id));
+        if (dispatched.status === "review_required") {
+          await createReviewTask(db, {
+            item,
+            refresh,
+            reason: dispatched.reason,
+            now,
+          });
+        }
+        await releaseAdmission(db, item.id, now);
+        await unblockDependents(db, refresh.id, item.id, now);
+        result.terminal += 1;
+      }
+    } catch (error) {
+      const failure = await definition.mapFailure({
+        error,
+        phase: "dispatch",
+        attempt: item.retryGeneration,
+        retryable: true,
+      });
+      await db
+        .update(caseRefreshItems)
+        .set({
+          status: "retrying",
+          retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
+          failureCategory: failure.category,
+          failureCode: failure.code,
+          failurePhase: failure.phase,
+          failureRetryable: failure.retryable,
+          diagnosticFingerprint: failure.diagnosticFingerprint,
+          revision: sql`${caseRefreshItems.revision} + 1`,
+          updatedAt: now,
+        })
+        .where(eq(caseRefreshItems.id, item.id));
+    }
+  }
+  await updateParentState(db, refresh.id, new Date());
+  return result;
+}
+
+async function unblockDependents(
+  db: WorkerDb,
+  refreshId: string,
+  completedItemId: string,
+  now: Date,
+): Promise<void> {
+  const edges = await db
+    .select({ itemId: caseRefreshDependencies.itemId })
+    .from(caseRefreshDependencies)
+    .where(
+      and(
+        eq(caseRefreshDependencies.refreshId, refreshId),
+        eq(caseRefreshDependencies.prerequisiteItemId, completedItemId),
+      ),
+    );
+  for (const edge of edges) {
+    const prerequisites = await db
+      .select({ status: caseRefreshItems.status })
+      .from(caseRefreshDependencies)
+      .innerJoin(
+        caseRefreshItems,
+        eq(caseRefreshItems.id, caseRefreshDependencies.prerequisiteItemId),
+      )
+      .where(eq(caseRefreshDependencies.itemId, edge.itemId));
+    if (prerequisites.every(({ status }) => status === "completed")) {
+      await db
+        .update(caseRefreshItems)
+        .set({
+          status: "planned",
+          revision: sql`${caseRefreshItems.revision} + 1`,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(caseRefreshItems.id, edge.itemId),
+            eq(caseRefreshItems.status, "blocked"),
+          ),
+        );
+      continue;
+    }
+    if (
+      prerequisites.some(({ status }) =>
+        ["not_applicable", "excluded", "canceled"].includes(status),
+      )
+    ) {
+      await db
+        .update(caseRefreshItems)
+        .set({
+          status: "not_applicable",
+          terminalReason: "prerequisite_not_applicable",
+          completedAt: now,
+          revision: sql`${caseRefreshItems.revision} + 1`,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(caseRefreshItems.id, edge.itemId),
+            eq(caseRefreshItems.status, "blocked"),
+          ),
+        );
+    }
+  }
+}
+
+async function publishArtifact(
+  db: WorkerDb,
+  input: {
+    item: typeof caseRefreshItems.$inferSelect;
+    refresh: typeof caseRefreshes.$inferSelect;
+    job: typeof llmJobs.$inferSelect;
+    resultArtifactId: string | null;
+    occurredAt: Date;
+  },
+): Promise<void> {
+  const workType = asWorkType(input.item.workType);
+  const definition = getWorkloadDefinition(workType);
+  const resolved = await definition.resolveResult(db, input.job.id);
+  const resultArtifactId =
+    input.resultArtifactId ?? input.job.resultRef ?? resolved.resultArtifactId;
+  const pdfKey = input.job.pdfKey ?? resolved.pdfKey;
+  const contract = await db.query.releaseContracts.findFirst({
+    where: and(
+      eq(releaseContracts.releaseSetId, input.refresh.releaseSetId),
+      eq(releaseContracts.reportFamily, workType),
+    ),
+  });
+  if (!contract) throw new Error("case_refresh_release_contract_missing");
+  if (
+    input.job.releaseSetId !== input.refresh.releaseSetId ||
+    input.job.policyVersion !== contract.policyVersion ||
+    input.job.promptVersion !== contract.promptVersion ||
+    input.job.schemaVersion !== contract.schemaVersion ||
+    !definition.validateResult({
+      resultArtifactId,
+      pdfKey,
+    })
+  ) {
+    throw new Error("case_refresh_artifact_validation_failed");
+  }
+  if (!resultArtifactId) {
+    throw new Error("case_refresh_result_artifact_missing");
+  }
+  if (input.job.resultRef !== resultArtifactId || input.job.pdfKey !== pdfKey) {
+    await db
+      .update(llmJobs)
+      .set({ resultRef: resultArtifactId, pdfKey, updatedAt: input.occurredAt })
+      .where(eq(llmJobs.id, input.job.id));
+  }
+
+  const previousState = await db.query.patientAnalysisState.findFirst({
+    where: and(
+      eq(patientAnalysisState.patientId, input.refresh.patientId),
+      eq(patientAnalysisState.reportFamily, workType),
+    ),
+  });
+  const provenanceId = crypto.randomUUID();
+  await db
+    .insert(analysisArtifactProvenance)
+    .values({
+      id: provenanceId,
+      patientId: input.refresh.patientId,
+      reportFamily: workType,
+      artifactKind: definition.ownerTable,
+      artifactId: resultArtifactId,
+      snapshotId: input.refresh.snapshotId,
+      releaseSetId: input.refresh.releaseSetId,
+      releaseContractId: contract.id,
+      model: contract.model,
+      promptVersion: contract.promptVersion,
+      schemaVersion: contract.schemaVersion,
+      policyVersion: contract.policyVersion,
+      refreshItemId: input.item.id,
+      supersedesProvenanceId: previousState?.artifactProvenanceId ?? null,
+      resultValidatedAt: input.occurredAt,
+      pdfValidatedAt: definition.requiresPdf ? input.occurredAt : null,
+      generatedAt: input.job.completedAt ?? input.occurredAt,
+      createdAt: input.occurredAt,
+    })
+    .onConflictDoNothing();
+  const provenance = await db.query.analysisArtifactProvenance.findFirst({
+    where: and(
+      eq(analysisArtifactProvenance.artifactKind, definition.ownerTable),
+      eq(analysisArtifactProvenance.artifactId, resultArtifactId),
+    ),
+  });
+  if (!provenance)
+    throw new Error("case_refresh_provenance_persistence_failed");
+
+  const [latestSnapshot, activeRelease] = await Promise.all([
+    db.query.patientContextSnapshots.findFirst({
+      columns: { id: true },
+      where: eq(patientContextSnapshots.patientId, input.refresh.patientId),
+      orderBy: [
+        desc(patientContextSnapshots.generatedAt),
+        desc(patientContextSnapshots.createdAt),
+      ],
+    }),
+    getActiveReleaseSet(db),
+  ]);
+  const current =
+    latestSnapshot?.id === input.refresh.snapshotId &&
+    activeRelease?.release.id === input.refresh.releaseSetId;
+  await db
+    .update(patientAnalysisState)
+    .set({
+      currentness: current ? "current" : "stale",
+      artifactProvenanceId: provenance.id,
+      artifactId: resultArtifactId,
+      refreshId: input.refresh.id,
+      refreshItemId: input.item.id,
+      snapshotId: input.refresh.snapshotId,
+      releaseSetId: input.refresh.releaseSetId,
+      reasonCode: current ? null : "superseded_during_refresh",
+      generatedAt: input.job.completedAt ?? input.occurredAt,
+      revision: sql`${patientAnalysisState.revision} + 1`,
+      updatedAt: input.occurredAt,
+    })
+    .where(
+      and(
+        eq(patientAnalysisState.patientId, input.refresh.patientId),
+        eq(patientAnalysisState.reportFamily, workType),
+      ),
+    );
+}
+
+async function handleCanonicalTransition(
+  db: WorkerDb,
+  event: CanonicalJobTransitionV2,
+): Promise<void> {
+  if (await eventAlreadyAccepted(db, event.eventId)) return;
+  const item = await db.query.caseRefreshItems.findFirst({
+    where: eq(caseRefreshItems.id, event.refreshItemId),
+  });
+  if (!item || item.canonicalJobId !== event.canonicalJobId) return;
+  const refresh = await db.query.caseRefreshes.findFirst({
+    where: eq(caseRefreshes.id, item.refreshId),
+  });
+  const job = await db.query.llmJobs.findFirst({
+    where: and(
+      eq(llmJobs.id, event.canonicalJobId),
+      eq(llmJobs.refreshItemId, item.id),
+    ),
+  });
+  if (!refresh || !job) return;
+  const targetStatus: RefreshItemStatus =
+    event.state === "running"
+      ? "running"
+      : event.state === "queued"
+        ? "queued"
+        : event.state;
+  if (
+    (STATE_RANK[item.status] ?? 0) > (STATE_RANK[targetStatus] ?? 0) ||
+    (TERMINAL_ITEM_STATUSES.includes(item.status as RefreshItemStatus) &&
+      item.status !== targetStatus)
+  ) {
+    return;
+  }
+
+  const now = new Date(event.occurredAt);
+  if (targetStatus === "completed") {
+    const resultArtifactId = event.resultArtifactId ?? job.resultRef;
+    try {
+      await publishArtifact(db, {
+        item,
+        refresh,
+        job,
+        resultArtifactId,
+        occurredAt: now,
+      });
+    } catch (error) {
+      const failure = await getWorkloadDefinition(
+        asWorkType(item.workType),
+      ).mapFailure({
+        error,
+        phase: "artifact_validation",
+        attempt: job.attempt,
+        retryable: true,
+      });
+      await db
+        .update(caseRefreshItems)
+        .set({
+          status: "retrying",
+          failureCategory: failure.category,
+          failureCode: failure.code,
+          failurePhase: failure.phase,
+          failureRetryable: failure.retryable,
+          diagnosticFingerprint: failure.diagnosticFingerprint,
+          revision: sql`${caseRefreshItems.revision} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(caseRefreshItems.id, item.id),
+            eq(caseRefreshItems.revision, item.revision),
+          ),
+        );
+      return;
+    }
+  }
+
+  const [updated] = await db
+    .update(caseRefreshItems)
+    .set({
+      status: targetStatus,
+      resultArtifactId:
+        targetStatus === "completed"
+          ? (event.resultArtifactId ??
+            job.resultRef ??
+            (
+              await getWorkloadDefinition(
+                asWorkType(item.workType),
+              ).resolveResult(db, job.id)
+            ).resultArtifactId)
+          : item.resultArtifactId,
+      resultArtifactKind:
+        targetStatus === "completed"
+          ? getWorkloadDefinition(asWorkType(item.workType)).ownerTable
+          : item.resultArtifactKind,
+      terminalReason:
+        targetStatus === "completed"
+          ? "validated"
+          : targetStatus === "failed"
+            ? "generation_failed"
+            : item.terminalReason,
+      failureCode:
+        targetStatus === "failed" ? (event.failureCode ?? "job_failed") : null,
+      failureCategory: targetStatus === "failed" ? "provider" : null,
+      failurePhase: targetStatus === "failed" ? job.phase : null,
+      failureRetryable: targetStatus === "failed" ? false : null,
+      startedAt: targetStatus === "running" ? now : item.startedAt,
+      completedAt: TERMINAL_ITEM_STATUSES.includes(targetStatus) ? now : null,
+      revision: sql`${caseRefreshItems.revision} + 1`,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(caseRefreshItems.id, item.id),
+        eq(caseRefreshItems.revision, item.revision),
+        inArray(caseRefreshItems.status, [
+          "planned",
+          "admitted",
+          "queued",
+          "running",
+          "retrying",
+        ]),
+      ),
+    )
+    .returning();
+  if (!updated) return;
+  await appendAcceptedEvent(db, {
+    eventId: event.eventId,
+    refreshId: refresh.id,
+    refreshItemId: item.id,
+    eventType: "canonical_job_transition",
+    fromState: item.status,
+    toState: targetStatus,
+    revision: updated.revision,
+    failureCode: event.failureCode,
+    occurredAt: event.occurredAt,
+  });
+  if (TERMINAL_ITEM_STATUSES.includes(targetStatus)) {
+    await releaseAdmission(db, item.id, now);
+    await unblockDependents(db, refresh.id, item.id, now);
+  }
+  await updateParentState(db, refresh.id, now);
+}
+
+async function handleSnapshotChanged(
+  db: WorkerDb,
+  event: Extract<CaseRefreshQueueMessage, { type: "snapshot_changed" }>,
+): Promise<void> {
+  const snapshot = await db.query.patientContextSnapshots.findFirst({
+    columns: { id: true },
+    where: and(
+      eq(patientContextSnapshots.id, event.currentSnapshotId),
+      eq(patientContextSnapshots.patientId, event.patientId),
+    ),
+  });
+  if (!snapshot) return;
+  const now = new Date(event.occurredAt);
+  await db
+    .update(patientAnalysisState)
+    .set({
+      currentness: "stale",
+      reasonCode: "patient_snapshot_changed",
+      refreshId: null,
+      refreshItemId: null,
+      revision: sql`${patientAnalysisState.revision} + 1`,
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(patientAnalysisState.patientId, event.patientId),
+        sql`${patientAnalysisState.artifactId} IS NOT NULL`,
+      ),
+    );
+
+  await requestCaseRefresh({
+    patientId: event.patientId,
+    trigger: "document_change",
+    actorId: null,
+    billingOwnerId: event.patientId,
+    snapshotId: event.currentSnapshotId,
+    idempotencyKey: `snapshot-change:${event.eventId}`,
+    reasonCode: "patient_snapshot_changed",
+  });
+}
+
+export async function planReleaseRefreshes(
+  env: Env,
+  releaseSetId: string,
+  limit = 50,
+): Promise<number> {
+  const db = getWorkerDb(env);
+  const patients = await db
+    .select({ patientId: patientAnalysisState.patientId })
+    .from(patientAnalysisState)
+    .where(
+      and(
+        eq(patientAnalysisState.currentness, "stale"),
+        eq(patientAnalysisState.reasonCode, "release_contract_changed"),
+        inArray(patientAnalysisState.reportFamily, [
+          "guideline_recommendation",
+          "guideline_analysis",
+          "second_opinion",
+          "trial_candidate_assessment",
+          "molecular_tumor_board",
+        ]),
+        sql`${patientAnalysisState.artifactId} IS NOT NULL`,
+      ),
+    )
+    .groupBy(patientAnalysisState.patientId)
+    .limit(limit);
+  for (const { patientId } of patients) {
+    await requestCaseRefresh({
+      patientId,
+      trigger: "release_change",
+      actorId: null,
+      billingOwnerId: patientId,
+      releaseSetId,
+      idempotencyKey: `release-change:${releaseSetId}:${patientId}`,
+      reasonCode: "release_contract_changed",
+    });
+  }
+  return patients.length;
+}
+
+export async function reconcileSnapshotDrift(
+  env: Env,
+  limit = 50,
+): Promise<number> {
+  const db = getWorkerDb(env);
+  const rows = await env.DB.prepare(
+    `SELECT state.patient_id AS patientId,
+            state.snapshot_id AS previousSnapshotId,
+            latest.id AS currentSnapshotId
+     FROM patient_analysis_state state
+     INNER JOIN patient_context_snapshots latest
+       ON latest.id = (
+         SELECT candidate.id
+         FROM patient_context_snapshots candidate
+         WHERE candidate.patient_id = state.patient_id
+         ORDER BY candidate.generated_at DESC, candidate.created_at DESC
+         LIMIT 1
+       )
+     WHERE state.artifact_id IS NOT NULL
+       AND (state.snapshot_id IS NULL OR state.snapshot_id != latest.id)
+       AND state.currentness != 'refreshing'
+     GROUP BY state.patient_id
+     LIMIT ?`,
+  )
+    .bind(limit)
+    .all<{
+      patientId: string;
+      previousSnapshotId: string | null;
+      currentSnapshotId: string;
+    }>();
+  for (const row of rows.results) {
+    const eventId = await sha256Hex(
+      `snapshot-drift:${row.patientId}:${row.currentSnapshotId}`,
+    );
+    await handleSnapshotChanged(db, {
+      version: 1,
+      type: "snapshot_changed",
+      eventId,
+      patientId: row.patientId,
+      previousSnapshotId: row.previousSnapshotId,
+      currentSnapshotId: row.currentSnapshotId,
+      changedInsightIds: [],
+      occurredAt: Date.now(),
+    });
+  }
+  return rows.results.length;
+}
+
+export async function processCaseRefreshMessage(
+  env: Env,
+  message: CaseRefreshQueueMessage,
+): Promise<void> {
+  const db = getWorkerDb(env);
+  switch (message.type) {
+    case "canonical_job_transition":
+      await handleCanonicalTransition(db, message);
+      return;
+    case "refresh_requested":
+      await admitReadyCaseRefreshItems(env, message.refreshId);
+      return;
+    case "snapshot_changed":
+      await handleSnapshotChanged(db, message);
+      return;
+    case "release_activated":
+      await planReleaseRefreshes(env, message.releaseSetId);
+      return;
+    case "history_backfill":
+      return;
+  }
+}

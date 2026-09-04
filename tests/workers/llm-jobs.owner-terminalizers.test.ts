@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import {
+  ANALYSIS_OWNER_DEFINITIONS,
+  createAnalysisOwnerTerminalizer,
+} from "@workers/shared/llm-jobs/owner-terminalizers";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -68,7 +71,7 @@ describe("LLM job owner terminalizers", () => {
     const { canonical } = await seedSecondOpinionOwner("completed");
     const terminalizer = createAnalysisOwnerTerminalizer(
       context.db,
-      "second-opinion",
+      ANALYSIS_OWNER_DEFINITIONS["second-opinion"],
     );
 
     await expect(terminalizer.complete(canonical, null)).resolves.toEqual({
@@ -80,7 +83,7 @@ describe("LLM job owner terminalizers", () => {
     const { canonical, jobId } = await seedSecondOpinionOwner("queued");
     const terminalizer = createAnalysisOwnerTerminalizer(
       context.db,
-      "second-opinion",
+      ANALYSIS_OWNER_DEFINITIONS["second-opinion"],
     );
 
     await expect(

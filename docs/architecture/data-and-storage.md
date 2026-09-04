@@ -19,7 +19,7 @@ describes cohesive areas rather than caching every column:
 | Decision support | guideline, second-opinion, Deep Search, trial, and Molecular Tumor Board jobs/reports |
 | Research | campaigns, consents, exports, cohort filters, reward and payment batches |
 | Billing | Stripe customers, credit balances, immutable credit transactions, checkout sessions, job payment records |
-| Operations | rate limits, notifications, dead letters, run-all orchestration and release authorizations |
+| Operations | rate limits, notifications, dead letters, Case Refresh, Clinical Review Tasks, release sets and activation |
 | Clinical rework | resumable batches/items, original snapshot lineage, archive checksums, deterministic replacements, and guarded promotion state |
 
 Read the schema declaration for names, types, defaults, indexes, and

@@ -534,6 +534,9 @@ export async function createTestContext(options: TestContextOptions = {}) {
   const proReportsQueue = createMemoryQueue();
   const trialMatchingQueue = createMemoryQueue();
   const molecularTumorBoardQueue = createMemoryQueue();
+  const caseRefreshQueue = createMemoryQueue();
+  const guidelineQueue = createMemoryQueue();
+  const secondOpinionQueue = createMemoryQueue();
   const metricsDataset = createMetricsDataset();
 
   const env = {
@@ -582,6 +585,11 @@ export async function createTestContext(options: TestContextOptions = {}) {
       MOLECULAR_TUMOR_BOARD_QUEUE: Queue;
     }
   ).MOLECULAR_TUMOR_BOARD_QUEUE = molecularTumorBoardQueue;
+  (env as Env & { CASE_REFRESH_QUEUE: Queue }).CASE_REFRESH_QUEUE =
+    caseRefreshQueue;
+  (env as Env & { GUIDELINE_QUEUE: Queue }).GUIDELINE_QUEUE = guidelineQueue;
+  (env as Env & { SECOND_OPINION_QUEUE: Queue }).SECOND_OPINION_QUEUE =
+    secondOpinionQueue;
 
   const secretEnv = env as Env & {
     BETTER_AUTH_SECRET: string;
@@ -625,6 +633,9 @@ export async function createTestContext(options: TestContextOptions = {}) {
       proReports: proReportsQueue,
       trialMatching: trialMatchingQueue,
       molecularTumorBoard: molecularTumorBoardQueue,
+      caseRefresh: caseRefreshQueue,
+      guideline: guidelineQueue,
+      secondOpinion: secondOpinionQueue,
     },
     metrics: metricsDataset,
     dispose() {
@@ -657,6 +668,9 @@ export async function createTestContext(options: TestContextOptions = {}) {
       proReports: Queue & { drain(): unknown[] };
       trialMatching: Queue & { drain(): unknown[] };
       molecularTumorBoard: Queue & { drain(): unknown[] };
+      caseRefresh: Queue & { drain(): unknown[] };
+      guideline: Queue & { drain(): unknown[] };
+      secondOpinion: Queue & { drain(): unknown[] };
     };
     metrics: AnalyticsEngineDataset & {
       drain(): AnalyticsEngineDataPoint[];

@@ -1,11 +1,17 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { and, count, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
+  analysisAdmissionReservations,
   campaignExportJobs,
+  caseRefreshes,
+  clinicalReviewTasks,
   emailNotifications,
   integrationDeadLetters,
   llmJobs,
+  patientAnalysisState,
+  releaseActivations,
+  releaseSets,
   runAllRuns,
 } from "~/lib/database/schema";
 
@@ -65,6 +71,28 @@ export async function getAdminOperationsHealth() {
           "processing",
         ]),
       ),
+    db
+      .select({ value: count() })
+      .from(caseRefreshes)
+      .where(
+        inArray(caseRefreshes.status, [
+          "planned",
+          "waiting_for_review",
+          "queued",
+          "running",
+          "partial",
+        ]),
+      ),
+    db
+      .select({ value: count() })
+      .from(clinicalReviewTasks)
+      .where(inArray(clinicalReviewTasks.status, ["open", "claimed"])),
+    db
+      .select({
+        value: sql<number>`coalesce(sum(${analysisAdmissionReservations.weight}), 0)`,
+      })
+      .from(analysisAdmissionReservations)
+      .where(eq(analysisAdmissionReservations.state, "active")),
   ]);
   const values = results.map((result) =>
     result.status === "fulfilled" ? Number(result.value[0]?.value ?? 0) : null,
@@ -80,6 +108,54 @@ export async function getAdminOperationsHealth() {
   const pendingEmails = values[4] ?? null;
   const deadLetters = values[5] ?? null;
   const activeRuns = values[6] ?? null;
+  const activeRefreshes = values[7] ?? null;
+  const openClinicalReviews = values[8] ?? null;
+  const admissionWeight = values[9] ?? null;
+  const [activation, preparedReleases] = await Promise.all([
+    db.query.releaseActivations.findFirst({
+      where: eq(releaseActivations.id, "global"),
+    }),
+    db
+      .select({ id: releaseSets.id })
+      .from(releaseSets)
+      .where(eq(releaseSets.status, "prepared")),
+  ]);
+  const [
+    currentReleaseFailures,
+    canonicalDivergence,
+    missingCurrentProvenance,
+  ] = await Promise.all([
+    activation
+      ? db
+          .select({ value: count() })
+          .from(llmJobs)
+          .where(
+            and(
+              eq(llmJobs.releaseSetId, activation.activeReleaseSetId),
+              eq(llmJobs.status, "failed"),
+            ),
+          )
+      : Promise.resolve([{ value: 0 }]),
+    db.all<{ value: number }>(sql`
+        SELECT count(*) value
+        FROM llm_jobs jobs
+        INNER JOIN case_refresh_items items
+          ON items.id = jobs.refresh_item_id
+        WHERE jobs.status IN ('completed', 'failed', 'canceled')
+          AND items.status NOT IN (
+            'completed', 'failed', 'canceled', 'excluded', 'not_applicable'
+          )
+      `),
+    db
+      .select({ value: count() })
+      .from(patientAnalysisState)
+      .where(
+        and(
+          eq(patientAnalysisState.currentness, "current"),
+          isNull(patientAnalysisState.artifactProvenanceId),
+        ),
+      ),
+  ]);
   const env = getRuntimeEnv();
   const availableValues = values.filter(
     (value): value is number => value !== null,
@@ -99,9 +175,20 @@ export async function getAdminOperationsHealth() {
     pendingEmails: pendingEmails ?? null,
     deadLetters: deadLetters ?? null,
     activeRuns: activeRuns ?? null,
+    activeRefreshes,
+    openClinicalReviews,
+    admissionWeight,
+    currentReleaseFailures: Number(currentReleaseFailures[0]?.value ?? 0),
+    invariants: {
+      canonicalDivergence: Number(canonicalDivergence[0]?.value ?? 0),
+      missingCurrentProvenance: Number(missingCurrentProvenance[0]?.value ?? 0),
+    },
     status,
     refreshedAt: new Date().toISOString(),
     releases: {
+      activeReleaseSetId: activation?.activeReleaseSetId ?? null,
+      activationRevision: activation?.revision ?? 0,
+      preparedReleaseSetIds: preparedReleases.map(({ id }) => id),
       caregiverManage: env.CAREGIVER_MANAGE_CAPABILITIES_V1 === "true",
       professionalWorkflows:
         env.PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS === "true",

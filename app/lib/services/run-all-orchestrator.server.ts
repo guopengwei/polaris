@@ -23,6 +23,10 @@ import {
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { runWithConcurrencyLimit } from "./bounded-concurrency";
+import {
+  getLatestCaseRefreshRunAllCompatibility,
+  startCaseRefreshFromRunAll,
+} from "./case-refresh-run-all-compat.server";
 import type { TumorBoardSources } from "./molecular-tumor-board.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { refundPaymentRecord } from "./payment-gate.server";
@@ -353,6 +357,11 @@ export async function startProxyPatientRunAll(
   if (recoverySourceId && !isAdminRole(input.userRole)) {
     return { success: false, error: "server_error" };
   }
+  const cutover = await startCaseRefreshFromRunAll({
+    ...input,
+    recoverySourceId: recoverySourceId ?? null,
+  });
+  if (cutover) return cutover;
   const runId = recoverySourceId
     ? `rework:v3:run-all:${recoverySourceId}`
     : crypto.randomUUID();
@@ -546,6 +555,8 @@ export async function getLatestRunAllPollingStatus(
   patientId: string,
   env?: Env,
 ): Promise<RunAllRunRow | null> {
+  const caseRefresh = await getLatestCaseRefreshRunAllCompatibility(patientId);
+  if (caseRefresh) return caseRefresh.run;
   let run = await db.query.runAllRuns.findFirst({
     where: eq(runAllRuns.patientId, patientId),
     orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
@@ -568,6 +579,8 @@ export async function getLatestRunAllPollingSnapshot(
   children: RunAllChildRow[];
   basedOnEarlierSnapshot: boolean;
 } | null> {
+  const caseRefresh = await getLatestCaseRefreshRunAllCompatibility(patientId);
+  if (caseRefresh) return caseRefresh;
   const run = await getLatestRunAllPollingStatus(patientId);
   if (!run) return null;
 

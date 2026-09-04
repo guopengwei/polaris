@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `case_refreshes_active_patient_release_unique` ON `case_refreshes` (`patient_id`,`snapshot_id`,`release_set_id`) WHERE "case_refreshes"."status" IN ('planned', 'waiting_for_review', 'queued', 'running');

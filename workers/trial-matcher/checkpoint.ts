@@ -12,6 +12,7 @@ import type {
 const KV_PREFIX = "trial-checkpoint:";
 const KV_TTL_SECONDS = 3600;
 const CHECKPOINT_SCHEMA_VERSION = 1;
+const MANIFEST_SCHEMA_VERSION = 1;
 const CHECKPOINT_PREFIX = "trial-match-checkpoints/";
 const ORPHAN_GRACE_MS = 60 * 60 * 1000;
 
@@ -177,6 +178,35 @@ type CheckpointRow = {
   status: string;
 };
 
+type ManifestRow = {
+  jobId: string;
+  schemaVersion: number;
+  searchArtifactKey: string;
+  searchSha256: string;
+  searchSizeBytes: number;
+  currentBatchIndex: number;
+  totalBatches: number;
+  status: string;
+};
+
+type AssessmentBatchRow = {
+  id: string;
+  jobId: string;
+  batchIndex: number;
+  inputArtifactKey: string;
+  inputSha256: string;
+  inputSizeBytes: number;
+  resultArtifactKey: string | null;
+  resultSha256: string | null;
+  resultSizeBytes: number | null;
+  status: string;
+};
+
+type SearchArtifact = Omit<
+  TrialMatchCheckpoint,
+  "assessmentBatches" | "assessedResults" | "currentBatchIndex"
+>;
+
 type DurableStoreOptions = {
   db: D1Database;
   r2: Pick<R2Bucket, "delete" | "get" | "put">;
@@ -198,73 +228,24 @@ export class D1R2TrialMatchCheckpointStore
     checkpoint: TrialMatchCheckpoint,
     position: TrialMatchCheckpointPosition,
   ): Promise<void> {
-    const body = JSON.stringify({
-      schemaVersion: CHECKPOINT_SCHEMA_VERSION,
-      checkpoint,
-    });
-    const bytes = new TextEncoder().encode(body);
-    const digest = await sha256(bytes);
-    const artifactKey = checkpointArtifactKey(jobId, position, digest);
-    const previous = await this.options.db
-      .prepare(
-        "SELECT artifact_key AS artifactKey FROM trial_match_checkpoints WHERE job_id = ?",
-      )
-      .bind(jobId)
-      .first<{ artifactKey: string }>();
-    await this.options.r2.put(artifactKey, bytes, {
-      httpMetadata: { contentType: "application/json" },
-      customMetadata: { sha256: digest, schemaVersion: "1" },
-    });
-
-    const now = Date.now();
-    let published: { artifactKey: string } | null;
-    try {
-      published = await this.options.db
-        .prepare(
-          `INSERT INTO trial_match_checkpoints
-          (job_id, phase, cursor, schema_version, artifact_key, sha256,
-           size_bytes, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)
-         ON CONFLICT(job_id) DO UPDATE SET
-           phase = excluded.phase,
-           cursor = excluded.cursor,
-           schema_version = excluded.schema_version,
-           artifact_key = excluded.artifact_key,
-           sha256 = excluded.sha256,
-           size_bytes = excluded.size_bytes,
-           status = 'ready',
-           updated_at = excluded.updated_at
-         WHERE trial_match_checkpoints.status != 'complete'
-           AND (trial_match_checkpoints.cursor < excluded.cursor
-             OR trial_match_checkpoints.artifact_key = excluded.artifact_key)
-         RETURNING artifact_key AS artifactKey`,
-        )
-        .bind(
-          jobId,
-          position.phase,
-          position.cursor,
-          CHECKPOINT_SCHEMA_VERSION,
-          artifactKey,
-          digest,
-          bytes.byteLength,
-          now,
-          now,
-        )
-        .first<{ artifactKey: string }>();
-    } catch (error) {
-      await this.options.r2.delete(artifactKey);
-      throw error;
-    }
-    if (!published) {
-      await this.options.r2.delete(artifactKey);
+    const manifest = await this.readManifest(jobId);
+    if (!manifest) {
+      await this.publishInitialManifest(jobId, checkpoint, position);
       return;
     }
-    if (previous?.artifactKey && previous.artifactKey !== artifactKey) {
-      await this.options.r2.delete(previous.artifactKey);
-    }
+    if (position.cursor <= manifest.currentBatchIndex) return;
+    await this.publishAssessmentResults(jobId, checkpoint, position, manifest);
   }
 
   async load(jobId: string): Promise<TrialMatchCheckpoint | null> {
+    const manifest = await this.readManifest(jobId);
+    if (manifest) return this.loadManifestCheckpoint(manifest);
+    return this.loadLegacyMonolith(jobId);
+  }
+
+  private async loadLegacyMonolith(
+    jobId: string,
+  ): Promise<TrialMatchCheckpoint | null> {
     const row = await this.options.db
       .prepare(
         `SELECT job_id AS jobId, phase, cursor,
@@ -302,6 +283,21 @@ export class D1R2TrialMatchCheckpointStore
   }
 
   async delete(jobId: string): Promise<void> {
+    const manifest = await this.readManifest(jobId);
+    if (manifest) {
+      const batches = await this.readBatchRows(jobId);
+      await this.options.r2.delete(manifest.searchArtifactKey);
+      for (const batch of batches) {
+        await this.options.r2.delete(batch.inputArtifactKey);
+        if (batch.resultArtifactKey) {
+          await this.options.r2.delete(batch.resultArtifactKey);
+        }
+      }
+      await this.options.db
+        .prepare("DELETE FROM trial_match_manifests WHERE job_id = ?")
+        .bind(jobId)
+        .run();
+    }
     const row = await this.options.db
       .prepare(
         "SELECT artifact_key AS artifactKey FROM trial_match_checkpoints WHERE job_id = ?",
@@ -314,6 +310,350 @@ export class D1R2TrialMatchCheckpointStore
       .bind(jobId)
       .run();
     await this.options.legacyKv?.delete(kvKey(jobId));
+  }
+
+  private async readManifest(jobId: string): Promise<ManifestRow | null> {
+    return this.options.db
+      .prepare(
+        `SELECT job_id AS jobId, schema_version AS schemaVersion,
+                search_artifact_key AS searchArtifactKey,
+                search_sha256 AS searchSha256,
+                search_size_bytes AS searchSizeBytes,
+                current_batch_index AS currentBatchIndex,
+                total_batches AS totalBatches, status
+         FROM trial_match_manifests WHERE job_id = ?`,
+      )
+      .bind(jobId)
+      .first<ManifestRow>();
+  }
+
+  private async readBatchRows(jobId: string): Promise<AssessmentBatchRow[]> {
+    const result = await this.options.db
+      .prepare(
+        `SELECT id, job_id AS jobId, batch_index AS batchIndex,
+                input_artifact_key AS inputArtifactKey,
+                input_sha256 AS inputSha256,
+                input_size_bytes AS inputSizeBytes,
+                result_artifact_key AS resultArtifactKey,
+                result_sha256 AS resultSha256,
+                result_size_bytes AS resultSizeBytes, status
+         FROM trial_match_assessment_batches
+         WHERE job_id = ? ORDER BY batch_index`,
+      )
+      .bind(jobId)
+      .all<AssessmentBatchRow>();
+    return result.results;
+  }
+
+  private async writeArtifact(
+    key: string,
+    value: unknown,
+  ): Promise<{ key: string; sha256: string; sizeBytes: number }> {
+    const bytes = new TextEncoder().encode(
+      JSON.stringify({ schemaVersion: MANIFEST_SCHEMA_VERSION, value }),
+    );
+    const digest = await sha256(bytes);
+    const artifactKey = `${key}-${digest}.json`;
+    await this.options.r2.put(artifactKey, bytes, {
+      httpMetadata: { contentType: "application/json" },
+      customMetadata: {
+        sha256: digest,
+        schemaVersion: String(MANIFEST_SCHEMA_VERSION),
+      },
+    });
+    return { key: artifactKey, sha256: digest, sizeBytes: bytes.byteLength };
+  }
+
+  private async readArtifact(
+    jobId: string,
+    metadata: { key: string; sha256: string; sizeBytes: number },
+  ): Promise<unknown> {
+    const object = await this.options.r2.get(metadata.key);
+    if (!object) {
+      return this.failManifestRead("missing", jobId, metadata.key);
+    }
+    const bytes = new Uint8Array(await object.arrayBuffer());
+    if (
+      bytes.byteLength !== metadata.sizeBytes ||
+      (await sha256(bytes)) !== metadata.sha256
+    ) {
+      await this.failManifestRead("corrupt", jobId, metadata.key);
+    }
+    try {
+      const envelope = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+      if (
+        !isRecord(envelope) ||
+        envelope.schemaVersion !== MANIFEST_SCHEMA_VERSION ||
+        !("value" in envelope)
+      ) {
+        return this.failManifestRead("corrupt", jobId, metadata.key);
+      }
+      return envelope.value;
+    } catch {
+      await this.failManifestRead("corrupt", jobId, metadata.key);
+    }
+  }
+
+  private async publishInitialManifest(
+    jobId: string,
+    checkpoint: TrialMatchCheckpoint,
+    position: TrialMatchCheckpointPosition,
+  ): Promise<void> {
+    const {
+      assessmentBatches,
+      assessedResults,
+      currentBatchIndex: _currentBatchIndex,
+      ...search
+    } = checkpoint;
+    const written: string[] = [];
+    try {
+      const searchArtifact = await this.writeArtifact(
+        `${CHECKPOINT_PREFIX}${jobId}/v2/search`,
+        search satisfies SearchArtifact,
+      );
+      written.push(searchArtifact.key);
+      const batchArtifacts = [];
+      for (let index = 0; index < assessmentBatches.length; index += 1) {
+        const batch = assessmentBatches[index] ?? [];
+        const inputArtifact = await this.writeArtifact(
+          `${CHECKPOINT_PREFIX}${jobId}/v2/input-${index}`,
+          batch,
+        );
+        written.push(inputArtifact.key);
+        const resultValues = Object.fromEntries(
+          batch
+            .map(
+              ({ trialKey }) => [trialKey, assessedResults[trialKey]] as const,
+            )
+            .filter((entry): entry is [string, TrialAssessment] =>
+              Boolean(entry[1]),
+            ),
+        );
+        const resultArtifact =
+          index < position.cursor
+            ? await this.writeArtifact(
+                `${CHECKPOINT_PREFIX}${jobId}/v2/result-${index}`,
+                resultValues,
+              )
+            : null;
+        if (resultArtifact) written.push(resultArtifact.key);
+        batchArtifacts.push({ inputArtifact, resultArtifact, index });
+      }
+      const now = Date.now();
+      await this.options.db
+        .prepare(
+          `INSERT INTO trial_match_manifests
+           (job_id, schema_version, search_artifact_key, search_sha256,
+            search_size_bytes, current_batch_index, total_batches, status,
+            created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)
+           ON CONFLICT(job_id) DO NOTHING`,
+        )
+        .bind(
+          jobId,
+          MANIFEST_SCHEMA_VERSION,
+          searchArtifact.key,
+          searchArtifact.sha256,
+          searchArtifact.sizeBytes,
+          position.cursor,
+          assessmentBatches.length,
+          now,
+          now,
+        )
+        .run();
+      for (const batch of batchArtifacts) {
+        await this.options.db
+          .prepare(
+            `INSERT INTO trial_match_assessment_batches
+             (id, job_id, batch_index, input_artifact_key, input_sha256,
+              input_size_bytes, result_artifact_key, result_sha256,
+              result_size_bytes, status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(job_id, batch_index) DO NOTHING`,
+          )
+          .bind(
+            crypto.randomUUID(),
+            jobId,
+            batch.index,
+            batch.inputArtifact.key,
+            batch.inputArtifact.sha256,
+            batch.inputArtifact.sizeBytes,
+            batch.resultArtifact?.key ?? null,
+            batch.resultArtifact?.sha256 ?? null,
+            batch.resultArtifact?.sizeBytes ?? null,
+            batch.resultArtifact ? "completed" : "pending",
+            now,
+            now,
+          )
+          .run();
+      }
+    } catch (error) {
+      const manifest = await this.readManifest(jobId);
+      if (!manifest) {
+        for (const key of written) await this.options.r2.delete(key);
+      }
+      throw error;
+    }
+  }
+
+  private async publishAssessmentResults(
+    jobId: string,
+    checkpoint: TrialMatchCheckpoint,
+    position: TrialMatchCheckpointPosition,
+    manifest: ManifestRow,
+  ): Promise<void> {
+    const batchIndex = position.cursor - 1;
+    const batch = checkpoint.assessmentBatches[batchIndex] ?? [];
+    const resultValues = Object.fromEntries(
+      batch
+        .map(
+          ({ trialKey }) =>
+            [trialKey, checkpoint.assessedResults[trialKey]] as const,
+        )
+        .filter((entry): entry is [string, TrialAssessment] =>
+          Boolean(entry[1]),
+        ),
+    );
+    const resultArtifact = await this.writeArtifact(
+      `${CHECKPOINT_PREFIX}${jobId}/v2/result-${batchIndex}`,
+      resultValues,
+    );
+    try {
+      await this.options.db
+        .prepare(
+          `UPDATE trial_match_assessment_batches
+           SET result_artifact_key = ?, result_sha256 = ?,
+               result_size_bytes = ?, status = 'completed', updated_at = ?
+           WHERE job_id = ? AND batch_index = ? AND status = 'pending'`,
+        )
+        .bind(
+          resultArtifact.key,
+          resultArtifact.sha256,
+          resultArtifact.sizeBytes,
+          Date.now(),
+          jobId,
+          batchIndex,
+        )
+        .run();
+      await this.options.db
+        .prepare(
+          `UPDATE trial_match_manifests
+           SET current_batch_index = ?, updated_at = ?
+           WHERE job_id = ? AND status = 'ready' AND current_batch_index = ?`,
+        )
+        .bind(position.cursor, Date.now(), jobId, manifest.currentBatchIndex)
+        .run();
+    } catch (error) {
+      await this.options.r2.delete(resultArtifact.key);
+      throw error;
+    }
+  }
+
+  private async loadManifestCheckpoint(
+    manifest: ManifestRow,
+  ): Promise<TrialMatchCheckpoint> {
+    if (
+      manifest.status !== "ready" ||
+      manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION
+    ) {
+      return this.failManifestRead(
+        "corrupt",
+        manifest.jobId,
+        manifest.searchArtifactKey,
+      );
+    }
+    const search = await this.readArtifact(manifest.jobId, {
+      key: manifest.searchArtifactKey,
+      sha256: manifest.searchSha256,
+      sizeBytes: manifest.searchSizeBytes,
+    });
+    if (!isRecord(search)) {
+      return this.failManifestRead(
+        "corrupt",
+        manifest.jobId,
+        manifest.searchArtifactKey,
+      );
+    }
+    const rows = await this.readBatchRows(manifest.jobId);
+    if (rows.length !== manifest.totalBatches) {
+      return this.failManifestRead(
+        "missing",
+        manifest.jobId,
+        manifest.searchArtifactKey,
+      );
+    }
+    const assessmentBatches: TrialAssessmentRequest[][] = [];
+    const assessedResults: Record<string, TrialAssessment> = {};
+    for (const row of rows) {
+      const batch = await this.readArtifact(manifest.jobId, {
+        key: row.inputArtifactKey,
+        sha256: row.inputSha256,
+        sizeBytes: row.inputSizeBytes,
+      });
+      if (!Array.isArray(batch)) {
+        return this.failManifestRead(
+          "corrupt",
+          manifest.jobId,
+          row.inputArtifactKey,
+        );
+      }
+      assessmentBatches[row.batchIndex] = batch as TrialAssessmentRequest[];
+      if (row.status === "completed") {
+        if (
+          !row.resultArtifactKey ||
+          !row.resultSha256 ||
+          row.resultSizeBytes === null
+        ) {
+          return this.failManifestRead(
+            "missing",
+            manifest.jobId,
+            row.inputArtifactKey,
+          );
+        }
+        const result = await this.readArtifact(manifest.jobId, {
+          key: row.resultArtifactKey,
+          sha256: row.resultSha256,
+          sizeBytes: row.resultSizeBytes,
+        });
+        if (!isRecord(result)) {
+          return this.failManifestRead(
+            "corrupt",
+            manifest.jobId,
+            row.resultArtifactKey,
+          );
+        }
+        Object.assign(assessedResults, result);
+      }
+    }
+    try {
+      return decodeCheckpoint({
+        ...search,
+        assessmentBatches,
+        assessedResults,
+        currentBatchIndex: manifest.currentBatchIndex,
+      });
+    } catch {
+      return this.failManifestRead(
+        "corrupt",
+        manifest.jobId,
+        manifest.searchArtifactKey,
+      );
+    }
+  }
+
+  private async failManifestRead(
+    kind: "missing" | "corrupt",
+    jobId: string,
+    artifactKey: string,
+  ): Promise<never> {
+    await this.options.db
+      .prepare(
+        "UPDATE trial_match_manifests SET status = ?, updated_at = ? WHERE job_id = ? AND status = 'ready'",
+      )
+      .bind(kind, Date.now(), jobId)
+      .run();
+    await this.options.notify?.({ kind, jobId, artifactKey });
+    throw new TrialMatchCheckpointArtifactError(kind, jobId);
   }
 
   private async promoteLegacyCheckpoint(
@@ -401,14 +741,6 @@ export class InMemoryTrialMatchCheckpointStore
   }
 }
 
-function checkpointArtifactKey(
-  jobId: string,
-  position: TrialMatchCheckpointPosition,
-  digest: string,
-): string {
-  return `${CHECKPOINT_PREFIX}${jobId}/v${CHECKPOINT_SCHEMA_VERSION}/${position.phase}-${position.cursor}-${digest}.json`;
-}
-
 export async function cleanupOrphanedTrialMatchCheckpointArtifacts(input: {
   db: D1Database;
   r2: Pick<R2Bucket, "delete" | "list">;
@@ -427,9 +759,16 @@ export async function cleanupOrphanedTrialMatchCheckpointArtifacts(input: {
       if (object.uploaded.getTime() > cutoff) continue;
       const pointer = await input.db
         .prepare(
-          "SELECT job_id FROM trial_match_checkpoints WHERE artifact_key = ?",
+          `SELECT job_id FROM trial_match_checkpoints WHERE artifact_key = ?
+           UNION ALL
+           SELECT job_id FROM trial_match_manifests
+             WHERE search_artifact_key = ?
+           UNION ALL
+           SELECT job_id FROM trial_match_assessment_batches
+             WHERE input_artifact_key = ? OR result_artifact_key = ?
+           LIMIT 1`,
         )
-        .bind(object.key)
+        .bind(object.key, object.key, object.key, object.key)
         .first();
       if (pointer) continue;
       await input.r2.delete(object.key);

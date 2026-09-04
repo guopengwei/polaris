@@ -88,10 +88,6 @@ export type CreateLlmJobInput = {
   readonly phase?: string;
   readonly priority?: LlmJobPriority;
   readonly attempt?: number;
-  /**
-   * The runtime enforces this ceiling when claiming work. Worker retry
-   * strategies may stop earlier, but no claim can increment past this value.
-   */
   readonly maxAttempts?: number;
   readonly sweepAttempts?: number;
   readonly dispatchGeneration?: number;
@@ -105,6 +101,11 @@ export type CreateLlmJobInput = {
   readonly payload?: unknown;
   readonly promptVersion?: number;
   readonly schemaVersion?: number;
+  readonly refreshItemId?: string | null;
+  readonly ownerKind?: "patient" | "initiating_actor" | "system" | null;
+  readonly ownerId?: string | null;
+  readonly releaseSetId?: string | null;
+  readonly policyVersion?: string | null;
   readonly resultRef?: string | null;
   readonly lastError?: string | null;
   readonly availableAt?: Date;
@@ -439,6 +440,11 @@ export async function createLlmJob(
       payload,
       promptVersion: input.promptVersion ?? 1,
       schemaVersion: input.schemaVersion ?? 1,
+      refreshItemId: input.refreshItemId ?? null,
+      ownerKind: input.ownerKind ?? null,
+      ownerId: input.ownerId ?? null,
+      releaseSetId: input.releaseSetId ?? null,
+      policyVersion: input.policyVersion ?? null,
       resultRef: input.resultRef ?? null,
       lastError: input.lastError ?? null,
       availableAt,

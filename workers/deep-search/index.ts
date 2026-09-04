@@ -18,7 +18,7 @@ import {
   LanguageGenerationError,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createDeepSearchOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
   rescheduleLlmJob,
@@ -195,7 +195,7 @@ export default {
           traceId: canonicalMessage.traceId,
           dispatchGeneration: canonicalMessage.dispatchGeneration,
           leaseMs: ACTIVE_RUN_STALE_MS,
-          ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "deep-search"),
+          ownerTerminalizer: createDeepSearchOwnerTerminalizer(db),
         });
         if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
           msg.ack();
@@ -218,7 +218,7 @@ export default {
             db,
             {
               ...canonicalGuard,
-              owner: createAnalysisOwnerTerminalizer(db, "deep-search"),
+              owner: createDeepSearchOwnerTerminalizer(db),
               outcome: { status: "completed" },
             },
             { metrics, requestId: context.requestId, traceId: payload.traceId },
@@ -280,7 +280,7 @@ export default {
         if (canonicalGuard) {
           await terminalizeLlmJob(db, {
             ...canonicalGuard,
-            owner: createAnalysisOwnerTerminalizer(db, "deep-search"),
+            owner: createDeepSearchOwnerTerminalizer(db),
             outcome: { status: "failed", code: failure.message },
           });
         }
@@ -312,7 +312,7 @@ export default {
     const db = getWorkerDb(env);
     await recoverAndSweepLlmJobs(db, queue, {
       worker: "deep-search",
-      ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "deep-search"),
+      ownerTerminalizer: createDeepSearchOwnerTerminalizer(db),
       nowMs: event.scheduledTime,
       metrics,
       requestId: context.requestId,

@@ -58,6 +58,7 @@
         "queue": "polaris-analysis-orchestration-events",
         "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
       },
+      { "queue": "polaris-case-refresh", "binding": "CASE_REFRESH_QUEUE" },
       { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" }
     ]
   },
@@ -110,6 +111,10 @@
           {
             "queue": "polaris-analysis-orchestration-events-staging",
             "binding": "ANALYSIS_ORCHESTRATION_EVENTS"
+          },
+          {
+            "queue": "polaris-case-refresh-staging",
+            "binding": "CASE_REFRESH_QUEUE"
           },
           { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" }
         ]

@@ -5,7 +5,7 @@ import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createAiOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
   rescheduleLlmJob,
@@ -800,7 +800,7 @@ async function handleQueue(
             dispatchGeneration: canonicalMessage.dispatchGeneration,
             leaseMs: AI_RUNTIME_V2_LEASE_MS,
             nowMs: Date.now(),
-            ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "ai"),
+            ownerTerminalizer: createAiOwnerTerminalizer(db),
           },
           {
             metrics,
@@ -876,7 +876,7 @@ async function handleQueue(
             jobId: canonicalGuard.jobId,
             attempt: canonicalGuard.attempt,
             traceId: canonicalGuard.traceId,
-            owner: createAnalysisOwnerTerminalizer(db, "ai"),
+            owner: createAiOwnerTerminalizer(db),
             outcome: { status: "completed" },
           },
           {
@@ -961,7 +961,7 @@ async function handleQueue(
               jobId: canonicalGuard.jobId,
               attempt: canonicalGuard.attempt,
               traceId: canonicalGuard.traceId,
-              owner: createAnalysisOwnerTerminalizer(db, "ai"),
+              owner: createAiOwnerTerminalizer(db),
               outcome: { status: "failed", code: failure.message },
             },
             {
@@ -1048,7 +1048,7 @@ async function handleScheduled(
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
             worker: "ai",
-            ownerTerminalizer: createAnalysisOwnerTerminalizer(db, "ai"),
+            ownerTerminalizer: createAiOwnerTerminalizer(db),
             nowMs: event.scheduledTime,
             maxQueuedStalenessMs: MAX_AI_QUEUED_STALENESS_MS,
             maxProcessingStalenessMs: MAX_AI_PROCESSING_STALENESS_MS,

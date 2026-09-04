@@ -24,6 +24,26 @@ The person whose credit wallet pays for initiated work. Patient-initiated work
 uses the patient's wallet; caregiver-initiated work uses the caregiver's
 wallet.
 
+## Analysis lifecycle
+
+**Case Refresh**:
+A release- and Patient Snapshot-bound reassessment of the analysis families
+that are applicable to one patient. It preserves prior artifacts while their
+replacements are planned, reviewed, or generated.
+_Avoid_: Run all, reprocess case, rerun everything
+
+**Analysis Currentness**:
+The clinical usability relationship between an analysis artifact, the newest
+Patient Snapshot, and the active release contract. A readable historical
+artifact may be stale without being invalid or deleted.
+_Avoid_: Job status, report freshness flag
+
+**Clinical Review Task**:
+A durable request for an authorized clinical professional to resolve a
+specific evidence, condition, document, assessment, or migration ambiguity.
+Its resolution does not rewrite the evidence or machine-generated artifact.
+_Avoid_: Admin task, manual override
+
 ## Internationalization
 
 **Requested Language**:

@@ -114,7 +114,7 @@ export async function action({
         : "case_reprocessing_failed";
     console.error(
       JSON.stringify({
-        message: "case reprocessing request failed",
+        message: "case reprocessing request failed", // i18n-scan-ignore
         code,
       }),
     );

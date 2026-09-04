@@ -30,6 +30,14 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { formatDateOnly } from "~/lib/utils";
+import {
+  describeBiomarkerValue,
+  formatObservedDate,
+} from "./patient-context-formatters";
+import {
+  findPatientContextSnapshotId,
+  snapshotUpdateResult,
+} from "./patient-context-snapshot-result";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -157,7 +165,7 @@ export async function updatePatientContextSnapshot(
   db: PolarisDb,
   patientId: string,
   options?: PatientContextOptions,
-): Promise<{ hash: string; updated: boolean }> {
+): Promise<{ hash: string; updated: boolean; snapshotId: string | null }> {
   const logger = options?.logger;
 
   const context = await buildPatientContext(db, patientId, options);
@@ -166,7 +174,7 @@ export async function updatePatientContextSnapshot(
       "Skipping context snapshot update; no patient data available",
       { patientId },
     );
-    return { hash: "", updated: false };
+    return snapshotUpdateResult("", false, null);
   }
 
   // Check if snapshot already exists with same hash
@@ -187,13 +195,13 @@ export async function updatePatientContextSnapshot(
   if (existing.length > 0) {
     const existingSnapshot = existing[0];
     if (!existingSnapshot) {
-      return { hash: context.hash, updated: false };
+      return snapshotUpdateResult(context.hash, false, null);
     }
     logger?.info?.("Patient context snapshot already up to date", {
       patientId,
       hash: context.hash,
     });
-    return { hash: context.hash, updated: false };
+    return snapshotUpdateResult(context.hash, false, existingSnapshot.id);
   }
 
   const now = new Date();
@@ -205,7 +213,12 @@ export async function updatePatientContextSnapshot(
     documentCount: context.documentIds.length,
   });
 
-  return { hash: context.hash, updated: true };
+  const snapshotId = await findPatientContextSnapshotId(
+    db,
+    patientId,
+    context.hash,
+  );
+  return snapshotUpdateResult(context.hash, true, snapshotId);
 }
 
 export async function ensureLatestSnapshot(
@@ -893,37 +906,6 @@ function buildSnapshotMetadata(
       conditionCandidates.length > 0 ? conditionCandidates : undefined,
     sourceInsights,
   });
-}
-
-function describeBiomarkerValue(
-  row: typeof biomarkerResults.$inferSelect,
-  notReported: string,
-): string {
-  if (row.resultType === "qualitative") {
-    const value = row.stringValue?.trim() || notReported;
-    if (value === notReported) return value;
-    const unit = row.unit?.trim();
-    return unit ? `${value} ${unit}` : value;
-  }
-  if (typeof row.value === "number" && Number.isFinite(row.value)) {
-    const unit = row.unit?.trim() ? ` ${row.unit.trim()}` : "";
-    return `${row.value}${unit}`;
-  }
-  if (row.stringValue?.trim()) {
-    return row.stringValue.trim();
-  }
-  return notReported;
-}
-
-function formatObservedDate(value: string | null, unknownDate: string): string {
-  if (!value) {
-    return unknownDate;
-  }
-  const parsed = Date.parse(value);
-  if (Number.isNaN(parsed)) {
-    return value;
-  }
-  return new Date(parsed).toISOString().slice(0, 10);
 }
 
 function formatClinicalDateForContext(

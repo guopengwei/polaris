@@ -1,6 +1,6 @@
 import { getR2Binding, type Env as WorkerEnv } from "@workers/shared/bindings";
 import type { getWorkerDb } from "@workers/shared/database";
-import { createAnalysisOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
   rescheduleLlmJob,
@@ -41,7 +41,7 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
   requestId: string;
 }): Promise<void> {
   const { db, env, message, canonicalMessage, metrics, requestId } = input;
-  const owner = createAnalysisOwnerTerminalizer(db, "trial-matcher");
+  const owner = createTrialMatcherOwnerTerminalizer(db);
   try {
     const claimed = await claimLlmJob(db, {
       jobId: canonicalMessage.jobId,

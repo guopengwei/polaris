@@ -92,6 +92,13 @@ The shared runtime-v2 job model under `workers/shared/llm-jobs/` and
 The condition-analysis orchestration queue tracks dependencies between a
 run-all parent and its child analyses.
 
+New release-aware work crosses the Case Refresh interface and uses `llm_jobs`
+as its sole execution state. `polaris-case-refresh` owns planning, weighted
+admission, dependency progression, artifact provenance, Clinical Review Tasks,
+and the `patient_analysis_state` projection. The runtime switches through one
+durable release activation pointer after history backfill; persisted v1/v2 work
+continues through compatibility adapters during the seven-day soak.
+
 Terminal canonical jobs are immutable. When a user explicitly retries a
 failed Molecular Tumor Board run whose canonical job is terminal, the
 application creates a replacement task/report/job identity rather than
