@@ -146,7 +146,7 @@
     "@types/react-dom": "^19.2.4",
     "drizzle-kit": "~0.31.10",
     "jsdom": "^30.0.1",
-    "lefthook": "^2.0.4",
+    "lefthook": "^2.1.12",
     "sql.js": "^1.13.0",
     "tailwindcss": "^4.1.17",
     "tsx": "4.23.11",
