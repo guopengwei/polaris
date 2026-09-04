@@ -26,6 +26,15 @@ export async function reconcileTerminalJobStates({
       JOIN guideline_analysis_runs r ON r.id = g.result_id
       WHERE g.status IN ('queued', 'processing') AND r.status = 'completed'
       UNION ALL
+      SELECT 'owner_completed_family_active' AS finding_kind,
+        'second-opinion' AS worker, g.id AS job_id, g.type AS job_type,
+        r.id AS result_id, NULL AS payment_status
+      FROM guideline_jobs g
+      JOIN second_opinion_reports r ON r.id = g.result_id
+      WHERE g.type = 'second-opinion'
+        AND g.status IN ('queued', 'processing', 'failed')
+        AND r.status = 'completed'
+      UNION ALL
       SELECT 'canonical_failed_owner_active', l.worker, l.id, l.job_type,
         l.result_ref, p.payment_status
       FROM llm_jobs l
@@ -82,12 +91,25 @@ export async function reconcileTerminalJobStates({
             last_error = NULL,
             updated_at = ${nowSeconds}
         WHERE id = '${jobId}'
-          AND status IN ('queued', 'processing')
-          AND EXISTS (
-            SELECT 1
-            FROM guideline_analysis_runs r
-            WHERE r.id = guideline_jobs.result_id
-              AND r.status = 'completed'
+          AND status IN ('queued', 'processing', 'failed')
+          AND (
+            (
+              type = 'analysis'
+              AND EXISTS (
+                SELECT 1
+                FROM guideline_analysis_runs r
+                WHERE r.id = guideline_jobs.result_id
+                  AND r.status = 'completed'
+              )
+            ) OR (
+              type = 'second-opinion'
+              AND EXISTS (
+                SELECT 1
+                FROM second_opinion_reports r
+                WHERE r.id = guideline_jobs.result_id
+                  AND r.status = 'completed'
+              )
+            )
           )
         RETURNING id
       `);

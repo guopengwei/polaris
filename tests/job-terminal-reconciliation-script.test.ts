@@ -12,6 +12,7 @@ describe("terminal job-state reconciliation", () => {
     const report = await reconcileTerminalJobStates({ db: { query } });
 
     expect(query).toHaveBeenCalledOnce();
+    expect(query.mock.calls[0]?.[0]).toContain("second_opinion_reports");
     expect(report).toEqual({
       mode: "dry-run",
       candidates: [
@@ -48,8 +49,10 @@ describe("terminal job-state reconciliation", () => {
 
     expect(query).toHaveBeenCalledTimes(2);
     expect(query.mock.calls[1]?.[0]).toContain(
-      "AND status IN ('queued', 'processing')",
+      "AND status IN ('queued', 'processing', 'failed')",
     );
+    expect(query.mock.calls[1]?.[0]).toContain("type = 'second-opinion'");
+    expect(query.mock.calls[1]?.[0]).toContain("second_opinion_reports");
     expect(query.mock.calls[1]?.[0]).toContain("r.status = 'completed'");
     expect(report.reconciled).toBe(1);
   });
