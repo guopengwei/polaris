@@ -361,11 +361,13 @@ export async function startProxyPatientRunAll(
     RUN_ALL_ORCHESTRATION_V2?: string;
     RUN_ALL_ORCHESTRATION_V2_PERCENT?: string;
   };
-  const orchestrationVersion = resolveRunAllOrchestrationVersion({
-    patientId: input.patientId,
-    enabled: rolloutEnv.RUN_ALL_ORCHESTRATION_V2,
-    percent: rolloutEnv.RUN_ALL_ORCHESTRATION_V2_PERCENT,
-  });
+  const orchestrationVersion = recoverySourceId
+    ? 2
+    : resolveRunAllOrchestrationVersion({
+        patientId: input.patientId,
+        enabled: rolloutEnv.RUN_ALL_ORCHESTRATION_V2,
+        percent: rolloutEnv.RUN_ALL_ORCHESTRATION_V2_PERCENT,
+      });
   const snapshot =
     orchestrationVersion === 2
       ? await ensureLatestSnapshot(db, input.patientId, {

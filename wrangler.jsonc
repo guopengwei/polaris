@@ -168,7 +168,7 @@
     "RUN_ALL_ORCHESTRATION_V2_PERCENT": "5",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-3.8-flash",
-    "ADMIN_USER_IDS": "admin_ops_prod",
+    "ADMIN_USER_IDS": "gmRFzJR4f3tdRJXMAh2fP7aDQh9dCbwb",
     "DOC_FAILURE_ALERT_THRESHOLD": "0.1",
     "DOC_FAILURE_ALERT_WINDOW_HOURS": "24",
     "AMAZON_GIFT_CARD_SKU": "polaris-amazon-digital",

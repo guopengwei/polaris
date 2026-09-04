@@ -281,6 +281,10 @@ const adminRoutes = prefix("admin", [
 ]);
 
 const apiRoutes = prefix("api", [
+  route(
+    "internal/case-reprocessing",
+    "routes/api/internal.case-reprocessing.ts",
+  ),
   route("auth/error", "routes/api/better-error.tsx"),
   route("auth/*", "routes/api/better.tsx"),
   route("color-scheme", "routes/api/color-scheme.ts"),

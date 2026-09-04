@@ -68,6 +68,7 @@
     "run-all:remediate-empty-guidelines": "node ./scripts/run-all/remediate-empty-guidelines.mjs",
     "run-all:recover-second-opinion": "node ./scripts/run-all/recover-second-opinion.mjs",
     "run-all:rework-history": "node ./scripts/run-all/rework-history.mjs",
+    "run-all:reprocess-current-cases": "node ./scripts/run-all/reprocess-current-cases.mjs",
     "run-all:compensate-failed-mtb": "node ./scripts/run-all/compensate-failed-mtb.mjs",
     "jobs:reconcile-terminal-state": "node ./scripts/jobs/reconcile-terminal-state.mjs"
   },

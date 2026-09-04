@@ -530,6 +530,58 @@ describe("run-all orchestrator", () => {
     });
   });
 
+  it("forces admin recovery runs onto the latest orchestration version", async () => {
+    const requests: CapturedWorkerRequest[] = [];
+    const env = context.env as Env & {
+      RUN_ALL_ORCHESTRATION_V2?: string;
+      RUN_ALL_ORCHESTRATION_V2_PERCENT?: string;
+      GUIDELINE_SERVICE: Fetcher;
+    };
+    const originalFlag = env.RUN_ALL_ORCHESTRATION_V2;
+    const originalPercent = env.RUN_ALL_ORCHESTRATION_V2_PERCENT;
+    env.RUN_ALL_ORCHESTRATION_V2 = "false";
+    env.RUN_ALL_ORCHESTRATION_V2_PERCENT = "0";
+    env.GUIDELINE_SERVICE = createJobEchoService(
+      requests,
+      "worker-generated-guideline",
+    );
+    const { caregiverId, patientId } = await seedPaidProxyPatientWithContext({
+      credits: 0,
+    });
+
+    try {
+      const started = await startProxyPatientRunAll(env, {
+        patientId,
+        requestedBy: caregiverId,
+        billingUserId: caregiverId,
+        userRole: "admin",
+        language: "en",
+        sources: { pathologyReport: null, genomicsReport: null },
+        recovery: { sourceArtifactId: "case-refresh-20260904" },
+      });
+
+      expect(started.success).toBe(true);
+      if (!started.success) throw new Error(started.error);
+      const run = await context.db.query.runAllRuns.findFirst({
+        where: eq(runAllRuns.id, started.runId),
+      });
+      expect(run).toMatchObject({
+        id: "rework:v3:run-all:case-refresh-20260904",
+        orchestrationVersion: 2,
+      });
+      const payments = await context.db.query.jobPaymentRecords.findMany({
+        where: eq(jobPaymentRecords.userId, caregiverId),
+      });
+      expect(payments).not.toHaveLength(0);
+      expect(
+        payments.every((payment) => payment.paymentStatus === "free_admin"),
+      ).toBe(true);
+    } finally {
+      env.RUN_ALL_ORCHESTRATION_V2 = originalFlag;
+      env.RUN_ALL_ORCHESTRATION_V2_PERCENT = originalPercent;
+    }
+  });
+
   it("returns tied conditions for caregiver selection before starting a v2 run", async () => {
     const requests: CapturedWorkerRequest[] = [];
     const env = context.env as Env & {

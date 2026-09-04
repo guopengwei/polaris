@@ -234,6 +234,35 @@ replacement to the original snapshot and parameters, creates `free_admin`
 payment rows, and promotes only validated replacements. Missing historical
 inputs become `manual_source_unavailable`; they are never silently promoted.
 
+To refresh the current user-visible case for every patient with at least one
+ready document, use the bounded current-case runner after deploying the app
+version that contains the maintenance route:
+
+```bash
+pnpm run-all:reprocess-current-cases -- \
+  --remote --batch-id=<reviewed-batch-id>
+pnpm run-all:reprocess-current-cases -- \
+  --remote --write --batch-id=<reviewed-batch-id>
+```
+
+The runner installs a random, temporary `CLINICAL_REPROCESS_TOKEN` on the main
+app, invokes batches of at most five cases, and deletes the token in cleanup.
+Admin recovery always uses the latest orchestration version, creates
+deterministic run identities, and uses `free_admin` payment rows so patient and
+caregiver balances are unchanged. Reusing a batch ID is idempotent. If cleanup
+fails, delete the temporary secret explicitly before retrying:
+
+```bash
+pnpm exec wrangler secret delete CLINICAL_REPROCESS_TOKEN \
+  --config wrangler.jsonc
+```
+
+Review `ambiguousCount`, `retryableFailureCount`, and the PHI-safe opaque issue
+IDs after every pass. An ambiguous primary condition requires authorized human
+selection and must never be guessed by a maintenance operation. Monitor the
+deterministic `rework:v3:run-all:case-refresh:<batch-id>:` runs and all child
+payments until terminal before declaring the refresh complete.
+
 Inventory charged historical empty recommendations locally by default, or
 against production with an explicit remote target:
 
