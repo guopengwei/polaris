@@ -91,6 +91,10 @@ export async function action({
         url.searchParams.get("generation") ?? "1",
         10,
       ),
+      assessmentLimit: Number.parseInt(
+        url.searchParams.get("assessmentLimit") ?? "100",
+        10,
+      ),
     });
     return Response.json(report, {
       headers: { "cache-control": "no-store" },

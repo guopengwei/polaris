@@ -72,6 +72,7 @@ async function invokeBatch({
   write,
   scope,
   generation,
+  assessmentLimit,
 }) {
   const url = new URL("/api/internal/case-reprocessing", origin);
   url.searchParams.set("batchId", batchId);
@@ -79,6 +80,9 @@ async function invokeBatch({
   url.searchParams.set("write", String(write));
   if (scope) url.searchParams.set("scope", scope);
   if (generation) url.searchParams.set("generation", String(generation));
+  if (assessmentLimit) {
+    url.searchParams.set("assessmentLimit", String(assessmentLimit));
+  }
   if (cursor) url.searchParams.set("cursor", cursor);
   const response = await fetch(url, {
     method: "POST",
@@ -116,6 +120,10 @@ export async function runCurrentCaseReprocessingCli(
     1,
     Math.min(Number.parseInt(args.generation ?? "1", 10), 5),
   );
+  const assessmentLimit = Math.max(
+    1,
+    Math.min(Number.parseInt(args["assessment-limit"] ?? "100", 10), 100),
+  );
   const delayMs = Math.max(0, Number.parseInt(args["delay-ms"] ?? "0", 10));
   const token = randomBytes(32).toString("hex");
   const aggregate = {
@@ -147,6 +155,7 @@ export async function runCurrentCaseReprocessingCli(
             write,
             scope,
             generation,
+            assessmentLimit,
           }),
         { retryDelays: [1_000, 2_000, 4_000, 8_000, 16_000, 30_000] },
       );

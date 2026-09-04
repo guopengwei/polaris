@@ -219,6 +219,7 @@ export async function retryFailedCurrentCaseTrialsBatch(
     cursor?: string;
     limit?: number;
     generation?: number;
+    assessmentLimit?: number;
   },
 ): Promise<FailedTrialReprocessingReport> {
   if (!BATCH_ID_PATTERN.test(options.batchId)) {
@@ -295,7 +296,7 @@ export async function retryFailedCurrentCaseTrialsBatch(
         userRole: "admin",
         jobId: replacementId,
         paymentMode: "charge",
-        assessmentLimit: candidate.assessmentLimit,
+        assessmentLimit: options.assessmentLimit ?? candidate.assessmentLimit,
         language: candidate.language,
         snapshotId: candidate.snapshotId ?? undefined,
         snapshotHash: candidate.contextHash,
