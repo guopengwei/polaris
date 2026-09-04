@@ -272,6 +272,21 @@ selection and must never be guessed by a maintenance operation. Monitor the
 deterministic `rework:v3:run-all:case-refresh:<batch-id>:` runs and all child
 payments until terminal before declaring the refresh complete.
 
+Failed document ingestions can be retried through the same guarded runner after
+reviewing their status and latest job state:
+
+```bash
+pnpm run-all:reprocess-current-cases -- \
+  --remote --scope=failed-documents --batch-id=<reviewed-batch-id>
+pnpm run-all:reprocess-current-cases -- \
+  --remote --write --scope=failed-documents --delay-ms=30000 \
+  --batch-id=<reviewed-batch-id>
+```
+
+This scope excludes documents already queued or processing. It also excludes
+`manual_review` documents because those require a human decision and must not
+be automatically promoted or repeatedly reprocessed.
+
 Inventory charged historical empty recommendations locally by default, or
 against production with an explicit remote target:
 

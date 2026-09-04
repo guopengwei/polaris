@@ -2,6 +2,7 @@ import type { ActionFunctionArgs } from "react-router";
 
 import {
   retryFailedCurrentCaseTrialsBatch,
+  retryFailedDocumentsBatch,
   runCurrentCaseReprocessingBatch,
 } from "~/lib/services/current-case-reprocessing.server";
 
@@ -77,10 +78,13 @@ export async function action({
 
   const url = new URL(request.url);
   try {
+    const scope = url.searchParams.get("scope");
     const operation =
-      url.searchParams.get("scope") === "failed-trials"
+      scope === "failed-trials"
         ? retryFailedCurrentCaseTrialsBatch
-        : runCurrentCaseReprocessingBatch;
+        : scope === "failed-documents"
+          ? retryFailedDocumentsBatch
+          : runCurrentCaseReprocessingBatch;
     const report = await operation(env, {
       write: url.searchParams.get("write") === "true",
       batchId: url.searchParams.get("batchId") ?? "",

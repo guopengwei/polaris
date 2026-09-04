@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { runCurrentCaseReprocessingBatch } from "~/lib/services/current-case-reprocessing.server";
+import {
+  retryFailedDocumentsBatch,
+  runCurrentCaseReprocessingBatch,
+} from "~/lib/services/current-case-reprocessing.server";
 import { caseReprocessingTokenMatches } from "~/routes/api/internal.case-reprocessing";
 
 describe("current case reprocessing", () => {
@@ -102,5 +105,46 @@ describe("current case reprocessing", () => {
     await expect(
       caseReprocessingTokenMatches(null, "token-value"),
     ).resolves.toBe(false);
+  });
+
+  it("retries only the bounded failed-document candidates", async () => {
+    const retryDocument = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("queue unavailable"));
+    const report = await retryFailedDocumentsBatch(
+      {} as Env,
+      {
+        write: true,
+        batchId: "document-refresh-20260904",
+        adminUserId: "admin-1",
+        limit: 2,
+      },
+      {
+        adminExists: vi.fn(async () => true),
+        listCandidates: vi.fn(async () => [
+          {
+            documentId: "document-1",
+            patientId: "patient-1",
+            language: "en",
+          },
+          {
+            documentId: "document-2",
+            patientId: "patient-1",
+            language: "en",
+          },
+        ]),
+        retryDocument,
+      },
+    );
+
+    expect(report).toMatchObject({
+      candidateCount: 2,
+      startedCount: 1,
+      retryableFailureCount: 1,
+      nextCursor: "document-2",
+      issues: [{ patientId: "patient-1", code: "document_retry_start_failed" }],
+    });
+    expect(retryDocument).toHaveBeenCalledTimes(2);
   });
 });

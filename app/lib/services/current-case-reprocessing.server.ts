@@ -2,6 +2,7 @@ import { and, eq, gt, like, notLike, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
+  documentProcessingJobs,
   documents,
   patientProfiles,
   runAllRuns,
@@ -9,6 +10,7 @@ import {
   user,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { enqueueDocumentRetry } from "~/lib/services/document-actions.server";
 import { getTumorBoardSources } from "~/lib/services/molecular-tumor-board.server";
 import {
   type StartRunAllResult,
@@ -22,6 +24,12 @@ const BATCH_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,79}$/u;
 type ReprocessingCandidate = {
   patientId: string;
   preferredLanguage: string | null;
+};
+
+type FailedDocumentCandidate = {
+  documentId: string;
+  patientId: string;
+  language: string;
 };
 
 type CaseReprocessingDependencies = {
@@ -38,6 +46,19 @@ type CaseReprocessingDependencies = {
   ) => Promise<StartRunAllResult>;
 };
 
+type FailedDocumentReprocessingDependencies = {
+  adminExists: (adminUserId: string) => Promise<boolean>;
+  listCandidates: (
+    cursor: string,
+    limit: number,
+  ) => Promise<FailedDocumentCandidate[]>;
+  retryDocument: (
+    candidate: FailedDocumentCandidate,
+    adminUserId: string,
+    env: Env,
+  ) => Promise<void>;
+};
+
 export type CurrentCaseReprocessingReport = {
   mode: "dry-run" | "write";
   batchId: string;
@@ -51,6 +72,17 @@ export type CurrentCaseReprocessingReport = {
 };
 
 export type FailedTrialReprocessingReport = {
+  mode: "dry-run" | "write";
+  batchId: string;
+  candidateCount: number;
+  startedCount: number;
+  alreadyScheduledCount: number;
+  retryableFailureCount: number;
+  issues: Array<{ patientId: string; code: string }>;
+  nextCursor: string | null;
+};
+
+export type FailedDocumentReprocessingReport = {
   mode: "dry-run" | "write";
   batchId: string;
   candidateCount: number;
@@ -123,6 +155,43 @@ const productionDependencies: CaseReprocessingDependencies = {
         : DEFAULT_LANGUAGE,
       sources,
       recovery: { sourceArtifactId: input.recoverySourceId },
+    });
+  },
+};
+
+const productionDocumentDependencies: FailedDocumentReprocessingDependencies = {
+  adminExists: productionDependencies.adminExists,
+  async listCandidates(cursor, limit) {
+    return db
+      .select({
+        documentId: documents.id,
+        patientId: documents.patientId,
+        language: documents.language,
+      })
+      .from(documents)
+      .where(
+        and(
+          eq(documents.status, "failed"),
+          gt(documents.id, cursor),
+          sql`not exists (
+              select 1 from ${documentProcessingJobs}
+              where ${documentProcessingJobs.documentId} = ${documents.id}
+                and ${documentProcessingJobs.status} in ('queued', 'processing')
+            )`,
+        ),
+      )
+      .orderBy(documents.id)
+      .limit(limit);
+  },
+  async retryDocument(candidate, adminUserId, env) {
+    await enqueueDocumentRetry({
+      patientId: candidate.patientId,
+      documentId: candidate.documentId,
+      actorId: adminUserId,
+      env,
+      languageOverride: isLanguageCode(candidate.language)
+        ? candidate.language
+        : DEFAULT_LANGUAGE,
     });
   },
 };
@@ -308,6 +377,58 @@ export async function retryFailedCurrentCaseTrialsBatch(
       report.issues.push({
         patientId: candidate.patientId,
         code: "trial_retry_start_failed",
+      });
+    }
+  }
+  return report;
+}
+
+export async function retryFailedDocumentsBatch(
+  env: Env,
+  options: {
+    write?: boolean;
+    batchId: string;
+    adminUserId: string;
+    cursor?: string;
+    limit?: number;
+  },
+  dependencies: FailedDocumentReprocessingDependencies = productionDocumentDependencies,
+): Promise<FailedDocumentReprocessingReport> {
+  if (!BATCH_ID_PATTERN.test(options.batchId)) {
+    throw new Error("case_reprocessing_batch_id_invalid");
+  }
+  if (!(await dependencies.adminExists(options.adminUserId))) {
+    throw new Error("case_reprocessing_admin_invalid");
+  }
+  const limit = boundedLimit(options.limit);
+  const candidates = await dependencies.listCandidates(
+    options.cursor?.trim() ?? "",
+    limit,
+  );
+  const report: FailedDocumentReprocessingReport = {
+    mode: options.write ? "write" : "dry-run",
+    batchId: options.batchId,
+    candidateCount: candidates.length,
+    startedCount: 0,
+    alreadyScheduledCount: 0,
+    retryableFailureCount: 0,
+    issues: [],
+    nextCursor:
+      candidates.length === limit
+        ? (candidates.at(-1)?.documentId ?? null)
+        : null,
+  };
+  if (!options.write) return report;
+
+  for (const candidate of candidates) {
+    try {
+      await dependencies.retryDocument(candidate, options.adminUserId, env);
+      report.startedCount += 1;
+    } catch {
+      report.retryableFailureCount += 1;
+      report.issues.push({
+        patientId: candidate.patientId,
+        code: "document_retry_start_failed",
       });
     }
   }
