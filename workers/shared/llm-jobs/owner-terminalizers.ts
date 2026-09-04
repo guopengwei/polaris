@@ -6,7 +6,6 @@ import {
   deepSearchReports,
   guidelineJobs,
   molecularTumorBoardReports,
-  secondOpinionReports,
   trialCandidateAssessments,
   trialMatchingJobs,
 } from "~/lib/database/schema";
@@ -48,9 +47,12 @@ async function readOwnerStatus(
         where: eq(guidelineJobs.id, id),
       });
     case "second-opinion":
-      return db.query.secondOpinionReports.findFirst({
+      return db.query.guidelineJobs.findFirst({
         columns: { status: true },
-        where: eq(secondOpinionReports.id, id),
+        where: and(
+          eq(guidelineJobs.id, id),
+          eq(guidelineJobs.type, "second-opinion"),
+        ),
       });
     case "deep-search":
       return db.query.deepSearchReports.findFirst({
@@ -126,15 +128,21 @@ async function failOwner(
       repaired =
         (
           await db
-            .update(secondOpinionReports)
-            .set({ status: "failed", updatedAt: now })
+            .update(guidelineJobs)
+            .set({
+              status: "failed",
+              lastError: code,
+              completedAt: now,
+              updatedAt: now,
+            })
             .where(
               and(
-                eq(secondOpinionReports.id, id),
-                eq(secondOpinionReports.status, "pending"),
+                eq(guidelineJobs.id, id),
+                eq(guidelineJobs.type, "second-opinion"),
+                inArray(guidelineJobs.status, ["queued", "processing"]),
               ),
             )
-            .returning({ id: secondOpinionReports.id })
+            .returning({ id: guidelineJobs.id })
         ).length > 0;
       break;
     case "deep-search":
