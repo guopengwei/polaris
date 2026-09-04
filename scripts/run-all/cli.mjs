@@ -48,6 +48,18 @@ export function createWranglerCommandError(
   ) {
     return new Error("wrangler_transient_transport_failure");
   }
+  const combined = `${stdoutText}\n${stderrText}`.toLowerCase();
+  const category = [
+    ["ambiguous column name", "ambiguous_column"],
+    ["no such column", "missing_column"],
+    ["no such table", "missing_table"],
+    ["syntax error", "syntax_error"],
+    ["foreign key constraint", "foreign_key_constraint"],
+    ["unique constraint", "unique_constraint"],
+    ["too many terms", "query_term_limit"],
+    ["not authorized", "authorization"],
+  ].find(([signal]) => combined.includes(signal))?.[1];
+  if (category) return new Error(`${fallback}:${category}`);
   return new Error(fallback);
 }
 

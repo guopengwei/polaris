@@ -71,6 +71,17 @@ describe("clinical history rework", () => {
     expect(error.message).not.toContain("patient data");
   });
 
+  it("exposes only allowlisted permanent D1 error categories", () => {
+    const error = createWranglerCommandError(
+      '{"error":{"text":"no such column: private_name"}}',
+      "",
+      "wrangler_d1_execute_failed",
+    );
+
+    expect(error.message).toBe("wrangler_d1_execute_failed:missing_column");
+    expect(error.message).not.toContain("private_name");
+  });
+
   it("retries stdout-only transport failures from the D1 adapter", async () => {
     const execute = vi
       .fn()
