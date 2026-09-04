@@ -76,4 +76,6 @@ review of its trial-matching inputs after repeated current-version assessment
 failures. The report index marks older-snapshot artifacts as stale, so these
 exceptions are not represented as current results. Five deterministic
 `manual_review` attention events place these cases in the support queue with
-PHI-safe reason metadata.
+PHI-safe reason metadata. Three additional patient-level events cover all 32
+manual-review documents. Human completion criteria are tracked in
+`.scratch/production-case-reprocessing-2026-09-04/`.
