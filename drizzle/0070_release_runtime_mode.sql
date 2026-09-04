@@ -1,0 +1,1 @@
+ALTER TABLE `release_sets` ADD `runtime_mode` text DEFAULT 'case_refresh' NOT NULL;

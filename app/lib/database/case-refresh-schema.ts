@@ -62,6 +62,7 @@ export const RELEASE_SET_STATUS_VALUES = [
   "active",
   "retired",
 ] as const;
+export const RELEASE_RUNTIME_MODE_VALUES = ["legacy", "case_refresh"] as const;
 
 export const releaseSets = sqliteTable(
   "release_sets",
@@ -72,6 +73,9 @@ export const releaseSets = sqliteTable(
     migrationHighWaterMark: text("migration_high_water_mark").notNull(),
     manifestDigest: text("manifest_digest").notNull(),
     manifestSignature: text("manifest_signature"),
+    runtimeMode: text("runtime_mode", { enum: RELEASE_RUNTIME_MODE_VALUES })
+      .notNull()
+      .default("case_refresh"),
     status: text("status", { enum: RELEASE_SET_STATUS_VALUES })
       .notNull()
       .default("prepared"),

@@ -722,6 +722,7 @@ async function handleSnapshotChanged(
   db: WorkerDb,
   event: Extract<CaseRefreshQueueMessage, { type: "snapshot_changed" }>,
 ): Promise<void> {
+  if (!(await getActiveReleaseSet(db))) return;
   const snapshot = await db.query.patientContextSnapshots.findFirst({
     columns: { id: true },
     where: and(

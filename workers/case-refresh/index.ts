@@ -2,7 +2,7 @@ import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { and, asc, eq, inArray, isNotNull, lt } from "drizzle-orm";
 import { z } from "zod/v3";
-
+import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   analysisAdmissionReservations,
@@ -142,9 +142,9 @@ export async function runCaseRefreshReconciler(
   for (const refresh of activeRefreshes) {
     await admitReadyCaseRefreshItems(env, refresh.id);
   }
-  const activeRelease = await db.query.releaseActivations.findFirst();
+  const activeRelease = await getActiveReleaseSet(db);
   if (activeRelease) {
-    await planReleaseRefreshes(env, activeRelease.activeReleaseSetId);
+    await planReleaseRefreshes(env, activeRelease.release.id);
   }
   await reconcileSnapshotDrift(env);
   return {

@@ -37,10 +37,14 @@ export async function getActiveReleaseSet(db: Database) {
     const release = await db.query.releaseSets.findFirst({
       where: eq(releaseSets.id, activation.activeReleaseSetId),
     });
-    return release ? { activation, release } : null;
+    return release?.runtimeMode === "case_refresh"
+      ? { activation, release }
+      : null;
   }
   const release = await db.query.releaseSets.findFirst({
     where: eq(releaseSets.status, "active"),
   });
-  return release ? { activation: null, release } : null;
+  return release?.runtimeMode === "case_refresh"
+    ? { activation: null, release }
+    : null;
 }

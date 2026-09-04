@@ -26,10 +26,12 @@ const now = Math.floor(Date.now() / 1000);
 const statements = [
   `INSERT INTO release_sets
    (id, git_sha, lockfile_digest, migration_high_water_mark,
-    manifest_digest, manifest_signature, status, prepared_at, created_at, updated_at)
+    manifest_digest, manifest_signature, runtime_mode, status,
+    prepared_at, created_at, updated_at)
    VALUES (${quote(releaseSetId)}, ${quote(manifest.gitSha)},
     ${quote(manifest.lockfileDigest)}, ${quote(manifest.migrationHighWaterMark)},
     ${quote(manifest.manifestDigest)}, ${quote(manifest.signature)},
+    ${quote(manifest.runtimeMode ?? "case_refresh")},
     'prepared', ${now}, ${now}, ${now})
    ON CONFLICT(manifest_digest) DO NOTHING;`,
 ];

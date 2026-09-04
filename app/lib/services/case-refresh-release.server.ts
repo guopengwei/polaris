@@ -54,7 +54,12 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
     ]);
   if (!actor || !isAdminRole(actor.role))
     throw new Response(null, { status: 403 });
-  if (!target || target.status === "retired" || !target.manifestSignature) {
+  const isRollbackTarget = target?.id === activation?.previousReleaseSetId;
+  if (
+    !target ||
+    (target.status === "retired" && !isRollbackTarget) ||
+    !target.manifestSignature
+  ) {
     throw new Error("release_activation_target_unavailable");
   }
   const verifiedWorkers = new Set(
@@ -69,7 +74,10 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
     throw new Error("release_activation_workers_unverified");
   }
   const contractFamilies = new Set(contracts.map(({ family }) => family));
-  if (CASE_REFRESH_WORK_TYPES.some((family) => !contractFamilies.has(family))) {
+  if (
+    target.runtimeMode === "case_refresh" &&
+    CASE_REFRESH_WORK_TYPES.some((family) => !contractFamilies.has(family))
+  ) {
     throw new Error("release_activation_contracts_incomplete");
   }
   if (
@@ -154,27 +162,29 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
     reason: command.reason,
     occurredAt: now,
   });
-  await db
-    .update(patientAnalysisState)
-    .set({
-      currentness: "stale",
-      reasonCode: "release_contract_changed",
-      refreshId: null,
-      refreshItemId: null,
-      revision: sql`${patientAnalysisState.revision} + 1`,
-      updatedAt: now,
-    })
-    .where(sql`${patientAnalysisState.artifactId} IS NOT NULL`);
-  const queue = getRuntimeEnv().CASE_REFRESH_QUEUE;
-  if (queue) {
-    await queue.send({
-      version: 1,
-      type: "release_activated",
-      eventId: crypto.randomUUID(),
-      releaseSetId: target.id,
-      previousReleaseSetId,
-      occurredAt: now.getTime(),
-    });
+  if (target.runtimeMode === "case_refresh") {
+    await db
+      .update(patientAnalysisState)
+      .set({
+        currentness: "stale",
+        reasonCode: "release_contract_changed",
+        refreshId: null,
+        refreshItemId: null,
+        revision: sql`${patientAnalysisState.revision} + 1`,
+        updatedAt: now,
+      })
+      .where(sql`${patientAnalysisState.artifactId} IS NOT NULL`);
+    const queue = getRuntimeEnv().CASE_REFRESH_QUEUE;
+    if (queue) {
+      await queue.send({
+        version: 1,
+        type: "release_activated",
+        eventId: crypto.randomUUID(),
+        releaseSetId: target.id,
+        previousReleaseSetId,
+        occurredAt: now.getTime(),
+      });
+    }
   }
   return {
     releaseSetId: target.id,

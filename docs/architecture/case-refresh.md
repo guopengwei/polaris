@@ -74,3 +74,9 @@ Trial matching writes one immutable search artifact and independent immutable
 assessment input/result objects with size and SHA-256 metadata. The D1 manifest
 advances through guarded statements. The old monolithic R2/KV loader remains
 read-only for the compatibility soak.
+
+Migration `0070_release_runtime_mode.sql` distinguishes the signed legacy
+rollback baseline from Case Refresh releases. A legacy-mode release can own the
+active pointer without admitting or planning Case Refresh work. This gives the
+first production activation a real compare-and-swap rollback target while the
+seven-day compatibility adapters remain deployed.

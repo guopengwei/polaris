@@ -1,9 +1,14 @@
+import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { REQUIRED_RELEASE_WORKERS } from "~/lib/case-refresh/release";
 import {
+  getActiveReleaseSet,
+  REQUIRED_RELEASE_WORKERS,
+} from "~/lib/case-refresh/release";
+import {
+  caseRefreshes,
   releaseActivations,
   releaseContracts,
   releaseSetEvents,
@@ -11,6 +16,7 @@ import {
   releaseSets,
 } from "~/lib/database/schema";
 import { activateReleaseSet } from "~/lib/services/case-refresh-release.server";
+import { isCaseRefreshCutoverActive } from "~/lib/services/case-refresh-run-all-compat.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("Case Refresh release activation", () => {
@@ -31,6 +37,8 @@ describe("Case Refresh release activation", () => {
         lockfileDigest: "sha256:old-lock",
         migrationHighWaterMark: "0062",
         manifestDigest: "sha256:old-manifest",
+        manifestSignature: "hmac-sha256:old-signed",
+        runtimeMode: "legacy",
         status: "active",
         createdAt: now,
         updatedAt: now,
@@ -49,17 +57,19 @@ describe("Case Refresh release activation", () => {
       },
     ]);
     await context.db.insert(releaseSetMembers).values(
-      REQUIRED_RELEASE_WORKERS.map((workerName) => ({
-        id: `member:${workerName}`,
-        releaseSetId: "release-prepared",
-        workerName,
-        workerVersionId: `version:${workerName}`,
-        wranglerConfigDigest: `sha256:${workerName}`,
-        status: "verified" as const,
-        verifiedAt: now,
-        createdAt: now,
-        updatedAt: now,
-      })),
+      ["release-old", "release-prepared"].flatMap((releaseSetId) =>
+        REQUIRED_RELEASE_WORKERS.map((workerName) => ({
+          id: `${releaseSetId}:${workerName}`,
+          releaseSetId,
+          workerName,
+          workerVersionId: `version:${workerName}`,
+          wranglerConfigDigest: `sha256:${workerName}`,
+          status: "verified" as const,
+          verifiedAt: now,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      ),
     );
     for (const family of [
       "guideline_recommendation",
@@ -110,6 +120,10 @@ describe("Case Refresh release activation", () => {
       revision: 1,
     });
     expect(await context.db.select().from(releaseSetEvents)).toHaveLength(1);
+    expect(await isCaseRefreshCutoverActive()).toBe(true);
+    expect(await getActiveReleaseSet(context.db)).toMatchObject({
+      release: { id: "release-prepared" },
+    });
     await expect(
       activateReleaseSet({
         actorId: "admin_user_default",
@@ -119,5 +133,36 @@ describe("Case Refresh release activation", () => {
         reason: "stale duplicate",
       }),
     ).rejects.toMatchObject({ status: 409 });
+
+    const rollback = await activateReleaseSet({
+      actorId: "admin_user_default",
+      releaseSetId: "release-old",
+      expectedActiveReleaseSetId: "release-prepared",
+      expectedRevision: 1,
+      reason: "staging rollback rehearsal",
+    });
+    expect(rollback).toMatchObject({
+      releaseSetId: "release-old",
+      previousReleaseSetId: "release-prepared",
+      revision: 2,
+    });
+    expect(await isCaseRefreshCutoverActive()).toBe(false);
+    expect(await getActiveReleaseSet(context.db)).toBeNull();
+    expect(await context.db.select().from(releaseSetEvents)).toHaveLength(2);
+
+    const refreshCount = (await context.db.select().from(caseRefreshes)).length;
+    await processCaseRefreshMessage(context.env, {
+      version: 1,
+      type: "snapshot_changed",
+      eventId: "post-rollback-snapshot-event",
+      patientId: "post-rollback-patient",
+      previousSnapshotId: null,
+      currentSnapshotId: "post-rollback-snapshot",
+      changedInsightIds: [],
+      occurredAt: Date.now(),
+    });
+    expect(await context.db.select().from(caseRefreshes)).toHaveLength(
+      refreshCount,
+    );
   });
 });

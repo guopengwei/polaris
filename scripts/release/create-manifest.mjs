@@ -51,6 +51,7 @@ const contracts = JSON.parse(
 );
 const payload = stable({
   schemaVersion: 1,
+  runtimeMode: "case_refresh",
   gitSha: execFileSync("git", ["rev-parse", "HEAD"], {
     cwd: projectRoot,
     encoding: "utf8",

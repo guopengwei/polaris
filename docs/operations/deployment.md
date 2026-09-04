@@ -252,6 +252,12 @@ action; v3 rows remain durable for forward recovery. Keep compatibility
 readers and mirror behavior for seven days and delete them only after no old
 runtime jobs remain and rollback is rehearsed again.
 
+The preparation workflow records a signed `legacy` runtime baseline before the
+first activation. Legacy mode keeps the pointer and audit revision durable but
+does not admit snapshot or release refresh work. The baseline becomes the
+initial release's `previous_release_set_id` and is the staging and production
+rollback target.
+
 ## Verification
 
 Record the commit, environment, migrations, secret rotations, flag changes,

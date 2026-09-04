@@ -57,6 +57,15 @@ jobs:
         run: >-
           node scripts/release/record-prepared-release.mjs
           .scratch/release-manifest-staging.json staging
+      - name: Record staging legacy rollback baseline
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
+        run: >-
+          node scripts/release/record-legacy-baseline.mjs
+          .scratch/release-manifest-staging.json staging
+          .scratch/release-manifest-legacy-staging.json
       - name: Deploy dormant immutable production Worker versions
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -78,11 +87,22 @@ jobs:
         run: >-
           node scripts/release/record-prepared-release.mjs
           .scratch/release-manifest-production.json production
+      - name: Record production legacy rollback baseline
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
+        run: >-
+          node scripts/release/record-legacy-baseline.mjs
+          .scratch/release-manifest-production.json production
+          .scratch/release-manifest-legacy-production.json
       - uses: actions/upload-artifact@v4
         with:
           name: case-refresh-release-manifest
           path: |
             .scratch/release-manifest-staging.json
             .scratch/release-manifest-production.json
+            .scratch/release-manifest-legacy-staging.json
+            .scratch/release-manifest-legacy-production.json
             .scratch/worker-versions-staging.json
             .scratch/worker-versions-production.json

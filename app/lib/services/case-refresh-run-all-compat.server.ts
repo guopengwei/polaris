@@ -1,12 +1,11 @@
 import { desc, eq } from "drizzle-orm";
-
+import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   caseRefreshes,
   caseRefreshItems,
   patientContextSnapshots,
-  releaseActivations,
   type runAllChildJobs,
   type runAllRuns,
 } from "~/lib/database/schema";
@@ -83,10 +82,7 @@ export async function getLatestCaseRefreshRunAllCompatibility(
   children: Child[];
   basedOnEarlierSnapshot: boolean;
 } | null> {
-  const activation = await db.query.releaseActivations.findFirst({
-    where: eq(releaseActivations.id, "global"),
-  });
-  if (!activation) return null;
+  if (!(await isCaseRefreshCutoverActive())) return null;
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.patientId, patientId),
     orderBy: [desc(caseRefreshes.createdAt)],
@@ -170,11 +166,7 @@ export async function getLatestCaseRefreshRunAllCompatibility(
 }
 
 export async function isCaseRefreshCutoverActive(): Promise<boolean> {
-  const activation = await db.query.releaseActivations.findFirst({
-    columns: { id: true },
-    where: eq(releaseActivations.id, "global"),
-  });
-  return Boolean(activation);
+  return Boolean(await getActiveReleaseSet(db));
 }
 
 export async function startCaseRefreshFromRunAll(input: {

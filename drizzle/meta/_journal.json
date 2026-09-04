@@ -491,6 +491,13 @@
       "when": 1788527146642,
       "tag": "0069_immutable_trial_assessment_batches",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "6",
+      "when": 1788538733074,
+      "tag": "0070_release_runtime_mode",
+      "breakpoints": true
     }
   ]
 }
