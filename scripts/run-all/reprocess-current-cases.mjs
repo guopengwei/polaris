@@ -149,7 +149,7 @@ export async function runCurrentCaseReprocessingCli(
       aggregate.retryableFailureCount += report.retryableFailureCount;
       aggregate.issues.push(...report.issues);
       cursor = report.nextCursor ?? undefined;
-      if (cursor && delayMs > 0) {
+      if (cursor && delayMs > 0 && write && report.startedCount > 0) {
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
     } while (cursor);
