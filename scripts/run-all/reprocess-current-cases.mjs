@@ -87,8 +87,9 @@ async function invokeBatch({
   });
   const result = await response.json();
   if (!response.ok) {
+    const retryStatus = response.status === 401 ? 503 : response.status;
     throw new Error(
-      `case_reprocessing_http ${response.status}:${
+      `case_reprocessing_http ${retryStatus}:${
         typeof result?.error === "string"
           ? result.error
           : "case_reprocessing_request_failed"
