@@ -1,5 +1,5 @@
 import { getWorkerDb } from "@workers/shared/database";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { isAdminRole } from "~/lib/constants/roles";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
@@ -31,6 +31,8 @@ type BackfillCursor = {
   sourceId: string;
   upperBound: number;
   passRepresented: number;
+  claimToken?: string;
+  claimExpiresAt?: number;
 };
 
 const HISTORY_SOURCES = [
@@ -307,6 +309,26 @@ export async function runCaseRefreshHistoryBackfillBatch(input: {
   const now = input.now ?? new Date();
   const limit = Math.max(1, Math.min(input.limit ?? 100, 250));
   const cursor = parseCursor(cohort.cursor, cohort.highWaterMark);
+  const nowSeconds = Math.floor(now.getTime() / 1_000);
+  if (cursor.claimExpiresAt && cursor.claimExpiresAt > nowSeconds) return null;
+  const claimedCursor = JSON.stringify({
+    ...cursor,
+    claimToken: crypto.randomUUID(),
+    claimExpiresAt: nowSeconds + 120,
+  });
+  const [claimed] = await db
+    .update(caseRefreshMigrationCohorts)
+    .set({ cursor: claimedCursor, updatedAt: now })
+    .where(
+      and(
+        eq(caseRefreshMigrationCohorts.id, cohort.id),
+        cohort.cursor === null
+          ? isNull(caseRefreshMigrationCohorts.cursor)
+          : eq(caseRefreshMigrationCohorts.cursor, cohort.cursor),
+      ),
+    )
+    .returning({ id: caseRefreshMigrationCohorts.id });
+  if (!claimed) return null;
   const sourceQuery = HISTORY_SOURCES[cursor.sourceIndex];
   if (!sourceQuery) throw new Error("history_backfill_source_unavailable");
   const response = await input.env.DB.prepare(
@@ -387,7 +409,7 @@ export async function runCaseRefreshHistoryBackfillBatch(input: {
           upperBound: cursor.upperBound,
           passRepresented,
         };
-  await db
+  const [updated] = await db
     .update(caseRefreshMigrationCohorts)
     .set({
       status: completed ? "completed" : "processing",
@@ -401,7 +423,14 @@ export async function runCaseRefreshHistoryBackfillBatch(input: {
       completedAt: completed ? now : null,
       updatedAt: now,
     })
-    .where(eq(caseRefreshMigrationCohorts.id, cohort.id));
+    .where(
+      and(
+        eq(caseRefreshMigrationCohorts.id, cohort.id),
+        eq(caseRefreshMigrationCohorts.cursor, claimedCursor),
+      ),
+    )
+    .returning({ id: caseRefreshMigrationCohorts.id });
+  if (!updated) throw new Error("history_backfill_claim_lost");
   return {
     cohortId: cohort.id,
     scanned: response.results.length,

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { caseRefreshMigrationCohorts, user } from "~/lib/database/schema";
+import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
 import { createTestContext } from "./utils/test-env";
 
 describe("Case Refresh reconciler", () => {
@@ -65,5 +66,33 @@ describe("Case Refresh reconciler", () => {
         cohortId: "case-refresh-stale-cohort",
       }),
     ]);
+  });
+
+  it("admits only one concurrent batch for the same cohort cursor", async () => {
+    const now = new Date("2026-09-05T00:10:00.000Z");
+    await context.db.insert(caseRefreshMigrationCohorts).values({
+      id: "case-refresh-concurrent-cohort",
+      status: "pending",
+      phase: "inventory",
+      adminUserId: "case-refresh-reconciler-admin",
+      reason: "concurrency test",
+      highWaterMark: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const results = await Promise.all([
+      runCaseRefreshHistoryBackfillBatch({
+        env: context.env,
+        cohortId: "case-refresh-concurrent-cohort",
+        now,
+      }),
+      runCaseRefreshHistoryBackfillBatch({
+        env: context.env,
+        cohortId: "case-refresh-concurrent-cohort",
+        now,
+      }),
+    ]);
+    expect(results.filter((result) => result !== null)).toHaveLength(1);
   });
 });
