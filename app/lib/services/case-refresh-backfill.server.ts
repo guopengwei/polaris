@@ -24,46 +24,41 @@ type HistoryRow = {
   pdf_key: string | null;
   source_status: string | null;
   sort_time: number;
-  source_key: string;
 };
 
 type BackfillCursor = {
-  sourceKey: string;
+  sourceIndex: number;
+  sourceId: string;
   upperBound: number;
   passRepresented: number;
 };
 
-const HISTORY_UNION = `
-  SELECT 'guideline_analysis_runs' source_type, id source_id, patient_id,
+const HISTORY_SOURCES = [
+  `SELECT 'guideline_analysis_runs' source_type, id source_id, patient_id,
     'guideline_analysis' report_family, id artifact_id, snapshot_id,
     model, prompt_version, schema_version, pdf_key, status source_status,
     generated_at sort_time
-  FROM guideline_analysis_runs
-  UNION ALL
-  SELECT 'second_opinion_reports', id, patient_id, 'second_opinion', id,
+   FROM guideline_analysis_runs`,
+  `SELECT 'second_opinion_reports', id, patient_id, 'second_opinion', id,
     (SELECT snapshot_id FROM guideline_analysis_runs g
       WHERE g.id = second_opinion_reports.analysis_run_id),
     model, prompt_version, schema_version, pdf_key, status, generated_at
-  FROM second_opinion_reports
-  UNION ALL
-  SELECT 'trial_matching_jobs', id, patient_id,
+   FROM second_opinion_reports`,
+  `SELECT 'trial_matching_jobs', id, patient_id,
     'trial_candidate_assessment', id, snapshot_id, 'legacy_unknown',
     prompt_version, schema_version,
     (SELECT pdf_key FROM trial_search_pdfs p WHERE p.id = trial_matching_jobs.id),
     status, coalesce(completed_at, created_at)
-  FROM trial_matching_jobs
-  UNION ALL
-  SELECT 'deep_search_reports', id, patient_id, 'deep_search', id,
+   FROM trial_matching_jobs`,
+  `SELECT 'deep_search_reports', id, patient_id, 'deep_search', id,
     patient_snapshot_id, model, prompt_version, schema_version, pdf_key,
     status, coalesce(completed_at, created_at)
-  FROM deep_search_reports
-  UNION ALL
-  SELECT 'molecular_tumor_board_reports', id, patient_id,
+   FROM deep_search_reports`,
+  `SELECT 'molecular_tumor_board_reports', id, patient_id,
     'molecular_tumor_board', id, NULL, agent, prompt_version, schema_version,
     pdf_key, status, coalesce(completed_at, created_at)
-  FROM molecular_tumor_board_reports
-  UNION ALL
-  SELECT 'llm_jobs_pro_reports', id, patient_id,
+   FROM molecular_tumor_board_reports`,
+  `SELECT 'llm_jobs_pro_reports', id, patient_id,
     CASE job_type
       WHEN 'patient_education' THEN 'patient_education'
       WHEN 'his_export' THEN 'his_export'
@@ -72,38 +67,31 @@ const HISTORY_UNION = `
     coalesce(result_ref, id), json_extract(payload, '$.snapshotId'),
     'legacy_unknown', prompt_version, schema_version, pdf_key, status,
     coalesce(completed_at, created_at)
-  FROM llm_jobs
-  WHERE worker = 'pro-reports'
-    AND job_type IN ('patient_education', 'his_export')
-  UNION ALL
-  SELECT 'llm_jobs', id, patient_id, NULL, NULL, NULL, NULL,
+   FROM llm_jobs
+   WHERE worker = 'pro-reports'
+     AND job_type IN ('patient_education', 'his_export')`,
+  `SELECT 'llm_jobs', id, patient_id, NULL, NULL, NULL, NULL,
     prompt_version, schema_version, pdf_key, status, created_at
-  FROM llm_jobs
-  UNION ALL
-  SELECT 'guideline_jobs', id, patient_id, NULL, NULL, NULL, NULL,
+   FROM llm_jobs`,
+  `SELECT 'guideline_jobs', id, patient_id, NULL, NULL, NULL, NULL,
     prompt_version, schema_version, pdf_key, status, created_at
-  FROM guideline_jobs
-  UNION ALL
-  SELECT 'run_all_runs', id, patient_id, NULL, NULL, patient_snapshot_id,
+   FROM guideline_jobs`,
+  `SELECT 'run_all_runs', id, patient_id, NULL, NULL, patient_snapshot_id,
     NULL, NULL, NULL, NULL, status, created_at
-  FROM run_all_runs
-  UNION ALL
-  SELECT 'run_all_child_jobs', c.id, r.patient_id, NULL, NULL,
+   FROM run_all_runs`,
+  `SELECT 'run_all_child_jobs', c.id, r.patient_id, NULL, NULL,
     r.patient_snapshot_id, NULL, NULL, NULL, NULL, c.status, c.created_at
-  FROM run_all_child_jobs c INNER JOIN run_all_runs r ON r.id = c.run_id
-  UNION ALL
-  SELECT 'clinical_rework_items', id, patient_id, NULL, artifact_id,
+   FROM run_all_child_jobs c INNER JOIN run_all_runs r ON r.id = c.run_id`,
+  `SELECT 'clinical_rework_items', id, patient_id, NULL, artifact_id,
     original_snapshot_id, NULL, NULL, NULL, NULL, state, created_at
-  FROM clinical_rework_items
-  UNION ALL
-  SELECT 'job_payment_records', id, NULL, NULL, NULL, NULL, NULL,
+   FROM clinical_rework_items`,
+  `SELECT 'job_payment_records', id, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, payment_status, created_at
-  FROM job_payment_records
-  UNION ALL
-  SELECT 'trial_search_pdfs', id, patient_id, NULL, id, NULL, NULL,
+   FROM job_payment_records`,
+  `SELECT 'trial_search_pdfs', id, patient_id, NULL, id, NULL, NULL,
     prompt_version, schema_version, pdf_key, 'completed', created_at
-  FROM trial_search_pdfs
-`;
+   FROM trial_search_pdfs`,
+] as const;
 
 function parseCursor(
   value: string | null,
@@ -113,7 +101,11 @@ function parseCursor(
     try {
       const parsed = JSON.parse(value) as Partial<BackfillCursor>;
       if (
-        typeof parsed.sourceKey === "string" &&
+        typeof parsed.sourceIndex === "number" &&
+        Number.isInteger(parsed.sourceIndex) &&
+        parsed.sourceIndex >= 0 &&
+        parsed.sourceIndex < HISTORY_SOURCES.length &&
+        typeof parsed.sourceId === "string" &&
         typeof parsed.upperBound === "number" &&
         typeof parsed.passRepresented === "number"
       ) {
@@ -124,7 +116,8 @@ function parseCursor(
     }
   }
   return {
-    sourceKey: "",
+    sourceIndex: 0,
+    sourceId: "",
     upperBound: Math.floor(highWaterMark.getTime() / 1_000),
     passRepresented: 0,
   };
@@ -314,14 +307,20 @@ export async function runCaseRefreshHistoryBackfillBatch(input: {
   const now = input.now ?? new Date();
   const limit = Math.max(1, Math.min(input.limit ?? 100, 250));
   const cursor = parseCursor(cohort.cursor, cohort.highWaterMark);
+  const sourceQuery = HISTORY_SOURCES[cursor.sourceIndex];
+  if (!sourceQuery) throw new Error("history_backfill_source_unavailable");
   const response = await input.env.DB.prepare(
-    `SELECT *, source_type || ':' || source_id source_key
-     FROM (${HISTORY_UNION}) history
-     WHERE source_type || ':' || source_id > ? AND sort_time <= ?
-     ORDER BY source_key
+    `WITH history(
+       source_type, source_id, patient_id, report_family, artifact_id,
+       snapshot_id, model, prompt_version, schema_version, pdf_key,
+       source_status, sort_time
+     ) AS (${sourceQuery})
+     SELECT * FROM history
+     WHERE source_id > ? AND sort_time <= ?
+     ORDER BY source_id
      LIMIT ?`,
   )
-    .bind(cursor.sourceKey, cursor.upperBound, limit)
+    .bind(cursor.sourceId, cursor.upperBound, limit)
     .all<HistoryRow>();
   let represented = 0;
   let reviewBlocked = 0;
@@ -358,7 +357,9 @@ export async function runCaseRefreshHistoryBackfillBatch(input: {
     }
   }
 
-  const reachedEnd = response.results.length < limit;
+  const reachedSourceEnd = response.results.length < limit;
+  const reachedEnd =
+    reachedSourceEnd && cursor.sourceIndex === HISTORY_SOURCES.length - 1;
   const passRepresented = cursor.passRepresented + represented;
   const nextZeroScans = reachedEnd
     ? passRepresented === 0
@@ -368,15 +369,24 @@ export async function runCaseRefreshHistoryBackfillBatch(input: {
   const completed = reachedEnd && nextZeroScans >= 2;
   const nextCursor: BackfillCursor = reachedEnd
     ? {
-        sourceKey: "",
+        sourceIndex: 0,
+        sourceId: "",
         upperBound: Math.floor(now.getTime() / 1_000),
         passRepresented: 0,
       }
-    : {
-        sourceKey: response.results.at(-1)?.source_key ?? cursor.sourceKey,
-        upperBound: cursor.upperBound,
-        passRepresented,
-      };
+    : reachedSourceEnd
+      ? {
+          sourceIndex: cursor.sourceIndex + 1,
+          sourceId: "",
+          upperBound: cursor.upperBound,
+          passRepresented,
+        }
+      : {
+          sourceIndex: cursor.sourceIndex,
+          sourceId: response.results.at(-1)?.source_id ?? cursor.sourceId,
+          upperBound: cursor.upperBound,
+          passRepresented,
+        };
   await db
     .update(caseRefreshMigrationCohorts)
     .set({
