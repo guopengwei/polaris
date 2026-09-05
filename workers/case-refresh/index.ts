@@ -139,7 +139,7 @@ export async function runCaseRefreshReconciler(
   }
 
   const activeRefreshes = await db
-    .select({ id: caseRefreshes.id })
+    .select({ id: caseRefreshes.id, revision: caseRefreshes.revision })
     .from(caseRefreshes)
     .where(
       inArray(caseRefreshes.status, [
@@ -154,6 +154,22 @@ export async function runCaseRefreshReconciler(
     .limit(50);
   for (const refresh of activeRefreshes) {
     await admitReadyCaseRefreshItems(env, refresh.id);
+    await db
+      .update(caseRefreshes)
+      .set({ updatedAt: now })
+      .where(
+        and(
+          eq(caseRefreshes.id, refresh.id),
+          eq(caseRefreshes.revision, refresh.revision),
+          inArray(caseRefreshes.status, [
+            "planned",
+            "waiting_for_review",
+            "queued",
+            "running",
+            "partial",
+          ]),
+        ),
+      );
   }
   const staleCohort = await db.query.caseRefreshMigrationCohorts.findFirst({
     where: and(

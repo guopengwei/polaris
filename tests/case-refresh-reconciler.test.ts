@@ -248,4 +248,56 @@ describe("Case Refresh reconciler", () => {
       }),
     ).resolves.toMatchObject({ status: "completed" });
   });
+
+  it("rotates capacity-blocked refreshes beyond the active scan limit", async () => {
+    const base = new Date("2026-09-05T01:00:00.000Z");
+    const indexes = Array.from({ length: 51 }, (_, index) => index);
+    for (let offset = 0; offset < indexes.length; offset += 10) {
+      await context.db.insert(user).values(
+        indexes.slice(offset, offset + 10).map((index) => ({
+          id: `patient-reconciler-fairness-${index}`,
+          name: `Fairness Fixture ${index}`,
+          email: `fairness-${index}@example.com`,
+          emailVerified: true,
+          role: "patient" as const,
+          createdAt: base,
+          updatedAt: base,
+        })),
+      );
+      await context.db.insert(caseRefreshes).values(
+        indexes.slice(offset, offset + 10).map((index) => ({
+          id: `refresh-reconciler-fairness-${index}`,
+          patientId: `patient-reconciler-fairness-${index}`,
+          trigger: "operator" as const,
+          actorKind: "system" as const,
+          actorId: null,
+          billingOwnerId: `patient-reconciler-fairness-${index}`,
+          snapshotId: "snapshot-reconciler-starvation",
+          releaseSetId: "release-reconciler-starvation",
+          policyVersion: "policy-reconciler-starvation",
+          status: "planned" as const,
+          idempotencyKey: `refresh-reconciler-fairness-${index}`,
+          createdAt: new Date(base.getTime() + index * 1_000),
+          updatedAt: new Date(base.getTime() + index * 1_000),
+        })),
+      );
+    }
+
+    await runCaseRefreshReconciler(
+      context.env,
+      new Date("2026-09-05T02:00:00.000Z"),
+    );
+    await runCaseRefreshReconciler(
+      context.env,
+      new Date("2026-09-05T02:01:00.000Z"),
+    );
+
+    await expect(
+      context.db.query.caseRefreshes.findFirst({
+        where: eq(caseRefreshes.id, "refresh-reconciler-fairness-50"),
+      }),
+    ).resolves.toMatchObject({
+      updatedAt: new Date("2026-09-05T02:01:00.000Z"),
+    });
+  });
 });
