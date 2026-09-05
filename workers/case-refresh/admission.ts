@@ -105,6 +105,7 @@ export async function claimAdmission(input: {
   ).bind(
     crypto.randomUUID(),
     input.refreshItemId,
+    input.releaseSetId,
     input.worker,
     input.weight,
     crypto.randomUUID(),
@@ -113,7 +114,6 @@ export async function claimAdmission(input: {
     Math.floor(input.now.getTime() / 1_000),
     capacity,
     input.weight,
-    input.releaseSetId,
     input.worker,
     Math.floor(input.now.getTime() / 1_000),
   );

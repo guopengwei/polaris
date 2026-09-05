@@ -94,6 +94,16 @@ describe("Case Refresh admission", () => {
         createdAt: now,
         updatedAt: now,
       },
+      {
+        id: "item-admission-success",
+        refreshId: "refresh-admission-active",
+        sequence: 1,
+        workType: "guideline_recommendation",
+        admissionWeight: 1,
+        status: "planned",
+        createdAt: now,
+        updatedAt: now,
+      },
     ]);
     await context.db.insert(analysisAdmissionReservations).values({
       id: "reservation-admission-old",
@@ -123,5 +133,26 @@ describe("Case Refresh admission", () => {
         now,
       }),
     ).resolves.toBe(false);
+    await expect(
+      claimAdmission({
+        env,
+        db: context.db,
+        refreshItemId: "item-admission-success",
+        releaseSetId: "release-admission-active",
+        worker: "guideline",
+        weight: 1,
+        now,
+      }),
+    ).resolves.toBe(true);
+    await expect(
+      context.db.query.analysisAdmissionReservations.findFirst({
+        where: (reservation, { eq }) =>
+          eq(reservation.refreshItemId, "item-admission-success"),
+      }),
+    ).resolves.toMatchObject({
+      releaseSetId: "release-admission-active",
+      worker: "guideline",
+      weight: 1,
+    });
   });
 });
