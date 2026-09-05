@@ -9,6 +9,8 @@ import {
   caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
+  guidelineAnalysisRuns,
+  guidelineJobs,
   jobPaymentRecords,
   llmJobs,
   patientAnalysisState,
@@ -215,10 +217,42 @@ describe("Case Refresh interface", () => {
       releaseSetId: refresh.releaseSetId,
       policyVersion: refresh.policyVersion,
       resultRef: "guideline-artifact-1",
-      pdfKey: "reports/guideline-artifact-1.pdf",
+      pdfKey: null,
       availableAt: now,
       queuedAt: now,
       completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(guidelineJobs).values({
+      id: "case-refresh-guideline-job",
+      type: "analysis",
+      patientId: PATIENT_ID,
+      guidelineId: "fixture-guideline",
+      contextHash: "snapshot-hash-current",
+      promptVersion: 1,
+      schemaVersion: 1,
+      status: "completed",
+      resultId: "guideline-artifact-1",
+      result: JSON.stringify({ analysis: "fixture" }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(guidelineAnalysisRuns).values({
+      id: "guideline-artifact-1",
+      patientId: PATIENT_ID,
+      guidelineId: "fixture-guideline",
+      snapshotId: "snapshot-current-1",
+      contextHash: "snapshot-hash-current",
+      promptVersion: 1,
+      schemaVersion: 1,
+      analysis: "fixture",
+      pdfKey: "reports/guideline-artifact-1.pdf",
+      status: "completed",
+      model: "gemini-3.8-flash",
+      generatedAt: now,
       createdAt: now,
       updatedAt: now,
     });
@@ -304,6 +338,12 @@ describe("Case Refresh interface", () => {
         .from(analysisAdmissionReservations)
         .where(eq(analysisAdmissionReservations.id, "reservation-guideline-1")),
     ).toEqual([expect.objectContaining({ state: "released" })]);
+    await context.db
+      .delete(guidelineJobs)
+      .where(eq(guidelineJobs.id, "case-refresh-guideline-job"));
+    await context.db
+      .delete(guidelineAnalysisRuns)
+      .where(eq(guidelineAnalysisRuns.id, "guideline-artifact-1"));
   });
 
   it("admits bounded independent work and leaves dependencies blocked", async () => {

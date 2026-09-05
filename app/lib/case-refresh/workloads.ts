@@ -401,9 +401,28 @@ function validateWithoutPdf(input: {
 
 async function resolveGuidelineJobResult(db: Database, canonicalJobId: string) {
   const job = await db.query.guidelineJobs.findFirst({
-    columns: { id: true, resultId: true, pdfKey: true, result: true },
+    columns: {
+      id: true,
+      type: true,
+      resultId: true,
+      pdfKey: true,
+      result: true,
+    },
     where: eq(guidelineJobs.id, canonicalJobId),
   });
+  if (job?.type === "analysis" && job.resultId) {
+    const analysis = await db.query.guidelineAnalysisRuns.findFirst({
+      columns: { id: true, status: true, analysis: true, pdfKey: true },
+      where: eq(guidelineAnalysisRuns.id, job.resultId),
+    });
+    return {
+      resultArtifactId:
+        analysis?.status === "completed" && analysis.analysis
+          ? analysis.id
+          : null,
+      pdfKey: analysis?.pdfKey ?? null,
+    };
+  }
   return {
     resultArtifactId: job?.resultId ?? (job?.result ? job.id : null),
     pdfKey: job?.pdfKey ?? null,
