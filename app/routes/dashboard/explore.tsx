@@ -415,6 +415,11 @@ export default function ExploreRoute() {
     );
   const isRunAllDisabled =
     isRunAllSubmitting || isRunAllActive || hasRunAllProcessingJobs;
+  const runAllButtonLabel = isRunAllSubmitting
+    ? t.runAll.running
+    : isRunAllDisabled
+      ? translations.common.status.processing
+      : t.runAll.button;
   const runAllServiceFailureMessage = buildRunAllServiceFailureMessage(
     runAllToasts.failed,
     translations.common.messages.pleaseTryAgain,
@@ -1001,14 +1006,14 @@ export default function ExploreRoute() {
                   </div>
                 </fieldset>
                 <Button type="submit" size="sm" disabled={isRunAllDisabled}>
-                  {isRunAllDisabled ? t.runAll.running : t.runAll.button}
+                  {runAllButtonLabel}
                 </Button>
               </Form>
             ) : (
               <Form method="post">
                 <input type="hidden" name="intent" value="run-all" />
                 <Button type="submit" size="sm" disabled={isRunAllDisabled}>
-                  {isRunAllDisabled ? t.runAll.running : t.runAll.button}
+                  {runAllButtonLabel}
                 </Button>
               </Form>
             )}

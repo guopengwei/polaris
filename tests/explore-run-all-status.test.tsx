@@ -77,7 +77,7 @@ vi.mock("~/lib/i18n/context", () => ({
           title: "Run all analyses",
           description: "Start analyses together.",
           button: "Run all",
-          running: "Running...",
+          running: "Starting...",
           earlierSnapshot:
             "These results use an earlier patient snapshot. Start a new run to include newer records.",
           noGuidelineNotice:
@@ -331,6 +331,7 @@ describe("Explore run-all status", () => {
     mockUseNavigation.mockReturnValue({ state: "submitting", formData });
 
     const rendered = render(<ExploreRoute />);
+    expect(screen.getByRole("button", { name: "Starting..." })).toBeTruthy();
     mockUseNavigation.mockReturnValue({ state: "idle", formData: null });
     rendered.rerender(<ExploreRoute />);
 
@@ -508,7 +509,7 @@ describe("Explore run-all status", () => {
     render(<ExploreRoute />);
 
     expect(
-      screen.getByRole<HTMLButtonElement>("button", { name: "Running..." })
+      screen.getByRole<HTMLButtonElement>("button", { name: "Processing" })
         .disabled,
     ).toBe(true);
     expect(screen.getAllByText("Queued").length).toBeGreaterThanOrEqual(3);
