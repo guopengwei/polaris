@@ -256,7 +256,13 @@ export async function admitReadyCaseRefreshItems(
           revision: sql`${caseRefreshItems.revision} + 1`,
           updatedAt: new Date(),
         })
-        .where(eq(caseRefreshItems.id, item.id));
+        .where(
+          and(
+            eq(caseRefreshItems.id, item.id),
+            eq(caseRefreshItems.revision, item.revision),
+            inArray(caseRefreshItems.status, ["planned", "retrying"]),
+          ),
+        );
       continue;
     }
     const applicable = await definition.isApplicable({

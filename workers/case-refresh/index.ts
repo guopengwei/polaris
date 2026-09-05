@@ -90,6 +90,7 @@ export async function runCaseRefreshReconciler(
     .select({
       id: llmJobs.id,
       refreshItemId: llmJobs.refreshItemId,
+      itemRevision: caseRefreshItems.revision,
       status: llmJobs.status,
       resultRef: llmJobs.resultRef,
       lastError: llmJobs.lastError,
@@ -118,7 +119,7 @@ export async function runCaseRefreshReconciler(
   for (const job of terminalJobs) {
     if (!job.refreshItemId) continue;
     const eventId = await sha256Hex(
-      `case-refresh-terminal:${job.id}:${job.status}:${job.updatedAt.getTime()}`,
+      `case-refresh-terminal:${job.id}:${job.status}:${job.updatedAt.getTime()}:${job.itemRevision}`,
     );
     await processCaseRefreshMessage(env, {
       version: 2,

@@ -3,7 +3,9 @@ import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { sha256Hex } from "~/lib/crypto/hash";
 import {
+  caseRefreshEvents,
   caseRefreshes,
   caseRefreshItems,
   caseRefreshMigrationCohorts,
@@ -219,6 +221,23 @@ describe("Case Refresh reconciler", () => {
       completedAt: now,
       createdAt: now,
       updatedAt: now,
+    });
+    const acceptedEventId = await sha256Hex(
+      `case-refresh-terminal:job-reconciler-starvation-100:completed:${new Date(
+        now.getTime() + 100_000,
+      ).getTime()}`,
+    );
+    await context.db.insert(caseRefreshEvents).values({
+      eventId: acceptedEventId,
+      refreshId: "refresh-reconciler-starvation-100",
+      refreshItemId: "item-reconciler-starvation-100",
+      actorId: null,
+      eventType: "canonical_job_transition",
+      fromState: "running",
+      toState: "completed",
+      revision: 1,
+      occurredAt: new Date(now.getTime() + 100_000),
+      acceptedAt: new Date(now.getTime() + 100_000),
     });
 
     const result = await runCaseRefreshReconciler(context.env, now);
