@@ -9,6 +9,7 @@ import {
 } from "~/lib/case-refresh/release";
 import {
   caseRefreshes,
+  patientAnalysisState,
   releaseActivations,
   releaseContracts,
   releaseSetEvents,
@@ -135,6 +136,16 @@ describe("Case Refresh release activation", () => {
       }),
     ).rejects.toMatchObject({ status: 409 });
 
+    await context.db.insert(patientAnalysisState).values({
+      id: "state-before-release-rollback",
+      patientId: "admin_user_default",
+      reportFamily: "guideline_recommendation",
+      currentness: "current",
+      artifactId: "artifact-before-release-rollback",
+      releaseSetId: "release-prepared",
+      updatedAt: new Date("2026-09-04T10:05:00.000Z"),
+    });
+
     const rollback = await activateReleaseSet({
       actorId: "admin_user_default",
       releaseSetId: "release-old",
@@ -150,6 +161,16 @@ describe("Case Refresh release activation", () => {
     expect(await isCaseRefreshCutoverActive()).toBe(false);
     expect(await getActiveReleaseSet(context.db)).toBeNull();
     expect(await context.db.select().from(releaseSetEvents)).toHaveLength(2);
+    await expect(
+      context.db.query.patientAnalysisState.findFirst({
+        where: eq(patientAnalysisState.id, "state-before-release-rollback"),
+      }),
+    ).resolves.toMatchObject({
+      currentness: "stale",
+      reasonCode: "release_contract_changed",
+      refreshId: null,
+      refreshItemId: null,
+    });
 
     const refreshCount = (await context.db.select().from(caseRefreshes)).length;
     await processCaseRefreshMessage(context.env, {

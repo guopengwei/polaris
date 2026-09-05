@@ -162,18 +162,18 @@ export async function activateReleaseSet(command: ActivateReleaseSetCommand) {
     reason: command.reason,
     occurredAt: now,
   });
+  await db
+    .update(patientAnalysisState)
+    .set({
+      currentness: "stale",
+      reasonCode: "release_contract_changed",
+      refreshId: null,
+      refreshItemId: null,
+      revision: sql`${patientAnalysisState.revision} + 1`,
+      updatedAt: now,
+    })
+    .where(sql`${patientAnalysisState.artifactId} IS NOT NULL`);
   if (target.runtimeMode === "case_refresh") {
-    await db
-      .update(patientAnalysisState)
-      .set({
-        currentness: "stale",
-        reasonCode: "release_contract_changed",
-        refreshId: null,
-        refreshItemId: null,
-        revision: sql`${patientAnalysisState.revision} + 1`,
-        updatedAt: now,
-      })
-      .where(sql`${patientAnalysisState.artifactId} IS NOT NULL`);
     const queue = getRuntimeEnv().CASE_REFRESH_QUEUE;
     if (queue) {
       await queue.send({
