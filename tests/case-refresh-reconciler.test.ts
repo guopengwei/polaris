@@ -56,8 +56,8 @@ describe("Case Refresh reconciler", () => {
       }),
     ).resolves.toMatchObject({
       status: "processing",
-      phase: "delta",
-      consecutiveZeroScans: 1,
+      phase: "inventory",
+      consecutiveZeroScans: 0,
     });
     expect(context.queues.caseRefresh.drain()).toEqual([
       expect.objectContaining({
