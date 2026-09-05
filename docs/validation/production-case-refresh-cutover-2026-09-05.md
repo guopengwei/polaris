@@ -57,6 +57,28 @@ and was not considered current.
 No report body or historical artifact was deleted during rollback or forward
 recovery. Durable refreshes resumed from their stored items.
 
+## Admission fairness operational patch
+
+After revision 4, a patient refresh remained `planned` for about 20 minutes
+with no canonical job, reservation, failure, or pending dispatch. The
+reconciler repeatedly selected the same oldest 50 capacity-blocked parents
+because an unchanged parent state did not advance `updated_at`.
+
+Commit `69fe347c` makes the bounded scan a durable round robin and adds a
+51-refresh/two-tick regression. Production workflow run `33950638121` passed
+the full suite and deployed Case Refresh Worker version
+`d48961f2-31aa-4034-a1dc-e5053e853ea4` at 100%. Its signed prepared release is
+`release-4e596edfbbb573b287ff7d67f1636c7c` with manifest digest
+`sha256:abb18eacd3db1c98ab0e68c300989b1b4e596edfbbb573b287ff7d67f1636c7c`.
+The clinical release pointer was intentionally not advanced because another
+release activation would create a redundant 64-patient release-change cohort.
+
+Production verification observed the affected refresh scheduling timestamp
+advance on the next bounded rotation while its domain revision remained
+unchanged. It then continued waiting normally because guideline capacity was
+10/10. Terminal divergence remained zero and no manual queue replay or billing
+mutation was used.
+
 ## Final verification baseline
 
 Immediately after revision 4 and the first capacity handoff:

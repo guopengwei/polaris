@@ -64,6 +64,11 @@ revision, allowing a later revision to repair an item even when an earlier
 terminal event was accepted. Admission writes are revision-guarded and cannot
 move an item back from a terminal state.
 
+The one-minute admission scan is a durable round robin. A scanned refresh that
+remains capacity-blocked advances its scheduling timestamp without changing its
+domain revision. With a 50-refresh scan bound, later refreshes therefore enter
+the next scan instead of being permanently hidden behind the same oldest 50.
+
 ## Clinical operations and release activation
 
 Admin Operations is the write-capable operational surface. Mutations require

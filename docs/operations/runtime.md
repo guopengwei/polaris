@@ -101,6 +101,12 @@ Use the query and limits in [Deployment](deployment.md#case-refresh-release-prep
 Automatic release/document refresh payments must be `free_upgrade` with zero
 credits. Deep Search and professional reports are not automatically rerun.
 
+`planned` means durable work is waiting for admission and has no canonical job
+or queue message yet; it is not synonymous with `queued`. The reconciler scans
+50 refreshes per minute and rotates capacity-blocked parents by scheduling
+timestamp. A parent timestamp that never advances across enough scans to cover
+the active backlog is a scheduler-fairness failure.
+
 Release activation and rollback must use Admin Operations. Never repair
 `release_activations`, currentness, or release status with direct D1 writes.
 See [Case Refresh](../architecture/case-refresh.md) and the
