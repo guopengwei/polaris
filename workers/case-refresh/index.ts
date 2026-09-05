@@ -98,7 +98,13 @@ export async function runCaseRefreshReconciler(
       updatedAt: llmJobs.updatedAt,
     })
     .from(llmJobs)
-    .innerJoin(caseRefreshItems, eq(caseRefreshItems.id, llmJobs.refreshItemId))
+    .innerJoin(
+      caseRefreshItems,
+      and(
+        eq(caseRefreshItems.id, llmJobs.refreshItemId),
+        eq(caseRefreshItems.canonicalJobId, llmJobs.id),
+      ),
+    )
     .where(
       and(
         isNotNull(llmJobs.refreshItemId),

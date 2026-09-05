@@ -35,6 +35,7 @@ export type WorkloadContext = {
   snapshotHash: string;
   snapshotMetadata: string | null;
   refreshItemId: string;
+  executionGeneration?: number;
   requestedBy: string | null;
   billingOwnerId: string;
   releaseSetId: string;
@@ -83,6 +84,13 @@ export type WorkloadDefinition = {
   }): Promise<PhiSafeFailure>;
 };
 
+function generationKey(context: WorkloadContext): string {
+  const base = `case-refresh-item:${context.refreshItemId}`;
+  return (context.executionGeneration ?? 1) > 1
+    ? `${base}:generation:${context.executionGeneration}`
+    : base;
+}
+
 function alwaysApplicable(): Promise<boolean> {
   return Promise.resolve(true);
 }
@@ -111,7 +119,7 @@ async function createCanonicalJob(
     priority: "background",
     maxAttempts: 3,
     traceId: crypto.randomUUID(),
-    idempotencyKey: `case-refresh-item:${context.refreshItemId}`,
+    idempotencyKey: generationKey(context),
     requestKey: context.refreshItemId,
     payload: input.payload,
     promptVersion: context.contract.promptVersion,
@@ -167,7 +175,7 @@ async function dispatchGuidelineRecommendation(
     language: context.language,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,
-    generationKey: `case-refresh-item:${context.refreshItemId}`,
+    generationKey: generationKey(context),
     status: "queued",
     attempts: 0,
     maxAttempts: 3,
@@ -218,7 +226,7 @@ async function dispatchGuidelineAnalysis(
     language: context.language,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,
-    generationKey: `case-refresh-item:${context.refreshItemId}`,
+    generationKey: generationKey(context),
     status: "queued",
     attempts: 0,
     maxAttempts: 3,
@@ -271,7 +279,7 @@ async function dispatchSecondOpinion(
     language: context.language,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,
-    generationKey: `case-refresh-item:${context.refreshItemId}`,
+    generationKey: generationKey(context),
     status: "queued",
     attempts: 0,
     maxAttempts: 3,
@@ -311,7 +319,7 @@ async function dispatchTrialAssessment(
     language: context.language,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,
-    generationKey: `case-refresh-item:${context.refreshItemId}`,
+    generationKey: generationKey(context),
     assessmentLimit: 100,
     status: "queued",
     traceId: crypto.randomUUID(),
@@ -376,7 +384,7 @@ async function dispatchMolecularTumorBoard(
     language: context.language,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,
-    generationKey: `case-refresh-item:${context.refreshItemId}`,
+    generationKey: generationKey(context),
     createdAt: now,
     updatedAt: now,
   });

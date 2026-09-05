@@ -1,5 +1,5 @@
 import { getWorkerDb } from "@workers/shared/database";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import type {
   CanonicalJobTransitionV2,
@@ -240,7 +240,12 @@ export async function admitReadyCaseRefreshItems(
     });
     if (!contract) continue;
     const existingJob = await db.query.llmJobs.findFirst({
-      where: eq(llmJobs.refreshItemId, item.id),
+      where: item.canonicalJobId
+        ? eq(llmJobs.id, item.canonicalJobId)
+        : and(
+            eq(llmJobs.refreshItemId, item.id),
+            notInArray(llmJobs.status, ["failed", "canceled"]),
+          ),
     });
     if (existingJob) {
       await db
@@ -263,6 +268,12 @@ export async function admitReadyCaseRefreshItems(
             inArray(caseRefreshItems.status, ["planned", "retrying"]),
           ),
         );
+      if (item.paymentRecordId) {
+        await db
+          .update(jobPaymentRecords)
+          .set({ jobId: existingJob.id, updatedAt: new Date() })
+          .where(eq(jobPaymentRecords.id, item.paymentRecordId));
+      }
       continue;
     }
     const applicable = await definition.isApplicable({
@@ -317,6 +328,7 @@ export async function admitReadyCaseRefreshItems(
         snapshotHash: snapshot.inputHash,
         snapshotMetadata: snapshot.metadata,
         refreshItemId: item.id,
+        executionGeneration: item.retryGeneration,
         requestedBy: refresh.actorId,
         billingOwnerId: refresh.billingOwnerId,
         releaseSetId: refresh.releaseSetId,

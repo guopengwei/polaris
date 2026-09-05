@@ -112,6 +112,26 @@ Release activation and rollback must use Admin Operations. Never repair
 See [Case Refresh](../architecture/case-refresh.md) and the
 [production cutover receipt](../validation/production-case-refresh-cutover-2026-09-05.md).
 
+### Retry failed Case Refresh executions
+
+Admin Operations lists up to 100 current failed second-opinion and trial
+assessment items. Its Retry form requires a fresh admin session, the item's
+expected revision, and an audit reason. It refuses superseded items, unsettled
+credit reservations, completed work, and paused/canceled/excluded refreshes.
+
+Retry preserves the failed canonical job and its payment. The item receives a
+new execution generation and a separate zero-credit `free_upgrade` payment;
+normal admission enforces Worker capacity before dispatch. The original
+snapshot, release contract, successful prerequisites, and sibling work remain
+in place. The audit event and replacement payment retain recovery provenance.
+Repeated submissions for the same item revision resume the same retry. If its
+queue delivery is lost, resubmit that revision or allow the reconciler to
+resume it. A later failed replacement requires a new reviewed revision.
+
+Use this form after deploying a fix. Do not reset terminal `llm_jobs` rows or
+replay their obsolete queue envelopes. Reconciliation and late transition
+events follow only the item's current canonical job.
+
 ### Report-index discrepancies
 
 The Reports index is derived at request time; there is no aggregate row to

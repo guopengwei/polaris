@@ -14,6 +14,10 @@ import {
   operateCaseRefresh,
 } from "~/lib/services/case-refresh-operations.server";
 import { activateReleaseSet } from "~/lib/services/case-refresh-release.server";
+import {
+  getFailedCaseRefreshItems,
+  retryFailedCaseRefreshItem,
+} from "~/lib/services/case-refresh-retry.server";
 import { formatDateTime } from "~/lib/utils";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/operations";
@@ -32,11 +36,12 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   if (user.role !== "admin") throw new Response(null, { status: 403 });
-  const [health, caseRefresh] = await Promise.all([
+  const [health, caseRefresh, failedItems] = await Promise.all([
     getAdminOperationsHealth(),
     getCaseRefreshOperations(),
+    getFailedCaseRefreshItems(),
   ]);
-  return { health, caseRefresh };
+  return { health, caseRefresh, failedItems };
 }
 
 function requiredFormString(formData: FormData, key: string): string {
@@ -53,7 +58,16 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = requiredFormString(formData, "intent");
   const reason = requiredFormString(formData, "reason");
-  if (intent === "activate-release") {
+  if (intent === "retry-failed-item") {
+    await retryFailedCaseRefreshItem({
+      itemId: requiredFormString(formData, "itemId"),
+      actorId: user.id,
+      expectedRevision: Number(
+        requiredFormString(formData, "expectedRevision"),
+      ),
+      reason,
+    });
+  } else if (intent === "activate-release") {
     const expectedActiveReleaseSetId = formData.get(
       "expectedActiveReleaseSetId",
     );
@@ -116,9 +130,9 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function AdminOperationsRoute({
-  loaderData: { health, caseRefresh },
+  loaderData: { health, caseRefresh, failedItems },
 }: Route.ComponentProps) {
-  const { admin, common } = useTranslations();
+  const { admin, common, dashboard } = useTranslations();
   const { language } = useI18n();
   const operations = admin.operations;
   const metrics = [
@@ -212,6 +226,46 @@ export default function AdminOperationsRoute({
               {health.releases.activeReleaseSetId}
             </Badge>
           ) : null}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{operations.failedJobs}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {failedItems.map((item) => (
+            <Form
+              key={item.id}
+              method="post"
+              className="flex flex-wrap items-center gap-3 rounded-md border p-3"
+            >
+              <span className="text-sm">
+                {item.workType} · {item.id}
+              </span>
+              <input type="hidden" name="itemId" value={item.id} />
+              <input
+                type="hidden"
+                name="expectedRevision"
+                value={item.revision}
+              />
+              <label className="text-sm">
+                {common.actions.confirm}
+                <input
+                  name="reason"
+                  required
+                  className="ml-2 rounded-md border bg-background px-3 py-2"
+                />
+              </label>
+              <button
+                name="intent"
+                value="retry-failed-item"
+                type="submit"
+                className="rounded-md border px-3 py-2 text-sm"
+              >
+                {dashboard.explore.runAll.secondOpinionErrors.retry}
+              </button>
+            </Form>
+          ))}
         </CardContent>
       </Card>
       <Card>
