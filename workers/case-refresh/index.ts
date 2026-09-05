@@ -1,12 +1,13 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
-import { and, asc, eq, inArray, isNotNull, lt } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, lt, notInArray } from "drizzle-orm";
 import { z } from "zod/v3";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   analysisAdmissionReservations,
   caseRefreshes,
+  caseRefreshItems,
   caseRefreshMigrationCohorts,
   llmJobs,
 } from "~/lib/database/schema";
@@ -96,10 +97,19 @@ export async function runCaseRefreshReconciler(
       updatedAt: llmJobs.updatedAt,
     })
     .from(llmJobs)
+    .innerJoin(caseRefreshItems, eq(caseRefreshItems.id, llmJobs.refreshItemId))
     .where(
       and(
         isNotNull(llmJobs.refreshItemId),
         inArray(llmJobs.status, ["completed", "failed", "canceled"]),
+        notInArray(caseRefreshItems.status, [
+          "completed",
+          "not_applicable",
+          "review_required",
+          "failed",
+          "excluded",
+          "canceled",
+        ]),
       ),
     )
     .orderBy(asc(llmJobs.updatedAt))

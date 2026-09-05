@@ -3,7 +3,17 @@ import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { caseRefreshMigrationCohorts, user } from "~/lib/database/schema";
+import {
+  caseRefreshes,
+  caseRefreshItems,
+  caseRefreshMigrationCohorts,
+  guidelineJobs,
+  llmJobs,
+  patientContextSnapshots,
+  releaseContracts,
+  releaseSets,
+  user,
+} from "~/lib/database/schema";
 import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
 import { createTestContext } from "./utils/test-env";
 
@@ -94,5 +104,129 @@ describe("Case Refresh reconciler", () => {
       }),
     ]);
     expect(results.filter((result) => result !== null)).toHaveLength(1);
+  });
+
+  it("does not starve a nonterminal item behind old terminal items", async () => {
+    const now = new Date("2026-09-05T00:10:00.000Z");
+    await context.db.insert(releaseSets).values({
+      id: "release-reconciler-starvation",
+      gitSha: "reconciler-starvation",
+      lockfileDigest: "sha256:reconciler-starvation-lock",
+      migrationHighWaterMark: "0070",
+      manifestDigest: "sha256:reconciler-starvation-manifest",
+      status: "prepared",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(releaseContracts).values({
+      id: "contract-reconciler-starvation",
+      releaseSetId: "release-reconciler-starvation",
+      reportFamily: "guideline_recommendation",
+      model: "gemini-3.8-flash",
+      promptVersion: 1,
+      schemaVersion: 1,
+      policyVersion: "policy-reconciler-starvation",
+      requiresPdf: false,
+      createdAt: now,
+    });
+    await context.db.insert(patientContextSnapshots).values({
+      id: "snapshot-reconciler-starvation",
+      patientId: "case-refresh-reconciler-admin",
+      snapshotLevel: "patient",
+      schemaVersion: 1,
+      inputHash: "snapshot-reconciler-starvation-hash",
+      documentCount: 0,
+      summary: "fixture",
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    });
+
+    const fixtureIndexes = Array.from({ length: 101 }, (_, index) => index);
+    for (let offset = 0; offset < fixtureIndexes.length; offset += 10) {
+      const indexes = fixtureIndexes.slice(offset, offset + 10);
+      await context.db.insert(caseRefreshes).values(
+        indexes.map((index) => ({
+          id: `refresh-reconciler-starvation-${index}`,
+          patientId: "case-refresh-reconciler-admin",
+          trigger: "operator" as const,
+          actorKind: "system" as const,
+          actorId: "case-refresh-reconciler-admin",
+          billingOwnerId: "case-refresh-reconciler-admin",
+          snapshotId: "snapshot-reconciler-starvation",
+          releaseSetId: "release-reconciler-starvation",
+          policyVersion: "policy-reconciler-starvation",
+          status: index < 100 ? ("completed" as const) : ("queued" as const),
+          idempotencyKey: `refresh-reconciler-starvation-${index}`,
+          completedAt: index < 100 ? now : null,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      );
+      await context.db.insert(llmJobs).values(
+        indexes.map((index) => ({
+          id: `job-reconciler-starvation-${index}`,
+          worker: "guideline",
+          jobType: "recommendation",
+          patientId: "case-refresh-reconciler-admin",
+          requestedBy: "case-refresh-reconciler-admin",
+          status: "completed" as const,
+          phase: "completed",
+          priority: "background" as const,
+          attempt: 1,
+          maxAttempts: 3,
+          refreshItemId: `item-reconciler-starvation-${index}`,
+          ownerKind: "patient" as const,
+          ownerId: "case-refresh-reconciler-admin",
+          releaseSetId: "release-reconciler-starvation",
+          policyVersion: "policy-reconciler-starvation",
+          promptVersion: 1,
+          schemaVersion: 1,
+          resultRef: `job-reconciler-starvation-${index}`,
+          availableAt: new Date(now.getTime() + index * 1_000),
+          queuedAt: new Date(now.getTime() + index * 1_000),
+          completedAt: new Date(now.getTime() + index * 1_000),
+          createdAt: new Date(now.getTime() + index * 1_000),
+          updatedAt: new Date(now.getTime() + index * 1_000),
+        })),
+      );
+      await context.db.insert(caseRefreshItems).values(
+        indexes.map((index) => ({
+          id: `item-reconciler-starvation-${index}`,
+          refreshId: `refresh-reconciler-starvation-${index}`,
+          sequence: 0,
+          workType: "guideline_recommendation" as const,
+          canonicalJobId: `job-reconciler-starvation-${index}`,
+          resultArtifactKind: index < 100 ? "guideline_jobs" : null,
+          resultArtifactId:
+            index < 100 ? `job-reconciler-starvation-${index}` : null,
+          admissionWeight: 1,
+          status: index < 100 ? ("completed" as const) : ("running" as const),
+          terminalReason: index < 100 ? "validated" : null,
+          completedAt: index < 100 ? now : null,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      );
+    }
+    await context.db.insert(guidelineJobs).values({
+      id: "job-reconciler-starvation-100",
+      type: "recommendation",
+      patientId: "case-refresh-reconciler-admin",
+      status: "completed",
+      result: JSON.stringify({ recommendations: ["fixture"] }),
+      queuedAt: now,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const result = await runCaseRefreshReconciler(context.env, now);
+    expect(result.terminalJobs).toBe(1);
+    await expect(
+      context.db.query.caseRefreshItems.findFirst({
+        where: eq(caseRefreshItems.id, "item-reconciler-starvation-100"),
+      }),
+    ).resolves.toMatchObject({ status: "completed" });
   });
 });
