@@ -98,6 +98,8 @@ admission, dependency progression, artifact provenance, Clinical Review Tasks,
 and the `patient_analysis_state` projection. The runtime switches through one
 durable release activation pointer after history backfill; persisted v1/v2 work
 continues through compatibility adapters during the seven-day soak.
+Weighted admission is global per Worker across active and compatibility release
+cohorts; release identity never creates an additional capacity allowance.
 
 Terminal canonical jobs are immutable. When a user explicitly retries a
 failed Molecular Tumor Board run whose canonical job is terminal, the

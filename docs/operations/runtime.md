@@ -64,13 +64,14 @@ After reviewing the exact job/result pairs, apply the guarded reconciliation:
 pnpm jobs:reconcile-terminal-state -- --remote --write --limit=25 --job-id=<reviewed-job-id>
 ```
 
-### Read-only Operations surface
+### Admin Operations surface
 
-`/admin/operations` is a first inspection surface, not a recovery console. It
-reads active and failed LLM jobs, pending emails, pending integration dead
-letters, active run-all runs, and the two capability release flags. Each count
-is independently recoverable: a failed query renders unavailable rather than
-silently becoming zero. Overall state is:
+`/admin/operations` is the only write-capable Case Refresh operational surface.
+It reads canonical jobs, refresh cohorts/items/events, Clinical Review Tasks,
+admission weight, release sets, pending emails, dead letters, compatibility
+runs, and invariant counts. Each health count is independently recoverable: a
+failed query renders unavailable rather than silently becoming zero. Overall
+state is:
 
 - `critical` when failed jobs or dead letters are non-zero;
 - `warning` when another available count is non-zero;
@@ -78,9 +79,32 @@ silently becoming zero. Overall state is:
 - `unavailable` when failed-job or dead-letter state cannot be read.
 
 The page records its read time and links to read-only audit or research detail
-surfaces. It cannot replay a queue, resolve a dead letter, change a release
-flag, deploy code, or alter schema. Continue with the owning section and
-reviewed CLI/runbook command before making any mutation.
+surfaces. Admins can start the history cohort, pause/resume/cancel/exclude a
+refresh, resolve/exclude a Clinical Review Task, and activate or roll back a
+release. Each mutation requires a fresh session, expected revision, and reason,
+and writes an append-only event. The page cannot deploy code, alter schema, or
+rewrite an artifact. Verified clinicians can resolve only authorized
+patient-scoped review tasks through their governed surface; patients and
+non-professional caregivers cannot resolve them.
+
+### Case Refresh triage
+
+Start with `patient_analysis_state`, then follow `refresh_id` and
+`refresh_item_id` to the parent, dependency graph, canonical `llm_jobs` row,
+artifact provenance, payment, and admission reservation. Do not infer an owner
+from a Worker name or encoded ID. A terminal canonical job with a nonterminal
+item should clear within the one-minute revision-aware reconciler cycle.
+
+Capacity is the sum of unexpired active leases by Worker across all release
+sets. An expired row still marked `active` is a sweeper lag, not live capacity.
+Use the query and limits in [Deployment](deployment.md#case-refresh-release-preparation-and-cutover).
+Automatic release/document refresh payments must be `free_upgrade` with zero
+credits. Deep Search and professional reports are not automatically rerun.
+
+Release activation and rollback must use Admin Operations. Never repair
+`release_activations`, currentness, or release status with direct D1 writes.
+See [Case Refresh](../architecture/case-refresh.md) and the
+[production cutover receipt](../validation/production-case-refresh-cutover-2026-09-05.md).
 
 ### Report-index discrepancies
 

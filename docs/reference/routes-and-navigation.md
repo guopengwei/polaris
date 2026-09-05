@@ -54,6 +54,8 @@ primary navigation. Its URL state is `family`, `from`, `to`, and `page`. The
 index shows the latest state for all five families and keeps completed
 immutable artifacts in a chronological history with Effective Language,
 Patient Snapshot provenance/freshness, and PDF availability.
+`patient_analysis_state` supplies release-aware currentness. Stale history
+remains navigable with warnings and replacement or Clinical Review status.
 
 Patient Reports accepts `family`, `from`, `to`, and `page`. The route loader
 calls the read-only index service directly after enforcing

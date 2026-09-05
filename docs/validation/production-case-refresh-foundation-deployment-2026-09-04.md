@@ -1,5 +1,8 @@
 # Production Case Refresh foundation deployment — 2026-09-04
 
+> Historical foundation receipt. Production was subsequently activated at
+> revision 4; see [Production Case Refresh cutover — 2026-09-05](production-case-refresh-cutover-2026-09-05.md).
+
 ## Release identity
 
 | Field | Value |

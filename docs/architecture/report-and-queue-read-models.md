@@ -24,6 +24,9 @@ The exported internal types are `ReportFamily`, `ReportFamilySummary`,
 the latest durable row to `not-started`, `pending`, `processing`, `completed`,
 or `failed`. They include update time, Effective Language when known, Patient
 Snapshot freshness, a scoped destination, and a PHI-safe failure code.
+When a Case Refresh projection exists, `patient_analysis_state` is the
+authoritative currentness input; family-row snapshot comparison is the legacy
+fallback.
 
 Artifact history contains completed rows only. It is newest-first by generated
 time and includes artifact identity, authorized patient identity, Effective
@@ -33,10 +36,12 @@ completed artifact.
 
 ### Provenance and language
 
-- A snapshot is `current` only when its ID equals the newest Patient Snapshot
-  for that patient; another known snapshot is `stale`.
+- An artifact is current only when its projection identifies that exact
+  artifact, newest Patient Snapshot, and active release set. Every other known
+  artifact is stale.
 - Missing snapshot provenance is `unavailable`, not implicitly current.
-  Molecular Tumor Board currently has this state in the index.
+  Legacy Molecular Tumor Board rows may have this fallback, while Case Refresh
+  supplies explicit snapshot and release provenance through the projection.
 - Guideline, trial, second-opinion, and Molecular Tumor Board language comes
   from the durable row. Deep Search reads `effectiveLanguage`, then `language`,
   from its report manifest.

@@ -235,10 +235,16 @@ and current-assessment queue-to-publication latency.
 ## Case Refresh release preparation and cutover
 
 Run the manually dispatched `Prepare Case Refresh release` workflow. It applies
-only additive staging migrations, builds and tests the repository, uploads and
-deploys the exact staging Worker versions, creates a signed release manifest,
+only additive target migrations, builds and tests the repository, uploads and
+deploys the exact target Worker versions, creates a signed release manifest,
 and records the release as prepared. Download and retain the manifest artifact
 with the qualification evidence.
+
+The workflow input `target=production` skips every staging step while retaining
+production lint, full tests, build, queue provisioning, migrations, all 19
+Worker deployments, manifest signing, and release-set recording. Use it only
+under an explicit operator instruction to bypass staging, and record that
+exception in the production validation receipt.
 
 Before activation, complete the history cohort from Admin Operations and
 verify that it reached `verify/completed` after two zero-delta scans. Confirm
@@ -257,6 +263,29 @@ first activation. Legacy mode keeps the pointer and audit revision durable but
 does not admit snapshot or release refresh work. The baseline becomes the
 initial release's `previous_release_set_id` and is the staging and production
 rollback target.
+
+Admin Operations lists the ten newest releases and always pins the active and
+previous releases. If a rollback target is not visible, do not edit D1; deploy
+a compatible read-model fix or use an already-visible authorized action.
+
+Verify Worker-wide admission with unexpired leases:
+
+```sql
+SELECT worker, SUM(weight) AS live_weight
+FROM analysis_admission_reservations
+WHERE state = 'active' AND lease_expires_at > unixepoch()
+GROUP BY worker;
+```
+
+Compare the result with `CASE_REFRESH_CAPACITY_GUIDELINE` (10),
+`CASE_REFRESH_CAPACITY_SECOND_OPINION` (6),
+`CASE_REFRESH_CAPACITY_TRIAL_MATCHER` (10), and
+`CASE_REFRESH_CAPACITY_MTB` (8). Expired-but-unswept rows are not live
+capacity. Any live total above its Worker limit blocks activation and requires
+a compatible forward fix.
+
+The current production release and soak baseline are recorded in
+[Production Case Refresh cutover — 2026-09-05](../validation/production-case-refresh-cutover-2026-09-05.md).
 
 ## Verification
 

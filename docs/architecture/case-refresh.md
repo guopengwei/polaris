@@ -14,7 +14,9 @@ refresh parents and items, dependency edges and events, cross-family artifact
 provenance, the patient currentness projection, Clinical Review Tasks, and
 weighted admission reservations. Later additive migrations add the atomic
 release pointer, release audit events, resumable history inventory, active
-refresh deduplication, and immutable Trial Candidate Assessment manifests.
+refresh deduplication, immutable Trial Candidate Assessment manifests, a
+signed legacy runtime baseline, and the Worker-wide admission index. The last
+of these is migration `0071_global_admission_capacity.sql`.
 
 `llm_jobs` is execution state for new Case Refresh work. Each row records the
 refresh item, billing owner, release set, policy version, and a structured
@@ -49,6 +51,19 @@ configured weighted capacity. Admission capacity is Worker-wide across release
 sets, so a compatibility cohort and the active release cannot independently
 consume the same capacity allowance.
 
+Capacity counts only active, unexpired leases and is summed by Worker, not by
+release set. An expired row may remain `active` until the next reconciler pass;
+it is not capacity in use. Reservation creation and renewal enforce the limit
+inside one guarded D1 statement. Guideline-analysis artifact resolution reads
+the PDF key from `guideline_analysis_runs`, the immutable artifact owner, rather
+than the dispatch row.
+
+Terminal reconciliation selects only terminal canonical jobs whose refresh
+item is still nonterminal. Its deterministic event identity includes the item
+revision, allowing a later revision to repair an item even when an earlier
+terminal event was accepted. Admission writes are revision-guarded and cannot
+move an item back from a terminal state.
+
 ## Clinical operations and release activation
 
 Admin Operations is the write-capable operational surface. Mutations require
@@ -62,6 +77,12 @@ Activation first verifies all Worker members and required contracts, then
 compare-and-swaps the singleton release pointer. Compatibility status columns
 are repaired after the pointer changes and are not used to decide the active
 runtime.
+
+Every pointer change, including rollback to legacy mode, marks artifact-backed
+projections stale and clears their refresh linkage. Only activation of a Case
+Refresh release emits release-refresh planning. Admin Operations always shows
+the active and previous release rows in addition to its recent-release window,
+so an older rollback target remains operable.
 
 ## Historical migration and compatibility
 
@@ -82,3 +103,8 @@ rollback baseline from Case Refresh releases. A legacy-mode release can own the
 active pointer without admitting or planning Case Refresh work. This gives the
 first production activation a real compare-and-swap rollback target while the
 seven-day compatibility adapters remain deployed.
+
+Production is active on the revision-4 release recorded in
+[the 2026-09-05 cutover validation](../validation/production-case-refresh-cutover-2026-09-05.md).
+Compatibility code must remain until that record's seven-day soak and deletion
+gates are complete.

@@ -65,6 +65,12 @@ lineage where the workflow supports it. A completed extraction may refresh the
 latest Patient Snapshot. Downstream analysis does not imply that extracted
 facts were clinician verified.
 
+Case Refresh keeps standard analyses aligned with the newest Patient Snapshot
+and active release contract. Document- and release-triggered work replaces only
+standard families the patient already had, at zero credits. Deep Search and
+professional reports remain readable but stale until an explicit replacement
+is requested. Stale artifacts are never deleted or presented as current advice.
+
 Reports is the discovery surface over five existing families. It separates
 latest pending/failed state from completed immutable history and exposes
 Effective Language, Patient Snapshot freshness, PDF availability, and

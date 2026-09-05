@@ -71,6 +71,11 @@ D1 `batch()`. `pnpm d1:writes:check` enforces the repository rule. Credit
 mutations use the trigger-based ledger mode introduced by migration; callers
 insert the validated ledger event rather than updating the wallet separately.
 
+Case Refresh reservations use migration
+`0071_global_admission_capacity.sql`'s Worker/state/lease index. Atomic
+reservation statements sum unexpired active leases across every release set;
+the release-set column remains provenance, not a capacity partition.
+
 ## R2
 
 The `R2` binding stores binary uploads and large generated artifacts, including

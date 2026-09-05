@@ -19,7 +19,7 @@ deployment order.
 | `wrangler.molecular-tumor-board.jsonc` | `workers/molecular-tumor-board/index.ts` | source-selected MTB reports | queue, 1-minute dispatch recovery/stuck-job sweep |
 | `wrangler.pro-reports.jsonc` | `workers/pro-reports/index.ts` | patient education and HIS/EMR drafts | queue, 1-minute dispatch recovery/stuck-job sweep |
 | `wrangler.pdf.jsonc` | `workers/pdf/index.ts` | report PDF rendering and storage | PDF queue |
-| `wrangler.case-refresh.jsonc` | `workers/case-refresh/index.ts` | release-aware case planning, admission, currentness, and reconciliation | Case Refresh queue, 1-minute reconciler |
+| `wrangler.case-refresh.jsonc` | `workers/case-refresh/index.ts` | release-aware case planning, Worker-wide admission, currentness, and revision-aware terminal reconciliation | Case Refresh queue, 1-minute reconciler |
 | `wrangler.notifications.jsonc` | `workers/notifications/index.ts` | reminders and report email delivery | queue, 15-minute cron |
 | `wrangler.exports.jsonc` | `workers/exports/index.ts` | consented campaign export bundles | queue, 1-minute dispatch recovery |
 | `wrangler.payments.jsonc` | `workers/payments/index.ts` | external reward/payment batch delivery | queue |

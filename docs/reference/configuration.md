@@ -105,6 +105,23 @@ from `0` through `100`; enabled patients are assigned deterministically from
 their patient ID so retries stay on one version. Checked-in production is `5`
 and staging is `100`.
 
+After Case Refresh activation these run-all values are compatibility controls
+for already-persisted legacy work; new requests select the runtime from the D1
+release pointer.
+
+The Case Refresh Worker has four non-secret weighted-capacity values:
+
+| Variable | Worker | Checked-in value |
+| --- | --- | ---: |
+| `CASE_REFRESH_CAPACITY_GUIDELINE` | guideline | 10 |
+| `CASE_REFRESH_CAPACITY_SECOND_OPINION` | second opinion | 6 |
+| `CASE_REFRESH_CAPACITY_TRIAL_MATCHER` | trial matcher | 10 |
+| `CASE_REFRESH_CAPACITY_MTB` | Molecular Tumor Board | 8 |
+
+Each limit is global across release sets and counts only unexpired active
+leases. Changing a value requires a full release and Worker-wide capacity
+verification; it is not a per-release allowance.
+
 Provider selection and model names are operational configuration. The checked
 in defaults may change independently for general generation, report stages,
 grounding, and Gemini Live. Do not expose internal model identifiers as product

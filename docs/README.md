@@ -36,6 +36,7 @@ migration note, or old design document as current behavior.
 | Review the patient advanced-report access hotfix | [Production patient report access hotfix](validation/production-patient-report-access-hotfix-2026-08-30.md) |
 | Review the durable job-dispatch production release | [Production durable job dispatch deployment](validation/production-durable-job-dispatch-deployment-2026-08-30.md) |
 | Review the analysis source-label production release | [Production analysis source-label removal](validation/production-analysis-source-label-removal-2026-09-04.md) |
+| Review the Case Refresh production cutover, rollback, fixes, and soak baseline | [Production Case Refresh cutover](validation/production-case-refresh-cutover-2026-09-05.md) |
 | Work on Trial Candidate Assessments | [Trial Candidate Assessment](trial-candidate-assessment.md) |
 | Validate the trial-results UI | [Clinical Trial Results Experience](clinical-trial-results-experience.md) |
 | Use repository-specific agent workflows | [Agent documentation](agents/README.md) |

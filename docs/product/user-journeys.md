@@ -46,6 +46,12 @@ failed work stays in family cards; completed immutable artifacts appear in
 filtered, paginated history with Effective Language, Patient Snapshot
 freshness, and PDF availability.
 
+When a Patient Snapshot or release contract changes, an existing artifact
+remains readable with a stale warning, reason, generated date, provenance, and
+replacement or Clinical Review progress. Previously available standard
+families refresh at zero credits. Deep Search and professional reports expose
+an explicit replacement action instead of rerunning automatically.
+
 Patients retain report access allowed by the relevant clinical policy but do
 not directly initiate caregiver-only Second Opinion, Deep Search, or Molecular
 Tumor Board work. The Explore entry explains the restriction and points to care

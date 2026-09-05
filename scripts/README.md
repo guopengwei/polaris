@@ -38,6 +38,7 @@ Use the task-oriented documentation before running a remote mutation:
 | `queue/` | bounded dead-letter replay tooling |
 | `caregiver/` | caregiver-access rollout inventory and idempotent notification tooling |
 | `run-all/` | readiness audit and bounded idempotent run-all remediation |
+| `release/` | immutable Worker upload/deploy, signed release manifests, prepared release recording, and legacy baseline recording |
 | `i18n/` | translation generation/review and locale-contract checks |
 | `perf/` | load tests and route budgets |
 | `security/` | repository hygiene checks |
@@ -45,6 +46,11 @@ Use the task-oriented documentation before running a remote mutation:
 
 Local queue harnesses named `process-*.test.ts` execute through Vitest and are
 exposed as package scripts.
+
+During the Case Refresh compatibility soak, `run-all/` write-capable tools are
+legacy recovery paths only. New Case Refresh cohorts, reviews, exclusions, and
+release changes are operated through fresh-session Admin UI actions. Do not add
+a bearer route or script that bypasses that surface.
 
 ## Document Insight Artifact Backfill
 
