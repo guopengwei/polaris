@@ -2,6 +2,15 @@ name: Prepare Case Refresh release
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Release environment set
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - production
 
 permissions:
   contents: read
@@ -27,6 +36,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/release/ensure-case-refresh-queues.mjs
       - name: Apply additive staging migrations
+        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -37,6 +47,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm db:apply-prod
       - name: Upload and qualify immutable staging Worker versions
+        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -44,6 +55,7 @@ jobs:
           node scripts/release/upload-worker-versions.mjs staging
           .scratch/worker-versions-staging.json --deploy
       - name: Create signed staging release manifest
+        if: inputs.target == 'all'
         env:
           RELEASE_MANIFEST_SIGNING_KEY: ${{ secrets.RELEASE_MANIFEST_SIGNING_KEY }}
         run: >-
@@ -51,6 +63,7 @@ jobs:
           --versions .scratch/worker-versions-staging.json
           --output .scratch/release-manifest-staging.json
       - name: Record prepared staging release set
+        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -58,6 +71,7 @@ jobs:
           node scripts/release/record-prepared-release.mjs
           .scratch/release-manifest-staging.json staging
       - name: Record staging legacy rollback baseline
+        if: inputs.target == 'all'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -97,6 +111,7 @@ jobs:
           .scratch/release-manifest-production.json production
           .scratch/release-manifest-legacy-production.json
       - uses: actions/upload-artifact@v4
+        if: inputs.target == 'all'
         with:
           name: case-refresh-release-manifest
           path: |
@@ -105,4 +120,12 @@ jobs:
             .scratch/release-manifest-legacy-staging.json
             .scratch/release-manifest-legacy-production.json
             .scratch/worker-versions-staging.json
+            .scratch/worker-versions-production.json
+      - uses: actions/upload-artifact@v4
+        if: inputs.target == 'production'
+        with:
+          name: case-refresh-release-manifest
+          path: |
+            .scratch/release-manifest-production.json
+            .scratch/release-manifest-legacy-production.json
             .scratch/worker-versions-production.json
