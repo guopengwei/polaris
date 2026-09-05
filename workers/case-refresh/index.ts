@@ -7,6 +7,7 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import {
   analysisAdmissionReservations,
   caseRefreshes,
+  caseRefreshMigrationCohorts,
   llmJobs,
 } from "~/lib/database/schema";
 import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
@@ -70,6 +71,7 @@ export async function runCaseRefreshReconciler(
   expiredAdmissions: number;
   terminalJobs: number;
   refreshes: number;
+  historyCohorts: number;
 }> {
   const db = getWorkerDb(env);
   const expired = await db
@@ -142,6 +144,39 @@ export async function runCaseRefreshReconciler(
   for (const refresh of activeRefreshes) {
     await admitReadyCaseRefreshItems(env, refresh.id);
   }
+  const staleCohort = await db.query.caseRefreshMigrationCohorts.findFirst({
+    where: and(
+      inArray(caseRefreshMigrationCohorts.status, ["pending", "processing"]),
+      lt(
+        caseRefreshMigrationCohorts.updatedAt,
+        new Date(now.getTime() - 60_000),
+      ),
+    ),
+    orderBy: [asc(caseRefreshMigrationCohorts.updatedAt)],
+  });
+  let historyCohorts = 0;
+  if (staleCohort) {
+    const result = await runCaseRefreshHistoryBackfillBatch({
+      env,
+      cohortId: staleCohort.id,
+      now,
+    });
+    if (result) {
+      historyCohorts = 1;
+      if (!result.completed) {
+        if (!env.CASE_REFRESH_QUEUE) {
+          throw new Error("case_refresh_queue_missing");
+        }
+        await env.CASE_REFRESH_QUEUE.send({
+          version: 1,
+          type: "history_backfill",
+          eventId: crypto.randomUUID(),
+          cohortId: staleCohort.id,
+          occurredAt: now.getTime(),
+        });
+      }
+    }
+  }
   const activeRelease = await getActiveReleaseSet(db);
   if (activeRelease) {
     await planReleaseRefreshes(env, activeRelease.release.id);
@@ -151,6 +186,7 @@ export async function runCaseRefreshReconciler(
     expiredAdmissions: expired.length,
     terminalJobs: terminalCount,
     refreshes: activeRefreshes.length,
+    historyCohorts,
   };
 }
 
