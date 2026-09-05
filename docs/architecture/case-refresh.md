@@ -69,6 +69,17 @@ remains capacity-blocked advances its scheduling timestamp without changing its
 domain revision. With a 50-refresh scan bound, later refreshes therefore enter
 the next scan instead of being permanently hidden behind the same oldest 50.
 
+Molecular tumor board dispatch uses the refresh item and execution generation
+as its unique task identity. The report content hash is retained separately, so
+a newer Patient Snapshot can request work against unchanged source documents
+without colliding with an earlier completed or failed task. Prior reports stay
+readable while their replacements run.
+
+A refresh with completed, failed, or retrying work remains in progress while
+other items wait for capacity. It does not return to planning merely because
+no item is currently executing; Explore therefore does not show “starting”
+after work has already finished.
+
 ## Clinical operations and release activation
 
 Admin Operations is the write-capable operational surface. Mutations require

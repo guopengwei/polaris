@@ -151,7 +151,11 @@ async function updateParentState(
       ? "running"
       : statuses.some((value) => value === "queued" || value === "admitted")
         ? "queued"
-        : "planned";
+        : statuses.some((value) =>
+              ["completed", "failed", "retrying"].includes(value),
+            )
+          ? "running"
+          : "planned";
   } else {
     completedAt = now;
     const failures = statuses.filter((value) => value === "failed").length;

@@ -367,7 +367,9 @@ async function dispatchMolecularTumorBoard(
     status: "queued",
     priority: "background",
     attempts: 0,
-    idempotencyKey: inputHash,
+    // Content identity is shared by reports; execution identity belongs to
+    // this refresh generation, including when the source documents are unchanged.
+    idempotencyKey: generationKey(context),
     payload: JSON.stringify(payload),
     traceId: crypto.randomUUID(),
     queuedAt: now,
