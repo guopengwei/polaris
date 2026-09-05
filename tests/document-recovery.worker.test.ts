@@ -7,6 +7,7 @@ import {
 import { eq } from "drizzle-orm";
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -61,6 +62,10 @@ describe("document recovery worker", () => {
     delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
       .__CLOUDFLARE_ENV__;
     context.dispose();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   beforeEach(async () => {
@@ -248,6 +253,10 @@ describe("document recovery worker", () => {
   });
 
   it("defers duplicate recovery deliveries for jobs already claimed by another consumer", async () => {
+    // D1 stores timestamps to the second. Pin time so crossing a wall-clock
+    // second during dispatch cannot shorten the asserted lease delay.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-09-05T00:00:00.000Z"));
     const seeded = await seedRecoveryBatch(context);
     const now = new Date();
     await context.db
