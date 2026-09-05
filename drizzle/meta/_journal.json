@@ -498,6 +498,13 @@
       "when": 1788538733074,
       "tag": "0070_release_runtime_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1788585858593,
+      "tag": "0071_global_admission_capacity",
+      "breakpoints": true
     }
   ]
 }

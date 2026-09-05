@@ -73,7 +73,7 @@ export async function claimAdmission(input: {
          AND ? >= ? + COALESCE((
            SELECT SUM(weight)
            FROM analysis_admission_reservations
-           WHERE release_set_id = ? AND worker = ? AND state = 'active'
+           WHERE worker = ? AND state = 'active'
              AND lease_expires_at > ?
          ), 0)`,
     )
@@ -84,7 +84,6 @@ export async function claimAdmission(input: {
         existing.id,
         capacity,
         input.weight,
-        input.releaseSetId,
         input.worker,
         Math.floor(input.now.getTime() / 1_000),
       )
@@ -99,14 +98,13 @@ export async function claimAdmission(input: {
      WHERE ? >= ? + COALESCE((
        SELECT SUM(weight)
        FROM analysis_admission_reservations
-       WHERE release_set_id = ? AND worker = ? AND state = 'active'
+       WHERE worker = ? AND state = 'active'
          AND lease_expires_at > ?
      ), 0)
      ON CONFLICT(refresh_item_id) DO NOTHING`,
   ).bind(
     crypto.randomUUID(),
     input.refreshItemId,
-    input.releaseSetId,
     input.worker,
     input.weight,
     crypto.randomUUID(),

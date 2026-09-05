@@ -1,0 +1,1 @@
+CREATE INDEX `analysis_admission_reservations_worker_capacity_idx` ON `analysis_admission_reservations` (`worker`,`state`,`lease_expires_at`);

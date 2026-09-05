@@ -45,7 +45,9 @@ Analysis Workers emit `CanonicalJobTransitionV2`. A completed canonical job is
 not accepted as a completed refresh item until its result and required PDF can
 be resolved and validated. The reconciler reconstructs missed terminal events
 from D1, releases expired admission leases, and resumes planned work within the
-configured weighted capacity.
+configured weighted capacity. Admission capacity is Worker-wide across release
+sets, so a compatibility cohort and the active release cannot independently
+consume the same capacity allowance.
 
 ## Clinical operations and release activation
 

@@ -639,6 +639,11 @@ export const analysisAdmissionReservations = sqliteTable(
       table.state,
       table.leaseExpiresAt,
     ),
+    index("analysis_admission_reservations_worker_capacity_idx").on(
+      table.worker,
+      table.state,
+      table.leaseExpiresAt,
+    ),
   ],
 );
 
