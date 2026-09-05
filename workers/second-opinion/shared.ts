@@ -68,7 +68,7 @@ type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 
 export const SECOND_OPINION_MODEL = "gemini-3.8-flash";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
-export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
+export { DEFAULT_SECOND_OPINION_HASH } from "./queue-payload";
 export const SECOND_OPINION_QUESTIONS = [
   "Is this diagnosis definitive, or could it be something else? What differential diagnoses should be ruled out?",
   "Are there additional tests (genetic, molecular, imaging) that could provide more certainty or guide treatment?",

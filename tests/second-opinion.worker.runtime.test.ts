@@ -7,8 +7,10 @@ import {
   upsertSecondOpinion,
 } from "@workers/second-opinion/shared";
 import { createWorkerContext } from "@workers/shared/context";
+import * as llmRuntime from "@workers/shared/llm-jobs/runtime";
 import {
   assertLlmJobQueueMessage,
+  createLlmJobQueueMessage,
   createSecondOpinionQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
@@ -494,6 +496,162 @@ describe("second-opinion worker runtime-v2 scheduled sweep", () => {
       updatedAt: input.staleAt,
     });
   }
+
+  it("retries early canonical deliveries instead of reporting an invalid payload", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    const now = new Date();
+    await seedPatient(patientId);
+    await seedLegacyAndCanonicalJob({ jobId, patientId, staleAt: now });
+    context.env.LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+    await context.db
+      .update(llmJobs)
+      .set({
+        availableAt: new Date(now.getTime() + 60_000),
+      })
+      .where(eq(llmJobs.id, jobId));
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const execution = createExecutionContext();
+    await secondOpinionWorker.queue(
+      createMessageBatch(
+        createLlmJobQueueMessage({
+          jobId,
+          worker: "second-opinion",
+          jobType: "second-opinion",
+          phase: "default",
+          attempt: 0,
+        }),
+        { attempts: 1, ack, retry },
+      ),
+      context.env,
+      execution,
+    );
+    await execution.flush();
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry).toHaveBeenCalledWith({ delaySeconds: expect.any(Number) });
+    const job = await context.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, jobId),
+    });
+    expect(job).toMatchObject({ status: "queued", attempt: 0 });
+  });
+
+  it.each(["claim_failure", "invalid_stored_payload"])(
+    "handles %s without falling through to legacy parsing",
+    async (scenario) => {
+      const patientId = randomUUID();
+      const jobId = randomUUID();
+      await seedPatient(patientId);
+      await seedLegacyAndCanonicalJob({
+        jobId,
+        patientId,
+        staleAt: new Date(),
+      });
+      context.env.LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+      if (scenario === "invalid_stored_payload") {
+        await context.db
+          .update(llmJobs)
+          .set({ payload: "{}" })
+          .where(eq(llmJobs.id, jobId));
+      }
+      const claim = vi.spyOn(llmRuntime, "claimLlmJob");
+      if (scenario === "claim_failure")
+        claim.mockRejectedValueOnce(new Error("D1 unavailable"));
+      try {
+        const ack = vi.fn();
+        const retry = vi.fn();
+        const execution = createExecutionContext();
+        await secondOpinionWorker.queue(
+          createMessageBatch(
+            createLlmJobQueueMessage({
+              jobId,
+              worker: "second-opinion",
+              jobType: "second-opinion",
+              phase: "default",
+              attempt: 0,
+            }),
+            { attempts: 1, ack, retry },
+          ),
+          context.env,
+          execution,
+        );
+        await execution.flush();
+        const job = await context.db.query.llmJobs.findFirst({
+          where: eq(llmJobs.id, jobId),
+        });
+        if (scenario === "claim_failure") {
+          expect(job).toMatchObject({ status: "queued", attempt: 0 });
+          expect(ack).not.toHaveBeenCalled();
+          expect(retry).toHaveBeenCalledWith({ delaySeconds: 15 });
+        } else {
+          expect(job?.status).toBe("failed");
+          const legacy = await context.db.query.guidelineJobs.findFirst({
+            where: eq(guidelineJobs.id, jobId),
+          });
+          expect(legacy?.status).toBe("failed");
+          expect(ack).toHaveBeenCalledOnce();
+          expect(retry).not.toHaveBeenCalled();
+        }
+      } finally {
+        claim.mockRestore();
+      }
+    },
+  );
+
+  it("consumes persisted Case Refresh jobs with the original default question hash", async () => {
+    const patientId = randomUUID();
+    const jobId = randomUUID();
+    await seedPatient(patientId);
+    await seedLegacyAndCanonicalJob({ jobId, patientId, staleAt: new Date() });
+    context.env.LLM_JOB_RUNTIME_V2_SECOND_OPINION = "true";
+    await context.db
+      .update(guidelineJobs)
+      .set({ questionHash: "default" })
+      .where(eq(guidelineJobs.id, jobId));
+    await context.db
+      .update(llmJobs)
+      .set({
+        payload: JSON.stringify({
+          guidelineId: "current-care-plan",
+          contextHash: "ctx-second-opinion-runtime-v2",
+          questionHash: "default",
+          language: "en",
+        }),
+      })
+      .where(eq(llmJobs.id, jobId));
+    await context.db
+      .update(secondOpinionReports)
+      .set({
+        questionHash: "default",
+        status: "completed",
+        report: JSON.stringify(createSecondOpinionPayload()),
+      })
+      .where(eq(secondOpinionReports.patientId, patientId));
+    const ack = vi.fn();
+    const retry = vi.fn();
+    const execution = createExecutionContext();
+    await secondOpinionWorker.queue(
+      createMessageBatch(
+        createLlmJobQueueMessage({
+          jobId,
+          worker: "second-opinion",
+          jobType: "second-opinion",
+          phase: "initializing",
+          attempt: 0,
+        }),
+        { attempts: 1, ack, retry },
+      ),
+      context.env,
+      execution,
+    );
+    await execution.flush();
+    const job = await context.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, jobId),
+    });
+    expect(job?.status).toBe("completed");
+    expect(ack).toHaveBeenCalledOnce();
+    expect(retry).not.toHaveBeenCalled();
+  });
 
   it("uses a caller-provided job id when scheduling a legacy job", async () => {
     const patientId = randomUUID();

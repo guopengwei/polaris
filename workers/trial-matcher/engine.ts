@@ -28,6 +28,10 @@ import type {
   ModelFindingOutput,
 } from "~/lib/trial-candidate-assessment";
 import {
+  parseAssessmentBatchResponse,
+  TrialAssessmentOutputError,
+} from "./batch-response";
+import {
   ASSESSMENT_BATCH_CONCURRENCY,
   ASSESSMENT_BATCH_SIZE,
   BASKET_TRIAL_DISEASE_MATCH_FACTOR,
@@ -71,7 +75,6 @@ import {
 } from "./criteria";
 import {
   assessmentResponseSchema,
-  batchAssessmentResponseSchema,
   candidateEligibilityResponseSchema,
   trialSearchTermsResponseSchema,
 } from "./gemini-schemas";
@@ -2138,6 +2141,8 @@ export class TrialMatcherEngine {
         {
           maxTokens: 65536,
           responseMimeType: "application/json",
+          validateResponse: (raw) =>
+            parseAssessmentBatchResponse(raw, batch, (promptVersion ?? 1) >= 2),
         },
         {
           namespace: "trial-matcher:eligibility-batch",
@@ -2154,11 +2159,11 @@ export class TrialMatcherEngine {
           ttlSeconds: 60 * 60 * 6, // 6h
         },
       );
-      const parsedResult = batchAssessmentResponseSchema.safeParse(
-        parseGeminiJson(raw),
+      const entries = parseAssessmentBatchResponse(
+        raw,
+        batch,
+        (promptVersion ?? 1) >= 2,
       );
-      const parsed = parsedResult.success ? parsedResult.data : undefined;
-      const entries = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
       const expectedTrials = new Map(
         batch.map((trial) => [trial.trialKey, trial.nctId.toUpperCase()]),
       );
@@ -2244,14 +2249,13 @@ export class TrialMatcherEngine {
         };
         results.set(trialKeyValue, mapped);
       }
-      if ((promptVersion ?? 1) >= 2 && results.size !== batch.length) {
-        throw new Error(
-          "Enhanced trial output omitted one or more requested trials",
-        );
-      }
     } catch (error) {
       this.logger.error("Failed to assess trial batch with LLM", {
         error: error instanceof Error ? error.message : String(error),
+        failureCode:
+          error instanceof TrialAssessmentOutputError
+            ? error.failureCode
+            : "assessment_model_failed",
       });
       if ((promptVersion ?? 1) >= 2) {
         throw error;
@@ -3485,6 +3489,7 @@ export class TrialMatcherEngine {
       responseMimeType?: string;
       timeoutMs?: number;
       thinkingLevel?: ThinkingLevel;
+      validateResponse?: (raw: string) => unknown;
     },
     cacheOptions?: {
       namespace: string;
@@ -3500,6 +3505,7 @@ export class TrialMatcherEngine {
       try {
         const hit = await this.cache.read(cacheOptions.namespace, fingerprint);
         if (hit?.response) {
+          config.validateResponse?.(hit.response);
           this.logger.debug("LLM cache hit", {
             namespace: cacheOptions.namespace,
             cacheKey: hit.cacheKey,
@@ -3545,6 +3551,7 @@ export class TrialMatcherEngine {
       });
       const raw = getResponseText(response);
       if (raw && raw.trim().length > 0) {
+        config.validateResponse?.(raw);
         if (cacheOptions && this.cache && fingerprint) {
           try {
             await this.cache.write({

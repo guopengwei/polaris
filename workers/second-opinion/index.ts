@@ -21,6 +21,7 @@ import { isLlmJobRuntimeV2SecondOpinionEnabled } from "@workers/shared/llm-jobs/
 import { createSecondOpinionOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
   claimLlmJob,
+  LlmJobEarlyDeliveryError,
   rescheduleLlmJob,
   terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
@@ -42,9 +43,8 @@ import {
 } from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
-  assertLlmJobQueueMessage,
   assertSecondOpinionMessage,
-  createSecondOpinionQueueMessage,
+  llmJobQueueMessageSchema,
   type SecondOpinionQueueMessage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
@@ -55,7 +55,6 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import {
   guidelineJobs,
   integrationDeadLetters,
-  type llmJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
@@ -63,6 +62,7 @@ import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
+import { hydrateSecondOpinionMessageFromCanonicalJob } from "./queue-payload";
 import { computeSecondOpinionRetryPlan } from "./retry";
 import {
   createSecondOpinionClient,
@@ -119,57 +119,6 @@ async function handleHealth(_context: SecondOpinionRouteContext) {
 
 function isSecondOpinionRuntimeV2Enabled(env: SecondOpinionWorkerEnv): boolean {
   return isLlmJobRuntimeV2SecondOpinionEnabled(env);
-}
-
-function hydrateSecondOpinionMessageFromCanonicalJob(
-  job: typeof llmJobs.$inferSelect,
-): SecondOpinionQueueMessage {
-  const payload = safeParseObject(job.payload) ?? {};
-  if (job.jobType !== "second-opinion") {
-    throw new Error(
-      `Unsupported canonical second-opinion job type: ${job.jobType}`,
-    );
-  }
-
-  const guidelineId = payload.guidelineId;
-  const analysisRunId = payload.analysisRunId;
-  const contextHash = payload.contextHash;
-  const questionHash = payload.questionHash;
-  if (
-    typeof guidelineId !== "string" ||
-    typeof contextHash !== "string" ||
-    typeof questionHash !== "string"
-  ) {
-    throw new Error("Canonical second-opinion job payload missing identifiers");
-  }
-
-  const questions = Array.isArray(payload.questions)
-    ? payload.questions.filter(
-        (question): question is string =>
-          typeof question === "string" && question.length > 0,
-      )
-    : undefined;
-  const force = typeof payload.force === "boolean" ? payload.force : undefined;
-  const language =
-    typeof payload.language === "string" ? payload.language : "en";
-  const pinnedAnalysisRunId =
-    typeof analysisRunId === "string" ? analysisRunId : undefined;
-
-  return createSecondOpinionQueueMessage({
-    jobId: job.id,
-    patientId: job.patientId,
-    guidelineId,
-    analysisRunId: pinnedAnalysisRunId,
-    contextHash,
-    questionHash,
-    questions,
-    force,
-    language,
-    promptVersion: job.promptVersion,
-    schemaVersion: job.schemaVersion,
-    traceId: job.traceId ?? crypto.randomUUID(),
-    queuedAt: Date.now(),
-  });
 }
 
 async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
@@ -475,9 +424,12 @@ async function handleQueue(
       traceId: string;
     } | null = null;
 
-    if (runtimeV2Enabled) {
+    const canonicalParse = runtimeV2Enabled
+      ? llmJobQueueMessageSchema.safeParse(message.body)
+      : null;
+    if (canonicalParse?.success) {
+      const canonicalMessage = canonicalParse.data;
       try {
-        const canonicalMessage = assertLlmJobQueueMessage(message.body);
         if (canonicalMessage.worker !== "second-opinion") {
           message.ack();
           logger.warn("Skipping non-second-opinion canonical queue message", {
@@ -506,7 +458,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "second-opinion",
@@ -529,14 +481,40 @@ async function handleQueue(
           continue;
         }
 
-        payload = hydrateSecondOpinionMessageFromCanonicalJob(claimed.job);
         canonicalGuard = {
           jobId: claimed.job.id,
           attempt: claimed.job.attempt,
           traceId: claimed.job.traceId,
         };
-      } catch {
-        // Fallback to legacy payload parsing.
+        payload = hydrateSecondOpinionMessageFromCanonicalJob(claimed.job);
+      } catch (error) {
+        if (canonicalGuard) {
+          await terminalizeLlmJob(db, {
+            ...canonicalGuard,
+            owner: createSecondOpinionOwnerTerminalizer(db),
+            outcome: {
+              status: "failed",
+              code: "second_opinion_payload_invalid",
+            },
+          });
+          logger.error("Invalid stored second-opinion job payload", {
+            failureCode: "second_opinion_payload_invalid",
+            traceId: canonicalMessage.traceId,
+          });
+          message.ack();
+        } else {
+          const early = error instanceof LlmJobEarlyDeliveryError;
+          message.retry({
+            delaySeconds: early
+              ? error.retryDelaySeconds
+              : SECOND_OPINION_RUNTIME_V2_RETRY_DELAY_SECONDS,
+          });
+          logger.warn("Retrying canonical second-opinion claim", {
+            failureCode: early ? "early_delivery" : "canonical_claim_failed",
+            traceId: canonicalMessage.traceId,
+          });
+        }
+        continue;
       }
     }
 

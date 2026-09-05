@@ -1,7 +1,7 @@
 import type { GoogleGenAI } from "@google/genai";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
+import { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import type { WorkerLogger } from "~/../workers/shared/logger";
 import { TRIAL_MATCHER_MODEL_TIMEOUT_MS } from "~/../workers/trial-matcher/constants";
 import {
@@ -478,6 +478,94 @@ describe("TrialMatcherEngine", () => {
       },
     });
   });
+
+  it.each(
+    [false, true].flatMap((preexisting) => [
+      { preexisting, raw: "[]" },
+      { preexisting, raw: "not JSON" },
+      {
+        preexisting,
+        raw: JSON.stringify([
+          { trialKey: "NCT00000001-0", nctId: "NCT00000002" },
+        ]),
+      },
+      {
+        preexisting,
+        raw: JSON.stringify([
+          { trialKey: "NCT00000001-0" },
+          { trialKey: "NCT00000001-0" },
+        ]),
+      },
+    ]),
+  )(
+    "recovers from an invalid assessment cache entry ($preexisting, $raw)",
+    async ({ preexisting, raw }) => {
+      const cache = await EncryptedLlmCache.fromEnv(context.env);
+      if (preexisting) {
+        vi.spyOn(cache, "read").mockResolvedValueOnce({
+          response: raw,
+          metadata: null,
+          version: 1,
+          cacheKey: "old-invalid-entry",
+          expiresAt: null,
+        });
+      }
+      const cachedEngine = new TrialMatcherEngine(
+        mockClient,
+        context.db,
+        mockLogger,
+        undefined,
+        cache,
+      );
+      const assess = () =>
+        cachedEngine.runAssessBatch(
+          [
+            {
+              trialKey: "NCT00000001-0",
+              trialTitle: "Registry trial",
+              nctId: "NCT00000001",
+              eligibilityCriteria: "- Age 18 years or older",
+            },
+          ],
+          "Patient context",
+          {
+            condition: "Lung cancer",
+            biomarkers: [],
+            location: "",
+            conditionKeywords: [],
+            keywords: [],
+            mutationKeywords: [],
+            negativeKeywords: [],
+            demographics: {},
+          },
+          "en",
+          null,
+          2,
+        );
+      if (!preexisting) {
+        mockGenerateContent.mockResolvedValueOnce({ text: raw });
+        await expect(assess()).rejects.toThrow(/Enhanced trial output/);
+      }
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify([
+          {
+            trialKey: "NCT00000001-0",
+            nctId: "NCT00000001",
+            decision: "More Information Needed",
+            rationale: "The trial site must verify eligibility.",
+            matched_criteria: [],
+            missing_information: ["Confirm eligibility"],
+          },
+        ]),
+      });
+      await expect(assess()).resolves.toMatchObject({
+        "NCT00000001-0": { decision: "More Information Needed" },
+      });
+      expect(mockGenerateContent).toHaveBeenCalledTimes(preexisting ? 1 : 2);
+      await expect(assess()).resolves.toHaveProperty("NCT00000001-0");
+      expect(mockGenerateContent).toHaveBeenCalledTimes(preexisting ? 1 : 2);
+    },
+  );
 
   it("supplies stable criterion IDs in enhanced assessment prompts", () => {
     const { prompt } = buildAssessmentBatchPrompt({

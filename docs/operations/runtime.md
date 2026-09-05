@@ -400,6 +400,35 @@ provenance. The historical job is never reopened. Rerun the command after
 processing; it resolves the dead letter only when the replacement report is
 completed, and otherwise keeps a PHI-safe recovery code on the pending row.
 
+### Second-opinion queue payload failures
+
+Case Refresh second-opinion jobs use the same `default-no-questions` question
+identity as the second-opinion service. The consumer also accepts the original
+Case Refresh value `default` for already-persisted jobs, preserving the stored
+job/report identity. A historical `Invalid second opinion queue payload` log
+may have been a canonical hydration or claim failure hidden by legacy parsing.
+Inspect both `llm_jobs` and `guideline_jobs` before treating it as bad queue data.
+
+Canonical claim errors now retry without legacy parsing. Early deliveries retain
+their scheduled delay; invalid stored payloads fail through the owner
+terminalizer, including payment settlement. Safe `failureCode` fields distinguish
+`early_delivery`, `canonical_claim_failed`, and `second_opinion_payload_invalid`.
+Terminal historical jobs remain terminal; deploy the producer and consumer fixes
+before creating replacements through the governed recovery surface.
+
+### Trial assessment retries
+
+Enhanced trial batches validate JSON shape, complete trial coverage, distinct
+trial keys, and supplied NCT identifiers before writing or accepting an LLM
+cache entry. Invalid existing entries are bypassed so a retry can call the
+provider again. Partial assessments still fail validation.
+
+The batch failure log includes a PHI-safe `failureCode`:
+`assessment_invalid_json`, `assessment_missing_trials`, or
+`assessment_model_failed`. Raw provider errors remain redacted. The code identifies
+the failing boundary; `assessment_model_failed` alone does not establish whether
+the provider timed out, rejected the request, or returned no output.
+
 ## Document artifact backfill
 
 Older insight rows may contain inline D1 text without R2 artifact keys. First

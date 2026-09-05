@@ -1,3 +1,4 @@
+import { DEFAULT_SECOND_OPINION_HASH } from "@workers/second-opinion/queue-payload";
 import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
 import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { and, desc, eq } from "drizzle-orm";
@@ -255,7 +256,7 @@ async function dispatchSecondOpinion(
     guidelineId: analysis.guidelineId,
     analysisRunId: analysis.id,
     contextHash: context.snapshotHash,
-    questionHash: "default",
+    questionHash: DEFAULT_SECOND_OPINION_HASH,
     language: context.language,
     force: true,
   };
@@ -266,7 +267,7 @@ async function dispatchSecondOpinion(
     guidelineId: analysis.guidelineId,
     audience: "patient",
     contextHash: context.snapshotHash,
-    questionHash: "default",
+    questionHash: DEFAULT_SECOND_OPINION_HASH,
     language: context.language,
     promptVersion: context.contract.promptVersion,
     schemaVersion: context.contract.schemaVersion,

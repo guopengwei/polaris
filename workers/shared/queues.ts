@@ -235,7 +235,9 @@ export const secondOpinionQueueMessageSchema = z.object({
   guidelineId: z.string().min(1),
   analysisRunId: z.string().min(8).optional(),
   contextHash: z.string().min(8),
-  questionHash: z.string().min(8),
+  // Compatibility for already-persisted Case Refresh jobs. New jobs use
+  // default-no-questions; retain the original key for report/job identity.
+  questionHash: z.union([z.literal("default"), z.string().min(8)]),
   questions: z.array(z.string()).optional(),
   force: z.boolean().optional(),
   language: z.string().optional().default("en"),
