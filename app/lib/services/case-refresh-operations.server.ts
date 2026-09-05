@@ -10,6 +10,7 @@ import {
   caseRefreshItems,
   clinicalReviewTasks,
   llmJobs,
+  releaseActivations,
   releaseSetMembers,
   releaseSets,
   user,
@@ -158,7 +159,15 @@ export async function operateCaseRefresh(input: {
 }
 
 export async function getCaseRefreshOperations(limit = 25) {
-  const [refreshes, reviews, releases] = await Promise.all([
+  const releaseSelection = {
+    id: releaseSets.id,
+    gitSha: releaseSets.gitSha,
+    status: releaseSets.status,
+    createdAt: releaseSets.createdAt,
+    memberCount: sql<number>`count(${releaseSetMembers.id})`,
+    verifiedCount: sql<number>`sum(case when ${releaseSetMembers.status} = 'verified' then 1 else 0 end)`,
+  };
+  const [refreshes, reviews, recentReleases, activation] = await Promise.all([
     db
       .select({
         id: caseRefreshes.id,
@@ -196,14 +205,7 @@ export async function getCaseRefreshOperations(limit = 25) {
       .orderBy(asc(clinicalReviewTasks.createdAt))
       .limit(limit),
     db
-      .select({
-        id: releaseSets.id,
-        gitSha: releaseSets.gitSha,
-        status: releaseSets.status,
-        createdAt: releaseSets.createdAt,
-        memberCount: sql<number>`count(${releaseSetMembers.id})`,
-        verifiedCount: sql<number>`sum(case when ${releaseSetMembers.status} = 'verified' then 1 else 0 end)`,
-      })
+      .select(releaseSelection)
       .from(releaseSets)
       .leftJoin(
         releaseSetMembers,
@@ -212,7 +214,28 @@ export async function getCaseRefreshOperations(limit = 25) {
       .groupBy(releaseSets.id)
       .orderBy(desc(releaseSets.createdAt))
       .limit(10),
+    db.query.releaseActivations.findFirst({
+      columns: { activeReleaseSetId: true, previousReleaseSetId: true },
+      where: eq(releaseActivations.id, "global"),
+    }),
   ]);
+  const recentReleaseIds = new Set(recentReleases.map(({ id }) => id));
+  const missingPinnedReleaseIds = [
+    activation?.activeReleaseSetId,
+    activation?.previousReleaseSetId,
+  ].filter((id): id is string => Boolean(id && !recentReleaseIds.has(id)));
+  const pinnedReleases = missingPinnedReleaseIds.length
+    ? await db
+        .select(releaseSelection)
+        .from(releaseSets)
+        .leftJoin(
+          releaseSetMembers,
+          eq(releaseSetMembers.releaseSetId, releaseSets.id),
+        )
+        .where(inArray(releaseSets.id, missingPinnedReleaseIds))
+        .groupBy(releaseSets.id)
+    : [];
+  const releases = [...recentReleases, ...pinnedReleases];
   return {
     refreshes: refreshes.map((refresh) => ({
       ...refresh,

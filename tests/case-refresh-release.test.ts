@@ -15,6 +15,7 @@ import {
   releaseSetMembers,
   releaseSets,
 } from "~/lib/database/schema";
+import { getCaseRefreshOperations } from "~/lib/services/case-refresh-operations.server";
 import { activateReleaseSet } from "~/lib/services/case-refresh-release.server";
 import { isCaseRefreshCutoverActive } from "~/lib/services/case-refresh-run-all-compat.server";
 import { createTestContext } from "./utils/test-env";
@@ -163,6 +164,28 @@ describe("Case Refresh release activation", () => {
     });
     expect(await context.db.select().from(caseRefreshes)).toHaveLength(
       refreshCount,
+    );
+  });
+
+  it("keeps active and rollback releases visible beyond the recent limit", async () => {
+    const createdAt = new Date("2026-09-04T11:00:00.000Z");
+    await context.db.insert(releaseSets).values(
+      Array.from({ length: 11 }, (_, index) => ({
+        id: `release-newer-${index}`,
+        gitSha: `newer-${index}`,
+        lockfileDigest: `sha256:newer-lock-${index}`,
+        migrationHighWaterMark: "0070",
+        manifestDigest: `sha256:newer-manifest-${index}`,
+        manifestSignature: `hmac-sha256:newer-signed-${index}`,
+        status: "prepared" as const,
+        createdAt: new Date(createdAt.getTime() + index * 1_000),
+        updatedAt: new Date(createdAt.getTime() + index * 1_000),
+      })),
+    );
+
+    const operations = await getCaseRefreshOperations();
+    expect(operations.releases.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(["release-old", "release-prepared"]),
     );
   });
 });
