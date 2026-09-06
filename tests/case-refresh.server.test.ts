@@ -184,6 +184,44 @@ describe("Case Refresh interface", () => {
     ).toBe(true);
   });
 
+  it("wakes pending work on an explicit new request without another run or payment", async () => {
+    const original = (await context.db.select().from(caseRefreshes))[0];
+    if (!original) throw new Error("refresh fixture missing");
+    const payments = await context.db.select().from(jobPaymentRecords);
+    const command = {
+      patientId: PATIENT_ID,
+      trigger: "user_request" as const,
+      actorId: PATIENT_ID,
+      billingOwnerId: PATIENT_ID,
+      idempotencyKey: "explicit-wake-request",
+    };
+    expect(await requestCaseRefresh(command)).toMatchObject({
+      refreshId: original.id,
+    });
+    expect(context.queues.caseRefresh.drain()).toEqual([
+      expect.objectContaining({
+        type: "refresh_requested",
+        refreshId: original.id,
+      }),
+    ]);
+    expect(await context.db.select().from(caseRefreshes)).toHaveLength(1);
+    expect(await context.db.select().from(jobPaymentRecords)).toEqual(payments);
+
+    await context.db
+      .update(caseRefreshes)
+      .set({ reasonCode: "operator_paused" })
+      .where(eq(caseRefreshes.id, original.id));
+    await requestCaseRefresh({
+      ...command,
+      idempotencyKey: "paused-wake-request",
+    });
+    expect(context.queues.caseRefresh.drain()).toHaveLength(0);
+    await context.db
+      .update(caseRefreshes)
+      .set({ reasonCode: null })
+      .where(eq(caseRefreshes.id, original.id));
+  });
+
   it("publishes current provenance only after result and PDF validation", async () => {
     const refresh = (await context.db.select().from(caseRefreshes))[0];
     if (!refresh) throw new Error("refresh fixture missing");
@@ -406,6 +444,7 @@ describe("Case Refresh interface", () => {
       sources: { pathologyReport: null, genomicsReport: null },
     });
     expect(started).toMatchObject({ success: true, runId: existing.id });
+    expect(context.queues.caseRefresh.drain()).toHaveLength(0);
     const polling = await getLatestRunAllPollingSnapshot(PATIENT_ID);
     expect(polling?.run).toMatchObject({
       id: existing.id,

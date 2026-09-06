@@ -389,14 +389,28 @@ async function readReceipt(refreshId: string): Promise<CaseRefreshReceipt> {
   return receiptFromRow(refresh, items.length);
 }
 
-async function enqueueRefresh(refreshId: string): Promise<void> {
+async function enqueueRefresh(
+  refreshId: string,
+  wakePending = false,
+): Promise<void> {
   const env = getRuntimeEnv();
   const queue = env.CASE_REFRESH_QUEUE;
   if (!queue) return;
   const refresh = await db.query.caseRefreshes.findFirst({
     where: eq(caseRefreshes.id, refreshId),
   });
-  if (!refresh || refresh.queueEnqueuedAt) return;
+  if (!refresh || (refresh.queueEnqueuedAt && !wakePending)) return;
+  if (refresh.queueEnqueuedAt) {
+    if (refresh.reasonCode === "operator_paused") return;
+    const pending = await db.query.caseRefreshItems.findFirst({
+      columns: { id: true },
+      where: and(
+        eq(caseRefreshItems.refreshId, refresh.id),
+        inArray(caseRefreshItems.status, ["planned", "retrying"]),
+      ),
+    });
+    if (!pending) return;
+  }
 
   const now = new Date();
   const eventId = crypto.randomUUID();
@@ -486,7 +500,10 @@ export async function requestCaseRefresh(
     orderBy: [desc(caseRefreshes.createdAt)],
   });
   if (activeRefresh) {
-    await enqueueRefresh(activeRefresh.id);
+    await enqueueRefresh(
+      activeRefresh.id,
+      command.trigger === "user_request" || command.trigger === "operator",
+    );
     return readReceipt(activeRefresh.id);
   }
   const now = new Date();

@@ -80,6 +80,12 @@ other items wait for capacity. It does not return to planning merely because
 no item is currently executing; Explore therefore does not show “starting”
 after work has already finished.
 
+An explicit user or operator request for an already active refresh can send a
+fresh admission wake-up when planned or retrying items remain. It reuses the
+same run, items, and payment records, respects operator pauses and weighted
+capacity, and does not redispatch already queued work. Repeating the original
+idempotency key keeps the initial enqueue deduplication behavior.
+
 ## Clinical operations and release activation
 
 Admin Operations is the write-capable operational surface. Mutations require
