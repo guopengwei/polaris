@@ -31,6 +31,11 @@ import { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { formatDateOnly } from "~/lib/utils";
 import {
+  getPatientConditionDecision,
+  hasArchivedPatientRecords,
+  snapshotConditionFromDecision,
+} from "./patient-condition-decision.server";
+import {
   describeBiomarkerValue,
   formatObservedDate,
 } from "./patient-context-formatters";
@@ -418,7 +423,12 @@ async function buildPatientContext(
   appendSection(buildTimelineSection(events, copy));
   appendSection(buildTodoSection(todos, copy));
 
-  if (!hasContent) {
+  const explicitDecision = await getPatientConditionDecision(db, patientId);
+  if (explicitDecision) {
+    appendSection([copy.headings.snapshot, explicitDecision.label]);
+  }
+
+  if (!hasContent && !(await hasArchivedPatientRecords(db, patientId))) {
     return null;
   }
 
@@ -433,10 +443,13 @@ async function buildPatientContext(
     profileCondition: sanitizeMarkdownText(profile?.primaryDiagnosis),
     evidence: clinicalEntities.diagnosisEvidence,
   });
-  const condition =
+  let condition =
     conditionResolution.status === "resolved"
       ? await toSnapshotConditionEvidence(conditionResolution.selection)
       : null;
+
+  if (explicitDecision)
+    condition = await snapshotConditionFromDecision(explicitDecision);
 
   const hash = await sha256Hex(
     JSON.stringify({
@@ -445,7 +458,7 @@ async function buildPatientContext(
       sourceInsights,
       condition,
       conditionCandidates:
-        conditionResolution.status === "ambiguous"
+        !explicitDecision && conditionResolution.status === "ambiguous"
           ? conditionResolution.candidates
           : [],
     }),
@@ -462,7 +475,7 @@ async function buildPatientContext(
     documentIds,
     condition,
     conditionCandidates:
-      conditionResolution.status === "ambiguous"
+      !explicitDecision && conditionResolution.status === "ambiguous"
         ? conditionResolution.candidates.map((candidate) => ({
             label: candidate.label,
             sourceDocumentId: candidate.documentId,

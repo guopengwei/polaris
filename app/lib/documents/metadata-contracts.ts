@@ -55,7 +55,12 @@ export const patientSnapshotMetadataSchema = z
         label: z.string(),
         source: z.enum(["profile", "diagnosis_entity"]),
         evidenceSource: z
-          .enum(["profile", "diagnosis_entity", "admin_resolver"])
+          .enum([
+            "profile",
+            "diagnosis_entity",
+            "admin_resolver",
+            "user_confirmation",
+          ])
           .optional(),
         selectionRule: z.enum([
           "explicit_profile",
@@ -64,9 +69,13 @@ export const patientSnapshotMetadataSchema = z
           "oncology_primary_diagnosis_admin_v3",
           "oncology_primary_diagnosis_ai_tie_break_v1",
           "caregiver_selected_diagnosis_v1",
+          "user_selected_diagnosis_v1",
         ]),
         sourceDocumentId: z.string().optional(),
         sourceJobId: z.string().optional(),
+        reviewerAuthority: z.string().optional(),
+        provenance: z.enum(["record", "personal_knowledge"]).optional(),
+        decisionId: z.string().optional(),
         selectedByUserId: z.string().optional(),
         selectedAt: z.string().datetime().optional(),
         resolverModel: z.string().optional(),

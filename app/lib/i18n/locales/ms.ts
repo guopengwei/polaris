@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { msAttention, msUserNav } from "../workspace-copy/ms";
 
 export const ms: TranslationDictionary = {
+  attention: msAttention,
   languageName: "Bahasa Melayu",
   common: {
     home: "Laman utama",
@@ -1770,13 +1772,7 @@ export const ms: TranslationDictionary = {
       todoIdRequired: "ID tugasan diperlukan.",
     },
   },
-  userNav: {
-    homePage: "Laman utama",
-    accountSettings: "Tetapan akaun",
-    adminPanel: "Panel pentadbir",
-    logout: "Log keluar",
-    avatarAlt: "Avatar pengguna",
-  },
+  userNav: msUserNav,
   admin: {
     nav: {
       dashboard: "Laman utama",

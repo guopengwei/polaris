@@ -56,6 +56,8 @@ export async function markJobNeedsManualReview(
       id: crypto.randomUUID(),
       patientId: message.patientId,
       kind: "document_review",
+      sourceDocumentId: message.documentId,
+      reasonCode: reason,
       status: "open",
       inputFingerprint: message.jobId,
       policyVersion: policy.policyVersion,

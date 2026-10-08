@@ -14,6 +14,7 @@ import type { RateLimiter } from "@workers/shared/rate-limit";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
+import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
 import { getResponseText } from "~/lib/gemini/response";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -3573,15 +3574,16 @@ export class TrialMatcherEngine {
         return raw;
       }
     } catch (error) {
+      this.logger.warn(
+        "analysis_provider_failure",
+        providerDiagnostics(error, SEARCH_MODEL, "generate_content"),
+      );
       requestError =
         controller.signal.aborted && controller.signal.reason instanceof Error
           ? controller.signal.reason
           : error instanceof Error
             ? error
             : new Error(String(error));
-      this.logger.warn("Gemini (GenAI) request failed", {
-        error: requestError.message,
-      });
     } finally {
       clearTimeout(timeout);
     }

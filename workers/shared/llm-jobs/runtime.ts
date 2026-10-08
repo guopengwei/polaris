@@ -1,4 +1,3 @@
-import { getRuntimeBindings } from "@workers/shared/bindings";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, lte, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -10,19 +9,21 @@ import {
   type LlmJobMachineSnapshot,
   type LlmJobMachineStatus,
 } from "~/lib/llm-jobs/fsm";
-import type { JobTransitionEventV1 } from "~/lib/services/condition-analysis-orchestrator";
-
 import {
   invokeLlmJobMirrorHook,
   type LlmJobMirror,
   type LlmJobMirrorErrorMode,
   type LlmJobRow,
 } from "./mirror";
+import { publishOrchestrationTransition } from "./orchestration-events";
+import {
+  cancelSupersededPendingJob,
+  eligibleCaseRefreshExecution,
+} from "./supersession";
 import {
   type LlmJobOwnerTerminalizer,
   terminalizeLlmJob,
 } from "./terminalizer";
-import { sanitizeTransitionError } from "./transition-errors";
 import type {
   LlmJobPriority,
   LlmJobStatus,
@@ -46,37 +47,6 @@ type RuntimeOptions = {
   readonly requestId?: string;
   readonly traceId?: string;
 };
-
-async function publishOrchestrationTransition(
-  job: LlmJobRow,
-  state: JobTransitionEventV1["state"],
-): Promise<void> {
-  try {
-    const queue = getRuntimeBindings().queues.analysisOrchestrationEvents;
-    if (!queue) return;
-    await queue.send({
-      eventId: crypto.randomUUID(),
-      jobId: job.id,
-      worker: job.worker,
-      state,
-      phase: job.phase,
-      attempt: Math.max(1, job.attempt),
-      maximumAttempts: job.maxAttempts,
-      nextRetryAt:
-        state === "retrying" ? (job.availableAt?.toISOString() ?? null) : null,
-      resultReference: state === "completed" ? job.resultRef : null,
-      sanitizedErrorCode: sanitizeTransitionError(job.lastError),
-      occurredAt: (job.updatedAt ?? new Date()).toISOString(),
-    } satisfies JobTransitionEventV1);
-  } catch (error) {
-    console.error("Analysis orchestration transition delivery failed", {
-      jobId: job.id,
-      worker: job.worker,
-      state,
-      error: error instanceof Error ? error.message : String(error),
-    });
-  }
-}
 
 export type CreateLlmJobInput = {
   readonly id: string;
@@ -653,6 +623,7 @@ export async function claimLlmJob(
 ): Promise<ClaimLlmJobResult | null> {
   const nowMs = input.nowMs ?? Date.now();
   const now = new Date(nowMs);
+  await cancelSupersededPendingJob(db, input.jobId);
   const consumeAttempt = input.consumeAttempt !== false;
   const leaseExpiresAt = new Date(nowMs + input.leaseMs);
   const next = applyLlmJobTransition(
@@ -685,6 +656,7 @@ export async function claimLlmJob(
         eq(llmJobs.id, input.jobId),
         eq(llmJobs.worker, input.worker),
         eq(llmJobs.status, "queued"),
+        eligibleCaseRefreshExecution,
         consumeAttempt
           ? sql`${llmJobs.attempt} < ${llmJobs.maxAttempts}`
           : sql`${llmJobs.attempt} <= ${llmJobs.maxAttempts}`,

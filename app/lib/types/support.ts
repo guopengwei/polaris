@@ -6,6 +6,7 @@ import type {
 export type PatientQueueItem = {
   patientId: string;
   displayName: string;
+  actionCounts?: { input: number; service: number; total: number };
   diagnosis: string | null;
   attention: {
     primaryReason: AttentionReason;

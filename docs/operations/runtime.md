@@ -83,9 +83,9 @@ surfaces. Admins can start the history cohort, pause/resume/cancel/exclude a
 refresh, resolve/exclude a Clinical Review Task, and activate or roll back a
 release. Each mutation requires a fresh session, expected revision, and reason,
 and writes an append-only event. The page cannot deploy code, alter schema, or
-rewrite an artifact. Verified clinicians can resolve only authorized
-patient-scoped review tasks through their governed surface; patients and
-non-professional caregivers cannot resolve them.
+rewrite an artifact. Patient-scoped reviews and recovery are available through Needs attention
+to patients, proxy owners and confirmed managing caregivers as well as admins.
+Professional membership is not required for these actions.
 
 ### Case Refresh triage
 
@@ -114,23 +114,26 @@ See [Case Refresh](../architecture/case-refresh.md) and the
 
 ### Retry failed Case Refresh executions
 
-Admin Operations lists up to 100 current failed second-opinion and trial
-assessment items. Its Retry form requires a fresh admin session, the item's
-expected revision, and an audit reason. It refuses superseded items, unsettled
-credit reservations, completed work, and paused/canceled/excluded refreshes.
+Needs attention provides free replacement recovery for all five standard
+analysis families and failed document ingestion. Admin Operations remains an
+operational adapter. Recovery checks the current source revision, patient
+capability, settled payment and paused/canceled/excluded state. It retains the
+failed canonical job and original payment and creates a zero-credit replacement
+through normal capacity admission.
 
-Retry preserves the failed canonical job and its payment. The item receives a
-new execution generation and a separate zero-credit `free_upgrade` payment;
-normal admission enforces Worker capacity before dispatch. The original
-snapshot, release contract, successful prerequisites, and sibling work remain
-in place. The audit event and replacement payment retain recovery provenance.
-Repeated submissions for the same item revision resume the same retry. If its
-queue delivery is lost, resubmit that revision or allow the reconciler to
-resume it. A later failed replacement requires a new reviewed revision.
+The immutable command journal enforces the shared five-minute, three-per-issue
+and ten-per-patient limits. Duplicate commands reuse their execution. Interrupted
+resolution/recovery is repaired by the minute Case Refresh reconciler. Inspect
+`patient_resolution_commands` and `patient_resolution_phases` to locate an
+accepted command's last completed phase; do not reset jobs or edit the journal.
+See [Needs attention](../architecture/patient-actions.md).
 
-Use this form after deploying a fix. Do not reset terminal `llm_jobs` rows or
-replay their obsolete queue envelopes. Reconciliation and late transition
-events follow only the item's current canonical job.
+Before production recovery, diagnose provider failures using authorized
+historical telemetry or a synthetic probe. Capture only safe diagnostics. A
+small probe that succeeds does not explain a historical timeout or quota event.
+Monitor unresolved-action age, processing without executable work, command
+completion and resume latency, retry throttles, provider failure rate, and
+payment/reservation invariants. Preserve reports and ledger history.
 
 ### Report-index discrepancies
 

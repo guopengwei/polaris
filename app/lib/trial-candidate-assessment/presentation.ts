@@ -174,7 +174,7 @@ export function buildPresentation(
     "create-discussion-packet",
     "shortlist-candidate",
   ];
-  if (access.canAppendDisposition && access.audience === "clinician") {
+  if (access.canAppendDisposition) {
     actions.push("append-review-disposition");
   }
   if (clinicalReviewVisible) {

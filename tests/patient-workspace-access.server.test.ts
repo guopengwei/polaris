@@ -147,6 +147,8 @@ describe("patient workspace access", () => {
     expect(access.confirmationState).toBe("pending");
     expect(access.effectiveAccess).toBe("view");
     expect(access.capabilities["task.write"]).toBe(false);
+    expect(access.capabilities["review.resolve"]).toBe(false);
+    expect(access.capabilities["analysis.recover"]).toBe(false);
   });
 
   it("activates confirmed Manage and charges work to the caregiver", async () => {
@@ -164,12 +166,33 @@ describe("patient workspace access", () => {
 
     expect(access.effectiveAccess).toBe("manage");
     expect(access.capabilities["task.write"]).toBe(true);
+    expect(access.capabilities["review.resolve"]).toBe(true);
+    expect(access.capabilities["analysis.recover"]).toBe(true);
     expect(access.capabilities["analysis.advanced.run"]).toBe(true);
     expect(access.capabilities["research.consent"]).toBe(false);
     expect(access.billingOwner).toEqual({
       userId: caregiverId,
       source: "initiating-actor",
     });
+  });
+
+  it("grants self-service recovery to confirmed Manage independently of the wider Manage rollout", async () => {
+    const patientId = await seedUser("patient");
+    const caregiverId = await seedUser("caregiver_support");
+    await seedRelationship({
+      patientId,
+      caregiverId,
+      role: "manage",
+      confirmed: true,
+    });
+    actorState.id = caregiverId;
+    context.env.CAREGIVER_MANAGE_CAPABILITIES_V1 = "false";
+    const access = await resolvePatientWorkspaceAccess(request, patientId);
+    expect(access.capabilities["review.resolve"]).toBe(true);
+    expect(access.capabilities["analysis.recover"]).toBe(true);
+    expect(access.capabilities["document.write"]).toBe(false);
+    expect(access.capabilities["analysis.advanced.run"]).toBe(false);
+    context.env.CAREGIVER_MANAGE_CAPABILITIES_V1 = "true";
   });
 
   it("allows professional reports only for verified clinical roles with Manage", async () => {
@@ -204,6 +227,8 @@ describe("patient workspace access", () => {
     const access = await resolvePatientWorkspaceAccess(request, patientId);
 
     expect(access.actor.mode).toBe("proxy-owner");
+    expect(access.capabilities["review.resolve"]).toBe(true);
+    expect(access.capabilities["analysis.recover"]).toBe(true);
     expect(access.capabilities["document.write"]).toBe(true);
     expect(access.capabilities["message.read"]).toBe(false);
     expect(access.capabilities["research.consent"]).toBe(false);

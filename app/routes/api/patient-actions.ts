@@ -1,0 +1,86 @@
+import { data } from "react-router";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { explainPatientAction } from "~/lib/services/patient-action-guidance.server";
+import {
+  getPatientActionDetails,
+  getPatientActions,
+  resolvePatientAction,
+  retryPatientAction,
+} from "~/lib/services/patient-actions.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { Route } from "./+types/patient-actions";
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  const issueId = new URL(request.url).searchParams.get("issue");
+  return data(
+    issueId
+      ? await getPatientActionDetails(params.patientId, user.id, issueId)
+      : await getPatientActions(params.patientId, user.id),
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+export async function action({ request, params }: Route.ActionArgs) {
+  const { user } = await requireUser(request);
+  if (request.method !== "POST") throw new Response(null, { status: 405 });
+  if (!request.headers.get("Content-Type")?.includes("application/json"))
+    throw new Response(null, { status: 415 });
+  const body = (await request.json()) as Record<string, unknown>;
+  if (
+    typeof body.issueId !== "string" ||
+    typeof body.idempotencyKey !== "string" ||
+    typeof body.sourceFingerprint !== "string" ||
+    typeof body.expectedRevision !== "number"
+  )
+    return data({ error: "invalid_command" }, { status: 400 });
+  const command = {
+    patientId: params.patientId,
+    actorId: user.id,
+    issueId: body.issueId,
+    idempotencyKey: body.idempotencyKey,
+    sourceFingerprint: body.sourceFingerprint,
+    expectedRevision: body.expectedRevision,
+  };
+  try {
+    if (body.intent === "explain" || body.intent === "fill") {
+      const { language } = await resolveRequestLanguage(request);
+      return data({
+        success: true,
+        ...(await explainPatientAction({
+          ...command,
+          language,
+          mode: body.intent,
+        })),
+      });
+    }
+    const result =
+      body.intent === "retry"
+        ? await retryPatientAction(command)
+        : await resolvePatientAction({
+            ...command,
+            decision: body.decision,
+            saveForLater: body.intent === "draft",
+          });
+    return data({ success: true, ...result });
+  } catch (error) {
+    if (!(error instanceof Response)) {
+      if (body.intent === "explain" || body.intent === "fill")
+        return data(
+          { success: false, error: "guidance_unavailable" },
+          { status: 503 },
+        );
+      throw error;
+    }
+    const text = await error.text();
+    let details: Record<string, unknown> = { error: text || "request_failed" };
+    try {
+      details = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      /* Plain safe error codes. */
+    }
+    return data(
+      { success: false, ...details },
+      { status: error.status, headers: error.headers },
+    );
+  }
+}

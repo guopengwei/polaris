@@ -5,10 +5,10 @@ import type * as schema from "~/lib/database/schema";
 import {
   trialCriterionReviewBatchPublications,
   trialCriterionReviewEvents,
-  user,
 } from "~/lib/database/schema";
-
-import { digestCanonicalJson } from "./canonical-json";
+import { reviewerAuthority } from "~/lib/services/patient-action-commands.server";
+import { resolvePatientWorkspaceAccessForActor } from "~/lib/services/patient-workspace-access.server";
+import { digestCanonicalJson, stableJson } from "./canonical-json";
 import type {
   CriterionFindingReviewState,
   FindingState,
@@ -33,6 +33,7 @@ export interface CriterionReviewEvent {
   patientManifestDigest: string;
   priorEventId: string | null;
   reviewerId: string;
+  reviewerAuthority?: string | null;
   idempotencyKey: string;
   createdAt: string;
 }
@@ -40,7 +41,12 @@ export interface CriterionReviewEvent {
 function rowToEvent(
   row: typeof trialCriterionReviewEvents.$inferSelect,
 ): CriterionReviewEvent {
-  return { ...row, createdAt: row.createdAt.toISOString() };
+  const { reviewerAuthority: authority, ...legacy } = row;
+  return {
+    ...legacy,
+    ...(authority ? { reviewerAuthority: authority } : {}),
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
 function digestValue(event: CriterionReviewEvent) {
@@ -122,15 +128,12 @@ export async function publishCriterionReviewBatch(input: {
   ) {
     throw new Error("criterion-review-invalid-batch");
   }
-  const reviewer = await input.db.query.user.findFirst({
-    where: eq(user.id, input.reviewerId),
-  });
-  if (
-    !reviewer ||
-    !["admin", "caregiver_oncologist"].includes(reviewer.role ?? "")
-  ) {
+  const access = await resolvePatientWorkspaceAccessForActor(
+    input.reviewerId,
+    input.patientId,
+  );
+  if (!access.capabilities["review.resolve"])
     throw new Error("criterion-review-actor-denied");
-  }
   const candidate = input.assessment.candidates.find(
     (value) => value.id === input.candidateId,
   );
@@ -235,6 +238,7 @@ export async function publishCriterionReviewBatch(input: {
         patientManifestDigest,
         priorEventId: exception?.priorEventId ?? null,
         reviewerId: input.reviewerId,
+        reviewerAuthority: reviewerAuthority(access),
         idempotencyKey: `${input.idempotencyKey}:${finding.criterionId}`,
         createdAt: createdAt.toISOString(),
       } satisfies CriterionReviewEvent;
@@ -261,8 +265,8 @@ export async function publishCriterionReviewBatch(input: {
     persisted.length !== events.length ||
     persisted.some(
       (event, index) =>
-        JSON.stringify(digestValue(event)) !==
-        JSON.stringify(digestValue(events[index] as CriterionReviewEvent)),
+        stableJson(digestValue(event)) !==
+        stableJson(digestValue(events[index] as CriterionReviewEvent)),
     )
   ) {
     throw new Error("criterion-review-incomplete-batch");
@@ -295,11 +299,20 @@ export function reviewedFindingState(event: CriterionReviewEvent): {
   state: FindingState;
   reviewState: CriterionFindingReviewState;
 } {
+  const authority = event.reviewerAuthority ?? "clinician-verified";
+  const reviewer =
+    authority === "patient-confirmed"
+      ? "patient"
+      : authority === "caregiver-confirmed"
+        ? "caregiver"
+        : authority === "administrator-confirmed"
+          ? "administrator"
+          : "clinician";
   if (event.decision === "reject") {
-    return { state: event.originalState, reviewState: "clinician-rejected" };
+    return { state: event.originalState, reviewState: `${reviewer}-rejected` };
   }
   return {
     state: event.replacementState ?? event.originalState,
-    reviewState: "clinician-confirmed",
+    reviewState: `${reviewer}-confirmed`,
   };
 }

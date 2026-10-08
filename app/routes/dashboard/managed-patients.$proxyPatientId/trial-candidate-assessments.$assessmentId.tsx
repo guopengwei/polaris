@@ -1,7 +1,7 @@
 import { data } from "react-router";
-
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
 import { isAdminRole, isCaregiverRole } from "~/lib/constants/roles";
+import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { loadTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
 import { resolveAssessmentPresentationPermissions } from "~/lib/trial-candidate-assessment";
@@ -19,7 +19,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response(null, { status: 400 });
   }
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const workspaceAccess = await resolvePatientWorkspaceAccess(
+    request,
+    proxyPatient.id,
+  );
   const permissions = resolveAssessmentPresentationPermissions({
+    canResolveReview: workspaceAccess.capabilities["review.resolve"],
     role: user.role,
     patientId: proxyPatient.id,
   });

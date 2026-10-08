@@ -2,13 +2,14 @@ import {
   createDocumentQueueMessage,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
   documentProcessingJobs,
   documents,
+  jobPaymentRecords,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
@@ -129,6 +130,8 @@ type RetryOptions = {
   readonly env: DocumentQueueEnv;
   readonly languageOverride?: LanguageCode;
   readonly uiLanguage?: LanguageCode;
+  readonly recoveryJobId?: string;
+  readonly expectedRevision?: number;
 };
 
 export async function enqueueDocumentRetry({
@@ -138,6 +141,8 @@ export async function enqueueDocumentRetry({
   env,
   languageOverride,
   uiLanguage,
+  recoveryJobId,
+  expectedRevision,
 }: RetryOptions) {
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;
@@ -154,6 +159,26 @@ export async function enqueueDocumentRetry({
     documentId,
     messages.documentNotFound,
   );
+  if (!recoveryJobId && document.status === "failed") {
+    const { getPatientActionDetails, retryPatientAction } = await import(
+      "./patient-actions.server"
+    );
+    const details = await getPatientActionDetails(
+      patientId,
+      actorId,
+      `document:${documentId}`,
+    );
+    await retryPatientAction({
+      patientId,
+      actorId,
+      issueId: details.issue.id,
+      expectedRevision: details.issue.revision,
+      sourceFingerprint: details.issue.fingerprint,
+      idempotencyKey: `document-recovery:${documentId}:${details.issue.revision}`,
+      languageOverride,
+    });
+    return;
+  }
   const retryLanguage =
     languageOverride ??
     (isLanguageCode(document.language) ? document.language : DEFAULT_LANGUAGE);
@@ -163,7 +188,7 @@ export async function enqueueDocumentRetry({
     language: retryLanguage,
   });
   const now = new Date();
-  const jobId = crypto.randomUUID();
+  const jobId = recoveryJobId ?? crypto.randomUUID();
 
   const ingestStrategy = resolveGeminiIngestStrategy(
     document.contentType ?? "",
@@ -175,27 +200,64 @@ export async function enqueueDocumentRetry({
     );
   }
 
-  await db.insert(documentProcessingJobs).values({
-    id: jobId,
-    documentId,
-    patientId,
-    jobType: "ingest",
-    status: "queued",
-    priority: document.priority === "high" ? "high" : "standard",
-    attempts: 0,
-    maxAttempts: 5,
-    lastError: null,
-    traceId,
-    payload: JSON.stringify({
-      checksum: document.checksum,
-      contentType: document.contentType,
-      ingestStrategy,
-    }),
-    queuedAt: now,
-    startedAt: null,
-    completedAt: null,
-    updatedAt: now,
-  });
+  await db
+    .insert(documentProcessingJobs)
+    .values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: document.priority === "high" ? "high" : "standard",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId,
+      payload: JSON.stringify({
+        checksum: document.checksum,
+        contentType: document.contentType,
+        ingestStrategy,
+      }),
+      queuedAt: now,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+
+  if (recoveryJobId) {
+    await db
+      .insert(jobPaymentRecords)
+      .values({
+        id: recoveryJobId,
+        userId: patientId,
+        serviceType: "document_ingestion",
+        jobId,
+        paymentStatus: "free_upgrade",
+        creditsCharged: 0,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+    await db
+      .update(documents)
+      .set({
+        status: "pending",
+        statusVersion: sql`${documents.statusVersion} + 1`,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.patientId, patientId),
+          eq(
+            documents.statusVersion,
+            expectedRevision ?? document.statusVersion,
+          ),
+          eq(documents.status, "failed"),
+        ),
+      );
+  }
 
   if (languageOverride) {
     await db
@@ -255,8 +317,8 @@ export async function enqueueDocumentRetry({
     await db
       .update(documentProcessingJobs)
       .set({
-        status: "failed",
-        lastError: failure.message,
+        status: recoveryJobId ? "queued" : "failed",
+        lastError: recoveryJobId ? "queue_send_failed" : failure.message,
         updatedAt: new Date(),
       })
       .where(eq(documentProcessingJobs.id, jobId));
@@ -266,7 +328,8 @@ export async function enqueueDocumentRetry({
       messageTraceId: message.traceId,
       error: failure.message,
     });
-    throw new DocumentActionError(messages.requestFailed, 502);
+    if (!recoveryJobId)
+      throw new DocumentActionError(messages.requestFailed, 502);
   }
 }
 

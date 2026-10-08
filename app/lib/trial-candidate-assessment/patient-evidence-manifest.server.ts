@@ -9,6 +9,7 @@ import {
   timelineEvents,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { getPatientConditionDecision } from "~/lib/services/patient-condition-decision.server";
 import { digestCanonicalJson } from "./canonical-json";
 import type { PatientEvidence, PatientSnapshot } from "./contracts";
 
@@ -22,7 +23,12 @@ type ContextSnapshot = {
 
 interface GovernedRow {
   id: string;
-  kind: "profile" | "document-entity" | "biomarker-result" | "timeline-event";
+  kind:
+    | "condition-decision"
+    | "profile"
+    | "document-entity"
+    | "biomarker-result"
+    | "timeline-event";
   value: Record<string, unknown>;
   digest: string;
 }
@@ -125,6 +131,15 @@ async function loadGovernedRows(db: Db, patientId: string) {
       }),
     );
   }
+  const decision = await getPatientConditionDecision(db, patientId);
+  if (decision)
+    rows.push(
+      await governedRow(
+        `condition-decision:${decision.id}`,
+        "condition-decision",
+        { ...decision, createdAt: decision.createdAt.toISOString() },
+      ),
+    );
   return rows.sort((left, right) => left.id.localeCompare(right.id));
 }
 
@@ -181,9 +196,10 @@ export async function constructPatientEvidenceManifest(input: {
   );
   const evidence: PatientEvidence[] = [];
   const createdAt = contextSnapshot.generatedAt.toISOString();
-  const selectedSourceId =
-    metadata?.condition?.source === "diagnosis_entity" &&
-    metadata.condition.sourceDocumentId
+  const selectedSourceId = metadata?.condition?.decisionId
+    ? `condition-decision:${metadata.condition.decisionId}`
+    : metadata?.condition?.source === "diagnosis_entity" &&
+        metadata.condition.sourceDocumentId
       ? rows.find(
           (row) =>
             row.kind === "document-entity" &&
@@ -192,7 +208,23 @@ export async function constructPatientEvidenceManifest(input: {
         )?.id
       : `profile:${contextSnapshot.patientId}`;
 
-  const append = (fact: PatientEvidence, row: GovernedRow) => {
+  const append = (inputFact: PatientEvidence, row: GovernedRow) => {
+    let rowAuthority = row.value.reviewerAuthority;
+    if (typeof row.value.metadata === "string") {
+      try {
+        rowAuthority = (
+          JSON.parse(row.value.metadata) as { reviewerAuthority?: string }
+        ).reviewerAuthority;
+      } catch {
+        /* Legacy metadata has no rowAuthority. */
+      }
+    }
+    const fact: PatientEvidence =
+      rowAuthority === "patient-confirmed" ||
+      rowAuthority === "caregiver-confirmed" ||
+      rowAuthority === "administrator-confirmed"
+        ? { ...inputFact, evidenceAuthority: rowAuthority }
+        : inputFact;
     const review = latestReview.get(`${row.id}:${fact.id}`);
     const applicable = review?.sourceDigest === row.digest ? review : undefined;
     const reviewed = applicable
@@ -202,6 +234,8 @@ export async function constructPatientEvidenceManifest(input: {
           reason: applicable.reason,
           reviewedAt: applicable.createdAt.toISOString(),
           reviewedBy: applicable.reviewedBy,
+          reviewerAuthority:
+            applicable.reviewerAuthority ?? "clinician-verified",
           ...(applicable.replacementKind
             ? { replacementKind: applicable.replacementKind }
             : {}),
@@ -210,15 +244,25 @@ export async function constructPatientEvidenceManifest(input: {
             : {}),
         }
       : undefined;
+    const authority = applicable?.reviewerAuthority ?? "clinician-verified";
+    const verified = authority === "clinician-verified";
+    const confirmation =
+      authority === "patient-confirmed" ||
+      authority === "caregiver-confirmed" ||
+      authority === "administrator-confirmed"
+        ? authority
+        : "clinician-verified";
     evidence.push({
       ...fact,
       sourceId: row.id,
       sourceDigest: row.digest,
       verification:
-        applicable?.decision === "verify" ? "verified" : "unverified",
+        applicable?.decision === "verify" && verified
+          ? "verified"
+          : "unverified",
       evidenceAuthority:
         applicable?.decision === "verify"
-          ? "clinician-verified"
+          ? confirmation
           : fact.evidenceAuthority,
       contradiction:
         applicable?.decision === "reject"
@@ -242,8 +286,8 @@ export async function constructPatientEvidenceManifest(input: {
         id: `${fact.id}:correction:${applicable.id}`,
         kind: applicable.replacementKind,
         value: applicable.replacementValue,
-        verification: "verified",
-        evidenceAuthority: "clinician-verified",
+        verification: verified ? "verified" : "unverified",
+        evidenceAuthority: confirmation,
         contradiction: "none",
         sourceId: row.id,
         sourceDigest: row.digest,

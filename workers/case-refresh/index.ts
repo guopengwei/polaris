@@ -1,6 +1,15 @@
 import { getWorkerDb } from "@workers/shared/database";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
-import { and, asc, eq, inArray, isNotNull, lt, notInArray } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  lt,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod/v3";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -12,6 +21,7 @@ import {
   llmJobs,
 } from "~/lib/database/schema";
 import { runCaseRefreshHistoryBackfillBatch } from "~/lib/services/case-refresh-backfill.server";
+import { resumePatientResolutionCommands } from "~/lib/services/patient-action-resolution.server";
 import {
   admitReadyCaseRefreshItems,
   planReleaseRefreshes,
@@ -58,7 +68,14 @@ const queueMessageSchema = z.discriminatedUnion("type", [
     eventId: z.string().min(8),
     refreshItemId: z.string().min(8),
     canonicalJobId: z.string().min(8),
-    state: z.enum(["queued", "running", "completed", "failed", "canceled"]),
+    state: z.enum([
+      "queued",
+      "running",
+      "retrying",
+      "completed",
+      "failed",
+      "canceled",
+    ]),
     resultArtifactId: z.string().min(1).optional(),
     failureCode: z.string().min(1).max(80).optional(),
     occurredAt: z.number().int().nonnegative(),
@@ -92,6 +109,7 @@ export async function runCaseRefreshReconciler(
       refreshItemId: llmJobs.refreshItemId,
       itemRevision: caseRefreshItems.revision,
       status: llmJobs.status,
+      attempt: llmJobs.attempt,
       resultRef: llmJobs.resultRef,
       lastError: llmJobs.lastError,
       failureCode: llmJobs.failureCode,
@@ -108,7 +126,14 @@ export async function runCaseRefreshReconciler(
     .where(
       and(
         isNotNull(llmJobs.refreshItemId),
-        inArray(llmJobs.status, ["completed", "failed", "canceled"]),
+        inArray(llmJobs.status, [
+          "queued",
+          "processing",
+          "completed",
+          "failed",
+          "canceled",
+        ]),
+        sql`${caseRefreshItems.status} <> CASE WHEN ${llmJobs.status} = 'processing' THEN 'running' WHEN ${llmJobs.status} = 'queued' AND ${llmJobs.attempt} > 0 THEN 'retrying' ELSE ${llmJobs.status} END`,
         notInArray(caseRefreshItems.status, [
           "completed",
           "not_applicable",
@@ -133,7 +158,12 @@ export async function runCaseRefreshReconciler(
       eventId,
       refreshItemId: job.refreshItemId,
       canonicalJobId: job.id,
-      state: job.status === "processing" ? "running" : job.status,
+      state:
+        job.status === "processing"
+          ? "running"
+          : job.status === "queued" && job.attempt > 0
+            ? "retrying"
+            : job.status,
       resultArtifactId: job.resultRef ?? undefined,
       failureCode:
         job.status === "failed"
@@ -143,6 +173,8 @@ export async function runCaseRefreshReconciler(
     });
     terminalCount += 1;
   }
+
+  await resumePatientResolutionCommands();
 
   const activeRefreshes = await db
     .select({ id: caseRefreshes.id, revision: caseRefreshes.revision })

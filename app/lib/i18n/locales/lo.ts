@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { loAttention, loUserNav } from "../workspace-copy/lo";
 
 export const lo: TranslationDictionary = {
+  attention: loAttention,
   languageName: "ລາວ",
   common: {
     home: "ໜ້າຫຼັກ",
@@ -1718,13 +1720,7 @@ export const lo: TranslationDictionary = {
       todoIdRequired: "ຈຳເປັນຕ້ອງມີ Todo ID.",
     },
   },
-  userNav: {
-    homePage: "ໜ້າທຳອິດ",
-    accountSettings: "ການຕັ້ງຄ່າບັນຊີ",
-    adminPanel: "ກະດານຜູ້ເບິ່ງແຍງລະບົບ",
-    logout: "ອອກຈາກລະບົບ",
-    avatarAlt: "ຮູບແທນຕົວຜູ້ໃຊ້",
-  },
+  userNav: loUserNav,
   admin: {
     nav: {
       dashboard: "ໜ້າຫຼັກ",

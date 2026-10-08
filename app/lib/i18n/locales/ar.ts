@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { arAttention, arUserNav } from "../workspace-copy/ar";
 
 export const ar: TranslationDictionary = {
+  attention: arAttention,
   languageName: "العربية",
   common: {
     home: "الرئيسية",
@@ -1741,13 +1743,7 @@ export const ar: TranslationDictionary = {
       todoIdRequired: "معرّف المهمة مطلوب.",
     },
   },
-  userNav: {
-    homePage: "الصفحة الرئيسية",
-    accountSettings: "إعدادات الحساب",
-    adminPanel: "لوحة الإدارة",
-    logout: "تسجيل الخروج",
-    avatarAlt: "صورة المستخدم",
-  },
+  userNav: arUserNav,
   admin: {
     nav: {
       dashboard: "الصفحة الرئيسية",

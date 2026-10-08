@@ -55,6 +55,9 @@ type PersistStructuredDataOptions = {
   jobId: string;
   structured: StructuredExtractionResult;
   logger?: PersistLogger;
+  preserveTimeline?: boolean;
+  preserveLabResults?: boolean;
+  reviewerAuthority?: string;
 };
 
 type DateReviewMetadata = {
@@ -104,6 +107,9 @@ export async function persistStructuredData({
   jobId,
   structured,
   logger,
+  preserveTimeline = false,
+  preserveLabResults = false,
+  reviewerAuthority,
 }: PersistStructuredDataOptions) {
   const latestJobId = await getLatestDocumentJobId(db, documentId);
 
@@ -136,7 +142,10 @@ export async function persistStructuredData({
   }
 
   const now = new Date();
-  const metadata = JSON.stringify({ source: "structured_extraction" });
+  const metadata = JSON.stringify({
+    source: reviewerAuthority ? "manual_review" : "structured_extraction",
+    reviewerAuthority,
+  });
   const clinicalImplications = normalizeClinicalImplications(
     structured.clinicalImplications,
   );
@@ -439,9 +448,10 @@ export async function persistStructuredData({
   const persistRows = async (
     client: Pick<PolarisDb, "delete" | "insert" | "select" | "update">,
   ) => {
-    await client
-      .delete(timelineEvents)
-      .where(eq(timelineEvents.documentId, documentId));
+    if (!preserveTimeline)
+      await client
+        .delete(timelineEvents)
+        .where(eq(timelineEvents.documentId, documentId));
 
     if (dedupedTimelineRows.length > 0) {
       for (
@@ -457,9 +467,10 @@ export async function persistStructuredData({
       }
     }
 
-    await client
-      .delete(biomarkerResults)
-      .where(eq(biomarkerResults.documentId, documentId));
+    if (!preserveLabResults)
+      await client
+        .delete(biomarkerResults)
+        .where(eq(biomarkerResults.documentId, documentId));
 
     if (dedupedLabResultRows.length > 0) {
       for (

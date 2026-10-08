@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { swAttention, swUserNav } from "../workspace-copy/sw";
 
 export const sw: TranslationDictionary = {
+  attention: swAttention,
   languageName: "Kiswahili",
   common: {
     home: "Nyumbani",
@@ -1766,13 +1768,7 @@ export const sw: TranslationDictionary = {
       todoIdRequired: "Kitambulisho cha kazi kinahitajika.",
     },
   },
-  userNav: {
-    homePage: "Ukurasa wa nyumbani",
-    accountSettings: "Mipangilio ya akaunti",
-    adminPanel: "Paneli ya msimamizi",
-    logout: "Toka",
-    avatarAlt: "Picha ya mtumiaji",
-  },
+  userNav: swUserNav,
   admin: {
     nav: {
       dashboard: "Nyumbani",

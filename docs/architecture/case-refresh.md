@@ -88,10 +88,10 @@ idempotency key keeps the initial enqueue deduplication behavior.
 
 ## Clinical operations and release activation
 
-Admin Operations is the write-capable operational surface. Mutations require
-a fresh session, expected revision, and reason. Admins can act globally;
-verified family doctors and oncologists can resolve only tasks for Patient
-Workspaces where they have confirmed Manage access.
+Admin Operations owns infrastructure and release administration. Those
+mutations require a fresh session, expected revision and reason. Patient-scoped
+evidence decisions and failure recovery use the shared
+[Needs attention](patient-actions.md) module and workspace capabilities.
 
 A prepared release contains the Git SHA, lockfile and Wrangler digests,
 migration high-water mark, every Worker version ID, and every family contract.
@@ -130,3 +130,17 @@ Production is active on the revision-4 release recorded in
 [the 2026-09-05 cutover validation](../validation/production-case-refresh-cutover-2026-09-05.md).
 Compatibility code must remain until that record's seven-day soak and deletion
 gates are complete.
+
+## Guided resolution and reconciliation
+
+Review-required roots and blocked descendants produce `waiting_for_review`
+when no independent executable work remains. Failed and excluded prerequisites
+propagate actionable dependency states and settle downstream reservations.
+Running independent work keeps the parent active. Canonical running and retry
+transitions publish to Case Refresh, and the reconciler repairs missed events
+and dependencies while preserving terminal jobs and execution generations.
+
+The reconciler also resumes accepted resolution commands from their immutable
+phase receipts. Evidence is applied and the relevant snapshot verified before
+closing a review. Generic legacy resolve requests must contain a typed guided
+decision; a status-only resolve cannot unblock analysis work.

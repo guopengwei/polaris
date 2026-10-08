@@ -35,6 +35,10 @@ import {
   buildPresentationShareText,
 } from "~/lib/trial-results/client-export";
 import type { TrialResultsExecutionState } from "~/lib/trial-results/execution";
+import {
+  EvidenceReviewActions,
+  ReviewAuthorityLabel,
+} from "./evidence-review-actions";
 
 export type { TrialResultsExecutionState } from "~/lib/trial-results/execution";
 
@@ -404,13 +408,19 @@ function FindingList({
                         : null}
                     </p>
                     <p className="text-muted-foreground text-xs">
-                      {finding.method === "deterministic"
-                        ? V4_COPY.deterministicFinding
-                        : finding.reviewState === "clinician-confirmed"
-                          ? V4_COPY.clinicianConfirmedFinding
-                          : finding.reviewState === "clinician-rejected"
-                            ? V4_COPY.clinicianRejectedFinding
-                            : V4_COPY.automaticUnconfirmedFinding}
+                      {finding.method === "deterministic" ? (
+                        V4_COPY.deterministicFinding
+                      ) : finding.reviewState?.startsWith("patient-") ||
+                        finding.reviewState?.startsWith("caregiver-") ||
+                        finding.reviewState?.startsWith("administrator-") ? (
+                        <ReviewAuthorityLabel state={finding.reviewState} />
+                      ) : finding.reviewState === "clinician-confirmed" ? (
+                        V4_COPY.clinicianConfirmedFinding
+                      ) : finding.reviewState === "clinician-rejected" ? (
+                        V4_COPY.clinicianRejectedFinding
+                      ) : (
+                        V4_COPY.automaticUnconfirmedFinding
+                      )}
                       {finding.rationale ? ` · ${finding.rationale}` : ""}
                     </p>
                     {finding.reviewState === "automatic-unconfirmed" &&
@@ -653,6 +663,7 @@ function CandidateCard({
 }) {
   const copy = useResultsCopy();
   const { language } = useI18n();
+  const canReview = presentation.actions.includes("append-review-disposition");
   const threeAnswerCopy = copy.threeAnswer;
   const headingId = `candidate-${candidate.id}-title`;
   const score =
@@ -1134,7 +1145,7 @@ function CandidateCard({
             candidate={candidate}
             kind="inclusion"
             presentation={presentation}
-            onReviewException={reviewAutomaticException}
+            onReviewException={canReview ? reviewAutomaticException : undefined}
           />
           {candidate.criterionFindings.some(
             (finding) => finding.criterionKind === "unspecified",
@@ -1143,14 +1154,16 @@ function CandidateCard({
               candidate={candidate}
               kind="unspecified"
               presentation={presentation}
-              onReviewException={reviewAutomaticException}
+              onReviewException={
+                canReview ? reviewAutomaticException : undefined
+              }
             />
           ) : null}
           <FindingList
             candidate={candidate}
             kind="exclusion"
             presentation={presentation}
-            onReviewException={reviewAutomaticException}
+            onReviewException={canReview ? reviewAutomaticException : undefined}
           />
         </div>
       ) : null}
@@ -2199,48 +2212,15 @@ export function ClinicalTrialResultsExperience({
                             Review state:{" "}
                             {fact.review?.decision ?? "not reviewed"}
                           </p>
-                          {fact.sourceDigest ? (
-                            <div className="mt-2 flex flex-wrap gap-2 print:hidden">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEvidenceReviewDraft({
-                                    fact,
-                                    decision: "verify",
-                                  })
-                                }
-                                className="rounded border px-2 py-1"
-                              >
-                                {/* i18n-scan-ignore-next-line -- clinician-only v3 qualification control */}
-                                Verify
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEvidenceReviewDraft({
-                                    fact,
-                                    decision: "reject",
-                                  })
-                                }
-                                className="rounded border px-2 py-1"
-                              >
-                                {/* i18n-scan-ignore-next-line -- clinician-only v3 qualification control */}
-                                Reject
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setEvidenceReviewDraft({
-                                    fact,
-                                    decision: "correct",
-                                  })
-                                }
-                                className="rounded border px-2 py-1"
-                              >
-                                {/* i18n-scan-ignore-next-line -- clinician-only v3 qualification control */}
-                                Correct
-                              </button>
-                            </div>
+                          {fact.sourceDigest &&
+                          presentation.actions.includes(
+                            "append-review-disposition",
+                          ) ? (
+                            <EvidenceReviewActions
+                              onReview={(decision) =>
+                                setEvidenceReviewDraft({ fact, decision })
+                              }
+                            />
                           ) : null}
                         </li>
                       ),

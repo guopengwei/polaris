@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, CircleAlertIcon } from "lucide-react";
 import { Link } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import {
@@ -9,12 +9,14 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
+import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { useTranslations } from "~/lib/i18n/context";
 import { supportRoutes } from "~/lib/routes";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import { WorkspaceSidebar } from "./workspace-sidebar";
 
 type SupportPatientSidebarProps = {
+  attentionCount?: number;
   patientId: string;
   patientName: string;
   currentTab: PatientWorkspaceTab;
@@ -24,11 +26,13 @@ type SupportPatientSidebarProps = {
 
 export function SupportPatientSidebar({
   patientId,
+  attentionCount = 0,
   patientName,
   currentTab,
   tabs,
   unreadCounts,
 }: SupportPatientSidebarProps) {
+  const attentionCopy = useAttentionCopy();
   const t = useTranslations().supportWorkspace.layout;
 
   return (
@@ -56,6 +60,20 @@ export function SupportPatientSidebar({
         </p>
       </SidebarHeader>
       <SidebarContent className="px-3 py-4">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link
+                to={`/dashboard/support/patients/${patientId}/needs-attention`}
+              >
+                <CircleAlertIcon aria-hidden />
+                <span>
+                  {attentionCopy.title} ({attentionCount})
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <WorkspaceSidebar
           patientId={patientId}
           currentTab={currentTab}

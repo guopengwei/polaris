@@ -184,8 +184,8 @@ describe("document actions", () => {
 
     expect(jobs).toHaveLength(1);
     expect(statuses).toEqual(["queued"]);
-    expect(doc?.status).toBe("failed");
-    expect(doc?.statusVersion).toBe(0);
+    expect(doc?.status).toBe("pending");
+    expect(doc?.statusVersion).toBe(1);
     expect(auditEntries.at(0)?.action).toBe("manual_retry_queued");
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { documentId: string }).documentId).toBe(
@@ -220,8 +220,8 @@ describe("document actions", () => {
     const queueMessages = queues.document.drain();
 
     expect(updatedDocument?.language).toBe("fr");
-    expect(updatedDocument?.status).toBe("failed");
-    expect(updatedDocument?.statusVersion).toBe(0);
+    expect(updatedDocument?.status).toBe("pending");
+    expect(updatedDocument?.statusVersion).toBe(1);
     expect(auditEntries.at(0)?.notes).toContain("language: fr");
     expect(queueMessages).toHaveLength(1);
     expect((queueMessages[0] as { language: string }).language).toBe("fr");

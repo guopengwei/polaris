@@ -4,11 +4,11 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { patientEvidenceReviewEvents } from "~/lib/database/schema";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
+import { reviewerAuthority } from "~/lib/services/patient-action-commands.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
   constructPatientEvidenceManifest,
   createTrialCandidateAssessmentStore,
-  resolveAssessmentPresentationPermissions,
 } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.evidence-reviews";
@@ -79,19 +79,13 @@ export async function action({ params, request }: Route.ActionArgs) {
   if (!patientId || !assessmentId) {
     return data({ error: "identifier_required" }, { status: 400 });
   }
-  await assertPatientCapability(
+  const access = await assertPatientCapability(
     user.id,
     patientId,
-    "document.review",
+    "review.resolve",
     "Forbidden",
   );
-  const permissions = resolveAssessmentPresentationPermissions({
-    role: user.role,
-    patientId,
-  });
-  if (!permissions.canAppendDisposition) {
-    throw new Response(null, { status: 404 });
-  }
+
   if (!request.headers.get("Content-Type")?.includes("application/json")) {
     return data({ error: "application_json_required" }, { status: 415 });
   }
@@ -185,6 +179,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     priorEventId: input.priorEventId ?? null,
     idempotencyKey: input.idempotencyKey,
     reviewedBy: user.id,
+    reviewerAuthority: reviewerAuthority(access),
     createdAt: new Date(),
   });
   return data({ reviewEventId: id }, { status: 201 });

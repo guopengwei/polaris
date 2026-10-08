@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { myAttention, myUserNav } from "../workspace-copy/my";
 
 export const my: TranslationDictionary = {
+  attention: myAttention,
   languageName: "မြန်မာ",
   common: {
     home: "ပင်မ",
@@ -1747,13 +1749,7 @@ export const my: TranslationDictionary = {
       todoIdRequired: "လုပ်ဆောင်စရာ ID လိုအပ်ပါသည်။",
     },
   },
-  userNav: {
-    homePage: "ပင်မစာမျက်နှာ",
-    accountSettings: "အကောင့်ဆက်တင်များ",
-    adminPanel: "စီမံခန့်ခွဲမှု အကန့်",
-    logout: "အကောင့်မှ ထွက်ရန်",
-    avatarAlt: "အသုံးပြုသူကိုယ်ပွား",
-  },
+  userNav: myUserNav,
   admin: {
     nav: {
       dashboard: "ပင်မ",

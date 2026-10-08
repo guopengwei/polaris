@@ -1,16 +1,12 @@
-import {
-  type Env,
-  getQueueBinding,
-  getRuntimeEnv,
-} from "@workers/shared/bindings";
-import {
-  createReportPdfQueueMessage,
-  enqueueReportPdfMessage,
-} from "@workers/shared/queues";
+import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
-
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
+import {
+  reportPdfFingerprint,
+  reportPdfIssueId,
+  retryReportPdf,
+} from "~/lib/services/patient-report-recovery.server";
 import {
   buildAnalysisReportDistributionError,
   getAnalysisReportDistributionBlock,
@@ -24,7 +20,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   const reportType = parseReportPdfType(params.reportType);
   const reportId = params.reportId?.trim();
 
-  if (reportType !== "guideline" || !reportId) {
+  if (!reportType || !reportId) {
     return response({ ok: false, error: "report_not_found" }, 404);
   }
 
@@ -33,11 +29,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     return response({ ok: false, error: "report_not_found" }, 404);
   }
 
-  await assertPatientCapability(
-    user.id,
-    record.patientId,
-    "analysis.standard.run",
-  );
+  await assertPatientCapability(user.id, record.patientId, "analysis.recover");
 
   let env = (context as { cloudflare?: { env?: Env } } | undefined)?.cloudflare
     ?.env;
@@ -61,32 +53,25 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     return response({ ok: true, status: "ready" }, 200);
   }
 
-  const queue = getQueueBinding(env, "pdf");
-  if (!queue) {
-    return response({ ok: false, error: "pdf_queue_unavailable" }, 503);
-  }
-
   try {
-    await enqueueReportPdfMessage(
-      queue,
-      createReportPdfQueueMessage({
-        reportType,
-        reportId,
-        patientId: record.patientId,
-        language: "en",
-        metadata: { source: "stale-pdf-repair" },
-      }),
+    const result = await retryReportPdf({
+      patientId: record.patientId,
+      actorId: user.id,
+      issueId: reportPdfIssueId(record),
+      expectedRevision: Math.floor(Date.parse(record.updatedAt ?? "") / 1000),
+      sourceFingerprint: await reportPdfFingerprint(record),
+      idempotencyKey:
+        request.headers.get("Idempotency-Key") ??
+        `pdf-recovery:${user.id}:${reportPdfIssueId(record)}:${record.updatedAt}`,
+    });
+    return response(
+      { ok: true, status: result.state === "ready" ? "ready" : "queued" },
+      202,
     );
   } catch (error) {
-    console.error("Failed to retry report PDF generation", {
-      reportType,
-      reportId,
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return response({ ok: false, error: "pdf_retry_failed" }, 503);
+    if (error instanceof Response) throw error;
+    return response({ ok: false, error: "pdf_retry_pending" }, 503);
   }
-
-  return response({ ok: true, status: "queued" }, 202);
 }
 
 function response(body: Record<string, unknown>, status: number) {

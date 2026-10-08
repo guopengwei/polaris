@@ -188,8 +188,9 @@ export async function loadTrialCandidateAssessmentPresentation(input: {
   const resolvedPermissions = resolveAssessmentPresentationPermissions({
     role: input.actorRole,
     patientId: input.patientId,
+    canResolveReview: input.canAppendDisposition,
   });
-  const canViewClinicalReview = resolvedPermissions.canViewSensitiveEvidence;
+  const canViewClinicalReview = input.canViewSensitiveEvidence;
   let candidatePage: CandidatePresentationPage | undefined;
   let sensitiveEvidence:
     | NonNullable<AssessmentPresentation["sensitiveEvidence"]>
@@ -274,7 +275,8 @@ export async function loadTrialCandidateAssessmentPresentation(input: {
     patientId: input.patientId,
     canViewSensitiveEvidence: canViewClinicalReview,
     canAppendDisposition: resolvedPermissions.canAppendDisposition,
-    canViewDiscoveryAudit: resolvedPermissions.canViewSensitiveEvidence,
+    canViewDiscoveryAudit:
+      input.actorRole === "caregiver_oncologist" || input.actorRole === "admin",
   });
   const dispositions = await listReviewDispositions(
     db,

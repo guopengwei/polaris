@@ -560,6 +560,10 @@ export const clinicalReviewTasks = sqliteTable(
     inputFingerprint: text("input_fingerprint").notNull(),
     policyVersion: text("policy_version").notNull(),
     evidenceReferences: text("evidence_references").notNull().default("[]"),
+    reasonCode: text("reason_code"),
+    sourceDocumentId: text("source_document_id"),
+    reviewerAuthority: text("reviewer_authority"),
+    supersedesTaskId: text("supersedes_task_id"),
     resolutionCode: text("resolution_code"),
     resolution: text("resolution"),
     exclusionReason: text("exclusion_reason"),
@@ -784,6 +788,103 @@ export const trialMatchAssessmentBatches = sqliteTable(
     index("trial_match_assessment_batches_status_idx").on(
       table.jobId,
       table.status,
+    ),
+  ],
+);
+
+// Immutable commands and phase receipts; owning records remain the issue status.
+export const patientResolutionCommands = sqliteTable(
+  "patient_resolution_commands",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id),
+    issueId: text("issue_id").notNull(),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id),
+    reviewerAuthority: text("reviewer_authority").notNull(),
+    decision: text("decision").notNull(),
+    evidenceReferences: text("evidence_references").notNull(),
+    sourceRevision: integer("source_revision").notNull(),
+    sourceFingerprint: text("source_fingerprint").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    commandHash: text("command_hash").notNull(),
+    commandKind: text("command_kind", {
+      enum: ["resolve", "retry", "draft"],
+    }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_resolution_idempotency").on(
+      table.patientId,
+      table.idempotencyKey,
+    ),
+    uniqueIndex("patient_resolution_revision")
+      .on(table.issueId, table.sourceRevision)
+      .where(sql`${table.commandKind} <> 'draft'`),
+    index("patient_resolution_retry_window").on(
+      table.patientId,
+      table.commandKind,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const patientResolutionPhases = sqliteTable(
+  "patient_resolution_phases",
+  {
+    id: text("id").primaryKey(),
+    commandId: text("command_id")
+      .notNull()
+      .references(() => patientResolutionCommands.id),
+    phase: text("phase", {
+      enum: [
+        "evidence_applied",
+        "snapshot_rebuilt",
+        "work_resumed",
+        "complete",
+      ],
+    }).notNull(),
+    snapshotId: text("snapshot_id"),
+    refreshId: text("refresh_id"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_resolution_phase_once").on(
+      table.commandId,
+      table.phase,
+    ),
+  ],
+);
+
+export const patientConditionDecisions = sqliteTable(
+  "patient_condition_decisions",
+  {
+    id: text("id")
+      .primaryKey()
+      .references(() => patientResolutionCommands.id),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id),
+    label: text("label").notNull(),
+    provenance: text("provenance", {
+      enum: ["record", "personal_knowledge"],
+    }).notNull(),
+    sourceDocumentId: text("source_document_id"),
+    sourceJobId: text("source_job_id"),
+    reviewerAuthority: text("reviewer_authority").notNull(),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id),
+    supersedesDecisionId: text("supersedes_decision_id"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("patient_condition_decision_history").on(
+      table.patientId,
+      table.createdAt,
     ),
   ],
 );

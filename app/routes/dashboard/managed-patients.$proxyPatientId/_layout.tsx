@@ -10,6 +10,7 @@ import {
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
 import { DashboardShell } from "~/components/layout/dashboard-shell";
+import { WorkspaceAttention } from "~/components/patient/attention/workspace-attention";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { BottomNavigation } from "~/components/ui/bottom-navigation";
@@ -18,6 +19,7 @@ import { db } from "~/lib/database/db.server";
 import { patientProfiles } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getPatientActions } from "~/lib/services/patient-actions.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/_layout";
@@ -77,6 +79,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     profile,
     billingUserId,
     userRole: "proxy" as const,
+    patientActions: await getPatientActions(proxyPatientId, user.id),
   });
 }
 
@@ -131,6 +134,7 @@ export default function ProxyDashboardLayout({
         navigation={
           <PatientSidebar
             profile={profile}
+            attentionCount={loaderData.patientActions.counts.total}
             basePath={basePath}
             hideMessages
             hideCaregivers
@@ -184,6 +188,10 @@ export default function ProxyDashboardLayout({
             {t.caregiver.proxy.scopeDescription}
           </span>
         </div>
+        <WorkspaceAttention
+          actions={loaderData.patientActions}
+          basePath={basePath}
+        />
         <Outlet context={proxyContextValue} />
       </DashboardShell>
     </ProxyContext.Provider>

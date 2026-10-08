@@ -23,6 +23,7 @@ import {
   listPublishedCriterionReviewEvents,
   type PatientSnapshot,
   resolveTrialCandidateAssessmentStagingVersion,
+  reviewedFindingState,
   TRIAL_CANDIDATE_ASSESSMENT_CONTRACT,
   type TrialAssessmentJobInput,
   type TrialCandidateAssessment,
@@ -95,10 +96,7 @@ async function reviewedModelAssessment(
           patientEvidenceRefs: finding.patientEvidenceRefs,
           registryEvidenceRef: finding.registryEvidenceRef,
           rationale: finding.rationale ?? event.reason,
-          reviewState:
-            event.decision === "reject"
-              ? ("clinician-rejected" as const)
-              : ("clinician-confirmed" as const),
+          reviewState: reviewedFindingState(event).reviewState,
         },
       ];
     });

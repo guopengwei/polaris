@@ -17,6 +17,7 @@ migration note, or old design document as current behavior.
 | Understand Reports and caregiver Queue read models | [Report and Queue read models](architecture/report-and-queue-read-models.md) |
 | Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
+| Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
 | Understand Case Refresh, currentness, review, and release activation | [Case Refresh](architecture/case-refresh.md) |
 | Find canonical pages and compatibility redirects | [Routes and navigation](reference/routes-and-navigation.md) |
 | Run the application locally | [Local development](development/local-development.md) |

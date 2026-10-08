@@ -21,6 +21,7 @@ import type {
   AttentionSummaryEntry,
   PatientQueueItem,
 } from "~/lib/types/support";
+import { getPatientActions } from "./patient-actions.server";
 
 type QueueEvent = {
   id: string;
@@ -140,7 +141,26 @@ export async function getSupportQueue({
   const allPatientIds = acceptedRelationships.map(
     (relationship) => relationship.patient.id,
   );
+  const patientActions = new Map(
+    await Promise.all(
+      allPatientIds.map(
+        async (patientId) =>
+          [patientId, await getPatientActions(patientId, caregiverId)] as const,
+      ),
+    ),
+  );
   const attentionEvents = await fetchAttentionEvents(allPatientIds);
+  for (const [patientId, actions] of patientActions) {
+    if (actions.counts.total > 0)
+      attentionEvents.push({
+        id: `patient-actions:${patientId}`,
+        patientId,
+        reason: "manual_review",
+        severity: "medium",
+        detectedAt: new Date(),
+        metadata: { count: actions.counts.total },
+      });
+  }
   const attentionByPatient = groupAttentionByPatient(attentionEvents);
 
   const normalizedSearch = search?.toLowerCase().trim();
@@ -185,6 +205,7 @@ export async function getSupportQueue({
       return [
         {
           patientId: relationship.patient.id,
+          actionCounts: patientActions.get(relationship.patient.id)?.counts,
           displayName:
             relationship.patient.name ??
             relationship.patient.email ??

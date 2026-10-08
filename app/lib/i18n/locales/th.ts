@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { thAttention, thUserNav } from "../workspace-copy/th";
 
 export const th: TranslationDictionary = {
+  attention: thAttention,
   languageName: "ไทย",
   common: {
     home: "หน้าหลัก",
@@ -1709,13 +1711,7 @@ export const th: TranslationDictionary = {
       todoIdRequired: "ต้องระบุรหัสงาน",
     },
   },
-  userNav: {
-    homePage: "หน้าแรก",
-    accountSettings: "ตั้งค่าบัญชี",
-    adminPanel: "แผงผู้ดูแลระบบ",
-    logout: "ออกจากระบบ",
-    avatarAlt: "รูปโปรไฟล์ผู้ใช้",
-  },
+  userNav: thUserNav,
   admin: {
     nav: {
       dashboard: "หน้าแรก",

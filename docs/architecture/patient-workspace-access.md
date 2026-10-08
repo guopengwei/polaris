@@ -50,6 +50,8 @@ The capability vocabulary is deliberately narrower than routes or UI labels:
 | --- | --- |
 | `document.read` | record lists, detail, preview, download, and extracted content |
 | `document.write` | upload, edit, delete, retry, and record mutations |
+| `review.resolve` | guided patient-scoped evidence and review decisions |
+| `analysis.recover` | free, rate-limited replacement execution after service failure |
 | `document.review` | structured clinical annotation and correction actions |
 | `message.read` | threads, messages, unread state, and polling |
 | `message.write` | send, archive, delete, and message-state mutations |
@@ -139,3 +141,17 @@ item, or service:
 
 Compatibility helpers may adapt old service interfaces, but they may not own a
 second policy model.
+
+## Patient-scoped review and recovery
+
+`review.resolve` and `analysis.recover` are granted to patient self, proxy
+owners, confirmed effective Manage caregivers, and administrators. They do
+not require professional membership. View and pending Manage remain read-only.
+Trial evidence and criterion APIs use the same capability map and persist the
+actual reviewer authority. User confirmation never receives a clinician label.
+See [Needs attention](patient-actions.md) for command and recovery semantics.
+
+Patient-scoped `review.resolve` and `analysis.recover` depend on accepted,
+patient-confirmed Manage authority independently of the wider Manage rollout
+gate. Pending, revoked and View grants never receive these capabilities. The
+existing rollout gate still governs other Manage actions.

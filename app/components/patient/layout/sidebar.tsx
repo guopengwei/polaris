@@ -3,6 +3,7 @@ import {
   ActivityIcon,
   ArrowLeftIcon,
   CalendarClockIcon,
+  CircleAlertIcon,
   CompassIcon,
   FileTextIcon,
   LayoutDashboardIcon,
@@ -31,6 +32,7 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import type { patientProfiles } from "~/lib/database/schema";
+import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { useTranslations } from "~/lib/i18n/context";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
@@ -50,6 +52,7 @@ type NavOptions = {
   hideExplore: boolean;
   showExploreToolLinks: boolean;
   tasksSegment: "todos" | "tasks";
+  attentionCount?: number;
 };
 
 function buildPatientPath(basePath: string, segment?: string) {
@@ -65,7 +68,13 @@ function buildPatientPath(basePath: string, segment?: string) {
 function useNavItems(options: NavOptions): NavItem[] {
   const translations = useTranslations();
   const t = translations.dashboard.sidebar.items;
+  const attentionCopy = useAttentionCopy();
   const baseItems: NavItem[] = [
+    {
+      label: `${attentionCopy.title} (${options.attentionCount ?? 0})`,
+      to: buildPatientPath(options.basePath, "needs-attention"),
+      icon: CircleAlertIcon,
+    },
     {
       label: t.overview,
       to: options.basePath,
@@ -173,6 +182,7 @@ function SidebarNavItem({ item }: { item: NavItem }) {
 
 export function PatientSidebar({
   profile: _profile,
+  attentionCount,
   basePath = href("/dashboard"),
   hideMessages = false,
   hideCaregivers = false,
@@ -183,6 +193,7 @@ export function PatientSidebar({
   ...props
 }: SidebarProps & {
   profile?: PatientProfile;
+  attentionCount?: number;
   basePath?: string;
   hideMessages?: boolean;
   hideCaregivers?: boolean;
@@ -198,6 +209,7 @@ export function PatientSidebar({
     hideExplore,
     showExploreToolLinks,
     tasksSegment,
+    attentionCount,
   });
   const { isMobile } = useSidebar();
   const { dashboard: t } = useTranslations();

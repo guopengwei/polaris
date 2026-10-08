@@ -8,10 +8,10 @@ import {
   useLocation,
   useOutletContext,
 } from "react-router";
-
 import { SupportPatientSidebar } from "~/components/caregiver/workspace/support-patient-sidebar";
 import { DashboardShell } from "~/components/layout/dashboard-shell";
 import { DashboardTopBar } from "~/components/layout/dashboard-top-bar";
+import { WorkspaceAttention } from "~/components/patient/attention/workspace-attention";
 import { Badge } from "~/components/ui/badge";
 import { BottomNavigation } from "~/components/ui/bottom-navigation";
 import { Button } from "~/components/ui/button";
@@ -26,18 +26,21 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { PatientActions } from "~/lib/patient-actions";
 import {
   getPatientWorkspaceTabLabel,
   PATIENT_WORKSPACE_TAB_SEGMENTS,
   resolvePatientWorkspaceTab,
 } from "~/lib/patient-workspace-presentation";
 import { supportPatientRoutes, supportRoutes } from "~/lib/routes";
+import { getPatientActions } from "~/lib/services/patient-actions.server";
 import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 import type { Route } from "./+types/_layout";
 
 type LoaderData = {
+  patientActions: PatientActions;
   patient: {
     id: string;
     name: string;
@@ -132,6 +135,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   return data<LoaderData>({
+    patientActions: await getPatientActions(patientId, user.id),
     patient: {
       id: patient.id,
       name:
@@ -199,6 +203,7 @@ export default function SupportPatientWorkspaceLayout() {
       navigation={
         <SupportPatientSidebar
           patientId={patient.id}
+          attentionCount={loaderData.patientActions.counts.total}
           patientName={displayName}
           currentTab={currentTab}
           tabs={tabs}
@@ -297,6 +302,10 @@ export default function SupportPatientWorkspaceLayout() {
           </div>
         </div>
       </section>
+      <WorkspaceAttention
+        actions={loaderData.patientActions}
+        basePath={basePath}
+      />
       <Outlet context={context} />
     </DashboardShell>
   );

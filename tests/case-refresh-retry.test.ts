@@ -7,6 +7,10 @@ import type { Env } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  CASE_REFRESH_WORK_TYPES,
+  type CaseRefreshWorkType,
+} from "~/lib/case-refresh/types";
+import {
   analysisAdmissionReservations,
   caseRefreshEvents,
   caseRefreshes,
@@ -74,9 +78,7 @@ describe("failed Case Refresh execution recovery", () => {
   });
 
   async function fixture(
-    family:
-      | "second_opinion"
-      | "trial_candidate_assessment" = "trial_candidate_assessment",
+    family: CaseRefreshWorkType = "trial_candidate_assessment",
   ) {
     const id = crypto.randomUUID();
     const now = new Date();
@@ -290,6 +292,22 @@ describe("failed Case Refresh execution recovery", () => {
     },
   );
 
+  it.each(CASE_REFRESH_WORK_TYPES)(
+    "allows patient self-service zero-credit recovery for %s",
+    async (family) => {
+      const command = await fixture(family);
+      const receipt = await retryFailedCaseRefreshItem({
+        ...command,
+        actorId: command.itemId,
+      });
+      expect(
+        await context.db.query.jobPaymentRecords.findFirst({
+          where: eq(jobPaymentRecords.id, receipt.retryId),
+        }),
+      ).toMatchObject({ paymentStatus: "free_upgrade", creditsCharged: 0 });
+    },
+  );
+
   it("links the replacement payment after workload queue delivery fails", async () => {
     const command = await fixture();
     const receipt = await retryFailedCaseRefreshItem(command);
@@ -355,8 +373,8 @@ describe("failed Case Refresh execution recovery", () => {
   it("rejects unauthorized, stale, completed, superseded and unsettled work", async () => {
     const command = await fixture();
     await expect(
-      retryFailedCaseRefreshItem({ ...command, actorId: command.itemId }),
-    ).rejects.toMatchObject({ status: 403 });
+      retryFailedCaseRefreshItem({ ...command, actorId: "unrelated-patient" }),
+    ).rejects.toMatchObject({ status: 404 });
     await expect(
       retryFailedCaseRefreshItem({ ...command, expectedRevision: 6 }),
     ).rejects.toMatchObject({ status: 409 });

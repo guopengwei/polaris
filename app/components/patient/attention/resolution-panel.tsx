@@ -1,0 +1,781 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Link,
+  useFetcher,
+  useLocation,
+  useNavigate,
+  useRevalidator,
+} from "react-router";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "~/components/ui/sheet";
+import { Textarea } from "~/components/ui/textarea";
+import { useAttentionCopy } from "~/lib/i18n/attention-copy";
+import { useI18n } from "~/lib/i18n/context";
+import type { getPatientActionDetails } from "~/lib/services/patient-actions.server";
+import { actionLabel, useWorkLabels } from "./action-list";
+import {
+  type ReviewEvent,
+  type ReviewLab,
+  StructuredFactsEditor,
+} from "./structured-facts-editor";
+
+type Details = Awaited<ReturnType<typeof getPatientActionDetails>>;
+export function PatientResolutionPanel({ patientId }: { patientId: string }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { direction } = useI18n();
+  const copy = useAttentionCopy();
+  const issueId = new URLSearchParams(location.search).get("attention");
+  const [outcome, setOutcome] = useState<string | null>(null);
+  const details = useFetcher<Details>();
+  const detailLoad = details.load;
+  useEffect(() => {
+    setOutcome(null);
+    if (issueId)
+      detailLoad(
+        `/api/patients/${encodeURIComponent(patientId)}/actions?issue=${encodeURIComponent(issueId)}`,
+      );
+  }, [issueId, patientId, detailLoad]);
+  const close = () => {
+    const search = new URLSearchParams(location.search);
+    search.delete("attention");
+    navigate(
+      { pathname: location.pathname, search: search.size ? `?${search}` : "" },
+      { preventScrollReset: true },
+    );
+  };
+  return (
+    <Sheet
+      open={Boolean(issueId)}
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
+      <SheetContent
+        side={direction === "rtl" ? "left" : "right"}
+        className="w-full overflow-y-auto sm:max-w-xl"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const trigger = issueId
+            ? document.querySelector<HTMLElement>(
+                `[data-attention-trigger="${CSS.escape(issueId)}"]`,
+              )
+            : null;
+          (trigger ?? document.getElementById("app-main-content"))?.focus({
+            preventScroll: true,
+          });
+        }}
+      >
+        <SheetHeader style={{ paddingInlineEnd: "3rem" }}>
+          <SheetTitle>
+            {details.data?.issue.id === issueId
+              ? actionLabel(details.data.issue, copy)
+              : copy.title}
+          </SheetTitle>
+          <SheetDescription>{copy.outcome}</SheetDescription>
+        </SheetHeader>
+        {details.data?.issue.id === issueId && (
+          <DecisionForm
+            key={`${issueId}:${details.data.issue.fingerprint}`}
+            details={details.data}
+            patientId={patientId}
+            onSaved={setOutcome}
+          />
+        )}
+        {outcome && (
+          <p className="px-4 pb-4 text-sm" role="status">
+            {outcome === "saved_pending"
+              ? copy.pending
+              : outcome === "draft"
+                ? copy.saveLater
+                : copy.saved}
+          </p>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function DecisionForm({
+  details,
+  patientId,
+  onSaved,
+}: {
+  details: Details;
+  patientId: string;
+  onSaved: (state: string) => void;
+}) {
+  const copy = useAttentionCopy();
+  const labels = useWorkLabels();
+  const location = useLocation();
+  const { issue } = details;
+  const record = details.evidence[0];
+  const [label, setLabel] = useState(details.condition?.label ?? "");
+  const [provenance, setProvenance] = useState(
+    details.condition?.provenance ?? "record",
+  );
+  const [sourceId, setSourceId] = useState(
+    details.condition?.sourceDocumentId ?? record?.documentId ?? "",
+  );
+  const [markdown, setMarkdown] = useState(record?.text ?? "");
+  const [reason, setReason] = useState("");
+  const [guidelineId, setGuidelineId] = useState("");
+  const [diagnoses, setDiagnoses] = useState(
+    record?.entities
+      .filter((fact) => fact.kind === "diagnosis")
+      .map((fact) => fact.value)
+      .join("\n") ?? "",
+  );
+  const [treatments, setTreatments] = useState(
+    record?.entities
+      .filter((fact) => fact.kind === "treatment")
+      .map((fact) => fact.value)
+      .join("\n") ?? "",
+  );
+  const [medications, setMedications] = useState(
+    record?.entities
+      .filter((fact) => fact.kind === "medication")
+      .map((fact) => fact.value)
+      .join("\n") ?? "",
+  );
+  const [documentDate, setDocumentDate] = useState(record?.documentDate ?? "");
+  const [labs, setLabs] = useState<ReviewLab[]>(record?.labResults ?? []);
+  const [events, setEvents] = useState<ReviewEvent[]>(
+    (record?.timelineEvents ?? []).filter((event): event is ReviewEvent =>
+      [
+        "diagnosis",
+        "treatment",
+        "test",
+        "scan",
+        "consultation",
+        "surgery",
+        "medication",
+      ].includes(event.eventType),
+    ),
+  );
+  const [labsChanged, setLabsChanged] = useState(false);
+  const [eventsChanged, setEventsChanged] = useState(false);
+  const [confirmSkip, setConfirmSkip] = useState(false);
+  const [validation, setValidation] = useState(false);
+  const keys = useRef({
+    resolve: crypto.randomUUID(),
+    draft: crypto.randomUUID(),
+    retry: crypto.randomUUID(),
+  });
+  const fetcher = useFetcher<{
+    success?: boolean;
+    state?: string;
+    nextRetryAt?: string;
+    error?: string;
+  }>();
+  const revalidator = useRevalidator();
+  const revalidate = revalidator.revalidate;
+  const completed = useRef(false);
+  useEffect(() => {
+    if (fetcher.data?.success && !completed.current) {
+      completed.current = true;
+      onSaved(fetcher.data.state ?? "resuming");
+      if (fetcher.data.state === "draft")
+        keys.current.draft = crypto.randomUUID();
+      revalidate();
+    }
+  }, [fetcher.data, revalidate, onSaved]);
+  useEffect(() => {
+    if (!details.draft) return;
+    try {
+      const draft = JSON.parse(details.draft) as Record<string, unknown>;
+      if (typeof draft.label === "string") setLabel(draft.label);
+      if (typeof draft.markdown === "string") setMarkdown(draft.markdown);
+      if (typeof draft.reason === "string") setReason(draft.reason);
+      if (
+        draft.provenance === "record" ||
+        draft.provenance === "personal_knowledge"
+      )
+        setProvenance(draft.provenance);
+      if (typeof draft.sourceDocumentId === "string")
+        setSourceId(draft.sourceDocumentId);
+      if (typeof draft.guidelineId === "string")
+        setGuidelineId(draft.guidelineId);
+      if (draft.facts && typeof draft.facts === "object") {
+        const facts = draft.facts as Record<string, unknown>;
+        for (const [field, setter] of [
+          ["diagnoses", setDiagnoses],
+          ["treatments", setTreatments],
+          ["medications", setMedications],
+        ] as const) {
+          if (Array.isArray(facts[field]))
+            setter((facts[field] as string[]).join("\n"));
+        }
+        if (typeof facts.documentDate === "string")
+          setDocumentDate(facts.documentDate);
+        if (Array.isArray(facts.labResults)) {
+          setLabs(facts.labResults as ReviewLab[]);
+          setLabsChanged(true);
+        }
+        if (Array.isArray(facts.timelineEvents)) {
+          setEvents(facts.timelineEvents as ReviewEvent[]);
+          setEventsChanged(true);
+        }
+      }
+    } catch {
+      /* A malformed historical draft does not prevent manual input. */
+    }
+  }, [details.draft]);
+  const guidance = useFetcher<{ success?: boolean; suggestion?: string }>();
+  const ask = (mode: "explain" | "fill") =>
+    guidance.submit(
+      {
+        intent: mode,
+        issueId: issue.id,
+        expectedRevision: issue.revision,
+        sourceFingerprint: issue.fingerprint,
+        idempotencyKey: crypto.randomUUID(),
+      },
+      {
+        method: "POST",
+        action: `/api/patients/${encodeURIComponent(patientId)}/actions`,
+        encType: "application/json",
+      },
+    );
+  const busy = fetcher.state !== "idle";
+  const readOnly = !issue.canResolve && !issue.canRetry && !issue.canExclude;
+  const split = (value: string) =>
+    value
+      .split("\n")
+      .map((fact) => fact.trim())
+      .filter(Boolean);
+  const decision = () => {
+    if (issue.kind === "condition") {
+      const source = details.evidence.find(
+        (record) => record.documentId === sourceId,
+      );
+      return {
+        type: "condition",
+        label,
+        provenance,
+        sourceDocumentId:
+          provenance === "record" ? source?.documentId : undefined,
+        sourceJobId:
+          provenance === "record"
+            ? (source?.sourceJobId ?? undefined)
+            : undefined,
+        reason,
+      };
+    }
+    if (issue.kind === "guideline")
+      return { type: "guideline", guidelineId, reason };
+    return {
+      type: "document",
+      markdown,
+      facts: {
+        diagnoses: split(diagnoses),
+        treatments: split(treatments),
+        medications: split(medications),
+        documentDate: documentDate || null,
+        ...(labsChanged ? { labResults: labs } : {}),
+        ...(eventsChanged ? { timelineEvents: events } : {}),
+      },
+      reason,
+    };
+  };
+  const submit = (
+    intent: "resolve" | "draft" | "retry",
+    override?: Record<string, unknown>,
+  ) => {
+    if (
+      intent !== "draft" &&
+      intent !== "retry" &&
+      (!reason.trim() ||
+        (!override &&
+          ((issue.kind === "condition" && !label.trim()) ||
+            (issue.kind === "guideline" && !guidelineId) ||
+            (["document", "configuration", "consent"].includes(issue.kind) &&
+              !markdown.trim()))))
+    ) {
+      setValidation(true);
+      return;
+    }
+    completed.current = false;
+    fetcher.submit(
+      JSON.parse(
+        JSON.stringify({
+          intent,
+          issueId: issue.id,
+          expectedRevision: issue.revision,
+          sourceFingerprint: issue.fingerprint,
+          idempotencyKey: keys.current[intent],
+          decision: override ?? decision(),
+        }),
+      ),
+      {
+        method: "POST",
+        action: `/api/patients/${encodeURIComponent(patientId)}/actions`,
+        encType: "application/json",
+      },
+    );
+  };
+  const retryAt = fetcher.data?.nextRetryAt ?? issue.nextRetryAt;
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const coolingDown = retryAt ? new Date(retryAt).getTime() > now : false;
+  const recommendations: unknown = details.recommendations
+    ? JSON.parse(details.recommendations)
+    : [];
+  const guidelineOptions = Array.isArray(recommendations)
+    ? recommendations
+    : recommendations && typeof recommendations === "object"
+      ? ((recommendations as { recommendations?: unknown[] }).recommendations ??
+        [])
+      : [];
+  return (
+    <div className="space-y-5 px-4 pb-8">
+      <section>
+        <h2 className="font-semibold">{copy.affected}</h2>
+        <ul className="list-disc px-4 text-sm">
+          {issue.affectedWork.map((work) => (
+            <li key={work}>{labels[work] ?? copy.review}</li>
+          ))}
+        </ul>
+        <p className="mt-2 text-muted-foreground text-sm">{copy.free}</p>
+      </section>
+      {readOnly && (
+        <p role="status">
+          {issue.pendingApplication
+            ? copy.pending
+            : issue.group === "resolved"
+              ? copy.resolved
+              : copy.viewOnly}
+        </p>
+      )}
+      {issue.prerequisiteIssueId && (
+        <Button asChild variant="outline">
+          <Link
+            to={{
+              pathname: location.pathname,
+              search: `?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(location.search)), attention: issue.prerequisiteIssueId })}`,
+            }}
+          >
+            {copy.dependency}
+          </Link>
+        </Button>
+      )}
+      {["access", "consent", "credits"].includes(issue.kind) && (
+        <Button asChild variant="outline">
+          <Link
+            to={`${issue.kind === "credits" ? "/settings/credits" : issue.kind === "access" ? (workspaceBase(location.pathname) === "/dashboard" ? "/dashboard/caregivers" : `${workspaceBase(location.pathname)}/access`) : `${workspaceBase(location.pathname)}/research-contribution`}?patientId=${encodeURIComponent(patientId)}&returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+          >
+            {copy.review}
+          </Link>
+        </Button>
+      )}
+      {details.evidence.map((evidence) => (
+        <details
+          key={evidence.documentId}
+          open={issue.kind === "document" || issue.kind === "condition"}
+        >
+          <summary className="min-h-11 cursor-pointer py-2 font-medium">
+            {evidence.title ?? copy.source}
+          </summary>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div>
+              <Button asChild variant="outline" className="min-h-11">
+                <a
+                  href={`/api/documents/${encodeURIComponent(evidence.documentId)}/download`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {copy.source}
+                </a>
+              </Button>
+              {evidence.contentType === "application/pdf" && (
+                <iframe
+                  title={evidence.title ?? copy.source}
+                  src={`/api/documents/${encodeURIComponent(evidence.documentId)}/download?disposition=inline`}
+                  className="mt-3 h-64 w-full rounded-md border"
+                />
+              )}
+              {evidence.contentType.startsWith("image/") && (
+                <img
+                  alt={evidence.title ?? copy.source}
+                  src={`/api/documents/${encodeURIComponent(evidence.documentId)}/download?disposition=inline`}
+                  className="mt-3 max-h-80 w-full object-contain"
+                />
+              )}
+              <p className="mt-2 whitespace-pre-wrap text-sm">
+                {evidence.summary}
+              </p>
+            </div>
+            <div>
+              <h3 className="font-medium text-sm">{copy.evidence}</h3>
+              <div className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md border p-3 text-sm">
+                {evidence.text}
+              </div>
+            </div>
+          </div>
+        </details>
+      ))}
+      {!readOnly && (
+        <section className="space-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={guidance.state !== "idle"}
+            onClick={() => ask("explain")}
+          >
+            {copy.help}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-11"
+            disabled={guidance.state !== "idle"}
+            onClick={() => ask("fill")}
+          >
+            {copy.fill}
+          </Button>
+          <p className="text-muted-foreground text-sm">{copy.uncertain}</p>
+          {guidance.data && (
+            <p
+              role="status"
+              className="whitespace-pre-wrap rounded-md border p-3 text-sm"
+            >
+              {guidance.data.suggestion ?? copy.error}
+            </p>
+          )}
+        </section>
+      )}
+      {issue.kind === "document" && !record && (
+        <Button asChild variant="outline" className="min-h-11">
+          <Link
+            to={`${workspaceBase(location.pathname)}/documents?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+          >
+            {copy.upload}
+          </Link>
+        </Button>
+      )}
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit("resolve");
+        }}
+      >
+        <fieldset disabled={busy || readOnly} className="space-y-4">
+          {issue.kind === "condition" && (
+            <>
+              <Label htmlFor="condition-label">{copy.condition}</Label>
+              <Input
+                id="condition-label"
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                list="condition-candidates"
+                aria-invalid={validation && !label}
+              />
+              <datalist id="condition-candidates">
+                {details.candidates.map((candidate) => (
+                  <option
+                    key={`${candidate.label}:${candidate.sourceJobId}`}
+                    value={candidate.label}
+                  />
+                ))}
+              </datalist>
+              <fieldset className="flex flex-wrap gap-4">
+                <legend className="mb-2 font-medium text-sm">
+                  {copy.source}
+                </legend>
+                {(["record", "personal_knowledge"] as const).map((value) => (
+                  <label
+                    key={value}
+                    className="flex min-h-11 items-center gap-2"
+                  >
+                    <input
+                      type="radio"
+                      name="provenance"
+                      checked={provenance === value}
+                      onChange={() => setProvenance(value)}
+                    />
+                    {value === "record" ? copy.record : copy.knowledge}
+                  </label>
+                ))}
+              </fieldset>
+              {provenance === "record" && (
+                <>
+                  <Label htmlFor="condition-source">{copy.source}</Label>
+                  <select
+                    id="condition-source"
+                    className="min-h-11 w-full rounded-md border bg-background p-2"
+                    value={sourceId}
+                    onChange={(event) => setSourceId(event.target.value)}
+                  >
+                    {details.evidence.map((source) => (
+                      <option key={source.documentId} value={source.documentId}>
+                        {source.title ?? copy.source}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+              <Button asChild variant="outline" className="min-h-11">
+                <Link
+                  to={`${workspaceBase(location.pathname)}/documents?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+                >
+                  {copy.upload}
+                </Link>
+              </Button>
+            </>
+          )}
+          {["document", "configuration", "consent"].includes(issue.kind) && (
+            <>
+              <Label htmlFor="review-markdown">{copy.evidence}</Label>
+              <Textarea
+                id="review-markdown"
+                rows={8}
+                value={markdown}
+                onChange={(event) => setMarkdown(event.target.value)}
+                aria-invalid={validation && !markdown}
+              />
+              <Label htmlFor="review-diagnoses">{copy.diagnoses}</Label>
+              <Textarea
+                id="review-diagnoses"
+                value={diagnoses}
+                onChange={(event) => setDiagnoses(event.target.value)}
+              />
+              <Label htmlFor="review-treatments">{copy.treatments}</Label>
+              <Textarea
+                id="review-treatments"
+                value={treatments}
+                onChange={(event) => setTreatments(event.target.value)}
+              />
+              <Label htmlFor="review-medications">{copy.medications}</Label>
+              <Textarea
+                id="review-medications"
+                value={medications}
+                onChange={(event) => setMedications(event.target.value)}
+              />
+              <Label htmlFor="review-date">{copy.date}</Label>
+              <Input
+                id="review-date"
+                type="date"
+                value={documentDate}
+                onChange={(event) => setDocumentDate(event.target.value)}
+              />
+              <StructuredFactsEditor
+                labs={labs}
+                events={events}
+                onLabs={(rows) => {
+                  setLabs(rows);
+                  setLabsChanged(true);
+                }}
+                onEvents={(rows) => {
+                  setEvents(rows);
+                  setEventsChanged(true);
+                }}
+              />
+            </>
+          )}
+          {issue.kind === "guideline" && (
+            <>
+              <Label htmlFor="guideline-id">{copy.guideline}</Label>
+              <select
+                id="guideline-id"
+                className="min-h-11 w-full rounded-md border bg-background p-2"
+                value={guidelineId}
+                onChange={(event) => setGuidelineId(event.target.value)}
+              >
+                <option value="">{copy.guideline}</option>
+                {guidelineOptions.map((option: Record<string, unknown>) => (
+                  <option
+                    key={String(option.id ?? option.guidelineId)}
+                    value={String(option.id ?? option.guidelineId)}
+                  >
+                    {String(
+                      option.title ??
+                        option.name ??
+                        option.id ??
+                        option.guidelineId,
+                    )}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          {issue.kind === "guideline" && (
+            <ul className="space-y-2 text-sm">
+              {guidelineOptions.map((option: Record<string, unknown>) => (
+                <li
+                  key={String(option.guidelineId ?? option.id)}
+                  className="rounded-md border p-3"
+                >
+                  <strong>
+                    {String(
+                      option.title ??
+                        option.name ??
+                        option.guidelineId ??
+                        option.id,
+                    )}
+                  </strong>
+                  <p className="mt-1 whitespace-pre-wrap">
+                    {String(option.rationale ?? "")}
+                  </p>
+                  <Link
+                    className="inline-flex min-h-11 items-center text-link underline"
+                    to={`${workspaceBase(location.pathname)}/guidelines`}
+                  >
+                    {copy.source}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Label htmlFor="decision-reason">{copy.reason}</Label>
+          <Textarea
+            id="decision-reason"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            aria-invalid={validation && !reason}
+          />
+          {validation && (
+            <p role="alert" className="text-destructive text-sm">
+              {copy.required}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {issue.canResolve &&
+              [
+                "condition",
+                "document",
+                "configuration",
+                "consent",
+                "guideline",
+              ].includes(issue.kind) && (
+                <Button type="submit" className="min-h-11">
+                  {actionLabel(issue, copy)}
+                </Button>
+              )}
+            {issue.canRetry && (
+              <Button
+                type="button"
+                className="min-h-11"
+                disabled={coolingDown}
+                onClick={() => submit("retry")}
+              >
+                {copy.retry}
+              </Button>
+            )}
+            {["historical", "dependency"].includes(issue.kind) &&
+              !issue.prerequisiteIssueId && (
+                <>
+                  <Button
+                    type="button"
+                    className="min-h-11"
+                    onClick={() =>
+                      submit("resolve", { type: "regenerate", reason })
+                    }
+                  >
+                    {copy.regenerate}
+                  </Button>
+                  {issue.kind === "historical" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11"
+                      onClick={() =>
+                        submit("resolve", { type: "historical_only", reason })
+                      }
+                    >
+                      {copy.retain}
+                    </Button>
+                  )}
+                </>
+              )}
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => submit("draft")}
+            >
+              {copy.saveLater}
+            </Button>
+          </div>
+          {coolingDown && (
+            <p role="status" className="text-sm">
+              {copy.retry}:{" "}
+              <time dateTime={retryAt ?? undefined}>
+                {new Date(retryAt ?? now).toLocaleString()}
+              </time>
+            </p>
+          )}
+          {issue.canExclude && (
+            <div className="rounded-md border p-3">
+              {confirmSkip ? (
+                <>
+                  <p className="mb-2 text-sm">
+                    {copy.affected}:{" "}
+                    {issue.affectedWork
+                      .map((work) => labels[work] ?? copy.review)
+                      .join(" · ")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="min-h-11"
+                    onClick={() =>
+                      submit("resolve", { type: "exclude", reason })
+                    }
+                  >
+                    {copy.confirmSkip}
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-11"
+                  onClick={() => setConfirmSkip(true)}
+                >
+                  {issue.id.startsWith("document:")
+                    ? copy.excludeDocument
+                    : copy.skip}
+                </Button>
+              )}
+            </div>
+          )}
+        </fieldset>
+      </form>
+      {fetcher.data && (
+        <p
+          role={fetcher.data.success ? "status" : "alert"}
+          className={
+            fetcher.data.success ? "text-sm" : "text-destructive text-sm"
+          }
+        >
+          {fetcher.data.success
+            ? fetcher.data.state === "saved_pending"
+              ? copy.pending
+              : fetcher.data.state === "draft"
+                ? copy.saveLater
+                : copy.saved
+            : copy.error}
+        </p>
+      )}
+    </div>
+  );
+}
+function workspaceBase(pathname: string) {
+  const match = pathname.match(
+    /^\/dashboard\/(?:support\/patients|managed-patients)\/[^/]+/u,
+  );
+  return match?.[0] ?? "/dashboard";
+}

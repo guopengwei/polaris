@@ -1,4 +1,6 @@
+import { enAttention, enUserNav } from "../workspace-copy/en";
 export const en = {
+  attention: enAttention,
   languageName: "English",
   common: {
     home: "Home",
@@ -1750,13 +1752,7 @@ export const en = {
       todoIdRequired: "Todo ID is required.",
     },
   },
-  userNav: {
-    homePage: "Home Page",
-    accountSettings: "Account Settings",
-    adminPanel: "Admin Panel",
-    logout: "Log out",
-    avatarAlt: "User avatar",
-  },
+  userNav: enUserNav,
   admin: {
     nav: {
       dashboard: "Home",

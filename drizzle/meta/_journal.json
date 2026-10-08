@@ -505,6 +505,27 @@
       "when": 1788585858593,
       "tag": "0071_global_admission_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1791469928601,
+      "tag": "0072_patient_self_service_resolution",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1791469986364,
+      "tag": "0073_patient_review_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1791474293651,
+      "tag": "0074_safe_provider_diagnostics",
+      "breakpoints": true
     }
   ]
 }

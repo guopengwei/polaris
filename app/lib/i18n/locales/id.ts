@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { idAttention, idUserNav } from "../workspace-copy/id";
 
 export const id: TranslationDictionary = {
+  attention: idAttention,
   languageName: "Bahasa Indonesia",
   common: {
     home: "Beranda",
@@ -1764,13 +1766,7 @@ export const id: TranslationDictionary = {
       todoIdRequired: "ID tugas wajib diisi.",
     },
   },
-  userNav: {
-    homePage: "Halaman Utama",
-    accountSettings: "Pengaturan Akun",
-    adminPanel: "Panel Admin",
-    logout: "Keluar",
-    avatarAlt: "Avatar pengguna",
-  },
+  userNav: idUserNav,
   admin: {
     nav: {
       dashboard: "Beranda",

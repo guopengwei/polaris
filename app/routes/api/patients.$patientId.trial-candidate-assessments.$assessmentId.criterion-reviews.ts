@@ -11,7 +11,6 @@ import {
   type FindingState,
   listPublishedCriterionReviewEvents,
   publishCriterionReviewBatch,
-  resolveAssessmentPresentationPermissions,
 } from "~/lib/trial-candidate-assessment";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.trial-candidate-assessments.$assessmentId.criterion-reviews";
@@ -33,13 +32,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     "clinical-report.read",
     "Forbidden",
   );
-  const permissions = resolveAssessmentPresentationPermissions({
-    role: user.role,
-    patientId,
-  });
-  if (!permissions.canAppendDisposition) {
-    return data({ error: "clinician_authorization_required" }, { status: 403 });
-  }
+
   return data(
     await listPublishedCriterionReviewEvents(db, {
       patientId,
@@ -62,16 +55,10 @@ export async function action({ request, params }: Route.ActionArgs) {
   await assertPatientCapability(
     user.id,
     patientId,
-    "document.review",
+    "review.resolve",
     "Forbidden",
   );
-  const permissions = resolveAssessmentPresentationPermissions({
-    role: user.role,
-    patientId,
-  });
-  if (!permissions.canAppendDisposition) {
-    return data({ error: "clinician_authorization_required" }, { status: 403 });
-  }
+
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return data({ error: "application_json_required" }, { status: 415 });
   }

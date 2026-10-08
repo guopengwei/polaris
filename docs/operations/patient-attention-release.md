@@ -1,0 +1,67 @@
+# Patient Needs attention release validation
+
+This release changes patient-scoped review and recovery authority. Existing
+account grants, consent and wallet ownership keep their policies.
+Infrastructure administration remains operational work.
+
+## Storage and compatibility
+
+Additive migrations 0072–0074 applied successfully to remote staging on
+2026-10-08. Existing clinical review tasks and document states are projected
+through the new read model; no historical patient job or report was reset.
+The run-all compatibility interface retains its legacy states and adds explicit
+review/dependency information for new clients. Nullable authority fields keep
+legacy evidence digests compatible. Immutable command and phase triggers
+protect decision history.
+
+Case Refresh adds producers for the existing document and report-PDF queues
+so scheduled reconciliation can finish interrupted recovery. No secret is
+added or rotated. The missing local `.dev.vars` exception in
+[deployment prerequisites](deployment.md#release-prerequisites) applies:
+read-only staging secret-name inventories were checked for the app, document,
+trial, genomics, guideline, second-opinion and Case Refresh targets. Required
+authentication, Gemini, API authentication and cache-key names are present
+where needed. OpenAI fallback, outbound email and payments remain disabled
+in staging.
+
+## Checks
+
+The full Vitest run passed 2,645 tests with three expected skips. Focused
+checks after subsequent changes cover interruption repair, correction lineage,
+queued execution supersession, already-claimed work, exclusions, patient-shared
+retry limits, all five analysis recovery families, provider-free document
+review, PDF recovery, permissions and safe diagnostics. Lint, locale coverage,
+D1 write-model checks, module-size checks, TypeScript, application build and
+route performance budgets pass.
+
+`e2e/patient-attention.spec.ts` exercises the patient, supported-patient and
+managed-patient guided journeys at 375, 768, 1024 and 1440 pixels. It includes
+saved drafts, unavailable optional AI, manual document review, condition
+confirmation, navigation return, keyboard focus, accessibility, Arabic RTL,
+dark/reduced-motion presentation, View denial and session expiry. It uses
+private, isolated synthetic staging actors and source records; credentials and
+screenshots remain outside committed artifacts.
+
+## Provider investigation and production gate
+
+Historical telemetry access with the authenticated Wrangler OAuth connection
+returned HTTP 403 (`Authentication error`, code 10000). Expiring, token-protected
+Worker version previews used the deployed credentials for fixed nonclinical
+synthetic probes. Trial and genomics requests both returned HTTP 200 with a
+candidate on `gemini-3.8-flash`. The trial probe took 2,621 ms; genomics took
+2,107 ms. No active production deployment was changed by these previews.
+
+These probes establish current provider availability. They do not identify
+the original upstream failure, whose persisted codes lack HTTP diagnostics.
+Production recovery of the reported failures remains gated on that diagnosis.
+No real clinical selection or production replacement execution was submitted.
+
+## Monitoring
+
+The shared read model emits unresolved counts, oldest unresolved age and
+processing-without-executable-work counts. Resolution emits acceptance,
+completion and resume latency; recovery emits throttling. Provider errors
+retain only HTTP status, error code, timeout stage, model, request ID and retry
+hint. Inspect canonical failure rates and payment invariants through existing
+operations dashboards alongside these metrics. Phase reconciliation cycles
+through bounded batches so persistent failures do not starve later commands.

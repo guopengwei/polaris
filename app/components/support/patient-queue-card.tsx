@@ -4,6 +4,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import type { AttentionSeverity } from "~/lib/constants/attention";
+import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { supportPatientRoutes } from "~/lib/routes";
@@ -40,6 +41,7 @@ export function PatientQueueCard({
   compact,
 }: PatientQueueCardProps) {
   const { patientId, displayName, diagnosis, attention, unreadCounts } = item;
+  const attentionCopy = useAttentionCopy();
   const translations = useTranslations();
   const t = translations.supportWorkspace.queue;
   const attentionLabels = t.attentionReasons;
@@ -79,6 +81,14 @@ export function PatientQueueCard({
           .join(" • ")
       : attention.summary;
 
+  const attentionLink = item.actionCounts?.total ? (
+    <Button asChild variant="outline" className="min-h-11">
+      <Link to={`${supportPatientRoutes.workspace(patientId)}/needs-attention`}>
+        {attentionCopy.title} ({item.actionCounts.total})
+      </Link>
+    </Button>
+  ) : null;
+
   return (
     <Card
       className={`border-border/60 border-l-4 ${severityBorder[attention.severity]}`}
@@ -112,6 +122,7 @@ export function PatientQueueCard({
           )}
         </div>
       </CardHeader>
+      {attentionLink}
       <CardContent className="space-y-4">
         {!compact && (
           <div>

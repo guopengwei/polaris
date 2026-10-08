@@ -1,6 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
-import { isAdminRole } from "~/lib/constants/roles";
+import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import { db } from "~/lib/database/db.server";
 import {
   analysisAdmissionReservations,
@@ -10,13 +10,17 @@ import {
   jobPaymentRecords,
   llmJobs,
   patientAnalysisState,
-  user,
+  patientResolutionCommands,
 } from "~/lib/database/schema";
+import { recoverFailedDependencies } from "./case-refresh-dependency-recovery.server";
+import {
+  appendResolutionPhase,
+  claimResolutionCommand,
+  reviewerAuthority,
+} from "./patient-action-commands.server";
+import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
-const RETRYABLE_FAMILIES = [
-  "second_opinion",
-  "trial_candidate_assessment",
-] as const;
+const RETRYABLE_FAMILIES = CASE_REFRESH_WORK_TYPES;
 
 export async function getFailedCaseRefreshItems() {
   return db
@@ -53,16 +57,11 @@ export async function retryFailedCaseRefreshItem(input: {
   actorId: string;
   expectedRevision: number;
   reason: string;
+  idempotencyKey?: string;
+  acceptedCommandId?: string;
 }) {
   if (!input.reason.trim() || !Number.isSafeInteger(input.expectedRevision)) {
     throw new Response("invalid_retry_command", { status: 400 });
-  }
-  const actor = await db.query.user.findFirst({
-    where: eq(user.id, input.actorId),
-    columns: { role: true },
-  });
-  if (!actor || !isAdminRole(actor.role)) {
-    throw new Response(null, { status: 403 });
   }
   const item = await db.query.caseRefreshItems.findFirst({
     where: eq(caseRefreshItems.id, input.itemId),
@@ -79,6 +78,81 @@ export async function retryFailedCaseRefreshItem(input: {
   ) {
     throw new Response("refresh_not_retryable", { status: 409 });
   }
+  const access = await resolvePatientWorkspaceAccessForActor(
+    input.actorId,
+    refresh.patientId,
+  );
+  const accepted = input.acceptedCommandId
+    ? await db.query.patientResolutionCommands.findFirst({
+        where: and(
+          eq(patientResolutionCommands.id, input.acceptedCommandId),
+          eq(patientResolutionCommands.actorId, input.actorId),
+          eq(patientResolutionCommands.patientId, refresh.patientId),
+          eq(patientResolutionCommands.issueId, `failure:${item.id}`),
+          eq(patientResolutionCommands.sourceRevision, input.expectedRevision),
+          eq(patientResolutionCommands.commandKind, "retry"),
+        ),
+      })
+    : undefined;
+  if (!access.capabilities["analysis.recover"] && !accepted)
+    throw new Response(null, {
+      status: access.effectiveAccess === "none" ? 404 : 403,
+    });
+  const sourceJob = item.canonicalJobId
+    ? await db.query.llmJobs.findFirst({
+        where: eq(llmJobs.id, item.canonicalJobId),
+      })
+    : undefined;
+  if (
+    item.paymentRecordId !== retryId &&
+    (item.status !== "failed" ||
+      item.revision !== input.expectedRevision ||
+      !item.canonicalJobId ||
+      (sourceJob?.status !== "failed" &&
+        item.failurePhase !== "artifact_validation"))
+  ) {
+    throw new Response("item_not_retryable", { status: 409 });
+  }
+  if (item.paymentRecordId !== retryId) {
+    const [projection, payment] = await Promise.all([
+      db.query.patientAnalysisState.findFirst({
+        where: and(
+          eq(patientAnalysisState.patientId, refresh.patientId),
+          eq(patientAnalysisState.reportFamily, item.workType),
+          eq(patientAnalysisState.refreshItemId, item.id),
+        ),
+      }),
+      item.paymentRecordId
+        ? db.query.jobPaymentRecords.findFirst({
+            where: eq(jobPaymentRecords.id, item.paymentRecordId),
+          })
+        : undefined,
+    ]);
+    if (!projection)
+      throw new Response("item_not_current_failed_execution", { status: 409 });
+    if (payment?.paymentStatus === "reserved")
+      throw new Response("failed_payment_not_settled", { status: 409 });
+  }
+  const recoveryCommand = await claimResolutionCommand(
+    {
+      patientId: refresh.patientId,
+      issueId: `failure:${item.id}`,
+      actorId: input.actorId,
+      reviewerAuthority:
+        accepted?.reviewerAuthority ?? reviewerAuthority(access),
+      decision: JSON.stringify({ type: "retry", reason: input.reason }),
+      evidenceReferences: "[]",
+      sourceRevision: input.expectedRevision,
+      sourceFingerprint: `${refresh.snapshotId}:${item.id}:${input.expectedRevision}`,
+      idempotencyKey: input.idempotencyKey ?? retryId,
+      commandKind: "retry",
+    },
+    new Date(),
+    sourceJob?.providerRetryAt &&
+      sourceJob.providerRetryAt > sourceJob.availableAt
+      ? sourceJob.providerRetryAt
+      : sourceJob?.availableAt,
+  );
   // Repeating the same revision resumes delivery; it never creates another execution.
   if (item.paymentRecordId !== retryId) {
     if (item.revision !== input.expectedRevision) {
@@ -108,7 +182,12 @@ export async function retryFailedCaseRefreshItem(input: {
           })
         : undefined,
     ]);
-    if (job?.status !== "failed" || !projection) {
+    if (
+      !job ||
+      (job.status !== "failed" &&
+        item.failurePhase !== "artifact_validation") ||
+      !projection
+    ) {
       throw new Response("item_not_current_failed_execution", { status: 409 });
     }
     if (payment?.paymentStatus === "reserved") {
@@ -121,9 +200,9 @@ export async function retryFailedCaseRefreshItem(input: {
         id: retryId,
         userId: refresh.billingOwnerId,
         serviceType:
-          item.workType === "second_opinion"
-            ? "second_opinion"
-            : "trial_matcher",
+          item.workType === "trial_candidate_assessment"
+            ? "trial_matcher"
+            : item.workType,
         jobId: retryId,
         paymentStatus: "free_upgrade",
         creditsCharged: 0,
@@ -203,6 +282,12 @@ export async function retryFailedCaseRefreshItem(input: {
       }
     }
   }
+  await recoverFailedDependencies({
+    refreshId: refresh.id,
+    rootItemId: item.id,
+    retryId,
+    billingOwnerId: refresh.billingOwnerId,
+  });
   const now = new Date();
   await db
     .update(caseRefreshes)
@@ -234,12 +319,19 @@ export async function retryFailedCaseRefreshItem(input: {
         sql`EXISTS (SELECT 1 FROM case_refresh_items WHERE id = ${item.id} AND status IN ('retrying', 'queued', 'running', 'admitted'))`,
       ),
     );
+  await appendResolutionPhase(recoveryCommand.id, "work_resumed", {
+    refreshId: refresh.id,
+    snapshotId: refresh.snapshotId,
+  });
   await getRuntimeEnv().CASE_REFRESH_QUEUE?.send({
     version: 1,
     type: "refresh_requested",
     eventId: crypto.randomUUID(),
     refreshId: refresh.id,
     occurredAt: now.getTime(),
+  });
+  await appendResolutionPhase(recoveryCommand.id, "complete", {
+    refreshId: refresh.id,
   });
   return { refreshId: refresh.id, itemId: item.id, retryId };
 }

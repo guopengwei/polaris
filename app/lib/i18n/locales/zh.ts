@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { zhAttention, zhUserNav } from "../workspace-copy/zh";
 
 export const zh: TranslationDictionary = {
+  attention: zhAttention,
   languageName: "简体中文",
   common: {
     home: "首页",
@@ -1692,13 +1694,7 @@ export const zh: TranslationDictionary = {
       todoIdRequired: "需要任务 ID。",
     },
   },
-  userNav: {
-    homePage: "主页",
-    accountSettings: "账户设置",
-    adminPanel: "管理面板",
-    logout: "退出登录",
-    avatarAlt: "用户头像",
-  },
+  userNav: zhUserNav,
   admin: {
     nav: {
       dashboard: "主页",

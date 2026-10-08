@@ -5,6 +5,7 @@ import type { AssessmentAudience, PresentationAccess } from "./contracts";
 export function resolveAssessmentPresentationPermissions(input: {
   role: unknown;
   patientId: string;
+  canResolveReview?: boolean;
 }): PresentationAccess {
   const clinician =
     input.role === "caregiver_oncologist" || isAdminRole(input.role);
@@ -16,7 +17,7 @@ export function resolveAssessmentPresentationPermissions(input: {
   return {
     audience,
     patientId: input.patientId,
-    canViewSensitiveEvidence: clinician,
-    canAppendDisposition: clinician,
+    canViewSensitiveEvidence: true,
+    canAppendDisposition: input.canResolveReview ?? clinician,
   };
 }

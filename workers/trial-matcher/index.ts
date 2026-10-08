@@ -31,6 +31,7 @@ import {
   loadSnapshotByIdFromDb,
 } from "@workers/shared/patient-snapshot";
 import { finalizeJobPayment } from "@workers/shared/payment";
+import { recordProviderFailure } from "@workers/shared/provider-diagnostics";
 import {
   assertLlmJobQueueMessage,
   assertSingleTrialAssessmentMessage,
@@ -754,6 +755,8 @@ export default {
           });
           continue;
         }
+        if (canonicalRuntime)
+          await recordProviderFailure(db, canonicalRuntime.guard, failure);
         const retryable = isRetryableTrialMatcherError(failure);
         const hasAttemptRemaining = canonicalRuntime
           ? canonicalRuntime.guard.attempt < canonicalRuntime.guard.maxAttempts
@@ -765,7 +768,9 @@ export default {
         context.logger.error("Trial matching job failed", {
           jobId: body.jobId,
           patientId: body.patientId,
-          error: failure.message,
+          errorCode: isRetryableTrialMatcherError(failure)
+            ? "provider_transient"
+            : "execution_failed",
           retryable,
           attempts: msg.attempts,
         });

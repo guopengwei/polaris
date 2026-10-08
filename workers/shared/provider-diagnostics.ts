@@ -1,0 +1,32 @@
+import { and, eq } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type * as schema from "~/lib/database/schema";
+import { llmJobs } from "~/lib/database/schema";
+import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
+
+export async function recordProviderFailure(
+  db: DrizzleD1Database<typeof schema>,
+  guard: { jobId: string; attempt: number },
+  error: unknown,
+  model = "gemini-3.8-flash",
+  stage = "generate_content",
+) {
+  const diagnostic = providerDiagnostics(error, model, stage);
+  await db
+    .update(llmJobs)
+    .set({
+      providerDiagnostics: JSON.stringify(diagnostic),
+      providerRetryAt:
+        diagnostic.retryAfterMs === null
+          ? null
+          : new Date(Date.now() + diagnostic.retryAfterMs),
+    })
+    .where(
+      and(
+        eq(llmJobs.id, guard.jobId),
+        eq(llmJobs.attempt, guard.attempt),
+        eq(llmJobs.status, "processing"),
+      ),
+    )
+    .catch(() => console.warn("provider_diagnostic_persistence_failed"));
+}

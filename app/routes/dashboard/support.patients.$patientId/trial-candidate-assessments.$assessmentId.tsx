@@ -1,6 +1,6 @@
 import { data } from "react-router";
-
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
+import { resolvePatientWorkspaceAccess } from "~/lib/services/patient-workspace-access-request.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import { loadTrialCandidateAssessmentPresentation } from "~/lib/services/trial-candidate-assessment-read.server";
 import { resolveAssessmentPresentationPermissions } from "~/lib/trial-candidate-assessment";
@@ -16,7 +16,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     feature: "trials",
     requireManage: false,
   });
+  const workspaceAccess = await resolvePatientWorkspaceAccess(
+    request,
+    patientId,
+  );
   const permissions = resolveAssessmentPresentationPermissions({
+    canResolveReview: workspaceAccess.capabilities["review.resolve"],
     role: context.user.role,
     patientId,
   });

@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { viAttention, viUserNav } from "../workspace-copy/vi";
 
 export const vi: TranslationDictionary = {
+  attention: viAttention,
   languageName: "Tiếng Việt",
   common: {
     home: "Trang chủ",
@@ -1763,13 +1765,7 @@ export const vi: TranslationDictionary = {
       todoIdRequired: "Cần có ID công việc.",
     },
   },
-  userNav: {
-    homePage: "Trang chủ",
-    accountSettings: "Cài đặt tài khoản",
-    adminPanel: "Trang quản trị",
-    logout: "Đăng xuất",
-    avatarAlt: "Ảnh đại diện người dùng",
-  },
+  userNav: viUserNav,
   admin: {
     nav: {
       dashboard: "Trang chủ",

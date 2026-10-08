@@ -16,8 +16,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     patientId: user.id,
     actorRole: user.role,
     audience: "patient",
-    canViewSensitiveEvidence: false,
-    canAppendDisposition: false,
+    canViewSensitiveEvidence: true,
+    canAppendDisposition: true,
   });
   if (!presentation) throw new Response(null, { status: 404 });
   return data(presentation, {

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import type React from "react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { en } from "~/lib/i18n/locales/en";
 
 const mockRequireUser = vi.fn();
 const mockResolveRequestLanguage = vi.fn();
@@ -135,7 +136,9 @@ vi.mock("~/components/ui/sidebar", () => ({
 }));
 
 vi.mock("~/lib/i18n/context", () => ({
+  useI18n: () => ({ language: "en", direction: "ltr" }),
   useTranslations: () => ({
+    attention: en.attention,
     dashboard: {
       uploadDocument: "Upload document",
       inviteSupportTeam: "Invite care circle",

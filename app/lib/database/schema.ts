@@ -1237,6 +1237,8 @@ export const llmJobs = sqliteTable(
     failurePhase: text("failure_phase"),
     failureRetryable: integer("failure_retryable", { mode: "boolean" }),
     diagnosticFingerprint: text("diagnostic_fingerprint"),
+    providerDiagnostics: text("provider_diagnostics"),
+    providerRetryAt: integer("provider_retry_at", { mode: "timestamp" }),
     availableAt: integer("available_at", { mode: "timestamp" }).notNull(),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
     claimedAt: integer("claimed_at", { mode: "timestamp" }),
@@ -1976,6 +1978,7 @@ export const patientEvidenceReviewEvents = sqliteTable(
     replacementValue: text("replacement_value"),
     priorEventId: text("prior_event_id"),
     idempotencyKey: text("idempotency_key").notNull(),
+    reviewerAuthority: text("reviewer_authority"),
     reviewedBy: text("reviewed_by").notNull(),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
@@ -2019,6 +2022,7 @@ export const trialCriterionReviewEvents = sqliteTable(
     registryDigest: text("registry_digest").notNull(),
     patientManifestDigest: text("patient_manifest_digest").notNull(),
     priorEventId: text("prior_event_id"),
+    reviewerAuthority: text("reviewer_authority"),
     reviewerId: text("reviewer_id")
       .notNull()
       .references(() => user.id, { onDelete: "restrict" }),

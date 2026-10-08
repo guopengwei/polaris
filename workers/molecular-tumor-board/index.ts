@@ -43,6 +43,7 @@ import {
   type MetricsDispatcher,
 } from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
+import { recordProviderFailure } from "@workers/shared/provider-diagnostics";
 import {
   assertLlmJobQueueMessage,
   normalizeQueueLanguage,
@@ -51,6 +52,7 @@ import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import { buildAnalysisReportManifestV2 } from "~/lib/analysis-report/normalization";
 import { aiTasks, molecularTumorBoardReports } from "~/lib/database/schema";
+import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { completePersistedAnalysisReportUpgradeByJob } from "~/lib/services/analysis-report-upgrade.server";
@@ -174,6 +176,10 @@ async function generateMolecularTumorBoardReport(
       },
     });
   } catch (error) {
+    console.warn(
+      "analysis_provider_failure",
+      providerDiagnostics(error, input.model, "generate_content"),
+    );
     if (error instanceof HttpError) {
       throw new HttpError(
         error.status,
@@ -519,6 +525,8 @@ export default {
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
+        if (canonicalGuard)
+          await recordProviderFailure(db, canonicalGuard, failure);
         const retryable =
           !isMolecularTumorBoardReleaseNotApprovedError(failure) &&
           isRetryableMolecularTumorBoardError(failure) &&
@@ -528,8 +536,7 @@ export default {
         context.logger.error("Molecular Tumor Board task failed", {
           taskId: payload.taskId,
           patientId: payload.patientId,
-          error: failure.message,
-          stack: failure.stack,
+          errorCode: classifyMolecularTumorBoardFailure(failure),
         });
         metrics.queueJob({
           queue: MOLECULAR_TUMOR_BOARD_QUEUE_NAME,

@@ -31,6 +31,8 @@ import {
   user,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import { resolveLegacyGuidedReview } from "./patient-action-legacy-review.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 import {
   PaymentRequiredError,
@@ -248,13 +250,7 @@ async function resolveSnapshot(command: RequestCaseRefreshCommand) {
     return snapshot;
   }
 
-  const snapshot = await db.query.patientContextSnapshots.findFirst({
-    where: eq(patientContextSnapshots.patientId, command.patientId),
-    orderBy: [
-      desc(patientContextSnapshots.generatedAt),
-      desc(patientContextSnapshots.createdAt),
-    ],
-  });
+  const snapshot = await getLatestPatientSnapshot(db, command.patientId);
   if (!snapshot) throw new Error("case_refresh_snapshot_not_found");
   return snapshot;
 }
@@ -343,6 +339,7 @@ async function resolveRequestedFamilies(
   const previous = await db
     .select({
       reportFamily: patientAnalysisState.reportFamily,
+      currentness: patientAnalysisState.currentness,
       artifactId: patientAnalysisState.artifactId,
     })
     .from(patientAnalysisState)
@@ -355,6 +352,8 @@ async function resolveRequestedFamilies(
             state,
           ): state is typeof state & { reportFamily: CaseRefreshWorkType } =>
             state.artifactId !== null &&
+            state.currentness !== "failed" &&
+            state.currentness !== "excluded" &&
             isCaseRefreshWorkType(state.reportFamily),
         )
         .map((state) => state.reportFamily),
@@ -802,14 +801,7 @@ export async function getPatientAnalysisState(
   patientId: string,
 ): Promise<PatientAnalysisState> {
   const [snapshot, activeRelease, families] = await Promise.all([
-    db.query.patientContextSnapshots.findFirst({
-      columns: { id: true },
-      where: eq(patientContextSnapshots.patientId, patientId),
-      orderBy: [
-        desc(patientContextSnapshots.generatedAt),
-        desc(patientContextSnapshots.createdAt),
-      ],
-    }),
+    getLatestPatientSnapshot(db, patientId),
     getActiveReleaseSet(db),
     db
       .select()
@@ -842,32 +834,6 @@ export async function getPatientAnalysisState(
   };
 }
 
-async function requireClinicalReviewer(
-  actorId: string,
-  patientId: string,
-): Promise<void> {
-  const actor = await db.query.user.findFirst({
-    columns: { role: true },
-    where: eq(user.id, actorId),
-  });
-  if (!actor) throw new Response(null, { status: 404 });
-  if (isAdminRole(actor.role)) return;
-  const access = await resolvePatientWorkspaceAccessForActor(
-    actorId,
-    patientId,
-  );
-  if (
-    !access.actor.isProfessional ||
-    !access.capabilities["document.review"] ||
-    (access.actor.role !== "caregiver_family_doctor" &&
-      access.actor.role !== "caregiver_oncologist")
-  ) {
-    throw new Response(null, {
-      status: access.effectiveAccess === "none" ? 404 : 403,
-    });
-  }
-}
-
 export async function resolveClinicalReview(
   command: ResolveClinicalReviewCommand,
 ): Promise<ClinicalReviewReceipt> {
@@ -879,8 +845,20 @@ export async function resolveClinicalReview(
     where: eq(clinicalReviewTasks.id, command.taskId),
   });
   if (!task) throw new Response(null, { status: 404 });
-  await requireClinicalReviewer(command.actorId, task.patientId);
+  const reviewerAccess = await resolvePatientWorkspaceAccessForActor(
+    command.actorId,
+    task.patientId,
+  );
+  if (!reviewerAccess.capabilities["review.resolve"])
+    throw new Response(null, {
+      status: reviewerAccess.effectiveAccess === "none" ? 404 : 403,
+    });
 
+  if (command.action === "resolve") {
+    if (!command.resolution)
+      throw new Response("guided_decision_required", { status: 422 });
+    return resolveLegacyGuidedReview(task, command);
+  }
   const targetStatus =
     command.action === "reopen"
       ? "open"
@@ -925,11 +903,7 @@ export async function resolveClinicalReview(
   });
   if (updated.refreshItemId && updated.refreshId) {
     const itemStatus =
-      command.action === "resolve"
-        ? "planned"
-        : command.action === "exclude"
-          ? "excluded"
-          : "review_required";
+      command.action === "exclude" ? "excluded" : "review_required";
     await db
       .update(caseRefreshItems)
       .set({
@@ -949,11 +923,7 @@ export async function resolveClinicalReview(
       .update(patientAnalysisState)
       .set({
         currentness:
-          command.action === "resolve"
-            ? "refreshing"
-            : command.action === "exclude"
-              ? "excluded"
-              : "review_required",
+          command.action === "exclude" ? "excluded" : "review_required",
         reasonCode:
           command.action === "exclude"
             ? "clinical_exclusion"

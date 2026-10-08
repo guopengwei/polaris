@@ -1309,7 +1309,7 @@ export function runTrialCandidateAssessment(
       const rankingFindings = deterministicFindings.map((finding, index) =>
         modelFindings?.[index] &&
         modelFindings[index]?.reviewState !== "automatic-unconfirmed" &&
-        modelFindings[index]?.reviewState !== "clinician-rejected"
+        !modelFindings[index]?.reviewState?.endsWith("-rejected")
           ? (modelFindings[index] as CriterionFinding)
           : finding,
       );

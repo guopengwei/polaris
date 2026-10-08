@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { en } from "~/lib/i18n/locales/en";
 
 const mockUseLoaderData = vi.fn();
 const mockUseActionData = vi.fn();
@@ -53,7 +54,9 @@ vi.mock("react-router", () => ({
 }));
 
 vi.mock("~/lib/i18n/context", () => ({
+  useI18n: () => ({ language: "en", direction: "ltr" }),
   useTranslations: () => ({
+    attention: en.attention,
     common: {
       messages: {
         pleaseTryAgain: "Please try again",

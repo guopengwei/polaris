@@ -8,6 +8,14 @@ export const CASE_REFRESH_WORK_TYPES = [
 
 export type CaseRefreshWorkType = (typeof CASE_REFRESH_WORK_TYPES)[number];
 
+export const CASE_REFRESH_REVIEW_REASONS = [
+  "guideline_selection_required",
+  "guideline_analysis_missing",
+  "molecular_tumor_board_sources_missing",
+] as const;
+export type CaseRefreshReviewReason =
+  (typeof CASE_REFRESH_REVIEW_REASONS)[number];
+
 export type CaseRefreshTrigger =
   | "user_request"
   | "document_change"
@@ -181,7 +189,13 @@ export type CanonicalJobTransitionV2 = {
   eventId: string;
   refreshItemId: string;
   canonicalJobId: string;
-  state: "queued" | "running" | "completed" | "failed" | "canceled";
+  state:
+    | "queued"
+    | "running"
+    | "retrying"
+    | "completed"
+    | "failed"
+    | "canceled";
   resultArtifactId?: string;
   failureCode?: string;
   occurredAt: number;

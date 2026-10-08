@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { frAttention, frUserNav } from "../workspace-copy/fr";
 
 export const fr: TranslationDictionary = {
+  attention: frAttention,
   languageName: "Français",
   common: {
     home: "Accueil",
@@ -1789,13 +1791,7 @@ export const fr: TranslationDictionary = {
       todoIdRequired: "L’identifiant de la tâche est requis.",
     },
   },
-  userNav: {
-    homePage: "Accueil",
-    accountSettings: "Paramètres",
-    adminPanel: "Administration",
-    logout: "Se déconnecter",
-    avatarAlt: "Votre avatar",
-  },
+  userNav: frUserNav,
   admin: {
     nav: {
       dashboard: "Accueil",

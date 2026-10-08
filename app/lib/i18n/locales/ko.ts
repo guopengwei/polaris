@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { koAttention, koUserNav } from "../workspace-copy/ko";
 
 export const ko: TranslationDictionary = {
+  attention: koAttention,
   languageName: "한국어",
   common: {
     home: "홈",
@@ -1735,13 +1737,7 @@ export const ko: TranslationDictionary = {
       todoIdRequired: "작업 ID가 필요합니다.",
     },
   },
-  userNav: {
-    homePage: "홈",
-    accountSettings: "계정 설정",
-    adminPanel: "관리자 패널",
-    logout: "로그아웃",
-    avatarAlt: "사용자 아바타",
-  },
+  userNav: koUserNav,
   admin: {
     nav: {
       dashboard: "홈",

@@ -29,7 +29,8 @@ export type ReportIndexStatus =
   | "pending"
   | "processing"
   | "completed"
-  | "failed";
+  | "failed"
+  | "excluded";
 
 export type ReportFamilySummary = {
   family: ReportFamily;
@@ -534,8 +535,17 @@ function withProjectedFreshness<
   snapshots: Map<string, string>,
   activeReleaseSetId: string | null,
 ): T {
-  if (!activeReleaseSetId) return value;
   const state = states.get(`${row.patientId}:${row.family}`);
+  if (state?.currentness === "excluded") {
+    return {
+      ...value,
+      ...("latestStatus" in value
+        ? { latestStatus: "excluded" as const, failureText: null }
+        : {}),
+      snapshotFreshness: "stale",
+    };
+  }
+  if (!activeReleaseSetId) return value;
   const current =
     state?.currentness === "current" &&
     state.artifactId === row.artifactId &&

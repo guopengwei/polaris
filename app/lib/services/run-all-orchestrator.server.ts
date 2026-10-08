@@ -44,6 +44,7 @@ import {
   createRunAllPlanWithPayments,
   recoverRunAllPaymentPlanning,
 } from "./run-all-payments.server";
+import type { RunAllPollingSnapshot } from "./run-all-polling-types";
 import {
   type ChildPayload,
   type DispatchChildResult,
@@ -574,11 +575,7 @@ export async function getLatestRunAllPollingStatus(
 
 export async function getLatestRunAllPollingSnapshot(
   patientId: string,
-): Promise<{
-  run: RunAllRunRow;
-  children: RunAllChildRow[];
-  basedOnEarlierSnapshot: boolean;
-} | null> {
+): Promise<RunAllPollingSnapshot | null> {
   const caseRefresh = await getLatestCaseRefreshRunAllCompatibility(patientId);
   if (caseRefresh) return caseRefresh;
   const run = await getLatestRunAllPollingStatus(patientId);

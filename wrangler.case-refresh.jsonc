@@ -40,6 +40,8 @@
     "producers": [
       { "queue": "polaris-case-refresh", "binding": "CASE_REFRESH_QUEUE" },
       { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
+      { "queue": "polaris-documents", "binding": "DOCUMENT_QUEUE" },
+      { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" },
       {
         "queue": "polaris-second-opinion",
         "binding": "SECOND_OPINION_QUEUE"
@@ -56,6 +58,7 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
+    "CAREGIVER_MANAGE_CAPABILITIES_V1": "false",
     "CASE_REFRESH_CAPACITY_GUIDELINE": "10",
     "CASE_REFRESH_CAPACITY_SECOND_OPINION": "6",
     "CASE_REFRESH_CAPACITY_TRIAL_MATCHER": "10",
@@ -102,6 +105,8 @@
             "queue": "polaris-case-refresh-staging",
             "binding": "CASE_REFRESH_QUEUE"
           },
+          { "queue": "polaris-documents-staging", "binding": "DOCUMENT_QUEUE" },
+          { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" },
           {
             "queue": "polaris-guideline-staging",
             "binding": "GUIDELINE_QUEUE"
@@ -122,6 +127,7 @@
       },
       "vars": {
         "ENVIRONMENT": "staging",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1": "true",
         "CASE_REFRESH_CAPACITY_GUIDELINE": "10",
         "CASE_REFRESH_CAPACITY_SECOND_OPINION": "6",
         "CASE_REFRESH_CAPACITY_TRIAL_MATCHER": "10",
@@ -136,6 +142,7 @@
     "development": {
       "vars": {
         "ENVIRONMENT": "development",
+        "CAREGIVER_MANAGE_CAPABILITIES_V1": "true",
         "CASE_REFRESH_CAPACITY_GUIDELINE": "10",
         "CASE_REFRESH_CAPACITY_SECOND_OPINION": "6",
         "CASE_REFRESH_CAPACITY_TRIAL_MATCHER": "10",

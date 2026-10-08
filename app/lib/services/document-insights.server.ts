@@ -1,15 +1,13 @@
-import { getR2Binding } from "@workers/shared/bindings";
-import { and, desc, eq } from "drizzle-orm";
-
+import { getR2Binding, getRuntimeEnv } from "@workers/shared/bindings";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
-  biomarkerResults,
+  clinicalReviewTasks,
   documentAuditEntries,
-  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
-  timelineEvents,
+  patientResolutionCommands,
   user,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
@@ -22,12 +20,15 @@ import {
   serializeExtractionMetadata,
   serializeInsightMetadata,
 } from "~/lib/documents/metadata-contracts";
+import {
+  type DocumentReviewFacts,
+  toConfirmedStructuredFacts,
+} from "~/lib/documents/review-facts";
 import { createVersionedDocumentStatusUpdate } from "~/lib/documents/status-updates";
 import {
   extractStructuredInsights,
   resolveStructuredDateFallback,
 } from "~/lib/documents/structured-extraction";
-import { env } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import type { LanguageCode } from "~/lib/i18n/types";
@@ -41,6 +42,8 @@ import {
   listAnalysisRunsImpactedByInsights,
   summarizeImpactedAnalysisRuns,
 } from "./analysis-lineage.server";
+import { reviewerAuthority } from "./patient-action-commands.server";
+import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 export class DocumentInsightError extends Error {
   constructor(
@@ -59,6 +62,9 @@ type UpdateDocumentMarkdownOptions = {
   markdown: string;
   summary?: string;
   uiLanguage?: LanguageCode;
+  facts?: DocumentReviewFacts;
+  manualReviewId?: string;
+  assistExtraction?: boolean;
 };
 
 export type UpdateDocumentMarkdownResult = {
@@ -73,6 +79,9 @@ export async function updateDocumentMarkdown({
   markdown,
   summary,
   uiLanguage,
+  facts,
+  manualReviewId,
+  assistExtraction = true,
 }: UpdateDocumentMarkdownOptions) {
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;
@@ -92,7 +101,40 @@ export async function updateDocumentMarkdown({
     throw new DocumentInsightError(messages.documentNotFound, 404);
   }
 
-  const insight = await db.query.documentInsights.findFirst({
+  const access = await resolvePatientWorkspaceAccessForActor(
+    actorId,
+    patientId,
+  );
+  const accepted = manualReviewId?.startsWith("manual:")
+    ? await db.query.patientResolutionCommands.findFirst({
+        where: and(
+          eq(patientResolutionCommands.id, manualReviewId.slice(7)),
+          eq(patientResolutionCommands.patientId, patientId),
+          eq(patientResolutionCommands.actorId, actorId),
+          eq(patientResolutionCommands.commandKind, "resolve"),
+        ),
+      })
+    : undefined;
+  const acceptedDecision = accepted
+    ? (JSON.parse(accepted.decision) as {
+        type: string;
+        markdown?: string;
+        facts?: unknown;
+      })
+    : null;
+  const replay =
+    accepted &&
+    accepted.issueId === `document:${documentId}` &&
+    acceptedDecision?.type === "document" &&
+    acceptedDecision.markdown === markdown.trim() &&
+    JSON.stringify(acceptedDecision.facts) === JSON.stringify(facts);
+  const authority = replay
+    ? (accepted.reviewerAuthority as ReturnType<typeof reviewerAuthority>)
+    : reviewerAuthority(access);
+  if (!access.capabilities["review.resolve"] && !replay)
+    throw new DocumentInsightError("forbidden", 403);
+
+  let insight = await db.query.documentInsights.findFirst({
     where: and(
       eq(documentInsights.documentId, documentId),
       eq(documentInsights.patientId, patientId),
@@ -105,28 +147,77 @@ export async function updateDocumentMarkdown({
   });
 
   if (!insight) {
-    throw new DocumentInsightError(messages.documentNotProcessedYet, 409);
+    const jobId = manualReviewId ?? `manual-review:${documentId}`;
+    const now = new Date();
+    await db
+      .insert(documentProcessingJobs)
+      .values({
+        id: jobId,
+        documentId,
+        patientId,
+        jobType: "manual_review",
+        status: "needs_manual_review",
+        queuedAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+    await db
+      .insert(documentInsights)
+      .values({
+        jobId,
+        documentId,
+        patientId,
+        summary: summary?.trim() || trimmedMarkdown.slice(0, 1000),
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
+    insight = await db.query.documentInsights.findFirst({
+      where: eq(documentInsights.jobId, jobId),
+    });
+    if (!insight)
+      throw new DocumentInsightError(messages.documentNotProcessedYet, 409);
   }
 
+  const previouslyApplied = safeParseJson<Record<string, unknown>>(
+    insight.insightMetadata,
+  );
+  if (
+    manualReviewId &&
+    previouslyApplied?.resolutionCommandId === manualReviewId &&
+    document.status === "ready"
+  ) {
+    return { impactedAnalyses: [], impactedAnalysisCount: 0 };
+  }
   const impactedAnalyses = summarizeImpactedAnalysisRuns(
     await listAnalysisRunsImpactedByInsights([insight.jobId]),
   );
 
-  const structured = await rebuildStructuredDataFromManualReview({
-    documentId,
-    patientId,
-    jobId: insight.jobId,
-    markdown: trimmedMarkdown,
-    documentTitle: document.title ?? null,
-    language: document.language ?? "en",
-    structuredDataUpdateFailedMessage: messages.structuredDataUpdateFailed,
-  });
-
-  // If we couldn't rebuild structured data (e.g., Gemini unavailable), clear any
-  // previously persisted structured rows to avoid stale timeline/biomarker data.
-  if (!structured) {
-    await clearStructuredData(documentId);
-  }
+  const structured = facts
+    ? toConfirmedStructuredFacts(facts)
+    : assistExtraction
+      ? await rebuildStructuredDataFromManualReview({
+          documentId,
+          patientId,
+          jobId: insight.jobId,
+          markdown: trimmedMarkdown,
+          documentTitle: document.title ?? null,
+          language: document.language ?? "en",
+          structuredDataUpdateFailedMessage:
+            messages.structuredDataUpdateFailed,
+        })
+      : null;
+  if (facts && structured)
+    await persistStructuredData({
+      db,
+      documentId,
+      patientId,
+      jobId: insight.jobId,
+      structured,
+      preserveTimeline: facts.timelineEvents === undefined,
+      preserveLabResults: facts.labResults === undefined,
+      reviewerAuthority: authority,
+    });
 
   const chunkManifest = await createChunkManifest(documentId, trimmedMarkdown);
   const tokenCount = chunkManifest.reduce(
@@ -141,7 +232,7 @@ export async function updateDocumentMarkdown({
     safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ?? {};
 
   const clinicalImplications = normalizeClinicalImplications(
-    structured?.clinicalImplications,
+    structured ? structured.clinicalImplications : insight.clinicalImplications,
   );
   const r2 = getR2Binding();
   const previousArtifactReferences = {
@@ -169,6 +260,7 @@ export async function updateDocumentMarkdown({
     chunkCount: chunkManifest.length,
     textual: true,
     manualOverride: true,
+    resolutionCommandId: manualReviewId,
     needsManualReview: false,
   };
   const reviewer = await db.query.user.findFirst({
@@ -195,6 +287,13 @@ export async function updateDocumentMarkdown({
   } else {
     delete updatedMetadata.clinicalImplications;
   }
+
+  updatedMetadata.reviewConfirmation = {
+    authority,
+    actorId,
+    confirmedAt: now.toISOString(),
+    source: "record",
+  };
 
   const updatedExtraction = {
     ...existingExtraction,
@@ -306,7 +405,7 @@ async function rebuildStructuredDataFromManualReview({
   language: string;
   structuredDataUpdateFailedMessage: string;
 }) {
-  const apiKey = env.GEMINI_API_KEY;
+  const apiKey = getRuntimeEnv().GEMINI_API_KEY;
   if (!apiKey) {
     console.warn(
       "Skipping structured extraction during manual review (Gemini API key missing)",
@@ -410,6 +509,24 @@ async function finalizeManualReview({
   ] as const;
   for (const statement of persistenceStatements) await statement;
 
+  await db
+    .update(clinicalReviewTasks)
+    .set({
+      status: "resolved",
+      resolutionCode: "document_review_completed",
+      assignedTo: actorId,
+      resolvedAt: now,
+      updatedAt: now,
+      revision: sql`${clinicalReviewTasks.revision} + 1`,
+    })
+    .where(
+      and(
+        eq(clinicalReviewTasks.patientId, patientId),
+        eq(clinicalReviewTasks.kind, "document_review"),
+        inArray(clinicalReviewTasks.status, ["open", "claimed"]),
+        sql`(${clinicalReviewTasks.sourceDocumentId} = ${documentId} OR EXISTS (SELECT 1 FROM json_each(${clinicalReviewTasks.evidenceReferences}) ref WHERE ref.value = ${documentId} OR CASE WHEN ref.type = 'object' THEN COALESCE(json_extract(ref.value, '$.documentId'), json_extract(ref.value, '$.sourceDocumentId')) END = ${documentId}))`,
+      ),
+    );
   try {
     await updatePatientContextSnapshot(db, patientId);
   } catch (error) {
@@ -420,16 +537,4 @@ async function finalizeManualReview({
       error: failure.message,
     });
   }
-}
-
-async function clearStructuredData(documentId: string) {
-  await db
-    .delete(timelineEvents)
-    .where(eq(timelineEvents.documentId, documentId));
-  await db
-    .delete(biomarkerResults)
-    .where(eq(biomarkerResults.documentId, documentId));
-  await db
-    .delete(documentEntities)
-    .where(eq(documentEntities.documentId, documentId));
 }

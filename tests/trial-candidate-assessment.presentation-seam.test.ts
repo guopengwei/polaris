@@ -386,7 +386,7 @@ describe("assessment-to-presentation seam", () => {
     ).toBe(false);
   });
 
-  it("limits sensitive evidence and dispositions to the explicit clinician matrix", () => {
+  it("shares patient evidence while capability grants govern review actions", () => {
     expect(
       resolveAssessmentPresentationPermissions({
         role: "caregiver_support",
@@ -394,7 +394,7 @@ describe("assessment-to-presentation seam", () => {
       }),
     ).toMatchObject({
       audience: "support",
-      canViewSensitiveEvidence: false,
+      canViewSensitiveEvidence: true,
       canAppendDisposition: false,
     });
     expect(

@@ -23,7 +23,11 @@ import {
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
 } from "~/lib/services/molecular-tumor-board.server";
 import { mapCaseRefreshFailure } from "./failures";
-import type { CaseRefreshWorkType, PhiSafeFailure } from "./types";
+import type {
+  CaseRefreshReviewReason,
+  CaseRefreshWorkType,
+  PhiSafeFailure,
+} from "./types";
 
 type Database = DrizzleD1Database<typeof schema>;
 
@@ -51,7 +55,7 @@ export type WorkloadContext = {
 export type WorkloadDispatchResult =
   | { status: "queued"; canonicalJobId: string }
   | { status: "not_applicable"; reason: string }
-  | { status: "review_required"; reason: string };
+  | { status: "review_required"; reason: CaseRefreshReviewReason };
 
 export type WorkloadDefinition = {
   workType: CaseRefreshWorkType;

@@ -93,6 +93,7 @@ describe("document insights service", () => {
 
   beforeAll(async () => {
     context = await createTestContext();
+    context.env.GEMINI_API_KEY = "test-key";
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
     ).__CLOUDFLARE_ENV__ = context.env;
@@ -583,7 +584,7 @@ describe("document insights service", () => {
     ).rejects.toBeInstanceOf(DocumentInsightError);
   });
 
-  it("throws when insight is missing", async () => {
+  it("creates a manual insight when extraction is missing", async () => {
     const { patientId, documentId } = await seedDocument({
       createInsight: false,
     });
@@ -594,10 +595,10 @@ describe("document insights service", () => {
         actorId: patientId,
         markdown: "content",
       }),
-    ).rejects.toBeInstanceOf(DocumentInsightError);
+    ).resolves.toMatchObject({ impactedAnalysisCount: 0 });
   });
 
-  it("clears stale clinical implications when extraction fails", async () => {
+  it("preserves existing clinical implications when optional extraction fails", async () => {
     const staleImplications = "Legacy clinical implications";
     const { patientId, documentId } = await seedDocument({
       insightOverrides: {
@@ -624,15 +625,15 @@ describe("document insights service", () => {
     const updated = await context.db.query.documentInsights.findFirst({
       where: eq(documentInsights.documentId, documentId),
     });
-    expect(updated?.clinicalImplications).toBeNull();
+    expect(updated?.clinicalImplications).toBe(staleImplications);
 
     const metadata = safeParseJson<Record<string, unknown>>(
       updated?.insightMetadata ?? "",
     );
-    expect(metadata?.clinicalImplications).toBeUndefined();
+    expect(metadata?.clinicalImplications).toBe(staleImplications);
 
     const detail = await getPatientDocumentDetail(patientId, documentId);
-    expect(detail?.insight?.clinicalImplications).toBeNull();
+    expect(detail?.insight?.clinicalImplications).toBe(staleImplications);
 
     const snapshots = await context.db
       .select()
@@ -640,7 +641,7 @@ describe("document insights service", () => {
       .where(eq(patientContextSnapshots.patientId, patientId));
     expect(snapshots).toHaveLength(1);
     expect(snapshots[0]?.documentCount).toBe(1);
-    expect(snapshots[0]?.summary).not.toContain(staleImplications);
+    expect(snapshots[0]?.summary).toContain(staleImplications);
   });
 
   async function seedDocument({

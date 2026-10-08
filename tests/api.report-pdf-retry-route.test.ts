@@ -7,9 +7,10 @@ vi.mock("@workers/shared/bindings", () => ({
   getRuntimeEnv: vi.fn(),
 }));
 
-vi.mock("@workers/shared/queues", () => ({
-  createReportPdfQueueMessage: vi.fn((input) => ({ ...input, version: 1 })),
-  enqueueReportPdfMessage: vi.fn(),
+vi.mock("~/lib/services/patient-report-recovery.server", () => ({
+  reportPdfFingerprint: vi.fn(async () => "fingerprint"),
+  reportPdfIssueId: vi.fn(() => "pdf:guideline:report-1"),
+  retryReportPdf: vi.fn(async () => ({ state: "resuming" })),
 }));
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -27,8 +28,8 @@ vi.mock("~/lib/services/report-pdf.server", () => ({
   buildAnalysisReportDistributionError: vi.fn(),
 }));
 
-import { enqueueReportPdfMessage } from "@workers/shared/queues";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
+import { retryReportPdf } from "~/lib/services/patient-report-recovery.server";
 import { resolveReportPdfRecord } from "~/lib/services/report-pdf.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action } from "~/routes/api/reports.$reportType.$reportId.pdf.retry";
@@ -75,9 +76,9 @@ describe("report PDF retry route", () => {
     expect(assertPatientCapability).toHaveBeenCalledWith(
       "patient-1",
       "patient-1",
-      "analysis.standard.run",
+      "analysis.recover",
     );
-    expect(enqueueReportPdfMessage).toHaveBeenCalledOnce();
+    expect(retryReportPdf).toHaveBeenCalledOnce();
   });
 
   it("does not enqueue before patient access is authorized", async () => {
@@ -97,6 +98,6 @@ describe("report PDF retry route", () => {
         context: { cloudflare: { env: {} } },
       } as never),
     ).rejects.toMatchObject({ status: 403 });
-    expect(enqueueReportPdfMessage).not.toHaveBeenCalled();
+    expect(retryReportPdf).not.toHaveBeenCalled();
   });
 });

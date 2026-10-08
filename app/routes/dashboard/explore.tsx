@@ -23,8 +23,9 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
+import { PrimaryConditionCandidates } from "~/components/explore/primary-condition-candidates";
 import { ProfessionalToolsPanel } from "~/components/explore/professional-tools-panel";
+import { RunAllControl } from "~/components/explore/run-all-control";
 import {
   RunAllFailureNotice,
   type RunAllNotice,
@@ -55,6 +56,7 @@ import {
 } from "~/lib/database/schema";
 import { usePollingSignatureRevalidation } from "~/lib/hooks/use-polling-signature-revalidation";
 import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
+import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -65,6 +67,7 @@ import type { AnalysisStatus } from "~/lib/services/explore-status";
 import {
   buildRunAllServiceFailureMessage,
   resolveRunAllActionFailureFeedback,
+  resolveRunAllReviewStatus,
   resolveRunAllTerminalFailureMessage,
   resolveRunAllTerminalPresentation,
   resolveSecondOpinionFailureMessageFromState,
@@ -85,7 +88,6 @@ export { resolveSecondOpinionStatus, resolveUpdatedAt, toIsoString };
 
 const EXPLORE_ROUTE = "/dashboard/explore" as const;
 const EXPLORE_POLL_ROUTE = "/api/poll/explore-jobs" as const;
-
 const IN_PROGRESS_STATUSES = new Set(["queued", "processing", "pending"]);
 const ACTIVE_RUN_ALL_STATUSES = new Set([
   "planning",
@@ -360,6 +362,7 @@ export default function ExploreRoute() {
           candidates: actionData.conditionCandidates,
         }
       : null;
+  const attentionCopy = useAttentionCopy();
   const translations = useTranslations();
   const t = translations.dashboard.explore;
   const runAllToasts = t.runAll.toasts;
@@ -373,7 +376,10 @@ export default function ExploreRoute() {
     revalidate: revalidator.revalidate,
   });
   const latestRunAllRun = latestRunAll?.run ?? null;
+  const isCaseRefresh = latestRunAllRun?.orchestrationVersion === 3;
   const isRunAllV2 = latestRunAllRun?.orchestrationVersion === 2;
+  const reviewState = latestRunAll?.reviewState;
+  const isReviewBlocked = reviewState?.status === "waiting_for_review";
   const runAllSnapshotDescription = isRunAllV2
     ? [
         latestRunAllRun.conditionLabel,
@@ -385,6 +391,7 @@ export default function ExploreRoute() {
   const isRunAllActive = Boolean(
     proxyPatientId &&
       latestRunAllRun?.status &&
+      !isReviewBlocked &&
       ACTIVE_RUN_ALL_STATUSES.has(latestRunAllRun.status),
   );
   const isSubmittedRunAllSnapshot = Boolean(
@@ -414,11 +421,16 @@ export default function ExploreRoute() {
         IN_PROGRESS_STATUSES.has(molecularTumorBoard.latestTask.status),
     );
   const isRunAllDisabled =
-    isRunAllSubmitting || isRunAllActive || hasRunAllProcessingJobs;
+    isRunAllSubmitting ||
+    isRunAllActive ||
+    hasRunAllProcessingJobs ||
+    isReviewBlocked;
   const runAllButtonLabel = isRunAllSubmitting
     ? t.runAll.running
     : isRunAllDisabled
-      ? translations.common.status.processing
+      ? isReviewBlocked
+        ? attentionCopy.title
+        : translations.common.status.processing
       : t.runAll.button;
   const runAllServiceFailureMessage = buildRunAllServiceFailureMessage(
     runAllToasts.failed,
@@ -671,7 +683,20 @@ export default function ExploreRoute() {
     tool: RunAllToolId,
     fallback: ToolStatus,
   ): ToolStatus => {
-    if (!isRunAllActive && !isSubmittedRunAllSnapshot && !isRunAllV2) {
+    const review = resolveRunAllReviewStatus(
+      reviewState,
+      tool,
+      fallback.updatedAt,
+      attentionCopy.input,
+      translations.common.status.pending,
+    );
+    if (review) return review;
+    if (
+      !isRunAllActive &&
+      !isSubmittedRunAllSnapshot &&
+      !isRunAllV2 &&
+      !isCaseRefresh
+    ) {
       return fallback;
     }
 
@@ -970,51 +995,25 @@ export default function ExploreRoute() {
                   name="patientSnapshotId"
                   value={primaryConditionTie.patientSnapshotId}
                 />
-                <fieldset
-                  className="space-y-3"
-                  aria-describedby="primary-condition-tie-description"
-                >
-                  <legend className="font-medium text-sm">
-                    {
-                      translations.dashboard.caregiver.proxy
-                        .primaryDiagnosisLabel
-                    }
-                  </legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {primaryConditionTie.candidates.map((candidate, index) => {
-                      const inputId = `primary-condition-${index}`;
-                      return (
-                        <label
-                          key={candidate.label}
-                          htmlFor={inputId}
-                          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-border bg-background px-3 py-2 text-sm transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 hover:border-primary/50 hover:bg-accent/40 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
-                        >
-                          <input
-                            id={inputId}
-                            type="radio"
-                            name="primaryConditionLabel"
-                            value={candidate.label}
-                            required
-                            className="size-4 shrink-0 accent-primary"
-                          />
-                          <span className="leading-relaxed">
-                            {candidate.label}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-                <Button type="submit" size="sm" disabled={isRunAllDisabled}>
-                  {runAllButtonLabel}
-                </Button>
+                <PrimaryConditionCandidates
+                  candidates={primaryConditionTie.candidates}
+                />
+                <RunAllControl
+                  reviewBlocked={isReviewBlocked}
+                  disabled={isRunAllDisabled}
+                  label={runAllButtonLabel}
+                  proxyPatientId={proxyPatientId}
+                />
               </Form>
             ) : (
               <Form method="post">
                 <input type="hidden" name="intent" value="run-all" />
-                <Button type="submit" size="sm" disabled={isRunAllDisabled}>
-                  {runAllButtonLabel}
-                </Button>
+                <RunAllControl
+                  reviewBlocked={isReviewBlocked}
+                  disabled={isRunAllDisabled}
+                  label={runAllButtonLabel}
+                  proxyPatientId={proxyPatientId}
+                />
               </Form>
             )}
           </CardFooter>

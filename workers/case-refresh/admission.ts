@@ -142,6 +142,7 @@ export async function createReviewTask(
           ? "condition_ambiguity"
           : "missing_condition_evidence",
       status: "open",
+      reasonCode: input.reason,
       inputFingerprint: `${input.refresh.snapshotId}:${input.item.workType}`,
       policyVersion: input.refresh.policyVersion,
       evidenceReferences: "[]",
@@ -149,4 +150,20 @@ export async function createReviewTask(
       updatedAt: input.now,
     })
     .onConflictDoNothing();
+}
+
+export async function releaseAdmission(
+  db: WorkerDb,
+  refreshItemId: string,
+  now: Date,
+): Promise<void> {
+  await db
+    .update(analysisAdmissionReservations)
+    .set({ state: "released", releasedAt: now, updatedAt: now })
+    .where(
+      and(
+        eq(analysisAdmissionReservations.refreshItemId, refreshItemId),
+        eq(analysisAdmissionReservations.state, "active"),
+      ),
+    );
 }

@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { esAttention, esUserNav } from "../workspace-copy/es";
 
 export const es: TranslationDictionary = {
+  attention: esAttention,
   languageName: "Español",
   common: {
     home: "Inicio",
@@ -1780,13 +1782,7 @@ export const es: TranslationDictionary = {
       todoIdRequired: "Se requiere el ID de la tarea.",
     },
   },
-  userNav: {
-    homePage: "Inicio",
-    accountSettings: "Configuración de cuenta",
-    adminPanel: "Panel de administración",
-    logout: "Cerrar sesión",
-    avatarAlt: "Avatar de usuario",
-  },
+  userNav: esUserNav,
   admin: {
     nav: {
       dashboard: "Inicio",

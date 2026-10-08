@@ -32,9 +32,18 @@ export type FindingState = "met" | "not_met" | "unknown";
 export type CriterionFindingReviewState =
   | "automatic-unconfirmed"
   | "clinician-confirmed"
-  | "clinician-rejected";
+  | "clinician-rejected"
+  | "patient-confirmed"
+  | "caregiver-confirmed"
+  | "administrator-confirmed"
+  | "patient-rejected"
+  | "caregiver-rejected"
+  | "administrator-rejected";
 export type EvidenceAuthority =
   | "clinician-verified"
+  | "patient-confirmed"
+  | "caregiver-confirmed"
+  | "administrator-confirmed"
   | "resolved-primary-disease"
   | "resolved-molecular-finding";
 export type ReviewTier =
@@ -73,6 +82,7 @@ export interface PatientEvidence {
     reason: string;
     reviewedAt: string;
     reviewedBy: string;
+    reviewerAuthority?: string;
     replacementKind?: string;
     replacementValue?: string;
   };

@@ -1,0 +1,81 @@
+# Patient Needs attention
+
+Patient Workspaces share the derived read model in
+`app/lib/services/patient-actions.server.ts`. `getPatientActions` returns root
+issues, counts, capabilities and a polling signature. `getPatientActionDetails`
+returns current evidence, affected families, revision and fingerprint.
+`resolvePatientAction` accepts a typed decision, expected revision, source
+fingerprint and patient-scoped idempotency key. `retryPatientAction` owns free
+replacement recovery. Existing run-all callers keep their compatibility shape;
+new presentation also receives explicit Case Refresh item states.
+
+Patients, proxy owners, confirmed managing caregivers and administrators can
+resolve patient-scoped evidence reviews and recover failed work through
+`review.resolve` and `analysis.recover`. View caregivers, pending Manage,
+revoked relationships and cross-patient actors cannot mutate. Infrastructure
+administration, account access grants, patient-only research consent and wallet
+ownership retain their owning policies.
+
+`patient-action-registry.ts` maps review kinds, document reasons and dependency
+blockers to handlers. Source corrections belong to their owning records, not an
+independent issue-status table. Document decisions persist structured facts
+without requiring a provider; omitted lab and timeline sections preserve
+existing facts. Missing extraction records can receive a manual insight. Ready
+or archived records settle their linked document tasks. Excluded work remains
+visibly excluded and historical reports remain readable.
+
+Migration 0072 adds immutable resolution commands, append-only phase receipts,
+condition decisions and precise review references. Migration 0073 adds reviewer
+authority to trial evidence and criterion reviews. Migration 0074 adds safe
+provider diagnostic fields and retry hints. Command insertion guards the
+source revision and snapshot and deduplicates patient-scoped keys. Conflicting
+key reuse returns 409. Phases apply evidence, rebuild and verify the snapshot,
+resume work, and close the owning task. A durable accepted command can display
+saved/pending while the minute Case Refresh reconciler repairs interrupted
+application. Drafts do not close tasks or authorize execution.
+
+Condition decisions record record-based or personal-knowledge provenance,
+actor, authority and supersession lineage. The selection participates in
+snapshot metadata and hashing and becomes a governed trial-evidence source.
+Patient and caregiver confirmation never becomes clinician verification.
+Criterion rejection and correction keep append-only source and prior-event
+references. Enrollment Verification remains the responsibility of the trial
+site and qualified care team.
+
+Unchanged inputs wake eligible existing items. Changed inputs create a linked,
+zero-credit successor for affected already-authorized standard families.
+Affected unstarted items are superseded and reservations settle through the
+payment service. Original jobs, reports and payments are retained. Independently
+failed siblings are not restarted by a condition decision.
+
+Free replacement limits are enforced by a guarded D1 command insert: five
+minutes between replacements of the same issue, three per issue per rolling
+24 hours, and ten per patient per rolling 24 hours shared by caregivers.
+Longer provider retry hints take precedence. Duplicate accepted commands reuse
+the same generation and allowance. Throttles return 429, Retry-After and the
+next permitted time. Worker attempt limits still apply. New analyses and
+expanded scope continue through the existing pricing workflow.
+
+The Needs attention page is available under patient, support-patient and
+managed-patient workspaces. Shared workspace banners link from Home, Explore,
+Documents and Reports. The caregiver Queue includes action counts. Selecting an
+issue adds an `attention` query parameter to the originating URL; the shared
+panel preserves patient and navigation context, traps keyboard focus and
+restores it on close. Mobile uses the full viewport. Copy covers all sixteen
+locales. Optional explanation and filling assistance uses Assistant limits and
+usage counters, displays uncertainty and never submits or populates a decision
+without the user's action. Provider failure leaves the manual form usable.
+
+Safe provider diagnostics include HTTP status, error code, timeout stage,
+model, request ID and retry hint. They exclude request/response bodies and
+clinical payloads. Operations must diagnose the original service failure
+before production recovery; a passing small synthetic probe establishes
+current provider availability only.
+
+PDF recovery uses the existing report owners and PDF queue adapter; it shares
+the command journal and patient retry allowance. The existing scheduled PDF
+repair remains available. No analysis or PDF recovery creates a new charge.
+
+A later confirmed diagnosis appends a successor decision and supersedes
+affected pending successor work. Atomic job claims reject superseded items.
+Already claimed work and historical artifacts remain intact.

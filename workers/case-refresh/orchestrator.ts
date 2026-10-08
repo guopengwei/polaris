@@ -1,5 +1,5 @@
 import { getWorkerDb } from "@workers/shared/database";
-import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { getActiveReleaseSet } from "~/lib/case-refresh/release";
 import type {
   CanonicalJobTransitionV2,
@@ -11,7 +11,6 @@ import type {
 import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
-  analysisAdmissionReservations,
   analysisArtifactProvenance,
   caseRefreshDependencies,
   caseRefreshEvents,
@@ -26,8 +25,13 @@ import {
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { requestCaseRefresh } from "~/lib/services/case-refresh.server";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { refundPaymentRecord } from "~/lib/services/payment-gate.server";
-import { claimAdmission, createReviewTask } from "./admission";
+import {
+  claimAdmission,
+  createReviewTask,
+  releaseAdmission,
+} from "./admission";
 
 type WorkerDb = ReturnType<typeof getWorkerDb>;
 
@@ -113,22 +117,6 @@ async function appendAcceptedEvent(
     .onConflictDoNothing();
 }
 
-async function releaseAdmission(
-  db: WorkerDb,
-  refreshItemId: string,
-  now: Date,
-): Promise<void> {
-  await db
-    .update(analysisAdmissionReservations)
-    .set({ state: "released", releasedAt: now, updatedAt: now })
-    .where(
-      and(
-        eq(analysisAdmissionReservations.refreshItemId, refreshItemId),
-        eq(analysisAdmissionReservations.state, "active"),
-      ),
-    );
-}
-
 async function updateParentState(
   db: WorkerDb,
   refreshId: string,
@@ -146,7 +134,16 @@ async function updateParentState(
   const statuses = items.map((item) => item.status as RefreshItemStatus);
   let status: CaseRefreshStatus;
   let completedAt: Date | null = null;
-  if (statuses.some((value) => !TERMINAL_ITEM_STATUSES.includes(value))) {
+  if (
+    statuses.includes("review_required") &&
+    !statuses.some((value) =>
+      ["planned", "admitted", "queued", "running", "retrying"].includes(value),
+    )
+  ) {
+    status = "waiting_for_review";
+  } else if (
+    statuses.some((value) => !TERMINAL_ITEM_STATUSES.includes(value))
+  ) {
     status = statuses.some((value) => value === "running")
       ? "running"
       : statuses.some((value) => value === "queued" || value === "admitted")
@@ -206,6 +203,7 @@ export async function admitReadyCaseRefreshItems(
   ) {
     return { admitted: 0, capacityBlocked: 0, terminal: 0 };
   }
+  await reconcileDependencies(db, refresh.id, new Date());
   const [snapshot, actor] = await Promise.all([
     db.query.patientContextSnapshots.findFirst({
       where: and(
@@ -260,7 +258,9 @@ export async function admitReadyCaseRefreshItems(
             existingJob.status === "processing"
               ? "running"
               : existingJob.status === "queued"
-                ? "queued"
+                ? existingJob.attempt > 0
+                  ? "retrying"
+                  : "queued"
                 : item.status,
           revision: sql`${caseRefreshItems.revision} + 1`,
           updatedAt: new Date(),
@@ -310,7 +310,7 @@ export async function admitReadyCaseRefreshItems(
       result.capacityBlocked += 1;
       continue;
     }
-    await db
+    const [claimedItem] = await db
       .update(caseRefreshItems)
       .set({
         status: "admitted",
@@ -320,9 +320,20 @@ export async function admitReadyCaseRefreshItems(
       .where(
         and(
           eq(caseRefreshItems.id, item.id),
+          eq(caseRefreshItems.revision, item.revision),
           inArray(caseRefreshItems.status, ["planned", "retrying"]),
         ),
-      );
+      )
+      .returning({ id: caseRefreshItems.id });
+    if (!claimedItem) {
+      await releaseAdmission(db, item.id, now);
+      continue;
+    }
+    const dispatchGuard = and(
+      eq(caseRefreshItems.id, item.id),
+      eq(caseRefreshItems.status, "admitted"),
+      eq(caseRefreshItems.retryGeneration, item.retryGeneration),
+    );
     try {
       const dispatched = await definition.dispatch({
         db,
@@ -341,7 +352,7 @@ export async function admitReadyCaseRefreshItems(
         contract,
       });
       if (dispatched.status === "queued") {
-        await db
+        const [transitioned] = await db
           .update(caseRefreshItems)
           .set({
             status: "queued",
@@ -349,7 +360,12 @@ export async function admitReadyCaseRefreshItems(
             revision: sql`${caseRefreshItems.revision} + 1`,
             updatedAt: now,
           })
-          .where(eq(caseRefreshItems.id, item.id));
+          .where(dispatchGuard)
+          .returning({ id: caseRefreshItems.id });
+        if (!transitioned) {
+          await releaseAdmission(db, item.id, now);
+          continue;
+        }
         if (item.paymentRecordId) {
           await db
             .update(jobPaymentRecords)
@@ -364,7 +380,7 @@ export async function admitReadyCaseRefreshItems(
             "case_refresh_not_applicable",
           );
         }
-        await db
+        const [transitioned] = await db
           .update(caseRefreshItems)
           .set({
             status: dispatched.status,
@@ -373,7 +389,12 @@ export async function admitReadyCaseRefreshItems(
             revision: sql`${caseRefreshItems.revision} + 1`,
             updatedAt: now,
           })
-          .where(eq(caseRefreshItems.id, item.id));
+          .where(dispatchGuard)
+          .returning({ id: caseRefreshItems.id });
+        if (!transitioned) {
+          await releaseAdmission(db, item.id, now);
+          continue;
+        }
         if (dispatched.status === "review_required") {
           await createReviewTask(db, {
             item,
@@ -396,7 +417,8 @@ export async function admitReadyCaseRefreshItems(
       await db
         .update(caseRefreshItems)
         .set({
-          status: "retrying",
+          status: item.retryGeneration >= 3 ? "failed" : "retrying",
+          completedAt: item.retryGeneration >= 3 ? now : null,
           retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
           failureCategory: failure.category,
           failureCode: failure.code,
@@ -406,7 +428,7 @@ export async function admitReadyCaseRefreshItems(
           revision: sql`${caseRefreshItems.revision} + 1`,
           updatedAt: now,
         })
-        .where(eq(caseRefreshItems.id, item.id));
+        .where(dispatchGuard);
     }
   }
   await updateParentState(db, refresh.id, new Date());
@@ -453,16 +475,27 @@ async function unblockDependents(
         );
       continue;
     }
+    const failed = prerequisites.some(({ status }) => status === "failed");
+    const excluded = prerequisites.some(({ status }) =>
+      ["excluded", "canceled"].includes(status),
+    );
     if (
-      prerequisites.some(({ status }) =>
-        ["not_applicable", "excluded", "canceled"].includes(status),
-      )
+      failed ||
+      excluded ||
+      prerequisites.some(({ status }) => status === "not_applicable")
     ) {
       await db
         .update(caseRefreshItems)
         .set({
-          status: "not_applicable",
-          terminalReason: "prerequisite_not_applicable",
+          status: failed ? "failed" : excluded ? "excluded" : "not_applicable",
+          terminalReason: failed
+            ? "prerequisite_failed"
+            : excluded
+              ? "prerequisite_excluded"
+              : "prerequisite_not_applicable",
+          failureCode: failed ? "prerequisite_failed" : null,
+          failureCategory: failed ? "orchestration" : null,
+          failureRetryable: failed ? false : null,
           completedAt: now,
           revision: sql`${caseRefreshItems.revision} + 1`,
           updatedAt: now,
@@ -474,6 +507,62 @@ async function unblockDependents(
           ),
         );
     }
+  }
+}
+
+async function reconcileDependencies(
+  db: WorkerDb,
+  refreshId: string,
+  now: Date,
+) {
+  const items = await db
+    .select()
+    .from(caseRefreshItems)
+    .where(eq(caseRefreshItems.refreshId, refreshId))
+    .orderBy(caseRefreshItems.sequence);
+  // A bounded fixed point also handles edges stored out of sequence.
+  for (let pass = 0; pass < items.length; pass += 1) {
+    for (const item of items)
+      await unblockDependents(db, refreshId, item.id, now);
+  }
+  const settled = await db
+    .select()
+    .from(caseRefreshItems)
+    .where(
+      and(
+        eq(caseRefreshItems.refreshId, refreshId),
+        inArray(caseRefreshItems.terminalReason, [
+          "prerequisite_failed",
+          "prerequisite_excluded",
+          "prerequisite_not_applicable",
+        ]),
+      ),
+    );
+  for (const item of settled) {
+    await db
+      .update(patientAnalysisState)
+      .set({
+        currentness:
+          item.status === "failed"
+            ? "failed"
+            : item.status === "excluded"
+              ? "excluded"
+              : "not_applicable",
+        reasonCode: item.terminalReason,
+        revision: sql`${patientAnalysisState.revision} + 1`,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(patientAnalysisState.refreshItemId, item.id),
+          eq(patientAnalysisState.currentness, "refreshing"),
+        ),
+      );
+    if (item.paymentRecordId)
+      await refundPaymentRecord(
+        item.paymentRecordId,
+        item.terminalReason ?? "prerequisite_unavailable",
+      );
   }
 }
 
@@ -562,14 +651,7 @@ async function publishArtifact(
     throw new Error("case_refresh_provenance_persistence_failed");
 
   const [latestSnapshot, activeRelease] = await Promise.all([
-    db.query.patientContextSnapshots.findFirst({
-      columns: { id: true },
-      where: eq(patientContextSnapshots.patientId, input.refresh.patientId),
-      orderBy: [
-        desc(patientContextSnapshots.generatedAt),
-        desc(patientContextSnapshots.createdAt),
-      ],
-    }),
+    getLatestPatientSnapshot(db, input.refresh.patientId),
     getActiveReleaseSet(db),
   ]);
   const current =
@@ -617,6 +699,14 @@ async function handleCanonicalTransition(
     ),
   });
   if (!refresh || !job) return;
+  if (event.state === "retrying" && job.status !== "queued") return;
+  if (event.state === "running" && job.status !== "processing") return;
+  if (event.state === "queued" && job.status !== "queued") return;
+  if (
+    ["running", "queued", "retrying"].includes(event.state) &&
+    event.occurredAt < job.updatedAt.getTime()
+  )
+    return;
   const targetStatus: RefreshItemStatus =
     event.state === "running"
       ? "running"
@@ -624,7 +714,8 @@ async function handleCanonicalTransition(
         ? "queued"
         : event.state;
   if (
-    (STATE_RANK[item.status] ?? 0) > (STATE_RANK[targetStatus] ?? 0) ||
+    (event.state !== "retrying" &&
+      (STATE_RANK[item.status] ?? 0) > (STATE_RANK[targetStatus] ?? 0)) ||
     (TERMINAL_ITEM_STATUSES.includes(item.status as RefreshItemStatus) &&
       item.status !== targetStatus)
   ) {
@@ -654,7 +745,9 @@ async function handleCanonicalTransition(
       await db
         .update(caseRefreshItems)
         .set({
-          status: "retrying",
+          status: item.retryGeneration >= 3 ? "failed" : "retrying",
+          completedAt: item.retryGeneration >= 3 ? new Date() : null,
+          retryGeneration: sql`${caseRefreshItems.retryGeneration} + 1`,
           failureCategory: failure.category,
           failureCode: failure.code,
           failurePhase: failure.phase,
@@ -669,6 +762,9 @@ async function handleCanonicalTransition(
             eq(caseRefreshItems.revision, item.revision),
           ),
         );
+      await releaseAdmission(db, item.id, new Date());
+      await reconcileDependencies(db, refresh.id, new Date());
+      await updateParentState(db, refresh.id, new Date());
       return;
     }
   }
@@ -735,7 +831,7 @@ async function handleCanonicalTransition(
   });
   if (TERMINAL_ITEM_STATUSES.includes(targetStatus)) {
     await releaseAdmission(db, item.id, now);
-    await unblockDependents(db, refresh.id, item.id, now);
+    await reconcileDependencies(db, refresh.id, now);
   }
   await updateParentState(db, refresh.id, now);
 }
@@ -836,7 +932,7 @@ export async function reconcileSnapshotDrift(
          SELECT candidate.id
          FROM patient_context_snapshots candidate
          WHERE candidate.patient_id = state.patient_id
-         ORDER BY candidate.generated_at DESC, candidate.created_at DESC
+         ORDER BY candidate.generated_at DESC, candidate.created_at DESC, candidate.rowid DESC
          LIMIT 1
        )
      WHERE state.artifact_id IS NOT NULL

@@ -11,6 +11,7 @@ const dashboardRoutes = prefix("dashboard", [
     index("routes/dashboard/index.tsx"),
     route("assistant", "routes/dashboard/assistant.tsx"),
     route("explore", "routes/dashboard/explore.tsx"),
+    route("needs-attention", "routes/dashboard/needs-attention.tsx"),
     route("trials", "routes/dashboard/trials.tsx"),
     route("trials/:nctId", "routes/dashboard/trials.$nctId.tsx"),
     route(
@@ -64,6 +65,10 @@ const dashboardSupportPatientRoutes = prefix("dashboard", [
     "routes/dashboard/support.patients.$patientId/_layout.tsx",
     [
       index("routes/dashboard/support.patients.$patientId/summary.tsx"),
+      route(
+        "needs-attention",
+        "routes/dashboard/support.patients.$patientId/needs-attention.tsx",
+      ),
       route(
         "timeline",
         "routes/dashboard/support.patients.$patientId/timeline.tsx",
@@ -153,6 +158,10 @@ const dashboardManagedPatientRoutes = prefix("dashboard", [
     "routes/dashboard/managed-patients.$proxyPatientId/_layout.tsx",
     [
       index("routes/dashboard/managed-patients.$proxyPatientId/index.tsx"),
+      route(
+        "needs-attention",
+        "routes/dashboard/managed-patients.$proxyPatientId/needs-attention.tsx",
+      ),
       route(
         "documents",
         "routes/dashboard/managed-patients.$proxyPatientId/documents.tsx",
@@ -320,6 +329,7 @@ const apiRoutes = prefix("api", [
     "documents/recovered-reports",
     "routes/api/documents.recovered-reports.ts",
   ),
+  route("patients/:patientId/actions", "routes/api/patient-actions.ts"),
   route("documents/:documentId", "routes/api/documents.$documentId.ts"),
   route(
     "documents/:documentId/reprocess",

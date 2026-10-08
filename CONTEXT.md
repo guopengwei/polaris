@@ -39,10 +39,25 @@ artifact may be stale without being invalid or deleted.
 _Avoid_: Job status, report freshness flag
 
 **Clinical Review Task**:
-A durable request for an authorized clinical professional to resolve a
-specific evidence, condition, document, assessment, or migration ambiguity.
-Its resolution does not rewrite the evidence or machine-generated artifact.
+A durable request to resolve a patient-scoped evidence, condition, document,
+assessment, or historical-provenance ambiguity. Patients, proxy owners,
+confirmed managing caregivers, and administrators can supply a guided decision.
+Resolution applies the underlying evidence or selection before closing the
+request and preserves machine-generated artifacts and historical records.
 _Avoid_: Admin task, manual override
+
+
+**Patient Confirmation**:
+An explicit source-linked or personal-knowledge decision by a patient or an
+actor with confirmed Manage or proxy-owner authority. Its provenance is
+patient-confirmed or caregiver-confirmed; it is not clinician verification or
+Enrollment Verification.
+
+**Needs attention**:
+The patient-scoped collection of root evidence blockers and service problems,
+derived from owning records and durable command phases. Its guided actions
+apply evidence, preserve history and resume affected already-authorized work.
+Ordinary messages and todos retain their own workflows.
 
 ## Internationalization
 
@@ -153,7 +168,7 @@ which a Trial Candidate Assessment is bound.
 _Avoid_: Current trial, live trial record
 
 **Review Disposition**:
-An authorized clinician's append-only interpretation or action after reviewing
+An authorized reviewer's append-only interpretation or action after reviewing
 a Trial Candidate Assessment. It does not rewrite the machine assessment or
 constitute Enrollment Verification.
 _Avoid_: Corrected match, final eligibility

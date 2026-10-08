@@ -42,10 +42,10 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="space-y-2">
+      <div className="min-w-0 flex-1 space-y-2">
         <Title
           className={cn(
-            "font-semibold",
+            "break-words font-semibold",
             titleSizeClass,
             mobilePresentation === "shell" && "sr-only md:not-sr-only",
             titleClassName,
@@ -67,7 +67,10 @@ export function PageHeader({
       </div>
       {actions ? (
         <div
-          className={cn("flex shrink-0 items-center gap-2", actionsClassName)}
+          className={cn(
+            "flex min-w-0 shrink-0 flex-wrap items-center gap-2",
+            actionsClassName,
+          )}
         >
           {actions}
         </div>

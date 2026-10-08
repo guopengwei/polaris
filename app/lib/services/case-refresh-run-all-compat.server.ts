@@ -81,6 +81,15 @@ export async function getLatestCaseRefreshRunAllCompatibility(
   run: Run;
   children: Child[];
   basedOnEarlierSnapshot: boolean;
+  reviewState: {
+    status: typeof caseRefreshes.$inferSelect.status;
+    items: Array<{
+      id: string;
+      tool: string;
+      status: typeof caseRefreshItems.$inferSelect.status;
+      reasonCode: string | null;
+    }>;
+  };
 } | null> {
   if (!(await isCaseRefreshCutoverActive())) return null;
   const refresh = await db.query.caseRefreshes.findFirst({
@@ -160,6 +169,17 @@ export async function getLatestCaseRefreshRunAllCompatibility(
   return {
     run,
     children,
+    reviewState: {
+      status: refresh.status,
+      items: items
+        .filter((item) => isCompatibleWorkType(item.workType))
+        .map((item) => ({
+          id: item.id,
+          tool: TOOL_BY_WORK[item.workType as CompatibleWorkType],
+          status: item.status,
+          reasonCode: item.terminalReason ?? item.failureCode,
+        })),
+    },
     basedOnEarlierSnapshot:
       latestSnapshot !== undefined && latestSnapshot?.id !== refresh.snapshotId,
   };

@@ -5,6 +5,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type {
@@ -34,6 +35,7 @@ export function ReportIndex({
     processing: common.status.processing,
     completed: common.status.ready,
     failed: common.status.failed,
+    excluded: useAttentionCopy().excluded,
   };
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize));
   const freshnessLabels = {

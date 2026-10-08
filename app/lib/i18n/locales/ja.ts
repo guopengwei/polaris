@@ -1,6 +1,8 @@
 import type { TranslationDictionary } from "../types";
+import { jaAttention, jaUserNav } from "../workspace-copy/ja";
 
 export const ja: TranslationDictionary = {
+  attention: jaAttention,
   languageName: "日本語",
   common: {
     home: "ホーム",
@@ -1755,13 +1757,7 @@ export const ja: TranslationDictionary = {
       todoIdRequired: "タスクIDが必要です。",
     },
   },
-  userNav: {
-    homePage: "ホーム",
-    accountSettings: "アカウント設定",
-    adminPanel: "管理者パネル",
-    logout: "ログアウト",
-    avatarAlt: "ユーザーアバター",
-  },
+  userNav: jaUserNav,
   admin: {
     nav: {
       dashboard: "ホーム",

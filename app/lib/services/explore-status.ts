@@ -209,3 +209,42 @@ export function resolveSecondOpinionStatus(
     updatedAt: null,
   };
 }
+
+export function getRunAllBlockedLabel(
+  status: string,
+  items: ReadonlyArray<{ tool: string; status: string }>,
+  input: string,
+  pending: string,
+) {
+  const reviewRoot = items.some(
+    (item) =>
+      item.status === "review_required" &&
+      ["guidelineRecommendation", "guidelineAnalysis"].includes(item.tool),
+  );
+  return status === "review_required" || reviewRoot ? input : pending;
+}
+
+export function resolveRunAllReviewStatus(
+  review:
+    | { items: ReadonlyArray<{ tool: string; status: string }> }
+    | undefined,
+  tool: string,
+  updatedAt: string | null,
+  input: string,
+  pending: string,
+) {
+  const item = review?.items.find((item) => item.tool === tool);
+  if (!item || !["review_required", "blocked"].includes(item.status))
+    return null;
+  return {
+    label: getRunAllBlockedLabel(
+      item.status,
+      review?.items ?? [],
+      input,
+      pending,
+    ),
+    status: "pending" as const,
+    updatedAt,
+    pulse: false,
+  };
+}

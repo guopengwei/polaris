@@ -10,6 +10,7 @@ import {
 } from "vitest";
 
 import {
+  patientCaregivers,
   trialCandidateAssessments,
   trialCriterionReviewBatchPublications,
   trialCriterionReviewEvents,
@@ -30,12 +31,17 @@ describe("criterion review batch publication", () => {
 
   beforeAll(async () => {
     context = await createTestContext({ seed: false });
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+    context.env.CAREGIVER_MANAGE_CAPABILITIES_V1 = "true";
   });
 
   beforeEach(async () => {
     await context.db.delete(trialCriterionReviewBatchPublications).run();
     await context.db.delete(trialCriterionReviewEvents).run();
     await context.db.delete(trialCandidateAssessments).run();
+    await context.db.delete(patientCaregivers).run();
     await context.db.delete(user).run();
     patientId = randomUUID();
     reviewerId = randomUUID();
@@ -57,11 +63,26 @@ describe("criterion review batch publication", () => {
         name: "Review Clinician",
         emailVerified: true,
         role: "caregiver_oncologist",
+        isProfessional: true,
         banned: false,
         createdAt: now,
         updatedAt: now,
       },
     ]);
+    await context.db.insert(patientCaregivers).values({
+      id: randomUUID(),
+      patientId,
+      caregiverId: reviewerId,
+      role: "manage",
+      status: "accepted",
+      invitedAt: now,
+      invitedBy: patientId,
+      acceptedAt: now,
+      manageConfirmedAt: now,
+      manageConfirmedBy: patientId,
+      createdAt: now,
+      updatedAt: now,
+    });
     assessment = {
       id: randomUUID(),
       patientId,
@@ -172,7 +193,11 @@ describe("criterion review batch publication", () => {
     });
   });
 
-  afterAll(() => context.dispose());
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context.dispose();
+  });
 
   it("publishes all criterion events last, retries idempotently, and preserves correction lineage", async () => {
     const enqueue = vi.fn(async () => {});

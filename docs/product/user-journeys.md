@@ -152,3 +152,22 @@ dead letters, active runs, and release state. It shows explicit
 healthy/warning/critical/unavailable state plus a localized last-refreshed
 time. Search distinguishes its initial, loading, empty, capped, failure, and
 result states.
+
+## Resolve a patient-scoped blocker
+
+Open Needs attention from the patient workspace navigation, Home, Explore,
+Documents, Reports, or caregiver Queue. Choose a root issue to open its guided
+panel while keeping the original page and patient context. Compare the source
+records, enter the correction or selection and its provenance, and review the
+affected analyses and zero-credit cost before saving. Save for later keeps a
+draft without closing the issue. Skip shows the affected analyses and records
+an explicit exclusion.
+
+Patients, proxy owners and confirmed managing caregivers can complete these
+actions. View and pending Manage can inspect issues but cannot submit. Optional
+AI assistance displays evidence-grounded suggestions and uncertainty; the user
+confirms every decision. Manual review remains usable when AI is unavailable.
+Saving can display a recoverable preparation state while the durable decision
+is applied; affected already-authorized analyses resume automatically. Free
+service recovery shows cooldown and shared limits. Account grants, patient-only
+consent and wallet purchases continue through their existing workflows.
