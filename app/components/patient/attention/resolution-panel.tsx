@@ -174,6 +174,10 @@ function DecisionForm({
   const [labsChanged, setLabsChanged] = useState(false);
   const [eventsChanged, setEventsChanged] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
+  const skipConfirmRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirmSkip) skipConfirmRef.current?.focus();
+  }, [confirmSkip]);
   const [validation, setValidation] = useState(false);
   const keys = useRef({
     resolve: crypto.randomUUID(),
@@ -765,6 +769,7 @@ function DecisionForm({
                   <Button
                     type="button"
                     variant="destructive"
+                    ref={skipConfirmRef}
                     className="min-h-11"
                     onClick={() =>
                       submit("resolve", { type: "exclude", reason })

@@ -104,6 +104,13 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
       .locator("#decision-reason")
       .fill("Confirmed synthetic evidence");
     await panel
+      .getByRole("button", { name: "Exclude this record", exact: true })
+      .click();
+    await expect(
+      panel.getByRole("button", { name: "Confirm exclusion", exact: true }),
+    ).toBeFocused();
+    await accessible(page);
+    await panel
       .getByRole("button", { name: "Save for later", exact: true })
       .click();
     await expect(
@@ -215,7 +222,18 @@ test("View caregivers cannot submit decisions and expired sessions return to sig
     },
   );
   expect(response.status()).toBe(403);
+  await login(page, "patient");
+  const returnPath = `/dashboard/needs-attention?attention=review%3A${getFixture().conditionIds.patient}`;
+  await page.goto(returnPath);
+  await page
+    .getByRole("dialog")
+    .locator("#decision-reason")
+    .fill("Not submitted after session expiry");
   await page.context().clearCookies();
-  await page.goto("/dashboard/needs-attention");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Confirm diagnosis", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/auth\/sign-in/u);
+  expect(new URL(page.url()).searchParams.get("redirectTo")).toBe(returnPath);
 });

@@ -1,4 +1,4 @@
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { patientActionDiagnostics } from "~/lib/services/patient-action-diagnostics.server";
 import { explainPatientAction } from "~/lib/services/patient-action-guidance.server";
@@ -12,7 +12,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patient-actions";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const { user } = await requireUser(request);
+  const { user } = await requireActionUser(request);
   const issueId = new URL(request.url).searchParams.get("issue");
   return data(
     issueId
@@ -22,7 +22,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   );
 }
 export async function action({ request, params }: Route.ActionArgs) {
-  const { user } = await requireUser(request);
+  const { user } = await requireActionUser(request);
   if (request.method !== "POST") throw new Response(null, { status: 405 });
   if (!request.headers.get("Content-Type")?.includes("application/json"))
     throw new Response(null, { status: 415 });
@@ -94,5 +94,35 @@ export async function action({ request, params }: Route.ActionArgs) {
       { success: false, ...details },
       { status: error.status, headers: error.headers },
     );
+  }
+}
+
+async function requireActionUser(request: Request) {
+  try {
+    return await requireUser(request);
+  } catch (error) {
+    if (
+      error instanceof Response &&
+      error.status >= 300 &&
+      error.status < 400 &&
+      error.headers.get("Location")?.startsWith("/auth/sign-in")
+    ) {
+      const origin = new URL(request.url).origin;
+      try {
+        const source = new URL(request.headers.get("Referer") ?? "");
+        if (
+          source.origin === origin &&
+          (source.pathname === "/dashboard" ||
+            source.pathname.startsWith("/dashboard/"))
+        ) {
+          throw redirect(
+            `/auth/sign-in?redirectTo=${encodeURIComponent(source.pathname + source.search)}`,
+          );
+        }
+      } catch (candidate) {
+        if (candidate instanceof Response) throw candidate;
+      }
+    }
+    throw error;
   }
 }
