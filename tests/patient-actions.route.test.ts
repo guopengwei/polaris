@@ -84,3 +84,34 @@ it.each([
     }
   },
 );
+
+it.each([
+  ["/dashboard/needs-attention?attention=review%3Atask", true],
+  ["//other.example/dashboard/needs-attention", false],
+  ["/settings/account", false],
+])(
+  "uses a safe explicit return destination when Referrer-Policy omits Referer (%s)",
+  async (destination, allowed) => {
+    const expired = data({ errorCode: "unauthorized" }, { status: 401 });
+    vi.mocked(requireUser).mockRejectedValue(expired);
+    const request = new Request(
+      `https://polaris.example/api/patients/patient/actions?returnTo=${encodeURIComponent(destination)}`,
+      { method: "POST" },
+    );
+    try {
+      await action({ request, params: { patientId: "patient" } } as Parameters<
+        typeof action
+      >[0]);
+      throw new Error("expected_expired_session");
+    } catch (caught) {
+      if (!allowed) expect(caught).toBe(expired);
+      else {
+        expect(caught).toBeInstanceOf(Response);
+        const location = (caught as Response).headers.get("Location");
+        expect(
+          new URL(location ?? "", request.url).searchParams.get("redirectTo"),
+        ).toBe(destination);
+      }
+    }
+  },
+);

@@ -14,6 +14,7 @@ export function WorkspaceAttention({
 }) {
   const copy = useAttentionCopy();
   const location = useLocation();
+  const returnTo = encodeURIComponent(location.pathname + location.search);
   const [Panel, setPanel] = useState<ComponentType<{
     patientId: string;
   }> | null>(null);
@@ -39,11 +40,13 @@ export function WorkspaceAttention({
     if (!actions.counts.total) return;
     const timer = setInterval(
       () =>
-        load(`/api/patients/${encodeURIComponent(actions.patientId)}/actions`),
+        load(
+          `/api/patients/${encodeURIComponent(actions.patientId)}/actions?returnTo=${returnTo}`,
+        ),
       15000,
     );
     return () => clearInterval(timer);
-  }, [actions.counts.total, actions.patientId, load]);
+  }, [actions.counts.total, actions.patientId, load, returnTo]);
   const current = actions;
   const onIndex = location.pathname.endsWith("/needs-attention");
   return (

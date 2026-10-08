@@ -117,7 +117,12 @@ async function requireActionUser(request: Request) {
     if (unauthorized || signInRedirect) {
       const origin = new URL(request.url).origin;
       try {
-        const source = new URL(request.headers.get("Referer") ?? "");
+        const destination =
+          request.headers.get("Referer") ??
+          new URL(request.url).searchParams.get("returnTo") ??
+          "";
+        if (!destination) throw new Error("missing_return_destination");
+        const source = new URL(destination, origin);
         if (
           source.origin === origin &&
           (source.pathname === "/dashboard" ||

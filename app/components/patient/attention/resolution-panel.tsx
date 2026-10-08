@@ -30,6 +30,7 @@ import {
 type Details = Awaited<ReturnType<typeof getPatientActionDetails>>;
 export function PatientResolutionPanel({ patientId }: { patientId: string }) {
   const location = useLocation();
+  const returnTo = encodeURIComponent(location.pathname + location.search);
   const navigate = useNavigate();
   const { direction } = useI18n();
   const copy = useAttentionCopy();
@@ -41,9 +42,9 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
     setOutcome(null);
     if (issueId)
       detailLoad(
-        `/api/patients/${encodeURIComponent(patientId)}/actions?issue=${encodeURIComponent(issueId)}`,
+        `/api/patients/${encodeURIComponent(patientId)}/actions?issue=${encodeURIComponent(issueId)}&returnTo=${returnTo}`,
       );
-  }, [issueId, patientId, detailLoad]);
+  }, [issueId, patientId, detailLoad, returnTo]);
   const close = () => {
     const search = new URLSearchParams(location.search);
     search.delete("attention");
@@ -118,6 +119,7 @@ function DecisionForm({
   const copy = useAttentionCopy();
   const labels = useWorkLabels();
   const location = useLocation();
+  const returnTo = encodeURIComponent(location.pathname + location.search);
   const { issue } = details;
   const [source, setSource] = useState({
     revision: issue.revision,
@@ -257,7 +259,7 @@ function DecisionForm({
       },
       {
         method: "POST",
-        action: `/api/patients/${encodeURIComponent(patientId)}/actions`,
+        action: `/api/patients/${encodeURIComponent(patientId)}/actions?returnTo=${returnTo}`,
         encType: "application/json",
       },
     );
@@ -337,7 +339,7 @@ function DecisionForm({
       ),
       {
         method: "POST",
-        action: `/api/patients/${encodeURIComponent(patientId)}/actions`,
+        action: `/api/patients/${encodeURIComponent(patientId)}/actions?returnTo=${returnTo}`,
         encType: "application/json",
       },
     );
