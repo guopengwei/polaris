@@ -98,8 +98,7 @@ confirmed correction cannot reuse an assessment of the earlier facts.
 
 All nineteen staging Workers deployed from commit `9134a22c`. The web app
 version is `ea083893-d75f-488f-b056-c9fe8cd94170`; Case Refresh is
-`c5451783-1b6b-49ad-8ff9-0de61c89e174`. Production's pending migrations are
-0072–0075. Read-only production secret-name inventories for the same seven
+`c5451783-1b6b-49ad-8ff9-0de61c89e174`. Production migrations 0072–0075 also applied successfully on 2026-10-08. Read-only production secret-name inventories for the same seven
 affected targets found every name required by `WORKER_SECRETS`. No secret
 value was retrieved or rotated.
 
@@ -121,3 +120,28 @@ null prior lineage when no review exists. Existing reviews still require the
 matching prior identifier, rejecting stale corrections. Individual criterion
 actions select only their targeted finding; they do not confirm unselected
 siblings. A patient-authority integration test covers both invariants.
+
+## Production completion
+
+All nineteen production Workers deployed successfully from commit `12e0e9d7`
+on 2026-10-08. The application is `716c8c55-e30e-44db-ac40-9f9d9617ccc6`;
+Case Refresh is `80e5e820-a053-4d8d-9db2-059e46bf1e97`. The final staging app
+version is `10de340e-e363-4c43-bee4-0b594f55a378`. Production sign-in returns
+200, authenticated workspace routes redirect anonymous requests to sign-in,
+and expired action requests preserve their explicit, validated return path.
+
+The reported case is now `waiting_for_review`, revision four, through the
+existing Case Refresh consumer. A targeted `refresh_requested` event woke
+its projection after the bounded scheduled scan. Wrangler's remote proxy did
+not establish a connection and was stopped before submission. An expiring,
+token-protected version preview published the event to the existing queue;
+its version was never promoted. Active Case Refresh deployment remained
+`80e5e820-a053-4d8d-9db2-059e46bf1e97`. Successful live queue and scheduled
+invocations were observed with no exceptions.
+
+A before/after comparison confirms all five child execution states, revisions,
+retry generations and attempts remain unchanged. The two failed executions
+remain at attempt three, generation one. The patient has zero resolution or
+recovery commands, and no clinical selection was entered. Recovery of those
+failures was skipped at the user's explicit instruction. Clinical decisions
+remain for the patient or authorized managing caregiver in Needs attention.
