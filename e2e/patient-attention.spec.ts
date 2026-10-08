@@ -71,20 +71,30 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     await page.goto(destination);
     const panel = page.getByRole("dialog");
     await expect(panel.locator("#review-markdown")).toBeVisible();
-    await page.route("**/api/patients/*/actions", async (route) => {
+    await page.route("**/api/patients/*/actions*", async (route) => {
       const body = route.request().postDataJSON() as { intent?: string } | null;
-      if (body?.intent === "explain" || body?.intent === "fill")
-        await route.fulfill({
-          status: 503,
-          contentType: "application/json",
-          body: JSON.stringify({ error: "guidance_unavailable" }),
+      if (body?.intent === "explain" || body?.intent === "fill") {
+        // Preserve React Router's response encoding while simulating provider failure.
+        const response = await route.fetch({
+          postData: JSON.stringify({
+            ...body,
+            sourceFingerprint: "simulate_provider_unavailable",
+          }),
         });
-      else await route.continue();
+        await route.fulfill({
+          response,
+          status: 503,
+          body: (await response.text()).replaceAll(
+            "stale_evidence",
+            "guidance_unavailable",
+          ),
+        });
+      } else await route.continue();
     });
     await panel
       .getByRole("button", { name: "Explain this", exact: true })
       .click();
-    await expect(panel.getByText(/Could not save/u).first()).toBeVisible();
+    await expect(panel.getByText(/Unable to save/u).first()).toBeVisible();
     await panel
       .locator("#review-markdown")
       .fill("Synthetic source record reviewed manually.");

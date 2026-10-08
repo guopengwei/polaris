@@ -45,7 +45,10 @@ screenshots remain outside committed artifacts.
 ## Provider investigation and production gate
 
 Historical telemetry access with the authenticated Wrangler OAuth connection
-returned HTTP 403 (`Authentication error`, code 10000). Expiring, token-protected
+returned HTTP 403 (`Authentication error`, code 10000). The signed-in
+Cloudflare dashboard subsequently confirmed the original trial failures in
+the recorded 06:50–07:05 PDT window, but their upstream error values were
+`[REDACTED]` and contained no HTTP diagnostics. Expiring, token-protected
 Worker version previews used the deployed credentials for fixed nonclinical
 synthetic probes. Trial and genomics requests both returned HTTP 200 with a
 candidate on `gemini-3.8-flash`. The trial probe took 2,621 ms; genomics took
@@ -65,3 +68,10 @@ retain only HTTP status, error code, timeout stage, model, request ID and retry
 hint. Inspect canonical failure rates and payment invariants through existing
 operations dashboards alongside these metrics. Phase reconciliation cycles
 through bounded batches so persistent failures do not starve later commands.
+
+Staging browser validation found a D1 compound-SELECT limit that the local
+SQLite test database does not enforce. The command guard now uses a source
+CTE and separate ownership lookups. Its exact statement compiles successfully
+on remote staging D1 with no mutations. Unexpected pre-acceptance failures
+return a recoverable form error; safe structural database diagnostics exclude
+SQL parameters and clinical decisions.

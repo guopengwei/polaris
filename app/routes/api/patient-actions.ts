@@ -1,5 +1,6 @@
 import { data } from "react-router";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { patientActionDiagnostics } from "~/lib/services/patient-action-diagnostics.server";
 import { explainPatientAction } from "~/lib/services/patient-action-guidance.server";
 import {
   getPatientActionDetails,
@@ -27,8 +28,12 @@ export async function action({ request, params }: Route.ActionArgs) {
     throw new Response(null, { status: 415 });
   const body = (await request.json()) as Record<string, unknown>;
   if (
+    typeof body.intent !== "string" ||
+    !["resolve", "draft", "retry", "explain", "fill"].includes(body.intent) ||
     typeof body.issueId !== "string" ||
     typeof body.idempotencyKey !== "string" ||
+    !body.idempotencyKey.trim() ||
+    body.idempotencyKey.length > 200 ||
     typeof body.sourceFingerprint !== "string" ||
     typeof body.expectedRevision !== "number"
   )
@@ -69,7 +74,14 @@ export async function action({ request, params }: Route.ActionArgs) {
           { success: false, error: "guidance_unavailable" },
           { status: 503 },
         );
-      throw error;
+      console.error("Patient action service failed", {
+        intent: typeof body.intent === "string" ? body.intent : "invalid",
+        diagnostics: patientActionDiagnostics(error),
+      });
+      return data(
+        { success: false, error: "service_unavailable" },
+        { status: 503 },
+      );
     }
     const text = await error.text();
     let details: Record<string, unknown> = { error: text || "request_failed" };

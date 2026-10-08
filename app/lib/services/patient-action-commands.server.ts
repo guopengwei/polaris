@@ -113,23 +113,24 @@ export async function claimResolutionCommand(
   const createdAt = Math.floor(now.getTime() / 1000);
   const result = await getRuntimeEnv()
     .DB.prepare(`
+    WITH resolution_source AS (SELECT ? AS issue_id, ? AS patient_id, ? AS revision)
     INSERT INTO patient_resolution_commands
       (id, patient_id, issue_id, actor_id, reviewer_authority, decision, evidence_references, source_revision, source_fingerprint, idempotency_key, command_hash, command_kind, created_at)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM resolution_source
     WHERE NOT EXISTS (SELECT 1 FROM patient_resolution_commands c
       WHERE c.issue_id = ? AND c.source_revision = ? AND c.command_kind <> 'draft' AND ? <> 'draft')
       AND (
         ? = 'draft' OR
         (? LIKE 'review:%' AND EXISTS (SELECT 1 FROM clinical_review_tasks t WHERE 'review:' || t.id = ? AND t.patient_id = ? AND t.revision = ? AND (t.status IN ('open', 'claimed') OR (t.status = 'resolved' AND json_extract(?, '$.type') = 'condition' AND t.kind IN ('condition_ambiguity', 'missing_condition_evidence'))))) OR
         (? LIKE 'document:%' AND EXISTS (SELECT 1 FROM documents d WHERE 'document:' || d.id = ? AND d.patient_id = ? AND d.status_version = ?)) OR
-        (? LIKE 'pdf:%' AND EXISTS (SELECT 1 FROM (
-          SELECT 'pdf:guideline:' || id AS issue_id, patient_id, updated_at AS revision FROM guideline_analysis_runs WHERE status = 'completed'
-          UNION ALL SELECT 'pdf:second-opinion:' || id, patient_id, updated_at FROM second_opinion_reports WHERE status = 'completed'
-          UNION ALL SELECT 'pdf:deep-search:' || id, patient_id, updated_at FROM deep_search_reports WHERE status = 'completed'
-          UNION ALL SELECT 'pdf:mtb:' || id, patient_id, updated_at FROM molecular_tumor_board_reports WHERE status = 'completed'
-          UNION ALL SELECT 'pdf:trial-search:' || j.id, j.patient_id, COALESCE((SELECT created_at FROM trial_search_pdfs p WHERE p.id = j.id), j.updated_at) FROM trial_matching_jobs j WHERE j.status = 'completed'
-          UNION ALL SELECT 'pdf:patient-education:' || id, patient_id, updated_at FROM llm_jobs WHERE worker = 'pro-reports' AND job_type = 'patient_education' AND status = 'completed'
-        ) p WHERE p.issue_id = ? AND p.patient_id = ? AND p.revision = ?)) OR
+        (? LIKE 'pdf:%' AND (
+          EXISTS (SELECT 1 FROM guideline_analysis_runs p WHERE 'pdf:guideline:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM second_opinion_reports p WHERE 'pdf:second-opinion:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM deep_search_reports p WHERE 'pdf:deep-search:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM molecular_tumor_board_reports p WHERE 'pdf:mtb:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM trial_matching_jobs p WHERE 'pdf:trial-search:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND COALESCE((SELECT created_at FROM trial_search_pdfs t WHERE t.id = p.id), p.updated_at) = resolution_source.revision AND p.status = 'completed') OR
+          EXISTS (SELECT 1 FROM llm_jobs p WHERE 'pdf:patient-education:' || p.id = resolution_source.issue_id AND p.patient_id = resolution_source.patient_id AND p.updated_at = resolution_source.revision AND p.status = 'completed' AND p.worker = 'pro-reports' AND p.job_type = 'patient_education')
+        )) OR
         (? LIKE 'failure:%' AND EXISTS (SELECT 1 FROM case_refresh_items i INNER JOIN case_refreshes r ON r.id = i.refresh_id WHERE 'failure:' || i.id = ? AND r.patient_id = ? AND i.revision = ? AND i.status = 'failed'))
       )
       AND (? <> 'resolve' OR json_extract(?, '$.snapshotId') IS NULL OR json_extract(?, '$.snapshotId') = (SELECT id FROM patient_context_snapshots WHERE patient_id = ? ORDER BY generated_at DESC, created_at DESC, rowid DESC LIMIT 1))
@@ -141,6 +142,9 @@ export async function claimResolutionCommand(
       )) ON CONFLICT DO NOTHING
   `)
     .bind(
+      input.issueId,
+      input.patientId,
+      input.sourceRevision,
       id,
       input.patientId,
       input.issueId,
@@ -168,9 +172,6 @@ export async function claimResolutionCommand(
       input.patientId,
       input.sourceRevision,
       input.issueId,
-      input.issueId,
-      input.patientId,
-      input.sourceRevision,
       input.issueId,
       input.issueId,
       input.patientId,
