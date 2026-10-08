@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import {
   analysisArtifactProvenance,
+  caseRefreshes,
+  caseRefreshItems,
   clinicalReviewTasks,
   deepSearchReports,
   jobPaymentRecords,
@@ -109,4 +111,61 @@ describe("historical patient actions", () => {
       dispose(context);
     }
   });
+});
+
+it("retains a historical report without cancelling independently authorized current work", async () => {
+  const context = await fixture();
+  const now = new Date();
+  try {
+    await context.db.insert(deepSearchReports).values({
+      id: "retain-research",
+      patientId: "patient-fixture",
+      userQuery: "Existing",
+      status: "completed",
+      fullReport: "Historical",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(analysisArtifactProvenance).values({
+      id: "retain-provenance",
+      patientId: "patient-fixture",
+      reportFamily: "guideline_recommendation",
+      artifactKind: "legacy_report",
+      artifactId: "retain-research",
+      model: "legacy",
+      promptVersion: 1,
+      schemaVersion: 1,
+      policyVersion: "legacy",
+      generatedAt: now,
+      createdAt: now,
+    });
+    await context.db.insert(clinicalReviewTasks).values({
+      id: "retain-task",
+      patientId: "patient-fixture",
+      kind: "migration_ambiguity",
+      inputFingerprint: "retain-provenance",
+      policyVersion: "test",
+      createdAt: now,
+      updatedAt: now,
+    });
+    const issue = (
+      await getPatientActions("patient-fixture", "patient-fixture")
+    ).issues.find((issue) => issue.id === "review:retain-task");
+    if (!issue) throw new Error("missing_issue");
+    const before = await context.db.select().from(caseRefreshItems);
+    const result = await resolvePatientAction({
+      patientId: "patient-fixture",
+      actorId: "patient-fixture",
+      issueId: issue.id,
+      expectedRevision: issue.revision,
+      sourceFingerprint: issue.fingerprint,
+      idempotencyKey: "retain-only",
+      decision: { type: "historical_only", reason: "Retain for history" },
+    });
+    expect(result.state).toBe("saved");
+    expect(await context.db.select().from(caseRefreshItems)).toEqual(before);
+    expect(await context.db.select().from(caseRefreshes)).toHaveLength(1);
+  } finally {
+    dispose(context);
+  }
 });

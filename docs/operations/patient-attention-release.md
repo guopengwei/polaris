@@ -26,8 +26,9 @@ in staging.
 
 ## Checks
 
-The full Vitest run passed 2,650 tests across 429 files, with three expected
-skips. Focused
+The latest full Vitest run passed 2,657 tests and found one obsolete
+text-only review expectation. Its corrected targeted test passes; the full
+suite is being rerun, with three expected skips. Focused
 checks after subsequent changes cover interruption repair, correction lineage,
 queued execution supersession, already-claimed work, exclusions, patient-shared
 retry limits, all five analysis recovery families, provider-free document
@@ -53,11 +54,15 @@ the recorded 06:50–07:05 PDT window, but their upstream error values were
 Worker version previews used the deployed credentials for fixed nonclinical
 synthetic probes. Trial and genomics requests both returned HTTP 200 with a
 candidate on `gemini-3.8-flash`. The trial probe took 2,621 ms; genomics took
-2,107 ms. No active production deployment was changed by these previews.
+2,107 ms. Additional probes through the deployed Google GenAI SDK also returned valid
+trial JSON and genomics text, in 2,181 ms and 1,607 ms respectively.
+No active production deployment was changed by these previews.
 
 These probes establish current provider availability. They do not identify
 the original upstream failure, whose persisted codes lack HTTP diagnostics.
-Production recovery of the reported failures remains gated on that diagnosis.
+The user explicitly instructed us to skip recovery of the reported failures
+because no additional historical logs exist. Those failed executions remain
+untouched; no historical cause is asserted.
 No real clinical selection or production replacement execution was submitted.
 
 ## Monitoring
@@ -76,3 +81,11 @@ CTE and separate ownership lookups. Its exact statement compiles successfully
 on remote staging D1 with no mutations. Unexpected pre-acceptance failures
 return a recoverable form error; safe structural database diagnostics exclude
 SQL parameters and clinical decisions.
+
+Migration 0075 adds an atomic document resolution command marker and nullable
+lab reviewer authority. The marker repairs a crash between evidence writing and
+document readiness without accepting a newer or archived source. Unchanged
+manual confirmations retain the snapshot and create no successor execution.
+Historical-only retention does not cancel independently authorized current work.
+Trial reassessment keys now include evidence and criterion decisions so a
+confirmed correction cannot reuse an assessment of the earlier facts.

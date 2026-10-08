@@ -9,6 +9,8 @@ import { useTranslations } from "~/lib/i18n/context";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 
 export function actionLabel(issue: PatientAction, copy: AttentionCopy) {
+  if (issue.kind === "configuration" && !issue.id.startsWith("document:"))
+    return copy.service;
   if (issue.kind === "configuration" || issue.kind === "consent")
     return copy.document;
   return issue.kind in copy

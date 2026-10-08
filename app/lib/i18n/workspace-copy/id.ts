@@ -1,4 +1,6 @@
 export const idAttention = {
+  operations:
+    "Pengaturan layanan memerlukan penanganan teknis. Catatan Anda tidak perlu dikoreksi untuk masalah ini.",
   title: "Perlu perhatian",
   input: "Masukan Anda diperlukan",
   service: "Masalah layanan",

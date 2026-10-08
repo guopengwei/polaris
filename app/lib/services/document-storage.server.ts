@@ -3,7 +3,7 @@ import {
   createDocumentQueueMessage,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
-import { and, eq, isNull, like, notInArray } from "drizzle-orm";
+import { and, eq, isNull, like, notInArray, sql } from "drizzle-orm";
 import { isValidDateString } from "~/lib/clinical/date-utils";
 import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
@@ -42,6 +42,8 @@ import {
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 import { logger } from "~/lib/utils/logger.server";
+import { reviewerAuthority } from "./patient-action-commands.server";
+import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
@@ -644,6 +646,8 @@ export async function updatePatientDocumentMetadata({
               : null,
           }
         : null),
+      lastResolutionCommandId: null,
+      statusVersion: sql`${documents.statusVersion} + 1`,
       updatedAt: now,
     })
     .where(
@@ -672,6 +676,9 @@ export async function updatePatientDocumentMetadata({
   const preservedRowDateSources = ["entry_date", "title_date"];
   const updatedRows = await documentUpdateQuery;
   if (dateMetadataChanged) {
+    const authority = reviewerAuthority(
+      await resolvePatientWorkspaceAccessForActor(actorId, patientId),
+    );
     if (typeof normalizedDate === "string") {
       await db
         .update(timelineEvents)
@@ -680,6 +687,7 @@ export async function updatePatientDocumentMetadata({
           eventDateSource: "manual",
           eventDateConfidence: "high",
           eventDateNote: null,
+          metadata: sql`json_set(CASE WHEN json_valid(${timelineEvents.metadata}) THEN ${timelineEvents.metadata} ELSE '{}' END, '$.reviewerAuthority', ${authority}, '$.confirmedBy', ${actorId})`,
           updatedAt: now,
         })
         .where(eq(timelineEvents.documentId, documentId));
@@ -690,6 +698,7 @@ export async function updatePatientDocumentMetadata({
           observedAtSource: "manual",
           observedAtConfidence: "high",
           observedAtNote: null,
+          reviewerAuthority: authority,
           updatedAt: now,
         })
         .where(eq(biomarkerResults.documentId, documentId));
@@ -700,6 +709,7 @@ export async function updatePatientDocumentMetadata({
           eventDateSource: "legacy_unknown",
           eventDateConfidence: "unknown",
           eventDateNote: null,
+          metadata: sql`json_set(CASE WHEN json_valid(${timelineEvents.metadata}) THEN ${timelineEvents.metadata} ELSE '{}' END, '$.reviewerAuthority', ${authority}, '$.confirmedBy', ${actorId})`,
           updatedAt: now,
         })
         .where(
@@ -714,6 +724,7 @@ export async function updatePatientDocumentMetadata({
           observedAtSource: "legacy_unknown",
           observedAtConfidence: "unknown",
           observedAtNote: null,
+          reviewerAuthority: authority,
           updatedAt: now,
         })
         .where(

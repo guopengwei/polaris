@@ -17,6 +17,8 @@ export function reviewerAuthority(access: PatientWorkspaceAccess) {
   return "caregiver-confirmed";
 }
 
+export class ResolutionSourceChangedError extends Error {}
+
 export type ResolutionCommand = typeof patientResolutionCommands.$inferSelect;
 
 export async function appendResolutionPhase(

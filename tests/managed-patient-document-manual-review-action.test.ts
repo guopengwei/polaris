@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   resolveProxyContext: vi.fn(),
   resolveRequestLanguage: vi.fn(),
   updateDocumentMarkdown: vi.fn(),
+  saveLegacyDocumentReviewDraft: vi.fn(),
 }));
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -70,6 +71,10 @@ vi.mock("~/lib/services/document-insights.server", () => {
   };
 });
 
+vi.mock("~/lib/services/legacy-document-review.server", () => ({
+  saveLegacyDocumentReviewDraft: mocks.saveLegacyDocumentReviewDraft,
+}));
+
 vi.mock("~/lib/services/patient-dashboard.server", () => ({
   getPatientDocumentDetail: vi.fn(),
 }));
@@ -93,13 +98,18 @@ describe("managed-patient document manual review action", () => {
       proxyPatient: { id: "proxy-patient-1" },
       billingUserId: "caregiver-1",
     });
-    mocks.updateDocumentMarkdown.mockResolvedValue({
-      impactedAnalyses: [],
-      impactedAnalysisCount: 0,
-    });
+    mocks.saveLegacyDocumentReviewDraft.mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: {
+          Location:
+            "/dashboard/managed-patients/proxy-patient-1/documents/document-1?attention=document%3Adocument-1",
+        },
+      }),
+    );
   });
 
-  it("completes review for an owned managed patient through the audited service", async () => {
+  it("retains text-only review as a draft and opens the guided decision", async () => {
     const formData = new FormData();
     formData.set("intent", "complete-manual-review");
     formData.set("markdown", "# Reviewed findings\n\nConfirmed source text.");
@@ -115,13 +125,13 @@ describe("managed-patient document manual review action", () => {
         documentId: "document-1",
       },
       context: { cloudflare: { env: {} } },
-    } as never)) as { data: { status: string; message: string } };
+    } as never)) as Response;
 
     expect(mocks.resolveProxyContext).toHaveBeenCalledWith(
       "caregiver-1",
       "proxy-patient-1",
     );
-    expect(mocks.updateDocumentMarkdown).toHaveBeenCalledWith(
+    expect(mocks.saveLegacyDocumentReviewDraft).toHaveBeenCalledWith(
       expect.objectContaining({
         documentId: "document-1",
         patientId: "proxy-patient-1",
@@ -129,13 +139,12 @@ describe("managed-patient document manual review action", () => {
         markdown: expect.stringMatching(
           /^# Reviewed findings\r?\n\s*\r?\nConfirmed source text\.$/u,
         ),
-        summary: "Reviewed findings",
-        uiLanguage: "en",
       }),
     );
-    expect(response.data).toMatchObject({
-      status: "success",
-      message: "Document Markdown updated.",
-    });
+    expect(mocks.updateDocumentMarkdown).not.toHaveBeenCalled();
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toContain(
+      "attention=document%3Adocument-1",
+    );
   });
 });

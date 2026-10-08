@@ -25,6 +25,7 @@ test.beforeEach(() =>
   ),
 );
 async function login(page: Page, persona: "patient" | "caregiver" | "viewer") {
+  await page.context().clearCookies();
   await page.goto("/auth/sign-in");
   const email = getFixture().emails[persona];
   if (!email) throw new Error("synthetic_persona_required");
@@ -109,6 +110,9 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     await expect(
       panel.getByRole("button", { name: "Confirm exclusion", exact: true }),
     ).toBeFocused();
+    await panel
+      .getByRole("button", { name: "Confirm exclusion", exact: true })
+      .hover();
     await accessible(page);
     await panel
       .getByRole("button", { name: "Save for later", exact: true })
@@ -154,6 +158,9 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
     await panel
       .locator("#decision-reason")
       .fill("Synthetic known care history");
+    await panel
+      .getByRole("button", { name: "Confirm diagnosis", exact: true })
+      .hover();
     await accessible(page);
     await page.screenshot({
       path: testInfo.outputPath(`${workspace}-${width}.png`),

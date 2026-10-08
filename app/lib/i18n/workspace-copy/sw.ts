@@ -1,4 +1,6 @@
 export const swAttention = {
+  operations:
+    "Mpangilio wa huduma unahitaji usaidizi wa kiufundi. Rekodi zako hazihitaji kusahihishwa kwa tatizo hili.",
   title: "Inahitaji kuangaliwa",
   input: "Taarifa zako zinahitajika",
   service: "Matatizo ya huduma",

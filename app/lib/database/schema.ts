@@ -468,6 +468,7 @@ export const documents = sqliteTable(
     })
       .notNull()
       .default("pending"),
+    lastResolutionCommandId: text("last_resolution_command_id"),
     statusVersion: integer("status_version").notNull().default(0),
     priority: text("priority", { enum: ["standard", "high"] })
       .notNull()
@@ -1504,6 +1505,7 @@ export const biomarkerResults = sqliteTable(
     referenceMin: real("reference_min"),
     referenceMax: real("reference_max"),
     isFlagged: integer("is_flagged", { mode: "boolean" }).default(false),
+    reviewerAuthority: text("reviewer_authority"),
     observedAt: text("observed_at").notNull(),
     observedAtSource: text("observed_at_source")
       .notNull()

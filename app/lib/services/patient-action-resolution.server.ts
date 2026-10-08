@@ -30,6 +30,7 @@ import {
   claimResolutionCommand,
   getResolutionPhase,
   type ResolutionCommand,
+  ResolutionSourceChangedError,
   reviewerAuthority,
 } from "./patient-action-commands.server";
 import { recordPatientActionMetric } from "./patient-action-metrics.server";
@@ -204,6 +205,8 @@ export async function resolvePatientAction(input: {
     if (error instanceof Response && error.status < 500) throw error;
     return { commandId: command.id, state: "saved_pending" as const };
   }
+  if (await getResolutionPhase(command.id, "superseded"))
+    throw new Response("stale_evidence", { status: 409 });
   const work = await getResolutionPhase(command.id, "work_resumed");
   const affected = JSON.parse(command.evidenceReferences) as {
     affectedWork?: string[];
@@ -211,7 +214,10 @@ export async function resolvePatientAction(input: {
   return {
     commandId: command.id,
     state:
-      work?.refreshId || affected.affectedWork?.includes("deep_search")
+      work?.refreshId ||
+      (parsed?.success &&
+        parsed.data.type === "regenerate" &&
+        affected.affectedWork?.includes("deep_search"))
         ? ("resuming" as const)
         : ("saved" as const),
   };
@@ -262,8 +268,34 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     ? command.issueId.slice(9)
     : evidence.sourceDocumentIds?.[0];
   if (!(await getResolutionPhase(command.id, "evidence_applied"))) {
-    await applyEvidence(command, decision, documentId);
+    try {
+      await applyEvidence(command, decision, documentId);
+    } catch (error) {
+      if (!(error instanceof ResolutionSourceChangedError)) throw error;
+      await supersedeResolution(command, evidence);
+      return;
+    }
     await appendResolutionPhase(command.id, "evidence_applied");
+  }
+  if (
+    decision.type === "document" &&
+    !(await getResolutionPhase(command.id, "work_resumed"))
+  ) {
+    const current = await db.query.documents.findFirst({
+      where: and(
+        eq(documents.id, documentId ?? ""),
+        eq(documents.patientId, command.patientId),
+      ),
+    });
+    if (
+      !current ||
+      current.status !== "ready" ||
+      current.lastResolutionCommandId !== command.id ||
+      current.statusVersion !== command.sourceRevision + 1
+    ) {
+      await supersedeResolution(command, evidence);
+      return;
+    }
   }
   let snapshotPhase = await getResolutionPhase(command.id, "snapshot_rebuilt");
   if (!snapshotPhase) {
@@ -294,14 +326,20 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     });
     snapshotPhase = await getResolutionPhase(command.id, "snapshot_rebuilt");
   }
+  const historicalOnly = decision.type === "historical_only";
   const excluded =
-    decision.type === "historical_only" ||
-    (decision.type === "exclude" && !command.issueId.startsWith("document:"));
+    decision.type === "exclude" && !command.issueId.startsWith("document:");
   let workPhase = await getResolutionPhase(command.id, "work_resumed");
   if (!workPhase) {
     const changed = snapshotPhase?.snapshotId !== evidence.snapshotId;
-    let refreshId = evidence.sourceWasResolved ? undefined : evidence.refreshId;
-    if (excluded || changed || decision.type === "regenerate") {
+    let refreshId =
+      evidence.sourceWasResolved || historicalOnly
+        ? undefined
+        : evidence.refreshId;
+    if (
+      !historicalOnly &&
+      (excluded || changed || decision.type === "regenerate")
+    ) {
       const affected = (evidence.affectedWork ?? []).filter(
         (family): family is CaseRefreshWorkType =>
           CASE_REFRESH_WORK_TYPES.includes(family as CaseRefreshWorkType),
@@ -329,6 +367,14 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
         ]),
       ];
       for (const oldRefreshId of owningRefreshes) {
+        const oldRefresh = await db.query.caseRefreshes.findFirst({
+          where: eq(caseRefreshes.id, oldRefreshId),
+        });
+        if (
+          oldRefresh?.idempotencyKey ===
+          `${command.patientId}:patient-resolution:${command.id}`
+        )
+          continue;
         const oldItems = await db
           .select()
           .from(caseRefreshItems)
@@ -538,6 +584,7 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
               patientAnalysisState.artifactProvenanceId,
               task.inputFingerprint,
             ),
+            sql`${patientAnalysisState.currentness} <> 'refreshing'`,
           ),
         );
   }
@@ -545,12 +592,12 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     await db
       .update(clinicalReviewTasks)
       .set({
-        status: excluded ? "excluded" : "resolved",
+        status: excluded || historicalOnly ? "excluded" : "resolved",
         resolution: command.decision,
         resolutionCode: decision.type,
         reviewerAuthority: command.reviewerAuthority,
         assignedTo: command.actorId,
-        exclusionReason: excluded ? decision.reason : null,
+        exclusionReason: excluded || historicalOnly ? decision.reason : null,
         resolvedAt: new Date(),
         revision: sql`${clinicalReviewTasks.revision} + 1`,
         updatedAt: new Date(),
@@ -581,6 +628,30 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
     snapshotId: snapshotPhase?.snapshotId,
     refreshId: workPhase?.refreshId,
   });
+}
+
+async function supersedeResolution(
+  command: ResolutionCommand,
+  evidence: ResolutionEvidence,
+) {
+  await appendResolutionPhase(command.id, "superseded");
+  if (evidence.taskId)
+    await db
+      .update(clinicalReviewTasks)
+      .set({
+        status: "superseded",
+        resolutionCode: "source_changed",
+        updatedAt: new Date(),
+        revision: sql`${clinicalReviewTasks.revision} + 1`,
+      })
+      .where(
+        and(
+          eq(clinicalReviewTasks.id, evidence.taskId),
+          eq(clinicalReviewTasks.patientId, command.patientId),
+          inArray(clinicalReviewTasks.status, ["open", "claimed"]),
+        ),
+      );
+  await appendResolutionPhase(command.id, "complete");
 }
 
 async function applyEvidence(

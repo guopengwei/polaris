@@ -27,7 +27,8 @@ visibly excluded and historical reports remain readable.
 Migration 0072 adds immutable resolution commands, append-only phase receipts,
 condition decisions and precise review references. Migration 0073 adds reviewer
 authority to trial evidence and criterion reviews. Migration 0074 adds safe
-provider diagnostic fields and retry hints. Command insertion guards the
+provider diagnostic fields and retry hints. Migration 0075 adds an atomic
+document resolution marker and nullable lab reviewer authority. Command insertion guards the
 source revision and snapshot and deduplicates patient-scoped keys. Conflicting
 key reuse returns 409. Phases apply evidence, rebuild and verify the snapshot,
 resume work, and close the owning task. A durable accepted command can display
@@ -95,3 +96,14 @@ replay. Free failure recovery against a changed snapshot similarly creates only
 the affected already-authorized families. Linked replacements inherit the
 original issue's shared cooldown and daily allowance. Original failed work and
 unrelated failed reports remain historical records.
+
+Document readiness and its command marker change in one guarded owner-record
+update. Reconciliation can distinguish its own applied correction from a newer
+source revision. Archived or superseded sources settle the command without
+reviving the document. Unchanged confirmations avoid another snapshot and
+execution. Historical-only decisions leave independently authorized current
+work intact.
+
+Trial evidence and criterion decision identifiers participate in reassessment
+request keys. Patient-workspace review authority can request that reassessment;
+activation of the trial assessment engine remains an operational setting.

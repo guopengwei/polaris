@@ -1,4 +1,6 @@
 export const viAttention = {
+  operations:
+    "Cài đặt dịch vụ cần được bộ phận kỹ thuật xử lý. Hồ sơ của bạn không cần sửa để giải quyết vấn đề này.",
   title: "Cần chú ý",
   input: "Cần thông tin của bạn",
   service: "Sự cố dịch vụ",

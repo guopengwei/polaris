@@ -1,4 +1,6 @@
 export const koAttention = {
+  operations:
+    "서비스 설정에 운영 지원이 필요합니다. 이 문제 때문에 기록을 수정할 필요는 없습니다.",
   title: "확인 필요",
   input: "입력이 필요합니다",
   service: "서비스 문제",

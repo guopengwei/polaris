@@ -6,6 +6,7 @@ import { patientEvidenceReviewEvents } from "~/lib/database/schema";
 import { assertPatientCapability } from "~/lib/services/patient-access.server";
 import { reviewerAuthority } from "~/lib/services/patient-action-commands.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { scheduleCurrentTrialCandidateAssessment } from "~/lib/services/trial-candidate-assessment-request.server";
 import {
   constructPatientEvidenceManifest,
   createTrialCandidateAssessmentStore,
@@ -109,9 +110,13 @@ export async function action({ params, request }: Route.ActionArgs) {
       existing.priorEventId === (input.priorEventId ?? null) &&
       existing.replacementKind === (input.replacementKind ?? null) &&
       existing.replacementValue === (input.replacementValue ?? null);
-    return same
-      ? data({ reviewEventId: existing.id }, { status: 200 })
-      : data({ error: "idempotency_conflict" }, { status: 409 });
+    if (!same) return data({ error: "idempotency_conflict" }, { status: 409 });
+    await scheduleCurrentTrialCandidateAssessment(db, {
+      patientId,
+      actorId: user.id,
+      actorRole: user.role ?? "",
+    });
+    return data({ reviewEventId: existing.id }, { status: 200 });
   }
   const assessment = await createTrialCandidateAssessmentStore({
     db,
@@ -181,6 +186,11 @@ export async function action({ params, request }: Route.ActionArgs) {
     reviewedBy: user.id,
     reviewerAuthority: reviewerAuthority(access),
     createdAt: new Date(),
+  });
+  await scheduleCurrentTrialCandidateAssessment(db, {
+    patientId,
+    actorId: user.id,
+    actorRole: user.role ?? "",
   });
   return data({ reviewEventId: id }, { status: 201 });
 }

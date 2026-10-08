@@ -8,7 +8,6 @@ import {
   documentProcessingJobs,
   documents,
   patientResolutionCommands,
-  user,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
 import {
@@ -42,7 +41,11 @@ import {
   listAnalysisRunsImpactedByInsights,
   summarizeImpactedAnalysisRuns,
 } from "./analysis-lineage.server";
-import { reviewerAuthority } from "./patient-action-commands.server";
+import {
+  appendResolutionPhase,
+  ResolutionSourceChangedError,
+  reviewerAuthority,
+} from "./patient-action-commands.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 export class DocumentInsightError extends Error {
@@ -146,6 +149,45 @@ export async function updateDocumentMarkdown({
     ],
   });
 
+  const alreadyApplied =
+    document.lastResolutionCommandId === accepted?.id ||
+    (insight &&
+      manualReviewId &&
+      insight.jobId === manualReviewId &&
+      safeParseJson<Record<string, unknown>>(insight.insightMetadata)
+        ?.resolutionCommandId === manualReviewId);
+  const readyReceipt =
+    replay && document.lastResolutionCommandId === accepted.id;
+  if (
+    replay &&
+    (document.status === "archived" ||
+      (document.statusVersion !== accepted.sourceRevision &&
+        !(
+          alreadyApplied &&
+          document.status === "ready" &&
+          document.statusVersion === accepted.sourceRevision + 1 &&
+          readyReceipt
+        )))
+  )
+    throw new ResolutionSourceChangedError("document_source_changed");
+  if (
+    replay &&
+    facts &&
+    !(manualReviewId && insight?.jobId === manualReviewId)
+  ) {
+    const { applyUnchangedDocumentReview } = await import(
+      "./document-review-noop.server"
+    );
+    if (
+      await applyUnchangedDocumentReview({
+        command: accepted,
+        document,
+        markdown,
+        facts,
+      })
+    )
+      return { impactedAnalyses: [], impactedAnalysisCount: 0 };
+  }
   const previousInsight = insight;
   if (!insight || (manualReviewId && insight.jobId !== manualReviewId)) {
     const jobId = manualReviewId ?? `manual-review:${documentId}`;
@@ -178,7 +220,15 @@ export async function updateDocumentMarkdown({
               ].join("; ")
             : previousInsight?.summary) ||
           trimmedMarkdown.slice(0, 1000),
-        insightMetadata: previousInsight?.insightMetadata,
+        insightMetadata: JSON.stringify({
+          ...safeParseJson<Record<string, unknown>>(
+            previousInsight?.insightMetadata,
+          ),
+          needsManualReview: true,
+          pendingResolutionCommandId: manualReviewId,
+          clinicalVerification: undefined,
+          reviewConfirmation: undefined,
+        }),
         extractionMetadata: previousInsight?.extractionMetadata,
         clinicalImplications: previousInsight?.clinicalImplications,
         createdAt: now,
@@ -206,7 +256,8 @@ export async function updateDocumentMarkdown({
       actorId,
       jobId: insight.jobId,
       authority,
-      skipStatusUpdate: true,
+      skipStatusUpdate: !replay || Boolean(readyReceipt),
+      expectedRevision: replay ? accepted.sourceRevision : undefined,
     });
     return { impactedAnalyses: [], impactedAnalysisCount: 0 };
   }
@@ -282,21 +333,14 @@ export async function updateDocumentMarkdown({
     textual: true,
     manualOverride: true,
     resolutionCommandId: manualReviewId,
+    pendingResolutionCommandId: null,
     supersedesSourceJobId:
       previousInsight?.jobId !== insight.jobId
         ? previousInsight?.jobId
         : existingMetadata.supersedesSourceJobId,
-    needsManualReview: false,
+    needsManualReview: Boolean(manualReviewId),
   };
-  const reviewer = await db.query.user.findFirst({
-    where: eq(user.id, actorId),
-    columns: { role: true, isProfessional: true },
-  });
-  if (
-    reviewer?.isProfessional &&
-    (reviewer.role === "caregiver_family_doctor" ||
-      reviewer.role === "caregiver_oncologist")
-  ) {
+  if (authority === "clinician-verified") {
     updatedMetadata.clinicalVerification = {
       status: "clinician_verified",
       scope: "source_fact_by_fact",
@@ -378,6 +422,7 @@ export async function updateDocumentMarkdown({
     actorId,
     jobId: insight.jobId,
     authority,
+    expectedRevision: replay ? accepted.sourceRevision : undefined,
   });
 
   try {
@@ -502,6 +547,7 @@ async function finalizeManualReview({
   jobId,
   authority,
   skipStatusUpdate = false,
+  expectedRevision,
 }: {
   documentId: string;
   patientId: string;
@@ -509,22 +555,51 @@ async function finalizeManualReview({
   jobId: string;
   authority: ReturnType<typeof reviewerAuthority>;
   skipStatusUpdate?: boolean;
+  expectedRevision?: number;
 }) {
   const now = new Date();
+  if (!skipStatusUpdate) {
+    const [updated] = await db
+      .update(documents)
+      .set({
+        ...createVersionedDocumentStatusUpdate("ready", now),
+        ...(expectedRevision !== undefined
+          ? { lastResolutionCommandId: jobId.slice("manual:".length) }
+          : {}),
+      })
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.patientId, patientId),
+          expectedRevision !== undefined
+            ? eq(documents.statusVersion, expectedRevision)
+            : undefined,
+          sql`${documents.status} <> 'archived'`,
+        ),
+      )
+      .returning({ id: documents.id });
+    if (!updated)
+      throw new ResolutionSourceChangedError("document_source_changed");
+  }
+  if (expectedRevision !== undefined) {
+    const commandId = jobId.slice("manual:".length);
+    await appendResolutionPhase(commandId, "document_ready");
+    const [updated] = await db
+      .update(documentInsights)
+      .set({
+        insightMetadata: sql`json_set(${documentInsights.insightMetadata}, '$.needsManualReview', json('false'), '$.pendingResolutionCommandId', NULL)`,
+      })
+      .where(
+        and(
+          eq(documentInsights.jobId, jobId),
+          sql`EXISTS (SELECT 1 FROM ${documents} d WHERE d.id = ${documentId} AND d.patient_id = ${patientId} AND d.status = 'ready' AND d.status_version = ${expectedRevision + 1} AND d.last_resolution_command_id = ${commandId})`,
+        ),
+      )
+      .returning({ id: documentInsights.jobId });
+    if (!updated)
+      throw new ResolutionSourceChangedError("document_source_changed");
+  }
   const persistenceStatements = [
-    ...(skipStatusUpdate
-      ? []
-      : [
-          db
-            .update(documents)
-            .set(createVersionedDocumentStatusUpdate("ready", now))
-            .where(
-              and(
-                eq(documents.id, documentId),
-                eq(documents.patientId, patientId),
-              ),
-            ),
-        ]),
     db
       .update(documentProcessingJobs)
       .set({

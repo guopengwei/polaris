@@ -1,4 +1,6 @@
 export const esAttention = {
+  operations:
+    "Un ajuste del servicio requiere atención operativa. Sus registros no necesitan correcciones por este problema.",
   title: "Necesita atención",
   input: "Se necesita tu información",
   service: "Problemas del servicio",

@@ -1,4 +1,5 @@
 export const zhAttention = {
+  operations: "服务设置需要运维处理。此问题不需要您更正记录。",
   title: "需要关注",
   input: "需要您提供信息",
   service: "服务问题",

@@ -1,4 +1,6 @@
 export const enAttention = {
+  operations:
+    "A service setting needs operational attention. Your records do not need a correction for this issue.",
   title: "Needs attention",
   input: "Your input needed",
   service: "Service problems",

@@ -14,6 +14,7 @@ import {
   documents,
   guidelineJobs,
   llmJobs,
+  patientAnalysisState,
   patientResolutionCommands,
   patientResolutionPhases,
   timelineEvents,
@@ -92,7 +93,7 @@ export async function getPatientActions(
         .where(
           and(
             eq(documents.patientId, patientId),
-            inArray(documents.status, ["manual_review", "failed"]),
+            sql`(${documents.status} IN ('manual_review', 'failed') OR (${documents.status} = 'ready' AND EXISTS (SELECT 1 FROM ${documentInsights} i WHERE i.document_id = ${documents.id} AND CASE WHEN json_valid(i.insight_metadata) THEN json_extract(i.insight_metadata, '$.manualOverride') END = 1 AND i.rowid = (SELECT rowid FROM document_insights latest WHERE latest.document_id = ${documents.id} ORDER BY latest.updated_at DESC, latest.rowid DESC LIMIT 1))))`,
           ),
         ),
       db
@@ -121,6 +122,29 @@ export async function getPatientActions(
         .where(eq(caseRefreshes.patientId, patientId)),
       getLatestPatientSnapshot(db, patientId),
     ]);
+  const newestByFamily = new Map<string, (typeof items)[number]>();
+  for (const row of items) newestByFamily.set(row.item.workType, row);
+  const states = await db
+    .select()
+    .from(patientAnalysisState)
+    .where(eq(patientAnalysisState.patientId, patientId));
+  const authorizedFamilies = new Set(
+    [...newestByFamily.values()]
+      .filter(
+        ({ item, refresh }) =>
+          !["failed", "excluded", "canceled", "not_applicable"].includes(
+            item.status,
+          ) &&
+          !["excluded", "canceled"].includes(refresh.status) &&
+          (!["succeeded", "cached"].includes(item.status) ||
+            !states.some(
+              (state) =>
+                state.reportFamily === item.workType &&
+                ["failed", "excluded"].includes(state.currentness),
+            )),
+      )
+      .map(({ item }) => item.workType),
+  );
   const descendants = (itemId: string) => {
     const ids = new Set([itemId]);
     for (let pass = 0; pass < edges.length; pass++)
@@ -129,7 +153,10 @@ export async function getPatientActions(
     return [
       ...new Set(
         items
-          .filter(({ item }) => ids.has(item.id))
+          .filter(
+            ({ item }) =>
+              ids.has(item.id) && authorizedFamilies.has(item.workType),
+          )
           .map(({ item }) => item.workType),
       ),
     ];
@@ -210,18 +237,7 @@ export async function getPatientActions(
         : task.refreshItemId
           ? descendants(task.refreshItemId)
           : task.kind === "document_review"
-            ? [
-                ...new Set(
-                  items
-                    .filter(
-                      ({ item }) =>
-                        !["failed", "excluded", "canceled"].includes(
-                          item.status,
-                        ),
-                    )
-                    .map(({ item }) => item.workType),
-                ),
-              ]
+            ? [...authorizedFamilies]
             : [],
       sourceDocumentIds,
       excluded:
@@ -236,7 +252,8 @@ export async function getPatientActions(
           (task.status === "resolved" &&
             (kind === "condition" ||
               (kind === "document" && doc?.status === "ready")))) &&
-        access.capabilities["review.resolve"],
+        access.capabilities["review.resolve"] &&
+        (kind !== "configuration" || Boolean(doc)),
       canRetry:
         open && kind === "failure" && access.capabilities["analysis.recover"],
       canExclude:
@@ -269,9 +286,13 @@ export async function getPatientActions(
       kind,
       reasonCode: reason,
       group:
-        record.status === "failed" || kind === "configuration"
-          ? "service"
-          : "input",
+        record.status === "ready" &&
+        parseInsightMetadata(insight?.insightMetadata)?.needsManualReview !==
+          true
+          ? "resolved"
+          : record.status === "failed" || kind === "configuration"
+            ? "service"
+            : "input",
       revision: record.statusVersion,
       fingerprint: await sha256Hex(
         JSON.stringify({
@@ -281,16 +302,7 @@ export async function getPatientActions(
           snapshot: latestSnapshot?.id,
         }),
       ),
-      affectedWork: [
-        ...new Set(
-          items
-            .filter(
-              ({ item }) =>
-                !["failed", "excluded", "canceled"].includes(item.status),
-            )
-            .map(({ item }) => item.workType),
-        ),
-      ],
+      affectedWork: [...authorizedFamilies],
       sourceDocumentIds: [record.id],
       canResolve: access.capabilities["review.resolve"],
       canRetry:
@@ -302,12 +314,6 @@ export async function getPatientActions(
       itemId: null,
       refreshId: null,
     });
-  }
-  const newestByFamily = new Map<string, (typeof items)[number]>();
-  for (const row of items) {
-    const previous = newestByFamily.get(row.item.workType);
-    if (!previous || row.refresh.createdAt >= previous.refresh.createdAt)
-      newestByFamily.set(row.item.workType, row);
   }
   for (const { item, refresh } of newestByFamily.values()) {
     if (

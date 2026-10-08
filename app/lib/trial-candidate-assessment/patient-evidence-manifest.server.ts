@@ -38,7 +38,14 @@ async function governedRow(
   kind: GovernedRow["kind"],
   value: Record<string, unknown>,
 ): Promise<GovernedRow> {
-  return { id, kind, value, digest: await digestCanonicalJson(value) };
+  const normalized = { ...value };
+  if (normalized.reviewerAuthority == null) delete normalized.reviewerAuthority;
+  return {
+    id,
+    kind,
+    value: normalized,
+    digest: await digestCanonicalJson(normalized),
+  };
 }
 
 async function loadGovernedRows(db: Db, patientId: string) {
@@ -107,6 +114,7 @@ async function loadGovernedRows(db: Db, patientId: string) {
           observedAt: biomarker.observedAt,
           observedAtSource: biomarker.observedAtSource,
           observedAtConfidence: biomarker.observedAtConfidence,
+          reviewerAuthority: biomarker.reviewerAuthority,
           category: biomarker.category,
           updatedAt: biomarker.updatedAt.toISOString(),
         },

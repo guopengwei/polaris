@@ -68,10 +68,8 @@ import {
   DocumentAnnotationError,
   type DocumentAnnotationRecord as DocumentAnnotationModel,
 } from "~/lib/services/document-annotations.server";
-import {
-  DocumentInsightError,
-  updateDocumentMarkdown,
-} from "~/lib/services/document-insights.server";
+import { DocumentInsightError } from "~/lib/services/document-insights.server";
+import { saveLegacyDocumentReviewDraft } from "~/lib/services/legacy-document-review.server";
 import {
   type DocumentTextPayload,
   getPatientDocumentDetail,
@@ -338,18 +336,12 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       }
       case "complete-manual-review": {
         const markdown = formData.get("markdown");
-        const summary = formData.get("summary");
-        await updateDocumentMarkdown({
+        return saveLegacyDocumentReviewDraft({
+          request,
           documentId,
           patientId: user.id,
           actorId: user.id,
           markdown: typeof markdown === "string" ? markdown : "",
-          summary: typeof summary === "string" ? summary : undefined,
-          uiLanguage: language,
-        });
-        return data<DocumentActionResponse>({
-          status: "success",
-          message: messages.documentMarkdownUpdated,
         });
       }
       default:

@@ -841,9 +841,11 @@ export const patientResolutionPhases = sqliteTable(
       .references(() => patientResolutionCommands.id),
     phase: text("phase", {
       enum: [
+        "document_ready",
         "evidence_applied",
         "snapshot_rebuilt",
         "work_resumed",
+        "superseded",
         "complete",
       ],
     }).notNull(),

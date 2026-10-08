@@ -1,4 +1,6 @@
 export const msAttention = {
+  operations:
+    "Tetapan perkhidmatan memerlukan tindakan teknikal. Rekod anda tidak perlu dibetulkan untuk masalah ini.",
   title: "Perlu perhatian",
   input: "Maklumat anda diperlukan",
   service: "Masalah perkhidmatan",

@@ -128,6 +128,7 @@ function DecisionForm({
     source.revision !== issue.revision;
   const restoredDraft = useRef(false);
   const record = details.evidence[0];
+  const documentAction = issue.id.startsWith("document:");
   const [label, setLabel] = useState(details.condition?.label ?? "");
   const [provenance, setProvenance] = useState(
     details.condition?.provenance ?? "record",
@@ -391,6 +392,11 @@ function DecisionForm({
         </ul>
         <p className="mt-2 text-muted-foreground text-sm">{copy.free}</p>
       </section>
+      {issue.kind === "configuration" && !documentAction && (
+        <p role="status" className="text-sm">
+          {copy.operations}
+        </p>
+      )}
       {readOnly && (
         <p role="status">
           {issue.pendingApplication
@@ -578,55 +584,57 @@ function DecisionForm({
               </Button>
             </>
           )}
-          {["document", "configuration"].includes(issue.kind) && record && (
-            <>
-              <Label htmlFor="review-markdown">{copy.evidence}</Label>
-              <Textarea
-                id="review-markdown"
-                rows={8}
-                value={markdown}
-                onChange={(event) => setMarkdown(event.target.value)}
-                aria-invalid={validation && !markdown}
-              />
-              <Label htmlFor="review-diagnoses">{copy.diagnoses}</Label>
-              <Textarea
-                id="review-diagnoses"
-                value={diagnoses}
-                onChange={(event) => setDiagnoses(event.target.value)}
-              />
-              <Label htmlFor="review-treatments">{copy.treatments}</Label>
-              <Textarea
-                id="review-treatments"
-                value={treatments}
-                onChange={(event) => setTreatments(event.target.value)}
-              />
-              <Label htmlFor="review-medications">{copy.medications}</Label>
-              <Textarea
-                id="review-medications"
-                value={medications}
-                onChange={(event) => setMedications(event.target.value)}
-              />
-              <Label htmlFor="review-date">{copy.date}</Label>
-              <Input
-                id="review-date"
-                type="date"
-                value={documentDate}
-                onChange={(event) => setDocumentDate(event.target.value)}
-              />
-              <StructuredFactsEditor
-                labs={labs}
-                events={events}
-                onLabs={(rows) => {
-                  setLabs(rows);
-                  setLabsChanged(true);
-                }}
-                onEvents={(rows) => {
-                  setEvents(rows);
-                  setEventsChanged(true);
-                }}
-              />
-            </>
-          )}
+          {documentAction &&
+            ["document", "configuration"].includes(issue.kind) &&
+            record && (
+              <>
+                <Label htmlFor="review-markdown">{copy.evidence}</Label>
+                <Textarea
+                  id="review-markdown"
+                  rows={8}
+                  value={markdown}
+                  onChange={(event) => setMarkdown(event.target.value)}
+                  aria-invalid={validation && !markdown}
+                />
+                <Label htmlFor="review-diagnoses">{copy.diagnoses}</Label>
+                <Textarea
+                  id="review-diagnoses"
+                  value={diagnoses}
+                  onChange={(event) => setDiagnoses(event.target.value)}
+                />
+                <Label htmlFor="review-treatments">{copy.treatments}</Label>
+                <Textarea
+                  id="review-treatments"
+                  value={treatments}
+                  onChange={(event) => setTreatments(event.target.value)}
+                />
+                <Label htmlFor="review-medications">{copy.medications}</Label>
+                <Textarea
+                  id="review-medications"
+                  value={medications}
+                  onChange={(event) => setMedications(event.target.value)}
+                />
+                <Label htmlFor="review-date">{copy.date}</Label>
+                <Input
+                  id="review-date"
+                  type="date"
+                  value={documentDate}
+                  onChange={(event) => setDocumentDate(event.target.value)}
+                />
+                <StructuredFactsEditor
+                  labs={labs}
+                  events={events}
+                  onLabs={(rows) => {
+                    setLabs(rows);
+                    setLabsChanged(true);
+                  }}
+                  onEvents={(rows) => {
+                    setEvents(rows);
+                    setEventsChanged(true);
+                  }}
+                />
+              </>
+            )}
           {issue.kind === "guideline" && (
             <>
               <Label htmlFor="guideline-id">{copy.guideline}</Label>

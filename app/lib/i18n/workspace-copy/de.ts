@@ -1,4 +1,6 @@
 export const deAttention = {
+  operations:
+    "Eine Diensteinstellung erfordert technische Unterstützung. Ihre Unterlagen müssen dafür nicht korrigiert werden.",
   title: "Handlungsbedarf",
   input: "Ihre Angaben werden benötigt",
   service: "Dienstprobleme",

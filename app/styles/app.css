@@ -46,7 +46,7 @@ html.text-size-large {
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.546 0.245 262.881);
+  --primary: oklch(0.488 0.243 264.376);
   --primary-foreground: oklch(0.97 0.014 254.604);
   --link: oklch(0.48 0.18 260);
   --secondary: oklch(0.967 0.001 286.375);
@@ -55,7 +55,7 @@ html.text-size-large {
   --muted-foreground: oklch(0.38 0.015 285.938);
   --accent: oklch(0.967 0.001 286.375);
   --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.505 0.213 27.518);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.627 0.194 149.214);
   --success-foreground: oklch(0.25 0.1 149.214);
@@ -117,8 +117,8 @@ html.text-size-large {
   --muted-foreground: oklch(0.93 0.018 286.067);
   --accent: oklch(0.36 0.028 286.033);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.21 0.006 285.885);
   --success: oklch(0.546 0.16 150.3);
   --success-foreground: oklch(0.9 0.06 150.3);
   --warning: oklch(0.65 0.16 70.08);

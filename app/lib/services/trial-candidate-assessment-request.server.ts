@@ -12,8 +12,10 @@ import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
   llmJobs,
+  patientEvidenceReviewEvents,
   trialCandidateAssessments,
   trialCandidateShadowRuns,
+  trialCriterionReviewBatchPublications,
   trialRegistrySourceAdmissions,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
@@ -30,6 +32,7 @@ import {
 } from "~/lib/trial-candidate-assessment";
 import { planClinicalTrialsGovConditionQueries } from "./clinical-trials-gov-candidate-source.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
+import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 import {
   isCurrentAssessmentOwnerActivationApproved,
   resolveCurrentAssessmentGenerationAccess,
@@ -343,7 +346,14 @@ export async function scheduleCurrentTrialCandidateAssessment(
     expectedSnapshotId?: string;
   },
 ): Promise<ScheduledTrialCandidateAssessment> {
-  if (!canRequestCurrentTrialCandidateAssessment(input.actorRole)) {
+  const access = await resolvePatientWorkspaceAccessForActor(
+    input.actorId,
+    input.patientId,
+  );
+  if (
+    !access.capabilities["review.resolve"] ||
+    !isCurrentAssessmentOwnerActivationApproved()
+  ) {
     throw new Error("current-trial-assessment-generation-denied");
   }
   const runtimeEnv = getRuntimeEnv() as Env &
@@ -366,6 +376,23 @@ export async function scheduleCurrentTrialCandidateAssessment(
     throw new Error("current-trial-assessment-snapshot-stale");
   }
 
+  const [evidenceReviews, criterionPublications] = await Promise.all([
+    db
+      .select({ id: patientEvidenceReviewEvents.id })
+      .from(patientEvidenceReviewEvents)
+      .where(eq(patientEvidenceReviewEvents.patientId, input.patientId))
+      .orderBy(patientEvidenceReviewEvents.id),
+    db
+      .select({
+        id: trialCriterionReviewBatchPublications.id,
+        digest: trialCriterionReviewBatchPublications.eventDigest,
+      })
+      .from(trialCriterionReviewBatchPublications)
+      .where(
+        eq(trialCriterionReviewBatchPublications.patientId, input.patientId),
+      )
+      .orderBy(trialCriterionReviewBatchPublications.id),
+  ]);
   const requestKey = await sha256Hex(
     JSON.stringify({
       patientId: input.patientId,
@@ -375,6 +402,8 @@ export async function scheduleCurrentTrialCandidateAssessment(
       policyVersions: CURRENT_POLICY_VERSIONS,
       admissionId: admission.id,
       admissionEvidenceDigest: admission.evidenceDigest,
+      evidenceReviews,
+      criterionPublications,
     }),
   );
   const reusable = await db.query.llmJobs.findFirst({

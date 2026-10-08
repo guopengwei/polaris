@@ -1,4 +1,6 @@
 export const frAttention = {
+  operations:
+    "Un paramètre du service nécessite une intervention technique. Vos documents ne nécessitent pas de correction pour ce problème.",
   title: "À examiner",
   input: "Votre réponse est nécessaire",
   service: "Problèmes du service",

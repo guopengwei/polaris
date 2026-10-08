@@ -1,4 +1,6 @@
 export const jaAttention = {
+  operations:
+    "サービス設定への対応が必要です。この問題のために記録を修正する必要はありません。",
   title: "対応が必要",
   input: "情報の入力が必要",
   service: "サービスの問題",
