@@ -83,7 +83,7 @@ export function CreditBalanceBadge({
       {freeTrialCredits > 0 && (
         <span
           className={cn(
-            "inline-flex items-center gap-1 text-amber-600 transition duration-300 ease-out dark:text-amber-300",
+            "inline-flex items-center gap-1 text-amber-800 transition duration-300 ease-out dark:text-amber-300",
             "motion-reduce:transition-none",
             isFreeTrialAnimating &&
               "scale-105 text-amber-700 dark:text-amber-100",
