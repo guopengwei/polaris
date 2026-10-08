@@ -83,8 +83,9 @@ surfaces. Admins can start the history cohort, pause/resume/cancel/exclude a
 refresh, resolve/exclude a Clinical Review Task, and activate or roll back a
 release. Each mutation requires a fresh session, expected revision, and reason,
 and writes an append-only event. The page cannot deploy code, alter schema, or
-rewrite an artifact. Patient-scoped reviews and recovery are available through Needs attention
-to patients, proxy owners and confirmed managing caregivers as well as admins.
+rewrite an artifact. Patient-scoped reviews and recovery are available through
+Needs attention to patients, proxy owners and confirmed managing caregivers
+as well as admins.
 Professional membership is not required for these actions.
 
 ### Case Refresh triage
@@ -92,8 +93,10 @@ Professional membership is not required for these actions.
 Start with `patient_analysis_state`, then follow `refresh_id` and
 `refresh_item_id` to the parent, dependency graph, canonical `llm_jobs` row,
 artifact provenance, payment, and admission reservation. Do not infer an owner
-from a Worker name or encoded ID. A terminal canonical job with a nonterminal
-item should clear within the one-minute revision-aware reconciler cycle.
+from a Worker name or encoded ID. The revision-aware reconciler runs every
+minute with bounded batches. A terminal canonical job with a nonterminal item is repaired when its batch is
+processed; the cadence is not a one-minute completion guarantee. Inspect the
+active backlog, scan progress and invocation outcomes before escalating.
 
 Capacity is the sum of unexpired active leases by Worker across all release
 sets. An expired row still marked `active` is a sweeper lag, not live capacity.
@@ -103,7 +106,7 @@ credits. Deep Search and professional reports are not automatically rerun.
 
 `planned` means durable work is waiting for admission and has no canonical job
 or queue message yet; it is not synonymous with `queued`. The reconciler scans
-50 refreshes per minute and rotates capacity-blocked parents by scheduling
+up to 50 refreshes per invocation and rotates active parents by scheduling
 timestamp. A parent timestamp that never advances across enough scans to cover
 the active backlog is a scheduler-fairness failure.
 
@@ -527,3 +530,9 @@ pnpm perf:route-budgets
 
 Remote load tests require explicit authorization and an agreed traffic budget.
 Record P95 latency, errors, target version, duration, and concurrency.
+
+The [Needs attention release record](../validation/patient-needs-attention-production-release-2026-10-08.md)
+distinguishes parent projection repair from a replacement execution. Repairing
+a misleading parent state does not constitute a clinical decision or grant
+permission to retry an unrelated failed report. The reported failures were
+left untouched when the user asked to skip their recovery.

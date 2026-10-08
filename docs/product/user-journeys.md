@@ -143,9 +143,11 @@ research summary, operations, search, user, patient, caregiver, and audit
 surfaces. They may downgrade or revoke caregiver access immediately. Assigning
 Manage creates a pending patient decision rather than activating it.
 
-The operations surface is observational: job, queue, cache, dead-letter, and
-release-state health. Destructive recovery, deployment, schema changes, and
-flag activation remain authenticated CLI/runbook procedures.
+Operations displays job, queue, cache, dead-letter and release-state health.
+Authorized administrators can control refreshes, history cohorts and Case
+Refresh releases through guarded, audited actions. Deployment, schema, secret
+and environment-flag changes retain their authenticated CLI/runbook
+procedures. Patient-scoped review and recovery use Needs attention.
 
 Operations uses dedicated labels for active jobs, failed jobs, pending emails,
 dead letters, active runs, and release state. It shows explicit

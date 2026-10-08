@@ -28,9 +28,9 @@ Migration 0072 adds immutable resolution commands, append-only phase receipts,
 condition decisions and precise review references. Migration 0073 adds reviewer
 authority to trial evidence and criterion reviews. Migration 0074 adds safe
 provider diagnostic fields and retry hints. Migration 0075 adds an atomic
-document resolution marker and nullable lab reviewer authority. Command insertion guards the
-source revision and snapshot and deduplicates patient-scoped keys. Conflicting
-key reuse returns 409. Phases apply evidence, rebuild and verify the snapshot,
+document resolution marker and nullable lab reviewer authority. Command
+insertion guards the source revision and snapshot and deduplicates
+patient-scoped keys. Conflicting key reuse returns 409. Phases apply evidence, rebuild and verify the snapshot,
 resume work, and close the owning task. A durable accepted command can display
 saved/pending while the minute Case Refresh reconciler repairs interrupted
 application. Drafts do not close tasks or authorize execution.
@@ -69,9 +69,11 @@ without the user's action. Provider failure leaves the manual form usable.
 
 Safe provider diagnostics include HTTP status, error code, timeout stage,
 model, request ID and retry hint. They exclude request/response bodies and
-clinical payloads. Operations must diagnose the original service failure
-before production recovery; a passing small synthetic probe establishes
-current provider availability only.
+clinical payloads. Infrastructure configuration failures remain operational
+work; patient recovery permissions use the workspace capabilities and server
+limits above. A passing synthetic probe establishes current availability and
+does not identify a historical failure cause. The two reported trial/genomics
+failures were left untouched at the user's request; see the release record below.
 
 PDF recovery uses the existing report owners and PDF queue adapter; it shares
 the command journal and patient retry allowance. The existing scheduled PDF
@@ -113,3 +115,8 @@ bulk confirmation retains its compatible default. A first correction derives
 its source from the assessment rather than asking for a nonexistent prior
 review. Later corrections must match existing review lineage. Unselected
 criteria retain their prior confirmation state.
+
+The [2026-10-08 production release record](../validation/patient-needs-attention-production-release-2026-10-08.md)
+contains deployed versions, migration results and verification evidence. The
+reported trial and genomics failures were retained at the user's request;
+repairing their parent's projection did not retry the failed executions.

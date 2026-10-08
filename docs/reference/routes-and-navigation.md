@@ -36,6 +36,7 @@ and provides resend, change-email, and return-to-sign-in actions.
 | Purpose | Canonical route |
 | --- | --- |
 | Home / summary | `/dashboard` |
+| Needs attention | `/dashboard/needs-attention` |
 | Assistant | `/dashboard/assistant` |
 | Documents | `/dashboard/documents` |
 | Timeline | `/dashboard/timeline` |
@@ -62,10 +63,11 @@ calls the read-only index service directly after enforcing
 `clinical-report.read`; there is no report-index API endpoint. Existing family
 links and Deep Search `reportId` selection remain compatible.
 
-Patients cannot initiate caregiver-only advanced workflows. GET requests may
-read existing artifacts through `clinical-report.read` and present the tools
-without generation controls; mutation requests are always denied at the
-server before scheduling or charging work.
+Patients cannot initiate new caregiver-only advanced workflows. Existing
+artifacts remain readable through `clinical-report.read`. Patient-scoped
+review resolution, free recovery and historical regeneration of an already
+authorized scope use `review.resolve` and `analysis.recover`; they do not
+expose new paid generation controls or expand the authorized scope.
 
 ## Caregiver aggregate workspace
 
@@ -95,6 +97,14 @@ override explicit parameters.
 Patient-scoped work remains nested at
 `/dashboard/support/patients/:patientId`. Opening messages or a thread does not
 discard the patient-workspace shell.
+
+Needs attention uses `/dashboard/support/patients/:patientId/needs-attention`
+for supported patients and
+`/dashboard/managed-patients/:proxyPatientId/needs-attention` for managed
+patients. An `attention` query parameter opens a specific issue on the
+originating workspace page. Closing the panel retains other URL parameters
+and restores keyboard focus. Expired forms return through sign-in to the
+validated original page and issue.
 
 `app/lib/patient-workspace-presentation.ts` maps support and proxy child
 segments to canonical workspace tabs. The support workspace uses it for route
