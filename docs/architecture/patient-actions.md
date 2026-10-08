@@ -107,3 +107,9 @@ work intact.
 Trial evidence and criterion decision identifiers participate in reassessment
 request keys. Patient-workspace review authority can request that reassessment;
 activation of the trial assessment engine remains an operational setting.
+
+Individual criterion review sends an explicit criterion scope while existing
+bulk confirmation retains its compatible default. A first correction derives
+its source from the assessment rather than asking for a nonexistent prior
+review. Later corrections must match existing review lineage. Unselected
+criteria retain their prior confirmation state.

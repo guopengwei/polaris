@@ -255,6 +255,61 @@ describe("criterion review batch publication", () => {
     });
   });
 
+  it("lets patients correct one automatic finding without confirming siblings or inventing prior review IDs", async () => {
+    const first = assessment.candidates[0]?.criterionFindings[0];
+    if (!first) throw new Error("fixture_finding_required");
+    assessment.candidates[0]?.criterionFindings.push({
+      ...first,
+      criterionId: "untouched",
+    });
+    const events = await publishCriterionReviewBatch({
+      db: context.db,
+      assessment,
+      patientId,
+      candidateId: "candidate-review-v4",
+      reviewerId: patientId,
+      idempotencyKey: randomUUID(),
+      reason: "Known care history",
+      criterionIds: [first.criterionId],
+      exceptions: [
+        {
+          criterionId: first.criterionId,
+          decision: "correct",
+          replacementState: "unknown",
+          reason: "The record is ambiguous",
+        },
+      ],
+      enqueueReassessment: async () => {},
+    });
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      decision: "correct",
+      priorEventId: null,
+      reviewerAuthority: "patient-confirmed",
+    });
+    await expect(
+      publishCriterionReviewBatch({
+        db: context.db,
+        assessment,
+        patientId,
+        candidateId: "candidate-review-v4",
+        reviewerId: patientId,
+        idempotencyKey: randomUUID(),
+        reason: "Stale correction",
+        criterionIds: [first.criterionId],
+        exceptions: [
+          {
+            criterionId: first.criterionId,
+            decision: "correct",
+            replacementState: "met",
+            reason: "Stale",
+          },
+        ],
+        enqueueReassessment: async () => {},
+      }),
+    ).rejects.toThrow("criterion-review-correction-lineage-required");
+  });
+
   it("does not expose incomplete event batches", async () => {
     await context.db.insert(trialCriterionReviewEvents).values({
       id: randomUUID(),

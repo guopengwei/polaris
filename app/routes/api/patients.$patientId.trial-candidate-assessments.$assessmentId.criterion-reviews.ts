@@ -76,6 +76,14 @@ export async function action({ request, params }: Route.ActionArgs) {
       ? body.patientManifestDigest
       : "";
   const rawExceptions = Array.isArray(body.exceptions) ? body.exceptions : [];
+  if (
+    body.criterionIds !== undefined &&
+    (!Array.isArray(body.criterionIds) ||
+      !body.criterionIds.length ||
+      body.criterionIds.some((id) => typeof id !== "string" || !id.trim()))
+  )
+    return data({ error: "invalid_criterion_review_batch" }, { status: 400 });
+  const criterionIds = body.criterionIds as string[] | undefined;
   const exceptions = rawExceptions.flatMap((value) => {
     if (!value || typeof value !== "object") return [];
     const item = value as Record<string, unknown>;
@@ -86,7 +94,8 @@ export async function action({ request, params }: Route.ActionArgs) {
       !item.reason.trim() ||
       (item.decision === "correct" &&
         (!findingState(item.replacementState) ||
-          typeof item.priorEventId !== "string"))
+          (item.priorEventId !== undefined &&
+            typeof item.priorEventId !== "string")))
     ) {
       return [];
     }
@@ -158,6 +167,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     idempotencyKey,
     reason,
     exceptions,
+    criterionIds,
     enqueueReassessment: async () => {
       await scheduleCurrentTrialCandidateAssessment(db, {
         patientId,

@@ -106,6 +106,7 @@ export async function publishCriterionReviewBatch(input: {
   reviewerId: string;
   idempotencyKey: string;
   reason: string;
+  criterionIds?: string[];
   exceptions?: Array<{
     criterionId: string;
     decision: "reject" | "correct";
@@ -145,9 +146,19 @@ export async function publishCriterionReviewBatch(input: {
   if (!candidate || !version || !patientManifestDigest) {
     throw new Error("criterion-review-source-required");
   }
+  const requested = input.criterionIds ? new Set(input.criterionIds) : null;
   const automatic = candidate.criterionFindings.filter(
-    (finding) => finding.reviewState === "automatic-unconfirmed",
+    (finding) =>
+      finding.reviewState === "automatic-unconfirmed" &&
+      (!requested || requested.has(finding.criterionId)),
   );
+  if (
+    requested &&
+    (!requested.size ||
+      requested.size !== input.criterionIds?.length ||
+      automatic.length !== requested.size)
+  )
+    throw new Error("criterion-review-exception-invalid");
   if (automatic.length === 0) {
     throw new Error("criterion-review-automatic-findings-required");
   }
@@ -213,9 +224,7 @@ export async function publishCriterionReviewBatch(input: {
       const prior = latestByCriterion.get(finding.criterionId);
       if (
         decision === "correct" &&
-        (!exception?.replacementState ||
-          !exception.priorEventId ||
-          exception.priorEventId !== prior?.id)
+        (!exception?.replacementState || exception.priorEventId !== prior?.id)
       ) {
         throw new Error("criterion-review-correction-lineage-required");
       }

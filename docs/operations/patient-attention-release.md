@@ -26,7 +26,7 @@ in staging.
 
 ## Checks
 
-The full Vitest run passed 2,658 tests across 431 files, with three expected
+The full Vitest run passed 2,663 tests across 431 files, with three expected
 skips. The old text-only review route now saves a draft and opens the guided
 form; its regression test checks that it does not close the review. Focused
 checks after subsequent changes cover interruption repair, correction lineage,
@@ -34,7 +34,13 @@ queued execution supersession, already-claimed work, exclusions, patient-shared
 retry limits, all five analysis recovery families, provider-free document
 review, PDF recovery, permissions and safe diagnostics. Lint, locale coverage,
 D1 write-model checks, module-size checks, TypeScript, application build and
-route performance budgets pass. The final staging browser matrix is in progress.
+route performance budgets pass. The twenty-case staging browser matrix passed
+seventeen cases and found low contrast in the existing free-credit badge in
+three patient cases. After correcting it, all four patient viewport journeys
+passed. Together with the unchanged sixteen other cases, every journey is
+verified at all four widths. Screenshots were inspected at mobile and desktop
+widths; no horizontal overflow or serious/critical accessibility violations
+remain in the tested journeys.
 
 `e2e/patient-attention.spec.ts` exercises the patient, supported-patient and
 managed-patient guided journeys at 375, 768, 1024 and 1440 pixels. It includes
@@ -96,3 +102,22 @@ version is `ea083893-d75f-488f-b056-c9fe8cd94170`; Case Refresh is
 0072–0075. Read-only production secret-name inventories for the same seven
 affected targets found every name required by `WORKER_SECRETS`. No secret
 value was retrieved or rotated.
+
+Browser acceptance also found the managed Documents page lacked a localized
+page title, and normalized JSON submissions produced a 401 on session expiry.
+Both were corrected and their browser journeys pass at every tested width.
+The app's no-referrer policy means return destinations must be sent explicitly;
+the API accepts only same-origin dashboard paths. Nine focused regression
+cases cover redirects, typed 401 responses and rejected external destinations.
+
+A read-only production check before release confirmed the reported parent
+remains `running`, while its children are review-required, blocked or failed.
+The two failed canonical executions remain at attempt three and retry
+generation one. No replacement execution or clinical decision was submitted.
+
+Final trial-review validation found that the first correction incorrectly
+required a prior review identifier. It now keeps the original assessment and
+null prior lineage when no review exists. Existing reviews still require the
+matching prior identifier, rejecting stale corrections. Individual criterion
+actions select only their targeted finding; they do not confirm unselected
+siblings. A patient-authority integration test covers both invariants.

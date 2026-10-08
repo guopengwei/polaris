@@ -514,7 +514,6 @@ function StructuredClinicalReviewDialog({
   const [reason, setReason] = useState("");
   const [replacementState, setReplacementState] =
     useState<FindingState>("unknown");
-  const [priorEventId, setPriorEventId] = useState("");
   const [replacementKind, setReplacementKind] = useState("");
   const [replacementValue, setReplacementValue] = useState("");
   const [showError, setShowError] = useState(false);
@@ -522,7 +521,6 @@ function StructuredClinicalReviewDialog({
     if (!open) return;
     setReason("");
     setReplacementState("unknown");
-    setPriorEventId("");
     setReplacementKind("");
     setReplacementValue("");
     setShowError(false);
@@ -530,7 +528,6 @@ function StructuredClinicalReviewDialog({
   const submit = () => {
     const valid =
       reason.trim().length > 0 &&
-      (correctionKind !== "criterion" || priorEventId.trim().length > 0) &&
       (correctionKind !== "evidence" ||
         (replacementKind.trim().length > 0 &&
           replacementValue.trim().length > 0));
@@ -540,9 +537,7 @@ function StructuredClinicalReviewDialog({
     }
     onSubmit({
       reason: reason.trim(),
-      ...(correctionKind === "criterion"
-        ? { replacementState, priorEventId: priorEventId.trim() }
-        : {}),
+      ...(correctionKind === "criterion" ? { replacementState } : {}),
       ...(correctionKind === "evidence"
         ? {
             replacementKind: replacementKind.trim(),
@@ -592,16 +587,6 @@ function StructuredClinicalReviewDialog({
                   {/* i18n-scan-ignore-next-line -- governed criterion enum */}
                   <option value="unknown">unknown</option>
                 </select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="clinical-review-prior">
-                  {V4_COPY.priorEventLabel}
-                </Label>
-                <Input
-                  id="clinical-review-prior"
-                  value={priorEventId}
-                  onChange={(event) => setPriorEventId(event.target.value)}
-                />
               </div>
             </>
           ) : null}
@@ -725,6 +710,9 @@ function CandidateCard({
           registryDigest: registry.payloadDigest,
           patientManifestDigest,
           exceptions,
+          criterionIds: exceptions.length
+            ? exceptions.map((item) => item.criterionId)
+            : undefined,
         }),
       },
     );
