@@ -101,12 +101,20 @@ async function requireActionUser(request: Request) {
   try {
     return await requireUser(request);
   } catch (error) {
-    if (
+    const unauthorized =
+      (error instanceof Response && error.status === 401) ||
+      (error !== null &&
+        typeof error === "object" &&
+        "init" in error &&
+        (error as { init?: { status?: number } }).init?.status === 401);
+    const signInRedirect =
       error instanceof Response &&
       error.status >= 300 &&
       error.status < 400 &&
-      error.headers.get("Location")?.startsWith("/auth/sign-in")
-    ) {
+      error.headers.get("Location")?.startsWith("/auth/sign-in");
+    // Router actions receive a normalized URL without the .data suffix.
+    // JSON form submissions can therefore produce a typed 401, not a redirect.
+    if (unauthorized || signInRedirect) {
       const origin = new URL(request.url).origin;
       try {
         const source = new URL(request.headers.get("Referer") ?? "");

@@ -162,6 +162,9 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
       .getByRole("button", { name: "Confirm diagnosis", exact: true })
       .hover();
     await accessible(page);
+    await panel.evaluate((element) => {
+      element.scrollTop = 0;
+    });
     await page.screenshot({
       path: testInfo.outputPath(`${workspace}-${width}.png`),
       fullPage: true,
@@ -195,6 +198,9 @@ test("Arabic RTL, dark theme and reduced motion keep the manual form accessible"
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toBeVisible();
   await accessible(page);
+  await page.getByRole("dialog").evaluate((element) => {
+    element.scrollTop = 0;
+  });
   await page.screenshot({
     path: testInfo.outputPath("arabic-dark.png"),
     fullPage: true,

@@ -1,3 +1,4 @@
+import { data } from "react-router";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("~/middlewares/auth-guard", () => ({ requireUser: vi.fn() }));
@@ -44,6 +45,39 @@ it.each([
       expect(error).toBeInstanceOf(Response);
       const location = (error as Response).headers.get("Location");
       expect(location?.startsWith("/auth/sign-in")).toBe(true);
+      expect(
+        new URL(location ?? "", request.url).searchParams.get("redirectTo"),
+      ).toBe(destination);
+    }
+  },
+);
+
+it.each([
+  new Response(null, { status: 401 }),
+  data({ errorCode: "unauthorized" }, { status: 401 }),
+])(
+  "restores the workspace when a normalized JSON action returns 401",
+  async (error) => {
+    vi.mocked(requireUser).mockRejectedValue(error);
+    const destination = "/dashboard/needs-attention?attention=review%3Atask";
+    const request = new Request(
+      "https://polaris.example/api/patients/patient/actions",
+      {
+        method: "POST",
+        headers: {
+          Referer: `https://polaris.example${destination}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
+    try {
+      await action({ request, params: { patientId: "patient" } } as Parameters<
+        typeof action
+      >[0]);
+      throw new Error("expected_redirect");
+    } catch (caught) {
+      expect(caught).toBeInstanceOf(Response);
+      const location = (caught as Response).headers.get("Location");
       expect(
         new URL(location ?? "", request.url).searchParams.get("redirectTo"),
       ).toBe(destination);
