@@ -6,7 +6,7 @@ Infrastructure administration remains operational work.
 
 ## Storage and compatibility
 
-Additive migrations 0072–0074 applied successfully to remote staging on
+Additive migrations 0072–0075 applied successfully to remote staging on
 2026-10-08. Existing clinical review tasks and document states are projected
 through the new read model; no historical patient job or report was reset.
 The run-all compatibility interface retains its legacy states and adds explicit
@@ -26,9 +26,9 @@ in staging.
 
 ## Checks
 
-The latest full Vitest run passed 2,657 tests and found one obsolete
-text-only review expectation. Its corrected targeted test passes; the full
-suite is being rerun, with three expected skips. Focused
+The full Vitest run passed 2,658 tests across 431 files, with three expected
+skips. The old text-only review route now saves a draft and opens the guided
+form; its regression test checks that it does not close the review. Focused
 checks after subsequent changes cover interruption repair, correction lineage,
 queued execution supersession, already-claimed work, exclusions, patient-shared
 retry limits, all five analysis recovery families, provider-free document
@@ -89,3 +89,10 @@ manual confirmations retain the snapshot and create no successor execution.
 Historical-only retention does not cancel independently authorized current work.
 Trial reassessment keys now include evidence and criterion decisions so a
 confirmed correction cannot reuse an assessment of the earlier facts.
+
+All nineteen staging Workers deployed from commit `9134a22c`. The web app
+version is `ea083893-d75f-488f-b056-c9fe8cd94170`; Case Refresh is
+`c5451783-1b6b-49ad-8ff9-0de61c89e174`. Production's pending migrations are
+0072–0075. Read-only production secret-name inventories for the same seven
+affected targets found every name required by `WORKER_SECRETS`. No secret
+value was retrieved or rotated.

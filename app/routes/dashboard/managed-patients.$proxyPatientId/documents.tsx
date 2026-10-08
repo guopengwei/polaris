@@ -9,10 +9,15 @@ import { MobilePageSummary } from "~/components/ui/mobile-page-summary";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getManagedPatientUploadLinkForCaregiver } from "~/lib/services/managed-patient-upload-link.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents";
+
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.documents.breadcrumb },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
