@@ -33,6 +33,8 @@ import {
   releaseAdmission,
 } from "./admission";
 
+import { handleSnapshotChanged } from "./snapshot-refresh";
+
 type WorkerDb = ReturnType<typeof getWorkerDb>;
 
 const TERMINAL_ITEM_STATUSES: readonly RefreshItemStatus[] = [
@@ -836,48 +838,6 @@ async function handleCanonicalTransition(
   await updateParentState(db, refresh.id, now);
 }
 
-async function handleSnapshotChanged(
-  db: WorkerDb,
-  event: Extract<CaseRefreshQueueMessage, { type: "snapshot_changed" }>,
-): Promise<void> {
-  if (!(await getActiveReleaseSet(db))) return;
-  const snapshot = await db.query.patientContextSnapshots.findFirst({
-    columns: { id: true },
-    where: and(
-      eq(patientContextSnapshots.id, event.currentSnapshotId),
-      eq(patientContextSnapshots.patientId, event.patientId),
-    ),
-  });
-  if (!snapshot) return;
-  const now = new Date(event.occurredAt);
-  await db
-    .update(patientAnalysisState)
-    .set({
-      currentness: "stale",
-      reasonCode: "patient_snapshot_changed",
-      refreshId: null,
-      refreshItemId: null,
-      revision: sql`${patientAnalysisState.revision} + 1`,
-      updatedAt: now,
-    })
-    .where(
-      and(
-        eq(patientAnalysisState.patientId, event.patientId),
-        sql`${patientAnalysisState.artifactId} IS NOT NULL`,
-      ),
-    );
-
-  await requestCaseRefresh({
-    patientId: event.patientId,
-    trigger: "document_change",
-    actorId: null,
-    billingOwnerId: event.patientId,
-    snapshotId: event.currentSnapshotId,
-    idempotencyKey: `snapshot-change:${event.eventId}`,
-    reasonCode: "patient_snapshot_changed",
-  });
-}
-
 export async function planReleaseRefreshes(
   env: Env,
   releaseSetId: string,
@@ -937,7 +897,8 @@ export async function reconcileSnapshotDrift(
        )
      WHERE state.artifact_id IS NOT NULL
        AND (state.snapshot_id IS NULL OR state.snapshot_id != latest.id)
-       AND state.currentness != 'refreshing'
+       AND state.currentness IN ('current', 'stale')
+       AND state.report_family IN ('guideline_recommendation', 'guideline_analysis', 'second_opinion', 'trial_candidate_assessment', 'molecular_tumor_board')
      GROUP BY state.patient_id
      LIMIT ?`,
   )

@@ -1,3 +1,4 @@
+import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
 import type { Env } from "@workers/shared/bindings";
 import { claimLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { eq } from "drizzle-orm";
@@ -14,6 +15,7 @@ import {
   documents,
   jobPaymentRecords,
   llmJobs,
+  patientAnalysisState,
   patientConditionDecisions,
   patientContextSnapshots,
   patientResolutionCommands,
@@ -594,6 +596,97 @@ describe("guided patient actions", () => {
         retryPatientAction({ ...request, idempotencyKey: "second-pdf-retry" }),
       ).rejects.toMatchObject({ status: 429 });
       send.mockRestore();
+    } finally {
+      dispose(context);
+    }
+  });
+  it("snapshot reconciliation does not revive failed siblings or excluded historical artifacts", async () => {
+    const context = await fixture();
+    try {
+      for (const [id, family, currentness] of [
+        ["failed-state", "trial_candidate_assessment", "failed"],
+        ["excluded-state", "molecular_tumor_board", "excluded"],
+      ] as const)
+        await context.db.insert(patientAnalysisState).values({
+          id,
+          patientId: "patient-fixture",
+          reportFamily: family,
+          currentness,
+          artifactId: `historical:${id}`,
+          snapshotId: "snapshot",
+          releaseSetId: "release",
+          updatedAt: new Date(),
+        });
+      const issue = (
+        await getPatientActions("patient-fixture", "patient-fixture")
+      ).issues.find((issue) => issue.kind === "condition");
+      if (!issue) throw new Error("missing_issue");
+      await resolvePatientAction({
+        patientId: "patient-fixture",
+        actorId: "patient-fixture",
+        issueId: issue.id,
+        expectedRevision: issue.revision,
+        sourceFingerprint: issue.fingerprint,
+        idempotencyKey: "drift-test",
+        decision: {
+          type: "condition",
+          label: "Synthetic confirmed condition",
+          provenance: "personal_knowledge",
+          reason: "Known synthetic history",
+        },
+      });
+      const snapshot = (
+        await context.db.select().from(patientContextSnapshots)
+      ).find((snapshot) => snapshot.id !== "snapshot");
+      if (!snapshot) throw new Error("missing_snapshot");
+      await processCaseRefreshMessage(context.env, {
+        version: 1,
+        type: "snapshot_changed",
+        changedInsightIds: [],
+        eventId: "snapshot-drift",
+        patientId: "patient-fixture",
+        previousSnapshotId: "snapshot",
+        currentSnapshotId: snapshot.id,
+        occurredAt: Date.now(),
+      });
+      expect(
+        await context.db.query.patientAnalysisState.findFirst({
+          where: eq(patientAnalysisState.id, "failed-state"),
+        }),
+      ).toMatchObject({
+        currentness: "failed",
+        artifactId: "historical:failed-state",
+      });
+      expect(
+        await context.db.query.patientAnalysisState.findFirst({
+          where: eq(patientAnalysisState.id, "excluded-state"),
+        }),
+      ).toMatchObject({
+        currentness: "excluded",
+        artifactId: "historical:excluded-state",
+      });
+      expect(await context.db.select().from(caseRefreshes)).toHaveLength(2);
+      await context.db
+        .update(patientAnalysisState)
+        .set({
+          currentness: "current",
+          artifactId: "current-guidance",
+          snapshotId: snapshot.id,
+        })
+        .where(
+          eq(patientAnalysisState.reportFamily, "guideline_recommendation"),
+        );
+      await processCaseRefreshMessage(context.env, {
+        version: 1,
+        type: "snapshot_changed",
+        changedInsightIds: [],
+        eventId: "stale-snapshot-event",
+        patientId: "patient-fixture",
+        previousSnapshotId: null,
+        currentSnapshotId: "snapshot",
+        occurredAt: Date.now(),
+      });
+      expect(await context.db.select().from(caseRefreshes)).toHaveLength(2);
     } finally {
       dispose(context);
     }
