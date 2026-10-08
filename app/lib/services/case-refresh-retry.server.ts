@@ -18,6 +18,9 @@ import {
   claimResolutionCommand,
   reviewerAuthority,
 } from "./patient-action-commands.server";
+import { resumeCaseRecoverySuccessor } from "./patient-case-recovery-successor.server";
+import { getPatientRecoveryRootIssue } from "./patient-recovery-lineage.server";
+import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
 
 const RETRYABLE_FAMILIES = CASE_REFRESH_WORK_TYPES;
@@ -59,6 +62,7 @@ export async function retryFailedCaseRefreshItem(input: {
   reason: string;
   idempotencyKey?: string;
   acceptedCommandId?: string;
+  sourceFingerprint?: string;
 }) {
   if (!input.reason.trim() || !Number.isSafeInteger(input.expectedRevision)) {
     throw new Response("invalid_retry_command", { status: 400 });
@@ -82,19 +86,31 @@ export async function retryFailedCaseRefreshItem(input: {
     input.actorId,
     refresh.patientId,
   );
-  const accepted = input.acceptedCommandId
-    ? await db.query.patientResolutionCommands.findFirst({
-        where: and(
-          eq(patientResolutionCommands.id, input.acceptedCommandId),
-          eq(patientResolutionCommands.actorId, input.actorId),
-          eq(patientResolutionCommands.patientId, refresh.patientId),
-          eq(patientResolutionCommands.issueId, `failure:${item.id}`),
-          eq(patientResolutionCommands.sourceRevision, input.expectedRevision),
-          eq(patientResolutionCommands.commandKind, "retry"),
-        ),
-      })
-    : undefined;
-  if (!access.capabilities["analysis.recover"] && !accepted)
+  const accepted =
+    input.acceptedCommandId || input.idempotencyKey
+      ? await db.query.patientResolutionCommands.findFirst({
+          where: and(
+            input.acceptedCommandId
+              ? eq(patientResolutionCommands.id, input.acceptedCommandId)
+              : eq(
+                  patientResolutionCommands.idempotencyKey,
+                  input.idempotencyKey ?? "",
+                ),
+            eq(patientResolutionCommands.actorId, input.actorId),
+            eq(patientResolutionCommands.patientId, refresh.patientId),
+            eq(patientResolutionCommands.issueId, `failure:${item.id}`),
+            eq(
+              patientResolutionCommands.sourceRevision,
+              input.expectedRevision,
+            ),
+            eq(patientResolutionCommands.commandKind, "retry"),
+          ),
+        })
+      : undefined;
+  if (
+    !access.capabilities["analysis.recover"] &&
+    !(input.acceptedCommandId && accepted)
+  )
     throw new Response(null, {
       status: access.effectiveAccess === "none" ? 404 : 403,
     });
@@ -113,7 +129,7 @@ export async function retryFailedCaseRefreshItem(input: {
   ) {
     throw new Response("item_not_retryable", { status: 409 });
   }
-  if (item.paymentRecordId !== retryId) {
+  if (item.paymentRecordId !== retryId && !accepted) {
     const [projection, payment] = await Promise.all([
       db.query.patientAnalysisState.findFirst({
         where: and(
@@ -133,6 +149,19 @@ export async function retryFailedCaseRefreshItem(input: {
     if (payment?.paymentStatus === "reserved")
       throw new Response("failed_payment_not_settled", { status: 409 });
   }
+  const latestSnapshot = await getLatestPatientSnapshot(db, refresh.patientId);
+  const recoveryEvidence = accepted
+    ? (JSON.parse(accepted.evidenceReferences) as { snapshotId?: string })
+    : null;
+  const snapshotId =
+    recoveryEvidence?.snapshotId ?? latestSnapshot?.id ?? refresh.snapshotId;
+  if (
+    !accepted &&
+    input.sourceFingerprint &&
+    input.sourceFingerprint !==
+      `${refresh.snapshotId}:${item.id}:${input.expectedRevision}:${latestSnapshot?.id ?? ""}`
+  )
+    throw new Response("stale_evidence", { status: 409 });
   const recoveryCommand = await claimResolutionCommand(
     {
       patientId: refresh.patientId,
@@ -141,9 +170,20 @@ export async function retryFailedCaseRefreshItem(input: {
       reviewerAuthority:
         accepted?.reviewerAuthority ?? reviewerAuthority(access),
       decision: JSON.stringify({ type: "retry", reason: input.reason }),
-      evidenceReferences: "[]",
+      evidenceReferences:
+        accepted?.evidenceReferences ??
+        JSON.stringify({
+          snapshotId,
+          recoveryRootIssueId: await getPatientRecoveryRootIssue(
+            refresh.patientId,
+            `failure:${item.id}`,
+          ),
+        }),
       sourceRevision: input.expectedRevision,
-      sourceFingerprint: `${refresh.snapshotId}:${item.id}:${input.expectedRevision}`,
+      sourceFingerprint:
+        accepted?.sourceFingerprint ??
+        input.sourceFingerprint ??
+        `${refresh.snapshotId}:${item.id}:${input.expectedRevision}`,
       idempotencyKey: input.idempotencyKey ?? retryId,
       commandKind: "retry",
     },
@@ -153,6 +193,13 @@ export async function retryFailedCaseRefreshItem(input: {
       ? sourceJob.providerRetryAt
       : sourceJob?.availableAt,
   );
+  if (snapshotId !== refresh.snapshotId)
+    return resumeCaseRecoverySuccessor(
+      recoveryCommand,
+      item,
+      refresh.billingOwnerId,
+      snapshotId,
+    );
   // Repeating the same revision resumes delivery; it never creates another execution.
   if (item.paymentRecordId !== retryId) {
     if (item.revision !== input.expectedRevision) {

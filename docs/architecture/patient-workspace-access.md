@@ -153,5 +153,6 @@ See [Needs attention](patient-actions.md) for command and recovery semantics.
 
 Patient-scoped `review.resolve` and `analysis.recover` depend on accepted,
 patient-confirmed Manage authority independently of the wider Manage rollout
-gate. Pending, revoked and View grants never receive these capabilities. The
-existing rollout gate still governs other Manage actions.
+gate. Pending, revoked and View grants never receive these capabilities. Document evidence upload, replacement and exclusion (`document.write`) also
+follow that confirmed authority so the guided workflow can collect evidence.
+The existing rollout gate still governs other Manage actions.

@@ -22,6 +22,10 @@ export const viAttention = {
   source: "Nguồn",
   evidence: "Văn bản trích xuất",
   free: "Không cần tín dụng",
+  changed:
+    "Hồ sơ nguồn đã thay đổi. Nội dung đã nhập được giữ lại. Xem bằng chứng hiện tại trước khi lưu.",
+  confirmCurrent: "Tôi đã xem bằng chứng hiện tại",
+  savedOnly: "Đã lưu",
   saved: "Đã lưu—đang tiếp tục phân tích",
   pending: "Đã lưu. Đang chuẩn bị phân tích.",
   error: "Không thể lưu. Kiểm tra các trường hoặc tải lại bằng chứng hiện tại.",

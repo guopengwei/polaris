@@ -22,6 +22,10 @@ export const deAttention = {
   source: "Quelle",
   evidence: "Extrahierter Text",
   free: "Keine Credits erforderlich",
+  changed:
+    "Die Quelldokumente wurden geändert. Ihre Eingaben bleiben erhalten. Prüfen Sie die aktuellen Belege vor dem Speichern.",
+  confirmCurrent: "Aktuelle Belege geprüft",
+  savedOnly: "Gespeichert",
   saved: "Gespeichert – Analysen werden fortgesetzt",
   pending: "Gespeichert. Analysen werden vorbereitet.",
   error:

@@ -84,7 +84,7 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
         </SheetHeader>
         {details.data?.issue.id === issueId && (
           <DecisionForm
-            key={`${issueId}:${details.data.issue.fingerprint}`}
+            key={issueId}
             details={details.data}
             patientId={patientId}
             onSaved={setOutcome}
@@ -96,7 +96,9 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
               ? copy.pending
               : outcome === "draft"
                 ? copy.saveLater
-                : copy.saved}
+                : outcome === "saved"
+                  ? copy.savedOnly
+                  : copy.saved}
           </p>
         )}
       </SheetContent>
@@ -117,6 +119,14 @@ function DecisionForm({
   const labels = useWorkLabels();
   const location = useLocation();
   const { issue } = details;
+  const [source, setSource] = useState({
+    revision: issue.revision,
+    fingerprint: issue.fingerprint,
+  });
+  const stale =
+    source.fingerprint !== issue.fingerprint ||
+    source.revision !== issue.revision;
+  const restoredDraft = useRef(false);
   const record = details.evidence[0];
   const [label, setLabel] = useState(details.condition?.label ?? "");
   const [provenance, setProvenance] = useState(
@@ -189,7 +199,8 @@ function DecisionForm({
     }
   }, [fetcher.data, revalidate, onSaved]);
   useEffect(() => {
-    if (!details.draft) return;
+    if (!details.draft || restoredDraft.current) return;
+    restoredDraft.current = true;
     try {
       const draft = JSON.parse(details.draft) as Record<string, unknown>;
       if (typeof draft.label === "string") setLabel(draft.label);
@@ -290,6 +301,10 @@ function DecisionForm({
     intent: "resolve" | "draft" | "retry",
     override?: Record<string, unknown>,
   ) => {
+    if (stale && intent !== "draft") {
+      setValidation(true);
+      return;
+    }
     if (
       intent !== "draft" &&
       intent !== "retry" &&
@@ -297,7 +312,7 @@ function DecisionForm({
         (!override &&
           ((issue.kind === "condition" && !label.trim()) ||
             (issue.kind === "guideline" && !guidelineId) ||
-            (["document", "configuration", "consent"].includes(issue.kind) &&
+            (["document", "configuration"].includes(issue.kind) &&
               !markdown.trim()))))
     ) {
       setValidation(true);
@@ -309,8 +324,8 @@ function DecisionForm({
         JSON.stringify({
           intent,
           issueId: issue.id,
-          expectedRevision: issue.revision,
-          sourceFingerprint: issue.fingerprint,
+          expectedRevision: source.revision,
+          sourceFingerprint: source.fingerprint,
           idempotencyKey: keys.current[intent],
           decision: override ?? decision(),
         }),
@@ -340,6 +355,29 @@ function DecisionForm({
       : [];
   return (
     <div className="space-y-5 px-4 pb-8">
+      {stale && (
+        <section
+          role="alert"
+          className="space-y-2 rounded-md border p-3 text-sm"
+        >
+          <p>{copy.changed}</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setSource({
+                revision: issue.revision,
+                fingerprint: issue.fingerprint,
+              });
+              keys.current.resolve = crypto.randomUUID();
+              keys.current.retry = crypto.randomUUID();
+              setValidation(false);
+            }}
+          >
+            {copy.confirmCurrent}
+          </Button>
+        </section>
+      )}
       <section>
         <h2 className="font-semibold">{copy.affected}</h2>
         <ul className="list-disc px-4 text-sm">
@@ -373,7 +411,7 @@ function DecisionForm({
       {["access", "consent", "credits"].includes(issue.kind) && (
         <Button asChild variant="outline">
           <Link
-            to={`${issue.kind === "credits" ? "/settings/credits" : issue.kind === "access" ? (workspaceBase(location.pathname) === "/dashboard" ? "/dashboard/caregivers" : `${workspaceBase(location.pathname)}/access`) : `${workspaceBase(location.pathname)}/research-contribution`}?patientId=${encodeURIComponent(patientId)}&returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+            to={`${issue.kind === "credits" ? "/settings/credits" : issue.kind === "access" ? (workspaceBase(location.pathname) === "/dashboard" ? "/dashboard/caregivers" : `${workspaceBase(location.pathname)}/${location.pathname.includes("/managed-patients/") ? "settings" : "access"}`) : `${location.pathname.includes("/managed-patients/") ? `/dashboard/support/patients/${encodeURIComponent(patientId)}` : workspaceBase(location.pathname)}/research-contribution`}?patientId=${encodeURIComponent(patientId)}&returnTo=${encodeURIComponent(location.pathname + location.search)}`}
           >
             {copy.review}
           </Link>
@@ -536,7 +574,7 @@ function DecisionForm({
               </Button>
             </>
           )}
-          {["document", "configuration", "consent"].includes(issue.kind) && (
+          {["document", "configuration"].includes(issue.kind) && record && (
             <>
               <Label htmlFor="review-markdown">{copy.evidence}</Label>
               <Textarea
@@ -653,13 +691,10 @@ function DecisionForm({
           )}
           <div className="flex flex-wrap gap-2">
             {issue.canResolve &&
-              [
-                "condition",
-                "document",
-                "configuration",
-                "consent",
-                "guideline",
-              ].includes(issue.kind) && (
+              ["condition", "document", "configuration", "guideline"].includes(
+                issue.kind,
+              ) &&
+              (issue.kind !== "document" || record) && (
                 <Button type="submit" className="min-h-11">
                   {actionLabel(issue, copy)}
                 </Button>
@@ -766,7 +801,9 @@ function DecisionForm({
               ? copy.pending
               : fetcher.data.state === "draft"
                 ? copy.saveLater
-                : copy.saved
+                : fetcher.data.state === "saved"
+                  ? copy.savedOnly
+                  : copy.saved
             : copy.error}
         </p>
       )}

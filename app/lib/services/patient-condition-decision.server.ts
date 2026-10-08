@@ -72,3 +72,26 @@ export async function hasArchivedPatientRecords(
     .limit(1);
   return Boolean(record);
 }
+
+export function sameConditionDecision(
+  previous: typeof patientConditionDecisions.$inferSelect | undefined,
+  decision: {
+    label: string;
+    provenance: string;
+    sourceDocumentId?: string;
+    sourceJobId?: string;
+  },
+  actorId: string,
+  authority: string,
+) {
+  return Boolean(
+    previous &&
+      previous.label === decision.label &&
+      previous.provenance === decision.provenance &&
+      previous.actorId === actorId &&
+      previous.reviewerAuthority === authority &&
+      (previous.sourceDocumentId ?? null) ===
+        (decision.sourceDocumentId ?? null) &&
+      (previous.sourceJobId ?? null) === (decision.sourceJobId ?? null),
+  );
+}

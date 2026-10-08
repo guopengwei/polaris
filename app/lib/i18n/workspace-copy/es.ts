@@ -22,6 +22,10 @@ export const esAttention = {
   source: "Fuente",
   evidence: "Texto extraído",
   free: "No se requieren créditos",
+  changed:
+    "Los registros cambiaron. Se conservaron sus datos. Revise la evidencia actual antes de guardar.",
+  confirmCurrent: "Revisé la evidencia actual",
+  savedOnly: "Guardado",
   saved: "Guardado: los análisis se reanudan",
   pending: "Guardado. Preparando tus análisis.",
   error: "No se pudo guardar. Revisa los campos o recarga la evidencia.",

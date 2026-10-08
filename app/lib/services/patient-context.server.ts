@@ -27,7 +27,7 @@ import {
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
-import { en } from "~/lib/i18n/locales/en";
+import type { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { formatDateOnly } from "~/lib/utils";
 import {
@@ -36,8 +36,12 @@ import {
   snapshotConditionFromDecision,
 } from "./patient-condition-decision.server";
 import {
+  buildMarkdownTable,
   describeBiomarkerValue,
   formatObservedDate,
+  formatSnapshotDate,
+  sanitizeMarkdownText,
+  truncateForSnapshot,
 } from "./patient-context-formatters";
 import {
   findPatientContextSnapshotId,
@@ -582,7 +586,10 @@ async function fetchPatientContextData(
       })
       .from(documentInsights)
       .where(eq(documentInsights.patientId, patientId))
-      .orderBy(desc(documentInsights.updatedAt))
+      .orderBy(
+        desc(documentInsights.updatedAt),
+        sql`document_insights.rowid DESC`,
+      )
       .limit(50),
     client
       .select({
@@ -604,7 +611,10 @@ async function fetchPatientContextData(
       })
       .from(documentProcessingJobs)
       .where(eq(documentProcessingJobs.patientId, patientId))
-      .orderBy(desc(documentProcessingJobs.queuedAt)),
+      .orderBy(
+        desc(documentProcessingJobs.queuedAt),
+        sql`document_processing_jobs.rowid DESC`,
+      ),
     client
       .select({
         id: documents.id,
@@ -1301,74 +1311,4 @@ function buildTodoSection(
     ),
     "",
   ];
-}
-
-function buildMarkdownTable(
-  headers: string[],
-  rows: string[][],
-  options?: { emptyCellFallback?: string },
-): string[] {
-  if (rows.length === 0) {
-    return [];
-  }
-  const emptyCellFallback =
-    options?.emptyCellFallback ??
-    en.common.patientContextSnapshot.defaults.dash;
-  const normalizedHeaders = headers.map((header) =>
-    sanitizeMarkdownText(header),
-  );
-  const tableLines = [
-    `| ${normalizedHeaders.join(" | ")} |`,
-    `| ${normalizedHeaders.map(() => "---").join(" | ")} |`,
-  ];
-  rows.forEach((row) => {
-    const normalizedRow = row.map(
-      (cell) => sanitizeMarkdownText(cell ?? "") || emptyCellFallback,
-    );
-    tableLines.push(`| ${normalizedRow.join(" | ")} |`);
-  });
-  return tableLines;
-}
-
-function sanitizeMarkdownText(value: string | null | undefined): string {
-  if (!value) {
-    return "";
-  }
-  return value
-    .replace(/\r?\n/g, " ")
-    .replace(/\|/g, "/")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function formatSnapshotDate(
-  value: Date | string | number | null,
-): string | null {
-  if (value == null) {
-    return null;
-  }
-  const date =
-    value instanceof Date
-      ? value
-      : typeof value === "number"
-        ? new Date(value)
-        : new Date(String(value));
-  if (Number.isNaN(date.getTime())) {
-    if (typeof value === "string" && value.trim().length > 0) {
-      return value.trim();
-    }
-    return null;
-  }
-  return date.toISOString().slice(0, 10);
-}
-
-function truncateForSnapshot(
-  value: string | null | undefined,
-  max = 300,
-): string {
-  const text = sanitizeMarkdownText(value ?? "");
-  if (text.length <= max) {
-    return text;
-  }
-  return `${text.slice(0, max - 3)}...`;
 }

@@ -42,6 +42,7 @@
       { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
       { "queue": "polaris-documents", "binding": "DOCUMENT_QUEUE" },
       { "queue": "polaris-report-pdf", "binding": "PDF_QUEUE" },
+      { "queue": "polaris-deep-search-tasks", "binding": "DEEP_SEARCH_QUEUE" },
       {
         "queue": "polaris-second-opinion",
         "binding": "SECOND_OPINION_QUEUE"
@@ -107,6 +108,10 @@
           },
           { "queue": "polaris-documents-staging", "binding": "DOCUMENT_QUEUE" },
           { "queue": "polaris-report-pdf-staging", "binding": "PDF_QUEUE" },
+          {
+            "queue": "polaris-deep-search-tasks-staging",
+            "binding": "DEEP_SEARCH_QUEUE"
+          },
           {
             "queue": "polaris-guideline-staging",
             "binding": "GUIDELINE_QUEUE"

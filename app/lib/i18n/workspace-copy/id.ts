@@ -22,6 +22,10 @@ export const idAttention = {
   source: "Sumber",
   evidence: "Teks hasil ekstraksi",
   free: "Tidak memerlukan kredit",
+  changed:
+    "Catatan sumber berubah. Isian Anda tetap disimpan. Tinjau bukti terbaru sebelum menyimpan.",
+  confirmCurrent: "Saya meninjau bukti terbaru",
+  savedOnly: "Tersimpan",
   saved: "Tersimpan—analisis dilanjutkan",
   pending: "Tersimpan. Menyiapkan analisis Anda.",
   error: "Tidak dapat menyimpan. Periksa isian atau muat ulang bukti terkini.",

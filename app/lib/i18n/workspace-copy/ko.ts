@@ -22,6 +22,10 @@ export const koAttention = {
   source: "출처",
   evidence: "추출된 텍스트",
   free: "크레딧이 필요하지 않습니다",
+  changed:
+    "원본 기록이 변경되었습니다. 입력 내용은 유지됩니다. 저장하기 전에 현재 근거를 검토하세요.",
+  confirmCurrent: "현재 근거를 검토했습니다",
+  savedOnly: "저장됨",
   saved: "저장됨: 분석 재개 중",
   pending: "저장되었습니다. 분석을 준비 중입니다.",
   error: "저장할 수 없습니다. 입력을 확인하거나 최신 자료를 다시 불러오세요.",

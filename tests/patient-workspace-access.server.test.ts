@@ -190,7 +190,7 @@ describe("patient workspace access", () => {
     const access = await resolvePatientWorkspaceAccess(request, patientId);
     expect(access.capabilities["review.resolve"]).toBe(true);
     expect(access.capabilities["analysis.recover"]).toBe(true);
-    expect(access.capabilities["document.write"]).toBe(false);
+    expect(access.capabilities["document.write"]).toBe(true);
     expect(access.capabilities["analysis.advanced.run"]).toBe(false);
     context.env.CAREGIVER_MANAGE_CAPABILITIES_V1 = "true";
   });

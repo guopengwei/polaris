@@ -78,6 +78,8 @@ async function executePatientRecovery(input: {
       expectedRevision: input.expectedRevision,
       reason: "patient_requested_free_recovery",
       idempotencyKey: input.idempotencyKey,
+      acceptedCommandId: existing.id,
+      sourceFingerprint: input.sourceFingerprint,
     });
   }
   const { getPatientActionDetails } = await import("./patient-actions.server");
@@ -117,6 +119,7 @@ async function executePatientRecovery(input: {
     expectedRevision: input.expectedRevision,
     reason: "patient_requested_free_recovery",
     idempotencyKey: input.idempotencyKey,
+    sourceFingerprint: input.sourceFingerprint,
   });
 }
 export async function resumeDocumentRecovery(

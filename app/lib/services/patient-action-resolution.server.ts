@@ -34,7 +34,10 @@ import {
 } from "./patient-action-commands.server";
 import { recordPatientActionMetric } from "./patient-action-metrics.server";
 import { getPatientActionDetails } from "./patient-actions.server";
-import { getPatientConditionDecision } from "./patient-condition-decision.server";
+import {
+  getPatientConditionDecision,
+  sameConditionDecision,
+} from "./patient-condition-decision.server";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 import { resolvePatientWorkspaceAccessForActor } from "./patient-workspace-access.server";
@@ -93,14 +96,11 @@ export async function resolvePatientAction(input: {
       );
   if (
     details &&
-    (details.issue.revision !== input.expectedRevision ||
-      details.issue.fingerprint !== input.sourceFingerprint ||
-      (details.issue.group === "resolved" &&
-        !(
-          details.issue.kind === "condition" &&
-          parsed?.success &&
-          parsed.data.type === "condition"
-        )))
+    ((!input.saveForLater &&
+      details.issue.revision !== input.expectedRevision) ||
+      (!input.saveForLater &&
+        details.issue.fingerprint !== input.sourceFingerprint) ||
+      (details.issue.group === "resolved" && !details.issue.canResolve))
   )
     throw new Response("stale_evidence", { status: 409 });
   if (details && parsed?.success) {
@@ -113,10 +113,14 @@ export async function resolvePatientAction(input: {
       type !== "regenerate" &&
       !(
         type === kind ||
-        (type === "document" && ["configuration", "consent"].includes(kind))
+        (type === "document" &&
+          kind === "configuration" &&
+          details.issue.id.startsWith("document:"))
       )
     )
       throw new Response("decision_not_supported", { status: 422 });
+    if (type === "document" && !details.issue.id.startsWith("document:"))
+      throw new Response("document_reference_required", { status: 422 });
     if (
       (type === "historical_only" && kind !== "historical") ||
       (type === "regenerate" &&
@@ -125,9 +129,16 @@ export async function resolvePatientAction(input: {
       throw new Response("decision_not_supported", { status: 422 });
     if (
       parsed.data.type === "condition" &&
+      parsed.data.provenance === "personal_knowledge" &&
+      (parsed.data.sourceDocumentId || parsed.data.sourceJobId)
+    )
+      throw new Response("evidence_reference_not_applicable", { status: 422 });
+    if (
+      parsed.data.type === "condition" &&
       parsed.data.provenance === "record" &&
       !details.evidence.some(
         (record) =>
+          record.status !== "archived" &&
           record.documentId ===
             (selectedDecision.type === "condition"
               ? selectedDecision.sourceDocumentId
@@ -181,6 +192,7 @@ export async function resolvePatientAction(input: {
         snapshotId: details?.snapshotId,
         sourceDocumentIds: details?.issue.sourceDocumentIds,
         affectedWork: details?.issue.affectedWork,
+        sourceWasResolved: details?.issue.group === "resolved",
       }),
   });
   if (input.saveForLater)
@@ -192,7 +204,17 @@ export async function resolvePatientAction(input: {
     if (error instanceof Response && error.status < 500) throw error;
     return { commandId: command.id, state: "saved_pending" as const };
   }
-  return { commandId: command.id, state: "resuming" as const };
+  const work = await getResolutionPhase(command.id, "work_resumed");
+  const affected = JSON.parse(command.evidenceReferences) as {
+    affectedWork?: string[];
+  };
+  return {
+    commandId: command.id,
+    state:
+      work?.refreshId || affected.affectedWork?.includes("deep_search")
+        ? ("resuming" as const)
+        : ("saved" as const),
+  };
 }
 
 type ResolutionEvidence = {
@@ -202,6 +224,7 @@ type ResolutionEvidence = {
   snapshotId?: string;
   sourceDocumentIds?: string[];
   affectedWork?: string[];
+  sourceWasResolved?: boolean;
 };
 
 async function applyPatientResolutionCommand(command: ResolutionCommand) {
@@ -254,7 +277,16 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
       const metadata = JSON.parse(snapshot.metadata ?? "{}") as {
         condition?: { decisionId?: string };
       };
-      if (metadata.condition?.decisionId !== command.id)
+      const selected = await getPatientConditionDecision(db, command.patientId);
+      if (
+        !sameConditionDecision(
+          selected,
+          decision,
+          command.actorId,
+          command.reviewerAuthority,
+        ) ||
+        metadata.condition?.decisionId !== selected?.id
+      )
         throw new Error("patient_resolution_condition_not_applied");
     }
     await appendResolutionPhase(command.id, "snapshot_rebuilt", {
@@ -268,7 +300,7 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
   let workPhase = await getResolutionPhase(command.id, "work_resumed");
   if (!workPhase) {
     const changed = snapshotPhase?.snapshotId !== evidence.snapshotId;
-    let refreshId = evidence.refreshId;
+    let refreshId = evidence.sourceWasResolved ? undefined : evidence.refreshId;
     if (excluded || changed || decision.type === "regenerate") {
       const affected = (evidence.affectedWork ?? []).filter(
         (family): family is CaseRefreshWorkType =>
@@ -388,6 +420,17 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
             );
         }
       }
+      if (
+        !excluded &&
+        evidence.affectedWork?.includes("deep_search") &&
+        decision.type === "regenerate" &&
+        snapshotPhase?.snapshotId
+      ) {
+        const { regenerateHistoricalDeepSearch } = await import(
+          "./patient-historical-deep-search.server"
+        );
+        await regenerateHistoricalDeepSearch(command, snapshotPhase.snapshotId);
+      }
       if (!excluded) {
         const families = (evidence.affectedWork ?? []).filter(
           (family): family is CaseRefreshWorkType =>
@@ -407,7 +450,7 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
           refreshId = receipt.refreshId;
         }
       }
-    } else if (evidence.itemId) {
+    } else if (evidence.itemId && !evidence.sourceWasResolved) {
       await db
         .update(caseRefreshItems)
         .set({
@@ -551,6 +594,15 @@ async function applyEvidence(
       command.patientId,
       true,
     );
+    if (
+      sameConditionDecision(
+        previous,
+        decision,
+        command.actorId,
+        command.reviewerAuthority,
+      )
+    )
+      return;
     await db
       .insert(patientConditionDecisions)
       .values({
@@ -615,6 +667,27 @@ async function applyEvidence(
           eq(documents.id, documentId),
           eq(documents.patientId, command.patientId),
           eq(documents.statusVersion, command.sourceRevision),
+        ),
+      );
+    await db
+      .update(clinicalReviewTasks)
+      .set({
+        status: "excluded",
+        resolution: command.decision,
+        resolutionCode: "exclude",
+        reviewerAuthority: command.reviewerAuthority,
+        assignedTo: command.actorId,
+        exclusionReason: decision.reason,
+        resolvedAt: new Date(),
+        updatedAt: new Date(),
+        revision: sql`${clinicalReviewTasks.revision} + 1`,
+      })
+      .where(
+        and(
+          eq(clinicalReviewTasks.patientId, command.patientId),
+          eq(clinicalReviewTasks.kind, "document_review"),
+          inArray(clinicalReviewTasks.status, ["open", "claimed", "resolved"]),
+          sql`(${clinicalReviewTasks.sourceDocumentId} = ${documentId} OR EXISTS (SELECT 1 FROM json_each(${clinicalReviewTasks.evidenceReferences}) ref WHERE ref.value = ${documentId} OR CASE WHEN ref.type = 'object' THEN COALESCE(json_extract(ref.value, '$.documentId'), json_extract(ref.value, '$.sourceDocumentId')) END = ${documentId}))`,
         ),
       );
   }

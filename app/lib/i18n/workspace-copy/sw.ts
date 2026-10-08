@@ -22,6 +22,10 @@ export const swAttention = {
   source: "Chanzo",
   evidence: "Maandishi yaliyotolewa",
   free: "Hakuna mikopo inayohitajika",
+  changed:
+    "Rekodi za chanzo zimebadilika. Ulichoingiza kimehifadhiwa. Kagua ushahidi wa sasa kabla ya kuhifadhi.",
+  confirmCurrent: "Nimekagua ushahidi wa sasa",
+  savedOnly: "Imehifadhiwa",
   saved: "Imehifadhiwa—uchambuzi unaendelea",
   pending: "Imehifadhiwa. Uchambuzi unaandaliwa.",
   error: "Haiwezi kuhifadhiwa. Kagua sehemu au pakia ushahidi wa sasa tena.",

@@ -7,6 +7,7 @@ import {
   patientResolutionPhases,
 } from "~/lib/database/schema";
 import { recordPatientActionMetric } from "./patient-action-metrics.server";
+import { getPatientRecoveryRootIssue } from "./patient-recovery-lineage.server";
 import type { PatientWorkspaceAccess } from "./patient-workspace-access.server";
 
 export function reviewerAuthority(access: PatientWorkspaceAccess) {
@@ -67,7 +68,13 @@ export async function getNextPatientRetryTime(
       ),
     )
     .orderBy(asc(patientResolutionCommands.createdAt));
-  const same = commands.filter((command) => command.issueId === issueId);
+  const rootIssueId = await getPatientRecoveryRootIssue(patientId, issueId);
+  const same = commands.filter((command) => {
+    const evidence = JSON.parse(command.evidenceReferences) as {
+      recoveryRootIssueId?: string;
+    };
+    return (evidence.recoveryRootIssueId ?? command.issueId) === rootIssueId;
+  });
   const times = [now.getTime(), providerRetryAt?.getTime() ?? 0];
   const last = same.at(-1);
   if (last) times.push(last.createdAt.getTime() + 300_000);
@@ -111,6 +118,9 @@ export async function claimResolutionCommand(
   const id = crypto.randomUUID();
   const retry = input.commandKind === "retry";
   const createdAt = Math.floor(now.getTime() / 1000);
+  const rootIssueId = retry
+    ? await getPatientRecoveryRootIssue(input.patientId, input.issueId)
+    : input.issueId;
   const result = await getRuntimeEnv()
     .DB.prepare(`
     WITH resolution_source AS (SELECT ? AS issue_id, ? AS patient_id, ? AS revision)
@@ -133,11 +143,11 @@ export async function claimResolutionCommand(
         )) OR
         (? LIKE 'failure:%' AND EXISTS (SELECT 1 FROM case_refresh_items i INNER JOIN case_refreshes r ON r.id = i.refresh_id WHERE 'failure:' || i.id = ? AND r.patient_id = ? AND i.revision = ? AND i.status = 'failed'))
       )
-      AND (? <> 'resolve' OR json_extract(?, '$.snapshotId') IS NULL OR json_extract(?, '$.snapshotId') = (SELECT id FROM patient_context_snapshots WHERE patient_id = ? ORDER BY generated_at DESC, created_at DESC, rowid DESC LIMIT 1))
+      AND (? NOT IN ('resolve', 'retry') OR json_extract(?, '$.snapshotId') IS NULL OR json_extract(?, '$.snapshotId') = (SELECT id FROM patient_context_snapshots WHERE patient_id = ? ORDER BY generated_at DESC, created_at DESC, rowid DESC LIMIT 1))
       AND (? = 0 OR (
         ? <= ?
-        AND NOT EXISTS (SELECT 1 FROM patient_resolution_commands c WHERE c.issue_id = ? AND c.command_kind = 'retry' AND c.created_at > ? - 300)
-        AND (SELECT COUNT(*) FROM patient_resolution_commands c WHERE c.issue_id = ? AND c.command_kind = 'retry' AND c.created_at > ? - 86400) < 3
+        AND NOT EXISTS (SELECT 1 FROM patient_resolution_commands c WHERE COALESCE(json_extract(c.evidence_references, '$.recoveryRootIssueId'), c.issue_id) = ? AND c.command_kind = 'retry' AND c.created_at > ? - 300)
+        AND (SELECT COUNT(*) FROM patient_resolution_commands c WHERE COALESCE(json_extract(c.evidence_references, '$.recoveryRootIssueId'), c.issue_id) = ? AND c.command_kind = 'retry' AND c.created_at > ? - 86400) < 3
         AND (SELECT COUNT(*) FROM patient_resolution_commands c WHERE c.patient_id = ? AND c.command_kind = 'retry' AND c.created_at > ? - 86400) < 10
       )) ON CONFLICT DO NOTHING
   `)
@@ -183,9 +193,9 @@ export async function claimResolutionCommand(
       retry ? 1 : 0,
       Math.floor((providerRetryAt?.getTime() ?? 0) / 1000),
       createdAt,
-      input.issueId,
+      rootIssueId,
       createdAt,
-      input.issueId,
+      rootIssueId,
       createdAt,
       input.patientId,
       createdAt,

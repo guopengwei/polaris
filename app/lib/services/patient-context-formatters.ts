@@ -1,4 +1,5 @@
 import type { biomarkerResults } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 
 export function describeBiomarkerValue(
   row: typeof biomarkerResults.$inferSelect,
@@ -26,4 +27,74 @@ export function formatObservedDate(
   return Number.isNaN(parsed)
     ? value
     : new Date(parsed).toISOString().slice(0, 10);
+}
+
+export function buildMarkdownTable(
+  headers: string[],
+  rows: string[][],
+  options?: { emptyCellFallback?: string },
+): string[] {
+  if (rows.length === 0) {
+    return [];
+  }
+  const emptyCellFallback =
+    options?.emptyCellFallback ??
+    en.common.patientContextSnapshot.defaults.dash;
+  const normalizedHeaders = headers.map((header) =>
+    sanitizeMarkdownText(header),
+  );
+  const tableLines = [
+    `| ${normalizedHeaders.join(" | ")} |`,
+    `| ${normalizedHeaders.map(() => "---").join(" | ")} |`,
+  ];
+  rows.forEach((row) => {
+    const normalizedRow = row.map(
+      (cell) => sanitizeMarkdownText(cell ?? "") || emptyCellFallback,
+    );
+    tableLines.push(`| ${normalizedRow.join(" | ")} |`);
+  });
+  return tableLines;
+}
+
+export function sanitizeMarkdownText(value: string | null | undefined): string {
+  if (!value) {
+    return "";
+  }
+  return value
+    .replace(/\r?\n/g, " ")
+    .replace(/\|/g, "/")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function formatSnapshotDate(
+  value: Date | string | number | null,
+): string | null {
+  if (value == null) {
+    return null;
+  }
+  const date =
+    value instanceof Date
+      ? value
+      : typeof value === "number"
+        ? new Date(value)
+        : new Date(String(value));
+  if (Number.isNaN(date.getTime())) {
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value.trim();
+    }
+    return null;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+export function truncateForSnapshot(
+  value: string | null | undefined,
+  max = 300,
+): string {
+  const text = sanitizeMarkdownText(value ?? "");
+  if (text.length <= max) {
+    return text;
+  }
+  return `${text.slice(0, max - 3)}...`;
 }

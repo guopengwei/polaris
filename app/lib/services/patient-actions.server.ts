@@ -103,7 +103,11 @@ export async function getPatientActions(
           eq(caseRefreshItems.refreshId, caseRefreshes.id),
         )
         .where(eq(caseRefreshes.patientId, patientId))
-        .orderBy(caseRefreshes.createdAt, caseRefreshItems.sequence),
+        .orderBy(
+          caseRefreshes.createdAt,
+          sql`case_refreshes.rowid`,
+          caseRefreshItems.sequence,
+        ),
       db
         .select({
           itemId: caseRefreshDependencies.itemId,
@@ -221,16 +225,23 @@ export async function getPatientActions(
             : [],
       sourceDocumentIds,
       excluded:
-        task.status === "excluded" || task.resolutionCode === "historical_only",
+        task.status === "excluded" ||
+        task.resolutionCode === "historical_only" ||
+        doc?.status === "archived",
       taskId: task.id,
       itemId: task.refreshItemId,
       refreshId: task.refreshId,
       canResolve:
-        (open || (task.status === "resolved" && kind === "condition")) &&
+        (open ||
+          (task.status === "resolved" &&
+            (kind === "condition" ||
+              (kind === "document" && doc?.status === "ready")))) &&
         access.capabilities["review.resolve"],
       canRetry:
         open && kind === "failure" && access.capabilities["analysis.recover"],
-      canExclude: open && access.capabilities["review.resolve"],
+      canExclude:
+        (open || (kind === "document" && doc?.status === "ready")) &&
+        access.capabilities["review.resolve"],
       nextRetryAt: null,
       cost: 0,
     });
@@ -240,7 +251,7 @@ export async function getPatientActions(
     if (documentIssueIds.has(record.id)) continue;
     const insight = await db.query.documentInsights.findFirst({
       where: eq(documentInsights.documentId, record.id),
-      orderBy: [desc(documentInsights.updatedAt)],
+      orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
     });
     const reason =
       parseInsightMetadata(insight?.insightMetadata)?.manualReviewReason ??
@@ -327,7 +338,7 @@ export async function getPatientActions(
       reasonCode: item.failureCode ?? "generation_failed",
       group: "service",
       revision: item.revision,
-      fingerprint: `${refresh.snapshotId}:${item.id}:${item.revision}`,
+      fingerprint: `${refresh.snapshotId}:${item.id}:${item.revision}:${latestSnapshot?.id ?? ""}`,
       affectedWork: descendants(item.id),
       sourceDocumentIds: [],
       canResolve: false,
@@ -492,7 +503,7 @@ export async function getPatientActionDetails(
       const [insight, entities] = await Promise.all([
         db.query.documentInsights.findFirst({
           where: eq(documentInsights.documentId, document.id),
-          orderBy: [desc(documentInsights.updatedAt)],
+          orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
         }),
         db
           .select()
@@ -515,52 +526,42 @@ export async function getPatientActionDetails(
             .select()
             .from(biomarkerResults)
             .where(eq(biomarkerResults.documentId, document.id))
-        ).flatMap((row) =>
-          row.observedAt
-            ? [
-                row.resultType === "numeric" && row.value !== null
-                  ? {
-                      reviewId: row.id,
-                      type: "numeric" as const,
-                      name: row.biomarker,
-                      value: row.value,
-                      unit: row.unit ?? "",
-                      observedAt: row.observedAt,
-                      ...(row.referenceMin !== null
-                        ? { referenceMin: row.referenceMin }
-                        : {}),
-                      ...(row.referenceMax !== null
-                        ? { referenceMax: row.referenceMax }
-                        : {}),
-                    }
-                  : {
-                      reviewId: row.id,
-                      type: "qualitative" as const,
-                      name: row.biomarker,
-                      value: row.stringValue ?? String(row.value ?? ""),
-                      observedAt: row.observedAt,
-                    },
-              ]
-            : [],
+        ).map((row) =>
+          row.resultType === "numeric" && row.value !== null
+            ? {
+                reviewId: row.id,
+                type: "numeric" as const,
+                name: row.biomarker,
+                value: row.value,
+                unit: row.unit ?? "",
+                observedAt: row.observedAt ?? "",
+                ...(row.referenceMin !== null
+                  ? { referenceMin: row.referenceMin }
+                  : {}),
+                ...(row.referenceMax !== null
+                  ? { referenceMax: row.referenceMax }
+                  : {}),
+              }
+            : {
+                reviewId: row.id,
+                type: "qualitative" as const,
+                name: row.biomarker,
+                value: row.stringValue ?? String(row.value ?? ""),
+                observedAt: row.observedAt ?? "",
+              },
         ),
         timelineEvents: (
           await db
             .select()
             .from(timelineEvents)
             .where(eq(timelineEvents.documentId, document.id))
-        ).flatMap((row) =>
-          row.eventDate
-            ? [
-                {
-                  reviewId: row.id,
-                  eventType: row.eventType,
-                  eventDate: row.eventDate,
-                  title: row.title,
-                  description: row.description ?? "",
-                },
-              ]
-            : [],
-        ),
+        ).map((row) => ({
+          reviewId: row.id,
+          eventType: row.eventType,
+          eventDate: row.eventDate ?? "",
+          title: row.title,
+          description: row.description ?? "",
+        })),
         sourceJobId: insight?.jobId ?? null,
         text: text?.markdown ?? text?.extractedText ?? "",
         summary: insight?.summary ?? "",

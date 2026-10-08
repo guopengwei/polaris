@@ -79,3 +79,19 @@ repair remains available. No analysis or PDF recovery creates a new charge.
 A later confirmed diagnosis appends a successor decision and supersedes
 affected pending successor work. Atomic job claims reject superseded items.
 Already claimed work and historical artifacts remain intact.
+
+Ready documents can receive later corrections. Each journal decision creates a
+new manual insight and job with supersession lineage; failed extraction jobs,
+earlier text artifacts and historical reports remain intact. Confirmed facts
+with unknown dates remain visible as undated evidence. Polling retains form
+entries and requires acknowledgement of changed source evidence before applying
+a decision. Save for later retains entries even when the source has changed.
+An unchanged confirmed condition keeps its snapshot and creates no execution.
+
+Historical Deep Search regeneration retains the existing query and round count,
+uses current records and links the zero-credit replacement to the immutable
+command. Case Refresh has the existing Deep Search queue producer for durable
+replay. Free failure recovery against a changed snapshot similarly creates only
+the affected already-authorized families. Linked replacements inherit the
+original issue's shared cooldown and daily allowance. Original failed work and
+unrelated failed reports remain historical records.

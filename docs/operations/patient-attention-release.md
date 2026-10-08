@@ -14,7 +14,7 @@ review/dependency information for new clients. Nullable authority fields keep
 legacy evidence digests compatible. Immutable command and phase triggers
 protect decision history.
 
-Case Refresh adds producers for the existing document and report-PDF queues
+Case Refresh adds producers for the existing document, Deep Search and report-PDF queues
 so scheduled reconciliation can finish interrupted recovery. No secret is
 added or rotated. The missing local `.dev.vars` exception in
 [deployment prerequisites](deployment.md#release-prerequisites) applies:
@@ -26,13 +26,14 @@ in staging.
 
 ## Checks
 
-The full Vitest run passed 2,645 tests with three expected skips. Focused
+The full Vitest run passed 2,650 tests across 429 files, with three expected
+skips. Focused
 checks after subsequent changes cover interruption repair, correction lineage,
 queued execution supersession, already-claimed work, exclusions, patient-shared
 retry limits, all five analysis recovery families, provider-free document
 review, PDF recovery, permissions and safe diagnostics. Lint, locale coverage,
 D1 write-model checks, module-size checks, TypeScript, application build and
-route performance budgets pass.
+route performance budgets pass. The final staging browser matrix is in progress.
 
 `e2e/patient-attention.spec.ts` exercises the patient, supported-patient and
 managed-patient guided journeys at 375, 768, 1024 and 1440 pixels. It includes

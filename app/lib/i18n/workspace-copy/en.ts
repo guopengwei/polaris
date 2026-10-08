@@ -22,6 +22,10 @@ export const enAttention = {
   source: "Source",
   evidence: "Extracted text",
   free: "No credits required",
+  changed:
+    "The source records changed. Your entries have been kept. Review the current evidence before saving.",
+  confirmCurrent: "I reviewed the current evidence",
+  savedOnly: "Saved",
   saved: "Saved—analyses resuming",
   pending: "Saved. Preparing your analyses.",
   error: "Unable to save. Review the fields or reload for current evidence.",

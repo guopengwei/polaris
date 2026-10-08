@@ -296,6 +296,7 @@ export async function resolvePatientWorkspaceAccessForActor(
         effectiveManage && isProfessional && professionalReleaseEnabled,
       ),
       "review.resolve": isConfirmedManage,
+      "document.write": effectiveManage || isConfirmedManage,
       "analysis.recover": isConfirmedManage,
     },
     relationship: {

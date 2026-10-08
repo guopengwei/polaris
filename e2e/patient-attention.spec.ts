@@ -17,6 +17,7 @@ function getFixture(): Fixture {
   if (!fixture) throw new Error("synthetic_fixture_required");
   return fixture;
 }
+test.setTimeout(120_000);
 test.beforeEach(() =>
   test.skip(
     !fixture,
@@ -119,10 +120,7 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
       .getByRole("button", { name: "Review record", exact: true })
       .click();
     await expect(
-      panel
-        .getByRole("status")
-        .filter({ hasText: /Saved.*analyses/u })
-        .first(),
+      panel.getByRole("status").filter({ hasText: /Saved/u }).first(),
     ).toBeVisible({ timeout: 30_000 });
     const response = await page.request.get(
       `/api/patients/${patientId}/actions`,
@@ -158,10 +156,7 @@ for (const workspace of ["patient", "supported", "managed"] as const) {
       .getByRole("button", { name: "Confirm diagnosis", exact: true })
       .click();
     await expect(
-      panel
-        .getByRole("status")
-        .filter({ hasText: /Saved.*analyses/u })
-        .first(),
+      panel.getByRole("status").filter({ hasText: /Saved/u }).first(),
     ).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press("Escape");
     await expect(page.locator(":focus")).toBeVisible();

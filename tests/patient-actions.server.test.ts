@@ -1,17 +1,17 @@
 import { processCaseRefreshMessage } from "@workers/case-refresh/orchestrator";
-import type { Env } from "@workers/shared/bindings";
 import { claimLlmJob } from "@workers/shared/llm-jobs/runtime";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
-import { CASE_REFRESH_WORK_TYPES } from "~/lib/case-refresh/types";
 import {
-  caseRefreshDependencies,
+  biomarkerResults,
   caseRefreshes,
   caseRefreshItems,
   clinicalReviewTasks,
   deepSearchReports,
+  documentAuditEntries,
   documentEntities,
   documentInsights,
+  documentProcessingJobs,
   documents,
   jobPaymentRecords,
   llmJobs,
@@ -20,138 +20,17 @@ import {
   patientContextSnapshots,
   patientResolutionCommands,
   patientResolutionPhases,
-  releaseActivations,
-  releaseContracts,
-  releaseSets,
-  user,
+  timelineEvents,
 } from "~/lib/database/schema";
 import {
+  getPatientActionDetails,
   getPatientActions,
   resolvePatientAction,
   resumePatientResolutionCommands,
   retryPatientAction,
 } from "~/lib/services/patient-actions.server";
 import { constructPatientEvidenceManifest } from "~/lib/trial-candidate-assessment/patient-evidence-manifest.server";
-import { createTestContext } from "./utils/test-env";
-
-async function fixture() {
-  const context = await createTestContext({ seed: false });
-  (
-    globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
-  ).__CLOUDFLARE_ENV__ = context.env;
-  const now = new Date();
-  await context.db.insert(user).values({
-    id: "patient-fixture",
-    name: "Fixture",
-    email: "patient@example.invalid",
-    role: "patient",
-    emailVerified: true,
-    createdAt: now,
-    updatedAt: now,
-  });
-  await context.db.insert(releaseSets).values({
-    id: "release",
-    gitSha: "test",
-    lockfileDigest: "test",
-    migrationHighWaterMark: "0073",
-    manifestDigest: "test",
-    status: "active",
-    activatedAt: now,
-    createdAt: now,
-    updatedAt: now,
-  });
-  await context.db.insert(releaseActivations).values({
-    id: "active",
-    activatedBy: "patient-fixture",
-    activatedAt: now,
-    activeReleaseSetId: "release",
-    revision: 1,
-    updatedAt: now,
-  });
-  for (const family of CASE_REFRESH_WORK_TYPES)
-    await context.db.insert(releaseContracts).values({
-      id: `contract:${family}`,
-      releaseSetId: "release",
-      reportFamily: family,
-      model: "gemini-3.8-flash",
-      promptVersion: 1,
-      schemaVersion: 1,
-      policyVersion: "test",
-      requiresPdf: family !== "guideline_recommendation",
-      createdAt: now,
-    });
-  await context.db.insert(patientContextSnapshots).values({
-    id: "snapshot",
-    patientId: "patient-fixture",
-    snapshotLevel: "patient-fixture",
-    schemaVersion: 3,
-    inputHash: "initial",
-    summary: "fixture",
-    documentCount: 0,
-    generatedAt: now,
-    createdAt: now,
-    lastAccessedAt: now,
-  });
-  await context.db.insert(caseRefreshes).values({
-    id: "refresh",
-    patientId: "patient-fixture",
-    actorKind: "user",
-    actorId: "patient-fixture",
-    billingOwnerId: "patient-fixture",
-    trigger: "user_request",
-    idempotencyKey: "initial",
-    snapshotId: "snapshot",
-    releaseSetId: "release",
-    policyVersion: "test",
-    status: "waiting_for_review",
-    createdAt: now,
-    updatedAt: now,
-  });
-  for (const [sequence, workType] of CASE_REFRESH_WORK_TYPES.entries())
-    await context.db.insert(caseRefreshItems).values({
-      id: `item:${workType}`,
-      refreshId: "refresh",
-      sequence,
-      workType,
-      status:
-        sequence === 0
-          ? "review_required"
-          : sequence < 3
-            ? "blocked"
-            : "failed",
-      admissionWeight: 1,
-      createdAt: now,
-      updatedAt: now,
-    });
-  for (const [itemId, prerequisiteItemId] of [
-    ["item:guideline_analysis", "item:guideline_recommendation"],
-    ["item:second_opinion", "item:guideline_analysis"],
-  ] as const)
-    await context.db.insert(caseRefreshDependencies).values({
-      id: crypto.randomUUID(),
-      refreshId: "refresh",
-      itemId,
-      prerequisiteItemId,
-      createdAt: now,
-    });
-  await context.db.insert(clinicalReviewTasks).values({
-    id: "condition-review",
-    patientId: "patient-fixture",
-    refreshId: "refresh",
-    refreshItemId: "item:guideline_recommendation",
-    kind: "missing_condition_evidence",
-    inputFingerprint: "snapshot:condition",
-    policyVersion: "test",
-    createdAt: now,
-    updatedAt: now,
-  });
-  return context;
-}
-function dispose(context: Awaited<ReturnType<typeof fixture>>) {
-  delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env })
-    .__CLOUDFLARE_ENV__;
-  context.dispose();
-}
+import { dispose, fixture } from "./utils/patient-actions-fixture";
 
 describe("guided patient actions", () => {
   it("collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work", async () => {
@@ -687,6 +566,214 @@ describe("guided patient actions", () => {
         occurredAt: Date.now(),
       });
       expect(await context.db.select().from(caseRefreshes)).toHaveLength(2);
+    } finally {
+      dispose(context);
+    }
+  });
+  it("keeps an unchanged confirmed condition without another snapshot or execution", async () => {
+    const context = await fixture();
+    try {
+      const select = async (key: string) => {
+        const issue = (
+          await getPatientActions("patient-fixture", "patient-fixture")
+        ).issues.find((issue) => issue.kind === "condition");
+        if (!issue) throw new Error("missing_issue");
+        return resolvePatientAction({
+          patientId: "patient-fixture",
+          actorId: "patient-fixture",
+          issueId: issue.id,
+          expectedRevision: issue.revision,
+          sourceFingerprint: issue.fingerprint,
+          idempotencyKey: key,
+          decision: {
+            type: "condition",
+            label: "Same condition",
+            provenance: "personal_knowledge",
+            reason: "Confirmed",
+          },
+        });
+      };
+      expect((await select("first")).state).toBe("resuming");
+      const refreshes = await context.db.select().from(caseRefreshes);
+      const snapshots = await context.db.select().from(patientContextSnapshots);
+      expect((await select("same-again")).state).toBe("saved");
+      expect(
+        await context.db.select().from(patientConditionDecisions),
+      ).toHaveLength(1);
+      expect(await context.db.select().from(caseRefreshes)).toHaveLength(
+        refreshes.length,
+      );
+      expect(
+        await context.db.select().from(patientContextSnapshots),
+      ).toHaveLength(snapshots.length);
+    } finally {
+      dispose(context);
+    }
+  });
+
+  it("versions ready record corrections and preserves failed extraction jobs, earlier artifacts and undated facts", async () => {
+    const context = await fixture();
+    const now = new Date();
+    try {
+      await context.db.insert(documents).values({
+        id: "versioned-record",
+        patientId: "patient-fixture",
+        title: "Fixture",
+        storageKey: "versioned.pdf",
+        checksum: "v",
+        contentType: "application/pdf",
+        sizeBytes: 10,
+        status: "manual_review",
+        uploadedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(documentProcessingJobs).values({
+        id: "failed-extraction",
+        patientId: "patient-fixture",
+        documentId: "versioned-record",
+        jobType: "extraction",
+        status: "failed",
+        lastError: "retained_failure",
+        queuedAt: now,
+        updatedAt: now,
+      });
+      await context.env.R2.put("earlier.md", "Earlier original evidence");
+      await context.db.insert(documentInsights).values({
+        jobId: "failed-extraction",
+        patientId: "patient-fixture",
+        documentId: "versioned-record",
+        summary: "Earlier summary",
+        markdownStorageKey: "earlier.md",
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(clinicalReviewTasks).values({
+        id: "versioned-review",
+        patientId: "patient-fixture",
+        kind: "document_review",
+        inputFingerprint: "versioned-record",
+        sourceDocumentId: "versioned-record",
+        policyVersion: "test",
+        createdAt: now,
+        updatedAt: now,
+      });
+      const save = async (label: string, key: string) => {
+        const issue = (
+          await getPatientActions("patient-fixture", "patient-fixture")
+        ).issues.find((issue) => issue.id === "document:versioned-record");
+        if (!issue) throw new Error("missing_issue");
+        expect(issue.canResolve).toBe(true);
+        return resolvePatientAction({
+          patientId: "patient-fixture",
+          actorId: "patient-fixture",
+          issueId: issue.id,
+          expectedRevision: issue.revision,
+          sourceFingerprint: issue.fingerprint,
+          idempotencyKey: key,
+          decision: {
+            type: "document",
+            markdown: label,
+            facts: {
+              diagnoses: [label],
+              treatments: [],
+              medications: [],
+              documentDate: null,
+              labResults: [
+                {
+                  type: "qualitative",
+                  name: "EGFR",
+                  value: "not detected",
+                  observedAt: "",
+                },
+              ],
+              timelineEvents: [
+                {
+                  eventType: "test",
+                  eventDate: "",
+                  title: "Undated event",
+                  description: "Confirmed event with unknown date",
+                },
+              ],
+            },
+            reason: "Reviewed source",
+          },
+        });
+      };
+      const first = await save("First manual diagnosis", "manual-first");
+      expect(first.state).toBe("resuming");
+      const firstInsight = await context.db.query.documentInsights.findFirst({
+        where: eq(documentInsights.jobId, `manual:${first.commandId}`),
+      });
+      const second = await save(
+        "Corrected manual diagnosis",
+        "manual-correction",
+      );
+      expect(second.state).toBe("resuming");
+      expect(
+        await context.db.query.documentProcessingJobs.findFirst({
+          where: eq(documentProcessingJobs.id, "failed-extraction"),
+        }),
+      ).toMatchObject({ status: "failed", lastError: "retained_failure" });
+      expect(await (await context.env.R2.get("earlier.md"))?.text()).toBe(
+        "Earlier original evidence",
+      );
+      expect(
+        await (
+          await context.env.R2.get(firstInsight?.markdownStorageKey ?? "")
+        )?.text(),
+      ).toBe("First manual diagnosis");
+      expect(
+        await context.db.query.documents.findFirst({
+          where: eq(documents.id, "versioned-record"),
+        }),
+      ).toMatchObject({ statusVersion: 2, status: "ready" });
+      expect(await context.db.select().from(biomarkerResults)).toEqual([
+        expect.objectContaining({
+          observedAt: "",
+          observedAtConfidence: "unknown",
+        }),
+      ]);
+      expect(await context.db.select().from(timelineEvents)).toEqual([
+        expect.objectContaining({
+          eventDate: "",
+          eventDateConfidence: "unknown",
+        }),
+      ]);
+      const details = await getPatientActionDetails(
+        "patient-fixture",
+        "patient-fixture",
+        "document:versioned-record",
+      );
+      expect(details.evidence[0]?.sourceJobId).toBe(
+        `manual:${second.commandId}`,
+      );
+      expect(details.evidence[0]?.text).toBe("Corrected manual diagnosis");
+      expect(await context.db.select().from(documentAuditEntries)).toHaveLength(
+        2,
+      );
+      await resolvePatientAction({
+        patientId: "patient-fixture",
+        actorId: "patient-fixture",
+        issueId: details.issue.id,
+        expectedRevision: details.issue.revision,
+        sourceFingerprint: details.issue.fingerprint,
+        idempotencyKey: "exclude-corrected-record",
+        decision: { type: "exclude", reason: "Record no longer applicable" },
+      });
+      expect(
+        await context.db.query.clinicalReviewTasks.findFirst({
+          where: eq(clinicalReviewTasks.id, "versioned-review"),
+        }),
+      ).toMatchObject({
+        status: "excluded",
+        reviewerAuthority: "patient-confirmed",
+      });
+      expect(
+        (
+          await getPatientActions("patient-fixture", "patient-fixture")
+        ).issues.find((issue) => issue.id === "document:versioned-record"),
+      ).toMatchObject({ group: "resolved", excluded: true });
     } finally {
       dispose(context);
     }

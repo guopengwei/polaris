@@ -22,6 +22,10 @@ export const jaAttention = {
   source: "出典",
   evidence: "抽出テキスト",
   free: "クレジットは不要です",
+  changed:
+    "元の記録が変更されました。入力内容は保持されています。保存する前に現在の証拠を確認してください。",
+  confirmCurrent: "現在の証拠を確認しました",
+  savedOnly: "保存済み",
   saved: "保存しました。分析を再開中",
   pending: "保存しました。分析を準備中です。",
   error:

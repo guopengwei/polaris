@@ -22,6 +22,10 @@ export const frAttention = {
   source: "Document source",
   evidence: "Texte extrait",
   free: "Aucun crédit nécessaire",
+  changed:
+    "Les documents sources ont changé. Vos saisies sont conservées. Vérifiez les éléments actuels avant de sauvegarder.",
+  confirmCurrent: "J’ai vérifié les éléments actuels",
+  savedOnly: "Enregistré",
   saved: "Enregistré : les analyses reprennent",
   pending: "Enregistré. Préparation des analyses.",
   error:

@@ -22,7 +22,7 @@ export async function explainPatientAction(input: {
     input.actorId,
     input.patientId,
   );
-  if (!access.capabilities["assistant.use"])
+  if (!access.capabilities["review.resolve"])
     throw new Response(null, {
       status: access.effectiveAccess === "none" ? 404 : 403,
     });

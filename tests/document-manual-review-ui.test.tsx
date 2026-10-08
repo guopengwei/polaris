@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import type { ComponentProps, PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -22,6 +21,11 @@ vi.mock("react-router", async (importOriginal) => {
       submit: fetcherSubmit,
     }),
     useNavigate: () => vi.fn(),
+    useLocation: () => ({
+      pathname:
+        "/dashboard/managed-patients/proxy-patient-1/documents/document-1",
+      search: "?lang=en",
+    }),
     useParams: () => ({ proxyPatientId: "proxy-patient-1" }),
     useRevalidator: () => ({ revalidate: vi.fn(), state: "idle" as const }),
   };
@@ -139,8 +143,7 @@ vi.mock("~/middlewares/auth-guard", () => ({
 import DocumentDetailRoute from "~/routes/dashboard/documents.$documentId";
 
 describe("document manual review UI", () => {
-  it("gives a managed-patient caregiver a review editor and completion action", async () => {
-    const user = userEvent.setup();
+  it("opens the shared guided review with the document and workspace context", () => {
     const props = {
       loaderData: {
         document: {
@@ -212,21 +215,12 @@ describe("document manual review UI", () => {
     render(<DocumentDetailRoute {...props} />);
 
     expect(screen.getByRole("tab", { name: "Review" })).toBeTruthy();
-    const editor = screen.getByRole("textbox", { name: "Review" });
-    const completeButton = screen.getByRole("button", {
-      name: "Mark as reviewed",
-    });
-    expect(editor).toBeTruthy();
-    expect((completeButton as HTMLButtonElement).disabled).toBe(true);
-
-    await user.type(editor, "# Reviewed findings");
-
+    const link = screen.getByRole("link", { name: "Review" });
+    expect(link.getAttribute("href")).toBe(
+      "/dashboard/managed-patients/proxy-patient-1/documents/document-1?lang=en&attention=document%3Adocument-1",
+    );
     expect(
-      (
-        screen.getByRole("button", {
-          name: "Mark as reviewed",
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(false);
+      screen.queryByRole("button", { name: "Mark as reviewed" }),
+    ).toBeNull();
   });
 });

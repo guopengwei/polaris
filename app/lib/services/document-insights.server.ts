@@ -142,11 +142,12 @@ export async function updateDocumentMarkdown({
     orderBy: [
       desc(documentInsights.updatedAt),
       desc(documentInsights.createdAt),
-      desc(documentInsights.jobId),
+      sql`rowid DESC`,
     ],
   });
 
-  if (!insight) {
+  const previousInsight = insight;
+  if (!insight || (manualReviewId && insight.jobId !== manualReviewId)) {
     const jobId = manualReviewId ?? `manual-review:${documentId}`;
     const now = new Date();
     await db
@@ -167,7 +168,19 @@ export async function updateDocumentMarkdown({
         jobId,
         documentId,
         patientId,
-        summary: summary?.trim() || trimmedMarkdown.slice(0, 1000),
+        summary:
+          summary?.trim() ||
+          (facts
+            ? [
+                ...facts.diagnoses,
+                ...facts.treatments,
+                ...facts.medications,
+              ].join("; ")
+            : previousInsight?.summary) ||
+          trimmedMarkdown.slice(0, 1000),
+        insightMetadata: previousInsight?.insightMetadata,
+        extractionMetadata: previousInsight?.extractionMetadata,
+        clinicalImplications: previousInsight?.clinicalImplications,
         createdAt: now,
         updatedAt: now,
       })
@@ -187,6 +200,14 @@ export async function updateDocumentMarkdown({
     previouslyApplied?.resolutionCommandId === manualReviewId &&
     document.status === "ready"
   ) {
+    await finalizeManualReview({
+      documentId,
+      patientId,
+      actorId,
+      jobId: insight.jobId,
+      authority,
+      skipStatusUpdate: true,
+    });
     return { impactedAnalyses: [], impactedAnalysisCount: 0 };
   }
   const impactedAnalyses = summarizeImpactedAnalysisRuns(
@@ -261,6 +282,10 @@ export async function updateDocumentMarkdown({
     textual: true,
     manualOverride: true,
     resolutionCommandId: manualReviewId,
+    supersedesSourceJobId:
+      previousInsight?.jobId !== insight.jobId
+        ? previousInsight?.jobId
+        : existingMetadata.supersedesSourceJobId,
     needsManualReview: false,
   };
   const reviewer = await db.query.user.findFirst({
@@ -352,6 +377,7 @@ export async function updateDocumentMarkdown({
     patientId,
     actorId,
     jobId: insight.jobId,
+    authority,
   });
 
   try {
@@ -474,20 +500,31 @@ async function finalizeManualReview({
   patientId,
   actorId,
   jobId,
+  authority,
+  skipStatusUpdate = false,
 }: {
   documentId: string;
   patientId: string;
   actorId: string;
   jobId: string;
+  authority: ReturnType<typeof reviewerAuthority>;
+  skipStatusUpdate?: boolean;
 }) {
   const now = new Date();
   const persistenceStatements = [
-    db
-      .update(documents)
-      .set(createVersionedDocumentStatusUpdate("ready", now))
-      .where(
-        and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
-      ),
+    ...(skipStatusUpdate
+      ? []
+      : [
+          db
+            .update(documents)
+            .set(createVersionedDocumentStatusUpdate("ready", now))
+            .where(
+              and(
+                eq(documents.id, documentId),
+                eq(documents.patientId, patientId),
+              ),
+            ),
+        ]),
     db
       .update(documentProcessingJobs)
       .set({
@@ -497,15 +534,29 @@ async function finalizeManualReview({
         updatedAt: now,
         lastError: null,
       })
-      .where(eq(documentProcessingJobs.id, jobId)),
-    db.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: "manual_review_completed",
-      actorId,
-      notes: "Manual review completed and document marked ready.",
-      createdAt: now,
-    }),
+      .where(
+        and(
+          eq(documentProcessingJobs.id, jobId),
+          inArray(documentProcessingJobs.status, [
+            "queued",
+            "processing",
+            "needs_manual_review",
+          ]),
+        ),
+      ),
+    db
+      .insert(documentAuditEntries)
+      .values({
+        id: jobId.startsWith("manual:")
+          ? `manual-review:${jobId}`
+          : crypto.randomUUID(),
+        documentId,
+        action: "manual_review_completed",
+        actorId,
+        notes: "Manual review completed and document marked ready.",
+        createdAt: now,
+      })
+      .onConflictDoNothing(),
   ] as const;
   for (const statement of persistenceStatements) await statement;
 
@@ -514,6 +565,7 @@ async function finalizeManualReview({
     .set({
       status: "resolved",
       resolutionCode: "document_review_completed",
+      reviewerAuthority: authority,
       assignedTo: actorId,
       resolvedAt: now,
       updatedAt: now,

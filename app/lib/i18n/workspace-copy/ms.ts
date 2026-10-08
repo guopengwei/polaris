@@ -22,6 +22,10 @@ export const msAttention = {
   source: "Sumber",
   evidence: "Teks diekstrak",
   free: "Tiada kredit diperlukan",
+  changed:
+    "Rekod sumber berubah. Isian anda dikekalkan. Semak bukti semasa sebelum menyimpan.",
+  confirmCurrent: "Saya telah menyemak bukti semasa",
+  savedOnly: "Disimpan",
   saved: "Disimpan—analisis disambung",
   pending: "Disimpan. Menyediakan analisis anda.",
   error: "Tidak dapat menyimpan. Semak medan atau muat semula bukti terkini.",

@@ -41,7 +41,10 @@ import {
 } from "./lib/i18n/server";
 import type { LanguageCode, LanguageFallbackReason } from "./lib/i18n/types";
 import { serializeJsonForScript } from "./lib/security/script";
-import { setUserLanguage } from "./lib/services/user-language.server";
+import {
+  getUserLanguagePreference,
+  setUserLanguage,
+} from "./lib/services/user-language.server";
 import { useTextSize } from "./lib/text-size/components";
 import { parseTextSize } from "./lib/text-size/server";
 import { reportError } from "./lib/utils/error-reporting.server";
@@ -87,7 +90,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       headers: request.headers,
     });
 
-    const preferredLanguage = session?.user?.preferredLanguage;
+    const preferredLanguage = session?.user?.id
+      ? await getUserLanguagePreference(session.user.id)
+      : session?.user?.preferredLanguage;
     if (preferredLanguage && isLanguageCode(preferredLanguage)) {
       languageResolution = resolveLanguagePreference(
         preferredLanguage,

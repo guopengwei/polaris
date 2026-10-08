@@ -12,6 +12,7 @@ const date = z
       parsed.toISOString().slice(0, 10) === value
     );
   });
+const optionalDate = z.union([date, z.literal("")]);
 export const documentReviewFactsSchema = z.object({
   diagnoses: z.array(fact).max(100),
   treatments: z.array(fact).max(100),
@@ -29,7 +30,7 @@ export const documentReviewFactsSchema = z.object({
           "surgery",
           "medication",
         ]),
-        eventDate: date,
+        eventDate: optionalDate,
         title: fact,
         description: z.string().max(10000),
       }),
@@ -46,13 +47,13 @@ export const documentReviewFactsSchema = z.object({
           unit: z.string().max(100),
           referenceMin: z.number().finite().optional(),
           referenceMax: z.number().finite().optional(),
-          observedAt: date,
+          observedAt: optionalDate,
         }),
         z.object({
           type: z.literal("qualitative"),
           name: fact,
           value: fact,
-          observedAt: date,
+          observedAt: optionalDate,
         }),
       ]),
     )
@@ -77,12 +78,12 @@ export function toConfirmedStructuredFacts(
     timelineEvents: (facts.timelineEvents ?? []).map((event) => ({
       ...event,
       eventDateSource: "manual",
-      eventDateConfidence: "high",
+      eventDateConfidence: event.eventDate ? "high" : "unknown",
     })),
     labResults: (facts.labResults ?? []).map((result) => ({
       ...result,
       observedAtSource: "manual",
-      observedAtConfidence: "high",
+      observedAtConfidence: result.observedAt ? "high" : "unknown",
     })),
     biomarkers: [],
     dateReview: {

@@ -484,20 +484,24 @@ export async function requestCaseRefresh(
     resolveRelease(command),
     resolveRequestedFamilies(command),
   ]);
-  const activeRefresh = await db.query.caseRefreshes.findFirst({
-    where: and(
-      eq(caseRefreshes.patientId, command.patientId),
-      eq(caseRefreshes.snapshotId, snapshot.id),
-      eq(caseRefreshes.releaseSetId, release.release.id),
-      inArray(caseRefreshes.status, [
-        "planned",
-        "waiting_for_review",
-        "queued",
-        "running",
-      ]),
-    ),
-    orderBy: [desc(caseRefreshes.createdAt)],
-  });
+  const activeRefresh = ["patient_resolution", "patient_recovery"].includes(
+    command.reasonCode ?? "",
+  )
+    ? undefined
+    : await db.query.caseRefreshes.findFirst({
+        where: and(
+          eq(caseRefreshes.patientId, command.patientId),
+          eq(caseRefreshes.snapshotId, snapshot.id),
+          eq(caseRefreshes.releaseSetId, release.release.id),
+          inArray(caseRefreshes.status, [
+            "planned",
+            "waiting_for_review",
+            "queued",
+            "running",
+          ]),
+        ),
+        orderBy: [desc(caseRefreshes.createdAt)],
+      });
   if (activeRefresh) {
     await enqueueRefresh(
       activeRefresh.id,

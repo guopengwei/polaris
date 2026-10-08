@@ -20,6 +20,7 @@ export function useWorkLabels() {
   const t = translations.dashboard.sidebar.items;
   return {
     guideline_recommendation: t.guidelines,
+    deep_search: t.deepSearch,
     guideline_analysis: t.guidelines,
     second_opinion: translations.supportWorkspace.layout.tabs["second-opinion"],
     trial_candidate_assessment: t.trials,
