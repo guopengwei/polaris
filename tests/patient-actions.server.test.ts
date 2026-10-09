@@ -219,6 +219,8 @@ describe("guided patient actions", () => {
       await check();
       await context.db.insert(clinicalReviewTasks).values({
         id: "date-task",
+        reasonCode:
+          "One or more clinical observations had no source-supported date; upload time was not substituted.",
         patientId: "patient-fixture",
         kind: "document_review",
         inputFingerprint: "dated-record",

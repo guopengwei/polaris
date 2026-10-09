@@ -198,10 +198,12 @@ export async function getPatientActions(
             orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
           })
         : undefined;
+    // Document metadata owns the machine-readable reason. Legacy tasks may
+    // contain a human explanation in reasonCode instead of a registered code.
     const reasonCode =
-      task.reasonCode ??
       parseInsightMetadata(documentInsight?.insightMetadata)
         ?.manualReviewReason ??
+      task.reasonCode ??
       relatedItem?.terminalReason ??
       task.kind;
     const kind = reviewHandler(task.kind, reasonCode);
