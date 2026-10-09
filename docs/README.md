@@ -19,6 +19,7 @@ migration note, or old design document as current behavior.
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
 | Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
 | Review the Needs attention production deployment and verification | [Needs attention release](validation/patient-needs-attention-production-release-2026-10-08.md) |
+| Review document batches of five and processing-date placeholders | [Document batching release](validation/document-batching-production-release-2026-10-08.md) |
 | Understand Case Refresh, currentness, review, and release activation | [Case Refresh](architecture/case-refresh.md) |
 | Find canonical pages and compatibility redirects | [Routes and navigation](reference/routes-and-navigation.md) |
 | Run the application locally | [Local development](development/local-development.md) |
