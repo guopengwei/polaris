@@ -4621,6 +4621,7 @@ export const ko: TranslationDictionary = {
           uploaded: "업로드 시각",
           documentDate: "날짜",
           documentDateMissing: "날짜 설정",
+          documentDateAwaitingExtraction: "추출 예정",
           documentDateTooltip: "클릭하여 문서 날짜 수정",
           documentDateUpdated: "문서 날짜가 업데이트되었습니다.",
           queueStatus: "대기열 상태",

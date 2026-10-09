@@ -337,4 +337,17 @@ describe("Wrangler config invariants", () => {
       expect(consumer).toMatchObject({ max_batch_size: 1, max_retries: 2 });
     }
   });
+
+  it("delivers document ingestion batches of five with enough parallel processing capacity", () => {
+    const config = readWranglerConfig("wrangler.doc.jsonc");
+    for (const environment of [config, config.env?.staging]) {
+      const consumer = environment?.queues?.consumers?.[0];
+      expect(consumer?.max_batch_size).toBe(5);
+      expect(
+        Number(environment?.vars?.DOC_WORKER_CONCURRENCY),
+      ).toBeGreaterThanOrEqual(5);
+      expect(consumer?.max_retries).toBe(4);
+      expect(consumer?.dead_letter_queue).toMatch(/dead-letter/);
+    }
+  });
 });

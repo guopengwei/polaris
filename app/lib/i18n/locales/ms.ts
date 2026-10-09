@@ -4722,6 +4722,7 @@ export const ms: TranslationDictionary = {
           uploaded: "Tarikh muat naik",
           documentDate: "Tarikh",
           documentDateMissing: "Tetapkan tarikh",
+          documentDateAwaitingExtraction: "Menunggu pengekstrakan",
           documentDateTooltip: "Klik untuk mengedit tarikh dokumen",
           documentDateUpdated: "Tarikh dokumen dikemas kini.",
           queueStatus: "Status baris gilir",

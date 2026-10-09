@@ -4587,6 +4587,7 @@ export const lo: TranslationDictionary = {
           uploaded: "ອັບໂຫຼດ",
           documentDate: "ວັນທີ",
           documentDateMissing: "ກຳນົດວັນທີ",
+          documentDateAwaitingExtraction: "ລໍຖ້າການດຶງຂໍ້ມູນ",
           documentDateTooltip: "ຄລິກເພື່ອແກ້ໄຂວັນທີເອກະສານ",
           documentDateUpdated: "ອັບເດດວັນທີຂອງເອກະສານແລ້ວ.",
           queueStatus: "ສະຖານະຄິວ",

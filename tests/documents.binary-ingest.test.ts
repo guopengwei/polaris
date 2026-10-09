@@ -516,160 +516,177 @@ describe("document worker binary ingest", () => {
     );
   });
 
-  it("limits concurrent Gemini extractions when a burst of documents arrives", async () => {
-    const { env, db } = context;
-    const mutableEnv = env as unknown as Record<string, unknown>;
-    mutableEnv.DOC_WORKER_CONCURRENCY = "2";
-    const patientId = randomUUID();
-    const now = new Date();
-    const userRecord: typeof user.$inferInsert = {
-      id: patientId,
-      name: "Concurrent Patient",
-      email: `${patientId}@example.com`,
-      emailVerified: true,
-      image: null,
-      role: "patient",
-      banned: false,
-      banReason: null,
-      banExpires: null,
-      createdAt: now,
-      updatedAt: now,
-    };
-    await db.insert(user).values(userRecord);
-
-    const documentsToProcess: Array<{
-      documentId: string;
-      jobId: string;
-      message: DocumentQueueMessage;
-    }> = [];
-
-    for (let index = 0; index < 5; index += 1) {
-      const documentId = randomUUID();
-      const jobId = randomUUID();
-      const storageKey = `docs/${documentId}-${index}.pdf`;
-      const payloadBuffer = Buffer.from(`${binaryHeader}${index}`, "utf8");
-      const checksum = createHash("sha256").update(payloadBuffer).digest("hex");
-      await env.R2.put(storageKey, payloadBuffer);
-
-      await db.insert(documents).values({
-        id: documentId,
-        patientId,
-        title: `Upload ${index + 1}`,
-        documentType: "application/pdf",
-        sourceType: "upload",
-        storageKey,
-        checksum,
-        contentType: "application/pdf",
-        sizeBytes: payloadBuffer.byteLength,
-        language: "en",
-        status: "pending",
-        priority: "standard",
-        version: 1,
-        uploadedBy: patientId,
-        uploadedAt: now,
-        archivedAt: null,
-        metadata: null,
+  it.each([2, 10])(
+    "processes a batch of five with a concurrency limit of %i",
+    async (concurrency) => {
+      const { env, db } = context;
+      const mutableEnv = env as unknown as Record<string, unknown>;
+      mutableEnv.DOC_WORKER_CONCURRENCY = String(concurrency);
+      const patientId = randomUUID();
+      const now = new Date();
+      const userRecord: typeof user.$inferInsert = {
+        id: patientId,
+        name: "Concurrent Patient",
+        email: `${patientId}@example.com`,
+        emailVerified: true,
+        image: null,
+        role: "patient",
+        banned: false,
+        banReason: null,
+        banExpires: null,
         createdAt: now,
         updatedAt: now,
-      });
+      };
+      await db.insert(user).values(userRecord);
 
-      await db.insert(documentProcessingJobs).values({
-        id: jobId,
-        documentId,
-        patientId,
-        jobType: "ingest",
-        status: "queued",
-        priority: "standard",
-        attempts: 0,
-        maxAttempts: 5,
-        lastError: null,
-        traceId: randomUUID(),
-        payload: JSON.stringify({
+      const documentsToProcess: Array<{
+        documentId: string;
+        jobId: string;
+        message: DocumentQueueMessage;
+      }> = [];
+
+      for (let index = 0; index < 5; index += 1) {
+        const documentId = randomUUID();
+        const jobId = randomUUID();
+        const storageKey = `docs/${documentId}-${index}.pdf`;
+        const payloadBuffer = Buffer.from(`${binaryHeader}${index}`, "utf8");
+        const checksum = createHash("sha256")
+          .update(payloadBuffer)
+          .digest("hex");
+        await env.R2.put(storageKey, payloadBuffer);
+
+        await db.insert(documents).values({
+          id: documentId,
+          patientId,
+          title: `Upload ${index + 1}`,
+          documentType: "application/pdf",
+          sourceType: "upload",
+          storageKey,
           checksum,
           contentType: "application/pdf",
+          sizeBytes: payloadBuffer.byteLength,
+          language: "en",
+          status: "pending",
+          priority: "standard",
+          version: 1,
+          uploadedBy: patientId,
+          uploadedAt: now,
+          archivedAt: null,
+          metadata: null,
+          createdAt: now,
+          updatedAt: now,
+        });
+
+        await db.insert(documentProcessingJobs).values({
+          id: jobId,
+          documentId,
+          patientId,
+          jobType: "ingest",
+          status: "queued",
+          priority: "standard",
+          attempts: 0,
+          maxAttempts: 5,
+          lastError: null,
+          traceId: randomUUID(),
+          payload: JSON.stringify({
+            checksum,
+            contentType: "application/pdf",
+            ingestStrategy: "gemini_pdf",
+          }),
+          queuedAt: now,
+          updatedAt: now,
+          startedAt: null,
+          completedAt: null,
+        });
+
+        const message = createDocumentQueueMessage({
+          jobId,
+          documentId,
+          patientId,
+          storageKey,
+          checksum,
+          checksumAlgorithm: "sha256",
+          contentType: "application/pdf",
+          sizeBytes: payloadBuffer.byteLength,
           ingestStrategy: "gemini_pdf",
-        }),
-        queuedAt: now,
-        updatedAt: now,
-        startedAt: null,
-        completedAt: null,
+          priority: "standard",
+        });
+
+        documentsToProcess.push({ documentId, jobId, message });
+      }
+
+      let concurrentCalls = 0;
+      let peakConcurrency = 0;
+      const expectedConcurrency = Math.min(5, concurrency);
+      let releaseExtractions = () => {};
+      const extractionGate = new Promise<void>((resolve) => {
+        releaseExtractions = resolve;
+      });
+      geminiMock.mockImplementation(async () => {
+        concurrentCalls += 1;
+        peakConcurrency = Math.max(peakConcurrency, concurrentCalls);
+        if (concurrentCalls === expectedConcurrency) {
+          releaseExtractions();
+        }
+        await extractionGate;
+        concurrentCalls -= 1;
+        return {
+          markdown: "# Result\nFindings noted.",
+          summary: "Burst document processed.",
+          rawResponse: { id: "burst" },
+          model: "gemini-3.8-flash",
+          latencyMs: 120,
+        };
       });
 
-      const message = createDocumentQueueMessage({
-        jobId,
-        documentId,
-        patientId,
-        storageKey,
-        checksum,
-        checksumAlgorithm: "sha256",
-        contentType: "application/pdf",
-        sizeBytes: payloadBuffer.byteLength,
-        ingestStrategy: "gemini_pdf",
-        priority: "standard",
-      });
-
-      documentsToProcess.push({ documentId, jobId, message });
-    }
-
-    let concurrentCalls = 0;
-    let peakConcurrency = 0;
-    geminiMock.mockImplementation(async () => {
-      concurrentCalls += 1;
-      peakConcurrency = Math.max(peakConcurrency, concurrentCalls);
-      await new Promise((resolve) => setTimeout(resolve, 5));
-      concurrentCalls -= 1;
-      return {
-        markdown: "# Result\nFindings noted.",
-        summary: "Burst document processed.",
-        rawResponse: { id: "burst" },
-        model: "gemini-3.8-flash",
-        latencyMs: 120,
-      };
-    });
-
-    const batch: MessageBatch<DocumentQueueMessage> = {
-      queue: "documents",
-      messages: documentsToProcess.map(({ message }) => ({
-        id: randomUUID(),
-        timestamp: new Date(),
-        attempts: 0,
-        body: message,
-        ack() {},
-        retry() {},
-      })),
-      metadata: {
-        metrics: {
-          backlogCount: documentsToProcess.length,
-          backlogBytes: 0,
+      const batch: MessageBatch<DocumentQueueMessage> = {
+        queue: "documents",
+        messages: documentsToProcess.map(({ message }) => ({
+          id: randomUUID(),
+          timestamp: new Date(),
+          attempts: 0,
+          body: message,
+          ack: vi.fn(),
+          retry: vi.fn(),
+        })),
+        metadata: {
+          metrics: {
+            backlogCount: documentsToProcess.length,
+            backlogBytes: 0,
+          },
         },
-      },
-      ackAll() {},
-      retryAll() {},
-    };
+        ackAll() {},
+        retryAll() {},
+      };
 
-    await docWorker.queue(batch, env, {
-      waitUntil() {},
-      passThroughOnException() {},
-      props: {},
-      get exports(): never {
-        throw new Error("unused test execution exports");
-      },
-      get tracing(): never {
-        throw new Error("unused test execution tracing");
-      },
-      abort() {},
-    });
+      await docWorker.queue(batch, env, {
+        waitUntil() {},
+        passThroughOnException() {},
+        props: {},
+        get exports(): never {
+          throw new Error("unused test execution exports");
+        },
+        get tracing(): never {
+          throw new Error("unused test execution tracing");
+        },
+        abort() {},
+      });
 
-    delete mutableEnv.DOC_WORKER_CONCURRENCY;
+      delete mutableEnv.DOC_WORKER_CONCURRENCY;
 
-    expect(peakConcurrency).toBeLessThanOrEqual(2);
-    expect(geminiMock).toHaveBeenCalledTimes(5);
+      expect(peakConcurrency).toBe(expectedConcurrency);
+      expect(geminiMock).toHaveBeenCalledTimes(5);
+      for (const message of batch.messages) {
+        expect(message.ack).toHaveBeenCalledOnce();
+        expect(message.retry).not.toHaveBeenCalled();
+      }
 
-    const statuses = await db
-      .select({ status: documents.status })
-      .from(documents);
-    expect(statuses.every((row) => row.status === "ready")).toBe(true);
-  });
+      const statuses = await db
+        .select({ status: documents.status })
+        .from(documents);
+      expect(statuses.every((row) => row.status === "ready")).toBe(true);
+    },
+  );
 
   it("does not let an older job mark a document ready after a newer job exists", async () => {
     const { env, db } = context;

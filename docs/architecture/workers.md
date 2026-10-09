@@ -56,3 +56,9 @@ orchestration, and stale guideline PDF repair. Analysis Workers may also
 produce PDF jobs and orchestration events. Several consumers can enqueue a
 continuation on their own queue. Exact queue names and retry/dead-letter
 settings are environment-specific and live in the matching Wrangler config.
+
+Document ingestion delivers batches of up to five messages in production and
+staging. The document Worker processes those messages concurrently using its
+existing `DOC_WORKER_CONCURRENCY` limit, and acknowledges or retries each
+message independently. Cloudflare Queues can deliver a smaller batch when its
+batch timeout expires before five messages are available.

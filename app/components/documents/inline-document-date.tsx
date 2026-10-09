@@ -15,6 +15,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
+  type DocumentStatus,
   isLowConfidenceUploadDate,
   type PatientDateDisplay,
 } from "~/lib/services/patient-dashboard/types";
@@ -24,6 +25,7 @@ import type { DocumentMutationResponse } from "~/types/documents";
 type InlineDocumentDateProps = {
   documentId: string;
   documentDate: string | null;
+  documentStatus?: DocumentStatus;
   onUpdated?: () => void;
   className?: string;
   editable?: boolean;
@@ -66,6 +68,7 @@ export function DateConfidenceBadge({
 export function InlineDocumentDate({
   documentId,
   documentDate,
+  documentStatus,
   dateSource,
   dateConfidence,
   dateNote,
@@ -200,6 +203,22 @@ export function InlineDocumentDate({
   const buttonAriaLabel = documentDate
     ? `${tableStrings.documentDate}: ${displayDateText}`
     : `${tableStrings.documentDate}: ${tableStrings.documentDateMissing}`;
+
+  if (
+    !documentDate &&
+    (documentStatus === "pending" || documentStatus === "processing")
+  ) {
+    return (
+      <span
+        className={cn(
+          "inline-flex max-w-full items-center text-muted-foreground text-xs",
+          className,
+        )}
+      >
+        {tableStrings.documentDateAwaitingExtraction}
+      </span>
+    );
+  }
 
   if (!editable) {
     if (documentDate) {

@@ -4766,6 +4766,7 @@ export const es: TranslationDictionary = {
           uploaded: "Fecha de subida",
           documentDate: "Fecha",
           documentDateMissing: "Establecer fecha",
+          documentDateAwaitingExtraction: "Pendiente de extracción",
           documentDateTooltip: "Haz clic para editar la fecha del documento",
           documentDateUpdated: "Fecha del documento actualizada.",
           queueStatus: "Estado en cola",

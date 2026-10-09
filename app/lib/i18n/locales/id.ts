@@ -4703,6 +4703,7 @@ export const id: TranslationDictionary = {
           uploaded: "Waktu Unggah",
           documentDate: "Tanggal",
           documentDateMissing: "Tetapkan tanggal",
+          documentDateAwaitingExtraction: "Menunggu ekstraksi",
           documentDateTooltip: "Klik untuk mengubah tanggal dokumen",
           documentDateUpdated: "Tanggal dokumen diperbarui.",
           queueStatus: "Status Antrean",

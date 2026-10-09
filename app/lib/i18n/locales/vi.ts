@@ -4698,6 +4698,7 @@ export const vi: TranslationDictionary = {
           uploaded: "Thời gian tải lên",
           documentDate: "Ngày",
           documentDateMissing: "Đặt ngày",
+          documentDateAwaitingExtraction: "Chờ trích xuất",
           documentDateTooltip: "Nhấp để chỉnh sửa ngày tài liệu",
           documentDateUpdated: "Đã cập nhật ngày tài liệu.",
           queueStatus: "Trạng thái hàng chờ",

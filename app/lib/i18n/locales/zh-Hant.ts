@@ -4488,6 +4488,7 @@ export const zh_Hant: TranslationDictionary = {
           uploaded: "上傳時間",
           documentDate: "日期",
           documentDateMissing: "設定日期",
+          documentDateAwaitingExtraction: "待擷取",
           documentDateTooltip: "點擊以編輯文件日期",
           documentDateUpdated: "文件日期已更新。",
           queueStatus: "佇列狀態",

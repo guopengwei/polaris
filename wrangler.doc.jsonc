@@ -39,7 +39,7 @@
     "consumers": [
       {
         "queue": "polaris-documents",
-        "max_batch_size": 1,
+        "max_batch_size": 5,
         "max_retries": 4,
         "dead_letter_queue": "polaris-documents-dead-letter",
         "max_concurrency": 10
@@ -86,7 +86,7 @@
         "consumers": [
           {
             "queue": "polaris-documents-staging",
-            "max_batch_size": 1,
+            "max_batch_size": 5,
             "max_retries": 4,
             "dead_letter_queue": "polaris-documents-dead-letter-staging",
             "max_concurrency": 10

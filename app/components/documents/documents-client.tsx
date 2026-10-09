@@ -341,6 +341,7 @@ function DocumentsTable({
           <InlineDocumentDate
             documentId={doc.id}
             documentDate={doc.documentDate}
+            documentStatus={doc.status}
             dateSource={doc.dateSource}
             dateConfidence={doc.dateConfidence}
             dateNote={doc.dateNote}
@@ -472,6 +473,7 @@ function DocumentsTable({
             <InlineDocumentDate
               documentId={doc.id}
               documentDate={doc.documentDate}
+              documentStatus={doc.status}
               dateSource={doc.dateSource}
               dateConfidence={doc.dateConfidence}
               dateNote={doc.dateNote}

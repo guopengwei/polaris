@@ -4545,6 +4545,7 @@ export const th: TranslationDictionary = {
           uploaded: "วันที่อัปโหลด",
           documentDate: "วันที่",
           documentDateMissing: "ระบุวันที่",
+          documentDateAwaitingExtraction: "รอการดึงข้อมูล",
           documentDateTooltip: "คลิกเพื่อแก้ไขวันที่เอกสาร",
           documentDateUpdated: "อัปเดตวันที่เอกสารแล้ว",
           queueStatus: "สถานะคิว",

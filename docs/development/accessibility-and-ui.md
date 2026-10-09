@@ -72,6 +72,12 @@ glossary:
 - Screening Outlook; and
 - Review Portfolio.
 
+In the shared My records list, missing document dates show a neutral,
+non-interactive “To be extracted” label while documents are pending or
+processing, on both desktop and mobile. Existing dates remain visible.
+After processing ends, a missing date uses the usual “Set date” control when
+metadata editing is permitted.
+
 Do not make unsupported high-accuracy, generalized-availability, eligibility,
 diagnosis, or treatment claims. Feature and pricing surfaces show role and
 prerequisite badges when a capability is not patient-direct or universally

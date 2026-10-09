@@ -4653,6 +4653,7 @@ export const my: TranslationDictionary = {
           uploaded: "တင်ထားသည်။",
           documentDate: "ရက်စွဲ",
           documentDateMissing: "ရက်စွဲ သတ်မှတ်ပါ",
+          documentDateAwaitingExtraction: "ထုတ်ယူရန် စောင့်ဆိုင်းနေသည်",
           documentDateTooltip: "စာရွက်စာတမ်းရက်စွဲကို တည်းဖြတ်ရန် နှိပ်ပါ။",
           documentDateUpdated: "စာရွက်စာတမ်း ရက်စွဲကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။",
           queueStatus: "တန်းစီမှုအခြေအနေ",

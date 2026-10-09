@@ -35,6 +35,7 @@ vi.mock("~/lib/i18n/context", () => ({
           table: {
             documentDate: "Date",
             documentDateMissing: "Set date",
+            documentDateAwaitingExtraction: "To be extracted",
             documentDateTooltip: "Click to edit document date",
             documentDateUpdated: "Document date updated.",
           },
@@ -76,6 +77,71 @@ describe("InlineDocumentDate", () => {
     renderInlineDocumentDate();
 
     expect(screen.getByText("Set date")).toBeDefined();
+  });
+
+  it.each(["pending", "processing"] as const)(
+    "shows a non-interactive extraction placeholder for %s documents without a date",
+    (documentStatus) => {
+      renderInlineDocumentDate({ documentStatus });
+
+      expect(screen.getByText("To be extracted")).toBeDefined();
+      expect(screen.queryByText("Set date")).toBeNull();
+      expect(screen.queryByRole("button", { name: /Date:/ })).toBeNull();
+    },
+  );
+
+  it("shows the extraction placeholder in read-only mode", () => {
+    renderInlineDocumentDate({
+      documentStatus: "processing",
+      editable: false,
+    });
+
+    expect(screen.getByText("To be extracted")).toBeDefined();
+    expect(screen.queryByText("Set date")).toBeNull();
+  });
+
+  it.each(["ready", "manual_review", "failed", "archived"] as const)(
+    "allows setting a missing date for %s documents",
+    (documentStatus) => {
+      renderInlineDocumentDate({ documentStatus });
+
+      expect(
+        screen.getByRole("button", { name: "Date: Set date" }),
+      ).toBeDefined();
+      expect(screen.queryByText("To be extracted")).toBeNull();
+    },
+  );
+
+  it("replaces the placeholder with the extracted date when processing completes", () => {
+    const { rerender } = render(
+      <InlineDocumentDate
+        documentId="doc-1"
+        documentDate={null}
+        documentStatus="processing"
+      />,
+    );
+
+    expect(screen.getByText("To be extracted")).toBeDefined();
+    rerender(
+      <InlineDocumentDate
+        documentId="doc-1"
+        documentDate="2025-02-14"
+        documentStatus="ready"
+      />,
+    );
+
+    expect(screen.getByText("Feb 14, 2025")).toBeDefined();
+    expect(screen.queryByText("To be extracted")).toBeNull();
+  });
+
+  it("preserves existing dates while processing", () => {
+    renderInlineDocumentDate({
+      documentDate: "2025-02-14",
+      documentStatus: "processing",
+    });
+
+    expect(screen.getByText("Feb 14, 2025")).toBeDefined();
+    expect(screen.queryByText("To be extracted")).toBeNull();
   });
 
   it("renders low-confidence upload fallback dates as unknown with upload detail", () => {

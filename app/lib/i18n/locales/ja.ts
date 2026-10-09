@@ -4665,6 +4665,7 @@ export const ja: TranslationDictionary = {
           uploaded: "アップロード日",
           documentDate: "日付",
           documentDateMissing: "日付を設定",
+          documentDateAwaitingExtraction: "抽出待ち",
           documentDateTooltip: "クリックしてドキュメントの日付を編集",
           documentDateUpdated: "ドキュメントの日付を更新しました。",
           queueStatus: "処理状況",

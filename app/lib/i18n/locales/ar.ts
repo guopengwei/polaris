@@ -4616,6 +4616,7 @@ export const ar: TranslationDictionary = {
           uploaded: "تاريخ الرفع",
           documentDate: "التاريخ",
           documentDateMissing: "تعيين التاريخ",
+          documentDateAwaitingExtraction: "بانتظار الاستخراج",
           documentDateTooltip: "انقر لتعديل تاريخ المستند",
           documentDateUpdated: "تم تحديث تاريخ المستند.",
           queueStatus: "حالة قائمة الانتظار",

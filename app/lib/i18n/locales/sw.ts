@@ -4733,6 +4733,7 @@ export const sw: TranslationDictionary = {
           uploaded: "Imepakiwa",
           documentDate: "Tarehe",
           documentDateMissing: "Weka tarehe",
+          documentDateAwaitingExtraction: "Inasubiri kutolewa",
           documentDateTooltip: "Bofya ili kuhariri tarehe ya hati",
           documentDateUpdated: "Tarehe ya hati imesasishwa.",
           queueStatus: "Hali ya foleni",

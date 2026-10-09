@@ -4490,6 +4490,7 @@ export const zh: TranslationDictionary = {
           uploaded: "上传时间",
           documentDate: "日期",
           documentDateMissing: "设置日期",
+          documentDateAwaitingExtraction: "待提取",
           documentDateTooltip: "点击以编辑文档日期",
           documentDateUpdated: "文档日期已更新。",
           queueStatus: "队列状态",

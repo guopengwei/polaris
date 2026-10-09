@@ -4663,6 +4663,7 @@ export const en = {
           uploaded: "Uploaded",
           documentDate: "Date",
           documentDateMissing: "Set date",
+          documentDateAwaitingExtraction: "To be extracted",
           documentDateTooltip: "Click to edit document date",
           documentDateUpdated: "Document date updated.",
           queueStatus: "Queue Status",
