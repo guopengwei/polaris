@@ -17,6 +17,7 @@ migration note, or old design document as current behavior.
 | Understand Reports and caregiver Queue read models | [Report and Queue read models](architecture/report-and-queue-read-models.md) |
 | Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
+| Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
 | Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
 | Review the Needs attention production deployment and verification | [Needs attention release](validation/patient-needs-attention-production-release-2026-10-08.md) |
 | Review document review explanations and clinical-date guidance | [Document review UI release](validation/document-review-ui-production-release-2026-10-08.md) |

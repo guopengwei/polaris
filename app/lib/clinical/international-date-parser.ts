@@ -1,436 +1,268 @@
-/**
- * International Date Parser for Medical Documents
- *
- * Handles various date formats from medical labs worldwide:
- * - US: MM/DD/YYYY, MM-DD-YYYY
- * - EU/UK: DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY
- * - ISO: YYYY-MM-DD, YYYY/MM/DD
- * - Text: "January 15, 2025", "15 Jan 2025", "Jan 15, 2025"
- * - Asian: YYYY年MM月DD日 (Chinese/Japanese)
- */
+import {
+  BUDDHIST_MARKER,
+  parseExplicitCalendarDate,
+  UNSUPPORTED_CALENDAR_MARKER,
+} from "./date-calendars";
+import {
+  getMonthNames,
+  getMonthSpellings,
+  normalizeDateText,
+  normalizeMonthName,
+} from "./date-text";
 
-import { formatIsoDate } from "~/lib/clinical/date-utils";
-
-type ParsedDate = {
-  year: number;
-  month: number;
-  day: number;
+export type InternationalDateCandidate = {
+  value: string;
+  values: readonly string[];
+  ambiguousNumeric: boolean;
+  compactNumeric: boolean;
+  index: number;
+  length: number;
 };
 
-const MONTH_NAMES: Record<string, number> = {
-  // English
-  january: 1,
-  jan: 1,
-  february: 2,
-  feb: 2,
-  march: 3,
-  mar: 3,
-  april: 4,
-  apr: 4,
-  may: 5,
-  june: 6,
-  jun: 6,
-  july: 7,
-  jul: 7,
-  august: 8,
-  aug: 8,
-  september: 9,
-  sep: 9,
-  sept: 9,
-  october: 10,
-  oct: 10,
-  november: 11,
-  nov: 11,
-  december: 12,
-  dec: 12,
-
-  // Spanish
-  enero: 1,
-  ene: 1,
-  febrero: 2,
-  marzo: 3,
-  abril: 4,
-  abr: 4,
-  mayo: 5,
-  junio: 6,
-  julio: 7,
-  agosto: 8,
-  ago: 8,
-  septiembre: 9,
-  octubre: 10,
-  noviembre: 11,
-  diciembre: 12,
-  dic: 12,
-
-  // French
-  janvier: 1,
-  janv: 1,
-  février: 2,
-  fevrier: 2,
-  fév: 2,
-  fev: 2,
-  mars: 3,
-  avril: 4,
-  avr: 4,
-  mai: 5,
-  juin: 6,
-  juillet: 7,
-  juil: 7,
-  août: 8,
-  aout: 8,
-  aoû: 8,
-  septembre: 9,
-  octobre: 10,
-  novembre: 11,
-  décembre: 12,
-  decembre: 12,
-
-  // German
-  januar: 1,
-  jän: 1,
-  februar: 2,
-  märz: 3,
-  marz: 3,
-  mär: 3,
-  juni: 6,
-  juli: 7,
-  oktober: 10,
-  okt: 10,
-  dezember: 12,
-  dez: 12,
-
-  // Portuguese
-  janeiro: 1,
-  fevereiro: 2,
-  março: 3,
-  marco: 3,
-  maio: 5,
-  junho: 6,
-  julho: 7,
-  setembro: 9,
-  outubro: 10,
-  out: 10,
-  novembro: 11,
-  dezembro: 12,
-
-  // Italian
-  gennaio: 1,
-  gen: 1,
-  febbraio: 2,
-  aprile: 4,
-  maggio: 5,
-  mag: 5,
-  giugno: 6,
-  giu: 6,
-  luglio: 7,
-  lug: 7,
-  ottobre: 10,
-  ott: 10,
-  dicembre: 12,
-
-  // Chinese (pinyin)
-  yi: 1,
-  er: 2,
-  san: 3,
-  si: 4,
-  wu: 5,
-  liu: 6,
-  qi: 7,
-  ba: 8,
-  jiu: 9,
-  shi: 10,
-  shiyi: 11,
-  shier: 12,
-};
-
-/**
- * Parse various international date formats and return ISO format (YYYY-MM-DD)
- */
-export function parseInternationalDate(input: string): string | null {
-  if (!input || typeof input !== "string") {
+function formatDate(year: number, month: number, day: number): string | null {
+  if (
+    year < 1900 ||
+    year > 2100 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  )
     return null;
-  }
-
-  const cleaned = input.trim();
-  if (cleaned.length === 0) {
-    return null;
-  }
-
-  // Try ISO format first (YYYY-MM-DD)
-  const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(cleaned);
-  if (isoMatch) {
-    const parsed = parseNumericDate(
-      Number(isoMatch[1]),
-      Number(isoMatch[2]),
-      Number(isoMatch[3]),
-    );
-    return parsed ? formatParsedDate(parsed) : null;
-  }
-
-  // Try ISO with slashes (YYYY/MM/DD)
-  const isoSlashMatch = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(cleaned);
-  if (isoSlashMatch) {
-    const parsed = parseNumericDate(
-      Number(isoSlashMatch[1]),
-      Number(isoSlashMatch[2]),
-      Number(isoSlashMatch[3]),
-    );
-    return parsed ? formatParsedDate(parsed) : null;
-  }
-
-  // Try Asian format with characters (YYYY年MM月DD日)
-  const asianMatch = /^(\d{4})[年](\d{1,2})[月](\d{1,2})[日]?$/.exec(cleaned);
-  if (asianMatch) {
-    const parsed = parseNumericDate(
-      Number(asianMatch[1]),
-      Number(asianMatch[2]),
-      Number(asianMatch[3]),
-    );
-    return parsed ? formatParsedDate(parsed) : null;
-  }
-
-  // Try text-based formats (e.g., "January 15, 2025", "15 Jan 2025")
-  const textDate = parseTextDate(cleaned);
-  if (textDate) {
-    return formatParsedDate(textDate);
-  }
-
-  // Try DD-Mon-YYYY format (e.g., "15-Jan-2025", "15-JAN-2025")
-  const ddMonYyyy = parseDDMonYYYY(cleaned);
-  if (ddMonYyyy) {
-    return formatParsedDate(ddMonYyyy);
-  }
-
-  // Try numeric formats with separators
-  const numericDate = parseNumericFormats(cleaned);
-  if (numericDate) {
-    return formatParsedDate(numericDate);
-  }
-
-  return null;
-}
-
-/**
- * Parse DD-Mon-YYYY format (e.g., "15-Jan-2025", "15-JAN-2025")
- */
-function parseDDMonYYYY(input: string): ParsedDate | null {
-  const match = /^(\d{1,2})-([A-Za-zäöüéèêàâôûç]+)-(\d{4})$/i.exec(input);
-  if (!match) {
-    return null;
-  }
-
-  const day = Number(match[1]);
-  const monthName = match[2]?.toLowerCase() ?? "";
-  const year = Number(match[3]);
-  const month = MONTH_NAMES[monthName];
-
-  if (!month) {
-    return null;
-  }
-
-  return parseNumericDate(year, month, day);
-}
-
-/**
- * Parse text-based dates like "January 15, 2025" or "15 Jan 2025"
- */
-function parseTextDate(input: string): ParsedDate | null {
-  const lower = input.toLowerCase().replace(/[,]/g, " ").replace(/\s+/g, " ");
-
-  // Pattern: "Month Day, Year" (e.g., "January 15, 2025")
-  const monthDayYear = /^([a-zäöüéèêàâôûç]+)\s+(\d{1,2})\s+(\d{4})$/i.exec(
-    lower,
-  );
-  if (monthDayYear) {
-    const month = MONTH_NAMES[monthDayYear[1] ?? ""];
-    if (month) {
-      return parseNumericDate(
-        Number(monthDayYear[3]),
-        month,
-        Number(monthDayYear[2]),
-      );
-    }
-  }
-
-  // Pattern: "Day Month Year" (e.g., "15 January 2025")
-  const dayMonthYear = /^(\d{1,2})\s+([a-zäöüéèêàâôûç]+)\s+(\d{4})$/i.exec(
-    lower,
-  );
-  if (dayMonthYear) {
-    const month = MONTH_NAMES[dayMonthYear[2] ?? ""];
-    if (month) {
-      return parseNumericDate(
-        Number(dayMonthYear[3]),
-        month,
-        Number(dayMonthYear[1]),
-      );
-    }
-  }
-
-  // Pattern: "Month Day Year" without comma (e.g., "Jan 15 2025")
-  const monthDayYearNoComma =
-    /^([a-zäöüéèêàâôûç]+)\s+(\d{1,2})\s+(\d{4})$/i.exec(lower);
-  if (monthDayYearNoComma) {
-    const month = MONTH_NAMES[monthDayYearNoComma[1] ?? ""];
-    if (month) {
-      return parseNumericDate(
-        Number(monthDayYearNoComma[3]),
-        month,
-        Number(monthDayYearNoComma[2]),
-      );
-    }
-  }
-
-  return null;
-}
-
-/**
- * Parse numeric date formats with various separators
- */
-function parseNumericFormats(input: string): ParsedDate | null {
-  // Match dates with /, -, or . separators
-  const match = /^(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})$/.exec(input);
-  if (!match) {
-    return null;
-  }
-
-  const part1 = Number(match[1]);
-  const part2 = Number(match[2]);
-  const part3 = Number(match[3]);
-
-  // If first part is 4 digits, it's YYYY-MM-DD or YYYY/MM/DD
-  if (part1 >= 1000) {
-    return parseNumericDate(part1, part2, part3);
-  }
-
-  // If last part is 4 digits, determine if DD-MM-YYYY or MM-DD-YYYY
-  if (part3 >= 1000) {
-    // Heuristic: if part1 > 12, it must be day (DD-MM-YYYY)
-    if (part1 > 12) {
-      return parseNumericDate(part3, part2, part1);
-    }
-
-    // If part2 > 12, it must be day, so part1 is month (MM-DD-YYYY)
-    if (part2 > 12) {
-      return parseNumericDate(part3, part1, part2);
-    }
-
-    // Ambiguous case: default to DD-MM-YYYY (European format)
-    // This is safer for international contexts
-    return parseNumericDate(part3, part2, part1);
-  }
-
-  return null;
-}
-
-/**
- * Validate and create a ParsedDate object
- */
-function parseNumericDate(
-  year: number,
-  month: number,
-  day: number,
-): ParsedDate | null {
-  // Validate year range
-  if (year < 1900 || year > 2100) {
-    return null;
-  }
-
-  // Validate month
-  if (month < 1 || month > 12) {
-    return null;
-  }
-
-  // Validate day
-  if (day < 1 || day > 31) {
-    return null;
-  }
-
-  // Check if date is valid (e.g., not Feb 30)
   const date = new Date(Date.UTC(year, month - 1, day));
   if (
     date.getUTCFullYear() !== year ||
     date.getUTCMonth() !== month - 1 ||
     date.getUTCDate() !== day
-  ) {
+  )
     return null;
+  return date.toISOString().slice(0, 10);
+}
+
+function numericDateValues(input: string): string[] | null {
+  const match = /^(\d{1,4})\s*[/_.-]\s*(\d{1,2})\s*[/_.-]\s*(\d{1,4})$/u.exec(
+    input,
+  );
+  if (!match) return null;
+  const first = Number(match[1]);
+  const middle = Number(match[2]);
+  const last = Number(match[3]);
+  if (match[1]?.length === 4) {
+    const value = formatDate(first, middle, last);
+    return value ? [value] : [];
   }
-
-  return { year, month, day };
+  if (match[3]?.length !== 4) return [];
+  // Keep both valid interpretations; source evidence cannot choose between them.
+  return [
+    ...new Set(
+      [formatDate(last, middle, first), formatDate(last, first, middle)].filter(
+        (value): value is string => value !== null,
+      ),
+    ),
+  ];
 }
 
-/**
- * Format ParsedDate to ISO string (YYYY-MM-DD)
- */
-function formatParsedDate(parsed: ParsedDate): string {
-  const date = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day));
-  return formatIsoDate(date);
+function parseGregorianDate(input: string): string | null {
+  const compact = /^(\d{4})(\d{2})(\d{2})$/u.exec(input);
+  if (compact)
+    return formatDate(
+      Number(compact[1]),
+      Number(compact[2]),
+      Number(compact[3]),
+    );
+  const cjk =
+    /^(\d{4})\s*(?:年|년)\s*(\d{1,2})\s*(?:月|월)\s*(\d{1,2})\s*(?:日|일)?$/u.exec(
+      input,
+    );
+  if (cjk) return formatDate(Number(cjk[1]), Number(cjk[2]), Number(cjk[3]));
+  // Clinical dates describe the day printed in the record, independent of UTC.
+  const timestamp =
+    /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|([+-])(\d{2}):?(\d{2}))?$/iu.exec(
+      input,
+    );
+  if (timestamp) {
+    if (
+      Number(timestamp[2]) > 23 ||
+      Number(timestamp[3]) > 59 ||
+      Number(timestamp[4] ?? 0) > 59 ||
+      Number(timestamp[6] ?? 0) > 14 ||
+      Number(timestamp[7] ?? 0) > 59 ||
+      (Number(timestamp[6]) === 14 && Number(timestamp[7]) !== 0)
+    )
+      return null;
+    return parseGregorianDate(timestamp[1] ?? "");
+  }
+  const numeric = numericDateValues(input);
+  if (numeric) return numeric.length === 1 ? (numeric[0] ?? null) : null;
+  const text = input
+    .replace(/\s+de\s+/giu, " ")
+    .replace(/[,،၊]/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+  const dayFirst =
+    /^(\d{1,2})\.?[\s-]+(.+?)[\s-]+(\d{4})(?:\s*(?:г\.?|р\.?|年))?\.?$/u.exec(
+      text,
+    );
+  const monthFirst = /^(.+?)[\s-]+(\d{1,2})[\s-]+(\d{4})$/u.exec(text);
+  const yearFirst = /^(\d{4})\.?\s+(.+?)\s+(\d{1,2})\.?$/u.exec(text);
+  if (yearFirst) {
+    const month = getMonthNames().get(normalizeMonthName(yearFirst[2] ?? ""));
+    return month
+      ? formatDate(Number(yearFirst[1]), month, Number(yearFirst[3]))
+      : null;
+  }
+  const match = dayFirst ?? monthFirst;
+  if (!match) return null;
+  const month = getMonthNames().get(
+    normalizeMonthName((dayFirst ? match[2] : match[1]) ?? ""),
+  );
+  if (!month) return null;
+  return formatDate(
+    Number(match[3]),
+    month,
+    Number(dayFirst ? match[1] : match[2]),
+  );
 }
 
-/**
- * Batch parse multiple date strings and return the first valid one
- */
+/** Strict, calendar-aware parsing. Ambiguous order or missing precision returns null. */
+export function parseInternationalDate(input: string): string | null {
+  if (typeof input !== "string" || !input.trim()) return null;
+  const normalized = normalizeDateText(input);
+  const calendar = parseExplicitCalendarDate(normalized, parseGregorianDate);
+  return calendar === undefined ? parseGregorianDate(normalized) : calendar;
+}
+
 export function parseFirstValidDate(inputs: string[]): string | null {
   for (const input of inputs) {
     const parsed = parseInternationalDate(input);
-    if (parsed) {
-      return parsed;
-    }
+    if (parsed) return parsed;
   }
   return null;
 }
 
-/**
- * Extract dates from text using common patterns
- */
+const DIGITS = String.raw`\p{Decimal_Number}`;
+const SPACE = String.raw`[\t \u00a0\u202f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]*`;
+const SEPARATOR = String.raw`[/／⁄_.．\-‐‑‒–—−－]`;
+const NUMBER_DATE = `${DIGITS}{1,4}${SPACE}${SEPARATOR}${SPACE}${DIGITS}{1,2}${SPACE}${SEPARATOR}${SPACE}${DIGITS}{1,4}`;
+const WORD = String.raw`[\p{Letter}\p{Mark}][\p{Letter}\p{Mark}.]*`;
+const MONTH_WORDS = `${WORD}(?:[\\t \\u00a0\\u202f]+(?:${WORD}|${DIGITS}{1,2})){0,3}`;
+const DAY_MONTH = `${DIGITS}{1,2}[.]?[\\t \\u00a0\\u202f-]+${MONTH_WORDS}[\\t \\u00a0\\u202f-]+${DIGITS}{4}(?:[\\t ]*(?:г[.]?|р[.]?))?`;
+const MONTH_DAY = `${MONTH_WORDS}[\\t \\u00a0\\u202f-]+${DIGITS}{1,2}[,،]?[\\t \\u00a0\\u202f-]+${DIGITS}{4}`;
+const CJK_DATE = `${DIGITS}{4}${SPACE}(?:年|년)${SPACE}${DIGITS}{1,2}${SPACE}(?:月|월)${SPACE}${DIGITS}{1,2}${SPACE}(?:日|일)?`;
+const CALENDAR_PATTERNS = [
+  new RegExp(
+    `(?:令和|平成|昭和|大正|明治)${SPACE}(?:元|${DIGITS}{1,3})${SPACE}年${SPACE}${DIGITS}{1,2}${SPACE}月${SPACE}${DIGITS}{1,2}${SPACE}日?`,
+    "gu",
+  ),
+  new RegExp(
+    `(?:民國|民国|ROC|Minguo)${SPACE}${DIGITS}{1,3}${SPACE}(?:年|${SEPARATOR})${SPACE}${DIGITS}{1,2}${SPACE}(?:月|${SEPARATOR})${SPACE}${DIGITS}{1,2}${SPACE}日?`,
+    "giu",
+  ),
+  new RegExp(
+    `${BUDDHIST_MARKER}\\s*(?:${NUMBER_DATE}|${DAY_MONTH}|${MONTH_DAY})|(?:${NUMBER_DATE}|${DAY_MONTH}|${MONTH_DAY})\\s*${BUDDHIST_MARKER}`,
+    "giu",
+  ),
+].map(
+  (pattern) =>
+    new RegExp(
+      `(?<![\\p{Letter}\\p{Number}])(?:${pattern.source})(?![\\p{Letter}\\p{Number}])`,
+      pattern.flags,
+    ),
+);
+const DATE_PATTERNS = [
+  // Include an entire timestamp so invalid times cannot expose a valid date substring.
+  /(?<![\p{Letter}\p{Number}])\p{Decimal_Number}{4}[-－]\p{Decimal_Number}{2}[-－]\p{Decimal_Number}{2}[T ]\p{Decimal_Number}{2}:\p{Decimal_Number}{2}(?::\p{Decimal_Number}{2}(?:\.\p{Decimal_Number}+)?)?(?:Z|[+-]\p{Decimal_Number}{2}:?\p{Decimal_Number}{2})?(?![\p{Letter}\p{Number}])/giu,
+  new RegExp(CJK_DATE, "gu"),
+  new RegExp(
+    `(?<![\\p{Letter}\\p{Number}])(?:${NUMBER_DATE})(?![\\p{Letter}\\p{Number}])`,
+    "gu",
+  ),
+  /(?<![\p{Letter}\p{Number}])\p{Decimal_Number}{8}(?![\p{Letter}\p{Number}])/gu,
+];
+
+let localizedTextPatterns: readonly RegExp[] | undefined;
+function getLocalizedTextPatterns(): readonly RegExp[] {
+  if (localizedTextPatterns) return localizedTextPatterns;
+  const month = `(?:${getMonthSpellings()
+    .map((name) =>
+      name
+        .replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")
+        .replace(/\s+/gu, "[\\t \\u00a0\\u202f]+"),
+    )
+    .join("|")})[.]?`;
+  const space = "[\\t \\u00a0\\u202f-]+";
+  const start = "(?<![\\p{Letter}\\p{Number}])";
+  const end = "(?![\\p{Letter}\\p{Number}])";
+  localizedTextPatterns = [
+    new RegExp(
+      `${start}${DIGITS}{4}[.,،၊]?${space}${month}${space}${DIGITS}{1,2}[.]?${end}`,
+      "giu",
+    ),
+    new RegExp(
+      `${start}${DIGITS}{1,2}[.]?${space}(?:de${space})?${month}[,،]?${space}(?:de${space})?${DIGITS}{4}(?:[\\t ]*(?:г[.]?|р[.]?))?${end}`,
+      "giu",
+    ),
+    new RegExp(
+      `${start}${month}${space}${DIGITS}{1,2}[,،]?${space}${DIGITS}{4}${end}`,
+      "giu",
+    ),
+  ];
+  return localizedTextPatterns;
+}
+
+/** Scan original text; offsets always refer to the unchanged source, including bidi. */
+export function findInternationalDateCandidates(
+  text: string,
+): InternationalDateCandidate[] {
+  const results: InternationalDateCandidate[] = [];
+  const covered: Array<{ start: number; end: number }> = [];
+  for (const pattern of [
+    ...CALENDAR_PATTERNS,
+    ...DATE_PATTERNS,
+    ...getLocalizedTextPatterns(),
+  ]) {
+    for (const match of text.matchAll(pattern)) {
+      const raw = match[0];
+      const index = match.index;
+      const end = index + raw.length;
+      if (covered.some((range) => index >= range.start && end <= range.end))
+        continue;
+      const normalized = normalizeDateText(raw);
+      const surrounding =
+        text.slice(Math.max(0, index - 20), index) +
+        " " +
+        text.slice(end, end + 20);
+      // Explicit calendar and timestamp tokens are atomic, even when invalid.
+      covered.push({ start: index, end });
+      if (UNSUPPORTED_CALENDAR_MARKER.test(surrounding)) continue;
+      const prefix = text.slice(Math.max(0, index - 20), index);
+      if (
+        /(?:令和|平成|昭和|大正|明治|民國|民国|ROC|Minguo)\s*$/iu.test(prefix)
+      )
+        continue;
+      const value = parseInternationalDate(raw);
+      const numeric = numericDateValues(normalized);
+      const values = value ? [value] : (numeric ?? []);
+      if (!values.length) continue;
+      results.push({
+        value: values[0] ?? "",
+        values,
+        ambiguousNumeric: values.length > 1,
+        compactNumeric: /^\d{8}$/u.test(normalized),
+        index,
+        length: raw.length,
+      });
+    }
+  }
+  return results.sort((a, b) => a.index - b.index || b.length - a.length);
+}
+
 export function extractDatesFromText(text: string): string[] {
-  const dates: string[] = [];
-
-  // Pattern for dates with separators
-  const separatorPattern = /\b(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})\b/g;
-  for (const match of text.matchAll(separatorPattern)) {
-    const parsed = parseInternationalDate(match[0] ?? "");
-    if (parsed) {
-      dates.push(parsed);
-    }
-  }
-
-  // Pattern for Asian date format (YYYY年MM月DD日)
-  const asianPattern = /\d{4}年\d{1,2}月\d{1,2}日?/g;
-  for (const match of text.matchAll(asianPattern)) {
-    const parsed = parseInternationalDate(match[0] ?? "");
-    if (parsed) {
-      dates.push(parsed);
-    }
-  }
-
-  // Pattern for DD-Mon-YYYY format
-  const ddMonYyyy = /\b(\d{1,2})-([A-Za-zäöüéèêàâôûç]+)-(\d{4})\b/g;
-  for (const match of text.matchAll(ddMonYyyy)) {
-    const parsed = parseInternationalDate(match[0] ?? "");
-    if (parsed) {
-      dates.push(parsed);
-    }
-  }
-
-  // Pattern for text dates with comma
-  const textPatternComma =
-    /\b([A-Za-zäöüéèêàâôûç]+)\s+(\d{1,2}),?\s+(\d{4})\b/g;
-  for (const match of text.matchAll(textPatternComma)) {
-    const parsed = parseInternationalDate(match[0] ?? "");
-    if (parsed) {
-      dates.push(parsed);
-    }
-  }
-
-  // Pattern for text dates without comma (Day Month Year)
-  const textPattern = /\b(\d{1,2})\s+([A-Za-zäöüéèêàâôûç]+)\s+(\d{4})\b/g;
-  for (const match of text.matchAll(textPattern)) {
-    const parsed = parseInternationalDate(match[0] ?? "");
-    if (parsed) {
-      dates.push(parsed);
-    }
-  }
-
-  return [...new Set(dates)]; // Remove duplicates
+  return [
+    ...new Set(
+      findInternationalDateCandidates(text)
+        .filter((item) => !item.ambiguousNumeric)
+        .map((item) => item.value),
+    ),
+  ];
 }

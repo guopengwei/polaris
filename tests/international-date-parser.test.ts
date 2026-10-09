@@ -8,6 +8,22 @@ import {
 
 describe("parseInternationalDate", () => {
   describe("ISO formats", () => {
+    it("parses compact YYYYMMDD dates", () => {
+      expect(parseInternationalDate("20250916")).toBe("2025-09-16");
+      expect(parseInternationalDate("20240229")).toBe("2024-02-29");
+      for (const input of [
+        "20250229",
+        "20250230",
+        "20251316",
+        "20250900",
+        "2025091",
+        "1202509160",
+        "16092025",
+      ]) {
+        expect(parseInternationalDate(input)).toBeNull();
+      }
+    });
+
     it("parses ISO format (YYYY-MM-DD)", () => {
       expect(parseInternationalDate("2025-01-15")).toBe("2025-01-15");
       expect(parseInternationalDate("2024-12-31")).toBe("2024-12-31");
@@ -59,10 +75,8 @@ describe("parseInternationalDate", () => {
       expect(parseInternationalDate("31.12.2024")).toBe("2024-12-31");
     });
 
-    it("defaults to DD/MM/YYYY for ambiguous dates", () => {
-      // 05/06/2025 could be May 6 (US) or June 5 (EU)
-      // We default to EU format (DD/MM/YYYY)
-      expect(parseInternationalDate("05/06/2025")).toBe("2025-06-05");
+    it("rejects ambiguous dates instead of assuming a regional order", () => {
+      expect(parseInternationalDate("05/06/2025")).toBeNull();
     });
   });
 

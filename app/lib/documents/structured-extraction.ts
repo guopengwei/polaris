@@ -1,10 +1,8 @@
-import {
-  formatIsoDate,
-  isValidDateString,
-  safeParseDateOrDefault,
-} from "~/lib/clinical/date-utils";
+import { formatIsoDate } from "~/lib/clinical/date-utils";
 import {
   extractDatesFromText,
+  findInternationalDateCandidates,
+  type InternationalDateCandidate,
   parseInternationalDate,
 } from "~/lib/clinical/international-date-parser";
 import {
@@ -18,6 +16,18 @@ import { getResponseText } from "~/lib/gemini/response";
 import { normalizeLanguage } from "~/lib/i18n/config";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import {
+  COLLECTION_DATE_LABELS,
+  dateLabelPattern,
+  EXAM_DATE_LABELS,
+  hasLocalizedDemographicDateContext,
+  hasLocalizedPriorDateContext,
+  hasLocalizedSchedulingDateContext,
+  isLocalizedHistoryHeading,
+  isLocalizedPriorHeading,
+  normalizeDateContext,
+  REPORT_DATE_LABELS,
+} from "./international-date-labels";
 import {
   type GeminiStructuredPayload,
   geminiStructuredPayloadSchema,
@@ -64,6 +74,7 @@ const LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN =
 const LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN =
   /(?:出生日期|出生年月日|出生年月|出生日|生日|生年月日|生年月|생년월일|생년월)\s*[:：]?\s*$/u;
 const LOCAL_REPORT_DATE_LABELS = [
+  ...REPORT_DATE_LABELS,
   "报告日期",
   "報告日期",
   "报告时间",
@@ -76,6 +87,7 @@ const LOCAL_REPORT_DATE_LABELS = [
   "簽發日期",
 ] as const;
 const LOCAL_COLLECTION_DATE_LABELS = [
+  ...COLLECTION_DATE_LABELS,
   "采集日期",
   "採集日期",
   "收集日期",
@@ -101,6 +113,7 @@ const LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN = new RegExp(
   "u",
 );
 const LOCAL_EXAM_DATE_LABELS = [
+  ...EXAM_DATE_LABELS,
   "检查日期",
   "檢查日期",
   "检查时间",
@@ -114,16 +127,11 @@ const LOCAL_EXAM_DATE_LABELS = [
   "就诊日期",
   "就診日期",
 ] as const;
-const LOCAL_CURRENT_DATE_LABEL_PATTERN = new RegExp(
-  `(?:${[
-    ...LOCAL_REPORT_DATE_LABELS,
-    ...LOCAL_COLLECTION_DATE_LABELS,
-    ...LOCAL_EXAM_DATE_LABELS,
-  ]
-    .map(escapeRegExp)
-    .join("|")})\\s*[:：]?\\s*$`,
-  "u",
-);
+const LOCAL_CURRENT_DATE_LABEL_PATTERN = dateLabelPattern([
+  ...LOCAL_REPORT_DATE_LABELS,
+  ...LOCAL_COLLECTION_DATE_LABELS,
+  ...LOCAL_EXAM_DATE_LABELS,
+]);
 const CURRENT_DATE_LABEL_PATTERN =
   /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
 const PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN =
@@ -140,14 +148,6 @@ const EXPLICIT_CURRENT_SECTION_HEADING_PATTERN =
   /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:?\s*$/iu;
 const EXPLICIT_CURRENT_SECTION_PREFIX_PATTERN =
   /^(?:#{1,6}\s*)?current\s+(?:study|exam|examination|scan|imaging|report)\s*:/iu;
-const DATE_EVIDENCE_PATTERNS = [
-  /(?<![A-Za-z0-9])\d{1,4}[/_.-]\d{1,2}[/_.-]\d{1,4}(?![A-Za-z0-9])/gu,
-  /\d{4}年\d{1,2}月\d{1,2}日?/gu,
-  /\b\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}\b/giu,
-  /\b[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}\b/giu,
-  /\b\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}\b/giu,
-] as const;
-
 const DOCUMENT_DATE_LABEL_PRIORITIES = [
   {
     priority: 1,
@@ -232,18 +232,7 @@ type DateProvenance = {
   note: string | null;
 };
 
-type DateEvidenceCandidate = {
-  value: string;
-  values: readonly string[];
-  ambiguousNumeric: boolean;
-  index: number;
-  length: number;
-};
-
-type ParsedDateEvidence = {
-  values: readonly string[];
-  ambiguousNumeric: boolean;
-};
+type DateEvidenceCandidate = InternationalDateCandidate;
 
 type LabelOccurrence = {
   index: number;
@@ -622,13 +611,16 @@ INTERNATIONAL DATE FORMAT SUPPORT:
 The system supports various international date formats. When you encounter dates, extract them as-is and the system will normalize them:
 - US format: MM/DD/YYYY, MM-DD-YYYY (e.g., "01/15/2025")
 - European format: DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY (e.g., "15/01/2025", "15.01.2025")
-- ISO format: YYYY-MM-DD, YYYY/MM/DD (e.g., "2025-01-15")
+- ISO format: YYYY-MM-DD, YYYY/MM/DD, YYYYMMDD (e.g., "2025-01-15", "20250916")
 - Text format: "January 15, 2025", "15 Jan 2025", "Jan 15 2025"
 - Lab format: DD-Mon-YYYY (e.g., "15-Jan-2025", "15-JAN-2025")
 - Asian format: YYYY年MM月DD日 (e.g., "2025年01月15日")
 - Multilingual: Dates in Spanish, French, German, Portuguese, Italian (e.g., "15 enero 2025", "15 janvier 2025")
+- Unicode decimal digits, localized Gregorian month names, Korean year/month/day fields, and known OCR separator variants are supported.
+- Explicitly named Japanese eras, ROC/Minguo years, and modern Buddhist Era dates can be converted to Gregorian dates. Never infer a calendar from script, patient location, or Requested Language.
 
 IMPORTANT: Always output dates in YYYY-MM-DD format regardless of the input format.
+If both day/month orders are valid and different (e.g., 03/04/2025 or 03.04.2025), leave the date absent/null instead of guessing. A year or year-month does not establish a day. Unsupported or uncertain calendars (including Hijri, Persian/Jalali, or lunar dates without verified conversion) need review. For a timestamp, preserve the calendar day printed in the source instead of shifting it to UTC. Do not use a birth date, identifier, prior report, or scheduled appointment as the current clinical date, in any language.
 
 EXAMPLES:
 ✓ CORRECT: Pathology report with "Report Date: 2025-01-15" and "Collection Date: 2025-01-10" → use "2025-01-15"
@@ -948,9 +940,6 @@ function resolveObservedDate(
   // Try international date parser first
   if (typeof value === "string" && value.trim()) {
     const trimmed = value.trim();
-    if (isAmbiguousSlashOrDashTrailingYearNumericDate(trimmed)) {
-      return fallback ?? null;
-    }
     const parsed = parseInternationalDate(trimmed);
     if (parsed) {
       return resolveEntryDateProvenance(
@@ -960,16 +949,6 @@ function resolveObservedDate(
         titleDateEvidence,
       );
     }
-  }
-
-  // Fallback to legacy validation
-  if (isValidDateString(value)) {
-    return resolveEntryDateProvenance(
-      formatIsoDate(safeParseDateOrDefault(value, new Date(String(value)))),
-      fallback,
-      bodyDateEvidence,
-      titleDateEvidence,
-    );
   }
 
   return fallback ?? null;
@@ -1039,9 +1018,6 @@ function normaliseDateLike(value: unknown): string | null {
     if (!trimmed) return null;
     const parsed = parseInternationalDate(trimmed);
     if (parsed) return parsed;
-    if (isValidDateString(trimmed)) {
-      return formatIsoDate(safeParseDateOrDefault(trimmed, new Date(trimmed)));
-    }
   }
   return null;
 }
@@ -1057,6 +1033,9 @@ function collectBodyDateEvidence(
   const includeAmbiguousNumeric = options?.includeAmbiguousNumeric ?? true;
   const dates = new Set<string>();
   for (const candidate of extractDateEvidenceCandidates(documentText)) {
+    if (!hasSupportedCompactDateContext(documentText, candidate)) {
+      continue;
+    }
     if (
       hasPriorDateContext(documentText, candidate.index, candidate.length) ||
       hasUnrelatedDateContext(documentText, candidate.index) ||
@@ -1098,28 +1077,37 @@ function collectTitleDateEvidence(
   return dates;
 }
 
-function extractDateEvidenceCandidates(text: string): DateEvidenceCandidate[] {
-  const candidates: DateEvidenceCandidate[] = [];
+const extractDateEvidenceCandidates = findInternationalDateCandidates;
 
-  for (const pattern of DATE_EVIDENCE_PATTERNS) {
-    pattern.lastIndex = 0;
-    for (const match of text.matchAll(pattern)) {
-      const parsed = parseDateEvidenceValues(match[0] ?? "");
-      if (parsed && typeof match.index === "number") {
-        candidates.push({
-          value: parsed.values[0] ?? "",
-          values: parsed.values,
-          ambiguousNumeric: parsed.ambiguousNumeric,
-          index: match.index,
-          length: match[0]?.length ?? 0,
-        });
-      }
-    }
+function hasSupportedCompactDateContext(
+  text: string,
+  candidate: DateEvidenceCandidate,
+): boolean {
+  if (!candidate.compactNumeric) {
+    return true;
   }
 
-  return candidates.sort(
-    (left, right) => left.index - right.index || left.length - right.length,
-  );
+  // Eight-digit identifiers can look like valid dates. Require a recognized
+  // clinical date label, allowing OCR Markdown and a bare next-line value.
+  const lineStart = text.lastIndexOf("\n", candidate.index) + 1;
+  const prefix = text
+    .slice(lineStart, candidate.index)
+    .replace(/[*`]/gu, "")
+    .trim()
+    .toLowerCase();
+  if (hasCurrentDateLabel(prefix)) {
+    return true;
+  }
+  if (prefix || lineStart === 0) {
+    return false;
+  }
+  const previousLineStart = text.lastIndexOf("\n", lineStart - 2) + 1;
+  const previousLine = text
+    .slice(previousLineStart, lineStart - 1)
+    .replace(/[*`]/gu, "")
+    .trim()
+    .toLowerCase();
+  return hasCurrentDateLabel(previousLine);
 }
 
 function hasPriorDateContext(
@@ -1138,7 +1126,7 @@ function hasPriorDateContext(
     dateIndex + dateLength,
     Math.min(lineEnd, dateIndex + dateLength + DATE_CONTEXT_WINDOW),
   );
-  const normalizedPrefix = prefix.toLowerCase();
+  const normalizedPrefix = normalizeDateContext(prefix);
   const hasCurrentLabel = hasCurrentDateLabel(normalizedPrefix);
   const sectionState = getPriorReferenceSectionStateAt(text, dateIndex);
 
@@ -1171,12 +1159,15 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
     prefix.lastIndexOf(";"),
     prefix.lastIndexOf("|"),
   );
-  const fieldPrefix = prefix.slice(segmentStart + 1).trim();
+  const fieldPrefix = normalizeDateContext(prefix.slice(segmentStart + 1));
   if (!fieldPrefix) {
     return false;
   }
   const normalizedFieldPrefix = fieldPrefix.toLowerCase();
-  if (SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
+  if (
+    hasLocalizedSchedulingDateContext(fieldPrefix) ||
+    SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)
+  ) {
     return true;
   }
   if (ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
@@ -1192,6 +1183,7 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
 }
 
 function hasCurrentDateLabel(prefix: string): boolean {
+  prefix = normalizeDateContext(prefix);
   const match =
     CURRENT_DATE_LABEL_PATTERN.exec(prefix) ??
     PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.exec(prefix) ??
@@ -1211,7 +1203,7 @@ function hasDemographicDateContext(text: string, dateIndex: number): boolean {
     prefix.lastIndexOf(";"),
     prefix.lastIndexOf("|"),
   );
-  const fieldPrefix = prefix.slice(segmentStart + 1).trim();
+  const fieldPrefix = normalizeDateContext(prefix.slice(segmentStart + 1));
   if (!fieldPrefix) {
     return false;
   }
@@ -1219,6 +1211,7 @@ function hasDemographicDateContext(text: string, dateIndex: number): boolean {
     return false;
   }
   return (
+    hasLocalizedDemographicDateContext(fieldPrefix) ||
     DEMOGRAPHIC_DATE_FIELD_PATTERN.test(fieldPrefix) ||
     LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN.test(fieldPrefix)
   );
@@ -1251,7 +1244,8 @@ function hasPriorSectionHeadingContext(
     if (isPriorReferenceSectionHeading(line)) {
       if (
         allowHistoryHeading &&
-        ENGLISH_HISTORY_SECTION_HEADING_PATTERN.test(line)
+        (ENGLISH_HISTORY_SECTION_HEADING_PATTERN.test(line) ||
+          isLocalizedHistoryHeading(line))
       ) {
         return false;
       }
@@ -1305,13 +1299,17 @@ function getPriorReferenceSectionStateAt(
 function getPriorReferenceSectionState(
   line: string,
 ): PriorReferenceSectionState {
+  line = normalizeDateContext(line);
   if (!isPriorReferenceSectionHeading(line)) {
     return "none";
   }
   if (REFERENCED_REPORT_SECTION_HEADING_PATTERN.test(line)) {
     return "referencedReport";
   }
-  if (ENGLISH_HISTORY_SECTION_HEADING_PATTERN.test(line)) {
+  if (
+    ENGLISH_HISTORY_SECTION_HEADING_PATTERN.test(line) ||
+    isLocalizedHistoryHeading(line)
+  ) {
     return "history";
   }
   return "prior";
@@ -1347,10 +1345,12 @@ function hasCurrentDateLabelInLine(line: string): boolean {
 }
 
 function isPriorReferenceSectionHeading(line: string): boolean {
+  line = normalizeDateContext(line);
   return (
     PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line) ||
     BARE_REFERENCE_SECTION_HEADING_PATTERN.test(line) ||
-    LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line)
+    LOCAL_PRIOR_REFERENCE_SECTION_HEADING_PATTERN.test(line) ||
+    isLocalizedPriorHeading(line)
   );
 }
 
@@ -1433,7 +1433,8 @@ function hasPriorDateContextTerms(context: string): boolean {
     PRIOR_REFERENCE_CONTEXT_PATTERN.test(separatorNormalizedContext) ||
     BARE_REFERENCE_DATE_LABEL_PATTERN.test(context) ||
     BARE_REFERENCE_DATE_LABEL_PATTERN.test(separatorNormalizedContext) ||
-    LOCAL_PRIOR_DATE_CONTEXT_PATTERN.test(context)
+    LOCAL_PRIOR_DATE_CONTEXT_PATTERN.test(context) ||
+    hasLocalizedPriorDateContext(context)
   );
 }
 
@@ -1488,147 +1489,19 @@ function extractClearTitleDate(
 }
 
 function extractClearTitleDateCandidates(title: string): string[] {
-  const dates = new Set<string>();
-  addDateMatches(
-    dates,
-    title,
-    /(?<![A-Za-z0-9])\d{4}[/_.-]\d{1,2}[/_.-]\d{1,2}(?![A-Za-z0-9])/gu,
-  );
-  addDateMatches(dates, title, /\d{4}年\d{1,2}月\d{1,2}日?/gu);
-  addDateMatches(
-    dates,
-    title,
-    /(?<![A-Za-z0-9])\d{1,2}-[A-Za-zäöüéèêàâôûç]+-\d{4}(?![A-Za-z0-9])/giu,
-  );
-  addDateMatches(
-    dates,
-    title,
-    /(?<![A-Za-z0-9])[A-Za-zäöüéèêàâôûç]+\s+\d{1,2},?\s+\d{4}(?![A-Za-z0-9])/giu,
-  );
-  addDateMatches(
-    dates,
-    title,
-    /(?<![A-Za-z0-9])\d{1,2}\s+[A-Za-zäöüéèêàâôûç]+\s+\d{4}(?![A-Za-z0-9])/giu,
-  );
-  addDateMatches(
-    dates,
-    title,
-    /(?<![A-Za-z0-9])\d{1,2}[/_.-]\d{1,2}[/_.-]\d{4}(?![A-Za-z0-9])/gu,
-    isUnambiguousTrailingYearNumericDate,
-  );
-  return [...dates];
-}
-
-function addDateMatches(
-  dates: Set<string>,
-  text: string,
-  pattern: RegExp,
-  isClear: (value: string) => boolean = () => true,
-): void {
-  pattern.lastIndex = 0;
-  for (const match of text.matchAll(pattern)) {
-    const raw = match[0] ?? "";
-    const matchIndex = match.index;
-    if (
-      typeof matchIndex !== "number" ||
-      !isClear(raw) ||
-      hasPriorDateContext(text, matchIndex, raw.length) ||
-      hasUnrelatedDateContext(text, matchIndex) ||
-      hasDemographicDateContext(text, matchIndex)
-    ) {
-      continue;
-    }
-    const parsed = parseDateEvidenceValue(raw);
-    if (parsed) {
-      dates.add(parsed);
-    }
-  }
-}
-
-function parseDateEvidenceValue(value: string): string | null {
-  return parseDateEvidenceValues(value)?.values[0] ?? null;
-}
-
-function parseDateEvidenceValues(value: string): ParsedDateEvidence | null {
-  const normalized = normaliseDateEvidenceSeparators(value);
-  const ambiguousNumeric = parseAmbiguousTrailingYearNumericDate(normalized);
-  if (ambiguousNumeric) {
-    return {
-      values: ambiguousNumeric,
-      ambiguousNumeric: ambiguousNumeric.length > 1,
-    };
-  }
-
-  const parsed = parseInternationalDate(normalized);
-  if (!parsed) {
-    return null;
-  }
-  return {
-    values: [parsed],
-    ambiguousNumeric: false,
-  };
-}
-
-function normaliseDateEvidenceSeparators(value: string): string {
-  return value.includes("_") ? value.replace(/_/gu, "-") : value;
-}
-
-function parseAmbiguousTrailingYearNumericDate(value: string): string[] | null {
-  const match = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(value);
-  if (!match) {
-    return null;
-  }
-
-  const first = Number(match[1]);
-  const second = Number(match[2]);
-  const year = Number(match[3]);
-  if (first > 12 || second > 12) {
-    return null;
-  }
-
-  const values = [
-    formatNumericDateParts(year, second, first),
-    formatNumericDateParts(year, first, second),
-  ].filter((date, index, dates): date is string => {
-    return date !== null && dates.indexOf(date) === index;
-  });
-
-  return values.length > 0 ? values : null;
-}
-
-function formatNumericDateParts(
-  year: number,
-  month: number,
-  day: number,
-): string | null {
-  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1) {
-    return null;
-  }
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return formatIsoDate(date);
-}
-
-function isUnambiguousTrailingYearNumericDate(value: string): boolean {
-  const match = /^(\d{1,2})[/_.-](\d{1,2})[/_.-]\d{4}$/.exec(value);
-  if (!match) {
-    return false;
-  }
-  return Number(match[1]) > 12 || Number(match[2]) > 12;
-}
-
-function isAmbiguousSlashOrDashTrailingYearNumericDate(value: string): boolean {
-  const match = /^(\d{1,2})[/-](\d{1,2})[/-]\d{4}$/.exec(value);
-  if (!match) {
-    return false;
-  }
-  return Number(match[1]) <= 12 && Number(match[2]) <= 12;
+  return [
+    ...new Set(
+      findInternationalDateCandidates(title)
+        .filter(
+          (candidate) =>
+            !candidate.ambiguousNumeric &&
+            !hasPriorDateContext(title, candidate.index, candidate.length) &&
+            !hasUnrelatedDateContext(title, candidate.index) &&
+            !hasDemographicDateContext(title, candidate.index),
+        )
+        .map((candidate) => candidate.value),
+    ),
+  ];
 }
 
 function isDateFallback(value: unknown): value is DateFallback {
@@ -1648,41 +1521,7 @@ function isStrictNumericString(value: string, language?: string): boolean {
 }
 
 function normaliseDateOnly(value: unknown): string | null {
-  if (typeof value !== "string") {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  if (isAmbiguousSlashOrDashTrailingYearNumericDate(trimmed)) {
-    return null;
-  }
-
-  // Try international date parser first (handles multiple formats)
-  const parsed = parseInternationalDate(trimmed);
-  if (parsed) {
-    return parsed;
-  }
-
-  // Fallback to strict ISO validation
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
-  if (!match) {
-    return null;
-  }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return formatIsoDate(date);
+  return typeof value === "string" ? parseInternationalDate(value) : null;
 }
 
 function resolveDocumentDate(
@@ -1832,6 +1671,14 @@ function findDateNearLabelsMatching(
     const window = text.slice(labelEnd, labelEnd + DATE_SEARCH_WINDOW);
     for (const candidate of extractDateEvidenceCandidates(window)) {
       const candidateIndex = labelEnd + candidate.index;
+      if (
+        !hasSupportedCompactDateContext(text, {
+          ...candidate,
+          index: candidateIndex,
+        })
+      ) {
+        continue;
+      }
       const intervening = text.slice(labelEnd, candidateIndex);
       if (hasInterveningDateLookaheadBoundary(intervening)) {
         break;
@@ -1971,15 +1818,17 @@ function hasPriorLabelContext(
       labelIndex + labelLength,
     )
     .toLowerCase();
-  return hasPriorDateContextTerms(labelContext);
+  return hasPriorDateContextTerms(normalizeDateContext(labelContext));
 }
 
 function hasInterveningDateLookaheadBoundary(context: string): boolean {
-  const normalized = context.toLowerCase();
+  const normalized = normalizeDateContext(context);
   return (
+    hasLocalizedDemographicDateContext(normalized) ||
+    hasLocalizedSchedulingDateContext(normalized) ||
     CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
     PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN.test(normalized) ||
-    LOCAL_CURRENT_DATE_LABEL_PATTERN.test(context) ||
+    LOCAL_CURRENT_DATE_LABEL_PATTERN.test(normalized) ||
     ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalized) ||
     LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(context) ||
     BLOCKING_DATE_LOOKAHEAD_FIELD_PATTERN.test(context)
@@ -2002,6 +1851,7 @@ function hasUnrelatedBlankLabelLookaheadContext(context: string): boolean {
 }
 
 function isDateOnlyContinuationPrefix(value: string): boolean {
+  value = normalizeDateContext(value);
   return /^[\s:：,;.\-()[\]]*$/u.test(value);
 }
 

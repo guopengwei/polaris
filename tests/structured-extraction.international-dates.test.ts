@@ -76,6 +76,85 @@ describe("structured extraction - international date formats", () => {
   });
 
   describe("Asian hospital formats", () => {
+    it.each(["2025-09-16", "20250916"])(
+      "keeps clinical dates supported by a compact Chinese report date (%s)",
+      (modelDate) => {
+        const result = __private__.normaliseStructuredPayload(
+          {
+            documentDate: modelDate,
+            labResults: [
+              { name: "CEA", value: 10, unit: "ng/mL", date: modelDate },
+            ],
+            timelineEvents: [
+              {
+                eventType: "test",
+                title: "Tumor marker test",
+                eventDate: modelDate,
+              },
+            ],
+          },
+          undefined,
+          "* **报告时间**：20250916",
+        );
+
+        expect(result.documentDate).toBe("2025-09-16");
+        expect(result.labResults).toHaveLength(1);
+        expect(result.labResults[0]).toMatchObject({
+          observedAt: "2025-09-16",
+          observedAtSource: "entry_date",
+          observedAtConfidence: "high",
+        });
+        expect(result.timelineEvents).toHaveLength(1);
+        expect(result.dateReview).toEqual({
+          omittedLabResultsMissingDate: 0,
+          omittedTimelineEventsMissingDate: 0,
+        });
+      },
+    );
+
+    it.each([
+      "报告时间：20250916",
+      "* **报告时间**：20250916",
+      "報告時間：20250916",
+      "Report Date: 20250916",
+      "Report Date:\n20250916",
+    ])("infers a compact report date when the model omits it: %s", (text) => {
+      expect(__private__.resolveDocumentDate(null, text)).toMatchObject({
+        value: "2025-09-16",
+        source: "document_date",
+        confidence: "high",
+      });
+    });
+
+    it.each([
+      "Patient ID: 20250916",
+      "* **住院号**：20250916",
+      "20250916",
+      "报告时间：20250230",
+      "报告时间：1202509160",
+      "报告时间：ABC20250916XYZ",
+      "Prior Report Date: 20250916",
+      "Referenced reports:\nReport Date: 20250916",
+      "Report Date:\nPatient ID: 20250916",
+    ])(
+      "does not accept compact identifiers or unsupported dates: %s",
+      (text) => {
+        const result = __private__.normaliseStructuredPayload(
+          {
+            documentDate: "2025-09-16",
+            labResults: [
+              { name: "CEA", value: 10, unit: "ng/mL", date: "2025-09-16" },
+            ],
+          },
+          undefined,
+          text,
+        );
+        expect(result.documentDate).toBeNull();
+        expect(result.labResults).toHaveLength(0);
+        expect(result.dateReview.omittedLabResultsMissingDate).toBe(1);
+      },
+    );
+
     it("normalizes Chinese/Japanese format (YYYY年MM月DD日)", () => {
       const result = normaliseDocumentDate("2025年01月15日");
 
@@ -223,16 +302,16 @@ describe("structured extraction - international date formats", () => {
               name: "CA 19-9",
               value: 45.2,
               unit: "U/mL",
-              date: "10.03.2025",
+              date: "13.03.2025",
             },
           ],
         },
         undefined,
-        "Report Date: 15.03.2025\nCollection Date: 10.03.2025",
+        "Report Date: 15.03.2025\nCollection Date: 13.03.2025",
       );
 
       expect(result.documentDate).toBe("2025-03-15");
-      expect(result.biomarkers[0]?.observedAt).toBe("2025-03-10");
+      expect(result.biomarkers[0]?.observedAt).toBe("2025-03-13");
     });
 
     it("handles LabCorp format with month abbreviations", () => {

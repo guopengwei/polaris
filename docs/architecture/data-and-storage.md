@@ -44,6 +44,18 @@ Caregiver Manage grants include patient-confirmation provenance. Null
 confirmation fields deliberately make historical Manage rows effectively View;
 downgrade, revoke, and deletion clear the confirmation.
 
+Document extraction validates clinical dates against source-body evidence in
+`app/lib/documents/structured-extraction.ts`. The shared international parser
+handles Unicode decimal digits, localized Gregorian months, known OCR
+typography and explicit supported calendars. Source indices and clinical-day
+semantics are preserved. Compact values require recognized clinical labels;
+prior-report, demographic and scheduling dates remain excluded. Ambiguous
+ordering, incomplete precision and unsupported calendars cause review rather
+than guessed dates. Unsupported lab or timeline dates cause
+`missing_clinical_dates` manual review; upload time is never substituted. See
+[Clinical date handling](../reference/clinical-date-handling.md) for coverage
+and limits.
+
 Migration `0056_caregiver_manage_confirmation.sql` added
 `manage_confirmed_at` and `manage_confirmed_by` as nullable columns. It did not
 backfill confirmation, so deployment was privilege-preserving. Manage request,
