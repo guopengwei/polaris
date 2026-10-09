@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon, MoreVerticalIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Link } from "react-router";
+import { Link, useRevalidator } from "react-router";
 import { DocumentReviewLink } from "~/components/documents/document-review-link";
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
@@ -89,6 +89,7 @@ export function DocumentsClient({
   allowMetadataEdit,
 }: DocumentsClientProps) {
   const translations = useTranslations();
+  const { revalidate } = useRevalidator();
   const listStrings = translations.dashboard.documents.list;
   const canViewDetails = showDetailLinks ?? !readOnly;
   const canDeleteDocuments = allowDelete ?? !readOnly;
@@ -112,20 +113,16 @@ export function DocumentsClient({
     isStatusSummaryLoading,
   } = useInfiniteDocumentsWithStatusSummary(patientId, status);
 
-  const lastStatusSummaryRef = useRef<DocumentStatusSummary | undefined>(
-    undefined,
-  );
-
-  // Reset ref when status filter changes to avoid spurious refetches
-  useEffect(() => {
-    lastStatusSummaryRef.current = undefined;
-  }, []);
+  const lastStatusSummaryRef = useRef<
+    { patientId: string; summary: DocumentStatusSummary } | undefined
+  >(undefined);
 
   useEffect(() => {
     if (!statusSummary) return;
-    const prev = lastStatusSummaryRef.current;
-    lastStatusSummaryRef.current = statusSummary;
-    if (!prev) return;
+    const previous = lastStatusSummaryRef.current;
+    lastStatusSummaryRef.current = { patientId, summary: statusSummary };
+    if (!previous || previous.patientId !== patientId) return;
+    const prev = previous.summary;
 
     const statusChanged = TRACKED_STATUSES.some((statusKey) => {
       return (
@@ -136,8 +133,9 @@ export function DocumentsClient({
 
     if (statusChanged) {
       refetchDocuments();
+      revalidate();
     }
-  }, [statusSummary, refetchDocuments]);
+  }, [patientId, statusSummary, refetchDocuments, revalidate]);
 
   const handleDocumentsChanged = useCallback(() => {
     refetchDocuments();

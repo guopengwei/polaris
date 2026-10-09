@@ -79,6 +79,20 @@ describe("InlineDocumentDate", () => {
     expect(screen.getByText("Set date")).toBeDefined();
   });
 
+  it("treats a missing date on a ready record as optional metadata", () => {
+    renderInlineDocumentDate({ documentStatus: "ready" });
+    const badge = screen.getByText("Set date").parentElement;
+    expect(badge?.className).not.toContain("text-destructive");
+    expect(badge?.className).toContain("text-muted-foreground");
+  });
+
+  it("keeps a missing date prominent when the record requires review", () => {
+    renderInlineDocumentDate({ documentStatus: "manual_review" });
+    expect(screen.getByText("Set date").parentElement?.className).toContain(
+      "text-destructive",
+    );
+  });
+
   it.each(["pending", "processing"] as const)(
     "shows a non-interactive extraction placeholder for %s documents without a date",
     (documentStatus) => {

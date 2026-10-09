@@ -20,6 +20,7 @@ import {
   COLLECTION_DATE_LABELS,
   dateLabelPattern,
   EXAM_DATE_LABELS,
+  hasLocalizedAdministrativeDateContext,
   hasLocalizedDemographicDateContext,
   hasLocalizedPriorDateContext,
   hasLocalizedSchedulingDateContext,
@@ -32,6 +33,7 @@ import {
   type GeminiStructuredPayload,
   geminiStructuredPayloadSchema,
 } from "./structured-extraction-schema";
+import { tableDateFieldAt } from "./table-date-context";
 
 const MODEL_NAME = "gemini-3.8-flash";
 const MAX_CONTEXT_LENGTH = 32_000;
@@ -1087,6 +1089,9 @@ function hasSupportedCompactDateContext(
     return true;
   }
 
+  const tableField = tableDateFieldAt(text, candidate.index, candidate.length);
+  if (tableField !== null) return hasCurrentDateLabel(tableField);
+
   // Eight-digit identifiers can look like valid dates. Require a recognized
   // clinical date label, allowing OCR Markdown and a bare next-line value.
   const lineStart = text.lastIndexOf("\n", candidate.index) + 1;
@@ -1127,7 +1132,8 @@ function hasPriorDateContext(
     Math.min(lineEnd, dateIndex + dateLength + DATE_CONTEXT_WINDOW),
   );
   const normalizedPrefix = normalizeDateContext(prefix);
-  const hasCurrentLabel = hasCurrentDateLabel(normalizedPrefix);
+  const tableField = tableDateFieldAt(text, dateIndex, dateLength);
+  const hasCurrentLabel = hasCurrentDateLabel(tableField ?? normalizedPrefix);
   const sectionState = getPriorReferenceSectionStateAt(text, dateIndex);
 
   if (sectionState !== "none") {
@@ -1146,12 +1152,27 @@ function hasPriorDateContext(
   }
 
   return (
+    (tableField !== null &&
+      hasPriorDateContextTerms(normalizeDateContext(tableField))) ||
     hasPriorDateContextTerms(normalizedPrefix) ||
     hasPriorDateSuffixContextTerms(suffix.toLowerCase())
   );
 }
 
 function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
+  const tableField = tableDateFieldAt(text, dateIndex, 1);
+  if (tableField !== null) {
+    const field = normalizeDateContext(tableField);
+    if (
+      hasLocalizedSchedulingDateContext(field) ||
+      hasLocalizedAdministrativeDateContext(field) ||
+      SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(field) ||
+      ADMINISTRATIVE_DATE_FIELD_PATTERN.test(field) ||
+      LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(field) ||
+      UNRELATED_DATE_CONTEXT_PATTERN.test(field)
+    )
+      return true;
+  }
   const lineStart = text.lastIndexOf("\n", dateIndex) + 1;
   const prefix = text.slice(lineStart, dateIndex);
   const segmentStart = Math.max(
@@ -1170,7 +1191,10 @@ function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
   ) {
     return true;
   }
-  if (ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)) {
+  if (
+    hasLocalizedAdministrativeDateContext(fieldPrefix) ||
+    ADMINISTRATIVE_DATE_FIELD_PATTERN.test(normalizedFieldPrefix)
+  ) {
     return true;
   }
   if (LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(fieldPrefix)) {
@@ -1197,6 +1221,16 @@ function hasCurrentDateLabel(prefix: string): boolean {
 }
 
 function hasDemographicDateContext(text: string, dateIndex: number): boolean {
+  const tableField = tableDateFieldAt(text, dateIndex, 1);
+  if (
+    tableField !== null &&
+    (hasLocalizedDemographicDateContext(tableField) ||
+      DEMOGRAPHIC_DATE_FIELD_PATTERN.test(normalizeDateContext(tableField)) ||
+      LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN.test(
+        normalizeDateContext(tableField),
+      ))
+  )
+    return true;
   const lineStart = text.lastIndexOf("\n", dateIndex) + 1;
   const prefix = text.slice(lineStart, dateIndex);
   const segmentStart = Math.max(
@@ -1537,7 +1571,10 @@ function resolveDocumentDate(
       includeAmbiguousNumeric: false,
     });
 
-  if (inferred?.priority === 1) {
+  // Conflicting current dates in a table cannot define one document date.
+  if (inferred && inferred.date === null) return null;
+
+  if (inferred?.priority === 1 && inferred.date) {
     return createDocumentDateProvenance(inferred.date);
   }
 
@@ -1552,7 +1589,7 @@ function resolveDocumentDate(
     return createDocumentDateProvenance(normalizedValue);
   }
 
-  if (inferred) {
+  if (inferred?.date) {
     return createDocumentDateProvenance(inferred.date);
   }
 
@@ -1561,7 +1598,7 @@ function resolveDocumentDate(
 
 function shouldAcceptModelDocumentDateBeforeInferred(
   normalizedValue: string | null,
-  inferred: { date: string; priority: number } | null,
+  inferred: { date: string | null; priority: number } | null,
   documentText: string | null | undefined,
   bodyDateEvidence: ReadonlySet<string>,
 ): normalizedValue is string {
@@ -1607,7 +1644,7 @@ function createDocumentDateProvenance(value: string): DateProvenance {
 
 function inferDocumentDateFromText(
   documentText?: string | null,
-): { date: string; priority: number } | null {
+): { date: string | null; priority: number } | null {
   if (typeof documentText !== "string") {
     return null;
   }
@@ -1621,7 +1658,16 @@ function inferDocumentDateFromText(
     return null;
   }
 
+  const candidates = findInternationalDateCandidates(documentText);
   for (const config of DOCUMENT_DATE_LABEL_PRIORITIES) {
+    const tableDates = findTableDatesNearLabels(
+      documentText,
+      config.labels,
+      candidates,
+    );
+    if (tableDates.size > 1) return { date: null, priority: config.priority };
+    if (tableDates.size === 1)
+      return { date: [...tableDates][0] ?? "", priority: config.priority };
     const date = findDateNearLabels(documentText, config.labels);
     if (date) {
       return {
@@ -1632,6 +1678,32 @@ function inferDocumentDateFromText(
   }
 
   return null;
+}
+
+function findTableDatesNearLabels(
+  text: string,
+  labels: readonly string[],
+  candidates = findInternationalDateCandidates(text),
+): Set<string> {
+  return new Set(
+    candidates
+      .filter((candidate) => {
+        const field = tableDateFieldAt(text, candidate.index, candidate.length);
+        return (
+          field !== null &&
+          !candidate.ambiguousNumeric &&
+          labels.includes(
+            normalizeDateContext(field)
+              .replace(/[:：]$/u, "")
+              .trim(),
+          ) &&
+          !hasPriorDateContext(text, candidate.index, candidate.length) &&
+          !hasUnrelatedDateContext(text, candidate.index) &&
+          !hasDemographicDateContext(text, candidate.index)
+        );
+      })
+      .map((candidate) => candidate.value),
+  );
 }
 
 function findDateNearLabels(
@@ -1646,7 +1718,10 @@ function hasDateNearLabelsValue(
   labels: readonly string[],
   expectedValue: string,
 ): boolean {
-  return findDateNearLabelsMatching(text, labels, expectedValue) !== null;
+  return (
+    findTableDatesNearLabels(text, labels).has(expectedValue) ||
+    findDateNearLabelsMatching(text, labels, expectedValue) !== null
+  );
 }
 
 function findDateNearLabelsMatching(
@@ -1671,6 +1746,10 @@ function findDateNearLabelsMatching(
     const window = text.slice(labelEnd, labelEnd + DATE_SEARCH_WINDOW);
     for (const candidate of extractDateEvidenceCandidates(window)) {
       const candidateIndex = labelEnd + candidate.index;
+      // Table values are associated with their column, never a nearby header.
+      if (tableDateFieldAt(text, candidateIndex, candidate.length) !== null) {
+        continue;
+      }
       if (
         !hasSupportedCompactDateContext(text, {
           ...candidate,

@@ -67,6 +67,11 @@ locales. Optional explanation and filling assistance uses Assistant limits and
 usage counters, displays uncertainty and never submits or populates a decision
 without the user's action. Provider failure leaves the manual form usable.
 
+Document status polling revalidates workspace loaders when status counts
+change. This refreshes the sidebar and attention read model after extraction
+creates an issue, including when the workspace initially had zero issues.
+Unchanged status counts do not trigger additional loader requests.
+
 Safe provider diagnostics include HTTP status, error code, timeout stage,
 model, request ID and retry hint. They exclude request/response bodies and
 clinical payloads. Infrastructure configuration failures remain operational

@@ -151,6 +151,35 @@ const SCHEDULING_LABELS = [
   "موعد",
   "tarehe ya miadi",
 ];
+const RECEIPT_DATE_LABELS = [
+  "received date",
+  "date received",
+  "received on",
+  "receipt date",
+  "收到日期",
+  "接收日期",
+  "接收时间",
+  "收件日期",
+  "收样日期",
+  "收樣日期",
+  "fecha de recepción",
+  "date de réception",
+  "eingangsdatum",
+  "受付日",
+  "受領日",
+  "접수일",
+  "tanggal diterima",
+  "tarikh diterima",
+  "วันที่รับ",
+  "ngày nhận",
+  "تاريخ الاستلام",
+  "tarehe ya kupokea",
+  "ວັນທີຮັບ",
+  "လက်ခံရရှိသည့်ရက်စွဲ",
+  "data de recebimento",
+  "data di ricezione",
+  "дата получения",
+];
 
 export function normalizeDateContext(value: string): string {
   // Preserve offsets in the source itself; normalize only a context slice.
@@ -171,12 +200,16 @@ export function dateLabelPattern(labels: readonly string[]): RegExp {
 }
 const birthPattern = dateLabelPattern(BIRTH_AND_ID_LABELS);
 const schedulePattern = dateLabelPattern(SCHEDULING_LABELS);
+const receiptPattern = dateLabelPattern(RECEIPT_DATE_LABELS);
 
 export function hasLocalizedDemographicDateContext(value: string): boolean {
   return birthPattern.test(normalizeDateContext(value));
 }
 export function hasLocalizedSchedulingDateContext(value: string): boolean {
   return schedulePattern.test(normalizeDateContext(value));
+}
+export function hasLocalizedAdministrativeDateContext(value: string): boolean {
+  return receiptPattern.test(normalizeDateContext(value));
 }
 function includesTerm(value: string, labels: readonly string[]): boolean {
   const normalized = normalizeDateContext(value);

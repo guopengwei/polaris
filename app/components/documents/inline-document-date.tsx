@@ -203,6 +203,12 @@ export function InlineDocumentDate({
   const buttonAriaLabel = documentDate
     ? `${tableStrings.documentDate}: ${displayDateText}`
     : `${tableStrings.documentDate}: ${tableStrings.documentDateMissing}`;
+  const missingDateClassName = cn(
+    "inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-dashed px-2 py-1 font-medium",
+    documentStatus === "manual_review"
+      ? "border-destructive/40 bg-destructive/5 text-destructive"
+      : "border-border/60 bg-muted/15 text-muted-foreground",
+  );
 
   if (
     !documentDate &&
@@ -249,12 +255,7 @@ export function InlineDocumentDate({
     }
 
     return (
-      <span
-        className={cn(
-          "inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-destructive/40 border-dashed bg-destructive/5 px-2 py-1 font-medium text-destructive",
-          className,
-        )}
-      >
+      <span className={cn(missingDateClassName, className)}>
         <CalendarIcon className="size-3.5" aria-hidden />
         <span className="truncate">{tableStrings.documentDateMissing}</span>
       </span>
@@ -329,7 +330,7 @@ export function InlineDocumentDate({
           </span>
         )
       ) : (
-        <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border border-destructive/40 border-dashed bg-destructive/5 px-2 py-1 font-medium text-destructive">
+        <span className={missingDateClassName}>
           <CalendarIcon className="size-3.5" aria-hidden />
           <span className="truncate">{tableStrings.documentDateMissing}</span>
         </span>

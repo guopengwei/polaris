@@ -12,7 +12,7 @@ and validates every date against the Gregorian calendar and the existing
 
 | Source representation | Behavior |
 | --- | --- |
-| Gregorian year-first dates, including compact `YYYYMMDD` | Normalize to ISO. Compact body dates require an explicit recognized clinical label, including Markdown or a bare next-line value. |
+| Gregorian year-first dates, including compact `YYYYMMDD` | Normalize to ISO. Compact body dates require an explicit recognized clinical label, including Markdown, a bare next-line value, or the matching column header in a well-formed Markdown table. |
 | Decimal digits in Arabic, Persian, Indic, Thai, Lao, Burmese, fullwidth and other Unicode decimal sets | Normalize digits while preserving source positions. Circled numbers, superscripts and numeral words are not interpreted as date digits. |
 | Known separator variants, spacing and RTL controls | Normalize lexical typography without selecting a calendar or date order. |
 | Trailing-year numeric dates | Accept when exactly one day/month interpretation is valid. Equal day/month values also have one unique interpretation. Ambiguity applies consistently to slash, dash, dot and underscore separators. |
@@ -30,6 +30,15 @@ birth/identifier, prior-report and scheduling labels are excluded alongside the
 existing English and Chinese rules. This vocabulary is intentionally bounded;
 unrecognized source conventions can require manual review.
 
+Table dates belong to their own column. A header must precede the Markdown
+separator in a contiguous table with matching column counts; escaped pipes do
+not create columns. The same parser and exclusions apply to inline and table
+dates. An empty report-date column cannot borrow a date from another column.
+Conflicting current dates at the same table-label priority leave the document
+date unresolved, while individually supported lab or event dates remain usable.
+Recognized received/receipt labels are administrative evidence, not report or
+exam dates, including translated forms.
+
 Hijri, Persian/Jalali, lunar and other unsupported calendars are not converted
 by a model guess or a JavaScript `Date.parse` fallback. No claim of universal
 calendar coverage is made. The original extracted text remains available for
@@ -42,9 +51,20 @@ date must be grounded in source evidence. Filename-only evidence retains
 date. Upload timestamps are not clinical dates. Unsupported lab/timeline
 dates trigger `missing_clinical_dates` and keep the document in manual review.
 
+Readiness does not require optional document-date metadata when no clinical
+facts were omitted for missing dates. A ready appendix can therefore have no
+document date. Its “Set date” control uses neutral styling; manual-review
+records retain the date warning and their guided review link. Document status
+polling revalidates workspace loaders when status counts change, keeping the
+Needs attention count current even when it started at zero.
+
 Regression coverage in `tests/international-clinical-dates.test.ts` includes
 source grounding and exclusions, calendar boundaries, RTL source offsets,
 ambiguous month names and all twelve Gregorian months in long and short form
 for every Polaris language. Existing extraction/provenance suites remain part
 of verification. The [research note](../research/international-clinical-date-handling-2026-10-08.md)
 links the primary standards behind these rules.
+`tests/structured-extraction.table-dates.test.ts` covers multilingual table
+headers, source-column boundaries, conflicting dates and receipt exclusions.
+The document UI suites cover optional-date styling and status-triggered parent
+loader revalidation.
