@@ -175,6 +175,7 @@ export type PatientDocumentSummary = {
     lastError: string | null;
   };
   insight?: {
+    manualReviewReason?: string | null;
     summary: string | null;
     highlights: string[];
     tokenCount: number | null;

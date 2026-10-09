@@ -166,6 +166,73 @@ describe("guided patient actions", () => {
     }
   });
 
+  it("identifies date-blocked records with or without a linked generic review task", async () => {
+    const context = await fixture();
+    const now = new Date();
+    try {
+      await context.db.insert(documents).values({
+        id: "dated-record",
+        patientId: "patient-fixture",
+        title: "Lab report.jpg",
+        storageKey: "lab.jpg",
+        checksum: "lab",
+        contentType: "image/jpeg",
+        sizeBytes: 10,
+        status: "manual_review",
+        uploadedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(documentProcessingJobs).values({
+        id: "date-job",
+        patientId: "patient-fixture",
+        documentId: "dated-record",
+        jobType: "extraction",
+        status: "needs_manual_review",
+        queuedAt: now,
+        updatedAt: now,
+      });
+      await context.db.insert(documentInsights).values({
+        jobId: "date-job",
+        patientId: "patient-fixture",
+        documentId: "dated-record",
+        insightMetadata: JSON.stringify({
+          schemaVersion: 1,
+          needsManualReview: true,
+          manualReviewReason: "missing_clinical_dates",
+        }),
+        createdAt: now,
+        updatedAt: now,
+      });
+      const check = async () => {
+        const actions = await getPatientActions(
+          "patient-fixture",
+          "patient-fixture",
+        );
+        expect(
+          actions.issues.find((issue) => issue.id === "document:dated-record"),
+        ).toMatchObject({
+          sourceDocumentTitle: "Lab report.jpg",
+          reasonCode: "missing_clinical_dates",
+        });
+      };
+      await check();
+      await context.db.insert(clinicalReviewTasks).values({
+        id: "date-task",
+        patientId: "patient-fixture",
+        kind: "document_review",
+        inputFingerprint: "dated-record",
+        sourceDocumentId: "dated-record",
+        policyVersion: "test",
+        createdAt: now,
+        updatedAt: now,
+      });
+      await check();
+    } finally {
+      dispose(context);
+    }
+  });
+
   it("accepts structured document facts without a provider or a prior extraction and closes linked tasks", async () => {
     const context = await fixture();
     const now = new Date();
@@ -196,6 +263,7 @@ describe("guided patient actions", () => {
       const issue = (
         await getPatientActions("patient-fixture", "patient-fixture")
       ).issues.find((issue) => issue.id === "document:record");
+      expect(issue?.sourceDocumentTitle).toBe("Fixture record");
       if (!issue) throw new Error("missing_document_issue");
       const result = await resolvePatientAction({
         patientId: "patient-fixture",

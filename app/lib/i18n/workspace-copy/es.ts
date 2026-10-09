@@ -1,4 +1,17 @@
 export const esAttention = {
+  dateReviewTitle: "Confirmar fechas clínicas",
+  dateReviewExplanation:
+    "Polaris no pudo vincular algunos resultados de laboratorio o eventos con una fecha respaldada por este registro.",
+  dateReviewHelp:
+    "Consulte el original y revise la fecha y los datos clínicos siguientes. Deje en blanco las fechas desconocidas. Al guardar, confirma todo el registro.",
+  recordReviewExplanation:
+    "Compare la información extraída con el original y corrija o complete los datos clínicos antes de guardar.",
+  emptyReviewExplanation:
+    "La extracción no produjo datos clínicos utilizables. Revise el original e introduzca la información que falta.",
+  extractionReviewExplanation:
+    "No se pudo completar la extracción. Revise el original y complete la información manualmente.",
+  saveReview: "Guardar registro revisado",
+
   operations:
     "Un ajuste del servicio requiere atención operativa. Sus registros no necesitan correcciones por este problema.",
   title: "Necesita atención",

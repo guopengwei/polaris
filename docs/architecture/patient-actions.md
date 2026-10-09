@@ -120,3 +120,11 @@ The [2026-10-08 production release record](../validation/patient-needs-attention
 contains deployed versions, migration results and verification evidence. The
 reported trial and genomics failures were retained at the user's request;
 repairing their parent's projection did not retry the failed executions.
+
+Document attention cards identify the source record and explain the stored
+review reason in the workspace language. Missing clinical dates are presented
+as “Confirm clinical dates,” with the date field at the top of the guided
+review panel. The guidance distinguishes the date blocker from confirmation
+of the whole record: review the original and clinical facts, leave unknown
+dates blank, then save the reviewed record. Empty affected-analysis sections
+are omitted. Stored raw provider diagnostics are not rendered as patient copy.

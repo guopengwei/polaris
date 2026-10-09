@@ -191,8 +191,19 @@ export async function getPatientActions(
     const relatedItem = items.find(
       ({ item }) => item.id === task.refreshItemId,
     )?.item;
+    const documentInsight =
+      task.kind === "document_review" && doc
+        ? await db.query.documentInsights.findFirst({
+            where: eq(documentInsights.documentId, doc.id),
+            orderBy: [desc(documentInsights.updatedAt), sql`rowid DESC`],
+          })
+        : undefined;
     const reasonCode =
-      task.reasonCode ?? relatedItem?.terminalReason ?? task.kind;
+      task.reasonCode ??
+      parseInsightMetadata(documentInsight?.insightMetadata)
+        ?.manualReviewReason ??
+      relatedItem?.terminalReason ??
+      task.kind;
     const kind = reviewHandler(task.kind, reasonCode);
     if (kind === "condition" && open) {
       if (conditionRepresented) continue;
@@ -240,6 +251,8 @@ export async function getPatientActions(
             ? [...authorizedFamilies]
             : [],
       sourceDocumentIds,
+      sourceDocumentTitle:
+        task.kind === "document_review" ? (doc?.title ?? null) : undefined,
       excluded:
         task.status === "excluded" ||
         task.resolutionCode === "historical_only" ||
@@ -304,6 +317,7 @@ export async function getPatientActions(
       ),
       affectedWork: [...authorizedFamilies],
       sourceDocumentIds: [record.id],
+      sourceDocumentTitle: record.title,
       canResolve: access.capabilities["review.resolve"],
       canRetry:
         record.status === "failed" && access.capabilities["analysis.recover"],

@@ -1,4 +1,17 @@
 export const viAttention = {
+  dateReviewTitle: "Xác nhận ngày lâm sàng",
+  dateReviewExplanation:
+    "Polaris không thể liên kết một số kết quả xét nghiệm hoặc sự kiện với ngày được ghi nhận trong hồ sơ này.",
+  dateReviewHelp:
+    "Kiểm tra bản gốc, rồi xem lại ngày và thông tin lâm sàng bên dưới. Để trống ngày không rõ. Lưu sẽ xác nhận toàn bộ hồ sơ.",
+  recordReviewExplanation:
+    "So sánh thông tin đã trích xuất với bản gốc và sửa hoặc bổ sung thông tin lâm sàng trước khi lưu.",
+  emptyReviewExplanation:
+    "Không trích xuất được thông tin lâm sàng có thể sử dụng. Xem bản gốc và nhập thông tin còn thiếu.",
+  extractionReviewExplanation:
+    "Không thể hoàn tất trích xuất. Xem bản gốc và bổ sung thông tin thủ công.",
+  saveReview: "Lưu hồ sơ đã xem xét",
+
   operations:
     "Cài đặt dịch vụ cần được bộ phận kỹ thuật xử lý. Hồ sơ của bạn không cần sửa để giải quyết vấn đề này.",
   title: "Cần chú ý",

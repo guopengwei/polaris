@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon, MoreVerticalIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
+import { DocumentReviewLink } from "~/components/documents/document-review-link";
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
 import { InlineDocumentDate } from "~/components/documents/inline-document-date";
@@ -327,9 +328,18 @@ function DocumentsTable({
         width: "120px",
         render: (_value, doc) => {
           return (
-            <StatusBadge status={doc.status}>
-              {listStrings.filters[doc.status]}
-            </StatusBadge>
+            <div className="flex flex-col items-start">
+              <StatusBadge status={doc.status}>
+                {listStrings.filters[doc.status]}
+              </StatusBadge>
+              {doc.status === "manual_review" && canViewDetails && (
+                <DocumentReviewLink
+                  documentId={doc.id}
+                  title={doc.title}
+                  reason={doc.insight?.manualReviewReason}
+                />
+              )}
+            </div>
           );
         },
       },
@@ -460,9 +470,18 @@ function DocumentsTable({
             ) : null}
           </div>
           <div className="flex flex-col items-end gap-1">
-            <StatusBadge status={doc.status}>
-              {listStrings.filters[doc.status]}
-            </StatusBadge>
+            <div className="flex flex-col items-start">
+              <StatusBadge status={doc.status}>
+                {listStrings.filters[doc.status]}
+              </StatusBadge>
+              {doc.status === "manual_review" && canViewDetails && (
+                <DocumentReviewLink
+                  documentId={doc.id}
+                  title={doc.title}
+                  reason={doc.insight?.manualReviewReason}
+                />
+              )}
+            </div>
           </div>
         </div>
 

@@ -69,6 +69,7 @@ function reduceInsights(
     summary: string | null;
     highlights: string | null;
     tokenCount: number | null;
+    insightMetadata?: string | null;
     updatedAt?: Date | string | number | null;
   }>,
 ) {
@@ -78,6 +79,8 @@ function reduceInsights(
       continue;
     }
     map.set(row.documentId, {
+      manualReviewReason:
+        parseInsightMetadata(row.insightMetadata)?.manualReviewReason ?? null,
       summary: row.summary,
       highlights: safeParseJson<string[]>(row.highlights) ?? [],
       tokenCount: row.tokenCount,
@@ -128,6 +131,7 @@ export async function getPatientDocuments(
     db
       .select({
         documentId: documentInsights.documentId,
+        insightMetadata: documentInsights.insightMetadata,
         summary: documentInsights.summary,
         highlights: documentInsights.highlights,
         tokenCount: documentInsights.tokenCount,

@@ -1,4 +1,17 @@
 export const swAttention = {
+  dateReviewTitle: "Thibitisha tarehe za kitabibu",
+  dateReviewExplanation:
+    "Polaris haikuweza kuhusisha baadhi ya matokeo ya maabara au matukio na tarehe inayoungwa mkono na rekodi hii.",
+  dateReviewHelp:
+    "Angalia hati asili, kisha kagua tarehe na taarifa za kitabibu hapa chini. Acha tarehe zisizojulikana wazi. Kuhifadhi kunathibitisha rekodi nzima.",
+  recordReviewExplanation:
+    "Linganisha taarifa zilizotolewa na hati asili na urekebishe au ukamilishe taarifa za kitabibu kabla ya kuhifadhi.",
+  emptyReviewExplanation:
+    "Utoaji haukutoa taarifa za kitabibu zinazoweza kutumika. Kagua hati asili na uweke taarifa zinazokosekana.",
+  extractionReviewExplanation:
+    "Utoaji haukukamilika. Kagua hati asili na ukamilishe taarifa mwenyewe.",
+  saveReview: "Hifadhi rekodi iliyokaguliwa",
+
   operations:
     "Mpangilio wa huduma unahitaji usaidizi wa kiufundi. Rekodi zako hazihitaji kusahihishwa kwa tatizo hili.",
   title: "Inahitaji kuangaliwa",

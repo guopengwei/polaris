@@ -1,4 +1,17 @@
 export const jaAttention = {
+  dateReviewTitle: "臨床上の日付を確認",
+  dateReviewExplanation:
+    "Polaris は、一部の検査結果や出来事を、この記録で裏付けられる日付に関連付けられませんでした。",
+  dateReviewHelp:
+    "原本を確認し、下の日付と臨床情報を見直してください。不明な日付は空欄にします。保存すると記録全体を確認したことになります。",
+  recordReviewExplanation:
+    "抽出された情報を原本と照合し、保存前に臨床情報を修正・補完してください。",
+  emptyReviewExplanation:
+    "利用できる臨床情報を抽出できませんでした。原本を確認し、不足情報を入力してください。",
+  extractionReviewExplanation:
+    "抽出を完了できませんでした。原本を確認し、手動で情報を補完してください。",
+  saveReview: "確認済みの記録を保存",
+
   operations:
     "サービス設定への対応が必要です。この問題のために記録を修正する必要はありません。",
   title: "対応が必要",

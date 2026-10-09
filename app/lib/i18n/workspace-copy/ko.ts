@@ -1,4 +1,17 @@
 export const koAttention = {
+  dateReviewTitle: "임상 날짜 확인",
+  dateReviewExplanation:
+    "Polaris가 일부 검사 결과나 사건을 이 기록에서 뒷받침되는 날짜와 연결하지 못했습니다.",
+  dateReviewHelp:
+    "원본을 확인한 후 아래 날짜와 임상 정보를 검토하세요. 모르는 날짜는 비워 두세요. 저장하면 전체 기록을 확인하게 됩니다.",
+  recordReviewExplanation:
+    "추출한 정보를 원본과 비교하고 저장 전에 임상 정보를 수정하거나 보완하세요.",
+  emptyReviewExplanation:
+    "사용할 수 있는 임상 정보를 추출하지 못했습니다. 원본을 검토하고 누락된 정보를 입력하세요.",
+  extractionReviewExplanation:
+    "추출을 완료하지 못했습니다. 원본을 검토하고 정보를 직접 보완하세요.",
+  saveReview: "검토한 기록 저장",
+
   operations:
     "서비스 설정에 운영 지원이 필요합니다. 이 문제 때문에 기록을 수정할 필요는 없습니다.",
   title: "확인 필요",

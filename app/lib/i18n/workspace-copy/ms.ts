@@ -1,4 +1,17 @@
 export const msAttention = {
+  dateReviewTitle: "Sahkan tarikh klinikal",
+  dateReviewExplanation:
+    "Polaris tidak dapat mengaitkan beberapa keputusan makmal atau peristiwa dengan tarikh yang disokong oleh rekod ini.",
+  dateReviewHelp:
+    "Semak dokumen asal, kemudian tarikh dan fakta klinikal di bawah. Biarkan tarikh yang tidak diketahui kosong. Menyimpan mengesahkan keseluruhan rekod.",
+  recordReviewExplanation:
+    "Bandingkan maklumat yang diekstrak dengan dokumen asal dan betulkan atau lengkapkan fakta klinikal sebelum menyimpan.",
+  emptyReviewExplanation:
+    "Pengekstrakan tidak menghasilkan fakta klinikal yang boleh digunakan. Semak dokumen asal dan masukkan maklumat yang tiada.",
+  extractionReviewExplanation:
+    "Pengekstrakan tidak dapat diselesaikan. Semak dokumen asal dan lengkapkan maklumat secara manual.",
+  saveReview: "Simpan rekod yang disemak",
+
   operations:
     "Tetapan perkhidmatan memerlukan tindakan teknikal. Rekod anda tidak perlu dibetulkan untuk masalah ini.",
   title: "Perlu perhatian",

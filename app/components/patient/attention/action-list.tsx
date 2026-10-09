@@ -8,7 +8,14 @@ import {
 import { useTranslations } from "~/lib/i18n/context";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 
+import { documentReviewExplanation } from "./document-review-guidance";
+
 export function actionLabel(issue: PatientAction, copy: AttentionCopy) {
+  if (
+    issue.kind === "document" &&
+    issue.reasonCode === "missing_clinical_dates"
+  )
+    return copy.dateReviewTitle;
   if (issue.kind === "configuration" && !issue.id.startsWith("document:"))
     return copy.service;
   if (issue.kind === "configuration" || issue.kind === "consent")
@@ -51,30 +58,51 @@ export function PatientActionList({ actions }: { actions: PatientActions }) {
               return (
                 <li
                   key={issue.id}
-                  className="flex min-w-0 flex-wrap items-center gap-3 p-4"
+                  className="flex min-w-0 flex-col gap-3 p-4 sm:flex-row sm:items-start"
                 >
                   <CircleAlertIcon
-                    className="size-5 shrink-0 text-muted-foreground"
+                    className="hidden size-5 shrink-0 text-muted-foreground sm:mt-1 sm:block"
                     aria-hidden
                   />
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-medium">{actionLabel(issue, copy)}</h3>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h3 className="break-words font-medium">
+                      {issue.sourceDocumentTitle || actionLabel(issue, copy)}
+                    </h3>
+                    {issue.id.startsWith("document:") && (
+                      <>
+                        {issue.sourceDocumentTitle && (
+                          <p className="font-medium text-sm">
+                            {actionLabel(issue, copy)}
+                          </p>
+                        )}
+                        <p className="max-w-3xl text-muted-foreground text-sm">
+                          {documentReviewExplanation(issue, copy)}
+                        </p>
+                      </>
+                    )}
                     {issue.excluded && (
                       <p className="text-sm">{copy.excluded}</p>
                     )}
-                    <p className="text-muted-foreground text-sm">
-                      {copy.affected}:{" "}
-                      {issue.affectedWork
-                        .map((work) => labels[work] ?? copy.review)
-                        .join(" · ")}
-                    </p>
+                    {issue.affectedWork.length > 0 && (
+                      <p className="text-muted-foreground text-sm">
+                        {copy.affected}:{" "}
+                        {issue.affectedWork
+                          .map((work) => labels[work] ?? copy.review)
+                          .join(" · ")}
+                      </p>
+                    )}
                   </div>
-                  <Button asChild variant="outline" className="min-h-11">
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-auto min-h-11 whitespace-normal sm:max-w-52 sm:shrink-0"
+                  >
                     <Link
+                      aria-label={`${issue.canRetry ? copy.retry : actionLabel(issue, copy)}${issue.sourceDocumentTitle ? `: ${issue.sourceDocumentTitle}` : ""}`}
                       data-attention-trigger={issue.id}
                       to={{ pathname: location.pathname, search: `?${search}` }}
                     >
-                      {issue.canRetry ? copy.retry : copy.review}
+                      {issue.canRetry ? copy.retry : actionLabel(issue, copy)}
                     </Link>
                   </Button>
                 </li>

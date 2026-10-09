@@ -1,4 +1,17 @@
 export const frAttention = {
+  dateReviewTitle: "Confirmer les dates cliniques",
+  dateReviewExplanation:
+    "Polaris n’a pas pu associer certains résultats de laboratoire ou événements à une date étayée par ce dossier.",
+  dateReviewHelp:
+    "Consultez l’original, puis vérifiez la date et les données cliniques ci-dessous. Laissez les dates inconnues vides. Enregistrer confirme tout le dossier.",
+  recordReviewExplanation:
+    "Comparez les informations extraites à l’original et corrigez ou complétez les données cliniques avant d’enregistrer.",
+  emptyReviewExplanation:
+    "L’extraction n’a pas produit de données cliniques utilisables. Consultez l’original et saisissez les informations manquantes.",
+  extractionReviewExplanation:
+    "L’extraction n’a pas pu aboutir. Consultez l’original et complétez les informations manuellement.",
+  saveReview: "Enregistrer le dossier vérifié",
+
   operations:
     "Un paramètre du service nécessite une intervention technique. Vos documents ne nécessitent pas de correction pour ce problème.",
   title: "À examiner",

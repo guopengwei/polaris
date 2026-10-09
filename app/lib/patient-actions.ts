@@ -56,6 +56,7 @@ export type PatientAction = {
   fingerprint: string;
   affectedWork: string[];
   sourceDocumentIds: string[];
+  sourceDocumentTitle?: string | null;
   canResolve: boolean;
   canRetry: boolean;
   canExclude: boolean;

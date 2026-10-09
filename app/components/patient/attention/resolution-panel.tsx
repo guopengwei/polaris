@@ -21,6 +21,7 @@ import { useAttentionCopy } from "~/lib/i18n/attention-copy";
 import { useI18n } from "~/lib/i18n/context";
 import type { getPatientActionDetails } from "~/lib/services/patient-actions.server";
 import { actionLabel, useWorkLabels } from "./action-list";
+import { DocumentReviewGuidance } from "./document-review-guidance";
 import {
   type ReviewEvent,
   type ReviewLab,
@@ -35,6 +36,9 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
   const { direction } = useI18n();
   const copy = useAttentionCopy();
   const issueId = new URLSearchParams(location.search).get("attention");
+  const openingTrigger = useRef<HTMLElement | null>(null);
+  const lastIssueId = useRef(issueId);
+  if (issueId) lastIssueId.current = issueId;
   const [outcome, setOutcome] = useState<string | null>(null);
   const details = useFetcher<Details>();
   const detailLoad = details.load;
@@ -63,13 +67,25 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
       <SheetContent
         side={direction === "rtl" ? "left" : "right"}
         className="w-full overflow-y-auto sm:max-w-xl"
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          openingTrigger.current =
+            active instanceof HTMLElement &&
+            active.dataset.attentionTrigger === issueId
+              ? active
+              : null;
+        }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          const trigger = issueId
-            ? document.querySelector<HTMLElement>(
-                `[data-attention-trigger="${CSS.escape(issueId)}"]`,
-              )
-            : null;
+          const trigger = openingTrigger.current?.isConnected
+            ? openingTrigger.current
+            : lastIssueId.current
+              ? Array.from(
+                  document.querySelectorAll<HTMLElement>(
+                    `[data-attention-trigger="${CSS.escape(lastIssueId.current)}"]`,
+                  ),
+                ).find((element) => element.getClientRects().length > 0)
+              : null;
           (trigger ?? document.getElementById("app-main-content"))?.focus({
             preventScroll: true,
           });
@@ -385,15 +401,48 @@ function DecisionForm({
           </Button>
         </section>
       )}
-      <section>
-        <h2 className="font-semibold">{copy.affected}</h2>
-        <ul className="list-disc px-4 text-sm">
-          {issue.affectedWork.map((work) => (
-            <li key={work}>{labels[work] ?? copy.review}</li>
-          ))}
-        </ul>
-        <p className="mt-2 text-muted-foreground text-sm">{copy.free}</p>
-      </section>
+      <DocumentReviewGuidance issue={issue} copy={copy} />
+      {documentAction &&
+        record &&
+        ["document", "configuration"].includes(issue.kind) && (
+          <fieldset
+            disabled={busy || readOnly}
+            className="space-y-2 rounded-lg border p-4"
+          >
+            <Label htmlFor="review-date">{copy.date}</Label>
+            <Input
+              id="review-date"
+              className="min-h-11"
+              type="date"
+              aria-describedby={
+                issue.reasonCode === "missing_clinical_dates"
+                  ? "review-date-help"
+                  : undefined
+              }
+              value={documentDate}
+              onChange={(event) => setDocumentDate(event.target.value)}
+            />
+            {issue.reasonCode === "missing_clinical_dates" && (
+              <p
+                id="review-date-help"
+                className="text-muted-foreground text-sm"
+              >
+                {copy.dateReviewHelp}
+              </p>
+            )}
+          </fieldset>
+        )}
+      {issue.affectedWork.length > 0 && (
+        <section>
+          <h2 className="font-semibold">{copy.affected}</h2>
+          <ul className="list-disc px-4 text-sm">
+            {issue.affectedWork.map((work) => (
+              <li key={work}>{labels[work] ?? copy.review}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="text-muted-foreground text-sm">{copy.free}</p>
       {issue.kind === "configuration" && !documentAction && (
         <p role="status" className="text-sm">
           {copy.operations}
@@ -616,13 +665,6 @@ function DecisionForm({
                   value={medications}
                   onChange={(event) => setMedications(event.target.value)}
                 />
-                <Label htmlFor="review-date">{copy.date}</Label>
-                <Input
-                  id="review-date"
-                  type="date"
-                  value={documentDate}
-                  onChange={(event) => setDocumentDate(event.target.value)}
-                />
                 <StructuredFactsEditor
                   labs={labs}
                   events={events}
@@ -710,7 +752,7 @@ function DecisionForm({
               ) &&
               (issue.kind !== "document" || record) && (
                 <Button type="submit" className="min-h-11">
-                  {actionLabel(issue, copy)}
+                  {documentAction ? copy.saveReview : actionLabel(issue, copy)}
                 </Button>
               )}
             {issue.canRetry && (

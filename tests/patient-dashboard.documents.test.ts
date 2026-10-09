@@ -46,6 +46,28 @@ describe("patient dashboard documents service", () => {
     await context.db.delete(user).run();
   });
 
+  it("exposes the safe review reason in document lists without raw diagnostics", async () => {
+    const { documentId, patientId } = await seedDocumentWithInsight({
+      summary: "Summary",
+    });
+    await context.db
+      .update(documentInsights)
+      .set({
+        insightMetadata: JSON.stringify({
+          schemaVersion: 1,
+          needsManualReview: true,
+          manualReviewReason: "missing_clinical_dates",
+          manualReviewDetail: "Internal diagnostic",
+        }),
+      })
+      .where(eq(documentInsights.documentId, documentId));
+    const records = await getPatientDocuments(patientId);
+    expect(records[0]?.insight?.manualReviewReason).toBe(
+      "missing_clinical_dates",
+    );
+    expect(JSON.stringify(records)).not.toContain("Internal diagnostic");
+  });
+
   it("keeps full extracted text out of the default detail payload", async () => {
     const { documentId, patientId } = await seedDocumentWithInsight({
       clinicalImplications: "Clinical note",

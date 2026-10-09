@@ -1,4 +1,16 @@
 export const zhHantAttention = {
+  dateReviewTitle: "確認臨床日期",
+  dateReviewExplanation:
+    "Polaris 無法為部分檢驗結果或時間軸事件配對到此記錄中有依據的日期。",
+  dateReviewHelp:
+    "核對原件，再檢查下方日期與臨床資訊。未知日期請留空。儲存將確認整份記錄。",
+  recordReviewExplanation:
+    "請將擷取的資訊與原件核對，並在儲存前更正或補全臨床資訊。",
+  emptyReviewExplanation:
+    "擷取未產生可用的臨床資訊。請核對原件並填寫缺少的資訊。",
+  extractionReviewExplanation: "擷取未能完成。請核對原件並手動補全資訊。",
+  saveReview: "儲存已審核記錄",
+
   operations: "服務設定需要維運處理。此問題不需要您更正紀錄。",
   title: "需要關注",
   input: "需要您提供資訊",

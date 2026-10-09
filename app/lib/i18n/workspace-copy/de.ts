@@ -1,4 +1,17 @@
 export const deAttention = {
+  dateReviewTitle: "Klinische Daten bestätigen",
+  dateReviewExplanation:
+    "Polaris konnte einige Laborergebnisse oder Ereignisse keinem durch dieses Dokument belegten Datum zuordnen.",
+  dateReviewHelp:
+    "Prüfen Sie das Original, dann das Datum und die klinischen Angaben unten. Lassen Sie unbekannte Daten leer. Beim Speichern bestätigen Sie das gesamte Dokument.",
+  recordReviewExplanation:
+    "Vergleichen Sie die extrahierten Informationen mit dem Original und berichtigen oder ergänzen Sie die klinischen Angaben vor dem Speichern.",
+  emptyReviewExplanation:
+    "Die Extraktion ergab keine nutzbaren klinischen Angaben. Prüfen Sie das Original und tragen Sie fehlende Informationen ein.",
+  extractionReviewExplanation:
+    "Die Extraktion konnte nicht abgeschlossen werden. Prüfen Sie das Original und ergänzen Sie die Informationen manuell.",
+  saveReview: "Geprüftes Dokument speichern",
+
   operations:
     "Eine Diensteinstellung erfordert technische Unterstützung. Ihre Unterlagen müssen dafür nicht korrigiert werden.",
   title: "Handlungsbedarf",

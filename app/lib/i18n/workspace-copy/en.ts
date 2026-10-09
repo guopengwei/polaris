@@ -1,4 +1,17 @@
 export const enAttention = {
+  dateReviewTitle: "Confirm clinical dates",
+  dateReviewExplanation:
+    "Polaris could not link some lab results or timeline events to a date supported by this record.",
+  dateReviewHelp:
+    "Check the original, then review the date and clinical facts below. Leave unknown dates blank. Saving confirms the whole record.",
+  recordReviewExplanation:
+    "Compare the extracted information with the original and correct or complete the clinical facts before saving.",
+  emptyReviewExplanation:
+    "Extraction did not produce usable clinical facts. Review the original and enter the missing information.",
+  extractionReviewExplanation:
+    "Extraction could not finish. Review the original and complete the information manually.",
+  saveReview: "Save reviewed record",
+
   operations:
     "A service setting needs operational attention. Your records do not need a correction for this issue.",
   title: "Needs attention",

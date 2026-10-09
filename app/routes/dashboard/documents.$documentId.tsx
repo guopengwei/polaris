@@ -819,7 +819,9 @@ function DocumentPreviewPanel({
               </div>
             ) : (
               <p className="p-4 text-muted-foreground text-sm">
-                {t.notSummarized}
+                {needsManualReview
+                  ? translations.attention.recordReviewExplanation
+                  : t.notSummarized}
               </p>
             )}
           </TabsContent>
@@ -861,7 +863,7 @@ function DocumentPreviewPanel({
             <TabsContent value="review">
               <div className="space-y-3 rounded-lg border p-4">
                 <p className="text-muted-foreground text-sm">
-                  {t.reviewInstructions}
+                  {translations.attention.recordReviewExplanation}
                 </p>
                 <Button asChild>
                   <Link to={`${location.pathname}?${reviewSearch}`}>
