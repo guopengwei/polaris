@@ -66,100 +66,104 @@ describe("document attention presentation", () => {
   });
 });
 
-it("confirms only the date without requiring or overwriting clinical facts", async () => {
-  const { createMemoryRouter, RouterProvider, Link } = await import(
-    "react-router"
-  );
-  const { PatientResolutionPanel } = await import(
-    "~/components/patient/attention/resolution-panel"
-  );
-  const { default: userEvent } = await import("@testing-library/user-event");
-  const { fireEvent, waitFor } = await import("@testing-library/react");
-  const submit = vi.fn();
-  const details = {
-    issue,
-    evidence: [
-      {
-        documentId: "lab",
-        title: issue.sourceDocumentTitle,
-        text: "Source text",
-        summary: "Test summary",
-        contentType: "text/plain",
-        entities: [],
-        labResults: [],
-        timelineEvents: [],
-        documentDate: null,
-      },
-    ],
-    candidates: [],
-    recommendations: null,
-    condition: null,
-    draft: null,
-  };
-  const router = createMemoryRouter(
-    [
-      {
-        path: "/dashboard/documents",
-        element: (
-          <>
-            <a
-              href="/dashboard/documents?attention=document%3Alab"
-              hidden
-              data-attention-trigger="document:lab"
-            >
-              Hidden duplicate
-            </a>
-            <Link
-              data-attention-trigger="document:lab"
-              to="?attention=document%3Alab"
-            >
-              Open review
-            </Link>
-            <PatientResolutionPanel patientId="patient" />
-          </>
-        ),
-      },
-      {
-        path: "/api/patients/patient/actions",
-        loader: () => details,
-        action: async ({ request }) => {
-          submit(await request.json());
-          return { success: true, state: "saved" };
+it.each(["resuming", "saved_pending"])(
+  "closes date confirmation after %s without overwriting clinical facts",
+  async (state) => {
+    const { createMemoryRouter, RouterProvider, Link } = await import(
+      "react-router"
+    );
+    const { PatientResolutionPanel } = await import(
+      "~/components/patient/attention/resolution-panel"
+    );
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const { fireEvent, waitFor } = await import("@testing-library/react");
+    const submit = vi.fn();
+    const details = {
+      issue,
+      evidence: [
+        {
+          documentId: "lab",
+          title: issue.sourceDocumentTitle,
+          text: "Source text",
+          summary: "Test summary",
+          contentType: "text/plain",
+          entities: [],
+          labResults: [],
+          timelineEvents: [],
+          documentDate: null,
         },
-      },
-    ],
-    { initialEntries: ["/dashboard/documents"] },
-  );
-  render(<RouterProvider router={router} />);
-  const opener = screen.getByRole("link", { name: "Open review" });
-  await userEvent.click(opener);
-  const date = await screen.findByLabelText("Date");
-  expect(screen.queryByLabelText("Diagnoses")).toBeNull();
-  expect(screen.queryByLabelText("Treatments")).toBeNull();
-  expect(screen.queryByLabelText("Medications")).toBeNull();
-  expect(screen.queryByLabelText("Reason")).toBeNull();
-  expect((date as HTMLInputElement).value).toBe("");
-  await userEvent.click(
-    screen.getByRole("button", { name: "Confirm clinical dates" }),
-  );
-  expect(submit).not.toHaveBeenCalled();
-  expect(date.getAttribute("aria-invalid")).toBe("true");
-  fireEvent.change(date, { target: { value: "2025-09-16" } });
-  await userEvent.click(screen.getByRole("checkbox"));
-  await userEvent.click(
-    screen.getByRole("button", { name: "Confirm clinical dates" }),
-  );
-  await waitFor(() => expect(submit).toHaveBeenCalledOnce());
-  expect(screen.queryByRole("alert")).toBeNull();
-  expect(submit.mock.calls[0]?.[0].decision).toEqual({
-    type: "document_date",
-    date: "2025-09-16",
-    appliesToUndated: true,
-  });
-  await userEvent.click(screen.getByRole("button", { name: "Close" }));
-  await waitFor(() => expect(document.activeElement).toBe(opener));
-  router.dispose();
-});
+      ],
+      candidates: [],
+      recommendations: null,
+      condition: null,
+      draft: null,
+    };
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/dashboard/documents",
+          element: (
+            <>
+              <a
+                href="/dashboard/documents?attention=document%3Alab"
+                hidden
+                data-attention-trigger="document:lab"
+              >
+                Hidden duplicate
+              </a>
+              <Link
+                data-attention-trigger="document:lab"
+                to="?status=manual_review&attention=document%3Alab"
+              >
+                Open review
+              </Link>
+              <PatientResolutionPanel patientId="patient" />
+            </>
+          ),
+        },
+        {
+          path: "/api/patients/patient/actions",
+          loader: () => details,
+          action: async ({ request }) => {
+            submit(await request.json());
+            return { success: true, state };
+          },
+        },
+      ],
+      { initialEntries: ["/dashboard/documents"] },
+    );
+    render(<RouterProvider router={router} />);
+    const opener = screen.getByRole("link", { name: "Open review" });
+    await userEvent.click(opener);
+    const date = await screen.findByLabelText("Date");
+    expect(screen.queryByLabelText("Diagnoses")).toBeNull();
+    expect(screen.queryByLabelText("Treatments")).toBeNull();
+    expect(screen.queryByLabelText("Medications")).toBeNull();
+    expect(screen.queryByLabelText("Reason")).toBeNull();
+    expect((date as HTMLInputElement).value).toBe("");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirm clinical dates" }),
+    );
+    expect(submit).not.toHaveBeenCalled();
+    expect(date.getAttribute("aria-invalid")).toBe("true");
+    fireEvent.change(date, { target: { value: "2025-09-16" } });
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirm clinical dates" }),
+    );
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(submit.mock.calls[0]?.[0].decision).toEqual({
+      type: "document_date",
+      date: "2025-09-16",
+      appliesToUndated: true,
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(router.state.location.search).toBe("?status=manual_review");
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+    router.dispose();
+  },
+);
 
 it("opens date review from a document row without triggering row navigation", async () => {
   const { DocumentReviewLink } = await import(

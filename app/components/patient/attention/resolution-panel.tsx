@@ -6,6 +6,7 @@ import {
   useNavigate,
   useRevalidator,
 } from "react-router";
+import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -104,7 +105,19 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
             key={issueId}
             details={details.data}
             patientId={patientId}
-            onSaved={setOutcome}
+            onSaved={(state) => {
+              if (
+                details.data?.issue.reasonCode === "missing_clinical_dates" &&
+                state !== "draft"
+              ) {
+                toast.success(
+                  state === "saved_pending" ? copy.pending : copy.saved,
+                );
+                close();
+              } else {
+                setOutcome(state);
+              }
+            }}
           />
         )}
         {outcome && (
