@@ -20,6 +20,7 @@ migration note, or old design document as current behavior.
 | Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
 | Review clinical table dates, optional-date styling and sidebar count refresh | [Clinical table dates release](validation/clinical-table-date-production-release-2026-10-09.md) |
+| Review document row overlap and continuation-page date findings | [Document row layout release](validation/document-row-layout-production-release-2026-10-09.md) |
 | Review merged OCR date headers and source-checked date corrections | [Merged clinical dates release](validation/merged-clinical-date-production-release-2026-10-09.md) |
 | Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
 | Review the Needs attention production deployment and verification | [Needs attention release](validation/patient-needs-attention-production-release-2026-10-08.md) |
