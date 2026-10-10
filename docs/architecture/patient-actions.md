@@ -35,6 +35,12 @@ resume work, and close the owning task. A durable accepted command can display
 saved/pending while the minute Case Refresh reconciler repairs interrupted
 application. Drafts do not close tasks or authorize execution.
 
+Review submissions contain transport failures within the panel and preserve
+entries and the idempotency key when a response is interrupted. Retrying the
+same decision retrieves the accepted command rather than duplicating it.
+Successful confirmations close the panel and announce the saved state; drafts
+remain open.
+
 Condition decisions record record-based or personal-knowledge provenance,
 actor, authority and supersession lineage. The selection participates in
 snapshot metadata and hashing and becomes a governed trial-evidence source.

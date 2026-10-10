@@ -41,6 +41,7 @@ export const zhAttention = {
   savedOnly: "已保存",
   saved: "已保存，分析正在恢复",
   pending: "已保存，正在准备分析。",
+  interrupted: "连接已中断。您填写的内容已保留。请再次确认，以检查是否已保存。",
   error: "无法保存。请检查字段或重新加载最新证据。",
   affected: "受影响的分析",
   empty: "暂无需要您关注的事项。",

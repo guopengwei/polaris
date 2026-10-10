@@ -45,6 +45,8 @@ export const enAttention = {
   savedOnly: "Saved",
   saved: "Saved—analyses resuming",
   pending: "Saved. Preparing your analyses.",
+  interrupted:
+    "The connection was interrupted. Your entries are kept. Try confirming again to check whether it was saved.",
   error: "Unable to save. Review the fields or reload for current evidence.",
   affected: "Affected analyses",
   empty: "Nothing needs your attention.",

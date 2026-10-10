@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PatientActionList } from "~/components/patient/attention/action-list";
 import { en } from "~/lib/i18n/locales/en";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
@@ -9,6 +9,8 @@ vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => en,
   useI18n: () => ({ language: "en", direction: "ltr" }),
 }));
+
+afterEach(() => vi.restoreAllMocks());
 
 const issue: PatientAction = {
   id: "document:lab",
@@ -78,6 +80,10 @@ it.each(["resuming", "saved_pending"])(
     const { default: userEvent } = await import("@testing-library/user-event");
     const { fireEvent, waitFor } = await import("@testing-library/react");
     const submit = vi.fn();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      submit(JSON.parse(String(init?.body)));
+      return Response.json({ success: true, state });
+    });
     const details = {
       issue,
       evidence: [
@@ -194,4 +200,86 @@ it("opens date review from a document row without triggering row navigation", as
   await userEvent.click(link);
   document.removeEventListener("click", parentClick);
   expect(parentClick).not.toHaveBeenCalled();
+});
+
+it("keeps diagnosis entries and the command key after a lost response", async () => {
+  const { createMemoryRouter, RouterProvider } = await import("react-router");
+  const { PatientResolutionPanel } = await import(
+    "~/components/patient/attention/resolution-panel"
+  );
+  const { default: userEvent } = await import("@testing-library/user-event");
+  const { waitFor } = await import("@testing-library/react");
+  const requests: string[] = [];
+  const transport = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (_url, init) => {
+      requests.push(String(init?.body));
+      if (requests.length === 1) throw new TypeError("Failed to fetch");
+      return Response.json({ success: true, state: "resuming" });
+    });
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/dashboard/guidelines",
+        element: <PatientResolutionPanel patientId="patient" />,
+        errorElement: <p>Oops! Something went wrong</p>,
+      },
+      {
+        path: "/api/patients/patient/actions",
+        loader: () => ({
+          issue: {
+            ...issue,
+            id: "review:condition",
+            kind: "condition",
+            reasonCode: "missing_condition_evidence",
+          },
+          evidence: [],
+          candidates: [],
+          recommendations: null,
+          condition: null,
+          draft: null,
+        }),
+        action: async ({ request }) =>
+          fetch(request.url, { method: "POST", body: await request.text() }),
+      },
+    ],
+    { initialEntries: ["/dashboard/guidelines?attention=review%3Acondition"] },
+  );
+  try {
+    render(<RouterProvider router={router} />);
+    await userEvent.type(
+      await screen.findByRole("combobox", { name: "Confirm diagnosis" }),
+      "Example diagnosis",
+    );
+    await userEvent.click(
+      screen.getByRole("radio", { name: "Personal knowledge" }),
+    );
+    await userEvent.type(
+      screen.getByLabelText("Reason"),
+      "Confirmed with my care team",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirm diagnosis" }),
+    );
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(await screen.findByRole("alert")).toBeDefined();
+    expect(screen.queryByText("Oops! Something went wrong")).toBeNull();
+    expect(
+      (
+        screen.getByRole("combobox", {
+          name: "Confirm diagnosis",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("Example diagnosis");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Confirm diagnosis" }),
+    );
+    await waitFor(() => expect(requests).toHaveLength(2));
+    expect(requests[0]).toBe(requests[1]);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(router.state.location.search).toBe("");
+  } finally {
+    transport.mockRestore();
+    router.dispose();
+  }
 });

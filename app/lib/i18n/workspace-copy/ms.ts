@@ -45,6 +45,8 @@ export const msAttention = {
   savedOnly: "Disimpan",
   saved: "Disimpan—analisis disambung",
   pending: "Disimpan. Menyediakan analisis anda.",
+  interrupted:
+    "Sambungan terputus. Maklumat yang anda isi dikekalkan. Cuba sahkan semula untuk menyemak sama ada maklumat telah disimpan.",
   error: "Tidak dapat menyimpan. Semak medan atau muat semula bukti terkini.",
   affected: "Analisis terjejas",
   empty: "Tiada perkara memerlukan perhatian.",

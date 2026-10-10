@@ -45,6 +45,8 @@ export const koAttention = {
   savedOnly: "저장됨",
   saved: "저장됨: 분석 재개 중",
   pending: "저장되었습니다. 분석을 준비 중입니다.",
+  interrupted:
+    "연결이 끊겼습니다. 입력 내용은 유지됩니다. 다시 확인하여 저장 여부를 확인하세요.",
   error: "저장할 수 없습니다. 입력을 확인하거나 최신 자료를 다시 불러오세요.",
   affected: "영향받는 분석",
   empty: "확인이 필요한 항목이 없습니다.",

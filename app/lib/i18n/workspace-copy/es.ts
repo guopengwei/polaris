@@ -45,6 +45,8 @@ export const esAttention = {
   savedOnly: "Guardado",
   saved: "Guardado: los análisis se reanudan",
   pending: "Guardado. Preparando tus análisis.",
+  interrupted:
+    "Se interrumpió la conexión. Tus datos se conservan. Intenta confirmar de nuevo para comprobar si se guardaron.",
   error: "No se pudo guardar. Revisa los campos o recarga la evidencia.",
   affected: "Análisis afectados",
   empty: "Nada necesita tu atención.",

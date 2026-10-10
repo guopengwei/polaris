@@ -45,6 +45,8 @@ export const frAttention = {
   savedOnly: "Enregistré",
   saved: "Enregistré : les analyses reprennent",
   pending: "Enregistré. Préparation des analyses.",
+  interrupted:
+    "La connexion a été interrompue. Vos saisies sont conservées. Confirmez à nouveau pour vérifier si elles ont été enregistrées.",
   error:
     "Enregistrement impossible. Vérifiez les champs ou rechargez les éléments actuels.",
   affected: "Analyses concernées",

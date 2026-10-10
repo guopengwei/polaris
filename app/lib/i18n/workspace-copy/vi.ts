@@ -45,6 +45,8 @@ export const viAttention = {
   savedOnly: "Đã lưu",
   saved: "Đã lưu—đang tiếp tục phân tích",
   pending: "Đã lưu. Đang chuẩn bị phân tích.",
+  interrupted:
+    "Kết nối bị gián đoạn. Nội dung bạn nhập vẫn được giữ lại. Hãy xác nhận lại để kiểm tra xem đã lưu hay chưa.",
   error: "Không thể lưu. Kiểm tra các trường hoặc tải lại bằng chứng hiện tại.",
   affected: "Phân tích bị ảnh hưởng",
   empty: "Không có mục cần chú ý.",

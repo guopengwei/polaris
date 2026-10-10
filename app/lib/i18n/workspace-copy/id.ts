@@ -45,6 +45,8 @@ export const idAttention = {
   savedOnly: "Tersimpan",
   saved: "Tersimpan—analisis dilanjutkan",
   pending: "Tersimpan. Menyiapkan analisis Anda.",
+  interrupted:
+    "Koneksi terputus. Isian Anda tetap tersimpan di formulir. Coba konfirmasi lagi untuk memeriksa apakah sudah disimpan.",
   error: "Tidak dapat menyimpan. Periksa isian atau muat ulang bukti terkini.",
   affected: "Analisis terdampak",
   empty: "Tidak ada yang perlu ditinjau.",

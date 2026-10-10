@@ -106,12 +106,13 @@ export function PatientResolutionPanel({ patientId }: { patientId: string }) {
             details={details.data}
             patientId={patientId}
             onSaved={(state) => {
-              if (
-                details.data?.issue.reasonCode === "missing_clinical_dates" &&
-                state !== "draft"
-              ) {
+              if (state !== "draft") {
                 toast.success(
-                  state === "saved_pending" ? copy.pending : copy.saved,
+                  state === "saved_pending"
+                    ? copy.pending
+                    : state === "saved"
+                      ? copy.savedOnly
+                      : copy.saved,
                 );
                 close();
               } else {
@@ -219,24 +220,26 @@ function DecisionForm({
     draft: crypto.randomUUID(),
     retry: crypto.randomUUID(),
   });
-  const fetcher = useFetcher<{
+  const [submission, setSubmission] = useState<{
     success?: boolean;
     state?: string;
     nextRetryAt?: string;
     error?: string;
-  }>();
+  } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const revalidator = useRevalidator();
   const revalidate = revalidator.revalidate;
   const completed = useRef(false);
   useEffect(() => {
-    if (fetcher.data?.success && !completed.current) {
+    if (submission?.success && !completed.current) {
       completed.current = true;
-      onSaved(fetcher.data.state ?? "resuming");
-      if (fetcher.data.state === "draft")
+      onSaved(submission.state ?? "resuming");
+      if (submission.state === "draft")
         keys.current.draft = crypto.randomUUID();
       revalidate();
     }
-  }, [fetcher.data, revalidate, onSaved]);
+  }, [submission, revalidate, onSaved]);
   useEffect(() => {
     if (!details.draft || restoredDraft.current) return;
     restoredDraft.current = true;
@@ -299,7 +302,6 @@ function DecisionForm({
         encType: "application/json",
       },
     );
-  const busy = fetcher.state !== "idle";
   const readOnly = !issue.canResolve && !issue.canRetry && !issue.canExclude;
   const split = (value: string) =>
     value
@@ -346,10 +348,11 @@ function DecisionForm({
       reason,
     };
   };
-  const submit = (
+  const submit = async (
     intent: "resolve" | "draft" | "retry",
     override?: Record<string, unknown>,
   ) => {
+    if (submitting.current) return;
     if (stale && intent !== "draft") {
       setValidation(true);
       return;
@@ -379,25 +382,50 @@ function DecisionForm({
     }
     setValidation(false);
     completed.current = false;
-    fetcher.submit(
-      JSON.parse(
-        JSON.stringify({
-          intent,
-          issueId: issue.id,
-          expectedRevision: source.revision,
-          sourceFingerprint: source.fingerprint,
-          idempotencyKey: keys.current[intent],
-          decision: override ?? decision(),
-        }),
-      ),
-      {
-        method: "POST",
-        action: `/api/patients/${encodeURIComponent(patientId)}/actions?returnTo=${returnTo}`,
-        encType: "application/json",
-      },
-    );
+    // A lost response must preserve the form and idempotency key. Router
+    // fetcher transport errors instead escape to the page error boundary.
+    submitting.current = true;
+    setBusy(true);
+    setSubmission(null);
+    try {
+      const response = await fetch(
+        `/api/patients/${encodeURIComponent(patientId)}/actions?returnTo=${returnTo}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            intent,
+            issueId: issue.id,
+            expectedRevision: source.revision,
+            sourceFingerprint: source.fingerprint,
+            idempotencyKey: keys.current[intent],
+            decision: override ?? decision(),
+          }),
+        },
+      );
+      if (response.redirected) {
+        const destination = new URL(response.url);
+        if (
+          destination.origin === window.location.origin &&
+          destination.pathname === "/auth/sign-in"
+        ) {
+          window.location.assign(destination.href);
+          return;
+        }
+      }
+      const result = (await response.json()) as NonNullable<typeof submission>;
+      setSubmission({
+        ...result,
+        success: response.ok && result.success === true,
+      });
+    } catch {
+      setSubmission({ success: false, error: "request_interrupted" });
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
   };
-  const retryAt = fetcher.data?.nextRetryAt ?? issue.nextRetryAt;
+  const retryAt = submission?.nextRetryAt ?? issue.nextRetryAt;
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15000);
@@ -920,22 +948,24 @@ function DecisionForm({
           )}
         </fieldset>
       </form>
-      {fetcher.data && (
+      {submission && (
         <p
-          role={fetcher.data.success ? "status" : "alert"}
+          role={submission.success ? "status" : "alert"}
           className={
-            fetcher.data.success ? "text-sm" : "text-destructive text-sm"
+            submission.success ? "text-sm" : "text-destructive text-sm"
           }
         >
-          {fetcher.data.success
-            ? fetcher.data.state === "saved_pending"
+          {submission.success
+            ? submission.state === "saved_pending"
               ? copy.pending
-              : fetcher.data.state === "draft"
+              : submission.state === "draft"
                 ? copy.saveLater
-                : fetcher.data.state === "saved"
+                : submission.state === "saved"
                   ? copy.savedOnly
                   : copy.saved
-            : copy.error}
+            : submission.error === "request_interrupted"
+              ? copy.interrupted
+              : copy.error}
         </p>
       )}
     </div>

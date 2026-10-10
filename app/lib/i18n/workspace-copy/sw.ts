@@ -45,6 +45,8 @@ export const swAttention = {
   savedOnly: "Imehifadhiwa",
   saved: "Imehifadhiwa—uchambuzi unaendelea",
   pending: "Imehifadhiwa. Uchambuzi unaandaliwa.",
+  interrupted:
+    "Muunganisho umekatika. Ulichoandika kimehifadhiwa kwenye fomu. Jaribu kuthibitisha tena ili kuangalia kama kimehifadhiwa.",
   error: "Haiwezi kuhifadhiwa. Kagua sehemu au pakia ushahidi wa sasa tena.",
   affected: "Uchambuzi unaoathiriwa",
   empty: "Hakuna kinachohitaji kuangaliwa.",

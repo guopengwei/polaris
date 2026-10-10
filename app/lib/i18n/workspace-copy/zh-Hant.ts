@@ -41,6 +41,7 @@ export const zhHantAttention = {
   savedOnly: "已儲存",
   saved: "已儲存，分析正在恢復",
   pending: "已儲存，正在準備分析。",
+  interrupted: "連線已中斷。您填寫的內容已保留。請再次確認，以檢查是否已儲存。",
   error: "無法儲存。請檢查欄位或重新載入最新證據。",
   affected: "受影響的分析",
   empty: "暫無需要您關注的事項。",

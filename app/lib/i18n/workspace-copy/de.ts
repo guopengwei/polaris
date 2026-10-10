@@ -45,6 +45,8 @@ export const deAttention = {
   savedOnly: "Gespeichert",
   saved: "Gespeichert – Analysen werden fortgesetzt",
   pending: "Gespeichert. Analysen werden vorbereitet.",
+  interrupted:
+    "Die Verbindung wurde unterbrochen. Ihre Eingaben bleiben erhalten. Bestätigen Sie erneut, um zu prüfen, ob gespeichert wurde.",
   error:
     "Speichern fehlgeschlagen. Prüfen Sie die Felder oder laden Sie aktuelle Belege.",
   affected: "Betroffene Analysen",
