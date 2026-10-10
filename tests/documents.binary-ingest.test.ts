@@ -341,6 +341,12 @@ describe("document worker binary ingest", () => {
       model: "gemini-3.8-flash",
       latencyMs: 845,
       ingestStrategy: "gemini_pdf",
+      dateValidation: {
+        omittedLabResultsMissingDate: 0,
+        omittedTimelineEventsMissingDate: 0,
+        repairAttempts: 0,
+        appliedCorrections: 0,
+      },
     });
     expect(structuredExtractionMock).toHaveBeenCalledWith(
       expect.objectContaining({

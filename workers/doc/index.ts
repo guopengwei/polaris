@@ -1407,7 +1407,27 @@ async function processDocumentMessage(
               medications: structured.entities.medications.length,
               biomarkers: structured.biomarkers.length,
               timelineEvents: structured.timelineEvents.length,
+              omittedLabsMissingDate:
+                structured.dateReview.omittedLabResultsMissingDate,
+              omittedEventsMissingDate:
+                structured.dateReview.omittedTimelineEventsMissingDate,
+              dateRepairAttempts: structured.dateRepair?.attempts ?? 0,
+              dateCorrectionsApplied:
+                structured.dateRepair?.appliedCorrections ?? 0,
             });
+
+            ingestion.extractionMetadata = {
+              ...ingestion.extractionMetadata,
+              dateValidation: {
+                omittedLabResultsMissingDate:
+                  structured.dateReview.omittedLabResultsMissingDate,
+                omittedTimelineEventsMissingDate:
+                  structured.dateReview.omittedTimelineEventsMissingDate,
+                repairAttempts: structured.dateRepair?.attempts ?? 0,
+                appliedCorrections:
+                  structured.dateRepair?.appliedCorrections ?? 0,
+              },
+            };
 
             if (
               structured.dateReview.omittedLabResultsMissingDate > 0 ||

@@ -153,6 +153,10 @@ const SCHEDULING_LABELS = [
 ];
 const RECEIPT_DATE_LABELS = [
   "received date",
+  "received time",
+  "receipt time",
+  "time received",
+  "received timestamp",
   "date received",
   "received on",
   "receipt date",

@@ -16,6 +16,37 @@ function normalize(text: string, date = "2025-09-16") {
 }
 
 describe("source dates in clinical tables", () => {
+  it.each([
+    "报告时间 / 字符结果",
+    "报告时间 / 参考值",
+    "Report Date / Reference Range",
+    "Report Time / Reference Range",
+    "Befunddatum / Referenzwert",
+    "Fecha del informe / Resultado",
+    "تاريخ التقرير / النتيجة",
+  ])("recognizes a clinical date in the merged OCR header %s", (header) => {
+    const text = `| Panel | ${header} |\n| --- | --- |\n| CBC | 20250916 |`;
+    expect(normalize(text).documentDate).toBe("2025-09-16");
+    expect(normalize(text).labResults[0]?.observedAt).toBe("2025-09-16");
+    expect(__private__.resolveDocumentDate(null, text)?.value).toBe(
+      "2025-09-16",
+    );
+  });
+
+  it.each([
+    "Date of birth / Report Date",
+    "Received Date / Report Date",
+    "Prior Report Date / Report Date",
+    "Collection Date / Report Date",
+  ])(
+    "does not choose a date role from the ambiguous merged header %s",
+    (header) => {
+      const text = `| Panel | ${header} |\n| --- | --- |\n| CBC | 2025-09-16 |`;
+      expect(normalize(text).documentDate).toBeNull();
+      expect(normalize(text).labResults).toHaveLength(0);
+    },
+  );
+
   it.each(["报告时间", "Report Date", "Fecha del informe", "تاريخ التقرير"])(
     "grounds compact dates in a %s column",
     (label) => {
@@ -90,6 +121,7 @@ describe("source dates in clinical tables", () => {
     "Date of birth",
     "Patient ID",
     "Received date",
+    "Received time",
     "收到日期",
     "Fecha de recepción",
     "Date de réception",

@@ -30,6 +30,10 @@ import {
   REPORT_DATE_LABELS,
 } from "./international-date-labels";
 import {
+  repairStructuredDates,
+  type StructuredDateRepair,
+} from "./structured-date-repair";
+import {
   type GeminiStructuredPayload,
   geminiStructuredPayloadSchema,
 } from "./structured-extraction-schema";
@@ -135,7 +139,7 @@ const LOCAL_CURRENT_DATE_LABEL_PATTERN = dateLabelPattern([
   ...LOCAL_EXAM_DATE_LABELS,
 ]);
 const CURRENT_DATE_LABEL_PATTERN =
-  /\b(?:date reported|reported date|report date|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
+  /\b(?:date reported|reported date|report date|report time|reported time|report timestamp|report datetime|date of report|date issued|issued date|date signed|signed date|date finalized|date finalised|report finalized|report finalised|finalized date|finalised date|collection date|date collected|collected(?: on)?|service date|procedure date|exam date|examination date|scan date|visit date)\s*[:：]?\s*$/u;
 const PUNCTUATED_CURRENT_REPORT_DATE_LABEL_PATTERN =
   /\b(?:finalized|finalised|issued|signed)\s*[:：]\s*$/u;
 const STANDALONE_EXAM_LABEL_PATTERN = /(?:^|[\n\r.;|])\s*exam\s*:\s*$/u;
@@ -157,6 +161,10 @@ const DOCUMENT_DATE_LABEL_PRIORITIES = [
       "date reported",
       "reported date",
       "report date",
+      "report time",
+      "reported time",
+      "report timestamp",
+      "report datetime",
       "date of report",
       "date issued",
       "issued date",
@@ -308,6 +316,7 @@ export type StructuredExtractionResult = {
   documentDateSource: DateSource | null;
   documentDateConfidence: DateConfidence | null;
   documentDateNote?: string | null;
+  dateRepair?: StructuredDateRepair;
   entities: StructuredEntitySet;
   labResults: StructuredLabResult[];
   biomarkers: StructuredLabResult[];
@@ -371,6 +380,16 @@ export async function extractStructuredInsights(
 
   const { GoogleGenAI, ThinkingLevel } = await import("@google/genai");
   const client = new GoogleGenAI({ apiKey: options.apiKey });
+  const request = (prompt: string) =>
+    client.models.generateContent({
+      model: MODEL_NAME,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        maxOutputTokens: 16000,
+        responseMimeType: "application/json",
+        thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH },
+      },
+    });
   const chunks = chunkClinicalDocument(text, MAX_CONTEXT_LENGTH, 1_500);
   const results: StructuredExtractionResult[] = [];
   for (const [index, extractionText] of chunks.entries()) {
@@ -381,17 +400,7 @@ export async function extractStructuredInsights(
       // Cross-document context must never suppress source occurrences.
       null,
     );
-    const response = await client.models.generateContent({
-      model: MODEL_NAME,
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      config: {
-        maxOutputTokens: 16000,
-        responseMimeType: "application/json",
-        thinkingConfig: {
-          thinkingLevel: ThinkingLevel.HIGH,
-        },
-      },
-    });
+    const response = await request(prompt);
     const finishReason = response.candidates?.[0]?.finishReason;
     if (
       finishReason &&
@@ -411,16 +420,50 @@ export async function extractStructuredInsights(
         `Structured extraction chunk ${index + 1}/${chunks.length} returned invalid JSON`,
       );
     }
-    const parsed = parsedResult.data;
-    results.push(
+    let parsed = parsedResult.data;
+    const normalize = () =>
       normaliseStructuredPayload(
         parsed,
         options.fallbackDate,
         extractionText,
         options.documentTitle,
         options.language,
-      ),
-    );
+      );
+    let normalized = normalize();
+    if (
+      (normalized.dateReview.omittedLabResultsMissingDate > 0 ||
+        normalized.dateReview.omittedTimelineEventsMissingDate > 0) &&
+      resolveDocumentDate(null, extractionText)
+    ) {
+      const bodyDates = collectBodyDateEvidence(extractionText, {
+        includeAmbiguousNumeric: false,
+      });
+      const fallbackDate = normaliseFallbackDate(options.fallbackDate);
+      const titleDates = collectTitleDateEvidence(
+        options.documentTitle,
+        fallbackDate,
+      );
+      const repaired = await repairStructuredDates({
+        payload: parsed,
+        documentText: extractionText,
+        supportedBodyDates: bodyDates,
+        needsDateCorrection: (date) =>
+          !resolveObservedDate(date, fallbackDate, bodyDates, titleDates),
+        request: async (prompt) => {
+          const response = await request(prompt);
+          if (
+            response.candidates?.[0]?.finishReason &&
+            response.candidates[0].finishReason !== "STOP" &&
+            response.candidates[0].finishReason !== "FINISH_REASON_UNSPECIFIED"
+          )
+            return null;
+          return parseGeminiJson(getResponseText(response));
+        },
+      });
+      parsed = repaired.payload;
+      normalized = { ...normalize(), dateRepair: repaired.diagnostics };
+    }
+    results.push(normalized);
   }
   return mergeStructuredExtractionResults(results);
 }
@@ -477,6 +520,21 @@ function mergeStructuredExtractionResults(
     documentDateSource: firstDocumentDate?.documentDateSource ?? null,
     documentDateConfidence: firstDocumentDate?.documentDateConfidence ?? null,
     documentDateNote: firstDocumentDate?.documentDateNote ?? null,
+    ...(results.some((result) => result.dateRepair)
+      ? {
+          dateRepair: {
+            attempts: results.reduce(
+              (total, result) => total + (result.dateRepair?.attempts ?? 0),
+              0,
+            ),
+            appliedCorrections: results.reduce(
+              (total, result) =>
+                total + (result.dateRepair?.appliedCorrections ?? 0),
+              0,
+            ),
+          },
+        }
+      : {}),
     entities: {
       diagnoses: exactUnique(
         results.flatMap((result) => result.entities.diagnoses),
@@ -576,10 +634,10 @@ Document Body:
 ${text}
 
 Rules:
-- timelineEvents MUST contain one or more events. Always include a primary event summarising what this document represents (e.g., pathology report, infusion visit, scan). Additionally, include any other significant clinical events explicitly described in the document (e.g., new diagnoses, treatment decisions, procedures performed, medication changes). Do not fabricate events not explicitly stated in the document.
+- timelineEvents contains only actual patient clinical events explicitly reported by this document. A primary report event is optional. Test-panel coverage lists, methodology appendices, reference explanations and administrative receipts do not establish a performed test or clinical event; use [] when no actual clinical event is stated. Do not fabricate a placeholder event for every page.
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
-- Use the document/report issue date for eventDate when it is explicit in the document body; otherwise fall back to the best explicit body date mentioned.
-- For labResults.date and timelineEvents.eventDate, use only dates explicit in the document body. If the body has no date but the title/filename clearly contains one, leave the row date fields absent; the system will apply title fallback. Never use upload time or upload metadata as a clinical, report, lab, or event date. Do NOT fabricate or guess dates.
+- Use an explicit report/issue date for the primary report event. For other events and lab rows, use dates explicitly linked to that event or panel. Received/receipt, birth, identifiers, scheduled appointments and referenced reports do not establish a current clinical date, even when they are the only dates present.
+- For labResults.date and timelineEvents.eventDate, preserve table and panel date relationships, including compact dates under merged OCR headings. If the body has no supported clinical date, leave the row date fields absent. Filename dates are metadata and do not establish an observation date. Never use upload time or upload metadata as a clinical, report, lab, or event date. Do NOT fabricate or guess dates. Keep actual clinical findings with unknown dates undated for review; do not remove findings to avoid review.
 - Do NOT create timeline events or lab results for prior results merely referenced or compared against in this document (e.g., "compared to prior CT from Nov 2024" or "rising CA 19-9"). Only extract findings that this document itself reports.
 - Lab results must include only findings that meet at least one relevance reason:
   1. outside_range: the report marks the row high, low, abnormal, positive, detected, critical, or the value is outside a stated reference range.
@@ -590,6 +648,7 @@ Rules:
 - Set 'abnormalFlag' only when the source explicitly marks the result high, low, critical, or abnormal; never infer it from the test name.
 - For qualitative, IHC, and genetic results, provide 'qualitativeValue' with the finding.
 - Include explicitly stated negative/normal oncology-relevant molecular findings when clinically meaningful.
+- A list of genes covered by a panel or an explanatory example is not a positive or negative patient finding. Extract molecular findings only when this page reports the patient's actual result.
 - If the report contains a very large gene panel, do not output hundreds of individual negative genes. Summarize long negative lists in clinicalImplications and output only genes called out in the report interpretation/summary.
 - Standardize lab result names: use canonical analyte names without specimen/method qualifiers.
 - Clinical implications should be a concise Markdown block that starts with "**Report Date:**" only when an explicit report/body date appears in the document body. If the only available date is from the title/filename, describe it as approximate metadata or omit the date line; never present title/filename-only fallback as the report date. Follow with 3-5 bullet points covering findings, treatments, and next steps. Aim for 200-300 words to capture complex reports adequately.
@@ -1090,7 +1149,7 @@ function hasSupportedCompactDateContext(
   }
 
   const tableField = tableDateFieldAt(text, candidate.index, candidate.length);
-  if (tableField !== null) return hasCurrentDateLabel(tableField);
+  if (tableField !== null) return currentTableDateLabel(tableField) !== null;
 
   // Eight-digit identifiers can look like valid dates. Require a recognized
   // clinical date label, allowing OCR Markdown and a bare next-line value.
@@ -1133,7 +1192,16 @@ function hasPriorDateContext(
   );
   const normalizedPrefix = normalizeDateContext(prefix);
   const tableField = tableDateFieldAt(text, dateIndex, dateLength);
-  const hasCurrentLabel = hasCurrentDateLabel(tableField ?? normalizedPrefix);
+  if (
+    tableField !== null &&
+    tableDateHeaderParts(tableField).some(hasPriorDateContextTerms)
+  ) {
+    return true;
+  }
+  const hasCurrentLabel = hasCurrentDateLabel(
+    (tableField !== null ? currentTableDateLabel(tableField) : null) ??
+      normalizedPrefix,
+  );
   const sectionState = getPriorReferenceSectionStateAt(text, dateIndex);
 
   if (sectionState !== "none") {
@@ -1152,8 +1220,6 @@ function hasPriorDateContext(
   }
 
   return (
-    (tableField !== null &&
-      hasPriorDateContextTerms(normalizeDateContext(tableField))) ||
     hasPriorDateContextTerms(normalizedPrefix) ||
     hasPriorDateSuffixContextTerms(suffix.toLowerCase())
   );
@@ -1162,14 +1228,18 @@ function hasPriorDateContext(
 function hasUnrelatedDateContext(text: string, dateIndex: number): boolean {
   const tableField = tableDateFieldAt(text, dateIndex, 1);
   if (tableField !== null) {
-    const field = normalizeDateContext(tableField);
+    const parts = tableDateHeaderParts(tableField);
+    if (parts.filter(hasCurrentDateLabel).length > 1) return true;
     if (
-      hasLocalizedSchedulingDateContext(field) ||
-      hasLocalizedAdministrativeDateContext(field) ||
-      SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(field) ||
-      ADMINISTRATIVE_DATE_FIELD_PATTERN.test(field) ||
-      LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(field) ||
-      UNRELATED_DATE_CONTEXT_PATTERN.test(field)
+      parts.some(
+        (field) =>
+          hasLocalizedSchedulingDateContext(field) ||
+          hasLocalizedAdministrativeDateContext(field) ||
+          SCHEDULING_CURRENT_DATE_FIELD_PATTERN.test(field) ||
+          ADMINISTRATIVE_DATE_FIELD_PATTERN.test(field) ||
+          LOCAL_ADMINISTRATIVE_DATE_FIELD_PATTERN.test(field) ||
+          UNRELATED_DATE_CONTEXT_PATTERN.test(field),
+      )
     )
       return true;
   }
@@ -1220,15 +1290,30 @@ function hasCurrentDateLabel(prefix: string): boolean {
   return !hasPriorDateContextTerms(extractCurrentLabelLeadIn(prefix, match));
 }
 
+function tableDateHeaderParts(field: string): string[] {
+  return normalizeDateContext(field)
+    .replace(/<br\s*\/?\s*>/giu, "/")
+    .split(/[/;|]/u)
+    .map((part) => part.replace(/\s+/gu, " ").trim())
+    .filter(Boolean);
+}
+
+function currentTableDateLabel(field: string): string | null {
+  const labels = tableDateHeaderParts(field).filter(hasCurrentDateLabel);
+  // OCR may merge a date and result heading. Multiple date roles stay ambiguous.
+  return labels.length === 1 ? (labels[0] ?? null) : null;
+}
+
 function hasDemographicDateContext(text: string, dateIndex: number): boolean {
   const tableField = tableDateFieldAt(text, dateIndex, 1);
   if (
     tableField !== null &&
-    (hasLocalizedDemographicDateContext(tableField) ||
-      DEMOGRAPHIC_DATE_FIELD_PATTERN.test(normalizeDateContext(tableField)) ||
-      LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN.test(
-        normalizeDateContext(tableField),
-      ))
+    tableDateHeaderParts(tableField).some(
+      (field) =>
+        hasLocalizedDemographicDateContext(field) ||
+        DEMOGRAPHIC_DATE_FIELD_PATTERN.test(field) ||
+        LOCAL_DEMOGRAPHIC_DATE_FIELD_PATTERN.test(field),
+    )
   )
     return true;
   const lineStart = text.lastIndexOf("\n", dateIndex) + 1;
@@ -1688,7 +1773,12 @@ function findTableDatesNearLabels(
   return new Set(
     candidates
       .filter((candidate) => {
-        const field = tableDateFieldAt(text, candidate.index, candidate.length);
+        const header = tableDateFieldAt(
+          text,
+          candidate.index,
+          candidate.length,
+        );
+        const field = header !== null ? currentTableDateLabel(header) : null;
         return (
           field !== null &&
           !candidate.ambiguousNumeric &&

@@ -39,6 +39,11 @@ date unresolved, while individually supported lab or event dates remain usable.
 Recognized received/receipt labels are administrative evidence, not report or
 exam dates, including translated forms.
 
+OCR can merge a date header with a result or reference-range header. A merged
+header with one recognized current-date role retains that date evidence.
+Merged birth, receipt, prior-report or multiple current-date roles remain
+unresolved; Polaris does not guess which role a shared value belongs to.
+
 Hijri, Persian/Jalali, lunar and other unsupported calendars are not converted
 by a model guess or a JavaScript `Date.parse` fallback. No claim of universal
 calendar coverage is made. The original extracted text remains available for
@@ -50,6 +55,23 @@ date must be grounded in source evidence. Filename-only evidence retains
 `title_date` provenance with medium confidence; it does not become a report
 date. Upload timestamps are not clinical dates. Unsupported lab/timeline
 dates trigger `missing_clinical_dates` and keep the document in manual review.
+
+When extraction omits or misassigns row dates and this source has a clear
+clinical document date, one additional provider request per source chunk can
+propose date-only corrections. Each correction needs an exact source quotation
+containing the date and a date already accepted by the source validator.
+Clinical names, values, descriptions and already supported dates remain intact.
+Correction failures preserve the original review evidence. Records containing
+only administrative dates receive no correction attempt; unknown dates are
+not filled from a filename, another page or patient-wide context.
+
+The extraction prompt permits an empty timeline when no actual clinical event
+is stated. Panel coverage lists and reference explanations do not establish a
+performed test, a positive/negative patient finding, or a dated clinical event.
+Actual findings with unknown dates remain undated for review.
+Worker extraction metadata retains `dateValidation` counts for omitted lab and
+timeline dates, correction attempts and applied corrections. These diagnostics
+contain no findings, source quotations or provider response bodies.
 
 Readiness does not require optional document-date metadata when no clinical
 facts were omitted for missing dates. A ready appendix can therefore have no
@@ -68,3 +90,5 @@ links the primary standards behind these rules.
 headers, source-column boundaries, conflicting dates and receipt exclusions.
 The document UI suites cover optional-date styling and status-triggered parent
 loader revalidation.
+The date-correction provider-boundary tests cover strict source checks,
+unchanged clinical values, supported-date preservation and correction failure.
