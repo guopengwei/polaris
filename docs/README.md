@@ -20,6 +20,7 @@ migration note, or old design document as current behavior.
 | Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
 | Review clinical table dates, optional-date styling and sidebar count refresh | [Clinical table dates release](validation/clinical-table-date-production-release-2026-10-09.md) |
+| Review timeline language consistency and preserved source translations | [Timeline language release](validation/timeline-language-production-release-2026-10-10.md) |
 | Review automatic closure after date confirmation | [Date panel closure release](validation/clinical-date-panel-close-production-release-2026-10-09.md) |
 | Review date-only confirmation and scoped recovery | [Clinical date confirmation release](validation/clinical-date-confirmation-production-release-2026-10-09.md) |
 | Review document row overlap and continuation-page date findings | [Document row layout release](validation/document-row-layout-production-release-2026-10-09.md) |
