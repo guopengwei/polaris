@@ -11,6 +11,7 @@ import {
 import { Suspense, useId, useMemo, useState } from "react";
 import { Await, data, href, Link, redirect, useParams } from "react-router";
 import { DateConfidenceBadge } from "~/components/documents/inline-document-date";
+import { TimelineTranslationNotice } from "~/components/documents/timeline-translation-notice";
 import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
@@ -33,6 +34,7 @@ import {
 } from "~/components/ui/timeline-visualization";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -73,8 +75,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/support");
   }
+  const language = await resolveEffectiveAiLanguage({ request, user });
   return data({
-    timelinePromise: getPatientTimeline(user.id, { limit: 120 }),
+    timelinePromise: getPatientTimeline(user.id, { limit: 120, language }),
   });
 }
 
@@ -286,6 +289,9 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   return (
     <div className="space-y-6">
+      <TimelineTranslationNotice
+        translated={events.some((event) => event.automatedTranslation)}
+      />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
         <div className="flex flex-wrap items-center gap-2 md:gap-3">
           <Label htmlFor={filterSelectId} className="sr-only">

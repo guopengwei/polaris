@@ -2,7 +2,7 @@ import { CalendarIcon, DownloadIcon, PrinterIcon } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { Await, data, useLoaderData } from "react-router";
-
+import { TimelineTranslationNotice } from "~/components/documents/timeline-translation-notice";
 import { DASHBOARD_COMPACT_FILTER_CLASS_NAME } from "~/components/layout/dashboard-shell";
 import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -30,6 +30,7 @@ import {
   TimelineVisualization,
 } from "~/components/ui/timeline-visualization";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
@@ -70,8 +71,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     tab: "timeline",
   });
 
+  const language = await resolveEffectiveAiLanguage({
+    request,
+    user: context.user,
+  });
   return data<LoaderData>({
-    timelinePromise: getPatientTimeline(patientId, { limit: 120 }),
+    timelinePromise: getPatientTimeline(patientId, { limit: 120, language }),
     canManage: context.canManage,
   });
 }
@@ -301,6 +306,9 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   return (
     <div className="space-y-6">
+      <TimelineTranslationNotice
+        translated={events.some((event) => event.automatedTranslation)}
+      />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
         <div className="flex flex-wrap items-center gap-2 md:gap-3">
           <div className="flex items-center gap-2">

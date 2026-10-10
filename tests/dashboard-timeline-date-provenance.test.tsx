@@ -187,6 +187,10 @@ vi.mock("~/lib/constants/roles", () => ({
   isPatientRole: () => true,
 }));
 
+vi.mock("~/lib/i18n/effective-language.server", () => ({
+  resolveEffectiveAiLanguage: vi.fn().mockResolvedValue("en"),
+}));
+
 vi.mock("~/lib/i18n/meta", () => ({
   getMetaDictionary: () => ({
     dashboard: {
@@ -209,6 +213,11 @@ vi.mock("~/lib/i18n/context", () => ({
       timeline: timelineCopy,
     },
     supportWorkspace: {
+      guidelines: {
+        languageToggle: {
+          automatedNotice: "Automated translation — unverified.",
+        },
+      },
       timeline: {
         cardTitle: "Timeline",
         cardDescription: "Patient timeline",

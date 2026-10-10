@@ -1,5 +1,6 @@
 import { data, href } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { getPatientTimeline } from "~/lib/services/patient-dashboard.server";
 import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
@@ -35,9 +36,13 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   const { proxyPatient } = await resolveProxyContext(user.id, proxyPatientId);
+  const language = await resolveEffectiveAiLanguage({ request, user });
   return data({
     proxyPatientId,
-    timelinePromise: getPatientTimeline(proxyPatient.id, { limit: 120 }),
+    timelinePromise: getPatientTimeline(proxyPatient.id, {
+      limit: 120,
+      language,
+    }),
   });
 }
 

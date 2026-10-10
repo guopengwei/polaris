@@ -619,10 +619,7 @@ function buildStructuredPrompt(
   language?: string,
   existingContext?: PatientExtractionContext | null,
 ): string {
-  const languageInstruction =
-    language && language !== "en"
-      ? `IMPORTANT: Provide ALL human-facing text (clinicalImplications, title, description) in ${getLanguageName(language)}, including diagnoses, staging, treatments, and explanations. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`
-      : "";
+  const languageInstruction = `IMPORTANT: Provide ALL human-facing text (clinicalImplications, title, description) in ${getLanguageName(language ?? "en")}, including diagnoses, staging, treatments, and explanations. The source document language does not override this output language. Preserve only immutable identifiers, codes, citation keys, and verbatim source quotations.\n\n`;
 
   const contextHeader = buildContextHeader(existingContext);
 

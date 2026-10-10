@@ -1,13 +1,18 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import { timelineEvents } from "~/lib/database/schema";
+import type { LanguageCode } from "~/lib/i18n/types";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { logger } from "~/lib/utils/logger.server";
+import { getTimelineDisplayText } from "./timeline-language";
 import { buildPatientDateDisplay, type PatientTimelineEvent } from "./types";
 
 export async function getPatientTimeline(
   patientId: string,
-  { limit = 50 }: { limit?: number } = {},
+  {
+    limit = 50,
+    language = "en",
+  }: { limit?: number; language?: LanguageCode } = {},
 ): Promise<PatientTimelineEvent[]> {
   const rows = await db.query.timelineEvents.findMany({
     where: eq(timelineEvents.patientId, patientId),
@@ -36,8 +41,7 @@ export async function getPatientTimeline(
       confidence: row.eventDateConfidence,
       note: row.eventDateNote,
     }),
-    title: row.title,
-    description: row.description,
+    ...getTimelineDisplayText(row, language),
     documentId: row.documentId,
   }));
 }

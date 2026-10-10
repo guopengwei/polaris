@@ -135,6 +135,48 @@ describe("patient dashboard date provenance", () => {
     ).toBe("Fecha desconocida");
   });
 
+  it("projects a language-matched derivative while retaining source dates and persisted narrative", async () => {
+    const id = randomUUID();
+    const original = { title: "生化检验", description: "血糖升高" };
+    await context.db.insert(timelineEvents).values({
+      id,
+      patientId,
+      eventType: "test",
+      eventDate: "2025-09-16",
+      eventDateSource: "manual",
+      eventDateConfidence: "high",
+      ...original,
+      metadata: JSON.stringify({
+        displayTranslations: {
+          en: {
+            sourceTitle: original.title,
+            sourceDescription: original.description,
+            title: "Biochemistry testing",
+            description: "Elevated blood glucose",
+            automatedTranslation: true,
+            generatedAt: now.toISOString(),
+          },
+        },
+      }),
+      createdAt: now,
+      updatedAt: now,
+    });
+    expect(
+      (await getPatientTimeline(patientId, { language: "en" }))[0],
+    ).toMatchObject({
+      title: "Biochemistry testing",
+      automatedTranslation: true,
+      eventDate: "2025-09-16",
+      dateSource: "manual",
+    });
+    expect(
+      (await getPatientTimeline(patientId, { language: "zh" }))[0],
+    ).toMatchObject(original);
+    expect((await context.db.select().from(timelineEvents))[0]).toMatchObject(
+      original,
+    );
+  });
+
   it("returns low-confidence timeline dates with honest display metadata", async () => {
     await context.db.insert(timelineEvents).values({
       id: randomUUID(),

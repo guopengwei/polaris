@@ -190,6 +190,7 @@ export type DocumentTextPayload = {
 };
 
 export type PatientTimelineEvent = {
+  automatedTranslation?: boolean;
   id: string;
   eventType: string;
   eventDate: string;
