@@ -3,7 +3,9 @@ export const enAttention = {
   dateReviewExplanation:
     "Polaris could not link some lab results or timeline events to a date supported by this record.",
   dateReviewHelp:
-    "Check the original, then review the date and clinical facts below. Leave unknown dates blank. Saving confirms the whole record.",
+    "Confirm a date only if it applies to the undated results and events in this record. Polaris will reprocess the record and retain supported dates. If you are unsure, save for later.",
+  dateScope:
+    "I confirm this date applies to all undated results and events in this record.",
   recordReviewExplanation:
     "Compare the extracted information with the original and correct or complete the clinical facts before saving.",
   emptyReviewExplanation:

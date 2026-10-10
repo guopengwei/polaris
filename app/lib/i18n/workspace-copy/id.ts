@@ -3,7 +3,9 @@ export const idAttention = {
   dateReviewExplanation:
     "Polaris tidak dapat mengaitkan beberapa hasil laboratorium atau peristiwa dengan tanggal yang didukung catatan ini.",
   dateReviewHelp:
-    "Periksa dokumen asli, lalu tinjau tanggal dan fakta klinis di bawah. Kosongkan tanggal yang tidak diketahui. Menyimpan berarti mengonfirmasi seluruh catatan.",
+    "Konfirmasikan tanggal hanya jika berlaku untuk hasil dan kejadian tanpa tanggal dalam catatan ini. Polaris akan memproses ulang catatan dan mempertahankan tanggal yang didukung. Jika ragu, simpan untuk nanti.",
+  dateScope:
+    "Saya mengonfirmasi tanggal ini berlaku untuk semua hasil dan kejadian tanpa tanggal dalam catatan ini.",
   recordReviewExplanation:
     "Bandingkan informasi yang diekstrak dengan dokumen asli, lalu perbaiki atau lengkapi fakta klinis sebelum menyimpan.",
   emptyReviewExplanation:

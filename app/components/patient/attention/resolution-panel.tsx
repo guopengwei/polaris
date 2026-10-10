@@ -147,6 +147,9 @@ function DecisionForm({
   const restoredDraft = useRef(false);
   const record = details.evidence[0];
   const documentAction = issue.id.startsWith("document:");
+  const dateOnly =
+    documentAction && issue.reasonCode === "missing_clinical_dates";
+  const [dateScope, setDateScope] = useState(false);
   const [label, setLabel] = useState(details.condition?.label ?? "");
   const [provenance, setProvenance] = useState(
     details.condition?.provenance ?? "record",
@@ -226,6 +229,10 @@ function DecisionForm({
     restoredDraft.current = true;
     try {
       const draft = JSON.parse(details.draft) as Record<string, unknown>;
+      if (draft.type === "document_date" && typeof draft.date === "string") {
+        setDocumentDate(draft.date);
+        setDateScope(draft.appliesToUndated === true);
+      }
       if (typeof draft.label === "string") setLabel(draft.label);
       if (typeof draft.markdown === "string") setMarkdown(draft.markdown);
       if (typeof draft.reason === "string") setReason(draft.reason);
@@ -287,6 +294,12 @@ function DecisionForm({
       .map((fact) => fact.trim())
       .filter(Boolean);
   const decision = () => {
+    if (dateOnly)
+      return {
+        type: "document_date",
+        date: documentDate,
+        appliesToUndated: dateScope,
+      };
     if (issue.kind === "condition") {
       const source = details.evidence.find(
         (record) => record.documentId === sourceId,
@@ -329,6 +342,16 @@ function DecisionForm({
       return;
     }
     if (
+      dateOnly &&
+      intent === "resolve" &&
+      !override &&
+      (!documentDate || !dateScope)
+    ) {
+      setValidation(true);
+      return;
+    }
+    if (
+      !(dateOnly && !override) &&
       intent !== "draft" &&
       intent !== "retry" &&
       (!reason.trim() ||
@@ -341,6 +364,7 @@ function DecisionForm({
       setValidation(true);
       return;
     }
+    setValidation(false);
     completed.current = false;
     fetcher.submit(
       JSON.parse(
@@ -419,6 +443,7 @@ function DecisionForm({
                   ? "review-date-help"
                   : undefined
               }
+              aria-invalid={dateOnly && validation && !documentDate}
               value={documentDate}
               onChange={(event) => setDocumentDate(event.target.value)}
             />
@@ -429,6 +454,18 @@ function DecisionForm({
               >
                 {copy.dateReviewHelp}
               </p>
+            )}
+            {dateOnly && (
+              <label className="flex min-h-11 items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={dateScope}
+                  aria-invalid={validation && !dateScope}
+                  onChange={(event) => setDateScope(event.target.checked)}
+                />
+                {copy.dateScope}
+              </label>
             )}
           </fieldset>
         )}
@@ -524,7 +561,7 @@ function DecisionForm({
           </div>
         </details>
       ))}
-      {!readOnly && (
+      {!readOnly && !dateOnly && (
         <section className="space-y-2">
           <Button
             type="button"
@@ -636,6 +673,7 @@ function DecisionForm({
             </>
           )}
           {documentAction &&
+            !dateOnly &&
             ["document", "configuration"].includes(issue.kind) &&
             record && (
               <>
@@ -733,16 +771,24 @@ function DecisionForm({
               ))}
             </ul>
           )}
-          <Label htmlFor="decision-reason">{copy.reason}</Label>
-          <Textarea
-            id="decision-reason"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            aria-invalid={validation && !reason}
-          />
+          {!dateOnly && (
+            <>
+              <Label htmlFor="decision-reason">{copy.reason}</Label>
+              <Textarea
+                id="decision-reason"
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                aria-invalid={validation && !reason}
+              />
+            </>
+          )}
           {validation && (
             <p role="alert" className="text-destructive text-sm">
-              {copy.required}
+              {dateOnly && !confirmSkip
+                ? `${!documentDate ? copy.date : copy.dateScope}: ${copy.required}`
+                : !reason.trim()
+                  ? `${copy.reason}: ${copy.required}`
+                  : copy.required}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -752,7 +798,11 @@ function DecisionForm({
               ) &&
               (issue.kind !== "document" || record) && (
                 <Button type="submit" className="min-h-11">
-                  {documentAction ? copy.saveReview : actionLabel(issue, copy)}
+                  {dateOnly
+                    ? copy.dateReviewTitle
+                    : documentAction
+                      ? copy.saveReview
+                      : actionLabel(issue, copy)}
                 </Button>
               )}
             {issue.canRetry && (
@@ -812,6 +862,17 @@ function DecisionForm({
             <div className="rounded-md border p-3">
               {confirmSkip ? (
                 <>
+                  {dateOnly && (
+                    <>
+                      <Label htmlFor="exclude-reason">{copy.reason}</Label>
+                      <Textarea
+                        id="exclude-reason"
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        aria-invalid={validation && !reason.trim()}
+                      />
+                    </>
+                  )}
                   <p className="mb-2 text-sm">
                     {copy.affected}:{" "}
                     {issue.affectedWork

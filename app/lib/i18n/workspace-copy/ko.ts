@@ -3,7 +3,9 @@ export const koAttention = {
   dateReviewExplanation:
     "Polaris가 일부 검사 결과나 사건을 이 기록에서 뒷받침되는 날짜와 연결하지 못했습니다.",
   dateReviewHelp:
-    "원본을 확인한 후 아래 날짜와 임상 정보를 검토하세요. 모르는 날짜는 비워 두세요. 저장하면 전체 기록을 확인하게 됩니다.",
+    "이 기록에서 날짜가 없는 결과와 사건에 해당하는 날짜만 확인하세요. Polaris가 기록을 다시 처리하며 근거가 있는 날짜는 유지합니다. 확실하지 않으면 나중을 위해 저장하세요.",
+  dateScope:
+    "이 날짜가 이 기록에서 날짜가 없는 모든 결과와 사건에 해당함을 확인합니다.",
   recordReviewExplanation:
     "추출한 정보를 원본과 비교하고 저장 전에 임상 정보를 수정하거나 보완하세요.",
   emptyReviewExplanation:

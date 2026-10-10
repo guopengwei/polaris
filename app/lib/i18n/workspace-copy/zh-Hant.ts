@@ -3,7 +3,8 @@ export const zhHantAttention = {
   dateReviewExplanation:
     "Polaris 無法為部分檢驗結果或時間軸事件配對到此記錄中有依據的日期。",
   dateReviewHelp:
-    "核對原件，再檢查下方日期與臨床資訊。未知日期請留空。儲存將確認整份記錄。",
+    "僅在日期適用於本紀錄中未註明日期的結果和事件時確認。Polaris 將重新處理紀錄並保留有依據的日期。不確定時，請儲存以便稍後處理。",
+  dateScope: "我確認此日期適用於本紀錄中所有未註明日期的結果和事件。",
   recordReviewExplanation:
     "請將擷取的資訊與原件核對，並在儲存前更正或補全臨床資訊。",
   emptyReviewExplanation:

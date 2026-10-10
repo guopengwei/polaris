@@ -1,4 +1,3 @@
-import { formatIsoDate } from "~/lib/clinical/date-utils";
 import {
   extractDatesFromText,
   findInternationalDateCandidates,
@@ -16,6 +15,7 @@ import { getResponseText } from "~/lib/gemini/response";
 import { normalizeLanguage } from "~/lib/i18n/config";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import { normaliseDateLike, normaliseFallbackDate } from "./date-fallback";
 import {
   COLLECTION_DATE_LABELS,
   dateLabelPattern,
@@ -230,12 +230,12 @@ export type DateConfidence = "high" | "medium" | "low" | "unknown";
 
 export type DateFallback = {
   value: string;
-  source: Extract<DateSource, "title_date" | "upload_date">;
+  source: Extract<DateSource, "title_date" | "upload_date" | "manual">;
 };
 
-type DateFallbackInput = DateFallback | string | Date | number | null;
+export type DateFallbackInput = DateFallback | string | Date | number | null;
 
-type DateProvenance = {
+export type DateProvenance = {
   value: string;
   source: DateSource;
   confidence: DateConfidence;
@@ -759,11 +759,9 @@ function normaliseStructuredPayload(
     payload.clinicalImplications.trim().length > 0
       ? payload.clinicalImplications.trim()
       : null;
-  const documentDateProvenance = resolveDocumentDate(
-    payload.documentDate,
-    documentText,
-    bodyDateEvidence,
-  );
+  const documentDateProvenance =
+    resolveDocumentDate(payload.documentDate, documentText, bodyDateEvidence) ??
+    (fallbackObserved?.source === "manual" ? fallbackObserved : null);
 
   const entities: StructuredEntitySet = {
     diagnoses: normaliseStringArray(payload.entities?.diagnoses),
@@ -1035,52 +1033,6 @@ function resolveEntryDateProvenance(
     confidence: "high",
     note: null,
   };
-}
-
-function normaliseFallbackDate(
-  value: DateFallbackInput | undefined,
-): DateProvenance | null {
-  if (isDateFallback(value)) {
-    const parsed = normaliseDateLike(value.value);
-    if (!parsed) return null;
-    return {
-      value: parsed,
-      source: value.source,
-      confidence: value.source === "title_date" ? "medium" : "low",
-      note:
-        value.source === "title_date"
-          ? "Date came from the document title or filename metadata."
-          : "Date is the upload date and may not be the clinical event date.",
-    };
-  }
-
-  const parsed = normaliseDateLike(value);
-  if (!parsed) return null;
-  return {
-    value: parsed,
-    source: "legacy_unknown",
-    confidence: "unknown",
-    note: "Date came from a legacy fallback without source provenance.",
-  };
-}
-
-function normaliseDateLike(value: unknown): string | null {
-  if (value instanceof Date) {
-    if (Number.isNaN(value.getTime())) return null;
-    return formatIsoDate(value);
-  }
-  if (typeof value === "number") {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    return formatIsoDate(date);
-  }
-  if (typeof value === "string") {
-    const trimmed = value.trim();
-    if (!trimmed) return null;
-    const parsed = parseInternationalDate(trimmed);
-    if (parsed) return parsed;
-  }
-  return null;
 }
 
 function collectBodyDateEvidence(
@@ -1621,17 +1573,6 @@ function extractClearTitleDateCandidates(title: string): string[] {
         .map((candidate) => candidate.value),
     ),
   ];
-}
-
-function isDateFallback(value: unknown): value is DateFallback {
-  if (value === null || typeof value !== "object" || value instanceof Date) {
-    return false;
-  }
-  const candidate = value as Partial<DateFallback>;
-  return (
-    typeof candidate.value === "string" &&
-    (candidate.source === "title_date" || candidate.source === "upload_date")
-  );
 }
 
 function isStrictNumericString(value: string, language?: string): boolean {

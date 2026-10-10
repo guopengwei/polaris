@@ -3,7 +3,9 @@ export const viAttention = {
   dateReviewExplanation:
     "Polaris không thể liên kết một số kết quả xét nghiệm hoặc sự kiện với ngày được ghi nhận trong hồ sơ này.",
   dateReviewHelp:
-    "Kiểm tra bản gốc, rồi xem lại ngày và thông tin lâm sàng bên dưới. Để trống ngày không rõ. Lưu sẽ xác nhận toàn bộ hồ sơ.",
+    "Chỉ xác nhận ngày nếu ngày đó áp dụng cho các kết quả và sự kiện chưa có ngày trong hồ sơ này. Polaris sẽ xử lý lại hồ sơ và giữ các ngày có căn cứ. Nếu chưa chắc chắn, hãy lưu để xem sau.",
+  dateScope:
+    "Tôi xác nhận ngày này áp dụng cho tất cả kết quả và sự kiện chưa có ngày trong hồ sơ này.",
   recordReviewExplanation:
     "So sánh thông tin đã trích xuất với bản gốc và sửa hoặc bổ sung thông tin lâm sàng trước khi lưu.",
   emptyReviewExplanation:

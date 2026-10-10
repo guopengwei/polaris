@@ -114,13 +114,19 @@ export async function resolvePatientAction(input: {
       type !== "regenerate" &&
       !(
         type === kind ||
+        (type === "document_date" &&
+          kind === "document" &&
+          details.issue.reasonCode === "missing_clinical_dates") ||
         (type === "document" &&
           kind === "configuration" &&
           details.issue.id.startsWith("document:"))
       )
     )
       throw new Response("decision_not_supported", { status: 422 });
-    if (type === "document" && !details.issue.id.startsWith("document:"))
+    if (
+      (type === "document" || type === "document_date") &&
+      !details.issue.id.startsWith("document:")
+    )
       throw new Response("document_reference_required", { status: 422 });
     if (
       (type === "historical_only" && kind !== "historical") ||
@@ -214,6 +220,7 @@ export async function resolvePatientAction(input: {
   return {
     commandId: command.id,
     state:
+      (parsed?.success && parsed.data.type === "document_date") ||
       work?.refreshId ||
       (parsed?.success &&
         parsed.data.type === "regenerate" &&
@@ -263,6 +270,30 @@ async function applyPatientResolutionCommand(command: ResolutionCommand) {
   }
   if (command.commandKind === "draft") return;
   const decision = patientDecisionSchema.parse(JSON.parse(command.decision));
+  if (decision.type === "document_date") {
+    const { enqueueDocumentRetry } = await import("./document-actions.server");
+    try {
+      await enqueueDocumentRetry({
+        patientId: command.patientId,
+        actorId: command.actorId,
+        documentId: command.issueId.slice(9),
+        env: getRuntimeEnv(),
+        recoveryJobId: `document-recovery:${command.id}`,
+        expectedRevision: command.sourceRevision,
+        dateConfirmationCommandId: command.id,
+      });
+    } catch (error) {
+      if (!(error instanceof Response) || error.status !== 409) throw error;
+      await supersedeResolution(
+        command,
+        JSON.parse(command.evidenceReferences) as ResolutionEvidence,
+      );
+      return;
+    }
+    await appendResolutionPhase(command.id, "work_resumed");
+    await appendResolutionPhase(command.id, "complete");
+    return;
+  }
   const evidence = JSON.parse(command.evidenceReferences) as ResolutionEvidence;
   const documentId = command.issueId.startsWith("document:")
     ? command.issueId.slice(9)

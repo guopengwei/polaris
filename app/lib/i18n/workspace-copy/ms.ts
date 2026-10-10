@@ -3,7 +3,9 @@ export const msAttention = {
   dateReviewExplanation:
     "Polaris tidak dapat mengaitkan beberapa keputusan makmal atau peristiwa dengan tarikh yang disokong oleh rekod ini.",
   dateReviewHelp:
-    "Semak dokumen asal, kemudian tarikh dan fakta klinikal di bawah. Biarkan tarikh yang tidak diketahui kosong. Menyimpan mengesahkan keseluruhan rekod.",
+    "Sahkan tarikh hanya jika ia terpakai kepada keputusan dan peristiwa tanpa tarikh dalam rekod ini. Polaris akan memproses semula rekod dan mengekalkan tarikh yang disokong. Jika tidak pasti, simpan untuk kemudian.",
+  dateScope:
+    "Saya mengesahkan tarikh ini terpakai kepada semua keputusan dan peristiwa tanpa tarikh dalam rekod ini.",
   recordReviewExplanation:
     "Bandingkan maklumat yang diekstrak dengan dokumen asal dan betulkan atau lengkapkan fakta klinikal sebelum menyimpan.",
   emptyReviewExplanation:

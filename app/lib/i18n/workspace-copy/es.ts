@@ -3,7 +3,9 @@ export const esAttention = {
   dateReviewExplanation:
     "Polaris no pudo vincular algunos resultados de laboratorio o eventos con una fecha respaldada por este registro.",
   dateReviewHelp:
-    "Consulte el original y revise la fecha y los datos clínicos siguientes. Deje en blanco las fechas desconocidas. Al guardar, confirma todo el registro.",
+    "Confirma una fecha solo si corresponde a los resultados y eventos sin fecha de este registro. Polaris volverá a procesarlo y conservará las fechas respaldadas. Si tienes dudas, guárdalo para más tarde.",
+  dateScope:
+    "Confirmo que esta fecha corresponde a todos los resultados y eventos sin fecha de este registro.",
   recordReviewExplanation:
     "Compare la información extraída con el original y corrija o complete los datos clínicos antes de guardar.",
   emptyReviewExplanation:

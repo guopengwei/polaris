@@ -94,3 +94,14 @@ The document UI suites cover optional-date styling and status-triggered parent
 loader revalidation.
 The date-correction provider-boundary tests cover strict source checks,
 unchanged clinical values, supported-date preservation and correction failure.
+
+## Date-only confirmation
+
+A missing-date review accepts a valid date and explicit scope confirmation,
+without replacing diagnoses, treatments, medications or source text. The
+accepted resolution command queues free document reprocessing and supplies a
+manual/high fallback only to its matching recovery job. Unsupported or absent
+row dates can use that explicitly confirmed date; already source-supported
+row dates remain intact. The queue result determines readiness. This action
+is a date confirmation, not confirmation of all clinical facts, and an unknown
+date can remain a saved draft. Source-only automatic extraction is unchanged.

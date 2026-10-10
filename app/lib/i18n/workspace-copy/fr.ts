@@ -3,7 +3,9 @@ export const frAttention = {
   dateReviewExplanation:
     "Polaris n’a pas pu associer certains résultats de laboratoire ou événements à une date étayée par ce dossier.",
   dateReviewHelp:
-    "Consultez l’original, puis vérifiez la date et les données cliniques ci-dessous. Laissez les dates inconnues vides. Enregistrer confirme tout le dossier.",
+    "Confirmez une date uniquement si elle s’applique aux résultats et événements non datés de ce dossier. Polaris retraitera le dossier en conservant les dates étayées. En cas de doute, enregistrez pour plus tard.",
+  dateScope:
+    "Je confirme que cette date s’applique à tous les résultats et événements non datés de ce dossier.",
   recordReviewExplanation:
     "Comparez les informations extraites à l’original et corrigez ou complétez les données cliniques avant d’enregistrer.",
   emptyReviewExplanation:

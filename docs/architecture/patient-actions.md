@@ -129,7 +129,14 @@ repairing their parent's projection did not retry the failed executions.
 Document attention cards identify the source record and explain the stored
 review reason in the workspace language. Missing clinical dates are presented
 as “Confirm clinical dates,” with the date field at the top of the guided
-review panel. The guidance distinguishes the date blocker from confirmation
-of the whole record: review the original and clinical facts, leave unknown
-dates blank, then save the reviewed record. Empty affected-analysis sections
+review panel. This flow accepts a date-only decision and an explicit confirmation
+that the date applies to all undated results and events in this record. It does
+not request diagnoses, treatments, medications, extracted-text edits or a reason.
+An accepted decision claims the document revision and queues free reprocessing;
+it does not mark empty clinical facts as reviewed or immediately make the record
+ready. Only that recovery job can use the accepted date as a manual fallback;
+source-supported row dates retain their own dates. If the date is unknown or
+does not apply to every undated observation, save for later rather than guess.
+Other document review reasons retain the full-record form and required reason.
+Empty affected-analysis sections
 are omitted. Stored raw provider diagnostics are not rendered as patient copy.

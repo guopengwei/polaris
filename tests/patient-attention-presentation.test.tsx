@@ -66,7 +66,7 @@ describe("document attention presentation", () => {
   });
 });
 
-it("puts the date before extracted text, explains whole-record confirmation, and saves explicit input", async () => {
+it("confirms only the date without requiring or overwriting clinical facts", async () => {
   const { createMemoryRouter, RouterProvider, Link } = await import(
     "react-router"
   );
@@ -134,34 +134,28 @@ it("puts the date before extracted text, explains whole-record confirmation, and
   const opener = screen.getByRole("link", { name: "Open review" });
   await userEvent.click(opener);
   const date = await screen.findByLabelText("Date");
-  const text = screen.getByLabelText("Extracted text");
-  expect(
-    date.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  expect(
-    screen.getAllByText(/Saving confirms the whole record/).length,
-  ).toBeGreaterThan(0);
-  expect(
-    screen.queryByRole("heading", { name: "Affected analyses" }),
-  ).toBeNull();
+  expect(screen.queryByLabelText("Diagnoses")).toBeNull();
+  expect(screen.queryByLabelText("Treatments")).toBeNull();
+  expect(screen.queryByLabelText("Medications")).toBeNull();
+  expect(screen.queryByLabelText("Reason")).toBeNull();
   expect((date as HTMLInputElement).value).toBe("");
-  fireEvent.change(date, { target: { value: "2025-09-16" } });
-  await userEvent.type(
-    screen.getByLabelText("Reason"),
-    "Checked the original report",
-  );
   await userEvent.click(
-    screen.getByRole("button", { name: "Save reviewed record" }),
+    screen.getByRole("button", { name: "Confirm clinical dates" }),
+  );
+  expect(submit).not.toHaveBeenCalled();
+  expect(date.getAttribute("aria-invalid")).toBe("true");
+  fireEvent.change(date, { target: { value: "2025-09-16" } });
+  await userEvent.click(screen.getByRole("checkbox"));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Confirm clinical dates" }),
   );
   await waitFor(() => expect(submit).toHaveBeenCalledOnce());
-  expect(submit.mock.calls[0]?.[0].decision).toMatchObject({
-    type: "document",
-    markdown: "Source text",
-    facts: { documentDate: "2025-09-16" },
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(submit.mock.calls[0]?.[0].decision).toEqual({
+    type: "document_date",
+    date: "2025-09-16",
+    appliesToUndated: true,
   });
-  expect(submit.mock.calls[0]?.[0].decision.facts).not.toHaveProperty(
-    "labResults",
-  );
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
   await waitFor(() => expect(document.activeElement).toBe(opener));
   router.dispose();

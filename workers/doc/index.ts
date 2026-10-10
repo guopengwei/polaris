@@ -1,3 +1,4 @@
+import { resolveConfirmedClinicalDate } from "@workers/doc/confirmed-clinical-date";
 import {
   GeminiExtractionError,
   generateGeminiMarkdown,
@@ -1340,11 +1341,13 @@ async function processDocumentMessage(
     if (!ingestion.needsManualReview) {
       const structuredInput =
         ingestion.structuredSourceText ?? ingestion.extractedText ?? "";
-      const fallbackDate = resolveStructuredDateFallback({
-        documentTitle: document.title ?? null,
-        // Upload time is provenance, never a clinical observation date.
-        uploadDate: null,
-      });
+      const fallbackDate =
+        (await resolveConfirmedClinicalDate(db, message)) ??
+        resolveStructuredDateFallback({
+          documentTitle: document.title ?? null,
+          // Upload time is provenance, never a clinical observation date.
+          uploadDate: null,
+        });
       if (structuredInput.trim().length > 0) {
         // Stage: Gemini extraction for structured data
         await db

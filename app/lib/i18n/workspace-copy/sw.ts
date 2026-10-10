@@ -3,7 +3,9 @@ export const swAttention = {
   dateReviewExplanation:
     "Polaris haikuweza kuhusisha baadhi ya matokeo ya maabara au matukio na tarehe inayoungwa mkono na rekodi hii.",
   dateReviewHelp:
-    "Angalia hati asili, kisha kagua tarehe na taarifa za kitabibu hapa chini. Acha tarehe zisizojulikana wazi. Kuhifadhi kunathibitisha rekodi nzima.",
+    "Thibitisha tarehe ikiwa inatumika kwa matokeo na matukio yasiyo na tarehe katika rekodi hii. Polaris itachakata rekodi upya na kuhifadhi tarehe zenye ushahidi. Ukiwa huna uhakika, hifadhi kwa baadaye.",
+  dateScope:
+    "Ninathibitisha kuwa tarehe hii inatumika kwa matokeo na matukio yote yasiyo na tarehe katika rekodi hii.",
   recordReviewExplanation:
     "Linganisha taarifa zilizotolewa na hati asili na urekebishe au ukamilishe taarifa za kitabibu kabla ya kuhifadhi.",
   emptyReviewExplanation:

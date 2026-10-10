@@ -12,6 +12,7 @@ const date = z
       parsed.toISOString().slice(0, 10) === value
     );
   });
+export const clinicalReviewDateSchema = date;
 const optionalDate = z.union([date, z.literal("")]);
 export const documentReviewFactsSchema = z.object({
   diagnoses: z.array(fact).max(100),

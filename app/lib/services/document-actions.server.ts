@@ -132,6 +132,7 @@ type RetryOptions = {
   readonly uiLanguage?: LanguageCode;
   readonly recoveryJobId?: string;
   readonly expectedRevision?: number;
+  readonly dateConfirmationCommandId?: string;
 };
 
 export async function enqueueDocumentRetry({
@@ -143,6 +144,7 @@ export async function enqueueDocumentRetry({
   uiLanguage,
   recoveryJobId,
   expectedRevision,
+  dateConfirmationCommandId,
 }: RetryOptions) {
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;
@@ -198,6 +200,42 @@ export async function enqueueDocumentRetry({
       messages.documentTypeCannotBeReprocessedAutomatically,
       400,
     );
+  }
+
+  // Claim the source revision before creating any dispatchable recovery job.
+  if (dateConfirmationCommandId) {
+    if (!recoveryJobId || expectedRevision === undefined)
+      throw new DocumentActionError("invalid_date_confirmation", 422);
+    const [claimed] = await db
+      .update(documents)
+      .set({
+        status: "pending",
+        statusVersion: sql`${documents.statusVersion} + 1`,
+        lastResolutionCommandId: dateConfirmationCommandId,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(documents.id, documentId),
+          eq(documents.patientId, patientId),
+          eq(documents.statusVersion, expectedRevision),
+          eq(documents.status, "manual_review"),
+        ),
+      )
+      .returning({ id: documents.id });
+    if (!claimed) {
+      const current = await getDocumentOrThrow(
+        patientId,
+        documentId,
+        messages.documentNotFound,
+      );
+      if (
+        current.lastResolutionCommandId !== dateConfirmationCommandId ||
+        current.status === "archived"
+      )
+        throw new Response("stale_evidence", { status: 409 });
+      if (current.status === "ready") return;
+    }
   }
 
   await db

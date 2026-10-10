@@ -1,7 +1,15 @@
 import { z } from "zod/v3";
-import { documentReviewFactsSchema } from "./documents/review-facts";
+import {
+  clinicalReviewDateSchema,
+  documentReviewFactsSchema,
+} from "./documents/review-facts";
 
 export const patientDecisionSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("document_date"),
+    date: clinicalReviewDateSchema,
+    appliesToUndated: z.literal(true),
+  }),
   z.object({
     type: z.literal("condition"),
     label: z.string().trim().min(1).max(500),

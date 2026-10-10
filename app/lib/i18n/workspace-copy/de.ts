@@ -3,7 +3,9 @@ export const deAttention = {
   dateReviewExplanation:
     "Polaris konnte einige Laborergebnisse oder Ereignisse keinem durch dieses Dokument belegten Datum zuordnen.",
   dateReviewHelp:
-    "Prüfen Sie das Original, dann das Datum und die klinischen Angaben unten. Lassen Sie unbekannte Daten leer. Beim Speichern bestätigen Sie das gesamte Dokument.",
+    "Bestätigen Sie ein Datum nur, wenn es für die undatierten Ergebnisse und Ereignisse dieses Dokuments gilt. Polaris verarbeitet es erneut und behält belegte Daten bei. Bei Unsicherheit speichern Sie es für später.",
+  dateScope:
+    "Ich bestätige, dass dieses Datum für alle undatierten Ergebnisse und Ereignisse dieses Dokuments gilt.",
   recordReviewExplanation:
     "Vergleichen Sie die extrahierten Informationen mit dem Original und berichtigen oder ergänzen Sie die klinischen Angaben vor dem Speichern.",
   emptyReviewExplanation:
