@@ -19,6 +19,7 @@ migration note, or old design document as current behavior.
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
 | Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
+| Review clinical table dates, optional-date styling and sidebar count refresh | [Clinical table dates release](validation/clinical-table-date-production-release-2026-10-09.md) |
 | Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
 | Review the Needs attention production deployment and verification | [Needs attention release](validation/patient-needs-attention-production-release-2026-10-08.md) |
 | Review document review explanations and clinical-date guidance | [Document review UI release](validation/document-review-ui-production-release-2026-10-08.md) |
