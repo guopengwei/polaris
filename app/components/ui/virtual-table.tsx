@@ -111,6 +111,7 @@ export function VirtualTable<T extends Record<string, any>>({
  {/* Virtualized body */}
  <VirtualScroll
  items={items}
+ measureItems
  itemHeight={itemHeight}
  height={height}
  renderItem={renderVirtualRow}

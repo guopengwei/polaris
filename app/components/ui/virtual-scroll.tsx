@@ -23,6 +23,7 @@ interface VirtualScrollProps {
  className?: string;
  height?: number | string;
  overscan?: number;
+ measureItems?: boolean;
  onScroll?: (scrollTop: number) => void;
 }
 
@@ -33,11 +34,23 @@ export function VirtualScroll({
  className,
  height = "400px",
  overscan = 5,
+ measureItems = false,
  onScroll
 }: VirtualScrollProps) {
  const containerRef = useRef<HTMLDivElement>(null);
  const [scrollTop, setScrollTop] = useState(0);
  const [containerHeight, setContainerHeight] = useState(0);
+
+ const [measuredHeights, setMeasuredHeights] = useState<Map<string | number, number>>(() => new Map());
+ const measureItem = useCallback((id: string | number, height: number) => {
+   if (height <= 0) return;
+   setMeasuredHeights((previous) => {
+     if (previous.get(id) === height) return previous;
+     const next = new Map(previous);
+     next.set(id, height);
+     return next;
+   });
+ }, []);
 
  // Calculate item heights and positions
  const { itemMetadata, totalHeight } = useMemo(() => {
@@ -46,9 +59,10 @@ export function VirtualScroll({
 
  for (let i = 0; i < items.length; i++) {
  const item = items[i];
- const height = typeof itemHeight === 'function'
+ const estimate = typeof itemHeight === 'function'
  ? itemHeight(i, item!)
  : itemHeight;
+ const height = measureItems ? (measuredHeights.get(item!.id) ?? estimate) : estimate;
 
  metadata.push({ offset, height });
  offset += height;
@@ -58,7 +72,7 @@ export function VirtualScroll({
  itemMetadata: metadata,
  totalHeight: offset
  };
- }, [items, itemHeight]);
+ }, [items, itemHeight, measureItems, measuredHeights]);
 
  // Calculate visible range
  const { startIndex, endIndex } = useMemo(() => {
@@ -167,13 +181,13 @@ export function VirtualScroll({
  top: metadata?.offset,
  left: 0,
  right: 0,
- height: metadata?.height
+ height: measureItems ? undefined : metadata?.height
  }
  });
  }
 
  return result;
- }, [items, startIndex, endIndex, itemMetadata]);
+ }, [items, startIndex, endIndex, itemMetadata, measureItems]);
 
  return (
  <div
@@ -187,11 +201,29 @@ export function VirtualScroll({
  style={{ height: totalHeight }}
  >
  {visibleItems.map(({ item, index, style }) => (
- <div key={item.id} style={style}>
+ <MeasuredItem key={item.id} id={item.id} style={style} onMeasure={measureItems ? measureItem : undefined}>
  {renderItem(item, index)}
- </div>
+ </MeasuredItem>
  ))}
  </div>
  </div>
  );
+}
+
+function MeasuredItem({ id, style, onMeasure, children }: {
+ id: string | number;
+ style: CSSProperties;
+ onMeasure?: (id: string | number, height: number) => void;
+ children: ReactNode;
+}) {
+ const ref = useRef<HTMLDivElement>(null);
+ useEffect(() => {
+   if (!onMeasure || !ref.current) return;
+   const observer = new ResizeObserver(([entry]) => {
+     if (entry) onMeasure(id, entry.contentRect.height);
+   });
+   observer.observe(ref.current);
+   return () => observer.disconnect();
+ }, [id, onMeasure]);
+ return <div ref={ref} style={style}>{children}</div>;
 }

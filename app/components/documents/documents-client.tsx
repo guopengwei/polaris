@@ -323,10 +323,10 @@ function DocumentsTable({
       {
         key: "status",
         header: listStrings.table.status,
-        width: "120px",
+        width: "160px",
         render: (_value, doc) => {
           return (
-            <div className="flex flex-col items-start">
+            <div className="flex flex-col items-start gap-1">
               <StatusBadge status={doc.status}>
                 {listStrings.filters[doc.status]}
               </StatusBadge>
@@ -468,7 +468,7 @@ function DocumentsTable({
             ) : null}
           </div>
           <div className="flex flex-col items-end gap-1">
-            <div className="flex flex-col items-start">
+            <div className="flex flex-col items-start gap-1">
               <StatusBadge status={doc.status}>
                 {listStrings.filters[doc.status]}
               </StatusBadge>

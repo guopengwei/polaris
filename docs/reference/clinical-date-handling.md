@@ -78,7 +78,9 @@ facts were omitted for missing dates. A ready appendix can therefore have no
 document date. Its “Set date” control uses neutral styling; manual-review
 records retain the date warning and their guided review link. Document status
 polling revalidates workspace loaders when status counts change, keeping the
-Needs attention count current even when it started at zero.
+Needs attention count current even when it started at zero. The desktop record
+list measures rendered row heights, so wrapped review actions and larger text
+expand their rows without overlapping neighboring records.
 
 Regression coverage in `tests/international-clinical-dates.test.ts` includes
 source grounding and exclusions, calendar boundaries, RTL source offsets,
