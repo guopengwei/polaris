@@ -25,6 +25,7 @@ migration note, or old design document as current behavior.
 | Review date-only confirmation and scoped recovery | [Clinical date confirmation release](validation/clinical-date-confirmation-production-release-2026-10-09.md) |
 | Review document row overlap and continuation-page date findings | [Document row layout release](validation/document-row-layout-production-release-2026-10-09.md) |
 | Review merged OCR date headers and source-checked date corrections | [Merged clinical dates release](validation/merged-clinical-date-production-release-2026-10-09.md) |
+| Review automatic guideline selection | [Automatic guideline release](validation/automatic-guideline-production-release-2026-10-11.md) |
 | Review interrupted diagnosis confirmation handling | [Diagnosis confirmation release](validation/diagnosis-confirmation-production-release-2026-10-10.md) |
 | Understand patient self-service review and recovery | [Needs attention](architecture/patient-actions.md) |
 | Review the Needs attention production deployment and verification | [Needs attention release](validation/patient-needs-attention-production-release-2026-10-08.md) |
