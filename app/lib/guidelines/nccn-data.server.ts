@@ -1,8 +1,15 @@
-import { NCCN_MARKDOWN_FILES } from "../../../config/NCCN/catalog";
 import {
-  getGuidelineAliasSearchPhrases,
-  resolveCanonicalGuidelineId,
-} from "./nccn-aliases";
+  NCCN_GUIDELINE_IDS,
+  resolveCanonicalNccnGuidelineId,
+} from "./nccn-ids";
+
+export {
+  NCCN_GUIDELINE_IDS,
+  resolveCanonicalNccnGuidelineId,
+} from "./nccn-ids";
+
+import { NCCN_MARKDOWN_FILES } from "../../../config/NCCN/catalog";
+import { getGuidelineAliasSearchPhrases } from "./nccn-aliases";
 
 export type NccnGuidelineSection = {
   heading: string;
@@ -301,14 +308,6 @@ for (const entry of GUIDELINE_FILES) {
       topLevelSections,
     }),
   };
-}
-
-export const NCCN_GUIDELINE_IDS = Object.keys(NCCN_GUIDELINES).sort((a, b) =>
-  a.localeCompare(b),
-);
-
-export function resolveCanonicalNccnGuidelineId(id: string): string | null {
-  return resolveCanonicalGuidelineId(id, NCCN_GUIDELINE_IDS);
 }
 
 export function getNccnGuideline(id: string): NccnGuidelineReference | null {

@@ -10,7 +10,7 @@ import { chooseAutomaticGuideline } from "~/lib/guidelines/automatic-selection";
 import {
   NCCN_GUIDELINE_IDS,
   resolveCanonicalNccnGuidelineId,
-} from "~/lib/guidelines/nccn-data.server";
+} from "~/lib/guidelines/nccn-ids";
 import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 
 type Database = DrizzleD1Database<typeof schema>;
