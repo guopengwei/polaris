@@ -23,6 +23,7 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import { ActiveAnalysesNotice } from "~/components/explore/active-analyses-notice";
 import { PrimaryConditionCandidates } from "~/components/explore/primary-condition-candidates";
 import { ProfessionalToolsPanel } from "~/components/explore/professional-tools-panel";
 import { RunAllControl } from "~/components/explore/run-all-control";
@@ -961,19 +962,10 @@ export default function ExploreRoute() {
               </div>
             </CardContent>
           ) : null}
-          {tools.some((tool) => tool.status?.pulse) ? (
-            <CardContent className="pb-3" aria-live="polite">
-              <p className="text-muted-foreground text-sm">
-                {attentionCopy.analysesInProgress.replace(
-                  "{tools}",
-                  tools
-                    .filter((tool) => tool.status?.pulse)
-                    .map((tool) => tool.title)
-                    .join(", "),
-                )}
-              </p>
-            </CardContent>
-          ) : null}
+          <ActiveAnalysesNotice
+            tools={tools}
+            label={attentionCopy.analysesInProgress}
+          />
           <RunAllFailureNotice notice={runAllNotice} />
           {primaryConditionTie ? (
             <CardContent className="pb-4">
