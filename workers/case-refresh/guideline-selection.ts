@@ -27,7 +27,7 @@ export async function resumeGuidelineSelectionReviews(
         eq(caseRefreshItems.refreshId, refresh.id),
         eq(caseRefreshItems.workType, "guideline_analysis"),
         eq(caseRefreshItems.status, "review_required"),
-        eq(caseRefreshItems.terminalReason, "guideline_selection_required"),
+        sql`EXISTS (SELECT 1 FROM ${clinicalReviewTasks} WHERE ${clinicalReviewTasks.refreshItemId} = ${caseRefreshItems.id} AND ${clinicalReviewTasks.reasonCode} = 'guideline_selection_required')`,
       ),
     );
   if (selectionReviews.length) {

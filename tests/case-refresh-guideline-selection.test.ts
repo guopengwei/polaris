@@ -161,33 +161,40 @@ it.each([
     expect(await context.db.select().from(clinicalReviewTasks)).toHaveLength(1);
   },
 );
-it("resumes a selection review when a fresh model result becomes decisive", async () => {
-  await recommend(0.7);
-  await admitReadyCaseRefreshItems(context.env, "refresh");
-  await context.db
-    .update(guidelineJobs)
-    .set({
-      result: JSON.stringify({
-        recommendations: [
-          {
-            guidelineId: "Breast Cancer",
-            confidence: 0.95,
-            rationale: "Clear match",
-          },
-        ],
-      }),
-    })
-    .where(eq(guidelineJobs.id, "recommendation"));
-  expect(
-    await admitReadyCaseRefreshItems(context.env, "refresh"),
-  ).toMatchObject({ admitted: 1 });
-  expect(
-    (await context.db.select().from(clinicalReviewTasks))[0],
-  ).toMatchObject({
-    status: "resolved",
-    resolutionCode: "guideline_selection_available",
-  });
-  expect(
-    await admitReadyCaseRefreshItems(context.env, "refresh"),
-  ).toMatchObject({ admitted: 0 });
-});
+it.each(["guideline_selection_required", null])(
+  "resumes a selection review with item reason %s when the model becomes decisive",
+  async (terminalReason) => {
+    await recommend(0.7);
+    await admitReadyCaseRefreshItems(context.env, "refresh");
+    await context.db
+      .update(caseRefreshItems)
+      .set({ terminalReason })
+      .where(eq(caseRefreshItems.id, "analysis"));
+    await context.db
+      .update(guidelineJobs)
+      .set({
+        result: JSON.stringify({
+          recommendations: [
+            {
+              guidelineId: "Breast Cancer",
+              confidence: 0.95,
+              rationale: "Clear match",
+            },
+          ],
+        }),
+      })
+      .where(eq(guidelineJobs.id, "recommendation"));
+    expect(
+      await admitReadyCaseRefreshItems(context.env, "refresh"),
+    ).toMatchObject({ admitted: 1 });
+    expect(
+      (await context.db.select().from(clinicalReviewTasks))[0],
+    ).toMatchObject({
+      status: "resolved",
+      resolutionCode: "guideline_selection_available",
+    });
+    expect(
+      await admitReadyCaseRefreshItems(context.env, "refresh"),
+    ).toMatchObject({ admitted: 0 });
+  },
+);
