@@ -533,6 +533,20 @@
       "when": 1791493940690,
       "tag": "0075_document_resolution_marker",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1791785171561,
+      "tag": "0076_parallel_trial_assessment",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1791788521706,
+      "tag": "0077_parallel_trial_capacity",
+      "breakpoints": true
     }
   ]
 }

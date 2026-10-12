@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { myAttention, myUserNav } from "../workspace-copy/my";
 
@@ -5357,6 +5358,7 @@ export const my: TranslationDictionary = {
         runCurrentAssessment: "လက်ရှိ ဆန်းစစ်ချက်ကို လုပ်ဆောင်ပါ",
         runAssessment: "ကိုက်ညီနိုင်သော စမ်းသပ်မှုများကို ရှာဖွေပါ",
         execution: {
+          ...trialProgressCopy["my"],
           waiting: "စောင့်ဆိုင်းနေသည်",
           running: "လုပ်ဆောင်နေသည်",
           retrying: "ပြန်လည်ကြိုးစားနေသည်",

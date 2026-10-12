@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { zhHantAttention, zhHantUserNav } from "../workspace-copy/zh-Hant";
 
@@ -5170,6 +5171,7 @@ export const zh_Hant: TranslationDictionary = {
         runCurrentAssessment: "執行當前評估",
         runAssessment: "尋找候選試驗",
         execution: {
+          ...trialProgressCopy["zh-Hant"],
           waiting: "等候中",
           running: "執行中",
           retrying: "重試中",

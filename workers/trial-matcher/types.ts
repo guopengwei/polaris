@@ -134,6 +134,7 @@ export type TrialAssessmentRequest = {
   trialTitle: string;
   nctId: string;
   eligibilityCriteria: string;
+  registryVersion?: string;
 };
 
 export type PreparedTrialAssessment = TrialAssessmentRequest & {

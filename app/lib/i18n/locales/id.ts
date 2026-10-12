@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { idAttention, idUserNav } from "../workspace-copy/id";
 
@@ -5418,6 +5419,7 @@ export const id: TranslationDictionary = {
         runCurrentAssessment: "Jalankan Penilaian Saat Ini",
         runAssessment: "Cari Kandidat Uji Klinis",
         execution: {
+          ...trialProgressCopy["id"],
           waiting: "Menunggu",
           running: "Sedang berjalan",
           retrying: "Mencoba ulang",

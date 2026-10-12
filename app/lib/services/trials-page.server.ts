@@ -22,6 +22,10 @@ import {
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import {
+  loadTrialAssessmentPreview,
+  type TrialAssessmentPreview,
+} from "~/lib/services/trial-assessment-preview.server";
+import {
   getLatestAccessibleTrialCandidateAssessmentId,
   loadLatestTrialCandidateAssessmentPresentation,
 } from "~/lib/services/trial-candidate-assessment-read.server";
@@ -64,6 +68,7 @@ export type TrialFilters = {
 
 export type TrialsLoaderData = {
   trials: TrialMatch[];
+  assessmentPreview?: TrialAssessmentPreview | null;
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
@@ -171,6 +176,7 @@ export async function loadTrialsPage({ request }: LoaderFunctionArgs) {
     trials,
     filters: { countries, decisions, phases },
     job,
+    assessmentPreview: await loadTrialAssessmentPreview(runtimeEnv, job),
     patientName: user.name,
     condition: profile?.primaryDiagnosis ?? null,
     analysisReportV2Enabled: isAnalysisReportV2Enabled(

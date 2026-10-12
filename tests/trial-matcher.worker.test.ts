@@ -1743,122 +1743,177 @@ describe("trial matcher worker payment settlement", () => {
     ]);
   });
 
-  it("runtime-v2 search phase claims canonical job and enqueues canonical assess continuation", async () => {
-    const patientId = await seedPatient();
-    const snapshotId = randomUUID();
-    const contextHash = "ctx-runtime-v2-search";
-    const jobId = randomUUID();
+  it.each(["1", "3"])(
+    "runtime-v2 search and assessment respect parallelism %s",
+    async (parallelism) => {
+      Object.assign(context.env, { TRIAL_ASSESSMENT_PARALLELISM: parallelism });
+      const patientId = await seedPatient();
+      const snapshotId = randomUUID();
+      const contextHash = "ctx-runtime-v2-search";
+      const jobId = randomUUID();
 
-    (
-      context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
-    ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
+      (
+        context.env as Env & { LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string }
+      ).LLM_JOB_RUNTIME_V2_TRIAL_MATCHER = "true";
 
-    await seedSnapshot({ snapshotId, patientId, contextHash });
-    await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
-    await seedCanonicalTrialMatcherJob({
-      jobId,
-      patientId,
-      requestedBy: patientId,
-      contextHash,
-      snapshotId,
-      phase: "search",
-    });
+      await seedSnapshot({ snapshotId, patientId, contextHash });
+      await seedTrialMatchingJob({ jobId, patientId, contextHash, snapshotId });
+      await seedCanonicalTrialMatcherJob({
+        jobId,
+        patientId,
+        requestedBy: patientId,
+        contextHash,
+        snapshotId,
+        phase: "search",
+      });
 
-    const payment = await processJobPayment(
-      patientId,
-      "patient",
-      jobId,
-      "trial_matcher",
-    );
-    expect(payment.canProceed).toBe(true);
+      const payment = await processJobPayment(
+        patientId,
+        "patient",
+        jobId,
+        "trial_matcher",
+      );
+      expect(payment.canProceed).toBe(true);
 
-    vi.spyOn(TrialMatcherEngine.prototype, "runSearchPhase").mockResolvedValue({
-      searchTerms: {
-        condition: "Lung Cancer",
-        biomarkers: ["EGFR"],
-        location: "Any location",
-        conditionKeywords: ["lung cancer"],
-        keywords: [],
-        mutationKeywords: ["EGFR"],
-        negativeKeywords: [],
-        demographics: {},
-      },
-      trials: [
-        {
-          nct_id: "NCT00000009",
-          title: "Canonical Trial",
-          status: "Recruiting",
-          statusKey: "RECRUITING",
-          location: "Boston, MA",
-          eligibility_criteria: "EGFR mutation required",
-          fitScore: 80,
+      vi.spyOn(
+        TrialMatcherEngine.prototype,
+        "runSearchPhase",
+      ).mockResolvedValue({
+        searchTerms: {
+          condition: "Lung Cancer",
+          biomarkers: ["EGFR"],
+          location: "Any location",
+          conditionKeywords: ["lung cancer"],
+          keywords: [],
+          mutationKeywords: ["EGFR"],
+          negativeKeywords: [],
+          demographics: {},
         },
-      ],
-      pendingAssessments: [{ index: 0, trialKey: "NCT00000009-0" }],
-      assessmentBatches: [
-        [
+        trials: [
           {
-            trialKey: "NCT00000009-0",
-            trialTitle: "Canonical Trial",
-            nctId: "NCT00000009",
-            eligibilityCriteria: "EGFR mutation required",
+            nct_id: "NCT00000009",
+            title: "Canonical Trial",
+            status: "Recruiting",
+            statusKey: "RECRUITING",
+            location: "Boston, MA",
+            eligibility_criteria: "EGFR mutation required",
+            fitScore: 80,
           },
         ],
-      ],
-      provisionalCount: 1,
-      preAssessmentReasons: { 0: [] },
-    });
+        pendingAssessments: [{ index: 0, trialKey: "NCT00000009-0" }],
+        assessmentBatches: [
+          [
+            {
+              trialKey: "NCT00000009-0",
+              trialTitle: "Canonical Trial",
+              nctId: "NCT00000009",
+              eligibilityCriteria: "EGFR mutation required",
+            },
+          ],
+        ],
+        provisionalCount: 1,
+        preAssessmentReasons: { 0: [] },
+      });
 
-    const traceId = randomUUID();
-    const message = createLlmJobQueueMessage({
-      jobId,
-      worker: "trial-matcher",
-      jobType: "trial-matching",
-      phase: "search",
-      attempt: 0,
-      traceId,
-    });
+      const traceId = randomUUID();
+      const message = createLlmJobQueueMessage({
+        jobId,
+        worker: "trial-matcher",
+        jobType: "trial-matching",
+        phase: "search",
+        attempt: 0,
+        traceId,
+      });
 
-    const ack = vi.fn();
-    const retry = vi.fn();
-    const batch = createMessageBatch(message, { attempts: 1, ack, retry });
-    const execution = createExecutionContext();
+      const ack = vi.fn();
+      const retry = vi.fn();
+      const batch = createMessageBatch(message, { attempts: 1, ack, retry });
+      const execution = createExecutionContext();
 
-    await trialMatcherWorker.queue(batch, context.env, execution);
-    await execution.flush();
+      await trialMatcherWorker.queue(batch, context.env, execution);
+      await execution.flush();
 
-    expect(ack).toHaveBeenCalledOnce();
-    expect(retry).not.toHaveBeenCalled();
+      expect(ack).toHaveBeenCalledOnce();
+      expect(retry).not.toHaveBeenCalled();
 
-    const queued = context.queues.trialMatching.drain();
-    expect(queued).toHaveLength(1);
-    const continuation = assertLlmJobQueueMessage(queued[0]);
-    expect(continuation.jobId).toBe(jobId);
-    expect(continuation.worker).toBe("trial-matcher");
-    expect(continuation.phase).toBe("assess");
-    expect(continuation.traceId).toBe(traceId);
+      const queued = context.queues.trialMatching.drain();
+      expect(queued).toHaveLength(1);
+      const continuation = assertLlmJobQueueMessage(queued[0]);
+      expect(continuation.jobId).toBe(jobId);
+      expect(continuation.worker).toBe("trial-matcher");
+      expect(continuation.phase).toBe("assess");
+      expect(continuation.traceId).toBe(traceId);
 
-    const canonicalJob = await context.db.query.llmJobs.findFirst({
-      where: (table, { eq }) => eq(table.id, jobId),
-    });
-    expect(canonicalJob?.status).toBe("queued");
-    expect(canonicalJob?.attempt).toBe(1);
-    expect(canonicalJob?.phase).toBe("assess");
-    expect(canonicalJob?.traceId).toBeNull();
-    expect(
-      context.metrics
-        .drain()
-        .some(
-          (point) =>
-            point.indexes?.[0] === "trial-matcher:llm_job.phase_advanced",
-        ),
-    ).toBe(true);
+      const canonicalJob = await context.db.query.llmJobs.findFirst({
+        where: (table, { eq }) => eq(table.id, jobId),
+      });
+      expect(canonicalJob?.status).toBe("queued");
+      expect(canonicalJob?.attempt).toBe(1);
+      expect(canonicalJob?.phase).toBe("assess");
+      expect(canonicalJob?.traceId).toBeNull();
+      expect(
+        context.metrics
+          .drain()
+          .some(
+            (point) =>
+              point.indexes?.[0] === "trial-matcher:llm_job.phase_advanced",
+          ),
+      ).toBe(true);
 
-    const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
-      where: (table, { eq }) => eq(table.id, jobId),
-    });
-    expect(legacyJob?.status).toBe("processing");
-  });
+      const legacyJob = await context.db.query.trialMatchingJobs.findFirst({
+        where: (table, { eq }) => eq(table.id, jobId),
+      });
+      expect(legacyJob?.status).toBe("processing");
+      if (parallelism === "3") {
+        vi.spyOn(
+          TrialMatcherEngine.prototype,
+          "runAssessBatch",
+        ).mockResolvedValue({
+          "NCT00000009-0": {
+            decision: "More Information Needed",
+            rationale: "Synthetic finding",
+            matched_criteria: [],
+            missing_information: ["Age"],
+          },
+        });
+        const assessAck = vi.fn();
+        await trialMatcherWorker.queue(
+          createMessageBatch(continuation, {
+            attempts: 1,
+            ack: assessAck,
+            retry,
+          }),
+          context.env,
+          execution,
+        );
+        await execution.flush();
+        expect(assessAck).toHaveBeenCalledOnce();
+        expect(retry).not.toHaveBeenCalled();
+        const final = assertLlmJobQueueMessage(
+          context.queues.trialMatching.drain()[0],
+        );
+        expect(final.phase).toBe("finalize");
+        const saved = await context.env.DB.prepare(
+          "SELECT status, result_count FROM trial_match_assessment_batches WHERE job_id = ?",
+        )
+          .bind(jobId)
+          .first();
+        expect(saved).toMatchObject({ status: "completed", result_count: 1 });
+        const { loadTrialAssessmentPreview } = await import(
+          "~/lib/services/trial-assessment-preview.server"
+        );
+        const { getLatestTrialMatchingJob } = await import(
+          "~/lib/services/trial-matching.worker.server"
+        );
+        const preview = await loadTrialAssessmentPreview(
+          context.env,
+          await getLatestTrialMatchingJob(patientId),
+        );
+        expect(preview?.assessed).toBe(1);
+        expect(preview?.candidates[0]?.nctId).toBe("NCT00000009");
+      }
+    },
+  );
 
   it("runtime-v2 discards a search result after the canonical lease is reclaimed", async () => {
     const patientId = await seedPatient();

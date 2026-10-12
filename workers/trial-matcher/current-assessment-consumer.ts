@@ -94,6 +94,12 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
       },
       { artifacts: getR2Binding(env) },
     );
+    metrics.record("trial_performance", {
+      dims: { stage: "current_assessment_complete" },
+      values: { durationMs: Date.now() - claimed.job.createdAt.getTime() },
+      traceId: claimed.job.traceId,
+      requestId,
+    });
     const terminalized = await terminalizeLlmJob(
       db,
       {

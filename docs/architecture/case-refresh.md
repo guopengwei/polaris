@@ -151,6 +151,14 @@ assessment input/result objects with size and SHA-256 metadata. The D1 manifest
 advances through guarded statements. The old monolithic R2/KV loader remains
 read-only for the compatibility soak.
 
+Manifest version 2 assigns independent batch leases beneath the existing
+canonical trial job. Claims and completed-result pointers are guarded by both
+the batch lease and the canonical attempt/trace. The parent remains the sole
+billing and cancellation owner. Assessment windows load the shared search
+artifact once and each claimed batch separately; finalization requires every
+batch to have completed. Existing version-1 manifests keep serial cursor
+semantics until they drain. See [runtime operations](../operations/runtime.md#parallel-trial-assessment).
+
 Migration `0070_release_runtime_mode.sql` distinguishes the signed legacy
 rollback baseline from Case Refresh releases. A legacy-mode release can own the
 active pointer without admitting or planning Case Refresh work. This gives the

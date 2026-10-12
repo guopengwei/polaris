@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { deAttention, deUserNav } from "../workspace-copy/de";
 
@@ -5493,6 +5494,7 @@ export const de: TranslationDictionary = {
         runCurrentAssessment: "Aktuelle Bewertung durchführen",
         runAssessment: "Studienkandidaten finden",
         execution: {
+          ...trialProgressCopy["de"],
           waiting: "Wartend",
           running: "Wird ausgeführt",
           retrying: "Wird wiederholt",

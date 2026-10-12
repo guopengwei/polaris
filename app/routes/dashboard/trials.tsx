@@ -19,6 +19,7 @@ import {
   TrialsGroupedGrid,
   TrialsHero,
 } from "~/components/dashboard/trials/TrialsPageSections";
+import { TrialAssessmentProgress } from "~/components/dashboard/trials/trial-assessment-progress";
 import {
   areSetsEqual,
   cn,
@@ -736,6 +737,7 @@ export default function TrialsRoute({
       );
     return (
       <>
+        <TrialAssessmentProgress preview={loaderData.assessmentPreview} />
         <ClinicalTrialResultsExperience
           presentation={trialResultsPresentation}
           condition={condition}
@@ -1077,6 +1079,7 @@ export default function TrialsRoute({
           hideFormOnMobile
         />
         {paymentAlert}
+        <TrialAssessmentProgress preview={loaderData.assessmentPreview} />
         {trialResults}
       </div>
 

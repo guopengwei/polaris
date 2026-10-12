@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { viAttention, viUserNav } from "../workspace-copy/vi";
 
@@ -5412,6 +5413,7 @@ export const vi: TranslationDictionary = {
         runCurrentAssessment: "Chạy đánh giá hiện tại",
         runAssessment: "Tìm thử nghiệm tiềm năng",
         execution: {
+          ...trialProgressCopy["vi"],
           waiting: "Đang chờ",
           running: "Đang chạy",
           retrying: "Đang thử lại",

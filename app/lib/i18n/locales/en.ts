@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import { enAttention, enUserNav } from "../workspace-copy/en";
 export const en = {
   attention: enAttention,
@@ -5348,6 +5349,7 @@ export const en = {
         runCurrentAssessment: "Run a Current Assessment",
         runAssessment: "Find Trial Candidates",
         execution: {
+          ...trialProgressCopy["en"],
           waiting: "Waiting",
           running: "Running",
           retrying: "Retrying",

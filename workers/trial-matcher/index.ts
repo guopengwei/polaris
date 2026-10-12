@@ -73,17 +73,20 @@ import {
   resolveTrialCandidateAssessmentStagingVersion,
   TRIAL_CANDIDATE_ASSESSMENT_V4_CONTRACT,
 } from "~/lib/trial-candidate-assessment";
-
+import { processAssessmentPhase } from "./assessment-phase";
 import { createWorkerTrialMatchCheckpointStore as createCheckpointStore } from "./checkpoint";
 import { TRIAL_GUIDELINE_SEED_MAX_CHARS } from "./constants";
 import { consumeCurrentTrialCandidateAssessment } from "./current-assessment-consumer";
 import { TrialMatcherEngine } from "./engine";
+import { ParallelTrialAssessmentStore } from "./parallel-assessment";
+import { recordTrialPerformance } from "./performance";
 import { TrialMatchPhaseRunner } from "./runner";
 
 export type TrialMatcherWorkerEnv = WorkerEnv & {
   ANALYSIS_REPORT_V2_TRIAL_MATCHER?: string;
   GEMINI_API_KEY?: string;
   LLM_JOB_RUNTIME_V2_TRIAL_MATCHER?: string;
+  TRIAL_ASSESSMENT_PARALLELISM?: string;
 };
 
 const TRIAL_MATCHING_QUEUE_NAME = "TRIAL_MATCHING_QUEUE";
@@ -458,11 +461,7 @@ export default {
               leaseMs: TRIAL_MATCHER_RUNTIME_V2_LEASE_MS,
               ownerTerminalizer: createTrialMatcherOwnerTerminalizer(db),
             });
-            if (
-              !claimed ||
-              claimed.kind !== "claimed" ||
-              !claimed.job.traceId
-            ) {
+            if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
               msg.ack();
               continue;
             }
@@ -558,11 +557,7 @@ export default {
                 },
               );
 
-              if (
-                !claimed ||
-                claimed.kind !== "claimed" ||
-                !claimed.job.traceId
-              ) {
+              if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
                 await synchronizeFailedCanonicalTrialJob(
                   db,
                   canonicalMessage.jobId,
@@ -1143,6 +1138,7 @@ function createEngine(
   db: ReturnType<typeof getWorkerDb>,
   logger: WorkerLogger,
   cache?: EncryptedLlmCache,
+  cacheScope?: string,
 ) {
   const client = createGeminiClient(context.env);
   const globalRateLimiter = new GlobalApiRateLimiter(
@@ -1160,6 +1156,7 @@ function createEngine(
     logger,
     globalRateLimiter,
     cache,
+    cacheScope,
   );
 }
 
@@ -1179,6 +1176,7 @@ async function queueCanonicalContinuation(
   queue: Queue,
   canonicalRuntime: CanonicalRuntimeContext,
   phase: "search" | "assess" | "finalize",
+  delayMs = 0,
 ): Promise<boolean> {
   const db = getWorkerDb(context.env);
   const metrics = createMetricsDispatcher({
@@ -1220,7 +1218,7 @@ async function queueCanonicalContinuation(
       jobId: canonicalRuntime.guard.jobId,
       attempt: canonicalRuntime.guard.attempt,
       traceId: canonicalRuntime.guard.traceId,
-      availableAt: new Date(nowMs),
+      availableAt: new Date(nowMs + delayMs),
       error: null,
     },
     {
@@ -1289,7 +1287,13 @@ async function processSearchPhase(
     .where(eq(trialMatchingJobs.id, message.jobId));
 
   const cache = await resolveCache(context);
-  const engine = createEngine(context, db, logger, cache);
+  const engine = createEngine(
+    context,
+    db,
+    logger,
+    cache,
+    `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
+  );
 
   const language = normalizeQueueLanguage(message.language);
   const guidelineSeed = await loadGuidelineSeedText({
@@ -1387,6 +1391,15 @@ async function processSearchPhase(
     },
     { phase: "search", cursor: 0 },
   );
+  if (
+    canonicalRuntime &&
+    Number(context.env.TRIAL_ASSESSMENT_PARALLELISM) > 1
+  ) {
+    await new ParallelTrialAssessmentStore({
+      db: context.env.DB,
+      r2: context.env.R2,
+    }).enable(message.jobId);
+  }
 
   if (canonicalRuntime) {
     const queued = await queueCanonicalContinuation(
@@ -1423,118 +1436,42 @@ async function processAssessPhase(
   canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
-  const logger = context.logger.child({
-    jobId: message.jobId,
-    patientId: message.patientId,
-  });
-
-  const checkpointStore = createCheckpointStore(context);
-  const checkpoint = await checkpointStore.load(message.jobId);
-  if (!checkpoint) {
-    throw new Error("Trial matching checkpoint not found.");
-  }
-
-  const expectedBatchIndex = checkpoint.currentBatchIndex;
-  const batchIndex = cont.assessBatchIndex ?? expectedBatchIndex;
-  if (batchIndex < expectedBatchIndex) {
-    logger.info("Ignoring duplicate assessment continuation", {
-      batchIndex,
-      expectedBatchIndex,
-    });
-    return;
-  }
-  if (batchIndex > expectedBatchIndex) {
-    throw new Error(
-      `Out-of-order assessment continuation: expected ${expectedBatchIndex}, received ${batchIndex}`,
-    );
-  }
-  const batch = checkpoint.assessmentBatches[batchIndex];
-  if (!batch || batch.length === 0) {
-    logger.warn("Empty assessment batch, skipping to next", { batchIndex });
-  } else {
-    const cache = await resolveCache(context);
-    const engine = createEngine(context, db, logger, cache);
-
-    const batchResults = await new TrialMatchPhaseRunner(engine).runAssessment({
-      batch,
-      contextSummary: checkpoint.contextSummary,
-      searchTerms: checkpoint.searchTerms,
-      language: checkpoint.language,
-      guidelineSeed: checkpoint.guidelineSeed,
-      promptVersion: message.promptVersion,
-    });
-    for (const [key, value] of Object.entries(batchResults)) {
-      checkpoint.assessedResults[key] = value;
-    }
-  }
-
-  await createCanonicalOwnershipGuard(db, canonicalRuntime)?.();
-
-  checkpoint.currentBatchIndex = batchIndex + 1;
-  await checkpointStore.save(message.jobId, checkpoint, {
-    phase: "assess",
-    cursor: checkpoint.currentBatchIndex,
-  });
-
-  const assessedCount = Object.keys(checkpoint.assessedResults).length;
-  await db
-    .update(trialMatchingJobs)
-    .set({
-      matchCount: assessedCount,
-      updatedAt: new Date(),
-    })
-    .where(eq(trialMatchingJobs.id, message.jobId));
-
-  const totalBatches = checkpoint.assessmentBatches.length;
-  if (checkpoint.currentBatchIndex < totalBatches) {
-    if (canonicalRuntime) {
-      const queued = await queueCanonicalContinuation(
-        context,
-        queue,
-        canonicalRuntime,
-        "assess",
-      );
-      if (!queued) {
-        return;
+  const engine = createEngine(
+    context,
+    db,
+    context.logger,
+    await resolveCache(context),
+    `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
+  );
+  await processAssessmentPhase({
+    context,
+    message,
+    continuation: cont,
+    engine,
+    owner: canonicalRuntime?.guard,
+    assertOwned: createCanonicalOwnershipGuard(db, canonicalRuntime),
+    queueNext: async (phase, cursor, total, delayMs) => {
+      if (canonicalRuntime) {
+        await queueCanonicalContinuation(
+          context,
+          queue,
+          canonicalRuntime,
+          phase,
+          delayMs,
+        );
+      } else {
+        await enqueueTrialMatchingMessage(
+          queue,
+          createTrialMatchingContinuationMessage(message, {
+            phase,
+            kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
+            assessBatchIndex: cursor,
+            totalBatches: total,
+          }),
+        );
       }
-    } else {
-      const next = createTrialMatchingContinuationMessage(message, {
-        phase: "assess",
-        kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
-        assessBatchIndex: checkpoint.currentBatchIndex,
-        totalBatches,
-      });
-      await enqueueTrialMatchingMessage(queue, next);
-    }
-    logger.info("Assess batch complete, enqueued next", {
-      completedBatch: batchIndex,
-      nextBatch: checkpoint.currentBatchIndex,
-      totalBatches,
-      assessedSoFar: assessedCount,
-    });
-  } else {
-    if (canonicalRuntime) {
-      const queued = await queueCanonicalContinuation(
-        context,
-        queue,
-        canonicalRuntime,
-        "finalize",
-      );
-      if (!queued) {
-        return;
-      }
-    } else {
-      const finalize = createTrialMatchingContinuationMessage(message, {
-        phase: "finalize",
-        kvCheckpointKey: `trial-checkpoint:${message.jobId}`,
-      });
-      await enqueueTrialMatchingMessage(queue, finalize);
-    }
-    logger.info("All assess batches complete, enqueued finalize", {
-      totalBatches,
-      totalAssessed: assessedCount,
-    });
-  }
+    },
+  });
 }
 
 async function persistTrialReportManifest(
@@ -1671,6 +1608,19 @@ async function processFinalizePhase(
     patientId: message.patientId,
   });
 
+  const parallel = new ParallelTrialAssessmentStore({
+    db: context.env.DB,
+    r2: context.env.R2,
+  });
+  if (await parallel.isParallel(message.jobId)) {
+    const progress = await parallel.progress(message.jobId);
+    if (progress.failed || progress.completed !== progress.total)
+      throw new Error("trial-assessment-not-complete");
+    logger.info("trial_assessment_complete", {
+      jobId: message.jobId,
+      ...progress,
+    });
+  }
   const checkpointStore = createCheckpointStore(context);
   const checkpoint = await checkpointStore.load(message.jobId);
   if (!checkpoint) {
@@ -1678,7 +1628,13 @@ async function processFinalizePhase(
   }
 
   const cache = await resolveCache(context);
-  const engine = createEngine(context, db, logger, cache);
+  const engine = createEngine(
+    context,
+    db,
+    logger,
+    cache,
+    `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
+  );
 
   const input = buildMatchTrialsInput(
     message,
@@ -1740,6 +1696,15 @@ async function processFinalizePhase(
     },
   });
 
+  const timing = await context.env.DB.prepare(
+    "SELECT created_at AS createdAt FROM trial_matching_jobs WHERE id = ?",
+  )
+    .bind(message.jobId)
+    .first<{ createdAt: number }>();
+  if (timing)
+    recordTrialPerformance(context, "complete", {
+      durationMs: Date.now() - timing.createdAt * 1000,
+    });
   await checkpointStore.delete(message.jobId);
 
   await recordTrialMatchingLineage(db, message, logger);
@@ -1919,7 +1884,13 @@ async function processTrialMatchingLegacy(
     .where(eq(trialMatchingJobs.id, message.jobId));
 
   const cache = await resolveCache(context);
-  const engine = createEngine(context, db, logger, cache);
+  const engine = createEngine(
+    context,
+    db,
+    logger,
+    cache,
+    `${message.patientId}:${message.snapshotId ?? "legacy"}:${message.contextHash}:schema-${message.schemaVersion ?? 1}`,
+  );
 
   const language = normalizeQueueLanguage(message.language);
   const guidelineSeed = await loadGuidelineSeedText({

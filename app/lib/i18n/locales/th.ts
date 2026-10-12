@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { thAttention, thUserNav } from "../workspace-copy/th";
 
@@ -5234,6 +5235,7 @@ export const th: TranslationDictionary = {
         runCurrentAssessment: "ดำเนินการประเมินปัจจุบัน",
         runAssessment: "ค้นหาการทดลองที่เป็นตัวเลือก",
         execution: {
+          ...trialProgressCopy["th"],
           waiting: "กำลังรอ",
           running: "กำลังดำเนินการ",
           retrying: "กำลังลองใหม่",

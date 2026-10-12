@@ -1,0 +1,1 @@
+CREATE INDEX `trial_match_assessment_batches_active_idx` ON `trial_match_assessment_batches` (`status`,`lease_expires_at`);

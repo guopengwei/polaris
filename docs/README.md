@@ -18,6 +18,7 @@ migration note, or old design document as current behavior.
 | Find a Worker, queue, schedule, or binding | [Worker topology](architecture/workers.md) |
 | Understand persistence and consistency | [Data and storage](architecture/data-and-storage.md) |
 | Understand international clinical-date parsing and review boundaries | [Clinical date handling](reference/clinical-date-handling.md) |
+| Review the trial matching performance rollout | [Trial performance release](validation/trial-matching-performance-2026-10-12.md) |
 | Review the international clinical-date production deployment | [International clinical dates release](validation/international-clinical-date-production-release-2026-10-09.md) |
 | Review clinical table dates, optional-date styling and sidebar count refresh | [Clinical table dates release](validation/clinical-table-date-production-release-2026-10-09.md) |
 | Review timeline language consistency and preserved source translations | [Timeline language release](validation/timeline-language-production-release-2026-10-10.md) |

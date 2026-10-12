@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { loAttention, loUserNav } from "../workspace-copy/lo";
 
@@ -5276,6 +5277,7 @@ export const lo: TranslationDictionary = {
         runCurrentAssessment: "ດຳເນີນການປະເມີນປັດຈຸບັນ",
         runAssessment: "ຊອກຫາໂຄງການທົດລອງທີ່ເຂົ້າເກນ",
         execution: {
+          ...trialProgressCopy["lo"],
           waiting: "ກຳລັງລໍຖ້າ",
           running: "ກຳລັງດຳເນີນການ",
           retrying: "ກຳລັງລອງໃໝ່",

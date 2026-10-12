@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { swAttention, swUserNav } from "../workspace-copy/sw";
 
@@ -5445,6 +5446,7 @@ export const sw: TranslationDictionary = {
         runCurrentAssessment: "Endesha Tathmini ya Sasa",
         runAssessment: "Tafuta Majaribio Tarajiwa",
         execution: {
+          ...trialProgressCopy["sw"],
           waiting: "Inasubiri",
           running: "Inaendelea",
           retrying: "Inajaribu tena",

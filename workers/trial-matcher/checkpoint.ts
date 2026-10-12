@@ -58,7 +58,7 @@ const clinicalTrialSchema = z.object({
   registryUpdatedAt: z.string().optional(),
 });
 
-const trialAssessmentSchema = z.object({
+export const trialAssessmentSchema = z.object({
   decision: z.enum([
     "Likely Eligible",
     "Potential Fit",
@@ -94,14 +94,15 @@ const trialAssessmentSchema = z.object({
     .optional(),
 });
 
-const assessmentRequestSchema = z.object({
+export const assessmentRequestSchema = z.object({
   trialKey: z.string(),
   trialTitle: z.string(),
   nctId: z.string(),
   eligibilityCriteria: z.string(),
+  registryVersion: z.string().optional(),
 });
 
-const checkpointSchema = z.object({
+export const checkpointSchema = z.object({
   searchTerms: trialSearchTermsSchema,
   trials: z.array(clinicalTrialSchema),
   pendingAssessments: z.array(
@@ -207,7 +208,7 @@ type SearchArtifact = Omit<
   "assessmentBatches" | "assessedResults" | "currentBatchIndex"
 >;
 
-type DurableStoreOptions = {
+export type DurableStoreOptions = {
   db: D1Database;
   r2: Pick<R2Bucket, "delete" | "get" | "put">;
   legacyKv?: KVNamespace;
@@ -221,7 +222,7 @@ type DurableStoreOptions = {
 export class D1R2TrialMatchCheckpointStore
   implements TrialMatchCheckpointStore
 {
-  constructor(private readonly options: DurableStoreOptions) {}
+  constructor(protected readonly options: DurableStoreOptions) {}
 
   async save(
     jobId: string,
@@ -312,7 +313,7 @@ export class D1R2TrialMatchCheckpointStore
     await this.options.legacyKv?.delete(kvKey(jobId));
   }
 
-  private async readManifest(jobId: string): Promise<ManifestRow | null> {
+  protected async readManifest(jobId: string): Promise<ManifestRow | null> {
     return this.options.db
       .prepare(
         `SELECT job_id AS jobId, schema_version AS schemaVersion,
@@ -327,7 +328,7 @@ export class D1R2TrialMatchCheckpointStore
       .first<ManifestRow>();
   }
 
-  private async readBatchRows(jobId: string): Promise<AssessmentBatchRow[]> {
+  protected async readBatchRows(jobId: string): Promise<AssessmentBatchRow[]> {
     const result = await this.options.db
       .prepare(
         `SELECT id, job_id AS jobId, batch_index AS batchIndex,
@@ -345,7 +346,7 @@ export class D1R2TrialMatchCheckpointStore
     return result.results;
   }
 
-  private async writeArtifact(
+  protected async writeArtifact(
     key: string,
     value: unknown,
   ): Promise<{ key: string; sha256: string; sizeBytes: number }> {
@@ -364,7 +365,7 @@ export class D1R2TrialMatchCheckpointStore
     return { key: artifactKey, sha256: digest, sizeBytes: bytes.byteLength };
   }
 
-  private async readArtifact(
+  protected async readArtifact(
     jobId: string,
     metadata: { key: string; sha256: string; sizeBytes: number },
   ): Promise<unknown> {
@@ -554,7 +555,7 @@ export class D1R2TrialMatchCheckpointStore
   ): Promise<TrialMatchCheckpoint> {
     if (
       manifest.status !== "ready" ||
-      manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION
+      ![MANIFEST_SCHEMA_VERSION, 2].includes(manifest.schemaVersion)
     ) {
       return this.failManifestRead(
         "corrupt",

@@ -4,18 +4,13 @@ import {
   assertGeneratedLanguage,
   shouldApplyLanguageGuardrail,
 } from "@workers/shared/language-guardrail";
-import {
-  type EncryptedLlmCache,
-  hashFingerprint,
-} from "@workers/shared/llm-cache";
+import type { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
-import { providerDiagnostics } from "~/lib/gemini/provider-diagnostics";
-import { getResponseText } from "~/lib/gemini/response";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
@@ -28,6 +23,8 @@ import type {
   EligibilityAssessmentTask,
   ModelFindingOutput,
 } from "~/lib/trial-candidate-assessment";
+import { assessWithCandidateCache } from "./assessment-cache";
+import { assessmentPartition } from "./assessment-partitions";
 import * as assessmentRecovery from "./assessment-timeout";
 import { parseAssessmentBatchResponse } from "./batch-response";
 import {
@@ -57,14 +54,12 @@ import {
   MIN_POSITIVE_FIT_SCORE,
   NO_LOCATION_PREFERENCE_TOKENS,
   RECRUITING_STATUS_SET,
-  SEARCH_MODEL,
   STATUS_FILTER_PARAMS,
   STATUS_SCORE_MAP,
   SUBTYPE_MISSING_MATCH_FACTOR,
   TARGET_BATCH_CONTEXT_CHARS,
   THERAPY_THEMES,
   TREATMENT_PRIMARY_PURPOSE,
-  TRIAL_MATCHER_MODEL_TIMEOUT_MS,
   WEIGHTS,
 } from "./constants";
 import {
@@ -77,6 +72,7 @@ import {
   candidateEligibilityResponseSchema,
   trialSearchTermsResponseSchema,
 } from "./gemini-schemas";
+import { generateTrialModelContent } from "./model-request";
 import {
   createTrialMatchRecord as createTrialMatchRecordValue,
   type InsertClinicalTrialMatch,
@@ -91,6 +87,7 @@ import {
   buildSearchTermsPrompt,
   formatSearchSignals,
 } from "./prompts";
+import { loadRegistryPage } from "./registry-cache";
 import { stableStringify } from "./stable-json";
 import type {
   ClinicalTrial,
@@ -128,6 +125,7 @@ export class TrialMatcherEngine {
     private readonly logger: WorkerLogger,
     private readonly globalRateLimiter?: RateLimiter,
     private readonly cache?: EncryptedLlmCache,
+    private readonly cacheScope?: string,
   ) {}
 
   private buildSearchTermsCacheKey(
@@ -382,6 +380,7 @@ export class TrialMatcherEngine {
           trialTitle: pending.trial.title,
           nctId: pending.trial.nct_id,
           eligibilityCriteria: pending.trial.eligibility_criteria,
+          registryVersion: pending.trial.registryUpdatedAt,
         }),
       );
       const batchResults = await this.assessTrialsWithLlm(
@@ -587,6 +586,7 @@ export class TrialMatcherEngine {
         trialTitle: pending.trial.title,
         nctId: pending.trial.nct_id,
         eligibilityCriteria: pending.trial.eligibility_criteria,
+        registryVersion: pending.trial.registryUpdatedAt,
       }),
     );
 
@@ -625,6 +625,7 @@ export class TrialMatcherEngine {
           trialTitle: item.trialTitle,
           nctId: item.nctId,
           eligibilityCriteria: item.eligibilityCriteria,
+          registryVersion: item.registryVersion,
         })),
       ),
       provisionalCount: provisionalRecords.length,
@@ -644,15 +645,28 @@ export class TrialMatcherEngine {
     guidelineSeed?: string | null,
     promptVersion?: number,
   ): Promise<Record<string, TrialAssessment>> {
-    const results = await this.assessTrialsWithLlm(
-      contextSummary,
+    return assessWithCandidateCache({
+      cache: this.cache,
+      scope: this.cacheScope,
       batch,
-      searchTerms,
-      language,
-      guidelineSeed,
-      promptVersion,
-    );
-    return Object.fromEntries(results);
+      context: [
+        contextSummary,
+        JSON.stringify(searchTerms),
+        language ?? "en",
+        guidelineSeed ?? "",
+        `prompt-${promptVersion ?? 1}`,
+        TRIAL_CRITERION_REFERENCE_CONTRACT,
+      ],
+      assess: (candidates) =>
+        this.assessTrialsWithLlm(
+          contextSummary,
+          candidates,
+          searchTerms,
+          language,
+          guidelineSeed,
+          promptVersion,
+        ),
+    });
   }
 
   /**
@@ -1057,28 +1071,34 @@ export class TrialMatcherEngine {
           urlObject.searchParams.delete("pageToken");
         }
 
-        const controller = new AbortController();
-        const timeout = setTimeout(
-          () => controller.abort(),
-          this.requestTimeout,
-        );
-        const response = await fetch(urlObject.toString(), {
-          signal: controller.signal,
-          headers: {
-            "User-Agent":
-              "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
-            Accept: "application/json",
+        const data = await loadRegistryPage(
+          this.cache,
+          urlObject.toString(),
+          async () => {
+            const controller = new AbortController();
+            const timeout = setTimeout(
+              () => controller.abort(),
+              this.requestTimeout,
+            );
+            const response = await fetch(urlObject.toString(), {
+              signal: controller.signal,
+              headers: {
+                "User-Agent":
+                  "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
+                Accept: "application/json",
+              },
+            });
+            clearTimeout(timeout);
+
+            if (!response.ok) {
+              throw new Error(
+                `ClinicalTrials.gov responded with ${response.status}`,
+              );
+            }
+
+            return (await response.json()) as ClinicalTrialsApiResponse;
           },
-        });
-        clearTimeout(timeout);
-
-        if (!response.ok) {
-          throw new Error(
-            `ClinicalTrials.gov responded with ${response.status}`,
-          );
-        }
-
-        const data = (await response.json()) as ClinicalTrialsApiResponse;
+        );
         const trials: ClinicalTrial[] = [];
         const filterCounts = new Map<string, number>();
         const conditionMatchers = this.buildConditionMatchers(searchTerms);
@@ -2129,7 +2149,22 @@ export class TrialMatcherEngine {
       language,
     });
 
+    const partition = await assessmentPartition(
+      this.cache,
+      this.cacheScope,
+      prompt,
+    );
     try {
+      if (
+        batch.length > 1 &&
+        (promptVersion ?? 1) >= 2 &&
+        (await partition.wasSplit())
+      ) {
+        throw new DOMException(
+          "Resume saved assessment partitions",
+          "TimeoutError",
+        );
+      }
       const raw = await this.callModelWithFallback(
         prompt,
         {
@@ -2142,6 +2177,7 @@ export class TrialMatcherEngine {
           fingerprintParts: [
             safeContext,
             trialsSection,
+            JSON.stringify(batch.map((item) => item.registryVersion ?? "")),
             JSON.stringify(searchSignals),
             guidelineSeed ?? "",
             language ?? "en",
@@ -2245,6 +2281,7 @@ export class TrialMatcherEngine {
     } catch (error) {
       assessmentRecovery.logAssessmentFailure(this.logger, error, batch.length);
       if ((promptVersion ?? 1) >= 2) {
+        if (batch.length > 1) await partition.remember(error);
         return assessmentRecovery.recoverTimedOutAssessment(
           error,
           batch,
@@ -3485,109 +3522,19 @@ export class TrialMatcherEngine {
 
   private async callModelWithFallback(
     prompt: string,
-    config: {
-      maxTokens: number;
-      responseMimeType?: string;
-      timeoutMs?: number;
-      thinkingLevel?: ThinkingLevel;
-      validateResponse?: (raw: string) => unknown;
-    },
-    cacheOptions?: {
-      namespace: string;
-      fingerprintParts: (string | Record<string, unknown>)[];
-      ttlSeconds?: number;
-    },
+    config: Parameters<typeof generateTrialModelContent>[2],
+    cacheOptions?: Parameters<typeof generateTrialModelContent>[3],
   ): Promise<string> {
-    const fingerprint = cacheOptions
-      ? await hashFingerprint(cacheOptions.fingerprintParts)
-      : null;
-
-    if (cacheOptions && this.cache && fingerprint) {
-      try {
-        const hit = await this.cache.read(cacheOptions.namespace, fingerprint);
-        if (hit?.response) {
-          config.validateResponse?.(hit.response);
-          this.logger.debug("LLM cache hit", {
-            namespace: cacheOptions.namespace,
-            cacheKey: hit.cacheKey,
-          });
-          return hit.response;
-        }
-      } catch (error) {
-        this.logger.warn("LLM cache read failed, proceeding without cache", {
-          namespace: cacheOptions.namespace,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    }
-
-    const requestTimeoutMs = config.timeoutMs ?? TRIAL_MATCHER_MODEL_TIMEOUT_MS;
-    const controller = new AbortController();
-    const timeout = setTimeout(
-      () =>
-        controller.abort(
-          new DOMException(
-            `Trial matcher model request timed out after ${requestTimeoutMs}ms`,
-            "TimeoutError",
-          ),
-        ),
-      requestTimeoutMs,
+    return generateTrialModelContent(
+      {
+        client: this.client,
+        cache: this.cache,
+        cacheScope: this.cacheScope,
+        logger: this.logger,
+      },
+      prompt,
+      config,
+      cacheOptions,
     );
-    let requestError: Error | null = null;
-
-    try {
-      const response = await this.client.models.generateContent({
-        model: SEARCH_MODEL,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          abortSignal: controller.signal,
-          httpOptions: { timeout: requestTimeoutMs },
-          maxOutputTokens: config.maxTokens,
-          ...(config.responseMimeType
-            ? { responseMimeType: config.responseMimeType }
-            : {}),
-          thinkingConfig: {
-            thinkingLevel: config.thinkingLevel ?? ThinkingLevel.MEDIUM,
-          },
-        },
-      });
-      const raw = getResponseText(response);
-      if (raw && raw.trim().length > 0) {
-        config.validateResponse?.(raw);
-        if (cacheOptions && this.cache && fingerprint) {
-          try {
-            await this.cache.write({
-              namespace: cacheOptions.namespace,
-              fingerprint,
-              response: raw,
-              ttlSeconds: cacheOptions.ttlSeconds,
-            });
-          } catch (error) {
-            this.logger.warn(
-              "LLM cache write failed, continuing without cache",
-              {
-                namespace: cacheOptions.namespace,
-                error: error instanceof Error ? error.message : String(error),
-              },
-            );
-          }
-        }
-        return raw;
-      }
-    } catch (error) {
-      this.logger.warn(
-        "analysis_provider_failure",
-        providerDiagnostics(error, SEARCH_MODEL, "generate_content"),
-      );
-      const failure = controller.signal.reason ?? error;
-      requestError =
-        failure instanceof Error
-          ? failure
-          : new Error(String(failure), { cause: failure });
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    throw requestError ?? new Error("LLM response was empty");
   }
 }

@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { msAttention, msUserNav } from "../workspace-copy/ms";
 
@@ -5434,6 +5435,7 @@ export const ms: TranslationDictionary = {
         runCurrentAssessment: "Jalankan Penilaian Semasa",
         runAssessment: "Cari Calon Ujian",
         execution: {
+          ...trialProgressCopy["ms"],
           waiting: "Menunggu",
           running: "Sedang berjalan",
           retrying: "Mencuba semula",

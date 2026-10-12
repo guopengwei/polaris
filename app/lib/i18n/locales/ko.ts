@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { koAttention, koUserNav } from "../workspace-copy/ko";
 
@@ -5314,6 +5315,7 @@ export const ko: TranslationDictionary = {
         runCurrentAssessment: "최신 평가 실행",
         runAssessment: "후보 임상시험 찾기",
         execution: {
+          ...trialProgressCopy["ko"],
           waiting: "대기 중",
           running: "진행 중",
           retrying: "재시도 중",

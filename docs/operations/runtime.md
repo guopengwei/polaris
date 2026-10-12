@@ -544,3 +544,42 @@ distinguishes parent projection repair from a replacement execution. Repairing
 a misleading parent state does not constitute a clinical decision or grant
 permission to retry an unrelated failed report. The reported failures were
 left untouched when the user asked to skip their recovery.
+
+
+## Parallel trial assessment
+
+Apply additive migrations `0076_parallel_trial_assessment.sql` and
+`0077_parallel_trial_capacity.sql` before deploying the trial worker or app.
+`TRIAL_ASSESSMENT_PARALLELISM=3` admits new version-2 manifests with up to three
+concurrent four-candidate batches. A D1 claim limits active parallel trial
+batches across jobs to three. This is not a provider-wide token quota: other
+analysis families still use their existing admission policies.
+
+Each batch has a 12-minute lease and at most three attempts. A canonical
+invocation stops starting work after two minutes, awaits started work, and
+queues a continuation. HTTP 429 pauses new parallel trial claims using the
+provider Retry-After value or a bounded retry delay. Completed batches survive
+retries; publication fails closed when any requested batch is missing or failed.
+
+Validated candidate results and known timeout partitions use the encrypted
+LLM cache for six hours. Keys include patient/snapshot evidence scope, model,
+language, prompt and criterion contract, registry version and full criteria.
+Public registry response pages have a separate 15-minute cache; ranking is
+recomputed for the patient. Cache failures remain misses.
+
+Both trial views can show a bounded preview of validated completed candidates
+while processing. Preview text explicitly identifies incomplete results; the
+final published report and ranking still require complete coverage.
+
+Monitor `trial_provider_timing` structured logs for duration and token usage,
+`trial_assessment_window` for assessed/completed/failed/retrying counts, and
+Analytics Engine `trial_performance` for window and queue-to-completion timing.
+Inspect provider 429s and failures before increasing concurrency. Production
+remains capped at three; the five-way option is not qualified with live data.
+
+For operational rollback, deploy the current worker with
+`TRIAL_ASSESSMENT_PARALLELISM=1`. New manifests retain serial behavior and
+existing version-2 manifests drain with one local worker. Keep migrations in
+place. Do not roll back to code that cannot read version-2 manifests while
+those jobs remain active. No clinical feature gate or model setting changes
+as part of this rollout.

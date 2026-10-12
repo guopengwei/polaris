@@ -21,6 +21,10 @@ import {
   resolveProxyContext,
 } from "~/lib/services/proxy-patient.server";
 import {
+  loadTrialAssessmentPreview,
+  type TrialAssessmentPreview,
+} from "~/lib/services/trial-assessment-preview.server";
+import {
   getLatestAccessibleTrialCandidateAssessmentId,
   loadLatestTrialCandidateAssessmentPresentation,
 } from "~/lib/services/trial-candidate-assessment-read.server";
@@ -63,6 +67,7 @@ type TrialFilters = {
 
 type LoaderData = {
   trials: TrialMatch[];
+  assessmentPreview?: TrialAssessmentPreview | null;
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
   patientName: string | null;
@@ -206,6 +211,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     trials,
     filters: { countries, decisions, phases },
     job,
+    assessmentPreview: await loadTrialAssessmentPreview(runtimeEnv, job),
     patientName,
     condition: profile?.primaryDiagnosis ?? null,
     proxyPatientId,

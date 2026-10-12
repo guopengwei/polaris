@@ -767,10 +767,24 @@ export const trialMatchAssessmentBatches = sqliteTable(
     resultSha256: text("result_sha256"),
     resultSizeBytes: integer("result_size_bytes"),
     status: text("status", {
-      enum: ["pending", "completed", "missing", "corrupt"],
+      enum: [
+        "pending",
+        "processing",
+        "completed",
+        "failed",
+        "missing",
+        "corrupt",
+      ],
     })
       .notNull()
       .default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    leaseToken: text("lease_token"),
+    leaseExpiresAt: integer("lease_expires_at"),
+    nextRetryAt: integer("next_retry_at").notNull().default(0),
+    failureCode: text("failure_code"),
+    resultCount: integer("result_count").notNull().default(0),
+    durationMs: integer("duration_ms"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },
@@ -784,6 +798,10 @@ export const trialMatchAssessmentBatches = sqliteTable(
     ),
     uniqueIndex("trial_match_assessment_batches_result_key_unique").on(
       table.resultArtifactKey,
+    ),
+    index("trial_match_assessment_batches_active_idx").on(
+      table.status,
+      table.leaseExpiresAt,
     ),
     index("trial_match_assessment_batches_status_idx").on(
       table.jobId,

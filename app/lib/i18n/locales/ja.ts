@@ -1,3 +1,4 @@
+import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
 import { jaAttention, jaUserNav } from "../workspace-copy/ja";
 
@@ -5366,6 +5367,7 @@ export const ja: TranslationDictionary = {
         runCurrentAssessment: "最新の評価を実行",
         runAssessment: "臨床試験候補を検索",
         execution: {
+          ...trialProgressCopy["ja"],
           waiting: "待機中",
           running: "実行中",
           retrying: "再試行中",
