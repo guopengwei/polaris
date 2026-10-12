@@ -238,7 +238,7 @@ describe("proxy explore pro features", () => {
     expect(mockGetPatientGuidelineStatus).toHaveBeenCalledWith(
       "proxy-1",
       "en",
-      "caregiver",
+      "all",
     );
     expect(mockGetLatestCompletedGuideline).toHaveBeenCalledWith(
       "proxy-1",
