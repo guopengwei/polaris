@@ -16,7 +16,7 @@ and existing feature gates remain unchanged.
 
 ## Verification
 
-- Full suite: 446 files passed, two skipped; 2,976 tests passed, three skipped.
+- Full suite: 446 files passed, two skipped; 2,977 tests passed, three skipped.
 - Final focused verification: 75 tests passed across four files. Lint, typecheck,
   D1 write-model checks and the 19-Worker deployment dry run passed.
 - Regression tests exercise parallel execution, restart reuse, exact candidate
@@ -39,10 +39,29 @@ and existing feature gates remain unchanged.
 Staging migrations 0076 and 0077 succeeded. Trial worker staging version:
 `b19f8b98-81a6-46dd-84a8-172ea4d0fcad`.
 
-Production deployment and final verification will be recorded after rollout.
+Code commit `92436ef8` was pushed to `main`. Production migrations 0076 and
+0077 succeeded. The complete 19-Worker graph deployed successfully from the clean managed
+checkout after a fresh production build, with zero failed targets. Unrelated
+primary-checkout edits were preserved and excluded from the release.
 No local `.dev.vars` is created for this release; remote secret-name inventory
 verified all nine required app names and all three trial-worker names instead.
 No secrets are added or rotated.
+
+The production trial version is `fc374c0f-7120-490a-a98a-b1eac230dfdd`;
+read-only version inspection confirms parallelism `3`. The main app version is
+`a9abaf8d-7635-4a77-ac8f-5aebed0eee29`. Wrangler reports no remaining migrations.
+
+Post-deploy Chrome verification loaded the managed patient trial page with
+Completed, 100 saved candidates and Needs attention (0). The previously
+completed owner job still has match count 100. Canonical dispatch queries found
+no overdue unsent jobs; terminal reconciliation dry run returned zero findings.
+Direct unauthenticated command-line HTTP probes returned 403, so they were not
+counted as successful health checks. The authenticated browser route succeeded.
+The tab initially referenced an old route asset during deployment; direct
+navigation loaded the current asset. A React text-hydration warning (#418)
+remained on a fresh load while the report rendered correctly. Its cause is not
+established and is recorded separately in the private issue tracker; this
+release does not claim an error-free production browser console.
 
 ## Measurement limits and rollback
 
