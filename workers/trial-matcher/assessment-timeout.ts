@@ -6,7 +6,7 @@ import { SEARCH_MODEL } from "./constants";
 export const assessmentRequestConfig = {
   maxTokens: 65536,
   responseMimeType: "application/json",
-  timeoutMs: 45_000,
+  timeoutMs: 90_000,
 };
 
 /** Reduce work per request only for timeouts; preserve all evidence and validation. */

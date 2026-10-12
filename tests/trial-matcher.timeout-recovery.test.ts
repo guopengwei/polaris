@@ -88,7 +88,7 @@ describe("trial assessment provider timeout recovery", () => {
       }
       expect(generateContent).toHaveBeenCalledTimes(3);
       for (const [request] of generateContent.mock.calls) {
-        expect(request.config.httpOptions.timeout).toBe(45_000);
+        expect(request.config.httpOptions.timeout).toBe(90_000);
       }
     },
   );
@@ -111,7 +111,7 @@ describe("trial assessment provider timeout recovery", () => {
         .mockResolvedValueOnce(response(trials.slice(2)));
       const pending = expect(assess()).resolves.toHaveProperty("NCT00000004-3");
       await vi.waitFor(() => expect(generateContent).toHaveBeenCalledTimes(1));
-      await vi.advanceTimersByTimeAsync(45_000);
+      await vi.advanceTimersByTimeAsync(90_000);
       await pending;
       expect(generateContent).toHaveBeenCalledTimes(3);
     } finally {

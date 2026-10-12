@@ -449,7 +449,7 @@ trial keys, and supplied NCT identifiers before writing or accepting an LLM
 cache entry. Invalid existing entries are bypassed so a retry can call the
 provider again. Partial assessments still fail validation.
 
-Assessment requests contain at most four trials and have a 45-second deadline.
+Assessment requests contain at most four trials and have a 90-second deadline.
 For HTTP 408/504/524 or an aborted/timed-out request, enhanced assessments split
 into sequential halves, down to one trial. Each half uses the same evidence,
 validation and cache path. Persistent single-trial failures still fail the job;
