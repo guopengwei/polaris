@@ -25,7 +25,7 @@ import {
   parseInsightMetadata,
   parsePatientSnapshotMetadata,
 } from "~/lib/documents/metadata-contracts";
-import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data.server";
+import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-ids";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { getNextPatientRetryTime } from "./patient-action-commands.server";

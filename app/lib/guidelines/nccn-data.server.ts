@@ -1,7 +1,4 @@
-import {
-  NCCN_GUIDELINE_IDS,
-  resolveCanonicalNccnGuidelineId,
-} from "./nccn-ids";
+import { resolveCanonicalNccnGuidelineId } from "./nccn-ids";
 
 export {
   NCCN_GUIDELINE_IDS,
