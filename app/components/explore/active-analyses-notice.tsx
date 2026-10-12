@@ -1,12 +1,12 @@
 import { CardContent } from "~/components/ui/card";
+import { useTranslations } from "~/lib/i18n/context";
 
 export function ActiveAnalysesNotice({
   tools,
-  label,
 }: {
   tools: ReadonlyArray<{ title: string; status?: { pulse?: boolean } }>;
-  label: string;
 }) {
+  const { attention } = useTranslations();
   const names = tools
     .filter((tool) => tool.status?.pulse)
     .map((tool) => tool.title);
@@ -14,7 +14,7 @@ export function ActiveAnalysesNotice({
   return (
     <CardContent className="pb-3" aria-live="polite">
       <p className="text-muted-foreground text-sm">
-        {label.replace("{tools}", names.join(", "))}
+        {attention.analysesInProgress.replace("{tools}", names.join(", "))}
       </p>
     </CardContent>
   );

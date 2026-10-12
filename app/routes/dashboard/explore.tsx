@@ -962,10 +962,7 @@ export default function ExploreRoute() {
               </div>
             </CardContent>
           ) : null}
-          <ActiveAnalysesNotice
-            tools={tools}
-            label={attentionCopy.analysesInProgress}
-          />
+          <ActiveAnalysesNotice tools={tools} />
           <RunAllFailureNotice notice={runAllNotice} />
           {primaryConditionTie ? (
             <CardContent className="pb-4">
