@@ -281,9 +281,61 @@ describe("campaign export worker", () => {
     expect(queuedMessage?.retry).not.toHaveBeenCalled();
   });
 
+  it.each([null, "", "not-json", '{"patientId":"PRIVATE_SENTINEL"}'])(
+    "does not let an invalid payload (%s) abort scheduled recovery",
+    async (payload) => {
+      const { jobId } = await seedJob();
+      const now = new Date("2026-08-30T10:00:00.000Z");
+      await context.db
+        .update(campaignExportJobs)
+        .set({ payload, createdAt: new Date(now.getTime() - 60_000) })
+        .where(eq(campaignExportJobs.id, jobId));
+
+      await expect(
+        worker.scheduled(
+          { scheduledTime: now.getTime(), cron: "* * * * *" } as ScheduledEvent,
+          env,
+        ),
+      ).resolves.toBeUndefined();
+      expect(context.queues.campaignExport.drain()).toEqual([]);
+      const failedJob = await context.db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, jobId),
+      });
+      expect(failedJob).toMatchObject({
+        status: "failed",
+        payload,
+        errorCode: "QUEUE_PAYLOAD_INVALID",
+        errorMessage: "Saved export request is missing or invalid.",
+        lastDispatchError: "queue_payload_invalid",
+        completedAt: now,
+        updatedAt: now,
+        dispatchAttempts: 0,
+        queueEnqueuedAt: null,
+      });
+      // The next cron must not retry this unrecoverable job.
+      await worker.scheduled(
+        {
+          scheduledTime: now.getTime() + 60_000,
+          cron: "* * * * *",
+        } as ScheduledEvent,
+        env,
+      );
+      const unchanged = await context.db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, jobId),
+      });
+      expect(unchanged).toEqual(failedJob);
+      expect(context.queues.campaignExport.drain()).toEqual([]);
+    },
+  );
+
   it("recovers a campaign export persisted before queue delivery", async () => {
+    const legacy = await seedJob();
     const { jobId, campaignId, patientId, requesterId } = await seedJob();
     const now = new Date("2026-08-30T10:00:00.000Z");
+    await context.db
+      .update(campaignExportJobs)
+      .set({ createdAt: new Date(now.getTime() - 120_000) })
+      .where(eq(campaignExportJobs.id, legacy.jobId));
     const payload = createCampaignExportQueueMessage({
       jobId,
       campaignId,
@@ -312,4 +364,63 @@ describe("campaign export worker", () => {
       expect.objectContaining({ jobId, campaignId, patientId }),
     ]);
   });
+
+  it.each(["processing", "canceled", "deleted"])(
+    "skips a job that becomes %s after the recovery scan",
+    async (status) => {
+      const { jobId } = await seedJob();
+      const now = new Date("2026-08-30T10:00:00.000Z");
+      await context.db
+        .update(campaignExportJobs)
+        .set({ createdAt: new Date(now.getTime() - 60_000) })
+        .where(eq(campaignExportJobs.id, jobId));
+
+      const prepare = env.DB.prepare.bind(env.DB);
+      const prepareSpy = vi
+        .spyOn(env.DB, "prepare")
+        .mockImplementation((query) => {
+          const statement = prepare(query);
+          if (
+            query.startsWith('select "status", "payload", "queue_enqueued_at"')
+          ) {
+            // The candidate has already been selected; simulate a concurrent
+            // consumer/cancellation before the dispatcher's second read.
+            const bind = statement.bind.bind(statement);
+            statement.bind = (...values) => {
+              const bound = bind(...values);
+              const raw = bound.raw.bind(bound);
+              vi.spyOn(bound, "raw").mockImplementation(async () => {
+                if (status === "deleted") {
+                  await context.db
+                    .delete(campaignExportJobs)
+                    .where(eq(campaignExportJobs.id, jobId));
+                } else {
+                  await context.db
+                    .update(campaignExportJobs)
+                    .set({ status })
+                    .where(eq(campaignExportJobs.id, jobId));
+                }
+                return raw();
+              });
+              return bound;
+            };
+          }
+          return statement;
+        });
+      try {
+        await worker.scheduled(
+          { scheduledTime: now.getTime(), cron: "* * * * *" } as ScheduledEvent,
+          env,
+        );
+      } finally {
+        prepareSpy.mockRestore();
+      }
+      expect(context.queues.campaignExport.drain()).toEqual([]);
+      const job = await context.db.query.campaignExportJobs.findFirst({
+        where: eq(campaignExportJobs.id, jobId),
+      });
+      if (status === "deleted") expect(job).toBeUndefined();
+      else expect(job).toMatchObject({ status, errorCode: null });
+    },
+  );
 });

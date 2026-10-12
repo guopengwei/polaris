@@ -43,6 +43,17 @@ Canonical LLM jobs record dispatch separately from execution. Inspect
 as a slow model call. Pending dispatches are retried by each owning Worker every
 minute; execution leases retain their longer stuck-job thresholds.
 
+Campaign export recovery also runs every minute. A queued export with no saved
+payload (including legacy seed rows), malformed JSON, or an invalid queue
+message becomes `failed` with `QUEUE_PAYLOAD_INVALID` and the PHI-safe
+`queue_payload_invalid` dispatch marker. Its original payload is retained for
+diagnosis; the Worker does not reconstruct patient identity or export scope.
+Other valid exports in the batch still dispatch, and jobs claimed, canceled,
+or deleted after the recovery scan are skipped. A transient queue-send failure
+remains queued with `queue_send_failed` for the next recovery run. Submit a new
+export through the normal consent-checked flow if an invalid request is still
+needed; do not fabricate a payload or reset the failed row to queued.
+
 Scheduled email processing claims only due `pending` rows and expired
 `processing` leases. Retry counts 1 and 2 remain eligible; a due row already at
 the three-attempt limit is claimed and moved to `failed` without another send.

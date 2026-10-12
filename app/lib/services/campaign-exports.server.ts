@@ -1,5 +1,6 @@
 import {
   assertCampaignExportMessage,
+  type CampaignExportQueueMessage,
   createCampaignExportQueueMessage,
   enqueueCampaignExportMessage,
 } from "@workers/shared/queues";
@@ -93,8 +94,14 @@ export async function scheduleCampaignExport(
     updatedAt: now,
   });
 
+  let dispatchResult: CampaignExportDispatchResult;
   try {
-    await dispatchCampaignExportJob(db, env.CAMPAIGN_EXPORT_QUEUE, jobId, now);
+    dispatchResult = await dispatchCampaignExportJob(
+      db,
+      env.CAMPAIGN_EXPORT_QUEUE,
+      jobId,
+      now,
+    );
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     const failedAt = new Date();
@@ -112,15 +119,25 @@ export async function scheduleCampaignExport(
     throw new CampaignExportScheduleError(messages.startFailed, 503);
   }
 
+  if (dispatchResult === "failed") {
+    throw new CampaignExportScheduleError(messages.startFailed, 503);
+  }
+
   return { jobId };
 }
+
+type CampaignExportDispatchResult =
+  | "enqueued"
+  | "pending_recovery"
+  | "skipped"
+  | "failed";
 
 async function dispatchCampaignExportJob(
   database: DrizzleD1Database<typeof schema>,
   queue: Queue,
   jobId: string,
   now = new Date(),
-): Promise<"enqueued" | "pending_recovery"> {
+): Promise<CampaignExportDispatchResult> {
   const [job] = await database
     .select({
       status: campaignExportJobs.status,
@@ -130,11 +147,38 @@ async function dispatchCampaignExportJob(
     .from(campaignExportJobs)
     .where(eq(campaignExportJobs.id, jobId))
     .limit(1);
-  if (job?.status !== "queued" || !job.payload) {
-    throw new Error("campaign_export_dispatch_target_invalid");
-  }
+  // A consumer or cancellation can win after the recovery scan.
+  if (job?.status !== "queued") return "skipped";
   if (job.queueEnqueuedAt) return "enqueued";
-  const message = assertCampaignExportMessage(JSON.parse(job.payload));
+  let message: CampaignExportQueueMessage;
+  try {
+    message = assertCampaignExportMessage(JSON.parse(job.payload ?? ""));
+  } catch {
+    // Legacy rows may predate durable payloads. Never invent export scope or
+    // let an unrecoverable row abort the rest of the scheduled batch.
+    const failed = await database
+      .update(campaignExportJobs)
+      .set({
+        status: "failed",
+        errorCode: "QUEUE_PAYLOAD_INVALID",
+        errorMessage: "Saved export request is missing or invalid.",
+        lastDispatchError: "queue_payload_invalid",
+        completedAt: now,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(campaignExportJobs.id, jobId),
+          eq(campaignExportJobs.status, "queued"),
+          isNull(campaignExportJobs.queueEnqueuedAt),
+          job.payload === null
+            ? isNull(campaignExportJobs.payload)
+            : eq(campaignExportJobs.payload, job.payload),
+        ),
+      )
+      .returning({ id: campaignExportJobs.id });
+    return failed.length > 0 ? "failed" : "skipped";
+  }
   await database
     .update(campaignExportJobs)
     .set({
@@ -186,6 +230,8 @@ export async function recoverPendingCampaignExportDispatches(
     .limit(25);
   let enqueued = 0;
   let pending = 0;
+  let failed = 0;
+  let skipped = 0;
   for (const candidate of candidates) {
     const result = await dispatchCampaignExportJob(
       database,
@@ -194,7 +240,9 @@ export async function recoverPendingCampaignExportDispatches(
       now,
     );
     if (result === "enqueued") enqueued += 1;
-    else pending += 1;
+    else if (result === "pending_recovery") pending += 1;
+    else if (result === "failed") failed += 1;
+    else skipped += 1;
   }
-  return { scanned: candidates.length, enqueued, pending };
+  return { scanned: candidates.length, enqueued, pending, failed, skipped };
 }
