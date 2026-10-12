@@ -101,6 +101,7 @@ export default function GuidelinesPage() {
     analysisSnapshotDocumentCount,
     analysisSnapshotDataHash,
     selectedGuidelineId,
+    guidelineSelectionState,
     currentAnalysis,
     allAnalyses,
     jobs,
@@ -109,7 +110,8 @@ export default function GuidelinesPage() {
     analysisReportV2Enabled,
   } = loaderData;
   const { language: uiLanguage } = useI18n();
-  const t = useTranslations().dashboard.guidelines;
+  const translations = useTranslations();
+  const t = translations.dashboard.guidelines;
   const selection = t.selection;
   const formatRelative = useRelativeTimeLabel(t.common.unknown);
   const suggestionsFetcher = useFetcher<GuidelinesActionData>();
@@ -553,7 +555,9 @@ export default function GuidelinesPage() {
         <Card mobilePresentation="card">
           <CardHeader>
             <CardTitle>{selection.step1Title}</CardTitle>
-            <CardDescription>{selection.step1Description}</CardDescription>
+            <CardDescription>
+              {translations.attention.automaticGuideline}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-col gap-3">
@@ -569,30 +573,34 @@ export default function GuidelinesPage() {
                   : selection.getSuggestions}
               </Button>
 
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center font-medium text-xs">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    {selection.dividerLabel}
-                  </span>
-                </div>
-              </div>
+              {guidelineSelectionState === "review_required" && (
+                <>
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center font-medium text-xs">
+                      <span className="bg-background px-2 text-muted-foreground">
+                        {selection.dividerLabel}
+                      </span>
+                    </div>
+                  </div>
 
-              <Button
-                onClick={() => setShowAllGuidelines(true)}
-                variant="outline"
-                className="w-full"
-                size="lg"
-              >
-                <BookOpenCheckIcon className="me-2 size-4" />
-                {(() => {
-                  const count = guidelineIds.length;
-                  const template = selection.browseAllLabelTemplate;
-                  return template.replace("{count}", String(count));
-                })()}
-              </Button>
+                  <Button
+                    onClick={() => setShowAllGuidelines(true)}
+                    variant="outline"
+                    className="w-full"
+                    size="lg"
+                  >
+                    <BookOpenCheckIcon className="me-2 size-4" />
+                    {(() => {
+                      const count = guidelineIds.length;
+                      const template = selection.browseAllLabelTemplate;
+                      return template.replace("{count}", String(count));
+                    })()}
+                  </Button>
+                </>
+              )}
             </div>
 
             {allAnalyses.length > 0 && (

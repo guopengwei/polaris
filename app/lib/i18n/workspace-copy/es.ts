@@ -22,6 +22,8 @@ export const esAttention = {
   resolved: "Resuelto",
   condition: "Confirmar diagnóstico",
   document: "Revisar registro",
+  automaticGuideline:
+    "Polaris selecciona la guía automáticamente cuando hay una coincidencia clara. Solo necesitas elegir cuando la coincidencia es incierta.",
   guideline: "Seleccionar guía",
   dependency: "Revisar requisito",
   failure: "El análisis falló",

@@ -14,10 +14,11 @@ import {
   secondOpinionReports,
   trialMatchingJobs,
   trialSearchPdfs,
-  userGuidelineSelections,
 } from "~/lib/database/schema";
 import { parsePatientSnapshotMetadata } from "~/lib/documents/metadata-contracts";
+import { AUTOMATIC_GUIDELINE_CANDIDATE_LIMIT } from "~/lib/guidelines/automatic-selection";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
 import {
   getTumorBoardSources,
   MOLECULAR_TUMOR_BOARD_TASK_TYPE,
@@ -163,7 +164,7 @@ async function dispatchGuidelineRecommendation(
     contextHash: context.snapshotHash,
     language: context.language,
     audience: "patient",
-    limit: 1,
+    limit: AUTOMATIC_GUIDELINE_CANDIDATE_LIMIT,
     force: true,
     recommendationContractVersion: 2,
     condition: metadata?.condition,
@@ -198,10 +199,15 @@ async function dispatchGuidelineRecommendation(
 async function dispatchGuidelineAnalysis(
   context: WorkloadContext,
 ): Promise<WorkloadDispatchResult> {
-  const selection = await context.db.query.userGuidelineSelections.findFirst({
-    where: eq(userGuidelineSelections.patientId, context.patientId),
-  });
-  if (!selection?.selectedGuidelineId) {
+  const selection = await resolvePatientGuidelineSelection(
+    context.db,
+    context.patientId,
+    context.language,
+    context.snapshotHash,
+  );
+  if (!selection.guidelineId) {
+    if (selection.state !== "review_required")
+      throw new Error("guideline_recommendation_unavailable");
     return {
       status: "review_required",
       reason: "guideline_selection_required",
@@ -213,7 +219,13 @@ async function dispatchGuidelineAnalysis(
   const payload = {
     type: "analysis",
     patientId: context.patientId,
-    guidelineId: selection.selectedGuidelineId,
+    guidelineId: selection.guidelineId,
+    guidelineSelection: {
+      policyVersion: 1,
+      source: selection.source,
+      recommendationJobId: selection.recommendationJobId,
+      confidence: selection.confidence,
+    },
     audience: "patient",
     snapshotId: context.snapshotId,
     contextHash: context.snapshotHash,
@@ -224,7 +236,7 @@ async function dispatchGuidelineAnalysis(
     id: jobId,
     type: "analysis",
     patientId: context.patientId,
-    guidelineId: selection.selectedGuidelineId,
+    guidelineId: selection.guidelineId,
     audience: "patient",
     contextHash: context.snapshotHash,
     language: context.language,

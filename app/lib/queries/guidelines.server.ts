@@ -73,7 +73,7 @@ export type GuidelineJobView = {
 
 type GuidelineQueryFilters = {
   language?: LanguageCode;
-  audience?: GuidelineAnalysisAudience;
+  audience?: GuidelineAnalysisAudience | "all";
 };
 
 export async function fetchGuidelineAnalyses(
@@ -85,7 +85,9 @@ export async function fetchGuidelineAnalyses(
   const whereClause = language
     ? and(
         eq(guidelineAnalysisRuns.patientId, patientId),
-        eq(guidelineAnalysisRuns.audience, audience),
+        audience === "all"
+          ? undefined
+          : eq(guidelineAnalysisRuns.audience, audience),
         eq(
           sql<string>`coalesce(${guidelineAnalysisRuns.language}, ${DEFAULT_LANGUAGE})`,
           language,
@@ -93,7 +95,9 @@ export async function fetchGuidelineAnalyses(
       )
     : and(
         eq(guidelineAnalysisRuns.patientId, patientId),
-        eq(guidelineAnalysisRuns.audience, audience),
+        audience === "all"
+          ? undefined
+          : eq(guidelineAnalysisRuns.audience, audience),
       );
 
   const rows = await db
@@ -142,7 +146,7 @@ export async function fetchGuidelineJobs(
   const whereClause = language
     ? and(
         eq(guidelineJobs.patientId, patientId),
-        eq(guidelineJobs.audience, audience),
+        audience === "all" ? undefined : eq(guidelineJobs.audience, audience),
         inArray(guidelineJobs.type, ["analysis", "recommendation"]),
         eq(
           sql<string>`coalesce(${guidelineJobs.language}, ${DEFAULT_LANGUAGE})`,
@@ -151,7 +155,7 @@ export async function fetchGuidelineJobs(
       )
     : and(
         eq(guidelineJobs.patientId, patientId),
-        eq(guidelineJobs.audience, audience),
+        audience === "all" ? undefined : eq(guidelineJobs.audience, audience),
         inArray(guidelineJobs.type, ["analysis", "recommendation"]),
       );
 

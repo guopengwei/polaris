@@ -22,6 +22,8 @@ export const arAttention = {
   resolved: "تم الحل",
   condition: "تأكيد التشخيص",
   document: "مراجعة السجل",
+  automaticGuideline:
+    "يختار Polaris الإرشادات تلقائيًا عند وجود تطابق واضح. تحتاج إلى الاختيار فقط عندما يكون التطابق غير مؤكد.",
   guideline: "اختيار الإرشادات",
   dependency: "مراجعة المتطلب السابق",
   failure: "فشل التحليل",

@@ -1,3 +1,4 @@
+import { extractGuidelineRecommendations } from "@workers/guideline/recommendations";
 import { getR2Binding } from "@workers/shared/bindings";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
@@ -24,6 +25,7 @@ import {
   parseInsightMetadata,
   parsePatientSnapshotMetadata,
 } from "~/lib/documents/metadata-contracts";
+import { NCCN_GUIDELINE_IDS } from "~/lib/guidelines/nccn-data.server";
 import type { PatientAction, PatientActions } from "~/lib/patient-actions";
 import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { getNextPatientRetryTime } from "./patient-action-commands.server";
@@ -600,11 +602,27 @@ export async function getPatientActionDetails(
           where: and(
             eq(guidelineJobs.patientId, patientId),
             eq(guidelineJobs.type, "recommendation"),
+            eq(guidelineJobs.contextHash, snapshot?.inputHash ?? ""),
             eq(guidelineJobs.status, "completed"),
           ),
           orderBy: [desc(guidelineJobs.updatedAt)],
         })
       : undefined;
+  let recommendations = NCCN_GUIDELINE_IDS.map((guidelineId) => ({
+    guidelineId,
+  }));
+  if (recommendation?.result) {
+    try {
+      const candidates = extractGuidelineRecommendations(
+        JSON.parse(recommendation.result),
+        NCCN_GUIDELINE_IDS,
+        5,
+      );
+      if (candidates.length) recommendations = candidates;
+    } catch {
+      /* Keep the catalog available when the model could not decide. */
+    }
+  }
   const draft = await db.query.patientResolutionCommands.findFirst({
     where: and(
       eq(patientResolutionCommands.patientId, patientId),
@@ -620,7 +638,10 @@ export async function getPatientActionDetails(
     condition: metadata?.condition ?? null,
     candidates: metadata?.conditionCandidates ?? [],
     evidence: evidence.filter((record) => record !== null),
-    recommendations: recommendation?.result ?? null,
+    recommendations:
+      issue.kind === "guideline"
+        ? JSON.stringify(recommendations)
+        : (recommendation?.result ?? null),
     draft: draft?.decision ?? null,
   };
 }

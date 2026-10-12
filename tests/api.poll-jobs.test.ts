@@ -267,6 +267,33 @@ describe("poll job APIs", () => {
     });
   });
 
+  it("polls automatic patient jobs and caregiver jobs together with patient authorization", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+    vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
+      language: "zh",
+    } as never);
+    await guidelinePollLoader({
+      request: new Request(
+        "https://polaris.test/api/poll/guideline-jobs?patientId=proxy-1&audience=all",
+      ),
+    } as never);
+    expect(assertPatientCapability).toHaveBeenCalledWith(
+      "caregiver-1",
+      "proxy-1",
+      "clinical-report.read",
+    );
+    expect(fetchGuidelineJobs).toHaveBeenCalledWith("proxy-1", {
+      language: "zh",
+      audience: "patient",
+    });
+    expect(fetchGuidelineJobs).toHaveBeenCalledWith("proxy-1", {
+      language: "zh",
+      audience: "caregiver",
+    });
+  });
+
   it("supports caregiver polling for trial jobs with explicit patient id", async () => {
     vi.mocked(requireUser).mockResolvedValue({
       user: { id: "caregiver-1", role: "caregiver_support" },

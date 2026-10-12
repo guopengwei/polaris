@@ -22,6 +22,8 @@ export const jaAttention = {
   resolved: "解決済み",
   condition: "診断を確認",
   document: "記録を確認",
+  automaticGuideline:
+    "明確に適合する場合、Polarisがガイドラインを自動選択します。適合が不確かな場合にのみ、選択が必要です。",
   guideline: "ガイドラインを選択",
   dependency: "前提条件を確認",
   failure: "分析に失敗",

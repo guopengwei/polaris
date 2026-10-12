@@ -41,6 +41,11 @@ same decision retrieves the accepted command rather than duplicating it.
 Successful confirmations close the panel and announce the saved state; drafts
 remain open.
 
+Guideline selection reviews are the fallback for uncertain model recommendations.
+Clear matches are selected by the [Case Refresh policy](case-refresh.md#automatic-guideline-selection)
+and do not require a patient choice. A later decisive result can settle an
+existing selection-only review without recording a human confirmation.
+
 Condition decisions record record-based or personal-knowledge provenance,
 actor, authority and supersession lineage. The selection participates in
 snapshot metadata and hashing and becomes a governed trial-evidence source.

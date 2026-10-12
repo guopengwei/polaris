@@ -22,6 +22,8 @@ export const koAttention = {
   resolved: "해결됨",
   condition: "진단 확인",
   document: "기록 검토",
+  automaticGuideline:
+    "명확하게 일치하면 Polaris가 가이드라인을 자동으로 선택합니다. 일치 여부가 불확실할 때만 직접 선택하면 됩니다.",
   guideline: "지침 선택",
   dependency: "선행 조건 검토",
   failure: "분석 실패",

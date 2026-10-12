@@ -30,6 +30,7 @@ import {
   type GuidelineAnalysisView,
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
+import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
 import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
@@ -52,6 +53,11 @@ export type GuidelinesLoaderData = {
   analysisSnapshotDocumentCount: number | null;
   analysisSnapshotDataHash: string | null;
   selectedGuidelineId: string | null;
+  guidelineSelectionState:
+    | "selected"
+    | "pending"
+    | "review_required"
+    | "unavailable";
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
@@ -184,10 +190,19 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
   ]);
 
   const storedSelectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const automaticSelection = storedSelectedGuidelineId
+    ? null
+    : await resolvePatientGuidelineSelection(
+        db,
+        user.id,
+        aiLanguage,
+        (await snapshotPromise)?.inputHash,
+      );
+  const guidelineSelectionState = automaticSelection?.state ?? "selected";
   const selectedGuidelineId = storedSelectedGuidelineId
     ? (resolveNccnGuidelineId(storedSelectedGuidelineId) ??
       storedSelectedGuidelineId)
-    : null;
+    : (automaticSelection?.guidelineId ?? null);
   const selectedGuidelineReference = selectedGuidelineId
     ? getNccnGuidelineReference(selectedGuidelineId)
     : null;
@@ -250,6 +265,7 @@ export async function loadGuidelinesPage({ request }: LoaderFunctionArgs) {
     analysisSnapshotDocumentCount,
     analysisSnapshotDataHash,
     selectedGuidelineId,
+    guidelineSelectionState,
     selectedGuidelineReference,
     currentAnalysis,
     allAnalyses,

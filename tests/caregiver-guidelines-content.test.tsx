@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CaregiverGuidelinesContent } from "~/components/guideline/CaregiverGuidelinesContent";
@@ -11,6 +11,7 @@ import type {
 
 const mockPolling = vi.hoisted(() => ({
   load: vi.fn(),
+  submit: vi.fn(),
   revalidate: vi.fn(),
   options: null as null | {
     onData?: (data: { signature?: string; hasPendingJobs?: boolean }) => void;
@@ -26,7 +27,7 @@ vi.mock("react-router", async (importOriginal) => {
       data: null,
       load: mockPolling.load,
       state: "idle",
-      submit: vi.fn(),
+      submit: mockPolling.submit,
     }),
     useRevalidator: () => ({
       revalidate: mockPolling.revalidate,
@@ -34,6 +35,8 @@ vi.mock("react-router", async (importOriginal) => {
     }),
   };
 });
+
+vi.mock("~/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 
 vi.mock("~/hooks/use-auth-user", () => ({
   useAuthUser: () => ({
@@ -66,6 +69,7 @@ describe("CaregiverGuidelinesContent", () => {
   afterEach(() => {
     vi.useRealTimers();
     mockPolling.load.mockReset();
+    mockPolling.submit.mockReset();
     mockPolling.revalidate.mockReset();
     mockPolling.options = null;
   });
@@ -342,3 +346,50 @@ describe("CaregiverGuidelinesContent", () => {
     expect(mockPolling.revalidate).toHaveBeenCalledTimes(1);
   });
 });
+
+it.each(["unavailable", "pending", "review_required"] as const)(
+  "only requires manual selection for an uncertain result (%s)",
+  (state) => {
+    render(
+      <I18nProvider dictionary={en} language="en">
+        <CaregiverGuidelinesContent
+          patientId="patient"
+          patientAiLanguage="en"
+          supportAiLanguage="en"
+          selectedGuidelineId={null}
+          guidelineSelectionState={state}
+          selectedGuidelineReference={null}
+          currentAnalysis={null}
+          jobs={[]}
+          canManage
+          guidelineSummaries={[]}
+        />
+      </I18nProvider>,
+    );
+    const manual = screen.queryByRole("button", {
+      name: en.supportWorkspace.guidelines.emptyState.selectGuidelineButton,
+    });
+    if (state === "review_required") expect(manual).not.toBeNull();
+    else {
+      expect(manual).toBeNull();
+      if (state === "unavailable") {
+        fireEvent.click(
+          screen.getByRole("button", {
+            name: en.dashboard.guidelines.selection.getSuggestions,
+          }),
+        );
+        expect(mockPolling.submit).toHaveBeenCalledWith(
+          { intent: "get-suggestions" },
+          { method: "post" },
+        );
+      } else
+        expect(
+          (
+            screen.getByRole("button", {
+              name: en.dashboard.guidelines.selection.getSuggestionsLoading,
+            }) as HTMLButtonElement
+          ).disabled,
+        ).toBe(true);
+    }
+  },
+);

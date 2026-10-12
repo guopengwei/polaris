@@ -22,6 +22,8 @@ export const idAttention = {
   resolved: "Selesai",
   condition: "Konfirmasi diagnosis",
   document: "Tinjau catatan",
+  automaticGuideline:
+    "Polaris memilih pedoman secara otomatis jika ada kecocokan yang jelas. Anda hanya perlu memilih jika kecocokannya belum pasti.",
   guideline: "Pilih pedoman",
   dependency: "Tinjau prasyarat",
   failure: "Analisis gagal",

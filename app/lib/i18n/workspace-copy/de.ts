@@ -22,6 +22,8 @@ export const deAttention = {
   resolved: "Gelöst",
   condition: "Diagnose bestätigen",
   document: "Unterlage prüfen",
+  automaticGuideline:
+    "Polaris wählt die Leitlinie bei einer eindeutigen Übereinstimmung automatisch aus. Nur bei Unsicherheit müssen Sie selbst wählen.",
   guideline: "Leitlinie auswählen",
   dependency: "Voraussetzung prüfen",
   failure: "Analyse fehlgeschlagen",

@@ -100,6 +100,11 @@ type CaregiverGuidelinesContentProps = {
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
   selectedGuidelineId: string | null;
+  guidelineSelectionState?:
+    | "selected"
+    | "pending"
+    | "review_required"
+    | "unavailable";
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   jobs: GuidelineJobView[];
@@ -113,6 +118,7 @@ export function CaregiverGuidelinesContent({
   patientAiLanguage,
   supportAiLanguage,
   selectedGuidelineId,
+  guidelineSelectionState = "unavailable",
   selectedGuidelineReference,
   currentAnalysis,
   jobs,
@@ -143,7 +149,7 @@ export function CaregiverGuidelinesContent({
   });
   const guidelineJobsPollUrl = `/api/poll/guideline-jobs?patientId=${encodeURIComponent(
     patientId,
-  )}&audience=caregiver`;
+  )}&audience=all`;
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) {
@@ -167,6 +173,11 @@ export function CaregiverGuidelinesContent({
       );
       revalidator.revalidate();
       setShowGuidelineSelector(false);
+    } else if (
+      fetcher.data.success &&
+      fetcher.data.intent === "get-suggestions"
+    ) {
+      revalidator.revalidate();
     } else if (fetcher.data.success && fetcher.data.intent === "run-analysis") {
       toast.success(t.toasts.analysisStarted);
       revalidator.revalidate();
@@ -196,11 +207,30 @@ export function CaregiverGuidelinesContent({
     return (
       <div className="space-y-4">
         <p className="text-muted-foreground">
-          {t.emptyState.noGuidelineSelected}
+          {translations.attention.automaticGuideline}
         </p>
         {canManage && (
-          <Button onClick={() => setShowGuidelineSelector(true)}>
-            {t.emptyState.selectGuidelineButton}
+          <Button
+            disabled={
+              fetcher.state !== "idle" || guidelineSelectionState === "pending"
+            }
+            onClick={() => {
+              if (guidelineSelectionState === "review_required")
+                setShowGuidelineSelector(true);
+              else
+                fetcher.submit(
+                  { intent: "get-suggestions" },
+                  { method: "post" },
+                );
+            }}
+          >
+            {guidelineSelectionState === "review_required"
+              ? t.emptyState.selectGuidelineButton
+              : guidelineSelectionState === "pending" ||
+                  fetcher.state !== "idle"
+                ? translations.dashboard.guidelines.selection
+                    .getSuggestionsLoading
+                : translations.dashboard.guidelines.selection.getSuggestions}
           </Button>
         )}
         <GuidelineSelectorDialog

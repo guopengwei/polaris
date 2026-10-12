@@ -48,7 +48,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const guidelineAudience =
     audienceParam === "caregiver" ? ("caregiver" as const) : "patient";
   const language =
-    patientId === user.id || guidelineAudience === "caregiver"
+    patientId === user.id ||
+    guidelineAudience === "caregiver" ||
+    audienceParam === "all"
       ? (
           await resolveEffectiveAiLanguageResolution({
             request,
@@ -57,12 +59,28 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ).language
       : await getUserLanguage(patientId);
 
-  const jobs = await fetchGuidelinePollingJobs(patientId, {
-    language,
-    ...(guidelineAudience === "caregiver"
-      ? { audience: guidelineAudience }
-      : {}),
-  });
+  const jobs =
+    audienceParam === "all"
+      ? (
+          await Promise.all([
+            fetchGuidelinePollingJobs(patientId, {
+              language,
+              audience: "patient",
+            }),
+            fetchGuidelinePollingJobs(patientId, {
+              language,
+              audience: "caregiver",
+            }),
+          ])
+        )
+          .flat()
+          .sort((a, b) => a.id.localeCompare(b.id))
+      : await fetchGuidelinePollingJobs(patientId, {
+          language,
+          ...(guidelineAudience === "caregiver"
+            ? { audience: guidelineAudience }
+            : {}),
+        });
 
   return data({
     signature: createSignature(jobs),

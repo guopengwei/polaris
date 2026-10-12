@@ -22,6 +22,8 @@ export const msAttention = {
   resolved: "Selesai",
   condition: "Sahkan diagnosis",
   document: "Semak rekod",
+  automaticGuideline:
+    "Polaris memilih garis panduan secara automatik apabila padanannya jelas. Anda hanya perlu memilih apabila padanan tidak pasti.",
   guideline: "Pilih garis panduan",
   dependency: "Semak prasyarat",
   failure: "Analisis gagal",

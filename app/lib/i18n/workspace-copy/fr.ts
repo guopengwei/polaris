@@ -22,6 +22,8 @@ export const frAttention = {
   resolved: "Résolu",
   condition: "Confirmer le diagnostic",
   document: "Examiner le dossier",
+  automaticGuideline:
+    "Polaris sélectionne automatiquement les recommandations si la correspondance est claire. Vous ne devez choisir que si elle est incertaine.",
   guideline: "Choisir une recommandation",
   dependency: "Examiner le prérequis",
   failure: "Échec de l’analyse",

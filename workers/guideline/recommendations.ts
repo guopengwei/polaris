@@ -45,6 +45,7 @@ export function extractGuidelineRecommendations(
   parsed: unknown,
   guidelineNames: readonly string[],
   limit: number,
+  minimumConfidence = MIN_APPLICABLE_GUIDELINE_CONFIDENCE,
 ): GuidelineRecommendation[] {
   const boundedLimit = clampLimit(limit);
   const lookup = createGuidelineLookup(guidelineNames);
@@ -57,10 +58,7 @@ export function extractGuidelineRecommendations(
     .filter(
       (candidate): candidate is RankedRecommendation => candidate !== null,
     )
-    .filter(
-      (candidate) =>
-        candidate.confidence >= MIN_APPLICABLE_GUIDELINE_CONFIDENCE,
-    )
+    .filter((candidate) => candidate.confidence >= minimumConfidence)
     .sort((left, right) => {
       if (right.confidence !== left.confidence) {
         return right.confidence - left.confidence;

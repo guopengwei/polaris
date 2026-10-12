@@ -22,6 +22,8 @@ export const swAttention = {
   resolved: "Imetatuliwa",
   condition: "Thibitisha utambuzi",
   document: "Kagua rekodi",
+  automaticGuideline:
+    "Polaris huchagua mwongozo kiotomatiki ikiwa kuna ulinganifu ulio wazi. Unahitaji kuchagua tu ikiwa ulinganifu hauna uhakika.",
   guideline: "Chagua mwongozo",
   dependency: "Kagua hitaji la awali",
   failure: "Uchambuzi umeshindwa",

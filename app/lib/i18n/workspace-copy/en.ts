@@ -22,6 +22,8 @@ export const enAttention = {
   resolved: "Resolved",
   condition: "Confirm diagnosis",
   document: "Review record",
+  automaticGuideline:
+    "Polaris selects the guideline automatically when there is a clear match. You only need to choose when the match is uncertain.",
   guideline: "Select guideline",
   dependency: "Review prerequisite",
   failure: "Analysis failed",

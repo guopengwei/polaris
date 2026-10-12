@@ -86,6 +86,37 @@ same run, items, and payment records, respects operator pauses and weighted
 capacity, and does not redispatch already queued work. Repeating the original
 idempotency key keeps the initial enqueue deduplication behavior.
 
+## Automatic guideline selection
+
+Guideline analysis consumes the LLM recommendation for the same patient,
+snapshot hash and language. A catalog-valid best match is selected automatically
+at confidence **0.85 or greater**, with a lead of **0.10 or greater** over any
+other candidate. The recommendation stage requests up to three candidates so
+competing matches are visible. Confidence is the model's relevance estimate,
+not a calibrated clinical probability. A catalog mapping of the resolved
+condition is a prompt hint, not an automatic confidence-one answer.
+
+An explicit manual selection is retained. Otherwise the selection is derived
+from the latest recommendation, rather than saved as a patient-entered choice;
+its job ID, confidence and policy version are recorded in the analysis job
+payload. Older snapshots, other languages and failed jobs cannot supply an
+automatic selection. Provider/format failures remain service problems. Low
+confidence, competing candidates and no supported matches produce a
+`guideline_selection_required` review. When no candidate is available, manual
+review offers the supported guideline catalog or the existing exclusion action.
+
+The reconciler can resume an existing selection-only review when a decisive
+result becomes available for the still-current snapshot. Revision guards and
+capacity admission remain enforced. Review resolution, reservation reset and
+item reopening are ordered so a later scan repairs an interrupted transition.
+Already-running and terminal work is not restarted.
+
+Patient, managed-patient and support guideline pages use the same selection
+policy. Manual selection is requested only for an uncertain completed result;
+new work starts with AI recommendations. Viewing a page does not start paid
+work. Managed and support views include patient-generated jobs and reports,
+and poll both patient and caregiver audiences within patient authorization.
+
 ## Clinical operations and release activation
 
 Admin Operations owns infrastructure and release administration. Those

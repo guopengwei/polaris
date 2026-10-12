@@ -27,6 +27,7 @@ import {
   type GuidelineAnalysisView,
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
+import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
 import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
@@ -49,6 +50,11 @@ type LoaderData = {
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
   selectedGuidelineId: string | null;
+  guidelineSelectionState:
+    | "selected"
+    | "pending"
+    | "review_required"
+    | "unavailable";
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   jobs: GuidelineJobView[];
@@ -170,10 +176,18 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     .limit(1);
 
   const storedSelectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const automaticSelection = storedSelectedGuidelineId
+    ? null
+    : await resolvePatientGuidelineSelection(
+        db,
+        proxyPatient.id,
+        patientAiLanguage,
+      );
+  const guidelineSelectionState = automaticSelection?.state ?? "selected";
   const selectedGuidelineId = storedSelectedGuidelineId
     ? (resolveNccnGuidelineId(storedSelectedGuidelineId) ??
       storedSelectedGuidelineId)
-    : null;
+    : (automaticSelection?.guidelineId ?? null);
   const selectedGuidelineReference = selectedGuidelineId
     ? getNccnGuidelineReference(selectedGuidelineId)
     : null;
@@ -181,11 +195,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const [allAnalyses, jobs] = await Promise.all([
     fetchGuidelineAnalyses(proxyPatient.id, {
       language: patientAiLanguage,
-      audience: "caregiver",
+      audience: "all",
     }),
     fetchGuidelineJobs(proxyPatient.id, {
       language: patientAiLanguage,
-      audience: "caregiver",
+      audience: "all",
     }),
   ]);
 
@@ -202,6 +216,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     patientAiLanguage,
     supportAiLanguage,
     selectedGuidelineId,
+    guidelineSelectionState,
     selectedGuidelineReference,
     currentAnalysis,
     jobs,
@@ -487,6 +502,7 @@ export default function ProxyCaregiverGuidelinesPage() {
     patientAiLanguage,
     supportAiLanguage,
     selectedGuidelineId,
+    guidelineSelectionState,
     selectedGuidelineReference,
     currentAnalysis,
     jobs,
@@ -518,6 +534,7 @@ export default function ProxyCaregiverGuidelinesPage() {
             patientAiLanguage={patientAiLanguage}
             supportAiLanguage={supportAiLanguage}
             selectedGuidelineId={selectedGuidelineId}
+            guidelineSelectionState={guidelineSelectionState}
             selectedGuidelineReference={selectedGuidelineReference}
             currentAnalysis={currentAnalysis}
             jobs={jobs}

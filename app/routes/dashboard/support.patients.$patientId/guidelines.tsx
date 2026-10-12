@@ -33,6 +33,7 @@ import {
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
 import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
@@ -51,6 +52,11 @@ type LoaderData = {
   patientAiLanguage: LanguageCode;
   supportAiLanguage: LanguageCode;
   selectedGuidelineId: string | null;
+  guidelineSelectionState:
+    | "selected"
+    | "pending"
+    | "review_required"
+    | "unavailable";
   selectedGuidelineReference: NccnGuidelineView | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
@@ -143,19 +149,23 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     resolveNccnGuidelineId,
   } = await import("~/lib/guidelines/nccn.server");
   const storedSelectedGuidelineId = selection[0]?.selectedGuidelineId ?? null;
+  const automaticSelection = storedSelectedGuidelineId
+    ? null
+    : await resolvePatientGuidelineSelection(db, patientId, patientAiLanguage);
+  const guidelineSelectionState = automaticSelection?.state ?? "selected";
   const selectedGuidelineId = storedSelectedGuidelineId
     ? (resolveNccnGuidelineId(storedSelectedGuidelineId) ??
       storedSelectedGuidelineId)
-    : null;
+    : (automaticSelection?.guidelineId ?? null);
 
   // Get all analyses and jobs for this patient
   const allAnalyses = await fetchGuidelineAnalyses(patientId, {
     language: patientAiLanguage,
-    audience: "caregiver",
+    audience: "all",
   });
   const jobs = await fetchGuidelineJobs(patientId, {
     language: patientAiLanguage,
-    audience: "caregiver",
+    audience: "all",
   });
 
   // Get current analysis for selected guideline
@@ -177,6 +187,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     patientAiLanguage,
     supportAiLanguage,
     selectedGuidelineId,
+    guidelineSelectionState,
     selectedGuidelineReference,
     currentAnalysis,
     allAnalyses,
@@ -442,6 +453,7 @@ export default function SupportPatientGuidelinesRoute() {
     patientAiLanguage,
     supportAiLanguage,
     selectedGuidelineId,
+    guidelineSelectionState,
     selectedGuidelineReference,
     currentAnalysis,
     jobs,
@@ -480,6 +492,7 @@ export default function SupportPatientGuidelinesRoute() {
             patientAiLanguage={patientAiLanguage}
             supportAiLanguage={supportAiLanguage}
             selectedGuidelineId={selectedGuidelineId}
+            guidelineSelectionState={guidelineSelectionState}
             selectedGuidelineReference={selectedGuidelineReference}
             currentAnalysis={currentAnalysis}
             jobs={jobs}

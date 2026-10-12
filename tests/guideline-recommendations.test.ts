@@ -153,8 +153,17 @@ describe("createGuidelineRecommendations", () => {
     error: vi.fn(),
   };
 
-  it("returns an exact canonical condition mapping without a provider call", async () => {
-    const generateContent = vi.fn();
+  it("asks the model to verify a canonical mapping instead of forcing confidence one", async () => {
+    const generateContent = vi.fn(async () => ({
+      text: JSON.stringify([
+        {
+          guidelineId: "Breast Cancer",
+          rationale: "Breast primary in the record.",
+          confidence: 0.9,
+        },
+      ]),
+      candidates: [{ finishReason: "STOP" }],
+    }));
     await expect(
       createGuidelineRecommendations(
         { models: { generateContent } } as never,
@@ -164,8 +173,10 @@ describe("createGuidelineRecommendations", () => {
         "en",
         { label: "Breast Cancer", canonicalGuidelineId: "Breast Cancer" },
       ),
-    ).resolves.toMatchObject([{ guidelineId: "Breast Cancer", confidence: 1 }]);
-    expect(generateContent).not.toHaveBeenCalled();
+    ).resolves.toMatchObject([
+      { guidelineId: "Breast Cancer", confidence: 0.9 },
+    ]);
+    expect(generateContent).toHaveBeenCalledOnce();
   });
 
   it("uses an explicit response schema with Google Search", async () => {

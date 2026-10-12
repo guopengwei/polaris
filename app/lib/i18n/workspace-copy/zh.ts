@@ -19,6 +19,8 @@ export const zhAttention = {
   resolved: "已解决",
   condition: "确认诊断",
   document: "审核记录",
+  automaticGuideline:
+    "有明确匹配时，Polaris 会自动选择指南。只有匹配不确定时，才需要您手动选择。",
   guideline: "选择指南",
   dependency: "审核前置条件",
   failure: "分析失败",

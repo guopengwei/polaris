@@ -22,6 +22,8 @@ export const viAttention = {
   resolved: "Đã giải quyết",
   condition: "Xác nhận chẩn đoán",
   document: "Xem lại hồ sơ",
+  automaticGuideline:
+    "Polaris tự động chọn hướng dẫn khi có sự phù hợp rõ ràng. Bạn chỉ cần chọn khi chưa chắc chắn về sự phù hợp.",
   guideline: "Chọn hướng dẫn",
   dependency: "Xem điều kiện tiên quyết",
   failure: "Phân tích thất bại",

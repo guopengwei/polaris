@@ -19,6 +19,8 @@ export const loAttention = {
   resolved: "ແກ້ໄຂແລ້ວ",
   condition: "ຢືນຢັນການວິນິດໄສ",
   document: "ກວດສອບບັນທຶກ",
+  automaticGuideline:
+    "Polaris ເລືອກແນວທາງໃຫ້ອັດຕະໂນມັດເມື່ອມີຄວາມສອດຄ່ອງຊັດເຈນ. ທ່ານຕ້ອງເລືອກເອງສະເພາະເມື່ອຍັງບໍ່ແນ່ໃຈ.",
   guideline: "ເລືອກຄຳແນະນຳ",
   dependency: "ກວດສອບເງື່ອນໄຂກ່ອນ",
   failure: "ການວິເຄາະລົ້ມເຫຼວ",

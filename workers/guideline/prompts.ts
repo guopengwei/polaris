@@ -39,15 +39,6 @@ export async function createGuidelineRecommendations(
     : condition?.label
       ? resolveCanonicalGuidelineForCondition(condition.label, guidelineNames)
       : null;
-  if (canonicalGuidelineId) {
-    return [
-      {
-        guidelineId: canonicalGuidelineId,
-        rationale: condition?.label ?? canonicalGuidelineId,
-        confidence: 1,
-      },
-    ];
-  }
   const aliasHints = guidelineNames
     .map((guidelineId) => {
       const aliases = getNccnGuidelineAliasHints(guidelineId);
@@ -88,6 +79,7 @@ export async function createGuidelineRecommendations(
 
 Resolved primary condition:
 ${condition?.label ?? "Not resolved"}
+Catalog mapping hint (verify against the full record; do not treat it as a decision): ${canonicalGuidelineId ?? "None"}
 
 Patient Summary:
 ${summary}
@@ -106,7 +98,7 @@ Return ONLY a JSON array with up to ${boundedLimit} relevant guidelines, ordered
 ]
 
 Output requirements:
-1. Response must contain only fact-supported matches. Never fill slots or guess. Use [] when no match reaches confidence 0.55.
+1. Response must contain only fact-supported matches. Never fill slots or guess. Use [] when no guideline is supported. Preserve low-confidence fact-supported candidates for human review.
 2. Each \`guidelineId\` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
 3. Do not repeat the same \`guidelineId\`. Deduplicate before responding.
 4. The \`rationale\` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
@@ -119,6 +111,7 @@ Important:
 - The available guideline names are broad clinician guideline packages, so do not invent old stage-specific names.
 - For multi-organ involvement (e.g., "adenocarcinoma of pancreas/stomach/duodenum"), identify the PRIMARY site and rank that guideline first
 - Consider medical terminology and listed aliases/abbreviations when mapping patient diagnoses to current guideline names.
+- Report competing plausible primary-site guidelines so the caller can detect ambiguity. Do not inflate confidence to force a selection.
 - Order by clinical relevance, not alphabetically`;
 
   try {
@@ -174,6 +167,7 @@ Important:
       parsed,
       guidelineNames,
       boundedLimit,
+      0,
     );
 
     if (validated.length === 0) {
