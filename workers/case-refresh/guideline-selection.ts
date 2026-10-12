@@ -1,0 +1,109 @@
+import type { getWorkerDb } from "@workers/shared/database";
+import { and, eq, sql } from "drizzle-orm";
+import {
+  analysisAdmissionReservations,
+  type caseRefreshes,
+  caseRefreshItems,
+  clinicalReviewTasks,
+  type patientContextSnapshots,
+} from "~/lib/database/schema";
+import { resolvePatientGuidelineSelection } from "~/lib/services/guideline-selection.server";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+import { appendAcceptedEvent } from "./events";
+
+export async function resumeGuidelineSelectionReviews(
+  db: ReturnType<typeof getWorkerDb>,
+  refresh: typeof caseRefreshes.$inferSelect,
+  snapshot: typeof patientContextSnapshots.$inferSelect,
+  language: string,
+): Promise<void> {
+  // A fresh model result can settle an earlier selection-only review without
+  // asking the patient to repeat the model's now-confident decision.
+  const selectionReviews = await db
+    .select()
+    .from(caseRefreshItems)
+    .where(
+      and(
+        eq(caseRefreshItems.refreshId, refresh.id),
+        eq(caseRefreshItems.workType, "guideline_analysis"),
+        eq(caseRefreshItems.status, "review_required"),
+        eq(caseRefreshItems.terminalReason, "guideline_selection_required"),
+      ),
+    );
+  if (selectionReviews.length) {
+    const latest = await getLatestPatientSnapshot(db, refresh.patientId);
+    const selection =
+      latest?.inputHash === snapshot.inputHash
+        ? await resolvePatientGuidelineSelection(
+            db,
+            refresh.patientId,
+            language,
+            snapshot.inputHash,
+          )
+        : null;
+    if (selection?.guidelineId)
+      for (const item of selectionReviews) {
+        const now = new Date();
+        // Resolve the task first: an interruption before the item transition is
+        // repairable on the next scan because the item remains review_required.
+        await db
+          .update(clinicalReviewTasks)
+          .set({
+            status: "resolved",
+            resolutionCode: "guideline_selection_available",
+            resolvedAt: now,
+            updatedAt: now,
+            revision: sql`${clinicalReviewTasks.revision} + 1`,
+          })
+          .where(
+            and(
+              eq(clinicalReviewTasks.refreshItemId, item.id),
+              eq(
+                clinicalReviewTasks.reasonCode,
+                "guideline_selection_required",
+              ),
+              eq(clinicalReviewTasks.status, "open"),
+              sql`EXISTS (SELECT 1 FROM ${caseRefreshItems} WHERE ${caseRefreshItems.id} = ${item.id} AND ${caseRefreshItems.status} = 'review_required' AND ${caseRefreshItems.revision} = ${item.revision})`,
+            ),
+          );
+        await db
+          .update(analysisAdmissionReservations)
+          .set({ state: "expired", releasedAt: null, updatedAt: now })
+          .where(
+            and(
+              eq(analysisAdmissionReservations.refreshItemId, item.id),
+              eq(analysisAdmissionReservations.state, "released"),
+              sql`EXISTS (SELECT 1 FROM ${caseRefreshItems} WHERE ${caseRefreshItems.id} = ${item.id} AND ${caseRefreshItems.status} = 'review_required' AND ${caseRefreshItems.revision} = ${item.revision})`,
+            ),
+          );
+        const updated = await db
+          .update(caseRefreshItems)
+          .set({
+            status: "planned",
+            terminalReason: null,
+            completedAt: null,
+            revision: sql`${caseRefreshItems.revision} + 1`,
+            updatedAt: now,
+          })
+          .where(
+            and(
+              eq(caseRefreshItems.id, item.id),
+              eq(caseRefreshItems.revision, item.revision),
+              eq(caseRefreshItems.status, "review_required"),
+            ),
+          )
+          .returning({ id: caseRefreshItems.id });
+        if (updated.length)
+          await appendAcceptedEvent(db, {
+            eventId: `guideline-selection:${item.id}:${item.revision}`,
+            refreshId: refresh.id,
+            refreshItemId: item.id,
+            eventType: "guideline_selection_available",
+            fromState: "review_required",
+            toState: "planned",
+            revision: item.revision + 1,
+            occurredAt: now.getTime(),
+          });
+      }
+  }
+}
