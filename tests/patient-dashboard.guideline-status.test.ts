@@ -122,7 +122,9 @@ describe("patient guideline status", () => {
       updatedAt: generatedAt,
     });
 
-    await expect(getPatientGuidelineStatus(patientId, "en")).resolves.toEqual({
+    await expect(
+      getPatientGuidelineStatus(patientId, "en", "all"),
+    ).resolves.toEqual({
       state: "completed",
       guidelineId,
       updatedAt: generatedAt.toISOString(),

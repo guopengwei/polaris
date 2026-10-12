@@ -46,9 +46,13 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const patientId = patientIdParam?.trim() ?? user.id;
   await assertPatientCapability(user.id, patientId, "clinical-report.read");
   const guidelineAudience =
-    audienceParam === "caregiver" ? ("caregiver" as const) : "patient";
+    audienceParam === "all"
+      ? "all"
+      : audienceParam === "caregiver"
+        ? ("caregiver" as const)
+        : "patient";
   const language =
-    patientId === user.id || guidelineAudience === "caregiver"
+    patientId === user.id || guidelineAudience !== "patient"
       ? (
           await resolveEffectiveAiLanguageResolution({
             request,

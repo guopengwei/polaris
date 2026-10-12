@@ -1,4 +1,6 @@
 export const arAttention = {
+  notStarted: "لم يبدأ",
+  analysesInProgress: "قيد التنفيذ: {tools}",
   dateReviewTitle: "تأكيد التواريخ السريرية",
   dateReviewExplanation:
     "تعذر على Polaris ربط بعض نتائج المختبر أو أحداث الخط الزمني بتاريخ تدعمه هذه الوثيقة.",

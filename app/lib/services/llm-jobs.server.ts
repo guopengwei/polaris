@@ -297,7 +297,7 @@ export async function fetchSecondOpinionPollingJobs(
 export async function getGuidelinePollingStatus(
   patientId: string,
   language?: LanguageCode,
-  audience: GuidelineAnalysisAudience = "patient",
+  audience: GuidelineAnalysisAudience | "all" = "patient",
 ) {
   const legacyStatus = await getPatientGuidelineStatus(
     patientId,
@@ -318,7 +318,8 @@ export async function getGuidelinePollingStatus(
     const payload = safeParseObject(row.payload);
     return (
       matchesLanguage(payload, language) &&
-      (asString(payload?.audience) ?? "patient") === audience
+      (audience === "all" ||
+        (asString(payload?.audience) ?? "patient") === audience)
     );
   });
   if (!canonical) {

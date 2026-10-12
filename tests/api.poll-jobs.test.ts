@@ -387,6 +387,53 @@ describe("poll job APIs", () => {
     );
   });
 
+  it("polls both report audiences for managed Explore with viewer language", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "caregiver-1", role: "caregiver_support" },
+    } as never);
+    vi.mocked(resolveEffectiveAiLanguageResolution).mockResolvedValue({
+      language: "zh",
+    } as never);
+    vi.mocked(getUserLanguage).mockResolvedValue("es" as never);
+    vi.mocked(getPatientGuidelineStatus).mockResolvedValue({
+      state: "processing",
+      guidelineId: "nccn_colon_v2",
+      updatedAt: "2026-03-04T01:00:00.000Z",
+    } as never);
+    vi.mocked(db.query.guidelineJobs.findFirst).mockResolvedValue({
+      status: "processing",
+      queuedAt: new Date("2026-03-04T01:00:00.000Z"),
+      startedAt: new Date("2026-03-04T01:00:05.000Z"),
+      updatedAt: new Date("2026-03-04T01:00:10.000Z"),
+      completedAt: null,
+      id: "second-opinion-job-1",
+    } as never);
+
+    const request = new Request(
+      "https://polaris.test/api/poll/explore-jobs?patientId=proxy-1&audience=all",
+    );
+    const response = (await explorePollLoader({ request } as never)) as {
+      data: {
+        hasPendingJobs: boolean;
+        signature: string;
+      };
+    };
+
+    expect(assertPatientCapability).toHaveBeenCalledWith(
+      "caregiver-1",
+      "proxy-1",
+      "clinical-report.read",
+    );
+    expect(getUserLanguage).not.toHaveBeenCalled();
+    expect(getPatientGuidelineStatus).toHaveBeenCalledWith(
+      "proxy-1",
+      "zh",
+      "all",
+    );
+    expect(response.data.hasPendingJobs).toBe(true);
+    expect(response.data.signature).toContain("processing");
+  });
+
   it("changes explore polling signature when only run-all parent status changes", async () => {
     vi.mocked(getLatestRunAllPollingStatus)
       .mockResolvedValueOnce({

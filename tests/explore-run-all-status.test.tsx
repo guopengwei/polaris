@@ -316,6 +316,54 @@ describe("Explore run-all status", () => {
     mockUseNavigation.mockReturnValue({ state: "idle", formData: null });
   });
 
+  it("does not label tools with no jobs as pending work", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      latestRunAll: null,
+    });
+    render(<ExploreRoute />);
+    expect(screen.queryAllByText("Pending")).toHaveLength(0);
+    expect(
+      screen.getByRole("button", { name: "Run all" }).hasAttribute("disabled"),
+    ).toBe(false);
+  });
+
+  it("keeps completed guidance visible while a genomics-only refresh runs", async () => {
+    const { default: ExploreRoute } = await import(
+      "~/routes/dashboard/explore"
+    );
+    mockUseLoaderData.mockReturnValue({
+      ...idleExploreData(),
+      guidelineStatus: {
+        state: "completed",
+        guidelineId: "Breast Cancer",
+        updatedAt: "2026-10-11T20:00:00Z",
+      },
+      latestRunAll: {
+        run: {
+          id: "genomics-refresh",
+          status: "processing",
+          orchestrationVersion: 3,
+        },
+        children: [
+          {
+            tool: "molecularTumorBoard",
+            status: "running",
+            updatedAt: "2026-10-11T20:01:00Z",
+          },
+        ],
+      },
+    });
+    render(<ExploreRoute />);
+    expect(screen.getByText("Completed")).toBeTruthy();
+    expect(screen.getByText("In progress: Molecular Tumor Board")).toBeTruthy();
+    expect(screen.getByText("Analyzing")).toBeTruthy();
+    expect(screen.queryAllByText("Pending")).toHaveLength(0);
+  });
+
   it("explains that an existing run is already in progress", async () => {
     const { default: ExploreRoute } = await import(
       "~/routes/dashboard/explore"

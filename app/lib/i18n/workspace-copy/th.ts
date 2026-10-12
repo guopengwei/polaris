@@ -1,4 +1,6 @@
 export const thAttention = {
+  notStarted: "ยังไม่เริ่ม",
+  analysesInProgress: "กำลังดำเนินการ: {tools}",
   dateReviewTitle: "ยืนยันวันที่ทางคลินิก",
   dateReviewExplanation:
     "Polaris ไม่สามารถเชื่อมโยงผลตรวจหรือเหตุการณ์บางรายการกับวันที่ที่มีหลักฐานในเอกสารนี้ได้",

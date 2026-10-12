@@ -334,7 +334,7 @@ export default function ExploreRoute() {
   const explorePollUrl = proxyPatientId
     ? `${EXPLORE_POLL_ROUTE}?patientId=${encodeURIComponent(
         proxyPatientId,
-      )}&audience=caregiver`
+      )}&audience=all`
     : EXPLORE_POLL_ROUTE;
   const {
     guidelineStatus,
@@ -661,8 +661,8 @@ export default function ExploreRoute() {
       status: "failed",
     },
     not_started: {
-      label: translations.common.status.pending,
-      status: "pending",
+      label: attentionCopy.notStarted,
+      status: "not_started",
     },
   };
 
@@ -731,7 +731,7 @@ export default function ExploreRoute() {
     return {
       label:
         status === "processing"
-          ? analysisStages.preparing.title
+          ? analysisStages.analyzing.title
           : analysisStages.queued.title,
       status,
       updatedAt: toIsoString(child.updatedAt) ?? fallback.updatedAt,
@@ -763,10 +763,10 @@ export default function ExploreRoute() {
       ? (deepSearchStatusLabels[
           deepSearchStatusKey as keyof typeof deepSearchStatusLabels
         ] ?? deepSearchStatusKey)
-      : translations.common.status.pending,
+      : attentionCopy.notStarted,
     status: deepSearch.latestReport
       ? (deepSearchStatusKey as StatusBadgeProps["status"])
-      : "pending",
+      : "not_started",
     updatedAt: deepSearch.latestReport?.updatedAt ?? null,
     pulse: deepSearch.latestReport
       ? IN_PROGRESS_STATUSES.has(deepSearchStatusKey)
@@ -777,13 +777,13 @@ export default function ExploreRoute() {
   const trialStatusInfo: ToolStatus = {
     label:
       trialStatusKey === "idle"
-        ? trialStatusLabels.idle
+        ? attentionCopy.notStarted
         : (trialStatusLabels[
             trialStatusKey as keyof typeof trialStatusLabels
           ] ?? trialStatusKey),
     status:
       trialStatusKey === "idle"
-        ? "pending"
+        ? "not_started"
         : (trialStatusKey as StatusBadgeProps["status"]),
     updatedAt: trials.updatedAt,
     pulse: IN_PROGRESS_STATUSES.has(trialStatusKey),
@@ -796,10 +796,10 @@ export default function ExploreRoute() {
       ? (tumorBoardStatusLabels[
           tumorBoardStatusKey as keyof typeof tumorBoardStatusLabels
         ] ?? tumorBoardStatusKey)
-      : translations.common.status.pending,
+      : attentionCopy.notStarted,
     status: molecularTumorBoard.latestTask
       ? (tumorBoardStatusKey as StatusBadgeProps["status"])
-      : "pending",
+      : "not_started",
     updatedAt: resolveUpdatedAt(
       molecularTumorBoard.latestTask?.completedAt,
       molecularTumorBoard.latestTask?.startedAt,
@@ -959,6 +959,19 @@ export default function ExploreRoute() {
                   {t.runAll.earlierSnapshot}
                 </p>
               </div>
+            </CardContent>
+          ) : null}
+          {tools.some((tool) => tool.status?.pulse) ? (
+            <CardContent className="pb-3" aria-live="polite">
+              <p className="text-muted-foreground text-sm">
+                {attentionCopy.analysesInProgress.replace(
+                  "{tools}",
+                  tools
+                    .filter((tool) => tool.status?.pulse)
+                    .map((tool) => tool.title)
+                    .join(", "),
+                )}
+              </p>
             </CardContent>
           ) : null}
           <RunAllFailureNotice notice={runAllNotice} />

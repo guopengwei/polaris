@@ -1,4 +1,6 @@
 export const enAttention = {
+  notStarted: "Not started",
+  analysesInProgress: "In progress: {tools}",
   dateReviewTitle: "Confirm clinical dates",
   dateReviewExplanation:
     "Polaris could not link some lab results or timeline events to a date supported by this record.",

@@ -175,3 +175,14 @@ The reconciler also resumes accepted resolution commands from their immutable
 phase receipts. Evidence is applied and the relevant snapshot verified before
 closing a review. Generic legacy resolve requests must contain a typed guided
 decision; a status-only resolve cannot unblock analysis work.
+
+## Explore status presentation
+
+Managed-patient Explore reads guideline status across both patient and caregiver
+report audiences, matching the reports the viewer can open. Its polling endpoint
+uses the same audience scope and viewer language, after checking patient access.
+A refresh may contain only one analysis family; other cards retain their latest
+report/job status rather than resetting to pending. Tools without any job show
+neutral “Not started” badges. The refresh panel names active tools, and running
+analyses use the analyzing label. Actual queued, review and failed states remain
+visible; an empty result count does not imply that a job is pending.

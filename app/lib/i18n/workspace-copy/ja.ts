@@ -1,4 +1,6 @@
 export const jaAttention = {
+  notStarted: "未開始",
+  analysesInProgress: "処理中：{tools}",
   dateReviewTitle: "臨床上の日付を確認",
   dateReviewExplanation:
     "Polaris は、一部の検査結果や出来事を、この記録で裏付けられる日付に関連付けられませんでした。",

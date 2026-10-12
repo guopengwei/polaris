@@ -1,4 +1,6 @@
 export const msAttention = {
+  notStarted: "Belum bermula",
+  analysesInProgress: "Sedang diproses: {tools}",
   dateReviewTitle: "Sahkan tarikh klinikal",
   dateReviewExplanation:
     "Polaris tidak dapat mengaitkan beberapa keputusan makmal atau peristiwa dengan tarikh yang disokong oleh rekod ini.",

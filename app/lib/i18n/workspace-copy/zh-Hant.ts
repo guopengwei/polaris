@@ -1,4 +1,6 @@
 export const zhHantAttention = {
+  notStarted: "尚未開始",
+  analysesInProgress: "正在進行：{tools}",
   dateReviewTitle: "確認臨床日期",
   dateReviewExplanation:
     "Polaris 無法為部分檢驗結果或時間軸事件配對到此記錄中有依據的日期。",

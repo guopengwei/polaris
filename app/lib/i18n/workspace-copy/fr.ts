@@ -1,4 +1,6 @@
 export const frAttention = {
+  notStarted: "Non démarré",
+  analysesInProgress: "En cours : {tools}",
   dateReviewTitle: "Confirmer les dates cliniques",
   dateReviewExplanation:
     "Polaris n’a pas pu associer certains résultats de laboratoire ou événements à une date étayée par ce dossier.",

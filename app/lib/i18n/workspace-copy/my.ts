@@ -1,4 +1,6 @@
 export const myAttention = {
+  notStarted: "မစတင်ရသေးပါ",
+  analysesInProgress: "လုပ်ဆောင်နေသည်: {tools}",
   dateReviewTitle: "ဆေးဘက်ဆိုင်ရာ ရက်စွဲများကို အတည်ပြုပါ",
   dateReviewExplanation:
     "Polaris သည် ဓာတ်ခွဲရလဒ် သို့မဟုတ် ဖြစ်ရပ်အချို့ကို ဤမှတ်တမ်းမှ အထောက်အထားရှိသော ရက်စွဲနှင့် ချိတ်ဆက်မရပါ။",

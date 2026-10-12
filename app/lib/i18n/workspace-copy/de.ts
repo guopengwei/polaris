@@ -1,4 +1,6 @@
 export const deAttention = {
+  notStarted: "Nicht gestartet",
+  analysesInProgress: "In Bearbeitung: {tools}",
   dateReviewTitle: "Klinische Daten bestätigen",
   dateReviewExplanation:
     "Polaris konnte einige Laborergebnisse oder Ereignisse keinem durch dieses Dokument belegten Datum zuordnen.",

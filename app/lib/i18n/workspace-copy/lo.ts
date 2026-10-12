@@ -1,4 +1,6 @@
 export const loAttention = {
+  notStarted: "ຍັງບໍ່ເລີ່ມ",
+  analysesInProgress: "ກຳລັງດຳເນີນ: {tools}",
   dateReviewTitle: "ຢືນຢັນວັນທີທາງຄລີນິກ",
   dateReviewExplanation:
     "Polaris ບໍ່ສາມາດເຊື່ອມໂຍງຜົນກວດ ຫຼື ເຫດການບາງລາຍການກັບວັນທີທີ່ມີຫຼັກຖານໃນເອກະສານນີ້ໄດ້.",

@@ -1,4 +1,6 @@
 export const zhAttention = {
+  notStarted: "尚未开始",
+  analysesInProgress: "正在进行：{tools}",
   dateReviewTitle: "确认临床日期",
   dateReviewExplanation:
     "Polaris 无法为部分检验结果或时间线事件匹配到此记录中有依据的日期。",

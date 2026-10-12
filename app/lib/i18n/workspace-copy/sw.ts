@@ -1,4 +1,6 @@
 export const swAttention = {
+  notStarted: "Haijaanza",
+  analysesInProgress: "Inaendelea: {tools}",
   dateReviewTitle: "Thibitisha tarehe za kitabibu",
   dateReviewExplanation:
     "Polaris haikuweza kuhusisha baadhi ya matokeo ya maabara au matukio na tarehe inayoungwa mkono na rekodi hii.",

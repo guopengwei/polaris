@@ -1,4 +1,6 @@
 export const koAttention = {
+  notStarted: "시작 전",
+  analysesInProgress: "진행 중: {tools}",
   dateReviewTitle: "임상 날짜 확인",
   dateReviewExplanation:
     "Polaris가 일부 검사 결과나 사건을 이 기록에서 뒷받침되는 날짜와 연결하지 못했습니다.",

@@ -1,4 +1,6 @@
 export const viAttention = {
+  notStarted: "Chưa bắt đầu",
+  analysesInProgress: "Đang xử lý: {tools}",
   dateReviewTitle: "Xác nhận ngày lâm sàng",
   dateReviewExplanation:
     "Polaris không thể liên kết một số kết quả xét nghiệm hoặc sự kiện với ngày được ghi nhận trong hồ sơ này.",

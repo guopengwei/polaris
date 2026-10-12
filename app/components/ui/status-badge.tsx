@@ -7,6 +7,7 @@ const statusBadgeVariants = cva(
  {
  variants: {
    status: {
+     not_started: "bg-muted text-muted-foreground",
      pending: "bg-warning/20 text-warning-foreground dark:text-warning",
      active: "bg-success/20 text-success-foreground dark:text-success",
      accepted: "bg-success/20 text-success-foreground dark:text-success",

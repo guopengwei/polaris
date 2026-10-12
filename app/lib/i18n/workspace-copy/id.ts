@@ -1,4 +1,6 @@
 export const idAttention = {
+  notStarted: "Belum dimulai",
+  analysesInProgress: "Sedang berlangsung: {tools}",
   dateReviewTitle: "Konfirmasi tanggal klinis",
   dateReviewExplanation:
     "Polaris tidak dapat mengaitkan beberapa hasil laboratorium atau peristiwa dengan tanggal yang didukung catatan ini.",
