@@ -1,0 +1,857 @@
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/trial-matching-performance/polaris
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 1, candidates: 100, elapsedMs: 32800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 3, candidates: 100, elapsedMs: 9300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 5, candidates: 100, elapsedMs: 5600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 1, candidates: 100, elapsedMs: 32700 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 3, candidates: 100, elapsedMs: 11900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 5, candidates: 100, elapsedMs: 7100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 1, candidates: 100, elapsedMs: 46700 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 3, candidates: 100, elapsedMs: 15500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 5, candidates: 100, elapsedMs: 9300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 1, candidates: 100, elapsedMs: 47800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 3, candidates: 100, elapsedMs: 17300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 5, candidates: 100, elapsedMs: 10600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 1, candidates: 100, elapsedMs: 25300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 3, candidates: 100, elapsedMs: 10400 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 5, candidates: 100, elapsedMs: 6400 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 1, candidates: 100, elapsedMs: 32900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 3, candidates: 100, elapsedMs: 12000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 5, candidates: 100, elapsedMs: 8100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 1, candidates: 100, elapsedMs: 40600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 3, candidates: 100, elapsedMs: 14700 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 5, candidates: 100, elapsedMs: 8600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 1, candidates: 100, elapsedMs: 47700 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 3, candidates: 100, elapsedMs: 17300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 5, candidates: 100, elapsedMs: 10100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 1, candidates: 100, elapsedMs: 25300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 3, candidates: 100, elapsedMs: 9200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 5, candidates: 100, elapsedMs: 5600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 1, candidates: 100, elapsedMs: 38500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 3, candidates: 100, elapsedMs: 11900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 5, candidates: 100, elapsedMs: 7800 }
+
+ ✓ tests/trial-matcher.parallel.test.ts (36 tests) 10672ms
+     ✓ assesses 25 batches in nine latency rounds with three slots and scoped reads  478ms
+     ✓ benchmarks 100 candidates with 1 slots, seed +0  302ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 1  309ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 2  310ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 3  303ms
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > marks payment charged after successful single-trial assessment
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: 'ae6ac820-d123-43c1-beae-867c9a396501',
+  traceId: 'e4abed2786c048d18dc75221718d3dc5',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > marks payment charged after successful single-trial assessment
+Single trial assessment completed {
+  scope: 'trial-matcher-worker',
+  requestId: 'ae6ac820-d123-43c1-beae-867c9a396501',
+  traceId: 'e4abed2786c048d18dc75221718d3dc5',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]',
+  decision: 'Likely Eligible',
+  rankingScore: 94
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > retries and keeps payment reserved on retryable single-trial failures
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: 'ab12ec0b-19b2-4a87-bbb2-88af8e4d8d74',
+  traceId: 'b184721ca1ec4658bf8d5ab413b8c0b9',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > retries and keeps payment reserved on retryable single-trial failures
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: 'ab12ec0b-19b2-4a87-bbb2-88af8e4d8d74',
+  traceId: 'b184721ca1ec4658bf8d5ab413b8c0b9',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 1
+}
+Retrying trial matcher job {
+  scope: 'trial-matcher-worker',
+  requestId: 'ab12ec0b-19b2-4a87-bbb2-88af8e4d8d74',
+  traceId: 'b184721ca1ec4658bf8d5ab413b8c0b9',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  delaySeconds: 15,
+  error: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not mark trial-matching jobs failed before retrying
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '28715682-3f22-4ef0-b428-73758ecec2b5',
+  traceId: 'acf5ffcd60e1409fa2cad09f1c529871',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 1
+}
+Retrying trial matcher job {
+  scope: 'trial-matcher-worker',
+  requestId: '28715682-3f22-4ef0-b428-73758ecec2b5',
+  traceId: 'acf5ffcd60e1409fa2cad09f1c529871',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  delaySeconds: 15,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not retry trailing ClinicalTrials.gov 404 errors
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: 'edb7c5ad-5912-4ea8-9007-a6ebdb96b153',
+  traceId: 'c227cc6976c74c89adfdd1a8045ed448',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not retry trailing ClinicalTrials.gov 404 errors
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: 'edb7c5ad-5912-4ea8-9007-a6ebdb96b153',
+  traceId: 'c227cc6976c74c89adfdd1a8045ed448',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not retry trailing ClinicalTrials.gov 404 errors
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: 'edb7c5ad-5912-4ea8-9007-a6ebdb96b153',
+  traceId: 'c227cc6976c74c89adfdd1a8045ed448',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  retryable: false,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not retry evidence packets that cannot satisfy the safe bound
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: 'de204da9-3f27-41d7-aa34-b9958e7766bc',
+  traceId: '177f8bae11504579a6904eb4f49cfb4c',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not retry evidence packets that cannot satisfy the safe bound
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: 'de204da9-3f27-41d7-aa34-b9958e7766bc',
+  traceId: '177f8bae11504579a6904eb4f49cfb4c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not retry evidence packets that cannot satisfy the safe bound
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: 'de204da9-3f27-41d7-aa34-b9958e7766bc',
+  traceId: '177f8bae11504579a6904eb4f49cfb4c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  retryable: false,
+  error: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > acknowledges invalid queue payloads without retrying
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '9164e1c5-79e5-4f10-a21f-8f63f87a31dc',
+  traceId: 'b4619f4345fd4d3d84302353ef126d75',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > acknowledges invalid queue payloads without retrying
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: '9164e1c5-79e5-4f10-a21f-8f63f87a31dc',
+  traceId: 'b4619f4345fd4d3d84302353ef126d75',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  retryable: false,
+  error: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds malformed payloads with job IDs and marks jobs failed
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '6729b78c-031d-40f3-b638-bca067585330',
+  traceId: '6c9d264aa3d04384a8ffb2f07a1bce5c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds malformed payloads with job IDs and marks jobs failed
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: '6729b78c-031d-40f3-b638-bca067585330',
+  traceId: '6c9d264aa3d04384a8ffb2f07a1bce5c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  retryable: false,
+  error: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds and stops retrying on terminal trial-matching failures
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '5762d823-aa35-4ed6-90e2-629b23cb49cd',
+  traceId: '01e62be25ac24520bd1e758a7ccaf333',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds and stops retrying on terminal trial-matching failures
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: '5762d823-aa35-4ed6-90e2-629b23cb49cd',
+  traceId: '01e62be25ac24520bd1e758a7ccaf333',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  retryable: false,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds and acknowledges retryable failures after max attempts
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: '02f053b3-c7b2-468e-9110-0d2727c08e9a',
+  traceId: '430f266de9d44a0793c9d8216371f13c',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds and acknowledges retryable failures after max attempts
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '02f053b3-c7b2-468e-9110-0d2727c08e9a',
+  traceId: '430f266de9d44a0793c9d8216371f13c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 5
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > refunds and acknowledges retryable failures after max attempts
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: '02f053b3-c7b2-468e-9110-0d2727c08e9a',
+  traceId: '430f266de9d44a0793c9d8216371f13c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 5,
+  retryable: true,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > search phase stores checkpoint and enqueues assess:0
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '1967930e-60cd-45c8-bbbb-dff59c8ed842',
+  traceId: 'b7a3a2d72c2346998814448d0285a2f0',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > search phase stores checkpoint and enqueues assess:0
+Search phase complete, enqueued assess:0 {
+  scope: 'trial-matcher-worker',
+  requestId: '1967930e-60cd-45c8-bbbb-dff59c8ed842',
+  traceId: 'b7a3a2d72c2346998814448d0285a2f0',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  trials: 1,
+  batches: 1,
+  provisional: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > completes an enhanced no-match report with an assessed manifest
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '77e2e879-667b-49b3-b001-189558483e04',
+  traceId: '0dc8ba080dcd4e078a09fae4ee764c1c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > completes an enhanced no-match report with an assessed manifest
+Current Trial Candidate Assessment publication resolved {
+  scope: 'trial-matcher-worker',
+  requestId: '77e2e879-667b-49b3-b001-189558483e04',
+  traceId: '0dc8ba080dcd4e078a09fae4ee764c1c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  status: 'disabled',
+  assessmentId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > completes an enhanced no-match report with an assessed manifest
+Enqueued report PDF job {
+  scope: 'trial-matcher-worker',
+  requestId: '77e2e879-667b-49b3-b001-189558483e04',
+  traceId: '0dc8ba080dcd4e078a09fae4ee764c1c',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  reportType: 'trial-search',
+  reportId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not expose an enhanced job as completed when manifest persistence fails
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '2b515c33-026f-4691-b903-6089c58dbd23',
+  traceId: '424859ea585246148164cf0cec0950d0',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > does not expose an enhanced job as completed when manifest persistence fails
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '2b515c33-026f-4691-b903-6089c58dbd23',
+  traceId: '424859ea585246148164cf0cec0950d0',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 1
+}
+Retrying trial matcher job {
+  scope: 'trial-matcher-worker',
+  requestId: '2b515c33-026f-4691-b903-6089c58dbd23',
+  traceId: '424859ea585246148164cf0cec0950d0',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  delaySeconds: 15,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > search phase seeds trial matching from completed guideline analysis
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'ab238fdc-aad3-4797-ab16-a6c08727ac28',
+  traceId: 'd760f1362c084aecb599fa20d1a925f3',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > search phase seeds trial matching from completed guideline analysis
+Search phase complete, enqueued assess:0 {
+  scope: 'trial-matcher-worker',
+  requestId: 'ab238fdc-aad3-4797-ab16-a6c08727ac28',
+  traceId: 'd760f1362c084aecb599fa20d1a925f3',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  trials: 1,
+  batches: 1,
+  provisional: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > bounds guideline seed text before storing checkpoint prompts
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'e01dcbd4-ca9c-4af5-8b5b-62e8b93b8f04',
+  traceId: 'ab1b6259f3724f72baada514977683cc',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > bounds guideline seed text before storing checkpoint prompts
+Search phase complete, enqueued assess:0 {
+  scope: 'trial-matcher-worker',
+  requestId: 'e01dcbd4-ca9c-4af5-8b5b-62e8b93b8f04',
+  traceId: 'ab1b6259f3724f72baada514977683cc',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  trials: 1,
+  batches: 1,
+  provisional: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > assess phase processes batch and enqueues finalize
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '8691f7eb-e012-4070-b0de-506fe65190bf',
+  traceId: '3600c1b10ced43a780e7ad8ef343cea1',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'assess'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase completes job and cleans up checkpoint
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'f6519ba7-fc2b-4bd9-8f8c-fd980c9a8b3a',
+  traceId: '579ee7f2a3c34abb9b51678ad71eeb0b',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'finalize'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase completes job and cleans up checkpoint
+Stored final trial matches {
+  scope: 'trial-matcher-worker',
+  requestId: 'f6519ba7-fc2b-4bd9-8f8c-fd980c9a8b3a',
+  traceId: '579ee7f2a3c34abb9b51678ad71eeb0b',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  stored: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase completes job and cleans up checkpoint
+Current Trial Candidate Assessment publication resolved {
+  scope: 'trial-matcher-worker',
+  requestId: 'f6519ba7-fc2b-4bd9-8f8c-fd980c9a8b3a',
+  traceId: '579ee7f2a3c34abb9b51678ad71eeb0b',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  status: 'disabled',
+  assessmentId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase completes job and cleans up checkpoint
+Enqueued report PDF job {
+  scope: 'trial-matcher-worker',
+  requestId: 'f6519ba7-fc2b-4bd9-8f8c-fd980c9a8b3a',
+  traceId: '579ee7f2a3c34abb9b51678ad71eeb0b',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  reportType: 'trial-search',
+  reportId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase completes job and cleans up checkpoint
+Finalize phase complete {
+  scope: 'trial-matcher-worker',
+  requestId: 'f6519ba7-fc2b-4bd9-8f8c-fd980c9a8b3a',
+  traceId: '579ee7f2a3c34abb9b51678ad71eeb0b',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  matchCount: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase records latest document insight lineage
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'ca25c414-7f43-49ef-95be-bb820205b58e',
+  traceId: 'fd443121805c4363a4356089af06058a',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'finalize'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase records latest document insight lineage
+Current Trial Candidate Assessment publication resolved {
+  scope: 'trial-matcher-worker',
+  requestId: 'ca25c414-7f43-49ef-95be-bb820205b58e',
+  traceId: 'fd443121805c4363a4356089af06058a',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  status: 'disabled',
+  assessmentId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase records latest document insight lineage
+Enqueued report PDF job {
+  scope: 'trial-matcher-worker',
+  requestId: 'ca25c414-7f43-49ef-95be-bb820205b58e',
+  traceId: 'fd443121805c4363a4356089af06058a',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  reportType: 'trial-search',
+  reportId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > finalize phase records latest document insight lineage
+Finalize phase complete {
+  scope: 'trial-matcher-worker',
+  requestId: 'ca25c414-7f43-49ef-95be-bb820205b58e',
+  traceId: 'fd443121805c4363a4356089af06058a',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  matchCount: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 search and assessment respect parallelism 1
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'c005c80d-652d-4ebb-a360-daa4c7fc8c89',
+  traceId: 'ce3fb65c380548e78cb5d66c72774306',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 search and assessment respect parallelism 1
+Search phase complete, enqueued assess:0 {
+  scope: 'trial-matcher-worker',
+  requestId: 'c005c80d-652d-4ebb-a360-daa4c7fc8c89',
+  traceId: 'ce3fb65c380548e78cb5d66c72774306',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  trials: 1,
+  batches: 1,
+  provisional: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 search and assessment respect parallelism 3
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'a7e40c81-9408-431f-9dbf-a8b60742de44',
+  traceId: '689e768c84b0475494006421c638f3b5',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 search and assessment respect parallelism 3
+Search phase complete, enqueued assess:0 {
+  scope: 'trial-matcher-worker',
+  requestId: 'a7e40c81-9408-431f-9dbf-a8b60742de44',
+  traceId: '689e768c84b0475494006421c638f3b5',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  trials: 1,
+  batches: 1,
+  provisional: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 search and assessment respect parallelism 3
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '9f9cf994-5528-419a-bf72-618fa5e47a00',
+  traceId: '983c979a4b814e64994d9c989b078ee2',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'assess'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 search and assessment respect parallelism 3
+trial_assessment_window {
+  scope: 'trial-matcher-worker',
+  requestId: '9f9cf994-5528-419a-bf72-618fa5e47a00',
+  traceId: '983c979a4b814e64994d9c989b078ee2',
+  jobId: '[redacted]',
+  durationMs: 1,
+  total: 1,
+  completed: 1,
+  assessed: 1,
+  failed: 0,
+  retrying: 0
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 discards a search result after the canonical lease is reclaimed
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '65db7b2c-613f-47ed-9f00-16f45d8bc268',
+  traceId: 'fd917c8542634a8abe44f59ebd4b9c6a',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 discards a search result after the canonical lease is reclaimed
+Discarding stale trial matcher attempt {
+  scope: 'trial-matcher-worker',
+  requestId: '65db7b2c-613f-47ed-9f00-16f45d8bc268',
+  traceId: 'fd917c8542634a8abe44f59ebd4b9c6a',
+  jobId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 exhausts the canonical attempt budget without leaving the trial page queued
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '3a570653-586b-4c07-9d3b-86a54eed6db9',
+  traceId: '03b7b43557d44200b50b345ba3392eae',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 exhausts the canonical attempt budget without leaving the trial page queued
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '3a570653-586b-4c07-9d3b-86a54eed6db9',
+  traceId: '03b7b43557d44200b50b345ba3392eae',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 exhausts the canonical attempt budget without leaving the trial page queued
+Trial matcher job failed permanently; message acknowledged {
+  scope: 'trial-matcher-worker',
+  requestId: '3a570653-586b-4c07-9d3b-86a54eed6db9',
+  traceId: '03b7b43557d44200b50b345ba3392eae',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  retryable: true,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 uses the canonical attempt for the retry delay
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: 'b88b2941-c4a9-4950-9b45-2527413b056e',
+  traceId: 'b3f94d61615642139362f9897a7f4f37',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'search'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 uses the canonical attempt for the retry delay
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: 'b88b2941-c4a9-4950-9b45-2527413b056e',
+  traceId: 'b3f94d61615642139362f9897a7f4f37',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 1
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 uses the canonical attempt for the retry delay
+Retrying trial matcher job {
+  scope: 'trial-matcher-worker',
+  requestId: 'b88b2941-c4a9-4950-9b45-2527413b056e',
+  traceId: 'b3f94d61615642139362f9897a7f4f37',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  delaySeconds: 60,
+  error: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 retries canonical early delivery for the remaining delay
+Retrying early canonical trial matcher delivery {
+  scope: 'trial-matcher-worker',
+  requestId: '34949c57-f7df-42d1-bec7-6f60c7306b64',
+  traceId: '0d7025264a274e7abf7f96d95120631a',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  delaySeconds: 45
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 retries legacy early delivery for the remaining delay
+Retrying early legacy trial matcher delivery {
+  scope: 'trial-matcher-worker',
+  requestId: 'f8e4a801-e281-436b-a3d4-3812278bef50',
+  traceId: 'd0323dd641344c428cfc52a5db21e75f',
+  messageId: '[redacted]',
+  jobId: '[redacted]',
+  delaySeconds: 45
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 preserves legacy processing when no canonical row exists
+Enqueued report PDF job {
+  scope: 'trial-matcher-worker',
+  requestId: '1c10c6b3-1f73-43e6-b08a-814ca79c0553',
+  traceId: 'a68a23d809234d1fbdd27573a26723f1',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  reportType: 'trial-search',
+  reportId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 mirrors claim-time attempt exhaustion before acknowledging delivery
+Skipping stale canonical trial matcher message (claim conflict) {
+  scope: 'trial-matcher-worker',
+  requestId: '395c5040-0139-490d-b5c5-23714c6fa45a',
+  traceId: 'e5c8603e65aa4d6fa998396889bcff8e',
+  messageId: '[redacted]',
+  jobId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 retries instead of acknowledging when terminal mirroring fails
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '31fabe27-49a6-4b11-bfad-8ce88f7f4b90',
+  traceId: 'cb99f164bc7c4704ab556f2bb8fd8da6',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'assess'
+}
+
+stderr | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 retries instead of acknowledging when terminal mirroring fails
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '31fabe27-49a6-4b11-bfad-8ce88f7f4b90',
+  traceId: 'cb99f164bc7c4704ab556f2bb8fd8da6',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'provider_transient',
+  retryable: true,
+  attempts: 1
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 finalize phase completes canonical and legacy jobs
+Processing trial matching phase {
+  scope: 'trial-matcher-worker',
+  requestId: '569f55b8-79e0-40ed-bb6c-042e3d04c28c',
+  traceId: 'ac252d2aeb464aa781bc13c08f54547d',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  phase: 'finalize'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 finalize phase completes canonical and legacy jobs
+Current Trial Candidate Assessment publication resolved {
+  scope: 'trial-matcher-worker',
+  requestId: '569f55b8-79e0-40ed-bb6c-042e3d04c28c',
+  traceId: 'ac252d2aeb464aa781bc13c08f54547d',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  status: 'disabled',
+  assessmentId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 finalize phase completes canonical and legacy jobs
+Enqueued report PDF job {
+  scope: 'trial-matcher-worker',
+  requestId: '569f55b8-79e0-40ed-bb6c-042e3d04c28c',
+  traceId: 'ac252d2aeb464aa781bc13c08f54547d',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  reportType: 'trial-search',
+  reportId: '[redacted]'
+}
+
+stdout | tests/trial-matcher.worker.test.ts > trial matcher worker payment settlement > runtime-v2 finalize phase completes canonical and legacy jobs
+Finalize phase complete {
+  scope: 'trial-matcher-worker',
+  requestId: '569f55b8-79e0-40ed-bb6c-042e3d04c28c',
+  traceId: 'ac252d2aeb464aa781bc13c08f54547d',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  matchCount: 1
+}
+
+ ✓ tests/trial-matcher.worker.test.ts (29 tests) 535ms
+ ✓ tests/trial-matcher.assessment-cache.test.ts (6 tests) 6ms
+ ✓ tests/trial-candidate-assessment.auto-publication.test.ts (4 tests) 3ms
+
+ Test Files  4 passed (4)
+      Tests  75 passed (75)
+   Start at  00:20:03
+   Duration  14.79s (transform 1.33s, setup 0ms, import 2.36s, tests 11.22s, environment 972ms)
+

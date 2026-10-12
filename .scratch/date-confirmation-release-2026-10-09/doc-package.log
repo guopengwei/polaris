@@ -1,0 +1,24 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Total Upload: 12878.60 KiB / gzip: 2183.60 KiB
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.DOCUMENT_QUEUE (polaris-documents)                                    Queue                         
+env.AI_QUEUE (polaris-ai-tasks)                                           Queue                         
+env.CASE_REFRESH_QUEUE (polaris-case-refresh)                             Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                         Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                         Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                     Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.PHI_AI_PROCESSING_APPROVED ("true")                                   Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+--dry-run: exiting now.

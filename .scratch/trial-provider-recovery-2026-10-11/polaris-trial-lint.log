@@ -1,0 +1,398 @@
+
+> @ lint /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> pnpm run check && pnpm run i18n:check && pnpm run d1:writes:check && pnpm run modules:size && pnpm run typecheck
+
+
+> @ check /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> biome check .
+
+app/components/dashboard/trials/clinical-trial-results-experience.tsx:571:13 lint/complexity/noUselessFragments  FIXABLE  ━━━━━━━━━━
+
+  i This fragment is unnecessary.
+  
+    569 │           </div>
+    570 │           {correctionKind === "criterion" ? (
+  > 571 │             <>
+        │             ^^
+  > 572 │               <div className="space-y-2">
+         ...
+  > 590 │               </div>
+  > 591 │             </>
+        │             ^^^
+    592 │           ) : null}
+    593 │           {correctionKind === "evidence" ? (
+  
+  i A fragment is redundant if it contains only one child, or if it is the child of a html element, and is not a keyed fragment.
+  
+  i Unsafe fix: Remove the Fragment
+  
+     569  569 │             </div>
+     570  570 │             {correctionKind === "criterion" ? (
+     571      │ - ············<>
+     572      │ - ··············<div·className="space-y-2">
+          571 │ + ············<div·className="space-y-2">
+     573  572 │                   <Label htmlFor="clinical-review-state">
+     574  573 │                     {V4_COPY.replacementStateLabel}
+    ········· │ 
+     588  587 │                     <option value="unknown">unknown</option>
+     589  588 │                   </select>
+     590      │ - ··············</div>
+     591      │ - ············</>
+          589 │ + ··············</div>
+     592  590 │             ) : null}
+     593  591 │             {correctionKind === "evidence" ? (
+  
+
+biome.json:30:13 deserialize  DEPRECATED  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The use of the recommended field has been deprecated, and will removed in the next major version of Biome. Use preset instead.
+  
+    28 │     }
+    29 │   },
+  > 30 │   "linter": {
+       │             ^
+  > 31 │     "enabled": true,
+        ...
+  > 63 │     }
+  > 64 │   },
+       │   ^
+    65 │   "css": {
+    66 │     "formatter": {
+  
+  i Migrate the configuration with the proper command
+  
+  $ biome migrate
+  
+
+app/components/dashboard/guidelines/guideline-report-utils.ts:25:7 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+  
+    23 │   job: Pick<GuidelineJobView, "result"> | null | undefined,
+    24 │ ): GuidelineRecommendation[] {
+  > 25 │   if (!job || !job.result) return [];
+       │       ^^^^^^^^^^^^^^^^^^^
+    26 │   try {
+    27 │     return extractRecommendationResultsFromPayload(job.result);
+  
+  i Unsafe fix: Change to an optional chain.
+  
+     23  23 │     job: Pick<GuidelineJobView, "result"> | null | undefined,
+     24  24 │   ): GuidelineRecommendation[] {
+     25     │ - ··if·(!job·||·!job.result)·return·[];
+         25 │ + ··if·(!job?.result)·return·[];
+     26  26 │     try {
+     27  27 │       return extractRecommendationResultsFromPayload(job.result);
+  
+
+app/lib/i18n/locales/ar.ts:4270:52 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4268 │         title: "شراء أرصدة",
+    4269 │         descriptionTemplate:
+  > 4270 │           "{creditsPerAnalysis} رصيد = تحليل واحد. ${pricePerCredit} لكل رصيد (${pricePerAnalysis} لكل تحليل).",
+         │                                                    ^^^^^^^^^^^^^^^^^
+    4271 │         quickSelectLabel: "اختيار سريع",
+    4272 │         popularBadge: "الأكثر شيوع�ا",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ar.ts:4284:58 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4282 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4283 │         submit: {
+  > 4284 │           defaultTemplate: "اشتر� {credits} رصيد�ا مقابل ${price}",
+         │                                                        ^^^^^^^^
+    4285 │           processing: "جار� المعالجة…",
+    4286 │         },
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/de.ts:4419:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4417 │         title: "Credits kaufen",
+    4418 │         descriptionTemplate:
+  > 4419 │           "{creditsPerAnalysis} Credits = 1 Analyse. ${pricePerCredit} pro Credit (${pricePerAnalysis} pro Analyse).",
+         │                                                      ^^^^^^^^^^^^^^^^^
+    4420 │         quickSelectLabel: "Schnellauswahl",
+    4421 │         popularBadge: "Beliebt",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/de.ts:4432:51 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4430 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4431 │         submit: {
+  > 4432 │           defaultTemplate: "{credits} Credits für ${price} kaufen",
+         │                                                   ^^^^^^^^
+    4433 │           processing: "Wird verarbeitet…",
+    4434 │         },
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/de.ts:4442:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4440 │         perCredit: "Pro Credit",
+    4441 │         perCreditHelperTemplate:
+  > 4442 │           "{creditsPerAnalysis} Credits = 1 Analyse (${pricePerAnalysis} pro Analyse)",
+         │                                                      ^^^^^^^^^^^^^^^^^^^
+    4443 │         bullets: {
+    4444 │           cached: "Zwischengespeicherte Ergebnisse ansehen ist immer kostenlos",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/id.ts:4349:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4347 │         title: "Beli Kredit",
+    4348 │         descriptionTemplate:
+  > 4349 │           "{creditsPerAnalysis} kredit = 1 analisis. ${pricePerCredit} per kredit (${pricePerAnalysis} per analisis).",
+         │                                                      ^^^^^^^^^^^^^^^^^
+    4350 │         quickSelectLabel: "Pilihan Cepat",
+    4351 │         popularBadge: "Populer",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/id.ts:4362:59 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4360 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4361 │         submit: {
+  > 4362 │           defaultTemplate: "Beli {credits} Kredit seharga ${price}",
+         │                                                           ^^^^^^^^
+    4363 │           processing: "Memproses…",
+    4364 │         },
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/id.ts:4372:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4370 │         perCredit: "Per Kredit",
+    4371 │         perCreditHelperTemplate:
+  > 4372 │           "{creditsPerAnalysis} kredit = 1 analisis (${pricePerAnalysis} per analisis)",
+         │                                                      ^^^^^^^^^^^^^^^^^^^
+    4373 │         bullets: {
+    4374 │           cached: "Melihat hasil tersimpan selalu gratis",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ja.ts:4315:51 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4313 │         title: "クレジットを購入",
+    4314 │         descriptionTemplate:
+  > 4315 │           "{creditsPerAnalysis}クレジット = 1分析。1クレジット ${pricePerCredit}（1分析 ${pricePerAnalysis}）。",
+         │                                                                ^^^^^^^^^^^^^^^^^
+    4316 │         quickSelectLabel: "クイック選択",
+    4317 │         popularBadge: "人気",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ja.ts:4328:46 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4326 │         summaryAnalysisTemplate: "＝ {analysisLabel}",
+    4327 │         submit: {
+  > 4328 │           defaultTemplate: "{credits} クレジットを ${price} で購入",
+         │                                                    ^^^^^^^^
+    4329 │           processing: "処理中…",
+    4330 │         },
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ja.ts:4338:48 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4336 │         perCredit: "1クレジットあたり",
+    4337 │         perCreditHelperTemplate:
+  > 4338 │           "{creditsPerAnalysis}クレジット = 1分析（1分析 ${pricePerAnalysis}）",
+         │                                                          ^^^^^^^^^^^^^^^^^^^
+    4339 │         bullets: {
+    4340 │           cached: "キャッシュ結果の閲覧は常に無料",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ko.ts:4275:51 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4273 │         title: "크레딧 구매",
+    4274 │         descriptionTemplate:
+  > 4275 │           "{creditsPerAnalysis} 크레딧 = 1회 분석. 크레딧당 ${pricePerCredit} (${pricePerAnalysis} / 분석).",
+         │                                                             ^^^^^^^^^^^^^^^^^
+    4276 │         quickSelectLabel: "빠른 선택",
+    4277 │         popularBadge: "인기",
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ko.ts:4288:44 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4286 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4287 │         submit: {
+  > 4288 │           defaultTemplate: "{credits} 크레딧을 ${price}에 구매",
+         │                                                ^^^^^^^^
+    4289 │           processing: "처리 중…",
+    4290 │         },
+  
+  i Turn the string into a template string.
+  
+
+app/lib/i18n/locales/ko.ts:4298:46 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    4296 │         perCredit: "크레딧당",
+    4297 │         perCreditHelperTemplate:
+  > 4298 │           "{creditsPerAnalysis} 크레딧 = 1회 분석 (${pricePerAnalysis} / 분석)",
+         │                                                    ^^^^^^^^^^^^^^^^^^^
+    4299 │         bullets: {
+    4300 │           cached: "캐시된 결과 조회는 항상 무료",
+  
+  i Turn the string into a template string.
+  
+
+workers/trial-matcher/current-assessment-consumer.ts:54:9 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+  
+    52 │       ownerTerminalizer: owner,
+    53 │     });
+  > 54 │     if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    55 │       message.ack();
+    56 │       return;
+  
+  i Unsafe fix: Change to an optional chain.
+  
+     52  52 │         ownerTerminalizer: owner,
+     53  53 │       });
+     54     │ - ····if·(!claimed·||·claimed.kind·!==·"claimed"·||·!claimed.job.traceId)·{
+         54 │ + ····if·(claimed?.kind·!==·"claimed"·||·!claimed.job.traceId)·{
+     55  55 │         message.ack();
+     56  56 │         return;
+  
+
+workers/trial-matcher/index.ts:462:15 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━━━━━━━━━━
+
+  ! Change to an optional chain.
+  
+    460 │             });
+    461 │             if (
+  > 462 │               !claimed ||
+        │               ^^^^^^^^^^^
+  > 463 │               claimed.kind !== "claimed" ||
+        │               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    464 │               !claimed.job.traceId
+    465 │             ) {
+  
+  i Unsafe fix: Change to an optional chain.
+  
+     460  460 │               });
+     461  461 │               if (
+     462      │ - ··············!claimed·||
+     463      │ - ··············claimed.kind·!==·"claimed"·||
+          462 │ + ··············claimed?.kind·!==·"claimed"·||
+     464  463 │                 !claimed.job.traceId
+     465  464 │               ) {
+  
+
+workers/trial-matcher/index.ts:562:17 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━━━━━━━━━━
+
+  ! Change to an optional chain.
+  
+    561 │               if (
+  > 562 │                 !claimed ||
+        │                 ^^^^^^^^^^^
+  > 563 │                 claimed.kind !== "claimed" ||
+        │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    564 │                 !claimed.job.traceId
+    565 │               ) {
+  
+  i Unsafe fix: Change to an optional chain.
+  
+     560  560 │   
+     561  561 │                 if (
+     562      │ - ················!claimed·||
+     563      │ - ················claimed.kind·!==·"claimed"·||
+          562 │ + ················claimed?.kind·!==·"claimed"·||
+     564  563 │                   !claimed.job.traceId
+     565  564 │                 ) {
+  
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 48.
+Checked 1491 files in 780ms. No fixes applied.
+Found 66 warnings.
+Found 2 infos.
+
+> @ i18n:check /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> pnpm run i18n:scan && pnpm run i18n:coverage
+
+
+> @ i18n:scan /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> node ./scripts/i18n/scan-hardcoded-strings.mjs
+
+✅ i18n scan passed. No hardcoded user-facing strings found.
+
+> @ i18n:coverage /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> tsx ./scripts/i18n/audit-locale-coverage.ts
+
+es: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+zh: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+zh-Hant: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+fr: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+de: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+ja: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+ko: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+id: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+ms: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+th: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+vi: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+ar: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+sw: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+lo: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+my: OK; 5156/5156 owned dictionary leaves; 0 translation issues
+
+> @ d1:writes:check /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> node ./scripts/db/check-d1-write-model.mjs
+
+D1 write-model check passed.
+
+> @ modules:size /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> node ./scripts/quality/check-module-size.mjs
+
+Production module size gate passed.
+
+> @ typecheck /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+> WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc
+

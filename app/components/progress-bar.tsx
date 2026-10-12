@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigation } from "react-router";
 import { useSpinDelay } from "spin-delay";
-import { useTranslations } from "~/lib/i18n/context";
+import { useOptionalTranslations } from "~/lib/i18n/context";
+import { rootFallbackCopy } from "~/lib/i18n/root-fallback-copy";
 import { cn } from "~/lib/utils";
 import { Spinner } from "./spinner";
 
@@ -11,7 +12,7 @@ interface ProgressBarProps {
 
 function ProgressBar({ showSpinner = false }: ProgressBarProps) {
   const transition = useNavigation();
-  const { status } = useTranslations().common;
+  const { status } = (useOptionalTranslations() ?? rootFallbackCopy).common;
   const busy = transition.state !== "idle";
   const delayedPending = useSpinDelay(busy, {
     delay: 600,

@@ -1,0 +1,78 @@
+[
+  {
+    "worker": "polaris-guideline",
+    "version": "170bd107-7e44-4aa4-af63-574a329fb3b5"
+  },
+  {
+    "worker": "polaris-deep-search",
+    "version": "66b6496b-c716-4fc6-8001-0d82d0dfc706"
+  },
+  {
+    "worker": "polaris-ai",
+    "version": "d8307622-6408-48a8-8db0-f6a7854d1366"
+  },
+  {
+    "worker": "polaris-doc",
+    "version": "ad68fc38-f209-4fbd-a0a2-7bc16fb45bf9"
+  },
+  {
+    "worker": "polaris-second-opinion",
+    "version": "71011dbd-3045-42de-b589-dbcc9154b244"
+  },
+  {
+    "worker": "polaris-trial-matcher",
+    "version": "fc374c0f-7120-490a-a98a-b1eac230dfdd"
+  },
+  {
+    "worker": "polaris-molecular-tumor-board",
+    "version": "6c8d67a9-ca92-401a-9c63-252ac5927dd8"
+  },
+  {
+    "worker": "polaris-pro-reports",
+    "version": "8829b717-924d-476f-a291-7ed5f32e2237"
+  },
+  {
+    "worker": "polaris-pdf",
+    "version": "9e3167e4-f721-46d3-843e-d86ceeb90305"
+  },
+  {
+    "worker": "polaris-case-refresh",
+    "version": "29151240-e771-43ea-8dc3-da6634e2ee7d"
+  },
+  {
+    "worker": "polaris-app",
+    "version": "a9abaf8d-7635-4a77-ac8f-5aebed0eee29"
+  },
+  {
+    "worker": "polaris-payments",
+    "version": "d01d2d9b-e6c4-4cfa-9c6a-f8adab36878f"
+  },
+  {
+    "worker": "polaris-notifications",
+    "version": "df7737e5-7b3a-454c-8fdc-337678088a55"
+  },
+  {
+    "worker": "polaris-gemini-proxy",
+    "version": "809ba1ee-8617-4817-af37-b660c4bb53c8"
+  },
+  {
+    "worker": "polaris-payouts",
+    "version": "1b0edd4d-977e-47db-93f7-3078a2abaef9"
+  },
+  {
+    "worker": "polaris-cohort-matcher",
+    "version": "205bf216-033f-49f3-b3b9-f525d99103cb"
+  },
+  {
+    "worker": "polaris-campaign-exports",
+    "version": "a93d2417-b6b0-438e-809a-8c4e8aeffbb4"
+  },
+  {
+    "worker": "polaris-cleanup",
+    "version": "251f807f-3102-4d93-8bec-3bd283fe169a"
+  },
+  {
+    "worker": "polaris-analytics",
+    "version": "f9bb28a6-59cd-4d6a-a920-85fe5312141d"
+  }
+]

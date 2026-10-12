@@ -1,0 +1,39 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Total Upload: 11883.54 KiB / gzip: 2004.29 KiB
+Worker Startup Time: 80 ms
+Your Worker has access to the following bindings:
+Binding                                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                    KV Namespace                  
+env.TRIAL_MATCHING_QUEUE (inherited)                                                             Queue                         
+env.PDF_QUEUE (inherited)                                                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                    Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                               Queue                         
+env.DB (polaris-prod-db)                                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                   Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                 Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                              Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                             Environment Variable          
+
+Uploaded polaris-trial-matcher (7.74 sec)
+Deployed polaris-trial-matcher triggers (2.97 sec)
+  https://polaris-trial-matcher.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-trial-matching
+  Producer for polaris-report-pdf
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Consumer for polaris-trial-matching
+Current Version ID: 99630a75-5bfa-4dcc-bbc5-8b5aae8bb6fe

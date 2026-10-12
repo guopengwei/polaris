@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-10-10T00:52:06.234Z",
+  "checks": [
+    {
+      "path": "/",
+      "expected": 200,
+      "status": 200,
+      "verified": true
+    },
+    {
+      "path": "/auth/sign-in",
+      "expected": 200,
+      "status": 200,
+      "verified": true
+    },
+    {
+      "path": "/dashboard",
+      "expected": 401,
+      "status": 401,
+      "verified": true
+    },
+    {
+      "path": "/dashboard/managed-patients/release-date-check/documents",
+      "expected": 401,
+      "status": 401,
+      "verified": true
+    },
+    {
+      "path": "/api/documents/release-date-check/markdown",
+      "expected": 401,
+      "status": 401,
+      "verified": true
+    }
+  ],
+  "assetCheck": {
+    "asset": "inline-document-date-DfJaZAzu.js",
+    "httpStatus": 200,
+    "matchesVerifiedBuild": true
+  }
+}

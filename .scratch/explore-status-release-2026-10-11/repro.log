@@ -1,0 +1,42 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ❯ tests/explore-run-all-status.test.tsx (10 tests | 1 failed | 9 skipped) 346ms
+     × does not label tools with no jobs as pending work 345ms
+     ↓ explains that an existing run is already in progress
+     ↓ shows the durable no-recommendations reason after an async failure
+     ↓ shows an informational no-guideline outcome after reload
+     ↓ shows a safe structured-output category and retry action
+     ↓ shows active run-all state while child jobs are still blocked
+     ↓ reminds users to verify extracted information before Run All
+     ↓ asks the caregiver to choose among tied primary diagnoses
+     ↓ shows completed statuses when the submitted run-all reuses cached results
+     ↓ marks a v2 run when newer patient records exist
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/explore-run-all-status.test.tsx > Explore run-all status > does not label tools with no jobs as pending work
+AssertionError: expected [ <span …(1)></span>, …(4) ] to have a length of +0 but got 5
+
+- Expected
++ Received
+
+- 0
++ 5
+
+ ❯ tests/explore-run-all-status.test.tsx:323:46
+    321|     mockUseLoaderData.mockReturnValue({ ...idleExploreData(), latestRu…
+    322|     render(<ExploreRoute />);
+    323|     expect(screen.queryAllByText("Pending")).toHaveLength(0);
+       |                                              ^
+    324|     expect(screen.getByRole("button", { name: "Run all" }).hasAttribut…
+    325|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  20:29:40
+   Duration  952ms (transform 203ms, setup 0ms, import 177ms, tests 346ms, environment 366ms)
+

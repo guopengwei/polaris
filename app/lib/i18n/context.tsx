@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from "react";
-import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./config";
+import { getLanguageMetadata } from "./config";
 import type {
   LanguageCode,
   LanguageDirection,
@@ -12,17 +12,7 @@ export type I18nContextValue = {
   dictionary: TranslationDictionary;
 };
 
-const fallbackLanguage = DEFAULT_LANGUAGE;
-const fallbackDirection = getLanguageMetadata(fallbackLanguage).direction;
-const fallbackDictionary = {} as TranslationDictionary;
-
-const fallbackI18nContextValue: I18nContextValue = {
-  language: fallbackLanguage,
-  direction: fallbackDirection,
-  dictionary: fallbackDictionary,
-};
-
-const I18nContext = createContext<I18nContextValue>(fallbackI18nContextValue);
+const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({
   language,
@@ -30,13 +20,13 @@ export function I18nProvider({
   children,
 }: {
   language: LanguageCode;
-  dictionary: TranslationDictionary;
+  dictionary?: TranslationDictionary;
   children: React.ReactNode;
 }) {
   const direction = getLanguageMetadata(language).direction;
 
-  const value = useMemo<I18nContextValue>(
-    () => ({ language, direction, dictionary }),
+  const value = useMemo<I18nContextValue | null>(
+    () => (dictionary ? { language, direction, dictionary } : null),
     [language, direction, dictionary],
   );
 
@@ -44,9 +34,20 @@ export function I18nProvider({
 }
 
 export function useI18n() {
-  return useContext(I18nContext);
+  const value = useContext(I18nContext);
+  if (!value) {
+    throw new Error(
+      "Missing i18n dictionary. Ensure the root loader has provided translations.",
+    );
+  }
+  return value;
 }
 
 export function useTranslations() {
   return useI18n().dictionary;
+}
+
+// The root shell must remain usable when the root loader itself fails.
+export function useOptionalTranslations() {
+  return useContext(I18nContext)?.dictionary;
 }

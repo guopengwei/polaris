@@ -1,0 +1,36 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+Migrations to be applied:
+┌────────────────────────────────────┐
+│ name                               │
+├────────────────────────────────────┤
+│ 0076_parallel_trial_assessment.sql │
+├────────────────────────────────────┤
+│ 0077_parallel_trial_capacity.sql   │
+└────────────────────────────────────┘
+? About to apply 2 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on remote database polaris-prod-db (cda78400-d9a2-4fa8-8631-7b881c4dce81):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 8 commands in 35.19ms
+┌────────────────────────────────────┬────────┐
+│ name                               │ status │
+├────────────────────────────────────┼────────┤
+│ 0076_parallel_trial_assessment.sql │ ✅     │
+├────────────────────────────────────┼────────┤
+│ 0077_parallel_trial_capacity.sql   │ 🕒️    │
+└────────────────────────────────────┴────────┘
+🌀 Executing on remote database polaris-prod-db (cda78400-d9a2-4fa8-8631-7b881c4dce81):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 6.63ms
+┌────────────────────────────────────┬────────┐
+│ name                               │ status │
+├────────────────────────────────────┼────────┤
+│ 0076_parallel_trial_assessment.sql │ ✅     │
+├────────────────────────────────────┼────────┤
+│ 0077_parallel_trial_capacity.sql   │ ✅     │
+└────────────────────────────────────┴────────┘

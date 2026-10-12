@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/clinical-table-date-release/polaris
+
+ ✓ tests/i18n-runtime-coverage.test.ts (3 tests) 1391ms
+     ✓ verifies exact-English allowlist entries idempotently  1334ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:48:48
+   Duration  2.75s (transform 913ms, setup 0ms, import 1.07s, tests 1.39s, environment 234ms)
+

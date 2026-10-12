@@ -1,0 +1,12 @@
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/trial-provider-recovery/polaris
+
+ ✓ tests/trial-matcher.timeout-recovery.test.ts (12 tests) 3445ms
+     ✓ recovers HTTP 408 by assessing both halves with complete evidence  336ms
+     ✓ splits after the actual request deadline aborts the provider call  336ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  21:52:40
+   Duration  5.18s (transform 1.02s, setup 0ms, import 1.44s, tests 3.44s, environment 241ms)
+

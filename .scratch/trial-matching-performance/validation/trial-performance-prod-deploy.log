@@ -1,0 +1,1553 @@
+
+> @ deploy:all:production /Users/gw/.codex/worktrees/trial-matching-performance/polaris
+> node ./scripts/deploy-all-workers.mjs
+
+🚀 Polaris Multi-Worker Deployment
+===================================
+
+📦 Environment: production
+
+📦 Building application...
+
+▶️  pnpm build
+
+
+> @ build /Users/gw/.codex/worktrees/trial-matching-performance/polaris
+> WRANGLER_LOG_PATH=.wrangler/logs react-router build
+
+Using Vite Environment API (experimental)
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2832 modules transformed.
+Generated an empty chunk: "api.caregiver.queue.stream".
+Generated an empty chunk: "admin.marketplace".
+Generated an empty chunk: "admin.rnd-contribution".
+Generated an empty chunk: "admin.trial-candidate-assessment-shadow-runs".
+Generated an empty chunk: "analysis-reports.upgrade".
+Generated an empty chunk: "better".
+Generated an empty chunk: "caregiver.queue.analytics".
+Generated an empty chunk: "caregivers".
+Generated an empty chunk: "chat".
+Generated an empty chunk: "color-scheme".
+Generated an empty chunk: "deep-search.reports._reportId".
+Generated an empty chunk: "documents._documentId.download".
+Generated an empty chunk: "documents._documentId.export".
+Generated an empty chunk: "documents._documentId.markdown".
+Generated an empty chunk: "documents._documentId.reprocess".
+Generated an empty chunk: "documents._documentId".
+Generated an empty chunk: "documents.recovered-reports".
+Generated an empty chunk: "documents".
+Generated an empty chunk: "internal.case-reprocessing".
+Generated an empty chunk: "language".
+Generated an empty chunk: "managed-patient-upload-links._token.documents".
+Generated an empty chunk: "managed-patient-upload-links._token.recovered-reports".
+Generated an empty chunk: "managed-patient-upload-links".
+Generated an empty chunk: "messages".
+Generated an empty chunk: "notifications.preferences".
+Generated an empty chunk: "notifications.stats".
+Generated an empty chunk: "notifications.templates".
+Generated an empty chunk: "notifications.test".
+Generated an empty chunk: "notifications".
+Generated an empty chunk: "patient-actions".
+Generated an empty chunk: "patients._patientId.documents.status-summary".
+Generated an empty chunk: "patients._patientId.documents".
+Generated an empty chunk: "patients._patientId.todos".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.candidates".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.criterion-reviews".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.dispositions".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.evidence-reviews".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.export".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.status".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments".
+Generated an empty chunk: "poll.document-jobs".
+Generated an empty chunk: "poll.explore-jobs".
+Generated an empty chunk: "poll.guideline-jobs".
+Generated an empty chunk: "poll.messages".
+Generated an empty chunk: "poll.report-pdfs".
+Generated an empty chunk: "poll.second-opinion-jobs".
+Generated an empty chunk: "poll.trial-jobs".
+Generated an empty chunk: "proxy-patients".
+Generated an empty chunk: "reports._reportType._reportId.email".
+Generated an empty chunk: "reports._reportType._reportId.pdf.retry".
+Generated an empty chunk: "reports._reportType._reportId.pdf".
+Generated an empty chunk: "self-reports.draft-from-transcript".
+Generated an empty chunk: "stripe.checkout".
+Generated an empty chunk: "stripe.webhook".
+Generated an empty chunk: "support.translate-ai-report".
+Generated an empty chunk: "text-size".
+Generated an empty chunk: "ux.events".
+Generated an empty chunk: "ux.feedback".
+Generated an empty chunk: "voice.live-token".
+Generated an empty chunk: "documents._documentId.preview".
+Generated an empty chunk: "tasks._taskId.activity".
+Generated an empty chunk: "images".
+Generated an empty chunk: "index".
+rendering chunks...
+computing gzip size...
+build/client/.assetsignore                                                                                         0.02 kB
+build/client/.vite/manifest.json                                                                                 281.11 kB │ gzip: 24.62 kB
+build/client/assets/app-DXoprh4X.css                                                                             215.83 kB │ gzip: 32.81 kB
+build/client/assets/api.caregiver.queue.stream-l0sNRNKZ.js                                                         0.00 kB │ gzip:  0.02 kB
+build/client/assets/admin.marketplace-l0sNRNKZ.js                                                                  0.00 kB │ gzip:  0.02 kB
+build/client/assets/admin.rnd-contribution-l0sNRNKZ.js                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/admin.trial-candidate-assessment-shadow-runs-l0sNRNKZ.js                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/analysis-reports.upgrade-l0sNRNKZ.js                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/better-l0sNRNKZ.js                                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/caregiver.queue.analytics-l0sNRNKZ.js                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/caregivers-l0sNRNKZ.js                                                                         0.00 kB │ gzip:  0.02 kB
+build/client/assets/chat-l0sNRNKZ.js                                                                               0.00 kB │ gzip:  0.02 kB
+build/client/assets/color-scheme-l0sNRNKZ.js                                                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/deep-search.reports._reportId-l0sNRNKZ.js                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.download-l0sNRNKZ.js                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.export-l0sNRNKZ.js                                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.markdown-l0sNRNKZ.js                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.reprocess-l0sNRNKZ.js                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId-l0sNRNKZ.js                                                              0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents.recovered-reports-l0sNRNKZ.js                                                        0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents-l0sNRNKZ.js                                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/internal.case-reprocessing-l0sNRNKZ.js                                                         0.00 kB │ gzip:  0.02 kB
+build/client/assets/language-l0sNRNKZ.js                                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/managed-patient-upload-links._token.documents-l0sNRNKZ.js                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/managed-patient-upload-links._token.recovered-reports-l0sNRNKZ.js                              0.00 kB │ gzip:  0.02 kB
+build/client/assets/managed-patient-upload-links-l0sNRNKZ.js                                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/messages-l0sNRNKZ.js                                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.preferences-l0sNRNKZ.js                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.stats-l0sNRNKZ.js                                                                0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.templates-l0sNRNKZ.js                                                            0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.test-l0sNRNKZ.js                                                                 0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications-l0sNRNKZ.js                                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/patient-actions-l0sNRNKZ.js                                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.documents.status-summary-l0sNRNKZ.js                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.documents-l0sNRNKZ.js                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.todos-l0sNRNKZ.js                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.candidates-l0sNRNKZ.js           0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.criterion-reviews-l0sNRNKZ.js    0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.dispositions-l0sNRNKZ.js         0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.evidence-reviews-l0sNRNKZ.js     0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.export-l0sNRNKZ.js               0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.status-l0sNRNKZ.js               0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId-l0sNRNKZ.js                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments-l0sNRNKZ.js                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.document-jobs-l0sNRNKZ.js                                                                 0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.explore-jobs-l0sNRNKZ.js                                                                  0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.guideline-jobs-l0sNRNKZ.js                                                                0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.messages-l0sNRNKZ.js                                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.report-pdfs-l0sNRNKZ.js                                                                   0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.second-opinion-jobs-l0sNRNKZ.js                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.trial-jobs-l0sNRNKZ.js                                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/proxy-patients-l0sNRNKZ.js                                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/reports._reportType._reportId.email-l0sNRNKZ.js                                                0.00 kB │ gzip:  0.02 kB
+build/client/assets/reports._reportType._reportId.pdf.retry-l0sNRNKZ.js                                            0.00 kB │ gzip:  0.02 kB
+build/client/assets/reports._reportType._reportId.pdf-l0sNRNKZ.js                                                  0.00 kB │ gzip:  0.02 kB
+build/client/assets/self-reports.draft-from-transcript-l0sNRNKZ.js                                                 0.00 kB │ gzip:  0.02 kB
+build/client/assets/stripe.checkout-l0sNRNKZ.js                                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/stripe.webhook-l0sNRNKZ.js                                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/support.translate-ai-report-l0sNRNKZ.js                                                        0.00 kB │ gzip:  0.02 kB
+build/client/assets/text-size-l0sNRNKZ.js                                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/ux.events-l0sNRNKZ.js                                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/ux.feedback-l0sNRNKZ.js                                                                        0.00 kB │ gzip:  0.02 kB
+build/client/assets/voice.live-token-l0sNRNKZ.js                                                                   0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.preview-l0sNRNKZ.js                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/tasks._taskId.activity-l0sNRNKZ.js                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/images-l0sNRNKZ.js                                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/index-l0sNRNKZ.js                                                                              0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents-9MbypMyk.js                                                                          0.04 kB │ gzip:  0.06 kB
+build/client/assets/index-Ds5yF1gS.js                                                                              0.06 kB │ gzip:  0.08 kB
+build/client/assets/deep-search-BeFwMVN5.js                                                                        0.08 kB │ gzip:  0.09 kB
+build/client/assets/attention-copy-BOrJzAcG.js                                                                     0.09 kB │ gzip:  0.10 kB
+build/client/assets/credits-D2wyudEO.js                                                                            0.10 kB │ gzip:  0.11 kB
+build/client/assets/consume-fetcher-data-once-BLYDPX9h.js                                                          0.10 kB │ gzip:  0.11 kB
+build/client/assets/view-CB13y_nI.js                                                                               0.10 kB │ gzip:  0.10 kB
+build/client/assets/meta-DR9e3uxm.js                                                                               0.13 kB │ gzip:  0.13 kB
+build/client/assets/check-Bn1uWsMB.js                                                                              0.13 kB │ gzip:  0.15 kB
+build/client/assets/circle-B8FaivpK.js                                                                             0.14 kB │ gzip:  0.14 kB
+build/client/assets/chevron-down-Cb0Nhg3r.js                                                                       0.14 kB │ gzip:  0.15 kB
+build/client/assets/chevron-up-0YP0E2s9.js                                                                         0.14 kB │ gzip:  0.15 kB
+build/client/assets/chevron-right-CjxgqQGz.js                                                                      0.15 kB │ gzip:  0.15 kB
+build/client/assets/post-sign-in-Bp87OVso.js                                                                       0.15 kB │ gzip:  0.15 kB
+build/client/assets/billing-ChHw12MU.js                                                                            0.15 kB │ gzip:  0.15 kB
+build/client/assets/index-GDKtRwYE.js                                                                              0.15 kB │ gzip:  0.15 kB
+build/client/assets/email-notifications-DVlB1UyS.js                                                                0.15 kB │ gzip:  0.15 kB
+build/client/assets/index-D17hSi50.js                                                                              0.15 kB │ gzip:  0.15 kB
+build/client/assets/config-C5ZyxmHE.js                                                                             0.16 kB │ gzip:  0.16 kB
+build/client/assets/arrow-up-DEDIkPa3.js                                                                           0.18 kB │ gzip:  0.17 kB
+build/client/assets/clock-BvB78HV8.js                                                                              0.18 kB │ gzip:  0.17 kB
+build/client/assets/arrow-right-BgjeCpE_.js                                                                        0.18 kB │ gzip:  0.17 kB
+build/client/assets/arrow-up-right-CHDnZqNQ.js                                                                     0.18 kB │ gzip:  0.17 kB
+build/client/assets/search-CFUwHiuH.js                                                                             0.18 kB │ gzip:  0.18 kB
+build/client/assets/display-DjxxMjvk.js                                                                            0.19 kB │ gzip:  0.15 kB
+build/client/assets/circle-check-D-EJ_QpZ.js                                                                       0.19 kB │ gzip:  0.18 kB
+build/client/assets/gauge-BAEy4fIY.js                                                                              0.19 kB │ gzip:  0.18 kB
+build/client/assets/trial-candidate-assessment-view-grDEJzXd.js                                                    0.19 kB │ gzip:  0.16 kB
+build/client/assets/user-CBpcopv_.js                                                                               0.21 kB │ gzip:  0.19 kB
+build/client/assets/layout-C4S86u9v.js                                                                             0.21 kB │ gzip:  0.19 kB
+build/client/assets/sonner.client-pSzT_fYG.js                                                                      0.21 kB │ gzip:  0.16 kB
+build/client/assets/lock-C4ghmGoD.js                                                                               0.22 kB │ gzip:  0.20 kB
+build/client/assets/sign-out-CE27Irag.js                                                                           0.23 kB │ gzip:  0.19 kB
+build/client/assets/mail-De5GJ7wU.js                                                                               0.23 kB │ gzip:  0.21 kB
+build/client/assets/pill-DIFY5EvM.js                                                                               0.23 kB │ gzip:  0.19 kB
+build/client/assets/beaker-D6GqSi52.js                                                                             0.24 kB │ gzip:  0.20 kB
+build/client/assets/ellipsis-vertical-QFnS3ubC.js                                                                  0.25 kB │ gzip:  0.18 kB
+build/client/assets/copy-BZB_NWkH.js                                                                               0.25 kB │ gzip:  0.22 kB
+build/client/assets/download-DCI_X2lT.js                                                                           0.25 kB │ gzip:  0.20 kB
+build/client/assets/globe-CxTFRBMy.js                                                                              0.25 kB │ gzip:  0.20 kB
+build/client/assets/use-is-pending-BSig51m9.js                                                                     0.25 kB │ gzip:  0.21 kB
+build/client/assets/database-BwVSw5JZ.js                                                                           0.26 kB │ gzip:  0.21 kB
+build/client/assets/skeleton-DEtd2Qom.js                                                                           0.26 kB │ gzip:  0.21 kB
+build/client/assets/report-pdf-BTwVUYjS.js                                                                         0.26 kB │ gzip:  0.18 kB
+build/client/assets/test-tube-B3SVHI4F.js                                                                          0.26 kB │ gzip:  0.21 kB
+build/client/assets/funnel-B1Vjypvw.js                                                                             0.27 kB │ gzip:  0.22 kB
+build/client/assets/external-link-qq1KxaAe.js                                                                      0.27 kB │ gzip:  0.21 kB
+build/client/assets/trash-B6de4lQ6.js                                                                              0.27 kB │ gzip:  0.20 kB
+build/client/assets/map-pin-BqdsNB1y.js                                                                            0.27 kB │ gzip:  0.23 kB
+build/client/assets/calendar-CUOUMkeE.js                                                                           0.27 kB │ gzip:  0.21 kB
+build/client/assets/test-tube-diagonal-BEJP7azn.js                                                                 0.28 kB │ gzip:  0.22 kB
+build/client/assets/index-DoKK9UDp.js                                                                              0.28 kB │ gzip:  0.24 kB
+build/client/assets/shield-DJYZq41a.js                                                                             0.28 kB │ gzip:  0.23 kB
+build/client/assets/index-BBBhGpZn.js                                                                              0.29 kB │ gzip:  0.24 kB
+build/client/assets/list-checks-BWnsPyvA.js                                                                        0.29 kB │ gzip:  0.20 kB
+build/client/assets/pencil-XxY-gkfX.js                                                                             0.29 kB │ gzip:  0.24 kB
+build/client/assets/book-open-CofPUhVD.js                                                                          0.30 kB │ gzip:  0.23 kB
+build/client/assets/scan-D42SdNJM.js                                                                               0.30 kB │ gzip:  0.22 kB
+build/client/assets/send-Bc951_qj.js                                                                               0.31 kB │ gzip:  0.24 kB
+build/client/assets/bell-BYBI0rqk.js                                                                               0.31 kB │ gzip:  0.25 kB
+build/client/assets/clipboard-check-DjEGlNKB.js                                                                    0.31 kB │ gzip:  0.24 kB
+build/client/assets/shield-check-gHWi7gGo.js                                                                       0.33 kB │ gzip:  0.26 kB
+build/client/assets/printer-XGP161t1.js                                                                            0.33 kB │ gzip:  0.25 kB
+build/client/assets/client-CtTaKXuf.js                                                                             0.34 kB │ gzip:  0.25 kB
+build/client/assets/index-rH4JLqp6.js                                                                              0.34 kB │ gzip:  0.24 kB
+build/client/assets/use-reduced-motion-CKB2zUyX.js                                                                 0.34 kB │ gzip:  0.25 kB
+build/client/assets/heart-pulse-KLfPgfQj.js                                                                        0.35 kB │ gzip:  0.27 kB
+build/client/assets/use-auth-user-DUWP6Wmz.js                                                                      0.35 kB │ gzip:  0.22 kB
+build/client/assets/chronology-BfSejVQd.js                                                                         0.35 kB │ gzip:  0.24 kB
+build/client/assets/stethoscope-LUQrpnlz.js                                                                        0.36 kB │ gzip:  0.25 kB
+build/client/assets/use-mobile-BwkjosdE.js                                                                         0.36 kB │ gzip:  0.27 kB
+build/client/assets/index-DtqYFiEr.js                                                                              0.36 kB │ gzip:  0.29 kB
+build/client/assets/shield-alert-BWzyX79t.js                                                                       0.37 kB │ gzip:  0.27 kB
+build/client/assets/message-circle-question-mark-CL7YkstM.js                                                       0.37 kB │ gzip:  0.27 kB
+build/client/assets/components-WCqgijnA.js                                                                         0.38 kB │ gzip:  0.28 kB
+build/client/assets/clipboard-copy-ZTdUtRxD.js                                                                     0.39 kB │ gzip:  0.27 kB
+build/client/assets/needs-attention-DFceSNq0.js                                                                    0.40 kB │ gzip:  0.26 kB
+build/client/assets/needs-attention-Cy_UAzQc.js                                                                    0.40 kB │ gzip:  0.26 kB
+build/client/assets/container-CC8zsGd1.js                                                                          0.40 kB │ gzip:  0.28 kB
+build/client/assets/hard-drive-0gpfjbDi.js                                                                         0.40 kB │ gzip:  0.27 kB
+build/client/assets/clipboard-list-faT73oui.js                                                                     0.43 kB │ gzip:  0.27 kB
+build/client/assets/use-polling-signature-revalidation-DjmnvP1X.js                                                 0.44 kB │ gzip:  0.27 kB
+build/client/assets/toast.client-CV_bzF5V.js                                                                       0.46 kB │ gzip:  0.30 kB
+build/client/assets/app-logo-PAAB_mor.js                                                                           0.47 kB │ gzip:  0.30 kB
+build/client/assets/heart-handshake-ZjDzvwgc.js                                                                    0.47 kB │ gzip:  0.31 kB
+build/client/assets/sticky-form-footer-CGGarpZl.js                                                                 0.48 kB │ gzip:  0.33 kB
+build/client/assets/jsx-runtime-u17CrQMm.js                                                                        0.48 kB │ gzip:  0.31 kB
+build/client/assets/settings-layout-UfgwNsph.js                                                                    0.49 kB │ gzip:  0.31 kB
+build/client/assets/index-Dm_VsUS2.js                                                                              0.52 kB │ gzip:  0.38 kB
+build/client/assets/types-B6G9n35h.js                                                                              0.53 kB │ gzip:  0.30 kB
+build/client/assets/format-BGR_U6L9.js                                                                             0.56 kB │ gzip:  0.36 kB
+build/client/assets/not-found-5ga9hwMG.js                                                                          0.60 kB │ gzip:  0.38 kB
+build/client/assets/spinner-DPxyCyht.js                                                                            0.62 kB │ gzip:  0.40 kB
+build/client/assets/textarea-BF1vc8_A.js                                                                           0.62 kB │ gzip:  0.39 kB
+build/client/assets/setting-row-Bzh1NOVy.js                                                                        0.63 kB │ gzip:  0.34 kB
+build/client/assets/index-DSGpNXzG.js                                                                              0.65 kB │ gzip:  0.42 kB
+build/client/assets/index-DZg9R3Q7.js                                                                              0.69 kB │ gzip:  0.42 kB
+build/client/assets/message-g9fDYKr8.js                                                                            0.70 kB │ gzip:  0.39 kB
+build/client/assets/needs-attention-B4BJ6nw9.js                                                                    0.71 kB │ gzip:  0.44 kB
+build/client/assets/roles-Ok11hm_B.js                                                                              0.72 kB │ gzip:  0.31 kB
+build/client/assets/index-l3AfHVzT.js                                                                              0.72 kB │ gzip:  0.49 kB
+build/client/assets/report-view-mode-toggle-CxWKSHbl.js                                                            0.74 kB │ gzip:  0.44 kB
+build/client/assets/label-DUPa8hX2.js                                                                              0.79 kB │ gzip:  0.50 kB
+build/client/assets/use-adaptive-polling-BRNF2_Ay.js                                                               0.85 kB │ gzip:  0.52 kB
+build/client/assets/page-header-CHkk8YKz.js                                                                        0.86 kB │ gzip:  0.47 kB
+build/client/assets/input-Bqf7xI0V.js                                                                              0.86 kB │ gzip:  0.48 kB
+build/client/assets/workspace-action-card-BWKdghFw.js                                                              0.89 kB │ gzip:  0.49 kB
+build/client/assets/trial-candidate-assessments._assessmentId-Bt_3tNUB.js                                          0.92 kB │ gzip:  0.49 kB
+build/client/assets/trial-candidate-assessments._assessmentId-O2WKknLU.js                                          0.92 kB │ gzip:  0.49 kB
+build/client/assets/trial-candidate-assessments._assessmentId-Cb-n4WBk.js                                          0.92 kB │ gzip:  0.49 kB
+build/client/assets/separator-ChODC1gK.js                                                                          0.95 kB │ gzip:  0.52 kB
+build/client/assets/workspace-view-toggle-dd7kTld8.js                                                              0.96 kB │ gzip:  0.53 kB
+build/client/assets/mobile-page-summary-vBINYbBH.js                                                                0.98 kB │ gzip:  0.57 kB
+build/client/assets/deferred-guideline-analysis-progress-card-oyev1_SK.js                                          0.99 kB │ gzip:  0.53 kB
+build/client/assets/scroll-to-top-BA_-c9Lc.js                                                                      1.00 kB │ gzip:  0.61 kB
+build/client/assets/reports-mRzFq6QR.js                                                                            1.01 kB │ gzip:  0.58 kB
+build/client/assets/dashboard-feature-hero-BvfeKA80.js                                                             1.02 kB │ gzip:  0.53 kB
+build/client/assets/date-format-Y1q09Hud.js                                                                        1.04 kB │ gzip:  0.54 kB
+build/client/assets/deferred-proxy-patient-profile-form-Dpi9JRdZ.js                                                1.04 kB │ gzip:  0.58 kB
+build/client/assets/mobile-back-button-oUl0-BYm.js                                                                 1.05 kB │ gzip:  0.62 kB
+build/client/assets/preload-helper-BXl3LOEh.js                                                                     1.11 kB │ gzip:  0.65 kB
+build/client/assets/alert-HsrcqesG.js                                                                              1.23 kB │ gzip:  0.59 kB
+build/client/assets/table-BJKa71Ee.js                                                                              1.23 kB │ gzip:  0.49 kB
+build/client/assets/assistant-CUWsihC8.js                                                                          1.29 kB │ gzip:  0.62 kB
+build/client/assets/badge-DnlNn-Fu.js                                                                              1.29 kB │ gzip:  0.63 kB
+build/client/assets/dashboard-shell-gCJ8CIHi.js                                                                    1.30 kB │ gzip:  0.68 kB
+build/client/assets/research-CDydpur3.js                                                                           1.32 kB │ gzip:  0.64 kB
+build/client/assets/view-utils-BorZsQLB.js                                                                         1.34 kB │ gzip:  0.66 kB
+build/client/assets/reports-Bq-gsd9A.js                                                                            1.35 kB │ gzip:  0.75 kB
+build/client/assets/GuidelineAnalysisProgressCard-Bdq5KvUu.js                                                      1.36 kB │ gzip:  0.70 kB
+build/client/assets/deferred-analysis-report-workspace-By_0_2HA.js                                                 1.47 kB │ gzip:  0.77 kB
+build/client/assets/responsive-dialog-DGwkBaIt.js                                                                  1.47 kB │ gzip:  0.45 kB
+build/client/assets/credit-balance-badge-Cikec5iG.js                                                               1.51 kB │ gzip:  0.69 kB
+build/client/assets/card-BFzvBZlj.js                                                                               1.51 kB │ gzip:  0.62 kB
+build/client/assets/markdown-BqqS3cKU.js                                                                           1.51 kB │ gzip:  0.66 kB
+build/client/assets/deferred-recent-activity-BevQWNpR.js                                                           1.53 kB │ gzip:  0.78 kB
+build/client/assets/assistant-BoZ5MqtZ.js                                                                          1.53 kB │ gzip:  0.73 kB
+build/client/assets/status-badge-inRcL6H-.js                                                                       1.57 kB │ gzip:  0.62 kB
+build/client/assets/reveal-BRal1Wff.js                                                                             1.57 kB │ gzip:  0.75 kB
+build/client/assets/auth-DDC00Qam.js                                                                               1.61 kB │ gzip:  0.72 kB
+build/client/assets/better-error-B4AqOVSm.js                                                                       1.62 kB │ gzip:  0.79 kB
+build/client/assets/guidelines-COxwvhj5.js                                                                         1.65 kB │ gzip:  0.79 kB
+build/client/assets/metric-strip-lG-3sG1r.js                                                                       1.67 kB │ gzip:  0.74 kB
+build/client/assets/use-targeted-polling-7evEzkxQ.js                                                               1.69 kB │ gzip:  0.91 kB
+build/client/assets/use-relative-time-bUEuwMK6.js                                                                  1.70 kB │ gzip:  0.81 kB
+build/client/assets/messages-DNURJTeP.js                                                                           1.72 kB │ gzip:  0.80 kB
+build/client/assets/language-switcher-BQJ6uVB3.js                                                                  1.74 kB │ gzip:  0.87 kB
+build/client/assets/admin-caregivers-v9xbtVfG.js                                                                   1.77 kB │ gzip:  0.70 kB
+build/client/assets/components-D0y_edpQ.js                                                                         1.80 kB │ gzip:  0.85 kB
+build/client/assets/tasks-BFFL1lkQ.js                                                                              1.83 kB │ gzip:  0.85 kB
+build/client/assets/error-boundary-F6N57Ey4.js                                                                     1.84 kB │ gzip:  0.91 kB
+build/client/assets/admin-patients-D_U5ARPH.js                                                                     1.90 kB │ gzip:  0.76 kB
+build/client/assets/professional-tools-CeJzrw7s.js                                                                 1.91 kB │ gzip:  0.90 kB
+build/client/assets/_layout-CuPDRdI5.js                                                                            1.92 kB │ gzip:  0.87 kB
+build/client/assets/explore-C63w--wT.js                                                                            2.05 kB │ gzip:  0.93 kB
+build/client/assets/color-scheme-toggle-DgbLn6YY.js                                                                2.05 kB │ gzip:  1.04 kB
+build/client/assets/self-reports-QYwqMHPB.js                                                                       2.05 kB │ gzip:  0.95 kB
+build/client/assets/page-feedback-Bobp1AI6.js                                                                      2.07 kB │ gzip:  0.89 kB
+build/client/assets/timeline-C5PuDm6k.js                                                                           2.08 kB │ gzip:  0.93 kB
+build/client/assets/data-table-CJ1QrSwL.js                                                                         2.10 kB │ gzip:  0.80 kB
+build/client/assets/icons-BiQiDDlr.js                                                                              2.10 kB │ gzip:  0.87 kB
+build/client/assets/documents._documentId-DI5GAz_9.js                                                              2.14 kB │ gzip:  0.98 kB
+build/client/assets/proxy-patient-profile-form-DESrFlVM.js                                                         2.14 kB │ gzip:  0.83 kB
+build/client/assets/support.reports-CzvW_yoc.js                                                                    2.16 kB │ gzip:  1.00 kB
+build/client/assets/PrintReportHeader-4AL_DHhY.js                                                                  2.24 kB │ gzip:  0.85 kB
+build/client/assets/trials._nctId-D_z0nm8F.js                                                                      2.25 kB │ gzip:  1.04 kB
+build/client/assets/button-BFXnRyY4.js                                                                             2.27 kB │ gzip:  1.03 kB
+build/client/assets/timeline-BFDx06fH.js                                                                           2.28 kB │ gzip:  1.04 kB
+build/client/assets/biomarkers-D6FJG05N.js                                                                         2.29 kB │ gzip:  1.08 kB
+build/client/assets/PaymentRequiredPrompt-BeFv9Eeu.js                                                              2.34 kB │ gzip:  0.99 kB
+build/client/assets/search-SsFrIJr9.js                                                                             2.42 kB │ gzip:  1.07 kB
+build/client/assets/legal-modal-zGvf4g6q.js                                                                        2.44 kB │ gzip:  1.16 kB
+build/client/assets/assistant-summary-card-Bt-oe1aR.js                                                             2.44 kB │ gzip:  1.00 kB
+build/client/assets/check-email-CLpEphXv.js                                                                        2.46 kB │ gzip:  1.09 kB
+build/client/assets/progress-BaX7lG0f.js                                                                           2.50 kB │ gzip:  1.21 kB
+build/client/assets/research-contribution.receipt._consentId-BD5IfpUE.js                                           2.51 kB │ gzip:  1.06 kB
+build/client/assets/ReportMedicalNotice-Ddv8IJbb.js                                                                2.54 kB │ gzip:  1.15 kB
+build/client/assets/professional-tools-panel-BGA9tfcD.js                                                           2.54 kB │ gzip:  0.96 kB
+build/client/assets/routes-Eb6vkisO.js                                                                             2.57 kB │ gzip:  0.79 kB
+build/client/assets/avatar-BSTkqmFJ.js                                                                             2.57 kB │ gzip:  1.15 kB
+build/client/assets/consents.receipt._consentId-C2Hvafsg.js                                                        2.61 kB │ gzip:  1.11 kB
+build/client/assets/language-DGDCYDQn.js                                                                           2.65 kB │ gzip:  1.23 kB
+build/client/assets/dialog-BBXZrU9j.js                                                                             2.70 kB │ gzip:  0.99 kB
+build/client/assets/collapsible-B5u8gRFw.js                                                                        2.70 kB │ gzip:  1.14 kB
+build/client/assets/forms-D8Vbpomk.js                                                                              2.71 kB │ gzip:  1.27 kB
+build/client/assets/forget-password-Bv976bp6.js                                                                    2.72 kB │ gzip:  1.34 kB
+build/client/assets/index-DyGqVGjY.js                                                                              2.74 kB │ gzip:  1.25 kB
+build/client/assets/pull-to-refresh-C9HwiW1h.js                                                                    2.75 kB │ gzip:  1.27 kB
+build/client/assets/privacy-BpHR7izB.js                                                                            2.79 kB │ gzip:  1.26 kB
+build/client/assets/terms-DwWGQsbe.js                                                                              2.80 kB │ gzip:  1.27 kB
+build/client/assets/security-CrA0inkY.js                                                                           2.81 kB │ gzip:  1.27 kB
+build/client/assets/deep-search-Rp1w6qmB.js                                                                        2.85 kB │ gzip:  1.29 kB
+build/client/assets/layout-BItv-vic.js                                                                             2.91 kB │ gzip:  1.39 kB
+build/client/assets/settings-D6i_baek.js                                                                           2.91 kB │ gzip:  1.26 kB
+build/client/assets/index-BuSYbrWU.js                                                                              2.93 kB │ gzip:  1.42 kB
+build/client/assets/molecular-tumor-board-DQNR0RJ3.js                                                              2.94 kB │ gzip:  1.33 kB
+build/client/assets/trials-LFMFSEKo.js                                                                             2.96 kB │ gzip:  1.33 kB
+build/client/assets/index-CpODSLEU.js                                                                              2.96 kB │ gzip:  1.34 kB
+build/client/assets/guidelines-DAB53OU7.js                                                                         3.00 kB │ gzip:  1.31 kB
+build/client/assets/reset-password-Bj0J8heT.js                                                                     3.01 kB │ gzip:  1.39 kB
+build/client/assets/MtbGenerationCard-sDj0lV8B.js                                                                  3.02 kB │ gzip:  1.21 kB
+build/client/assets/sheet-CUzbPPCw.js                                                                              3.03 kB │ gzip:  1.11 kB
+build/client/assets/connections-Cdoowx7B.js                                                                        3.05 kB │ gzip:  1.38 kB
+build/client/assets/second-opinion-CPTlCyzy.js                                                                     3.25 kB │ gzip:  1.46 kB
+build/client/assets/ai-data-quality-card-CSJFg1ya.js                                                               3.27 kB │ gzip:  1.13 kB
+build/client/assets/guidelines-BU4ca-pa.js                                                                         3.30 kB │ gzip:  1.48 kB
+build/client/assets/breadcrumbs-RCG7s2sO.js                                                                        3.38 kB │ gzip:  1.53 kB
+build/client/assets/action-list-CcC-ntIB.js                                                                        3.52 kB │ gzip:  1.51 kB
+build/client/assets/resend-verification-CfvGNoYk.js                                                                3.56 kB │ gzip:  1.73 kB
+build/client/assets/password-B5kS1BNb.js                                                                           3.63 kB │ gzip:  1.54 kB
+build/client/assets/create-proxy-patient-dialog-DdN5fXNi.js                                                        3.64 kB │ gzip:  1.50 kB
+build/client/assets/tabs-CrYJER0q.js                                                                               3.65 kB │ gzip:  1.55 kB
+build/client/assets/index-VnB5TByr.js                                                                              3.71 kB │ gzip:  1.41 kB
+build/client/assets/error-boundary-C3poHkpR.js                                                                     3.85 kB │ gzip:  1.17 kB
+build/client/assets/recent-activity-fipaL8hD.js                                                                    3.88 kB │ gzip:  1.59 kB
+build/client/assets/research-contribution.receipt._consentId-Ud09QxTK.js                                           3.96 kB │ gzip:  1.67 kB
+build/client/assets/assistant-1TtuuoLh.js                                                                          4.01 kB │ gzip:  1.56 kB
+build/client/assets/use-file-upload-BKZgxt3M.js                                                                    4.05 kB │ gzip:  1.70 kB
+build/client/assets/alert-dialog-D-gq-7Df.js                                                                       4.12 kB │ gzip:  1.35 kB
+build/client/assets/appearance-_Bb41O86.js                                                                         4.17 kB │ gzip:  1.62 kB
+build/client/assets/user-nav-BCEtD06K.js                                                                           4.22 kB │ gzip:  1.87 kB
+build/client/assets/patient-insights-DxsAv8F3.js                                                                   4.25 kB │ gzip:  1.73 kB
+build/client/assets/_layout-EkcxNqu_.js                                                                            4.33 kB │ gzip:  1.86 kB
+build/client/assets/index-x0ktDCVz.js                                                                              4.43 kB │ gzip:  1.96 kB
+build/client/assets/switch-D1hiAE9n.js                                                                             4.44 kB │ gzip:  1.92 kB
+build/client/assets/auth-layout-B-Y2Gvki.js                                                                        4.50 kB │ gzip:  1.48 kB
+build/client/assets/contact-BbJVfdQw.js                                                                            4.50 kB │ gzip:  1.53 kB
+build/client/assets/upload.managed-patient._token-Ch2TnnHU.js                                                      4.50 kB │ gzip:  1.78 kB
+build/client/assets/about-FUqvk_6g.js                                                                              4.58 kB │ gzip:  1.47 kB
+build/client/assets/layout-BY3Jk9MN.js                                                                             4.81 kB │ gzip:  2.18 kB
+build/client/assets/checkbox-DiP43QSE.js                                                                           4.85 kB │ gzip:  2.07 kB
+build/client/assets/index-AZht4pyU.js                                                                              4.91 kB │ gzip:  1.77 kB
+build/client/assets/PurchaseCreditsDialog-BNMmfbQ2.js                                                              5.02 kB │ gzip:  2.13 kB
+build/client/assets/sign-in-DVVdzL2R.js                                                                            5.35 kB │ gzip:  2.27 kB
+build/client/assets/support.patients-k4YTc_hZ.js                                                                   5.38 kB │ gzip:  2.02 kB
+build/client/assets/popover-e3z8mp2t.js                                                                            5.39 kB │ gzip:  2.01 kB
+build/client/assets/hover-card-Blf4JZoq.js                                                                         5.41 kB │ gzip:  2.05 kB
+build/client/assets/report-index-BB5K0pgw.js                                                                       5.49 kB │ gzip:  1.79 kB
+build/client/assets/inline-document-date-BcdgNBwo.js                                                               5.55 kB │ gzip:  2.17 kB
+build/client/assets/use-report-pdf-polling-BK6O9XhC.js                                                             5.62 kB │ gzip:  2.39 kB
+build/client/assets/presentation-D-5EBNDo.js                                                                       5.67 kB │ gzip:  2.37 kB
+build/client/assets/help-C8uxIxVQ.js                                                                               5.70 kB │ gzip:  2.20 kB
+build/client/assets/sessions-DzPuOrr3.js                                                                           5.71 kB │ gzip:  2.24 kB
+build/client/assets/index-D4mYQ0E5.js                                                                              5.86 kB │ gzip:  2.11 kB
+build/client/assets/public-shell-dGrlDfmx.js                                                                       6.04 kB │ gzip:  2.08 kB
+build/client/assets/root-CmlUNgov.js                                                                               6.13 kB │ gzip:  2.81 kB
+build/client/assets/manifest-Cx9jhpoI.js                                                                           6.13 kB │ gzip:  2.32 kB
+build/client/assets/documents-Fcm30NAb.js                                                                          6.20 kB │ gzip:  2.63 kB
+build/client/assets/metric-card-D3IorEWQ.js                                                                        6.24 kB │ gzip:  2.50 kB
+build/client/assets/radio-group-Cxp7fYJM.js                                                                        6.52 kB │ gzip:  2.60 kB
+build/client/assets/biomarker-history-chart-o_HSMeih.js                                                            6.74 kB │ gzip:  2.68 kB
+build/client/assets/credits-JCR1Q5CD.js                                                                            7.14 kB │ gzip:  2.42 kB
+build/client/assets/index-CWTfZR_Z.js                                                                              7.21 kB │ gzip:  2.81 kB
+build/client/assets/complete-profile-DJ7fJX9B.js                                                                   7.38 kB │ gzip:  2.48 kB
+build/client/assets/sidebar-DzKst2vx.js                                                                            7.50 kB │ gzip:  2.43 kB
+build/client/assets/index-D_t1JSeH.js                                                                              7.70 kB │ gzip:  2.92 kB
+build/client/assets/access-Bh8dwjAT.js                                                                             7.78 kB │ gzip:  2.53 kB
+build/client/assets/operations-BBWQAFqf.js                                                                         7.81 kB │ gzip:  1.90 kB
+build/client/assets/professional-tools-panel-DkzvBLyD.js                                                           7.88 kB │ gzip:  2.70 kB
+build/client/assets/pricing-DGrODnqF.js                                                                            7.89 kB │ gzip:  2.73 kB
+build/client/assets/bottom-navigation-C179GUy4.js                                                                  7.98 kB │ gzip:  3.12 kB
+build/client/assets/self-reports-DEA-20ZE.js                                                                       7.99 kB │ gzip:  2.79 kB
+build/client/assets/sign-up-CY1zLq3S.js                                                                            8.51 kB │ gzip:  3.29 kB
+build/client/assets/timeline-visualization-CWJu77yH.js                                                             8.74 kB │ gzip:  3.29 kB
+build/client/assets/timeline-enj_QASe.js                                                                           8.93 kB │ gzip:  3.45 kB
+build/client/assets/chunk-ZA36QIGN-BhPkfgqR.js                                                                     9.00 kB │ gzip:  3.78 kB
+build/client/assets/documents-6BFJpfIx.js                                                                          9.09 kB │ gzip:  2.80 kB
+build/client/assets/layout-wjE3QYld.js                                                                             9.24 kB │ gzip:  3.00 kB
+build/client/assets/tooltip-zG91UVTu.js                                                                            9.34 kB │ gzip:  3.46 kB
+build/client/assets/cache-B1EKRc4a.js                                                                              9.73 kB │ gzip:  2.81 kB
+build/client/assets/layout-CyCVk7Dj.js                                                                             9.77 kB │ gzip:  3.39 kB
+build/client/assets/molecular-tumor-board-D_IV3QwB.js                                                              9.86 kB │ gzip:  3.76 kB
+build/client/assets/notifications-D9oYX6B8.js                                                                      9.94 kB │ gzip:  3.16 kB
+build/client/assets/features-CyIgB5LP.js                                                                           9.94 kB │ gzip:  3.59 kB
+build/client/assets/_layout-tLhynq3E.js                                                                           10.43 kB │ gzip:  3.61 kB
+build/client/assets/summary-HWH-SFsB.js                                                                           10.50 kB │ gzip:  2.76 kB
+build/client/assets/research-contribution-DT8H3IG3.js                                                             10.51 kB │ gzip:  3.47 kB
+build/client/assets/support.queue-CxbhpyaM.js                                                                     10.64 kB │ gzip:  3.95 kB
+build/client/assets/admin.audit-log-CkQBRQsi.js                                                                   10.69 kB │ gzip:  2.90 kB
+build/client/assets/trials._nctId-C5gWT0Tb.js                                                                     10.75 kB │ gzip:  3.66 kB
+build/client/assets/sidebar-Bf9oMoQA.js                                                                           10.79 kB │ gzip:  3.49 kB
+build/client/assets/SearchForm-BAzqdnbM.js                                                                        10.95 kB │ gzip:  3.87 kB
+build/client/assets/timeline-BQfpiUTt.js                                                                          11.03 kB │ gzip:  4.07 kB
+build/client/assets/trials-Bq3WgsCu.js                                                                            11.70 kB │ gzip:  4.18 kB
+build/client/assets/biomarkers-BbstERH1.js                                                                        11.87 kB │ gzip:  3.85 kB
+build/client/assets/second-opinion-6fzOoEW7.js                                                                    11.97 kB │ gzip:  4.33 kB
+build/client/assets/deep-search-BG9tNJVE.js                                                                       12.25 kB │ gzip:  4.50 kB
+build/client/assets/patients-CbjZ6wP9.js                                                                          13.89 kB │ gzip:  4.33 kB
+build/client/assets/scroll-area-CePa0rqL.js                                                                       13.95 kB │ gzip:  4.40 kB
+build/client/assets/report-CU4OK1IX.js                                                                            14.32 kB │ gzip:  3.56 kB
+build/client/assets/dropdown-menu-CYEbivhI.js                                                                     14.51 kB │ gzip:  5.03 kB
+build/client/assets/zh-Hant-D14a0D6Q.js                                                                           14.87 kB │ gzip:  6.50 kB
+build/client/assets/zh-D6U6gNNk.js                                                                                15.07 kB │ gzip:  6.54 kB
+build/client/assets/TreatmentStrategyTab-B9Zohots.js                                                              15.52 kB │ gzip:  3.32 kB
+build/client/assets/deep-search-C74o5uww.js                                                                       15.87 kB │ gzip:  5.80 kB
+build/client/assets/index-NFGn7eO4.js                                                                             15.93 kB │ gzip:  4.67 kB
+build/client/assets/analysis-report-workspace-HuM-2MKE.js                                                         16.51 kB │ gzip:  5.06 kB
+build/client/assets/CaregiverGuidelinesContent-DwmTgX7y.js                                                        16.73 kB │ gzip:  5.09 kB
+build/client/assets/tasks-Dyhp8FoZ.js                                                                             16.76 kB │ gzip:  4.66 kB
+build/client/assets/caregivers-25gWIkPK.js                                                                        16.96 kB │ gzip:  5.53 kB
+build/client/assets/en-Cu37yxY1.js                                                                                17.01 kB │ gzip:  6.19 kB
+build/client/assets/Combination-_bwdML0X.js                                                                       17.42 kB │ gzip:  6.63 kB
+build/client/assets/initial-shell-icons-DCCRg2Pu.js                                                               17.79 kB │ gzip:  6.83 kB
+build/client/assets/documents._documentId-Bej6bdER.js                                                             17.98 kB │ gzip:  6.04 kB
+build/client/assets/tasks-CybRWtxi.js                                                                             18.30 kB │ gzip:  5.80 kB
+build/client/assets/id-BiyL80gU.js                                                                                18.43 kB │ gzip:  6.19 kB
+build/client/assets/sw-CylbPSft.js                                                                                18.44 kB │ gzip:  6.29 kB
+build/client/assets/index-D3HzdjsI.js                                                                             18.98 kB │ gzip:  5.02 kB
+build/client/assets/ms-CsotAGb9.js                                                                                19.27 kB │ gzip:  6.24 kB
+build/client/assets/resolution-panel-DmKYuj2_.js                                                                  19.51 kB │ gzip:  6.02 kB
+build/client/assets/es-DbNcrVC-.js                                                                                19.80 kB │ gzip:  6.78 kB
+build/client/assets/explore-BFFzc3Qj.js                                                                           20.09 kB │ gzip:  6.66 kB
+build/client/assets/ko-CxQkohP9.js                                                                                20.18 kB │ gzip:  6.92 kB
+build/client/assets/support-h-9uiQfs.js                                                                           20.22 kB │ gzip:  5.44 kB
+build/client/assets/trials-6cwkYBkQ.js                                                                            20.68 kB │ gzip:  7.14 kB
+build/client/assets/biomarkers-BP1h8_jE.js                                                                        20.87 kB │ gzip:  6.19 kB
+build/client/assets/de-DBEMz0bQ.js                                                                                20.95 kB │ gzip:  7.47 kB
+build/client/assets/self-reports-DpUk6Xou.js                                                                      21.13 kB │ gzip:  7.32 kB
+build/client/assets/fr-BmwA-xTy.js                                                                                21.72 kB │ gzip:  7.28 kB
+build/client/assets/messages-CwE7HJTd.js                                                                          21.77 kB │ gzip:  7.39 kB
+build/client/assets/document-upload-panel-CqgGg-lO.js                                                             22.10 kB │ gzip:  6.67 kB
+build/client/assets/index-BfESf0F-.js                                                                             22.35 kB │ gzip:  6.75 kB
+build/client/assets/dashboard-BFRCOHJ6.js                                                                         22.73 kB │ gzip:  5.57 kB
+build/client/assets/TrialsPageSections-BhPq7uWo.js                                                                22.75 kB │ gzip:  6.34 kB
+build/client/assets/caregivers._caregiverId-Bflr66Sz.js                                                           22.75 kB │ gzip:  5.17 kB
+build/client/assets/select-Rtahp_ag.js                                                                            22.76 kB │ gzip:  7.87 kB
+build/client/assets/ja-C3C95ScA.js                                                                                22.77 kB │ gzip:  7.41 kB
+build/client/assets/caregivers-D4-o8L9w.js                                                                        23.29 kB │ gzip:  5.88 kB
+build/client/assets/guidelines-CBKN2fnx.js                                                                        23.96 kB │ gzip:  7.52 kB
+build/client/assets/vi-iiLJboj5.js                                                                                24.17 kB │ gzip:  7.02 kB
+build/client/assets/patients._patientId-xIimAEP2.js                                                               24.89 kB │ gzip:  5.73 kB
+build/client/assets/auth.client-DNQx5_Sl.js                                                                       26.72 kB │ gzip:  9.89 kB
+build/client/assets/ar-vdgTQbqk.js                                                                                26.75 kB │ gzip:  7.46 kB
+build/client/assets/index-BdF0pmaj.js                                                                             27.59 kB │ gzip: 10.68 kB
+build/client/assets/research-contribution-Dnr5sVCh.js                                                             29.87 kB │ gzip:  7.46 kB
+build/client/assets/second-opinion-DX7yzMTO.js                                                                    29.88 kB │ gzip:  8.95 kB
+build/client/assets/assistant-DeIrGsSz.js                                                                         30.45 kB │ gzip:  9.36 kB
+build/client/assets/account-0JAcyLtN.js                                                                           30.61 kB │ gzip: 11.27 kB
+build/client/assets/TreatmentOptionsTab-CHwm9Ws2.js                                                               31.69 kB │ gzip:  5.75 kB
+build/client/assets/GuidelineAnalysisCard-BZcVXcb_.js                                                             32.35 kB │ gzip:  7.89 kB
+build/client/assets/utils-DYl61Hwc.js                                                                             33.56 kB │ gzip: 11.29 kB
+build/client/assets/index-CEcfgRAc.js                                                                             34.47 kB │ gzip:  9.78 kB
+build/client/assets/parse-C1IPEB4g.js                                                                             35.82 kB │ gzip: 11.66 kB
+build/client/assets/molecular-tumor-board-Lbeljqyj.js                                                             37.00 kB │ gzip: 11.19 kB
+build/client/assets/lo-BOhoC-37.js                                                                                44.67 kB │ gzip:  7.91 kB
+build/client/assets/th-wPqTDmoY.js                                                                                46.02 kB │ gzip:  8.18 kB
+build/client/assets/biomarker-summary-CPNPH5wR.js                                                                 46.66 kB │ gzip: 15.53 kB
+build/client/assets/markdown-renderer-C_1T71zs.js                                                                 48.01 kB │ gzip: 14.65 kB
+build/client/assets/query-client-provider-bHnUVXmh.js                                                             54.69 kB │ gzip: 17.24 kB
+build/client/assets/types-ZAV2jY01.js                                                                             56.12 kB │ gzip: 12.97 kB
+build/client/assets/clinical-trial-results-experience-1wwJCmlt.js                                                 57.36 kB │ gzip: 15.28 kB
+build/client/assets/mobile-data-cards-C1jXx_Da.js                                                                 58.10 kB │ gzip: 15.79 kB
+build/client/assets/my-D9PnpGKT.js                                                                                60.87 kB │ gzip:  8.93 kB
+build/client/assets/chunk-62JRHF6Z-iO4g66c9.js                                                                   123.39 kB │ gzip: 41.37 kB
+build/client/assets/entry.client-DQZNl6kY.js                                                                     184.33 kB │ gzip: 58.07 kB
+build/client/assets/index-DqeH3WgU.js                                                                            377.74 kB │ gzip: 69.08 kB
+✓ built in 4.83s
+vite v7.3.6 building ssr environment for production...
+transforming...
+✓ 4317 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-report-recovery.server.ts is dynamically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-recovery.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-resolution.server.ts but also statically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-actions.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/api/reports.$reportType.$reportId.pdf.retry.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/document-actions.server.ts is dynamically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-resolution.server.ts but also statically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/current-case-reprocessing.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-recovery.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/api/documents.$documentId.reprocess.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/dashboard/documents.$documentId.tsx, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/dashboard/managed-patients.$proxyPatientId/documents.$documentId.tsx, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-recovery.server.ts is dynamically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-resolution.server.ts but also statically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-actions.server.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-actions.server.ts is dynamically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/document-actions.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-recovery.server.ts but also statically imported by /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/legacy-document-review.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-guidance.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-legacy-review.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/patient-action-resolution.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/lib/services/support-queue.server.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/api/patient-actions.ts, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/dashboard/layout.tsx, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/dashboard/managed-patients.$proxyPatientId/_layout.tsx, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/dashboard/needs-attention.tsx, /Users/gw/.codex/worktrees/trial-matching-performance/polaris/app/routes/dashboard/support.patients.$patientId/_layout.tsx, dynamic import will not move module into another chunk.
+
+build/server/wrangler.json                                                 5.61 kB
+build/server/.vite/manifest.json                                          22.17 kB
+build/server/assets/app-DXoprh4X.css                                     215.83 kB
+build/server/assets/sonner.client-Dq1cyDfb.js                              0.04 kB
+build/server/assets/index-Ds5yF1gS.js                                      0.06 kB
+build/server/assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js           0.08 kB
+build/server/index.js                                                      0.15 kB
+build/server/assets/index-Cw1oaI_j.js                                      0.57 kB
+build/server/assets/email-sign-in.server-BKMBZFBl.js                       0.59 kB
+build/server/assets/email-sign-up.server-CV5ZdRLl.js                       0.65 kB
+build/server/assets/password-recovery.server-Lqm2ilEc.js                   0.77 kB
+build/server/assets/document-review-noop.server-CE4jiu5A.js                1.44 kB
+build/server/assets/GuidelineAnalysisProgressCard-CLKGmqx3.js              1.55 kB
+build/server/assets/proxy-patient-profile-form-CjnKziyb.js                 2.20 kB
+build/server/assets/patient-historical-deep-search.server-CW821rYU.js      2.55 kB
+build/server/assets/professional-tools-panel-Dw-Yjh45.js                   2.63 kB
+build/server/assets/d1-sqlite-dialect-BZmaVTp8-0sdMGudD.js                 2.90 kB
+build/server/assets/create-proxy-patient-dialog-Ct6MXJee.js                2.95 kB
+build/server/assets/node-sqlite-dialect-D8-0qV8A.js                        3.21 kB
+build/server/assets/bun-sqlite-dialect-C7ftEUSI-DqwKb-Zt.js                3.21 kB
+build/server/assets/recent-activity-0foVthdf.js                            3.48 kB
+build/server/assets/email-sender.server-CxLTNwtY.js                        5.78 kB
+build/server/assets/index-B-amjNet.js                                      5.92 kB
+build/server/assets/biomarker-history-chart-Bsm0N09C.js                    6.89 kB
+build/server/assets/deep-search-worker.server-Bu25lHWj.js                  9.98 kB
+build/server/assets/zh-Hant-D14a0D6Q.js                                   14.87 kB
+build/server/assets/zh-D6U6gNNk.js                                        15.07 kB
+build/server/assets/analysis-report-workspace-BlUvFc93.js                 15.82 kB
+build/server/assets/en-Cu37yxY1.js                                        17.01 kB
+build/server/assets/initial-shell-icons-CZxQOSUz.js                       17.91 kB
+build/server/assets/id-BiyL80gU.js                                        18.43 kB
+build/server/assets/sw-CylbPSft.js                                        18.44 kB
+build/server/assets/resolution-panel-pfHeMkl0.js                          19.22 kB
+build/server/assets/ms-CsotAGb9.js                                        19.27 kB
+build/server/assets/es-DbNcrVC-.js                                        19.80 kB
+build/server/assets/ko-CxQkohP9.js                                        20.18 kB
+build/server/assets/de-DBEMz0bQ.js                                        20.95 kB
+build/server/assets/fr-BmwA-xTy.js                                        21.72 kB
+build/server/assets/ja-C3C95ScA.js                                        22.77 kB
+build/server/assets/vi-iiLJboj5.js                                        24.17 kB
+build/server/assets/ar-vdgTQbqk.js                                        26.75 kB
+build/server/assets/GuidelineAnalysisCard-CRFVJyuy.js                     29.92 kB
+build/server/assets/lo-BOhoC-37.js                                        44.67 kB
+build/server/assets/th-wPqTDmoY.js                                        46.02 kB
+build/server/assets/markdown-renderer-DcXzXd5E.js                         48.33 kB
+build/server/assets/my-D9PnpGKT.js                                        60.87 kB
+build/server/assets/document-insights.server-CJiKlysF.js                 199.80 kB
+build/server/assets/index-Dh6yRAQq.js                                    377.74 kB
+build/server/assets/nccn.server-CinMoD24.js                            1,721.41 kB
+build/server/assets/server-build-XMYSzRTc.js                           5,972.43 kB
+build/server/assets/worker-entry-aB6F6OnN.js                           6,151.13 kB
+✓ built in 7.93s
+
+📋 Found 19 worker(s) to deploy:
+   • wrangler.guideline.jsonc
+   • wrangler.deep-search.jsonc
+   • wrangler.ai.jsonc
+   • wrangler.doc.jsonc
+   • wrangler.second-opinion.jsonc
+   • wrangler.trials.jsonc
+   • wrangler.molecular-tumor-board.jsonc
+   • wrangler.pro-reports.jsonc
+   • wrangler.pdf.jsonc
+   • wrangler.case-refresh.jsonc
+   • wrangler.jsonc
+   • wrangler.payments.jsonc
+   • wrangler.notifications.jsonc
+   • wrangler.gemini-proxy.jsonc
+   • wrangler.payouts.jsonc
+   • wrangler.cohorts.jsonc
+   • wrangler.exports.jsonc
+   • wrangler.cleanup.jsonc
+   • wrangler.analytics.jsonc
+
+🚢 Deploying workers...
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.guideline.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12709.47 KiB / gzip: 2335.84 KiB
+Worker Startup Time: 75 ms
+Your Worker has access to the following bindings:
+Binding                                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                             KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                              Send Email                    
+env.GUIDELINE_QUEUE (inherited)                                                           Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                             Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                        Queue                         
+env.PDF_QUEUE (inherited)                                                                 Queue                         
+env.DB (polaris-prod-db)                                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                            Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                 Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                 Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                     Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                  Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                     Environment Variable          
+
+Uploaded polaris-guideline (8.12 sec)
+Deployed polaris-guideline triggers (3.19 sec)
+  https://polaris-guideline.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-guideline
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-guideline
+Current Version ID: 170bd107-7e44-4aa4-af63-574a329fb3b5
+✅ Successfully deployed: wrangler.guideline.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.deep-search.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 11432.98 KiB / gzip: 1909.10 KiB
+Worker Startup Time: 50 ms
+Your Worker has access to the following bindings:
+Binding                                                                      Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                KV Namespace                  
+env.DEEP_SEARCH_QUEUE (inherited)                                            Queue                         
+env.PDF_QUEUE (inherited)                                                    Queue                         
+env.DB (polaris-prod-db)                                                     D1 Database                   
+env.R2 (polaris-prod-storage)                                                R2 Bucket                     
+env.METRICS (polaris-metrics)                                                Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                               Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("false")                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                           Environment Variable          
+
+Uploaded polaris-deep-search (7.10 sec)
+Deployed polaris-deep-search triggers (2.77 sec)
+  https://polaris-deep-search.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-report-pdf
+  Consumer for polaris-deep-search-tasks
+Current Version ID: 66b6496b-c716-4fc6-8001-0d82d0dfc706
+✅ Successfully deployed: wrangler.deep-search.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.ai.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 1975.03 KiB / gzip: 300.47 KiB
+Worker Startup Time: 27 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                        Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                    Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                               Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-ai (5.52 sec)
+Deployed polaris-ai triggers (3.84 sec)
+  https://polaris-ai.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-ai-tasks
+  Consumer for polaris-ai-tasks
+Current Version ID: d8307622-6408-48a8-8db0-f6a7854d1366
+✅ Successfully deployed: wrangler.ai.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.doc.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12898.95 KiB / gzip: 2188.75 KiB
+Worker Startup Time: 76 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.DOCUMENT_QUEUE (inherited)                                            Queue                         
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                         Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                         Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                     Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.PHI_AI_PROCESSING_APPROVED ("true")                                   Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-doc (8.18 sec)
+Deployed polaris-doc triggers (6.13 sec)
+  https://polaris-doc.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents
+  Producer for polaris-ai-tasks
+  Producer for polaris-case-refresh
+  Consumer for polaris-documents
+Current Version ID: ad68fc38-f209-4fbd-a0a2-7bc16fb45bf9
+✅ Successfully deployed: wrangler.doc.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.second-opinion.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12684.94 KiB / gzip: 2334.84 KiB
+Worker Startup Time: 86 ms
+Your Worker has access to the following bindings:
+Binding                                                                                         Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                   KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                    Send Email                    
+env.SECOND_OPINION_QUEUE (inherited)                                                            Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                   Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                              Queue                         
+env.PDF_QUEUE (inherited)                                                                       Queue                         
+env.DB (polaris-prod-db)                                                                        D1 Database                   
+env.R2 (polaris-prod-storage)                                                                   R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                  Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                  Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                              Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                            Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                        Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                           Environment Variable          
+
+Uploaded polaris-second-opinion (7.94 sec)
+Deployed polaris-second-opinion triggers (4.95 sec)
+  https://polaris-second-opinion.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-second-opinion
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-second-opinion
+Current Version ID: 71011dbd-3045-42de-b589-dbcc9154b244
+✅ Successfully deployed: wrangler.second-opinion.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.trials.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 11911.52 KiB / gzip: 2011.99 KiB
+Worker Startup Time: 129 ms
+Your Worker has access to the following bindings:
+Binding                                                                                               Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                         KV Namespace                  
+env.TRIAL_MATCHING_QUEUE (polaris-trial-matching)                                                     Queue                         
+env.PDF_QUEUE (polaris-report-pdf)                                                                    Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (polaris-analysis-orchestration-events)                             Queue                         
+env.CASE_REFRESH_QUEUE (polaris-case-refresh)                                                         Queue                         
+env.DB (polaris-prod-db)                                                                              D1 Database                   
+env.R2 (polaris-prod-storage)                                                                         R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                         Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                        Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                         Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                         Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                               Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                     Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                     Environment Variable          
+env.TRIAL_ASSESSMENT_PARALLELISM ("3")                                                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                      Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                                   Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                                   Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                                   Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                                   Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                                    Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                                  Environment Variable          
+
+Uploaded polaris-trial-matcher (10.96 sec)
+Deployed polaris-trial-matcher triggers (2.79 sec)
+  https://polaris-trial-matcher.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-trial-matching
+  Producer for polaris-report-pdf
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Consumer for polaris-trial-matching
+Current Version ID: fc374c0f-7120-490a-a98a-b1eac230dfdd
+✅ Successfully deployed: wrangler.trials.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.molecular-tumor-board.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 10912.10 KiB / gzip: 1833.59 KiB
+Worker Startup Time: 32 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                      KV Namespace                  
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                      Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DB (polaris-prod-db)                                                           D1 Database                   
+env.R2 (polaris-prod-storage)                                                      R2 Bucket                     
+env.METRICS (polaris-metrics)                                                      Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                     Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("false")                                             Environment Variable          
+
+Uploaded polaris-molecular-tumor-board (7.35 sec)
+Deployed polaris-molecular-tumor-board triggers (2.99 sec)
+  https://polaris-molecular-tumor-board.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-molecular-tumor-board
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-molecular-tumor-board
+Current Version ID: 6c8d67a9-ca92-401a-9c63-252ac5927dd8
+✅ Successfully deployed: wrangler.molecular-tumor-board.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pro-reports.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 10737.86 KiB / gzip: 1793.77 KiB
+Worker Startup Time: 29 ms
+Your Worker has access to the following bindings:
+Binding                                                         Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                   KV Namespace                  
+env.PRO_REPORTS_QUEUE (inherited)                               Queue                         
+env.PDF_QUEUE (inherited)                                       Queue                         
+env.DB (polaris-prod-db)                                        D1 Database                   
+env.R2 (polaris-prod-storage)                                   R2 Bucket                     
+env.METRICS (polaris-metrics)                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                  Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                           Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                              Environment Variable          
+
+Uploaded polaris-pro-reports (6.89 sec)
+Deployed polaris-pro-reports triggers (3.06 sec)
+  https://polaris-pro-reports.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-pro-reports-queue
+  Producer for polaris-report-pdf
+  Consumer for polaris-pro-reports-queue
+Current Version ID: 8829b717-924d-476f-a291-7ed5f32e2237
+✅ Successfully deployed: wrangler.pro-reports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pdf.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12098.08 KiB / gzip: 2137.61 KiB
+Worker Startup Time: 127 ms
+Your Worker has access to the following bindings:
+Binding                                     Resource                      
+env.DB (polaris-prod-db)                    D1 Database                   
+env.R2 (polaris-prod-storage)               R2 Bucket                     
+env.METRICS (polaris-metrics)               Analytics Engine Dataset      
+env.ENVIRONMENT ("production")              Environment Variable          
+
+Uploaded polaris-pdf (10.43 sec)
+Deployed polaris-pdf triggers (2.09 sec)
+  https://polaris-pdf.dpathsg.workers.dev
+  Consumer for polaris-report-pdf
+Current Version ID: 9e3167e4-f721-46d3-843e-d86ceeb90305
+✅ Successfully deployed: wrangler.pdf.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12496.83 KiB / gzip: 2031.18 KiB
+Worker Startup Time: 211 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                      KV Namespace                  
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.GUIDELINE_QUEUE (inherited)                                                    Queue                         
+env.DOCUMENT_QUEUE (inherited)                                                     Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DEEP_SEARCH_QUEUE (inherited)                                                  Queue                         
+env.SECOND_OPINION_QUEUE (inherited)                                               Queue                         
+env.TRIAL_MATCHING_QUEUE (inherited)                                               Queue                         
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-prod-db)                                                           D1 Database                   
+env.R2 (polaris-prod-storage)                                                      R2 Bucket                     
+env.METRICS (polaris-metrics)                                                      Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                     Environment Variable          
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("false")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_GUIDELINE ("10")                                         Environment Variable          
+env.CASE_REFRESH_CAPACITY_SECOND_OPINION ("6")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_TRIAL_MATCHER ("10")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_MTB ("8")                                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                          Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                     Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                      Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+
+Uploaded polaris-case-refresh (9.39 sec)
+Deployed polaris-case-refresh triggers (2.80 sec)
+  https://polaris-case-refresh.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-case-refresh
+  Producer for polaris-guideline
+  Producer for polaris-documents
+  Producer for polaris-report-pdf
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-second-opinion
+  Producer for polaris-trial-matching
+  Producer for polaris-molecular-tumor-board
+  Consumer for polaris-case-refresh
+Current Version ID: 29151240-e771-43ea-8dc3-da6634e2ee7d
+✅ Successfully deployed: wrangler.case-refresh.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config build/server/wrangler.json
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Attaching additional modules:
+┌──────────────────────────────────────────────────────────┬──────┬──────────────┐
+│ Name                                                     │ Type │ Size         │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisCard-CRFVJyuy.js                 │ esm  │ 29.22 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisProgressCard-CLKGmqx3.js         │ esm  │ 1.51 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/analysis-report-workspace-BlUvFc93.js             │ esm  │ 15.45 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ar-vdgTQbqk.js                                    │ esm  │ 26.13 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/biomarker-history-chart-Bsm0N09C.js               │ esm  │ 6.73 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/bun-sqlite-dialect-C7ftEUSI-DqwKb-Zt.js           │ esm  │ 3.14 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/create-proxy-patient-dialog-Ct6MXJee.js           │ esm  │ 2.88 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/d1-sqlite-dialect-BZmaVTp8-0sdMGudD.js            │ esm  │ 2.83 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/de-DBEMz0bQ.js                                    │ esm  │ 20.46 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/deep-search-worker.server-Bu25lHWj.js             │ esm  │ 9.75 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-insights.server-CJiKlysF.js              │ esm  │ 195.12 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-review-noop.server-CE4jiu5A.js           │ esm  │ 1.40 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sender.server-CxLTNwtY.js                   │ esm  │ 5.65 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-in.server-BKMBZFBl.js                  │ esm  │ 0.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-up.server-CV5ZdRLl.js                  │ esm  │ 0.63 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/en-Cu37yxY1.js                                    │ esm  │ 16.62 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/es-DbNcrVC-.js                                    │ esm  │ 19.33 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/fr-BmwA-xTy.js                                    │ esm  │ 21.21 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/id-BiyL80gU.js                                    │ esm  │ 18.00 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-B-amjNet.js                                 │ esm  │ 5.78 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Cw1oaI_j.js                                 │ esm  │ 0.56 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Dh6yRAQq.js                                 │ esm  │ 368.89 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Ds5yF1gS.js                                 │ esm  │ 0.06 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/initial-shell-icons-CZxQOSUz.js                   │ esm  │ 17.49 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ja-C3C95ScA.js                                    │ esm  │ 22.24 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ko-CxQkohP9.js                                    │ esm  │ 19.71 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js      │ esm  │ 0.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/lo-BOhoC-37.js                                    │ esm  │ 43.63 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/markdown-renderer-DcXzXd5E.js                     │ esm  │ 47.19 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ms-CsotAGb9.js                                    │ esm  │ 18.82 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/my-D9PnpGKT.js                                    │ esm  │ 59.44 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/nccn.server-CinMoD24.js                           │ esm  │ 1681.06 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/node-sqlite-dialect-D8-0qV8A.js                   │ esm  │ 3.13 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/password-recovery.server-Lqm2ilEc.js              │ esm  │ 0.75 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/patient-historical-deep-search.server-CW821rYU.js │ esm  │ 2.49 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/professional-tools-panel-Dw-Yjh45.js              │ esm  │ 2.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/proxy-patient-profile-form-CjnKziyb.js            │ esm  │ 2.15 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/recent-activity-0foVthdf.js                       │ esm  │ 3.39 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/resolution-panel-pfHeMkl0.js                      │ esm  │ 18.77 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/server-build-XMYSzRTc.js                          │ esm  │ 5832.45 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sonner.client-Dq1cyDfb.js                         │ esm  │ 0.04 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sw-CylbPSft.js                                    │ esm  │ 18.01 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/th-wPqTDmoY.js                                    │ esm  │ 44.94 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/vi-iiLJboj5.js                                    │ esm  │ 23.60 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/worker-entry-aB6F6OnN.js                          │ esm  │ 6006.96 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-D6U6gNNk.js                                    │ esm  │ 14.72 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-Hant-D14a0D6Q.js                               │ esm  │ 14.52 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ Total (47 modules)                                       │      │ 14670.05 KiB │
+└──────────────────────────────────────────────────────────┴──────┴──────────────┘
+🌀 Building list of assets...
+✨ Read 478 files from the assets directory /Users/gw/.codex/worktrees/trial-matching-performance/polaris/build/client
+🌀 Starting asset upload...
+🌀 Found 11 new or modified static assets to upload. Proceeding with upload...
++ /assets/trial-candidate-assessment-view-grDEJzXd.js
++ /assets/trial-candidate-assessments._assessmentId-O2WKknLU.js
++ /assets/trials-Bq3WgsCu.js
++ /assets/app-DXoprh4X.css
++ /assets/trial-candidate-assessments._assessmentId-Bt_3tNUB.js
++ /assets/trials-LFMFSEKo.js
++ /assets/trials-6cwkYBkQ.js
++ /assets/manifest-6a95cb46.js
++ /assets/trial-candidate-assessments._assessmentId-Cb-n4WBk.js
++ /assets/root-CmlUNgov.js
++ /assets/clinical-trial-results-experience-1wwJCmlt.js
+Uploaded 3 of 11 assets
+Uploaded 7 of 11 assets
+Uploaded 11 of 11 assets
+✨ Success! Uploaded 11 files (457 already uploaded) (2.44 sec)
+
+Total Upload: 14670.20 KiB / gzip: 3801.25 KiB
+Worker Startup Time: 29 ms
+Your Worker has access to the following bindings:
+Binding                                                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                                     Send Email                    
+env.DOCUMENT_QUEUE (inherited)                                                                                   Queue                         
+env.AI_QUEUE (inherited)                                                                                         Queue                         
+env.NOTIFICATION_QUEUE (inherited)                                                                               Queue                         
+env.PAYMENT_QUEUE (inherited)                                                                                    Queue                         
+env.DEEP_SEARCH_QUEUE (inherited)                                                                                Queue                         
+env.GUIDELINE_QUEUE (inherited)                                                                                  Queue                         
+env.SECOND_OPINION_QUEUE (inherited)                                                                             Queue                         
+env.TRIAL_MATCHING_QUEUE (inherited)                                                                             Queue                         
+env.CAMPAIGN_EXPORT_QUEUE (inherited)                                                                            Queue                         
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                                                      Queue                         
+env.PRO_REPORTS_QUEUE (inherited)                                                                                Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                                    Queue                         
+env.PDF_QUEUE (inherited)                                                                                        Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                                               Queue                         
+env.DB (polaris-prod-db)                                                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                                                    R2 Bucket                     
+env.DOC_SERVICE (polaris-doc)                                                                                    Worker                        
+env.AI_SERVICE (polaris-ai)                                                                                      Worker                        
+env.GUIDELINE_SERVICE (polaris-guideline)                                                                        Worker                        
+env.SECOND_OPINION_SERVICE (polaris-second-opinion)                                                              Worker                        
+env.DEEP_SEARCH_SERVICE (polaris-deep-search)                                                                    Worker                        
+env.METRICS (polaris-metrics)                                                                                    Analytics Engine Dataset      
+env.APP_BASE_URL ("https://polaris.dpath.ai")                                                                    Environment Variable          
+env.ENVIRONMENT ("production")                                                                                   Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                                                                Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                                                                Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                                                            Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                                                       Environment Variable          
+env.BETTER_AUTH_URL ("https://polaris.dpath.ai")                                                                 Environment Variable          
+env.ALLOWED_ORIGINS ("https://polaris.dpath.ai")                                                                 Environment Variable          
+env.SESSION_MAX_AGE_SECONDS ("1209600")                                                                          Environment Variable          
+env.SESSION_UPDATE_AGE_SECONDS ("43200")                                                                         Environment Variable          
+env.SESSION_FRESH_AGE_SECONDS ("300")                                                                            Environment Variable          
+env.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS ("300")                                                                 Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                                                           Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                                                                      Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                                                            Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                                               Environment Variable          
+env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED ("true")                                                               Environment Variable          
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("false")                                                                   Environment Variable          
+env.PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS ("false")                                                             Environment Variable          
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                                    Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                                              Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                                                               Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                                        Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                                   Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                                    Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                                              Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                                        Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                                   Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                                    Environment Variable          
+env.CLINICAL_TRIAL_RESULTS_EXPERIENCE ("false")                                                                  Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                                 Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                                              Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                                                      Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                                              Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("false")                                                                   Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                                                Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("false")                                                                           Environment Variable          
+env.RUN_ALL_ORCHESTRATION_V2 ("true")                                                                            Environment Variable          
+env.RUN_ALL_ORCHESTRATION_V2_PERCENT ("5")                                                                       Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                                             Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                                            Environment Variable          
+env.ADMIN_USER_IDS ("gmRFzJR4f3tdRJXMAh2fP7aDQh9dCbwb")                                                          Environment Variable          
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.1")                                                                          Environment Variable          
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                                        Environment Variable          
+env.AMAZON_GIFT_CARD_SKU ("polaris-amazon-digital")                                                              Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                                            Environment Variable          
+env.STRIPE_PUBLISHABLE_KEY ("pk_live_51Sa70M2dmgAsRO6Ehwuigb101snf...")                                          Environment Variable          
+env.STRIPE_PRODUCT_ID ("prod_TXEyRqSnBv07Ox")                                                                    Environment Variable          
+env.CREDIT_PRICE_CENTS ("100")                                                                                   Environment Variable          
+env.FREE_TRIAL_CREDITS ("200")                                                                                   Environment Variable          
+
+Uploaded polaris-app (11.94 sec)
+Deployed polaris-app triggers (3.14 sec)
+  https://polaris-app.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents
+  Producer for polaris-ai-tasks
+  Producer for polaris-notifications
+  Producer for polaris-payments
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-guideline
+  Producer for polaris-second-opinion
+  Producer for polaris-trial-matching
+  Producer for polaris-campaign-exports
+  Producer for polaris-molecular-tumor-board
+  Producer for polaris-pro-reports-queue
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-report-pdf
+  Producer for polaris-case-refresh
+  Consumer for polaris-analysis-orchestration-events
+Current Version ID: a9abaf8d-7635-4a77-ac8f-5aebed0eee29
+✅ Successfully deployed: wrangler.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.payments.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 538.29 KiB / gzip: 90.84 KiB
+Worker Startup Time: 21 ms
+Your Worker has access to the following bindings:
+Binding                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                     Send Email                    
+env.DB (polaris-prod-db)                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                   Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                            Environment Variable          
+
+Uploaded polaris-payments (5.78 sec)
+Deployed polaris-payments triggers (2.23 sec)
+  https://polaris-payments.dpathsg.workers.dev
+  Consumer for polaris-payments
+Current Version ID: d01d2d9b-e6c4-4cfa-9c6a-f8adab36878f
+✅ Successfully deployed: wrangler.payments.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.notifications.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 9978.00 KiB / gzip: 1713.64 KiB
+Worker Startup Time: 38 ms
+Your Worker has access to the following bindings:
+Binding                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                     Send Email                    
+env.NOTIFICATION_QUEUE (inherited)                                               Queue                         
+env.DB (polaris-prod-db)                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                   Environment Variable          
+env.APP_BASE_URL ("https://polaris.dpath.ai")                                    Environment Variable          
+env.BETTER_AUTH_URL ("https://polaris.dpath.ai")                                 Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                            Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                             Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                            Environment Variable          
+
+Uploaded polaris-notifications (7.24 sec)
+Deployed polaris-notifications triggers (3.03 sec)
+  https://polaris-notifications.dpathsg.workers.dev
+  schedule: */15 * * * *
+  Producer for polaris-notifications
+  Consumer for polaris-notifications
+Current Version ID: df7737e5-7b3a-454c-8fdc-337678088a55
+✅ Successfully deployed: wrangler.notifications.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.gemini-proxy.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 5.58 KiB / gzip: 1.86 KiB
+Worker Startup Time: 3 ms
+Your Worker has access to the following bindings:
+Binding                             Resource                  
+env.ENVIRONMENT ("production")      Environment Variable      
+
+Uploaded polaris-gemini-proxy (4.47 sec)
+Deployed polaris-gemini-proxy triggers (4.86 sec)
+  gemini.dpath.ai (custom domain - zone name: dpath.ai)
+Current Version ID: 809ba1ee-8617-4817-af37-b660c4bb53c8
+✅ Successfully deployed: wrangler.gemini-proxy.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.payouts.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 535.40 KiB / gzip: 90.69 KiB
+Worker Startup Time: 23 ms
+Your Worker has access to the following bindings:
+Binding                                                                                  Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                            KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                             Send Email                    
+env.PAYMENT_QUEUE (inherited)                                                            Queue                         
+env.DB (polaris-prod-db)                                                                 D1 Database                   
+env.R2 (polaris-prod-storage)                                                            R2 Bucket                     
+env.METRICS (polaris-metrics)                                                            Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                           Environment Variable          
+env.PAYMENT_AUTOMATION_USER_ID ("admin_user_default")                                    Environment Variable          
+env.PAYMENT_AUTOMATION_PROCESSOR ("tango")                                               Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                 Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                    Environment Variable          
+
+Uploaded polaris-payouts (4.60 sec)
+Deployed polaris-payouts triggers (1.85 sec)
+  https://polaris-payouts.dpathsg.workers.dev
+  schedule: */30 * * * *
+  Producer for polaris-payments
+Current Version ID: 1b0edd4d-977e-47db-93f7-3078a2abaef9
+✅ Successfully deployed: wrangler.payouts.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.cohorts.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 400.57 KiB / gzip: 69.41 KiB
+Worker Startup Time: 32 ms
+Your Worker has access to the following bindings:
+Binding                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                     Send Email                    
+env.DB (polaris-prod-db)                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                   Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                            Environment Variable          
+
+Uploaded polaris-cohort-matcher (4.97 sec)
+Deployed polaris-cohort-matcher triggers (1.64 sec)
+  https://polaris-cohort-matcher.dpathsg.workers.dev
+  schedule: 0 4 * * *
+Current Version ID: 205bf216-033f-49f3-b3b9-f525d99103cb
+✅ Successfully deployed: wrangler.cohorts.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.exports.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 882.04 KiB / gzip: 176.72 KiB
+Worker Startup Time: 22 ms
+Your Worker has access to the following bindings:
+Binding                                                                                      Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                 Send Email                    
+env.CAMPAIGN_EXPORT_QUEUE (inherited)                                                        Queue                         
+env.DB (polaris-prod-db)                                                                     D1 Database                   
+env.R2 (polaris-prod-storage)                                                                R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                               Environment Variable          
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                     Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                        Environment Variable          
+
+Uploaded polaris-campaign-exports (4.59 sec)
+Deployed polaris-campaign-exports triggers (2.69 sec)
+  https://polaris-campaign-exports.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-campaign-exports
+  Consumer for polaris-campaign-exports
+Current Version ID: a93d2417-b6b0-438e-809a-8c4e8aeffbb4
+✅ Successfully deployed: wrangler.exports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.cleanup.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 944.68 KiB / gzip: 148.19 KiB
+Worker Startup Time: 34 ms
+Your Worker has access to the following bindings:
+Binding                                             Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)       KV Namespace                  
+env.DB (polaris-prod-db)                            D1 Database                   
+env.R2 (polaris-prod-storage)                       R2 Bucket                     
+env.METRICS (polaris-metrics)                       Analytics Engine Dataset      
+
+Uploaded polaris-cleanup (4.15 sec)
+Deployed polaris-cleanup triggers (1.36 sec)
+  https://polaris-cleanup.dpathsg.workers.dev
+  schedule: 0 2 * * *
+Current Version ID: 251f807f-3102-4d93-8bec-3bd283fe169a
+✅ Successfully deployed: wrangler.cleanup.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.analytics.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 58.36 KiB / gzip: 11.80 KiB
+Worker Startup Time: 4 ms
+Your Worker has access to the following bindings:
+Binding                                                                                           Resource                      
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                      Send Email                    
+env.METRICS (polaris-metrics)                                                                     Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                    Environment Variable          
+env.ANALYTICS_ACCOUNT_ID ("e088ff4cfbabbcf4f331f420b459d417")                                     Environment Variable          
+env.ANALYTICS_SMOKE_ENABLED ("false")                                                             Environment Variable          
+env.ANALYTICS_SMOKE_WINDOW_HOURS ("6")                                                            Environment Variable          
+env.ANALYTICS_SMOKE_ALERT_ON_EMPTY ("false")                                                      Environment Variable          
+env.COST_RATE_GEMINI_PER_1K_TOKENS ("0.002")                                                      Environment Variable          
+env.COST_RATE_WORKER_PER_MILLION_REQUESTS ("0.15")                                                Environment Variable          
+env.COST_RATE_D1_PER_MILLION_QUERIES ("1.00")                                                     Environment Variable          
+env.COST_RATE_R2_PER_MILLION_OPERATIONS ("0.36")                                                  Environment Variable          
+env.COST_ALERT_THRESHOLD_USD ("250")                                                              Environment Variable          
+env.COST_WINDOW_HOURS ("24")                                                                      Environment Variable          
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.1")                                                           Environment Variable          
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                         Environment Variable          
+env.QUEUE_FAILURE_ALERT_THRESHOLD ("0.1")                                                         Environment Variable          
+env.QUEUE_FAILURE_ALERT_WINDOW_HOURS ("6")                                                        Environment Variable          
+env.QUEUE_FAILURE_MIN_EVENTS ("25")                                                               Environment Variable          
+env.QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD ("4")                                                     Environment Variable          
+env.QUEUE_RELIABILITY_MAX_GROUPS ("200")                                                          Environment Variable          
+env.STREAMING_ALERT_MAX_BYTES ("104857600")                                                       Environment Variable          
+env.STREAMING_ALERT_MAX_DURATION_MS ("600000")                                                    Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                          Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                             Environment Variable          
+
+Uploaded polaris-analytics (2.90 sec)
+Deployed polaris-analytics triggers (1.29 sec)
+  https://polaris-analytics.dpathsg.workers.dev
+  schedule: 0 * * * *
+  schedule: */30 * * * *
+  schedule: */15 * * * *
+Current Version ID: f9bb28a6-59cd-4d6a-a920-85fe5312141d
+✅ Successfully deployed: wrangler.analytics.jsonc
+
+
+============================================================
+📊 Deployment Summary
+============================================================
+Total workers: 19
+✅ Successful: 19
+❌ Failed: 0
+
+============================================================
+🎉 All workers deployed successfully!
+
+============================================================
+

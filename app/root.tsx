@@ -177,7 +177,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 type LoaderData = Route.ComponentProps["loaderData"];
-const EMPTY_DICTIONARY = {} as NonNullable<LoaderData["dictionary"]>;
 
 export function Layout({
   children,
@@ -322,11 +321,10 @@ function I18nProviderWithSync({
 }) {
   const rootData = useRouteLoaderData<typeof loader>("root");
   let language = rootData?.language ?? initialLanguage ?? DEFAULT_LANGUAGE;
-  let dictionary = rootData?.dictionary ?? initialDictionary;
+  const dictionary = rootData?.dictionary ?? initialDictionary;
 
   if (!dictionary) {
     language = DEFAULT_LANGUAGE;
-    dictionary = EMPTY_DICTIONARY;
   }
 
   const languageMetadata = getLanguageMetadata(language);
@@ -337,11 +335,14 @@ function I18nProviderWithSync({
   }, [language, languageMetadata.direction]);
 
   if (typeof window !== "undefined") {
-    (window as unknown as { __POLARIS_I18N__?: unknown }).__POLARIS_I18N__ = {
-      language,
-      direction: languageMetadata.direction,
-      dictionary,
-    };
+    (window as unknown as { __POLARIS_I18N__?: unknown }).__POLARIS_I18N__ =
+      dictionary
+        ? {
+            language,
+            direction: languageMetadata.direction,
+            dictionary,
+          }
+        : undefined;
   }
 
   return (

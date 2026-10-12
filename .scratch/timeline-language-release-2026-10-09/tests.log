@@ -1,0 +1,625 @@
+
+> @ test /Users/gw/.codex/worktrees/timeline-language-release/polaris
+> vitest run --silent
+
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/timeline-language-release/polaris
+
+ ✓ tests/structured-extraction.normalise.test.ts (267 tests) 172ms
+ ✓ tests/trial-matcher.engine.test.ts (47 tests) 32835ms
+     ✓ matches biomarker tokens without substring collisions  398ms
+     ✓ returns exact governed findings for candidate eligibility batches  389ms
+     ✓ uses the abortable Gemini REST path for worker eligibility calls  468ms
+     ✓ preserves pediatric trial ages while bounding patient ages  879ms
+     ✓ partitions enhanced assessment batches within the evidence packet bound  879ms
+     ✓ keeps a line-dense single-trial assessment within the evidence packet bound  794ms
+     ✓ resolves enhanced criterion IDs to exact registry wording  737ms
+     ✓ does not require duplicated criterion text when a registry ID is supplied  617ms
+     ✓ abstains on enhanced criterion IDs absent from registry evidence  803ms
+     ✓ does not fail an enhanced batch when the model invents a criterion ID  833ms
+     ✓ recovers from an invalid assessment cache entry (false, '[]')  771ms
+     ✓ recovers from an invalid assessment cache entry (false, 'not JSON')  781ms
+     ✓ recovers from an invalid assessment cache entry (false, '[{"trialKey":"NCT00000001-0","nctId":…')  787ms
+     ✓ recovers from an invalid assessment cache entry (false, '[{"trialKey":"NCT00000001-0"},{"trial…')  796ms
+     ✓ recovers from an invalid assessment cache entry (true, '[]')  796ms
+     ✓ recovers from an invalid assessment cache entry (true, 'not JSON')  771ms
+     ✓ recovers from an invalid assessment cache entry (true, '[{"trialKey":"NCT00000001-0","nctId":…')  847ms
+     ✓ recovers from an invalid assessment cache entry (true, '[{"trialKey":"NCT00000001-0"},{"trial…')  807ms
+     ✓ supplies stable criterion IDs in enhanced assessment prompts  780ms
+     ✓ allows enhanced assessments to omit the optional score breakdown  757ms
+     ✓ falls back to grounded unclear assessments when criteria output is omitted  789ms
+     ✓ downgrades unsupported assessed criteria to grounded unclear findings  854ms
+     ✓ abstains when an enhanced criterion result uses an unsupported label  981ms
+     ✓ indexes paragraph-style registry criteria for grounded fallback  768ms
+     ✓ fills omitted registry criteria with grounded unclear assessments  733ms
+     ✓ preserves registry-authored inclusion and exclusion sections  747ms
+     ✓ expands search queries using condition synonyms (MeSH terms)  749ms
+     ✓ filters out observational trials even when condition matches  747ms
+     ✓ filters out interventional non-treatment primary purpose trials  730ms
+     ✓ does not expand condition searches using broad umbrella terms  742ms
+     ✓ includes basket solid tumor trials even without biomarker overlap but favors overlaps  655ms
+     ✓ weights cancer type higher than basket trial relevance  870ms
+     ✓ prioritizes cancer subtype matches when subtype is known  1298ms
+     ✓ correctly scores trials with heavy weighting for biomarkers  891ms
+     ✓ applies exact variant bonus when variant token matches trial text  633ms
+     ✓ passes moderate-length context without truncation  599ms
+     ✓ includes prior guideline analysis in search term prompts  536ms
+     ✓ respects location overrides even without the strict toggle  500ms
+     ✓ does not enforce a US fallback when no location preference is available  492ms
+     ✓ supports non-US country location preferences  472ms
+     ✓ caches search terms per override combination  470ms
+     ✓ continues when the LLM cache fails  467ms
+     ✓ upserts duplicate NCT entries and removes stale matches  481ms
+     ✓ preserves existing matches when replacement insert fails  485ms
+     ✓ allows non-strict location mismatches to continue to LLM assessment  478ms
+     ✓ maps ClinicalTrials.gov phase, sponsor, and multi-site locations  464ms
+     ✓ replaces large match sets without exceeding SQLite variable limits  513ms
+ ✓ tests/trial-matcher.worker.test.ts (28 tests) 990ms
+ ✓ tests/run-all-orchestrator.server.test.ts (24 tests) 1159ms
+ ✓ tests/documents.binary-ingest.test.ts (13 tests) 1328ms
+ ✓ tests/molecular-tumor-board.worker.test.ts (12 tests) 733ms
+ ✓ tests/document-structured-data.flagging.test.ts (28 tests) 514ms
+ ✓ tests/guideline.worker.runtime.test.ts (13 tests) 682ms
+ ✓ tests/molecular-tumor-board.server.test.ts (18 tests) 559ms
+ ✓ tests/second-opinion.worker.runtime.test.ts (14 tests) 492ms
+ ✓ tests/patient-actions.server.test.ts (12 tests) 4438ms
+     ✓ collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work  484ms
+     ✓ rejects stale evidence before accepting a command and permits durable drafts without completing work  394ms
+     ✓ identifies date-blocked records with or without a linked generic review task  351ms
+     ✓ accepts structured document facts without a provider or a prior extraction and closes linked tasks  428ms
+     ✓ repairs interrupted dispatch and allows a later correction to supersede pending successor work  384ms
+     ✓ excludes skipped dependent work and leaves failed siblings unchanged  339ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=false)  337ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=true)  340ms
+     ✓ provides durable free PDF recovery through the shared action list  333ms
+     ✓ snapshot reconciliation does not revive failed siblings or excluded historical artifacts  326ms
+     ✓ keeps an unchanged confirmed condition without another snapshot or execution  336ms
+     ✓ versions ready record corrections and preserves failed extraction jobs, earlier artifacts and undated facts  386ms
+ ✓ tests/structured-extraction.report-date.test.ts (116 tests) 169ms
+ ✓ tests/document-storage.server.test.ts (13 tests) 696ms
+ ✓ tests/trial-candidate-assessment.request.test.ts (12 tests) 652ms
+ ✓ tests/trial-matching.worker.server.test.ts (12 tests) 533ms
+ ✓ tests/deep-search.worker.runtime.test.ts (5 tests) 473ms
+ ✓ tests/document-insights.server.test.ts (12 tests) 596ms
+ ✓ tests/document-date-provenance-scripts.test.ts (21 tests) 8ms
+ ✓ tests/analysis-report-v2.test.ts (24 tests) 17ms
+ ✓ tests/trial-candidate-assessment.presentation-seam.test.ts (11 tests) 91ms
+ ✓ tests/guideline-audience.test.ts (17 tests) 9ms
+ ✓ tests/deep-search.citations.test.ts (16 tests) 8ms
+ ✓ tests/grounded-evidence.test.ts (28 tests) 16ms
+ ✓ tests/messaging.server.test.ts (21 tests) 3802ms
+     ✓ retrieves messages in a thread  1126ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1114ms
+     ✓ queues email notification when message is sent  511ms
+     ✓ routes proxy patient message notifications to the owning caregiver  515ms
+ ✓ tests/trial-candidate-assessment.view.test.tsx (11 tests) 365ms
+ ✓ tests/gemini-proxy.worker.test.ts (20 tests) 12ms
+ ✓ tests/explore-run-all-status.test.tsx (9 tests) 378ms
+ ✓ tests/trial-candidate-assessment.job-seam.test.ts (18 tests) 11ms
+ ✓ tests/analysis-lineage.test.ts (15 tests) 4816ms
+     ✓ parses legacy comma-separated snapshot document ids  325ms
+     ✓ resolves snapshots by patient and context hash together  309ms
+     ✓ does not resolve foreign document insights from snapshot metadata  318ms
+     ✓ uses stable tie-breakers when insight timestamps match  337ms
+     ✓ records lineage idempotently for the latest insights  338ms
+     ✓ records explicit-document lineage idempotently  371ms
+     ✓ records exact source insights idempotently  360ms
+     ✓ loads completed guideline analysis seeds for a context hash  345ms
+     ✓ falls back to caregiver guideline seeds when no patient seed exists  346ms
+     ✓ loads trial match seeds in ranking order  339ms
+ ✓ tests/trial-candidate-assessment.v5-three-answers.test.ts (10 tests) 71ms
+ ✓ tests/document-upload-panel.test.tsx (14 tests) 281ms
+ ✓ tests/document-recovery.worker.test.ts (4 tests) 924ms
+ ✓ tests/document-upload-atomicity.server.test.ts (10 tests) 1949ms
+ ✓ tests/run-all-payments.server.test.ts (6 tests) 484ms
+ ✓ tests/llm-jobs.runtime.test.ts (8 tests) 470ms
+ ✓ tests/api.poll-jobs.test.ts (15 tests) 8ms
+ ✓ tests/trial-candidate-assessment.store.test.ts (4 tests) 673ms
+ ✓ tests/analytics.monitors.test.ts (12 tests) 3939ms
+     ✓ calculates cost summary and triggers alert when thresholds exceeded  419ms
+     ✓ alerts with critical severity on analytics SQL parser errors  338ms
+     ✓ normalizes null aggregate rows from cost queries  329ms
+     ✓ normalizes string aggregate rows from cost queries  319ms
+     ✓ flags streaming payload thresholds  327ms
+     ✓ alerts when document ingestion failure rate exceeds threshold  317ms
+     ✓ normalizes string aggregates for the doc ingestion monitor  323ms
+     ✓ alerts on non-syntax query failures for doc ingestion monitor  319ms
+     ✓ does not alert when failure rate stays below configured threshold  315ms
+     ✓ alerts when queue reliability breaches failure and retry thresholds  313ms
+     ✓ does not alert when queue reliability stays within configured limits  313ms
+     ✓ alerts with critical severity on queue monitor SQL parser errors  307ms
+ ✓ tests/workers/llm-jobs.runtime.test.ts (15 tests) 447ms
+ ✓ tests/reminders.integration.test.ts (9 tests) 694ms
+ ✓ tests/audit-log.server.test.ts (22 tests) 478ms
+ ✓ tests/case-refresh.server.test.ts (5 tests) 476ms
+ ✓ tests/pdf.worker.test.ts (5 tests) 504ms
+ ✓ tests/explore-pro-features.integration.test.ts (4 tests) 613ms
+ ✓ tests/analytics.contracts.test.ts (10 tests) 10ms
+ ✓ tests/analysis-report-workspace.test.tsx (14 tests) 289ms
+ ✓ tests/case-refresh-retry.test.ts (11 tests) 536ms
+ ✓ tests/drizzle-meta.test.ts (21 tests) 10ms
+ ✓ tests/trial-candidate-assessment.persistence.test.ts (5 tests) 451ms
+ ✓ tests/caregiver-access.server.test.ts (15 tests) 475ms
+ ✓ tests/clinical-trials.server.test.ts (10 tests) 454ms
+ ✓ tests/patient-dashboard-date-provenance.test.ts (11 tests) 667ms
+ ✓ tests/i18n-locales-audit.test.ts (9 tests) 734ms
+     ✓ stay within the en.ts dictionary shape and preserve placeholders  722ms
+ ✓ tests/assistant-workspace-reliability.test.tsx (5 tests) 306ms
+ ✓ tests/llm-jobs-polling.test.ts (4 tests) 439ms
+ ✓ tests/wrangler-configs.test.ts (14 tests) 7ms
+ ✓ tests/workers/ai/sweeper.test.ts (9 tests) 430ms
+ ✓ tests/patient-insights.summaries.test.ts (14 tests) 15ms
+ ✓ tests/workers/molecular-tumor-board/sweeper.test.ts (7 tests) 428ms
+ ✓ tests/api.chat.context.test.ts (2 tests) 708ms
+ ✓ tests/gemini-markdown-helper.test.ts (8 tests) 5670ms
+     ✓ falls back to OpenAI-compatible provider when Google extraction fails  3003ms
+     ✓ uses Gemini model IDs with the OpenAI-compatible extraction provider  2656ms
+ ✓ tests/routes/explore-pro-features.test.ts (5 tests) 195ms
+ ✓ tests/managed-patient-upload-link.server.test.ts (9 tests) 355ms
+ ✓ tests/proxy-patient.server.test.ts (17 tests) 367ms
+ ✓ tests/patient-audit.server.test.ts (14 tests) 360ms
+ ✓ tests/assistant-role-awareness.test.ts (19 tests) 359ms
+ ✓ tests/workers/llm-jobs.sweeper.test.ts (7 tests) 329ms
+ ✓ tests/patient-tool-access.test.tsx (7 tests) 553ms
+ ✓ tests/case-refresh-reconciler.test.ts (4 tests) 501ms
+ ✓ tests/admin-patients.server.test.ts (7 tests) 2684ms
+     ✓ creates a patient with a profile  428ms
+     ✓ updates patient attributes and profile fields  378ms
+     ✓ creates support connections for a patient  371ms
+     ✓ derives admin support connection access level from the authoritative role field  382ms
+     ✓ falls back to structured diagnoses when profile is empty  389ms
+     ✓ prefers oncology diagnoses over newer incidental findings in admin fallback  369ms
+     ✓ does not derive admin fallback diagnosis from incidental findings alone  367ms
+ ✓ tests/international-date-parser.test.ts (41 tests) 81ms
+ ✓ tests/trial-candidate-assessment.discovery-fit.test.ts (9 tests) 4ms
+ ✓ tests/caregiver-guidelines-content.test.tsx (4 tests) 395ms
+     ✓ shows a terminal failure instead of presenting an empty artifact as generated  327ms
+ ✓ tests/caregiver-overview-proxy-patients.test.tsx (2 tests) 561ms
+     ✓ lets caregivers edit proxy patient details inline  352ms
+ ✓ tests/services/pro-reports.test.ts (10 tests) 3151ms
+     ✓ sets professional status with grant metadata  352ms
+     ✓ schedules HIS export for professional caregivers  306ms
+     ✓ finds completed caregiver guidelines for managed-patient pro reports  316ms
+     ✓ schedules HIS export from a caregiver-audience guideline  323ms
+     ✓ rejects patient education for non-professional caregivers  325ms
+     ✓ schedules patient education for professional caregivers  349ms
+ ✓ tests/condition-analysis-orchestrator.test.ts (4 tests) 5ms
+ ✓ tests/structured-extraction.international-dates.test.ts (40 tests) 154ms
+ ✓ tests/proxy-explore-run-all-action.test.ts (6 tests) 313ms
+     ✓ starts proxy patient run-all through the recoverable orchestrator  310ms
+ ✓ tests/trial-candidate-assessment.criterion-review.test.ts (3 tests) 449ms
+ ✓ tests/proxy-settings-route.test.ts (8 tests) 418ms
+ ✓ tests/caregiver-overview-credits.test.tsx (5 tests) 454ms
+     ✓ renders a manage credits link on the overview page  343ms
+ ✓ tests/dashboard-messages.route.test.tsx (3 tests) 539ms
+     ✓ preserves includeArchived when selecting a thread  413ms
+ ✓ tests/patient-dashboard.documents.test.ts (7 tests) 424ms
+ ✓ tests/proxy-patients.integration.test.ts (7 tests) 656ms
+ ✓ tests/use-voice-dictation.test.tsx (9 tests) 73ms
+ ✓ tests/notifications.report-email.worker.test.ts (5 tests) 417ms
+ ✓ tests/analysis-lineage.server.test.ts (4 tests) 1489ms
+     ✓ lists analysis runs impacted by a document  466ms
+     ✓ lists analysis runs impacted by insight ids  351ms
+     ✓ chunks large impacted insight id queries below D1 parameter limits  347ms
+     ✓ groups impacted lineage rows by analysis run  324ms
+ ✓ tests/trial-match-checkpoint-store.test.ts (9 tests) 2962ms
+     ✓ survives beyond the former KV TTL and replays deterministically  411ms
+     ✓ rejects a stale cursor replay without corrupting the published object  329ms
+     ✓ does not publish a D1 pointer when the R2 write is interrupted  321ms
+     ✓ removes the R2 artifact when D1 pointer publication is interrupted  318ms
+     ✓ detects digest mismatch and missing R2 objects  319ms
+     ✓ rejects digest-valid artifacts with an invalid nested schema  316ms
+     ✓ persists immutable assessment inputs and independently resumable results  318ms
+     ✓ promotes a surviving KV checkpoint and cleans terminal state  313ms
+     ✓ sweeps aged pointerless R2 artifacts without deleting live pointers  317ms
+ ✓ tests/campaign-export.worker.test.ts (4 tests) 460ms
+ ✓ tests/guideline-second-opinion-worker.server.test.ts (5 tests) 460ms
+ ✓ tests/trial-candidate-assessment.v4-eligibility.test.ts (5 tests) 12ms
+ ✓ tests/credit-atomicity.server.test.ts (7 tests) 467ms
+ ✓ tests/payments.worker.test.ts (5 tests) 469ms
+ ✓ tests/inline-document-date.test.tsx (20 tests) 156ms
+ ✓ tests/api.report-pdf-routes.test.ts (8 tests) 7ms
+ ✓ tests/trial-candidate-assessment.discovery.test.ts (12 tests) 18ms
+ ✓ tests/admin-marketplace.server.test.ts (3 tests) 432ms
+ ✓ tests/run-all-remediation-scripts.test.ts (7 tests) 5ms
+ ✓ tests/deep-search-biomarker-context.test.ts (3 tests) 621ms
+ ✓ tests/trial-candidate-assessment.patient-evidence.test.ts (3 tests) 434ms
+ ✓ tests/second-opinion-worker.sweeper.test.ts (3 tests) 409ms
+ ✓ tests/international-clinical-dates.test.ts (108 tests) 295ms
+ ✓ tests/dashboard-timeline-date-provenance.test.tsx (2 tests) 200ms
+ ✓ tests/patient-workspace-access.server.test.ts (8 tests) 450ms
+ ✓ tests/audit-log.service.test.ts (11 tests) 468ms
+ ✓ tests/api.managed-patient-upload-link-documents.test.ts (4 tests) 6ms
+ ✓ tests/landing-page-features.test.tsx (19 tests) 640ms
+ ✓ tests/pdf.guideline-markdown.test.ts (3 tests) 3ms
+ ✓ tests/payment-finalization.shared.test.ts (5 tests) 442ms
+ ✓ tests/api.managed-patient-upload-link-recovered-reports.test.ts (4 tests) 6ms
+ ✓ tests/support-queue.service.test.ts (9 tests) 550ms
+ ✓ tests/trial-candidate-assessment.v3-policy.test.ts (10 tests) 6ms
+ ✓ tests/analysis-report-upgrade-grants.test.ts (5 tests) 4ms
+ ✓ tests/documents-routes-query-provider.test.tsx (5 tests) 94ms
+ ✓ tests/stripe.webhook.route.test.ts (3 tests) 658ms
+ ✓ tests/api.report-email-route.test.ts (6 tests) 9ms
+ ✓ tests/auth-http-security.test.ts (4 tests) 1299ms
+ ✓ tests/case-refresh-mtb-dispatch.test.ts (3 tests) 1074ms
+     ✓ dispatches a new refresh with identical documents after an earlier report completes  414ms
+     ✓ gives a failed execution's replacement its own owner identity  339ms
+     ✓ reports progress instead of planning when completed siblings wait on capacity  321ms
+ ✓ tests/i18n-effective-language.test.ts (14 tests) 6ms
+ ✓ tests/report-index.service.test.ts (2 tests) 434ms
+ ✓ tests/artifact-deletion.server.test.ts (6 tests) 2118ms
+     ✓ collects all document-owned artifact families before D1 deletion  444ms
+     ✓ never processes preparing work while the document exists  345ms
+     ✓ repairs a crash between job and item registration  344ms
+     ✓ recovers a crash after document deletion but before pending  330ms
+     ✓ reclaims a stale processing job after a worker crash  325ms
+     ✓ retains failed keys and completes them idempotently on cleanup retry  329ms
+ ✓ tests/document-actions.server.test.ts (5 tests) 667ms
+ ✓ tests/workers/pro-reports.test.ts (5 tests) 1405ms
+     ✓ generates structured and narrative HIS export content  406ms
+     ✓ rejects HIS export output without the clinician-review warning  353ms
+     ✓ rejects cross-patient guideline mismatches  331ms
+     ✓ rejects analysis runs that belong to another patient  315ms
+ ✓ tests/managed-patient-trial-assessment-action.test.ts (4 tests) 7ms
+ ✓ tests/guideline-jobs-query.test.ts (2 tests) 462ms
+ ✓ tests/case-refresh-release.test.ts (2 tests) 461ms
+ ✓ tests/patient-dashboard.guideline-status.test.ts (2 tests) 645ms
+ ✓ tests/document-date-confirmation.test.ts (4 tests) 880ms
+     ✓ queues scoped free recovery idempotently without accepting an empty clinical review  433ms
+     ✓ rejects stale confirmation before it can create a recovery job  369ms
+ ✓ tests/trial-candidate-assessment.cleanup.test.ts (2 tests) 446ms
+ ✓ tests/assistant-workspace.server.test.ts (6 tests) 486ms
+ ✓ tests/data-marketplace.server.test.ts (3 tests) 462ms
+ ✓ tests/patient-dashboard.biomarkers.test.ts (3 tests) 643ms
+ ✓ tests/document-status-writes.test.ts (3 tests) 425ms
+ ✓ tests/guideline-recommendations.test.ts (10 tests) 7ms
+ ✓ tests/patient-attention-presentation.test.tsx (5 tests) 354ms
+ ✓ tests/document-manual-review-ui.test.tsx (1 test) 116ms
+ ✓ tests/api.documents.markdown.test.ts (5 tests) 5ms
+ ✓ scripts/process-queue-local.test.ts (1 test) 786ms
+     ✓ processes queued documents  374ms
+ ✓ tests/payout-worker.test.ts (2 tests) 437ms
+ ✓ tests/admin-caregivers-route-membership.test.tsx (2 tests) 41ms
+ ✓ tests/structured-extraction.table-dates.test.ts (52 tests) 192ms
+ ✓ tests/deploy-all-workers.test.ts (10 tests) 6ms
+ ✓ tests/deep-search-report-viewer.test.tsx (6 tests) 97ms
+ ✓ tests/edit-caregiver-dialog.test.tsx (1 test) 38ms
+ ✓ tests/email-notifications.server.test.ts (5 tests) 444ms
+ ✓ tests/clinical-history-rework.test.ts (8 tests) 7ms
+ ✓ tests/patient-context-trust.test.ts (2 tests) 418ms
+ ✓ tests/molecular-tumor-board-grounded-report.test.ts (8 tests) 5ms
+ ✓ tests/patient-document-interruption.test.ts (3 tests) 1220ms
+   ✓ repairs a ready record after interrupted completion exactly once  482ms
+   ✓ never revives a record archived after an interrupted decision  359ms
+   ✓ keeps unchanged confirmed facts without another snapshot or successor  378ms
+ ✓ tests/admin-dashboard-confirmations.test.tsx (2 tests) 360ms
+ ✓ tests/analysis-report-route-defaults.test.ts (11 tests) 4ms
+ ✓ tests/analytics.smoke-check.test.ts (7 tests) 8ms
+ ✓ tests/workers/report-markdown.test.ts (2 tests) 4ms
+ ✓ tests/second-opinion-jobs-query.test.ts (2 tests) 432ms
+ ✓ tests/gemini-adapter.test.ts (5 tests) 1765ms
+     ✓ uses cache for identical requests  438ms
+     ✓ handles adapter construction with default values  342ms
+     ✓ validates adapter configuration options  339ms
+     ✓ falls back to the OpenAI-compatible provider when Google Gemini is unavailable  324ms
+     ✓ allows Gemini model IDs for the OpenAI-compatible provider  320ms
+ ✓ tests/language-propagation.routes.test.ts (3 tests) 79ms
+ ✓ tests/primary-condition.test.ts (10 tests) 5ms
+ ✓ tests/molecular-tumor-board-view-state.test.ts (11 tests) 3ms
+ ✓ tests/managed-patient-upload-public-route.test.tsx (5 tests) 30ms
+ ✓ tests/mobile-content-primitives.test.tsx (8 tests) 83ms
+ ✓ tests/structured-extraction.date-repair.test.ts (9 tests) 177ms
+ ✓ tests/ai-multilingual.test.ts (17 tests) 13ms
+ ✓ tests/molecular-tumor-board-report-sections.test.ts (5 tests) 3ms
+ ✓ tests/patient-historical-actions.server.test.ts (2 tests) 817ms
+     ✓ regenerates historical research from current records without changing its authorized scope or old report  449ms
+   ✓ retains a historical report without cancelling independently authorized current work  367ms
+ ✓ tests/trial-results.staging-qa.test.ts (12 tests) 5ms
+ ✓ tests/dashboard.data-marketplace.integration.test.ts (1 test) 768ms
+     ✓ summarises campaigns, consent, rewards, exports, and batches  353ms
+ ✓ tests/patient-action-retry-limits.test.ts (2 tests) 447ms
+ ✓ tests/consent-receipt.routes.test.ts (2 tests) 540ms
+ ✓ tests/patient-case-recovery-successor.test.ts (1 test) 441ms
+   ✓ recovers a failure against changed records with linked free work and keeps the root cooldown  441ms
+ ✓ tests/router.test.ts (3 tests) 5ms
+ ✓ tests/document-upload-sweeper.test.ts (1 test) 784ms
+ ✓ tests/document-insight-artifacts.test.ts (9 tests) 4ms
+ ✓ tests/pdf.second-opinion-markdown.test.ts (4 tests) 3ms
+ ✓ tests/trial-detail-publication.test.ts (4 tests) 7ms
+ ✓ tests/message-composer.test.tsx (3 tests) 83ms
+ ✓ tests/api.documents.metadata.test.ts (4 tests) 6ms
+ ✓ tests/clinical-trial-results-presentation.test.ts (5 tests) 3ms
+ ✓ tests/dashboard-layout.loader.test.ts (1 test) 764ms
+     ✓ keeps caregiver unread totals isolated from joined todo rows  354ms
+ ✓ tests/workers/ai/runtime-v2.test.ts (2 tests) 418ms
+ ✓ tests/ux-analytics.routes.test.ts (6 tests) 7ms
+ ✓ tests/second-opinion-report.test.ts (3 tests) 3ms
+ ✓ scripts/process-stuck-document.test.ts (1 test) 416ms
+ ✓ tests/managed-patient-loader-authorization.test.ts (14 tests) 226ms
+ ✓ tests/gemini-model-defaults.test.ts (5 tests) 153ms
+ ✓ tests/analysis-report-upgrade-persistence.test.ts (2 tests) 430ms
+ ✓ tests/settings-credits.route.test.tsx (3 tests) 175ms
+ ✓ tests/patient-data-export.server.test.ts (2 tests) 434ms
+ ✓ tests/cloudflare-email.config.test.ts (22 tests) 6ms
+ ✓ tests/clinical-safety/acute-risk.release-gate.test.ts (5 tests) 9ms
+ ✓ tests/i18n-scan-hardcoded-strings.test.ts (10 tests) 16ms
+ ✓ tests/guideline-report.test.ts (4 tests) 3ms
+ ✓ tests/sign-in-page.test.tsx (6 tests) 116ms
+ ✓ tests/api.chat.release-gate.test.ts (3 tests) 372ms
+     ✓ blocks non-acute model and context egress before persisting a turn  368ms
+ ✓ tests/api.self-reports.draft-from-transcript.test.ts (4 tests) 28ms
+ ✓ tests/biomarker-history-chart.test.tsx (4 tests) 89ms
+ ✓ tests/credit-trigger-migration.test.ts (4 tests) 437ms
+ ✓ tests/document-recovery.server.test.ts (3 tests) 454ms
+ ✓ tests/llm-jobs.dispatch.test.ts (3 tests) 454ms
+ ✓ tests/clinical.lab-results.test.ts (12 tests) 4ms
+ ✓ tests/second-opinion.fail-closed.test.ts (5 tests) 4ms
+ ✓ tests/document-date-diagnostics.worker.test.ts (1 test) 802ms
+   ✓ retains date-failure counts without publishing incomplete clinical facts  389ms
+ ✓ tests/mobile-authenticated-surfaces.test.ts (6 tests) 3ms
+ ✓ tests/document-metadata-contracts.test.ts (9 tests) 4ms
+ ✓ tests/report-pdf.server.test.ts (3 tests) 791ms
+     ✓ resolves patient education PDFs from llm jobs  444ms
+     ✓ does not report unfinished patient education analysis as PDF generation  347ms
+ ✓ tests/case-refresh-admission.test.ts (1 test) 415ms
+ ✓ tests/sign-up-page.test.tsx (5 tests) 165ms
+ ✓ tests/payment-batches.server.test.ts (1 test) 424ms
+ ✓ tests/document-recovery-support.server.test.ts (1 test) 467ms
+ ✓ tests/use-report-pdf-polling.test.tsx (6 tests) 13ms
+ ✓ tests/language-guardrail.test.ts (8 tests) 5ms
+ ✓ tests/managed-second-opinion-loader.test.ts (2 tests) 390ms
+     ✓ requests candid details only after caregiver ownership is authorized  388ms
+ ✓ tests/report-action-menu.test.tsx (3 tests) 30ms
+ ✓ tests/markdown-renderer.test.tsx (5 tests) 87ms
+ ✓ tests/self-reports.voice-dictation.test.tsx (3 tests) 323ms
+ ✓ tests/run-all-outcome.test.ts (6 tests) 3ms
+ ✓ tests/trial-candidate-assessment.route-boundary.test.ts (13 tests) 7ms
+ ✓ tests/bottom-navigation-assistant.test.tsx (5 tests) 121ms
+ ✓ tests/timeline-visualization-date-provenance.test.tsx (3 tests) 99ms
+ ✓ tests/account-data-deletion.test.ts (1 test) 423ms
+     ✓ deletes managed avatar and medical binaries before DB deletion  422ms
+ ✓ tests/managed-patient-document-manual-review-action.test.ts (1 test) 16ms
+ ✓ tests/guideline-not-applicable-payment.test.ts (1 test) 415ms
+ ✓ tests/analytics.bindings-instrumentation.test.ts (1 test) 3ms
+ ✓ tests/medication-reconciliation-safety.test.ts (1 test) 408ms
+ ✓ tests/current-case-reprocessing.test.ts (4 tests) 4ms
+ ✓ tests/email-notification-retry.test.ts (3 tests) 418ms
+ ✓ tests/case-refresh-document-change.test.ts (1 test) 419ms
+ ✓ tests/support-professional-tools.integration.test.ts (1 test) 760ms
+     ✓ schedules a confirmed-Manage clinician report against the clinician wallet  347ms
+ ✓ tests/backfill-document-insight-artifacts-script.test.ts (5 tests) 3ms
+ ✓ tests/guidelines-page.loader.test.ts (1 test) 56ms
+ ✓ tests/second-opinion-workspace-layout.render.test.tsx (2 tests) 102ms
+ ✓ tests/guidelines-page-utils.test.ts (3 tests) 3ms
+ ✓ tests/api.documents.recovered-reports.test.ts (2 tests) 17ms
+ ✓ tests/api.chat.proxy.test.ts (3 tests) 448ms
+     ✓ requires patientId for caregiver chat requests  446ms
+ ✓ tests/patient-actions.route.test.ts (9 tests) 4ms
+ ✓ tests/support-patient-access.server.test.ts (2 tests) 435ms
+ ✓ tests/run-all-snapshot-backfill.test.ts (1 test) 451ms
+ ✓ tests/api.voice-live-token.test.ts (4 tests) 4ms
+ ✓ tests/use-pull-to-refresh.test.tsx (2 tests) 23ms
+ ✓ tests/case-refresh-backfill.test.ts (1 test) 446ms
+ ✓ tests/trial-matching-trust-ui.test.tsx (4 tests) 108ms
+ ✓ tests/api.documents.upload.proxy.test.ts (2 tests) 4ms
+ ✓ tests/rate-limit.server.test.ts (7 tests) 580ms
+ ✓ tests/analytics.worker.test.ts (9 tests) 6ms
+ ✓ tests/api.analysis-reports-upgrade.test.ts (3 tests) 5ms
+ ✓ tests/self-report-draft.server.test.ts (6 tests) 4ms
+ ✓ tests/support-patient-messages.route.test.ts (3 tests) 169ms
+ ✓ tests/document-annotations.server.test.ts (2 tests) 584ms
+ ✓ tests/api.managed-patient-upload-links.test.ts (2 tests) 6ms
+ ✓ tests/sidebar-mobile-close.test.tsx (4 tests) 67ms
+ ✓ tests/language-sync.phase3.test.ts (5 tests) 11ms
+ ✓ tests/nccn-data.test.ts (6 tests) 4ms
+ ✓ tests/pdf.markdown-parser.test.ts (3 tests) 13ms
+ ✓ tests/auth-config.test.ts (5 tests) 726ms
+ ✓ tests/message-list.test.tsx (2 tests) 14ms
+ ✓ tests/trial-candidate-assessment.auto-publication.test.ts (4 tests) 4ms
+ ✓ tests/queue-language-normalization.test.ts (4 tests) 3ms
+ ✓ tests/documents-status-revalidation.test.tsx (1 test) 40ms
+ ✓ tests/llm-jobs.fsm.test.ts (5 tests) 3ms
+ ✓ tests/link-contrast.test.ts (2 tests) 15ms
+ ✓ tests/trials-page-utils.test.ts (5 tests) 3ms
+ ✓ tests/admin-caregivers-table-membership.test.tsx (2 tests) 170ms
+ ✓ tests/purchase-credits-dialog.test.tsx (1 test) 86ms
+ ✓ tests/analytics.utils.test.ts (6 tests) 4ms
+ ✓ tests/admin-caregiver-professional-membership-toggle.test.tsx (2 tests) 110ms
+ ✓ tests/support-patient-documents.server.test.ts (1 test) 630ms
+ ✓ tests/case-refresh-second-opinion.test.ts (1 test) 422ms
+   ✓ dispatches Case Refresh second opinions with the worker's default question identity  421ms
+ ✓ tests/api.report-pdf-retry-route.test.ts (2 tests) 4ms
+ ✓ tests/molecular-tumor-board-generation-card.test.tsx (3 tests) 69ms
+ ✓ tests/second-opinion.not-assessed-ui.test.tsx (3 tests) 71ms
+ ✓ tests/auth-rate-limit-migration.test.ts (1 test) 24ms
+ ✓ tests/workers/llm-jobs.owner-terminalizers.test.ts (2 tests) 419ms
+ ✓ tests/guideline-retry-plan.test.ts (7 tests) 2ms
+ ✓ tests/email-sender.server.test.ts (3 tests) 420ms
+ ✓ tests/managed-patient-documents-upload-link.test.tsx (2 tests) 67ms
+ ✓ tests/dashboard-shell.test.tsx (2 tests) 23ms
+ ✓ tests/support-workspace-navigation.test.tsx (2 tests) 93ms
+ ✓ tests/virtual-scroll.test.tsx (2 tests) 30ms
+ ✓ tests/case-refresh-review-blocked.test.ts (1 test) 419ms
+   ✓ shows review instead of processing when every remaining analysis is review-blocked  419ms
+ ✓ tests/trial-matching.view-utils.test.ts (9 tests) 3ms
+ ✓ tests/api.patient-documents-list.test.ts (1 test) 3ms
+ ✓ tests/dashboard-ui-safety.test.ts (4 tests) 6ms
+ ✓ tests/password-recovery.server-actions.test.ts (3 tests) 121ms
+ ✓ tests/patient-dashboard.recovered-reports.test.ts (1 test) 626ms
+ ✓ tests/assistant-rate-limit.server.test.ts (2 tests) 418ms
+ ✓ tests/second-opinion-hero-layout.test.tsx (2 tests) 98ms
+ ✓ tests/admin-caregivers.route.test.tsx (2 tests) 381ms
+     ✓ updates professional membership from the caregivers list route  380ms
+ ✓ tests/api.caregiver.queue.stream.test.ts (2 tests) 10ms
+ ✓ tests/api.documents.reprocess.test.ts (2 tests) 5ms
+ ✓ tests/gemini-proxy.config.test.ts (4 tests) 2ms
+ ✓ tests/doctor-questions-tab.test.tsx (1 test) 27ms
+ ✓ tests/pdf.templates.test.tsx (5 tests) 103ms
+ ✓ tests/llm-cache.test.ts (3 tests) 1093ms
+     ✓ roundtrips encrypted payloads  410ms
+     ✓ supports key rotation  351ms
+     ✓ returns null when entry is expired  332ms
+ ✓ tests/run-all-metrics.test.ts (1 test) 2ms
+ ↓ tests/auth.integration.test.ts (2 tests | 2 skipped)
+ ✓ tests/error-reporting.server.test.ts (2 tests) 445ms
+ ✓ tests/second-opinion-retry-plan.test.ts (6 tests) 2ms
+ ✓ tests/workers/molecular-tumor-board-helpers.test.ts (3 tests) 3ms
+ ✓ tests/document-full-text-cache.test.ts (6 tests) 2ms
+ ✓ tests/alerts.dispatcher.test.ts (3 tests) 3ms
+ ✓ tests/routes.helpers.test.ts (4 tests) 2ms
+ ✓ tests/data.integration.test.ts (4 tests) 442ms
+ ✓ tests/help-page-accessibility.test.tsx (2 tests) 161ms
+ ✓ tests/trial-match-phase-modules.test.ts (3 tests) 3ms
+ ✓ tests/env.server.test.ts (3 tests) 15ms
+ ✓ tests/deep-search-report-service.test.ts (1 test) 412ms
+ ✓ tests/analytics.sql.test.ts (8 tests) 3ms
+ ✓ tests/report-pdf-dispatch.test.ts (2 tests) 3ms
+ ✓ tests/operational-worker-config.test.ts (4 tests) 2ms
+ ✓ tests/patient-reports.route.test.tsx (3 tests) 286ms
+ ✓ tests/use-targeted-polling.test.tsx (2 tests) 22ms
+ ✓ tests/dashboard-canonical-persona-routes.test.ts (2 tests) 585ms
+     ✓ sends caregivers to aggregate support routes with queries intact  559ms
+ ✓ tests/llm-jobs.definitions.test.ts (5 tests) 3ms
+ ✓ tests/i18n-lab-results-locales.test.ts (1 test) 3ms
+ ✓ tests/medication-reconciliation-prompts.test.ts (1 test) 4ms
+ ✓ tests/public-shell.test.tsx (2 tests) 85ms
+ ✓ tests/patient-dashboard.self-reports.test.ts (1 test) 642ms
+ ✓ tests/create-admin-script.test.ts (4 tests) 3ms
+ ✓ tests/report-pdf-queue.test.ts (4 tests) 3ms
+ ✓ tests/forms.test.tsx (3 tests) 87ms
+ ✓ tests/stripe.server.test.ts (2 tests) 3ms
+ ✓ tests/mtb-clinical-report-panel.test.tsx (1 test) 80ms
+ ✓ tests/report-pdf-db-shapes.test.ts (3 tests) 2ms
+ ✓ tests/caregiver-credit-summary-card.test.tsx (2 tests) 130ms
+ ✓ tests/support-workspace-features.server.test.ts (2 tests) 3ms
+ ✓ tests/deep-search-progress-card.test.tsx (1 test) 22ms
+ ✓ tests/cloudflare-email.transport.test.ts (3 tests) 3ms
+ ✓ tests/acute-risk.test.ts (17 tests) 8ms
+ ✓ tests/replay-guideline-dead-letters-script.test.ts (3 tests) 2ms
+ ✓ tests/dashboard-top-bar.test.tsx (2 tests) 72ms
+ ✓ tests/staging-bootstrap.test.ts (2 tests) 4ms
+ ✓ tests/complete-profile-page.test.tsx (1 test) 83ms
+ ✓ tests/page-transition.test.tsx (2 tests) 70ms
+ ✓ tests/i18n-artifact-release.test.ts (4 tests) 3ms
+ ✓ tests/api.documents.export.test.ts (1 test) 2ms
+ ✓ tests/dashboard-route-config.test.ts (2 tests) 2ms
+ ✓ tests/http-security-headers.test.ts (8 tests) 3ms
+ ✓ tests/job-terminal-reconciliation-script.test.ts (2 tests) 2ms
+ ✓ tests/api.patients.todos.test.ts (1 test) 405ms
+     ✓ returns forbidden when a view-only caregiver tries to create a todo  404ms
+ ✓ tests/admin-operations-retry.test.ts (3 tests) 6ms
+ ✓ tests/reset-password-page.test.tsx (1 test) 38ms
+ ✓ tests/page-shell-accessibility.test.ts (3 tests) 2ms
+ ✓ tests/molecular-tumor-board-report-cleanup.test.ts (2 tests) 2ms
+ ✓ tests/structured-extraction.context-window.test.ts (1 test) 69ms
+ ✓ tests/doc-worker-bundle.test.ts (1 test) 3278ms
+     ✓ does not initialize browser-only DOMMatrix state at startup  3277ms
+ ↓ tests/gemini.live.test.ts (1 test | 1 skipped)
+ ✓ tests/guideline-worker-bundle.test.ts (1 test) 2048ms
+     ✓ does not ship Vite-only glob imports  2047ms
+ ✓ tests/worker-logger.redaction.test.ts (1 test) 3ms
+ ✓ tests/admin-cross-search.server.test.ts (1 test) 327ms
+ ✓ tests/consume-fetcher-data-once.test.ts (3 tests) 1ms
+ ✓ tests/gemini-decoder-boundaries.test.ts (8 tests) 3ms
+ ✓ tests/second-opinion-executive-summary.test.tsx (1 test) 57ms
+ ✓ tests/anonymization.phi.test.ts (3 tests) 3ms
+ ✓ tests/create-proxy-patient-dialog.test.tsx (1 test) 24ms
+ ✓ tests/navigation-focus-manager.test.tsx (2 tests) 59ms
+ ✓ tests/cohort-matcher.test.ts (2 tests) 785ms
+     ✓ creates matches for eligible patients based on cohort filters  429ms
+     ✓ removes matches when patients fall outside cohort criteria  356ms
+ ✓ tests/error-boundary.test.tsx (1 test) 67ms
+ ✓ tests/workers/normalise.test.ts (3 tests) 2ms
+ ✓ tests/middlewares/proxy-auth-guard.test.ts (2 tests) 184ms
+ ✓ tests/credit-atomicity-structure.test.ts (1 test) 2ms
+ ✓ tests/canonical-route-redirects.test.ts (3 tests) 4ms
+ ✓ tests/worker-context-security.test.ts (3 tests) 3ms
+ ✓ tests/guideline-report-source-boundary.test.ts (2 tests) 2ms
+ ✓ tests/clinical-summary.server.test.ts (2 tests) 3ms
+ ✓ tests/package-scripts.test.ts (3 tests) 2ms
+ ✓ tests/workers/llm-jobs.utils.test.ts (3 tests) 3ms
+ ✓ tests/pdf.cjk-detection.test.ts (8 tests) 2ms
+ ✓ tests/env-push-secrets.test.ts (4 tests) 2ms
+ ✓ tests/manage-reconfirmation-script.test.ts (2 tests) 3ms
+ ✓ tests/patient-insights.validation.test.ts (5 tests) 19ms
+ ✓ tests/utils-date-format.test.ts (3 tests) 12ms
+ ✓ tests/i18n-runtime-coverage.test.ts (3 tests) 1721ms
+     ✓ verifies exact-English allowlist entries idempotently  1649ms
+ ✓ tests/provider-diagnostics.test.ts (2 tests) 2ms
+ ✓ tests/analytics.smoke-monitor.test.ts (2 tests) 5ms
+ ✓ tests/run-all-canary.test.ts (4 tests) 2ms
+ ✓ tests/report-pdf-recovery.test.ts (1 test) 3ms
+ ✓ tests/i18n-translation-contracts.test.ts (8 tests) 3ms
+ ✓ tests/clinical.unit-conversion.test.ts (4 tests) 2ms
+ ✓ tests/medication-reconciliation-second-opinion.test.ts (1 test) 3ms
+ ✓ tests/onboarding-intent.server.test.ts (2 tests) 5ms
+ ✓ tests/check-email.server.test.ts (2 tests) 5ms
+ ✓ tests/routes-config.test.ts (5 tests) 2ms
+ ✓ tests/document-date-detail-form.test.ts (3 tests) 2ms
+ ✓ tests/i18n-lo-my-placeholders.test.ts (1 test) 4ms
+ ✓ tests/timeline-language.test.ts (2 tests) 3ms
+ ✓ tests/documents.chunking.test.ts (3 tests) 3ms
+ ✓ tests/clinical.biomarkers.test.ts (5 tests) 2ms
+ ✓ tests/structured-extraction.language.test.ts (17 tests) 167ms
+ ✓ tests/rtl-logical-layout.test.ts (1 test) 8ms
+ ✓ tests/serialize-json-for-script.test.ts (3 tests) 2ms
+ ✓ tests/genai-provider-privacy.test.ts (5 tests) 2ms
+ ✓ tests/text-size.routes.test.ts (2 tests) 6ms
+ ✓ tests/log-redaction.test.ts (3 tests) 2ms
+ ✓ tests/report-pdf-state.test.ts (3 tests) 2ms
+ ✓ tests/gemini-json.test.ts (6 tests) 3ms
+ ✓ tests/clinical.number-parser.test.ts (4 tests) 14ms
+ ✓ tests/report-email.server.test.ts (1 test) 2ms
+ ✓ tests/admin-operations-semantics.test.ts (1 test) 2ms
+ ✓ tests/i18n-context.test.tsx (2 tests) 9ms
+ ✓ tests/i18n-translated-derivative.test.ts (1 test) 2ms
+ ✓ tests/stripe.fulfillment-structure.test.ts (1 test) 2ms
+ ✓ tests/document-recovery-queue.test.ts (2 tests) 3ms
+ ✓ tests/i18n-meta.test.ts (3 tests) 2ms
+ ✓ tests/shared-http.cors.test.ts (2 tests) 2ms
+ ✓ tests/reduced-motion-guardrail.test.ts (1 test) 25ms
+ ✓ tests/document-manual-review-reasons.test.ts (2 tests) 2ms
+ ✓ tests/patient-dashboard-attention.test.ts (2 tests) 1ms
+ ✓ tests/patient-dashboard-overview.test.ts (1 test) 2ms
+ ✓ tests/llm-jobs.view.test.ts (2 tests) 1ms
+ ✓ tests/i18n-trial-results-locales.test.ts (16 tests) 3ms
+ ✓ tests/molecular-tumor-board-source-classifier.test.ts (2 tests) 3ms
+ ✓ tests/clinical-trial-results-execution.test.ts (6 tests) 2ms
+ ✓ tests/ui-progress.test.tsx (2 tests) 59ms
+ ✓ tests/deep-search.constants.test.ts (3 tests) 2ms
+ ✓ tests/bounded-concurrency.test.ts (2 tests) 2ms
+ ✓ tests/i18n-format.test.ts (2 tests) 2ms
+ ✓ tests/document-status-machine.test.ts (2 tests) 3ms
+ ✓ tests/staging-qa-users.test.ts (1 test) 2ms
+ ✓ tests/json.test.ts (2 tests) 2ms
+ ✓ tests/assistant-message-styles.test.ts (2 tests) 6ms
+ ✓ tests/routes.api-polling-routes.test.ts (2 tests) 2ms
+ ✓ tests/medication-reconciliation-assistant.test.ts (1 test) 2ms
+ ✓ tests/second-opinion-workspace-layout.test.ts (2 tests) 2ms
+ ✓ tests/public-feature-role-labels.test.ts (2 tests) 2ms
+ ✓ tests/document-download-security.test.ts (2 tests) 2ms
+ ✓ tests/use-auth-user.test.ts (3 tests) 2ms
+ ✓ tests/vite-config.test.ts (2 tests) 2ms
+ ✓ tests/avatar-url-privacy.test.ts (2 tests) 2ms
+ ✓ tests/i18n-all-locales.test.ts (1 test) 852ms
+     ✓ keeps every known locale complete without an availability gate  852ms
+ ✓ tests/looks-like-markdown.test.ts (2 tests) 2ms
+ ✓ tests/lazy-toaster-ssr.test.tsx (1 test) 5ms
+ ✓ tests/auth-redirects.test.ts (4 tests) 2ms
+ ✓ tests/i18n-email-queue-notice.test.ts (1 test) 1ms
+ ✓ tests/ai-display.test.ts (2 tests) 2ms
+ ✓ tests/campaign-export-release.test.ts (1 test) 2ms
+ ✓ tests/clinical-date-utils.test.ts (1 test) 2ms
+ ✓ tests/document-phi-processing.test.ts (6 tests) 2ms
+ ✓ tests/auth-validation.test.ts (1 test) 3ms
+ ✓ tests/seed-data.test.ts (1 test) 1ms
+ ✓ tests/i18n-lo.test.ts (2 tests) 2ms
+ ✓ tests/his-export-card.test.ts (1 test) 1ms
+ ✓ tests/deploy-script.test.ts (1 test) 2ms
+ ✓ tests/placeholder.test.ts (1 test) 1ms
+
+ Test Files  440 passed | 2 skipped (442)
+      Tests  2897 passed | 3 skipped (2900)
+   Start at  00:17:23
+   Duration  395.78s (transform 7.89s, setup 0ms, import 74.96s, tests 165.70s, environment 124.13s)
+

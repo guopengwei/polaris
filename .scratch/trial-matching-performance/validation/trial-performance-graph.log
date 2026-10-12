@@ -1,0 +1,107 @@
+
+> @ deploy:all:dry-run /Users/gw/.codex/worktrees/trial-matching-performance/polaris
+> node ./scripts/deploy-all-workers.mjs --dry-run
+
+🚀 Polaris Multi-Worker Deployment
+===================================
+
+🔍 DRY RUN MODE - No actual deployments will occur
+
+📦 Environment: production
+
+📦 Building application...
+ℹ️  [dry-run] Would run: pnpm build
+
+📋 Found 19 worker(s) to deploy:
+   • wrangler.guideline.jsonc
+   • wrangler.deep-search.jsonc
+   • wrangler.ai.jsonc
+   • wrangler.doc.jsonc
+   • wrangler.second-opinion.jsonc
+   • wrangler.trials.jsonc
+   • wrangler.molecular-tumor-board.jsonc
+   • wrangler.pro-reports.jsonc
+   • wrangler.pdf.jsonc
+   • wrangler.case-refresh.jsonc
+   • wrangler.jsonc
+   • wrangler.payments.jsonc
+   • wrangler.notifications.jsonc
+   • wrangler.gemini-proxy.jsonc
+   • wrangler.payouts.jsonc
+   • wrangler.cohorts.jsonc
+   • wrangler.exports.jsonc
+   • wrangler.cleanup.jsonc
+   • wrangler.analytics.jsonc
+
+🚢 Deploying workers...
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.guideline.jsonc
+✅ Successfully deployed: wrangler.guideline.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.deep-search.jsonc
+✅ Successfully deployed: wrangler.deep-search.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.ai.jsonc
+✅ Successfully deployed: wrangler.ai.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.doc.jsonc
+✅ Successfully deployed: wrangler.doc.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.second-opinion.jsonc
+✅ Successfully deployed: wrangler.second-opinion.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.trials.jsonc
+✅ Successfully deployed: wrangler.trials.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.molecular-tumor-board.jsonc
+✅ Successfully deployed: wrangler.molecular-tumor-board.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.pro-reports.jsonc
+✅ Successfully deployed: wrangler.pro-reports.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.pdf.jsonc
+✅ Successfully deployed: wrangler.pdf.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+✅ Successfully deployed: wrangler.case-refresh.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config build/server/wrangler.json
+✅ Successfully deployed: wrangler.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.payments.jsonc
+✅ Successfully deployed: wrangler.payments.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.notifications.jsonc
+✅ Successfully deployed: wrangler.notifications.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.gemini-proxy.jsonc
+✅ Successfully deployed: wrangler.gemini-proxy.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.payouts.jsonc
+✅ Successfully deployed: wrangler.payouts.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.cohorts.jsonc
+✅ Successfully deployed: wrangler.cohorts.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.exports.jsonc
+✅ Successfully deployed: wrangler.exports.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.cleanup.jsonc
+✅ Successfully deployed: wrangler.cleanup.jsonc
+
+ℹ️  [dry-run] Would deploy: pnpm exec wrangler deploy --config wrangler.analytics.jsonc
+✅ Successfully deployed: wrangler.analytics.jsonc
+
+
+============================================================
+📊 Deployment Summary
+============================================================
+Total workers: 19
+✅ Successful: 19
+❌ Failed: 0
+
+============================================================
+🎉 All workers deployed successfully!
+
+============================================================
+

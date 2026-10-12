@@ -1,0 +1,2920 @@
+
+> @ deploy:all:production /Users/gw/.codex/worktrees/automatic-guideline-release/polaris
+> node ./scripts/deploy-all-workers.mjs --skip-build
+
+🚀 Polaris Multi-Worker Deployment
+===================================
+
+📦 Environment: production
+
+⏭️  Skipping build (--skip-build flag provided)
+
+📋 Found 19 worker(s) to deploy:
+   • wrangler.guideline.jsonc
+   • wrangler.deep-search.jsonc
+   • wrangler.ai.jsonc
+   • wrangler.doc.jsonc
+   • wrangler.second-opinion.jsonc
+   • wrangler.trials.jsonc
+   • wrangler.molecular-tumor-board.jsonc
+   • wrangler.pro-reports.jsonc
+   • wrangler.pdf.jsonc
+   • wrangler.case-refresh.jsonc
+   • wrangler.jsonc
+   • wrangler.payments.jsonc
+   • wrangler.notifications.jsonc
+   • wrangler.gemini-proxy.jsonc
+   • wrangler.payouts.jsonc
+   • wrangler.cohorts.jsonc
+   • wrangler.exports.jsonc
+   • wrangler.cleanup.jsonc
+   • wrangler.analytics.jsonc
+
+🚢 Deploying workers...
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.guideline.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mA fetch request failed, likely due to a connectivity issue.[0m
+
+  
+  Common causes:
+    - No internet connection or network connectivity problems
+    - Firewall or VPN blocking the request
+    - Network proxy configuration issues
+  
+  Please check your network connection and try again.
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mfetch failed[0m
+
+
+[32mIf you think this is a bug then please create an issue at https://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+Note that there is a newer version of Wrangler available (4.149.0). Consider checking whether upgrading resolves this error.
+🪵  Logs were written to "/Users/gw/.codex/worktrees/automatic-guideline-release/polaris/.wrangler/logs/wrangler-2026-10-12_02-03-45_738.log"
+
+⚠️  Deployment failed (attempt 1/5): pnpm exited with code 1
+⏳ Waiting 5s before retrying...
+
+🔄 Retry attempt 2/5 for wrangler.guideline.jsonc...
+
+▶️  pnpm exec wrangler deploy --config wrangler.guideline.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12696.44 KiB / gzip: 2331.34 KiB
+Worker Startup Time: 105 ms
+Your Worker has access to the following bindings:
+Binding                                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                             KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                              Send Email                    
+env.GUIDELINE_QUEUE (inherited)                                                           Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                             Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                        Queue                         
+env.PDF_QUEUE (inherited)                                                                 Queue                         
+env.DB (polaris-prod-db)                                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                            Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                 Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                 Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                     Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                  Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                     Environment Variable          
+
+Uploaded polaris-guideline (11.70 sec)
+Deployed polaris-guideline triggers (3.99 sec)
+  https://polaris-guideline.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-guideline
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-guideline
+Current Version ID: d36c46c9-4fc2-4a55-bdb0-32df44a7d360
+✅ Successfully deployed: wrangler.guideline.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.deep-search.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 11422.02 KiB / gzip: 1905.29 KiB
+Worker Startup Time: 53 ms
+Your Worker has access to the following bindings:
+Binding                                                                      Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                KV Namespace                  
+env.DEEP_SEARCH_QUEUE (inherited)                                            Queue                         
+env.PDF_QUEUE (inherited)                                                    Queue                         
+env.DB (polaris-prod-db)                                                     D1 Database                   
+env.R2 (polaris-prod-storage)                                                R2 Bucket                     
+env.METRICS (polaris-metrics)                                                Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                               Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("false")                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                           Environment Variable          
+
+Uploaded polaris-deep-search (8.99 sec)
+Deployed polaris-deep-search triggers (3.67 sec)
+  https://polaris-deep-search.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-report-pdf
+  Consumer for polaris-deep-search-tasks
+Current Version ID: 581700e3-7c44-4188-a779-ea0a9452ad82
+✅ Successfully deployed: wrangler.deep-search.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.ai.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 1974.50 KiB / gzip: 300.41 KiB
+Worker Startup Time: 33 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                        Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                    Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                               Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-ai (5.12 sec)
+Deployed polaris-ai triggers (4.43 sec)
+  https://polaris-ai.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-ai-tasks
+  Consumer for polaris-ai-tasks
+Current Version ID: 29fd327b-aa25-4319-833c-7464a22cce01
+✅ Successfully deployed: wrangler.ai.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.doc.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12887.99 KiB / gzip: 2185.15 KiB
+Worker Startup Time: 77 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.DOCUMENT_QUEUE (inherited)                                            Queue                         
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                         Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                         Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                     Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.PHI_AI_PROCESSING_APPROVED ("true")                                   Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-doc (7.60 sec)
+Deployed polaris-doc triggers (3.04 sec)
+  https://polaris-doc.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents
+  Producer for polaris-ai-tasks
+  Producer for polaris-case-refresh
+  Consumer for polaris-documents
+Current Version ID: 942bcb03-9773-4bac-af16-f10c759d4b6d
+✅ Successfully deployed: wrangler.doc.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.second-opinion.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12671.90 KiB / gzip: 2331.06 KiB
+Worker Startup Time: 79 ms
+Your Worker has access to the following bindings:
+Binding                                                                                         Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                   KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                    Send Email                    
+env.SECOND_OPINION_QUEUE (inherited)                                                            Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                   Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                              Queue                         
+env.PDF_QUEUE (inherited)                                                                       Queue                         
+env.DB (polaris-prod-db)                                                                        D1 Database                   
+env.R2 (polaris-prod-storage)                                                                   R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                  Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                  Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                              Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                            Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                        Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                           Environment Variable          
+
+Uploaded polaris-second-opinion (7.60 sec)
+Deployed polaris-second-opinion triggers (2.65 sec)
+  https://polaris-second-opinion.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-second-opinion
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-second-opinion
+Current Version ID: 1b852d54-ac01-4e94-8221-8ff19293c8bd
+✅ Successfully deployed: wrangler.second-opinion.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.trials.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 11880.69 KiB / gzip: 2003.30 KiB
+Worker Startup Time: 74 ms
+Your Worker has access to the following bindings:
+Binding                                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                    KV Namespace                  
+env.TRIAL_MATCHING_QUEUE (inherited)                                                             Queue                         
+env.PDF_QUEUE (inherited)                                                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                    Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                               Queue                         
+env.DB (polaris-prod-db)                                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                   Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                 Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                              Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                             Environment Variable          
+
+Uploaded polaris-trial-matcher (7.32 sec)
+Deployed polaris-trial-matcher triggers (4.21 sec)
+  https://polaris-trial-matcher.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-trial-matching
+  Producer for polaris-report-pdf
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Consumer for polaris-trial-matching
+Current Version ID: a320865f-718f-4aaa-ae76-9f589c8edaef
+✅ Successfully deployed: wrangler.trials.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.molecular-tumor-board.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 10901.14 KiB / gzip: 1830.15 KiB
+Worker Startup Time: 34 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                      KV Namespace                  
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                      Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DB (polaris-prod-db)                                                           D1 Database                   
+env.R2 (polaris-prod-storage)                                                      R2 Bucket                     
+env.METRICS (polaris-metrics)                                                      Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                     Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("false")                                             Environment Variable          
+
+Uploaded polaris-molecular-tumor-board (7.05 sec)
+Deployed polaris-molecular-tumor-board triggers (2.80 sec)
+  https://polaris-molecular-tumor-board.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-molecular-tumor-board
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-molecular-tumor-board
+Current Version ID: 0224a072-0f0f-4ef9-ab07-0548bdf07835
+✅ Successfully deployed: wrangler.molecular-tumor-board.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pro-reports.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 1476.19 KiB / gzip: 212.08 KiB
+Worker Startup Time: 27 ms
+Your Worker has access to the following bindings:
+Binding                                                         Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                   KV Namespace                  
+env.PRO_REPORTS_QUEUE (inherited)                               Queue                         
+env.PDF_QUEUE (inherited)                                       Queue                         
+env.DB (polaris-prod-db)                                        D1 Database                   
+env.R2 (polaris-prod-storage)                                   R2 Bucket                     
+env.METRICS (polaris-metrics)                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                  Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                           Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                              Environment Variable          
+
+Uploaded polaris-pro-reports (4.34 sec)
+Deployed polaris-pro-reports triggers (3.16 sec)
+  https://polaris-pro-reports.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-pro-reports-queue
+  Producer for polaris-report-pdf
+  Consumer for polaris-pro-reports-queue
+Current Version ID: ec1563b8-8dbf-4a55-b09d-e7ea0cd47dc1
+✅ Successfully deployed: wrangler.pro-reports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pdf.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12087.12 KiB / gzip: 2134.35 KiB
+Worker Startup Time: 129 ms
+Your Worker has access to the following bindings:
+Binding                                     Resource                      
+env.DB (polaris-prod-db)                    D1 Database                   
+env.R2 (polaris-prod-storage)               R2 Bucket                     
+env.METRICS (polaris-metrics)               Analytics Engine Dataset      
+env.ENVIRONMENT ("production")              Environment Variable          
+
+Uploaded polaris-pdf (9.46 sec)
+Deployed polaris-pdf triggers (3.34 sec)
+  https://polaris-pdf.dpathsg.workers.dev
+  Consumer for polaris-report-pdf
+Current Version ID: 5078efb5-61a0-4ecf-b0be-35e1b6907524
+✅ Successfully deployed: wrangler.pdf.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 67 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:1:31:
+  [37m      1 │ import guidelineMarkdown0 from [32m"./Acute Lymphoblastic Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:2:31:
+  [37m      2 │ import guidelineMarkdown1 from [32m"./Acute Myeloid Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ampullary Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:3:31:
+  [37m      3 │ import guidelineMarkdown2 from [32m"./Ampullary Adenocarcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Anal Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:4:31:
+  [37m      4 │ import guidelineMarkdown3 from [32m"./Anal Carcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Appendiceal Neoplasms and Cancers.md[0m
+  
+      config/NCCN/catalog.ts:5:31:
+  [37m      5 │ ...t guidelineMarkdown4 from [32m"./Appendiceal Neoplasms and Cancers.md"[37m;
+          ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:6:31:
+  [37m      6 │ import guidelineMarkdown5 from [32m"./B-Cell Lymphomas.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Basal Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:7:31:
+  [37m      7 │ import guidelineMarkdown6 from [32m"./Basal Cell Skin Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Biliary Tract Cancers.md[0m
+  
+      config/NCCN/catalog.ts:8:31:
+  [37m      8 │ import guidelineMarkdown7 from [32m"./Biliary Tract Cancers.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bladder Cancer.md[0m
+  
+      config/NCCN/catalog.ts:9:31:
+  [37m      9 │ import guidelineMarkdown8 from [32m"./Bladder Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bone Cancer.md[0m
+  
+      config/NCCN/catalog.ts:10:31:
+  [37m      10 │ import guidelineMarkdown9 from [32m"./Bone Cancer.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Breast Cancer.md[0m
+  
+      config/NCCN/catalog.ts:11:32:
+  [37m      11 │ import guidelineMarkdown10 from [32m"./Breast Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Castleman Disease.md[0m
+  
+      config/NCCN/catalog.ts:12:32:
+  [37m      12 │ import guidelineMarkdown11 from [32m"./Castleman Disease.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:13:32:
+  [37m      13 │ ...rt guidelineMarkdown12 from [32m"./Central Nervous System Cancers.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cervical Cancer.md[0m
+  
+      config/NCCN/catalog.ts:14:32:
+  [37m      14 │ import guidelineMarkdown13 from [32m"./Cervical Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Lymphocytic Leukemia and Small Lymphocytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:15:32:
+  [37m      15 │ ...wn14 from [32m"./Chronic Lymphocytic Leukemia and Small Lymphocytic[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:16:32:
+  [37m      16 │ import guidelineMarkdown15 from [32m"./Chronic Myeloid Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Colon Cancer.md[0m
+  
+      config/NCCN/catalog.ts:17:32:
+  [37m      17 │ import guidelineMarkdown16 from [32m"./Colon Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cutaneous Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:18:32:
+  [37m      18 │ import guidelineMarkdown17 from [32m"./Cutaneous Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Dermatofibrosarcoma Protuberans.md[0m
+  
+      config/NCCN/catalog.ts:19:32:
+  [37m      19 │ ...t guidelineMarkdown18 from [32m"./Dermatofibrosarcoma Protuberans.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Esophageal and Esophagogastric Junction Cancers.md[0m
+  
+      config/NCCN/catalog.ts:20:32:
+  [37m      20 │ ...own19 from [32m"./Esophageal and Esophagogastric Junction Cancers.md"[37m;
+           ╵               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastric Cancer.md[0m
+  
+      config/NCCN/catalog.ts:21:32:
+  [37m      21 │ import guidelineMarkdown20 from [32m"./Gastric Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastrointestinal Stromal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:22:32:
+  [37m      22 │ ...t guidelineMarkdown21 from [32m"./Gastrointestinal Stromal Tumors.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gestational Trophoblastic Neoplasia.md[0m
+  
+      config/NCCN/catalog.ts:23:32:
+  [37m      23 │ ...idelineMarkdown22 from [32m"./Gestational Trophoblastic Neoplasia.md"[37m;
+           ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hairy Cell Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:24:32:
+  [37m      24 │ import guidelineMarkdown23 from [32m"./Hairy Cell Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Head and Neck Cancers.md[0m
+  
+      config/NCCN/catalog.ts:25:32:
+  [37m      25 │ import guidelineMarkdown24 from [32m"./Head and Neck Cancers.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hepatocellular Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:26:32:
+  [37m      26 │ import guidelineMarkdown25 from [32m"./Hepatocellular Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Histiocytic Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:27:32:
+  [37m      27 │ import guidelineMarkdown26 from [32m"./Histiocytic Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:28:32:
+  [37m      28 │ import guidelineMarkdown27 from [32m"./Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kaposi Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:29:32:
+  [37m      29 │ import guidelineMarkdown28 from [32m"./Kaposi Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kidney Cancer.md[0m
+  
+      config/NCCN/catalog.ts:30:32:
+  [37m      30 │ import guidelineMarkdown29 from [32m"./Kidney Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Cutaneous.md[0m
+  
+      config/NCCN/catalog.ts:31:32:
+  [37m      31 │ import guidelineMarkdown30 from [32m"./Melanoma: Cutaneous.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Uveal.md[0m
+  
+      config/NCCN/catalog.ts:32:32:
+  [37m      32 │ import guidelineMarkdown31 from [32m"./Melanoma: Uveal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Merkel Cell Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:33:32:
+  [37m      33 │ import guidelineMarkdown32 from [32m"./Merkel Cell Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Peritoneal.md[0m
+  
+      config/NCCN/catalog.ts:34:32:
+  [37m      34 │ import guidelineMarkdown33 from [32m"./Mesothelioma: Peritoneal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Pleural.md[0m
+  
+      config/NCCN/catalog.ts:35:32:
+  [37m      35 │ import guidelineMarkdown34 from [32m"./Mesothelioma: Pleural.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Multiple Myeloma.md[0m
+  
+      config/NCCN/catalog.ts:36:32:
+  [37m      36 │ import guidelineMarkdown35 from [32m"./Multiple Myeloma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myelodysplastic Syndromes.md[0m
+  
+      config/NCCN/catalog.ts:37:32:
+  [37m      37 │ import guidelineMarkdown36 from [32m"./Myelodysplastic Syndromes.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloid and Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions.md[0m
+  
+      config/NCCN/catalog.ts:38:32:
+  [37m      38 │ ...wn37 from [32m"./Myeloid and Lymphoid Neoplasms with Eosinophilia a[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloproliferative Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:39:32:
+  [37m      39 │ import guidelineMarkdown38 from [32m"./Myeloproliferative Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/NCCN Guidelines for Hepatobiliary Cancers.md[0m
+  
+      config/NCCN/catalog.ts:40:32:
+  [37m      40 │ ...eMarkdown39 from [32m"./NCCN Guidelines for Hepatobiliary Cancers.md"[37m;
+           ╵                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroblastoma.md[0m
+  
+      config/NCCN/catalog.ts:41:32:
+  [37m      41 │ import guidelineMarkdown40 from [32m"./Neuroblastoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroendocrine and Adrenal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:42:32:
+  [37m      42 │ ...guidelineMarkdown41 from [32m"./Neuroendocrine and Adrenal Tumors.md"[37m;
+           ╵                             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Non-Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:43:32:
+  [37m      43 │ import guidelineMarkdown42 from [32m"./Non-Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Occult Primary (Cancer of Unknown Primary [CUP]).md[0m
+  
+      config/NCCN/catalog.ts:44:32:
+  [37m      44 │ ...wn43 from [32m"./Occult Primary (Cancer of Unknown Primary [CUP]).md"[37m;
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ovarian Cancer Including Fallopian Tube Cancer and Primary Peritoneal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:45:32:
+  [37m      45 │ ...wn44 from [32m"./Ovarian Cancer Including Fallopian Tube Cancer and[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pancreatic Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:46:32:
+  [37m      46 │ import guidelineMarkdown45 from [32m"./Pancreatic Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:47:32:
+  [37m      47 │ ...lineMarkdown46 from [32m"./Pediatric Acute Lymphoblastic Leukemia.md"[37m;
+           ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Aggressive Mature B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:48:32:
+  [37m      48 │ ...rkdown47 from [32m"./Pediatric Aggressive Mature B-Cell Lymphomas.md"[37m;
+           ╵                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:49:32:
+  [37m      49 │ ...neMarkdown48 from [32m"./Pediatric Central Nervous System Cancers.md"[37m;
+           ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:50:32:
+  [37m      50 │ import guidelineMarkdown49 from [32m"./Pediatric Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Penile Cancer.md[0m
+  
+      config/NCCN/catalog.ts:51:32:
+  [37m      51 │ import guidelineMarkdown50 from [32m"./Penile Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Prostate Cancer.md[0m
+  
+      config/NCCN/catalog.ts:52:32:
+  [37m      52 │ import guidelineMarkdown51 from [32m"./Prostate Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Rectal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:53:32:
+  [37m      53 │ import guidelineMarkdown52 from [32m"./Rectal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Bowel Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:54:32:
+  [37m      54 │ import guidelineMarkdown53 from [32m"./Small Bowel Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:55:32:
+  [37m      55 │ import guidelineMarkdown54 from [32m"./Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Soft Tissue Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:56:32:
+  [37m      56 │ import guidelineMarkdown55 from [32m"./Soft Tissue Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Squamous Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:57:32:
+  [37m      57 │ import guidelineMarkdown56 from [32m"./Squamous Cell Skin Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Systemic Light Chain Amyloidosis.md[0m
+  
+      config/NCCN/catalog.ts:58:32:
+  [37m      58 │ ... guidelineMarkdown57 from [32m"./Systemic Light Chain Amyloidosis.md"[37m;
+           ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/T-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:59:32:
+  [37m      59 │ import guidelineMarkdown58 from [32m"./T-Cell Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Testicular Cancer.md[0m
+  
+      config/NCCN/catalog.ts:60:32:
+  [37m      60 │ import guidelineMarkdown59 from [32m"./Testicular Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thymomas and Thymic Carcinomas.md[0m
+  
+      config/NCCN/catalog.ts:61:32:
+  [37m      61 │ ...rt guidelineMarkdown60 from [32m"./Thymomas and Thymic Carcinomas.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thyroid Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:62:32:
+  [37m      62 │ import guidelineMarkdown61 from [32m"./Thyroid Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Uterine Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:63:32:
+  [37m      63 │ import guidelineMarkdown62 from [32m"./Uterine Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vaginal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:64:32:
+  [37m      64 │ import guidelineMarkdown63 from [32m"./Vaginal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vulvar Cancer.md[0m
+  
+      config/NCCN/catalog.ts:65:32:
+  [37m      65 │ import guidelineMarkdown64 from [32m"./Vulvar Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Waldenström Macroglobulinemia and Lymphoplasmacytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:66:32:
+  [37m      66 │ ...wn65 from [32m"./Waldenström Macroglobulinemia and Lymphoplasmacyt[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Wilms Tumor (Nephroblastoma).md[0m
+  
+      config/NCCN/catalog.ts:67:32:
+  [37m      67 │ import guidelineMarkdown66 from [32m"./Wilms Tumor (Nephroblastoma).md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+
+
+🪵  Logs were written to "/Users/gw/.codex/worktrees/automatic-guideline-release/polaris/.wrangler/logs/wrangler-2026-10-12_02-12-47_934.log"
+
+⚠️  Deployment failed (attempt 1/5): pnpm exited with code 1
+⏳ Waiting 5s before retrying...
+
+🔄 Retry attempt 2/5 for wrangler.case-refresh.jsonc...
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 67 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:1:31:
+  [37m      1 │ import guidelineMarkdown0 from [32m"./Acute Lymphoblastic Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:2:31:
+  [37m      2 │ import guidelineMarkdown1 from [32m"./Acute Myeloid Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ampullary Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:3:31:
+  [37m      3 │ import guidelineMarkdown2 from [32m"./Ampullary Adenocarcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Anal Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:4:31:
+  [37m      4 │ import guidelineMarkdown3 from [32m"./Anal Carcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Appendiceal Neoplasms and Cancers.md[0m
+  
+      config/NCCN/catalog.ts:5:31:
+  [37m      5 │ ...t guidelineMarkdown4 from [32m"./Appendiceal Neoplasms and Cancers.md"[37m;
+          ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:6:31:
+  [37m      6 │ import guidelineMarkdown5 from [32m"./B-Cell Lymphomas.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Basal Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:7:31:
+  [37m      7 │ import guidelineMarkdown6 from [32m"./Basal Cell Skin Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Biliary Tract Cancers.md[0m
+  
+      config/NCCN/catalog.ts:8:31:
+  [37m      8 │ import guidelineMarkdown7 from [32m"./Biliary Tract Cancers.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bladder Cancer.md[0m
+  
+      config/NCCN/catalog.ts:9:31:
+  [37m      9 │ import guidelineMarkdown8 from [32m"./Bladder Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bone Cancer.md[0m
+  
+      config/NCCN/catalog.ts:10:31:
+  [37m      10 │ import guidelineMarkdown9 from [32m"./Bone Cancer.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Breast Cancer.md[0m
+  
+      config/NCCN/catalog.ts:11:32:
+  [37m      11 │ import guidelineMarkdown10 from [32m"./Breast Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Castleman Disease.md[0m
+  
+      config/NCCN/catalog.ts:12:32:
+  [37m      12 │ import guidelineMarkdown11 from [32m"./Castleman Disease.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:13:32:
+  [37m      13 │ ...rt guidelineMarkdown12 from [32m"./Central Nervous System Cancers.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cervical Cancer.md[0m
+  
+      config/NCCN/catalog.ts:14:32:
+  [37m      14 │ import guidelineMarkdown13 from [32m"./Cervical Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Lymphocytic Leukemia and Small Lymphocytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:15:32:
+  [37m      15 │ ...wn14 from [32m"./Chronic Lymphocytic Leukemia and Small Lymphocytic[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:16:32:
+  [37m      16 │ import guidelineMarkdown15 from [32m"./Chronic Myeloid Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Colon Cancer.md[0m
+  
+      config/NCCN/catalog.ts:17:32:
+  [37m      17 │ import guidelineMarkdown16 from [32m"./Colon Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cutaneous Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:18:32:
+  [37m      18 │ import guidelineMarkdown17 from [32m"./Cutaneous Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Dermatofibrosarcoma Protuberans.md[0m
+  
+      config/NCCN/catalog.ts:19:32:
+  [37m      19 │ ...t guidelineMarkdown18 from [32m"./Dermatofibrosarcoma Protuberans.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Esophageal and Esophagogastric Junction Cancers.md[0m
+  
+      config/NCCN/catalog.ts:20:32:
+  [37m      20 │ ...own19 from [32m"./Esophageal and Esophagogastric Junction Cancers.md"[37m;
+           ╵               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastric Cancer.md[0m
+  
+      config/NCCN/catalog.ts:21:32:
+  [37m      21 │ import guidelineMarkdown20 from [32m"./Gastric Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastrointestinal Stromal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:22:32:
+  [37m      22 │ ...t guidelineMarkdown21 from [32m"./Gastrointestinal Stromal Tumors.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gestational Trophoblastic Neoplasia.md[0m
+  
+      config/NCCN/catalog.ts:23:32:
+  [37m      23 │ ...idelineMarkdown22 from [32m"./Gestational Trophoblastic Neoplasia.md"[37m;
+           ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hairy Cell Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:24:32:
+  [37m      24 │ import guidelineMarkdown23 from [32m"./Hairy Cell Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Head and Neck Cancers.md[0m
+  
+      config/NCCN/catalog.ts:25:32:
+  [37m      25 │ import guidelineMarkdown24 from [32m"./Head and Neck Cancers.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hepatocellular Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:26:32:
+  [37m      26 │ import guidelineMarkdown25 from [32m"./Hepatocellular Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Histiocytic Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:27:32:
+  [37m      27 │ import guidelineMarkdown26 from [32m"./Histiocytic Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:28:32:
+  [37m      28 │ import guidelineMarkdown27 from [32m"./Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kaposi Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:29:32:
+  [37m      29 │ import guidelineMarkdown28 from [32m"./Kaposi Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kidney Cancer.md[0m
+  
+      config/NCCN/catalog.ts:30:32:
+  [37m      30 │ import guidelineMarkdown29 from [32m"./Kidney Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Cutaneous.md[0m
+  
+      config/NCCN/catalog.ts:31:32:
+  [37m      31 │ import guidelineMarkdown30 from [32m"./Melanoma: Cutaneous.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Uveal.md[0m
+  
+      config/NCCN/catalog.ts:32:32:
+  [37m      32 │ import guidelineMarkdown31 from [32m"./Melanoma: Uveal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Merkel Cell Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:33:32:
+  [37m      33 │ import guidelineMarkdown32 from [32m"./Merkel Cell Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Peritoneal.md[0m
+  
+      config/NCCN/catalog.ts:34:32:
+  [37m      34 │ import guidelineMarkdown33 from [32m"./Mesothelioma: Peritoneal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Pleural.md[0m
+  
+      config/NCCN/catalog.ts:35:32:
+  [37m      35 │ import guidelineMarkdown34 from [32m"./Mesothelioma: Pleural.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Multiple Myeloma.md[0m
+  
+      config/NCCN/catalog.ts:36:32:
+  [37m      36 │ import guidelineMarkdown35 from [32m"./Multiple Myeloma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myelodysplastic Syndromes.md[0m
+  
+      config/NCCN/catalog.ts:37:32:
+  [37m      37 │ import guidelineMarkdown36 from [32m"./Myelodysplastic Syndromes.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloid and Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions.md[0m
+  
+      config/NCCN/catalog.ts:38:32:
+  [37m      38 │ ...wn37 from [32m"./Myeloid and Lymphoid Neoplasms with Eosinophilia a[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloproliferative Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:39:32:
+  [37m      39 │ import guidelineMarkdown38 from [32m"./Myeloproliferative Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/NCCN Guidelines for Hepatobiliary Cancers.md[0m
+  
+      config/NCCN/catalog.ts:40:32:
+  [37m      40 │ ...eMarkdown39 from [32m"./NCCN Guidelines for Hepatobiliary Cancers.md"[37m;
+           ╵                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroblastoma.md[0m
+  
+      config/NCCN/catalog.ts:41:32:
+  [37m      41 │ import guidelineMarkdown40 from [32m"./Neuroblastoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroendocrine and Adrenal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:42:32:
+  [37m      42 │ ...guidelineMarkdown41 from [32m"./Neuroendocrine and Adrenal Tumors.md"[37m;
+           ╵                             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Non-Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:43:32:
+  [37m      43 │ import guidelineMarkdown42 from [32m"./Non-Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Occult Primary (Cancer of Unknown Primary [CUP]).md[0m
+  
+      config/NCCN/catalog.ts:44:32:
+  [37m      44 │ ...wn43 from [32m"./Occult Primary (Cancer of Unknown Primary [CUP]).md"[37m;
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ovarian Cancer Including Fallopian Tube Cancer and Primary Peritoneal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:45:32:
+  [37m      45 │ ...wn44 from [32m"./Ovarian Cancer Including Fallopian Tube Cancer and[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pancreatic Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:46:32:
+  [37m      46 │ import guidelineMarkdown45 from [32m"./Pancreatic Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:47:32:
+  [37m      47 │ ...lineMarkdown46 from [32m"./Pediatric Acute Lymphoblastic Leukemia.md"[37m;
+           ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Aggressive Mature B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:48:32:
+  [37m      48 │ ...rkdown47 from [32m"./Pediatric Aggressive Mature B-Cell Lymphomas.md"[37m;
+           ╵                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:49:32:
+  [37m      49 │ ...neMarkdown48 from [32m"./Pediatric Central Nervous System Cancers.md"[37m;
+           ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:50:32:
+  [37m      50 │ import guidelineMarkdown49 from [32m"./Pediatric Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Penile Cancer.md[0m
+  
+      config/NCCN/catalog.ts:51:32:
+  [37m      51 │ import guidelineMarkdown50 from [32m"./Penile Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Prostate Cancer.md[0m
+  
+      config/NCCN/catalog.ts:52:32:
+  [37m      52 │ import guidelineMarkdown51 from [32m"./Prostate Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Rectal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:53:32:
+  [37m      53 │ import guidelineMarkdown52 from [32m"./Rectal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Bowel Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:54:32:
+  [37m      54 │ import guidelineMarkdown53 from [32m"./Small Bowel Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:55:32:
+  [37m      55 │ import guidelineMarkdown54 from [32m"./Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Soft Tissue Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:56:32:
+  [37m      56 │ import guidelineMarkdown55 from [32m"./Soft Tissue Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Squamous Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:57:32:
+  [37m      57 │ import guidelineMarkdown56 from [32m"./Squamous Cell Skin Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Systemic Light Chain Amyloidosis.md[0m
+  
+      config/NCCN/catalog.ts:58:32:
+  [37m      58 │ ... guidelineMarkdown57 from [32m"./Systemic Light Chain Amyloidosis.md"[37m;
+           ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/T-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:59:32:
+  [37m      59 │ import guidelineMarkdown58 from [32m"./T-Cell Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Testicular Cancer.md[0m
+  
+      config/NCCN/catalog.ts:60:32:
+  [37m      60 │ import guidelineMarkdown59 from [32m"./Testicular Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thymomas and Thymic Carcinomas.md[0m
+  
+      config/NCCN/catalog.ts:61:32:
+  [37m      61 │ ...rt guidelineMarkdown60 from [32m"./Thymomas and Thymic Carcinomas.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thyroid Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:62:32:
+  [37m      62 │ import guidelineMarkdown61 from [32m"./Thyroid Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Uterine Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:63:32:
+  [37m      63 │ import guidelineMarkdown62 from [32m"./Uterine Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vaginal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:64:32:
+  [37m      64 │ import guidelineMarkdown63 from [32m"./Vaginal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vulvar Cancer.md[0m
+  
+      config/NCCN/catalog.ts:65:32:
+  [37m      65 │ import guidelineMarkdown64 from [32m"./Vulvar Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Waldenström Macroglobulinemia and Lymphoplasmacytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:66:32:
+  [37m      66 │ ...wn65 from [32m"./Waldenström Macroglobulinemia and Lymphoplasmacyt[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Wilms Tumor (Nephroblastoma).md[0m
+  
+      config/NCCN/catalog.ts:67:32:
+  [37m      67 │ import guidelineMarkdown66 from [32m"./Wilms Tumor (Nephroblastoma).md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+
+
+🪵  Logs were written to "/Users/gw/.codex/worktrees/automatic-guideline-release/polaris/.wrangler/logs/wrangler-2026-10-12_02-12-54_385.log"
+
+⚠️  Deployment failed (attempt 2/5): pnpm exited with code 1
+⏳ Waiting 5s before retrying...
+
+🔄 Retry attempt 3/5 for wrangler.case-refresh.jsonc...
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 67 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:1:31:
+  [37m      1 │ import guidelineMarkdown0 from [32m"./Acute Lymphoblastic Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:2:31:
+  [37m      2 │ import guidelineMarkdown1 from [32m"./Acute Myeloid Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ampullary Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:3:31:
+  [37m      3 │ import guidelineMarkdown2 from [32m"./Ampullary Adenocarcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Anal Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:4:31:
+  [37m      4 │ import guidelineMarkdown3 from [32m"./Anal Carcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Appendiceal Neoplasms and Cancers.md[0m
+  
+      config/NCCN/catalog.ts:5:31:
+  [37m      5 │ ...t guidelineMarkdown4 from [32m"./Appendiceal Neoplasms and Cancers.md"[37m;
+          ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:6:31:
+  [37m      6 │ import guidelineMarkdown5 from [32m"./B-Cell Lymphomas.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Basal Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:7:31:
+  [37m      7 │ import guidelineMarkdown6 from [32m"./Basal Cell Skin Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Biliary Tract Cancers.md[0m
+  
+      config/NCCN/catalog.ts:8:31:
+  [37m      8 │ import guidelineMarkdown7 from [32m"./Biliary Tract Cancers.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bladder Cancer.md[0m
+  
+      config/NCCN/catalog.ts:9:31:
+  [37m      9 │ import guidelineMarkdown8 from [32m"./Bladder Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bone Cancer.md[0m
+  
+      config/NCCN/catalog.ts:10:31:
+  [37m      10 │ import guidelineMarkdown9 from [32m"./Bone Cancer.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Breast Cancer.md[0m
+  
+      config/NCCN/catalog.ts:11:32:
+  [37m      11 │ import guidelineMarkdown10 from [32m"./Breast Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Castleman Disease.md[0m
+  
+      config/NCCN/catalog.ts:12:32:
+  [37m      12 │ import guidelineMarkdown11 from [32m"./Castleman Disease.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:13:32:
+  [37m      13 │ ...rt guidelineMarkdown12 from [32m"./Central Nervous System Cancers.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cervical Cancer.md[0m
+  
+      config/NCCN/catalog.ts:14:32:
+  [37m      14 │ import guidelineMarkdown13 from [32m"./Cervical Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Lymphocytic Leukemia and Small Lymphocytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:15:32:
+  [37m      15 │ ...wn14 from [32m"./Chronic Lymphocytic Leukemia and Small Lymphocytic[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:16:32:
+  [37m      16 │ import guidelineMarkdown15 from [32m"./Chronic Myeloid Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Colon Cancer.md[0m
+  
+      config/NCCN/catalog.ts:17:32:
+  [37m      17 │ import guidelineMarkdown16 from [32m"./Colon Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cutaneous Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:18:32:
+  [37m      18 │ import guidelineMarkdown17 from [32m"./Cutaneous Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Dermatofibrosarcoma Protuberans.md[0m
+  
+      config/NCCN/catalog.ts:19:32:
+  [37m      19 │ ...t guidelineMarkdown18 from [32m"./Dermatofibrosarcoma Protuberans.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Esophageal and Esophagogastric Junction Cancers.md[0m
+  
+      config/NCCN/catalog.ts:20:32:
+  [37m      20 │ ...own19 from [32m"./Esophageal and Esophagogastric Junction Cancers.md"[37m;
+           ╵               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastric Cancer.md[0m
+  
+      config/NCCN/catalog.ts:21:32:
+  [37m      21 │ import guidelineMarkdown20 from [32m"./Gastric Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastrointestinal Stromal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:22:32:
+  [37m      22 │ ...t guidelineMarkdown21 from [32m"./Gastrointestinal Stromal Tumors.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gestational Trophoblastic Neoplasia.md[0m
+  
+      config/NCCN/catalog.ts:23:32:
+  [37m      23 │ ...idelineMarkdown22 from [32m"./Gestational Trophoblastic Neoplasia.md"[37m;
+           ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hairy Cell Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:24:32:
+  [37m      24 │ import guidelineMarkdown23 from [32m"./Hairy Cell Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Head and Neck Cancers.md[0m
+  
+      config/NCCN/catalog.ts:25:32:
+  [37m      25 │ import guidelineMarkdown24 from [32m"./Head and Neck Cancers.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hepatocellular Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:26:32:
+  [37m      26 │ import guidelineMarkdown25 from [32m"./Hepatocellular Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Histiocytic Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:27:32:
+  [37m      27 │ import guidelineMarkdown26 from [32m"./Histiocytic Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:28:32:
+  [37m      28 │ import guidelineMarkdown27 from [32m"./Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kaposi Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:29:32:
+  [37m      29 │ import guidelineMarkdown28 from [32m"./Kaposi Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kidney Cancer.md[0m
+  
+      config/NCCN/catalog.ts:30:32:
+  [37m      30 │ import guidelineMarkdown29 from [32m"./Kidney Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Cutaneous.md[0m
+  
+      config/NCCN/catalog.ts:31:32:
+  [37m      31 │ import guidelineMarkdown30 from [32m"./Melanoma: Cutaneous.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Uveal.md[0m
+  
+      config/NCCN/catalog.ts:32:32:
+  [37m      32 │ import guidelineMarkdown31 from [32m"./Melanoma: Uveal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Merkel Cell Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:33:32:
+  [37m      33 │ import guidelineMarkdown32 from [32m"./Merkel Cell Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Peritoneal.md[0m
+  
+      config/NCCN/catalog.ts:34:32:
+  [37m      34 │ import guidelineMarkdown33 from [32m"./Mesothelioma: Peritoneal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Pleural.md[0m
+  
+      config/NCCN/catalog.ts:35:32:
+  [37m      35 │ import guidelineMarkdown34 from [32m"./Mesothelioma: Pleural.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Multiple Myeloma.md[0m
+  
+      config/NCCN/catalog.ts:36:32:
+  [37m      36 │ import guidelineMarkdown35 from [32m"./Multiple Myeloma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myelodysplastic Syndromes.md[0m
+  
+      config/NCCN/catalog.ts:37:32:
+  [37m      37 │ import guidelineMarkdown36 from [32m"./Myelodysplastic Syndromes.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloid and Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions.md[0m
+  
+      config/NCCN/catalog.ts:38:32:
+  [37m      38 │ ...wn37 from [32m"./Myeloid and Lymphoid Neoplasms with Eosinophilia a[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloproliferative Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:39:32:
+  [37m      39 │ import guidelineMarkdown38 from [32m"./Myeloproliferative Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/NCCN Guidelines for Hepatobiliary Cancers.md[0m
+  
+      config/NCCN/catalog.ts:40:32:
+  [37m      40 │ ...eMarkdown39 from [32m"./NCCN Guidelines for Hepatobiliary Cancers.md"[37m;
+           ╵                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroblastoma.md[0m
+  
+      config/NCCN/catalog.ts:41:32:
+  [37m      41 │ import guidelineMarkdown40 from [32m"./Neuroblastoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroendocrine and Adrenal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:42:32:
+  [37m      42 │ ...guidelineMarkdown41 from [32m"./Neuroendocrine and Adrenal Tumors.md"[37m;
+           ╵                             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Non-Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:43:32:
+  [37m      43 │ import guidelineMarkdown42 from [32m"./Non-Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Occult Primary (Cancer of Unknown Primary [CUP]).md[0m
+  
+      config/NCCN/catalog.ts:44:32:
+  [37m      44 │ ...wn43 from [32m"./Occult Primary (Cancer of Unknown Primary [CUP]).md"[37m;
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ovarian Cancer Including Fallopian Tube Cancer and Primary Peritoneal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:45:32:
+  [37m      45 │ ...wn44 from [32m"./Ovarian Cancer Including Fallopian Tube Cancer and[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pancreatic Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:46:32:
+  [37m      46 │ import guidelineMarkdown45 from [32m"./Pancreatic Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:47:32:
+  [37m      47 │ ...lineMarkdown46 from [32m"./Pediatric Acute Lymphoblastic Leukemia.md"[37m;
+           ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Aggressive Mature B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:48:32:
+  [37m      48 │ ...rkdown47 from [32m"./Pediatric Aggressive Mature B-Cell Lymphomas.md"[37m;
+           ╵                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:49:32:
+  [37m      49 │ ...neMarkdown48 from [32m"./Pediatric Central Nervous System Cancers.md"[37m;
+           ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:50:32:
+  [37m      50 │ import guidelineMarkdown49 from [32m"./Pediatric Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Penile Cancer.md[0m
+  
+      config/NCCN/catalog.ts:51:32:
+  [37m      51 │ import guidelineMarkdown50 from [32m"./Penile Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Prostate Cancer.md[0m
+  
+      config/NCCN/catalog.ts:52:32:
+  [37m      52 │ import guidelineMarkdown51 from [32m"./Prostate Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Rectal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:53:32:
+  [37m      53 │ import guidelineMarkdown52 from [32m"./Rectal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Bowel Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:54:32:
+  [37m      54 │ import guidelineMarkdown53 from [32m"./Small Bowel Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:55:32:
+  [37m      55 │ import guidelineMarkdown54 from [32m"./Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Soft Tissue Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:56:32:
+  [37m      56 │ import guidelineMarkdown55 from [32m"./Soft Tissue Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Squamous Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:57:32:
+  [37m      57 │ import guidelineMarkdown56 from [32m"./Squamous Cell Skin Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Systemic Light Chain Amyloidosis.md[0m
+  
+      config/NCCN/catalog.ts:58:32:
+  [37m      58 │ ... guidelineMarkdown57 from [32m"./Systemic Light Chain Amyloidosis.md"[37m;
+           ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/T-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:59:32:
+  [37m      59 │ import guidelineMarkdown58 from [32m"./T-Cell Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Testicular Cancer.md[0m
+  
+      config/NCCN/catalog.ts:60:32:
+  [37m      60 │ import guidelineMarkdown59 from [32m"./Testicular Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thymomas and Thymic Carcinomas.md[0m
+  
+      config/NCCN/catalog.ts:61:32:
+  [37m      61 │ ...rt guidelineMarkdown60 from [32m"./Thymomas and Thymic Carcinomas.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thyroid Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:62:32:
+  [37m      62 │ import guidelineMarkdown61 from [32m"./Thyroid Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Uterine Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:63:32:
+  [37m      63 │ import guidelineMarkdown62 from [32m"./Uterine Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vaginal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:64:32:
+  [37m      64 │ import guidelineMarkdown63 from [32m"./Vaginal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vulvar Cancer.md[0m
+  
+      config/NCCN/catalog.ts:65:32:
+  [37m      65 │ import guidelineMarkdown64 from [32m"./Vulvar Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Waldenström Macroglobulinemia and Lymphoplasmacytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:66:32:
+  [37m      66 │ ...wn65 from [32m"./Waldenström Macroglobulinemia and Lymphoplasmacyt[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Wilms Tumor (Nephroblastoma).md[0m
+  
+      config/NCCN/catalog.ts:67:32:
+  [37m      67 │ import guidelineMarkdown66 from [32m"./Wilms Tumor (Nephroblastoma).md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+
+
+🪵  Logs were written to "/Users/gw/.codex/worktrees/automatic-guideline-release/polaris/.wrangler/logs/wrangler-2026-10-12_02-13-00_838.log"
+
+⚠️  Deployment failed (attempt 3/5): pnpm exited with code 1
+⏳ Waiting 5s before retrying...
+
+🔄 Retry attempt 4/5 for wrangler.case-refresh.jsonc...
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 67 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:1:31:
+  [37m      1 │ import guidelineMarkdown0 from [32m"./Acute Lymphoblastic Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:2:31:
+  [37m      2 │ import guidelineMarkdown1 from [32m"./Acute Myeloid Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ampullary Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:3:31:
+  [37m      3 │ import guidelineMarkdown2 from [32m"./Ampullary Adenocarcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Anal Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:4:31:
+  [37m      4 │ import guidelineMarkdown3 from [32m"./Anal Carcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Appendiceal Neoplasms and Cancers.md[0m
+  
+      config/NCCN/catalog.ts:5:31:
+  [37m      5 │ ...t guidelineMarkdown4 from [32m"./Appendiceal Neoplasms and Cancers.md"[37m;
+          ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:6:31:
+  [37m      6 │ import guidelineMarkdown5 from [32m"./B-Cell Lymphomas.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Basal Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:7:31:
+  [37m      7 │ import guidelineMarkdown6 from [32m"./Basal Cell Skin Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Biliary Tract Cancers.md[0m
+  
+      config/NCCN/catalog.ts:8:31:
+  [37m      8 │ import guidelineMarkdown7 from [32m"./Biliary Tract Cancers.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bladder Cancer.md[0m
+  
+      config/NCCN/catalog.ts:9:31:
+  [37m      9 │ import guidelineMarkdown8 from [32m"./Bladder Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bone Cancer.md[0m
+  
+      config/NCCN/catalog.ts:10:31:
+  [37m      10 │ import guidelineMarkdown9 from [32m"./Bone Cancer.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Breast Cancer.md[0m
+  
+      config/NCCN/catalog.ts:11:32:
+  [37m      11 │ import guidelineMarkdown10 from [32m"./Breast Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Castleman Disease.md[0m
+  
+      config/NCCN/catalog.ts:12:32:
+  [37m      12 │ import guidelineMarkdown11 from [32m"./Castleman Disease.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:13:32:
+  [37m      13 │ ...rt guidelineMarkdown12 from [32m"./Central Nervous System Cancers.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cervical Cancer.md[0m
+  
+      config/NCCN/catalog.ts:14:32:
+  [37m      14 │ import guidelineMarkdown13 from [32m"./Cervical Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Lymphocytic Leukemia and Small Lymphocytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:15:32:
+  [37m      15 │ ...wn14 from [32m"./Chronic Lymphocytic Leukemia and Small Lymphocytic[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:16:32:
+  [37m      16 │ import guidelineMarkdown15 from [32m"./Chronic Myeloid Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Colon Cancer.md[0m
+  
+      config/NCCN/catalog.ts:17:32:
+  [37m      17 │ import guidelineMarkdown16 from [32m"./Colon Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cutaneous Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:18:32:
+  [37m      18 │ import guidelineMarkdown17 from [32m"./Cutaneous Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Dermatofibrosarcoma Protuberans.md[0m
+  
+      config/NCCN/catalog.ts:19:32:
+  [37m      19 │ ...t guidelineMarkdown18 from [32m"./Dermatofibrosarcoma Protuberans.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Esophageal and Esophagogastric Junction Cancers.md[0m
+  
+      config/NCCN/catalog.ts:20:32:
+  [37m      20 │ ...own19 from [32m"./Esophageal and Esophagogastric Junction Cancers.md"[37m;
+           ╵               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastric Cancer.md[0m
+  
+      config/NCCN/catalog.ts:21:32:
+  [37m      21 │ import guidelineMarkdown20 from [32m"./Gastric Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastrointestinal Stromal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:22:32:
+  [37m      22 │ ...t guidelineMarkdown21 from [32m"./Gastrointestinal Stromal Tumors.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gestational Trophoblastic Neoplasia.md[0m
+  
+      config/NCCN/catalog.ts:23:32:
+  [37m      23 │ ...idelineMarkdown22 from [32m"./Gestational Trophoblastic Neoplasia.md"[37m;
+           ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hairy Cell Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:24:32:
+  [37m      24 │ import guidelineMarkdown23 from [32m"./Hairy Cell Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Head and Neck Cancers.md[0m
+  
+      config/NCCN/catalog.ts:25:32:
+  [37m      25 │ import guidelineMarkdown24 from [32m"./Head and Neck Cancers.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hepatocellular Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:26:32:
+  [37m      26 │ import guidelineMarkdown25 from [32m"./Hepatocellular Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Histiocytic Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:27:32:
+  [37m      27 │ import guidelineMarkdown26 from [32m"./Histiocytic Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:28:32:
+  [37m      28 │ import guidelineMarkdown27 from [32m"./Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kaposi Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:29:32:
+  [37m      29 │ import guidelineMarkdown28 from [32m"./Kaposi Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kidney Cancer.md[0m
+  
+      config/NCCN/catalog.ts:30:32:
+  [37m      30 │ import guidelineMarkdown29 from [32m"./Kidney Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Cutaneous.md[0m
+  
+      config/NCCN/catalog.ts:31:32:
+  [37m      31 │ import guidelineMarkdown30 from [32m"./Melanoma: Cutaneous.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Uveal.md[0m
+  
+      config/NCCN/catalog.ts:32:32:
+  [37m      32 │ import guidelineMarkdown31 from [32m"./Melanoma: Uveal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Merkel Cell Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:33:32:
+  [37m      33 │ import guidelineMarkdown32 from [32m"./Merkel Cell Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Peritoneal.md[0m
+  
+      config/NCCN/catalog.ts:34:32:
+  [37m      34 │ import guidelineMarkdown33 from [32m"./Mesothelioma: Peritoneal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Pleural.md[0m
+  
+      config/NCCN/catalog.ts:35:32:
+  [37m      35 │ import guidelineMarkdown34 from [32m"./Mesothelioma: Pleural.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Multiple Myeloma.md[0m
+  
+      config/NCCN/catalog.ts:36:32:
+  [37m      36 │ import guidelineMarkdown35 from [32m"./Multiple Myeloma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myelodysplastic Syndromes.md[0m
+  
+      config/NCCN/catalog.ts:37:32:
+  [37m      37 │ import guidelineMarkdown36 from [32m"./Myelodysplastic Syndromes.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloid and Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions.md[0m
+  
+      config/NCCN/catalog.ts:38:32:
+  [37m      38 │ ...wn37 from [32m"./Myeloid and Lymphoid Neoplasms with Eosinophilia a[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloproliferative Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:39:32:
+  [37m      39 │ import guidelineMarkdown38 from [32m"./Myeloproliferative Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/NCCN Guidelines for Hepatobiliary Cancers.md[0m
+  
+      config/NCCN/catalog.ts:40:32:
+  [37m      40 │ ...eMarkdown39 from [32m"./NCCN Guidelines for Hepatobiliary Cancers.md"[37m;
+           ╵                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroblastoma.md[0m
+  
+      config/NCCN/catalog.ts:41:32:
+  [37m      41 │ import guidelineMarkdown40 from [32m"./Neuroblastoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroendocrine and Adrenal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:42:32:
+  [37m      42 │ ...guidelineMarkdown41 from [32m"./Neuroendocrine and Adrenal Tumors.md"[37m;
+           ╵                             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Non-Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:43:32:
+  [37m      43 │ import guidelineMarkdown42 from [32m"./Non-Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Occult Primary (Cancer of Unknown Primary [CUP]).md[0m
+  
+      config/NCCN/catalog.ts:44:32:
+  [37m      44 │ ...wn43 from [32m"./Occult Primary (Cancer of Unknown Primary [CUP]).md"[37m;
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ovarian Cancer Including Fallopian Tube Cancer and Primary Peritoneal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:45:32:
+  [37m      45 │ ...wn44 from [32m"./Ovarian Cancer Including Fallopian Tube Cancer and[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pancreatic Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:46:32:
+  [37m      46 │ import guidelineMarkdown45 from [32m"./Pancreatic Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:47:32:
+  [37m      47 │ ...lineMarkdown46 from [32m"./Pediatric Acute Lymphoblastic Leukemia.md"[37m;
+           ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Aggressive Mature B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:48:32:
+  [37m      48 │ ...rkdown47 from [32m"./Pediatric Aggressive Mature B-Cell Lymphomas.md"[37m;
+           ╵                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:49:32:
+  [37m      49 │ ...neMarkdown48 from [32m"./Pediatric Central Nervous System Cancers.md"[37m;
+           ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:50:32:
+  [37m      50 │ import guidelineMarkdown49 from [32m"./Pediatric Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Penile Cancer.md[0m
+  
+      config/NCCN/catalog.ts:51:32:
+  [37m      51 │ import guidelineMarkdown50 from [32m"./Penile Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Prostate Cancer.md[0m
+  
+      config/NCCN/catalog.ts:52:32:
+  [37m      52 │ import guidelineMarkdown51 from [32m"./Prostate Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Rectal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:53:32:
+  [37m      53 │ import guidelineMarkdown52 from [32m"./Rectal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Bowel Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:54:32:
+  [37m      54 │ import guidelineMarkdown53 from [32m"./Small Bowel Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:55:32:
+  [37m      55 │ import guidelineMarkdown54 from [32m"./Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Soft Tissue Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:56:32:
+  [37m      56 │ import guidelineMarkdown55 from [32m"./Soft Tissue Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Squamous Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:57:32:
+  [37m      57 │ import guidelineMarkdown56 from [32m"./Squamous Cell Skin Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Systemic Light Chain Amyloidosis.md[0m
+  
+      config/NCCN/catalog.ts:58:32:
+  [37m      58 │ ... guidelineMarkdown57 from [32m"./Systemic Light Chain Amyloidosis.md"[37m;
+           ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/T-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:59:32:
+  [37m      59 │ import guidelineMarkdown58 from [32m"./T-Cell Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Testicular Cancer.md[0m
+  
+      config/NCCN/catalog.ts:60:32:
+  [37m      60 │ import guidelineMarkdown59 from [32m"./Testicular Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thymomas and Thymic Carcinomas.md[0m
+  
+      config/NCCN/catalog.ts:61:32:
+  [37m      61 │ ...rt guidelineMarkdown60 from [32m"./Thymomas and Thymic Carcinomas.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thyroid Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:62:32:
+  [37m      62 │ import guidelineMarkdown61 from [32m"./Thyroid Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Uterine Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:63:32:
+  [37m      63 │ import guidelineMarkdown62 from [32m"./Uterine Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vaginal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:64:32:
+  [37m      64 │ import guidelineMarkdown63 from [32m"./Vaginal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vulvar Cancer.md[0m
+  
+      config/NCCN/catalog.ts:65:32:
+  [37m      65 │ import guidelineMarkdown64 from [32m"./Vulvar Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Waldenström Macroglobulinemia and Lymphoplasmacytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:66:32:
+  [37m      66 │ ...wn65 from [32m"./Waldenström Macroglobulinemia and Lymphoplasmacyt[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Wilms Tumor (Nephroblastoma).md[0m
+  
+      config/NCCN/catalog.ts:67:32:
+  [37m      67 │ import guidelineMarkdown66 from [32m"./Wilms Tumor (Nephroblastoma).md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+
+
+🪵  Logs were written to "/Users/gw/.codex/worktrees/automatic-guideline-release/polaris/.wrangler/logs/wrangler-2026-10-12_02-13-07_302.log"
+
+⚠️  Deployment failed (attempt 4/5): pnpm exited with code 1
+⏳ Waiting 5s before retrying...
+
+🔄 Retry attempt 5/5 for wrangler.case-refresh.jsonc...
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 67 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:1:31:
+  [37m      1 │ import guidelineMarkdown0 from [32m"./Acute Lymphoblastic Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Acute Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:2:31:
+  [37m      2 │ import guidelineMarkdown1 from [32m"./Acute Myeloid Leukemia.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ampullary Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:3:31:
+  [37m      3 │ import guidelineMarkdown2 from [32m"./Ampullary Adenocarcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Anal Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:4:31:
+  [37m      4 │ import guidelineMarkdown3 from [32m"./Anal Carcinoma.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Appendiceal Neoplasms and Cancers.md[0m
+  
+      config/NCCN/catalog.ts:5:31:
+  [37m      5 │ ...t guidelineMarkdown4 from [32m"./Appendiceal Neoplasms and Cancers.md"[37m;
+          ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:6:31:
+  [37m      6 │ import guidelineMarkdown5 from [32m"./B-Cell Lymphomas.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Basal Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:7:31:
+  [37m      7 │ import guidelineMarkdown6 from [32m"./Basal Cell Skin Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Biliary Tract Cancers.md[0m
+  
+      config/NCCN/catalog.ts:8:31:
+  [37m      8 │ import guidelineMarkdown7 from [32m"./Biliary Tract Cancers.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bladder Cancer.md[0m
+  
+      config/NCCN/catalog.ts:9:31:
+  [37m      9 │ import guidelineMarkdown8 from [32m"./Bladder Cancer.md"[37m;
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Bone Cancer.md[0m
+  
+      config/NCCN/catalog.ts:10:31:
+  [37m      10 │ import guidelineMarkdown9 from [32m"./Bone Cancer.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Breast Cancer.md[0m
+  
+      config/NCCN/catalog.ts:11:32:
+  [37m      11 │ import guidelineMarkdown10 from [32m"./Breast Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Castleman Disease.md[0m
+  
+      config/NCCN/catalog.ts:12:32:
+  [37m      12 │ import guidelineMarkdown11 from [32m"./Castleman Disease.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:13:32:
+  [37m      13 │ ...rt guidelineMarkdown12 from [32m"./Central Nervous System Cancers.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cervical Cancer.md[0m
+  
+      config/NCCN/catalog.ts:14:32:
+  [37m      14 │ import guidelineMarkdown13 from [32m"./Cervical Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Lymphocytic Leukemia and Small Lymphocytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:15:32:
+  [37m      15 │ ...wn14 from [32m"./Chronic Lymphocytic Leukemia and Small Lymphocytic[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Chronic Myeloid Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:16:32:
+  [37m      16 │ import guidelineMarkdown15 from [32m"./Chronic Myeloid Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Colon Cancer.md[0m
+  
+      config/NCCN/catalog.ts:17:32:
+  [37m      17 │ import guidelineMarkdown16 from [32m"./Colon Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Cutaneous Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:18:32:
+  [37m      18 │ import guidelineMarkdown17 from [32m"./Cutaneous Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Dermatofibrosarcoma Protuberans.md[0m
+  
+      config/NCCN/catalog.ts:19:32:
+  [37m      19 │ ...t guidelineMarkdown18 from [32m"./Dermatofibrosarcoma Protuberans.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Esophageal and Esophagogastric Junction Cancers.md[0m
+  
+      config/NCCN/catalog.ts:20:32:
+  [37m      20 │ ...own19 from [32m"./Esophageal and Esophagogastric Junction Cancers.md"[37m;
+           ╵               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastric Cancer.md[0m
+  
+      config/NCCN/catalog.ts:21:32:
+  [37m      21 │ import guidelineMarkdown20 from [32m"./Gastric Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gastrointestinal Stromal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:22:32:
+  [37m      22 │ ...t guidelineMarkdown21 from [32m"./Gastrointestinal Stromal Tumors.md"[37m;
+           ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Gestational Trophoblastic Neoplasia.md[0m
+  
+      config/NCCN/catalog.ts:23:32:
+  [37m      23 │ ...idelineMarkdown22 from [32m"./Gestational Trophoblastic Neoplasia.md"[37m;
+           ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hairy Cell Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:24:32:
+  [37m      24 │ import guidelineMarkdown23 from [32m"./Hairy Cell Leukemia.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Head and Neck Cancers.md[0m
+  
+      config/NCCN/catalog.ts:25:32:
+  [37m      25 │ import guidelineMarkdown24 from [32m"./Head and Neck Cancers.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hepatocellular Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:26:32:
+  [37m      26 │ import guidelineMarkdown25 from [32m"./Hepatocellular Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Histiocytic Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:27:32:
+  [37m      27 │ import guidelineMarkdown26 from [32m"./Histiocytic Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:28:32:
+  [37m      28 │ import guidelineMarkdown27 from [32m"./Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kaposi Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:29:32:
+  [37m      29 │ import guidelineMarkdown28 from [32m"./Kaposi Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Kidney Cancer.md[0m
+  
+      config/NCCN/catalog.ts:30:32:
+  [37m      30 │ import guidelineMarkdown29 from [32m"./Kidney Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Cutaneous.md[0m
+  
+      config/NCCN/catalog.ts:31:32:
+  [37m      31 │ import guidelineMarkdown30 from [32m"./Melanoma: Cutaneous.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Melanoma: Uveal.md[0m
+  
+      config/NCCN/catalog.ts:32:32:
+  [37m      32 │ import guidelineMarkdown31 from [32m"./Melanoma: Uveal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Merkel Cell Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:33:32:
+  [37m      33 │ import guidelineMarkdown32 from [32m"./Merkel Cell Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Peritoneal.md[0m
+  
+      config/NCCN/catalog.ts:34:32:
+  [37m      34 │ import guidelineMarkdown33 from [32m"./Mesothelioma: Peritoneal.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Mesothelioma: Pleural.md[0m
+  
+      config/NCCN/catalog.ts:35:32:
+  [37m      35 │ import guidelineMarkdown34 from [32m"./Mesothelioma: Pleural.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Multiple Myeloma.md[0m
+  
+      config/NCCN/catalog.ts:36:32:
+  [37m      36 │ import guidelineMarkdown35 from [32m"./Multiple Myeloma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myelodysplastic Syndromes.md[0m
+  
+      config/NCCN/catalog.ts:37:32:
+  [37m      37 │ import guidelineMarkdown36 from [32m"./Myelodysplastic Syndromes.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloid and Lymphoid Neoplasms with Eosinophilia and Tyrosine Kinase Gene Fusions.md[0m
+  
+      config/NCCN/catalog.ts:38:32:
+  [37m      38 │ ...wn37 from [32m"./Myeloid and Lymphoid Neoplasms with Eosinophilia a[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Myeloproliferative Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:39:32:
+  [37m      39 │ import guidelineMarkdown38 from [32m"./Myeloproliferative Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/NCCN Guidelines for Hepatobiliary Cancers.md[0m
+  
+      config/NCCN/catalog.ts:40:32:
+  [37m      40 │ ...eMarkdown39 from [32m"./NCCN Guidelines for Hepatobiliary Cancers.md"[37m;
+           ╵                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroblastoma.md[0m
+  
+      config/NCCN/catalog.ts:41:32:
+  [37m      41 │ import guidelineMarkdown40 from [32m"./Neuroblastoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Neuroendocrine and Adrenal Tumors.md[0m
+  
+      config/NCCN/catalog.ts:42:32:
+  [37m      42 │ ...guidelineMarkdown41 from [32m"./Neuroendocrine and Adrenal Tumors.md"[37m;
+           ╵                             [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Non-Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:43:32:
+  [37m      43 │ import guidelineMarkdown42 from [32m"./Non-Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Occult Primary (Cancer of Unknown Primary [CUP]).md[0m
+  
+      config/NCCN/catalog.ts:44:32:
+  [37m      44 │ ...wn43 from [32m"./Occult Primary (Cancer of Unknown Primary [CUP]).md"[37m;
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Ovarian Cancer Including Fallopian Tube Cancer and Primary Peritoneal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:45:32:
+  [37m      45 │ ...wn44 from [32m"./Ovarian Cancer Including Fallopian Tube Cancer and[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pancreatic Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:46:32:
+  [37m      46 │ import guidelineMarkdown45 from [32m"./Pancreatic Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Acute Lymphoblastic Leukemia.md[0m
+  
+      config/NCCN/catalog.ts:47:32:
+  [37m      47 │ ...lineMarkdown46 from [32m"./Pediatric Acute Lymphoblastic Leukemia.md"[37m;
+           ╵                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Aggressive Mature B-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:48:32:
+  [37m      48 │ ...rkdown47 from [32m"./Pediatric Aggressive Mature B-Cell Lymphomas.md"[37m;
+           ╵                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Central Nervous System Cancers.md[0m
+  
+      config/NCCN/catalog.ts:49:32:
+  [37m      49 │ ...neMarkdown48 from [32m"./Pediatric Central Nervous System Cancers.md"[37m;
+           ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Pediatric Hodgkin Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:50:32:
+  [37m      50 │ import guidelineMarkdown49 from [32m"./Pediatric Hodgkin Lymphoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Penile Cancer.md[0m
+  
+      config/NCCN/catalog.ts:51:32:
+  [37m      51 │ import guidelineMarkdown50 from [32m"./Penile Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Prostate Cancer.md[0m
+  
+      config/NCCN/catalog.ts:52:32:
+  [37m      52 │ import guidelineMarkdown51 from [32m"./Prostate Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Rectal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:53:32:
+  [37m      53 │ import guidelineMarkdown52 from [32m"./Rectal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Bowel Adenocarcinoma.md[0m
+  
+      config/NCCN/catalog.ts:54:32:
+  [37m      54 │ import guidelineMarkdown53 from [32m"./Small Bowel Adenocarcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Small Cell Lung Cancer.md[0m
+  
+      config/NCCN/catalog.ts:55:32:
+  [37m      55 │ import guidelineMarkdown54 from [32m"./Small Cell Lung Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Soft Tissue Sarcoma.md[0m
+  
+      config/NCCN/catalog.ts:56:32:
+  [37m      56 │ import guidelineMarkdown55 from [32m"./Soft Tissue Sarcoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Squamous Cell Skin Cancer.md[0m
+  
+      config/NCCN/catalog.ts:57:32:
+  [37m      57 │ import guidelineMarkdown56 from [32m"./Squamous Cell Skin Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Systemic Light Chain Amyloidosis.md[0m
+  
+      config/NCCN/catalog.ts:58:32:
+  [37m      58 │ ... guidelineMarkdown57 from [32m"./Systemic Light Chain Amyloidosis.md"[37m;
+           ╵                              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/T-Cell Lymphomas.md[0m
+  
+      config/NCCN/catalog.ts:59:32:
+  [37m      59 │ import guidelineMarkdown58 from [32m"./T-Cell Lymphomas.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Testicular Cancer.md[0m
+  
+      config/NCCN/catalog.ts:60:32:
+  [37m      60 │ import guidelineMarkdown59 from [32m"./Testicular Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thymomas and Thymic Carcinomas.md[0m
+  
+      config/NCCN/catalog.ts:61:32:
+  [37m      61 │ ...rt guidelineMarkdown60 from [32m"./Thymomas and Thymic Carcinomas.md"[37m;
+           ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Thyroid Carcinoma.md[0m
+  
+      config/NCCN/catalog.ts:62:32:
+  [37m      62 │ import guidelineMarkdown61 from [32m"./Thyroid Carcinoma.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Uterine Neoplasms.md[0m
+  
+      config/NCCN/catalog.ts:63:32:
+  [37m      63 │ import guidelineMarkdown62 from [32m"./Uterine Neoplasms.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vaginal Cancer.md[0m
+  
+      config/NCCN/catalog.ts:64:32:
+  [37m      64 │ import guidelineMarkdown63 from [32m"./Vaginal Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Vulvar Cancer.md[0m
+  
+      config/NCCN/catalog.ts:65:32:
+  [37m      65 │ import guidelineMarkdown64 from [32m"./Vulvar Cancer.md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Waldenström Macroglobulinemia and Lymphoplasmacytic Lymphoma.md[0m
+  
+      config/NCCN/catalog.ts:66:32:
+  [37m      66 │ ...wn65 from [32m"./Waldenström Macroglobulinemia and Lymphoplasmacyt[37m...
+           ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo loader is configured for ".md" files: config/NCCN/Wilms Tumor (Nephroblastoma).md[0m
+  
+      config/NCCN/catalog.ts:67:32:
+  [37m      67 │ import guidelineMarkdown66 from [32m"./Wilms Tumor (Nephroblastoma).md"[37m;
+           ╵                                 [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+  
+  
+
+
+🪵  Logs were written to "/Users/gw/.codex/worktrees/automatic-guideline-release/polaris/.wrangler/logs/wrangler-2026-10-12_02-13-13_772.log"
+
+⚠️  Deployment failed (attempt 5/5): pnpm exited with code 1
+❌ Failed to deploy wrangler.case-refresh.jsonc: pnpm exited with code 1 
+
+Stopping immediately to avoid expanding a partial multi-worker release.
+
+
+============================================================
+📊 Deployment Summary
+============================================================
+Total workers: 19
+✅ Successful: 9
+❌ Failed: 1
+
+============================================================
+❌ Failed Deployments:
+============================================================
+
+   Worker: wrangler.case-refresh.jsonc
+   Error: pnpm exited with code 1
+
+============================================================
+
+⚠️  Some workers failed to deploy. Please check the errors above.
+
+============================================================
+
+ ELIFECYCLE  Command failed with exit code 1.

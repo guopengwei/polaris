@@ -1,0 +1,40 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ❯ tests/patient-dashboard.guideline-status.test.ts (2 tests | 1 failed) 1398ms
+     × reports completed when a stale queued job already has a completed analysis run 9ms
+     ✓ can report caregiver guideline status separately from patient analyses 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/patient-dashboard.guideline-status.test.ts > patient guideline status > reports completed when a stale queued job already has a completed analysis run
+AssertionError: expected { state: 'not_started', …(2) } to deeply equal { state: 'completed', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "guidelineId": "Central Nervous System Cancers",
+-   "state": "completed",
+-   "updatedAt": "2026-04-29T08:30:18.000Z",
++   "guidelineId": null,
++   "state": "not_started",
++   "updatedAt": null,
+  }
+
+ ❯ tests/patient-dashboard.guideline-status.test.ts:125:67
+    123|     });
+    124|
+    125|     await expect(getPatientGuidelineStatus(patientId, "en", "all")).re…
+       |                                                                   ^
+    126|       state: "completed",
+    127|       guidelineId,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  20:31:23
+   Duration  1.93s (transform 965ms, setup 0ms, import 260ms, tests 1.40s, environment 218ms)
+

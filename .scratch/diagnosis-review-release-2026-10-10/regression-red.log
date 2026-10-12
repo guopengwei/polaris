@@ -1,0 +1,55 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ❯ tests/patient-attention-presentation.test.tsx (6 tests | 1 failed | 5 skipped) 1322ms
+     ↓ identifies the record, explains missing dates, and opens its review in context
+     ↓ keeps affected analyses when present and provides guidance for an unknown reason
+   ↓ closes date confirmation after resuming without overwriting clinical facts
+   ↓ closes date confirmation after saved_pending without overwriting clinical facts
+   ↓ opens date review from a document row without triggering row navigation
+   × keeps diagnosis entries and the command key after a lost response 1320ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/patient-attention-presentation.test.tsx > keeps diagnosis entries and the command key after a lost response
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mOops! Something went wrong[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<p>[39m
+      [0mOops! Something went wrong[0m
+    [36m</p>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ tests/patient-attention-presentation.test.tsx:233:25
+    231|     await userEvent.click(screen.getByRole("button", { name: "Confirm …
+    232|     await waitFor(() => expect(requests).toHaveLength(1));
+    233|     expect(await screen.findByRole("alert")).toBeDefined();
+       |                         ^
+    234|     expect(screen.queryByText("Oops! Something went wrong")).toBeNull(…
+    235|     expect((screen.getByRole("combobox", { name: "Confirm diagnosis" }…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  02:21:05
+   Duration  1.82s (transform 147ms, setup 0ms, import 210ms, tests 1.32s, environment 221ms)
+

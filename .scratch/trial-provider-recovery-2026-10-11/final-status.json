@@ -1,0 +1,15 @@
+{
+  "id": "f97e8f5c-2c70-4576-a91f-587a28504012",
+  "status": "completed",
+  "phase": "finalize",
+  "attempt": 3,
+  "failure_code": null,
+  "provider_diagnostics": "{\"httpStatus\":504,\"providerErrorCode\":null,\"timeoutStage\":null,\"model\":\"gemini-3.8-flash\",\"requestId\":null,\"retryAfterMs\":null}",
+  "match_count": 100,
+  "current_batch_index": null,
+  "total_batches": null,
+  "payment_status": "free_upgrade",
+  "credits_charged": 0,
+  "queued_at": 1791783537,
+  "completed_at": 1791783568
+}

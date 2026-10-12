@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ✓ tests/patient-attention-presentation.test.tsx (6 tests) 488ms
+ ✓ tests/patient-actions.route.test.ts (9 tests) 3ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  02:21:59
+   Duration  1.28s (transform 149ms, setup 0ms, import 232ms, tests 492ms, environment 446ms)
+

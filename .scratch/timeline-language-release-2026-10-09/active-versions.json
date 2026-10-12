@@ -1,0 +1,230 @@
+[
+  {
+    "name": "polaris-guideline",
+    "expectedVersion": "c49053fb-97a6-4d7d-8a12-9d841a4a5366",
+    "createdOn": "2026-10-10T07:24:32.279206Z",
+    "versions": [
+      {
+        "version_id": "c49053fb-97a6-4d7d-8a12-9d841a4a5366",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-deep-search",
+    "expectedVersion": "ce2d6e4e-a9a6-4f71-bc7a-a6d132ba6958",
+    "createdOn": "2026-10-10T07:24:45.107741Z",
+    "versions": [
+      {
+        "version_id": "ce2d6e4e-a9a6-4f71-bc7a-a6d132ba6958",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-ai",
+    "expectedVersion": "c8d04970-858c-41a7-9e5d-af8eba7cc13c",
+    "createdOn": "2026-10-10T07:24:55.025891Z",
+    "versions": [
+      {
+        "version_id": "c8d04970-858c-41a7-9e5d-af8eba7cc13c",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-doc",
+    "expectedVersion": "48a08c91-a689-4544-a09f-5bd7febf7389",
+    "createdOn": "2026-10-10T07:25:22.659024Z",
+    "versions": [
+      {
+        "version_id": "48a08c91-a689-4544-a09f-5bd7febf7389",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-second-opinion",
+    "expectedVersion": "c0076f86-c22f-4bd1-a7ad-2ee2627c6218",
+    "createdOn": "2026-10-10T07:25:36.453942Z",
+    "versions": [
+      {
+        "version_id": "c0076f86-c22f-4bd1-a7ad-2ee2627c6218",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-trial-matcher",
+    "expectedVersion": "81889631-b3eb-46d2-9887-906ccd3310bc",
+    "createdOn": "2026-10-10T07:25:49.128787Z",
+    "versions": [
+      {
+        "version_id": "81889631-b3eb-46d2-9887-906ccd3310bc",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-molecular-tumor-board",
+    "expectedVersion": "231ec58d-9484-4b0c-8796-7ff0a828aed8",
+    "createdOn": "2026-10-10T07:26:01.399857Z",
+    "versions": [
+      {
+        "version_id": "231ec58d-9484-4b0c-8796-7ff0a828aed8",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-pro-reports",
+    "expectedVersion": "249f4b2c-d25b-402a-9ea5-7b3a9dc32ab0",
+    "createdOn": "2026-10-10T07:26:12.077386Z",
+    "versions": [
+      {
+        "version_id": "249f4b2c-d25b-402a-9ea5-7b3a9dc32ab0",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-pdf",
+    "expectedVersion": "9f4e0f25-d9ff-4bec-8635-9777508236ff",
+    "createdOn": "2026-10-10T07:26:24.708862Z",
+    "versions": [
+      {
+        "version_id": "9f4e0f25-d9ff-4bec-8635-9777508236ff",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-case-refresh",
+    "expectedVersion": "f66f6314-fa2d-4a9d-bd54-b721c1733b55",
+    "createdOn": "2026-10-10T07:26:36.867711Z",
+    "versions": [
+      {
+        "version_id": "f66f6314-fa2d-4a9d-bd54-b721c1733b55",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-app",
+    "expectedVersion": "0ff9a827-0f05-4bea-92a3-29110f4b8b72",
+    "createdOn": "2026-10-10T07:26:54.958051Z",
+    "versions": [
+      {
+        "version_id": "0ff9a827-0f05-4bea-92a3-29110f4b8b72",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-payments",
+    "expectedVersion": "8580cdf5-c918-4eb2-af81-a6db4dcd5645",
+    "createdOn": "2026-10-10T07:27:04.783054Z",
+    "versions": [
+      {
+        "version_id": "8580cdf5-c918-4eb2-af81-a6db4dcd5645",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-notifications",
+    "expectedVersion": "fdbbae04-74a9-4c63-822e-de3aa2d2a1ac",
+    "createdOn": "2026-10-10T07:27:16.430745Z",
+    "versions": [
+      {
+        "version_id": "fdbbae04-74a9-4c63-822e-de3aa2d2a1ac",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-gemini-proxy",
+    "expectedVersion": "df296718-c5e2-4697-84cd-c0b91bf41b1f",
+    "createdOn": "2026-10-10T07:27:24.165464Z",
+    "versions": [
+      {
+        "version_id": "df296718-c5e2-4697-84cd-c0b91bf41b1f",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-payouts",
+    "expectedVersion": "f2e8d326-1533-49b1-8673-8d7f48d562df",
+    "createdOn": "2026-10-10T07:27:31.543323Z",
+    "versions": [
+      {
+        "version_id": "f2e8d326-1533-49b1-8673-8d7f48d562df",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-cohort-matcher",
+    "expectedVersion": "48fa0653-3080-41c8-b437-9f1a8cfdd12a",
+    "createdOn": "2026-10-10T07:27:38.795378Z",
+    "versions": [
+      {
+        "version_id": "48fa0653-3080-41c8-b437-9f1a8cfdd12a",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-campaign-exports",
+    "expectedVersion": "f6d97e21-10cf-4211-a5ad-04d2213b9578",
+    "createdOn": "2026-10-10T07:27:46.0035Z",
+    "versions": [
+      {
+        "version_id": "f6d97e21-10cf-4211-a5ad-04d2213b9578",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-cleanup",
+    "expectedVersion": "0840238e-65ae-4da7-8aeb-485cd5906eed",
+    "createdOn": "2026-10-10T07:27:55.008779Z",
+    "versions": [
+      {
+        "version_id": "0840238e-65ae-4da7-8aeb-485cd5906eed",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  },
+  {
+    "name": "polaris-analytics",
+    "expectedVersion": "e1593337-e94d-4476-8d6b-22098dbdbe88",
+    "createdOn": "2026-10-10T07:28:01.79056Z",
+    "versions": [
+      {
+        "version_id": "e1593337-e94d-4476-8d6b-22098dbdbe88",
+        "percentage": 100
+      }
+    ],
+    "match": true
+  }
+]

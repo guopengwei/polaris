@@ -61,6 +61,11 @@ same-page form submissions do not move focus.
 
 ## Localization and terminology
 
+When root loader data is unavailable, the root progress indicator and error
+boundary use a small English emergency copy set so the original error and
+recovery link remain visible. They do not import the full locale bundle into
+the client shell. Loaded dictionaries continue to supply localized error copy.
+
 All visible copy is present in every locale listed by `app/lib/i18n/config.ts`.
 English-only interim UI is not accepted. Preserve internal identifiers when
 compatibility requires them, but user-facing trial language follows the domain

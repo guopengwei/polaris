@@ -1,0 +1,51 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - The following vars exist at the top level, but not on "env.staging.vars".
+        This is probably not what you want, since "vars" configuration is not inherited by environments.
+        Please add these vars to "env.staging.vars":
+        - AMAZON_GIFT_CARD_SKU
+        - STRIPE_PUBLISHABLE_KEY
+        - STRIPE_PRODUCT_ID
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Migrations to be applied:
+┌────────────────────────────────────┐
+│ name                               │
+├────────────────────────────────────┤
+│ 0076_parallel_trial_assessment.sql │
+├────────────────────────────────────┤
+│ 0077_parallel_trial_capacity.sql   │
+└────────────────────────────────────┘
+? About to apply 2 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on remote database polaris-staging-db (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 8 commands in 71.30ms
+┌────────────────────────────────────┬────────┐
+│ name                               │ status │
+├────────────────────────────────────┼────────┤
+│ 0076_parallel_trial_assessment.sql │ ✅     │
+├────────────────────────────────────┼────────┤
+│ 0077_parallel_trial_capacity.sql   │ 🕒️    │
+└────────────────────────────────────┴────────┘
+🌀 Executing on remote database polaris-staging-db (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 1.96ms
+┌────────────────────────────────────┬────────┐
+│ name                               │ status │
+├────────────────────────────────────┼────────┤
+│ 0076_parallel_trial_assessment.sql │ ✅     │
+├────────────────────────────────────┼────────┤
+│ 0077_parallel_trial_capacity.sql   │ ✅     │
+└────────────────────────────────────┴────────┘

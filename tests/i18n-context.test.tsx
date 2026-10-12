@@ -2,16 +2,17 @@ import { renderHook } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { describe, expect, it } from "vitest";
 
-import { I18nProvider, useI18n } from "~/lib/i18n/context";
+import {
+  I18nProvider,
+  useI18n,
+  useOptionalTranslations,
+} from "~/lib/i18n/context";
 import { en } from "~/lib/i18n/locales/en";
 
 describe("i18n context", () => {
-  it("falls back to default metadata when the provider is missing", () => {
-    const { result } = renderHook(() => useI18n());
-
-    expect(result.current.language).toBe("en");
-    expect(result.current.direction).toBe("ltr");
-    expect(result.current.dictionary).toEqual({});
+  it("exposes missing translations explicitly for the root error shell", () => {
+    const { result } = renderHook(() => useOptionalTranslations());
+    expect(result.current).toBeUndefined();
   });
 
   it("uses the provider language and direction when mounted", () => {

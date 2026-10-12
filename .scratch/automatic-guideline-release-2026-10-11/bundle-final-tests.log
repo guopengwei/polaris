@@ -1,0 +1,30 @@
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/automatic-guideline-release/polaris
+
+ ✓ tests/patient-actions.server.test.ts (12 tests) 4561ms
+     ✓ collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work  388ms
+     ✓ rejects stale evidence before accepting a command and permits durable drafts without completing work  330ms
+     ✓ identifies date-blocked records with or without a linked generic review task  323ms
+     ✓ accepts structured document facts without a provider or a prior extraction and closes linked tasks  465ms
+     ✓ repairs interrupted dispatch and allows a later correction to supersede pending successor work  378ms
+     ✓ excludes skipped dependent work and leaves failed siblings unchanged  351ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=false)  360ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=true)  354ms
+     ✓ provides durable free PDF recovery through the shared action list  351ms
+     ✓ snapshot reconciliation does not revive failed siblings or excluded historical artifacts  368ms
+     ✓ keeps an unchanged confirmed condition without another snapshot or execution  447ms
+     ✓ versions ready record corrections and preserves failed extraction jobs, earlier artifacts and undated facts  444ms
+ ✓ tests/case-refresh-guideline-selection.test.ts (5 tests) 1767ms
+   ✓ dispatches the LLM's clear choice without requiring manual selection  435ms
+   ✓ requests manual review for uncertainty (0.8, false)  342ms
+   ✓ requests manual review for uncertainty (0.95, true)  331ms
+   ✓ requests manual review for uncertainty (null, false)  318ms
+   ✓ resumes a selection review when a fresh model result becomes decisive  341ms
+ ✓ tests/guideline-automatic-selection.test.ts (9 tests) 448ms
+ ✓ tests/nccn-data.test.ts (6 tests) 4ms
+
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Start at  19:50:03
+   Duration  10.67s (transform 1.32s, setup 0ms, import 2.41s, tests 6.78s, environment 1.21s)
+

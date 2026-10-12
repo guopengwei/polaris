@@ -1,0 +1,908 @@
+
+> @ test /Users/gw/.codex/worktrees/clinical-table-date-release/polaris
+> vitest run -- tests/i18n-runtime-coverage.test.ts --silent
+
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/clinical-table-date-release/polaris
+
+stdout | tests/i18n-runtime-coverage.test.ts > runtime locale coverage > verifies exact-English allowlist entries idempotently
+Verified 369 exact-English allowlist entries against current locale content.
+
+stdout | tests/i18n-runtime-coverage.test.ts > runtime locale coverage > verifies exact-English allowlist entries idempotently
+Verified 369 exact-English allowlist entries against current locale content.
+
+ ✓ tests/i18n-runtime-coverage.test.ts (3 tests) 1377ms
+     ✓ verifies exact-English allowlist entries idempotently  1321ms
+ ✓ tests/trial-matcher.engine.test.ts (47 tests) 12318ms
+     ✓ matches biomarker tokens without substring collisions  315ms
+ ✓ tests/gemini-markdown-helper.test.ts (8 tests) 5169ms
+     ✓ falls back to OpenAI-compatible provider when Google extraction fails  2364ms
+     ✓ uses Gemini model IDs with the OpenAI-compatible extraction provider  2796ms
+ ✓ tests/analysis-lineage.test.ts (15 tests) 3968ms
+     ✓ parses legacy comma-separated snapshot document ids  317ms
+ ✓ tests/messaging.server.test.ts (21 tests) 3700ms
+     ✓ retrieves messages in a thread  1117ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1111ms
+     ✓ queues email notification when message is sent  511ms
+     ✓ routes proxy patient message notifications to the owning caregiver  518ms
+ ✓ tests/patient-actions.server.test.ts (12 tests) 3631ms
+     ✓ collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work  356ms
+     ✓ accepts structured document facts without a provider or a prior extraction and closes linked tasks  387ms
+     ✓ repairs interrupted dispatch and allows a later correction to supersede pending successor work  306ms
+     ✓ versions ready record corrections and preserves failed extraction jobs, earlier artifacts and undated facts  324ms
+stdout | tests/analytics.monitors.test.ts > analytics monitors > calculates cost summary and triggers alert when thresholds exceeded
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 14.602,
+  alertTriggered: true
+}
+
+stderr | tests/analytics.monitors.test.ts > analytics monitors > alerts with critical severity on analytics SQL parser errors
+Analytics monitor query failed {
+  scope: 'test',
+  worker: 'analytics-cost',
+  kind: 'analytics.query_syntax_error',
+  severity: 'critical',
+  error: '[redacted]',
+  windowHours: 24,
+  status: 400,
+  contentType: 'text/plain;charset=UTF-8',
+  responseSnippet: "line 1:16 mismatched input 'FROMM'"
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes null aggregate rows from cost queries
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 0,
+  alertTriggered: false
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes string aggregate rows from cost queries
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 0.666,
+  alertTriggered: false
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > flags streaming payload thresholds
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'analytics-streaming',
+  worker: 'analytics-streaming',
+  severity: 'warning',
+  message: 'Streaming monitor detected ingestion threshold breach.'
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > flags streaming payload thresholds
+Streaming monitor run completed {
+  scope: 'analytics-streaming',
+  windowHours: 6,
+  maxBytes: 2000000,
+  maxDurationMs: 1500,
+  alertTriggered: true
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > alerts when document ingestion failure rate exceeds threshold
+Doc ingestion monitor run completed {
+  scope: 'analytics-doc-ingestion',
+  windowHours: 1,
+  totalCount: 100,
+  failureRate: 0.07,
+  threshold: 0.05,
+  alertTriggered: true
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes string aggregates for the doc ingestion monitor
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'analytics-doc-ingestion',
+  worker: 'analytics-doc-ingestion',
+  severity: 'warning',
+  message: 'Gemini document extraction failure rate exceeded threshold.'
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes string aggregates for the doc ingestion monitor
+Doc ingestion monitor run completed {
+  scope: 'analytics-doc-ingestion',
+  windowHours: 1,
+  totalCount: 100,
+  failureRate: 0.07,
+  threshold: 0.05,
+  alertTriggered: true
+}
+
+stderr | tests/analytics.monitors.test.ts > analytics monitors > alerts on non-syntax query failures for doc ingestion monitor
+Analytics monitor query failed {
+  scope: 'test',
+  worker: 'analytics-doc-ingestion',
+  kind: 'analytics.query_failed',
+  severity: 'warning',
+  error: '[redacted]',
+  windowHours: 1,
+  status: 502,
+  contentType: 'text/plain;charset=UTF-8',
+  responseSnippet: 'upstream timeout'
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > does not alert when failure rate stays below configured threshold
+Doc ingestion monitor run completed {
+  scope: 'analytics-doc-ingestion',
+  windowHours: 1,
+  totalCount: 50,
+  failureRate: 0.06,
+  threshold: 0.2,
+  alertTriggered: false
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > alerts when queue reliability breaches failure and retry thresholds
+Queue reliability monitor run completed {
+  scope: 'analytics-queue-reliability',
+  windowHours: 6,
+  totalCount: 200,
+  failureRate: 0.17,
+  maxAttemptsSeen: 6,
+  alertTriggered: true
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > does not alert when queue reliability stays within configured limits
+Queue reliability monitor run completed {
+  scope: 'analytics-queue-reliability',
+  windowHours: 6,
+  totalCount: 100,
+  failureRate: 0.05,
+  maxAttemptsSeen: 2,
+  alertTriggered: false
+}
+
+stderr | tests/analytics.monitors.test.ts > analytics monitors > alerts with critical severity on queue monitor SQL parser errors
+Analytics monitor query failed {
+  scope: 'test',
+  worker: 'analytics-queue-reliability',
+  kind: 'analytics.query_syntax_error',
+  severity: 'critical',
+  error: '[redacted]',
+  windowHours: 6,
+  threshold: 0.2,
+  minEvents: 25,
+  attemptThreshold: 4,
+  status: 400,
+  contentType: 'text/plain;charset=UTF-8',
+  responseSnippet: "line 1:15 mismatched input 'FORM'"
+}
+
+ ✓ tests/analytics.monitors.test.ts (12 tests) 3329ms
+     ✓ calculates cost summary and triggers alert when thresholds exceeded  333ms
+ ✓ tests/services/pro-reports.test.ts (10 tests) 2822ms
+     ✓ sets professional status with grant metadata  337ms
+ ✓ tests/trial-match-checkpoint-store.test.ts (9 tests) 2500ms
+     ✓ survives beyond the former KV TTL and replays deterministically  334ms
+ ✓ tests/doc-worker-bundle.test.ts (1 test) 2448ms
+     ✓ does not initialize browser-only DOMMatrix state at startup  2447ms
+ ✓ tests/guideline-worker-bundle.test.ts (1 test) 2136ms
+     ✓ does not ship Vite-only glob imports  2135ms
+ ✓ tests/admin-patients.server.test.ts (7 tests) 1952ms
+     ✓ creates a patient with a profile  335ms
+ ✓ tests/artifact-deletion.server.test.ts (6 tests) 1682ms
+     ✓ collects all document-owned artifact families before D1 deletion  325ms
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.843Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.844Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.845Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.845Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.845Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.847Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.848Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.849Z","context":{"traceId":"f238706a-04af-41e8-a1f5-21f5acceb36b","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "f238706a-04af-41e8-a1f5-21f5acceb36b",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "persistence_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.851Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.853Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.854Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.854Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.854Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"processing_job_created","operation":"[documents.upload]","jobId":"1bd1e523-b407-4c3d-8c33-7913af336717"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.854Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.856Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"1bd1e523-b407-4c3d-8c33-7913af336717","messageTraceId":"ab072a72-6311-4cfa-a90e-6e06989b738c"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.856Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"1bd1e523-b407-4c3d-8c33-7913af336717","messageTraceId":"ab072a72-6311-4cfa-a90e-6e06989b738c"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'document insert'
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.856Z","context":{"traceId":"ab072a72-6311-4cfa-a90e-6e06989b738c","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.859Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.859Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.859Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.859Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.860Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.860Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.860Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.860Z","context":{"traceId":"24506e07-45d1-4baa-9e34-ceaf44c5df6a","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "24506e07-45d1-4baa-9e34-ceaf44c5df6a",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "persistence_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.861Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.862Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.863Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.863Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.863Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"processing_job_created","operation":"[documents.upload]","jobId":"1582793e-e223-4678-ab41-818826f44de4"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.863Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.864Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"1582793e-e223-4678-ab41-818826f44de4","messageTraceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.864Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"1582793e-e223-4678-ab41-818826f44de4","messageTraceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'processing-job insert'
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.864Z","context":{"traceId":"5bbf59dc-a1bd-4b6f-9dd6-f0d02cf7fb29","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.866Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.866Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.866Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.866Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.866Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.867Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.867Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.867Z","context":{"traceId":"de8105fa-48b5-4eeb-9c7f-5430fcd12711","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "de8105fa-48b5-4eeb-9c7f-5430fcd12711",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "persistence_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.868Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.868Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.868Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.868Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.868Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.868Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.869Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.869Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.869Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.869Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.869Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"processing_job_created","operation":"[documents.upload]","jobId":"936d3f90-455c-422d-9e55-599624c51aab"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.869Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.870Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"936d3f90-455c-422d-9e55-599624c51aab","messageTraceId":"3229c279-46fe-4876-b2f8-3de9239a98d5"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.870Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"936d3f90-455c-422d-9e55-599624c51aab","messageTraceId":"3229c279-46fe-4876-b2f8-3de9239a98d5"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'audit insert'
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.870Z","context":{"traceId":"3229c279-46fe-4876-b2f8-3de9239a98d5","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.872Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.872Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.873Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.873Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.873Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.873Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.873Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.873Z","context":{"traceId":"fe17e807-766a-42a8-ba3b-e4a357e87fdb","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "fe17e807-766a-42a8-ba3b-e4a357e87fdb",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "persistence_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.874Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.875Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.876Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.876Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.876Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"processing_job_created","operation":"[documents.upload]","jobId":"2912144a-21a7-4bcd-a233-113f7b9c77b5"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.876Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.877Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"2912144a-21a7-4bcd-a233-113f7b9c77b5","messageTraceId":"160c5d79-8071-482f-90f9-9ba4b429a84e"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.877Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"2912144a-21a7-4bcd-a233-113f7b9c77b5","messageTraceId":"160c5d79-8071-482f-90f9-9ba4b429a84e"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > rolls back every row and R2 for a failed 'attempt linkage'
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.877Z","context":{"traceId":"160c5d79-8071-482f-90f9-9ba4b429a84e","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.880Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.880Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.880Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.880Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.880Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.880Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.881Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.881Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.881Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.881Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"processing_job_created","operation":"[documents.upload]","jobId":"47d2ca4c-90da-4b50-987d-0ff5735f6485"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.881Z","context":{"traceId":"a0d19dad-3a16-4646-b84b-acd2f87cdd5a","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "a0d19dad-3a16-4646-b84b-acd2f87cdd5a",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "payment_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.883Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.883Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.883Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.883Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.883Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.884Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.884Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.884Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.884Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.884Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.884Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"processing_job_created","operation":"[documents.upload]","jobId":"b76a3e86-d672-4662-91ab-1b879fa8f123"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.885Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.885Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"b76a3e86-d672-4662-91ab-1b879fa8f123","messageTraceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.885Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"b76a3e86-d672-4662-91ab-1b879fa8f123","messageTraceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates when eligibility becomes a payment denial
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.885Z","context":{"traceId":"7f64693d-4963-4b3e-91a4-72cd75f6817c","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.888Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.889Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.889Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.889Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"processing_job_created","operation":"[documents.upload]","jobId":"6f0b3097-e7b5-4a13-837c-3223e719998b"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.889Z","context":{"traceId":"2b4c53b7-13e6-4454-9c53-ec61a0e54350","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "2b4c53b7-13e6-4454-9c53-ec61a0e54350",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "payment_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.890Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.891Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.891Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.891Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.891Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.891Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.892Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.892Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.892Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.892Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.892Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"processing_job_created","operation":"[documents.upload]","jobId":"2f324139-f66e-4795-922e-ba1bfdc467f2"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.892Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.893Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"2f324139-f66e-4795-922e-ba1bfdc467f2","messageTraceId":"3617bc2a-becf-4392-92e1-36e27be5737a"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.893Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"2f324139-f66e-4795-922e-ba1bfdc467f2","messageTraceId":"3617bc2a-becf-4392-92e1-36e27be5737a"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > compensates a thrown payment reservation batch
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.893Z","context":{"traceId":"3617bc2a-becf-4392-92e1-36e27be5737a","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.896Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.897Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.897Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"processing_job_created","operation":"[documents.upload]","jobId":"6b5fa6b0-0315-4494-851d-e0d3e043daa9"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.897Z","context":{"traceId":"ac258d0c-02f2-4715-98c9-8d16417bb35d","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+[WARNING] {
+  "message": "[documents.upload]: binary_cleaned_up",
+  "details": {
+    "traceId": "ac258d0c-02f2-4715-98c9-8d16417bb35d",
+    "event": "binary_cleaned_up",
+    "operation": "[documents.upload]",
+    "reason": "payment_failure"
+  },
+  "timestamp": "2026-10-10T00:48:35.898Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.899Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.899Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.899Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.899Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.899Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.900Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.900Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.900Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.900Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.900Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"processing_job_created","operation":"[documents.upload]","jobId":"9c871507-84e4-4f73-90ea-2afd18055244"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.900Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.901Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"9c871507-84e4-4f73-90ea-2afd18055244","messageTraceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.901Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"9c871507-84e4-4f73-90ea-2afd18055244","messageTraceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > refunds a reservation when attaching its payment record fails
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.901Z","context":{"traceId":"396911c4-3c59-465c-9b7d-45a89fe3e42b","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.903Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.903Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"processing_job_created","operation":"[documents.upload]","jobId":"60733638-5939-4363-b390-514cd9540eb6"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.904Z","context":{"traceId":"06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+[WARNING] {
+  "message": "Failed to cleanup orphaned document binary",
+  "details": {
+    "traceId": "06af46f1-97e9-4ef8-8f33-6e5a73b7d4e6",
+    "reason": "payment_failure",
+    "error": "r2-delete-unavailable"
+  },
+  "timestamp": "2026-10-10T00:48:35.906Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.906Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.906Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.906Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.906Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.906Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: stale_binary_cleanup_succeeded","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"stale_binary_cleanup_succeeded","operation":"[documents.upload]","attemptId":"[REDACTED]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"processing_job_created","operation":"[documents.upload]","jobId":"225b44e1-da9d-4f98-b87b-ae6783434d3f"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.907Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.908Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"225b44e1-da9d-4f98-b87b-ae6783434d3f","messageTraceId":"5b924146-2476-4d4b-806b-642c7bf3ae84"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.908Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"225b44e1-da9d-4f98-b87b-ae6783434d3f","messageTraceId":"5b924146-2476-4d4b-806b-642c7bf3ae84"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > records and clears an R2 cleanup that must be retried
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.908Z","context":{"traceId":"5b924146-2476-4d4b-806b-642c7bf3ae84","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.911Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.911Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.911Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.911Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.911Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.911Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.912Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.912Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.912Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.912Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"processing_job_created","operation":"[documents.upload]","jobId":"69d17cd4-a158-4008-ae60-46370f0784c0"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.912Z","context":{"traceId":"9a10de07-ccca-4766-a20e-916f3a239219","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+[WARNING] {
+  "message": "Failed to persist aborted document upload compensation",
+  "details": {
+    "attemptId": "[REDACTED]",
+    "documentId": "[REDACTED]",
+    "jobId": "69d17cd4-a158-4008-ae60-46370f0784c0",
+    "storageKey": "[REDACTED]",
+    "error": "upload-compensation-delete-fail"
+  },
+  "timestamp": "2026-10-10T00:48:35.913Z"
+}
+
+stderr | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+[WARNING] {
+  "message": "Retained aborted document upload for reconciliation",
+  "details": {
+    "attemptId": "[REDACTED]",
+    "documentId": "[REDACTED]",
+    "jobId": "69d17cd4-a158-4008-ae60-46370f0784c0",
+    "storageKey": "[REDACTED]",
+    "paymentRecordId": "[REDACTED]"
+  },
+  "timestamp": "2026-10-10T00:48:35.913Z"
+}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: begin_upload","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"begin_upload","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","hasTitle":"[REDACTED]","hasDocumentType":false}}
+{"level":"info","message":"[documents.upload]: validated_basics","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"validated_basics","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf","ingestStrategy":"gemini_pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: signature_check_completed","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"signature_check_completed","operation":"[documents.upload]","valid":"[REDACTED]","hasWarning":false,"hasError":false}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: file_buffer_loaded","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"file_buffer_loaded","operation":"[documents.upload]","byteLength":41}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: checksum_computed","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"checksum_computed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: duplicate_check_passed","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"duplicate_check_passed","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: metadata_resolved","timestamp":"2026-10-10T00:48:35.914Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"metadata_resolved","operation":"[documents.upload]","titleProvided":"[REDACTED]","documentTypeResolved":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: binary_persisted","timestamp":"2026-10-10T00:48:35.915Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"binary_persisted","operation":"[documents.upload]","sizeBytes":41,"mimeType":"application/pdf"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: document_record_created","timestamp":"2026-10-10T00:48:35.915Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"document_record_created","operation":"[documents.upload]"}}
+{"level":"info","message":"[documents.upload]: processing_job_created","timestamp":"2026-10-10T00:48:35.915Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"processing_job_created","operation":"[documents.upload]","jobId":"17ef0b8d-4373-4a16-9869-77244cc6b590"}}
+{"level":"info","message":"[documents.upload]: audit_entry_recorded","timestamp":"2026-10-10T00:48:35.915Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"audit_entry_recorded","operation":"[documents.upload]"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: queue_enqueue_attempt","timestamp":"2026-10-10T00:48:35.915Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"queue_enqueue_attempt","operation":"[documents.upload]","jobId":"17ef0b8d-4373-4a16-9869-77244cc6b590","messageTraceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: queue_enqueue_succeeded","timestamp":"2026-10-10T00:48:35.915Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"queue_enqueue_succeeded","operation":"[documents.upload]","jobId":"17ef0b8d-4373-4a16-9869-77244cc6b590","messageTraceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7"}}
+
+stdout | tests/document-upload-atomicity.server.test.ts > document upload saga atomicity > retains a retry-safe terminal state when deletion compensation fails
+{"level":"info","message":"[documents.upload]: upload_completed","timestamp":"2026-10-10T00:48:35.916Z","context":{"traceId":"187605a5-f42b-4060-906e-a6dd9ffa00e7","event":"upload_completed","operation":"[documents.upload]","warnings":0}}
+
+ ✓ tests/document-upload-atomicity.server.test.ts (10 tests) 1426ms
+stdout | tests/gemini-adapter.test.ts > GeminiAdapter > uses cache for identical requests
+Gemini cache hit {
+  scope: 'test-ai',
+  system: 'gemini-adapter',
+  namespace: 'pipeline',
+  cacheKey: 'pipeline:[redacted-token]=',
+  model: 'gemini-3.8-flash'
+}
+
+stdout | tests/gemini-adapter.test.ts > GeminiAdapter > falls back to the OpenAI-compatible provider when Google Gemini is unavailable
+OpenAI-compatible Gemini request completed {
+  scope: 'test-ai',
+  system: 'gemini-adapter',
+  model: 'gpt-4o-mini',
+  durationMs: 0,
+  fingerprint: '[redacted-token]=',
+  language: 'en',
+  provider: 'openai'
+}
+
+stdout | tests/gemini-adapter.test.ts > GeminiAdapter > allows Gemini model IDs for the OpenAI-compatible provider
+OpenAI-compatible Gemini request completed {
+  scope: 'test-ai',
+  system: 'gemini-adapter',
+  model: 'gemini-3.8-flash',
+  durationMs: 0,
+  fingerprint: '[redacted-token]=',
+  language: 'en',
+  provider: 'openai'
+}
+
+ ✓ tests/gemini-adapter.test.ts (5 tests) 1387ms
+     ✓ uses cache for identical requests  327ms
+ ✓ tests/workers/pro-reports.test.ts (5 tests) 1138ms
+     ✓ generates structured and narrative HIS export content  322ms
+ ✓ tests/analysis-lineage.server.test.ts (4 tests) 1120ms
+     ✓ lists analysis runs impacted by a document  324ms
+stdout | tests/auth-http-security.test.ts > raw Better Auth HTTP privilege boundaries
+✅ Environment: development
+
+ ✓ tests/auth-http-security.test.ts (4 tests) 1109ms
+ ✓ tests/case-refresh-mtb-dispatch.test.ts (3 tests) 894ms
+     ✓ dispatches a new refresh with identical documents after an earlier report completes  348ms
+ ✓ tests/patient-document-interruption.test.ts (3 tests) 971ms
+   ✓ repairs a ready record after interrupted completion exactly once  383ms
+   ✓ keeps unchanged confirmed facts without another snapshot or successor  304ms
+ ✓ tests/llm-cache.test.ts (3 tests) 858ms
+     ✓ roundtrips encrypted payloads  324ms
+ ELIFECYCLE  Test failed. See above for more details.

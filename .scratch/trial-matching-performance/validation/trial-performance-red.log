@@ -1,0 +1,36 @@
+
+ RUN  v4.1.10 /Users/gw/.codex/worktrees/trial-matching-performance/polaris
+
+ ❯ tests/trial-matcher.parallel.test.ts (4 tests | 1 failed) 1143ms
+     × assesses 25 batches in nine latency rounds with three slots and scoped reads 340ms
+     ✓ retains successful batches across an interrupted request and retries only failed work 267ms
+     ✓ rejects incomplete results without counting or publishing them 278ms
+     ✓ fences stale batch leases and never overwrites a completed result 258ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > assesses 25 batches in nine latency rounds with three slots and scoped reads
+AssertionError: expected 1 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 1
+
+ ❯ tests/trial-matcher.parallel.test.ts:49:18
+     47|     const progress = await pending;
+     48|     expect(progress.completed).toBe(25);
+     49|     expect(peak).toBe(3);
+       |                  ^
+     50|     expect(finishedAt - start).toBeLessThan(11_000);
+     51|     expect(assess).toHaveBeenCalledTimes(25);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  23:07:43
+   Duration  1.71s (transform 95ms, setup 0ms, import 292ms, tests 1.14s, environment 220ms)
+

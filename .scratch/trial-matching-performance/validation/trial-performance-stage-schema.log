@@ -1,0 +1,81 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - The following vars exist at the top level, but not on "env.staging.vars".
+        This is probably not what you want, since "vars" configuration is not inherited by environments.
+        Please add these vars to "env.staging.vars":
+        - AMAZON_GIFT_CARD_SKU
+        - STRIPE_PUBLISHABLE_KEY
+        - STRIPE_PRODUCT_ID
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+🌀 Executing on remote database polaris-staging-db (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 0.56ms
+[
+  {
+    "results": [
+      {
+        "name": "attempts"
+      },
+      {
+        "name": "lease_token"
+      },
+      {
+        "name": "duration_ms"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "SJC",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.3204
+      },
+      "duration": 0.3204,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 16670720,
+      "rows_read": 19,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "trial_match_assessment_batches_active_idx"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "SJC",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.237
+      },
+      "duration": 0.237,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 16670720,
+      "rows_read": 636,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

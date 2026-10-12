@@ -1,0 +1,6 @@
+
+> @ env:check /Users/gw/.codex/worktrees/date-confirmation-release/polaris
+> node ./scripts/env/check.mjs
+
+❌ Missing .dev.vars. Copy /Users/gw/.codex/worktrees/date-confirmation-release/polaris/.dev.vars.example and fill in the required values.
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,16 @@
+{
+  "browserError": "net::ERR_CONNECTION_CLOSED",
+  "requestPathPattern": "/api/patients/:patientId/actions.data",
+  "reproducedUserRetry": {
+    "method": "POST",
+    "workerStatus": 200,
+    "workerExceptions": 0
+  },
+  "readOnlyVerification": {
+    "acceptedCommandCount": 1,
+    "reviewStatus": "resolved",
+    "reviewRevision": 2
+  },
+  "localRegression": "Interrupted submission replaces the entire page before the fix; retains form and retries the identical command after the fix.",
+  "historicalTelemetry": "OAuth access denied; used a live Wrangler tail and Chrome DevTools console instead."
+}

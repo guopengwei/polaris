@@ -1,8 +1,9 @@
-import { useTranslations } from "~/lib/i18n/context";
+import { useOptionalTranslations } from "~/lib/i18n/context";
+import { rootFallbackCopy } from "~/lib/i18n/root-fallback-copy";
 import { cn } from "~/lib/utils";
 
 export function Spinner({ className }: { className?: string }) {
-  const dictionary = useTranslations();
+  const dictionary = useOptionalTranslations() ?? rootFallbackCopy;
   return (
     <svg
       className={cn("animate-spin motion-reduce:animate-none", className)}

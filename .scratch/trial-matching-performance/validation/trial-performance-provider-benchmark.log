@@ -1,0 +1,7 @@
+
+  ...bgm62qg_6_v00000gn/T/polaris-trial-performance-xpT8vu/bundle.js  11.0mb ⚠️
+
+⚡ Done in 57ms
+{"versionId":"79a15bec-90cf-46df-926f-bb471cfc4c95","status":"uploaded-not-deployed"}
+{"concurrency":1,"elapsedMs":78241,"results":[{"concurrency":1,"elapsedMs":30558,"assessed":4,"failures":0,"requests":[{"durationMs":30558,"model":"gemini-3.8-flash","promptTokens":1158,"outputTokens":2626,"thinkingTokens":2071}]},{"concurrency":1,"elapsedMs":22824,"assessed":4,"failures":0,"requests":[{"durationMs":22824,"model":"gemini-3.8-flash","promptTokens":1158,"outputTokens":2803,"thinkingTokens":1042}]},{"concurrency":1,"elapsedMs":22600,"assessed":4,"failures":0,"requests":[{"durationMs":22600,"model":"gemini-3.8-flash","promptTokens":1158,"outputTokens":2569,"thinkingTokens":1049}]}]}
+{"concurrency":3,"elapsedMs":36475,"results":[{"concurrency":1,"elapsedMs":24321,"assessed":4,"failures":0,"requests":[{"durationMs":24321,"model":"gemini-3.8-flash","promptTokens":1158,"outputTokens":2981,"thinkingTokens":652}]},{"concurrency":1,"elapsedMs":26832,"assessed":4,"failures":0,"requests":[{"durationMs":26832,"model":"gemini-3.8-flash","promptTokens":1158,"outputTokens":2903,"thinkingTokens":1287}]},{"concurrency":1,"elapsedMs":36056,"assessed":4,"failures":0,"requests":[{"durationMs":36056,"model":"gemini-3.8-flash","promptTokens":1158,"outputTokens":2955,"thinkingTokens":801}]}]}

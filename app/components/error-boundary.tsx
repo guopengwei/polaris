@@ -1,6 +1,7 @@
 import { MehIcon } from "lucide-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
-import { useTranslations } from "~/lib/i18n/context";
+import { useOptionalTranslations } from "~/lib/i18n/context";
+import { rootFallbackCopy } from "~/lib/i18n/root-fallback-copy";
 import { buttonVariants } from "./ui/button";
 
 function DevErrorDisplay({
@@ -40,7 +41,7 @@ export function ErrorDisplay({
   actionLabel?: string;
   actionTo?: string;
 }) {
-  const translations = useTranslations();
+  const translations = useOptionalTranslations() ?? rootFallbackCopy;
   const resolvedActionLabel =
     actionLabel ?? translations.common.actions.backToHome;
   return (
@@ -101,7 +102,7 @@ function resolveRouteErrorDetail(payload: unknown, fallback: string): string {
 
 export function GeneralErrorBoundary() {
   const error = useRouteError();
-  const translations = useTranslations();
+  const translations = useOptionalTranslations() ?? rootFallbackCopy;
   const boundaryT = translations.errors.boundary;
   const isDev = import.meta.env.DEV;
   let message = boundaryT.title;
