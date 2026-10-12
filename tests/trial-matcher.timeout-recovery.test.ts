@@ -1,0 +1,181 @@
+import type { GoogleGenAI } from "@google/genai";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { WorkerLogger } from "~/../workers/shared/logger";
+import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
+import { createTestContext } from "./utils/test-env";
+
+const trials = Array.from({ length: 4 }, (_, index) => ({
+  trialKey: `NCT0000000${index + 1}-${index}`,
+  nctId: `NCT0000000${index + 1}`,
+  trialTitle: "Synthetic registry trial",
+  eligibilityCriteria: "- Age 18 years or older",
+}));
+const signals = {
+  condition: "Lung cancer",
+  biomarkers: [],
+  location: "",
+  conditionKeywords: [],
+  keywords: [],
+  mutationKeywords: [],
+  negativeKeywords: [],
+  demographics: {},
+};
+const response = (subset = trials) => ({
+  text: JSON.stringify(
+    subset.map((trial) => ({
+      trialKey: trial.trialKey,
+      nctId: trial.nctId,
+      decision: "More Information Needed",
+      rationale: "The trial site must verify eligibility.",
+      criteria_assessments: [
+        {
+          criterion_id: "criterion:1",
+          result: "unclear",
+          patient_evidence_refs: [],
+          missing_information: ["Confirm age"],
+        },
+      ],
+    })),
+  ),
+});
+
+describe("trial assessment provider timeout recovery", () => {
+  const generateContent = vi.fn();
+  let engine: TrialMatcherEngine;
+  beforeEach(async () => {
+    generateContent.mockReset();
+    const context = await createTestContext({ seed: false });
+    const logger: WorkerLogger = {
+      scope: "test",
+      meta: {},
+      debug: vi.fn(),
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+      child: () => logger,
+    };
+    engine = new TrialMatcherEngine(
+      { models: { generateContent } } as unknown as GoogleGenAI,
+      context.db,
+      logger,
+    );
+  });
+  const assess = () =>
+    engine.runAssessBatch(
+      trials,
+      "Synthetic patient context",
+      signals,
+      "en",
+      null,
+      2,
+    );
+
+  it.each([408, 504, 524])(
+    "recovers HTTP %s by assessing both halves with complete evidence",
+    async (status) => {
+      generateContent
+        .mockRejectedValueOnce(Object.assign(new Error("timeout"), { status }))
+        .mockResolvedValueOnce(response(trials.slice(0, 2)))
+        .mockResolvedValueOnce(response(trials.slice(2)));
+      const result = await assess();
+      expect(Object.keys(result)).toEqual(
+        trials.map((trial) => trial.trialKey),
+      );
+      for (const assessment of Object.values(result)) {
+        expect(assessment.criteria_assessments?.[0]?.criterion).toBe(
+          "Age 18 years or older",
+        );
+      }
+      expect(generateContent).toHaveBeenCalledTimes(3);
+      for (const [request] of generateContent.mock.calls) {
+        expect(request.config.httpOptions.timeout).toBe(45_000);
+      }
+    },
+  );
+
+  it("splits after the actual request deadline aborts the provider call", async () => {
+    vi.useFakeTimers();
+    try {
+      generateContent
+        .mockImplementationOnce(
+          ({ config }) =>
+            new Promise((_, reject) => {
+              config.abortSignal.addEventListener(
+                "abort",
+                () => reject(config.abortSignal.reason),
+                { once: true },
+              );
+            }),
+        )
+        .mockResolvedValueOnce(response(trials.slice(0, 2)))
+        .mockResolvedValueOnce(response(trials.slice(2)));
+      const pending = expect(assess()).resolves.toHaveProperty("NCT00000004-3");
+      await vi.waitFor(() => expect(generateContent).toHaveBeenCalledTimes(1));
+      await vi.advanceTimersByTimeAsync(45_000);
+      await pending;
+      expect(generateContent).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("recovers an aborted provider request", async () => {
+    generateContent
+      .mockRejectedValueOnce(new DOMException("Timed out", "TimeoutError"))
+      .mockResolvedValueOnce(response(trials.slice(0, 2)))
+      .mockResolvedValueOnce(response(trials.slice(2)));
+    expect(Object.keys(await assess())).toHaveLength(4);
+    expect(generateContent).toHaveBeenCalledTimes(3);
+  });
+
+  it("bounds eight short trials across two complete assessment requests", async () => {
+    const additional = trials.map((trial, index) => ({
+      ...trial,
+      trialKey: `NCT0000000${index + 5}-${index + 4}`,
+      nctId: `NCT0000000${index + 5}`,
+    }));
+    generateContent
+      .mockResolvedValueOnce(response(trials))
+      .mockResolvedValueOnce(response(additional));
+    const result = await engine.runAssessBatch(
+      [...trials, ...additional],
+      "Synthetic patient context",
+      signals,
+      "en",
+      null,
+      2,
+    );
+    expect(Object.keys(result)).toHaveLength(8);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops splitting at one trial and fails instead of returning partial results", async () => {
+    const error = Object.assign(new Error("timeout"), { status: 524 });
+    generateContent.mockRejectedValue(error);
+    await expect(assess()).rejects.toBe(error);
+    expect(generateContent).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([400, 401, 429, 503])(
+    "leaves HTTP %s to the job retry policy",
+    async (status) => {
+      const error = Object.assign(new Error("provider error"), { status });
+      generateContent.mockRejectedValue(error);
+      await expect(assess()).rejects.toBe(error);
+      expect(generateContent).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("retains strict validation after splitting", async () => {
+    generateContent
+      .mockRejectedValueOnce(
+        Object.assign(new Error("timeout"), { status: 524 }),
+      )
+      .mockResolvedValueOnce(response(trials.slice(0, 2)))
+      .mockResolvedValueOnce({ text: "[]" });
+    await expect(assess()).rejects.toThrow(
+      "omitted one or more requested trials",
+    );
+    expect(generateContent).toHaveBeenCalledTimes(3);
+  });
+});

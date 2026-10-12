@@ -28,10 +28,8 @@ import type {
   EligibilityAssessmentTask,
   ModelFindingOutput,
 } from "~/lib/trial-candidate-assessment";
-import {
-  parseAssessmentBatchResponse,
-  TrialAssessmentOutputError,
-} from "./batch-response";
+import * as assessmentRecovery from "./assessment-timeout";
+import { parseAssessmentBatchResponse } from "./batch-response";
 import {
   ASSESSMENT_BATCH_CONCURRENCY,
   ASSESSMENT_BATCH_SIZE,
@@ -654,12 +652,7 @@ export class TrialMatcherEngine {
       guidelineSeed,
       promptVersion,
     );
-    // Convert Map to plain object for KV serialization
-    const obj: Record<string, TrialAssessment> = {};
-    for (const [key, value] of results) {
-      obj[key] = value;
-    }
-    return obj;
+    return Object.fromEntries(results);
   }
 
   /**
@@ -2140,8 +2133,7 @@ export class TrialMatcherEngine {
       const raw = await this.callModelWithFallback(
         prompt,
         {
-          maxTokens: 65536,
-          responseMimeType: "application/json",
+          ...assessmentRecovery.assessmentRequestConfig,
           validateResponse: (raw) =>
             parseAssessmentBatchResponse(raw, batch, (promptVersion ?? 1) >= 2),
         },
@@ -2251,15 +2243,23 @@ export class TrialMatcherEngine {
         results.set(trialKeyValue, mapped);
       }
     } catch (error) {
-      this.logger.error("Failed to assess trial batch with LLM", {
-        error: error instanceof Error ? error.message : String(error),
-        failureCode:
-          error instanceof TrialAssessmentOutputError
-            ? error.failureCode
-            : "assessment_model_failed",
-      });
+      assessmentRecovery.logAssessmentFailure(this.logger, error, batch.length);
       if ((promptVersion ?? 1) >= 2) {
-        throw error;
+        return assessmentRecovery.recoverTimedOutAssessment(
+          error,
+          batch,
+          (subset) =>
+            this.runAssessmentBatch(
+              subset,
+              safeContext,
+              searchSignalText,
+              languageInstruction,
+              searchSignals,
+              language,
+              guidelineSeed,
+              promptVersion,
+            ),
+        );
       }
     }
 
@@ -3526,8 +3526,9 @@ export class TrialMatcherEngine {
     const timeout = setTimeout(
       () =>
         controller.abort(
-          new Error(
+          new DOMException(
             `Trial matcher model request timed out after ${requestTimeoutMs}ms`,
+            "TimeoutError",
           ),
         ),
       requestTimeoutMs,
@@ -3578,12 +3579,11 @@ export class TrialMatcherEngine {
         "analysis_provider_failure",
         providerDiagnostics(error, SEARCH_MODEL, "generate_content"),
       );
+      const failure = controller.signal.reason ?? error;
       requestError =
-        controller.signal.aborted && controller.signal.reason instanceof Error
-          ? controller.signal.reason
-          : error instanceof Error
-            ? error
-            : new Error(String(error));
+        failure instanceof Error
+          ? failure
+          : new Error(String(failure), { cause: failure });
     } finally {
       clearTimeout(timeout);
     }

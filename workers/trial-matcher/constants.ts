@@ -15,7 +15,8 @@ export const TRIAL_GUIDELINE_SEED_MAX_CHARS = 6_000;
 export const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
 export const MAX_PAGINATED_PAGES = 5;
 export const CTGOV_BATCH_SIZE = 5;
-export const ASSESSMENT_BATCH_SIZE = 20;
+// Bound response work as well as prompt size; long criterion outputs time out.
+export const ASSESSMENT_BATCH_SIZE = 4;
 export const ASSESSMENT_BATCH_CONCURRENCY = 5;
 export const TARGET_BATCH_CONTEXT_CHARS = 120_000;
 export const MAX_QUERY_PLANS = 12;

@@ -449,7 +449,15 @@ trial keys, and supplied NCT identifiers before writing or accepting an LLM
 cache entry. Invalid existing entries are bypassed so a retry can call the
 provider again. Partial assessments still fail validation.
 
-The batch failure log includes a PHI-safe `failureCode`:
+Assessment requests contain at most four trials and have a 45-second deadline.
+For HTTP 408/504/524 or an aborted/timed-out request, enhanced assessments split
+into sequential halves, down to one trial. Each half uses the same evidence,
+validation and cache path. Persistent single-trial failures still fail the job;
+authentication, quota and other provider errors retain the normal queue retry
+policy. Successful halves can be reused from cache on a later attempt. No
+partial batch is published as complete.
+
+The batch failure log includes safe provider diagnostics, batch size and a `failureCode`:
 `assessment_invalid_json`, `assessment_missing_trials`, or
 `assessment_model_failed`. Raw provider errors remain redacted. The code identifies
 the failing boundary; `assessment_model_failed` alone does not establish whether
