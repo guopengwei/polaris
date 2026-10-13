@@ -1,0 +1,56 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Resource location: local
+
+Use --remote if you want to access the remote instance.
+
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from ../../../../tmp/polaris-review-d1.a4uZbh/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 5 commands executed successfully.
+[
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "duration": 4
+    }
+  },
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "duration": 1
+    }
+  },
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "duration": 5
+    }
+  },
+  {
+    "results": [
+      {
+        "source_type": "account",
+        "status": "pending"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 0
+    }
+  },
+  {
+    "results": [
+      {
+        "artifact_key": "synthetic/review-report.pdf"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 0
+    }
+  }
+]

@@ -1,0 +1,5 @@
+
+> @ security:dependencies /Users/gw/Documents/polaris
+> pnpm audit --prod --audit-level high
+
+No known vulnerabilities found

@@ -1,0 +1,221 @@
+tests/review-clinical-state-regressions.test.ts:36:18 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    34 │ beforeAll(async () => {
+    35 │   context = await createTestContext({ seed: false });
+  > 36 │   (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+       │                  ^^^
+    37 │ });
+    38 │ afterAll(() => {
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-clinical-state-regressions.test.ts:39:25 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    37 │ });
+    38 │ afterAll(() => {
+  > 39 │   delete (globalThis as any).__CLOUDFLARE_ENV__;
+       │                         ^^^
+    40 │   context.dispose();
+    41 │ });
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:43:20 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    41 │     vi.resetModules();
+    42 │     context = await createTestContext();
+  > 43 │     (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+       │                    ^^^
+    44 │     (context.env as any).EMAIL = {
+    45 │       send: vi.fn(async () => ({ messageId: "review-email" })),
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:44:21 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    42 │     context = await createTestContext();
+    43 │     (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+  > 44 │     (context.env as any).EMAIL = {
+       │                     ^^^
+    45 │       send: vi.fn(async () => ({ messageId: "review-email" })),
+    46 │     };
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:72:14 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    70 │     );
+    71 │     expect(signin.status).toBe(200);
+  > 72 │     cookie = signin.headers.get("set-cookie")!;
+       │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    73 │   });
+    74 │   afterAll(() => {
+
+
+tests/review-web-regressions.test.ts:76:27 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    74 │   afterAll(() => {
+    75 │     context.dispose();
+  > 76 │     delete (globalThis as any).__CLOUDFLARE_ENV__;
+       │                           ^^^
+    77 │     vi.resetModules();
+    78 │   });
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:156:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    154 │       }),
+    155 │       context: { cloudflare: { env: context.env } },
+  > 156 │     } as any);
+        │          ^^^
+    157 │     expect(await context.env.R2.head(victimKey)).not.toBeNull();
+    158 │     expect(result).toBeTruthy();
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:175:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    173 │       params: { "*": key },
+    174 │       context: { cloudflare: { env: context.env } },
+  > 175 │     } as any);
+        │          ^^^
+    176 │     expect(response.status).toBe(200);
+    177 │     expect(await context.env.R2.head(key)).not.toBeNull();
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:255:27 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    253 │       authRequest("/sign-in/email", { email, password }),
+    254 │     );
+  > 255 │     const patientCookie = signin.headers.get("set-cookie")!;
+        │                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    256 │     const now = new Date();
+    257 │     const key = `patients/${patientId}/source.pdf`;
+
+
+tests/review-web-regressions.test.ts:390:21 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    388 │     );
+    389 │     expect(signup.status).toBe(200);
+  > 390 │     const invited = (await context.db.query.user.findFirst({
+        │                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 391 │       where: eq(user.email, email),
+  > 392 │     }))!;
+        │     ^^^^
+    393 │     expect(
+    394 │       await context.db.query.account.findFirst({
+
+
+tests/review-web-regressions.test.ts:475:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    473 │       }),
+    474 │       context: { cloudflare: { env: context.env } },
+  > 475 │     } as any);
+        │          ^^^
+    476 │     expect(result).toMatchObject({ init: { status: 404 } });
+    477 │   });
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:494:12 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    492 │         }),
+    493 │         context: { cloudflare: { env: context.env } },
+  > 494 │       } as any),
+        │            ^^^
+    495 │     ).rejects.toMatchObject({ status: 302 });
+    496 │     const { loader } = await import("../app/routes/auth/layout");
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:503:12 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    501 │           { headers: { cookie } },
+    502 │         ),
+  > 503 │       } as any),
+        │            ^^^
+    504 │     ).resolves.toBeNull();
+    505 │     await context.db
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:523:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    521 │         }),
+    522 │       }),
+  > 523 │     } as any)) as any;
+        │          ^^^
+    524 │     expect(result.data.status).toBe("success");
+    525 │     expect(new Headers(result.init?.headers).has("set-cookie")).toBe(true);
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:523:19 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+    521 │         }),
+    522 │       }),
+  > 523 │     } as any)) as any;
+        │                   ^^^
+    524 │     expect(result.data.status).toBe("success");
+    525 │     expect(new Headers(result.init?.headers).has("set-cookie")).toBe(true);
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+tests/review-web-regressions.test.ts:526:25 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    524 │     expect(result.data.status).toBe("success");
+    525 │     expect(new Headers(result.init?.headers).has("set-cookie")).toBe(true);
+  > 526 │     const replacement = new Headers(result.init?.headers).get("set-cookie")!;
+        │                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    527 │     expect(
+    528 │       await auth.serverAuth.api.getSession({
+
+
+Checked 7 files in 21ms. Fixed 7 files.
+Found 16 warnings.

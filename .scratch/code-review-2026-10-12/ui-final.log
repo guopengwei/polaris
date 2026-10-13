@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/review-ui-regressions.test.tsx (7 tests) 381ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  22:35:31
+   Duration  3.14s (transform 1.76s, setup 0ms, import 2.28s, tests 381ms, environment 379ms)

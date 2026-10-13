@@ -1,0 +1,303 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/review-web-regressions.test.ts > account and authorization regressions against isolated test bindings
+✅ Environment: development
+
+ ✓ tests/review-web-regressions.test.ts (11 tests) 3104ms
+     ✓ rejects arbitrary avatar metadata and preserves another patient’s object  346ms
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'f561d0a1-c512-47b6-b258-b9e0e38f7df2',
+  traceId: 'e81bdc0628244d66884371b5cb051f7c',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'f561d0a1-c512-47b6-b258-b9e0e38f7df2',
+  traceId: 'e81bdc0628244d66884371b5cb051f7c',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '19572de0-651f-43f5-815e-147a9dc87453',
+  traceId: '2fda329db6284d84be660be68cd4551b',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '19572de0-651f-43f5-815e-147a9dc87453',
+  traceId: '2fda329db6284d84be660be68cd4551b',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '4617911f-35fa-4fbb-b2cf-6c79408efb70',
+  traceId: '078b9768099b4af29d0e4d4c2cd010fb',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'cf304c4d-75a9-445d-a2f8-b9049f292bde',
+  traceId: '385b8ede7ede41f68b35c8e52c9066de',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'cf304c4d-75a9-445d-a2f8-b9049f292bde',
+  traceId: '385b8ede7ede41f68b35c8e52c9066de',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > does not acknowledge before terminal persistence succeeds
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '32305253-eedb-493b-a07c-9b47555da67f',
+  traceId: 'eff23674dafb429caf5588fecadc05b4',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+ ✓ tests/review-payment-recovery.test.ts (7 tests) 467ms
+ ❯ tests/review-export-privacy.test.ts (2 tests | 1 failed) 412ms
+     ✓ fails closed without an approved de-identification release 6ms
+     × writes an export record and an audit entry 7ms
+ ✓ tests/messaging.server.test.ts (23 tests) 3775ms
+     ✓ retrieves messages in a thread  1110ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1105ms
+     ✓ queues email notification when message is sent  505ms
+     ✓ routes proxy patient message notifications to the owning caregiver  507ms
+ ✓ tests/patient-tool-access.test.tsx (7 tests) 850ms
+     ✓ redirects the patient Explore route to care guidance  361ms
+ ❯ tests/review-ui-regressions.test.tsx (6 tests | 1 failed) 236ms
+   ✓ retains task text, inline formatting, and nested tasks 70ms
+   ✓ ignores late responses after polling url changes 5ms
+   ✓ ignores late responses after polling disabled changes 1ms
+   ✓ reconciles task completion with pending input and server props 43ms
+   ✓ exposes localized message controls to keyboard users with real menu primitives 46ms
+   × keeps failed deletion open and toasts only after confirmed success 70ms
+ ✓ tests/managed-second-opinion-loader.test.ts (2 tests) 483ms
+     ✓ requests candid details only after caregiver ownership is authorized  481ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/review-export-privacy.test.ts > patient data export service > writes an export record and an audit entry
+Error: d1_batch_forbidden
+ ❯ SqlJsD1Database.batch tests/utils/test-env.ts:177:11
+    175|
+    176|   async batch(_statements: SqlJsD1PreparedStatement[]): Promise<D1Resu…
+    177|     throw new Error("d1_batch_forbidden");
+       |           ^
+    178|   }
+    179|
+ ❯ SQLiteD1Session.batch node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/d1/session.ts:95:41
+ ❯ DrizzleD1Database.batch node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/d1/driver.ts:35:22
+ ❯ generatePatientDataExport app/lib/services/patient-data-export.server.ts:336:20
+ ❯ tests/review-export-privacy.test.ts:134:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/review-ui-regressions.test.tsx > keeps failed deletion open and toasts only after confirmed success
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  alertdialog:
+
+  Name "Delete message":
+  [36m<div[39m
+    [33maria-describedby[39m=[32m"radix-_r_e_"[39m
+    [33maria-labelledby[39m=[32m"radix-_r_d_"[39m
+    [33mclass[39m=[32m"fixed top-[50%] left-[50%] z-app-overlay grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg outline-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] motion-reduce:animate-none sm:max-w-lg"[39m
+    [33mdata-slot[39m=[32m"alert-dialog-content"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mid[39m=[32m"radix-_r_c_"[39m
+    [33mrole[39m=[32m"alertdialog"[39m
+    [33mstyle[39m=[32m"pointer-events: auto;"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Delete message":
+  [36m<h2[39m
+    [33mclass[39m=[32m"font-semibold text-lg"[39m
+    [33mdata-slot[39m=[32m"alert-dialog-title"[39m
+    [33mid[39m=[32m"radix-_r_d_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+    [33mdata-slot[39m=[32m"alert-dialog-description"[39m
+    [33mid[39m=[32m"radix-_r_e_"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Cancel":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-11 px-4 py-2 has-[>svg]:px-3 md:h-9"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Delete message":
+  [36m<button[39m
+    [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 h-11 px-4 py-2 has-[>svg]:px-3 md:h-9"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33mdata-slot[39m=[32m"dropdown-menu-trigger"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_a_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [0mMessage actions[0m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"fixed inset-0 z-app-overlay bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-slot[39m=[32m"alert-dialog-overlay"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mstyle[39m=[32m"pointer-events: auto;"[39m
+  [36m/>[39m
+  [36m<div[39m
+    [33maria-describedby[39m=[32m"radix-_r_e_"[39m
+    [33maria-labelledby[39m=[32m"radix-_r_d_"[39m
+    [33mclass[39m=[32m"fixed top-[50%] left-[50%] z-app-overlay grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg outline-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] motion-reduce:animate-none sm:max-w-lg"[39m
+    [33mdata-slot[39m=[32m"alert-dialog-content"[39m
+    [33mdata-state[39m=[32m"open"[39m
+    [33mid[39m=[32m"radix-_r_c_"[39m
+    [33mrole[39m=[32m"alertdialog"[39m
+    [33mstyle[39m=[32m"pointer-events: auto;"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col gap-2 text-center sm:text-left"[39m
+      [33mdata-slot[39m=[32m"alert-dialog-header"[39m
+    [36m>[39m
+      [36m<h2[39m
+        [33mclass[39m=[32m"font-semibold text-lg"[39m
+        [33mdata-slot[39m=[32m"alert-dialog-title"[39m
+        [33mid[39m=[32m"radix-_r_d_"[39m
+      [36m>[39m
+        [0mDelete message[0m
+      [36m</h2>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-muted-foreground text-sm"[39m
+        [33mdata-slot[39m=[32m"alert-dialog-description"[39m
+        [33mid[39m=[32m"radix-_r_e_"[39m
+      [36m>[39m
+        [0mAre you sure you want to delete this message?[0m
+      [36m</p>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"[39m
+      [33mdata-slot[39m=[32m"alert-dialog-footer"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground h-11 px-4 py-2 has-[>svg]:px-3 md:h-9"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mCancel[0m
+      [36m</button>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium text-sm outline-none transition-[color,box-shadow,transform,opacity] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98] active:opacity-95 bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 h-11 px-4 py-2 has-[>svg]:px-3 md:h-9"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mDelete message[0m
+      [36m</button>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: none; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/review-ui-regressions.test.tsx:72:16
+     70|  state.state="submitting";rerender(ui);
+     71|  state.state="idle";state.data={error:"Deletion failed"};rerender(ui);
+     72|  expect(screen.getByRole("alert").textContent).toBe("Deletion failed");
+       |                ^
+     73|  expect(state.success).not.toHaveBeenCalled();
+     74|  await user.click(within(screen.getByRole("alertdialog")).getByRole("b…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  2 failed | 56 passed (58)
+   Start at  22:03:42
+   Duration  14.08s (transform 3.04s, setup 0ms, import 2.58s, tests 9.33s, environment 1.70s)

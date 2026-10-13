@@ -51,8 +51,9 @@ applied the complete migration chain through `0085` against an isolated D1
 runtime. In particular, artifact capture uses separate bounded SELECT statements
 to stay within D1's compound-select limit.
 
-The full suite passed 3,039 tests with three existing skips. Final focused UI
-checks passed 11 tests, including an additional conversation-history regression.
+The final release suite passed 3,040 tests with three existing skips across
+456 passing files. It includes the additional conversation-history regression
+previously verified in the 11-test focused UI run.
 Lint/typecheck, production build, route budgets, and the production dependency
 audit passed. The local D1 smoke check captured a generated PDF while excluding
 a malicious avatar reference.

@@ -1,0 +1,3080 @@
+{
+  "wrangler.deep-search.jsonc": [
+    {
+      "id": "a33e1314-cdf7-4d90-b152-63966eedf32a",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "cbbdd613-0faf-48fe-bcad-8c0f4ac2c0f0",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:27:13.731363Z"
+    },
+    {
+      "id": "9459f181-7ef1-4dc2-91d1-c2de28033fd9",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "854ea972-57d3-4a1b-b923-88b1d11e0691",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:45:45.802138Z"
+    },
+    {
+      "id": "b33d83c4-bfba-4be7-afb9-50599c4864ab",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "444c9d76-c52b-4343-90ca-552917736613",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:12:35.873744Z"
+    },
+    {
+      "id": "db176c72-db18-468e-b1d2-4e66d8f41ae3",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ce2d6e4e-a9a6-4f71-bc7a-a6d132ba6958",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:24:45.107741Z"
+    },
+    {
+      "id": "97efb7eb-e995-471f-8070-dc5429f78acc",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1d1804a9-6475-4e4c-a3bc-9eff128dd870",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:31:23.814744Z"
+    },
+    {
+      "id": "7f5915b2-64d9-4cd5-8bc2-57b012d5f3a8",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "581700e3-7c44-4188-a779-ea0a9452ad82",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:11:09.374025Z"
+    },
+    {
+      "id": "408fe913-cbe6-4ca5-a2be-fcbf0aa39751",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c8492d52-e902-4d63-866e-2316a389e17a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:51:22.688852Z"
+    },
+    {
+      "id": "ac5a4674-9a15-47ef-8f5f-c5b37f38f56e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "4ea43fe2-64df-42fc-b54a-f472914ed8d7",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:00:54.338374Z"
+    },
+    {
+      "id": "6b0e020d-331f-4eb7-9f5c-9fbf863d5cf7",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "66b6496b-c716-4fc6-8001-0d82d0dfc706",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:22:12.671925Z"
+    },
+    {
+      "id": "b00acc74-43f8-4f61-b5d2-b1e57ddd81fd",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "09dd8dbe-0f5d-49ab-a1ff-6b78c5f80ac9",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:13:32.89338Z"
+    }
+  ],
+  "wrangler.guideline.jsonc": [
+    {
+      "id": "b49e7f81-a65f-44eb-9101-c3aee3756002",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "85c84607-266b-4b16-9206-f7944e229116",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:27:01.709857Z"
+    },
+    {
+      "id": "84a372e3-c8d4-408b-ba70-d63f951ae955",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b950d654-51d8-43c9-a1ce-1fc1458e1653",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:45:31.772107Z"
+    },
+    {
+      "id": "8fadd1ff-26a2-498f-b472-8b6ac882316e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "17e8ca5f-3ddc-40b9-a2de-a2e12ba0c8e3",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:12:22.45394Z"
+    },
+    {
+      "id": "6065ea8e-ca1a-46ff-972c-ff46d3a8c22e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c49053fb-97a6-4d7d-8a12-9d841a4a5366",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:24:32.279206Z"
+    },
+    {
+      "id": "2da754ca-69de-4385-8258-eb40695ca260",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "776efc42-8062-4011-b24d-96b354dd9b3f",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:31:10.241772Z"
+    },
+    {
+      "id": "8bdaa651-9472-4979-9e97-2c025d9ddada",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d36c46c9-4fc2-4a55-bdb0-32df44a7d360",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:10:53.244882Z"
+    },
+    {
+      "id": "5b7c2786-89c1-4213-b3aa-c7ec58c7bb39",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e2a595c3-c216-4c02-8f9b-2b813195565c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:51:05.368294Z"
+    },
+    {
+      "id": "d46b86c1-bf10-43e6-9761-52957098f1df",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "eacddc2e-99e4-4de2-9381-969998c780ce",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:00:36.601212Z"
+    },
+    {
+      "id": "f1054480-1cc9-40cc-91f4-c88a7f3fde4b",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "170bd107-7e44-4aa4-af63-574a329fb3b5",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:21:59.303645Z"
+    },
+    {
+      "id": "45f6bc3e-32ce-4235-99c4-64e65bfd7a82",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1896ab1b-32bf-41bb-8748-a690b72be612",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:13:19.218825Z"
+    }
+  ],
+  "wrangler.ai.jsonc": [
+    {
+      "id": "22becf46-5856-45be-b59a-4f9beb3c3ff9",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "6cfb9412-07e4-4a00-9049-113dc360f3c8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:27:23.221149Z"
+    },
+    {
+      "id": "d1975ab8-c429-4364-b623-254df4962764",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "67e85d13-9e75-42a6-82d4-32410f7ee975",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:45:55.38343Z"
+    },
+    {
+      "id": "0604a926-a0ee-4d80-96f8-11f9faaf2660",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b3fa9439-ac3b-454b-a4cf-f71145afdf41",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:12:45.540576Z"
+    },
+    {
+      "id": "b25b4919-82a3-483d-a882-9fdf281b0795",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c8d04970-858c-41a7-9e5d-af8eba7cc13c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:24:55.025891Z"
+    },
+    {
+      "id": "d80b7667-8cdc-40fc-ac43-0a2cc2b1ff4d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "cc86021b-580f-4e43-a880-150ccf5c3653",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:31:33.420325Z"
+    },
+    {
+      "id": "f3149df8-cf0d-4922-b406-b78b6746f887",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "29fd327b-aa25-4319-833c-7464a22cce01",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:11:21.551779Z"
+    },
+    {
+      "id": "99b119ac-29a2-4a32-821d-ba6213c525a2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "feac605a-45db-4387-b0d8-1ee07d96bfbe",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:51:33.401645Z"
+    },
+    {
+      "id": "45ca82e6-30b4-44de-af28-5e609ed14c19",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "2080c40d-1c07-4f24-b245-db1762d92ff5",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:01:18.313499Z"
+    },
+    {
+      "id": "0c72ce8b-a9e5-4855-957d-afbcac56c59d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d8307622-6408-48a8-8db0-f6a7854d1366",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:22:23.666889Z"
+    },
+    {
+      "id": "cd4ca2c6-25ae-4669-8b8f-00724735e170",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e175669b-993e-4aaf-96d7-05087e0ea78d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:13:42.928402Z"
+    }
+  ],
+  "wrangler.trials.jsonc": [
+    {
+      "id": "8ccb534c-44d7-40a6-b983-3870f39ceb27",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "03640781-4c71-4886-8668-39406083469a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:13:28.28385Z"
+    },
+    {
+      "id": "08eb5d0b-a900-443e-a812-0d3b9fb98346",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "81889631-b3eb-46d2-9887-906ccd3310bc",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:25:49.128787Z"
+    },
+    {
+      "id": "5432ad4e-61f6-4562-8781-7442fd532685",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f54203d3-dff7-467f-b22c-496a13f6621f",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:47:41.200646Z"
+    },
+    {
+      "id": "449c184f-b2f8-404d-8e0b-2046b24505f8",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "a320865f-718f-4aaa-ae76-9f589c8edaef",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:12:02.901543Z"
+    },
+    {
+      "id": "90c34e6b-8c8f-42de-be0c-8cf28908e8bb",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "29ea5e4e-e4dc-4afa-bf03-4b224ff2ef92",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:52:18.552165Z"
+    },
+    {
+      "id": "82adbfbb-29d1-47e4-93c8-fff3565280d6",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d14aea57-f836-4391-82eb-bb6fa4ec29a4",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:02:04.24637Z"
+    },
+    {
+      "id": "66b21c05-3dc0-4273-a124-a8ee3ca321da",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "3c3479e2-8d69-4f52-ab60-0218602e8a23",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T04:46:59.94905Z"
+    },
+    {
+      "id": "e2e1cdb7-2fee-4fc6-b1ca-184a9aa6175c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "99630a75-5bfa-4dcc-bbc5-8b5aae8bb6fe",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T04:53:42.035686Z"
+    },
+    {
+      "id": "2c5e377c-925f-4fc6-b96c-4d9bda4264f7",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "fc374c0f-7120-490a-a98a-b1eac230dfdd",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:23:14.026911Z"
+    },
+    {
+      "id": "92e16a68-cf04-4eff-b158-65dcfe3dbd99",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "2037891b-fd8b-475e-8601-1c4a94d6d0c6",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:14:23.950987Z"
+    }
+  ],
+  "wrangler.doc.jsonc": [
+    {
+      "id": "9649f03a-8d8b-42ab-8fa3-e96cfe5fd1d5",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f2fb6960-5778-46df-9c71-706bd54e9c82",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:27:35.882323Z"
+    },
+    {
+      "id": "af01bc04-432e-4f20-9b86-9064b8d1a391",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "7eff8ec6-1e71-422a-8118-44b28da3bc30",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:56:43.422968Z"
+    },
+    {
+      "id": "04d50770-bd07-4deb-b5b5-11d01d3e8953",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1ecea962-912f-4b87-8984-f974fe740086",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:12:59.929292Z"
+    },
+    {
+      "id": "0b03ec61-32c7-4e99-b5bb-163e13465a48",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "48a08c91-a689-4544-a09f-5bd7febf7389",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:25:22.659024Z"
+    },
+    {
+      "id": "ac9a5859-b634-4199-a80b-8f19004e7ee6",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ba16b5ad-880f-4175-b3c0-877441b7a1e1",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:47:01.14145Z"
+    },
+    {
+      "id": "fb346816-d828-42f3-aa87-5491d0cde4ff",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "942bcb03-9773-4bac-af16-f10c759d4b6d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:11:36.828147Z"
+    },
+    {
+      "id": "17253e2b-fec6-418e-9122-1bcf3b3e7441",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e54d6334-0dec-402e-b7c5-4127a08fe157",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:51:49.352946Z"
+    },
+    {
+      "id": "0e6f890f-a63b-45e9-b05b-ecafb1372452",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "894e2a57-0cfa-4d16-803d-a3a31d256a83",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:01:34.682901Z"
+    },
+    {
+      "id": "bd64e132-fd45-4a91-bcd0-ed22e621efd1",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ad68fc38-f209-4fbd-a0a2-7bc16fb45bf9",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:22:37.816126Z"
+    },
+    {
+      "id": "45fa3c68-e293-48d9-8720-869d43211d34",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "eadf68f3-cdfe-45c3-864c-ab9b411d1b73",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:13:56.611082Z"
+    }
+  ],
+  "wrangler.second-opinion.jsonc": [
+    {
+      "id": "22ee53fb-bcc2-43a5-90f6-add3a103ddf6",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "340fe64f-f9d9-466a-b9f9-8db97b49cb7b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:27:48.25048Z"
+    },
+    {
+      "id": "79853a6b-485e-4225-b76f-582dbc2bca71",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "5adef3a3-a72d-4257-bb74-88fae0b7cd33",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:56:58.28535Z"
+    },
+    {
+      "id": "8e70b27c-7398-4a6a-b9d8-af136a40b510",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b9cc46ee-b4b2-4876-afc8-78377e66789a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:13:14.136832Z"
+    },
+    {
+      "id": "b513ec3e-d54e-473c-a5e5-1a83d42e100f",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c0076f86-c22f-4bd1-a7ad-2ee2627c6218",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:25:36.453942Z"
+    },
+    {
+      "id": "39d67548-91f1-4bf0-9647-d91fe6ac2235",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "bd3ac53a-f1ef-4a95-a8e7-7415913ec896",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:47:29.535233Z"
+    },
+    {
+      "id": "4f3cc1fa-2cb8-4025-99f3-217c40df4681",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1b852d54-ac01-4e94-8221-8ff19293c8bd",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:11:49.856194Z"
+    },
+    {
+      "id": "1045a6f8-11f9-420a-a55e-6bb3a001b5eb",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "49028a2e-d136-43e3-84d2-5f7b1dd2fe57",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:52:04.52416Z"
+    },
+    {
+      "id": "26a5ff61-dae8-4ff9-a641-e5cb32b58b31",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1033179e-69f4-400d-b689-34b7bb5475f1",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:01:50.377982Z"
+    },
+    {
+      "id": "1889ad7a-d165-4e3f-99b7-a1e1d0ba59c4",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "71011dbd-3045-42de-b589-dbcc9154b244",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:22:55.206669Z"
+    },
+    {
+      "id": "5f559f92-e88f-4f6c-8052-5ae1465c3d1e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d5914aef-47b3-4182-ae73-1be18dd1ee06",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:14:10.049894Z"
+    }
+  ],
+  "wrangler.pro-reports.jsonc": [
+    {
+      "id": "76a16ae4-dc31-41c0-9684-4cf2b5e5a4d0",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "eb0b4a7f-8c03-4570-b839-1a51188044b0",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:28:21.723711Z"
+    },
+    {
+      "id": "5ab3f63d-1eb8-49c5-a173-c64ecc68a6bd",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "46682630-470e-4cc2-a368-5875bb23fa4f",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:58:23.604879Z"
+    },
+    {
+      "id": "36f3a3cf-4e42-4b04-8f35-58209f2335b2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "52110836-d0ee-47c8-a3b6-b72403960321",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:13:50.527187Z"
+    },
+    {
+      "id": "420c70c7-496a-457a-888a-d823d3b5e31a",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "249f4b2c-d25b-402a-9ea5-7b3a9dc32ab0",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:26:12.077386Z"
+    },
+    {
+      "id": "68898ef8-4543-445b-9941-86a87c41b4a7",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "45c6a094-5570-4429-b2bd-a3bb01c4500c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:48:02.958961Z"
+    },
+    {
+      "id": "83a686d1-00ea-4bd6-9012-0fc138bd7add",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ec1563b8-8dbf-4a55-b09d-e7ea0cd47dc1",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:12:26.443583Z"
+    },
+    {
+      "id": "668b8864-a12c-48b3-8127-6a0dba0c0563",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c85226b3-7ff1-4353-be33-ec930cc97aee",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:52:43.472677Z"
+    },
+    {
+      "id": "d1cde2ff-27bb-4c3b-9bfd-47aa50eabd7c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "091e0c9c-588d-4a51-825c-617b336d392e",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:02:31.336532Z"
+    },
+    {
+      "id": "5d93c7cd-0339-4ce2-a134-ecf40cf1e773",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "8829b717-924d-476f-a291-7ed5f32e2237",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:23:39.785001Z"
+    },
+    {
+      "id": "659fcc88-354c-45d1-a303-9c88005cdab9",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ed0a8042-33f3-46e6-88c9-1a14625e267d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:14:50.72344Z"
+    }
+  ],
+  "wrangler.molecular-tumor-board.jsonc": [
+    {
+      "id": "8b29f877-1f7f-42a3-b64f-6c40db42a34c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "0a33f499-73ac-45c9-ae9e-c8c57b94e30a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:28:12.223198Z"
+    },
+    {
+      "id": "66c9d284-6df8-485a-bf81-11919f18658e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "687ac855-bafc-4903-afda-c4b0306a9a51",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:58:14.054916Z"
+    },
+    {
+      "id": "0e2ef9e4-28f9-4a21-a30d-e1c401360687",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c6b3336a-5b06-48f1-87f5-0697976d0246",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:13:40.959679Z"
+    },
+    {
+      "id": "6c585169-ec96-485f-aae4-5faa47a80889",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "231ec58d-9484-4b0c-8796-7ff0a828aed8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:26:01.399857Z"
+    },
+    {
+      "id": "2a348103-686c-433c-8d1f-3ff6751b50b3",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "4d36cbfb-1d90-46eb-b5d2-7725297b1bdc",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:47:53.456532Z"
+    },
+    {
+      "id": "f722aefe-29ba-47be-8691-79883f2b0822",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "0224a072-0f0f-4ef9-ab07-0548bdf07835",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:12:16.769798Z"
+    },
+    {
+      "id": "309700fc-5407-4c53-9334-9468767b1e75",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ef192f3f-3f85-40a8-a77d-d95388cc951b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:52:32.314539Z"
+    },
+    {
+      "id": "f8ea2220-3ec5-42d7-8ae8-a855b91d0718",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "19ac511a-fc6a-46c8-9f02-793768fb1876",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:02:20.803611Z"
+    },
+    {
+      "id": "d0444998-8bad-4153-be99-a1750723fa1e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "6c8d67a9-ca92-401a-9c63-252ac5927dd8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:23:26.949383Z"
+    },
+    {
+      "id": "cdb7c4e3-a0fd-4a15-95e4-d59650152ca0",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c6810c7d-28bb-4c28-ad2d-873f7bfde571",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:14:37.421454Z"
+    }
+  ],
+  "wrangler.pdf.jsonc": [
+    {
+      "id": "e01a0620-d139-46ea-b5d0-d390501ff689",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "61b3702e-120d-46fd-8095-12258d055226",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:28:34.250592Z"
+    },
+    {
+      "id": "575b9ab3-24f7-4814-81b4-4ad87c6affb3",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e5e19343-49f1-414d-ae9c-e5869e139d16",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:58:39.112709Z"
+    },
+    {
+      "id": "a9d135cb-b56b-4c70-8438-b7d603b8a189",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "8b9f11a2-982a-4302-ab0b-a0c79e4778f3",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:14:12.657407Z"
+    },
+    {
+      "id": "5f9fae3f-5bc1-4300-8b3d-39c2fe2cc547",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "9f4e0f25-d9ff-4bec-8635-9777508236ff",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:26:24.708862Z"
+    },
+    {
+      "id": "237f71aa-b909-4b06-83d8-142a63ebedcc",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "cb9dc21c-0ff5-47f9-9ccd-d333f310992c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:48:15.033598Z"
+    },
+    {
+      "id": "6fdcff26-5a68-4490-b98d-17e20699fefb",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "5078efb5-61a0-4ecf-b0be-35e1b6907524",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:12:42.05659Z"
+    },
+    {
+      "id": "572ba233-d18d-4789-8103-e765c84de181",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ecc6034b-4293-4e46-8e2d-cfe969eefd84",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:52:58.260434Z"
+    },
+    {
+      "id": "16138cff-b8a7-4015-a442-8d69c94913bc",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f3d52a85-b53e-4789-a0b9-06dbcce59de8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:02:46.088027Z"
+    },
+    {
+      "id": "7a0e4a1d-c36e-4c1f-beea-ad07ea9a14c0",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "9e3167e4-f721-46d3-843e-d86ceeb90305",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:23:56.282139Z"
+    },
+    {
+      "id": "5dfc1314-a583-48af-951c-e4ee2a9ccc07",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b1e425c3-74e9-455e-b094-8d6e0de06ffd",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:15:06.089375Z"
+    }
+  ],
+  "wrangler.case-refresh.jsonc": [
+    {
+      "id": "18236291-c04c-4e70-acf0-0ac69cee4696",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b873cf6f-7ada-44b2-bd3d-8eca08c4a53b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:03:26.246486Z"
+    },
+    {
+      "id": "eb2b613f-e4d8-4066-91cd-ce663c1e5f96",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c35fb350-3412-454f-a082-72f2f01da67d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:28:45.604672Z"
+    },
+    {
+      "id": "c3a71fda-c0cb-49c7-bdb5-15cbccd6f570",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "bec0e112-9dea-4d14-ab72-6989b0226bcb",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:58:52.375407Z"
+    },
+    {
+      "id": "ada1f315-476f-45d5-b70c-0b74bb24ee75",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1824d63d-5759-4869-a8ea-713f412dc8bb",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:14:26.232387Z"
+    },
+    {
+      "id": "6e8918b2-7d9d-4918-ba4f-43176edac062",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f66f6314-fa2d-4a9d-bd54-b721c1733b55",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:26:36.867711Z"
+    },
+    {
+      "id": "6fe82919-e0c7-466e-b346-6e5682249ab6",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "3349cb04-a182-450d-91bf-42a34e1f7b93",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:48:26.388643Z"
+    },
+    {
+      "id": "467a0812-75a1-4752-a279-2b2fca95524c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b69d2c55-f648-4f79-b7a4-04969ee38e74",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:53:11.722779Z"
+    },
+    {
+      "id": "e74639ba-0067-4065-a215-2462db69c178",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "244d3d77-e1cb-4d15-a00d-104fea30588c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:02:59.218382Z"
+    },
+    {
+      "id": "9ff2d498-6447-4dfe-be7a-c1449bd2dbbc",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "29151240-e771-43ea-8dc3-da6634e2ee7d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:24:09.43777Z"
+    },
+    {
+      "id": "9d1c1a89-656d-4ebe-9a10-10324df4d4e7",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "124831ba-b062-4409-a1c5-ff2640aa76e1",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:15:21.393225Z"
+    }
+  ],
+  "wrangler.jsonc": [
+    {
+      "id": "e4546e55-befa-4e5a-a052-02ad0ec6e019",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "7fb2692b-868f-4f1c-b61e-769da36ee7ac",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:01.58352Z"
+    },
+    {
+      "id": "d56ed824-36c6-4042-9f86-27fc88f8fbad",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "34df222f-d385-4877-a976-38c1c6d3aeed",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:59:11.483847Z"
+    },
+    {
+      "id": "4b953888-4931-47ee-85c0-897322bf3024",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "9e0916e5-f7a4-406f-b94c-4449581f7258",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:14:45.188638Z"
+    },
+    {
+      "id": "07ece71b-a599-46dc-8759-344de4e32c7b",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "0ff9a827-0f05-4bea-92a3-29110f4b8b72",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:26:54.958051Z"
+    },
+    {
+      "id": "888702e5-2f96-4bc9-9040-aaaec4c797d1",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "782dc4d0-6333-464e-b90c-cc9794d55d76",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:48:45.560242Z"
+    },
+    {
+      "id": "9f6bb86a-7e94-4ee6-8189-5e94c9757d30",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c87dd1fa-f11a-4cc0-b901-6f5e18936412",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:53:31.278396Z"
+    },
+    {
+      "id": "fe3b4e8b-304f-4849-94ff-0414c1727216",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "8704d82f-7656-4b28-81bc-a781f1424256",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:03:15.339966Z"
+    },
+    {
+      "id": "1b1e6cd4-87ab-44c8-b73f-e2763b98d5a4",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "36e09748-7ccc-40fa-9a88-b83f3057bc14",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T04:01:59.21068Z"
+    },
+    {
+      "id": "b78a60b6-578f-4534-9501-eafed2a7cc5e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "a9abaf8d-7635-4a77-ac8f-5aebed0eee29",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:24:29.060712Z"
+    },
+    {
+      "id": "df15f3a3-84b6-47f9-909c-0baad77265df",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ea9321d9-e607-4026-8762-9caa959664ff",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:15:41.433036Z"
+    }
+  ],
+  "wrangler.payments.jsonc": [
+    {
+      "id": "439b5008-c29d-40c5-be03-e78dbcda31e2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "36e23e77-6dec-4536-b17b-5922cbdaf3ed",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:03:50.911697Z"
+    },
+    {
+      "id": "727937e5-6682-4bbf-ba1d-05f863d155f3",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "0d04fe45-9335-47e6-bdb7-a4d9ee36d832",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:10.627112Z"
+    },
+    {
+      "id": "c06b7436-fc35-41bb-acb9-520d4f6a6479",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b439f4d0-a91f-4d2a-a2f1-827305944753",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:59:21.232933Z"
+    },
+    {
+      "id": "a80ce153-3617-4823-8fa8-c815baa5aa2a",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1a663106-5295-454a-bdf0-eacfe721dc5b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:14:54.205821Z"
+    },
+    {
+      "id": "d53cc24d-c115-401a-8659-4ac980dc82c6",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "8580cdf5-c918-4eb2-af81-a6db4dcd5645",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:04.783054Z"
+    },
+    {
+      "id": "60bfdc4e-678c-47fc-90ca-27732a7de120",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "83d6b9a6-eb51-424c-baaf-5020edbce70a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:48:54.616965Z"
+    },
+    {
+      "id": "64f121e8-49b6-479c-ae1b-b9b5389386bb",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d5251090-1fac-4c4c-a1f7-b9f26e2090b5",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:53:45.000452Z"
+    },
+    {
+      "id": "4c856afe-d518-4348-bbda-a6825998c02a",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "7af212d8-7c06-456f-818b-69acee680120",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:03:26.131923Z"
+    },
+    {
+      "id": "fbb5d8b0-8e73-41b9-8417-22bbdf49fe61",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d01d2d9b-e6c4-4cfa-9c6a-f8adab36878f",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:24:41.306844Z"
+    },
+    {
+      "id": "235b3a61-57eb-46c4-bc2b-128e7e1737b3",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "41eb8ab4-5993-4d0e-8d03-f2c1a62e2af8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:15:51.792084Z"
+    }
+  ],
+  "wrangler.gemini-proxy.jsonc": [
+    {
+      "id": "7a590992-2b80-4881-8b3a-c84dce1a4c18",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c5d962c2-637b-4d7d-b1b6-ce8c81a9eadb",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:13.349688Z"
+    },
+    {
+      "id": "87f04950-0724-4299-976e-d7158164ad9b",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "89590c63-082f-426f-acc9-afee76a1548b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:29.296604Z"
+    },
+    {
+      "id": "fc11e908-3aa7-463f-8b34-e1bae367d7d2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "70285157-c7b6-42d3-8491-6fee7f19fe98",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:59:41.512233Z"
+    },
+    {
+      "id": "ecca1d7d-535e-40f7-b5af-efab543c3baf",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "cc662d10-0f3a-4dfe-b89e-ec150bd10c26",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:18.45789Z"
+    },
+    {
+      "id": "7cab8b6b-19ae-4a47-8ff7-a6127ae5076c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "df296718-c5e2-4697-84cd-c0b91bf41b1f",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:24.165464Z"
+    },
+    {
+      "id": "4d454330-0acb-456e-9773-d3b279fd4f69",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "5e40fdbb-bf1a-4a86-8e8b-3a8fd5c69eb2",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:13.87493Z"
+    },
+    {
+      "id": "4011804d-f686-4a75-82a4-dd335550bcb8",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c8fb3368-4cb8-48d8-84ed-dadf1c383225",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:54:08.313418Z"
+    },
+    {
+      "id": "df726eff-41b0-45a3-b965-387796d29178",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f75d788a-dc2c-435a-b134-70bcdc46eaff",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:03:48.007772Z"
+    },
+    {
+      "id": "ef42e8c6-a683-4781-a3f2-6fc06fdf4f03",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "809ba1ee-8617-4817-af37-b660c4bb53c8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:25:05.798876Z"
+    },
+    {
+      "id": "8e8a2980-7a66-4849-992d-25a27d7c959b",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b01087b4-b1df-44b8-8b35-caef1f27105a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:12.764944Z"
+    }
+  ],
+  "wrangler.payouts.jsonc": [
+    {
+      "id": "e0a6877d-f0cd-4995-b6a7-51a41d2a4ebd",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d41969b0-4081-45b7-bc26-fd0c1bbe26f2",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:21.159108Z"
+    },
+    {
+      "id": "5fba92bd-84fc-4c68-b201-ae135c3ea2d4",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "5709894e-1edf-48e2-8572-b226a4228201",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:36.906663Z"
+    },
+    {
+      "id": "097ab8bf-9489-47c1-9b45-b9cb40701aa2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "9a616eed-3b79-47fb-bafe-3d90db4bbd76",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:59:48.840318Z"
+    },
+    {
+      "id": "e4147fa1-58c7-4ce5-9d75-ed3028e15e2d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "3ab397b5-5a79-4a07-b8f5-a7074956fba7",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:26.299467Z"
+    },
+    {
+      "id": "439f272b-05b9-401e-85db-48840bc5d6d8",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f2e8d326-1533-49b1-8673-8d7f48d562df",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:31.543323Z"
+    },
+    {
+      "id": "52bcccbb-cc58-4928-afd1-713585362303",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "43c71bcd-845f-4caf-8fb7-bde842754704",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:21.280176Z"
+    },
+    {
+      "id": "af511839-e0b2-4b91-a0ed-5c2b15d5a4d8",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "2a3fa0c8-7824-4104-b648-adf5100407a2",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:54:17.014222Z"
+    },
+    {
+      "id": "2674a548-c6d4-4cf6-998b-073aa8bcdb69",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f549a8b5-69e5-4807-92cd-48e6f050f2ca",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:03:56.531999Z"
+    },
+    {
+      "id": "6ade9055-3aeb-4193-96b2-d922b7c42d52",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1b0edd4d-977e-47db-93f7-3078a2abaef9",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:25:21.446057Z"
+    },
+    {
+      "id": "fb935344-7d27-43fc-8262-85d28a5b04be",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "ddbf4ec5-f3cb-49a5-8391-26462804e33b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:20.989221Z"
+    }
+  ],
+  "wrangler.notifications.jsonc": [
+    {
+      "id": "a4267dad-eed3-4a8c-bf71-aeb961d914cd",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "572dc37d-7af9-45a2-a31a-aeefa90cbd18",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:04.948855Z"
+    },
+    {
+      "id": "a87ea349-52e3-42bb-a511-2552dc41d11a",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "63dbdbd4-0770-43a6-9c5f-c5253502881a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:21.740433Z"
+    },
+    {
+      "id": "156563b1-af8b-4fc2-9084-faf2d1e2697f",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e758e121-8a31-4af5-a847-e9a239830aeb",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:59:32.53529Z"
+    },
+    {
+      "id": "2589abaf-e492-478c-80b3-14e90e2e42d6",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "6d754689-a96c-4ee0-bfc0-e2a854cbcd5c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:09.12638Z"
+    },
+    {
+      "id": "3c0a5d06-cf89-4091-a8b2-f4f85e8c6e54",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "fdbbae04-74a9-4c63-822e-de3aa2d2a1ac",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:16.430745Z"
+    },
+    {
+      "id": "c5396760-ac8b-4b33-bcf9-f047af9b244c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c329111e-474e-4b41-97a8-d61e8a50f962",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:06.23376Z"
+    },
+    {
+      "id": "2203bdf4-d240-46ad-b8fc-38933984cae2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "1b4dfed3-40b9-4a31-b42a-15efb4e8c68e",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:53:59.583717Z"
+    },
+    {
+      "id": "81883d32-4d3d-45dd-8909-233d63711b9d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "94e091e8-0467-4c1a-b4c4-2e1f91b03ced",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:03:38.602185Z"
+    },
+    {
+      "id": "ec12c73e-87a8-410c-8ddb-b61db12e1932",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "df7737e5-7b3a-454c-8fdc-337678088a55",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:24:53.791714Z"
+    },
+    {
+      "id": "9075e11e-0ed4-47c7-84da-ee779b92eedf",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "2aad0ba3-1832-46b2-98c9-584e630d002d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:03.886536Z"
+    }
+  ],
+  "wrangler.cleanup.jsonc": [
+    {
+      "id": "c0642d76-84b1-4214-aa44-efc50d2a73f3",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "c2967741-d21f-4f27-86c7-f01fa3aebd57",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:47.891399Z"
+    },
+    {
+      "id": "a27a8fd9-2f57-4a24-8f22-c9f268454b22",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d43f8395-9d96-49e7-ac8c-0eaa7c3dcc9c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:30:00.590435Z"
+    },
+    {
+      "id": "ea97e2a8-a9c9-4dcf-8127-e9c83b2df39b",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "9e3d9971-e40c-4c2a-a0d9-b12f920fdc30",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:00:23.420842Z"
+    },
+    {
+      "id": "0c933ce8-dbef-482c-a4e7-5624b74010cc",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "2c2aca4d-206e-437b-a805-0fa011fe6d44",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:51.049767Z"
+    },
+    {
+      "id": "780f8677-0e85-42b5-b21d-aaa042c6f2de",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "0840238e-65ae-4da7-8aeb-485cd5906eed",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:55.008779Z"
+    },
+    {
+      "id": "b915242c-09e7-4c0b-9eb5-f8ebabb88da0",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e32478ef-890d-46ee-aba2-8102b1f0582e",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:44.003707Z"
+    },
+    {
+      "id": "56d08137-fedd-404b-9032-866ade33105d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "bcf5927a-74c3-404b-84af-083695b49d74",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:54:47.573547Z"
+    },
+    {
+      "id": "cfed6bbe-ef97-4181-9a4b-4b56011d5288",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "73d04eb8-36f9-42c0-9d26-a4b251a4c77a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:04:26.251325Z"
+    },
+    {
+      "id": "4d4bec94-4564-42e6-adcf-3880424eeeb5",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "251f807f-3102-4d93-8bec-3bd283fe169a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:25:50.845984Z"
+    },
+    {
+      "id": "dffb9a13-3439-4fda-9697-8edfcc3848fb",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b378ed60-ccf0-4c36-a331-247eab1f5906",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:45.88273Z"
+    }
+  ],
+  "wrangler.cohorts.jsonc": [
+    {
+      "id": "0c5fb97d-ef3d-4457-8df6-af38131b7aa2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "65910d39-545b-47b2-a9f9-b5cd7f9c6575",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:28.939336Z"
+    },
+    {
+      "id": "7acac8a4-b67e-4367-b61b-9bd903b116fe",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d8efc8d6-beaf-4934-96eb-6cdaea53efd6",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:44.029119Z"
+    },
+    {
+      "id": "eb98fa67-8f75-4888-8891-0eb20cdd2b49",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "738ed356-3d10-4cd6-b99f-82a988296d10",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T05:59:55.962027Z"
+    },
+    {
+      "id": "d5cb5c65-13e2-482a-a174-5335fda26a81",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "3e3b9426-3895-4060-a358-88c6fbc982ef",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:34.037094Z"
+    },
+    {
+      "id": "8109a22e-1ee5-4510-b6d6-2752c3a323e0",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "48fa0653-3080-41c8-b437-9f1a8cfdd12a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:38.795378Z"
+    },
+    {
+      "id": "07e52f69-8988-4d27-b62f-269e9c8df908",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "8c401517-4c47-4c8a-a080-b0ad66750d53",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:28.132632Z"
+    },
+    {
+      "id": "5e3b6e31-c8eb-44f5-9a2a-219d3925381d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "3703ac0a-3afe-4ca4-a1c1-6721a0aad97a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:54:24.872085Z"
+    },
+    {
+      "id": "45df29f9-6efe-4210-9a90-2c50f156de17",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "8bfc9a8e-e957-4cc6-ae5b-778055ea8ab8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:04:05.987767Z"
+    },
+    {
+      "id": "9a5d89ee-472b-4661-aea4-3b5394ba5033",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "205bf216-033f-49f3-b3b9-f525d99103cb",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:25:30.328771Z"
+    },
+    {
+      "id": "30a35f31-95c4-4242-b572-55c1244ff076",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "4e5f9957-843f-46d6-9d03-42e807b026e6",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:28.765998Z"
+    }
+  ],
+  "wrangler.exports.jsonc": [
+    {
+      "id": "a1830298-a158-461f-9e4a-9c468674cd1c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "99988e64-86a8-4acf-9f04-6f7063a63aa7",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:36.7579Z"
+    },
+    {
+      "id": "2c1f1367-c34d-4088-9dea-b7cec3eaa384",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "991d5e7f-cb97-4a77-aca5-fad3462f56b4",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:29:51.604215Z"
+    },
+    {
+      "id": "be086a37-63ca-4667-9081-5e3219dd939d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "6357238f-c43a-43e1-b84b-e83907b3754c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:00:10.046346Z"
+    },
+    {
+      "id": "d0a25951-354c-425d-81f7-3b1320823f0c",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "801cf0a4-654f-45de-997b-8e2ad2f85816",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:41.706366Z"
+    },
+    {
+      "id": "68d29586-b0f6-4217-807e-bf288896bc40",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f6d97e21-10cf-4211-a5ad-04d2213b9578",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:27:46.0035Z"
+    },
+    {
+      "id": "8b5b8fdc-2e1b-4dba-8828-cf4ffb3201e0",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "eb5e0fa0-fa8c-488d-8029-b8c668ee059c",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:35.461862Z"
+    },
+    {
+      "id": "7052c077-f9a4-45c6-8ed7-9e11ba523c71",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "4bea5ba4-b450-4a27-bbd1-7a965151a517",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:54:33.97943Z"
+    },
+    {
+      "id": "937f5c09-7a42-4b88-8e19-e3aa3489f31d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "6cdd129b-db59-49d6-b233-07448edc1e2d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:04:15.58603Z"
+    },
+    {
+      "id": "a27c31f5-7c47-45e0-96b1-dc76509283d9",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "a93d2417-b6b0-438e-809a-8c4e8aeffbb4",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:25:40.174209Z"
+    },
+    {
+      "id": "a3d7bbe3-8ade-4e9c-b016-efe9eb5d343d",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "2513d1d8-6566-4678-9569-23c59931fae6",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:36.59653Z"
+    }
+  ],
+  "wrangler.analytics.jsonc": [
+    {
+      "id": "6a0cd79e-1ada-470a-96ff-24e073d6cafa",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "5e78f815-4c9e-41be-808b-34365f73edb3",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:04:54.735103Z"
+    },
+    {
+      "id": "c0fb937e-4543-4e65-a1fd-a2d85fd6d8d2",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d27d2175-83f8-4ef2-9a99-0ccf654a2d17",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T04:30:26.940427Z"
+    },
+    {
+      "id": "ab969843-9984-4658-93a0-6bf2f7df8ae5",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f95d6ff5-fe78-47d0-9850-b92ba8bf8989",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:00:38.204297Z"
+    },
+    {
+      "id": "67b2690e-1127-46fa-a798-6e113931587e",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "68977ee0-2f57-404b-8317-28e76e9b3066",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T06:15:57.931104Z"
+    },
+    {
+      "id": "79d5511a-9bd5-4e88-9789-aa5b4f4089b8",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "e1593337-e94d-4476-8d6b-22098dbdbe88",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T07:28:01.79056Z"
+    },
+    {
+      "id": "b0268d04-11ca-47b0-b5cd-7f1b6c6ecfe1",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "69deac4c-e150-41ca-bca3-5c9a024d4138",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-10T09:49:50.424484Z"
+    },
+    {
+      "id": "12a07f0d-e5c2-4bc3-bbe9-8e52a3175963",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "556b549e-e761-4998-8a91-a0e3578712a8",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T02:54:57.104215Z"
+    },
+    {
+      "id": "a1b3b854-363a-4526-8257-6afa0b1044af",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "d5606af4-e2d7-418d-b127-049aff37781b",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T03:04:34.056756Z"
+    },
+    {
+      "id": "58828fee-eaeb-49ee-a983-9b895331280f",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "f9bb28a6-59cd-4d6a-a920-85fe5312141d",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-12T07:25:58.320688Z"
+    },
+    {
+      "id": "5e729812-0cb1-4471-9125-f7e8bd10cba7",
+      "source": "wrangler",
+      "strategy": "percentage",
+      "author_email": "dpathsg@gmail.com",
+      "annotations": {
+        "workers/triggered_by": "deployment"
+      },
+      "versions": [
+        {
+          "version_id": "b6de29a4-2bcc-4028-9d04-23a2ed7ee1a9",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-10-13T06:16:52.592158Z"
+    }
+  ]
+}

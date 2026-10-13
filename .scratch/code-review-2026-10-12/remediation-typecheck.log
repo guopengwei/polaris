@@ -1,0 +1,5 @@
+app/lib/services/payment-batches.server.ts(226,109): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+workers/payments/index.ts(237,5): error TS2367: This comparison appears to be unintentional because the types '"canceled" | "pending" | "building" | "submitting"' and '"submitted"' have no overlap.
+workers/payments/index.ts(238,5): error TS2367: This comparison appears to be unintentional because the types '"canceled" | "pending" | "building" | "submitting"' and '"reconciled"' have no overlap.
+workers/payments/index.ts(239,5): error TS2367: This comparison appears to be unintentional because the types '"canceled" | "pending" | "building" | "submitting"' and '"failed"' have no overlap.

@@ -1,0 +1,6 @@
+{"config":"wrangler.doc.jsonc","timestamp":1791872118654,"outcome":"ok","version":"eadf68f3-cdfe-45c3-864c-ab9b411d1b73","type":"scheduled","cron":"* * * * *","exceptions":[],"logCount":2}
+{"config":"wrangler.doc.jsonc","timestamp":1791872178597,"outcome":"ok","version":"eadf68f3-cdfe-45c3-864c-ab9b411d1b73","type":"scheduled","cron":"* * * * *","exceptions":[],"logCount":2}
+{"config":"wrangler.doc.jsonc","timestamp":1791872238601,"outcome":"ok","version":"eadf68f3-cdfe-45c3-864c-ab9b411d1b73","type":"scheduled","cron":"* * * * *","exceptions":[],"logCount":2}
+{"config":"wrangler.doc.jsonc","timestamp":1791872248813,"outcome":"ok","version":"eadf68f3-cdfe-45c3-864c-ab9b411d1b73","type":"http","exceptions":[],"logCount":1}
+{"config":"wrangler.doc.jsonc","timestamp":1791872277203,"outcome":"ok","version":"eadf68f3-cdfe-45c3-864c-ab9b411d1b73","type":"http","exceptions":[],"logCount":1}
+wrangler.doc.jsonc tail exit null

@@ -1,0 +1,396 @@
+app/components/dashboard/trials/clinical-trial-results-experience.tsx:571:13 lint/complexity/noUselessFragments  FIXABLE  ━━━━━━━━━━
+
+  i This fragment is unnecessary.
+
+    569 │           </div>
+    570 │           {correctionKind === "criterion" ? (
+  > 571 │             <>
+        │             ^^
+  > 572 │               <div className="space-y-2">
+         ...
+  > 590 │               </div>
+  > 591 │             </>
+        │             ^^^
+    592 │           ) : null}
+    593 │           {correctionKind === "evidence" ? (
+
+  i A fragment is redundant if it contains only one child, or if it is the child of a html element, and is not a keyed fragment.
+
+  i Unsafe fix: Remove the Fragment
+
+     569  569 │             </div>
+     570  570 │             {correctionKind === "criterion" ? (
+     571      │ - ············<>
+     572      │ - ··············<div·className="space-y-2">
+          571 │ + ············<div·className="space-y-2">
+     573  572 │                   <Label htmlFor="clinical-review-state">
+     574  573 │                     {V4_COPY.replacementStateLabel}
+    ········· │
+     588  587 │                     <option value="unknown">unknown</option>
+     589  588 │                   </select>
+     590      │ - ··············</div>
+     591      │ - ············</>
+          589 │ + ··············</div>
+     592  590 │             ) : null}
+     593  591 │             {correctionKind === "evidence" ? (
+
+
+app/lib/i18n/locales/en.ts:5352:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5350 │         runAssessment: "Find Trial Candidates",
+    5351 │         execution: {
+  > 5352 │           ...trialProgressCopy["en"],
+         │                                ^^^^
+    5353 │           waiting: "Waiting",
+    5354 │           running: "Running",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5350 5350 │           runAssessment: "Find Trial Candidates",
+    5351 5351 │           execution: {
+    5352      │ - ··········...trialProgressCopy["en"],
+         5352 │ + ··········...trialProgressCopy.en,
+    5353 5353 │             waiting: "Waiting",
+    5354 5354 │             running: "Running",
+
+
+app/lib/i18n/locales/es.ts:5494:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5492 │         runAssessment: "Buscar ensayos candidatos",
+    5493 │         execution: {
+  > 5494 │           ...trialProgressCopy["es"],
+         │                                ^^^^
+    5495 │           waiting: "En espera",
+    5496 │           running: "En ejecución",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5492 5492 │           runAssessment: "Buscar ensayos candidatos",
+    5493 5493 │           execution: {
+    5494      │ - ··········...trialProgressCopy["es"],
+         5494 │ + ··········...trialProgressCopy.es,
+    5495 5495 │             waiting: "En espera",
+    5496 5496 │             running: "En ejecución",
+
+
+app/lib/i18n/locales/fr.ts:5483:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5481 │         runAssessment: "Rechercher des essais candidats",
+    5482 │         execution: {
+  > 5483 │           ...trialProgressCopy["fr"],
+         │                                ^^^^
+    5484 │           waiting: "En attente",
+    5485 │           running: "En cours",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5481 5481 │           runAssessment: "Rechercher des essais candidats",
+    5482 5482 │           execution: {
+    5483      │ - ··········...trialProgressCopy["fr"],
+         5483 │ + ··········...trialProgressCopy.fr,
+    5484 5484 │             waiting: "En attente",
+    5485 5485 │             running: "En cours",
+
+
+app/lib/i18n/locales/id.ts:5422:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5420 │         runAssessment: "Cari Kandidat Uji Klinis",
+    5421 │         execution: {
+  > 5422 │           ...trialProgressCopy["id"],
+         │                                ^^^^
+    5423 │           waiting: "Menunggu",
+    5424 │           running: "Sedang berjalan",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5420 5420 │           runAssessment: "Cari Kandidat Uji Klinis",
+    5421 5421 │           execution: {
+    5422      │ - ··········...trialProgressCopy["id"],
+         5422 │ + ··········...trialProgressCopy.id,
+    5423 5423 │             waiting: "Menunggu",
+    5424 5424 │             running: "Sedang berjalan",
+
+
+app/components/dashboard/guidelines/guideline-report-utils.ts:25:7 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+
+    23 │   job: Pick<GuidelineJobView, "result"> | null | undefined,
+    24 │ ): GuidelineRecommendation[] {
+  > 25 │   if (!job || !job.result) return [];
+       │       ^^^^^^^^^^^^^^^^^^^
+    26 │   try {
+    27 │     return extractRecommendationResultsFromPayload(job.result);
+
+  i Unsafe fix: Change to an optional chain.
+
+     23  23 │     job: Pick<GuidelineJobView, "result"> | null | undefined,
+     24  24 │   ): GuidelineRecommendation[] {
+     25     │ - ··if·(!job·||·!job.result)·return·[];
+         25 │ + ··if·(!job?.result)·return·[];
+     26  26 │     try {
+     27  27 │       return extractRecommendationResultsFromPayload(job.result);
+
+
+app/components/messaging/redesign/conversation-view.tsx:59:3 lint/correctness/useExhaustiveDependencies  FIXABLE  ━━━━━━━━━━
+
+  ! This hook does not specify its dependency on messages.length.
+
+    57 │   const paginationAbortControllerRef = useRef<AbortController | null>(null);
+    58 │
+  > 59 │   useEffect(() => {
+       │   ^^^^^^^^^
+    60 │     activeThreadIdRef.current = thread.id;
+    61 │     paginationRequestIdRef.current += 1;
+
+  i This dependency is being used here, but is not specified in the hook dependency list.
+
+    70 │     setOlderMessages([]);
+    71 │     setLoadingMore(false);
+  > 72 │     setHasMore(messages.length >= 100);
+       │                ^^^^^^^^^^^^^^^
+    73 │   }, [thread.id]);
+    74 │
+
+  i React relies on hook dependencies to determine when to re-compute Effects.
+    Failing to specify dependencies can result in Effects not updating correctly when state changes.
+    These "stale closures" are a common source of surprising bugs.
+
+  i Unsafe fix: Add the missing dependency messages.length to the list.
+
+    73 │ ··},·[thread.id,·messages.length]);
+       │                +++++++++++++++++
+
+app/lib/hooks/use-targeted-polling.ts:161:3 lint/correctness/useExhaustiveDependencies  FIXABLE  ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: url, isEnabled.
+
+    159 │   );
+    160 │
+  > 161 │   useEffect(() => {
+        │   ^^^^^^^^^
+    162 │     setData(undefined);
+    163 │     setState("idle");
+
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+
+    170 │       stateRef.current = "idle";
+    171 │     };
+  > 172 │   }, [url, isEnabled]);
+        │       ^^^
+    173 │
+    174 │   useEffect(() => {
+
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+
+    170 │       stateRef.current = "idle";
+    171 │     };
+  > 172 │   }, [url, isEnabled]);
+        │            ^^^^^^^^^
+    173 │
+    174 │   useEffect(() => {
+
+  i React relies on hook dependencies to determine when to re-compute Effects.
+    Specifying more dependencies than required can lead to unnecessary re-rendering
+    and degraded performance.
+
+  i Unsafe fix: Remove the extra dependencies from the list.
+
+    172 │ ··},·[url,·isEnabled]);
+        │       --------------
+
+app/lib/i18n/locales/es.ts:4409:56 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4407 │         title: "Comprar créditos",
+    4408 │         descriptionTemplate:
+  > 4409 │           "{creditsPerAnalysis} créditos = 1 análisis. ${pricePerCredit} por crédito (${pricePerAnalysis} por análisis).",
+         │                                                        ^^^^^^^^^^^^^^^^^
+    4410 │         quickSelectLabel: "Selección rápida",
+    4411 │         popularBadge: "Popular",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/es.ts:4423:60 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4421 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4422 │         submit: {
+  > 4423 │           defaultTemplate: "Comprar {credits} créditos por ${price}",
+         │                                                            ^^^^^^^^
+    4424 │           processing: "Procesando…",
+    4425 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/es.ts:4433:56 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4431 │         perCredit: "Por crédito",
+    4432 │         perCreditHelperTemplate:
+  > 4433 │           "{creditsPerAnalysis} créditos = 1 análisis (${pricePerAnalysis} por análisis)",
+         │                                                        ^^^^^^^^^^^^^^^^^^^
+    4434 │         bullets: {
+    4435 │           cached: "Ver resultados en caché siempre es gratis",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/fr.ts:4406:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4404 │         title: "Acheter des crédits",
+    4405 │         descriptionTemplate:
+  > 4406 │           "{creditsPerAnalysis} crédits = 1 analyse. ${pricePerCredit} par crédit (${pricePerAnalysis} par analyse).",
+         │                                                      ^^^^^^^^^^^^^^^^^
+    4407 │         quickSelectLabel: "Sélection rapide",
+    4408 │         popularBadge: "Populaire",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/fr.ts:4420:60 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4418 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4419 │         submit: {
+  > 4420 │           defaultTemplate: "Acheter {credits} crédits pour ${price}",
+         │                                                            ^^^^^^^^
+    4421 │           processing: "Traitement…",
+    4422 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/fr.ts:4430:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4428 │         perCredit: "Par crédit",
+    4429 │         perCreditHelperTemplate:
+  > 4430 │           "{creditsPerAnalysis} crédits = 1 analyse (${pricePerAnalysis} par analyse)",
+         │                                                      ^^^^^^^^^^^^^^^^^^^
+    4431 │         bullets: {
+    4432 │           cached: "Consulter les résultats en cache est toujours gratuit",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/id.ts:4350:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4348 │         title: "Beli Kredit",
+    4349 │         descriptionTemplate:
+  > 4350 │           "{creditsPerAnalysis} kredit = 1 analisis. ${pricePerCredit} per kredit (${pricePerAnalysis} per analisis).",
+         │                                                      ^^^^^^^^^^^^^^^^^
+    4351 │         quickSelectLabel: "Pilihan Cepat",
+    4352 │         popularBadge: "Populer",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/id.ts:4363:59 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4361 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4362 │         submit: {
+  > 4363 │           defaultTemplate: "Beli {credits} Kredit seharga ${price}",
+         │                                                           ^^^^^^^^
+    4364 │           processing: "Memproses…",
+    4365 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/id.ts:4373:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4371 │         perCredit: "Per Kredit",
+    4372 │         perCreditHelperTemplate:
+  > 4373 │           "{creditsPerAnalysis} kredit = 1 analisis (${pricePerAnalysis} per analisis)",
+         │                                                      ^^^^^^^^^^^^^^^^^^^
+    4374 │         bullets: {
+    4375 │           cached: "Melihat hasil tersimpan selalu gratis",
+
+  i Turn the string into a template string.
+
+
+workers/trial-matcher/current-assessment-consumer.ts:54:9 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+
+    52 │       ownerTerminalizer: owner,
+    53 │     });
+  > 54 │     if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    55 │       message.ack();
+    56 │       return;
+
+  i Unsafe fix: Change to an optional chain.
+
+     52  52 │         ownerTerminalizer: owner,
+     53  53 │       });
+     54     │ - ····if·(!claimed·||·claimed.kind·!==·"claimed"·||·!claimed.job.traceId)·{
+         54 │ + ····if·(claimed?.kind·!==·"claimed"·||·!claimed.job.traceId)·{
+     55  55 │         message.ack();
+     56  56 │         return;
+
+
+app/lib/auth/redirects.ts:18:11 lint/suspicious/noControlCharactersInRegex ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected control character in a regular expression.
+
+    16 │   const trimmed = candidate.trim();
+    17 │   if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  > 18 │   if (/[\\\x00-\x1f\x7f]/.test(candidate)) return null;
+       │           ^^^^
+    19 │   try {
+    20 │     const parsed = new URL(trimmed, "https://polaris.invalid");
+
+  i Control characters are unusual and potentially incorrect inputs, so they are disallowed.
+
+
+app/lib/auth/redirects.ts:18:16 lint/suspicious/noControlCharactersInRegex ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected control character in a regular expression.
+
+    16 │   const trimmed = candidate.trim();
+    17 │   if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  > 18 │   if (/[\\\x00-\x1f\x7f]/.test(candidate)) return null;
+       │                ^^^^
+    19 │   try {
+    20 │     const parsed = new URL(trimmed, "https://polaris.invalid");
+
+  i Control characters are unusual and potentially incorrect inputs, so they are disallowed.
+
+
+Skipped 75 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 109.
+Checked 1407 files in 1306ms. Fixed 54 files.
+Found 6 errors.
+Found 107 warnings.
+Found 16 infos.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while applying fixes.

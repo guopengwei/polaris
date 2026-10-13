@@ -1,0 +1,70 @@
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MarkdownRenderer } from "~/components/ui/markdown-renderer";
+import { TodoItem } from "~/components/todos/todo-item";
+import { I18nProvider } from "~/lib/i18n/context";
+import { en } from "~/lib/i18n/locales/en";
+import { useTargetedPolling } from "~/lib/hooks/use-targeted-polling";
+
+const fetcher = vi.hoisted(() => ({ state: "idle", data: undefined as unknown, submit: vi.fn() }));
+vi.mock("react-router", () => ({ useFetcher: () => fetcher }));
+
+describe("review probes: document current defects, not desired behavior", () => {
+  beforeEach(() => {
+    fetcher.state = "idle";
+    fetcher.data = undefined;
+    fetcher.submit.mockReset();
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("currently omits every task-list label", () => {
+    render(<MarkdownRenderer>{"- [ ] Take medication\n- [x] Call clinician"}</MarkdownRenderer>);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    expect(screen.queryByText("Take medication")).toBeNull();
+    expect(screen.queryByText("Call clinician")).toBeNull();
+  });
+
+  it("currently delivers document A's in-flight response to document B's callback", async () => {
+    let resolveResponse!: (response: Response) => void;
+    const fetchSpy = vi.fn(() => new Promise<Response>((resolve) => { resolveResponse = resolve; }));
+    vi.stubGlobal("fetch", fetchSpy);
+    const onA = vi.fn();
+    const onB = vi.fn();
+    const { rerender } = renderHook(({ url, onData }) => useTargetedPolling({ url, onData }), {
+      initialProps: { url: "/api/poll/document-jobs?documentId=A", onData: onA },
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    rerender({ url: "/api/poll/document-jobs?documentId=B", onData: onB });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      resolveResponse(new Response(JSON.stringify({ documentStatus: "manual_review", documentId: "A" })));
+    });
+    await waitFor(() => expect(onB).toHaveBeenCalledWith({ documentStatus: "manual_review", documentId: "A" }));
+    expect(onA).not.toHaveBeenCalled();
+  });
+
+  const todo = { id: "todo-1", title: "Arrange follow-up", completed: false, priority: "normal", category: "appointment", notes: null, dueDate: null } as never;
+  const row = (completed: boolean) => <I18nProvider language="en" dictionary={en as never}><TodoItem todo={{ ...(todo as object), completed } as never} /></I18nProvider>;
+
+  it("currently ignores a revalidated completed=true task", () => {
+    const { rerender } = render(row(false));
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("false");
+    rerender(row(true));
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("currently keeps failed optimistic completion visible after server state revalidation", () => {
+    const { rerender } = render(row(false));
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(fetcher.submit).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("true");
+    fetcher.data = { status: "error", error: { "": ["Save failed"] } };
+    rerender(row(false));
+    expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("true");
+    expect(screen.queryByText("Save failed")).toBeNull();
+  });
+});

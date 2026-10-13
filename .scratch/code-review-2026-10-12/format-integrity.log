@@ -1,0 +1,66 @@
+app/routes/api/messages.ts:109:13 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    107 │             : undefined,
+    108 │         messageIds: url.searchParams.has("messageIds")
+  > 109 │           ? url.searchParams.get("messageIds")!.split(",")
+        │             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    110 │           : undefined,
+    111 │       });
+
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+
+    107 107 │               : undefined,
+    108 108 │           messageIds: url.searchParams.has("messageIds")
+    109     │ - ··········?·url.searchParams.get("messageIds")!.split(",")
+        109 │ + ··········?·url.searchParams.get("messageIds")?.split(",")
+    110 110 │             : undefined,
+    111 111 │         });
+
+
+workers/doc/snapshot-refresh.ts:3:20 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━
+
+  ! Several of these imports are unused.
+
+    1 │ import { getWorkerDb } from "@workers/shared/database";
+    2 │ import { finalizeJobPayment } from "@workers/shared/payment";
+  > 3 │ import { and, asc, desc, eq } from "drizzle-orm";
+      │                    ^^^^
+    4 │ import { sha256Hex } from "~/lib/crypto/hash";
+    5 │ import {
+
+  i Unused imports might be the result of an incomplete refactoring.
+
+  i Unsafe fix: Remove the unused imports.
+
+    3 │ import·{·and,·asc,·desc,·eq·}·from·"drizzle-orm";
+      │                    ------
+
+workers/doc/snapshot-refresh.ts:7:3 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Several of these imports are unused.
+
+    5 │ import {
+    6 │   documentProcessingJobs,
+  > 7 │   patientContextSnapshots,
+      │   ^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ } from "~/lib/database/schema";
+    9 │ import type { LanguageCode } from "~/lib/i18n/types";
+
+  i Unused imports might be the result of an incomplete refactoring.
+
+  i Unsafe fix: Remove the unused imports.
+
+      5   5 │   import {
+      6   6 │     documentProcessingJobs,
+      7     │ - ··patientContextSnapshots,
+      8   7 │   } from "~/lib/database/schema";
+      9   8 │   import type { LanguageCode } from "~/lib/i18n/types";
+
+
+Skipped 5 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 16 files in 126ms. Fixed 8 files.
+Found 3 warnings.

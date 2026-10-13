@@ -1,0 +1,206 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Resource location: local
+
+Use --remote if you want to access the remote instance.
+
+Migrations to be applied:
+┌──────────────────────────────────────┐
+│ name                                 │
+├──────────────────────────────────────┤
+│ 0078_account_artifact_manifest.sql   │
+├──────────────────────────────────────┤
+│ 0079_message_mutation_versions.sql   │
+├──────────────────────────────────────┤
+│ 0080_llm_terminal_intent.sql         │
+├──────────────────────────────────────┤
+│ 0081_patient_snapshot_heads.sql      │
+├──────────────────────────────────────┤
+│ 0082_payment_dispatch.sql            │
+├──────────────────────────────────────┤
+│ 0083_export_execution_leases.sql     │
+├──────────────────────────────────────┤
+│ 0084_caregiver_email_invitations.sql │
+├──────────────────────────────────────┤
+│ 0085_cohort_refresh_progress.sql     │
+└──────────────────────────────────────┘
+? About to apply 8 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 3 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 8 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 3 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 3 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 2 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 5 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ 🕒️    │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 9 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ 🕒️    │
+└──────────────────────────────────────┴────────┘
+🌀 Executing on local database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81) from .scratch/code-review-2026-10-12/d1-validation/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 2 commands executed successfully.
+┌──────────────────────────────────────┬────────┐
+│ name                                 │ status │
+├──────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql   │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql         │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql      │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql            │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql     │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql │ ✅     │
+├──────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql     │ ✅     │
+└──────────────────────────────────────┴────────┘

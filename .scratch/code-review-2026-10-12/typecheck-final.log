@@ -1,0 +1,37 @@
+
+> @ typecheck /Users/gw/Documents/polaris
+> WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc
+
+tests/review-export-recovery.test.ts(449,12): error TS2532: Object is possibly 'undefined'.
+tests/review-export-recovery.test.ts(456,12): error TS2532: Object is possibly 'undefined'.
+tests/review-export-recovery.test.ts(502,12): error TS2532: Object is possibly 'undefined'.
+tests/review-payment-recovery.test.ts(315,12): error TS2532: Object is possibly 'undefined'.
+tests/review-payment-recovery.test.ts(357,12): error TS2532: Object is possibly 'undefined'.
+tests/review-payment-recovery.test.ts(358,12): error TS2532: Object is possibly 'undefined'.
+tests/review-web-regressions.test.ts(60,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+tests/review-web-regressions.test.ts(260,8): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(value: { id: string | SQL<unknown> | Placeholder<string, any>; sizeBytes: number | SQL<unknown> | Placeholder<string, any>; createdAt: Date | SQL<unknown> | Placeholder<...>; ... 21 more ...; documentDateNote?: string | ... 3 more ... | undefined; }): SQLiteInsertBase<...>', gave the following error.
+    Type 'string | undefined' is not assignable to type 'string | SQL<unknown> | Placeholder<string, any>'.
+      Type 'undefined' is not assignable to type 'string | SQL<unknown> | Placeholder<string, any>'.
+  Overload 2 of 2, '(values: { id: string | SQL<unknown> | Placeholder<string, any>; sizeBytes: number | SQL<unknown> | Placeholder<string, any>; createdAt: Date | SQL<unknown> | Placeholder<...>; ... 21 more ...; documentDateNote?: string | ... 3 more ... | undefined; }[]): SQLiteInsertBase<...>', gave the following error.
+    Object literal may only specify known properties, and 'id' does not exist in type '{ id: string | SQL<unknown> | Placeholder<string, any>; sizeBytes: number | SQL<unknown> | Placeholder<string, any>; createdAt: Date | SQL<unknown> | Placeholder<...>; ... 21 more ...; documentDateNote?: string | ... 3 more ... | undefined; }[]'.
+tests/review-web-regressions.test.ts(305,16): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(left: SQLiteColumn<{ name: "userId"; tableName: "account"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: false; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>, right: string | SQLWrapper): SQL<...>', gave the following error.
+    Argument of type 'string | undefined' is not assignable to parameter of type 'string | SQLWrapper'.
+      Type 'undefined' is not assignable to type 'string | SQLWrapper'.
+  Overload 2 of 3, '(left: Aliased<string | undefined>, right: string | SQLWrapper | undefined): SQL<unknown>', gave the following error.
+    Argument of type 'SQLiteColumn<{ name: "userId"; tableName: "account"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: false; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>' is not assignable to parameter of type 'Aliased<string | undefined>'.
+      Type 'SQLiteColumn<{ name: "userId"; tableName: "account"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: false; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>' is missing the following properties from type 'Aliased<string | undefined>': sql, fieldAlias
+  Overload 3 of 3, '(left: never, right: unknown): SQL<unknown>', gave the following error.
+    Argument of type 'SQLiteColumn<{ name: "userId"; tableName: "account"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: false; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>' is not assignable to parameter of type 'never'.
+tests/review-web-regressions.test.ts(310,54): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(left: SQLiteColumn<{ name: "id"; tableName: "user"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: true; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>, right: string | SQLWrapper): SQL<...>', gave the following error.
+    Argument of type 'string | undefined' is not assignable to parameter of type 'string | SQLWrapper'.
+      Type 'undefined' is not assignable to type 'string | SQLWrapper'.
+  Overload 2 of 3, '(left: Aliased<string | undefined>, right: string | SQLWrapper | undefined): SQL<unknown>', gave the following error.
+    Argument of type 'SQLiteColumn<{ name: "id"; tableName: "user"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: true; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>' is not assignable to parameter of type 'Aliased<string | undefined>'.
+      Type 'SQLiteColumn<{ name: "id"; tableName: "user"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: true; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>' is missing the following properties from type 'Aliased<string | undefined>': sql, fieldAlias
+  Overload 3 of 3, '(left: never, right: unknown): SQL<unknown>', gave the following error.
+    Argument of type 'SQLiteColumn<{ name: "id"; tableName: "user"; dataType: "string"; columnType: "SQLiteText"; data: string; driverParam: string; notNull: true; hasDefault: false; isPrimaryKey: true; isAutoincrement: false; ... 4 more ...; generated: undefined; }, {}, { ...; }>' is not assignable to parameter of type 'never'.
+ ELIFECYCLE  Command failed with exit code 2.

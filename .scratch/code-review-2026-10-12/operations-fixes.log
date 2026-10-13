@@ -1,0 +1,44 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ✓ tests/cohort-matcher.test.ts (2 tests) 627ms
+     ✓ creates matches for eligible patients based on cohort filters  341ms
+stderr | tests/campaign-export.worker.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: 'afea131f-e5ad-4da7-a637-03f80d1ba01b',
+  traceId: 'a3a5ca759c0c4e0981d1515bbed13650',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/campaign-export.worker.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'campaign-export-worker',
+  requestId: 'afea131f-e5ad-4da7-a637-03f80d1ba01b',
+  traceId: 'a3a5ca759c0c4e0981d1515bbed13650',
+  worker: 'campaign-export',
+  severity: 'critical',
+  message: 'Campaign export [redacted-id] moved to dead letter'
+}
+
+stdout | tests/campaign-export.worker.test.ts > campaign export worker > cancels an export job when consent is revoked
+Campaign export canceled (consent revoked) {
+  scope: 'campaign-export-worker',
+  requestId: 'b7d69a36-6ac1-45c9-ad09-f2d4d32b670f',
+  traceId: '9269a377d9894c9b829365a2fb42457f',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+ ✓ tests/campaign-export.worker.test.ts (11 tests) 457ms
+ ✓ tests/payment-batches.server.test.ts (1 test) 378ms
+ ✓ tests/patient-data-export.server.test.ts (2 tests) 340ms
+
+ Test Files  4 passed (4)
+      Tests  16 passed (16)
+   Start at  21:33:51
+   Duration  3.87s (transform 215ms, setup 0ms, import 860ms, tests 1.80s, environment 982ms)

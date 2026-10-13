@@ -1,0 +1,35 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.149.0)
+───────────────────────────────────────────────
+Total Upload: 12558.10 KiB / gzip: 2038.33 KiB
+Your Worker has access to the following bindings:
+Binding                                                                            Resource
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                      KV Namespace
+env.CASE_REFRESH_QUEUE (polaris-case-refresh)                                      Queue
+env.GUIDELINE_QUEUE (polaris-guideline)                                            Queue
+env.DOCUMENT_QUEUE (polaris-documents)                                             Queue
+env.PDF_QUEUE (polaris-report-pdf)                                                 Queue
+env.DEEP_SEARCH_QUEUE (polaris-deep-search-tasks)                                  Queue
+env.SECOND_OPINION_QUEUE (polaris-second-opinion)                                  Queue
+env.TRIAL_MATCHING_QUEUE (polaris-trial-matching)                                  Queue
+env.MOLECULAR_TUMOR_BOARD_QUEUE (polaris-molecular-tumor-board)                    Queue
+env.DB (polaris-prod-db)                                                           D1 Database
+env.R2 (polaris-prod-storage)                                                      R2 Bucket
+env.METRICS (polaris-metrics)                                                      Analytics Engine Dataset
+env.ENVIRONMENT ("production")                                                     Environment Variable
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("false")                                     Environment Variable
+env.CASE_REFRESH_CAPACITY_GUIDELINE ("10")                                         Environment Variable
+env.CASE_REFRESH_CAPACITY_SECOND_OPINION ("6")                                     Environment Variable
+env.CASE_REFRESH_CAPACITY_TRIAL_MATCHER ("10")                                     Environment Variable
+env.CASE_REFRESH_CAPACITY_MTB ("8")                                                Environment Variable
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                          Environment Variable
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                     Environment Variable
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                      Environment Variable
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable
+
+--dry-run: exiting now.
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.

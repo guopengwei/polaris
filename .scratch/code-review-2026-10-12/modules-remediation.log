@@ -1,0 +1,8 @@
+
+> @ modules:size /Users/gw/Documents/polaris
+> node ./scripts/quality/check-module-size.mjs
+
+Production module size gate failed:
+app/lib/database/schema.ts: 3744 lines (limit 3740)
+app/routes/dashboard/assistant.tsx: 1573 lines (limit 1570)
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,170 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  dataCampaigns,
+  patientConsents,
+  paymentBatches,
+  paymentBatchItems,
+  paymentRecords,
+  rewardLedgerEntries,
+  user,
+} from "~/lib/database/schema";
+import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
+import { createTestContext } from "../../../tests/utils/test-env";
+
+describe("payment batch construction recovery", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeAll(async () => {
+    context = await createTestContext({ seed: false });
+  });
+
+  beforeEach(async () => {
+    await context.db.delete(paymentRecords).run();
+    await context.db.delete(paymentBatchItems).run();
+    await context.db.delete(paymentBatches).run();
+    await context.db.delete(rewardLedgerEntries).run();
+    await context.db.delete(patientConsents).run();
+    await context.db.delete(dataCampaigns).run();
+    await context.db.delete(user).run();
+  });
+
+  afterAll(() => context?.dispose());
+
+  it("resumes an interrupted building batch before making it pending", async () => {
+    const now = new Date("2026-08-14T12:00:00.000Z");
+    const patientId = randomUUID();
+    const adminId = randomUUID();
+    const campaignId = randomUUID();
+    const consentId = randomUUID();
+    const batchId = randomUUID();
+    const ledgerIds = [randomUUID(), randomUUID()];
+    const firstLedgerId = ledgerIds[0];
+    if (!firstLedgerId) throw new Error("missing_test_ledger_id");
+    for (const [id, role] of [
+      [patientId, "patient"],
+      [adminId, "admin"],
+    ] as const) {
+      await context.db.insert(user).values({
+        id,
+        email: `${id}@example.com`,
+        name: role,
+        emailVerified: true,
+        image: null,
+        role,
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    await context.db.insert(dataCampaigns).values({
+      id: campaignId,
+      title: "Recovery campaign",
+      description: "Payment construction recovery",
+      campaignType: "academic",
+      organizationName: "Polaris",
+      rewardType: "gift_card",
+      rewardAmountCents: 500,
+      rewardCurrency: "USD",
+      startDate: now.toISOString(),
+      status: "active",
+      eligibilityCriteria: "eligible",
+      createdBy: adminId,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(patientConsents).values({
+      id: consentId,
+      patientId,
+      campaignId,
+      consentGiven: true,
+      consentDate: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (const ledgerEntryId of ledgerIds) {
+      await context.db.insert(rewardLedgerEntries).values({
+        id: ledgerEntryId,
+        patientId,
+        campaignId,
+        consentId,
+        entryType: "campaign_reward",
+        status: "pending",
+        amountCents: 500,
+        currency: "USD",
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    await context.db.insert(paymentBatches).values({
+      id: batchId,
+      processor: "test",
+      status: "building",
+      submittedBy: adminId,
+      metadata: JSON.stringify({ campaignId }),
+      retryAttempts: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(paymentBatchItems).values({
+      id: randomUUID(),
+      batchId,
+      ledgerEntryId: firstLedgerId,
+      status: "pending",
+      amountCents: 500,
+      currency: "USD",
+      createdAt: now,
+      updatedAt: now,
+    });
+    await context.db.insert(paymentRecords).values({
+      id: randomUUID(),
+      ledgerEntryId: firstLedgerId,
+      patientId,
+      campaignId,
+      consentId,
+      batchId,
+      status: "pending",
+      paymentMethod: "gift_card",
+      processor: "test",
+      amountCents: 500,
+      currency: "USD",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const result = await createPaymentBatchForCampaign({
+      campaignId,
+      submittedBy: adminId,
+      processor: "test",
+      db: context.db,
+    });
+
+    expect(result).toMatchObject({
+      status: "created",
+      batchId,
+      itemCount: 2,
+    });
+    const batch = await context.db.query.paymentBatches.findFirst({
+      where: eq(paymentBatches.id, batchId),
+    });
+    expect(batch?.status).toBe("pending");
+    const send = vi.fn();
+    const retry = await createPaymentBatchForCampaign({campaignId, submittedBy:adminId, processor:"test", db:context.db, queue:{send} as unknown as Queue});
+    expect(retry).toMatchObject({status:"noop",queued:false});
+    expect(send).not.toHaveBeenCalled();
+
+    await expect(
+      context.db.query.paymentBatchItems.findMany({
+        where: eq(paymentBatchItems.batchId, batchId),
+      }),
+    ).resolves.toHaveLength(2);
+    await expect(
+      context.db.query.paymentRecords.findMany({
+        where: eq(paymentRecords.batchId, batchId),
+      }),
+    ).resolves.toHaveLength(2);
+  });
+});

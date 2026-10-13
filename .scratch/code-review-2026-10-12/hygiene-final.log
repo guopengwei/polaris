@@ -1,0 +1,5 @@
+
+> @ security:repo-hygiene /Users/gw/Documents/polaris
+> node ./scripts/security/check-repository-hygiene.mjs
+
+Repository hygiene check passed (2446 tracked files scanned).

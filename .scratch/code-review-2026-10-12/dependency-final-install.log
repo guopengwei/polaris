@@ -1,0 +1,24 @@
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 746, reused 571, downloaded 0, added 0
+Progress: resolved 758, reused 582, downloaded 0, added 0
+ WARN  6 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, crypto-js@4.2.0, glob@10.5.0, node-domexception@1.0.0, tsconfck@3.1.6
+Packages: +1 -1
++-
+Progress: resolved 765, reused 589, downloaded 1, added 1, done
+. prepare$ lefthook install
+. prepare: sync hooks: ✔️ (pre-commit, commit-msg)
+. prepare: Done
+ WARN  Issues with peer dependencies found
+.
+└─┬ wrangler 4.125.0
+  └── ✕ unmet peer @cloudflare/workers-types@^5.20260820.1: found 4.20260702.1
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai.                                      │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Done in 6.1s using pnpm v10.17.1

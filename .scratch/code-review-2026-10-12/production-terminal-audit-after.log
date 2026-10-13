@@ -1,0 +1,10 @@
+
+> @ jobs:reconcile-terminal-state /Users/gw/Documents/polaris
+> node ./scripts/jobs/reconcile-terminal-state.mjs -- --remote --limit=100
+
+{
+  "mode": "dry-run",
+  "candidates": [],
+  "findings": [],
+  "reconciled": 0
+}

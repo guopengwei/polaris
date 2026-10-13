@@ -1,0 +1,10 @@
+
+> @ perf:route-budgets /Users/gw/Documents/polaris
+> node ./scripts/perf/check-route-budgets.mjs
+
+Assistant initial route: 71 JavaScript files, 216.0 KiB JavaScript gzip, 31.6 KiB CSS gzip
+public representative route: 57 JavaScript files, 187.0 KiB JavaScript gzip, 31.6 KiB CSS gzip
+patient representative route: 79 JavaScript files, 210.7 KiB JavaScript gzip, 31.6 KiB CSS gzip
+caregiver representative route: 80 JavaScript files, 214.0 KiB JavaScript gzip, 31.6 KiB CSS gzip
+report representative route: 68 JavaScript files, 201.4 KiB JavaScript gzip, 31.6 KiB CSS gzip
+admin representative route: 75 JavaScript files, 216.0 KiB JavaScript gzip, 31.6 KiB CSS gzip

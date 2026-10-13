@@ -1,0 +1,139 @@
+{
+  "id": "1896ab1b-32bf-41bb-8748-a690b72be612",
+  "number": 396,
+  "metadata": {
+    "created_on": "2026-10-13T06:13:16.317019Z",
+    "source": "wrangler",
+    "author_id": "a4127f4a7ed28c84b437f6727c4eaddf",
+    "author_email": "dpathsg@gmail.com",
+    "has_preview": true
+  },
+  "annotations": {
+    "workers/triggered_by": "version_upload"
+  },
+  "resources": {
+    "script": {
+      "etag": "575f190eec6c168dd189bece579878104e71462c6aa36d651ab80a4a78f6a11c",
+      "handlers": [
+        "fetch",
+        "queue",
+        "scheduled"
+      ],
+      "last_deployed_from": "wrangler"
+    },
+    "script_runtime": {
+      "compatibility_date": "2026-09-03",
+      "compatibility_flags": [
+        "nodejs_compat",
+        "nodejs_compat_populate_process_env"
+      ],
+      "usage_model": "standard"
+    },
+    "bindings": [
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "queue_name": "polaris-analysis-orchestration-events",
+        "type": "queue"
+      },
+      {
+        "name": "ANALYSIS_REPORT_V2_GUIDELINE",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "API_AUTH_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "APP_KV",
+        "namespace_id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "type": "kv_namespace"
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "queue_name": "polaris-case-refresh",
+        "type": "queue"
+      },
+      {
+        "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "name": "DB",
+        "type": "d1"
+      },
+      {
+        "allowed_sender_addresses": [
+          "support@polaris.dpath.ai"
+        ],
+        "name": "EMAIL",
+        "type": "send_email"
+      },
+      {
+        "name": "EMAIL_SENDER_ADDRESS",
+        "text": "support@polaris.dpath.ai",
+        "type": "plain_text"
+      },
+      {
+        "name": "EMAIL_SENDER_NAME",
+        "text": "Polaris Health",
+        "type": "plain_text"
+      },
+      {
+        "name": "ENVIRONMENT",
+        "text": "production",
+        "type": "plain_text"
+      },
+      {
+        "name": "GEMINI_API_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "GENAI_PROVIDER_MODE",
+        "text": "google",
+        "type": "plain_text"
+      },
+      {
+        "name": "GUIDELINE_QUEUE",
+        "queue_name": "polaris-guideline",
+        "type": "queue"
+      },
+      {
+        "name": "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "dataset": "polaris-metrics",
+        "name": "METRICS",
+        "type": "analytics_engine"
+      },
+      {
+        "name": "OPENAI_API_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "OPENAI_BASE_URL",
+        "text": "https://openrouter.ai/api/v1",
+        "type": "plain_text"
+      },
+      {
+        "name": "OPENAI_MODEL",
+        "text": "gemini-3.8-flash",
+        "type": "plain_text"
+      },
+      {
+        "name": "PDF_QUEUE",
+        "queue_name": "polaris-report-pdf",
+        "type": "queue"
+      },
+      {
+        "bucket_name": "polaris-prod-storage",
+        "name": "R2",
+        "type": "r2_bucket"
+      },
+      {
+        "name": "RESEND_API_KEY",
+        "type": "secret_text"
+      }
+    ]
+  }
+}

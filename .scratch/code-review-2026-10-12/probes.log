@@ -1,0 +1,170 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ✓ .scratch/code-review-2026-10-12/cohort-limit-review.test.ts (1 test) 393ms
+   ✓ REVIEW reproduces D1 parameter overflow with 15 cohort matches  392ms
+stderr | .scratch/code-review-2026-10-12/campaign-review.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: 'b81926b0-6166-4679-997e-33f164f0a8d5',
+  traceId: 'bd305d69a4f44d2e85fe80d6ddd4c2d9',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/campaign-review.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'campaign-export-worker',
+  requestId: 'b81926b0-6166-4679-997e-33f164f0a8d5',
+  traceId: 'bd305d69a4f44d2e85fe80d6ddd4c2d9',
+  worker: 'campaign-export',
+  severity: 'critical',
+  message: 'Campaign export [redacted-id] moved to dead letter'
+}
+
+stdout | .scratch/code-review-2026-10-12/campaign-review.test.ts > campaign export worker > cancels an export job when consent is revoked
+Campaign export canceled (consent revoked) {
+  scope: 'campaign-export-worker',
+  requestId: '5303afb4-efb6-4d52-9231-629e4905a89c',
+  traceId: 'cabbf7499e644bff8fb5b1cd7f00db0f',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+stderr | .scratch/code-review-2026-10-12/campaign-review.test.ts > campaign export worker > REVIEW reproduces transient failure being silently acknowledged on retry
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: '56adbac2-14cb-456c-a91b-030e437f6df9',
+  traceId: 'd939d009c5d54dcebb9f58973afde5d0',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 0
+}
+Retrying campaign export job {
+  scope: 'campaign-export-worker',
+  requestId: '56adbac2-14cb-456c-a91b-030e437f6df9',
+  traceId: 'd939d009c5d54dcebb9f58973afde5d0',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  delaySeconds: 15
+}
+
+stdout | .scratch/code-review-2026-10-12/campaign-review.test.ts > campaign export worker > REVIEW reproduces transient failure being silently acknowledged on retry
+Campaign export job already claimed {
+  scope: 'campaign-export-worker',
+  requestId: '104e8305-012d-4aaa-9115-f3a23a37368c',
+  traceId: '0dda643005544a56a5ac5dea0514564b',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+stdout | .scratch/code-review-2026-10-12/campaign-review.test.ts > campaign export worker > REVIEW reproduces expired processing job being acknowledged without recovery
+Campaign export job already processing {
+  scope: 'campaign-export-worker',
+  requestId: 'f812e4c0-f1ae-49a0-943c-c9b1c1bb1f35',
+  traceId: 'c016f45f6c9144198556558dd76b1818',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+ ✓ .scratch/code-review-2026-10-12/campaign-review.test.ts (13 tests) 510ms
+ ✓ .scratch/code-review-2026-10-12/export-privacy-review.test.ts (2 tests) 361ms
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '243b2ef4-5161-42eb-874f-c7da7844f810',
+  traceId: 'd9d8914961c740568adc5d7b8252a20e',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '243b2ef4-5161-42eb-874f-c7da7844f810',
+  traceId: 'd9d8914961c740568adc5d7b8252a20e',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '3f1cb5ce-fc19-41cd-be78-2aa04268c9f2',
+  traceId: 'b15b5994da7f4135a992390dd37424a0',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '3f1cb5ce-fc19-41cd-be78-2aa04268c9f2',
+  traceId: 'b15b5994da7f4135a992390dd37424a0',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '42db370b-09e2-43f1-9c82-ee423666c6bd',
+  traceId: '563cb7facc494837a485330653b39bed',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '7ce78990-3009-452d-9389-ea80d10d3ea5',
+  traceId: 'ca9eea5e581844fb8ecf60ba2cbd97b2',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '7ce78990-3009-452d-9389-ea80d10d3ea5',
+  traceId: 'ca9eea5e581844fb8ecf60ba2cbd97b2',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > REVIEW reproduces terminal batch replay not repairing pending items
+Skipping payment batch; status is not pending {
+  scope: 'payment-worker',
+  requestId: '21455609-ecbf-42b6-8c90-b8fa63cbaafb',
+  traceId: '682d380a9284422bb7567d0397ff0b93',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  status: 'submitted'
+}
+
+ ✓ .scratch/code-review-2026-10-12/payment-review.test.ts (6 tests) 370ms
+ ✓ .scratch/code-review-2026-10-12/payment-dispatch-review.test.ts (1 test) 358ms
+
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+   Start at  20:25:54
+   Duration  4.70s (transform 246ms, setup 0ms, import 1.15s, tests 1.99s, environment 1.24s)

@@ -1,0 +1,175 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/patient-tool-access.test.tsx (7 tests) 713ms
+     ✓ redirects the patient Explore route to care guidance  322ms
+ ✓ tests/case-refresh.server.test.ts (5 tests) 392ms
+ ✓ tests/api.chat.proxy.test.ts (3 tests) 424ms
+     ✓ requires patientId for caregiver chat requests  422ms
+ ✓ tests/message-composer.test.tsx (3 tests) 65ms
+ ✓ tests/drizzle-meta.test.ts (21 tests) 8ms
+ ✓ tests/dashboard-ui-safety.test.ts (4 tests) 5ms
+ ✓ tests/wrangler-configs.test.ts (14 tests) 5ms
+ ✓ tests/messaging.server.test.ts (23 tests) 3779ms
+     ✓ retrieves messages in a thread  1117ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1113ms
+     ✓ queues email notification when message is sent  512ms
+     ✓ routes proxy patient message notifications to the owning caregiver  519ms
+stdout | tests/review-web-regressions.test.ts > account and authorization regressions against isolated test bindings
+✅ Environment: development
+
+ ✓ tests/review-web-regressions.test.ts (11 tests) 2275ms
+ ✓ tests/review-clinical-state-regressions.test.ts (5 tests) 376ms
+stderr | tests/review-export-recovery.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: '826330d2-b7da-4bc9-9cb0-d61a263c7bdc',
+  traceId: '1c91a13a91214906a2291a6112597ed8',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-export-recovery.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'campaign-export-worker',
+  requestId: '826330d2-b7da-4bc9-9cb0-d61a263c7bdc',
+  traceId: '1c91a13a91214906a2291a6112597ed8',
+  worker: 'campaign-export',
+  severity: 'critical',
+  message: 'Campaign export [redacted-id] moved to dead letter'
+}
+
+stdout | tests/review-export-recovery.test.ts > campaign export worker > cancels an export job when consent is revoked
+Campaign export canceled (consent revoked) {
+  scope: 'campaign-export-worker',
+  requestId: '7b54d181-d605-45e4-bdac-c2eef110e76f',
+  traceId: 'e897dfcee5374af481147ff1836031da',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+stderr | tests/review-export-recovery.test.ts > campaign export worker > retries transient failures with a new execution lease
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: '364d2bee-9f74-4ac2-8d51-a93ea9521b33',
+  traceId: '721ffc4d017c44c6bf0d00c2c0a48da4',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 0
+}
+Retrying campaign export job {
+  scope: 'campaign-export-worker',
+  requestId: '364d2bee-9f74-4ac2-8d51-a93ea9521b33',
+  traceId: '721ffc4d017c44c6bf0d00c2c0a48da4',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  delaySeconds: 15
+}
+
+ ✓ tests/review-export-recovery.test.ts (13 tests) 422ms
+ ✓ tests/review-ui-regressions.test.tsx (6 tests) 189ms
+ ✓ tests/review-cohort-limits.test.ts (1 test) 399ms
+   ✓ matches and resumes 160 patients within the D1 100-parameter limit  399ms
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '3df23641-e0fb-4b07-8217-6f681aae8c6e',
+  traceId: '05e2072652fb477bb8230a0ba3d789d5',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '3df23641-e0fb-4b07-8217-6f681aae8c6e',
+  traceId: '05e2072652fb477bb8230a0ba3d789d5',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '3b40350d-f2c6-462c-a3b7-901016ea10c2',
+  traceId: 'ccdaab9fd0f64be2ba29a7bfa7487fbc',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '3b40350d-f2c6-462c-a3b7-901016ea10c2',
+  traceId: 'ccdaab9fd0f64be2ba29a7bfa7487fbc',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '595632ec-f6e0-4f73-ad36-a2d80a0cbf23',
+  traceId: '173a22289c484281b6e9c869707f395b',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'a7b5a1ff-e85a-4535-952d-d4601d96c797',
+  traceId: '0a44273314af466480dc6fa03125b86a',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'a7b5a1ff-e85a-4535-952d-d4601d96c797',
+  traceId: '0a44273314af466480dc6fa03125b86a',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > does not acknowledge before terminal persistence succeeds
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'c5052663-627f-4c18-b31b-8e022be9bf20',
+  traceId: 'df406ab129b0419ba1fc5d1dbc972d2e',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+ ✓ tests/review-payment-recovery.test.ts (7 tests) 371ms
+ ✓ tests/managed-second-opinion-loader.test.ts (2 tests) 301ms
+ ✓ tests/review-export-privacy.test.ts (2 tests) 360ms
+ ✓ tests/review-payment-dispatch.test.ts (1 test) 357ms
+
+ Test Files  17 passed (17)
+      Tests  128 passed (128)
+   Start at  22:08:07
+   Duration  18.83s (transform 2.73s, setup 0ms, import 3.81s, tests 10.44s, environment 3.60s)

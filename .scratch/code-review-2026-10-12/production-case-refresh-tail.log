@@ -1,0 +1,3 @@
+{"config":"wrangler.case-refresh.jsonc","timestamp":1791872250140,"outcome":"ok","version":"124831ba-b062-4409-a1c5-ff2640aa76e1","type":"http","exceptions":[],"logCount":0}
+{"config":"wrangler.case-refresh.jsonc","timestamp":1791872278303,"outcome":"ok","version":"124831ba-b062-4409-a1c5-ff2640aa76e1","type":"http","exceptions":[],"logCount":0}
+wrangler.case-refresh.jsonc tail exit null

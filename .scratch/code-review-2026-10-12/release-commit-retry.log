@@ -1,0 +1,462 @@
+╭──────────────────────────────────────╮
+│ 🥊 lefthook v2.0.4  hook: pre-commit │
+╰──────────────────────────────────────╯
+┃  Repository hygiene ❯
+
+$ node ./scripts/security/check-repository-hygiene.mjs
+Repository hygiene check passed (2482 tracked files scanned).
+
+┃  Biome ❯
+
+$ biome check . .github/workflows/verify.yml app/components/messaging/message-actions-menu.tsx app/components/messaging/redesign/conversation-view.tsx app/components/messaging/redesign/message-bubble.tsx app/components/messaging/redesign/message-list.tsx app/components/messaging/use-message-polling.ts app/components/todos/todo-item.tsx app/components/ui/markdown-renderer.tsx app/hooks/use-assistant-scope.ts app/lib/anonymization/research-export-fields.ts app/lib/auth/auth.server.ts app/lib/auth/avatar-key.ts app/lib/auth/redirects.ts app/lib/database/caregiver-invitation-schema.ts app/lib/database/cohort-refresh-schema.ts app/lib/database/message-clock-schema.ts app/lib/database/schema.ts app/lib/database/snapshot-head-schema.ts app/lib/hooks/use-targeted-polling.ts app/lib/i18n/locales/ar.ts app/lib/i18n/locales/de.ts app/lib/i18n/locales/en.ts app/lib/i18n/locales/es.ts app/lib/i18n/locales/fr.ts app/lib/i18n/locales/id.ts app/lib/i18n/locales/ja.ts app/lib/i18n/locales/ko.ts app/lib/i18n/locales/lo.ts app/lib/i18n/locales/ms.ts app/lib/i18n/locales/my.ts app/lib/i18n/locales/sw.ts app/lib/i18n/locales/th.ts app/lib/i18n/locales/vi.ts app/lib/i18n/locales/zh-Hant.ts app/lib/i18n/locales/zh.ts app/lib/i18n/workspace-copy/ar.ts app/lib/i18n/workspace-copy/de.ts app/lib/i18n/workspace-copy/en.ts app/lib/i18n/workspace-copy/es.ts app/lib/i18n/workspace-copy/fr.ts app/lib/i18n/workspace-copy/id.ts app/lib/i18n/workspace-copy/ja.ts app/lib/i18n/workspace-copy/ko.ts app/lib/i18n/workspace-copy/lo.ts app/lib/i18n/workspace-copy/ms.ts app/lib/i18n/workspace-copy/my.ts app/lib/i18n/workspace-copy/sw.ts app/lib/i18n/workspace-copy/th.ts app/lib/i18n/workspace-copy/vi.ts app/lib/i18n/workspace-copy/zh-Hant.ts app/lib/i18n/workspace-copy/zh.ts app/lib/services/account-data-deletion.server.ts app/lib/services/admin-caregivers.server.ts app/lib/services/admin-patients.server.ts app/lib/services/artifact-deletion.server.ts app/lib/services/campaign-exports.server.ts app/lib/services/caregiver-access.server.ts app/lib/services/caregiver-email-invitations.server.ts app/lib/services/case-refresh-run-all-compat.server.ts app/lib/services/cohort-matcher.server.ts app/lib/services/deep-search-worker.server.ts app/lib/services/managed-patient-upload-link.server.ts app/lib/services/messaging.server.ts app/lib/services/patient-context.server.ts app/lib/services/patient-data-export.server.ts app/lib/services/patient-snapshot-read.server.ts app/lib/services/payment-batches.server.ts app/lib/services/report-index.server.ts app/routes/api/chat.ts 'app/routes/api/managed-patient-upload-links.$token.recovered-reports.ts' app/routes/api/messages.ts app/routes/api/poll.messages.ts app/routes/auth/layout.tsx app/routes/dashboard/assistant.tsx 'app/routes/dashboard/managed-patients.$proxyPatientId/second-opinion.tsx' 'app/routes/dashboard/managed-patients.$proxyPatientId/tasks.tsx' app/routes/dashboard/messages.tsx app/routes/dashboard/second-opinion.tsx 'app/routes/dashboard/support.patients.$patientId/assistant.tsx' app/routes/dashboard/tasks.tsx app/routes/images.ts app/routes/settings/account.tsx app/routes/settings/password.tsx app/styles/app.css docs/README.md docs/architecture/data-and-storage.md docs/development/testing-and-quality.md docs/operations/runtime.md docs/validation/code-review-remediation-2026-10-12.md drizzle/meta/0078_snapshot.json drizzle/meta/0079_snapshot.json drizzle/meta/0080_snapshot.json drizzle/meta/0081_snapshot.json drizzle/meta/0082_snapshot.json drizzle/meta/0083_snapshot.json drizzle/meta/0084_snapshot.json drizzle/meta/0085_snapshot.json drizzle/meta/_journal.json package.json tests/account-data-deletion.test.ts tests/api.chat.proxy.test.ts tests/api.managed-patient-upload-link-recovered-reports.test.ts tests/caregiver-access.server.test.ts tests/conversation-history-regressions.test.tsx tests/dashboard-messages.route.test.tsx tests/dashboard-ui-safety.test.ts tests/managed-second-opinion-loader.test.ts tests/message-composer.test.tsx tests/messaging.server.test.ts tests/molecular-tumor-board-generation-card.test.tsx tests/mtb-clinical-report-panel.test.tsx tests/patient-tool-access.test.tsx tests/report-action-menu.test.tsx tests/review-clinical-state-regressions.test.ts tests/review-cohort-limits.test.ts tests/review-export-privacy.test.ts tests/review-export-recovery.test.ts tests/review-payment-dispatch.test.ts tests/review-payment-recovery.test.ts tests/review-ui-regressions.test.tsx tests/review-web-regressions.test.ts tests/trial-candidate-assessment.view.test.tsx tests/utils/render.tsx tests/wrangler-configs.test.ts workers/case-refresh/orchestrator.ts workers/cohorts/index.ts workers/doc/index.ts workers/doc/snapshot-refresh.ts workers/exports/index.ts workers/payments/index.ts workers/payouts/index.ts workers/shared/llm-jobs/sweeper.ts workers/shared/llm-jobs/terminalizer.ts
+app/components/dashboard/trials/clinical-trial-results-experience.tsx:571:13 lint/complexity/noUselessFragments  FIXABLE  ━━━━━━━━━━
+
+  i This fragment is unnecessary.
+
+    569 │           </div>
+    570 │           {correctionKind === "criterion" ? (
+  > 571 │             <>
+        │             ^^
+  > 572 │               <div className="space-y-2">
+         ...
+  > 590 │               </div>
+  > 591 │             </>
+        │             ^^^
+    592 │           ) : null}
+    593 │           {correctionKind === "evidence" ? (
+
+  i A fragment is redundant if it contains only one child, or if it is the child of a html element, and is not a keyed fragment.
+
+  i Unsafe fix: Remove the Fragment
+
+     569  569 │             </div>
+     570  570 │             {correctionKind === "criterion" ? (
+     571      │ - ············<>
+     572      │ - ··············<div·className="space-y-2">
+          571 │ + ············<div·className="space-y-2">
+     573  572 │                   <Label htmlFor="clinical-review-state">
+     574  573 │                     {V4_COPY.replacementStateLabel}
+    ········· │
+     588  587 │                     <option value="unknown">unknown</option>
+     589  588 │                   </select>
+     590      │ - ··············</div>
+     591      │ - ············</>
+          589 │ + ··············</div>
+     592  590 │             ) : null}
+     593  591 │             {correctionKind === "evidence" ? (
+
+
+app/lib/i18n/locales/ar.ts:5320:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5318 │         runAssessment: "البحث عن التجارب السريرية المرشحة",
+    5319 │         execution: {
+  > 5320 │           ...trialProgressCopy["ar"],
+         │                                ^^^^
+    5321 │           waiting: "قيد الانتظار",
+    5322 │           running: "قيد التشغيل",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5318 5318 │           runAssessment: "البحث عن التجارب السريرية المرشحة",
+    5319 5319 │           execution: {
+    5320      │ - ··········...trialProgressCopy["ar"],
+         5320 │ + ··········...trialProgressCopy.ar,
+    5321 5321 │             waiting: "قيد الانتظار",
+    5322 5322 │             running: "قيد التشغيل",
+
+
+app/lib/i18n/locales/de.ts:5497:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5495 │         runAssessment: "Studienkandidaten finden",
+    5496 │         execution: {
+  > 5497 │           ...trialProgressCopy["de"],
+         │                                ^^^^
+    5498 │           waiting: "Wartend",
+    5499 │           running: "Wird ausgeführt",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5495 5495 │           runAssessment: "Studienkandidaten finden",
+    5496 5496 │           execution: {
+    5497      │ - ··········...trialProgressCopy["de"],
+         5497 │ + ··········...trialProgressCopy.de,
+    5498 5498 │             waiting: "Wartend",
+    5499 5499 │             running: "Wird ausgeführt",
+
+
+app/lib/i18n/locales/es.ts:5494:32 lint/complexity/useLiteralKeys  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The computed expression can be simplified without the use of a string literal.
+
+    5492 │         runAssessment: "Buscar ensayos candidatos",
+    5493 │         execution: {
+  > 5494 │           ...trialProgressCopy["es"],
+         │                                ^^^^
+    5495 │           waiting: "En espera",
+    5496 │           running: "En ejecución",
+
+  i Unsafe fix: Use a literal key instead.
+
+    5492 5492 │           runAssessment: "Buscar ensayos candidatos",
+    5493 5493 │           execution: {
+    5494      │ - ··········...trialProgressCopy["es"],
+         5494 │ + ··········...trialProgressCopy.es,
+    5495 5495 │             waiting: "En espera",
+    5496 5496 │             running: "En ejecución",
+
+
+biome.json:30:13 deserialize  DEPRECATED  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The use of the recommended field has been deprecated, and will removed in the next major version of Biome. Use preset instead.
+
+    28 │     }
+    29 │   },
+  > 30 │   "linter": {
+       │             ^
+  > 31 │     "enabled": true,
+        ...
+  > 63 │     }
+  > 64 │   },
+       │   ^
+    65 │   "css": {
+    66 │     "formatter": {
+
+  i Migrate the configuration with the proper command
+
+  $ biome migrate
+
+
+.scratch/trial-matching-performance/validation/ui/bundle.js check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! The size of the file is 1.4 MiB, which exceeds the configured maximum of 1.0 MiB for this project.
+    Use the `files.maxSize` configuration to change the maximum size of files processed, or `files.includes` to ignore the file.
+
+
+.scratch/trial-matching-performance/validation/ui/entry.tsx:42:12 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+
+    40 │   })),
+    41 │ };
+  > 42 │ createRoot(document.getElementById("root")!).render(
+       │            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    43 │   <I18nProvider language={lang} dictionary={dictionary}>
+    44 │     <main className="p-6">
+
+
+app/components/dashboard/guidelines/guideline-report-utils.ts:25:7 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+
+    23 │   job: Pick<GuidelineJobView, "result"> | null | undefined,
+    24 │ ): GuidelineRecommendation[] {
+  > 25 │   if (!job || !job.result) return [];
+       │       ^^^^^^^^^^^^^^^^^^^
+    26 │   try {
+    27 │     return extractRecommendationResultsFromPayload(job.result);
+
+  i Unsafe fix: Change to an optional chain.
+
+     23  23 │     job: Pick<GuidelineJobView, "result"> | null | undefined,
+     24  24 │   ): GuidelineRecommendation[] {
+     25     │ - ··if·(!job·||·!job.result)·return·[];
+         25 │ + ··if·(!job?.result)·return·[];
+     26  26 │     try {
+     27  27 │       return extractRecommendationResultsFromPayload(job.result);
+
+
+app/components/messaging/redesign/conversation-view.tsx:59:3 lint/correctness/useExhaustiveDependencies  FIXABLE  ━━━━━━━━━━
+
+  ! This hook does not specify its dependency on messages.length.
+
+    57 │   const paginationAbortControllerRef = useRef<AbortController | null>(null);
+    58 │
+  > 59 │   useEffect(() => {
+       │   ^^^^^^^^^
+    60 │     activeThreadIdRef.current = thread.id;
+    61 │     paginationRequestIdRef.current += 1;
+
+  i This dependency is being used here, but is not specified in the hook dependency list.
+
+    70 │     setOlderMessages([]);
+    71 │     setLoadingMore(false);
+  > 72 │     setHasMore(messages.length >= 100);
+       │                ^^^^^^^^^^^^^^^
+    73 │   }, [thread.id]);
+    74 │
+
+  i React relies on hook dependencies to determine when to re-compute Effects.
+    Failing to specify dependencies can result in Effects not updating correctly when state changes.
+    These "stale closures" are a common source of surprising bugs.
+
+  i Unsafe fix: Add the missing dependency messages.length to the list.
+
+    73 │ ··},·[thread.id,·messages.length]);
+       │                +++++++++++++++++
+
+app/lib/hooks/use-targeted-polling.ts:161:3 lint/correctness/useExhaustiveDependencies  FIXABLE  ━━━━━━━━━━
+
+  ! This hook specifies more dependencies than necessary: url, isEnabled.
+
+    159 │   );
+    160 │
+  > 161 │   useEffect(() => {
+        │   ^^^^^^^^^
+    162 │     setData(undefined);
+    163 │     setState("idle");
+
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+
+    170 │       stateRef.current = "idle";
+    171 │     };
+  > 172 │   }, [url, isEnabled]);
+        │       ^^^
+    173 │
+    174 │   useEffect(() => {
+
+  i Outer scope values aren't valid dependencies because mutating them doesn't re-render the component.
+
+    170 │       stateRef.current = "idle";
+    171 │     };
+  > 172 │   }, [url, isEnabled]);
+        │            ^^^^^^^^^
+    173 │
+    174 │   useEffect(() => {
+
+  i React relies on hook dependencies to determine when to re-compute Effects.
+    Specifying more dependencies than required can lead to unnecessary re-rendering
+    and degraded performance.
+
+  i Unsafe fix: Remove the extra dependencies from the list.
+
+    172 │ ··},·[url,·isEnabled]);
+        │       --------------
+
+app/lib/i18n/locales/ar.ts:4271:52 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4269 │         title: "شراء أرصدة",
+    4270 │         descriptionTemplate:
+  > 4271 │           "{creditsPerAnalysis} رصيد = تحليل واحد. ${pricePerCredit} لكل رصيد (${pricePerAnalysis} لكل تحليل).",
+         │                                                    ^^^^^^^^^^^^^^^^^
+    4272 │         quickSelectLabel: "اختيار سريع",
+    4273 │         popularBadge: "الأكثر شيوع�ا",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ar.ts:4285:58 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4283 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4284 │         submit: {
+  > 4285 │           defaultTemplate: "اشتر� {credits} رصيد�ا مقابل ${price}",
+         │                                                        ^^^^^^^^
+    4286 │           processing: "جار� المعالجة…",
+    4287 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/ar.ts:4295:52 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4293 │         perCredit: "لكل رصيد",
+    4294 │         perCreditHelperTemplate:
+  > 4295 │           "{creditsPerAnalysis} رصيد = تحليل واحد (${pricePerAnalysis} لكل تحليل)",
+         │                                                    ^^^^^^^^^^^^^^^^^^^
+    4296 │         bullets: {
+    4297 │           cached: "عرض النتائج المخزنة مؤقت�ا مجاني دائم�ا",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/de.ts:4420:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4418 │         title: "Credits kaufen",
+    4419 │         descriptionTemplate:
+  > 4420 │           "{creditsPerAnalysis} Credits = 1 Analyse. ${pricePerCredit} pro Credit (${pricePerAnalysis} pro Analyse).",
+         │                                                      ^^^^^^^^^^^^^^^^^
+    4421 │         quickSelectLabel: "Schnellauswahl",
+    4422 │         popularBadge: "Beliebt",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/de.ts:4433:51 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4431 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4432 │         submit: {
+  > 4433 │           defaultTemplate: "{credits} Credits für ${price} kaufen",
+         │                                                   ^^^^^^^^
+    4434 │           processing: "Wird verarbeitet…",
+    4435 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/de.ts:4443:54 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4441 │         perCredit: "Pro Credit",
+    4442 │         perCreditHelperTemplate:
+  > 4443 │           "{creditsPerAnalysis} Credits = 1 Analyse (${pricePerAnalysis} pro Analyse)",
+         │                                                      ^^^^^^^^^^^^^^^^^^^
+    4444 │         bullets: {
+    4445 │           cached: "Zwischengespeicherte Ergebnisse ansehen ist immer kostenlos",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/es.ts:4409:56 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4407 │         title: "Comprar créditos",
+    4408 │         descriptionTemplate:
+  > 4409 │           "{creditsPerAnalysis} créditos = 1 análisis. ${pricePerCredit} por crédito (${pricePerAnalysis} por análisis).",
+         │                                                        ^^^^^^^^^^^^^^^^^
+    4410 │         quickSelectLabel: "Selección rápida",
+    4411 │         popularBadge: "Popular",
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/es.ts:4423:60 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4421 │         summaryAnalysisTemplate: "= {analysisLabel}",
+    4422 │         submit: {
+  > 4423 │           defaultTemplate: "Comprar {credits} créditos por ${price}",
+         │                                                            ^^^^^^^^
+    4424 │           processing: "Procesando…",
+    4425 │         },
+
+  i Turn the string into a template string.
+
+
+app/lib/i18n/locales/es.ts:4433:56 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+
+    4431 │         perCredit: "Por crédito",
+    4432 │         perCreditHelperTemplate:
+  > 4433 │           "{creditsPerAnalysis} créditos = 1 análisis (${pricePerAnalysis} por análisis)",
+         │                                                        ^^^^^^^^^^^^^^^^^^^
+    4434 │         bullets: {
+    4435 │           cached: "Ver resultados en caché siempre es gratis",
+
+  i Turn the string into a template string.
+
+
+workers/trial-matcher/current-assessment-consumer.ts:54:9 lint/complexity/useOptionalChain  FIXABLE  ━━━━━━━━━━
+
+  ! Change to an optional chain.
+
+    52 │       ownerTerminalizer: owner,
+    53 │     });
+  > 54 │     if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    55 │       message.ack();
+    56 │       return;
+
+  i Unsafe fix: Change to an optional chain.
+
+     52  52 │         ownerTerminalizer: owner,
+     53  53 │       });
+     54     │ - ····if·(!claimed·||·claimed.kind·!==·"claimed"·||·!claimed.job.traceId)·{
+         54 │ + ····if·(claimed?.kind·!==·"claimed"·||·!claimed.job.traceId)·{
+     55  55 │         message.ack();
+     56  56 │         return;
+
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 111.
+Checked 1576 files in 1006ms. No fixes applied.
+Found 114 warnings.
+Found 17 infos.
+
+┃  Typecheck ❯
+
+$ WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc
+
+
+  ────────────────────────────────────
+summary: (done in 17.10 seconds)
+✔️ Repository hygiene (1.15 seconds)
+✔️ Biome (1.41 seconds)
+✔️ Typecheck (17.08 seconds)
+╭──────────────────────────────────────╮
+│ 🥊 lefthook v2.0.4  hook: commit-msg │
+╰──────────────────────────────────────╯
+┃  Commitlint ❯
+
+
+
+  ────────────────────────────────────
+summary: (done in 0.78 seconds)
+✔️ Commitlint (0.78 seconds)
+[main 79fcd15c] fix: address October code review findings
+ Committer: gw <gw@gws-MacBook-Air.local>
+Your name and email address were configured automatically based
+on your username and hostname. Please check that they are accurate.
+You can suppress this message by setting them explicitly. Run the
+following command and follow the instructions in your editor to edit
+your configuration file:
+
+    git config --global --edit
+
+After doing this, you may fix the identity used for this commit with:
+
+    git commit --amend --reset-author
+
+ 162 files changed, 160001 insertions(+), 1352 deletions(-)
+ create mode 100644 .github/workflows/verify.yml
+ create mode 100644 app/hooks/use-assistant-scope.ts
+ create mode 100644 app/lib/anonymization/research-export-fields.ts
+ create mode 100644 app/lib/auth/avatar-key.ts
+ create mode 100644 app/lib/database/caregiver-invitation-schema.ts
+ create mode 100644 app/lib/database/cohort-refresh-schema.ts
+ create mode 100644 app/lib/database/message-clock-schema.ts
+ create mode 100644 app/lib/database/snapshot-head-schema.ts
+ create mode 100644 app/lib/services/caregiver-email-invitations.server.ts
+ create mode 100644 docs/validation/code-review-remediation-2026-10-12.md
+ create mode 100644 drizzle/0078_account_artifact_manifest.sql
+ create mode 100644 drizzle/0079_message_mutation_versions.sql
+ create mode 100644 drizzle/0080_llm_terminal_intent.sql
+ create mode 100644 drizzle/0081_patient_snapshot_heads.sql
+ create mode 100644 drizzle/0082_payment_dispatch.sql
+ create mode 100644 drizzle/0083_export_execution_leases.sql
+ create mode 100644 drizzle/0084_caregiver_email_invitations.sql
+ create mode 100644 drizzle/0085_cohort_refresh_progress.sql
+ create mode 100644 drizzle/meta/0078_snapshot.json
+ create mode 100644 drizzle/meta/0079_snapshot.json
+ create mode 100644 drizzle/meta/0080_snapshot.json
+ create mode 100644 drizzle/meta/0081_snapshot.json
+ create mode 100644 drizzle/meta/0082_snapshot.json
+ create mode 100644 drizzle/meta/0083_snapshot.json
+ create mode 100644 drizzle/meta/0084_snapshot.json
+ create mode 100644 drizzle/meta/0085_snapshot.json
+ create mode 100644 tests/conversation-history-regressions.test.tsx
+ create mode 100644 tests/review-clinical-state-regressions.test.ts
+ create mode 100644 tests/review-cohort-limits.test.ts
+ create mode 100644 tests/review-export-privacy.test.ts
+ create mode 100644 tests/review-export-recovery.test.ts
+ create mode 100644 tests/review-payment-dispatch.test.ts
+ create mode 100644 tests/review-payment-recovery.test.ts
+ create mode 100644 tests/review-ui-regressions.test.tsx
+ create mode 100644 tests/review-web-regressions.test.ts
+ create mode 100644 tests/utils/render.tsx

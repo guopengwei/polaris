@@ -1,0 +1,3 @@
+
+> @ typecheck /Users/gw/Documents/polaris
+> WRANGLER_LOG_PATH=.wrangler/logs react-router typegen && tsc

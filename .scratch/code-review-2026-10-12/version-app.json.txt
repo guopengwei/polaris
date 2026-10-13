@@ -1,0 +1,493 @@
+{
+  "id": "ea9321d9-e607-4026-8762-9caa959664ff",
+  "number": 649,
+  "metadata": {
+    "created_on": "2026-10-13T06:15:37.407262Z",
+    "source": "wrangler",
+    "author_id": "a4127f4a7ed28c84b437f6727c4eaddf",
+    "author_email": "dpathsg@gmail.com",
+    "has_preview": true
+  },
+  "annotations": {
+    "workers/triggered_by": "version_upload"
+  },
+  "resources": {
+    "script": {
+      "etag": "011b33b0578ff6602ba84237e6936cc21c7c00f0942c5f384785950faf1e23fa",
+      "handlers": [
+        "fetch",
+        "scheduled",
+        "queue"
+      ],
+      "last_deployed_from": "wrangler"
+    },
+    "script_runtime": {
+      "assets": {
+        "serve_directly": true,
+        "raw_run_worker_first": false,
+        "base_path": "/"
+      },
+      "compatibility_date": "2026-09-03",
+      "compatibility_flags": [
+        "nodejs_compat",
+        "nodejs_compat_populate_process_env"
+      ],
+      "usage_model": "standard"
+    },
+    "bindings": [
+      {
+        "name": "ADMIN_USER_IDS",
+        "text": "gmRFzJR4f3tdRJXMAh2fP7aDQh9dCbwb",
+        "type": "plain_text"
+      },
+      {
+        "name": "AI_QUEUE",
+        "queue_name": "polaris-ai-tasks",
+        "type": "queue"
+      },
+      {
+        "environment": "production",
+        "name": "AI_SERVICE",
+        "service": "polaris-ai",
+        "type": "service"
+      },
+      {
+        "name": "ALLOWED_ORIGINS",
+        "text": "https://polaris.dpath.ai",
+        "type": "plain_text"
+      },
+      {
+        "name": "AMAZON_GIFT_CARD_SKU",
+        "text": "polaris-amazon-digital",
+        "type": "plain_text"
+      },
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "queue_name": "polaris-analysis-orchestration-events",
+        "type": "queue"
+      },
+      {
+        "name": "ANALYSIS_REPORT_V2_DEEP_SEARCH",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "ANALYSIS_REPORT_V2_GUIDELINE",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "ANALYSIS_REPORT_V2_MTB",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "ANALYSIS_REPORT_V2_SECOND_OPINION",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "ANALYSIS_REPORT_V2_TRIAL_MATCHER",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "API_AUTH_TOKEN",
+        "type": "secret_text"
+      },
+      {
+        "name": "APP_BASE_URL",
+        "text": "https://polaris.dpath.ai",
+        "type": "plain_text"
+      },
+      {
+        "name": "APP_KV",
+        "namespace_id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "type": "kv_namespace"
+      },
+      {
+        "name": "BETTER_AUTH_SECRET",
+        "type": "secret_text"
+      },
+      {
+        "name": "BETTER_AUTH_URL",
+        "text": "https://polaris.dpath.ai",
+        "type": "plain_text"
+      },
+      {
+        "name": "CAMPAIGN_EXPORT_QUEUE",
+        "queue_name": "polaris-campaign-exports",
+        "type": "queue"
+      },
+      {
+        "name": "CAREGIVER_MANAGE_CAPABILITIES_V1",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "queue_name": "polaris-case-refresh",
+        "type": "queue"
+      },
+      {
+        "name": "CLINICAL_TRIAL_RESULTS_EXPERIENCE",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "CREDIT_PRICE_CENTS",
+        "text": "100",
+        "type": "plain_text"
+      },
+      {
+        "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "name": "DB",
+        "type": "d1"
+      },
+      {
+        "name": "DEEP_SEARCH_QUEUE",
+        "queue_name": "polaris-deep-search-tasks",
+        "type": "queue"
+      },
+      {
+        "environment": "production",
+        "name": "DEEP_SEARCH_SERVICE",
+        "service": "polaris-deep-search",
+        "type": "service"
+      },
+      {
+        "name": "DOC_FAILURE_ALERT_THRESHOLD",
+        "text": "0.1",
+        "type": "plain_text"
+      },
+      {
+        "name": "DOC_FAILURE_ALERT_WINDOW_HOURS",
+        "text": "24",
+        "type": "plain_text"
+      },
+      {
+        "environment": "production",
+        "name": "DOC_SERVICE",
+        "service": "polaris-doc",
+        "type": "service"
+      },
+      {
+        "name": "DOC_STRUCTURED_ATTEMPTS",
+        "text": "3",
+        "type": "plain_text"
+      },
+      {
+        "name": "DOC_STRUCTURED_BACKOFF_MAX_MS",
+        "text": "5000",
+        "type": "plain_text"
+      },
+      {
+        "name": "DOC_STRUCTURED_BACKOFF_MS",
+        "text": "500",
+        "type": "plain_text"
+      },
+      {
+        "name": "DOCUMENT_QUEUE",
+        "queue_name": "polaris-documents",
+        "type": "queue"
+      },
+      {
+        "name": "DOC_WORKER_CONCURRENCY",
+        "text": "10",
+        "type": "plain_text"
+      },
+      {
+        "allowed_sender_addresses": [
+          "support@polaris.dpath.ai"
+        ],
+        "name": "EMAIL",
+        "type": "send_email"
+      },
+      {
+        "name": "EMAIL_SENDER_ADDRESS",
+        "text": "support@polaris.dpath.ai",
+        "type": "plain_text"
+      },
+      {
+        "name": "EMAIL_SENDER_NAME",
+        "text": "Polaris Health",
+        "type": "plain_text"
+      },
+      {
+        "name": "ENVIRONMENT",
+        "text": "production",
+        "type": "plain_text"
+      },
+      {
+        "name": "FREE_TRIAL_CREDITS",
+        "text": "200",
+        "type": "plain_text"
+      },
+      {
+        "name": "GEMINI_API_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "GEMINI_MODEL",
+        "text": "gemini-3.8-flash",
+        "type": "plain_text"
+      },
+      {
+        "name": "GENAI_PROVIDER_MODE",
+        "text": "google",
+        "type": "plain_text"
+      },
+      {
+        "name": "GOOGLE_CLIENT_ID",
+        "type": "secret_text"
+      },
+      {
+        "name": "GOOGLE_CLIENT_SECRET",
+        "type": "secret_text"
+      },
+      {
+        "name": "GROUNDED_EVIDENCE_V1_DEEP_SEARCH",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "GROUNDED_EVIDENCE_V1_MTB",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "GROUNDED_EVIDENCE_V1_SECOND_OPINION",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "GUIDELINE_QUEUE",
+        "queue_name": "polaris-guideline",
+        "type": "queue"
+      },
+      {
+        "environment": "production",
+        "name": "GUIDELINE_SERVICE",
+        "service": "polaris-guideline",
+        "type": "service"
+      },
+      {
+        "name": "LLM_CACHE_ACTIVE_KEY_VERSION",
+        "text": "1",
+        "type": "plain_text"
+      },
+      {
+        "name": "LLM_CACHE_DEFAULT_TTL_SECONDS",
+        "text": "86400",
+        "type": "plain_text"
+      },
+      {
+        "name": "LLM_CACHE_ENCRYPTION_KEYS",
+        "type": "secret_text"
+      },
+      {
+        "name": "LLM_JOB_RUNTIME_V2_AI",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "LLM_JOB_RUNTIME_V2_GUIDELINE",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "LLM_JOB_RUNTIME_V2_MTB",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "LLM_JOB_RUNTIME_V2_SECOND_OPINION",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "LLM_JOB_RUNTIME_V2_TRIAL_MATCHER",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "dataset": "polaris-metrics",
+        "name": "METRICS",
+        "type": "analytics_engine"
+      },
+      {
+        "name": "MOLECULAR_TUMOR_BOARD_QUEUE",
+        "queue_name": "polaris-molecular-tumor-board",
+        "type": "queue"
+      },
+      {
+        "name": "MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "NOTIFICATION_QUEUE",
+        "queue_name": "polaris-notifications",
+        "type": "queue"
+      },
+      {
+        "name": "OPENAI_API_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "OPENAI_BASE_URL",
+        "text": "https://openrouter.ai/api/v1",
+        "type": "plain_text"
+      },
+      {
+        "name": "OPENAI_MODEL",
+        "text": "gemini-3.8-flash",
+        "type": "plain_text"
+      },
+      {
+        "name": "PATIENT_ASSISTANT_AI_RELEASE_APPROVED",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "PAYMENT_QUEUE",
+        "queue_name": "polaris-payments",
+        "type": "queue"
+      },
+      {
+        "name": "PDF_QUEUE",
+        "queue_name": "polaris-report-pdf",
+        "type": "queue"
+      },
+      {
+        "name": "PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "PRO_REPORTS_QUEUE",
+        "queue_name": "polaris-pro-reports-queue",
+        "type": "queue"
+      },
+      {
+        "bucket_name": "polaris-prod-storage",
+        "name": "R2",
+        "type": "r2_bucket"
+      },
+      {
+        "name": "RESEARCH_EXPORT_RELEASE_APPROVED",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "RESEND_API_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "RUN_ALL_ORCHESTRATION_V2",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "RUN_ALL_ORCHESTRATION_V2_PERCENT",
+        "text": "5",
+        "type": "plain_text"
+      },
+      {
+        "name": "SECOND_OPINION_QUEUE",
+        "queue_name": "polaris-second-opinion",
+        "type": "queue"
+      },
+      {
+        "environment": "production",
+        "name": "SECOND_OPINION_SERVICE",
+        "service": "polaris-second-opinion",
+        "type": "service"
+      },
+      {
+        "name": "SESSION_COOKIE_CACHE_MAX_AGE_SECONDS",
+        "text": "300",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_FRESH_AGE_SECONDS",
+        "text": "300",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_MAX_AGE_SECONDS",
+        "text": "1209600",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_UPDATE_AGE_SECONDS",
+        "text": "43200",
+        "type": "plain_text"
+      },
+      {
+        "name": "STRIPE_PRODUCT_ID",
+        "text": "prod_TXEyRqSnBv07Ox",
+        "type": "plain_text"
+      },
+      {
+        "name": "STRIPE_PUBLISHABLE_KEY",
+        "text": "pk_live_51Sa70M2dmgAsRO6Ehwuigb101snfabMzoz6lGPyjjG61irMjmeu5kaDBbZ7Qs5PWkAaTWmshzsrfgvEiaBZV9npy00iP05QpaU",
+        "type": "plain_text"
+      },
+      {
+        "name": "STRIPE_SECRET_KEY",
+        "type": "secret_text"
+      },
+      {
+        "name": "STRIPE_WEBHOOK_SECRET",
+        "type": "secret_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED",
+        "text": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE",
+        "text": "active",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING",
+        "text": "false",
+        "type": "plain_text"
+      },
+      {
+        "name": "TRIAL_MATCHING_QUEUE",
+        "queue_name": "polaris-trial-matching",
+        "type": "queue"
+      }
+    ]
+  }
+}

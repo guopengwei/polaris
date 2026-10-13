@@ -1,0 +1,10 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ✓ tests/workers/llm-jobs.runtime.test.ts (15 tests) 369ms
+ ✓ tests/review-clinical-state-regressions.test.ts (5 tests) 344ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  21:19:53
+   Duration  3.04s (transform 1.09s, setup 0ms, import 1.64s, tests 713ms, environment 571ms)

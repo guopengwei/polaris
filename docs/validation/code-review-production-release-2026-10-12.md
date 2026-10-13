@@ -111,7 +111,7 @@ cover their changed logic with synthetic data and mocked external services.
 | `wrangler.cleanup.jsonc` | `b378ed60-ccf0-4c36-a331-247eab1f5906` |
 | `wrangler.analytics.jsonc` | `b6de29a4-2bcc-4028-9d04-23a2ed7ee1a9` |
 
-Safe operational evidence is retained locally under
+Review reports and safe operational evidence are versioned under
 `.scratch/code-review-2026-10-12/`, including migration logs, the before/after
 Worker inventories, version binding checks, HTTP results, terminal audits, and
 content-free tail summaries. Staging browser credentials and branch protection

@@ -1,0 +1,21 @@
+{
+  "wrangler.guideline.jsonc": "1896ab1b-32bf-41bb-8748-a690b72be612",
+  "wrangler.deep-search.jsonc": "09dd8dbe-0f5d-49ab-a1ff-6b78c5f80ac9",
+  "wrangler.ai.jsonc": "e175669b-993e-4aaf-96d7-05087e0ea78d",
+  "wrangler.doc.jsonc": "eadf68f3-cdfe-45c3-864c-ab9b411d1b73",
+  "wrangler.second-opinion.jsonc": "d5914aef-47b3-4182-ae73-1be18dd1ee06",
+  "wrangler.trials.jsonc": "2037891b-fd8b-475e-8601-1c4a94d6d0c6",
+  "wrangler.molecular-tumor-board.jsonc": "c6810c7d-28bb-4c28-ad2d-873f7bfde571",
+  "wrangler.pro-reports.jsonc": "ed0a8042-33f3-46e6-88c9-1a14625e267d",
+  "wrangler.pdf.jsonc": "b1e425c3-74e9-455e-b094-8d6e0de06ffd",
+  "wrangler.case-refresh.jsonc": "124831ba-b062-4409-a1c5-ff2640aa76e1",
+  "wrangler.jsonc": "ea9321d9-e607-4026-8762-9caa959664ff",
+  "wrangler.payments.jsonc": "41eb8ab4-5993-4d0e-8d03-f2c1a62e2af8",
+  "wrangler.notifications.jsonc": "2aad0ba3-1832-46b2-98c9-584e630d002d",
+  "wrangler.gemini-proxy.jsonc": "b01087b4-b1df-44b8-8b35-caef1f27105a",
+  "wrangler.payouts.jsonc": "ddbf4ec5-f3cb-49a5-8391-26462804e33b",
+  "wrangler.cohorts.jsonc": "4e5f9957-843f-46d6-9d03-42e807b026e6",
+  "wrangler.exports.jsonc": "2513d1d8-6566-4678-9569-23c59931fae6",
+  "wrangler.cleanup.jsonc": "b378ed60-ccf0-4c36-a331-247eab1f5906",
+  "wrangler.analytics.jsonc": "b6de29a4-2bcc-4028-9d04-23a2ed7ee1a9"
+}

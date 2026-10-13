@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/review-web-regressions.test.ts > account and authorization regressions against isolated test bindings
+✅ Environment: development
+
+ ✓ tests/review-web-regressions.test.ts (11 tests) 4362ms
+     ✓ rejects arbitrary avatar metadata and preserves another patient’s object  405ms
+ ✓ tests/review-cohort-limits.test.ts (1 test) 740ms
+   ✓ matches and resumes 160 patients within the D1 100-parameter limit  739ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  22:34:54
+   Duration  6.60s (transform 2.40s, setup 0ms, import 904ms, tests 5.10s, environment 396ms)

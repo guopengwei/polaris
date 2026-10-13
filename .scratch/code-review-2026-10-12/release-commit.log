@@ -1,0 +1,4 @@
+╭──────────────────────────────────────╮
+│ 🥊 lefthook v2.0.4  hook: pre-commit │
+╰──────────────────────────────────────╯
+.git/hooks/pre-commit: line 12: 93074 Terminated: 15          "$dir/node_modules/lefthook/bin/index.js" "$@"

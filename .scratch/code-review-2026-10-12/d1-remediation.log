@@ -1,0 +1,5 @@
+
+> @ d1:writes:check /Users/gw/Documents/polaris
+> node ./scripts/db/check-d1-write-model.mjs
+
+D1 write-model check passed.

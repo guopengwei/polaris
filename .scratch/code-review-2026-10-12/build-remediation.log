@@ -1,0 +1,566 @@
+
+> @ build /Users/gw/Documents/polaris
+> WRANGLER_LOG_PATH=.wrangler/logs react-router build
+
+Using Vite Environment API (experimental)
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2902 modules transformed.
+Generated an empty chunk: "api.caregiver.queue.stream".
+Generated an empty chunk: "admin.marketplace".
+Generated an empty chunk: "admin.rnd-contribution".
+Generated an empty chunk: "admin.trial-candidate-assessment-shadow-runs".
+Generated an empty chunk: "analysis-reports.upgrade".
+Generated an empty chunk: "better".
+Generated an empty chunk: "caregiver.queue.analytics".
+Generated an empty chunk: "caregivers".
+Generated an empty chunk: "chat".
+Generated an empty chunk: "color-scheme".
+Generated an empty chunk: "deep-search.reports._reportId".
+Generated an empty chunk: "documents._documentId.download".
+Generated an empty chunk: "documents._documentId.export".
+Generated an empty chunk: "documents._documentId.markdown".
+Generated an empty chunk: "documents._documentId.reprocess".
+Generated an empty chunk: "documents._documentId".
+Generated an empty chunk: "documents.recovered-reports".
+Generated an empty chunk: "documents".
+Generated an empty chunk: "internal.case-reprocessing".
+Generated an empty chunk: "language".
+Generated an empty chunk: "managed-patient-upload-links._token.documents".
+Generated an empty chunk: "managed-patient-upload-links._token.recovered-reports".
+Generated an empty chunk: "managed-patient-upload-links".
+Generated an empty chunk: "messages".
+Generated an empty chunk: "notifications.preferences".
+Generated an empty chunk: "notifications.stats".
+Generated an empty chunk: "notifications.templates".
+Generated an empty chunk: "notifications.test".
+Generated an empty chunk: "notifications".
+Generated an empty chunk: "patient-actions".
+Generated an empty chunk: "patients._patientId.documents.status-summary".
+Generated an empty chunk: "patients._patientId.documents".
+Generated an empty chunk: "patients._patientId.todos".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.candidates".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.criterion-reviews".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.dispositions".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.evidence-reviews".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.export".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId.status".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments._assessmentId".
+Generated an empty chunk: "patients._patientId.trial-candidate-assessments".
+Generated an empty chunk: "poll.document-jobs".
+Generated an empty chunk: "poll.explore-jobs".
+Generated an empty chunk: "poll.guideline-jobs".
+Generated an empty chunk: "poll.messages".
+Generated an empty chunk: "poll.report-pdfs".
+Generated an empty chunk: "poll.second-opinion-jobs".
+Generated an empty chunk: "poll.trial-jobs".
+Generated an empty chunk: "proxy-patients".
+Generated an empty chunk: "reports._reportType._reportId.email".
+Generated an empty chunk: "reports._reportType._reportId.pdf.retry".
+Generated an empty chunk: "reports._reportType._reportId.pdf".
+Generated an empty chunk: "self-reports.draft-from-transcript".
+Generated an empty chunk: "stripe.checkout".
+Generated an empty chunk: "stripe.webhook".
+Generated an empty chunk: "support.translate-ai-report".
+Generated an empty chunk: "text-size".
+Generated an empty chunk: "ux.events".
+Generated an empty chunk: "ux.feedback".
+Generated an empty chunk: "voice.live-token".
+Generated an empty chunk: "documents._documentId.preview".
+Generated an empty chunk: "tasks._taskId.activity".
+Generated an empty chunk: "images".
+Generated an empty chunk: "index".
+rendering chunks...
+computing gzip size...
+build/client/.assetsignore                                                                                         0.02 kB
+build/client/.vite/manifest.json                                                                                 282.08 kB │ gzip: 24.62 kB
+build/client/assets/app-CvKG8wp5.css                                                                             211.36 kB │ gzip: 32.32 kB
+build/client/assets/api.caregiver.queue.stream-l0sNRNKZ.js                                                         0.00 kB │ gzip:  0.02 kB
+build/client/assets/admin.marketplace-l0sNRNKZ.js                                                                  0.00 kB │ gzip:  0.02 kB
+build/client/assets/admin.rnd-contribution-l0sNRNKZ.js                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/admin.trial-candidate-assessment-shadow-runs-l0sNRNKZ.js                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/analysis-reports.upgrade-l0sNRNKZ.js                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/better-l0sNRNKZ.js                                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/caregiver.queue.analytics-l0sNRNKZ.js                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/caregivers-l0sNRNKZ.js                                                                         0.00 kB │ gzip:  0.02 kB
+build/client/assets/chat-l0sNRNKZ.js                                                                               0.00 kB │ gzip:  0.02 kB
+build/client/assets/color-scheme-l0sNRNKZ.js                                                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/deep-search.reports._reportId-l0sNRNKZ.js                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.download-l0sNRNKZ.js                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.export-l0sNRNKZ.js                                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.markdown-l0sNRNKZ.js                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.reprocess-l0sNRNKZ.js                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId-l0sNRNKZ.js                                                              0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents.recovered-reports-l0sNRNKZ.js                                                        0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents-l0sNRNKZ.js                                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/internal.case-reprocessing-l0sNRNKZ.js                                                         0.00 kB │ gzip:  0.02 kB
+build/client/assets/language-l0sNRNKZ.js                                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/managed-patient-upload-links._token.documents-l0sNRNKZ.js                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/managed-patient-upload-links._token.recovered-reports-l0sNRNKZ.js                              0.00 kB │ gzip:  0.02 kB
+build/client/assets/managed-patient-upload-links-l0sNRNKZ.js                                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/messages-l0sNRNKZ.js                                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.preferences-l0sNRNKZ.js                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.stats-l0sNRNKZ.js                                                                0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.templates-l0sNRNKZ.js                                                            0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications.test-l0sNRNKZ.js                                                                 0.00 kB │ gzip:  0.02 kB
+build/client/assets/notifications-l0sNRNKZ.js                                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/patient-actions-l0sNRNKZ.js                                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.documents.status-summary-l0sNRNKZ.js                                       0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.documents-l0sNRNKZ.js                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.todos-l0sNRNKZ.js                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.candidates-l0sNRNKZ.js           0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.criterion-reviews-l0sNRNKZ.js    0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.dispositions-l0sNRNKZ.js         0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.evidence-reviews-l0sNRNKZ.js     0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.export-l0sNRNKZ.js               0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId.status-l0sNRNKZ.js               0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments._assessmentId-l0sNRNKZ.js                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/patients._patientId.trial-candidate-assessments-l0sNRNKZ.js                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.document-jobs-l0sNRNKZ.js                                                                 0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.explore-jobs-l0sNRNKZ.js                                                                  0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.guideline-jobs-l0sNRNKZ.js                                                                0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.messages-l0sNRNKZ.js                                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.report-pdfs-l0sNRNKZ.js                                                                   0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.second-opinion-jobs-l0sNRNKZ.js                                                           0.00 kB │ gzip:  0.02 kB
+build/client/assets/poll.trial-jobs-l0sNRNKZ.js                                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/proxy-patients-l0sNRNKZ.js                                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/reports._reportType._reportId.email-l0sNRNKZ.js                                                0.00 kB │ gzip:  0.02 kB
+build/client/assets/reports._reportType._reportId.pdf.retry-l0sNRNKZ.js                                            0.00 kB │ gzip:  0.02 kB
+build/client/assets/reports._reportType._reportId.pdf-l0sNRNKZ.js                                                  0.00 kB │ gzip:  0.02 kB
+build/client/assets/self-reports.draft-from-transcript-l0sNRNKZ.js                                                 0.00 kB │ gzip:  0.02 kB
+build/client/assets/stripe.checkout-l0sNRNKZ.js                                                                    0.00 kB │ gzip:  0.02 kB
+build/client/assets/stripe.webhook-l0sNRNKZ.js                                                                     0.00 kB │ gzip:  0.02 kB
+build/client/assets/support.translate-ai-report-l0sNRNKZ.js                                                        0.00 kB │ gzip:  0.02 kB
+build/client/assets/text-size-l0sNRNKZ.js                                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/ux.events-l0sNRNKZ.js                                                                          0.00 kB │ gzip:  0.02 kB
+build/client/assets/ux.feedback-l0sNRNKZ.js                                                                        0.00 kB │ gzip:  0.02 kB
+build/client/assets/voice.live-token-l0sNRNKZ.js                                                                   0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents._documentId.preview-l0sNRNKZ.js                                                      0.00 kB │ gzip:  0.02 kB
+build/client/assets/tasks._taskId.activity-l0sNRNKZ.js                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/images-l0sNRNKZ.js                                                                             0.00 kB │ gzip:  0.02 kB
+build/client/assets/index-l0sNRNKZ.js                                                                              0.00 kB │ gzip:  0.02 kB
+build/client/assets/documents-9MbypMyk.js                                                                          0.04 kB │ gzip:  0.06 kB
+build/client/assets/index-Ds5yF1gS.js                                                                              0.06 kB │ gzip:  0.08 kB
+build/client/assets/deep-search-BeFwMVN5.js                                                                        0.08 kB │ gzip:  0.09 kB
+build/client/assets/attention-copy-Dd2EaS0H.js                                                                     0.09 kB │ gzip:  0.10 kB
+build/client/assets/credits-D2wyudEO.js                                                                            0.10 kB │ gzip:  0.11 kB
+build/client/assets/consume-fetcher-data-once-BLYDPX9h.js                                                          0.10 kB │ gzip:  0.11 kB
+build/client/assets/view-CB13y_nI.js                                                                               0.10 kB │ gzip:  0.10 kB
+build/client/assets/meta-DR9e3uxm.js                                                                               0.13 kB │ gzip:  0.13 kB
+build/client/assets/check-C5dfKSnK.js                                                                              0.13 kB │ gzip:  0.15 kB
+build/client/assets/circle-Bf-I6pCR.js                                                                             0.14 kB │ gzip:  0.14 kB
+build/client/assets/chevron-down-CPZY9Acl.js                                                                       0.14 kB │ gzip:  0.15 kB
+build/client/assets/chevron-up-KSYVyMbd.js                                                                         0.14 kB │ gzip:  0.15 kB
+build/client/assets/chevron-right-BLDjkHti.js                                                                      0.15 kB │ gzip:  0.15 kB
+build/client/assets/post-sign-in-C1LfXXr4.js                                                                       0.15 kB │ gzip:  0.15 kB
+build/client/assets/billing-24JcH9l5.js                                                                            0.15 kB │ gzip:  0.15 kB
+build/client/assets/index-C4QmB8KT.js                                                                              0.15 kB │ gzip:  0.15 kB
+build/client/assets/email-notifications-Bnk0_TaV.js                                                                0.15 kB │ gzip:  0.15 kB
+build/client/assets/index-D17hSi50.js                                                                              0.15 kB │ gzip:  0.15 kB
+build/client/assets/config-CcEaFA8G.js                                                                             0.16 kB │ gzip:  0.16 kB
+build/client/assets/arrow-up-SKRniLHO.js                                                                           0.18 kB │ gzip:  0.17 kB
+build/client/assets/clock-DlRDGiRs.js                                                                              0.18 kB │ gzip:  0.17 kB
+build/client/assets/arrow-right-BsmVoqys.js                                                                        0.18 kB │ gzip:  0.17 kB
+build/client/assets/arrow-up-right-BuPrgdz_.js                                                                     0.18 kB │ gzip:  0.17 kB
+build/client/assets/search-Be3qkf5q.js                                                                             0.18 kB │ gzip:  0.17 kB
+build/client/assets/display-DjxxMjvk.js                                                                            0.19 kB │ gzip:  0.15 kB
+build/client/assets/circle-check-piN9KdTJ.js                                                                       0.19 kB │ gzip:  0.17 kB
+build/client/assets/gauge-3gmrj7T1.js                                                                              0.19 kB │ gzip:  0.18 kB
+build/client/assets/trial-candidate-assessment-view-Bj6-W2al.js                                                    0.19 kB │ gzip:  0.16 kB
+build/client/assets/user-zk5nss8f.js                                                                               0.21 kB │ gzip:  0.19 kB
+build/client/assets/layout-BkEaVcn2.js                                                                             0.21 kB │ gzip:  0.18 kB
+build/client/assets/sonner.client-CCoY1DjS.js                                                                      0.21 kB │ gzip:  0.16 kB
+build/client/assets/lock-DplCDP7o.js                                                                               0.22 kB │ gzip:  0.20 kB
+build/client/assets/sign-out-PcPd1Sz1.js                                                                           0.23 kB │ gzip:  0.19 kB
+build/client/assets/mail-RGXr-Nkw.js                                                                               0.23 kB │ gzip:  0.21 kB
+build/client/assets/pill-DiwI7EMm.js                                                                               0.23 kB │ gzip:  0.19 kB
+build/client/assets/beaker-BFd6AJ6K.js                                                                             0.24 kB │ gzip:  0.20 kB
+build/client/assets/ellipsis-vertical-cy2uURIF.js                                                                  0.25 kB │ gzip:  0.18 kB
+build/client/assets/copy-TQibUvZy.js                                                                               0.25 kB │ gzip:  0.22 kB
+build/client/assets/download-Dmt6PRof.js                                                                           0.25 kB │ gzip:  0.20 kB
+build/client/assets/globe-CAtKXOo_.js                                                                              0.25 kB │ gzip:  0.19 kB
+build/client/assets/use-is-pending-CtlhU879.js                                                                     0.25 kB │ gzip:  0.21 kB
+build/client/assets/database-CwMJFzqu.js                                                                           0.26 kB │ gzip:  0.21 kB
+build/client/assets/skeleton-CVbvz5NO.js                                                                           0.26 kB │ gzip:  0.21 kB
+build/client/assets/report-pdf-BTwVUYjS.js                                                                         0.26 kB │ gzip:  0.18 kB
+build/client/assets/test-tube-B-oqxO8S.js                                                                          0.26 kB │ gzip:  0.21 kB
+build/client/assets/funnel-DiuCsbus.js                                                                             0.27 kB │ gzip:  0.22 kB
+build/client/assets/external-link-beyGXlt1.js                                                                      0.27 kB │ gzip:  0.21 kB
+build/client/assets/trash-OBpL_6fI.js                                                                              0.27 kB │ gzip:  0.20 kB
+build/client/assets/map-pin-DoYa5Jhd.js                                                                            0.27 kB │ gzip:  0.23 kB
+build/client/assets/calendar-I-oUBggW.js                                                                           0.27 kB │ gzip:  0.21 kB
+build/client/assets/test-tube-diagonal-Cl33KGsK.js                                                                 0.28 kB │ gzip:  0.22 kB
+build/client/assets/index-3W3YdA-N.js                                                                              0.28 kB │ gzip:  0.24 kB
+build/client/assets/shield-DJh_nAHY.js                                                                             0.28 kB │ gzip:  0.24 kB
+build/client/assets/index-DhpeDlCt.js                                                                              0.29 kB │ gzip:  0.24 kB
+build/client/assets/list-checks-Do8IqTK9.js                                                                        0.29 kB │ gzip:  0.19 kB
+build/client/assets/pencil-5B9_y2bh.js                                                                             0.29 kB │ gzip:  0.24 kB
+build/client/assets/book-open-qQz5mh6k.js                                                                          0.30 kB │ gzip:  0.23 kB
+build/client/assets/scan-DPXEmgAO.js                                                                               0.30 kB │ gzip:  0.21 kB
+build/client/assets/send-RLJGqmow.js                                                                               0.31 kB │ gzip:  0.24 kB
+build/client/assets/bell-DnVvY3it.js                                                                               0.31 kB │ gzip:  0.25 kB
+build/client/assets/clipboard-check-BVnaYwnH.js                                                                    0.31 kB │ gzip:  0.24 kB
+build/client/assets/shield-check-CqxGAYAA.js                                                                       0.33 kB │ gzip:  0.26 kB
+build/client/assets/printer-CwDFGryS.js                                                                            0.33 kB │ gzip:  0.24 kB
+build/client/assets/client-CtTaKXuf.js                                                                             0.34 kB │ gzip:  0.25 kB
+build/client/assets/index-C_Jq0ZDk.js                                                                              0.34 kB │ gzip:  0.24 kB
+build/client/assets/use-reduced-motion-DwGWUVGL.js                                                                 0.34 kB │ gzip:  0.25 kB
+build/client/assets/heart-pulse-De4w-Zdz.js                                                                        0.35 kB │ gzip:  0.27 kB
+build/client/assets/use-auth-user-7RQz_LoJ.js                                                                      0.35 kB │ gzip:  0.22 kB
+build/client/assets/chronology-BfSejVQd.js                                                                         0.35 kB │ gzip:  0.24 kB
+build/client/assets/stethoscope-CvMNLckx.js                                                                        0.36 kB │ gzip:  0.25 kB
+build/client/assets/use-mobile-D482fhwX.js                                                                         0.36 kB │ gzip:  0.27 kB
+build/client/assets/index-0Rl5dB7R.js                                                                              0.36 kB │ gzip:  0.29 kB
+build/client/assets/shield-alert-Ce7tYZZo.js                                                                       0.37 kB │ gzip:  0.27 kB
+build/client/assets/message-circle-question-mark-Bu0gT3-B.js                                                       0.37 kB │ gzip:  0.27 kB
+build/client/assets/components-BALirKvH.js                                                                         0.38 kB │ gzip:  0.28 kB
+build/client/assets/clipboard-copy-BnlmWoFA.js                                                                     0.39 kB │ gzip:  0.27 kB
+build/client/assets/needs-attention-1QD37m2c.js                                                                    0.40 kB │ gzip:  0.26 kB
+build/client/assets/needs-attention-ki38hrfL.js                                                                    0.40 kB │ gzip:  0.26 kB
+build/client/assets/container-BWyHWcfF.js                                                                          0.40 kB │ gzip:  0.28 kB
+build/client/assets/hard-drive-D136bI_S.js                                                                         0.40 kB │ gzip:  0.27 kB
+build/client/assets/clipboard-list-8pMkoOP6.js                                                                     0.43 kB │ gzip:  0.27 kB
+build/client/assets/root-fallback-copy-DzYer4Mv.js                                                                 0.43 kB │ gzip:  0.30 kB
+build/client/assets/use-polling-signature-revalidation-CPAILSSl.js                                                 0.44 kB │ gzip:  0.27 kB
+build/client/assets/toast.client-DcTvVJXk.js                                                                       0.46 kB │ gzip:  0.30 kB
+build/client/assets/app-logo-3XoJP_0C.js                                                                           0.47 kB │ gzip:  0.31 kB
+build/client/assets/heart-handshake-B0wUwNCk.js                                                                    0.47 kB │ gzip:  0.31 kB
+build/client/assets/sticky-form-footer-BjCth7Ds.js                                                                 0.48 kB │ gzip:  0.33 kB
+build/client/assets/jsx-runtime-u17CrQMm.js                                                                        0.48 kB │ gzip:  0.31 kB
+build/client/assets/settings-layout-DvulUr_F.js                                                                    0.49 kB │ gzip:  0.31 kB
+build/client/assets/index-Bafr3pD_.js                                                                              0.52 kB │ gzip:  0.38 kB
+build/client/assets/types-B6G9n35h.js                                                                              0.53 kB │ gzip:  0.30 kB
+build/client/assets/format-DXpT-0i7.js                                                                             0.56 kB │ gzip:  0.36 kB
+build/client/assets/textarea-BYK_pHWQ.js                                                                           0.62 kB │ gzip:  0.39 kB
+build/client/assets/setting-row-Bzh1NOVy.js                                                                        0.63 kB │ gzip:  0.34 kB
+build/client/assets/not-found-DExbWXSf.js                                                                          0.64 kB │ gzip:  0.40 kB
+build/client/assets/index-D12JJtUP.js                                                                              0.65 kB │ gzip:  0.42 kB
+build/client/assets/spinner-DeBmjeov.js                                                                            0.68 kB │ gzip:  0.43 kB
+build/client/assets/index-1133stUW.js                                                                              0.70 kB │ gzip:  0.43 kB
+build/client/assets/roles-Ok11hm_B.js                                                                              0.72 kB │ gzip:  0.31 kB
+build/client/assets/needs-attention-CXK4QezQ.js                                                                    0.72 kB │ gzip:  0.44 kB
+build/client/assets/index-CuKowdTt.js                                                                              0.72 kB │ gzip:  0.49 kB
+build/client/assets/report-view-mode-toggle-D4plIP3x.js                                                            0.74 kB │ gzip:  0.44 kB
+build/client/assets/label-l26N2ATo.js                                                                              0.79 kB │ gzip:  0.49 kB
+build/client/assets/use-adaptive-polling-CPqO6IJ9.js                                                               0.85 kB │ gzip:  0.52 kB
+build/client/assets/page-header-CJQcbGZV.js                                                                        0.86 kB │ gzip:  0.48 kB
+build/client/assets/input-2DS44iK1.js                                                                              0.86 kB │ gzip:  0.48 kB
+build/client/assets/workspace-action-card-C-wCsOpT.js                                                              0.89 kB │ gzip:  0.49 kB
+build/client/assets/trial-candidate-assessments._assessmentId-rvmymPSP.js                                          0.92 kB │ gzip:  0.49 kB
+build/client/assets/trial-candidate-assessments._assessmentId-CwdT6uZC.js                                          0.92 kB │ gzip:  0.49 kB
+build/client/assets/trial-candidate-assessments._assessmentId-BJ134JxG.js                                          0.92 kB │ gzip:  0.49 kB
+build/client/assets/separator-B_nBOJNj.js                                                                          0.95 kB │ gzip:  0.51 kB
+build/client/assets/workspace-view-toggle-CqMysAie.js                                                              0.96 kB │ gzip:  0.53 kB
+build/client/assets/mobile-page-summary-1xjMj13L.js                                                                0.98 kB │ gzip:  0.57 kB
+build/client/assets/deferred-guideline-analysis-progress-card-vb0ZkvUC.js                                          0.99 kB │ gzip:  0.53 kB
+build/client/assets/scroll-to-top-DUjQq_YY.js                                                                      1.00 kB │ gzip:  0.61 kB
+build/client/assets/reports-t1NjWy8p.js                                                                            1.01 kB │ gzip:  0.57 kB
+build/client/assets/dashboard-feature-hero-Dr4M5jmp.js                                                             1.02 kB │ gzip:  0.53 kB
+build/client/assets/date-format-Y1q09Hud.js                                                                        1.04 kB │ gzip:  0.54 kB
+build/client/assets/deferred-proxy-patient-profile-form-Dbh4XzJG.js                                                1.04 kB │ gzip:  0.58 kB
+build/client/assets/mobile-back-button-DtbiJ3o4.js                                                                 1.05 kB │ gzip:  0.63 kB
+build/client/assets/preload-helper-BXl3LOEh.js                                                                     1.11 kB │ gzip:  0.65 kB
+build/client/assets/alert-FGCjiqd0.js                                                                              1.23 kB │ gzip:  0.59 kB
+build/client/assets/table-C3VtMD9S.js                                                                              1.23 kB │ gzip:  0.49 kB
+build/client/assets/assistant-BoanUZZG.js                                                                          1.26 kB │ gzip:  0.60 kB
+build/client/assets/badge-BtAcIBUY.js                                                                              1.29 kB │ gzip:  0.63 kB
+build/client/assets/dashboard-shell-DphE40_w.js                                                                    1.30 kB │ gzip:  0.69 kB
+build/client/assets/research-D2TNHNJx.js                                                                           1.32 kB │ gzip:  0.64 kB
+build/client/assets/view-utils-BorZsQLB.js                                                                         1.34 kB │ gzip:  0.66 kB
+build/client/assets/reports-DG4M8xgJ.js                                                                            1.35 kB │ gzip:  0.74 kB
+build/client/assets/GuidelineAnalysisProgressCard-Cru2QWU5.js                                                      1.36 kB │ gzip:  0.70 kB
+build/client/assets/deferred-analysis-report-workspace-ZJfS74ug.js                                                 1.47 kB │ gzip:  0.76 kB
+build/client/assets/responsive-dialog-CiuEj1gu.js                                                                  1.47 kB │ gzip:  0.46 kB
+build/client/assets/assistant-D0C-HTWY.js                                                                          1.49 kB │ gzip:  0.71 kB
+build/client/assets/assistant-DEby5bPC.js                                                                          1.50 kB │ gzip:  0.71 kB
+build/client/assets/credit-balance-badge-BLue1c3W.js                                                               1.51 kB │ gzip:  0.69 kB
+build/client/assets/card-fKnSeGaC.js                                                                               1.51 kB │ gzip:  0.62 kB
+build/client/assets/markdown-DZHiWauZ.js                                                                           1.51 kB │ gzip:  0.66 kB
+build/client/assets/deferred-recent-activity-DLcxzu7W.js                                                           1.53 kB │ gzip:  0.78 kB
+build/client/assets/status-badge-B0I0dxjW.js                                                                       1.57 kB │ gzip:  0.62 kB
+build/client/assets/reveal-BKdF4wPS.js                                                                             1.57 kB │ gzip:  0.76 kB
+build/client/assets/auth-DHwtRazr.js                                                                               1.61 kB │ gzip:  0.73 kB
+build/client/assets/better-error-qPd6-Qul.js                                                                       1.62 kB │ gzip:  0.79 kB
+build/client/assets/guidelines-yMQGNuVr.js                                                                         1.65 kB │ gzip:  0.79 kB
+build/client/assets/metric-strip-Cz7LVjMV.js                                                                       1.67 kB │ gzip:  0.74 kB
+build/client/assets/use-relative-time-CVyCFLSK.js                                                                  1.70 kB │ gzip:  0.81 kB
+build/client/assets/messages-DKuqrQ3_.js                                                                           1.72 kB │ gzip:  0.79 kB
+build/client/assets/language-switcher-DKRCyV5_.js                                                                  1.74 kB │ gzip:  0.87 kB
+build/client/assets/admin-caregivers-v9xbtVfG.js                                                                   1.77 kB │ gzip:  0.70 kB
+build/client/assets/components-B40_gOOY.js                                                                         1.80 kB │ gzip:  0.85 kB
+build/client/assets/use-targeted-polling-CPenGGAl.js                                                               1.84 kB │ gzip:  0.95 kB
+build/client/assets/tasks-DKkmtuIp.js                                                                              1.87 kB │ gzip:  0.86 kB
+build/client/assets/error-boundary-CtNrQK1O.js                                                                     1.90 kB │ gzip:  0.93 kB
+build/client/assets/admin-patients-D_U5ARPH.js                                                                     1.90 kB │ gzip:  0.76 kB
+build/client/assets/professional-tools-DFnyZgzx.js                                                                 1.91 kB │ gzip:  0.89 kB
+build/client/assets/_layout-C4pxOY1Z.js                                                                            1.92 kB │ gzip:  0.87 kB
+build/client/assets/explore-CCzqum6k.js                                                                            2.05 kB │ gzip:  0.92 kB
+build/client/assets/color-scheme-toggle-BWImAjtT.js                                                                2.05 kB │ gzip:  1.04 kB
+build/client/assets/page-feedback-BYmeo5Su.js                                                                      2.07 kB │ gzip:  0.89 kB
+build/client/assets/timeline-CpuHEoL0.js                                                                           2.08 kB │ gzip:  0.93 kB
+build/client/assets/data-table-CzjAxr_I.js                                                                         2.10 kB │ gzip:  0.80 kB
+build/client/assets/self-reports-CrXw44Vr.js                                                                       2.10 kB │ gzip:  0.97 kB
+build/client/assets/icons-CenUL_a-.js                                                                              2.10 kB │ gzip:  0.87 kB
+build/client/assets/documents._documentId-BblnZchV.js                                                              2.14 kB │ gzip:  0.97 kB
+build/client/assets/proxy-patient-profile-form-Xk_xk6T2.js                                                         2.14 kB │ gzip:  0.83 kB
+build/client/assets/support.reports-DVmoJTbZ.js                                                                    2.16 kB │ gzip:  1.00 kB
+build/client/assets/PrintReportHeader-D12JXtbL.js                                                                  2.24 kB │ gzip:  0.85 kB
+build/client/assets/trials._nctId-vDmU5D0e.js                                                                      2.25 kB │ gzip:  1.03 kB
+build/client/assets/button-CLGL-zVf.js                                                                             2.27 kB │ gzip:  1.03 kB
+build/client/assets/timeline-s4TTry-h.js                                                                           2.28 kB │ gzip:  1.03 kB
+build/client/assets/biomarkers-Cbu-Envl.js                                                                         2.34 kB │ gzip:  1.09 kB
+build/client/assets/PaymentRequiredPrompt-B1i20X-G.js                                                              2.34 kB │ gzip:  0.99 kB
+build/client/assets/search-BHFWxUUc.js                                                                             2.42 kB │ gzip:  1.07 kB
+build/client/assets/legal-modal-B-7BMKCk.js                                                                        2.44 kB │ gzip:  1.16 kB
+build/client/assets/assistant-summary-card-Co3_AhX7.js                                                             2.44 kB │ gzip:  1.00 kB
+build/client/assets/check-email-DWjybvd-.js                                                                        2.46 kB │ gzip:  1.09 kB
+build/client/assets/progress-Bv6498A0.js                                                                           2.50 kB │ gzip:  1.21 kB
+build/client/assets/research-contribution.receipt._consentId-DGZ5xaGy.js                                           2.51 kB │ gzip:  1.06 kB
+build/client/assets/ReportMedicalNotice-8yx7GFWA.js                                                                2.54 kB │ gzip:  1.15 kB
+build/client/assets/professional-tools-panel-DLW7hcTP.js                                                           2.54 kB │ gzip:  0.96 kB
+build/client/assets/routes-Eb6vkisO.js                                                                             2.57 kB │ gzip:  0.79 kB
+build/client/assets/avatar-CNm6r8kQ.js                                                                             2.57 kB │ gzip:  1.15 kB
+build/client/assets/consents.receipt._consentId-B_CNczWM.js                                                        2.61 kB │ gzip:  1.11 kB
+build/client/assets/language-jeDWXCdj.js                                                                           2.65 kB │ gzip:  1.23 kB
+build/client/assets/dialog-u9uEZLAV.js                                                                             2.70 kB │ gzip:  0.99 kB
+build/client/assets/collapsible-ClK0U7Rq.js                                                                        2.70 kB │ gzip:  1.14 kB
+build/client/assets/forms-CX1VQvME.js                                                                              2.71 kB │ gzip:  1.26 kB
+build/client/assets/index-t3IRgqR1.js                                                                              2.74 kB │ gzip:  1.25 kB
+build/client/assets/pull-to-refresh-BRJ7Kh5g.js                                                                    2.75 kB │ gzip:  1.27 kB
+build/client/assets/forget-password-CfWOT0F3.js                                                                    2.76 kB │ gzip:  1.36 kB
+build/client/assets/privacy-BJuLopfv.js                                                                            2.79 kB │ gzip:  1.25 kB
+build/client/assets/terms-BVSHWWL7.js                                                                              2.80 kB │ gzip:  1.27 kB
+build/client/assets/security-DnlB79MQ.js                                                                           2.81 kB │ gzip:  1.27 kB
+build/client/assets/deep-search-Dj1sTMdU.js                                                                        2.85 kB │ gzip:  1.28 kB
+build/client/assets/layout-B34D8oIg.js                                                                             2.91 kB │ gzip:  1.39 kB
+build/client/assets/settings-BXh-4H5G.js                                                                           2.91 kB │ gzip:  1.26 kB
+build/client/assets/index-B2nAmL-n.js                                                                              2.93 kB │ gzip:  1.42 kB
+build/client/assets/molecular-tumor-board-DPqUPSWi.js                                                              2.94 kB │ gzip:  1.32 kB
+build/client/assets/trials-zqvP_PPg.js                                                                             2.96 kB │ gzip:  1.33 kB
+build/client/assets/index-wHh-prCQ.js                                                                              2.96 kB │ gzip:  1.34 kB
+build/client/assets/guidelines-Bp2-e0HI.js                                                                         3.00 kB │ gzip:  1.32 kB
+build/client/assets/MtbGenerationCard-DMpQoXQ2.js                                                                  3.02 kB │ gzip:  1.21 kB
+build/client/assets/sheet-CdLDjLPk.js                                                                              3.03 kB │ gzip:  1.11 kB
+build/client/assets/reset-password-DtPmH4So.js                                                                     3.05 kB │ gzip:  1.41 kB
+build/client/assets/connections-B8OVI4kK.js                                                                        3.09 kB │ gzip:  1.39 kB
+build/client/assets/second-opinion-DOY2a05V.js                                                                     3.25 kB │ gzip:  1.45 kB
+build/client/assets/ai-data-quality-card-BKjlzUXv.js                                                               3.27 kB │ gzip:  1.13 kB
+build/client/assets/guidelines-CW6d4FLg.js                                                                         3.30 kB │ gzip:  1.48 kB
+build/client/assets/breadcrumbs-oP1Cmwnt.js                                                                        3.38 kB │ gzip:  1.52 kB
+build/client/assets/action-list-CSqOE0jo.js                                                                        3.52 kB │ gzip:  1.50 kB
+build/client/assets/resend-verification-6O3C6xLg.js                                                                3.60 kB │ gzip:  1.75 kB
+build/client/assets/tabs-mcYSWPNo.js                                                                               3.65 kB │ gzip:  1.55 kB
+build/client/assets/password-DX4PJ9BR.js                                                                           3.68 kB │ gzip:  1.55 kB
+build/client/assets/create-proxy-patient-dialog-CXRnydUd.js                                                        3.68 kB │ gzip:  1.51 kB
+build/client/assets/index-CJg_pZzV.js                                                                              3.71 kB │ gzip:  1.41 kB
+build/client/assets/error-boundary-BSilfsEt.js                                                                     3.85 kB │ gzip:  1.17 kB
+build/client/assets/recent-activity-_haijiOX.js                                                                    3.88 kB │ gzip:  1.59 kB
+build/client/assets/research-contribution.receipt._consentId-CWtE8ixH.js                                           3.96 kB │ gzip:  1.66 kB
+build/client/assets/use-file-upload-Bl9AlEw8.js                                                                    4.05 kB │ gzip:  1.70 kB
+build/client/assets/alert-dialog-k3Paik6q.js                                                                       4.12 kB │ gzip:  1.35 kB
+build/client/assets/appearance-CjXZxcGU.js                                                                         4.17 kB │ gzip:  1.62 kB
+build/client/assets/user-nav-BBAdkSLd.js                                                                           4.22 kB │ gzip:  1.87 kB
+build/client/assets/patient-insights-DS2Raxyj.js                                                                   4.25 kB │ gzip:  1.73 kB
+build/client/assets/_layout-DgbWOAOs.js                                                                            4.33 kB │ gzip:  1.86 kB
+build/client/assets/index-CTTB17O6.js                                                                              4.43 kB │ gzip:  1.96 kB
+build/client/assets/switch-Cvlhkil1.js                                                                             4.44 kB │ gzip:  1.92 kB
+build/client/assets/auth-layout-B1alQbao.js                                                                        4.50 kB │ gzip:  1.49 kB
+build/client/assets/contact-INn-g2_k.js                                                                            4.50 kB │ gzip:  1.52 kB
+build/client/assets/upload.managed-patient._token-ChEgxylg.js                                                      4.50 kB │ gzip:  1.77 kB
+build/client/assets/about-DX1f_SLy.js                                                                              4.58 kB │ gzip:  1.46 kB
+build/client/assets/layout-BTGL4z8F.js                                                                             4.81 kB │ gzip:  2.18 kB
+build/client/assets/checkbox-DaUc63GJ.js                                                                           4.85 kB │ gzip:  2.07 kB
+build/client/assets/index-DLatAVlc.js                                                                              4.91 kB │ gzip:  1.77 kB
+build/client/assets/PurchaseCreditsDialog-aWWwAMGV.js                                                              5.02 kB │ gzip:  2.13 kB
+build/client/assets/support.patients-1V6rmIBs.js                                                                   5.38 kB │ gzip:  2.02 kB
+build/client/assets/popover-CcWPVhhg.js                                                                            5.39 kB │ gzip:  2.01 kB
+build/client/assets/hover-card-BCYnXSKb.js                                                                         5.41 kB │ gzip:  2.05 kB
+build/client/assets/report-index-DFnekVQ6.js                                                                       5.49 kB │ gzip:  1.79 kB
+build/client/assets/sign-in-qiclIkr4.js                                                                            5.55 kB │ gzip:  2.37 kB
+build/client/assets/inline-document-date-BgWKrwbZ.js                                                               5.55 kB │ gzip:  2.17 kB
+build/client/assets/use-report-pdf-polling-BeFYgcuv.js                                                             5.62 kB │ gzip:  2.39 kB
+build/client/assets/presentation-Db6Yb8dg.js                                                                       5.67 kB │ gzip:  2.37 kB
+build/client/assets/help-DtgQGtrT.js                                                                               5.70 kB │ gzip:  2.19 kB
+build/client/assets/sessions-Csa8xR4y.js                                                                           5.75 kB │ gzip:  2.25 kB
+build/client/assets/index-DB1Kse1R.js                                                                              5.86 kB │ gzip:  2.11 kB
+build/client/assets/public-shell-BVlgwA2p.js                                                                       6.04 kB │ gzip:  2.08 kB
+build/client/assets/manifest-Cx9jhpoI.js                                                                           6.13 kB │ gzip:  2.32 kB
+build/client/assets/root-haNVnbjs.js                                                                               6.20 kB │ gzip:  2.84 kB
+build/client/assets/documents-D6qBLahO.js                                                                          6.20 kB │ gzip:  2.63 kB
+build/client/assets/metric-card-M5rW04Qd.js                                                                        6.24 kB │ gzip:  2.50 kB
+build/client/assets/radio-group-Dmfe46ue.js                                                                        6.52 kB │ gzip:  2.60 kB
+build/client/assets/biomarker-history-chart-DtwmcFnI.js                                                            6.74 kB │ gzip:  2.67 kB
+build/client/assets/credits-DFqg1a1u.js                                                                            7.14 kB │ gzip:  2.42 kB
+build/client/assets/index-BpnT5_fH.js                                                                              7.21 kB │ gzip:  2.81 kB
+build/client/assets/complete-profile-2RFdo2wB.js                                                                   7.42 kB │ gzip:  2.50 kB
+build/client/assets/sidebar-wOgr95M-.js                                                                            7.50 kB │ gzip:  2.43 kB
+build/client/assets/index-Cv046G1H.js                                                                              7.70 kB │ gzip:  2.92 kB
+build/client/assets/access-BOVycYra.js                                                                             7.78 kB │ gzip:  2.53 kB
+build/client/assets/operations-Pi6tPomw.js                                                                         7.81 kB │ gzip:  1.89 kB
+build/client/assets/professional-tools-panel-CmyLCqFt.js                                                           7.88 kB │ gzip:  2.70 kB
+build/client/assets/pricing-fWF9dDIg.js                                                                            7.89 kB │ gzip:  2.73 kB
+build/client/assets/bottom-navigation-A7lj6Rpi.js                                                                  7.98 kB │ gzip:  3.11 kB
+build/client/assets/self-reports-B9IOm8-K.js                                                                       8.04 kB │ gzip:  2.81 kB
+build/client/assets/sign-up-B2XTRXZv.js                                                                            8.55 kB │ gzip:  3.30 kB
+build/client/assets/timeline-visualization-CpkJTBid.js                                                             8.74 kB │ gzip:  3.28 kB
+build/client/assets/timeline-DfjZkWzg.js                                                                           8.93 kB │ gzip:  3.45 kB
+build/client/assets/chunk-ZA36QIGN-bT_pKFQw.js                                                                     9.00 kB │ gzip:  3.78 kB
+build/client/assets/documents-DG4WsSCW.js                                                                          9.09 kB │ gzip:  2.79 kB
+build/client/assets/layout-DYzrPEwG.js                                                                             9.24 kB │ gzip:  3.00 kB
+build/client/assets/tooltip-BNA-A8x1.js                                                                            9.34 kB │ gzip:  3.46 kB
+build/client/assets/cache-bciCbV-d.js                                                                              9.73 kB │ gzip:  2.81 kB
+build/client/assets/layout-rYCTDU60.js                                                                             9.77 kB │ gzip:  3.39 kB
+build/client/assets/molecular-tumor-board-CCBt6DUw.js                                                              9.86 kB │ gzip:  3.75 kB
+build/client/assets/notifications-L_Ojvc7a.js                                                                      9.94 kB │ gzip:  3.16 kB
+build/client/assets/features-DwgeswuV.js                                                                           9.94 kB │ gzip:  3.59 kB
+build/client/assets/_layout-BJHY5ISY.js                                                                           10.43 kB │ gzip:  3.61 kB
+build/client/assets/summary-D0pstV2A.js                                                                           10.50 kB │ gzip:  2.75 kB
+build/client/assets/research-contribution-DDKD-VBd.js                                                             10.51 kB │ gzip:  3.46 kB
+build/client/assets/support.queue-DQlJfR32.js                                                                     10.64 kB │ gzip:  3.95 kB
+build/client/assets/admin.audit-log-DLilAttg.js                                                                   10.69 kB │ gzip:  2.90 kB
+build/client/assets/trials._nctId-DBz-u3eO.js                                                                     10.75 kB │ gzip:  3.66 kB
+build/client/assets/sidebar-_Hwp9UWw.js                                                                           10.79 kB │ gzip:  3.49 kB
+build/client/assets/SearchForm-8kteMzD0.js                                                                        10.95 kB │ gzip:  3.87 kB
+build/client/assets/timeline-DKmWaw2X.js                                                                          11.03 kB │ gzip:  4.06 kB
+build/client/assets/trials-a3hyUQ1Q.js                                                                            11.70 kB │ gzip:  4.17 kB
+build/client/assets/biomarkers-BDQy6DoW.js                                                                        11.91 kB │ gzip:  3.86 kB
+build/client/assets/second-opinion-DLvWKOaz.js                                                                    11.97 kB │ gzip:  4.32 kB
+build/client/assets/deep-search-DGqTLn4v.js                                                                       12.25 kB │ gzip:  4.49 kB
+build/client/assets/patients-yqS03O1k.js                                                                          13.94 kB │ gzip:  4.34 kB
+build/client/assets/scroll-area-COwNSAYC.js                                                                       13.95 kB │ gzip:  4.40 kB
+build/client/assets/report-DCwPT2pQ.js                                                                            14.32 kB │ gzip:  3.56 kB
+build/client/assets/dropdown-menu-epbsB0ss.js                                                                     14.51 kB │ gzip:  5.03 kB
+build/client/assets/zh-Hant-D14a0D6Q.js                                                                           14.87 kB │ gzip:  6.50 kB
+build/client/assets/zh-D6U6gNNk.js                                                                                15.07 kB │ gzip:  6.54 kB
+build/client/assets/TreatmentStrategyTab-Di5Y1LI4.js                                                              15.52 kB │ gzip:  3.32 kB
+build/client/assets/deep-search-C5pz4Gpe.js                                                                       15.87 kB │ gzip:  5.79 kB
+build/client/assets/index-D6nK07jw.js                                                                             15.93 kB │ gzip:  4.67 kB
+build/client/assets/analysis-report-workspace-UTYLE2QA.js                                                         16.51 kB │ gzip:  5.05 kB
+build/client/assets/CaregiverGuidelinesContent-CysTF4O2.js                                                        16.73 kB │ gzip:  5.09 kB
+build/client/assets/tasks-DwUjpdUP.js                                                                             16.76 kB │ gzip:  4.65 kB
+build/client/assets/caregivers-rCEPMj68.js                                                                        17.00 kB │ gzip:  5.54 kB
+build/client/assets/en-Cu37yxY1.js                                                                                17.01 kB │ gzip:  6.19 kB
+build/client/assets/Combination-DMAG8Q0W.js                                                                       17.42 kB │ gzip:  6.62 kB
+build/client/assets/initial-shell-icons-rqt2PmbI.js                                                               17.79 kB │ gzip:  6.83 kB
+build/client/assets/documents._documentId-qrGgEhpo.js                                                             17.98 kB │ gzip:  6.03 kB
+build/client/assets/id-BiyL80gU.js                                                                                18.43 kB │ gzip:  6.19 kB
+build/client/assets/sw-CylbPSft.js                                                                                18.44 kB │ gzip:  6.29 kB
+build/client/assets/tasks-D_RNuYNK.js                                                                             18.57 kB │ gzip:  5.89 kB
+build/client/assets/index-aR2XfhnZ.js                                                                             18.98 kB │ gzip:  5.01 kB
+build/client/assets/ms-CsotAGb9.js                                                                                19.27 kB │ gzip:  6.24 kB
+build/client/assets/resolution-panel-DiHrW2ar.js                                                                  19.51 kB │ gzip:  6.01 kB
+build/client/assets/es-DbNcrVC-.js                                                                                19.80 kB │ gzip:  6.78 kB
+build/client/assets/explore-C4b9tBtC.js                                                                           20.09 kB │ gzip:  6.65 kB
+build/client/assets/ko-CxQkohP9.js                                                                                20.18 kB │ gzip:  6.92 kB
+build/client/assets/support-B6dzoujr.js                                                                           20.26 kB │ gzip:  5.45 kB
+build/client/assets/trials-TUpYVZVs.js                                                                            20.68 kB │ gzip:  7.13 kB
+build/client/assets/biomarkers-DBn_Cbbg.js                                                                        20.91 kB │ gzip:  6.20 kB
+build/client/assets/de-DBEMz0bQ.js                                                                                20.95 kB │ gzip:  7.47 kB
+build/client/assets/self-reports-CHITxuxW.js                                                                      21.17 kB │ gzip:  7.33 kB
+build/client/assets/fr-BmwA-xTy.js                                                                                21.72 kB │ gzip:  7.28 kB
+build/client/assets/document-upload-panel-CbDUVaIQ.js                                                             22.10 kB │ gzip:  6.67 kB
+build/client/assets/index-BzlmouFQ.js                                                                             22.39 kB │ gzip:  6.76 kB
+build/client/assets/dashboard-oLK37Zxi.js                                                                         22.73 kB │ gzip:  5.56 kB
+build/client/assets/TrialsPageSections-JbYJzXik.js                                                                22.75 kB │ gzip:  6.34 kB
+build/client/assets/select-cJ7KRv-a.js                                                                            22.76 kB │ gzip:  7.87 kB
+build/client/assets/ja-C3C95ScA.js                                                                                22.77 kB │ gzip:  7.41 kB
+build/client/assets/caregivers._caregiverId-yhkstO1M.js                                                           22.79 kB │ gzip:  5.19 kB
+build/client/assets/caregivers-CsKkK9JJ.js                                                                        23.29 kB │ gzip:  5.88 kB
+build/client/assets/messages-DvcfKws6.js                                                                          23.80 kB │ gzip:  8.05 kB
+build/client/assets/guidelines-DrRi9Ts9.js                                                                        23.96 kB │ gzip:  7.53 kB
+build/client/assets/vi-iiLJboj5.js                                                                                24.17 kB │ gzip:  7.02 kB
+build/client/assets/patients._patientId-BOD9miKB.js                                                               24.93 kB │ gzip:  5.74 kB
+build/client/assets/auth.client-By0XaZDk.js                                                                       26.72 kB │ gzip:  9.88 kB
+build/client/assets/ar-vdgTQbqk.js                                                                                26.75 kB │ gzip:  7.46 kB
+build/client/assets/index-DZjerQ_j.js                                                                             27.59 kB │ gzip: 10.67 kB
+build/client/assets/research-contribution-BcrHqKpk.js                                                             29.87 kB │ gzip:  7.45 kB
+build/client/assets/second-opinion-0PDzgiVi.js                                                                    29.88 kB │ gzip:  8.93 kB
+build/client/assets/account-Bvp1mkkd.js                                                                           30.65 kB │ gzip: 11.28 kB
+build/client/assets/assistant-10rroa2O.js                                                                         31.01 kB │ gzip:  9.51 kB
+build/client/assets/TreatmentOptionsTab-oXArgHTA.js                                                               31.69 kB │ gzip:  5.75 kB
+build/client/assets/GuidelineAnalysisCard-CZNRS7SL.js                                                             32.35 kB │ gzip:  7.88 kB
+build/client/assets/utils-DI4tMhZX.js                                                                             33.66 kB │ gzip: 11.35 kB
+build/client/assets/index-CWn-1zJo.js                                                                             34.47 kB │ gzip:  9.78 kB
+build/client/assets/parse-2Jvh_xoi.js                                                                             35.82 kB │ gzip: 11.66 kB
+build/client/assets/molecular-tumor-board-Ddnxvec2.js                                                             37.00 kB │ gzip: 11.19 kB
+build/client/assets/lo-BOhoC-37.js                                                                                44.67 kB │ gzip:  7.91 kB
+build/client/assets/th-wPqTDmoY.js                                                                                46.02 kB │ gzip:  8.18 kB
+build/client/assets/biomarker-summary-DXh_otnG.js                                                                 46.66 kB │ gzip: 15.53 kB
+build/client/assets/markdown-renderer-CRRb27MU.js                                                                 48.02 kB │ gzip: 14.64 kB
+build/client/assets/query-client-provider-BPJOoZwf.js                                                             54.69 kB │ gzip: 17.24 kB
+build/client/assets/types-ZAV2jY01.js                                                                             56.12 kB │ gzip: 12.97 kB
+build/client/assets/clinical-trial-results-experience-Cc3p6i80.js                                                 57.36 kB │ gzip: 15.28 kB
+build/client/assets/mobile-data-cards-CYCmf7mJ.js                                                                 58.10 kB │ gzip: 15.79 kB
+build/client/assets/my-D9PnpGKT.js                                                                                60.87 kB │ gzip:  8.93 kB
+build/client/assets/chunk-62JRHF6Z-26OitF40.js                                                                   123.39 kB │ gzip: 41.37 kB
+build/client/assets/entry.client-CUlz-Ohs.js                                                                     184.33 kB │ gzip: 58.07 kB
+build/client/assets/index-C1FH0vbR.js                                                                            399.43 kB │ gzip: 72.78 kB
+✓ built in 4.96s
+vite v7.3.6 building ssr environment for production...
+transforming...
+✓ 4322 modules transformed.
+rendering chunks...
+[plugin vite:reporter]
+(!) /Users/gw/Documents/polaris/app/lib/services/patient-report-recovery.server.ts is dynamically imported by /Users/gw/Documents/polaris/app/lib/services/patient-action-recovery.server.ts, /Users/gw/Documents/polaris/app/lib/services/patient-action-resolution.server.ts but also statically imported by /Users/gw/Documents/polaris/app/lib/services/patient-actions.server.ts, /Users/gw/Documents/polaris/app/routes/api/reports.$reportType.$reportId.pdf.retry.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter]
+(!) /Users/gw/Documents/polaris/app/lib/services/document-actions.server.ts is dynamically imported by /Users/gw/Documents/polaris/app/lib/services/patient-action-resolution.server.ts but also statically imported by /Users/gw/Documents/polaris/app/lib/services/current-case-reprocessing.server.ts, /Users/gw/Documents/polaris/app/lib/services/patient-action-recovery.server.ts, /Users/gw/Documents/polaris/app/routes/api/documents.$documentId.reprocess.ts, /Users/gw/Documents/polaris/app/routes/dashboard/documents.$documentId.tsx, /Users/gw/Documents/polaris/app/routes/dashboard/managed-patients.$proxyPatientId/documents.$documentId.tsx, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter]
+(!) /Users/gw/Documents/polaris/app/lib/services/patient-action-recovery.server.ts is dynamically imported by /Users/gw/Documents/polaris/app/lib/services/patient-action-resolution.server.ts but also statically imported by /Users/gw/Documents/polaris/app/lib/services/patient-actions.server.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter]
+(!) /Users/gw/Documents/polaris/app/lib/services/patient-actions.server.ts is dynamically imported by /Users/gw/Documents/polaris/app/lib/services/document-actions.server.ts, /Users/gw/Documents/polaris/app/lib/services/patient-action-recovery.server.ts but also statically imported by /Users/gw/Documents/polaris/app/lib/services/legacy-document-review.server.ts, /Users/gw/Documents/polaris/app/lib/services/patient-action-guidance.server.ts, /Users/gw/Documents/polaris/app/lib/services/patient-action-legacy-review.server.ts, /Users/gw/Documents/polaris/app/lib/services/patient-action-resolution.server.ts, /Users/gw/Documents/polaris/app/lib/services/support-queue.server.ts, /Users/gw/Documents/polaris/app/routes/api/patient-actions.ts, /Users/gw/Documents/polaris/app/routes/dashboard/layout.tsx, /Users/gw/Documents/polaris/app/routes/dashboard/managed-patients.$proxyPatientId/_layout.tsx, /Users/gw/Documents/polaris/app/routes/dashboard/needs-attention.tsx, /Users/gw/Documents/polaris/app/routes/dashboard/support.patients.$patientId/_layout.tsx, dynamic import will not move module into another chunk.
+
+build/server/wrangler.json                                                 5.60 kB
+build/server/.vite/manifest.json                                          22.10 kB
+build/server/assets/app-CvKG8wp5.css                                     211.36 kB
+build/server/assets/sonner.client-Dq1cyDfb.js                              0.04 kB
+build/server/assets/index-Ds5yF1gS.js                                      0.06 kB
+build/server/assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js           0.08 kB
+build/server/index.js                                                      0.15 kB
+build/server/assets/index-Dj9vwAc0.js                                      0.57 kB
+build/server/assets/email-sign-in.server-CgFkoI-X.js                       0.59 kB
+build/server/assets/email-sign-up.server-CS6hw6Ea.js                       0.65 kB
+build/server/assets/password-recovery.server-D58_P7Ro.js                   0.77 kB
+build/server/assets/document-review-noop.server-DKFYjsU0.js                1.44 kB
+build/server/assets/GuidelineAnalysisProgressCard-DE3LNiLq.js              1.55 kB
+build/server/assets/proxy-patient-profile-form-BUfu8kNq.js                 2.20 kB
+build/server/assets/patient-historical-deep-search.server-D6K3pe2j.js      2.55 kB
+build/server/assets/professional-tools-panel-CVGjynwn.js                   2.63 kB
+build/server/assets/d1-sqlite-dialect-BZmaVTp8-B4CcfS-l.js                 2.90 kB
+build/server/assets/create-proxy-patient-dialog-B7RrkscL.js                2.95 kB
+build/server/assets/node-sqlite-dialect-DxxFA-zu.js                        3.21 kB
+build/server/assets/bun-sqlite-dialect-C7ftEUSI-SPTxClfn.js                3.21 kB
+build/server/assets/recent-activity-CjwIs7Lr.js                            3.48 kB
+build/server/assets/email-sender.server-2VSfvnoZ.js                        5.78 kB
+build/server/assets/index-1hCWURIy.js                                      5.92 kB
+build/server/assets/biomarker-history-chart-CIMasbS4.js                    6.89 kB
+build/server/assets/deep-search-worker.server-DC0sTpwA.js                  9.76 kB
+build/server/assets/zh-Hant-D14a0D6Q.js                                   14.87 kB
+build/server/assets/zh-D6U6gNNk.js                                        15.07 kB
+build/server/assets/analysis-report-workspace-B76pm_yn.js                 15.82 kB
+build/server/assets/en-Cu37yxY1.js                                        17.01 kB
+build/server/assets/initial-shell-icons-CZxQOSUz.js                       17.91 kB
+build/server/assets/id-BiyL80gU.js                                        18.43 kB
+build/server/assets/sw-CylbPSft.js                                        18.44 kB
+build/server/assets/resolution-panel-d2VL5zld.js                          19.22 kB
+build/server/assets/ms-CsotAGb9.js                                        19.27 kB
+build/server/assets/es-DbNcrVC-.js                                        19.80 kB
+build/server/assets/ko-CxQkohP9.js                                        20.18 kB
+build/server/assets/de-DBEMz0bQ.js                                        20.95 kB
+build/server/assets/fr-BmwA-xTy.js                                        21.72 kB
+build/server/assets/ja-C3C95ScA.js                                        22.77 kB
+build/server/assets/vi-iiLJboj5.js                                        24.17 kB
+build/server/assets/ar-vdgTQbqk.js                                        26.75 kB
+build/server/assets/GuidelineAnalysisCard-CbCjm5y7.js                     29.92 kB
+build/server/assets/lo-BOhoC-37.js                                        44.67 kB
+build/server/assets/th-wPqTDmoY.js                                        46.02 kB
+build/server/assets/markdown-renderer-BF2qLDE6.js                         48.34 kB
+build/server/assets/my-D9PnpGKT.js                                        60.87 kB
+build/server/assets/document-insights.server-Bl9FehPx.js                 199.80 kB
+build/server/assets/index-BhzfKvH3.js                                    399.42 kB
+build/server/assets/nccn.server-DJe1JVOg.js                            1,721.41 kB
+build/server/assets/server-build-BKWaBzaM.js                           5,979.23 kB
+build/server/assets/worker-entry-DxZ40oQg.js                           6,153.29 kB
+✓ built in 8.87s

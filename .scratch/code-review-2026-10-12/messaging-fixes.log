@@ -1,0 +1,44 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ✓ tests/messaging.server.test.ts (21 tests) 3722ms
+     ✓ retrieves messages in a thread  1120ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1117ms
+     ✓ queues email notification when message is sent  513ms
+     ✓ routes proxy patient message notifications to the owning caregiver  522ms
+ ❯ tests/dashboard-messages.route.test.tsx (3 tests | 2 failed) 411ms
+     ✓ preserves includeArchived when selecting a thread  355ms
+     × resets pagination state when the active thread changes 53ms
+     × ignores stale pagination responses after switching threads 1ms
+ ✓ tests/markdown-renderer.test.tsx (5 tests) 68ms
+ ✓ tests/use-targeted-polling.test.tsx (2 tests) 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/dashboard-messages.route.test.tsx > dashboard messages route > resets pagination state when the active thread changes
+ FAIL  tests/dashboard-messages.route.test.tsx > dashboard messages route > ignores stale pagination responses after switching threads
+TypeError: Cannot read properties of undefined (reading 'more')
+ ❯ ConversationView app/components/messaging/redesign/conversation-view.tsx:200:89
+    198|         {canWrite ? <DropdownMenu>
+    199|           <DropdownMenuTrigger asChild>
+    200|             <Button variant="ghost" size="icon" aria-label={translatio…
+       |                                                                                         ^
+    201|               <MoreVerticalIcon className="size-5 text-muted-foregroun…
+    202|             </Button>
+ ❯ Object.react_stack_bottom_frame node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:25904:20
+ ❯ renderWithHooks node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:7662:22
+ ❯ updateFunctionComponent node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:10166:19
+ ❯ beginWork node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:11778:18
+ ❯ runWithFiberInDEV node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:874:13
+ ❯ performUnitOfWork node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:17641:22
+ ❯ workLoopSync node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:17469:41
+ ❯ renderRootSync node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:17450:11
+ ❯ performWorkOnRoot node_modules/.pnpm/react-dom@19.2.8_react@19.2.8/node_modules/react-dom/cjs/react-dom-client.development.js:16583:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 29 passed (31)
+   Start at  21:15:28
+   Duration  6.99s (transform 1.05s, setup 0ms, import 1.50s, tests 4.21s, environment 988ms)

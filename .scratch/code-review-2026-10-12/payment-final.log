@@ -1,0 +1,178 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stderr | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '860f7e66-3043-4e3a-982e-4fc949ef9290',
+  traceId: 'fcadc479d694406586830fae804d87ce',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '860f7e66-3043-4e3a-982e-4fc949ef9290',
+  traceId: 'fcadc479d694406586830fae804d87ce',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'c45f15d6-ec6f-4d80-8e03-73e34c5a5322',
+  traceId: 'b4a928cd57a044398628aef05881bf65',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'c45f15d6-ec6f-4d80-8e03-73e34c5a5322',
+  traceId: 'b4a928cd57a044398628aef05881bf65',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/payments.worker.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '459444d7-368b-494a-b398-4f42fef015ba',
+  traceId: 'a98e2f2ee4d14144a9fcdfd0cb5140ca',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | tests/payments.worker.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'dcfc7bc1-dd7c-46ff-b96f-7c623acdb40d',
+  traceId: '6bcd9e251f2d456e94e84e7f45694085',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | tests/payments.worker.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'dcfc7bc1-dd7c-46ff-b96f-7c623acdb40d',
+  traceId: '6bcd9e251f2d456e94e84e7f45694085',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+ ✓ tests/payments.worker.test.ts (5 tests) 396ms
+ ✓ tests/payment-batches.server.test.ts (1 test) 353ms
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '3f59e1b1-c402-4a25-bfdf-33f9c0f8ea72',
+  traceId: '6a6136ee4c43460e984d9b0deec8dc8f',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '3f59e1b1-c402-4a25-bfdf-33f9c0f8ea72',
+  traceId: '6a6136ee4c43460e984d9b0deec8dc8f',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '2b542931-28df-4367-a407-6704f8bd0e74',
+  traceId: '3fafa6cc5093478b9d5f5d726d783a95',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '2b542931-28df-4367-a407-6704f8bd0e74',
+  traceId: '3fafa6cc5093478b9d5f5d726d783a95',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '8ea2c1d2-b648-4ca3-8d27-df7ecb37d513',
+  traceId: '370e507d228844618ed0d9a120a8fa6b',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '72ddb898-4dda-409c-b707-83bf26bd0cbc',
+  traceId: '22d0e012092745b6a4492db75f41df50',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '72ddb898-4dda-409c-b707-83bf26bd0cbc',
+  traceId: '22d0e012092745b6a4492db75f41df50',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > does not acknowledge before terminal persistence succeeds
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '1557852c-ccba-4de7-b86c-db78d60683c9',
+  traceId: '97c0d011f83d4d42bc2da6d4a46d9320',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+ ✓ tests/review-payment-recovery.test.ts (7 tests) 359ms
+ ✓ tests/review-payment-dispatch.test.ts (2 tests) 430ms
+
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Start at  22:09:09
+   Duration  3.51s (transform 139ms, setup 0ms, import 860ms, tests 1.54s, environment 897ms)

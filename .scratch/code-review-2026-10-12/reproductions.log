@@ -1,0 +1,264 @@
+Review evidence: these probes assert the CURRENT DEFECTS, not fixed behavior.
+The runner materializes only local synthetic tests and removes them afterward.
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+stderr | .scratch/code-review-2026-10-12/probes/campaign-review.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: 'f8222915-43de-4826-8992-016fe9b075a1',
+  traceId: '6263e02145e64c1ead8fd7861398bb3f',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/campaign-review.test.ts > campaign export worker > records a dead letter when exports fail with DataExportError
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'campaign-export-worker',
+  requestId: 'f8222915-43de-4826-8992-016fe9b075a1',
+  traceId: '6263e02145e64c1ead8fd7861398bb3f',
+  worker: 'campaign-export',
+  severity: 'critical',
+  message: 'Campaign export [redacted-id] moved to dead letter'
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/campaign-review.test.ts > campaign export worker > cancels an export job when consent is revoked
+Campaign export canceled (consent revoked) {
+  scope: 'campaign-export-worker',
+  requestId: '727f6647-a854-4411-b0d2-fb181925fe43',
+  traceId: '29e45ae376004abe996516c380e2b3d4',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/campaign-review.test.ts > campaign export worker > REVIEW reproduces transient failure being silently acknowledged on retry
+Campaign export job failed {
+  scope: 'campaign-export-worker',
+  requestId: 'af3add41-91cc-460f-baac-91c3a2d0ea0d',
+  traceId: '2acd90395b5f4009a3cc66a4cfd38062',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 0
+}
+Retrying campaign export job {
+  scope: 'campaign-export-worker',
+  requestId: 'af3add41-91cc-460f-baac-91c3a2d0ea0d',
+  traceId: '2acd90395b5f4009a3cc66a4cfd38062',
+  jobId: '[redacted]',
+  campaignId: '[redacted]',
+  delaySeconds: 15
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/campaign-review.test.ts > campaign export worker > REVIEW reproduces transient failure being silently acknowledged on retry
+Campaign export job already claimed {
+  scope: 'campaign-export-worker',
+  requestId: '8f05a979-a7ce-46e0-947a-a6ade373b05b',
+  traceId: '4db292d615384423b70c9615637ff5a5',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/campaign-review.test.ts > campaign export worker > REVIEW reproduces expired processing job being acknowledged without recovery
+Campaign export job already processing {
+  scope: 'campaign-export-worker',
+  requestId: '05ee8b51-d80a-4802-819e-66e230d97a77',
+  traceId: '3e3e7cf9453f4109a1dae438cdcda339',
+  jobId: '[redacted]',
+  campaignId: '[redacted]'
+}
+
+ ✓ .scratch/code-review-2026-10-12/probes/campaign-review.test.ts (13 tests) 458ms
+stdout | .scratch/code-review-2026-10-12/probes/web.test.ts > read-only review reproductions against isolated test bindings
+✅ Environment: development
+
+stderr | .scratch/code-review-2026-10-12/probes/web.test.ts > read-only review reproductions against isolated test bindings > deletes clinical objects then fails the actual account deletion for a patient with a saved resolution command
+2026-10-13T03:51:56.221Z ERROR [Better Auth]: Error DrizzleQueryError: Failed query: delete from "user" where "user"."id" = ?
+params: JPpv5zbYROa8KIKFGVRt2Aocd0PPitOs
+    at D1PreparedQuery.queryWithCache (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:43:15)
+    at D1PreparedQuery.run (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:12)
+    at Object.delete (file:///Users/gw/Documents/polaris/node_modules/.pnpm/@better-auth+drizzle-adapter@1.7.1_@better-auth+core@1.7.1_@better-auth+utils@0.4.2_@be_8621f282bcf76b7c756eabd30d4c1352/node_modules/@better-auth/drizzle-adapter/dist/index.mjs:446:12)
+    at Object.delete (file:///Users/gw/Documents/polaris/node_modules/.pnpm/@better-auth+core@1.7.1_@better-auth+utils@0.4.2_@better-fetch+fetch@1.3.1_@cloudflare+_d9a8c39ea540dc962c204dc9e62de34d/node_modules/@better-auth/core/dist/db/adapter/factory.mjs:649:4)
+    at deleteWithHooks (file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/db/with-hooks.mjs:136:89)
+    at Object.deleteUser (file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/db/internal-adapter.mjs:243:8)
+    at file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/api/routes/update-user.mjs:342:2
+    at file:///Users/gw/Documents/polaris/node_modules/.pnpm/@better-auth+core@1.7.1_@better-auth+utils@0.4.2_@better-fetch+fetch@1.3.1_@cloudflare+_d9a8c39ea540dc962c204dc9e62de34d/node_modules/@better-auth/core/dist/api/index.mjs:56:11
+    at internalHandler (file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-call@1.4.0_zod@4.4.3/node_modules/better-call/dist/endpoint.mjs:29:20)
+    at file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/api/dispatch.mjs:228:18 {
+  query: 'delete from "user" where "user"."id" = ?',
+  params: [ 'JPpv5zbYROa8KIKFGVRt2Aocd0PPitOs' ],
+  cause: Error: FOREIGN KEY constraint failed
+      at e.handleError (/Users/gw/Documents/polaris/node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:90:371)
+      at c.step (/Users/gw/Documents/polaris/node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:80:460)
+      at /Users/gw/Documents/polaris/tests/utils/test-env.ts:103:19
+      at SqlJsD1PreparedStatement.#withStatement (/Users/gw/Documents/polaris/tests/utils/test-env.ts:130:14)
+      at SqlJsD1PreparedStatement.run (/Users/gw/Documents/polaris/tests/utils/test-env.ts:102:10)
+      at Proxy.<anonymous> (/Users/gw/Documents/polaris/workers/shared/bindings.ts:300:34)
+      at file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:120:40
+      at D1PreparedQuery.queryWithCache (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:41:22)
+      at D1PreparedQuery.run (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:23)
+      at D1PreparedQuery.execute (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:117:38)
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/web.test.ts > read-only review reproductions against isolated test bindings > deletes clinical objects then fails the actual account deletion for a patient with a saved resolution command
+# SERVER_ERROR:  DrizzleQueryError: Failed query: delete from "user" where "user"."id" = ?
+params: JPpv5zbYROa8KIKFGVRt2Aocd0PPitOs
+    at D1PreparedQuery.queryWithCache (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:43:15)
+    at D1PreparedQuery.run (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:12)
+    at Object.delete (file:///Users/gw/Documents/polaris/node_modules/.pnpm/@better-auth+drizzle-adapter@1.7.1_@better-auth+core@1.7.1_@better-auth+utils@0.4.2_@be_8621f282bcf76b7c756eabd30d4c1352/node_modules/@better-auth/drizzle-adapter/dist/index.mjs:446:12)
+    at Object.delete (file:///Users/gw/Documents/polaris/node_modules/.pnpm/@better-auth+core@1.7.1_@better-auth+utils@0.4.2_@better-fetch+fetch@1.3.1_@cloudflare+_d9a8c39ea540dc962c204dc9e62de34d/node_modules/@better-auth/core/dist/db/adapter/factory.mjs:649:4)
+    at deleteWithHooks (file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/db/with-hooks.mjs:136:89)
+    at Object.deleteUser (file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/db/internal-adapter.mjs:243:8)
+    at file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/api/routes/update-user.mjs:342:2
+    at file:///Users/gw/Documents/polaris/node_modules/.pnpm/@better-auth+core@1.7.1_@better-auth+utils@0.4.2_@better-fetch+fetch@1.3.1_@cloudflare+_d9a8c39ea540dc962c204dc9e62de34d/node_modules/@better-auth/core/dist/api/index.mjs:56:11
+    at internalHandler (file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-call@1.4.0_zod@4.4.3/node_modules/better-call/dist/endpoint.mjs:29:20)
+    at file:///Users/gw/Documents/polaris/node_modules/.pnpm/better-auth@1.7.1_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_drizz_789f20d111810de2f2e6b059cec1821f/node_modules/better-auth/dist/api/dispatch.mjs:228:18 {
+  query: 'delete from "user" where "user"."id" = ?',
+  params: [ 'JPpv5zbYROa8KIKFGVRt2Aocd0PPitOs' ],
+  cause: Error: FOREIGN KEY constraint failed
+      at e.handleError (/Users/gw/Documents/polaris/node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:90:371)
+      at c.step (/Users/gw/Documents/polaris/node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:80:460)
+      at /Users/gw/Documents/polaris/tests/utils/test-env.ts:103:19
+      at SqlJsD1PreparedStatement.#withStatement (/Users/gw/Documents/polaris/tests/utils/test-env.ts:130:14)
+      at SqlJsD1PreparedStatement.run (/Users/gw/Documents/polaris/tests/utils/test-env.ts:102:10)
+      at Proxy.<anonymous> (/Users/gw/Documents/polaris/workers/shared/bindings.ts:300:34)
+      at file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:120:40
+      at D1PreparedQuery.queryWithCache (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:41:22)
+      at D1PreparedQuery.run (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:23)
+      at D1PreparedQuery.execute (file:///Users/gw/Documents/polaris/node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:117:38)
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/web.test.ts > read-only review reproductions against isolated test bindings > cannot sign up with credentials after a patient invites a previously unregistered caregiver
+2026-10-13T03:51:56.329Z WARN [Better Auth]: User not found
+
+stderr | .scratch/code-review-2026-10-12/probes/web.test.ts > read-only review reproductions against isolated test bindings > swallows the account-deletion reauthentication redirect and prevents signed-in reauthentication
+Account action error: Response {
+  status: 302,
+  statusText: '',
+  headers: Headers {
+    Location: '/auth/sign-in?reason=reauth&redirectTo=%2Fsettings%2Faccount'
+  },
+  body: null,
+  bodyUsed: false,
+  ok: false,
+  redirected: false,
+  type: 'default',
+  url: ''
+}
+
+ ✓ .scratch/code-review-2026-10-12/probes/web.test.ts (11 tests) 2383ms
+ ✓ .scratch/code-review-2026-10-12/probes/runtime.test.ts (5 tests) 525ms
+stderr | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'e23f8825-1a05-418d-9b4c-ac95cbfe4b1b',
+  traceId: 'e071956a160148c0a01582a23de8b0ee',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'e23f8825-1a05-418d-9b4c-ac95cbfe4b1b',
+  traceId: 'e071956a160148c0a01582a23de8b0ee',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'f573052d-d3c1-4e9a-bd49-5fde041625b3',
+  traceId: '97cab0d9002f462ebca3d1fb5ada8c25',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'f573052d-d3c1-4e9a-bd49-5fde041625b3',
+  traceId: '97cab0d9002f462ebca3d1fb5ada8c25',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: 'e6dd430c-f0a7-4062-a4ff-31a6949414c0',
+  traceId: '37e4e0503d5d4fbbbb07a534edc902f4',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'af3c728d-b2d6-48b2-9ed6-914af266baf5',
+  traceId: 'd54b69509dff490cb5dbf4c506d4dba2',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'af3c728d-b2d6-48b2-9ed6-914af266baf5',
+  traceId: 'd54b69509dff490cb5dbf4c506d4dba2',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stdout | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > REVIEW reproduces terminal batch replay not repairing pending items
+Skipping payment batch; status is not pending {
+  scope: 'payment-worker',
+  requestId: '996abc1a-82eb-4b7f-8e52-1613ca950a3a',
+  traceId: '03cff1c81c53463eb0af6aa89307fbbd',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  status: 'submitted'
+}
+
+stderr | .scratch/code-review-2026-10-12/probes/payment-review.test.ts > payments worker > REVIEW reproduces acknowledgement before durable failure state
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '7b09764b-2239-401a-9b3c-8c14f9ad7564',
+  traceId: '6955c4a638f14d9399347e6740517cad',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+ ✓ .scratch/code-review-2026-10-12/probes/payment-review.test.ts (7 tests) 507ms
+ ✓ .scratch/code-review-2026-10-12/probes/export-privacy-review.test.ts (2 tests) 455ms
+ ✓ .scratch/code-review-2026-10-12/probes/payment-dispatch-review.test.ts (1 test) 437ms
+ ✓ .scratch/code-review-2026-10-12/probes/standards.test.tsx (4 tests) 109ms
+ ✓ .scratch/code-review-2026-10-12/probes/cohort-limit-review.test.ts (1 test) 435ms
+   ✓ REVIEW reproduces D1 parameter overflow with 15 cohort matches  434ms
+
+ Test Files  8 passed (8)
+      Tests  44 passed (44)
+   Start at  20:51:52
+   Duration  11.17s (transform 2.63s, setup 0ms, import 3.29s, tests 5.31s, environment 2.03s)

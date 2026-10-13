@@ -1,0 +1,802 @@
+app/lib/auth/redirects.ts:18:11 lint/suspicious/noControlCharactersInRegex ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected control character in a regular expression.
+
+    16 │   const trimmed = candidate.trim();
+    17 │   if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  > 18 │   if (/[\\\x00-\x1f\x7f]/.test(candidate)) return null;
+       │           ^^^^
+    19 │   try {
+    20 │     const parsed = new URL(trimmed, "https://polaris.invalid");
+
+  i Control characters are unusual and potentially incorrect inputs, so they are disallowed.
+
+
+app/lib/auth/redirects.ts:18:16 lint/suspicious/noControlCharactersInRegex ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Unexpected control character in a regular expression.
+
+    16 │   const trimmed = candidate.trim();
+    17 │   if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  > 18 │   if (/[\\\x00-\x1f\x7f]/.test(candidate)) return null;
+       │                ^^^^
+    19 │   try {
+    20 │     const parsed = new URL(trimmed, "https://polaris.invalid");
+
+  i Control characters are unusual and potentially incorrect inputs, so they are disallowed.
+
+
+tests/review-clinical-state-regressions.test.ts:153:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+
+    151 │     createdAt: t,
+    152 │   });
+  > 153 │   const s1 = randomUUID(),
+        │   ^^^^^^^^^^^^^^^^^^^^^^^^
+  > 154 │     s2 = randomUUID();
+        │     ^^^^^^^^^^^^^^^^^^
+    155 │   for (const [index, id] of [s1, s2].entries())
+    156 │     await context.db.insert(patientContextSnapshots).values({
+
+  i Unsafe fix: Break out into multiple declarations
+
+    151 151 │       createdAt: t,
+    152 152 │     });
+    153     │ - ··const·s1·=·randomUUID(),
+    154     │ - ····s2·=·randomUUID();
+        153 │ + ··const·s1·=·randomUUID();
+        154 │ + ··const·s2·=·randomUUID();
+    155 155 │     for (const [index, id] of [s1, s2].entries())
+    156 156 │       await context.db.insert(patientContextSnapshots).values({
+
+
+tests/review-clinical-state-regressions.test.ts:167:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+
+    165 │       lastAccessedAt: t,
+    166 │     });
+  > 167 │   const refreshId = randomUUID(),
+        │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 168 │     itemId = randomUUID(),
+  > 169 │     jobId = randomUUID();
+        │     ^^^^^^^^^^^^^^^^^^^^^
+    170 │   await context.db.insert(caseRefreshes).values({
+    171 │     id: refreshId,
+
+  i Unsafe fix: Break out into multiple declarations
+
+    165 165 │         lastAccessedAt: t,
+    166 166 │       });
+    167     │ - ··const·refreshId·=·randomUUID(),
+    168     │ - ····itemId·=·randomUUID(),
+    169     │ - ····jobId·=·randomUUID();
+        167 │ + ··const·refreshId·=·randomUUID();
+        168 │ + ··const·itemId·=·randomUUID();
+        169 │ + ··const·jobId·=·randomUUID();
+    170 170 │     await context.db.insert(caseRefreshes).values({
+    171 171 │       id: refreshId,
+
+
+tests/review-clinical-state-regressions.test.ts:258:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+
+    257 │ it("repairs snapshot work durably marked at document completion", async () => {
+  > 258 │   const patientId = await patient(),
+        │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 259 │     documentId = randomUUID(),
+  > 260 │     jobId = randomUUID();
+        │     ^^^^^^^^^^^^^^^^^^^^^
+    261 │   const now = new Date();
+    262 │   await context.db.insert(patientProfiles).values({
+
+  i Unsafe fix: Break out into multiple declarations
+
+    256 256 │
+    257 257 │   it("repairs snapshot work durably marked at document completion", async () => {
+    258     │ - ··const·patientId·=·await·patient(),
+    259     │ - ····documentId·=·randomUUID(),
+    260     │ - ····jobId·=·randomUUID();
+        258 │ + ··const·patientId·=·await·patient();
+        259 │ + ··const·documentId·=·randomUUID();
+        260 │ + ··const·jobId·=·randomUUID();
+    261 261 │     const now = new Date();
+    262 262 │     await context.db.insert(patientProfiles).values({
+
+
+tests/review-clinical-state-regressions.test.ts:327:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+
+    326 │ it("waits for a delayed PDF without exhausting analysis retries", async () => {
+  > 327 │   const patientId = await patient(),
+        │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 328 │     releaseId = randomUUID(),
+  > 329 │     snapshotId = randomUUID(),
+  > 330 │     refreshId = randomUUID(),
+  > 331 │     itemId = randomUUID(),
+  > 332 │     jobId = randomUUID();
+        │     ^^^^^^^^^^^^^^^^^^^^^
+    333 │   const now = new Date();
+    334 │   await context.db.insert(releaseSets).values({
+
+  i Unsafe fix: Break out into multiple declarations
+
+    325 325 │
+    326 326 │   it("waits for a delayed PDF without exhausting analysis retries", async () => {
+    327     │ - ··const·patientId·=·await·patient(),
+    328     │ - ····releaseId·=·randomUUID(),
+    329     │ - ····snapshotId·=·randomUUID(),
+    330     │ - ····refreshId·=·randomUUID(),
+    331     │ - ····itemId·=·randomUUID(),
+    332     │ - ····jobId·=·randomUUID();
+        327 │ + ··const·patientId·=·await·patient();
+        328 │ + ··const·releaseId·=·randomUUID();
+        329 │ + ··const·snapshotId·=·randomUUID();
+        330 │ + ··const·refreshId·=·randomUUID();
+        331 │ + ··const·itemId·=·randomUUID();
+        332 │ + ··const·jobId·=·randomUUID();
+    333 333 │     const now = new Date();
+    334 334 │     await context.db.insert(releaseSets).values({
+
+
+tests/review-cohort-limits.test.ts:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━
+
+  × Some imports or exports are not organized.
+
+     1 │ import { expect,it } from "vitest";
+   > 2 │ import { user,patientProfiles,dataCampaigns } from "~/lib/database/schema";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   > 3 │ import { refreshCampaignMatches, refreshNextCampaignMatchPage } from "~/lib/services/cohort-matcher.server";
+   > 4 │ import { createTestContext } from "./utils/test-env";
+        ...
+  > 18 │  await expect(refreshCampaignMatches({db:ctx.db,now})).resolves.toMatchObject({patientsEvaluated:160,inserted:0});
+  > 19 │  } finally {ctx.dispose();}
+  > 20 │ });
+       │ ^^^
+    21 │
+
+  i Sort the imported names.
+
+    1 │ import { expect,it } from "vitest";
+  > 2 │ import { user,patientProfiles,dataCampaigns } from "~/lib/database/schema";
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    3 │ import { refreshCampaignMatches, refreshNextCampaignMatchPage } from "~/lib/services/cohort-matcher.server";
+    4 │ import { createTestContext } from "./utils/test-env";
+
+  i This statement must be preceded by a blank line. Add a newline before this statement.
+
+     3 │ import { refreshCampaignMatches, refreshNextCampaignMatchPage } from "~/lib/services/cohort-matcher.server";
+     4 │ import { createTestContext } from "./utils/test-env";
+   > 5 │ it("matches and resumes 160 patients within the D1 100-parameter limit",async()=>{
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   > 6 │  const ctx=await createTestContext({seed:false,maxBoundParameters:100});
+        ...
+  > 18 │  await expect(refreshCampaignMatches({db:ctx.db,now})).resolves.toMatchObject({patientsEvaluated:160,inserted:0});
+  > 19 │  } finally {ctx.dispose();}
+  > 20 │ });
+       │ ^^^
+    21 │
+
+  i Safe fix: Organize imports and exports (Biome)
+
+     1  1 │   import { expect,it } from "vitest";
+     2    │ - import·{·user,patientProfiles,dataCampaigns·}·from·"~/lib/database/schema";
+        2 │ + import·{·dataCampaigns,·patientProfiles,user}·from·"~/lib/database/schema";
+     3  3 │   import { refreshCampaignMatches, refreshNextCampaignMatchPage } from "~/lib/services/cohort-matcher.server";
+     4  4 │   import { createTestContext } from "./utils/test-env";
+        5 │ +
+     5  6 │   it("matches and resumes 160 patients within the D1 100-parameter limit",async()=>{
+     6  7 │    const ctx=await createTestContext({seed:false,maxBoundParameters:100});
+
+
+tests/review-cohort-limits.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+
+     1    │ - import·{·expect,it·}·from·"vitest";
+     2    │ - import·{·user,patientProfiles,dataCampaigns·}·from·"~/lib/database/schema";
+     3    │ - import·{·refreshCampaignMatches,·refreshNextCampaignMatchPage·}·from·"~/lib/services/cohort-matcher.server";
+        1 │ + import·{·expect,·it·}·from·"vitest";
+        2 │ + import·{·user,·patientProfiles,·dataCampaigns·}·from·"~/lib/database/schema";
+        3 │ + import·{
+        4 │ + ··refreshCampaignMatches,
+        5 │ + ··refreshNextCampaignMatchPage,
+        6 │ + }·from·"~/lib/services/cohort-matcher.server";
+     4  7 │   import { createTestContext } from "./utils/test-env";
+     5    │ - it("matches·and·resumes·160·patients·within·the·D1·100-parameter·limit",async()=>{
+     6    │ - ·const·ctx=await·createTestContext({seed:false,maxBoundParameters:100});
+     7    │ - ·try·{
+     8    │ - ·const·now=new·Date();
+     9    │ - ·await·ctx.db.insert(dataCampaigns).values({id:"review-campaign",title:"Test",description:"Test",campaignType:"academic",organizationName:"Test",rewardType:"gift_card",startDate:"2026-01-01",status:"active",eligibilityCriteria:"Test",cohortCriteria:JSON.stringify({diagnoses:["cancer"]}),createdAt:now,updatedAt:now});
+    10    │ - ·for(let·i=0;i<160;i++){
+    11    │ - ··const·id=`review-patient-${i}`;
+    12    │ - ··await·ctx.db.insert(user).values({id,email:`${id}@example.com`,name:"Test",emailVerified:true,role:"patient",createdAt:now,updatedAt:now});
+    13    │ - ··await·ctx.db.insert(patientProfiles).values({patientId:id,primaryDiagnosis:"cancer",createdAt:now,updatedAt:now});
+    14    │ - ·}
+    15    │ - ·await·expect(refreshNextCampaignMatchPage({db:ctx.db,now})).resolves.toMatchObject({patientsEvaluated:75,inserted:75});
+    16    │ - ·await·expect(refreshNextCampaignMatchPage({db:ctx.db,now})).resolves.toMatchObject({patientsEvaluated:75,inserted:75});
+    17    │ - ·await·expect(refreshNextCampaignMatchPage({db:ctx.db,now})).resolves.toMatchObject({patientsEvaluated:10,inserted:10});
+    18    │ - ·await·expect(refreshCampaignMatches({db:ctx.db,now})).resolves.toMatchObject({patientsEvaluated:160,inserted:0});
+    19    │ - ·}·finally·{ctx.dispose();}
+        8 │ + it("matches·and·resumes·160·patients·within·the·D1·100-parameter·limit",·async·()·=>·{
+        9 │ + ··const·ctx·=·await·createTestContext({·seed:·false,·maxBoundParameters:·100·});
+       10 │ + ··try·{
+       11 │ + ····const·now·=·new·Date();
+       12 │ + ····await·ctx.db
+       13 │ + ······.insert(dataCampaigns)
+       14 │ + ······.values({
+       15 │ + ········id:·"review-campaign",
+       16 │ + ········title:·"Test",
+       17 │ + ········description:·"Test",
+       18 │ + ········campaignType:·"academic",
+       19 │ + ········organizationName:·"Test",
+       20 │ + ········rewardType:·"gift_card",
+       21 │ + ········startDate:·"2026-01-01",
+       22 │ + ········status:·"active",
+       23 │ + ········eligibilityCriteria:·"Test",
+       24 │ + ········cohortCriteria:·JSON.stringify({·diagnoses:·["cancer"]·}),
+       25 │ + ········createdAt:·now,
+       26 │ + ········updatedAt:·now,
+       27 │ + ······});
+       28 │ + ····for·(let·i·=·0;·i·<·160;·i++)·{
+       29 │ + ······const·id·=·`review-patient-${i}`;
+       30 │ + ······await·ctx.db
+       31 │ + ········.insert(user)
+       32 │ + ········.values({
+       33 │ + ··········id,
+       34 │ + ··········email:·`${id}@example.com`,
+       35 │ + ··········name:·"Test",
+       36 │ + ··········emailVerified:·true,
+       37 │ + ··········role:·"patient",
+       38 │ + ··········createdAt:·now,
+       39 │ + ··········updatedAt:·now,
+       40 │ + ········});
+       41 │ + ······await·ctx.db
+       42 │ + ········.insert(patientProfiles)
+       43 │ + ········.values({
+       44 │ + ··········patientId:·id,
+       45 │ + ··········primaryDiagnosis:·"cancer",
+       46 │ + ··········createdAt:·now,
+       47 │ + ··········updatedAt:·now,
+       48 │ + ········});
+       49 │ + ····}
+       50 │ + ····await·expect(
+       51 │ + ······refreshNextCampaignMatchPage({·db:·ctx.db,·now·}),
+       52 │ + ····).resolves.toMatchObject({·patientsEvaluated:·75,·inserted:·75·});
+       53 │ + ····await·expect(
+       54 │ + ······refreshNextCampaignMatchPage({·db:·ctx.db,·now·}),
+       55 │ + ····).resolves.toMatchObject({·patientsEvaluated:·75,·inserted:·75·});
+       56 │ + ····await·expect(
+       57 │ + ······refreshNextCampaignMatchPage({·db:·ctx.db,·now·}),
+       58 │ + ····).resolves.toMatchObject({·patientsEvaluated:·10,·inserted:·10·});
+       59 │ + ····await·expect(
+       60 │ + ······refreshCampaignMatches({·db:·ctx.db,·now·}),
+       61 │ + ····).resolves.toMatchObject({·patientsEvaluated:·160,·inserted:·0·});
+       62 │ + ··}·finally·{
+       63 │ + ····ctx.dispose();
+       64 │ + ··}
+    20 65 │   });
+    21 66 │
+
+
+tests/review-export-privacy.test.ts:6:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━━
+
+  × Sort the imported names.
+
+     4 │ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+     5 │
+   > 6 │ import {
+       │ ^^^^^^^^
+   > 7 │   dataCampaigns,
+        ...
+  > 13 │   timelineEvents,
+  > 14 │ } from "~/lib/database/schema";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │ import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
+    16 │ import { createTestContext } from "./utils/test-env";
+
+  i Safe fix: Organize imports and exports (Biome)
+
+     10  10 │     rewardLedgerEntries,
+     11  11 │     supportAuditEntries,
+     12     │ - ··user,
+     13     │ - ··timelineEvents,
+         12 │ + ··timelineEvents,
+         13 │ + ··user,
+     14  14 │   } from "~/lib/database/schema";
+     15  15 │   import { generatePatientDataExport } from "~/lib/services/patient-data-export.server";
+
+
+tests/review-export-privacy.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+
+    120 120 │       });
+    121 121 │
+    122     │ - ····await·context.db.insert(timelineEvents).values({id:randomUUID(),patientId,eventType:"note",eventDate:"2026-10-12",title:"Contact·patient@example.com",description:"Contact·patient@example.com",createdAt:now,updatedAt:now});
+        122 │ + ····await·context.db
+        123 │ + ······.insert(timelineEvents)
+        124 │ + ······.values({
+        125 │ + ········id:·randomUUID(),
+        126 │ + ········patientId,
+        127 │ + ········eventType:·"note",
+        128 │ + ········eventDate:·"2026-10-12",
+        129 │ + ········title:·"Contact·patient@example.com",
+        130 │ + ········description:·"Contact·patient@example.com",
+        131 │ + ········createdAt:·now,
+        132 │ + ········updatedAt:·now,
+        133 │ + ······});
+    123 134 │       const result = await generatePatientDataExport(
+    124 135 │         {
+    ······· │
+    141 152 │         where: eq(dataExports.id, result.exportId),
+    142 153 │       });
+    143     │ - ····expect(result.payload.timeline?.[0]?.title).not.toContain("patient@example.com");
+    144     │ - ····expect(result.payload.timeline?.[0]?.description).not.not.toContain("patient@example.com");
+        154 │ + ····expect(result.payload.timeline?.[0]?.title).not.toContain(
+        155 │ + ······"patient@example.com",
+        156 │ + ····);
+        157 │ + ····expect(result.payload.timeline?.[0]?.description).not.not.toContain(
+        158 │ + ······"patient@example.com",
+        159 │ + ····);
+    145 160 │       expect(exportRow?.anonymizedData).not.toContain("patient@example.com");
+    146 161 │       expect(exportRow).not.toBeNull();
+    147     │ - ····const·replay=await·generatePatientDataExport({patientId,campaignId,requestedBy:patientId,releaseApproved:true,metadata:{jobId:"job_test_123"}},context.db);
+        162 │ + ····const·replay·=·await·generatePatientDataExport(
+        163 │ + ······{
+        164 │ + ········patientId,
+        165 │ + ········campaignId,
+        166 │ + ········requestedBy:·patientId,
+        167 │ + ········releaseApproved:·true,
+        168 │ + ········metadata:·{·jobId:·"job_test_123"·},
+        169 │ + ······},
+        170 │ + ······context.db,
+        171 │ + ····);
+    148 172 │       expect(replay.exportId).toBe(result.exportId);
+    149 173 │       expect(await context.db.select().from(dataExports)).toHaveLength(1);
+
+
+tests/review-export-recovery.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+
+    426 426 │     it("retries transient failures with a new execution lease", async () => {
+    427 427 │       const { jobId, campaignId, patientId, requesterId } = await seedJob();
+    428     │ - ····vi.mocked(generatePatientDataExport).mockRejectedValueOnce(new·Error("transient·D1·failure"));
+    429     │ - ····vi.mocked(generatePatientDataExport).mockResolvedValue({·exportId:·"recovered",·recordCount:·1,·sections:·[],·payload:·{}·});
+    430     │ - ····const·message·=·createCampaignExportQueueMessage({·jobId,·campaignId,·patientId,·requestedBy:·requesterId,·includeDocuments:·true,·includeBiomarkers:·true,·includeTimeline:·true·});
+        428 │ + ····vi.mocked(generatePatientDataExport).mockRejectedValueOnce(
+        429 │ + ······new·Error("transient·D1·failure"),
+        430 │ + ····);
+        431 │ + ····vi.mocked(generatePatientDataExport).mockResolvedValue({
+        432 │ + ······exportId:·"recovered",
+        433 │ + ······recordCount:·1,
+        434 │ + ······sections:·[],
+        435 │ + ······payload:·{},
+        436 │ + ····});
+        437 │ + ····const·message·=·createCampaignExportQueueMessage({
+        438 │ + ······jobId,
+        439 │ + ······campaignId,
+        440 │ + ······patientId,
+        441 │ + ······requestedBy:·requesterId,
+        442 │ + ······includeDocuments:·true,
+        443 │ + ······includeBiomarkers:·true,
+        444 │ + ······includeTimeline:·true,
+        445 │ + ····});
+    431 446 │       const first = createMessageBatch([message]);
+    432 447 │       const execution = createExecutionContext();
+    433 448 │       await worker.queue(first, env, execution);
+    434 449 │       expect(first.messages[0].retry).toHaveBeenCalledOnce();
+    435     │ - ····await·context.db.update(campaignExportJobs).set({availableAt:null}).where(eq(campaignExportJobs.id,jobId));
+        450 │ + ····await·context.db
+        451 │ + ······.update(campaignExportJobs)
+        452 │ + ······.set({·availableAt:·null·})
+        453 │ + ······.where(eq(campaignExportJobs.id,·jobId));
+    436 454 │       const retry = createMessageBatch([message]);
+    437 455 │       await worker.queue(retry, env, execution);
+    438 456 │       expect(retry.messages[0].ack).toHaveBeenCalledOnce();
+    439 457 │       expect(generatePatientDataExport).toHaveBeenCalledTimes(2);
+    440     │ - ····expect((await·context.db.query.campaignExportJobs.findFirst({where:·eq(campaignExportJobs.id,jobId)}))?.status).toBe("completed");
+    441     │ - ····expect(await·context.db.select().from(integrationDeadLetters)).toHaveLength(0);
+        458 │ + ····expect(
+        459 │ + ······(
+        460 │ + ········await·context.db.query.campaignExportJobs.findFirst({
+        461 │ + ··········where:·eq(campaignExportJobs.id,·jobId),
+        462 │ + ········})
+        463 │ + ······)?.status,
+        464 │ + ····).toBe("completed");
+        465 │ + ····expect(await·context.db.select().from(integrationDeadLetters)).toHaveLength(
+        466 │ + ······0,
+        467 │ + ····);
+    442 468 │     });
+    443 469 │
+    444 470 │     it("reclaims abandoned processing jobs", async () => {
+    445 471 │       const { jobId, campaignId, patientId, requesterId } = await seedJob();
+    446     │ - ····const·message·=·createCampaignExportQueueMessage({·jobId,·campaignId,·patientId,·requestedBy:·requesterId,·includeDocuments:·true,·includeBiomarkers:·true,·includeTimeline:·true·});
+    447     │ - ····await·context.db.update(campaignExportJobs).set({status:"processing",·startedAt:new·Date("2025-01-01"),·queueEnqueuedAt:new·Date("2025-01-01"),·payload:·JSON.stringify(message)}).where(eq(campaignExportJobs.id,jobId));
+    448     │ - ····vi.mocked(generatePatientDataExport).mockResolvedValue({exportId:"recovered",recordCount:1,sections:[],payload:{}});
+        472 │ + ····const·message·=·createCampaignExportQueueMessage({
+        473 │ + ······jobId,
+        474 │ + ······campaignId,
+        475 │ + ······patientId,
+        476 │ + ······requestedBy:·requesterId,
+        477 │ + ······includeDocuments:·true,
+        478 │ + ······includeBiomarkers:·true,
+        479 │ + ······includeTimeline:·true,
+        480 │ + ····});
+        481 │ + ····await·context.db
+        482 │ + ······.update(campaignExportJobs)
+        483 │ + ······.set({
+        484 │ + ········status:·"processing",
+        485 │ + ········startedAt:·new·Date("2025-01-01"),
+        486 │ + ········queueEnqueuedAt:·new·Date("2025-01-01"),
+        487 │ + ········payload:·JSON.stringify(message),
+        488 │ + ······})
+        489 │ + ······.where(eq(campaignExportJobs.id,·jobId));
+        490 │ + ····vi.mocked(generatePatientDataExport).mockResolvedValue({
+        491 │ + ······exportId:·"recovered",
+        492 │ + ······recordCount:·1,
+        493 │ + ······sections:·[],
+        494 │ + ······payload:·{},
+        495 │ + ····});
+    449 496 │       const batch = createMessageBatch([message]);
+    450 497 │       await worker.queue(batch, env, createExecutionContext());
+    451     │ - ····await·worker.scheduled({scheduledTime:Date.now(),cron:"*·*·*·*·*"}·as·ScheduledEvent,env);
+        498 │ + ····await·worker.scheduled(
+        499 │ + ······{·scheduledTime:·Date.now(),·cron:·"*·*·*·*·*"·}·as·ScheduledEvent,
+        500 │ + ······env,
+        501 │ + ····);
+    452 502 │       expect(batch.messages[0].ack).toHaveBeenCalledOnce();
+    453 503 │       expect(generatePatientDataExport).toHaveBeenCalledOnce();
+    454 504 │       expect(context.queues.campaignExport.drain()).toEqual([]);
+    455     │ - ····expect((await·context.db.query.campaignExportJobs.findFirst({where:·eq(campaignExportJobs.id,jobId)}))?.status).toBe("completed");
+        505 │ + ····expect(
+        506 │ + ······(
+        507 │ + ········await·context.db.query.campaignExportJobs.findFirst({
+        508 │ + ··········where:·eq(campaignExportJobs.id,·jobId),
+        509 │ + ········})
+        510 │ + ······)?.status,
+        511 │ + ····).toBe("completed");
+    456 512 │     });
+    457     │ -
+    458 513 │   });
+    459 514 │
+
+
+tests/review-payment-dispatch.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+
+      1   1 │   import { randomUUID } from "node:crypto";
+      2   2 │   import { eq } from "drizzle-orm";
+      3     │ - import·{·afterAll,·beforeAll,·beforeEach,·describe,·expect,·it,·vi·}·from·"vitest";
+          3 │ + import·{
+          4 │ + ··afterAll,
+          5 │ + ··beforeAll,
+          6 │ + ··beforeEach,
+          7 │ + ··describe,
+          8 │ + ··expect,
+          9 │ + ··it,
+         10 │ + ··vi,
+         11 │ + }·from·"vitest";
+      4  12 │   import {
+      5  13 │     dataCampaigns,
+    ······· │
+    153 161 │       expect(batch?.status).toBe("pending");
+    154 162 │       const send = vi.fn();
+    155     │ - ····const·retry·=·await·createPaymentBatchForCampaign({campaignId,·submittedBy:adminId,·processor:"test",·db:context.db,·queue:{send}·as·unknown·as·Queue});
+    156     │ - ····expect(retry).toMatchObject({status:"created",queued:true});
+        163 │ + ····const·retry·=·await·createPaymentBatchForCampaign({
+        164 │ + ······campaignId,
+        165 │ + ······submittedBy:·adminId,
+        166 │ + ······processor:·"test",
+        167 │ + ······db:·context.db,
+        168 │ + ······queue:·{·send·}·as·unknown·as·Queue,
+        169 │ + ····});
+        170 │ + ····expect(retry).toMatchObject({·status:·"created",·queued:·true·});
+    157 171 │       expect(send).toHaveBeenCalledOnce();
+    158 172 │
+
+
+tests/review-payment-recovery.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+
+    293 293 │     });
+    294 294 │     it("repairs pending children of a submitted parent", async () => {
+    295     │ - ····await·context.db.update(paymentBatches).set({status:"submitted",submittedAt:new·Date()}).where(eq(paymentBatches.id,"batch_001"));
+    296     │ - ····const·itemsBefore·=·await·context.db.select().from(paymentBatchItems).where(eq(paymentBatchItems.batchId,"batch_001"));
+        295 │ + ····await·context.db
+        296 │ + ······.update(paymentBatches)
+        297 │ + ······.set({·status:·"submitted",·submittedAt:·new·Date()·})
+        298 │ + ······.where(eq(paymentBatches.id,·"batch_001"));
+        299 │ + ····const·itemsBefore·=·await·context.db
+        300 │ + ······.select()
+        301 │ + ······.from(paymentBatchItems)
+        302 │ + ······.where(eq(paymentBatchItems.batchId,·"batch_001"));
+    297 303 │       expect(itemsBefore.length).toBeGreaterThan(0);
+    298     │ - ····const·batch·=·createMessageBatch([createPaymentQueueMessage({batchId:"batch_001",·processor:"tango-card",·submittedBy:ADMIN_ID})],2);
+    299     │ - ····await·paymentModule.queue(batch,env,createExecutionContext());
+        304 │ + ····const·batch·=·createMessageBatch(
+        305 │ + ······[
+        306 │ + ········createPaymentQueueMessage({
+        307 │ + ··········batchId:·"batch_001",
+        308 │ + ··········processor:·"tango-card",
+        309 │ + ··········submittedBy:·ADMIN_ID,
+        310 │ + ········}),
+        311 │ + ······],
+        312 │ + ······2,
+        313 │ + ····);
+        314 │ + ····await·paymentModule.queue(batch,·env,·createExecutionContext());
+    300 315 │       expect(batch.messages[0].ack).toHaveBeenCalledOnce();
+    301     │ - ····const·itemsAfter·=·await·context.db.select().from(paymentBatchItems).where(eq(paymentBatchItems.batchId,"batch_001"));
+    302     │ - ····expect(itemsAfter.every(item=>item.status==="submitted")).toBe(true);
+        316 │ + ····const·itemsAfter·=·await·context.db
+        317 │ + ······.select()
+        318 │ + ······.from(paymentBatchItems)
+        319 │ + ······.where(eq(paymentBatchItems.batchId,·"batch_001"));
+        320 │ + ····expect(itemsAfter.every((item)·=>·item.status·===·"submitted")).toBe(true);
+    303 321 │     });
+    304 322 │
+    ······· │
+    306 324 │       env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+    307 325 │       env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
+    308     │ - ····globalThis.fetch=vi.fn(async()=>new·Response(JSON.stringify({message:"unavailable"}),{status:503}))·as·typeof·fetch;
+    309     │ - ····const·prepare=env.DB.prepare.bind(env.DB);
+    310     │ - ····let·batchUpdates=0;
+    311     │ - ····const·spy=vi.spyOn(env.DB,"prepare").mockImplementation((query)=>{
+    312     │ - ······if(query.startsWith('update·"payment_batches"')·&&·++batchUpdates===3)·throw·new·Error("injected·dead-letter·persistence·failure");
+        326 │ + ····globalThis.fetch·=·vi.fn(
+        327 │ + ······async·()·=>
+        328 │ + ········new·Response(JSON.stringify({·message:·"unavailable"·}),·{
+        329 │ + ··········status:·503,
+        330 │ + ········}),
+        331 │ + ····)·as·typeof·fetch;
+        332 │ + ····const·prepare·=·env.DB.prepare.bind(env.DB);
+        333 │ + ····let·batchUpdates·=·0;
+        334 │ + ····const·spy·=·vi.spyOn(env.DB,·"prepare").mockImplementation((query)·=>·{
+        335 │ + ······if·(query.startsWith('update·"payment_batches"')·&&·++batchUpdates·===·3)
+        336 │ + ········throw·new·Error("injected·dead-letter·persistence·failure");
+    313 337 │         return prepare(query);
+    314 338 │       });
+    315     │ - ····const·batch=createMessageBatch([createPaymentQueueMessage({batchId:"batch_001",processor:"tango-card",submittedBy:ADMIN_ID})],5);
+    316     │ - ····try·{await·expect(paymentModule.queue(batch,env,createExecutionContext())).rejects.toThrow();}·finally·{spy.mockRestore();}
+        339 │ + ····const·batch·=·createMessageBatch(
+        340 │ + ······[
+        341 │ + ········createPaymentQueueMessage({
+        342 │ + ··········batchId:·"batch_001",
+        343 │ + ··········processor:·"tango-card",
+        344 │ + ··········submittedBy:·ADMIN_ID,
+        345 │ + ········}),
+        346 │ + ······],
+        347 │ + ······5,
+        348 │ + ····);
+        349 │ + ····try·{
+        350 │ + ······await·expect(
+        351 │ + ········paymentModule.queue(batch,·env,·createExecutionContext()),
+        352 │ + ······).rejects.toThrow();
+        353 │ + ····}·finally·{
+        354 │ + ······spy.mockRestore();
+        355 │ + ····}
+    317 356 │       expect(batchUpdates).toBe(3);
+    318 357 │       expect(batch.messages[0].ack).not.toHaveBeenCalled();
+    319 358 │       expect(batch.messages[0].retry).not.toHaveBeenCalled();
+    320     │ - ····expect((await·context.db.query.paymentBatches.findFirst({where:eq(paymentBatches.id,"batch_001")}))?.status).toBe("pending");
+    321     │ - ····expect(await·context.db.select().from(integrationDeadLetters)).toHaveLength(1);
+        359 │ + ····expect(
+        360 │ + ······(
+        361 │ + ········await·context.db.query.paymentBatches.findFirst({
+        362 │ + ··········where:·eq(paymentBatches.id,·"batch_001"),
+        363 │ + ········})
+        364 │ + ······)?.status,
+        365 │ + ····).toBe("pending");
+        366 │ + ····expect(await·context.db.select().from(integrationDeadLetters)).toHaveLength(
+        367 │ + ······1,
+        368 │ + ····);
+    322 369 │     });
+    323     │ -
+    324 370 │   });
+    325 371 │
+
+
+tests/review-web-regressions.test.ts:2:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━━━━━━━━━━
+
+  × Sort these imports.
+
+    1 │ // @vitest-environment node
+  > 2 │ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 3 │ import { eq } from "drizzle-orm";
+  > 4 │ import { user, documents, deepSearchReports, patientCaregivers, account, session } from "../app/lib/database/schema";
+  > 5 │ import { createTestContext } from "./utils/test-env";
+  > 6 │ import { sanitizeRedirectPath } from "../app/lib/auth/redirects";
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ import "./mocks/cloudflare-workers";
+    8 │
+
+  i Safe fix: Organize imports and exports (Biome)
+
+      1   1 │   // @vitest-environment node
+      2     │ - import·{·afterAll,·beforeAll,·describe,·expect,·it,·vi·}·from·"vitest";
+      3     │ - import·{·eq·}·from·"drizzle-orm";
+      4     │ - import·{·user,·documents,·deepSearchReports,·patientCaregivers,·account,·session·}·from·"../app/lib/database/schema";
+      5     │ - import·{·createTestContext·}·from·"./utils/test-env";
+      6     │ - import·{·sanitizeRedirectPath·}·from·"../app/lib/auth/redirects";
+          2 │ +
+          3 │ + import·{·eq·}·from·"drizzle-orm";
+          4 │ + import·{·afterAll,·beforeAll,·describe,·expect,·it,·vi·}·from·"vitest";
+          5 │ + import·{·sanitizeRedirectPath·}·from·"../app/lib/auth/redirects";
+          6 │ + import·{·account,·deepSearchReports,·documents,·patientCaregivers,·session,·user·}·from·"../app/lib/database/schema";
+          7 │ + import·{·createTestContext·}·from·"./utils/test-env";
+      7   8 │   import "./mocks/cloudflare-workers";
+      8   9 │
+
+
+tests/review-web-regressions.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+
+      2   2 │   import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+      3   3 │   import { eq } from "drizzle-orm";
+      4     │ - import·{·user,·documents,·deepSearchReports,·patientCaregivers,·account,·session·}·from·"../app/lib/database/schema";
+          4 │ + import·{
+          5 │ + ··user,
+          6 │ + ··documents,
+          7 │ + ··deepSearchReports,
+          8 │ + ··patientCaregivers,
+          9 │ + ··account,
+         10 │ + ··session,
+         11 │ + }·from·"../app/lib/database/schema";
+      5  12 │   import { createTestContext } from "./utils/test-env";
+      6  13 │   import { sanitizeRedirectPath } from "../app/lib/auth/redirects";
+    ······· │
+      8  15 │
+      9  16 │   const origin = "http://localhost:5173";
+     10     │ - function·authRequest(path:·string,·body:·Record<string,·unknown>,·cookie?:·string)·{
+         17 │ + function·authRequest(
+         18 │ + ··path:·string,
+         19 │ + ··body:·Record<string,·unknown>,
+         20 │ + ··cookie?:·string,
+         21 │ + )·{
+     11  22 │     return new Request(`${origin}/api/auth${path}`, {
+     12  23 │       method: "POST",
+     13     │ - ····headers:·{·"content-type":·"application/json",·origin,·...(cookie·?·{cookie}·:·{}),·"cf-connecting-ip":·"198.51.100.99"·},
+         24 │ + ····headers:·{
+         25 │ + ······"content-type":·"application/json",
+         26 │ + ······origin,
+         27 │ + ······...(cookie·?·{·cookie·}·:·{}),
+         28 │ + ······"cf-connecting-ip":·"198.51.100.99",
+         29 │ + ····},
+     14  30 │       body: JSON.stringify(body),
+     15  31 │     });
+    ······· │
+     25  41 │       context = await createTestContext();
+     26  42 │       (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+     27     │ - ····(context.env·as·any).EMAIL·=·{·send:·vi.fn(async·()·=>·({·messageId:·"review-email"·}))·};
+         43 │ + ····(context.env·as·any).EMAIL·=·{
+         44 │ + ······send:·vi.fn(async·()·=>·({·messageId:·"review-email"·})),
+         45 │ + ····};
+     28  46 │       auth = await import("../app/lib/auth/auth.server");
+     29     │ - ····const·signup·=·await·auth.serverAuth.handler(authRequest("/sign-up/email",·{·name:·"Review·actor",·email:·"review-web@example.com",·password:·"review-password-long-enough"·}));
+         47 │ + ····const·signup·=·await·auth.serverAuth.handler(
+         48 │ + ······authRequest("/sign-up/email",·{
+         49 │ + ········name:·"Review·actor",
+         50 │ + ········email:·"review-web@example.com",
+         51 │ + ········password:·"review-password-long-enough",
+         52 │ + ······}),
+         53 │ + ····);
+     30  54 │       expect(signup.status).toBe(200);
+     31     │ - ····await·context.db.update(user).set({emailVerified:·true,·role:·"caregiver_support"}).where(eq(user.email,·"review-web@example.com"));
+     32     │ - ····actorId·=·(await·context.db.query.user.findFirst({where:·eq(user.email,·"review-web@example.com")}))!.id;
+     33     │ - ····const·signin·=·await·auth.serverAuth.handler(authRequest("/sign-in/email",·{email:·"review-web@example.com",·password:·"review-password-long-enough"}));
+         55 │ + ····await·context.db
+         56 │ + ······.update(user)
+         57 │ + ······.set({·emailVerified:·true,·role:·"caregiver_support"·})
+         58 │ + ······.where(eq(user.email,·"review-web@example.com"));
+         59 │ + ····actorId·=·(await·context.db.query.user.findFirst({
+         60 │ + ······where:·eq(user.email,·"review-web@example.com"),
+         61 │ + ····}))!.id;
+         62 │ + ····const·signin·=·await·auth.serverAuth.handler(
+         63 │ + ······authRequest("/sign-in/email",·{
+         64 │ + ········email:·"review-web@example.com",
+         65 │ + ········password:·"review-password-long-enough",
+         66 │ + ······}),
+         67 │ + ····);
+     34  68 │       expect(signin.status).toBe(200);
+     35  69 │       cookie = signin.headers.get("set-cookie")!;
+     36  70 │     });
+     37     │ - ··afterAll(()·=>·{·context.dispose();·delete·(globalThis·as·any).__CLOUDFLARE_ENV__;·vi.resetModules();·});
+         71 │ + ··afterAll(()·=>·{
+         72 │ + ····context.dispose();
+         73 │ + ····delete·(globalThis·as·any).__CLOUDFLARE_ENV__;
+         74 │ + ····vi.resetModules();
+         75 │ + ··});
+     38  76 │
+     39  77 │     it("rejects arbitrary avatar metadata and preserves another patient’s object", async () => {
+    ······· │
+     41  79 │       const victimKey = `documents/${victimId}/private-record.pdf`;
+     42  80 │       const now = new Date();
+     43     │ - ····await·context.db.insert(user).values({id:victimId,name:"Victim·Patient",email:"review-victim@example.com",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+     44     │ - ····await·context.db.insert(documents).values({id:"review-victim-document",patientId:victimId,title:"Clinical·record",documentType:"pathology",sourceType:"upload",storageKey:victimKey,checksum:"review-victim-checksum",contentType:"application/pdf",sizeBytes:23,uploadedAt:now,createdAt:now,updatedAt:now});
+     45     │ - ····await·context.db.insert(patientCaregivers).values({id:"review-view-relationship",patientId:victimId,caregiverId:actorId,status:"accepted",role:"view",accessLevel:"view",invitedAt:now,createdAt:now,updatedAt:now});
+     46     │ - ····const·{resolvePatientWorkspaceAccessForActor}·=·await·import("../app/lib/services/patient-workspace-access.server");
+     47     │ - ····const·access·=·await·resolvePatientWorkspaceAccessForActor(actorId,victimId);
+         81 │ + ····await·context.db
+         82 │ + ······.insert(user)
+         83 │ + ······.values({
+         84 │ + ········id:·victimId,
+         85 │ + ········name:·"Victim·Patient",
+         86 │ + ········email:·"review-victim@example.com",
+         87 │ + ········role:·"patient",
+         88 │ + ········emailVerified:·true,
+         89 │ + ········createdAt:·now,
+         90 │ + ········updatedAt:·now,
+         91 │ + ······});
+         92 │ + ····await·context.db
+         93 │ + ······.insert(documents)
+         94 │ + ······.values({
+         95 │ + ········id:·"review-victim-document",
+         96 │ + ········patientId:·victimId,
+         97 │ + ········title:·"Clinical·record",
+         98 │ + ········documentType:·"pathology",
+         99 │ + ········sourceType:·"upload",
+        100 │ + ········storageKey:·victimKey,
+        101 │ + ········checksum:·"review-victim-checksum",
+        102 │ + ········contentType:·"application/pdf",
+        103 │ + ········sizeBytes:·23,
+        104 │ + ········uploadedAt:·now,
+        105 │ + ········createdAt:·now,
+        106 │ + ········updatedAt:·now,
+        107 │ + ······});
+        108 │ + ····await·context.db
+        109 │ + ······.insert(patientCaregivers)
+        110 │ + ······.values({
+        111 │ + ········id:·"review-view-relationship",
+        112 │ + ········patientId:·victimId,
+        113 │ + ········caregiverId:·actorId,
+        114 │ + ········status:·"accepted",
+        115 │ + ········role:·"view",
+        116 │ + ········accessLevel:·"view",
+        117 │ + ········invitedAt:·now,
+        118 │ + ········createdAt:·now,
+        119 │ + ········updatedAt:·now,
+        120 │ + ······});
+        121 │ + ····const·{·resolvePatientWorkspaceAccessForActor·}·=·await·import(
+        122 │ + ······"../app/lib/services/patient-workspace-access.server"
+        123 │ + ····);
+        124 │ + ····const·access·=·await·resolvePatientWorkspaceAccessForActor(
+        125 │ + ······actorId,
+        126 │ + ······victimId,
+        127 │ + ····);
+     48 128 │       expect(access.capabilities["document.read"]).toBe(true);
+     49 129 │       expect(access.capabilities["document.write"]).toBe(false);
+     50     │ - ····const·{getPatientDocuments}·=·await·import("../app/lib/services/patient-dashboard.server");
+     51     │ - ····expect((await·getPatientDocuments(victimId))[0]?.storageKey).toBe(victimKey);
+        130 │ + ····const·{·getPatientDocuments·}·=·await·import(
+        131 │ + ······"../app/lib/services/patient-dashboard.server"
+        132 │ + ····);
+        133 │ + ····expect((await·getPatientDocuments(victimId))[0]?.storageKey).toBe(
+        134 │ + ······victimKey,
+        135 │ + ····);
+     52 136 │       await context.env.R2.put(victimKey, "victim clinical content");
+     53     │ - ····const·response·=·await·auth.serverAuth.handler(authRequest("/update-user",·{image:·victimKey},·cookie));
+        137 │ + ····const·response·=·await·auth.serverAuth.handler(
+        138 │ + ······authRequest("/update-user",·{·image:·victimKey·},·cookie),
+        139 │ + ····);
+     54 140 │       expect(response.status).toBe(400);
+     55     │ - ····await·context.db.update(user).set({image:victimKey}).where(eq(user.id,actorId));
+     56     │ - ····const·{action}·=·await·import("../app/routes/settings/account");
+     57     │ - ····const·result·=·await·action({request:·new·Request(`${origin}/settings/account`,·{method:·"POST",·headers:·{cookie,·origin},·body:·new·URLSearchParams({intent:·"delete-avatar"})}),·context:·{cloudflare:·{env:·context.env}}}·as·any);
+        141 │ + ····await·context.db
+        142 │ + ······.update(user)
+  424 more lines truncated
+
+
+Checked 1413 files in 923ms. No fixes applied.
+Found 15 errors.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.

@@ -1,0 +1,54 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+ ✓ tests/case-refresh-reconciler.test.ts (4 tests) 403ms
+ ✓ tests/case-refresh.server.test.ts (5 tests) 363ms
+ ❯ tests/workers/llm-jobs.runtime.test.ts (15 tests | 1 failed) 360ms
+     ✓ creates the canonical llm job row 3ms
+     ✓ claims queued jobs into processing state 3ms
+     ✓ fails an exhausted queued job without exceeding its attempt budget 4ms
+     ✓ claims a continuation without consuming the attempt budget 2ms
+     ✓ rejects early delivery with the canonical remaining retry delay 2ms
+     ✓ rejects early delivery before settling an exhausted queued job 2ms
+     ✓ completes only when attempt and traceId both match 2ms
+     ✓ fails only when attempt and traceId both match 2ms
+     ✓ returns false for stale guarded writes and leaves state unchanged 2ms
+     ✓ reschedules by clearing claim fields and preserving incremented attempt 2ms
+     ✓ advances the attempt when rescheduling a failed continuation 2ms
+     ✓ advances the phase for the current processing attempt only 2ms
+     ✓ skips stale completion after the job is reclaimed 2ms
+     ✓ cancels processing jobs, mirrors the cancellation, and records metrics 3ms
+     × keeps canonical state claimable until owner terminalization succeeds 5ms
+ ✓ tests/workers/llm-jobs.sweeper.test.ts (7 tests) 351ms
+ ✓ tests/workers/llm-jobs.owner-terminalizers.test.ts (2 tests) 330ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/workers/llm-jobs.runtime.test.ts > shared llm job runtime contract > keeps canonical state claimable until owner terminalization succeeds
+AssertionError: expected { …(47) } to match object { status: 'completed', …(1) }
+(45 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "resultRef": "result:test",
++   "resultRef": null,
+    "status": "completed",
+  }
+
+ ❯ tests/workers/llm-jobs.runtime.test.ts:596:34
+    594|       ),
+    595|     ).resolves.toBe(true);
+    596|     expect(await readJob(jobId)).toMatchObject({
+       |                                  ^
+    597|       status: "completed",
+    598|       resultRef: "result:test",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 32 passed (33)
+   Start at  21:18:38
+   Duration  5.72s (transform 1.18s, setup 0ms, import 2.42s, tests 1.81s, environment 1.21s)

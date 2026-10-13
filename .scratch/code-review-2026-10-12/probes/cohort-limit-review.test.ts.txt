@@ -1,0 +1,17 @@
+import { expect,it } from "vitest";
+import { user,patientProfiles,dataCampaigns } from "~/lib/database/schema";
+import { refreshCampaignMatches } from "~/lib/services/cohort-matcher.server";
+import { createTestContext } from "../../../tests/utils/test-env";
+it("REVIEW reproduces D1 parameter overflow with 15 cohort matches",async()=>{
+ const ctx=await createTestContext({seed:false,maxBoundParameters:100});
+ try {
+ const now=new Date();
+ await ctx.db.insert(dataCampaigns).values({id:"review-campaign",title:"Test",description:"Test",campaignType:"academic",organizationName:"Test",rewardType:"gift_card",startDate:"2026-01-01",status:"active",eligibilityCriteria:"Test",cohortCriteria:JSON.stringify({diagnoses:["cancer"]}),createdAt:now,updatedAt:now});
+ for(let i=0;i<15;i++){
+  const id=`review-patient-${i}`;
+  await ctx.db.insert(user).values({id,email:`${id}@example.com`,name:"Test",emailVerified:true,role:"patient",createdAt:now,updatedAt:now});
+  await ctx.db.insert(patientProfiles).values({patientId:id,primaryDiagnosis:"cancer",createdAt:now,updatedAt:now});
+ }
+ await expect(refreshCampaignMatches({db:ctx.db,now})).rejects.toMatchObject({cause:{message:"D1_ERROR: too many SQL variables: 105 bound parameters exceeds 100"}});
+ } finally {ctx.dispose();}
+});

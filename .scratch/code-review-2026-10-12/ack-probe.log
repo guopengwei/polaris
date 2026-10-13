@@ -1,0 +1,108 @@
+
+ RUN  v4.1.10 /Users/gw/Documents/polaris
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '25491ea1-eebc-49f4-94a5-fe86a971eaac',
+  traceId: '26b42a927a4f4525b2d8ea25215b527d',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '25491ea1-eebc-49f4-94a5-fe86a971eaac',
+  traceId: '26b42a927a4f4525b2d8ea25215b527d',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '07dd58ba-af5d-4ad7-947d-99148ebe676b',
+  traceId: 'edcc19735627491eadab695decc59ea2',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '07dd58ba-af5d-4ad7-947d-99148ebe676b',
+  traceId: 'edcc19735627491eadab695decc59ea2',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '45ba3161-91c4-4243-beb9-59d5238dc3a3',
+  traceId: 'e42a609dc0674fcf8a3244e38e7185c7',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '0ebc1a92-41a4-4314-a574-63af72907963',
+  traceId: '5dff765543dd4e3a8e1e8c0ca5590d97',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '0ebc1a92-41a4-4314-a574-63af72907963',
+  traceId: '5dff765543dd4e3a8e1e8c0ca5590d97',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stdout | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > REVIEW reproduces terminal batch replay not repairing pending items
+Skipping payment batch; status is not pending {
+  scope: 'payment-worker',
+  requestId: '1726d53e-5a1c-4839-aa39-fe8131f31884',
+  traceId: '7cf9cc7494ab494b9b6b4709f124dbca',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  status: 'submitted'
+}
+
+stderr | .scratch/code-review-2026-10-12/payment-review.test.ts > payments worker > REVIEW reproduces acknowledgement before durable failure state
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '97814b20-fd45-48aa-926d-db4b59816a19',
+  traceId: '5cca9f789c4b4a6aba241bbb6f6b5299',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 5
+}
+
+ ✓ .scratch/code-review-2026-10-12/payment-review.test.ts (7 tests) 393ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  20:26:23
+   Duration  943ms (transform 122ms, setup 0ms, import 269ms, tests 393ms, environment 224ms)

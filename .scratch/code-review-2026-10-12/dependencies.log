@@ -1,0 +1,171 @@
+
+> @ security:dependencies /Users/gw/Documents/polaris
+> pnpm audit --prod --audit-level high
+
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ critical            │ shell-quote: `quote()` command injection via a line    │
+│                     │ terminator in a token after a `{ comment }` token      │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ shell-quote                                            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=1.8.4 <1.11.0                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=1.11.0                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>better-auth>@better-auth/drizzle-adapter>drizzle-    │
+│                     │ orm>gel>shell-quote                                    │
+│                     │                                                        │
+│                     │ .>better-auth>drizzle-orm>gel>shell-quote              │
+│                     │                                                        │
+│                     │ .>drizzle-orm>gel>shell-quote                          │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-pqg4-j6r4-53mv      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ undici vulnerable to Denial of Service via unrequested │
+│                     │ WebSocket subprotocol                                  │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ undici                                                 │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=8.0.0 <8.10.2                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=8.10.2                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>better-auth>vitest>jsdom>undici                      │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-rfgv-xxqx-mfg5      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ undici vulnerable to Denial of Service via unrequested │
+│                     │ WebSocket subprotocol                                  │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ undici                                                 │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=7.0.0 <7.29.1                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=7.29.1                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>@ai-sdk/google>@ai-sdk/provider-utils>undici         │
+│                     │                                                        │
+│                     │ .>ai>@ai-sdk/gateway>@ai-sdk/provider-utils>undici     │
+│                     │                                                        │
+│                     │ .>ai>@ai-sdk/provider-utils>undici                     │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-rfgv-xxqx-mfg5      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ undici vulnerable to TLS certificate validation bypass │
+│                     │ via dropped connect options in BalancedPool            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ undici                                                 │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=8.0.0 <8.10.2                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=8.10.2                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>better-auth>vitest>jsdom>undici                      │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-w293-vg96-wgc3      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ undici vulnerable to TLS certificate validation bypass │
+│                     │ via dropped connect options in BalancedPool            │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ undici                                                 │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=7.24.1 <7.29.1                                       │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=7.29.1                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>@ai-sdk/google>@ai-sdk/provider-utils>undici         │
+│                     │                                                        │
+│                     │ .>ai>@ai-sdk/gateway>@ai-sdk/provider-utils>undici     │
+│                     │                                                        │
+│                     │ .>ai>@ai-sdk/provider-utils>undici                     │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-w293-vg96-wgc3      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ undici vulnerable to cross-origin cache poisoning via  │
+│                     │ missing origin isolation in interceptors               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ undici                                                 │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=8.10.0 <8.10.2                                       │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=8.10.2                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>better-auth>vitest>jsdom>undici                      │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-vp8m-p9jh-q5pm      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ brace-expansion: DoS via uncontrolled recursion on     │
+│                     │ nested brace groups causing stack exhaustion           │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ brace-expansion                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=4.0.0 <5.0.11                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=5.0.11                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>@google/genai>google-auth-                           │
+│                     │ library>gaxios>rimraf>glob>minimatch>brace-expansion   │
+│                     │                                                        │
+│                     │ .>@google/genai>google-auth-library>gcp-               │
+│                     │ metadata>gaxios>rimraf>glob>minimatch>brace-expansion  │
+│                     │                                                        │
+│                     │ .>@google/genai>google-auth-                           │
+│                     │ library>gtoken>gaxios>rimraf>glob>minimatch>brace-     │
+│                     │ expansion                                              │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-qhr7-859c-m2p7      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ brace-expansion: DoS via uncontrolled recursion in     │
+│                     │ parseCommaParts causing stack exhaustion               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ brace-expansion                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=4.0.0 <5.0.10                                        │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=5.0.10                                               │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>@google/genai>google-auth-                           │
+│                     │ library>gaxios>rimraf>glob>minimatch>brace-expansion   │
+│                     │                                                        │
+│                     │ .>@google/genai>google-auth-library>gcp-               │
+│                     │ metadata>gaxios>rimraf>glob>minimatch>brace-expansion  │
+│                     │                                                        │
+│                     │ .>@google/genai>google-auth-                           │
+│                     │ library>gtoken>gaxios>rimraf>glob>minimatch>brace-     │
+│                     │ expansion                                              │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-6j4f-fj2g-mc7p      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+┌─────────────────────┬────────────────────────────────────────────────────────┐
+│ high                │ source-map-js allows event-loop denial of service      │
+│                     │ through indexed source-map section offsets             │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Package             │ source-map-js                                          │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Vulnerable versions │ >=1.0.0 <1.2.2                                         │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Patched versions    │ >=1.2.2                                                │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ Paths               │ .>better-auth>vitest>@vitest/                          │
+│                     │ mocker>vite>postcss>source-map-js                      │
+│                     │                                                        │
+│                     │ .>better-auth>vitest>vite>postcss>source-map-js        │
+│                     │                                                        │
+│                     │ .>better-auth>vitest>jsdom>@asamuzakjp/dom-            │
+│                     │ selector>css-tree>source-map-js                        │
+│                     │                                                        │
+│                     │ ... Found 6 paths, run `pnpm why source-map-js` for    │
+│                     │ more information                                       │
+├─────────────────────┼────────────────────────────────────────────────────────┤
+│ More info           │ https://github.com/advisories/GHSA-68fv-2mgg-jv7q      │
+└─────────────────────┴────────────────────────────────────────────────────────┘
+28 vulnerabilities found
+Severity: 6 low | 13 moderate | 8 high | 1 critical
+ ELIFECYCLE  Command failed with exit code 1.

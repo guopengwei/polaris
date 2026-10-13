@@ -1,0 +1,33 @@
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 79, reused 78, downloaded 0, added 0
+Progress: resolved 495, reused 492, downloaded 1, added 0
+Progress: resolved 567, reused 532, downloaded 14, added 0
+Progress: resolved 660, reused 540, downloaded 17, added 0
+Progress: resolved 753, reused 558, downloaded 19, added 0
+Progress: resolved 758, reused 563, downloaded 20, added 0
+ WARN  6 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, crypto-js@4.2.0, glob@10.5.0, node-domexception@1.0.0, tsconfck@3.1.6
+Packages: +21 -21
++++++++++++++++++++++---------------------
+Progress: resolved 765, reused 569, downloaded 21, added 21, done
+ WARN  Issues with peer dependencies found
+.
+└─┬ wrangler 4.125.0
+  └── ✕ unmet peer @cloudflare/workers-types@^5.20260820.1: found 4.20260702.1
+
+dependencies:
+- @google/genai 2.18.0
++ @google/genai 2.28.0
+
+devDependencies:
+- vitest 4.1.10
++ vitest 4.1.11 (5.0.4 is available)
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai.                                      │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Done in 7.1s using pnpm v10.17.1
