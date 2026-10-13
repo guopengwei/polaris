@@ -16,7 +16,8 @@
 
   // Configures automatic observability settings for telemetry data emitted from your Worker.
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
   },
 
   "triggers": {

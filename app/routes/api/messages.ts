@@ -88,13 +88,43 @@ export async function loader({
     const limit = Number.parseInt(url.searchParams.get("limit") ?? "50", 10);
     const offset = Number.parseInt(url.searchParams.get("offset") ?? "0", 10);
 
+    const beforeId = url.searchParams.get("beforeId");
+    const beforeAt = url.searchParams.get("beforeAt");
+    if (
+      beforeId &&
+      (!beforeAt || !Number.isFinite(new Date(Number(beforeAt)).getTime()))
+    )
+      return data({ error: errorsT.invalidAction }, { status: 400 });
     try {
       const threadMessages = await getThreadMessages({
         threadId,
         userId: user.id,
         limit,
         offset,
+        before:
+          beforeId && beforeAt
+            ? { id: beforeId, createdAt: new Date(Number(beforeAt)) }
+            : undefined,
+        messageIds: url.searchParams.has("messageIds")
+          ? url.searchParams.get("messageIds")!.split(",")
+          : undefined,
       });
+      if (url.searchParams.get("markRead") === "true") {
+        try {
+          await markMessagesAsRead({
+            threadId,
+            userId: user.id,
+            userRole: toCareRole(user.role),
+            messageIds: threadMessages.map((message) => message.id),
+          });
+        } catch (error) {
+          if (
+            !(error instanceof Error) ||
+            error.message !== "thread-access-denied"
+          )
+            throw error;
+        }
+      }
       return data({ messages: threadMessages });
     } catch (error) {
       const message = resolveMessagingErrorMessage(

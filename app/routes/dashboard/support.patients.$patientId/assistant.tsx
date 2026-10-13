@@ -1,271 +1,357 @@
-import { MessageSquareIcon, SparklesIcon } from "lucide-react";
-import { useMemo } from "react";
-import type { LoaderFunctionArgs } from "react-router";
-import {
-  data,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
-
-import { Message, MessageContent } from "~/components/ai-elements/message";
-import {
-  DASHBOARD_SPLIT_PANE_CLASS_NAME,
-  DashboardPage,
-} from "~/components/layout/dashboard-shell";
-import { PageHeader } from "~/components/layout/page-header";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
-import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
-import { Markdown } from "~/components/ui/markdown";
-import { ScrollArea } from "~/components/ui/scroll-area";
-import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { and, eq } from "drizzle-orm";
+import { data, href, redirect } from "react-router";
 import { isCaregiverRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { db } from "~/lib/database/db.server";
+import { documents } from "~/lib/database/schema";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
-import { formatTranslation } from "~/lib/i18n/format";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
+  type AssistantSnapshotSignals,
   type AssistantThreadSummary,
+  type AssistantWorkspaceContext,
+  archiveAssistantSession,
+  createAssistantSessionRecord,
+  ensureAssistantSession,
+  extractAssistantSnapshotSignals,
+  findNextTimelineEvent,
+  generatePromptSuggestions,
   getAssistantThreadMessages,
   listAssistantThreads,
+  slugifyId,
 } from "~/lib/services/assistant-workspace.server";
-import { logWorkspaceView } from "~/lib/services/audit-log.server";
-import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
-import { cn } from "~/lib/utils";
-
-type ThreadMessage = {
-  id: string;
-  role: "user" | "assistant" | "system";
-  content: string;
-  createdAt: string;
-};
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import AssistantWorkspaceRoute, { meta } from "~/routes/dashboard/assistant";
+import type { Route } from "./+types/assistant";
 
 type LoaderData = {
-  patientId: string;
   threads: AssistantThreadSummary[];
-  selectedThreadId: string | null;
-  messages: ThreadMessage[];
-  canManage: boolean;
+  activeSessionId: string | null;
+  messages: Array<{
+    id: string;
+    role: "user" | "assistant" | "system";
+    content: string;
+    createdAt: string;
+    tokenEstimate: number | null;
+  }>;
+  suggestions: ReturnType<typeof generatePromptSuggestions>;
+  insights: AssistantWorkspaceInsights;
+  userName: string;
+  metaTitle: string;
+  proxyPatientId: string;
 };
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
-  const patientId = params.patientId;
-  if (!patientId) {
-    throw new Response(null, { status: 400 });
+type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
+
+type AssistantWorkspaceInsights = {
+  flaggedBiomarkers: number;
+  upcomingEvent: {
+    id: string;
+    title: string;
+    eventDate: string;
+  } | null;
+  latestDocument: {
+    id: string;
+    title: string | null;
+    status: string;
+    uploadedAt: string;
+  } | null;
+};
+
+export { meta };
+
+function getAssistantBasePath(proxyPatientId: string) {
+  return `/dashboard/support/patients/${proxyPatientId}/assistant`;
+}
+
+function getAssistantSessionPath(
+  proxyPatientId: string,
+  sessionId?: string | null,
+) {
+  const basePath = getAssistantBasePath(proxyPatientId);
+  if (!sessionId) return basePath;
+  return `${basePath}?sessionId=${sessionId}`;
+}
+
+export const handle = {
+  breadcrumb: (
+    t: (key: string) => string,
+    loaderData?: { proxyPatientId?: string } | undefined,
+  ) => {
+    const proxyPatientId = loaderData?.proxyPatientId;
+    const to = proxyPatientId
+      ? href("/dashboard/support/patients/:patientId/assistant", {
+          patientId: proxyPatientId,
+        })
+      : href("/dashboard/support");
+
+    return {
+      label: t("dashboard.assistant.breadcrumb"),
+      to,
+    };
+  },
+};
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const { user } = await requireUser(request);
+  if (!isCaregiverRole(user.role)) {
+    throw redirect("/dashboard/support");
   }
 
-  const context = await ensureFeatureAccess({
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const proxyPatientId = params.patientId;
+
+  if (!proxyPatientId) {
+    throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
+  }
+
+  await requirePatientWorkspaceCapability(
     request,
-    patientId,
-    feature: "assistant",
-    requireManage: false,
+    proxyPatientId,
+    "assistant.use",
+  );
+  const proxyPatient = await db.query.user.findFirst({
+    where: (fields, { eq }) => eq(fields.id, proxyPatientId),
   });
+  if (!proxyPatient) throw new Response(null, { status: 404 });
+  const patientId = proxyPatient.id;
 
-  const [, { language }] = await Promise.all([
-    logWorkspaceView({
-      actorId: context.user.id,
-      patientId,
-      tab: "assistant",
-    }),
-    resolveRequestLanguage(request),
-  ]);
-  const assistantCopy = getMergedDictionary(language).dashboard.assistant;
-  const access = {
-    actorId: context.user.id,
-    actorRole: isCaregiverRole(context.user.role)
-      ? ("caregiver" as const)
-      : ("admin" as const),
-  };
-  const threads = await listAssistantThreads(patientId, {
-    language,
-    access,
-    copy: {
-      threadFallbackTitle: assistantCopy.threadFallbackTitle,
-      sessionFromTemplate: assistantCopy.sessionFromTemplate,
-    },
-  });
-
-  // Get selected thread from URL search params
   const url = new URL(request.url);
-  const threadParam = url.searchParams.get("thread");
-  const selectedThreadId = threadParam ?? threads[0]?.id ?? null;
+  const requestedSessionId = url.searchParams.get("sessionId");
+  const aiLanguage = await resolveEffectiveAiLanguage({
+    request,
+    user: proxyPatient,
+  });
+  const assistantCopy = getMergedDictionary(aiLanguage).dashboard.assistant;
 
-  // Load messages for the selected thread
-  let messages: ThreadMessage[] = [];
-  if (selectedThreadId) {
-    try {
-      messages = await getAssistantThreadMessages(patientId, selectedThreadId, {
-        access,
-      });
-    } catch (error) {
-      console.error("Failed to load thread messages:", error);
-      messages = [];
-    }
-  }
+  const ensuredSession = await ensureAssistantSession(patientId, {
+    actorId: user.id,
+    actorRole: "caregiver",
+    language: aiLanguage,
+  });
+  const [threads, snapshot] = await Promise.all([
+    listAssistantThreads(patientId, {
+      language: aiLanguage,
+      access: { actorId: user.id, actorRole: "caregiver" },
+      copy: {
+        threadFallbackTitle: assistantCopy.threadFallbackTitle,
+        sessionFromTemplate: assistantCopy.sessionFromTemplate,
+      },
+    }),
+    ensureLatestSnapshot(db, patientId),
+  ]);
+
+  const assistantContext: AssistantWorkspaceContext = {
+    summary: snapshot?.summary ?? null,
+  };
+  const suggestions = generatePromptSuggestions(
+    assistantContext,
+    user.role,
+    aiLanguage,
+  );
+  const snapshotSignals = extractAssistantSnapshotSignals(
+    assistantContext.summary,
+  );
+  const insights = await buildAssistantInsights({
+    patientId,
+    snapshot,
+    signals: snapshotSignals,
+  });
+
+  const defaultSessionId =
+    requestedSessionId &&
+    threads.some((thread) => thread.id === requestedSessionId)
+      ? requestedSessionId
+      : ensuredSession.id;
+
+  const activeSessionId =
+    threads.find((thread) => thread.id === defaultSessionId)?.id ??
+    threads.at(0)?.id ??
+    ensuredSession.id;
+
+  const messages = activeSessionId
+    ? await getAssistantThreadMessages(patientId, activeSessionId, {
+        limit: 200,
+        access: { actorId: user.id, actorRole: "caregiver" },
+      })
+    : [];
 
   return data<LoaderData>({
-    patientId,
     threads,
-    selectedThreadId,
+    activeSessionId,
     messages,
-    canManage: context.canManage,
+    suggestions,
+    insights,
+    userName: user.name,
+    metaTitle: assistantCopy.metaTitle,
+    proxyPatientId,
   });
 }
 
-export default function SupportPatientAssistantRoute() {
-  const { threads, selectedThreadId, messages } =
-    useLoaderData<typeof loader>();
-  const t = useTranslations().supportWorkspace.assistant;
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const formatRelativeTime = useRelativeTimeFormatter();
+export async function action({ request, params }: Route.ActionArgs) {
+  const { user } = await requireUser(request);
 
-  const selectedThread = useMemo(
-    () => threads.find((t) => t.id === selectedThreadId) ?? null,
-    [threads, selectedThreadId],
-  );
+  if (!isCaregiverRole(user.role)) {
+    throw redirect("/dashboard/support");
+  }
 
-  const handleSelectThread = (threadId: string) => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.set("thread", threadId);
-    navigate(`?${newParams.toString()}`, { replace: true });
-  };
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const proxyPatientId = params.patientId;
 
-  return (
-    <DashboardPage presentation="canvas" className="gap-6">
-      <Alert>
-        <AlertTitle>
-          <MessageSquareIcon className="me-2 inline size-4" />
-          {t.bannerTitle}
-        </AlertTitle>
-        <AlertDescription>{t.bannerDescription}</AlertDescription>
-      </Alert>
-
-      <PageHeader
-        as="h2"
-        size="md"
-        title={
-          <span className="inline-flex items-center gap-2">
-            <SparklesIcon className="size-5" aria-hidden />
-            {t.cardTitle}
-          </span>
-        }
-        description={t.cardDescription}
-      />
-
-      <Card className="flex min-h-0 flex-1 flex-col">
-        <CardContent className="flex min-h-0 flex-1 flex-col">
-          {threads.length === 0 ? (
-            <div className="text-center text-muted-foreground">{t.empty}</div>
-          ) : (
-            <div
-              className={cn(
-                DASHBOARD_SPLIT_PANE_CLASS_NAME,
-                "min-h-0 flex-1 items-stretch",
-              )}
-            >
-              {/* Thread List Sidebar */}
-              <div className="w-full min-w-0">
-                <div className="flex min-h-0 flex-col gap-2">
-                  <h3 className="font-semibold text-sm">{t.sidebarTitle}</h3>
-                  <ScrollArea className="h-56 min-h-0 flex-1">
-                    <div className="space-y-2">
-                      {threads.map((thread) => (
-                        <Button
-                          key={thread.id}
-                          variant={
-                            selectedThreadId === thread.id
-                              ? "secondary"
-                              : "ghost"
-                          }
-                          className="w-full justify-start text-left"
-                          onClick={() => handleSelectThread(thread.id)}
-                        >
-                          <MessageSquareIcon className="me-2 size-4 text-muted-foreground" />
-                          <div className="truncate">
-                            <div className="truncate font-medium text-sm">
-                              {thread.title || t.threadFallbackTitle}
-                            </div>
-                            <div className="text-muted-foreground text-xs">
-                              {formatRelativeTime(thread.startedAt)}
-                            </div>
-                          </div>
-                        </Button>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </div>
-              </div>
-
-              {/* Thread Messages */}
-              <div className="flex min-h-0 flex-1 flex-col">
-                {selectedThread ? (
-                  <ThreadView
-                    thread={selectedThread}
-                    messages={messages}
-                    formatRelativeTime={formatRelativeTime}
-                  />
-                ) : (
-                  <div className="text-center text-muted-foreground">
-                    {t.selectThread}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </DashboardPage>
-  );
-}
-
-function ThreadView({
-  thread,
-  messages,
-  formatRelativeTime,
-}: {
-  thread: AssistantThreadSummary;
-  messages: ThreadMessage[];
-  formatRelativeTime: (isoString: string) => string;
-}) {
-  const t = useTranslations().supportWorkspace.assistant;
-  if (messages.length === 0) {
-    return (
-      <div className="text-center text-muted-foreground">{t.noMessages}</div>
+  if (!proxyPatientId) {
+    return data(
+      {
+        error: uiCopy.common.messages.invalidRequest,
+      },
+      { status: 400 },
     );
   }
 
-  const startedDistance = formatRelativeTime(thread.startedAt);
-
-  return (
-    <div className="flex min-h-0 flex-col gap-4">
-      <div>
-        <h3 className="font-semibold text-lg">
-          {thread.title || t.threadFallbackTitle}
-        </h3>
-        <p className="text-muted-foreground text-sm">
-          {formatTranslation(t.startedTemplate, { distance: startedDistance })}
-        </p>
-      </div>
-
-      <ScrollArea className="flex-1 pe-4">
-        <div className="space-y-6">
-          {messages.map((message) => (
-            <Message key={message.id} from={message.role}>
-              <MessageContent>
-                <Markdown>{message.content}</Markdown>
-              </MessageContent>
-            </Message>
-          ))}
-        </div>
-      </ScrollArea>
-
-      <Alert className="bg-muted">
-        <AlertDescription className="text-xs">
-          {t.readOnlyNote}
-        </AlertDescription>
-      </Alert>
-    </div>
+  await requirePatientWorkspaceCapability(
+    request,
+    proxyPatientId,
+    "assistant.use",
   );
+  const proxyPatient = await db.query.user.findFirst({
+    where: (fields, { eq }) => eq(fields.id, proxyPatientId),
+  });
+  if (!proxyPatient) throw new Response(null, { status: 404 });
+
+  const formData = await request.formData();
+  const intent = String(formData.get("_intent") ?? "");
+  const aiLanguage = await resolveEffectiveAiLanguage({
+    request,
+    user: proxyPatient,
+  });
+  const assistantCopy = getMergedDictionary(aiLanguage).dashboard.assistant;
+
+  if (intent === "create-session") {
+    const session = await createAssistantSessionRecord(proxyPatient.id, {
+      actorId: user.id,
+      actorRole: "caregiver",
+      language: aiLanguage,
+    });
+    return redirect(getAssistantSessionPath(proxyPatientId, session.id));
+  }
+
+  if (intent === "archive-session") {
+    const sessionId = String(formData.get("sessionId") ?? "");
+    if (!sessionId) {
+      return data(
+        {
+          error: assistantCopy.actions.missingSessionId,
+        },
+        { status: 400 },
+      );
+    }
+    await archiveAssistantSession(proxyPatient.id, sessionId, {
+      actorId: user.id,
+      actorRole: "caregiver",
+    });
+    return redirect(getAssistantBasePath(proxyPatientId));
+  }
+
+  return data(
+    {
+      error: assistantCopy.actions.unsupportedAction,
+    },
+    { status: 400 },
+  );
+}
+
+export default AssistantWorkspaceRoute;
+
+async function buildAssistantInsights({
+  patientId,
+  snapshot,
+  signals,
+}: {
+  patientId: string;
+  snapshot: SnapshotRecord;
+  signals: AssistantSnapshotSignals;
+}): Promise<AssistantWorkspaceInsights> {
+  const latestDocument = snapshot
+    ? await resolveLatestDocument(patientId, snapshot)
+    : null;
+  const upcomingEventSignal = findNextTimelineEvent(signals.timelineEvents);
+  const upcomingEvent = upcomingEventSignal
+    ? {
+        id: `timeline-${slugifyId(
+          `${upcomingEventSignal.title}-${upcomingEventSignal.eventDate}`,
+        )}`,
+        title: upcomingEventSignal.title,
+        eventDate: upcomingEventSignal.eventDate,
+      }
+    : null;
+
+  return {
+    flaggedBiomarkers: signals.flaggedBiomarkers.length,
+    upcomingEvent,
+    latestDocument,
+  };
+}
+
+async function resolveLatestDocument(
+  patientId: string,
+  snapshot: Exclude<SnapshotRecord, null>,
+) {
+  const documentIds = parseDocumentIds(snapshot.documentIds);
+  const [latestDocumentId] = documentIds;
+  if (!latestDocumentId) {
+    return null;
+  }
+  const document = await db.query.documents.findFirst({
+    where: and(
+      eq(documents.id, latestDocumentId),
+      eq(documents.patientId, patientId),
+    ),
+  });
+  if (!document) {
+    return null;
+  }
+  const uploadedAt =
+    document.uploadedAt ?? document.createdAt ?? new Date().toISOString();
+  return {
+    id: document.id,
+    title: document.title,
+    status: document.status,
+    uploadedAt: toIsoString(uploadedAt),
+  };
+}
+
+function parseDocumentIds(serialised: string | null): string[] {
+  if (!serialised) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(serialised) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((value) => (typeof value === "string" ? value : null))
+        .filter((value): value is string => Boolean(value));
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+function toIsoString(value: Date | string | number | null): string {
+  if (!value) {
+    return new Date().toISOString();
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "number") {
+    return new Date(value).toISOString();
+  }
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed)
+    ? new Date().toISOString()
+    : new Date(parsed).toISOString();
 }

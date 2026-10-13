@@ -9,7 +9,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const since = url.searchParams.get("since");
 
-  if (!since) {
+  const cursorParam = url.searchParams.get("cursor");
+  const cursor = cursorParam === null ? undefined : Number(cursorParam);
+  if (
+    (!since && cursor === undefined) ||
+    (cursor !== undefined && (!Number.isSafeInteger(cursor) || cursor < 0))
+  ) {
     return data(
       {
         error: "since_required",
@@ -22,7 +27,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const updates = await getThreadUpdates({
     userId: user.id,
     userRole: toCareRole(user.role),
-    since: new Date(since),
+    since: since ? new Date(since) : undefined,
+    cursor,
   });
 
   const signature = `${updates.totalUnread}:${updates.updatedThreadIds.join(",")}`;

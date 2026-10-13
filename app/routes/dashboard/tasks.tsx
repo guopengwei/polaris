@@ -308,7 +308,9 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       await db
         .update(todo)
         .set({
-          completed: sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
+          completed: formData.has("completed")
+            ? formData.get("completed") === "true"
+            : sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
           updatedAt: now,
         })
         .where(

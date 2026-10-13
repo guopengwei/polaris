@@ -9,6 +9,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const isCompleteProfileRoute = url.pathname === "/auth/complete-profile";
   const isPostSignInRoute = url.pathname === "/auth/post-sign-in";
+  const isReauthentication =
+    url.pathname === "/auth/sign-in" &&
+    url.searchParams.get("reason") === "reauth";
   const needsProfileCompletion =
     !!session?.user && !isValidUserRole(session.user.role);
 
@@ -23,6 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     if (
       !needsProfileCompletion &&
+      !isReauthentication &&
       !isCompleteProfileRoute &&
       !isPostSignInRoute
     ) {

@@ -124,6 +124,7 @@ export async function sweepStuckLlmJobs(
   const staleJobs = await db
     .select({
       id: llmJobs.id,
+      terminalOutcome: llmJobs.terminalOutcome,
       worker: llmJobs.worker,
       jobType: llmJobs.jobType,
       phase: llmJobs.phase,
@@ -173,6 +174,24 @@ export async function sweepStuckLlmJobs(
   let markedFailed = 0;
 
   for (const job of staleJobs) {
+    if (job.terminalOutcome) {
+      const outcome = JSON.parse(job.terminalOutcome) as Parameters<
+        typeof terminalizeLlmJob
+      >[1]["outcome"];
+      await terminalizeLlmJob(
+        db,
+        {
+          jobId: job.id,
+          owner: options.ownerTerminalizer,
+          outcome,
+          attempt: job.attempt,
+          traceId: job.traceId,
+          nowMs,
+        },
+        options,
+      );
+      continue;
+    }
     if (job.sweepAttempts >= maxSweepAttempts) {
       const failed = await terminalizeLlmJob(
         db,

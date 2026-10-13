@@ -81,3 +81,16 @@ export const esUserNav = {
   logout: "Cerrar sesión",
   avatarAlt: "Avatar de usuario",
 };
+
+export const esAccountErrors = {
+  invalidFormData: "Datos del formulario no válidos.",
+  deletionRequiresReview:
+    "La eliminación de la cuenta requiere una revisión de soporte por los registros conservados o los pacientes gestionados. Tu cuenta y tus archivos se han conservado.",
+  adminAccountCannotDelete: "La cuenta de administrador no se puede eliminar.",
+  accountDeleted: "Cuenta eliminada.",
+  noAvatarToDelete: "No hay avatar para eliminar.",
+  avatarDeleted: "Avatar eliminado.",
+  avatarUpdated: "Avatar actualizado.",
+  invalidIntent: "Intención no válida.",
+  unexpectedError: "Ocurrió un error inesperado.",
+};

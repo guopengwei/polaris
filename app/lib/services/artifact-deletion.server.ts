@@ -11,6 +11,7 @@ import {
   documentRecoveryPages,
   documents,
   documentUploadAttempts,
+  user,
 } from "~/lib/database/schema";
 
 const PROCESSING_STALE_MS = 15 * 60 * 1000;
@@ -184,6 +185,13 @@ export async function processArtifactDeletionJob(input: {
     where: eq(artifactDeletionJobs.id, input.jobId),
   });
   if (!job || job.status === "completed") return "skipped";
+  if (job.sourceType === "account") {
+    const source = await input.db.query.user.findFirst({
+      columns: { id: true },
+      where: eq(user.id, job.sourceId),
+    });
+    if (source) return "skipped";
+  }
   if (job.status === "preparing") {
     const source = await input.db.query.documents.findFirst({
       columns: { id: true },

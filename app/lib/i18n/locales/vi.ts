@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { viAttention, viUserNav } from "../workspace-copy/vi";
+import { viAccountErrors, viAttention, viUserNav } from "../workspace-copy/vi";
 
 export const vi: TranslationDictionary = {
   attention: viAttention,
@@ -7888,16 +7888,7 @@ export const vi: TranslationDictionary = {
               "Hành động này không thể hoàn tác. Để xác nhận, vui lòng nhập địa chỉ email {email}.",
             placeholderTemplate: "Nhập {email} để xác nhận",
           },
-          errors: {
-            invalidFormData: "Dữ liệu biểu mẫu không hợp lệ.",
-            adminAccountCannotDelete: "Không thể xóa tài khoản quản trị viên.",
-            accountDeleted: "Đã xóa tài khoản.",
-            noAvatarToDelete: "Không có ảnh đại diện để xóa.",
-            avatarDeleted: "Đã xóa ảnh đại diện.",
-            avatarUpdated: "Đã cập nhật ảnh đại diện.",
-            invalidIntent: "Yêu cầu không hợp lệ.",
-            unexpectedError: "Đã xảy ra lỗi không mong muốn.",
-          },
+          errors: viAccountErrors,
         },
         credits: {
           title: "Tín dụng",

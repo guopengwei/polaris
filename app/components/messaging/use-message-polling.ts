@@ -7,6 +7,7 @@ const DEFAULT_INTERVAL = 20_000;
 type MessagePollingPayload = {
   updatedThreadIds?: string[];
   totalUnread?: number;
+  cursor?: number;
 };
 
 /**
@@ -17,22 +18,22 @@ export function useMessagePolling(interval = DEFAULT_INTERVAL): {
   hasUpdates: boolean;
 } {
   const revalidator = useRevalidator();
-  const [since, setSince] = useState(() => new Date().toISOString());
+  const [cursor, setCursor] = useState(0);
   const [hasUpdates, setHasUpdates] = useState(false);
 
   useTargetedPolling<MessagePollingPayload>({
-    url: `/api/poll/messages?since=${encodeURIComponent(since)}`,
+    url: `/api/poll/messages?cursor=${cursor}`,
     intervals: {
       shortMs: interval,
       mediumMs: interval,
       longMs: interval,
     },
     onData: (payload) => {
+      if (payload.cursor !== undefined) setCursor(payload.cursor);
       if (!payload?.updatedThreadIds || payload.updatedThreadIds.length === 0) {
         return;
       }
       setHasUpdates(true);
-      setSince(new Date().toISOString());
       revalidator.revalidate();
     },
   });

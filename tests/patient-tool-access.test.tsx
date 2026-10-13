@@ -356,3 +356,7 @@ function postForm(path: string, fields: Record<string, string>) {
     body: formData,
   });
 }
+
+vi.mock("~/lib/services/patient-snapshot-read.server", () => ({
+  getLatestPatientSnapshot: vi.fn(async () => undefined),
+}));

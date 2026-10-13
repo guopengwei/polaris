@@ -19,7 +19,6 @@ import type {
   CaregiverAccessLevel,
   CaregiverRelationshipStatus,
 } from "~/lib/services/caregiver-access.server";
-import { softDeleteOwnedProxyPatients } from "~/lib/services/proxy-patient.server";
 import { logger } from "~/lib/utils/logger.server";
 
 const SUPPORT_INVITE_DAYS = 14;
@@ -336,22 +335,17 @@ export async function deleteAdminCaregiver(
   }
 
   try {
-    await softDeleteOwnedProxyPatients(caregiverId, "owner_deleted");
-    await deleteAccountR2Artifacts({ accountId: caregiverId, env });
-
-    // Pre-delete heavy cascade chains before removing the user.
-    const cleanupStatements = [
-      sql`DELETE FROM message_threads WHERE caregiver_id = ${caregiverId}`,
-      sql`DELETE FROM patient_caregivers WHERE caregiver_id = ${caregiverId}`,
-      sql`DELETE FROM todo WHERE user_id = ${caregiverId} OR created_by = ${caregiverId}`,
-    ];
-    for (const statement of cleanupStatements) {
-      await retryDbOperation(() => db.run(statement));
-    }
-
+    // Keep the source rows and erasure manifest atomic, including FK rejection.
     await retryDbOperation(() =>
       db.delete(user).where(eq(user.id, caregiverId)),
     );
+    try {
+      await deleteAccountR2Artifacts({ accountId: caregiverId, env });
+    } catch (error) {
+      logger.error("Account artifact cleanup deferred", {
+        error: getFullErrorDetails(error),
+      });
+    }
   } catch (error) {
     logger.error("Admin caregiver deletion failed", {
       caregiverId,

@@ -80,3 +80,16 @@ export const arUserNav = {
   logout: "تسجيل الخروج",
   avatarAlt: "صورة المستخدم",
 };
+
+export const arAccountErrors = {
+  invalidFormData: "بيانات النموذج غير صالحة.",
+  deletionRequiresReview:
+    "يتطلب حذف الحساب مراجعة من فريق الدعم بسبب السجلات المحفوظة أو المرضى الذين تدير ملفاتهم. تم الاحتفاظ بحسابك وملفاتك.",
+  adminAccountCannotDelete: "لا يمكن حذف حساب المسؤول.",
+  accountDeleted: "تم حذف الحساب.",
+  noAvatarToDelete: "لا توجد صورة رمزية لحذفها.",
+  avatarDeleted: "تم حذف الصورة الرمزية.",
+  avatarUpdated: "تم تحديث الصورة الرمزية.",
+  invalidIntent: "إجراء غير صالح.",
+  unexpectedError: "حدث خطأ غير متوقع.",
+};

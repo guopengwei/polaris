@@ -285,7 +285,8 @@ function renderListItemTokens(
       case "image":
       case "link":
       case "strong":
-        return renderInlineToken(token, components, key);
+        nodes.push(...renderInlineToken(token, components, key));
+        break;
       case "html":
       case "space":
         break;

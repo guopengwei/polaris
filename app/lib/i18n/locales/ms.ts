@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { msAttention, msUserNav } from "../workspace-copy/ms";
+import { msAccountErrors, msAttention, msUserNav } from "../workspace-copy/ms";
 
 export const ms: TranslationDictionary = {
   attention: msAttention,
@@ -7927,16 +7927,7 @@ export const ms: TranslationDictionary = {
               "Tindakan ini tidak boleh dibatalkan. Untuk mengesahkan, masukkan alamat e-mel {email}.",
             placeholderTemplate: "Taip {email} untuk mengesahkan",
           },
-          errors: {
-            invalidFormData: "Data borang tidak sah.",
-            adminAccountCannotDelete: "Akaun pentadbir tidak boleh dipadam.",
-            accountDeleted: "Akaun dipadam.",
-            noAvatarToDelete: "Tiada avatar untuk dipadam.",
-            avatarDeleted: "Avatar dipadam.",
-            avatarUpdated: "Avatar dikemas kini.",
-            invalidIntent: "Tindakan tidak sah.",
-            unexpectedError: "Ralat tidak dijangka berlaku.",
-          },
+          errors: msAccountErrors,
         },
         credits: {
           title: "Kredit",

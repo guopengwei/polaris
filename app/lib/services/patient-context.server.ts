@@ -47,6 +47,10 @@ import {
   findPatientContextSnapshotId,
   snapshotUpdateResult,
 } from "./patient-context-snapshot-result";
+import {
+  publishSnapshotHead,
+  readSnapshotPublication,
+} from "./patient-snapshot-read.server";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -176,6 +180,8 @@ export async function updatePatientContextSnapshot(
   options?: PatientContextOptions,
 ): Promise<{ hash: string; updated: boolean; snapshotId: string | null }> {
   const logger = options?.logger;
+  const publication = await readSnapshotPublication(db, patientId);
+  if (!publication) return snapshotUpdateResult("", false, null);
 
   const context = await buildPatientContext(db, patientId, options);
   if (!context) {
@@ -210,7 +216,13 @@ export async function updatePatientContextSnapshot(
       patientId,
       hash: context.hash,
     });
-    return snapshotUpdateResult(context.hash, false, existingSnapshot.id);
+    if (!(await publishSnapshotHead(db, publication, existingSnapshot.id)))
+      return updatePatientContextSnapshot(db, patientId, options);
+    return snapshotUpdateResult(
+      context.hash,
+      publication.snapshotId !== existingSnapshot.id,
+      existingSnapshot.id,
+    );
   }
 
   const now = new Date();
@@ -227,7 +239,13 @@ export async function updatePatientContextSnapshot(
     patientId,
     context.hash,
   );
-  return snapshotUpdateResult(context.hash, true, snapshotId);
+  if (snapshotId && !(await publishSnapshotHead(db, publication, snapshotId)))
+    return updatePatientContextSnapshot(db, patientId, options);
+  return snapshotUpdateResult(
+    context.hash,
+    publication.snapshotId !== snapshotId,
+    snapshotId,
+  );
 }
 
 export async function ensureLatestSnapshot(
@@ -236,6 +254,8 @@ export async function ensureLatestSnapshot(
   options?: PatientContextOptions,
 ): Promise<typeof patientContextSnapshots.$inferSelect | null> {
   const logger = options?.logger;
+  const publication = await readSnapshotPublication(db, patientId);
+  if (!publication) return null;
 
   // Build current context (includes all data types)
   const context = await buildPatientContext(db, patientId, options);
@@ -310,6 +330,8 @@ export async function ensureLatestSnapshot(
       patientId,
       hash: context.hash,
     });
+    if (!(await publishSnapshotHead(db, publication, existingSnapshot.id)))
+      return ensureLatestSnapshot(db, patientId, options);
     return existingSnapshot;
   }
 
@@ -368,6 +390,8 @@ export async function ensureLatestSnapshot(
     )
     .limit(1);
 
+  if (snapshot && !(await publishSnapshotHead(db, publication, snapshot.id)))
+    return ensureLatestSnapshot(db, patientId, options);
   return snapshot ?? null;
 }
 

@@ -9,6 +9,7 @@ import {
   type runAllChildJobs,
   type runAllRuns,
 } from "~/lib/database/schema";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { requestCaseRefresh } from "./case-refresh.server";
 import { PaymentRequiredError } from "./payment-gate.server";
 
@@ -105,10 +106,7 @@ export async function getLatestCaseRefreshRunAllCompatibility(
     db.query.patientContextSnapshots.findFirst({
       where: eq(patientContextSnapshots.id, refresh.snapshotId),
     }),
-    db.query.patientContextSnapshots.findFirst({
-      where: eq(patientContextSnapshots.patientId, patientId),
-      orderBy: [desc(patientContextSnapshots.generatedAt)],
-    }),
+    getLatestPatientSnapshot(db, patientId),
   ]);
   const run: Run = {
     id: refresh.id,

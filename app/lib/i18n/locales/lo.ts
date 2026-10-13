@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { loAttention, loUserNav } from "../workspace-copy/lo";
+import { loAccountErrors, loAttention, loUserNav } from "../workspace-copy/lo";
 
 export const lo: TranslationDictionary = {
   attention: loAttention,
@@ -7664,16 +7664,7 @@ export const lo: TranslationDictionary = {
               "ການດຳເນີນການນີ້ບໍ່ສາມາດຍົກເລີກຄືນໄດ້. ເພື່ອຢືນຢັນ, ກະລຸນາປ້ອນທີ່ຢູ່ອີເມວ {email}.",
             placeholderTemplate: "ພິມ {email} ເພື່ອຢືນຢັນ",
           },
-          errors: {
-            invalidFormData: "ຂໍ້ມູນແບບຟອມບໍ່ຖືກຕ້ອງ.",
-            adminAccountCannotDelete: "ບັນຊີຜູ້ເບິ່ງແຍງບໍ່ສາມາດຖືກລຶບໄດ້.",
-            accountDeleted: "ລຶບບັນຊີແລ້ວ.",
-            noAvatarToDelete: "ບໍ່ມີຮູບແທນຕົວທີ່ຈະລຶບ.",
-            avatarDeleted: "ລຶບຮູບແທນຕົວແລ້ວ.",
-            avatarUpdated: "ອັບເດດຮູບແທນຕົວແລ້ວ.",
-            invalidIntent: "ເຈດຕະນາບໍ່ຖືກຕ້ອງ.",
-            unexpectedError: "ເກີດຄວາມຜິດພາດທີ່ບໍ່ຄາດຄິດຂຶ້ນ.",
-          },
+          errors: loAccountErrors,
         },
         credits: {
           title: "ເຄຣດິດ",

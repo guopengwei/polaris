@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, MoreVerticalIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { useFetcher } from "react-router";
+import { useFetcher } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import {
@@ -41,6 +41,11 @@ export function ConversationView({
 }: ConversationViewProps) {
   const translations = useTranslations();
   const t = translations.dashboard.messages;
+  const archiveFetcher = useFetcher<{ success?: boolean; error?: string }>();
+  const archived =
+    userRole === "patient"
+      ? thread.archivedByPatient
+      : thread.archivedByCaregiver;
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
 
   // State for pagination (same logic as original)
@@ -65,17 +70,70 @@ export function ConversationView({
     setOlderMessages([]);
     setLoadingMore(false);
     setHasMore(messages.length >= 100);
-  }, [messages.length, thread.id]);
+  }, [thread.id]);
+
+  const displayedRef = useRef<Message[]>([]);
+  // Reconcile every previously displayed message, including rows outside the newest page.
+  useEffect(() => {
+    const controller = new AbortController();
+    displayedRef.current = displayedRef.current.filter(
+      (m) => m.threadId === thread.id,
+    );
+    const ids = displayedRef.current
+      .filter((m) => !messages.some((current) => current.id === m.id))
+      .map((m) => m.id);
+    const retained = displayedRef.current.filter((m) => ids.includes(m.id));
+    setOlderMessages(retained);
+    if (ids.length)
+      void (async () => {
+        const refreshed: Message[] = [];
+        for (let offset = 0; offset < ids.length; offset += 75) {
+          const query = new URLSearchParams({
+            threadId: thread.id,
+            limit: "75",
+            messageIds: ids.slice(offset, offset + 75).join(","),
+          });
+          const response = await fetch(`/api/messages?${query}`, {
+            signal: controller.signal,
+          });
+          if (!response.ok) return;
+          const body = (await response.json()) as { messages: Message[] };
+          refreshed.push(...body.messages.map(parseMessageDates));
+        }
+        if (!controller.signal.aborted)
+          setOlderMessages((current) => [
+            ...current.filter((message) => !ids.includes(message.id)),
+            ...refreshed,
+          ]);
+      })().catch(() => {});
+    return () => controller.abort();
+  }, [messages, thread.id]);
 
   // Combine messages
   const allMessages = useMemo(
-    () => [...olderMessages, ...messages],
+    () =>
+      Array.from(
+        new Map(
+          [...olderMessages, ...messages].map((message) => [
+            message.id,
+            message,
+          ]),
+        ).values(),
+      ).sort(
+        (a, b) =>
+          a.createdAt.getTime() - b.createdAt.getTime() ||
+          a.id.localeCompare(b.id),
+      ),
     [olderMessages, messages],
   );
 
+  useEffect(() => {
+    displayedRef.current = allMessages;
+  }, [allMessages]);
+
   // Optimistic message
   const optimisticMessage =
-    canWrite && fetcher.formData
+    canWrite && fetcher.formData?.get("content")
       ? {
           id: `temp-${Date.now()}`,
           content: fetcher.formData.get("content") as string,
@@ -107,9 +165,10 @@ export function ConversationView({
     setLoadingMore(true);
 
     try {
-      const offset = olderMessages.length + messages.length;
+      const oldest = allMessages[0];
+      if (!oldest) return;
       const res = await fetch(
-        `/api/messages?threadId=${thread.id}&offset=${offset}&limit=50`,
+        `/api/messages?threadId=${encodeURIComponent(thread.id)}&beforeId=${encodeURIComponent(oldest.id)}&beforeAt=${oldest.createdAt.getTime()}&limit=50&markRead=${canWrite}`,
         { signal: abortController.signal },
       );
       if (!res.ok) return;
@@ -128,26 +187,14 @@ export function ConversationView({
       if (fetched.length < 50) setHasMore(false);
       if (fetched.length > 0) {
         // Parse date strings back to Date objects
-        const parsed = fetched.map((m) => ({
-          ...m,
-          createdAt: new Date(m.createdAt),
-          updatedAt: new Date(m.updatedAt),
-          readByPatientAt: m.readByPatientAt
-            ? new Date(m.readByPatientAt)
-            : null,
-          readByCaregiverAt: m.readByCaregiverAt
-            ? new Date(m.readByCaregiverAt)
-            : null,
-          editedAt: m.editedAt ? new Date(m.editedAt) : null,
-          deletedAt: m.deletedAt ? new Date(m.deletedAt) : null,
-        }));
+        const parsed = fetched.map(parseMessageDates);
         setOlderMessages((prev) => [...parsed, ...prev]);
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
       }
-      throw error;
+      setHasMore(true);
     } finally {
       if (paginationAbortControllerRef.current === abortController) {
         paginationAbortControllerRef.current = null;
@@ -160,7 +207,7 @@ export function ConversationView({
         setLoadingMore(false);
       }
     }
-  }, [loadingMore, hasMore, olderMessages.length, messages.length, thread.id]);
+  }, [loadingMore, hasMore, allMessages, thread.id, canWrite]);
 
   return (
     <div className="flex h-full flex-col">
@@ -173,6 +220,7 @@ export function ConversationView({
               size="icon"
               className="-ms-2 h-11 w-11 lg:hidden"
               onClick={onBack}
+              aria-label={translations.common.actions.back}
             >
               <ArrowLeftIcon className="size-5" />
             </Button>
@@ -191,26 +239,41 @@ export function ConversationView({
           </div>
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <MoreVerticalIcon className="size-5 text-muted-foreground" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem>{t.dropdown.viewProfile}</DropdownMenuItem>
-            {canWrite ? (
-              <>
-                <DropdownMenuItem>{t.dropdown.archiveThread}</DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive">
-                  {t.dropdown.blockUser}
-                </DropdownMenuItem>
-              </>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {canWrite ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={translations.common.actions.more}
+              >
+                <MoreVerticalIcon className="size-5 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                disabled={archiveFetcher.state !== "idle"}
+                onSelect={() => {
+                  void archiveFetcher.submit(
+                    {
+                      action: "archive",
+                      threadId: thread.id,
+                      archived: String(!archived),
+                    },
+                    { method: "post", action: "/api/messages" },
+                  );
+                }}
+              >
+                {archived ? t.archive.unarchive : t.dropdown.archiveThread}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
       </header>
 
+      {archiveFetcher.data?.error ? (
+        <p role="alert">{archiveFetcher.data.error}</p>
+      ) : null}
       {/* Message List */}
       <div className="flex min-h-0 flex-1 flex-col bg-muted/5">
         {allMessages.length === 0 && !optimisticMessage ? (
@@ -247,4 +310,18 @@ export function ConversationView({
       )}
     </div>
   );
+}
+
+function parseMessageDates(m: Message): Message {
+  return {
+    ...m,
+    createdAt: new Date(m.createdAt),
+    updatedAt: new Date(m.updatedAt),
+    readByPatientAt: m.readByPatientAt ? new Date(m.readByPatientAt) : null,
+    readByCaregiverAt: m.readByCaregiverAt
+      ? new Date(m.readByCaregiverAt)
+      : null,
+    editedAt: m.editedAt ? new Date(m.editedAt) : null,
+    deletedAt: m.deletedAt ? new Date(m.deletedAt) : null,
+  };
 }

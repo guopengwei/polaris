@@ -78,3 +78,16 @@ export const thUserNav = {
   logout: "ออกจากระบบ",
   avatarAlt: "รูปโปรไฟล์ผู้ใช้",
 };
+
+export const thAccountErrors = {
+  invalidFormData: "ข้อมูลฟอร์มไม่ถูกต้อง",
+  deletionRequiresReview:
+    "การลบบัญชีต้องได้รับการตรวจสอบจากฝ่ายสนับสนุน เนื่องจากมีบันทึกที่เก็บรักษาไว้หรือผู้ป่วยที่อยู่ในการดูแล บัญชีและไฟล์ของคุณยังคงอยู่",
+  adminAccountCannotDelete: "ไม่สามารถลบบัญชีผู้ดูแลระบบได้",
+  accountDeleted: "ลบบัญชีแล้ว",
+  noAvatarToDelete: "ไม่มีรูปโปรไฟล์ที่จะลบ",
+  avatarDeleted: "ลบรูปโปรไฟล์แล้ว",
+  avatarUpdated: "อัปเดตรูปโปรไฟล์แล้ว",
+  invalidIntent: "คำขอไม่ถูกต้อง",
+  unexpectedError: "เกิดข้อผิดพลาดที่ไม่คาดคิด",
+};

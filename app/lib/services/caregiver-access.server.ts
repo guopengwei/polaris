@@ -1,10 +1,15 @@
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
-
 import { mapCaregiverAccessLevelToRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, todo, user } from "~/lib/database/schema";
 import { resolvePatientWorkspaceAccessForActor } from "~/lib/services/patient-workspace-access.server";
 import type { SupportTaskItem } from "~/lib/types/support";
+import {
+  emailInvitationView,
+  inviteCaregiverEmail,
+  listEmailInvitations,
+  mutateEmailInvitation,
+} from "./caregiver-email-invitations.server";
 
 export type CaregiverRelationshipStatus = "pending" | "accepted" | "revoked";
 
@@ -101,37 +106,19 @@ export async function inviteCaregiver({
   }
 
   // Check if caregiver user exists
-  let caregiver = await db.query.user.findFirst({
+  const caregiver = await db.query.user.findFirst({
     where: eq(user.email, trimmedEmail),
   });
 
   const isNewCaregiver = !caregiver;
 
-  // If caregiver doesn't exist, create a pending user account
-  if (!caregiver) {
-    const now = new Date();
-    const caregiverId = crypto.randomUUID();
-    await db.insert(user).values({
-      id: caregiverId,
+  if (!caregiver)
+    return inviteCaregiverEmail({
+      patientId,
       email: trimmedEmail,
-      name: trimmedEmail.split("@")[0] ?? trimmedEmail,
-      emailVerified: false,
-      role: "caregiver_support",
-      banned: false,
-      banReason: null,
-      banExpires: null,
-      createdAt: now,
-      updatedAt: now,
+      relationship,
+      invitedBy,
     });
-
-    caregiver = await db.query.user.findFirst({
-      where: eq(user.email, trimmedEmail),
-    });
-
-    if (!caregiver) {
-      throw new Error("caregiver-create-failed");
-    }
-  }
 
   // Check for existing relationship
   const existing = await db.query.patientCaregivers.findFirst({
@@ -210,6 +197,7 @@ export async function resendInvitation({
   relationshipId: string;
   patientId: string;
 }): Promise<void> {
+  if (await mutateEmailInvitation(relationshipId, patientId, "resend")) return;
   const relationship = await db.query.patientCaregivers.findFirst({
     where: eq(patientCaregivers.id, relationshipId),
   });
@@ -292,6 +280,7 @@ export async function revokeAccess({
   relationshipId: string;
   actorId: string;
 }): Promise<void> {
+  if (await mutateEmailInvitation(relationshipId, actorId, "revoke")) return;
   const relationship = await db.query.patientCaregivers.findFirst({
     where: eq(patientCaregivers.id, relationshipId),
   });
@@ -377,7 +366,7 @@ export async function getPatientCaregivers(
 
   const caregiverMap = new Map(caregivers.map((c) => [c.id, c]));
 
-  return relationships.map((r) => {
+  const existing: CaregiverRelationshipWithUsers[] = relationships.map((r) => {
     const caregiver = caregiverMap.get(r.caregiverId);
     if (!caregiver) {
       throw new Error(`Caregiver ${r.caregiverId} not found`);
@@ -420,6 +409,7 @@ export async function getPatientCaregivers(
       },
     };
   });
+  return [...existing, ...(await listEmailInvitations(patientId))];
 }
 
 /**
@@ -631,7 +621,7 @@ export async function getRelationship(
     .limit(1);
 
   if (!relationship || relationship.length === 0) {
-    return null;
+    return emailInvitationView(relationshipId);
   }
 
   const r = relationship[0];

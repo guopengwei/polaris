@@ -2,9 +2,12 @@ import { env as runtimeEnv } from "cloudflare:workers";
 import { type Env, getR2Binding } from "@workers/shared/bindings";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
 import { cache } from "react";
 import { PENDING_USER_ROLE } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
+import { user as userTable } from "~/lib/database/schema";
 import { env as appEnv, isSecureDeployment } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { languageCodeSchema } from "~/lib/i18n/schema";
@@ -12,6 +15,7 @@ import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { deleteAccountR2Artifacts } from "~/lib/services/account-data-deletion.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import { userRoleSchema } from "~/lib/validations/roles";
+import { ownedAvatarKey } from "./avatar-key";
 
 // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects its internal ZodType interface.
 const roleValidator = userRoleSchema as unknown as any;
@@ -28,6 +32,17 @@ const options = {
   }),
   databaseHooks: {
     user: {
+      update: {
+        async before(data, context) {
+          if (data.image != null && context?.path === "/update-user") {
+            const ownerId = context.context.session?.user.id;
+            if (!ownerId || !ownedAvatarKey(ownerId, data.image)) {
+              throw new APIError("BAD_REQUEST", { message: "invalid_avatar" });
+            }
+          }
+          return { data };
+        },
+      },
       create: {
         async before(user) {
           return {
@@ -183,15 +198,36 @@ const options = {
     },
     deleteUser: {
       enabled: true,
-      beforeDelete: async (user) => {
-        await deleteAccountR2Artifacts({
-          accountId: user.id,
-          env: runtimeEnv as Env,
-        });
+      beforeDelete: async (account) => {
+        // Better Auth deletes credentials before its user DELETE. Perform the
+        // atomic cascading DELETE here so restrictive audit/proxy references
+        // reject the entire operation before credentials or objects are removed.
+        try {
+          await db.delete(userTable).where(eq(userTable.id, account.id));
+        } catch (error) {
+          const cause = error instanceof Error ? error.cause : null;
+          const reason = [error, cause]
+            .filter((value) => value instanceof Error)
+            .map((value) => value.message)
+            .join(" ");
+          if (!reason.includes("FOREIGN KEY constraint failed")) throw error;
+          throw new APIError("CONFLICT", {
+            message: "account_deletion_requires_retention_review",
+          });
+        }
       },
       afterDelete: async (user) => {
-        if (user.image) {
-          await deleteUserImageFromR2(user.image);
+        // The D1 DELETE atomically saved a source-independent erasure manifest.
+        // A cleanup failure must not turn accepted account deletion into an error.
+        try {
+          await deleteAccountR2Artifacts({
+            accountId: user.id,
+            env: runtimeEnv as Env,
+          });
+        } catch (error) {
+          reportError("Account artifact cleanup deferred", error, {
+            operation: "accountArtifactCleanup",
+          });
         }
       },
     },
@@ -249,22 +285,12 @@ export const getServerSession = cache(async (request: Request) => {
   return session;
 });
 
-export const deleteUserImageFromR2 = async (imageUrl: string | null) => {
-  if (!imageUrl) return;
-
-  const isExternalUrl =
-    imageUrl.startsWith("http://") || imageUrl.startsWith("https://");
-
-  if (!isExternalUrl) {
-    let r2ObjectKey = imageUrl;
-    const queryParamIndex = r2ObjectKey.indexOf("?"); // remove query params
-    if (queryParamIndex !== -1) {
-      r2ObjectKey = r2ObjectKey.substring(0, queryParamIndex);
-    }
-    if (r2ObjectKey) {
-      await getR2Binding(runtimeEnv as Env).delete(r2ObjectKey);
-    }
-  }
+export const deleteUserImageFromR2 = async (
+  ownerId: string,
+  imageUrl: string | null,
+) => {
+  const key = ownedAvatarKey(ownerId, imageUrl);
+  if (key) await getR2Binding(runtimeEnv as Env).delete(key);
 };
 
 export type AuthServerSession = Awaited<

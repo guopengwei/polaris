@@ -43,6 +43,7 @@ export function useTargetedPolling<TData, TPending = unknown>({
   const stateRef = useRef<PollingState>("idle");
   const abortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
+  const requestUrlRef = useRef<string | null>(null);
   const shortThresholdMs = thresholds?.shortMs ?? 30_000;
   const mediumThresholdMs = thresholds?.mediumMs ?? 90_000;
   const shortIntervalMs = intervals?.shortMs ?? 2_000;
@@ -103,8 +104,10 @@ export function useTargetedPolling<TData, TPending = unknown>({
         return;
       }
       if (stateRef.current !== "idle") {
-        return;
+        if (requestUrlRef.current === requestUrl) return;
+        abortRef.current?.abort();
       }
+      requestUrlRef.current = requestUrl;
 
       const requestId = requestIdRef.current + 1;
       requestIdRef.current = requestId;
@@ -156,12 +159,17 @@ export function useTargetedPolling<TData, TPending = unknown>({
   );
 
   useEffect(() => {
+    setData(undefined);
+    setState("idle");
+    stateRef.current = "idle";
     return () => {
       requestIdRef.current += 1;
       abortRef.current?.abort();
       abortRef.current = null;
+      requestUrlRef.current = null;
+      stateRef.current = "idle";
     };
-  }, []);
+  }, [url, isEnabled]);
 
   useEffect(() => {
     if (!isEnabled || !url) {

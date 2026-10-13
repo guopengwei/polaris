@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { thAttention, thUserNav } from "../workspace-copy/th";
+import { thAccountErrors, thAttention, thUserNav } from "../workspace-copy/th";
 
 export const th: TranslationDictionary = {
   attention: thAttention,
@@ -7600,16 +7600,7 @@ export const th: TranslationDictionary = {
               "การดำเนินการนี้ย้อนกลับไม่ได้ เพื่อยืนยัน โปรดกรอกอีเมล {email}",
             placeholderTemplate: "พิมพ์ {email} เพื่อยืนยัน",
           },
-          errors: {
-            invalidFormData: "ข้อมูลฟอร์มไม่ถูกต้อง",
-            adminAccountCannotDelete: "ไม่สามารถลบบัญชีผู้ดูแลระบบได้",
-            accountDeleted: "ลบบัญชีแล้ว",
-            noAvatarToDelete: "ไม่มีรูปโปรไฟล์ที่จะลบ",
-            avatarDeleted: "ลบรูปโปรไฟล์แล้ว",
-            avatarUpdated: "อัปเดตรูปโปรไฟล์แล้ว",
-            invalidIntent: "คำขอไม่ถูกต้อง",
-            unexpectedError: "เกิดข้อผิดพลาดที่ไม่คาดคิด",
-          },
+          errors: thAccountErrors,
         },
         credits: {
           title: "เครดิต",

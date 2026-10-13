@@ -12,7 +12,9 @@ import {
 import { ALL_USER_ROLE_VALUES } from "~/lib/constants/roles";
 import { patientContextSnapshots, releaseSets } from "./case-refresh-schema";
 
+export * from "./caregiver-invitation-schema";
 export * from "./case-refresh-schema";
+export * from "./snapshot-head-schema";
 
 // ---------------------------------------------------------------------------
 // Better Auth core tables
@@ -350,6 +352,7 @@ export const messageThreads = sqliteTable(
     relationshipId: text("relationship_id")
       .notNull()
       .references(() => patientCaregivers.id, { onDelete: "cascade" }),
+    mutationVersion: integer("mutation_version").notNull().default(0),
     lastMessageAt: integer("last_message_at", { mode: "timestamp" }),
     lastMessagePreview: text("last_message_preview"),
     unreadCountPatient: integer("unread_count_patient").notNull().default(0),
@@ -1219,6 +1222,7 @@ export const llmJobs = sqliteTable(
       onDelete: "restrict",
     }),
     policyVersion: text("policy_version"),
+    terminalOutcome: text("terminal_outcome"),
     resultRef: text("result_ref"),
     pdfKey: text("pdf_key"),
     lastError: text("last_error"),
@@ -2656,6 +2660,7 @@ export const paymentBatches = sqliteTable(
     submittedBy: text("submitted_by").references(() => user.id, {
       onDelete: "set null",
     }),
+    queueEnqueuedAt: integer("queue_enqueued_at", { mode: "timestamp" }),
     submittedAt: integer("submitted_at", { mode: "timestamp" }),
     submissionLeaseExpiresAt: integer("submission_lease_expires_at", {
       mode: "timestamp",
@@ -2872,6 +2877,10 @@ export const campaignExportJobs = sqliteTable(
     dispatchAttempts: integer("dispatch_attempts").notNull().default(0),
     lastDispatchError: text("last_dispatch_error"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    executionToken: text("execution_token"),
+    executionAttempts: integer("execution_attempts").notNull().default(0),
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp" }),
+    availableAt: integer("available_at", { mode: "timestamp" }),
     startedAt: integer("started_at", { mode: "timestamp" }),
     completedAt: integer("completed_at", { mode: "timestamp" }),
     updatedAt: integer("updated_at", { mode: "timestamp" }),
@@ -3721,8 +3730,11 @@ export type SelectPatientAttentionEvent =
   typeof patientAttentionEvents.$inferSelect;
 export type SelectSupportAuditEntry = typeof supportAuditEntries.$inferSelect;
 export type SelectCaregiverRoleEvent = typeof caregiverRoleEvents.$inferSelect;
+
+export { cohortRefreshProgress } from "./cohort-refresh-schema";
 export {
   artifactDeletionItems,
   artifactDeletionJobs,
   trialMatchCheckpoints,
 } from "./durable-artifact-schema";
+export { messageMutationClock } from "./message-clock-schema";

@@ -60,6 +60,122 @@ describe("messaging service", () => {
     runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
+  it("pages the latest 225 messages with tied timestamps and reads only delivered IDs", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+    const now = new Date();
+    for (let i = 0; i < 225; i++)
+      await context.db.insert(messages).values({
+        id: `page-${String(i).padStart(3, "0")}`,
+        threadId: thread.id,
+        senderId: caregiverId,
+        senderRole: "caregiver",
+        content: `Message ${i}`,
+        createdAt: now,
+        updatedAt: now,
+      });
+    const latest = await getThreadMessages({
+      threadId: thread.id,
+      userId: patientId,
+      limit: 100,
+    });
+    expect(latest[0]?.id).toBe("page-125");
+    expect(latest.at(-1)?.id).toBe("page-224");
+    await markMessagesAsRead({
+      threadId: thread.id,
+      userId: patientId,
+      userRole: "patient",
+      messageIds: latest.map((m) => m.id),
+    });
+    expect(
+      (await context.db.select().from(messages)).filter((m) => m.readByPatient),
+    ).toHaveLength(100);
+    const previous = await getThreadMessages({
+      threadId: thread.id,
+      userId: patientId,
+      limit: 100,
+      before: { id: latest[0]!.id, createdAt: now },
+    });
+    expect(previous[0]?.id).toBe("page-025");
+    expect(previous.at(-1)?.id).toBe("page-124");
+    const oldest = await getThreadMessages({
+      threadId: thread.id,
+      userId: patientId,
+      limit: 100,
+      before: { id: previous[0]!.id, createdAt: now },
+    });
+    expect(oldest).toHaveLength(25);
+    expect(
+      new Set([...oldest, ...previous, ...latest].map((m) => m.id)).size,
+    ).toBe(225);
+  });
+  it("polls deletions, read changes, and archives using server mutation cursors", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+    const message = await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "Hello",
+    });
+    let poll = await getThreadUpdates({
+      userId: patientId,
+      userRole: "patient",
+      cursor: 0,
+    });
+    await markMessagesAsRead({
+      threadId: thread.id,
+      userId: caregiverId,
+      userRole: "caregiver",
+      messageIds: [message.id],
+    });
+    let next = await getThreadUpdates({
+      userId: patientId,
+      userRole: "patient",
+      cursor: poll.cursor,
+    });
+    expect(next.updatedThreadIds).toContain(thread.id);
+    poll = next;
+    await deleteMessage({ messageId: message.id, userId: patientId });
+    next = await getThreadUpdates({
+      userId: patientId,
+      userRole: "patient",
+      cursor: poll.cursor,
+    });
+    expect(next.updatedThreadIds).toContain(thread.id);
+    poll = next;
+    await toggleThreadArchive({
+      threadId: thread.id,
+      userId: patientId,
+      userRole: "patient",
+      archived: true,
+    });
+    next = await getThreadUpdates({
+      userId: patientId,
+      userRole: "patient",
+      cursor: poll.cursor,
+    });
+    expect(next.updatedThreadIds).toContain(thread.id);
+    expect(next.cursor).toBeGreaterThan(poll.cursor);
+    expect(
+      (
+        await getThreadUpdates({
+          userId: patientId,
+          userRole: "patient",
+          cursor: next.cursor,
+        })
+      ).updatedThreadIds,
+    ).toEqual([]);
+  });
+
   async function seedPatientAndCaregiver() {
     const { db } = context;
     const patientId = randomUUID();

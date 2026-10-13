@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { jaAttention, jaUserNav } from "../workspace-copy/ja";
+import { jaAccountErrors, jaAttention, jaUserNav } from "../workspace-copy/ja";
 
 export const ja: TranslationDictionary = {
   attention: jaAttention,
@@ -7811,16 +7811,7 @@ export const ja: TranslationDictionary = {
               "この操作は元に戻せません。確認のため、メールアドレス {email} を入力してください。",
             placeholderTemplate: "確認のため {email} を入力",
           },
-          errors: {
-            invalidFormData: "無効なフォームデータです。",
-            adminAccountCannotDelete: "管理者アカウントは削除できません。",
-            accountDeleted: "アカウントを削除しました。",
-            noAvatarToDelete: "削除するアバターがありません。",
-            avatarDeleted: "アバターを削除しました。",
-            avatarUpdated: "アバターを更新しました。",
-            invalidIntent: "無効な操作です。",
-            unexpectedError: "予期しないエラーが発生しました。",
-          },
+          errors: jaAccountErrors,
         },
         credits: {
           title: "クレジット",

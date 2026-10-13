@@ -1,6 +1,10 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { zhHantAttention, zhHantUserNav } from "../workspace-copy/zh-Hant";
+import {
+  zhHantAccountErrors,
+  zhHantAttention,
+  zhHantUserNav,
+} from "../workspace-copy/zh-Hant";
 
 export const zh_Hant: TranslationDictionary = {
   attention: zhHantAttention,
@@ -7492,16 +7496,7 @@ export const zh_Hant: TranslationDictionary = {
               "此操作無法復原。為確認，請輸入電子郵件地址 {email}。",
             placeholderTemplate: "輸入 {email} 以確認",
           },
-          errors: {
-            invalidFormData: "表單資料無效。",
-            adminAccountCannotDelete: "無法刪除管理員帳戶。",
-            accountDeleted: "帳戶已刪除。",
-            noAvatarToDelete: "沒有可刪除的頭像。",
-            avatarDeleted: "頭像已刪除。",
-            avatarUpdated: "頭像已更新。",
-            invalidIntent: "無效的操作意圖。",
-            unexpectedError: "發生了意外錯誤。",
-          },
+          errors: zhHantAccountErrors,
         },
         credits: {
           title: "點數",

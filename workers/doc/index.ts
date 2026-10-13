@@ -903,7 +903,7 @@ async function completeJob(
     .update(documentProcessingJobs)
     .set({
       status: "completed",
-      currentStage: "completed",
+      currentStage: "snapshot_refresh_pending",
       attempts,
       completedAt: now,
       updatedAt: now,

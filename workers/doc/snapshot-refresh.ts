@@ -1,4 +1,5 @@
 import { getWorkerDb } from "@workers/shared/database";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
@@ -7,6 +8,7 @@ import {
 } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 
 type WorkerDb = ReturnType<typeof getWorkerDb>;
 
@@ -27,7 +29,20 @@ export async function refreshPatientSnapshotAfterExtraction(input: {
   queue?: Queue;
 }): Promise<void> {
   try {
-    await refreshAndEmitSnapshotChange(input);
+    await refreshAndEmitSnapshotChange({ ...input, forceEmit: true });
+    await input.db
+      .update(documentProcessingJobs)
+      .set({ currentStage: "completed", updatedAt: new Date() })
+      .where(
+        and(
+          eq(documentProcessingJobs.id, input.jobId),
+          eq(documentProcessingJobs.status, "completed"),
+          eq(
+            documentProcessingJobs.currentStage,
+            SNAPSHOT_REFRESH_PENDING_STAGE,
+          ),
+        ),
+      );
     return;
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
@@ -81,6 +96,7 @@ export async function repairPendingPatientSnapshots(
   const result = { scanned: jobs.length, repaired: 0, failed: 0 };
   for (const job of jobs) {
     try {
+      await finalizeJobPayment(db, job.jobId, "document_ingestion", true);
       await refreshAndEmitSnapshotChange({
         db,
         patientId: job.patientId,
@@ -122,11 +138,7 @@ async function refreshAndEmitSnapshotChange(input: {
   queue?: Queue;
   forceEmit?: boolean;
 }): Promise<void> {
-  const before = await input.db.query.patientContextSnapshots.findFirst({
-    columns: { id: true },
-    where: eq(patientContextSnapshots.patientId, input.patientId),
-    orderBy: [desc(patientContextSnapshots.generatedAt)],
-  });
+  const before = await getLatestPatientSnapshot(input.db, input.patientId);
   const result = await updatePatientContextSnapshot(input.db, input.patientId, {
     language: input.language,
     logger: input.logger,

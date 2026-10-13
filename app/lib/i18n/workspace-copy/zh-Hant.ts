@@ -74,3 +74,16 @@ export const zhHantUserNav = {
   logout: "登出",
   avatarAlt: "使用者頭像",
 };
+
+export const zhHantAccountErrors = {
+  invalidFormData: "表單資料無效。",
+  deletionRequiresReview:
+    "由於保留紀錄或受管理病患，刪除帳戶需要客服審核。您的帳戶和檔案已保留。",
+  adminAccountCannotDelete: "無法刪除管理員帳戶。",
+  accountDeleted: "帳戶已刪除。",
+  noAvatarToDelete: "沒有可刪除的頭像。",
+  avatarDeleted: "頭像已刪除。",
+  avatarUpdated: "頭像已更新。",
+  invalidIntent: "無效的操作意圖。",
+  unexpectedError: "發生了意外錯誤。",
+};

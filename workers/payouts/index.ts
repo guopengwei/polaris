@@ -5,13 +5,15 @@ import { HttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { and, eq, isNull, sql } from "drizzle-orm";
-
 import {
   integrationDeadLetters,
   paymentBatchItems,
   rewardLedgerEntries,
 } from "~/lib/database/schema";
-import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
+import {
+  createPaymentBatchForCampaign,
+  recoverPaymentBatchDispatches,
+} from "~/lib/services/payment-batches.server";
 
 export type PayoutWorkerEnv = Env & {
   PAYMENT_QUEUE?: Queue;
@@ -74,6 +76,7 @@ async function processPendingCampaigns(
   alerts: ReturnType<typeof createAlertDispatcher>,
 ) {
   const db = getWorkerDb(context.env);
+  await recoverPaymentBatchDispatches(db, context.env.PAYMENT_QUEUE);
   const pendingCampaigns = await db
     .select({
       campaignId: rewardLedgerEntries.campaignId,

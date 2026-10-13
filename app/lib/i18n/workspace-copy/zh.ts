@@ -74,3 +74,16 @@ export const zhUserNav = {
   logout: "退出登录",
   avatarAlt: "用户头像",
 };
+
+export const zhAccountErrors = {
+  invalidFormData: "表单数据无效。",
+  deletionRequiresReview:
+    "由于保留记录或受管理患者，删除账户需要客服审核。您的账户和文件已保留。",
+  adminAccountCannotDelete: "管理员账户无法删除。",
+  accountDeleted: "账户已删除。",
+  noAvatarToDelete: "没有可删除的头像。",
+  avatarDeleted: "头像已删除。",
+  avatarUpdated: "头像已更新。",
+  invalidIntent: "无效操作。",
+  unexpectedError: "发生了意外错误。",
+};

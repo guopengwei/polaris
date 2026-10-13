@@ -101,6 +101,7 @@ describe("Wrangler config invariants", () => {
     expect(workerConfig.env?.staging?.vars?.[flag]).toBe("true");
     expect(workerConfig.env?.development?.vars?.[flag]).toBe("true");
     expect(appConfig.vars?.PATIENT_ASSISTANT_AI_RELEASE_APPROVED).toBe("true");
+    // structured_allowlist_v2 approved by the operator on 2026-10-12.
     expect(appConfig.vars?.RESEARCH_EXPORT_RELEASE_APPROVED).toBe("true");
 
     const exportConfig = readWranglerConfig("wrangler.exports.jsonc");

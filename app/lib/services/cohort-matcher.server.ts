@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db as defaultDb } from "~/lib/database/db.server";
@@ -6,6 +6,7 @@ import {
   biomarkerResults,
   campaignCohortFilters,
   campaignMatches,
+  cohortRefreshProgress,
   dataCampaigns,
   patientProfiles,
 } from "~/lib/database/schema";
@@ -47,6 +48,7 @@ type RefreshOptions = {
   logger?: LoggerLike;
   now?: Date;
   campaignIds?: string[];
+  patientIds?: string[];
 };
 
 export type CohortMatchRefreshResult = {
@@ -73,6 +75,30 @@ export async function refreshCampaignMatches(
   const logger = options.logger;
   const now = options.now ?? new Date();
 
+  if ((options.campaignIds?.length ?? 0) > 90) {
+    const results: CohortMatchRefreshResult[] = [];
+    for (let offset = 0; offset < options.campaignIds!.length; offset += 90)
+      results.push(
+        await refreshCampaignMatches({
+          ...options,
+          campaignIds: options.campaignIds!.slice(offset, offset + 90),
+        }),
+      );
+    return results.reduce((total, row) => ({
+      campaignsProcessed: total.campaignsProcessed + row.campaignsProcessed,
+      patientsEvaluated: Math.max(
+        total.patientsEvaluated,
+        row.patientsEvaluated,
+      ),
+      matchesComputed: total.matchesComputed + row.matchesComputed,
+      inserted: total.inserted + row.inserted,
+      updated: total.updated + row.updated,
+      removed: total.removed + row.removed,
+    }));
+  }
+  const patientFilter = options.patientIds
+    ? inArray(patientProfiles.patientId, options.patientIds)
+    : undefined;
   let campaignFilter = eq(dataCampaigns.status, "active");
   if (options.campaignIds && options.campaignIds.length > 0) {
     const scopedFilter = and(
@@ -84,19 +110,45 @@ export async function refreshCampaignMatches(
     }
   }
 
+  const scheduledCampaignId =
+    options.campaignIds?.length === 1 ? options.campaignIds[0] : undefined;
   const [campaigns, cohortFilters, profiles, biomarkerRows, existingMatches] =
     await Promise.all([
       database.select().from(dataCampaigns).where(campaignFilter),
-      database.select().from(campaignCohortFilters),
-      database.select().from(patientProfiles),
+      database
+        .select()
+        .from(campaignCohortFilters)
+        .where(
+          scheduledCampaignId
+            ? eq(campaignCohortFilters.campaignId, scheduledCampaignId)
+            : undefined,
+        ),
+      database.select().from(patientProfiles).where(patientFilter),
       database
         .select({
           patientId: biomarkerResults.patientId,
           biomarker: biomarkerResults.biomarker,
           stringValue: biomarkerResults.stringValue,
         })
-        .from(biomarkerResults),
-      database.select().from(campaignMatches),
+        .from(biomarkerResults)
+        .where(
+          options.patientIds
+            ? inArray(biomarkerResults.patientId, options.patientIds)
+            : undefined,
+        ),
+      database
+        .select()
+        .from(campaignMatches)
+        .where(
+          and(
+            scheduledCampaignId
+              ? eq(campaignMatches.campaignId, scheduledCampaignId)
+              : undefined,
+            options.patientIds
+              ? inArray(campaignMatches.patientId, options.patientIds)
+              : undefined,
+          ),
+        ),
     ]);
 
   if (campaigns.length === 0 || profiles.length === 0) {
@@ -215,14 +267,25 @@ export async function refreshCampaignMatches(
       }
     }
     if (inserts.length) {
-      statements.push(database.insert(campaignMatches).values(inserts));
+      for (let offset = 0; offset < inserts.length; offset += 14) {
+        statements.push(
+          database
+            .insert(campaignMatches)
+            .values(inserts.slice(offset, offset + 14))
+            .onConflictDoNothing(),
+        );
+      }
     }
     if (removals.length) {
-      statements.push(
-        database
-          .delete(campaignMatches)
-          .where(inArray(campaignMatches.id, removals)),
-      );
+      for (let offset = 0; offset < removals.length; offset += 90) {
+        statements.push(
+          database
+            .delete(campaignMatches)
+            .where(
+              inArray(campaignMatches.id, removals.slice(offset, offset + 90)),
+            ),
+        );
+      }
     }
 
     if (statements.length > 0) {
@@ -634,4 +697,73 @@ function buildMatchReason(source: string, reasons: string[]) {
 function normaliseToken(value: string) {
   const trimmed = value.trim().toLowerCase();
   return trimmed.replace(/\s+/g, " ");
+}
+
+/** Advance a durable bounded scan; repeat work safely if a run dies before its checkpoint. */
+export async function refreshNextCampaignMatchPage(
+  options: Omit<RefreshOptions, "campaignIds" | "patientIds"> = {},
+) {
+  const database = options.db ?? defaultDb;
+  await database
+    .insert(cohortRefreshProgress)
+    .values({ id: "scheduled" })
+    .onConflictDoNothing();
+  const progress = await database.query.cohortRefreshProgress.findFirst({
+    where: eq(cohortRefreshProgress.id, "scheduled"),
+  });
+  if (!progress) throw new Error("cohort_progress_missing");
+  let campaignId = progress.campaignId;
+  let afterPatientId = progress.afterPatientId;
+  if (!campaignId) {
+    const first = await database.query.dataCampaigns.findFirst({
+      where: eq(dataCampaigns.status, "active"),
+      orderBy: asc(dataCampaigns.id),
+    });
+    campaignId = first?.id ?? null;
+  }
+  if (!campaignId)
+    return {
+      campaignsProcessed: 0,
+      patientsEvaluated: 0,
+      matchesComputed: 0,
+      inserted: 0,
+      updated: 0,
+      removed: 0,
+    };
+  const profiles = await database
+    .select({ id: patientProfiles.patientId })
+    .from(patientProfiles)
+    .where(
+      afterPatientId
+        ? gt(patientProfiles.patientId, afterPatientId)
+        : undefined,
+    )
+    .orderBy(asc(patientProfiles.patientId))
+    .limit(75);
+  const result = await refreshCampaignMatches({
+    ...options,
+    campaignIds: [campaignId],
+    patientIds: profiles.map((p) => p.id),
+  });
+  if (profiles.length < 75) {
+    const next = await database.query.dataCampaigns.findFirst({
+      where: and(
+        eq(dataCampaigns.status, "active"),
+        gt(dataCampaigns.id, campaignId),
+      ),
+      orderBy: asc(dataCampaigns.id),
+    });
+    campaignId = next?.id ?? null;
+    afterPatientId = null;
+  } else afterPatientId = profiles.at(-1)?.id ?? null;
+  await database
+    .update(cohortRefreshProgress)
+    .set({ campaignId, afterPatientId, revision: progress.revision + 1 })
+    .where(
+      and(
+        eq(cohortRefreshProgress.id, progress.id),
+        eq(cohortRefreshProgress.revision, progress.revision),
+      ),
+    );
+  return result;
 }

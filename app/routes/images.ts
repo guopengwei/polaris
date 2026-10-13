@@ -1,4 +1,5 @@
 import { getR2Binding } from "@workers/shared/bindings";
+import { avatarOwnerId, ownedAvatarKey } from "~/lib/auth/avatar-key";
 import {
   isAdminRole,
   isCaregiverRole,
@@ -24,11 +25,17 @@ export const loader = async ({
   const r2 = getR2Binding(context.cloudflare.env);
 
   if (key.startsWith("user-avatar/")) {
+    const ownerId = avatarOwnerId(key);
+    if (!ownerId) return new Response(null, { status: 404 });
     const owner = await db.query.user.findFirst({
-      where: (fields, { eq }) => eq(fields.image, key),
-      columns: { id: true, role: true },
+      where: (fields, { eq }) => eq(fields.id, ownerId),
+      columns: { id: true, role: true, image: true, banned: true },
     });
-    if (!owner) {
+    if (
+      !owner ||
+      owner.banned ||
+      ownedAvatarKey(owner.id, owner.image) !== key
+    ) {
       return new Response(null, { status: 404 });
     }
 
@@ -53,8 +60,7 @@ export const loader = async ({
     if (!object) {
       return new Response(null, { status: 404 });
     }
-    const blob = await object.blob();
-    return new Response(blob.stream(), {
+    return new Response(object.body, {
       headers: {
         "Cache-Control": "private, no-store, max-age=0",
         "Content-Type":

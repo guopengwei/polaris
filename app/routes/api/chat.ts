@@ -35,7 +35,7 @@ import {
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
-import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 export const maxDuration = 30;
@@ -162,16 +162,18 @@ export async function action({ request, context }: ActionFunctionArgs) {
         );
       }
 
-      const { proxyPatient } = await resolveProxyContext(
-        user.id,
-        requestedPatientId.trim(),
+      patientId = requestedPatientId.trim();
+      await requirePatientWorkspaceCapability(
+        request,
+        patientId,
+        "assistant.use",
       );
-      patientId = proxyPatient.id;
-      patientContextForLanguage = {
-        id: proxyPatient.id,
-        role: proxyPatient.role,
-      };
-      patientDisplayName = proxyPatient.name;
+      const patient = await db.query.user.findFirst({
+        where: (fields, { eq }) => eq(fields.id, patientId),
+      });
+      if (!patient) throw new Response(null, { status: 404 });
+      patientContextForLanguage = { id: patient.id, role: patient.role };
+      patientDisplayName = patient.name;
     }
 
     if (messages.length === 0) {

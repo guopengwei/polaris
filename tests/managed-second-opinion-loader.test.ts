@@ -139,3 +139,7 @@ describe("managed second-opinion loader disclosure boundary", () => {
     expect(mockFetchSelectedGuidelineId).not.toHaveBeenCalled();
   });
 });
+
+vi.mock("~/lib/services/patient-snapshot-read.server", () => ({
+  getLatestPatientSnapshot: vi.fn(async () => undefined),
+}));

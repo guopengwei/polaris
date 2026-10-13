@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -19,7 +20,7 @@ describe("account R2 artifact deletion", () => {
 
   afterEach(() => context.dispose());
 
-  it("deletes managed avatar and medical binaries before DB deletion", async () => {
+  it("durably inventories managed avatar and medical binaries with DB deletion", async () => {
     const patientId = randomUUID();
     const documentId = randomUUID();
     const avatarKey = `user-avatar/${patientId}.png`;
@@ -111,6 +112,7 @@ describe("account R2 artifact deletion", () => {
     await context.env.R2.put(assessmentPackageKey, "assessment package");
     await context.env.R2.put(assessmentCandidateKey, "candidate view");
 
+    await context.db.delete(user).where(eq(user.id, patientId));
     await expect(
       deleteAccountR2Artifacts({
         accountId: patientId,
@@ -129,6 +131,6 @@ describe("account R2 artifact deletion", () => {
       await context.db.query.user.findFirst({
         where: (fields, { eq }) => eq(fields.id, patientId),
       }),
-    ).toBeTruthy();
+    ).toBeUndefined();
   });
 });

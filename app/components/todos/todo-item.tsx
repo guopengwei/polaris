@@ -43,7 +43,10 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
   const formatRelativeTime = useRelativeTimeFormatter();
   const formatRelativeTimeDistance = useRelativeTimeDistanceFormatter();
   const fetcher = useFetcher();
-  const [isChecked, setIsChecked] = useState(Boolean(todo.completed));
+  const isChecked =
+    fetcher.state !== "idle" && fetcher.formData?.get("completed") != null
+      ? fetcher.formData.get("completed") === "true"
+      : Boolean(todo.completed);
   const [isExpanded, setIsExpanded] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
   const id = todo.id;
@@ -75,10 +78,10 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
             disabled={isSubmitting}
             checked={isChecked}
             onCheckedChange={() => {
-              setIsChecked(!isChecked);
               fetcher.submit(
                 {
                   intent: "toggle",
+                  completed: String(!isChecked),
                   id,
                 },
                 { method: "POST", preventScrollReset: true },
@@ -89,6 +92,11 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
         </div>
 
         <div className="flex-1 space-y-3">
+          {fetcher.state === "idle" && fetcher.data?.status === "error" ? (
+            <p role="alert" className="text-destructive text-sm">
+              {common.messages.pleaseTryAgain}
+            </p>
+          ) : null}
           <div className="flex items-start justify-between gap-3">
             <label
               htmlFor={id}

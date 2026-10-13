@@ -1,5 +1,5 @@
 import { trialProgressCopy } from "../trial-progress-copy";
-import { enAttention, enUserNav } from "../workspace-copy/en";
+import { enAccountErrors, enAttention, enUserNav } from "../workspace-copy/en";
 export const en = {
   attention: enAttention,
   languageName: "English",
@@ -7799,16 +7799,7 @@ export const en = {
               "This action cannot be undone. To confirm, please enter the email address {email}.",
             placeholderTemplate: "Type {email} to confirm",
           },
-          errors: {
-            invalidFormData: "Invalid form data.",
-            adminAccountCannotDelete: "Admin account cannot be deleted.",
-            accountDeleted: "Account deleted.",
-            noAvatarToDelete: "No avatar to delete.",
-            avatarDeleted: "Avatar deleted.",
-            avatarUpdated: "Avatar updated.",
-            invalidIntent: "Invalid intent.",
-            unexpectedError: "An unexpected error occurred.",
-          },
+          errors: enAccountErrors,
         },
         credits: {
           title: "Credits",

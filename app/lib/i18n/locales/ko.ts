@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { koAttention, koUserNav } from "../workspace-copy/ko";
+import { koAccountErrors, koAttention, koUserNav } from "../workspace-copy/ko";
 
 export const ko: TranslationDictionary = {
   attention: koAttention,
@@ -7745,16 +7745,7 @@ export const ko: TranslationDictionary = {
               "이 작업은 되돌릴 수 없습니다. 확인하려면 이메일 주소 {email}을(를) 입력하세요.",
             placeholderTemplate: "확인을 위해 {email} 입력",
           },
-          errors: {
-            invalidFormData: "잘못된 양식 데이터입니다.",
-            adminAccountCannotDelete: "관리자 계정은 삭제할 수 없습니다.",
-            accountDeleted: "계정이 삭제되었습니다.",
-            noAvatarToDelete: "삭제할 아바타가 없습니다.",
-            avatarDeleted: "아바타가 삭제되었습니다.",
-            avatarUpdated: "아바타가 업데이트되었습니다.",
-            invalidIntent: "잘못된 요청입니다.",
-            unexpectedError: "예기치 않은 오류가 발생했습니다.",
-          },
+          errors: koAccountErrors,
         },
         credits: {
           title: "크레딧",

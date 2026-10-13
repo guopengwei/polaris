@@ -1,5 +1,5 @@
 import { Loader2Icon } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import type { Message } from "~/lib/services/messaging.server";
 import {
@@ -44,6 +44,26 @@ export function MessageList({
     lastId: null,
   });
 
+  const previousGeometry = useRef({ height: 0, top: 0 });
+  // Preserve the viewed row when an older page is prepended.
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const previous = previousBoundsRef.current;
+    if (
+      previous.firstId &&
+      messages[0]?.id !== previous.firstId &&
+      messages.at(-1)?.id === previous.lastId
+    )
+      container.scrollTop =
+        previousGeometry.current.top +
+        container.scrollHeight -
+        previousGeometry.current.height;
+    previousGeometry.current = {
+      height: container.scrollHeight,
+      top: container.scrollTop,
+    };
+  }, [messages]);
   // Auto-scroll when new messages arrive
   useEffect(() => {
     if (messages.length === 0 && !optimisticMessage) return;
@@ -124,7 +144,19 @@ export function MessageList({
   );
 
   return (
-    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-4 py-4">
+    <div
+      ref={scrollContainerRef}
+      onScroll={() => {
+        const node = scrollContainerRef.current;
+        if (node)
+          previousGeometry.current = {
+            height: node.scrollHeight,
+            top: node.scrollTop,
+          };
+      }}
+      className="flex-1 overflow-y-auto px-4 py-4"
+      style={{ overflowAnchor: "none" }}
+    >
       {hasMore && (
         <div ref={sentinelRef} className="flex justify-center py-4">
           {isLoadingMore && (

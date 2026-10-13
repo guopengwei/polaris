@@ -547,6 +547,62 @@
       "when": 1791788521706,
       "tag": "0077_parallel_trial_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1791850000000,
+      "tag": "0078_account_artifact_manifest",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1791850000001,
+      "tag": "0079_message_mutation_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1791850000002,
+      "tag": "0080_llm_terminal_intent",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1791850000003,
+      "tag": "0081_patient_snapshot_heads",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1791850000004,
+      "tag": "0082_payment_dispatch",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "6",
+      "when": 1791850000005,
+      "tag": "0083_export_execution_leases",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "6",
+      "when": 1791850000006,
+      "tag": "0084_caregiver_email_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1791835285000,
+      "tag": "0085_cohort_refresh_progress",
+      "breakpoints": true
     }
   ]
 }

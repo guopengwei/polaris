@@ -11,7 +11,7 @@ import {
   assertCampaignExportMessage,
   type CampaignExportQueueMessage,
 } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 
 import {
   campaignExportJobs,
@@ -112,13 +112,27 @@ async function handleQueue(
         continue;
       }
 
-      message.ack();
       await recordCampaignExportDeadLetter(
         env,
         payload,
         failure,
         message.attempts,
       );
+      await getWorkerDb(env)
+        .update(campaignExportJobs)
+        .set({
+          status: "failed",
+          leaseExpiresAt: null,
+          executionToken: null,
+          completedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(campaignExportJobs.id, payload.jobId),
+            eq(campaignExportJobs.status, "queued"),
+          ),
+        );
+      message.ack();
       await alerts.notify({
         worker: "campaign-export-worker",
         severity: "critical",
@@ -163,10 +177,25 @@ async function processCampaignExportMessage(
     return;
   }
 
-  if (job.status === "processing") {
-    logger.info("Campaign export job already processing");
+  if (job.status === "failed") {
+    await recordCampaignExportDeadLetter(
+      env,
+      message,
+      new Error(job.errorCode ?? "export_failed"),
+      job.executionAttempts,
+    );
     return;
   }
+  if (
+    job.status === "processing" &&
+    job.leaseExpiresAt &&
+    job.leaseExpiresAt > new Date()
+  )
+    throw new CampaignExportWorkerError("export_lease_active");
+  if (job.availableAt && job.availableAt > new Date())
+    throw new CampaignExportWorkerError("export_retry_not_due");
+  if (job.executionAttempts >= MAX_EXPORT_ATTEMPTS)
+    throw new CampaignExportWorkerError("export_attempts_exhausted", false);
 
   if (job.patientId && job.patientId !== message.patientId) {
     logger.error("Campaign export job patient mismatch");
@@ -190,10 +219,14 @@ async function processCampaignExportMessage(
   }
 
   const now = new Date();
+  const executionToken = crypto.randomUUID();
   const claimResult = await db
     .update(campaignExportJobs)
     .set({
       status: "processing",
+      executionToken,
+      executionAttempts: job.executionAttempts + 1,
+      leaseExpiresAt: new Date(now.getTime() + 15 * 60_000),
       startedAt: now,
       queueEnqueuedAt: job.queueEnqueuedAt ?? now,
       lastDispatchError: null,
@@ -204,7 +237,17 @@ async function processCampaignExportMessage(
     .where(
       and(
         eq(campaignExportJobs.id, message.jobId),
-        eq(campaignExportJobs.status, "queued"),
+        or(
+          eq(campaignExportJobs.status, "queued"),
+          and(
+            eq(campaignExportJobs.status, "processing"),
+            or(
+              isNull(campaignExportJobs.leaseExpiresAt),
+              lte(campaignExportJobs.leaseExpiresAt, now),
+            ),
+          ),
+        ),
+        eq(campaignExportJobs.executionAttempts, job.executionAttempts),
       ),
     );
 
@@ -249,6 +292,8 @@ async function processCampaignExportMessage(
       .update(campaignExportJobs)
       .set({
         status: "completed",
+        executionToken: null,
+        leaseExpiresAt: null,
         recordCount: result.recordCount,
         completedAt: new Date(),
         updatedAt: new Date(),
@@ -257,6 +302,7 @@ async function processCampaignExportMessage(
         and(
           eq(campaignExportJobs.id, message.jobId),
           eq(campaignExportJobs.status, "processing"),
+          eq(campaignExportJobs.executionToken, executionToken),
         ),
       );
 
@@ -277,7 +323,20 @@ async function processCampaignExportMessage(
     await db
       .update(campaignExportJobs)
       .set({
-        status: exportError.code === "consent_required" ? "canceled" : "failed",
+        status:
+          exportError.code === "consent_required"
+            ? "canceled"
+            : !(error instanceof DataExportError) &&
+                job.executionAttempts + 1 < MAX_EXPORT_ATTEMPTS
+              ? "queued"
+              : "failed",
+        executionToken: null,
+        leaseExpiresAt: null,
+        availableAt: new Date(
+          Date.now() +
+            computeExportRetryDelay(job.executionAttempts + 2) * 1000,
+        ),
+        queueEnqueuedAt: null,
         errorCode:
           exportError.code === "consent_required"
             ? "CONSENT_REVOKED"
@@ -289,6 +348,7 @@ async function processCampaignExportMessage(
         and(
           eq(campaignExportJobs.id, message.jobId),
           eq(campaignExportJobs.status, "processing"),
+          eq(campaignExportJobs.executionToken, executionToken),
         ),
       );
 
@@ -301,7 +361,9 @@ async function processCampaignExportMessage(
       return;
     }
 
-    const retryable = !(error instanceof DataExportError);
+    const retryable =
+      !(error instanceof DataExportError) &&
+      job.executionAttempts + 1 < MAX_EXPORT_ATTEMPTS;
     throw new CampaignExportWorkerError(exportError.code, retryable);
   }
 }
@@ -421,20 +483,23 @@ async function recordCampaignExportDeadLetter(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
-  await db.insert(integrationDeadLetters).values({
-    id: crypto.randomUUID(),
-    queueName: CAMPAIGN_EXPORT_QUEUE_NAME,
-    payload: JSON.stringify({
-      jobId: payload.jobId,
-      campaignId: payload.campaignId,
-      patientId: payload.patientId,
-      requestedBy: payload.requestedBy,
-      metadata: payload.metadata ?? null,
-    }),
-    lastError: error.message,
-    attempts,
-    status: "pending",
-    createdAt: now,
-    updatedAt: now,
-  });
+  await db
+    .insert(integrationDeadLetters)
+    .values({
+      id: `export:${payload.jobId}`,
+      queueName: CAMPAIGN_EXPORT_QUEUE_NAME,
+      payload: JSON.stringify({
+        jobId: payload.jobId,
+        campaignId: payload.campaignId,
+        patientId: payload.patientId,
+        requestedBy: payload.requestedBy,
+        metadata: payload.metadata ?? null,
+      }),
+      lastError: error.message,
+      attempts,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
 }

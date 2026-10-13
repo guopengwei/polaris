@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { swAttention, swUserNav } from "../workspace-copy/sw";
+import { swAccountErrors, swAttention, swUserNav } from "../workspace-copy/sw";
 
 export const sw: TranslationDictionary = {
   attention: swAttention,
@@ -7946,16 +7946,7 @@ export const sw: TranslationDictionary = {
               "Kitendo hiki hakiwezi kutenduliwa. Ili kuthibitisha, tafadhali weka anuani ya barua pepe {email}.",
             placeholderTemplate: "Andika {email} kuthibitisha",
           },
-          errors: {
-            invalidFormData: "Taarifa za fomu si sahihi.",
-            adminAccountCannotDelete: "Akaunti ya msimamizi haiwezi kufutwa.",
-            accountDeleted: "Akaunti imefutwa.",
-            noAvatarToDelete: "Hakuna picha ya kufuta.",
-            avatarDeleted: "Picha imefutwa.",
-            avatarUpdated: "Picha imesasishwa.",
-            invalidIntent: "Nia batili.",
-            unexpectedError: "Hitilafu isiyotarajiwa imetokea.",
-          },
+          errors: swAccountErrors,
         },
         credits: {
           title: "Krediti",

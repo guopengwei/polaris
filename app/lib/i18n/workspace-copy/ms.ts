@@ -81,3 +81,16 @@ export const msUserNav = {
   logout: "Log keluar",
   avatarAlt: "Avatar pengguna",
 };
+
+export const msAccountErrors = {
+  invalidFormData: "Data borang tidak sah.",
+  deletionRequiresReview:
+    "Pemadaman akaun memerlukan semakan sokongan kerana terdapat rekod yang disimpan atau pesakit yang diuruskan. Akaun dan fail anda dikekalkan.",
+  adminAccountCannotDelete: "Akaun pentadbir tidak boleh dipadam.",
+  accountDeleted: "Akaun dipadam.",
+  noAvatarToDelete: "Tiada avatar untuk dipadam.",
+  avatarDeleted: "Avatar dipadam.",
+  avatarUpdated: "Avatar dikemas kini.",
+  invalidIntent: "Tindakan tidak sah.",
+  unexpectedError: "Ralat tidak dijangka berlaku.",
+};

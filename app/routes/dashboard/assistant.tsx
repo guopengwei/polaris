@@ -22,7 +22,6 @@ import {
   NavLink,
   redirect,
   useNavigate,
-  useParams,
   useRevalidator,
   useRouteLoaderData,
 } from "react-router";
@@ -65,6 +64,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "~/components/ui/sheet";
+import { useAssistantScope } from "~/hooks/use-assistant-scope";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { getAssistantMessageContentClassName } from "~/lib/assistant/message-styles";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -318,8 +318,8 @@ type AssistantRouteComponentProps = {
 export default function AssistantWorkspaceRoute({
   loaderData,
 }: AssistantRouteComponentProps) {
-  const { proxyPatientId } = useParams();
-  const basePath = getAssistantBasePath(proxyPatientId);
+  const { patientId, basePath } = useAssistantScope();
+  const proxyPatientId = patientId;
   const {
     threads,
     activeSessionId,

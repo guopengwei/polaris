@@ -1,10 +1,4 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
 import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
@@ -12,6 +6,7 @@ import type {
   AssessmentPresentation,
   CandidatePresentation,
 } from "~/lib/trial-candidate-assessment";
+import { render } from "./utils/render";
 
 const candidate: CandidatePresentation = {
   id: "candidate-1",

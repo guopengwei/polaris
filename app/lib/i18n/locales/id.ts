@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { idAttention, idUserNav } from "../workspace-copy/id";
+import { idAccountErrors, idAttention, idUserNav } from "../workspace-copy/id";
 
 export const id: TranslationDictionary = {
   attention: idAttention,
@@ -7908,16 +7908,7 @@ export const id: TranslationDictionary = {
               "Tindakan ini tidak dapat dibatalkan. Untuk mengonfirmasi, masukkan alamat email {email}.",
             placeholderTemplate: "Ketik {email} untuk mengonfirmasi",
           },
-          errors: {
-            invalidFormData: "Data formulir tidak valid.",
-            adminAccountCannotDelete: "Akun admin tidak dapat dihapus.",
-            accountDeleted: "Akun dihapus.",
-            noAvatarToDelete: "Tidak ada avatar untuk dihapus.",
-            avatarDeleted: "Avatar dihapus.",
-            avatarUpdated: "Avatar diperbarui.",
-            invalidIntent: "Aksi tidak valid.",
-            unexpectedError: "Terjadi kesalahan yang tidak terduga.",
-          },
+          errors: idAccountErrors,
         },
         credits: {
           title: "Kredit",

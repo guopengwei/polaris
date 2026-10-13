@@ -137,6 +137,7 @@ vi.mock("~/components/ui/dropdown-menu", () => ({
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
     common: {
+      actions: { more: "More", back: "Back" },
       status: { loadingIndicator: "Loading" },
     },
     dashboard: {

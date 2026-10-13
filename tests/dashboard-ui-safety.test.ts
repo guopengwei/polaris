@@ -49,7 +49,6 @@ describe("dashboard UI safety contracts", () => {
       "app/routes/dashboard/assistant.tsx",
       "app/routes/dashboard/deep-search.tsx",
       "app/routes/dashboard/research-contribution.tsx",
-      "app/routes/dashboard/support.patients.$patientId/assistant.tsx",
       "app/components/messaging/redesign/conversation-layout.tsx",
     ];
     const forbiddenMajorColumns = [
@@ -70,6 +69,9 @@ describe("dashboard UI safety contracts", () => {
       }
     }
 
+    expect(
+      source("app/routes/dashboard/support.patients.$patientId/assistant.tsx"),
+    ).toContain("AssistantWorkspaceRoute");
     const tumorBoard = source("app/routes/dashboard/molecular-tumor-board.tsx");
     expect(tumorBoard).not.toContain("DASHBOARD_SPLIT_PANE_CLASS_NAME");
     expect(tumorBoard).toContain('className="max-w-xl space-y-6 print:hidden"');

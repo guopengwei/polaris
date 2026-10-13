@@ -26,6 +26,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import {
   ensureLatestSnapshot,
   getSnapshotDataHash,
@@ -208,17 +209,7 @@ export async function getDeepSearchReport(
             ),
           })
         : Promise.resolve(null),
-      db
-        .select({
-          id: patientContextSnapshots.id,
-          generatedAt: patientContextSnapshots.generatedAt,
-          metadata: patientContextSnapshots.metadata,
-        })
-        .from(patientContextSnapshots)
-        .where(eq(patientContextSnapshots.patientId, patientId))
-        .orderBy(desc(patientContextSnapshots.generatedAt))
-        .limit(1)
-        .then((rows) => rows[0] ?? null),
+      getLatestPatientSnapshot(db, patientId),
     ],
   );
 
@@ -537,13 +528,8 @@ export async function buildDeepSearchContext(
   const resolvedSnapshot =
     snapshot ??
     (await ensureLatestSnapshot(db, patientId)) ??
-    (await db
-      .select()
-      .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.patientId, patientId))
-      .orderBy(desc(patientContextSnapshots.generatedAt))
-      .limit(1)
-      .then((rows) => rows[0] ?? null));
+    (await getLatestPatientSnapshot(db, patientId)) ??
+    null;
 
   const biomarkers = await db.query.biomarkerResults.findMany({
     where: and(

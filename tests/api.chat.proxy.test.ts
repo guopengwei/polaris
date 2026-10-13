@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockRequireUser = vi.fn();
 const mockResolveRequestLanguage = vi.fn();
-const mockResolveProxyContext = vi.fn();
+const mockRequirePatientWorkspaceCapability = vi.fn();
 const mockResolveEffectiveAiLanguageResolution = vi.fn();
 
 vi.mock("~/middlewares/auth-guard", () => ({
@@ -13,8 +13,8 @@ vi.mock("~/lib/i18n/server", () => ({
   resolveRequestLanguage: mockResolveRequestLanguage,
 }));
 
-vi.mock("~/lib/services/proxy-patient.server", () => ({
-  resolveProxyContext: mockResolveProxyContext,
+vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
+  requirePatientWorkspaceCapability: mockRequirePatientWorkspaceCapability,
 }));
 
 vi.mock("~/lib/i18n/effective-language.server", () => ({
@@ -84,7 +84,7 @@ describe("chat API proxy guards", () => {
     };
 
     expect(result.init?.status).toBe(400);
-    expect(mockResolveProxyContext).not.toHaveBeenCalled();
+    expect(mockRequirePatientWorkspaceCapability).not.toHaveBeenCalled();
   });
 
   it("verifies proxy ownership before caregiver chat processing", async () => {
@@ -95,7 +95,7 @@ describe("chat API proxy guards", () => {
         name: "Caregiver",
       },
     });
-    mockResolveProxyContext.mockResolvedValue({
+    mockRequirePatientWorkspaceCapability.mockResolvedValue({
       proxyPatient: {
         id: "proxy-1",
         role: "patient",
@@ -123,9 +123,10 @@ describe("chat API proxy guards", () => {
     };
 
     expect(result.init?.status).toBe(400);
-    expect(mockResolveProxyContext).toHaveBeenCalledWith(
-      "caregiver-1",
+    expect(mockRequirePatientWorkspaceCapability).toHaveBeenCalledWith(
+      expect.any(Request),
       "proxy-1",
+      "assistant.use",
     );
   });
 
@@ -149,6 +150,19 @@ describe("chat API proxy guards", () => {
     };
 
     expect(result.init?.status).toBe(403);
-    expect(mockResolveProxyContext).not.toHaveBeenCalled();
+    expect(mockRequirePatientWorkspaceCapability).not.toHaveBeenCalled();
   });
 });
+
+vi.mock("~/lib/database/db.server", () => ({
+  db: {
+    query: {
+      user: {
+        findFirst: vi.fn(async () => ({
+          id: "proxy-1",
+          name: "Proxy Patient",
+        })),
+      },
+    },
+  },
+}));

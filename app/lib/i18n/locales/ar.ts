@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { arAttention, arUserNav } from "../workspace-copy/ar";
+import { arAccountErrors, arAttention, arUserNav } from "../workspace-copy/ar";
 
 export const ar: TranslationDictionary = {
   attention: arAttention,
@@ -7735,16 +7735,7 @@ export const ar: TranslationDictionary = {
               "لا يمكن التراجع عن هذا الإجراء. للتأكيد، الرجاء إدخال عنوان البريد الإلكتروني {email}.",
             placeholderTemplate: "اكتب {email} للتأكيد",
           },
-          errors: {
-            invalidFormData: "بيانات النموذج غير صالحة.",
-            adminAccountCannotDelete: "لا يمكن حذف حساب المسؤول.",
-            accountDeleted: "تم حذف الحساب.",
-            noAvatarToDelete: "لا توجد صورة رمزية لحذفها.",
-            avatarDeleted: "تم حذف الصورة الرمزية.",
-            avatarUpdated: "تم تحديث الصورة الرمزية.",
-            invalidIntent: "إجراء غير صالح.",
-            unexpectedError: "حدث خطأ غير متوقع.",
-          },
+          errors: arAccountErrors,
         },
         credits: {
           title: "الأرصدة",

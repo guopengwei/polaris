@@ -115,7 +115,7 @@ describe("public managed patient upload recovered reports API", () => {
       formData,
     );
 
-    await action({
+    const result = await action({
       request: new Request(
         "https://polaris.test/api/managed-patient-upload-links/token-1/recovered-reports",
         {
@@ -130,6 +130,16 @@ describe("public managed patient upload recovered reports API", () => {
       context: { cloudflare: { env: {} } },
     } as never);
 
+    expect((result as { data: unknown }).data).toMatchObject({
+      submissionReference: expect.any(String),
+      submittedAt: expect.any(String),
+    });
+    expect(
+      (result as { data: Record<string, unknown> }).data,
+    ).not.toHaveProperty("documentId");
+    expect(
+      (result as { data: Record<string, unknown> }).data,
+    ).not.toHaveProperty("batchId");
     expect(claimManagedPatientUploadLinkSubmission).toHaveBeenCalledWith({
       linkId: "link-1",
       patientId: "proxy-1",

@@ -594,3 +594,40 @@ existing version-2 manifests drain with one local worker. Keep migrations in
 place. Do not roll back to code that cannot read version-2 manifests while
 those jobs remain active. No clinical feature gate or model setting changes
 as part of this rollout.
+
+## Review recovery rollout (0078–0085)
+
+Apply migrations `0078` through `0085` before deploying the changed app, document,
+Case Refresh, payments, payouts, exports, cohorts, and cleanup Workers. The
+[remediation record](../validation/code-review-remediation-2026-10-12.md) lists
+local evidence and the remaining environment checks.
+
+- Document completion persists `snapshot_refresh_pending` before payment or
+  snapshot follow-up. The document sweep settles payment idempotently, refreshes
+  the snapshot, and publishes the event before clearing the marker.
+- Case Refresh waits up to 24 hours for a completed analysis's asynchronous PDF
+  without consuming analysis retry generations. After that window, ordinary
+  artifact-validation retry/failure handling surfaces the missing artifact.
+- Payout recovery scans up to 25 unfinished dispatch intents independently of
+  unassigned rewards. A payment batch takes at most 200 rewards. Delivery can
+  repeat after an enqueue/acknowledgement interruption; provider submission uses
+  the stable batch idempotency key. Terminal-parent replay repairs its children.
+  Terminal state and an idempotent dead letter precede queue acknowledgement.
+- Export execution uses a 15-minute lease and at most five execution attempts.
+  Transient failures remain queued with a retry delay; scheduled recovery reclaims
+  expired leases. Export, audit, and reward identities derive from the job, and
+  the persisted export fixes its financial terms across interrupted writes.
+- Cohort matching checkpoints one campaign and up to 75 patient profiles per
+  scheduled invocation. It advances only after writes succeed and wraps to a new
+  pass after the final campaign. Inserts and ID queries stay within D1's
+  100-parameter limit; a repeated page is safe.
+
+Research export schema `structured_allowlist_v2` was explicitly approved by the
+operator on 2026-10-12. The checked-in app/export Worker configurations enable
+`RESEARCH_EXPORT_RELEASE_APPROVED`. This schema omits narratives and accepts
+only defined categorical vocabulary, numeric values, and shifted dates.
+Approval applies to this schema; future schema changes require another review.
+
+All 19 Worker configurations enable trace sampling at one percent. Existing
+PHI-safe logging rules also apply to trace attributes; sampling does not permit
+clinical content in telemetry.

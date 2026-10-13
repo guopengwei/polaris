@@ -80,3 +80,16 @@ export const koUserNav = {
   logout: "로그아웃",
   avatarAlt: "사용자 아바타",
 };
+
+export const koAccountErrors = {
+  invalidFormData: "잘못된 양식 데이터입니다.",
+  deletionRequiresReview:
+    "보관 기록 또는 관리 중인 환자가 있어 계정 삭제에 지원팀의 검토가 필요합니다. 계정과 파일은 보존되었습니다.",
+  adminAccountCannotDelete: "관리자 계정은 삭제할 수 없습니다.",
+  accountDeleted: "계정이 삭제되었습니다.",
+  noAvatarToDelete: "삭제할 아바타가 없습니다.",
+  avatarDeleted: "아바타가 삭제되었습니다.",
+  avatarUpdated: "아바타가 업데이트되었습니다.",
+  invalidIntent: "잘못된 요청입니다.",
+  unexpectedError: "예기치 않은 오류가 발생했습니다.",
+};

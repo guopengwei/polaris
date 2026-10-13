@@ -81,3 +81,16 @@ export const jaUserNav = {
   logout: "ログアウト",
   avatarAlt: "ユーザーアバター",
 };
+
+export const jaAccountErrors = {
+  invalidFormData: "無効なフォームデータです。",
+  deletionRequiresReview:
+    "保管記録や管理中の患者があるため、アカウントの削除にはサポートによる確認が必要です。アカウントとファイルは保持されています。",
+  adminAccountCannotDelete: "管理者アカウントは削除できません。",
+  accountDeleted: "アカウントを削除しました。",
+  noAvatarToDelete: "削除するアバターがありません。",
+  avatarDeleted: "アバターを削除しました。",
+  avatarUpdated: "アバターを更新しました。",
+  invalidIntent: "無効な操作です。",
+  unexpectedError: "予期しないエラーが発生しました。",
+};

@@ -2,7 +2,7 @@ import {
   createPaymentQueueMessage,
   enqueuePaymentMessage,
 } from "@workers/shared/queues";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db as defaultDb } from "~/lib/database/db.server";
@@ -34,6 +34,26 @@ export async function createPaymentBatchForCampaign(
   options: PaymentBatchOptions,
 ): Promise<PaymentBatchResult> {
   const database = options.db ?? defaultDb;
+  const pending = await database.query.paymentBatches.findFirst({
+    where: and(
+      eq(paymentBatches.status, "pending"),
+      eq(paymentBatches.processor, options.processor),
+      sql`json_extract(${paymentBatches.metadata},'$.campaignId') = ${options.campaignId}`,
+    ),
+  });
+  if (pending) {
+    const items = await database
+      .select({ id: paymentBatchItems.id })
+      .from(paymentBatchItems)
+      .where(eq(paymentBatchItems.batchId, pending.id));
+    const queued = await dispatchPaymentBatch(database, options.queue, pending);
+    return {
+      status: "created",
+      batchId: pending.id,
+      itemCount: items.length,
+      queued,
+    };
+  }
 
   const buildingBatches = (
     await database
@@ -72,23 +92,30 @@ export async function createPaymentBatchForCampaign(
       and(
         eq(rewardLedgerEntries.campaignId, options.campaignId),
         eq(rewardLedgerEntries.status, "pending"),
+        sql`NOT EXISTS (SELECT 1 FROM payment_batch_items i WHERE i.ledger_entry_id=${rewardLedgerEntries.id} AND i.batch_id <> ${buildingBatch?.id ?? ""})`,
       ),
     )
-    .all();
+    .orderBy(asc(rewardLedgerEntries.createdAt), asc(rewardLedgerEntries.id))
+    .limit(200);
 
-  const pendingLedgerIds = pendingLedgerEntries.map(
-    (entry) => entry.ledgerEntryId,
-  );
-  const existingItems =
-    pendingLedgerIds.length > 0
-      ? await database
-          .select({
-            ledgerEntryId: paymentBatchItems.ledgerEntryId,
-            batchId: paymentBatchItems.batchId,
-          })
-          .from(paymentBatchItems)
-          .where(inArray(paymentBatchItems.ledgerEntryId, pendingLedgerIds))
-      : [];
+  const existingItems: { ledgerEntryId: string; batchId: string }[] = [];
+  for (let offset = 0; offset < pendingLedgerEntries.length; offset += 75)
+    existingItems.push(
+      ...(await database
+        .select({
+          ledgerEntryId: paymentBatchItems.ledgerEntryId,
+          batchId: paymentBatchItems.batchId,
+        })
+        .from(paymentBatchItems)
+        .where(
+          inArray(
+            paymentBatchItems.ledgerEntryId,
+            pendingLedgerEntries
+              .slice(offset, offset + 75)
+              .map((entry) => entry.ledgerEntryId),
+          ),
+        )),
+    );
   const itemBatchByLedgerId = new Map(
     existingItems.map((item) => [item.ledgerEntryId, item.batchId]),
   );
@@ -109,17 +136,24 @@ export async function createPaymentBatchForCampaign(
   const batchId = buildingBatch?.id ?? nanoid();
 
   // Check for existing payment records before batch insert
-  const ledgerIds = ledgerEntries.map((entry) => entry.ledgerEntryId);
-  const existing =
-    ledgerIds.length > 0
-      ? await database
-          .select({
-            ledgerEntryId: paymentRecords.ledgerEntryId,
-            batchId: paymentRecords.batchId,
-          })
-          .from(paymentRecords)
-          .where(inArray(paymentRecords.ledgerEntryId, ledgerIds))
-      : [];
+  const existing: { ledgerEntryId: string; batchId: string | null }[] = [];
+  for (let offset = 0; offset < ledgerEntries.length; offset += 75)
+    existing.push(
+      ...(await database
+        .select({
+          ledgerEntryId: paymentRecords.ledgerEntryId,
+          batchId: paymentRecords.batchId,
+        })
+        .from(paymentRecords)
+        .where(
+          inArray(
+            paymentRecords.ledgerEntryId,
+            ledgerEntries
+              .slice(offset, offset + 75)
+              .map((entry) => entry.ledgerEntryId),
+          ),
+        )),
+    );
   const existingIds = new Set(existing.map((record) => record.ledgerEntryId));
   const conflictingRecord = existing.find(
     (record) => record.batchId !== batchId,
@@ -216,20 +250,12 @@ export async function createPaymentBatchForCampaign(
       ),
     );
 
-  let queued = false;
-  if (options.queue) {
-    const message = createPaymentQueueMessage({
-      batchId,
-      processor: options.processor,
-      submittedBy: options.submittedBy,
-      metadata: {
-        campaignId: options.campaignId,
-        itemCount: ledgerEntries.length,
-      },
-    });
-    await enqueuePaymentMessage(options.queue, message);
-    queued = true;
-  }
+  const saved = await database.query.paymentBatches.findFirst({
+    where: eq(paymentBatches.id, batchId),
+  });
+  const queued = saved
+    ? await dispatchPaymentBatch(database, options.queue, saved)
+    : false;
 
   return {
     status: "created",
@@ -243,4 +269,72 @@ function derivePaymentMethod(rewardType: string | null | undefined) {
   if (!rewardType) return "gift_card";
   if (rewardType.includes("gift_card")) return "gift_card";
   return rewardType;
+}
+
+async function dispatchPaymentBatch(
+  database: typeof defaultDb,
+  queue: Queue | undefined,
+  batch: typeof paymentBatches.$inferSelect,
+): Promise<boolean> {
+  if (batch.queueEnqueuedAt) return true;
+  if (!queue || !batch.submittedBy) return false;
+  try {
+    await enqueuePaymentMessage(
+      queue,
+      createPaymentQueueMessage({
+        batchId: batch.id,
+        processor: batch.processor,
+        submittedBy: batch.submittedBy,
+        metadata: JSON.parse(batch.metadata ?? "{}"),
+      }),
+    );
+    await database
+      .update(paymentBatches)
+      .set({ queueEnqueuedAt: new Date() })
+      .where(
+        and(
+          eq(paymentBatches.id, batch.id),
+          isNull(paymentBatches.queueEnqueuedAt),
+        ),
+      );
+    return true;
+  } catch {
+    return false;
+  }
+}
+export async function recoverPaymentBatchDispatches(
+  database: typeof defaultDb,
+  queue: Queue | undefined,
+) {
+  const batches = await database
+    .select()
+    .from(paymentBatches)
+    .where(
+      or(
+        eq(paymentBatches.status, "building"),
+        and(
+          eq(paymentBatches.status, "pending"),
+          isNull(paymentBatches.queueEnqueuedAt),
+        ),
+      ),
+    )
+    .orderBy(asc(paymentBatches.updatedAt))
+    .limit(25);
+  for (const batch of batches) {
+    if (batch.status === "pending") {
+      await dispatchPaymentBatch(database, queue, batch);
+      continue;
+    }
+    const metadata = JSON.parse(batch.metadata ?? "{}") as {
+      campaignId?: string;
+    };
+    if (metadata.campaignId && batch.submittedBy)
+      await createPaymentBatchForCampaign({
+        db: database,
+        queue,
+        campaignId: metadata.campaignId,
+        processor: batch.processor,
+        submittedBy: batch.submittedBy,
+      });
+  }
 }

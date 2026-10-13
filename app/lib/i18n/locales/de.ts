@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { deAttention, deUserNav } from "../workspace-copy/de";
+import { deAccountErrors, deAttention, deUserNav } from "../workspace-copy/de";
 
 export const de: TranslationDictionary = {
   attention: deAttention,
@@ -7997,16 +7997,7 @@ export const de: TranslationDictionary = {
               "Diese Aktion kann nicht rückgängig gemacht werden. Zur Bestätigung geben Sie bitte die E-Mail-Adresse {email} ein.",
             placeholderTemplate: "Geben Sie {email} zur Bestätigung ein",
           },
-          errors: {
-            invalidFormData: "Ungültige Formulardaten.",
-            adminAccountCannotDelete: "Admin-Konto kann nicht gelöscht werden.",
-            accountDeleted: "Konto gelöscht.",
-            noAvatarToDelete: "Kein Avatar zum Löschen vorhanden.",
-            avatarDeleted: "Avatar gelöscht.",
-            avatarUpdated: "Avatar aktualisiert.",
-            invalidIntent: "Ungültige Aktion.",
-            unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
-          },
+          errors: deAccountErrors,
         },
         credits: {
           title: "Guthaben",

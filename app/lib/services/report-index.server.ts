@@ -7,6 +7,7 @@ import {
   molecularTumorBoardReports,
   patientAnalysisState,
   patientContextSnapshots,
+  patientSnapshotHeads,
   secondOpinionReports,
   trialMatchingJobs,
   trialSearchPdfs,
@@ -14,6 +15,7 @@ import {
 } from "~/lib/database/schema";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { patientRoutes, supportPatientRoutes, withQuery } from "~/lib/routes";
+import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 
 export const REPORT_FAMILIES = [
   "guideline",
@@ -780,18 +782,20 @@ function readManifestLanguage(manifest: string | null) {
 }
 
 async function getLatestSnapshots(patientIds: string[]) {
-  const rows = await db
-    .select({
-      id: patientContextSnapshots.id,
-      patientId: patientContextSnapshots.patientId,
-      generatedAt: patientContextSnapshots.generatedAt,
-    })
-    .from(patientContextSnapshots)
-    .where(inArray(patientContextSnapshots.patientId, patientIds))
-    .orderBy(desc(patientContextSnapshots.generatedAt));
   const result = new Map<string, string>();
-  for (const row of rows) {
-    if (!result.has(row.patientId)) result.set(row.patientId, row.id);
+  for (let offset = 0; offset < patientIds.length; offset += 90) {
+    const ids = patientIds.slice(offset, offset + 90);
+    const heads = await db
+      .select()
+      .from(patientSnapshotHeads)
+      .where(inArray(patientSnapshotHeads.patientId, ids));
+    for (const head of heads)
+      if (head.snapshotId) result.set(head.patientId, head.snapshotId);
+    for (const id of ids)
+      if (!result.has(id)) {
+        const snapshot = await getLatestPatientSnapshot(db, id);
+        if (snapshot) result.set(id, snapshot.id);
+      }
   }
   return result;
 }

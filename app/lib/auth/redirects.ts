@@ -15,9 +15,22 @@ export function sanitizeRedirectPath(
 
   const trimmed = candidate.trim();
   if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  if (trimmed.includes("\n") || trimmed.includes("\r")) return null;
-
-  return trimmed;
+  if (
+    [...candidate].some(
+      (character) =>
+        character === "\\" ||
+        character.charCodeAt(0) < 32 ||
+        character.charCodeAt(0) === 127,
+    )
+  )
+    return null;
+  try {
+    const parsed = new URL(trimmed, "https://polaris.invalid");
+    if (parsed.origin !== "https://polaris.invalid") return null;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return null;
+  }
 }
 
 export function resolvePostSignInRedirectTarget({

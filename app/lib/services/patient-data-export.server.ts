@@ -1,7 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
-import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
+import {
+  EXPORT_BIOMARKERS,
+  EXPORT_DOCUMENT_TYPES,
+  EXPORT_EVENT_TYPES,
+  EXPORT_UNITS,
+  exportCategory,
+} from "~/lib/anonymization/research-export-fields";
 import { db } from "~/lib/database/db.server";
 import {
   biomarkerResults,
@@ -18,7 +24,7 @@ import { DataExportError } from "~/lib/services/errors";
 
 type ExportSection = "documents" | "biomarkers" | "timeline";
 
-const DEIDENTIFICATION_POLICY_VERSION = "phi_anonymization_v1" as const;
+const DEIDENTIFICATION_POLICY_VERSION = "structured_allowlist_v2" as const;
 
 export type PatientDataExportRequest = {
   patientId: string;
@@ -110,7 +116,6 @@ export async function generatePatientDataExport(
   });
 
   const dateShiftOffset = deriveDateShiftOffset(consent.id);
-  const anonymizer = new PhiAnonymizer({ dateShiftDays: dateShiftOffset });
   const payload: PatientDataExportPayload = {};
   const activeSections: ExportSection[] = [];
 
@@ -129,9 +134,9 @@ export async function generatePatientDataExport(
       .where(eq(documentsTable.patientId, patientId));
 
     payload.documents = documents.map((doc) => ({
-      documentType: doc.documentType ?? null,
+      documentType: exportCategory(doc.documentType, EXPORT_DOCUMENT_TYPES),
       uploadedAt: shiftTimestamp(doc.uploadedAt, dateShiftOffset),
-      summary: doc.summary ? anonymizer.anonymize(doc.summary) : null,
+      summary: null,
     }));
     activeSections.push("documents");
   }
@@ -155,19 +160,37 @@ export async function generatePatientDataExport(
       .where(eq(biomarkerResults.patientId, patientId));
 
     const exportedRows = biomarkerRows.map((row) => ({
-      biomarker: row.biomarker,
-      resultType: row.resultType ?? "numeric",
+      biomarker: exportCategory(
+        row.biomarker,
+        EXPORT_BIOMARKERS,
+        "unspecified",
+      )!,
+      resultType: exportCategory(
+        row.resultType,
+        ["numeric", "qualitative"],
+        "numeric",
+      )!,
       value: row.value ?? null,
-      stringValue: row.stringValue
-        ? anonymizer.anonymize(row.stringValue)
-        : null,
-      unit: row.unit ?? null,
+      stringValue: exportCategory(row.stringValue, [
+        "positive",
+        "negative",
+        "detected",
+        "not detected",
+        "equivocal",
+        "normal",
+        "abnormal",
+      ]),
+      unit: exportCategory(row.unit, EXPORT_UNITS),
       referenceMin: row.referenceMin ?? null,
       referenceMax: row.referenceMax ?? null,
       isFlagged: row.isFlagged ?? null,
       observedAt: shiftFlexibleDate(row.observedAt, dateShiftOffset),
-      category: row.category ?? null,
-      relevanceReasons: parseExportedRelevanceReasons(row.relevanceReasons),
+      category: exportCategory(row.category, [
+        "cancer_biomarker",
+        "other_relevant",
+        "general_health",
+      ]),
+      relevanceReasons: [],
     }));
     payload.biomarkers = exportedRows;
     payload.labResults = exportedRows;
@@ -186,12 +209,10 @@ export async function generatePatientDataExport(
       .where(eq(timelineEvents.patientId, patientId));
 
     payload.timeline = timelineRows.map((event) => ({
-      eventType: event.eventType,
+      eventType: exportCategory(event.eventType, EXPORT_EVENT_TYPES, "other")!,
       eventDate: shiftFlexibleDate(event.eventDate, dateShiftOffset),
-      title: event.title,
-      description: event.description
-        ? anonymizer.anonymize(event.description)
-        : null,
+      title: exportCategory(event.eventType, EXPORT_EVENT_TYPES, "other")!,
+      description: null,
     }));
     activeSections.push("timeline");
   }
@@ -213,7 +234,9 @@ export async function generatePatientDataExport(
     throw new DataExportError("consent_required", 409);
   }
 
-  const exportId = nanoid();
+  const durableJobId =
+    typeof metadata?.jobId === "string" ? metadata.jobId : null;
+  const exportId = durableJobId ? `export:${durableJobId}` : nanoid();
   const now = new Date();
 
   const jobId =
@@ -228,142 +251,97 @@ export async function generatePatientDataExport(
 
   const rewardAmountCents = campaign?.rewardAmountCents ?? 0;
   const rewardCurrency = campaign?.rewardCurrency ?? "USD";
-  const shouldCreateRewardLedgerEntry = rewardAmountCents > 0;
-  const rewardLedgerEntryId = shouldCreateRewardLedgerEntry ? nanoid() : null;
-
-  if (shouldCreateRewardLedgerEntry && rewardLedgerEntryId) {
-    const persistenceStatements = [
-      database.insert(dataExports).values({
-        id: exportId,
+  // The first durable export fixes its contents and financial terms. Every later
+  // write uses that identity and saved terms, including after a partial failure.
+  await database
+    .insert(dataExports)
+    .values({
+      id: exportId,
+      patientId,
+      campaignId,
+      exportDate: now,
+      dataTypes: JSON.stringify(activeSections),
+      anonymizedData: JSON.stringify(payload),
+      exportFormat: "json",
+      exportedBy: requestedBy,
+      metadata: JSON.stringify({
+        ...metadata,
+        jobId,
+        initiatedBy,
+        sections: activeSections,
+        recordCount,
+        consentId: consent.id,
+        consentReceiptHash,
+        dateShiftOffset,
+        deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
+        rewardAmountCents,
+        rewardCurrency,
+      }),
+      recordCount,
+      paymentStatus: "pending",
+      paymentReference: rewardAmountCents > 0 ? `reward:${exportId}` : null,
+      createdAt: now,
+    })
+    .onConflictDoNothing();
+  const persisted = await database.query.dataExports.findFirst({
+    where: eq(dataExports.id, exportId),
+  });
+  if (
+    !persisted ||
+    persisted.patientId !== patientId ||
+    persisted.campaignId !== campaignId
+  )
+    throw new DataExportError("export_identity_conflict", 409);
+  const saved = JSON.parse(persisted.metadata ?? "{}") as {
+    rewardAmountCents?: number;
+    rewardCurrency?: string;
+    consentId?: string;
+  };
+  await database
+    .insert(supportAuditEntries)
+    .values({
+      id: `audit:${exportId}`,
+      actorId: requestedBy,
+      patientId,
+      action: "exported_data",
+      resourceType: "data_campaign",
+      resourceId: campaignId,
+      metadata: JSON.stringify({
+        ...JSON.parse(persisted.metadata ?? "{}"),
+        exportId,
+        campaignId,
+      }),
+      createdAt: persisted.createdAt,
+    })
+    .onConflictDoNothing();
+  if (persisted.paymentReference)
+    await database
+      .insert(rewardLedgerEntries)
+      .values({
+        id: persisted.paymentReference,
         patientId,
         campaignId,
-        exportDate: now,
-        dataTypes: JSON.stringify(activeSections),
-        anonymizedData: JSON.stringify(payload),
-        exportFormat: "json",
-        storageKey: null,
-        downloadUrl: null,
-        urlExpiresAt: null,
-        exportedBy: requestedBy,
-        downloadedAt: null,
-        metadata: JSON.stringify({
-          ...metadata,
-          jobId,
-          initiatedBy,
-          sections: activeSections,
-          recordCount,
-          consentId: consent.id,
-          consentReceiptHash,
-          dateShiftOffset,
-          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
-        }),
-        validationReportKey: null,
-        recordCount,
-        paymentStatus: "pending",
-        paymentReference: rewardLedgerEntryId,
-        createdAt: now,
-      }),
-      database.insert(supportAuditEntries).values({
-        id: crypto.randomUUID(),
-        actorId: requestedBy,
-        patientId,
-        action: "exported_data",
-        resourceType: "data_campaign",
-        resourceId: campaignId,
-        metadata: JSON.stringify({
-          exportId,
-          campaignId,
-          jobId,
-          initiatedBy,
-          sections: activeSections,
-          recordCount,
-          consentId: consent.id,
-          consentReceiptHash,
-          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
-        }),
-        createdAt: now,
-      }),
-      database
-        .insert(rewardLedgerEntries)
-        .values({
-          id: rewardLedgerEntryId,
-          patientId,
-          campaignId,
-          consentId: consent.id,
-          exportId,
-          entryType: "export",
-          status: "pending",
-          amountCents: rewardAmountCents,
-          currency: rewardCurrency,
-          reference: null,
-          notes: "Pending sponsor-funded compensation for this export.",
-          createdAt: now,
-          updatedAt: now,
-        })
-        .onConflictDoNothing(),
-    ] as const;
-    for (const statement of persistenceStatements) await statement;
-  } else {
-    const persistenceStatements = [
-      database.insert(dataExports).values({
-        id: exportId,
-        patientId,
-        campaignId,
-        exportDate: now,
-        dataTypes: JSON.stringify(activeSections),
-        anonymizedData: JSON.stringify(payload),
-        exportFormat: "json",
-        storageKey: null,
-        downloadUrl: null,
-        urlExpiresAt: null,
-        exportedBy: requestedBy,
-        downloadedAt: null,
-        metadata: JSON.stringify({
-          ...metadata,
-          jobId,
-          initiatedBy,
-          sections: activeSections,
-          recordCount,
-          consentId: consent.id,
-          consentReceiptHash,
-          dateShiftOffset,
-          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
-        }),
-        validationReportKey: null,
-        recordCount,
-        paymentStatus: "pending",
-        paymentReference: rewardLedgerEntryId,
-        createdAt: now,
-      }),
-      database.insert(supportAuditEntries).values({
-        id: crypto.randomUUID(),
-        actorId: requestedBy,
-        patientId,
-        action: "exported_data",
-        resourceType: "data_campaign",
-        resourceId: campaignId,
-        metadata: JSON.stringify({
-          exportId,
-          campaignId,
-          jobId,
-          initiatedBy,
-          sections: activeSections,
-          recordCount,
-          consentId: consent.id,
-          consentReceiptHash,
-          deidentificationPolicyVersion: DEIDENTIFICATION_POLICY_VERSION,
-        }),
-        createdAt: now,
-      }),
-    ] as const;
-    for (const statement of persistenceStatements) await statement;
-  }
+        consentId: saved.consentId ?? consent.id,
+        exportId,
+        entryType: "export",
+        status: "pending",
+        amountCents: saved.rewardAmountCents ?? rewardAmountCents,
+        currency: saved.rewardCurrency ?? rewardCurrency,
+        notes: "Pending sponsor-funded compensation for this export.",
+        createdAt: persisted.createdAt,
+        updatedAt: now,
+      })
+      .onConflictDoNothing();
 
   return {
     exportId,
-    recordCount,
-    sections: activeSections,
-    payload,
+    recordCount: persisted?.recordCount ?? recordCount,
+    sections: persisted
+      ? (JSON.parse(persisted.dataTypes) as ExportSection[])
+      : activeSections,
+    payload: persisted?.anonymizedData
+      ? (JSON.parse(persisted.anonymizedData) as PatientDataExportPayload)
+      : payload,
   };
 }
 
@@ -390,16 +368,6 @@ function shiftFlexibleDate(
   const output = new Date(baseDate);
   output.setUTCDate(output.getUTCDate() + offsetDays);
   return output.toISOString();
-}
-
-function parseExportedRelevanceReasons(value: string | null): string[] {
-  if (!value) return [];
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    return Array.isArray(parsed) ? parsed.map((entry) => String(entry)) : [];
-  } catch {
-    return [];
-  }
 }
 
 function deriveDateShiftOffset(consentId: string): number {

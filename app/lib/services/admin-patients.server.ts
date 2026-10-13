@@ -394,32 +394,15 @@ export async function deleteAdminPatient(
   }
 
   try {
-    await deleteAccountR2Artifacts({ accountId: patientId, env });
-
-    // Phase 1: Pre-delete tables with deep cascade chains.
-    // These parent tables cascade to many children, causing excessive row
-    // reads when deleted via the user-level CASCADE. Removing them first
-    // keeps each individual operation lightweight enough for D1 basic plan.
-    const cleanupStatements = [
-      sql`DELETE FROM documents WHERE patient_id = ${patientId}`,
-      sql`DELETE FROM message_threads WHERE patient_id = ${patientId} OR caregiver_id = ${patientId}`,
-      sql`DELETE FROM ai_tasks WHERE patient_id = ${patientId}`,
-      sql`DELETE FROM deep_search_reports WHERE patient_id = ${patientId}`,
-      sql`DELETE FROM deep_research_requests WHERE patient_id = ${patientId} OR requested_by = ${patientId}`,
-      sql`DELETE FROM patient_consents WHERE patient_id = ${patientId}`,
-      sql`DELETE FROM assistant_sessions WHERE patient_id = ${patientId}`,
-      sql`DELETE FROM reminder_schedules WHERE patient_id = ${patientId}`,
-      sql`DELETE FROM todo WHERE user_id = ${patientId} OR patient_id = ${patientId} OR created_by = ${patientId}`,
-      sql`DELETE FROM patient_caregivers WHERE patient_id = ${patientId} OR caregiver_id = ${patientId}`,
-    ];
-    for (const statement of cleanupStatements) {
-      await retryDbOperation(() => db.run(statement));
-    }
-
-    // Phase 2: Delete the user record.
-    // Remaining CASCADE targets are lightweight leaf tables (session,
-    // account, patient_profiles, biomarker_results, credit_balances, etc.)
+    // Keep the source rows and erasure manifest atomic, including FK rejection.
     await retryDbOperation(() => db.delete(user).where(eq(user.id, patientId)));
+    try {
+      await deleteAccountR2Artifacts({ accountId: patientId, env });
+    } catch (error) {
+      logger.error("Account artifact cleanup deferred", {
+        error: getFullErrorDetails(error),
+      });
+    }
   } catch (error) {
     logger.error("Admin patient deletion failed", {
       patientId,

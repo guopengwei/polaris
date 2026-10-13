@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { zhAttention, zhUserNav } from "../workspace-copy/zh";
+import { zhAccountErrors, zhAttention, zhUserNav } from "../workspace-copy/zh";
 
 export const zh: TranslationDictionary = {
   attention: zhAttention,
@@ -7494,16 +7494,7 @@ export const zh: TranslationDictionary = {
               "此操作无法撤销。为确认，请输入邮箱地址 {email}。",
             placeholderTemplate: "输入 {email} 以确认",
           },
-          errors: {
-            invalidFormData: "表单数据无效。",
-            adminAccountCannotDelete: "管理员账户无法删除。",
-            accountDeleted: "账户已删除。",
-            noAvatarToDelete: "没有可删除的头像。",
-            avatarDeleted: "头像已删除。",
-            avatarUpdated: "头像已更新。",
-            invalidIntent: "无效操作。",
-            unexpectedError: "发生了意外错误。",
-          },
+          errors: zhAccountErrors,
         },
         credits: {
           title: "积分",

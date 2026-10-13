@@ -136,7 +136,7 @@ describe("caregiver access service", () => {
     expect(relationships[0]?.relationship).toBe("Spouse");
   });
 
-  it("creates a new caregiver user if email not found", async () => {
+  it("stores an invitation without reserving an authentication identity", async () => {
     const patientId = await seedPatient();
 
     const result = await inviteCaregiver({
@@ -153,8 +153,9 @@ describe("caregiver access service", () => {
       where: (user, { eq }) => eq(user.email, "newcaregiver@example.com"),
     });
 
-    expect(newUser).toBeTruthy();
-    expect(newUser?.role).toBe(DEFAULT_CAREGIVER_ROLE);
+    expect(newUser).toBeUndefined();
+    const invitations = await getPatientCaregivers(patientId);
+    expect(invitations[0]?.caregiver.email).toBe("newcaregiver@example.com");
   });
 
   it("allows caregiver to accept invitation", async () => {

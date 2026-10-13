@@ -1,4 +1,5 @@
 import { parseWithZod } from "@conform-to/zod/v3";
+import { APIError } from "better-auth/api";
 import { dataWithError, dataWithSuccess } from "remix-toast";
 
 import AvatarCropper from "~/components/avatar-cropper";
@@ -8,12 +9,10 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
-import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { softDeleteOwnedProxyPatients } from "~/lib/services/proxy-patient.server";
 import { getAvatarUrl } from "~/lib/utils";
 import { createAccountSchema } from "~/lib/validations/settings";
 import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
@@ -52,14 +51,11 @@ export async function action({ request, context }: Route.ActionArgs) {
           return dataWithError(null, errors.adminAccountCannotDelete);
         }
 
-        if (isCaregiverRole(user.role)) {
-          await softDeleteOwnedProxyPatients(user.id, "owner_deleted");
-        }
-
-        await Promise.all([
-          serverAuth.api.revokeSessions({ headers }),
-          serverAuth.api.deleteUser({ body: {}, asResponse: false, headers }),
-        ]);
+        await serverAuth.api.deleteUser({
+          body: {},
+          asResponse: false,
+          headers,
+        });
         message = errors.accountDeleted;
         break;
 
@@ -69,7 +65,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         }
 
         await Promise.all([
-          deleteUserImageFromR2(user.image),
+          deleteUserImageFromR2(user.id, user.image),
           serverAuth.api.updateUser({
             body: { image: null },
             asResponse: false,
@@ -107,6 +103,14 @@ export async function action({ request, context }: Route.ActionArgs) {
 
     return dataWithSuccess(null, message);
   } catch (error) {
+    if (error instanceof Response) throw error;
+    if (
+      error instanceof APIError &&
+      error.body?.message === "account_deletion_requires_retention_review"
+    )
+      return dataWithError(null, errors.deletionRequiresReview, {
+        status: 409,
+      });
     console.error("Account action error:", error);
     return dataWithError(null, errors.unexpectedError);
   }

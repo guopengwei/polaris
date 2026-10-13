@@ -5,7 +5,7 @@ import { HttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { integrationDeadLetters } from "~/lib/database/schema";
-import { refreshCampaignMatches } from "~/lib/services/cohort-matcher.server";
+import { refreshNextCampaignMatchPage } from "~/lib/services/cohort-matcher.server";
 
 type CohortWorkerEnv = Env;
 const COHORT_WORKER_QUEUE_NAME = "polaris-cohort-matcher";
@@ -38,7 +38,7 @@ export default {
     const db = getWorkerDb(env);
 
     try {
-      const result = await refreshCampaignMatches({
+      const result = await refreshNextCampaignMatchPage({
         db,
         logger: context.logger,
         now: new Date(controller.scheduledTime),

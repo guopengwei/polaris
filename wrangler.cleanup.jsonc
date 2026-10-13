@@ -3,7 +3,10 @@
   "main": "workers/cleanup/index.ts",
   "compatibility_date": "2026-09-03",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  },
 
   // Scheduled cron trigger - runs daily at 2 AM UTC
   "triggers": {

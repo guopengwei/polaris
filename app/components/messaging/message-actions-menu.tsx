@@ -1,5 +1,5 @@
 import { CopyIcon, TrashIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import {
@@ -35,7 +35,11 @@ export function MessageActionsMenu({
 }: MessageActionsMenuProps) {
   const t = useTranslations().dashboard.messages;
   const commonT = useTranslations().common.actions;
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<{
+    success?: boolean;
+    status?: string;
+    error?: string;
+  }>();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleCopy = async () => {
@@ -54,9 +58,40 @@ export function MessageActionsMenu({
     }
   };
 
+  const submitted = useRef(false);
+  const priorResponse = useRef(fetcher.data);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  useEffect(() => {
+    // An action response is authoritative before loader revalidation removes
+    // the deleted row and unmounts this menu.
+    if (
+      !submitted.current ||
+      fetcher.state === "submitting" ||
+      fetcher.data === priorResponse.current
+    )
+      return;
+    submitted.current = false;
+    if (fetcher.data?.success || fetcher.data?.status === "success") {
+      setShowDeleteConfirm(false);
+      toast.success(t.toasts.deleted);
+    } else {
+      setDeleteError(fetcher.data?.error ?? t.apiErrors.failedToDeleteMessage);
+    }
+  }, [fetcher.state, fetcher.data, t]);
   const handleDelete = () => {
-    fetcher.submit({ action: "delete", messageId }, { method: "post" });
-    toast.success(t.toasts.deleted);
+    if (submitted.current || fetcher.state !== "idle") return;
+    setDeleteError(null);
+    priorResponse.current = fetcher.data;
+    submitted.current = true;
+    void fetcher
+      .submit(
+        { action: "delete", messageId },
+        { method: "post", action: "/api/messages" },
+      )
+      .catch(() => {
+        submitted.current = false;
+        setDeleteError(t.apiErrors.failedToDeleteMessage);
+      });
   };
 
   return (
@@ -80,7 +115,12 @@ export function MessageActionsMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+      <AlertDialog
+        open={showDeleteConfirm}
+        onOpenChange={(open) => {
+          if (!submitted.current) setShowDeleteConfirm(open);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t.actions.delete}</AlertDialogTitle>
@@ -88,9 +128,22 @@ export function MessageActionsMenu({
               {t.actions.deleteConfirm}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {deleteError ? (
+            <p role="alert" className="text-destructive text-sm">
+              {deleteError}
+            </p>
+          ) : null}
           <AlertDialogFooter>
-            <AlertDialogCancel>{commonT.cancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>
+            <AlertDialogCancel disabled={fetcher.state !== "idle"}>
+              {commonT.cancel}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={fetcher.state !== "idle"}
+              onClick={(event) => {
+                event.preventDefault();
+                handleDelete();
+              }}
+            >
               {t.actions.delete}
             </AlertDialogAction>
           </AlertDialogFooter>

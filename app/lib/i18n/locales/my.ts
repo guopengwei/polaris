@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { myAttention, myUserNav } from "../workspace-copy/my";
+import { myAccountErrors, myAttention, myUserNav } from "../workspace-copy/my";
 
 export const my: TranslationDictionary = {
   attention: myAttention,
@@ -7810,16 +7810,7 @@ export const my: TranslationDictionary = {
               "ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ပြင်ဆင်၍ မရပါ။ အတည်ပြုရန် ကျေးဇူးပြု၍ အီးမေးလ်လိပ်စာ {email} ကို ရိုက်ထည့်ပါ။",
             placeholderTemplate: "အတည်ပြုရန် {email} ဟုရိုက်ထည့်ပါ။",
           },
-          errors: {
-            invalidFormData: "ဖောင်ဒေတာ မမှန်ကန်ပါ။",
-            adminAccountCannotDelete: "စီမံခန့်ခွဲသူအကောင့်ကို ဖျက်၍မရပါ။",
-            accountDeleted: "အကောင့်ဖျက်လိုက်ပါပြီ။",
-            noAvatarToDelete: "ဖျက်ရန် ပရိုဖိုင်ပုံ မရှိပါ။",
-            avatarDeleted: "ပရိုဖိုင်ပုံကို ဖျက်လိုက်ပါပြီ။",
-            avatarUpdated: "ပရိုဖိုင်ပုံကို အပ်ဒိတ်လုပ်ပြီးပါပြီ။",
-            invalidIntent: "မမှန်ကန်သော တောင်းဆိုမှု။",
-            unexpectedError: "မမျှော်လင့်ထားသော အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။",
-          },
+          errors: myAccountErrors,
         },
         credits: {
           title: "ခရက်ဒစ်",

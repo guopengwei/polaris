@@ -81,3 +81,16 @@ export const idUserNav = {
   logout: "Keluar",
   avatarAlt: "Avatar pengguna",
 };
+
+export const idAccountErrors = {
+  invalidFormData: "Data formulir tidak valid.",
+  deletionRequiresReview:
+    "Penghapusan akun memerlukan peninjauan dukungan karena ada catatan yang disimpan atau pasien yang dikelola. Akun dan berkas Anda tetap tersimpan.",
+  adminAccountCannotDelete: "Akun admin tidak dapat dihapus.",
+  accountDeleted: "Akun dihapus.",
+  noAvatarToDelete: "Tidak ada avatar untuk dihapus.",
+  avatarDeleted: "Avatar dihapus.",
+  avatarUpdated: "Avatar diperbarui.",
+  invalidIntent: "Aksi tidak valid.",
+  unexpectedError: "Terjadi kesalahan yang tidak terduga.",
+};

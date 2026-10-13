@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { esAttention, esUserNav } from "../workspace-copy/es";
+import { esAccountErrors, esAttention, esUserNav } from "../workspace-copy/es";
 
 export const es: TranslationDictionary = {
   attention: esAttention,
@@ -7998,17 +7998,7 @@ export const es: TranslationDictionary = {
               "Esta acción no se puede deshacer. Para confirmar, introduce la dirección de correo electrónico {email}.",
             placeholderTemplate: "Escribe {email} para confirmar",
           },
-          errors: {
-            invalidFormData: "Datos del formulario no válidos.",
-            adminAccountCannotDelete:
-              "La cuenta de administrador no se puede eliminar.",
-            accountDeleted: "Cuenta eliminada.",
-            noAvatarToDelete: "No hay avatar para eliminar.",
-            avatarDeleted: "Avatar eliminado.",
-            avatarUpdated: "Avatar actualizado.",
-            invalidIntent: "Intención no válida.",
-            unexpectedError: "Ocurrió un error inesperado.",
-          },
+          errors: esAccountErrors,
         },
         credits: {
           title: "Créditos",

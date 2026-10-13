@@ -22,6 +22,7 @@ import {
   type SecondOpinionReportView,
 } from "~/lib/queries/second-opinion.server";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import {
   getProxyPatientName,
@@ -202,16 +203,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
             ),
           )
       : Promise.resolve([]),
-    db
-      .select({
-        inputHash: patientContextSnapshots.inputHash,
-        metadata: patientContextSnapshots.metadata,
-      })
-      .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.patientId, patientId))
-      .orderBy(desc(patientContextSnapshots.generatedAt))
-      .limit(1)
-      .then((rows) => rows[0] ?? null),
+    getLatestPatientSnapshot(db, patientId),
   ]);
 
   const snapshotMetaByHash = Object.fromEntries(

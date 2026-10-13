@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -384,11 +384,15 @@ export async function getThreadMessages({
   userId,
   limit = 50,
   offset = 0,
+  before,
+  messageIds,
 }: {
   threadId: string;
   userId: string;
   limit?: number;
   offset?: number;
+  before?: { createdAt: Date; id: string };
+  messageIds?: string[];
 }): Promise<Message[]> {
   // Verify thread exists and user has access
   const thread = await db.query.messageThreads.findFirst({
@@ -403,13 +407,26 @@ export async function getThreadMessages({
 
   // Fetch messages in chronological order (oldest first)
   const messageList = await db.query.messages.findMany({
-    where: and(eq(messages.threadId, threadId), isNull(messages.deletedAt)),
-    orderBy: [asc(messages.createdAt)],
-    limit,
-    offset,
+    where: and(
+      eq(messages.threadId, threadId),
+      isNull(messages.deletedAt),
+      messageIds ? inArray(messages.id, messageIds.slice(0, 75)) : undefined,
+      before
+        ? or(
+            lt(messages.createdAt, before.createdAt),
+            and(
+              eq(messages.createdAt, before.createdAt),
+              lt(messages.id, before.id),
+            ),
+          )
+        : undefined,
+    ),
+    orderBy: [desc(messages.createdAt), desc(messages.id)],
+    limit: Number.isFinite(limit) ? Math.max(1, Math.min(100, limit)) : 50,
+    offset: Number.isFinite(offset) ? Math.max(0, offset) : 0,
   });
 
-  return messageList.map((msg) => ({
+  return messageList.reverse().map((msg) => ({
     id: msg.id,
     threadId: msg.threadId,
     senderId: msg.senderId,
@@ -435,90 +452,56 @@ export async function markMessagesAsRead({
   threadId,
   userId,
   userRole,
+  messageIds,
 }: {
   threadId: string;
   userId: string;
   userRole: "patient" | "caregiver";
+  messageIds?: string[];
 }): Promise<number> {
-  // Verify thread exists and user has access
   const thread = await db.query.messageThreads.findFirst({
     where: eq(messageThreads.id, threadId),
   });
-
-  if (!thread) {
-    throw new Error("thread-not-found");
-  }
-
-  await assertThreadAccess({
-    thread,
-    userId,
-    capability: "message.write",
-  });
-
+  if (!thread) throw new Error("thread-not-found");
+  await assertThreadAccess({ thread, userId, capability: "message.write" });
   const now = new Date();
+  const unreadColumn =
+    userRole === "patient" ? messages.readByPatient : messages.readByCaregiver;
+  const ids =
+    messageIds ??
+    (
+      await db
+        .select({ id: messages.id })
+        .from(messages)
+        .where(
+          and(
+            eq(messages.threadId, threadId),
+            eq(unreadColumn, false),
+            isNull(messages.deletedAt),
+          ),
+        )
+    ).map((row) => row.id);
   let markedCount = 0;
-
-  // Update unread messages
-  if (userRole === "patient") {
-    // Get count of unread messages before marking
-    const unreadMessages = await db.query.messages.findMany({
-      where: and(
-        eq(messages.threadId, threadId),
-        eq(messages.readByPatient, false),
-        isNull(messages.deletedAt),
-      ),
-    });
-    markedCount = unreadMessages.length;
-
-    if (markedCount > 0) {
-      await db
-        .update(messages)
-        .set({
-          readByPatient: true,
-          readByPatientAt: now,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(messages.threadId, threadId),
-            eq(messages.readByPatient, false),
-            isNull(messages.deletedAt),
-          ),
-        );
-
-      await syncThreadUnreadCounts(threadId, now);
-    }
-  } else {
-    // Get count of unread messages before marking
-    const unreadMessages = await db.query.messages.findMany({
-      where: and(
-        eq(messages.threadId, threadId),
-        eq(messages.readByCaregiver, false),
-        isNull(messages.deletedAt),
-      ),
-    });
-    markedCount = unreadMessages.length;
-
-    if (markedCount > 0) {
-      await db
-        .update(messages)
-        .set({
-          readByCaregiver: true,
-          readByCaregiverAt: now,
-          updatedAt: now,
-        })
-        .where(
-          and(
-            eq(messages.threadId, threadId),
-            eq(messages.readByCaregiver, false),
-            isNull(messages.deletedAt),
-          ),
-        );
-
-      await syncThreadUnreadCounts(threadId, now);
-    }
+  for (let offset = 0; offset < ids.length; offset += 75) {
+    const changed = await db
+      .update(messages)
+      .set(
+        userRole === "patient"
+          ? { readByPatient: true, readByPatientAt: now, updatedAt: now }
+          : { readByCaregiver: true, readByCaregiverAt: now, updatedAt: now },
+      )
+      .where(
+        and(
+          eq(messages.threadId, threadId),
+          eq(unreadColumn, false),
+          isNull(messages.deletedAt),
+          inArray(messages.id, ids.slice(offset, offset + 75)),
+        ),
+      )
+      .returning({ id: messages.id });
+    markedCount += changed.length;
   }
-
+  if (markedCount) await syncThreadUnreadCounts(threadId, now);
   return markedCount;
 }
 
@@ -735,62 +718,67 @@ export async function getThreadUpdates({
   userId,
   userRole,
   since,
+  cursor,
 }: {
   userId: string;
   userRole: "patient" | "caregiver";
-  since: Date;
+  since?: Date;
+  cursor?: number;
 }): Promise<{
   updatedThreadIds: string[];
   totalUnread: number;
+  cursor: number;
 }> {
-  let relationshipIds: string[] | null = null;
-  if (userRole === "caregiver") {
-    relationshipIds = await getActiveCaregiverRelationshipIds(userId);
-    if (relationshipIds.length === 0) {
-      return { updatedThreadIds: [], totalUnread: 0 };
-    }
-  }
-
-  const ownerCol =
-    userRole === "patient"
-      ? messageThreads.patientId
-      : messageThreads.caregiverId;
-
-  const archivedCol =
-    userRole === "patient"
-      ? messageThreads.archivedByPatient
-      : messageThreads.archivedByCaregiver;
-
+  const relationshipIds =
+    userRole === "caregiver"
+      ? await getActiveCaregiverRelationshipIds(userId)
+      : null;
+  if (relationshipIds?.length === 0)
+    return { updatedThreadIds: [], totalUnread: 0, cursor: cursor ?? 0 };
   const threads = await db.query.messageThreads.findMany({
     where: and(
-      eq(ownerCol, userId),
-      eq(archivedCol, false),
+      eq(
+        userRole === "patient"
+          ? messageThreads.patientId
+          : messageThreads.caregiverId,
+        userId,
+      ),
       relationshipIds
         ? inArray(messageThreads.relationshipId, relationshipIds)
-        : sql`1 = 1`,
+        : undefined,
     ),
     columns: {
       id: true,
-      lastMessageAt: true,
+      mutationVersion: true,
+      updatedAt: true,
       unreadCountPatient: true,
       unreadCountCaregiver: true,
+      archivedByPatient: true,
+      archivedByCaregiver: true,
     },
   });
-
-  const updatedThreadIds: string[] = [];
-  let totalUnread = 0;
-
-  for (const t of threads) {
-    const unread =
-      userRole === "patient" ? t.unreadCountPatient : t.unreadCountCaregiver;
-    totalUnread += unread;
-
-    if (t.lastMessageAt && t.lastMessageAt > since) {
-      updatedThreadIds.push(t.id);
-    }
-  }
-
-  return { updatedThreadIds, totalUnread };
+  return {
+    updatedThreadIds: threads
+      .filter((t) =>
+        cursor !== undefined
+          ? t.mutationVersion > cursor
+          : t.updatedAt > (since ?? new Date(0)),
+      )
+      .map((t) => t.id),
+    totalUnread: threads.reduce(
+      (total, t) =>
+        total +
+        (userRole === "patient"
+          ? t.archivedByPatient
+            ? 0
+            : t.unreadCountPatient
+          : t.archivedByCaregiver
+            ? 0
+            : t.unreadCountCaregiver),
+      0,
+    ),
+    cursor: Math.max(cursor ?? 0, ...threads.map((t) => t.mutationVersion)),
+  };
 }
 
 /**

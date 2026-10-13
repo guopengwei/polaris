@@ -42,18 +42,18 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   }
 
   try {
-    await serverAuth.api.changePassword({
+    const result = await serverAuth.api.changePassword({
       headers: request.headers,
       body: {
         currentPassword: submission.value.currentPassword,
         newPassword: submission.value.newPassword,
         revokeOtherSessions: true,
       },
-      asResponse: false,
+      returnHeaders: true,
     });
     return data<ChangePasswordActionData>(
       { status: "success" },
-      { status: 200 },
+      { status: 200, headers: result.headers },
     );
   } catch (error) {
     if (error instanceof Response) {

@@ -75,3 +75,16 @@ export const loUserNav = {
   logout: "ອອກຈາກລະບົບ",
   avatarAlt: "ຮູບແທນຕົວຜູ້ໃຊ້",
 };
+
+export const loAccountErrors = {
+  invalidFormData: "ຂໍ້ມູນແບບຟອມບໍ່ຖືກຕ້ອງ.",
+  deletionRequiresReview:
+    "ການລຶບບັນຊີຕ້ອງໃຫ້ຝ່າຍຊ່ວຍເຫຼືອກວດສອບ ເນື່ອງຈາກມີບັນທຶກທີ່ເກັບໄວ້ ຫຼືຄົນເຈັບທີ່ທ່ານດູແລ. ບັນຊີ ແລະໄຟລ໌ຂອງທ່ານຍັງຖືກເກັບໄວ້.",
+  adminAccountCannotDelete: "ບັນຊີຜູ້ເບິ່ງແຍງບໍ່ສາມາດຖືກລຶບໄດ້.",
+  accountDeleted: "ລຶບບັນຊີແລ້ວ.",
+  noAvatarToDelete: "ບໍ່ມີຮູບແທນຕົວທີ່ຈະລຶບ.",
+  avatarDeleted: "ລຶບຮູບແທນຕົວແລ້ວ.",
+  avatarUpdated: "ອັບເດດຮູບແທນຕົວແລ້ວ.",
+  invalidIntent: "ເຈດຕະນາບໍ່ຖືກຕ້ອງ.",
+  unexpectedError: "ເກີດຄວາມຜິດພາດທີ່ບໍ່ຄາດຄິດຂຶ້ນ.",
+};

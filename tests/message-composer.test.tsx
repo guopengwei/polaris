@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("~/lib/i18n/context", () => ({
   useTranslations: () => ({
     common: {
+      actions: { more: "More", back: "Back" },
       status: { loadingIndicator: "Loading" },
     },
     dashboard: {

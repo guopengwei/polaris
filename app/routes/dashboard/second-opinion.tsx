@@ -95,6 +95,7 @@ import { resolveReportPdfState } from "~/lib/report-pdf/state";
 import { resolveSecondOpinionDisplayLayout } from "~/lib/second-opinion/display-layout";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { getSnapshotDataHash } from "~/lib/services/patient-context.server";
+import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
 import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
@@ -266,16 +267,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
             ),
           )
       : Promise.resolve([]),
-    db
-      .select({
-        inputHash: patientContextSnapshots.inputHash,
-        metadata: patientContextSnapshots.metadata,
-      })
-      .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.patientId, user.id))
-      .orderBy(desc(patientContextSnapshots.generatedAt))
-      .limit(1)
-      .then((rows) => rows[0] ?? null),
+    getLatestPatientSnapshot(db, user.id),
   ]);
 
   const snapshotMetaByHash = Object.fromEntries(

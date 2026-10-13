@@ -4,7 +4,7 @@ import {
   createCampaignExportQueueMessage,
   enqueueCampaignExportMessage,
 } from "@workers/shared/queues";
-import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { nanoid } from "nanoid";
 
@@ -217,6 +217,46 @@ export async function recoverPendingCampaignExportDispatches(
   const database = options.database ?? db;
   const now = options.now ?? new Date();
   const staleBefore = new Date(now.getTime() - 30_000);
+  const expired = await database
+    .select({ id: campaignExportJobs.id })
+    .from(campaignExportJobs)
+    .where(
+      and(
+        eq(campaignExportJobs.status, "processing"),
+        or(
+          lte(campaignExportJobs.leaseExpiresAt, now),
+          and(
+            isNull(campaignExportJobs.leaseExpiresAt),
+            lt(
+              campaignExportJobs.startedAt,
+              new Date(now.getTime() - 15 * 60_000),
+            ),
+          ),
+        ),
+      ),
+    )
+    .limit(25);
+  for (const job of expired)
+    await database
+      .update(campaignExportJobs)
+      .set({
+        status: "queued",
+        executionToken: null,
+        leaseExpiresAt: null,
+        queueEnqueuedAt: null,
+        availableAt: now,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(campaignExportJobs.id, job.id),
+          eq(campaignExportJobs.status, "processing"),
+          or(
+            isNull(campaignExportJobs.leaseExpiresAt),
+            lte(campaignExportJobs.leaseExpiresAt, now),
+          ),
+        ),
+      );
   const candidates = await database
     .select({ id: campaignExportJobs.id })
     .from(campaignExportJobs)
@@ -224,6 +264,10 @@ export async function recoverPendingCampaignExportDispatches(
       and(
         eq(campaignExportJobs.status, "queued"),
         isNull(campaignExportJobs.queueEnqueuedAt),
+        or(
+          isNull(campaignExportJobs.availableAt),
+          lte(campaignExportJobs.availableAt, now),
+        ),
         lt(campaignExportJobs.createdAt, staleBefore),
       ),
     )

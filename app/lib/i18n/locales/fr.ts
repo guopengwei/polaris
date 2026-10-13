@@ -1,6 +1,6 @@
 import { trialProgressCopy } from "../trial-progress-copy";
 import type { TranslationDictionary } from "../types";
-import { frAttention, frUserNav } from "../workspace-copy/fr";
+import { frAccountErrors, frAttention, frUserNav } from "../workspace-copy/fr";
 
 export const fr: TranslationDictionary = {
   attention: frAttention,
@@ -8005,17 +8005,7 @@ export const fr: TranslationDictionary = {
               "Cette action est irréversible. Pour confirmer, saisissez l’adresse e-mail {email}.",
             placeholderTemplate: "Saisissez {email} pour confirmer",
           },
-          errors: {
-            invalidFormData: "Données de formulaire invalides.",
-            adminAccountCannotDelete:
-              "Le compte administrateur ne peut pas être supprimé.",
-            accountDeleted: "Compte supprimé.",
-            noAvatarToDelete: "Aucun avatar à supprimer.",
-            avatarDeleted: "Avatar supprimé.",
-            avatarUpdated: "Avatar mis à jour.",
-            invalidIntent: "Intention invalide.",
-            unexpectedError: "Une erreur inattendue s'est produite.",
-          },
+          errors: frAccountErrors,
         },
         credits: {
           title: "Crédits",

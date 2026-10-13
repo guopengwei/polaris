@@ -567,7 +567,7 @@ async function publishArtifact(
     input.job.schemaVersion !== contract.schemaVersion ||
     !definition.validateResult({
       resultArtifactId,
-      pdfKey,
+      pdfKey: pdfKey ?? (definition.requiresPdf ? "pending" : null),
     })
   ) {
     throw new Error("case_refresh_artifact_validation_failed");
@@ -575,6 +575,8 @@ async function publishArtifact(
   if (!resultArtifactId) {
     throw new Error("case_refresh_result_artifact_missing");
   }
+  if (definition.requiresPdf && !pdfKey)
+    throw new Error("case_refresh_pdf_pending");
   if (input.job.resultRef !== resultArtifactId || input.job.pdfKey !== pdfKey) {
     await db
       .update(llmJobs)
@@ -647,6 +649,11 @@ async function publishArtifact(
       and(
         eq(patientAnalysisState.patientId, input.refresh.patientId),
         eq(patientAnalysisState.reportFamily, workType),
+        eq(patientAnalysisState.revision, previousState?.revision ?? 0),
+        eq(patientAnalysisState.refreshItemId, input.item.id),
+        sql`EXISTS (SELECT 1 FROM release_sets r WHERE r.id=${input.refresh.releaseSetId} AND r.runtime_mode='case_refresh' AND (r.id=(SELECT active_release_set_id FROM release_activations WHERE id='global') OR (NOT EXISTS (SELECT 1 FROM release_activations WHERE id='global') AND r.status='active')))`,
+        sql`${input.refresh.snapshotId} = COALESCE((SELECT snapshot_id FROM patient_snapshot_heads WHERE patient_id=${input.refresh.patientId}), (SELECT id FROM patient_context_snapshots WHERE patient_id=${input.refresh.patientId} ORDER BY generated_at DESC,created_at DESC,rowid DESC LIMIT 1))`,
+        sql`EXISTS (SELECT 1 FROM case_refresh_items i WHERE i.id=${input.item.id} AND i.revision=${input.item.revision} AND i.status IN ('planned','admitted','queued','running','retrying'))`,
       ),
     );
 }
@@ -670,6 +677,7 @@ async function handleCanonicalTransition(
     ),
   });
   if (!refresh || !job) return;
+  if (TERMINAL_ITEM_STATUSES.includes(item.status as RefreshItemStatus)) return;
   if (event.state === "retrying" && job.status !== "queued") return;
   if (event.state === "running" && job.status !== "processing") return;
   if (event.state === "queued" && job.status !== "queued") return;
@@ -705,6 +713,31 @@ async function handleCanonicalTransition(
         occurredAt: now,
       });
     } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === "case_refresh_pdf_pending" &&
+        Date.now() - (job.completedAt ?? job.updatedAt).getTime() <
+          24 * 60 * 60 * 1000
+      ) {
+        await db
+          .update(caseRefreshItems)
+          .set({
+            status: "retrying",
+            failureCode: "pdf_pending",
+            failurePhase: "artifact_validation",
+            failureRetryable: true,
+            revision: sql`${caseRefreshItems.revision} + 1`,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(caseRefreshItems.id, item.id),
+              eq(caseRefreshItems.revision, item.revision),
+            ),
+          );
+        await releaseAdmission(db, item.id, new Date());
+        return;
+      }
       const failure = await getWorkloadDefinition(
         asWorkType(item.workType),
       ).mapFailure({

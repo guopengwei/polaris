@@ -82,3 +82,16 @@ export const deUserNav = {
   logout: "Abmelden",
   avatarAlt: "Profilbild",
 };
+
+export const deAccountErrors = {
+  invalidFormData: "Ungültige Formulardaten.",
+  deletionRequiresReview:
+    "Wegen aufbewahrter Unterlagen oder verwalteter Patienten muss der Support die Kontolöschung prüfen. Ihr Konto und Ihre Dateien bleiben erhalten.",
+  adminAccountCannotDelete: "Admin-Konto kann nicht gelöscht werden.",
+  accountDeleted: "Konto gelöscht.",
+  noAvatarToDelete: "Kein Avatar zum Löschen vorhanden.",
+  avatarDeleted: "Avatar gelöscht.",
+  avatarUpdated: "Avatar aktualisiert.",
+  invalidIntent: "Ungültige Aktion.",
+  unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
+};

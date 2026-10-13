@@ -183,6 +183,9 @@ export async function resolveManagedPatientUploadLinkToken(
     .where(
       and(
         eq(patientDocumentUploadLinks.tokenHash, tokenHash),
+        eq(user.banned, false),
+        eq(user.isProxy, true),
+        eq(user.proxyOwnerId, patientDocumentUploadLinks.caregiverId),
         eq(patientDocumentUploadLinks.status, "active"),
         gt(patientDocumentUploadLinks.expiresAt, now),
         lt(
@@ -204,7 +207,7 @@ export async function resolveManagedPatientUploadLinkToken(
   const [caregiver] = await db
     .select({ name: user.name })
     .from(user)
-    .where(eq(user.id, row.link.caregiverId))
+    .where(and(eq(user.id, row.link.caregiverId), eq(user.banned, false)))
     .limit(1);
 
   if (!caregiver) {
@@ -284,6 +287,9 @@ export async function claimManagedPatientUploadLinkSubmission(input: {
     .where(
       and(
         eq(patientDocumentUploadLinks.id, input.linkId),
+        sql`EXISTS (SELECT 1 FROM user p JOIN user o ON o.id = p.proxy_owner_id
+          WHERE p.id = ${patientDocumentUploadLinks.patientId} AND p.is_proxy = 1
+          AND p.banned = 0 AND o.banned = 0 AND o.id = ${patientDocumentUploadLinks.caregiverId})`,
         eq(patientDocumentUploadLinks.patientId, input.patientId),
         eq(patientDocumentUploadLinks.caregiverId, input.billingUserId),
         eq(patientDocumentUploadLinks.status, "active"),
@@ -546,6 +552,9 @@ export async function revokeManagedPatientUploadLink(input: {
     .where(
       and(
         eq(patientDocumentUploadLinks.id, input.linkId),
+        sql`EXISTS (SELECT 1 FROM user p JOIN user o ON o.id = p.proxy_owner_id
+          WHERE p.id = ${patientDocumentUploadLinks.patientId} AND p.is_proxy = 1
+          AND p.banned = 0 AND o.banned = 0 AND o.id = ${patientDocumentUploadLinks.caregiverId})`,
         eq(patientDocumentUploadLinks.caregiverId, input.caregiverId),
         eq(patientDocumentUploadLinks.patientId, input.patientId),
         eq(patientDocumentUploadLinks.status, "active"),

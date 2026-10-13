@@ -9,7 +9,7 @@ import {
   assertPaymentQueueMessage,
   type PaymentQueueMessage,
 } from "@workers/shared/queues";
-import { and, eq, isNull, lte, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import {
   integrationDeadLetters,
   paymentBatches,
@@ -223,10 +223,35 @@ async function processPaymentMessage(
 
   if (
     batchData.batch.status === "submitted" ||
-    batchData.batch.status === "reconciled" ||
-    batchData.batch.status === "failed" ||
-    batchData.batch.status === "canceled"
+    batchData.batch.status === "reconciled"
   ) {
+    const metadata = parseBatchMetadata(batchData.batch.metadata);
+    const provider = metadata.provider as { reference?: string } | undefined;
+    await db
+      .update(paymentBatchItems)
+      .set({
+        status:
+          batchData.batch.status === "reconciled" ? "completed" : "processing",
+        updatedAt: new Date(),
+        metadata: provider?.reference
+          ? JSON.stringify({ providerReference: provider.reference })
+          : null,
+      })
+      .where(
+        and(
+          eq(paymentBatchItems.batchId, message.batchId),
+          inArray(paymentBatchItems.status, ["pending", "processing"]),
+        ),
+      );
+    return;
+  }
+  if (batchData.batch.status === "failed") {
+    const error = new Error("payment_batch_failed");
+    await recordPaymentDeadLetter(env, message, error, attempts);
+    await markPaymentBatchDeadLettered(env, message, error, attempts);
+    return;
+  }
+  if (batchData.batch.status === "canceled") {
     logger.info("Skipping payment batch; status is not pending", {
       batchId: message.batchId,
       status: batchData.batch.status,
@@ -340,7 +365,7 @@ async function processPaymentMessage(
       },
     };
 
-    await db
+    const [failedAttempt] = await db
       .update(paymentBatches)
       .set({
         retryAttempts: attempts,
@@ -349,7 +374,16 @@ async function processPaymentMessage(
         updatedAt: failureTime,
         metadata: JSON.stringify(errorMetadata),
       })
-      .where(eq(paymentBatches.id, message.batchId));
+      .where(
+        and(
+          eq(paymentBatches.id, message.batchId),
+          eq(paymentBatches.status, "submitting"),
+          eq(paymentBatches.retryAttempts, attempts),
+          eq(paymentBatches.submissionLeaseExpiresAt, leaseExpiresAt),
+        ),
+      )
+      .returning({ id: paymentBatches.id });
+    if (!failedAttempt) throw new PaymentSubmissionInFlightError(30);
 
     if (!failure.retryable) {
       await db
@@ -384,7 +418,7 @@ async function processPaymentMessage(
     },
   };
 
-  await db
+  const [settled] = await db
     .update(paymentBatches)
     .set({
       status: providerStatus,
@@ -394,7 +428,16 @@ async function processPaymentMessage(
       updatedAt: completedAt,
       metadata: JSON.stringify(successMetadata),
     })
-    .where(eq(paymentBatches.id, message.batchId));
+    .where(
+      and(
+        eq(paymentBatches.id, message.batchId),
+        eq(paymentBatches.status, "submitting"),
+        eq(paymentBatches.retryAttempts, attempts),
+        eq(paymentBatches.submissionLeaseExpiresAt, leaseExpiresAt),
+      ),
+    )
+    .returning({ id: paymentBatches.id });
+  if (!settled) throw new PaymentSubmissionInFlightError(30);
 
   await db
     .update(paymentBatchItems)
@@ -514,14 +557,14 @@ async function handleQueue(
         continue;
       }
 
-      message.ack();
+      await recordPaymentDeadLetter(env, payload, failure, message.attempts);
       await markPaymentBatchDeadLettered(
         env,
         payload,
         failure,
         message.attempts,
       );
-      await recordPaymentDeadLetter(env, payload, failure, message.attempts);
+      message.ack();
       await alerts.notify({
         worker: "payment-worker",
         severity: "critical",
@@ -658,19 +701,22 @@ async function recordPaymentDeadLetter(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
-  await db.insert(integrationDeadLetters).values({
-    id: crypto.randomUUID(),
-    queueName: PAYMENT_QUEUE_NAME,
-    payload: JSON.stringify({
-      batchId: payload.batchId,
-      processor: payload.processor,
-      submittedBy: payload.submittedBy,
-      metadata: payload.metadata ?? null,
-    }),
-    lastError: error.message,
-    attempts,
-    status: "pending",
-    createdAt: now,
-    updatedAt: now,
-  });
+  await db
+    .insert(integrationDeadLetters)
+    .values({
+      id: `payment:${payload.batchId}`,
+      queueName: PAYMENT_QUEUE_NAME,
+      payload: JSON.stringify({
+        batchId: payload.batchId,
+        processor: payload.processor,
+        submittedBy: payload.submittedBy,
+        metadata: payload.metadata ?? null,
+      }),
+      lastError: error.message,
+      attempts,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
 }

@@ -81,3 +81,16 @@ export const enUserNav = {
   logout: "Log out",
   avatarAlt: "User avatar",
 };
+
+export const enAccountErrors = {
+  invalidFormData: "Invalid form data.",
+  deletionRequiresReview:
+    "Account deletion requires a support review because of retained records or managed patients. Your account and files have been kept.",
+  adminAccountCannotDelete: "Admin account cannot be deleted.",
+  accountDeleted: "Account deleted.",
+  noAvatarToDelete: "No avatar to delete.",
+  avatarDeleted: "Avatar deleted.",
+  avatarUpdated: "Avatar updated.",
+  invalidIntent: "Invalid intent.",
+  unexpectedError: "An unexpected error occurred.",
+};

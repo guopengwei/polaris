@@ -141,6 +141,7 @@ export async function loader({
         threadId: currentThread.id,
         userId: user.id,
         userRole,
+        messageIds: messages.map((message) => message.id),
       });
     } catch (error) {
       console.error("Failed to load thread:", error);
@@ -163,6 +164,7 @@ export async function loader({
         threadId: currentThread.id,
         userId: user.id,
         userRole,
+        messageIds: messages.map((message) => message.id),
       });
     }
   }

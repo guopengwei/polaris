@@ -86,9 +86,18 @@ tests are present but skip unless their corresponding pairs are configured:
 - `PLAYWRIGHT_CAREGIVER_EMAIL` and `PLAYWRIGHT_CAREGIVER_PASSWORD`; and
 - `PLAYWRIGHT_ADMIN_EMAIL` and `PLAYWRIGHT_ADMIN_PASSWORD`.
 
-CI runs the browser gate when the base URL is configured and installs its
-pinned Chromium build first. Live staging execution is a release-validation
-step, not a local implementation completion gate.
+The automatic `verify.yml` workflow runs lint, tests, build, route budgets,
+repository hygiene, and the production dependency audit on pull requests and
+pushes to main. Configure that job as a required branch check in repository
+settings. Pull-request jobs do not receive staging credentials.
+
+On pushes to main or manual dispatch, a separate staging-environment job runs
+Playwright when the repository variable `PLAYWRIGHT_BASE_URL` is configured. It
+requires all three synthetic persona credential pairs from staging environment
+secrets and installs pinned Chromium. Missing credentials fail that configured
+job instead of silently skipping authenticated tests. Failure traces are retained
+for seven days. Use synthetic accounts only. Live staging execution remains a
+release-validation step; local implementation does not run against staging.
 
 The security dependency audit requires registry access. Load tests require an
 explicit target for anything other than their local default; never aim a load

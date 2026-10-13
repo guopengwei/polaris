@@ -219,17 +219,49 @@ export async function terminalizeLlmJob(
   input: TerminalizeLlmJobInput,
   options: LlmJobTerminalizationOptions = {},
 ): Promise<boolean> {
-  const job = await readJob(db, input.jobId);
+  let job = await readJob(db, input.jobId);
   if (!job) return false;
-  const desiredStatus = input.outcome.status;
-  const failureCode =
-    input.outcome.status === "failed" ? input.outcome.code : null;
+  if (isTerminalLlmJobState(job.status)) {
+    if (job.status !== input.outcome.status)
+      throw new Error(`llm_job_terminal_state_conflict:${job.id}`);
+    return true;
+  }
+  if (
+    (input.attempt !== undefined && input.attempt !== job.attempt) ||
+    (input.traceId !== undefined && input.traceId !== job.traceId)
+  )
+    return false;
+  if (!job.terminalOutcome) {
+    const [claimed] = await db
+      .update(llmJobs)
+      .set({ terminalOutcome: JSON.stringify(input.outcome) })
+      .where(
+        and(
+          eq(llmJobs.id, job.id),
+          eq(llmJobs.status, job.status),
+          eq(llmJobs.attempt, job.attempt),
+          job.traceId === null
+            ? isNull(llmJobs.traceId)
+            : eq(llmJobs.traceId, job.traceId),
+          isNull(llmJobs.terminalOutcome),
+        ),
+      )
+      .returning();
+    if (!claimed) return false;
+    job = claimed;
+  }
+  const outcome = JSON.parse(
+    job.terminalOutcome!,
+  ) as TerminalizeLlmJobInput["outcome"];
+  if (outcome.status !== input.outcome.status) return false;
+  const desiredStatus = outcome.status;
+  const failureCode = outcome.status === "failed" ? outcome.code : null;
   const safeFailureCode = sanitizeTransitionError(failureCode) ?? "none";
 
   try {
     const ownerResult =
-      input.outcome.status === "completed"
-        ? await input.owner.complete(job, input.outcome.result)
+      outcome.status === "completed"
+        ? await input.owner.complete(job, outcome.result)
         : await input.owner.fail(job, safeFailureCode);
     if (ownerResult?.repaired) {
       recordMetric(
@@ -291,8 +323,12 @@ export async function terminalizeLlmJob(
     .set({
       status: desiredStatus,
       resultRef:
-        input.outcome.status === "completed"
-          ? (input.outcome.resultRef ?? job.resultRef)
+        outcome.status === "completed"
+          ? (outcome.resultRef ??
+            (input.outcome.status === "completed"
+              ? input.outcome.resultRef
+              : null) ??
+            job.resultRef)
           : job.resultRef,
       lastError: desiredStatus === "failed" ? safeFailureCode : null,
       failureCategory: structuredFailure?.category ?? null,

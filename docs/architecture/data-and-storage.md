@@ -138,3 +138,39 @@ Engine binding where configured. The sole analytics Worker queries those
 signals and emits alerts. Logs are for operational identifiers, state,
 duration, attempt counts, and safe error categories—not prompts, report bodies,
 patient names, source excerpts, or raw clinical content.
+
+## Review remediation storage contracts
+
+Migrations `0078`–`0085` add recovery and ownership state. Apply them before
+upgrading the app and affected Workers; retain these additive migrations during
+an application rollback.
+
+Account deletion saves an R2 manifest in the same D1 statement that deletes the
+user and cascades related rows. Better Auth runs that statement before its own
+credential cleanup. Restrictive audit, Clinical Rework, and proxy-owner foreign
+keys reject the entire deletion; credentials, clinical rows, and objects remain
+intact, and the caller receives a retention-review conflict. This does not
+transfer proxies or weaken retention rules. Successful deletions leave a
+source-independent manifest for immediate cleanup and scheduled retries,
+including generated report PDFs, trial artifacts, attachments, and owned avatar
+keys. Clinical Rework archives remain protected by their restrictive references.
+
+New caregiver invitations live in `caregiver_email_invitations`, independently
+of authentication users. Verified email ownership binds an unexpired invitation
+to a pending View relationship; the usual acceptance and Manage confirmation
+steps still apply. Migration `0084` retires only invitation placeholders without
+credentials, sessions, accepted relationships, managed patients, or clinical
+activity, retaining an inactive principal for audit references.
+
+`patient_snapshot_heads` distinguishes the current clinical occurrence from
+immutable snapshot content. Publishing uses a revision compare-and-set; a
+publisher that loses the comparison rebuilds its context. Returning from state
+A to B to A points back to A without changing historical snapshot contents.
+Readers use the shared snapshot selection service. Canonical job terminal intent
+is also persisted before owner/payment effects, and a D1 trigger prevents a new
+attempt from taking that intent. Case Refresh artifact promotion requires the
+current item revision, projection ownership, release, and snapshot.
+
+Message threads use a database-issued mutation revision for polling. Pagination
+uses `(created_at, id)` cursors, and automatic read marking includes only IDs
+returned to that reader. Read-only caregivers cannot change read state.

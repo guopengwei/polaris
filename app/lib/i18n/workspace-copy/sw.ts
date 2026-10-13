@@ -81,3 +81,16 @@ export const swUserNav = {
   logout: "Toka",
   avatarAlt: "Picha ya mtumiaji",
 };
+
+export const swAccountErrors = {
+  invalidFormData: "Taarifa za fomu si sahihi.",
+  deletionRequiresReview:
+    "Kufuta akaunti kunahitaji ukaguzi wa usaidizi kwa sababu ya rekodi zilizohifadhiwa au wagonjwa wanaosimamiwa. Akaunti na faili zako zimehifadhiwa.",
+  adminAccountCannotDelete: "Akaunti ya msimamizi haiwezi kufutwa.",
+  accountDeleted: "Akaunti imefutwa.",
+  noAvatarToDelete: "Hakuna picha ya kufuta.",
+  avatarDeleted: "Picha imefutwa.",
+  avatarUpdated: "Picha imesasishwa.",
+  invalidIntent: "Nia batili.",
+  unexpectedError: "Hitilafu isiyotarajiwa imetokea.",
+};

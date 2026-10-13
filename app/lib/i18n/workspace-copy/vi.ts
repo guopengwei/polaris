@@ -81,3 +81,16 @@ export const viUserNav = {
   logout: "Đăng xuất",
   avatarAlt: "Ảnh đại diện người dùng",
 };
+
+export const viAccountErrors = {
+  invalidFormData: "Dữ liệu biểu mẫu không hợp lệ.",
+  deletionRequiresReview:
+    "Việc xóa tài khoản cần bộ phận hỗ trợ xem xét do có hồ sơ được lưu giữ hoặc bệnh nhân đang được quản lý. Tài khoản và tệp của bạn vẫn được giữ lại.",
+  adminAccountCannotDelete: "Không thể xóa tài khoản quản trị viên.",
+  accountDeleted: "Đã xóa tài khoản.",
+  noAvatarToDelete: "Không có ảnh đại diện để xóa.",
+  avatarDeleted: "Đã xóa ảnh đại diện.",
+  avatarUpdated: "Đã cập nhật ảnh đại diện.",
+  invalidIntent: "Yêu cầu không hợp lệ.",
+  unexpectedError: "Đã xảy ra lỗi không mong muốn.",
+};

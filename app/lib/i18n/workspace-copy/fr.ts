@@ -82,3 +82,17 @@ export const frUserNav = {
   logout: "Se déconnecter",
   avatarAlt: "Votre avatar",
 };
+
+export const frAccountErrors = {
+  invalidFormData: "Données de formulaire invalides.",
+  deletionRequiresReview:
+    "La suppression du compte nécessite un examen par le support en raison de dossiers conservés ou de patients gérés. Votre compte et vos fichiers sont conservés.",
+  adminAccountCannotDelete:
+    "Le compte administrateur ne peut pas être supprimé.",
+  accountDeleted: "Compte supprimé.",
+  noAvatarToDelete: "Aucun avatar à supprimer.",
+  avatarDeleted: "Avatar supprimé.",
+  avatarUpdated: "Avatar mis à jour.",
+  invalidIntent: "Intention invalide.",
+  unexpectedError: "Une erreur inattendue s'est produite.",
+};

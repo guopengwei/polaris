@@ -3,6 +3,7 @@ import { memo } from "react";
 import { Button } from "~/components/ui/button";
 import { Markdown } from "~/components/ui/markdown";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Message } from "~/lib/services/messaging.server";
 import { cn } from "~/lib/utils";
 import { MessageActionsMenu } from "../message-actions-menu";
@@ -28,6 +29,7 @@ function MessageBubbleComponent({
   showTimestamp = true,
   canMutate = true,
 }: MessageBubbleProps) {
+  const common = useTranslations().common.actions;
   const formatRelativeTime = useRelativeTimeFormatter();
 
   let messageStatus: "sending" | "sent" | "delivered" | "read" = "sent";
@@ -85,7 +87,7 @@ function MessageBubbleComponent({
           {!isOptimistic && canMutate && (
             <div
               className={cn(
-                "absolute top-1/2 -translate-y-1/2 opacity-100 transition-opacity md:opacity-0 md:group-hover/bubble:opacity-100",
+                "absolute top-1/2 -translate-y-1/2 opacity-100 transition-opacity md:opacity-0 md:group-hover/bubble:opacity-100 md:focus-within:opacity-100",
                 isOwn ? "-start-12" : "-end-12",
               )}
             >
@@ -95,6 +97,7 @@ function MessageBubbleComponent({
                 isOwn={isOwn}
               >
                 <Button
+                  aria-label={common.more}
                   variant="ghost"
                   size="icon"
                   className="h-11 w-11 rounded-full hover:bg-muted/50"
