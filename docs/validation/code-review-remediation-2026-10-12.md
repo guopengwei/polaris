@@ -4,8 +4,8 @@ Scope: the 30 findings and five operational observations in
 [the repository review](../../.scratch/code-review-2026-10-12/REVIEW.md).
 Implementation validation is recorded below. Production rollout was authorized
 after the operator explicitly approved `structured_allowlist_v2`: "export schema
-approved. apply migration and deploy". Deployment evidence will be recorded in
-a separate production receipt.
+approved. apply migration and deploy". Deployment evidence is recorded in the
+[production receipt](code-review-production-release-2026-10-12.md).
 
 | Findings | Implementation | Regression evidence |
 | --- | --- | --- |
