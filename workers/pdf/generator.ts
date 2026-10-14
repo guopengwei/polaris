@@ -103,8 +103,12 @@ export async function generateAndStorePdf(
   message: ReportPdfQueueMessage,
 ): Promise<{ pdfKey: string }> {
   const data = await loadReportData(env, message);
-  const bytes = await renderPdfBytes(env, data);
   const pdfKey = buildPdfKey(message);
+  if (await getR2Binding(env).head(pdfKey)) {
+    await persistPdfKey(env, data, pdfKey);
+    return { pdfKey };
+  }
+  const bytes = await renderPdfBytes(env, data);
 
   try {
     await getR2Binding(env).put(pdfKey, bytes, {

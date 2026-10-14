@@ -1,0 +1,87 @@
+import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { db } from "~/lib/database/db.server";
+import { guidelineJobs, llmJobs } from "~/lib/database/schema";
+import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
+
+export type ProfessionalReportArtifact = {
+  id: string;
+  pdfKey: string | null;
+  completedAt: Date | string | null;
+  snapshotId: string | null;
+  guidelineJobId: string | null;
+  guidelineCompletedAt: Date | string | null;
+  stale: boolean;
+};
+
+/** Keep the last published artifact readable while a replacement executes. */
+export async function getProfessionalReportArtifact(
+  patientId: string,
+  jobType: "his_export" | "patient_education",
+) {
+  const published = await db.query.llmJobs.findFirst({
+    where: and(
+      eq(llmJobs.patientId, patientId),
+      eq(llmJobs.worker, "pro-reports"),
+      eq(llmJobs.jobType, jobType),
+      eq(llmJobs.status, "completed"),
+      isNotNull(llmJobs.resultRef),
+    ),
+    orderBy: [
+      desc(llmJobs.completedAt),
+      desc(llmJobs.createdAt),
+      desc(llmJobs.id),
+    ],
+  });
+  if (!published) return null;
+  let payload: Record<string, unknown> = {};
+  try {
+    payload = JSON.parse(published.payload ?? "{}");
+  } catch {
+    /* Legacy artifact with unknown provenance. */
+  }
+  const snapshotId =
+    typeof payload.snapshotId === "string" ? payload.snapshotId : null;
+  const guidelineJobId =
+    typeof payload.guidelineJobId === "string" ? payload.guidelineJobId : null;
+  const [head, guideline, latestGuideline] = await Promise.all([
+    getLatestPatientSnapshot(db, patientId),
+    guidelineJobId
+      ? db.query.guidelineJobs.findFirst({
+          where: and(
+            eq(guidelineJobs.id, guidelineJobId),
+            eq(guidelineJobs.patientId, patientId),
+          ),
+        })
+      : null,
+    guidelineJobId
+      ? db.query.guidelineJobs.findFirst({
+          where: and(
+            eq(guidelineJobs.patientId, patientId),
+            eq(guidelineJobs.type, "analysis"),
+            eq(
+              guidelineJobs.audience,
+              payload.audience === "caregiver" ? "caregiver" : "patient",
+            ),
+            eq(guidelineJobs.status, "completed"),
+          ),
+          orderBy: [
+            desc(guidelineJobs.completedAt),
+            desc(guidelineJobs.createdAt),
+          ],
+        })
+      : null,
+  ]);
+  const artifact: ProfessionalReportArtifact = {
+    id: published.id,
+    pdfKey: published.pdfKey,
+    completedAt: published.completedAt,
+    snapshotId,
+    guidelineJobId,
+    guidelineCompletedAt: guideline?.completedAt ?? null,
+    stale:
+      !snapshotId ||
+      snapshotId !== head?.id ||
+      Boolean(guidelineJobId && guidelineJobId !== latestGuideline?.id),
+  };
+  return { resultRef: published.resultRef, artifact };
+}

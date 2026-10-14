@@ -194,3 +194,18 @@ report/job status rather than resetting to pending. Tools without any job show
 neutral “Not started” badges. The refresh panel names active tools, and running
 analyses use the analyzing label. Actual queued, review and failed states remain
 visible; an empty result count does not imply that a job is pending.
+
+## Interrupted admission and changing evidence
+
+Expired or missing admission reservations return an `admitted` item to planning
+without advancing its retry generation. Dispatch reuses the canonical execution
+for that item if creation preceded an interrupted linkage write. A scheduler that
+loses the item's revision comparison does not release the shared reservation.
+
+Terminal projection reconciliation also runs without transition delivery. It
+settles only a projection still pointing to the terminal item and expected
+revision, retaining any readable artifact. A new snapshot while execution is
+running marks the old projection stale and requests a successor. The scheduled
+drift scan reads the authoritative snapshot head and recovers a missed request,
+including first-generation work without a published artifact. A stale completion
+cannot claim a newer item's projection.

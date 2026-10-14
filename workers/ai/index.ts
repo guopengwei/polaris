@@ -12,6 +12,7 @@ import {
   terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+import type { LlmJobWriteGuard } from "@workers/shared/llm-jobs/types";
 import type { WorkerLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
@@ -37,11 +38,8 @@ import {
   documents,
   patientContextSnapshots,
 } from "~/lib/database/schema";
-import {
-  parseInsightMetadata,
-  parsePatientSnapshotMetadata,
-  serializePatientSnapshotMetadata,
-} from "~/lib/documents/metadata-contracts";
+import { parseInsightMetadata } from "~/lib/documents/metadata-contracts";
+import { extractClinicalSummaryFromSnapshotMetadata } from "~/lib/services/clinical-summary.server";
 
 import { GeminiAdapter } from "./adapters/gemini";
 import { isRetryableError } from "./errors";
@@ -162,8 +160,9 @@ async function markTaskFailure(
   env: AiWorkerEnv,
   message: AiQueueMessage,
   error: Error,
+  guard?: LlmJobWriteGuard,
 ) {
-  const db = getWorkerDb(env);
+  const db = getWorkerDb(env, guard);
   const now = new Date();
   await db
     .update(aiTasks)
@@ -298,6 +297,7 @@ function buildSummaryPrompt(
 }
 
 const clinicalSummaryPayloadSchema = z.object({
+  forceRegenerate: z.boolean().optional(),
   snapshotId: z.string().min(8),
   snapshotHash: z.string().min(8),
   promptVersion: z.number().int().positive().optional(),
@@ -313,6 +313,7 @@ function parseClinicalSummaryPayload(message: AiQueueMessage) {
     });
   }
   return {
+    forceRegenerate: result.data.forceRegenerate ?? false,
     snapshotId: result.data.snapshotId,
     snapshotHash: result.data.snapshotHash,
     promptVersion: result.data.promptVersion ?? CLINICAL_SUMMARY_PROMPT_VERSION,
@@ -355,29 +356,6 @@ function buildAdminClinicalSummaryPrompt(input: {
       promptVersion: input.promptVersion,
     },
   };
-}
-
-function extractClinicalSummaryFromSnapshotMetadata(input: {
-  snapshotMetadata: string | null;
-  snapshotHash: string;
-  promptVersion: number;
-}): { text: string } | null {
-  const metadata = parsePatientSnapshotMetadata(input.snapshotMetadata);
-  const raw = metadata?.clinicalSummary;
-  if (!raw || typeof raw !== "object") return null;
-  const record = raw as Record<string, unknown>;
-  const text = typeof record.text === "string" ? record.text : null;
-  const contextHash =
-    typeof record.contextHash === "string" ? record.contextHash : null;
-  const promptVersion =
-    typeof record.promptVersion === "number" ? record.promptVersion : null;
-
-  if (!text || !contextHash || !promptVersion) {
-    return null;
-  }
-  if (contextHash !== input.snapshotHash) return null;
-  if (promptVersion !== input.promptVersion) return null;
-  return { text };
 }
 
 function resolveCacheTtl(priority: "background" | "interactive"): number {
@@ -461,8 +439,9 @@ async function processAiMessage(
   env: AiWorkerEnv,
   message: AiQueueMessage,
   logger: WorkerLogger,
+  guard?: LlmJobWriteGuard,
 ) {
-  const db = getWorkerDb(env);
+  const db = getWorkerDb(env, guard);
   const now = new Date();
   const processingStartedAt = Date.now();
 
@@ -532,11 +511,14 @@ async function processAiMessage(
         });
       }
 
-      const existingSummary = extractClinicalSummaryFromSnapshotMetadata({
-        snapshotMetadata: snapshot.metadata ?? null,
-        snapshotHash: snapshot.inputHash,
-        promptVersion: payload.promptVersion,
-      });
+      const existingSummary = payload.forceRegenerate
+        ? null
+        : extractClinicalSummaryFromSnapshotMetadata({
+            language,
+            snapshotMetadata: snapshot.metadata ?? null,
+            snapshotHash: snapshot.inputHash,
+            promptVersion: payload.promptVersion,
+          });
 
       if (existingSummary) {
         outputCached = true;
@@ -599,22 +581,19 @@ async function processAiMessage(
         outputCached = result.cached;
         outputModel = result.model;
 
-        const priorMetadata =
-          parsePatientSnapshotMetadata(snapshot.metadata ?? null) ?? {};
-        const nextMetadata = {
-          ...priorMetadata,
-          clinicalSummary: {
-            text: result.text,
-            model: result.model,
-            promptVersion: payload.promptVersion,
-            contextHash: snapshot.inputHash,
-            generatedAt: new Date().toISOString(),
-          },
+        const summaryVariant = {
+          text: result.text,
+          model: result.model,
+          language,
+          promptVersion: payload.promptVersion,
+          contextHash: snapshot.inputHash,
+          generatedAt: new Date().toISOString(),
         };
-
         await db
           .update(patientContextSnapshots)
-          .set({ metadata: serializePatientSnapshotMetadata(nextMetadata) })
+          .set({
+            metadata: sql`json_set(COALESCE(${patientContextSnapshots.metadata}, '{}'), ${`$.clinicalSummaries.${language}`}, json(${JSON.stringify(summaryVariant)}))`,
+          })
           .where(eq(patientContextSnapshots.id, snapshot.id));
 
         const artifact: InsertAiTaskOutput = {
@@ -738,7 +717,7 @@ async function processAiMessage(
       error: failure.message,
       stack: failure.stack,
     });
-    await markTaskFailure(env, message, failure);
+    await markTaskFailure(env, message, failure, guard);
     throw failure;
   }
 }
@@ -810,7 +789,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "ai",
@@ -867,7 +846,12 @@ async function handleQueue(
     });
 
     try {
-      await processAiMessage(env, payload, jobLogger);
+      await processAiMessage(
+        env,
+        payload,
+        jobLogger,
+        canonicalGuard ?? undefined,
+      );
 
       if (canonicalGuard) {
         const completed = await terminalizeLlmJob(
@@ -949,7 +933,12 @@ async function handleQueue(
                 completedAt: null,
                 updatedAt: now,
               })
-              .where(eq(aiTasks.id, canonicalGuard.jobId))
+              .where(
+                and(
+                  eq(aiTasks.id, canonicalGuard.jobId),
+                  sql`EXISTS (SELECT 1 FROM llm_jobs WHERE id = ${canonicalGuard.jobId} AND status = 'queued' AND attempt = ${canonicalGuard.attempt} AND terminal_outcome IS NULL)`,
+                ),
+              )
               .run();
           }
 

@@ -28,6 +28,7 @@ import {
   processCaseRefreshMessage,
   reconcileSnapshotDrift,
 } from "./orchestrator";
+import { reconcileTerminalProjections } from "./recovery";
 
 const queueMessageSchema = z.discriminatedUnion("type", [
   z.object({
@@ -246,6 +247,7 @@ export async function runCaseRefreshReconciler(
   if (activeRelease) {
     await planReleaseRefreshes(env, activeRelease.release.id);
   }
+  await reconcileTerminalProjections(db);
   await reconcileSnapshotDrift(env);
   return {
     expiredAdmissions: expired.length,

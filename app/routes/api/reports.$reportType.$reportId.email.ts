@@ -1,3 +1,4 @@
+import { persistReportEmailDelivery } from "@workers/notifications/report-email-delivery";
 import type { Env } from "@workers/shared/bindings";
 import {
   createReportEmailQueueMessage,
@@ -173,7 +174,12 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     fileName: record.fileName,
   });
 
-  await enqueueReportEmailMessage(queue, message);
+  await persistReportEmailDelivery(runtimeEnv!, message);
+  try {
+    await enqueueReportEmailMessage(queue, message);
+  } catch {
+    /* The scheduled attachment dispatcher recovers the persisted request. */
+  }
 
   return data<ReportEmailActionResponse>({ ok: true }, { status: 202 });
 }

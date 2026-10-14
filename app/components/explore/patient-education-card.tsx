@@ -1,7 +1,6 @@
 import { BookOpenTextIcon, Loader2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useFetcher } from "react-router";
-
 import { ReportActionMenu } from "~/components/reports/report-action-menu";
 import { ReportEmailDialog } from "~/components/reports/report-email-dialog";
 import { Button } from "~/components/ui/button";
@@ -16,11 +15,13 @@ import { useReportPdfPolling } from "~/lib/hooks/use-report-pdf-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { resolveReportPdfState } from "~/lib/report-pdf/state";
+import type { ProfessionalReportArtifact } from "~/lib/services/pro-report-provenance.server";
 
 type ProReportJob = {
   id: string;
   status: string;
   lastError: string | null;
+  artifact?: ProfessionalReportArtifact | null;
   pdfKey?: string | null;
 };
 
@@ -41,17 +42,19 @@ export function PatientEducationCard({
 
   const isSubmitting =
     fetcher.state !== "idle" || isActiveOrPendingLlmJobStatus(job?.status);
-  const isCompleted = job?.status === "completed" && Boolean(result);
+  const isCompleted = Boolean(result);
+  const artifactId = job?.artifact?.id ?? job?.id;
+  const artifactStatus = job?.artifact ? "completed" : job?.status;
   const isFailed = job?.status === "failed";
-  const pdfKey = job?.pdfKey ?? null;
+  const pdfKey = job?.artifact?.pdfKey ?? job?.pdfKey ?? null;
   const downloadHref = job
-    ? buildReportPdfDownloadPath("patient-education", job.id)
+    ? buildReportPdfDownloadPath("patient-education", artifactId ?? job.id)
     : null;
   const emailEndpoint = job
-    ? buildReportPdfEmailPath("patient-education", job.id)
+    ? buildReportPdfEmailPath("patient-education", artifactId ?? job.id)
     : null;
   const pdfState = resolveReportPdfState({
-    reportStatus: job?.status ?? null,
+    reportStatus: artifactStatus ?? null,
     pdfKey,
   });
   const isPdfReady = pdfState === "ready";
@@ -60,8 +63,8 @@ export function PatientEducationCard({
 
   useReportPdfPolling({
     reportType: "patient-education",
-    reportId: job?.id ?? null,
-    reportStatus: job?.status ?? null,
+    reportId: artifactId ?? null,
+    reportStatus: artifactStatus ?? null,
     pdfKey,
     isEnabled: Boolean(job),
   });
@@ -140,37 +143,44 @@ export function PatientEducationCard({
               labels={emailDialogLabels}
             />
           </>
-        ) : (
-          <fetcher.Form method="post" className="space-y-3">
-            <input
-              type="hidden"
-              name="intent"
-              value="schedulePatientEducation"
-            />
-            <Button
-              type="submit"
-              className="h-11 w-full"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2Icon
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                    aria-hidden
-                  />
-                  {translations.common.status.processing}
-                </>
-              ) : (
-                t.patientEducation
-              )}
-            </Button>
-            {isFailed && job?.lastError ? (
-              <p className="text-destructive text-sm">
-                {redactAiModelNames(job.lastError)}
-              </p>
-            ) : null}
-          </fetcher.Form>
-        )}
+        ) : null}
+        {job?.artifact?.stale ? (
+          <p
+            role="status"
+            className="text-amber-700 text-sm dark:text-amber-300"
+          >
+            {t.runAll.earlierSnapshot}
+          </p>
+        ) : null}
+        {job?.artifact?.completedAt ? (
+          <p className="text-muted-foreground text-xs">
+            {translations.common.analysisReportWorkspace.generated}:{" "}
+            {new Date(job.artifact.completedAt).toLocaleDateString()}
+          </p>
+        ) : null}
+        <fetcher.Form method="post" className="space-y-3">
+          <input type="hidden" name="intent" value="schedulePatientEducation" />
+          <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <>
+                <Loader2Icon
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden
+                />
+                {translations.common.status.processing}
+              </>
+            ) : result ? (
+              translations.supportWorkspace.summary.clinicalSummary.regenerate
+            ) : (
+              t.patientEducation
+            )}
+          </Button>
+          {isFailed && job?.lastError ? (
+            <p className="text-destructive text-sm">
+              {redactAiModelNames(job.lastError)}
+            </p>
+          ) : null}
+        </fetcher.Form>
       </CardContent>
     </Card>
   );

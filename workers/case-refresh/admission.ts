@@ -52,7 +52,6 @@ export async function claimAdmission(input: {
   const leaseExpiresAt = new Date(input.now.getTime() + 15 * 60_000);
   const capacity = capacityForWorker(input.env, input.worker);
   if (existing) {
-    if (existing.state === "released") return false;
     if (existing.state === "active") {
       await input.db
         .update(analysisAdmissionReservations)
@@ -69,7 +68,7 @@ export async function claimAdmission(input: {
       `UPDATE analysis_admission_reservations
        SET state = 'active', lease_token = ?, lease_expires_at = ?,
            released_at = NULL, updated_at = ?
-       WHERE id = ? AND state = 'expired'
+       WHERE id = ? AND state IN ('expired', 'released')
          AND ? >= ? + COALESCE((
            SELECT SUM(weight)
            FROM analysis_admission_reservations

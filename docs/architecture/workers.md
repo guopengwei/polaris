@@ -37,7 +37,8 @@ Production and staging bind them to environment-specific Worker names.
 `wrangler.analytics.jsonc` is the sole analytics deployment and schedule
 owner. It runs cost checks hourly, document-ingestion checks every 15 minutes,
 and queue, streaming, and smoke checks every 30 minutes. Its HTTP handler
-exposes scoped manual checks. Staging disables every analytics cron.
+returns 404, and public Worker and preview URLs are disabled. Staging disables
+every analytics cron.
 
 ## Shared Worker modules
 

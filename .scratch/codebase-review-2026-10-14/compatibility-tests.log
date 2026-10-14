@@ -1,0 +1,480 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/reminders.integration.test.ts
+✅ Environment: development
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+Queued reminder delivery {
+  scope: 'notification-worker',
+  requestId: 'fa40ff88-3f0a-4ad5-a57a-e16cc0ff7650',
+  traceId: 'f882caab76854fe7a0a9f7b8203edef7',
+  deliveryId: '[redacted]',
+  scheduleId: '[redacted]',
+  patientId: '[redacted]',
+  channel: 'email',
+  scheduledFor: '2026-10-14T09:13:51.000Z'
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+Reminder scheduling pass completed {
+  scope: 'notification-worker',
+  requestId: 'fa40ff88-3f0a-4ad5-a57a-e16cc0ff7650',
+  traceId: 'f882caab76854fe7a0a9f7b8203edef7',
+  processedSchedules: 1,
+  queuedDeliveries: 1,
+  disabledSchedules: 0
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+Found 0 todos due in 24 hours
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+[Todo Reminders] Job completed successfully
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > enqueues due schedules and advances the next run
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+Queued reminder delivery {
+  scope: 'notification-worker',
+  requestId: 'f0401dc3-b2b4-4197-ab6e-48040296c99e',
+  traceId: '07a74b0b0f7e4cda9ffd57ef8a6fc667',
+  deliveryId: '[redacted]',
+  scheduleId: '[redacted]',
+  patientId: '[redacted]',
+  channel: 'email',
+  scheduledFor: '2026-10-14T09:13:51.000Z'
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+Reminder scheduling pass completed {
+  scope: 'notification-worker',
+  requestId: 'f0401dc3-b2b4-4197-ab6e-48040296c99e',
+  traceId: '07a74b0b0f7e4cda9ffd57ef8a6fc667',
+  processedSchedules: 1,
+  queuedDeliveries: 1,
+  disabledSchedules: 0
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+Found 0 todos due in 24 hours
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Todo Reminders] Job completed successfully
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+No reminder schedules due at this run. {
+  scope: 'notification-worker',
+  requestId: '05418b55-c025-402e-8554-d6e2aea467e0',
+  traceId: '25ac7ae379a040d288ef1d06f6d9aaee'
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+Found 0 todos due in 24 hours
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Todo Reminders] Job completed successfully
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > does not duplicate reminder deliveries across consecutive scheduled runs
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+No reminder schedules due at this run. {
+  scope: 'notification-worker',
+  requestId: '04d0dc00-2e84-4e08-b558-436f1ae570df',
+  traceId: '3b83c74965984ea8b7d9bd1c52369442'
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+Queued reminder delivery {
+  scope: 'notification-worker',
+  requestId: '04d0dc00-2e84-4e08-b558-436f1ae570df',
+  traceId: '3b83c74965984ea8b7d9bd1c52369442',
+  deliveryId: '[redacted]',
+  scheduleId: '[redacted]',
+  patientId: '[redacted]',
+  channel: 'email',
+  scheduledFor: '2026-10-14T09:09:51.000Z'
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+Found 0 todos due in 24 hours
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+[Todo Reminders] Job completed successfully
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > re-enqueues pending reminder deliveries after a prior scheduling failure
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > marks deliveries as sent when queue messages are processed
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > marks deliveries as sent when queue messages are processed
+[Email Processor] Found 1 pending emails
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > marks deliveries as sent when queue messages are processed
+[Email Processor] Completed: 1 sent, 0 failed
+
+stderr | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+Disabled reminder schedule without channels {
+  scope: 'notification-worker',
+  requestId: '9e30a95a-a900-4c81-a7e0-7a47a17600c6',
+  traceId: '1b715e9d7fd34f88876bc5d69d0091a5',
+  scheduleId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+Found 0 todos due in 24 hours
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+[Todo Reminders] Job completed successfully
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/reminders.integration.test.ts > notification worker integration > disables schedules that have no valid channels
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+ ✓ tests/reminders.integration.test.ts (9 tests) 1602ms
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '0ef7035b-15a9-4244-8472-f31fcd06d29c',
+  traceId: '3c8350b8782e4c1a98d482eb40b454ec',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '0ef7035b-15a9-4244-8472-f31fcd06d29c',
+  traceId: '3c8350b8782e4c1a98d482eb40b454ec',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'a198037e-0129-4611-8456-592b876ab83c',
+  traceId: '2e545b4e103b4eeb9f65a0fbb16c3500',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'a198037e-0129-4611-8456-592b876ab83c',
+  traceId: '2e545b4e103b4eeb9f65a0fbb16c3500',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: '1bf9ce18-1d63-4db4-b30e-ee4e92cff2d8',
+  traceId: '8db12224a1fa4fd1b1bfaceb6f5cd4b8',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '4df9197b-a54f-4503-ba16-5e82c62e0128',
+  traceId: '4bec2c9fa38744af809ff099923a1aad',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 5
+}
+
+stdout | tests/review-payment-recovery.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '4df9197b-a54f-4503-ba16-5e82c62e0128',
+  traceId: '4bec2c9fa38744af809ff099923a1aad',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/review-payment-recovery.test.ts > payments worker > does not acknowledge before terminal persistence succeeds
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '09664c48-1dbd-4933-88cf-48bf7867a760',
+  traceId: 'a9d9911eeb134a1dab23b83e9a7e1129',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 5
+}
+
+ ✓ tests/review-payment-recovery.test.ts (7 tests) 404ms
+stderr | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '7d603115-2aaf-42b7-be1c-bdc246df7bcb',
+  traceId: '064cba7be45b42028205e3e42be2ce04',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider config
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '7d603115-2aaf-42b7-be1c-bdc246df7bcb',
+  traceId: '064cba7be45b42028205e3e42be2ce04',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'd72a8523-9d33-4311-a119-a99355761c55',
+  traceId: 'fe441a1d679145b39a8570146e1a05e9',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 0
+}
+
+stdout | tests/payments.worker.test.ts > payments worker > acknowledges non-retryable failures without provider API key
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: 'd72a8523-9d33-4311-a119-a99355761c55',
+  traceId: 'fe441a1d679145b39a8570146e1a05e9',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+stderr | tests/payments.worker.test.ts > payments worker > retries when the batch is already leased for submission
+Payment batch submission already leased {
+  scope: 'payment-worker',
+  requestId: 'fe10f3c3-23f0-4d29-92f3-08073f1ecb54',
+  traceId: '44fb85ecfa9540cfaafe20aeea266e5c',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  attempts: 2,
+  retryDelaySeconds: 120
+}
+
+stderr | tests/payments.worker.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '45237970-5467-48cb-bdfb-ab3c39b0eff9',
+  traceId: 'e653864a5280444baf115eb14e229687',
+  batchId: '[redacted]',
+  processor: 'tango-card',
+  error: '[redacted]',
+  retryable: false,
+  attempts: 5
+}
+
+stdout | tests/payments.worker.test.ts > payments worker > marks exhausted retryable failures as failed and writes a dead letter
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'payment-worker',
+  requestId: '45237970-5467-48cb-bdfb-ab3c39b0eff9',
+  traceId: 'e653864a5280444baf115eb14e229687',
+  worker: 'payment-worker',
+  severity: 'critical',
+  message: 'Payment batch batch_001 moved to dead letter'
+}
+
+ ✓ tests/payments.worker.test.ts (5 tests) 392ms
+stdout | tests/notifications.report-email.worker.test.ts > notifications worker report_email queue path > fetches the PDF from R2 and sends a report email attachment
+Sent report email with PDF attachment {
+  scope: 'notification-worker',
+  requestId: 'cc6b1862-38d5-4891-80d1-62ebb27f0afa',
+  traceId: 'd7064bd2d93143bd8cdf13adae1b1c0d',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stdout | tests/notifications.report-email.worker.test.ts > notifications worker report_email queue path > uses a released queued locale
+Sent report email with PDF attachment {
+  scope: 'notification-worker',
+  requestId: '18586233-606e-4996-a565-9e95b9743f84',
+  traceId: '6ee60c0bf50640b08b6ad4355e3cb5d1',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stderr | tests/notifications.report-email.worker.test.ts > notifications worker report_email queue path > retries the message when the PDF object is missing
+Notification queue processing failed {
+  scope: 'notification-worker',
+  requestId: '5a024ac1-0194-479e-8773-cb5f7f985454',
+  traceId: 'e6eacae7-9c27-446a-ac1d-b0d61917bdf2',
+  jobType: 'report_email',
+  error: '[redacted]',
+  retryable: true
+}
+
+stdout | tests/notifications.report-email.worker.test.ts > notifications worker report_email queue path > does not resend a report email when the same queue message is redelivered
+Sent report email with PDF attachment {
+  scope: 'notification-worker',
+  requestId: '98ba5518-601c-481e-9065-3b882a50eb17',
+  traceId: 'bb45a8513a23482e90e69ad6a06eebb0',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stdout | tests/notifications.report-email.worker.test.ts > notifications worker report_email queue path > does not resend a report email when the same queue message is redelivered
+Skipping duplicate report email delivery {
+  scope: 'notification-worker',
+  requestId: '5607a875-b048-40c9-aacd-22a4a6b56938',
+  traceId: '66330bcf09d64ca886e10c86af7870fc',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  to: '[redacted-email]'
+}
+
+stderr | tests/notifications.report-email.worker.test.ts > notifications worker report_email queue path > dead-letters terminal report email failures
+Notification queue processing failed {
+  scope: 'notification-worker',
+  requestId: 'c90045df-a6f4-4525-a1b2-61b2e80fd0b3',
+  traceId: '910e6696-b1c7-4db3-8a37-172de586d2f1',
+  jobType: 'report_email',
+  error: '[redacted]',
+  retryable: false
+}
+
+ ✓ tests/notifications.report-email.worker.test.ts (5 tests) 382ms
+ ❯ tests/api.documents.recovered-reports.test.ts (2 tests | 1 failed) 17ms
+     ✓ uploads patient pages as one recovered report 14ms
+     × uploads caregiver proxy pages against caregiver billing 3ms
+ ✓ tests/drizzle-meta.test.ts (21 tests) 10ms
+ ✓ tests/api.report-email-route.test.ts (6 tests) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api.documents.recovered-reports.test.ts > authenticated recovered report upload API > uploads caregiver proxy pages against caregiver billing
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'caregiver-1', 'proxy-1' ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   "caregiver-1",
++   Request {},
+    "proxy-1",
++   "document.write",
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/api.documents.recovered-reports.test.ts:125:47
+    123|     } as never);
+    124|
+    125|     expect(requirePatientWorkspaceCapability).toHaveBeenCalledWith("ca…
+       |                                               ^
+    126|     expect(uploadRecoveredReport).toHaveBeenCalledWith(
+    127|       expect.objectContaining({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 54 passed (55)
+   Start at  02:14:49
+   Duration  7.44s (transform 2.03s, setup 0ms, import 2.68s, tests 2.81s, environment 1.54s)
+

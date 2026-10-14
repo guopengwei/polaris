@@ -1,0 +1,385 @@
+$ vitest run -- tests/codebase-runtime-regressions.test.ts
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/trial-matcher.engine.test.ts (47 tests) 14510ms
+     ✓ matches biomarker tokens without substring collisions  370ms
+     ✓ returns exact governed findings for candidate eligibility batches  319ms
+     ✓ uses the abortable Gemini REST path for worker eligibility calls  307ms
+     ✓ preserves pediatric trial ages while bounding patient ages  310ms
+     ✓ partitions enhanced assessment batches within the evidence packet bound  323ms
+     ✓ keeps a line-dense single-trial assessment within the evidence packet bound  331ms
+     ✓ resolves enhanced criterion IDs to exact registry wording  317ms
+     ✓ does not require duplicated criterion text when a registry ID is supplied  310ms
+     ✓ abstains on enhanced criterion IDs absent from registry evidence  310ms
+     ✓ does not fail an enhanced batch when the model invents a criterion ID  308ms
+     ✓ recovers from an invalid assessment cache entry (false, '[]')  304ms
+     ✓ allows enhanced assessments to omit the optional score breakdown  301ms
+     ✓ filters out interventional non-treatment primary purpose trials  304ms
+     ✓ does not expand condition searches using broad umbrella terms  341ms
+     ✓ includes basket solid tumor trials even without biomarker overlap but favors overlaps  329ms
+     ✓ weights cancer type higher than basket trial relevance  401ms
+     ✓ prioritizes cancer subtype matches when subtype is known  326ms
+     ✓ correctly scores trials with heavy weighting for biomarkers  311ms
+     ✓ applies exact variant bonus when variant token matches trial text  318ms
+     ✓ passes moderate-length context without truncation  319ms
+     ✓ includes prior guideline analysis in search term prompts  307ms
+     ✓ respects location overrides even without the strict toggle  316ms
+     ✓ does not enforce a US fallback when no location preference is available  323ms
+     ✓ supports non-US country location preferences  322ms
+     ✓ caches search terms per override combination  317ms
+     ✓ preserves existing matches when replacement insert fails  300ms
+     ✓ allows non-strict location mismatches to continue to LLM assessment  313ms
+     ✓ replaces large match sets without exceeding SQLite variable limits  320ms
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 1, candidates: 100, elapsedMs: 25200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 3, candidates: 100, elapsedMs: 9700 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed +0
+trial-simulated-benchmark { seed: 0, concurrency: 5, candidates: 100, elapsedMs: 5600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 1, candidates: 100, elapsedMs: 37100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 3, candidates: 100, elapsedMs: 11900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 1
+trial-simulated-benchmark { seed: 1, concurrency: 5, candidates: 100, elapsedMs: 7200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 1, candidates: 100, elapsedMs: 40500 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 3, candidates: 100, elapsedMs: 24800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 2
+trial-simulated-benchmark { seed: 2, concurrency: 5, candidates: 100, elapsedMs: 8600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 1, candidates: 100, elapsedMs: 54800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 3, candidates: 100, elapsedMs: 17600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 3
+trial-simulated-benchmark { seed: 3, concurrency: 5, candidates: 100, elapsedMs: 10100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 1, candidates: 100, elapsedMs: 33300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 3, candidates: 100, elapsedMs: 9200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 4
+trial-simulated-benchmark { seed: 4, concurrency: 5, candidates: 100, elapsedMs: 6600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 1, candidates: 100, elapsedMs: 32800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 3, candidates: 100, elapsedMs: 11900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 5
+trial-simulated-benchmark { seed: 5, concurrency: 5, candidates: 100, elapsedMs: 8100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 1, candidates: 100, elapsedMs: 46600 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 3, candidates: 100, elapsedMs: 23700 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 6
+trial-simulated-benchmark { seed: 6, concurrency: 5, candidates: 100, elapsedMs: 16000 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 1, candidates: 100, elapsedMs: 48900 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 3, candidates: 100, elapsedMs: 22800 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 7
+trial-simulated-benchmark { seed: 7, concurrency: 5, candidates: 100, elapsedMs: 10100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 1, candidates: 100, elapsedMs: 25200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 3, candidates: 100, elapsedMs: 9200 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 8
+trial-simulated-benchmark { seed: 8, concurrency: 5, candidates: 100, elapsedMs: 6100 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 1 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 1, candidates: 100, elapsedMs: 47300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 3 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 3, candidates: 100, elapsedMs: 13300 }
+
+stdout | tests/trial-matcher.parallel.test.ts > durable parallel trial assessment > benchmarks 100 candidates with 5 slots, seed 9
+trial-simulated-benchmark { seed: 9, concurrency: 5, candidates: 100, elapsedMs: 7100 }
+
+ ✓ tests/trial-matcher.parallel.test.ts (36 tests) 11656ms
+     ✓ assesses 25 batches in nine latency rounds with three slots and scoped reads  445ms
+     ✓ retains successful batches across an interrupted request and retries only failed work  325ms
+     ✓ rejects incomplete results without counting or publishing them  330ms
+     ✓ fences stale batch leases and never overwrites a completed result  327ms
+     ✓ shares the request cap across runs and honors provider Retry-After  327ms
+     ✓ fences canceled parent jobs even while a batch lease is live  315ms
+     ✓ benchmarks 100 candidates with 1 slots, seed +0  315ms
+     ✓ benchmarks 100 candidates with 3 slots, seed +0  330ms
+     ✓ benchmarks 100 candidates with 5 slots, seed +0  320ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 1  323ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 1  322ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 1  330ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 2  344ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 2  328ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 2  316ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 3  322ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 3  320ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 3  320ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 4  319ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 4  316ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 4  314ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 5  311ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 5  317ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 5  314ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 6  320ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 6  328ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 6  325ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 7  340ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 7  343ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 7  312ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 8  311ms
+     ✓ benchmarks 100 candidates with 3 slots, seed 8  307ms
+     ✓ benchmarks 100 candidates with 5 slots, seed 8  310ms
+     ✓ benchmarks 100 candidates with 1 slots, seed 9  314ms
+ ✓ tests/gemini-markdown-helper.test.ts (8 tests) 5149ms
+     ✓ falls back to OpenAI-compatible provider when Google extraction fails  2604ms
+     ✓ uses Gemini model IDs with the OpenAI-compatible extraction provider  2538ms
+ ❯ tests/services/pro-reports.test.ts (12 tests | 1 failed) 4415ms
+     ✓ sets professional status with grant metadata  438ms
+     ✓ clears professional grant metadata on revoke  357ms
+     ✓ rejects stored HIS exports that lack the clinician-review warning  341ms
+     ✓ rejects HIS export for non-professional caregivers  367ms
+     ✓ rejects HIS export when the guideline job is missing  362ms
+     ✓ schedules HIS export for professional caregivers  371ms
+     ✓ finds completed caregiver guidelines for managed-patient pro reports  356ms
+     ✓ schedules HIS export from a caregiver-audience guideline  490ms
+     ✓ rejects patient education for non-professional caregivers  329ms
+     ✓ pins patient education to the current head when an older snapshot is reused  338ms
+     × retains the published artifact and its provenance during a replacement 338ms
+     ✓ schedules patient education for professional caregivers  328ms
+ ✓ tests/analysis-lineage.test.ts (15 tests) 5048ms
+     ✓ parses legacy comma-separated snapshot document ids  435ms
+     ✓ parses legacy JSON snapshot document ids  349ms
+     ✓ parses structured metadata document ids before legacy text  338ms
+     ✓ parses serialized structured metadata document ids before legacy text  332ms
+     ✓ resolves latest document insights for a context hash  342ms
+     ✓ resolves latest document insights for explicit document ids  340ms
+     ✓ resolves snapshots by patient and context hash together  330ms
+     ✓ does not resolve foreign document insights from snapshot metadata  335ms
+     ✓ uses stable tie-breakers when insight timestamps match  340ms
+     ✓ records lineage idempotently for the latest insights  358ms
+     ✓ records explicit-document lineage idempotently  320ms
+     ✓ records exact source insights idempotently  308ms
+     ✓ loads completed guideline analysis seeds for a context hash  314ms
+     ✓ falls back to caregiver guideline seeds when no patient seed exists  306ms
+     ✓ loads trial match seeds in ranking order  301ms
+ ✓ tests/patient-actions.server.test.ts (12 tests) 4814ms
+     ✓ collapses dependent blockers, persists a patient-confirmed condition and resumes only authorized affected work  460ms
+     ✓ rejects stale evidence before accepting a command and permits durable drafts without completing work  366ms
+     ✓ identifies date-blocked records with or without a linked generic review task  347ms
+     ✓ accepts structured document facts without a provider or a prior extraction and closes linked tasks  506ms
+     ✓ repairs interrupted dispatch and allows a later correction to supersede pending successor work  407ms
+     ✓ excludes skipped dependent work and leaves failed siblings unchanged  353ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=false)  360ms
+     ✓ supersedes queued execution but preserves already claimed work (claimed=true)  361ms
+     ✓ provides durable free PDF recovery through the shared action list  346ms
+     ✓ snapshot reconciliation does not revive failed siblings or excluded historical artifacts  357ms
+     ✓ keeps an unchanged confirmed condition without another snapshot or execution  372ms
+     ✓ versions ready record corrections and preserves failed extraction jobs, earlier artifacts and undated facts  575ms
+ ✓ tests/messaging.server.test.ts (23 tests) 3747ms
+     ✓ retrieves messages in a thread  1110ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1106ms
+     ✓ queues email notification when message is sent  505ms
+     ✓ routes proxy patient message notifications to the owning caregiver  508ms
+stdout | tests/analytics.monitors.test.ts > analytics monitors > calculates cost summary and triggers alert when thresholds exceeded
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 14.602,
+  alertTriggered: true
+}
+
+stderr | tests/analytics.monitors.test.ts > analytics monitors > alerts with critical severity on analytics SQL parser errors
+Analytics monitor query failed {
+  scope: 'test',
+  worker: 'analytics-cost',
+  kind: 'analytics.query_syntax_error',
+  severity: 'critical',
+  error: '[redacted]',
+  windowHours: 24,
+  status: 400,
+  contentType: 'text/plain;charset=UTF-8',
+  responseSnippet: "line 1:16 mismatched input 'FROMM'"
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes null aggregate rows from cost queries
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 0,
+  alertTriggered: false
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes string aggregate rows from cost queries
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 0.666,
+  alertTriggered: false
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > flags streaming payload thresholds
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'analytics-streaming',
+  worker: 'analytics-streaming',
+  severity: 'warning',
+  message: 'Streaming monitor detected ingestion threshold breach.'
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > flags streaming payload thresholds
+Streaming monitor run completed {
+  scope: 'analytics-streaming',
+  windowHours: 6,
+  maxBytes: 2000000,
+  maxDurationMs: 1500,
+  alertTriggered: true
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > alerts when document ingestion failure rate exceeds threshold
+Doc ingestion monitor run completed {
+  scope: 'analytics-doc-ingestion',
+  windowHours: 1,
+  totalCount: 100,
+  failureRate: 0.07,
+  threshold: 0.05,
+  alertTriggered: true
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes string aggregates for the doc ingestion monitor
+Alert dispatcher noop (missing EMAIL binding) {
+  scope: 'analytics-doc-ingestion',
+  worker: 'analytics-doc-ingestion',
+  severity: 'warning',
+  message: 'Gemini document extraction failure rate exceeded threshold.'
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > normalizes string aggregates for the doc ingestion monitor
+Doc ingestion monitor run completed {
+  scope: 'analytics-doc-ingestion',
+  windowHours: 1,
+  totalCount: 100,
+  failureRate: 0.07,
+  threshold: 0.05,
+  alertTriggered: true
+}
+
+stderr | tests/analytics.monitors.test.ts > analytics monitors > alerts on non-syntax query failures for doc ingestion monitor
+Analytics monitor query failed {
+  scope: 'test',
+  worker: 'analytics-doc-ingestion',
+  kind: 'analytics.query_failed',
+  severity: 'warning',
+  error: '[redacted]',
+  windowHours: 1,
+  status: 502,
+  contentType: 'text/plain;charset=UTF-8',
+  responseSnippet: 'upstream timeout'
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > does not alert when failure rate stays below configured threshold
+Doc ingestion monitor run completed {
+  scope: 'analytics-doc-ingestion',
+  windowHours: 1,
+  totalCount: 50,
+  failureRate: 0.06,
+  threshold: 0.2,
+  alertTriggered: false
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > alerts when queue reliability breaches failure and retry thresholds
+Queue reliability monitor run completed {
+  scope: 'analytics-queue-reliability',
+  windowHours: 6,
+  totalCount: 200,
+  failureRate: 0.17,
+  maxAttemptsSeen: 6,
+  alertTriggered: true
+}
+
+stdout | tests/analytics.monitors.test.ts > analytics monitors > does not alert when queue reliability stays within configured limits
+Queue reliability monitor run completed {
+  scope: 'analytics-queue-reliability',
+  windowHours: 6,
+  totalCount: 100,
+  failureRate: 0.05,
+  maxAttemptsSeen: 2,
+  alertTriggered: false
+}
+
+stderr | tests/analytics.monitors.test.ts > analytics monitors > alerts with critical severity on queue monitor SQL parser errors
+Analytics monitor query failed {
+  scope: 'test',
+  worker: 'analytics-queue-reliability',
+  kind: 'analytics.query_syntax_error',
+  severity: 'critical',
+  error: '[redacted]',
+  windowHours: 6,
+  threshold: 0.2,
+  minEvents: 25,
+  attemptThreshold: 4,
+  status: 400,
+  contentType: 'text/plain;charset=UTF-8',
+  responseSnippet: "line 1:15 mismatched input 'FORM'"
+}
+
+ ✓ tests/analytics.monitors.test.ts (12 tests) 4209ms
+     ✓ calculates cost summary and triggers alert when thresholds exceeded  417ms
+     ✓ alerts with critical severity on analytics SQL parser errors  363ms
+     ✓ normalizes null aggregate rows from cost queries  344ms
+     ✓ normalizes string aggregate rows from cost queries  355ms
+     ✓ flags streaming payload thresholds  341ms
+     ✓ alerts when document ingestion failure rate exceeds threshold  344ms
+     ✓ normalizes string aggregates for the doc ingestion monitor  345ms
+     ✓ alerts on non-syntax query failures for doc ingestion monitor  353ms
+     ✓ does not alert when failure rate stays below configured threshold  341ms
+     ✓ alerts when queue reliability breaches failure and retry thresholds  329ms
+     ✓ does not alert when queue reliability stays within configured limits  343ms
+     ✓ alerts with critical severity on queue monitor SQL parser errors  333ms
+ ✓ tests/admin-patients.server.test.ts (7 tests) 2611ms
+     ✓ creates a patient with a profile  437ms
+     ✓ updates patient attributes and profile fields  374ms
+     ✓ creates support connections for a patient  357ms
+     ✓ derives admin support connection access level from the authoritative role field  370ms
+     ✓ falls back to structured diagnoses when profile is empty  355ms
+     ✓ prefers oncology diagnoses over newer incidental findings in admin fallback  355ms
+     ✓ does not derive admin fallback diagnosis from incidental findings alone  361ms
+ ✓ tests/case-refresh-guideline-selection.test.ts (6 tests) 2111ms
+   ✓ dispatches the LLM's clear choice without requiring manual selection  452ms
+   ✓ requests manual review for uncertainty (0.8, false)  331ms
+   ✓ requests manual review for uncertainty (0.95, true)  316ms
+   ✓ requests manual review for uncertainty (null, false)  321ms
+   ✓ resumes a selection review with item reason guideline_selection_required when the model becomes decisive  336ms
+   ✓ resumes a selection review with item reason null when the model becomes decisive  353ms
+ ✓ tests/artifact-deletion.server.test.ts (6 tests) 2083ms
+     ✓ collects all document-owned artifact families before D1 deletion  380ms
+     ✓ never processes preparing work while the document exists  319ms
+     ✓ repairs a crash between job and item registration  368ms
+     ✓ recovers a crash after document deletion but before pending  328ms
+     ✓ reclaims a stale processing job after a worker crash  352ms
+     ✓ retains failed keys and completes them idempotently on cleanup retry  336ms
+[ELIFECYCLE] Test failed. See above for more details.

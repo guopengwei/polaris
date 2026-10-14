@@ -1,10 +1,5 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
-import { isLlmJobRuntimeV2AiEnabled } from "@workers/shared/llm-jobs/flags";
-import { createLlmJob } from "@workers/shared/llm-jobs/runtime";
-import { createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
-import { and, eq, sql } from "drizzle-orm";
 import {
   ArrowRightIcon,
   BookOpenCheckIcon,
@@ -26,12 +21,9 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import { retryDbOperation } from "~/lib/database/retry.server";
-import { aiTasks, llmJobs } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { supportPatientRoutes, withQuery } from "~/lib/routes";
 import {
   normalizeSecondOpinionReport,
@@ -39,11 +31,13 @@ import {
 } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
-  buildClinicalSummaryIdempotencyKey,
   CLINICAL_SUMMARY_PROMPT_VERSION,
-  CLINICAL_SUMMARY_TASK_TYPE,
   extractClinicalSummaryFromSnapshotMetadata,
 } from "~/lib/services/clinical-summary.server";
+import {
+  getActiveClinicalSummaryTask,
+  requestClinicalSummary,
+} from "~/lib/services/clinical-summary-request.server";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import {
   getSupportPatientSummary,
@@ -90,9 +84,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const env = getRuntimeEnv();
   const queue = env.AI_QUEUE;
-  const runtimeV2Enabled = isLlmJobRuntimeV2AiEnabled(
-    env as { LLM_JOB_RUNTIME_V2_AI?: string },
-  );
   const { language } = await resolveRequestLanguage(request);
 
   const [summary, snapshot] = await Promise.all([
@@ -109,6 +100,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           snapshotMetadata: snapshot.metadata,
           snapshotHash: snapshot.inputHash,
           promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
+          language,
         })
       : null;
 
@@ -116,259 +108,21 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     taskId: string;
     status: ClinicalSummaryStatus;
     dispatchPending?: boolean;
-  } | null = null;
+  } | null = snapshot
+    ? await getActiveClinicalSummaryTask({
+        patientId,
+        snapshotHash: snapshot.inputHash,
+        language,
+      })
+    : null;
 
   if (snapshot?.id && snapshot.summary && !clinicalSummary && queue) {
-    const idempotencyKey = buildClinicalSummaryIdempotencyKey({
+    clinicalSummaryTask = await requestClinicalSummary({
+      env,
       patientId,
-      snapshotHash: snapshot.inputHash,
-      promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
-    });
-
-    // Use retry logic for transient D1 errors
-    const [existing] = await retryDbOperation(
-      () =>
-        db
-          .select({
-            id: aiTasks.id,
-            status: aiTasks.status,
-          })
-          .from(aiTasks)
-          .where(
-            and(
-              eq(aiTasks.patientId, patientId),
-              eq(aiTasks.taskType, CLINICAL_SUMMARY_TASK_TYPE),
-              eq(aiTasks.idempotencyKey, idempotencyKey),
-            ),
-          )
-          .limit(1),
-      { maxAttempts: 3, delayMs: 100 },
-    );
-
-    const canonicalPayload = {
-      documentIds: [] as string[],
-      payload: {
-        snapshotId: snapshot.id,
-        snapshotHash: snapshot.inputHash,
-        promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
-      },
+      snapshot,
       language,
-    };
-
-    const enqueueTask = async (taskId: string, traceId: string) => {
-      if (runtimeV2Enabled) {
-        const result = await dispatchLlmJob(db, queue, {
-          jobId: taskId,
-          worker: "ai",
-        });
-        return result.disposition === "pending_recovery";
-      }
-
-      const message = createAiQueueMessage({
-        taskId,
-        patientId,
-        taskType: CLINICAL_SUMMARY_TASK_TYPE,
-        priority: "interactive",
-        traceId,
-        documentIds: [],
-        language,
-        payload: canonicalPayload.payload,
-      });
-      await enqueueAiMessage(queue, message);
-      return false;
-    };
-
-    if (existing) {
-      if (isActiveOrPendingLlmJobStatus(existing.status)) {
-        const [canonicalDispatch] = runtimeV2Enabled
-          ? await db
-              .select({ queueEnqueuedAt: llmJobs.queueEnqueuedAt })
-              .from(llmJobs)
-              .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
-              .limit(1)
-          : [];
-        clinicalSummaryTask = {
-          taskId: existing.id,
-          status: existing.status as ClinicalSummaryStatus,
-          dispatchPending: Boolean(
-            runtimeV2Enabled &&
-              canonicalDispatch &&
-              !canonicalDispatch.queueEnqueuedAt,
-          ),
-        };
-      } else {
-        const now = new Date();
-        const traceId = crypto.randomUUID();
-        await db
-          .update(aiTasks)
-          .set({
-            status: "queued",
-            lastError: null,
-            attempts: 0,
-            traceId,
-            queuedAt: now,
-            startedAt: null,
-            completedAt: null,
-            updatedAt: now,
-          })
-          .where(eq(aiTasks.id, existing.id));
-
-        if (runtimeV2Enabled) {
-          const [existingCanonicalJob] = await db
-            .select({ id: llmJobs.id })
-            .from(llmJobs)
-            .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
-            .limit(1);
-
-          if (existingCanonicalJob) {
-            await db
-              .update(llmJobs)
-              .set({
-                status: "queued",
-                payload: JSON.stringify(canonicalPayload),
-                traceId: null,
-                claimedAt: null,
-                leaseExpiresAt: null,
-                completedAt: null,
-                lastError: null,
-                dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
-                dispatchAttempts: 0,
-                dispatchPendingAt: now,
-                queueEnqueuedAt: null,
-                lastDispatchError: null,
-                availableAt: now,
-                queuedAt: now,
-                updatedAt: now,
-              })
-              .where(and(eq(llmJobs.id, existing.id), eq(llmJobs.worker, "ai")))
-              .run();
-          } else {
-            await createLlmJob(db, {
-              id: existing.id,
-              worker: "ai",
-              jobType: CLINICAL_SUMMARY_TASK_TYPE,
-              patientId,
-              requestedBy: patientId,
-              phase: "default",
-              priority: "interactive",
-              idempotencyKey,
-              payload: canonicalPayload,
-              availableAt: now,
-              queuedAt: now,
-              legacyTable: "ai_tasks",
-              legacyJobId: existing.id,
-            });
-          }
-        }
-
-        try {
-          const dispatchPending = await enqueueTask(existing.id, traceId);
-          clinicalSummaryTask = {
-            taskId: existing.id,
-            status: "queued",
-            dispatchPending,
-          };
-        } catch (error) {
-          const failure =
-            error instanceof Error ? error : new Error(String(error));
-          await db
-            .update(aiTasks)
-            .set({
-              status: "failed",
-              lastError: failure.message,
-              updatedAt: new Date(),
-            })
-            .where(eq(aiTasks.id, existing.id));
-          clinicalSummaryTask = { taskId: existing.id, status: "failed" };
-        }
-      }
-    } else {
-      const now = new Date();
-      const taskId = crypto.randomUUID();
-      const traceId = crypto.randomUUID();
-      await db
-        .insert(aiTasks)
-        .values({
-          id: taskId,
-          patientId,
-          taskType: CLINICAL_SUMMARY_TASK_TYPE,
-          status: "queued",
-          priority: "interactive",
-          attempts: 0,
-          lastError: null,
-          idempotencyKey,
-          payload: JSON.stringify({
-            snapshotId: snapshot.id,
-            snapshotHash: snapshot.inputHash,
-            promptVersion: CLINICAL_SUMMARY_PROMPT_VERSION,
-          }),
-          traceId,
-          queuedAt: now,
-          startedAt: null,
-          completedAt: null,
-          updatedAt: now,
-        })
-        .onConflictDoNothing();
-
-      const [created] = await db
-        .select({ id: aiTasks.id, status: aiTasks.status })
-        .from(aiTasks)
-        .where(
-          and(
-            eq(aiTasks.patientId, patientId),
-            eq(aiTasks.taskType, CLINICAL_SUMMARY_TASK_TYPE),
-            eq(aiTasks.idempotencyKey, idempotencyKey),
-          ),
-        )
-        .limit(1);
-
-      if (created) {
-        clinicalSummaryTask = {
-          taskId: created.id,
-          status: created.status as ClinicalSummaryStatus,
-        };
-        if (created.id === taskId) {
-          if (runtimeV2Enabled) {
-            await createLlmJob(db, {
-              id: taskId,
-              worker: "ai",
-              jobType: CLINICAL_SUMMARY_TASK_TYPE,
-              patientId,
-              requestedBy: patientId,
-              phase: "default",
-              priority: "interactive",
-              idempotencyKey,
-              payload: canonicalPayload,
-              availableAt: now,
-              queuedAt: now,
-              legacyTable: "ai_tasks",
-              legacyJobId: taskId,
-            });
-          }
-
-          try {
-            const dispatchPending = await enqueueTask(taskId, traceId);
-            clinicalSummaryTask = {
-              taskId,
-              status: "queued",
-              dispatchPending,
-            };
-          } catch (error) {
-            const failure =
-              error instanceof Error ? error : new Error(String(error));
-            await db
-              .update(aiTasks)
-              .set({
-                status: "failed",
-                lastError: failure.message,
-                updatedAt: new Date(),
-              })
-              .where(eq(aiTasks.id, taskId));
-            clinicalSummaryTask = { taskId, status: "failed" };
-          }
-        }
-      }
-    }
+    });
   }
 
   // Log workspace view
@@ -394,7 +148,7 @@ export default function SupportPatientSummaryRoute() {
   const revalidator = useRevalidator();
 
   useEffect(() => {
-    if (clinicalSummary.text || !clinicalSummary.task) {
+    if (!clinicalSummary.task) {
       return;
     }
     if (

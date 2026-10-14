@@ -543,6 +543,7 @@ async function handleQueue(
         `https://queue.internal/second-opinion/${payload.jobId}`,
       ),
       params: {},
+      executionGuard: canonicalGuard,
     }) as SecondOpinionRouteContext;
 
     const jobLogger = logger.child({
@@ -561,7 +562,7 @@ async function handleQueue(
         payload,
         jobLogger,
         metrics,
-        message.attempts,
+        canonicalGuard?.attempt ?? message.attempts,
       );
 
       if (canonicalGuard) {
@@ -811,7 +812,7 @@ async function handleScheduled(
   }
 
   try {
-    const db = getWorkerDb(context.env);
+    const db = getWorkerDb(context.env, context.executionGuard);
     const sweep = runtimeV2Enabled
       ? await (async () => {
           const canonicalSweep = await recoverAndSweepLlmJobs(db, queue, {
@@ -929,6 +930,7 @@ async function processSecondOpinionJob(
   // If the job is already marked as processing and this delivery attempt is not
   // newer than what we've recorded, treat it as a concurrent duplicate.
   if (
+    !context.executionGuard &&
     existingJob.status === "processing" &&
     messageAttempts <= (existingJob.attempts ?? 0)
   ) {
@@ -1035,7 +1037,7 @@ async function markSecondOpinionReportFailure(
     versions: { promptVersion: number; schemaVersion: number };
   },
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   await db
     .update(secondOpinionReports)
@@ -1182,7 +1184,7 @@ async function runSecondOpinionJob(
             language: jobLanguage,
           }),
         });
-        await getWorkerDb(context.env)
+        await getWorkerDb(context.env, context.executionGuard)
           .update(guidelineJobs)
           .set({
             payload: JSON.stringify({
@@ -1449,7 +1451,7 @@ async function markSecondOpinionJobProcessing(
   context: SecondOpinionRouteContext,
   jobId: string,
 ): Promise<SecondOpinionJobRow | null> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const records = await db
     .select()
     .from(guidelineJobs)
@@ -1460,7 +1462,7 @@ async function markSecondOpinionJobProcessing(
     return null;
   }
   const now = new Date();
-  const attempts = (job.attempts ?? 0) + 1;
+  const attempts = context.executionGuard?.attempt ?? (job.attempts ?? 0) + 1;
   const startedAt = job.startedAt ?? now;
   await db
     .update(guidelineJobs)
@@ -1489,7 +1491,7 @@ async function markSecondOpinionJobCompleted(
   job: SecondOpinionJobRow,
   result: { resultId?: string | null; result?: unknown },
 ): Promise<SecondOpinionJobRow> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   let resultJson = job.result ?? null;
   if (result.result !== undefined) {
@@ -1524,7 +1526,8 @@ async function markSecondOpinionJobCompleted(
     },
     completedAt: now.toISOString(),
   });
-  await finalizeJobPayment(db, job.id, "second_opinion", true);
+  if (!context.executionGuard)
+    await finalizeJobPayment(db, job.id, "second_opinion", true);
 
   return {
     ...job,
@@ -1544,7 +1547,7 @@ async function markSecondOpinionJobFailure(
   error: Error,
   plan: { retry: boolean; delaySeconds?: number },
 ) {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   await db
     .update(guidelineJobs)
@@ -1561,7 +1564,7 @@ async function markSecondOpinionJobFailure(
     .where(eq(guidelineJobs.id, job.id));
 
   // Finalize payment - refund credit on actual failure (not retry)
-  if (!plan.retry) {
+  if (!plan.retry && !context.executionGuard) {
     await finalizeJobPayment(db, job.id, "second_opinion", false);
     await releaseFailedAnalysisReportUpgradeJob({
       database: db,
@@ -1578,7 +1581,7 @@ async function recordSecondOpinionDeadLetter(
   payload: SecondOpinionQueueMessage,
   error: Error,
 ) {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   const id = `second-opinion:${job.id}`;
   const values = {

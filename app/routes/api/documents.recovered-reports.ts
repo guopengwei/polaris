@@ -9,8 +9,8 @@ import {
   DocumentRecoveryUploadError,
   uploadRecoveredReport,
 } from "~/lib/services/document-recovery.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
-import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents.recovered-reports";
@@ -59,11 +59,14 @@ export async function action({ request, context }: Route.ActionArgs) {
       );
     }
 
-    const { proxyPatient, billingUserId: proxyBillingUserId } =
-      await resolveProxyContext(user.id, requestedPatientId.trim());
-    patientId = proxyPatient.id;
-    billingUserId = proxyBillingUserId;
-    languageUser = proxyPatient;
+    const access = await requirePatientWorkspaceCapability(
+      request,
+      requestedPatientId.trim(),
+      "document.write",
+    );
+    patientId = access.patientId;
+    billingUserId = access.billingOwner.userId;
+    languageUser = { id: patientId, role: "patient" };
   } else {
     return data<DocumentMutationResponse>(
       {

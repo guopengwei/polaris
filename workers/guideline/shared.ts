@@ -448,7 +448,7 @@ export async function loadAnalysisRun(
   audience: GuidelineAnalysisAudience = "patient",
   versions?: AnalysisReportVersions,
 ): Promise<GuidelineAnalysisRow | null> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const resolvedLanguage =
     typeof language === "string" ? normalizeQueueLanguage(language) : undefined;
   const whereClause = contextHash
@@ -1183,7 +1183,7 @@ export async function upsertAnalysisRun(
   if (!payload) {
     throw new Error("Refusing to persist an invalid guideline analysis");
   }
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
@@ -1353,7 +1353,7 @@ export async function runFreshAnalysis(
     language?: string;
   },
 ): Promise<GuidelineAnalysisRow> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const language = normalizeQueueLanguage(input.language);
   const audience = input.audience ?? "patient";
 

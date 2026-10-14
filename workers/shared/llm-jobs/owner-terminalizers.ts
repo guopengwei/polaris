@@ -3,6 +3,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import {
   aiTasks,
+  clinicalTrialMatches,
   deepSearchReports,
   guidelineJobs,
   molecularTumorBoardReports,
@@ -217,6 +218,17 @@ const trialDefinitionBase = standardDefinition({
 
 const trialDefinition: AnalysisOwnerDefinition = {
   async complete(db, job) {
+    if (job.jobType === "single-trial-assessment") {
+      const payload = JSON.parse(job.payload ?? "{}");
+      const match = await db.query.clinicalTrialMatches.findFirst({
+        where: and(
+          eq(clinicalTrialMatches.id, payload.trialId ?? ""),
+          eq(clinicalTrialMatches.patientId, job.patientId),
+        ),
+      });
+      if (!match) throw new Error(`llm_job_owner_not_completed:${job.id}`);
+      return { repaired: false };
+    }
     if (job.jobType !== "trial-candidate-assessment") {
       return trialDefinitionBase.complete(db, job);
     }
@@ -231,7 +243,9 @@ const trialDefinition: AnalysisOwnerDefinition = {
     return { repaired: false };
   },
   fail(db, job, code) {
-    return job.jobType === "trial-candidate-assessment"
+    return ["trial-candidate-assessment", "single-trial-assessment"].includes(
+      job.jobType,
+    )
       ? Promise.resolve({ repaired: false })
       : trialDefinitionBase.fail(db, job, code);
   },

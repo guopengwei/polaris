@@ -1,3 +1,7 @@
+vi.mock("@workers/notifications/report-email-delivery", () => ({
+  persistReportEmailDelivery: vi.fn(),
+}));
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/middlewares/auth-guard", () => ({

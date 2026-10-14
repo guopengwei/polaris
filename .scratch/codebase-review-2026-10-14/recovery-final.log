@@ -1,0 +1,49 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/report-email-recovery.test.ts > recovers pending attachment delivery without its original queue message
+Sent report email with PDF attachment {
+  scope: 'test',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stdout | tests/report-email-recovery.test.ts > recovers expired attachment delivery without its original queue message
+Sent report email with PDF attachment {
+  scope: 'test',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stderr | tests/report-email-recovery.test.ts > keeps a provider failure pending for bounded recovery and preserves its language
+Report email recovery deferred { scope: 'test', notificationId: '[redacted]', error: '[redacted]' }
+
+stderr | tests/report-email-recovery.test.ts > keeps a provider failure pending for bounded recovery and preserves its language
+Report email recovery deferred { scope: 'test', notificationId: '[redacted]', error: '[redacted]' }
+
+ ✓ tests/report-email-recovery.test.ts (3 tests) 942ms
+   ✓ recovers pending attachment delivery without its original queue message  354ms
+stderr | tests/llm-sweeper-isolation.test.ts > isolates poisoned terminal intent while recovering other dispatches and expired jobs
+LLM job recovery deferred {
+  jobId: 'poison-job',
+  worker: 'ai',
+  error: 'llm_job_owner_not_completed:poison-job:processing'
+}
+
+ ✓ tests/llm-sweeper-isolation.test.ts (1 test) 358ms
+   ✓ isolates poisoned terminal intent while recovering other dispatches and expired jobs  357ms
+ ✓ tests/api.documents.recovered-reports.test.ts (2 tests) 15ms
+
+ Test Files  3 passed (3)
+      Tests  6 passed (6)
+   Start at  02:18:24
+   Duration  4.67s (transform 1.85s, setup 0ms, import 2.73s, tests 1.31s, environment 457ms)
+

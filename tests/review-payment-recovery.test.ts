@@ -249,6 +249,10 @@ describe("payments worker", () => {
   });
 
   it("marks exhausted retryable failures as failed and writes a dead letter", async () => {
+    await context.db
+      .update(paymentBatches)
+      .set({ retryAttempts: 4 })
+      .where(eq(paymentBatches.id, "batch_001"));
     env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
     env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
 
@@ -321,6 +325,10 @@ describe("payments worker", () => {
   });
 
   it("does not acknowledge before terminal persistence succeeds", async () => {
+    await context.db
+      .update(paymentBatches)
+      .set({ retryAttempts: 4 })
+      .where(eq(paymentBatches.id, "batch_001"));
     env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
     env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
     globalThis.fetch = vi.fn(
@@ -362,7 +370,7 @@ describe("payments worker", () => {
           where: eq(paymentBatches.id, "batch_001"),
         })
       )?.status,
-    ).toBe("pending");
+    ).toBe("failed");
     expect(await context.db.select().from(integrationDeadLetters)).toHaveLength(
       1,
     );

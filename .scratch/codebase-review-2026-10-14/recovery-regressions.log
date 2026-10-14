@@ -1,0 +1,60 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/codebase-runtime-regressions.test.ts > excludes attachment work from generic email delivery
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-runtime-regressions.test.ts > excludes attachment work from generic email delivery
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Found 1 pending emails
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Completed: 1 sent, 0 failed
+
+stderr | tests/codebase-runtime-regressions.test.ts > recovers lost payment dispatch and expired submission leases
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '0b7aaaa6-acca-47e6-9740-5db407ee6684',
+  traceId: '807d382db18245f1b35dbf366457bcf4',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 4
+}
+
+stderr | tests/codebase-runtime-regressions.test.ts > recovers lost payment dispatch and expired submission leases
+Retrying payment batch {
+  scope: 'payment-worker',
+  requestId: '0b7aaaa6-acca-47e6-9740-5db407ee6684',
+  traceId: '807d382db18245f1b35dbf366457bcf4',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  delaySeconds: 960
+}
+
+ ✓ tests/codebase-runtime-regressions.test.ts (7 tests) 2484ms
+   ✓ recovers an interruption after admission  393ms
+   ✓ keeps the winning admission reserved  351ms
+   ✓ excludes attachment work from generic email delivery  437ms
+   ✓ records a reminder as sent only with a provider receipt  327ms
+   ✓ settles a failed root projection  329ms
+   ✓ schedules the newer snapshot while preserving the published artifact  327ms
+   ✓ recovers lost payment dispatch and expired submission leases  319ms
+ ✓ tests/clinical-summary-request.test.ts (2 tests) 705ms
+   ✓ creates a new regeneration attempt and preserves the terminal attempt  377ms
+   ✓ isolates language request identities and summary cache variants  328ms
+ ✓ tests/llm-job-fenced-database.test.ts (1 test) 398ms
+   ✓ fences inserts, upserts, updates and deletes in SQL after ownership changes  398ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  02:09:43
+   Duration  6.72s (transform 1.35s, setup 0ms, import 2.21s, tests 3.59s, environment 745ms)
+

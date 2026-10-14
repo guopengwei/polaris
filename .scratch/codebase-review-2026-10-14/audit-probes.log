@@ -1,0 +1,177 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts > demonstrates that the generic email cron terminalizes report attachment work
+[Email Processor] Starting to process pending emails...
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts > demonstrates that the generic email cron terminalizes report attachment work
+[Email Processor] Found 1 pending emails
+
+stderr | .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts > demonstrates that the generic email cron terminalizes report attachment work
+Unknown email template: report_email
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts > demonstrates that the generic email cron terminalizes report attachment work
+[Email Processor] Completed: 0 sent, 1 failed
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts > demonstrates that email reminders become sent without a delivery call
+Marked reminder as sent {
+  scope: 'notification-worker',
+  requestId: 'ada6c840-eaf8-4327-95b7-5c9def8bbbbe',
+  traceId: '15fdd231c2704141abf8c4feb4acbb04',
+  deliveryId: '[redacted]',
+  patientId: '[redacted]',
+  channels: [ 'email' ]
+}
+
+stderr | .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts > demonstrates that a fourth-delivery payment failure cannot be recovered
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: 'eb86aefe-5624-453d-9a73-0c3834d44933',
+  traceId: '571ea4374ce34575b33a6d924ce079ee',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 4
+}
+Retrying payment batch {
+  scope: 'payment-worker',
+  requestId: 'eb86aefe-5624-453d-9a73-0c3834d44933',
+  traceId: '571ea4374ce34575b33a6d924ce079ee',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  delaySeconds: 960
+}
+
+ ✓ .scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts (7 tests) 2010ms
+   ✓ demonstrates that an interruption after admission is never recovered  337ms
+stdout | .scratch/codebase-review-2026-10-14/worker-jobs.repro.ts > reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent
+Received deep search task {
+  scope: 'deep-search-worker',
+  requestId: '75b6bae7-4670-460b-83d3-98dbee2f973b',
+  traceId: 'e3d7ca2b9a84400fa62d304b8a20f483',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  requestedRounds: 3,
+  userQueryHash: 'ee8250fb76e0',
+  userQueryChars: 8,
+  contextChars: 20,
+  biomarkerChars: 0,
+  queueTraceId: '24a36a84-15e9-4a65-871e-07724c8665e5',
+  snapshotId: '[redacted]',
+  contextSource: 'message'
+}
+Skipping duplicate queue message for in-flight report {
+  scope: 'deep-search-worker',
+  requestId: '75b6bae7-4670-460b-83d3-98dbee2f973b',
+  traceId: 'e3d7ca2b9a84400fa62d304b8a20f483',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  previousStatus: 'processing',
+  recordedAttempts: 1,
+  messageAttempts: 1
+}
+
+stderr | .scratch/codebase-review-2026-10-14/worker-jobs.repro.ts > reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent
+Reclaiming stale deep-search run {
+  scope: 'deep-search-worker',
+  requestId: '75b6bae7-4670-460b-83d3-98dbee2f973b',
+  traceId: 'e3d7ca2b9a84400fa62d304b8a20f483',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  activeRunId: '[redacted]',
+  activeAgeMs: 1200677,
+  messageAttempts: 1
+}
+
+stderr | .scratch/codebase-review-2026-10-14/worker-jobs.repro.ts > reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent
+Deep search task failed {
+  scope: 'deep-search-worker',
+  requestId: '75b6bae7-4670-460b-83d3-98dbee2f973b',
+  traceId: 'e3d7ca2b9a84400fa62d304b8a20f483',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  error: '[redacted]',
+  stack: '[redacted]'
+}
+
+stdout | .scratch/codebase-review-2026-10-14/worker-jobs.repro.ts > reproduces single-trial assessment terminal failure pinned by an owner table that never exists
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: 'd8f8c33e-2b8f-4f80-aa7a-217e90a05e21',
+  traceId: 'c8207aea7f4c4609b1d93e1e6e18a317',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | .scratch/codebase-review-2026-10-14/worker-jobs.repro.ts > reproduces single-trial assessment terminal failure pinned by an owner table that never exists
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: 'd8f8c33e-2b8f-4f80-aa7a-217e90a05e21',
+  traceId: 'c8207aea7f4c4609b1d93e1e6e18a317',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+ ✓ .scratch/codebase-review-2026-10-14/worker-jobs.repro.ts (7 tests) 360ms
+ ✓ .scratch/codebase-review-2026-10-14/cross-patient-upload-probe.repro.tsx (1 test) 26ms
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces unescaped HTML in scheduled task email
+[Email Processor] Starting to process pending emails...
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces unescaped HTML in scheduled task email
+[Email Processor] Found 1 pending emails
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces unescaped HTML in scheduled task email
+[Email Processor] Completed: 1 sent, 0 failed
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces patient reminder suppressing every caregiver recipient
+✅ Environment: development
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces patient reminder suppressing every caregiver recipient
+[Todo Reminders] Starting scheduled job...
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces patient reminder suppressing every caregiver recipient
+Found 1 todos due in 24 hours
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces patient reminder suppressing every caregiver recipient
+[Todo Reminders] Due soon reminders queued=1 skipped_notifications_disabled=0 skipped_already_sent=1
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces patient reminder suppressing every caregiver recipient
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces patient reminder suppressing every caregiver recipient
+[Todo Reminders] Job completed successfully
+
+stdout | .scratch/codebase-review-2026-10-14/security-probes.repro.ts > reproduces unauthenticated analytics fetch invoking privileged queries
+Cost monitor run completed {
+  scope: 'analytics-cost',
+  windowHours: 24,
+  estimatedTotalUsd: 0.0111,
+  alertTriggered: false
+}
+
+ ✓ .scratch/codebase-review-2026-10-14/security-probes.repro.ts (5 tests) 1663ms
+   ✓ reproduces professional report source retained after completed account erasure  350ms
+   ✓ reproduces unescaped HTML in scheduled task email  416ms
+   ✓ reproduces patient reminder suppressing every caregiver recipient  309ms
+   ✓ reproduces unauthenticated analytics fetch invoking privileged queries  306ms
+ ✓ .scratch/codebase-review-2026-10-14/frontend-pagination-probe.repro.tsx (1 test) 89ms
+stderr | .scratch/codebase-review-2026-10-14/support-documents-loop-probe.repro.tsx > repeats preview loads after one successful note
+No `HydrateFallback` element provided to render during initial hydration
+
+ ✓ .scratch/codebase-review-2026-10-14/support-documents-loop-probe.repro.tsx (1 test) 117ms
+
+ Test Files  6 passed (6)
+      Tests  22 passed (22)
+   Start at  00:38:52
+   Duration  9.36s (transform 1.69s, setup 0ms, import 3.45s, tests 4.27s, environment 1.32s)
+

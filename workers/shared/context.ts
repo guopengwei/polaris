@@ -1,7 +1,9 @@
 import { type BindingRegistry, getBindingRegistry } from "./bindings";
+import type { LlmJobWriteGuard } from "./llm-jobs/types";
 import { createLogger, type LogMeta, type WorkerLogger } from "./logger";
 
 export interface WorkerContext<Env> {
+  readonly executionGuard?: LlmJobWriteGuard | null;
   readonly request: Request;
   readonly env: Env;
   readonly execution: ExecutionContext;

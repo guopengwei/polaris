@@ -1,0 +1,86 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | .scratch/codebase-review-2026-10-14/worker-jobs-repro.test.ts > reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent
+Received deep search task {
+  scope: 'deep-search-worker',
+  requestId: '2d69d7f3-3307-4d36-9715-fcce83e6dec0',
+  traceId: 'a55b34b41ff744ffb8291c049709cbe7',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  requestedRounds: 3,
+  userQueryHash: 'ee8250fb76e0',
+  userQueryChars: 8,
+  contextChars: 20,
+  biomarkerChars: 0,
+  queueTraceId: '30139db4-7003-433b-b864-c1ad843ef845',
+  snapshotId: '[redacted]',
+  contextSource: 'message'
+}
+Skipping duplicate queue message for in-flight report {
+  scope: 'deep-search-worker',
+  requestId: '2d69d7f3-3307-4d36-9715-fcce83e6dec0',
+  traceId: 'a55b34b41ff744ffb8291c049709cbe7',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  previousStatus: 'processing',
+  recordedAttempts: 1,
+  messageAttempts: 1
+}
+
+stderr | .scratch/codebase-review-2026-10-14/worker-jobs-repro.test.ts > reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent
+Reclaiming stale deep-search run {
+  scope: 'deep-search-worker',
+  requestId: '2d69d7f3-3307-4d36-9715-fcce83e6dec0',
+  traceId: 'a55b34b41ff744ffb8291c049709cbe7',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 1,
+  activeRunId: '[redacted]',
+  activeAgeMs: 1200486,
+  messageAttempts: 1
+}
+
+stderr | .scratch/codebase-review-2026-10-14/worker-jobs-repro.test.ts > reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent
+Deep search task failed {
+  scope: 'deep-search-worker',
+  requestId: '2d69d7f3-3307-4d36-9715-fcce83e6dec0',
+  traceId: 'a55b34b41ff744ffb8291c049709cbe7',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  error: '[redacted]',
+  stack: '[redacted]'
+}
+
+stdout | .scratch/codebase-review-2026-10-14/worker-jobs-repro.test.ts > reproduces single-trial assessment terminal failure pinned by an owner table that never exists
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: '276cc1b2-4a1e-4f55-b9ed-b50ad07584c5',
+  traceId: '1052f3e9dd4a428a8e32f9f0c009d19a',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | .scratch/codebase-review-2026-10-14/worker-jobs-repro.test.ts > reproduces single-trial assessment terminal failure pinned by an owner table that never exists
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '276cc1b2-4a1e-4f55-b9ed-b50ad07584c5',
+  traceId: '1052f3e9dd4a428a8e32f9f0c009d19a',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+ ✓ .scratch/codebase-review-2026-10-14/worker-jobs-repro.test.ts (7 tests) 361ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:35:58
+   Duration  2.44s (transform 1.35s, setup 0ms, import 1.81s, tests 361ms, environment 216ms)
+

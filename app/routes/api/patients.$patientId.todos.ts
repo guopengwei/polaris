@@ -221,6 +221,7 @@ async function handleCreate(
       ? `${appEnv.APP_BASE_URL}${managedPatientRoutes.tasks(patientId)}`
       : `${appEnv.APP_BASE_URL}${patientRoutes.tasks()}`;
     const emailData = {
+      patientId,
       language,
       firstName: notificationRecipient.name || "there",
       title,
@@ -242,6 +243,7 @@ async function handleCreate(
 
     await db.insert(emailNotifications).values({
       id: crypto.randomUUID(),
+      recipientUserId: notificationRecipient.userId,
       to: notificationRecipient.email,
       subject: "",
       template: "todo_created",

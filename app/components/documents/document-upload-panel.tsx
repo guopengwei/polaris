@@ -15,13 +15,13 @@ import {
   type DragEvent,
   type FormEvent,
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { toast } from "sonner";
-
 import type { DocumentUploadPanelProps } from "~/components/documents/document-upload-panel.types";
 import {
   SUPPORTED_DOCUMENT_MIME_SET,
@@ -30,6 +30,7 @@ import {
 import { toDocumentUploadReceipt } from "~/lib/documents/upload-receipt";
 import { useTranslations } from "~/lib/i18n/context";
 import type { DocumentMutationResponse } from "~/types/documents";
+import { getAdaptiveUploadConcurrency } from "./upload-concurrency";
 
 type UploadStatus = "pending" | "uploading" | "success" | "error" | "duplicate";
 
@@ -45,8 +46,6 @@ type UploadEntry = {
 };
 
 const MAX_FILE_SIZE_MB = 50;
-const MIN_PARALLEL_DOCUMENT_UPLOADS = 2;
-const MAX_PARALLEL_DOCUMENT_UPLOADS = 3;
 const MAX_RECOVERY_PAGES = 15;
 const RECOVERY_PAGE_MIME_TYPES = ["image/jpeg", "image/png"] as const;
 const HEIC_MIME_TYPES = new Set(["image/heic", "image/heif"]);
@@ -88,7 +87,24 @@ type RetryPayload =
       pages: File[];
     };
 
-export function DocumentUploadPanel({
+export function DocumentUploadPanel(props: DocumentUploadPanelProps) {
+  const fields = props.getAdditionalFormFields?.() ?? null;
+  const scope = JSON.stringify([
+    props.targetPatientId,
+    props.uploadEndpoint,
+    props.recoveredReportEndpoint,
+    fields,
+  ]);
+  return (
+    <ScopedDocumentUploadPanel
+      key={scope}
+      {...props}
+      getAdditionalFormFields={() => fields}
+    />
+  );
+}
+
+function ScopedDocumentUploadPanel({
   onUploadComplete,
   onPaymentRequired,
   documentsBasePath = "/dashboard/documents",
@@ -125,6 +141,17 @@ export function DocumentUploadPanel({
     recoveredReportEndpoint ?? "/api/documents/recovered-reports";
 
   const uploadList = useMemo(() => Array.from(uploads.values()), [uploads]);
+  useEffect(
+    () => () => {
+      // Unsent files belong to this workspace. Accepted requests keep their receipts.
+      queuedUploadsRef.current = [];
+      for (const id of normalizingUploadIdsRef.current) {
+        cancelledUploadIdsRef.current.add(id);
+      }
+      processQueuedUploadsRef.current = () => undefined;
+    },
+    [],
+  );
 
   const mutateUpload = useCallback(
     (id: string, updater: (entry: UploadEntry) => UploadEntry) => {
@@ -1248,32 +1275,6 @@ function UploadRow({
 
 function isFileAllowed(file: File) {
   return SUPPORTED_DOCUMENT_MIME_SET.has(file.type);
-}
-
-function getAdaptiveUploadConcurrency(): number {
-  if (typeof navigator === "undefined") {
-    return MIN_PARALLEL_DOCUMENT_UPLOADS;
-  }
-
-  const connection = (
-    navigator as Navigator & {
-      connection?: {
-        downlink?: number;
-        effectiveType?: string;
-        saveData?: boolean;
-      };
-    }
-  ).connection;
-  const constrainedConnection =
-    connection?.saveData === true ||
-    connection?.effectiveType === "slow-2g" ||
-    connection?.effectiveType === "2g" ||
-    connection?.effectiveType === "3g" ||
-    (typeof connection?.downlink === "number" && connection.downlink < 2);
-
-  return constrainedConnection
-    ? MIN_PARALLEL_DOCUMENT_UPLOADS
-    : MAX_PARALLEL_DOCUMENT_UPLOADS;
 }
 
 function isHeicFile(file: File) {

@@ -9,7 +9,7 @@ import {
   assertPaymentQueueMessage,
   type PaymentQueueMessage,
 } from "@workers/shared/queues";
-import { and, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   integrationDeadLetters,
   paymentBatches,
@@ -212,7 +212,7 @@ async function processPaymentMessage(
   message: PaymentQueueMessage,
   metrics: MetricsDispatcher,
   logger: ReturnType<typeof createWorkerContext>["logger"],
-  attempts: number,
+  _deliveryAttempts: number,
 ) {
   const db = getWorkerDb(env);
   const batchData = await fetchPaymentBatch(env, message.batchId);
@@ -221,6 +221,7 @@ async function processPaymentMessage(
     return;
   }
 
+  let attempts = batchData.batch.retryAttempts;
   if (
     batchData.batch.status === "submitted" ||
     batchData.batch.status === "reconciled"
@@ -290,7 +291,7 @@ async function processPaymentMessage(
     .update(paymentBatches)
     .set({
       status: "submitting",
-      retryAttempts: attempts,
+      retryAttempts: sql`${paymentBatches.retryAttempts} + 1`,
       submissionLeaseExpiresAt: leaseExpiresAt,
       updatedAt: now,
       metadata: JSON.stringify(metadataWithoutLastError),
@@ -310,7 +311,10 @@ async function processPaymentMessage(
         ),
       ),
     )
-    .returning({ id: paymentBatches.id });
+    .returning({
+      id: paymentBatches.id,
+      attempts: paymentBatches.retryAttempts,
+    });
 
   if (claimedBatch.length === 0) {
     const refreshedBatch = await db
@@ -340,8 +344,14 @@ async function processPaymentMessage(
     return;
   }
 
+  attempts = claimedBatch[0]?.attempts ?? attempts + 1;
   let providerResult: Awaited<ReturnType<typeof submitPaymentBatch>>;
   try {
+    if (attempts > MAX_PAYMENT_ATTEMPTS)
+      throw new PaymentProviderError(
+        "Payment submission retry budget exhausted",
+        false,
+      );
     providerResult = await submitPaymentBatch(env, message, idempotencyKey);
   } catch (error) {
     const failure =
@@ -369,7 +379,10 @@ async function processPaymentMessage(
       .update(paymentBatches)
       .set({
         retryAttempts: attempts,
-        status: failure.retryable ? "pending" : "failed",
+        status:
+          failure.retryable && attempts < MAX_PAYMENT_ATTEMPTS
+            ? "pending"
+            : "failed",
         submissionLeaseExpiresAt: null,
         updatedAt: failureTime,
         metadata: JSON.stringify(errorMetadata),
@@ -385,7 +398,7 @@ async function processPaymentMessage(
       .returning({ id: paymentBatches.id });
     if (!failedAttempt) throw new PaymentSubmissionInFlightError(30);
 
-    if (!failure.retryable) {
+    if (!failure.retryable || attempts >= MAX_PAYMENT_ATTEMPTS) {
       await db
         .update(paymentBatchItems)
         .set({
@@ -397,7 +410,10 @@ async function processPaymentMessage(
         .where(eq(paymentBatchItems.batchId, message.batchId));
     }
 
-    throw failure;
+    throw new PaymentProviderError(
+      failure.message,
+      failure.retryable && attempts < MAX_PAYMENT_ATTEMPTS,
+    );
   }
 
   const completedAt = new Date();
@@ -548,7 +564,11 @@ async function handleQueue(
         attempts: message.attempts,
       });
 
-      if (failure.retryable && message.attempts < MAX_PAYMENT_ATTEMPTS) {
+      const durable = await getWorkerDb(env).query.paymentBatches.findFirst({
+        where: eq(paymentBatches.id, payload.batchId),
+      });
+      const attempts = durable?.retryAttempts ?? 0;
+      if (failure.retryable && durable?.status !== "failed") {
         const delaySeconds = computeRetryDelay(message.attempts + 1);
         message.retry({ delaySeconds });
         logger.warn("Retrying payment batch", {
@@ -557,13 +577,8 @@ async function handleQueue(
         continue;
       }
 
-      await recordPaymentDeadLetter(env, payload, failure, message.attempts);
-      await markPaymentBatchDeadLettered(
-        env,
-        payload,
-        failure,
-        message.attempts,
-      );
+      await recordPaymentDeadLetter(env, payload, failure, attempts);
+      await markPaymentBatchDeadLettered(env, payload, failure, attempts);
       message.ack();
       await alerts.notify({
         worker: "payment-worker",
@@ -595,7 +610,7 @@ async function markPaymentBatchDeadLettered(
     .limit(1)
     .then((rows) => parseBatchMetadata(rows[0]?.metadata));
 
-  await db
+  const [settled] = await db
     .update(paymentBatches)
     .set({
       status: "failed",
@@ -612,7 +627,15 @@ async function markPaymentBatchDeadLettered(
         },
       }),
     })
-    .where(eq(paymentBatches.id, payload.batchId));
+    .where(
+      and(
+        eq(paymentBatches.id, payload.batchId),
+        eq(paymentBatches.status, "failed"),
+        eq(paymentBatches.retryAttempts, attempts),
+      ),
+    )
+    .returning({ id: paymentBatches.id });
+  if (!settled) return;
 
   await db
     .update(paymentBatchItems)

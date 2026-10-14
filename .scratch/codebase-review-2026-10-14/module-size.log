@@ -1,0 +1,5 @@
+$ node ./scripts/quality/check-module-size.mjs
+Production module size gate failed:
+app/lib/services/email-notifications.server.ts: 1352 lines (limit 1348)
+app/routes/dashboard/explore.tsx: 1121 lines (limit 1120)
+[ELIFECYCLE] Command failed with exit code 1.

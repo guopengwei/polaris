@@ -35,6 +35,7 @@ import {
 import { appendAcceptedEvent } from "./events";
 import { resumeGuidelineSelectionReviews } from "./guideline-selection";
 
+import { reconcileTerminalProjections, recoverAdmittedItems } from "./recovery";
 import { handleSnapshotChanged } from "./snapshot-refresh";
 
 type WorkerDb = ReturnType<typeof getWorkerDb>;
@@ -173,6 +174,7 @@ export async function admitReadyCaseRefreshItems(
   ) {
     return { admitted: 0, capacityBlocked: 0, terminal: 0 };
   }
+  await recoverAdmittedItems(db, refresh.id);
   await reconcileDependencies(db, refresh.id, new Date());
   const [snapshot, actor] = await Promise.all([
     db.query.patientContextSnapshots.findFirst({
@@ -217,11 +219,31 @@ export async function admitReadyCaseRefreshItems(
         ? eq(llmJobs.id, item.canonicalJobId)
         : and(
             eq(llmJobs.refreshItemId, item.id),
-            notInArray(llmJobs.status, ["failed", "canceled"]),
+            eq(
+              llmJobs.idempotencyKey,
+              item.retryGeneration > 1
+                ? `case-refresh-item:${item.id}:generation:${item.retryGeneration}`
+                : `case-refresh-item:${item.id}`,
+            ),
           ),
     });
     if (existingJob) {
-      await db
+      if (
+        ["queued", "processing"].includes(existingJob.status) &&
+        !(await claimAdmission({
+          env,
+          db,
+          refreshItemId: item.id,
+          releaseSetId: refresh.releaseSetId,
+          worker: definition.worker,
+          weight: item.admissionWeight,
+          now: new Date(),
+        }))
+      ) {
+        result.capacityBlocked += 1;
+        continue;
+      }
+      const [linked] = await db
         .update(caseRefreshItems)
         .set({
           canonicalJobId: existingJob.id,
@@ -242,7 +264,9 @@ export async function admitReadyCaseRefreshItems(
             eq(caseRefreshItems.revision, item.revision),
             inArray(caseRefreshItems.status, ["planned", "retrying"]),
           ),
-        );
+        )
+        .returning({ id: caseRefreshItems.id });
+      if (!linked) continue;
       if (item.paymentRecordId) {
         await db
           .update(jobPaymentRecords)
@@ -296,13 +320,13 @@ export async function admitReadyCaseRefreshItems(
         ),
       )
       .returning({ id: caseRefreshItems.id });
-    if (!claimedItem) {
-      await releaseAdmission(db, item.id, now);
-      continue;
-    }
+    // The reservation belongs to the item. A losing scheduler must never
+    // release capacity already being used by the winning scheduler.
+    if (!claimedItem) continue;
     const dispatchGuard = and(
       eq(caseRefreshItems.id, item.id),
       eq(caseRefreshItems.status, "admitted"),
+      eq(caseRefreshItems.revision, item.revision + 1),
       eq(caseRefreshItems.retryGeneration, item.retryGeneration),
     );
     try {
@@ -333,10 +357,7 @@ export async function admitReadyCaseRefreshItems(
           })
           .where(dispatchGuard)
           .returning({ id: caseRefreshItems.id });
-        if (!transitioned) {
-          await releaseAdmission(db, item.id, now);
-          continue;
-        }
+        if (!transitioned) continue;
         if (item.paymentRecordId) {
           await db
             .update(jobPaymentRecords)
@@ -362,10 +383,7 @@ export async function admitReadyCaseRefreshItems(
           })
           .where(dispatchGuard)
           .returning({ id: caseRefreshItems.id });
-        if (!transitioned) {
-          await releaseAdmission(db, item.id, now);
-          continue;
-        }
+        if (!transitioned) continue;
         if (dispatched.status === "review_required") {
           await createReviewTask(db, {
             item,
@@ -402,6 +420,7 @@ export async function admitReadyCaseRefreshItems(
         .where(dispatchGuard);
     }
   }
+  await reconcileTerminalProjections(db);
   await updateParentState(db, refresh.id, new Date());
   return result;
 }
@@ -768,6 +787,7 @@ async function handleCanonicalTransition(
         );
       await releaseAdmission(db, item.id, new Date());
       await reconcileDependencies(db, refresh.id, new Date());
+      await reconcileTerminalProjections(db);
       await updateParentState(db, refresh.id, new Date());
       return;
     }
@@ -837,6 +857,7 @@ async function handleCanonicalTransition(
     await releaseAdmission(db, item.id, now);
     await reconcileDependencies(db, refresh.id, now);
   }
+  await reconcileTerminalProjections(db);
   await updateParentState(db, refresh.id, now);
 }
 
@@ -890,16 +911,16 @@ export async function reconcileSnapshotDrift(
             latest.id AS currentSnapshotId
      FROM patient_analysis_state state
      INNER JOIN patient_context_snapshots latest
-       ON latest.id = (
+       ON latest.id = COALESCE((SELECT snapshot_id FROM patient_snapshot_heads WHERE patient_id = state.patient_id), (
          SELECT candidate.id
          FROM patient_context_snapshots candidate
          WHERE candidate.patient_id = state.patient_id
          ORDER BY candidate.generated_at DESC, candidate.created_at DESC, candidate.rowid DESC
          LIMIT 1
-       )
-     WHERE state.artifact_id IS NOT NULL
+       ))
+     WHERE (state.artifact_id IS NOT NULL OR state.currentness = 'refreshing' OR state.reason_code = 'patient_snapshot_changed')
        AND (state.snapshot_id IS NULL OR state.snapshot_id != latest.id)
-       AND state.currentness IN ('current', 'stale')
+       AND state.currentness IN ('current', 'stale', 'refreshing')
        AND state.report_family IN ('guideline_recommendation', 'guideline_analysis', 'second_opinion', 'trial_candidate_assessment', 'molecular_tumor_board')
      GROUP BY state.patient_id
      LIMIT ?`,

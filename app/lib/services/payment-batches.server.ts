@@ -2,7 +2,7 @@ import {
   createPaymentQueueMessage,
   enqueuePaymentMessage,
 } from "@workers/shared/queues";
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { db as defaultDb } from "~/lib/database/db.server";
@@ -291,12 +291,7 @@ async function dispatchPaymentBatch(
     await database
       .update(paymentBatches)
       .set({ queueEnqueuedAt: new Date() })
-      .where(
-        and(
-          eq(paymentBatches.id, batch.id),
-          isNull(paymentBatches.queueEnqueuedAt),
-        ),
-      );
+      .where(and(eq(paymentBatches.id, batch.id)));
     return true;
   } catch {
     return false;
@@ -314,15 +309,31 @@ export async function recoverPaymentBatchDispatches(
         eq(paymentBatches.status, "building"),
         and(
           eq(paymentBatches.status, "pending"),
-          isNull(paymentBatches.queueEnqueuedAt),
+          or(
+            isNull(paymentBatches.queueEnqueuedAt),
+            lte(
+              paymentBatches.queueEnqueuedAt,
+              new Date(Date.now() - 15 * 60_000),
+            ),
+          ),
+        ),
+        and(
+          eq(paymentBatches.status, "submitting"),
+          or(
+            isNull(paymentBatches.submissionLeaseExpiresAt),
+            lte(paymentBatches.submissionLeaseExpiresAt, new Date()),
+          ),
         ),
       ),
     )
     .orderBy(asc(paymentBatches.updatedAt))
     .limit(25);
   for (const batch of batches) {
-    if (batch.status === "pending") {
-      await dispatchPaymentBatch(database, queue, batch);
+    if (batch.status === "pending" || batch.status === "submitting") {
+      await dispatchPaymentBatch(database, queue, {
+        ...batch,
+        queueEnqueuedAt: null,
+      });
       continue;
     }
     const metadata = JSON.parse(batch.metadata ?? "{}") as {

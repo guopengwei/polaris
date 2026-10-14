@@ -1,0 +1,272 @@
+app/routes/api/reports.$reportType.$reportId.email.ts:177:36 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    175 │   });
+    176 │ 
+  > 177 │   await persistReportEmailDelivery(runtimeEnv!, message);
+        │                                    ^^^^^^^^^^^
+    178 │   try {
+    179 │     await enqueueReportEmailMessage(queue, message);
+  
+
+tests/codebase-worker-regressions.test.ts:17:18 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    15 │ beforeAll(async () => {
+    16 │   context = await createTestContext({ seed: false });
+  > 17 │   (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+       │                  ^^^
+    18 │ });
+    19 │ afterAll(() => {
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:20:25 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    18 │ });
+    19 │ afterAll(() => {
+  > 20 │   delete (globalThis as any).__CLOUDFLARE_ENV__;
+       │                         ^^^
+    21 │   context.dispose();
+    22 │ });
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:90:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    88 │         },
+    89 │       ],
+  > 90 │     } as any,
+       │          ^^^
+    91 │     context.env,
+    92 │     { waitUntil() {}, passThroughOnException() {} } as any,
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:92:56 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    90 │     } as any,
+    91 │     context.env,
+  > 92 │     { waitUntil() {}, passThroughOnException() {} } as any,
+       │                                                        ^^^
+    93 │   );
+    94 │   const job = await context.db.query.llmJobs.findFirst({
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:103:56 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    101 │   expect(report?.fullReport).toBeNull();
+    102 │   await expect(
+  > 103 │     sweepStuckLlmJobs(context.db, { send: vi.fn() } as any, {
+        │                                                        ^^^
+    104 │       worker: "deep-search",
+    105 │       ownerTerminalizer: createDeepSearchOwnerTerminalizer(context.db),
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:169:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    167 │       ack,
+    168 │       retry,
+  > 169 │     } as any,
+        │          ^^^
+    170 │     canonicalMessage: createLlmJobQueueMessage({
+    171 │       jobId: id,
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:278:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    276 │         { id: randomUUID(), body, attempts: 1, timestamp: now, ack, retry },
+    277 │       ],
+  > 278 │     } as any,
+        │          ^^^
+    279 │     { ...context.env, LLM_JOB_RUNTIME_V2_TRIAL_MATCHER: "true" } as any,
+    280 │     { waitUntil() {}, passThroughOnException() {} } as any,
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:279:69 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    277 │       ],
+    278 │     } as any,
+  > 279 │     { ...context.env, LLM_JOB_RUNTIME_V2_TRIAL_MATCHER: "true" } as any,
+        │                                                                     ^^^
+    280 │     { waitUntil() {}, passThroughOnException() {} } as any,
+    281 │   );
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:280:56 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    278 │     } as any,
+    279 │     { ...context.env, LLM_JOB_RUNTIME_V2_TRIAL_MATCHER: "true" } as any,
+  > 280 │     { waitUntil() {}, passThroughOnException() {} } as any,
+        │                                                        ^^^
+    281 │   );
+    282 │   const job = await context.db.query.llmJobs.findFirst({
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:291:56 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    289 │   expect(ack).toHaveBeenCalled();
+    290 │   await expect(
+  > 291 │     sweepStuckLlmJobs(context.db, { send: vi.fn() } as any, {
+        │                                                        ^^^
+    292 │       worker: "trial-matcher",
+    293 │       ownerTerminalizer: createTrialMatcherOwnerTerminalizer(context.db),
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/codebase-worker-regressions.test.ts:398:8 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    396 │   });
+    397 │   const oldJob = {
+  > 398 │     ...(await context.db.query.guidelineJobs.findFirst({
+        │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 399 │       where: eq(guidelineJobs.id, id),
+  > 400 │     }))!,
+        │     ^^^^
+    401 │     attempts: 1,
+    402 │   };
+  
+
+tests/codebase-worker-regressions.test.ts:408:10 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+  
+    406 │       env: context.env,
+    407 │       executionGuard: { jobId: id, attempt: 1, traceId: "old-owner" },
+  > 408 │     } as any,
+        │          ^^^
+    409 │     oldJob,
+    410 │     new Error("old attempt failed"),
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+tests/document-upload-panel.test.tsx:494:22 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    492 │       />,
+    493 │     );
+  > 494 │     fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+        │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    495 │       target: {
+    496 │         files: [new File(["heic"], "private-A.heic", { type: "image/heic" })],
+  
+
+tests/document-upload-panel.test.tsx:511:22 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    509 │     expect(MockXMLHttpRequest.instances).toHaveLength(0);
+    510 │     expect(view.queryByText(/private-A/)).toBeNull();
+  > 511 │     fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+        │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    512 │       target: {
+    513 │         files: [new File(["%PDF"], "B.pdf", { type: "application/pdf" })],
+  
+
+tests/document-upload-panel.test.tsx:531:22 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    529 │     );
+    530 │     fireEvent.click(view.getByRole("button", { name: "Multi-page report" }));
+  > 531 │     fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+        │                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    532 │       target: {
+    533 │         files: [1, 2].map(
+  
+
+tests/services/pro-reports.test.ts:277:10 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    275 │     });
+    276 │     await context?.db.insert(patientContextSnapshots).values({
+  > 277 │       ...original!,
+        │          ^^^^^^^^^
+    278 │       id: randomUUID(),
+    279 │       inputHash: "newer-obsolete",
+  
+
+tests/services/pro-reports.test.ts:323:20 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    321 │     await context?.db
+    322 │       .insert(patientContextSnapshots)
+  > 323 │       .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+        │                    ^^^^^^^^^
+    324 │     await context?.db
+    325 │       .insert(patientSnapshotHeads)
+  
+
+tests/support-documents-refresh.test.tsx:48:20 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    46 │   const note = await screen.findByRole("textbox");
+    47 │   fireEvent.change(note, { target: { value: "test annotation" } });
+  > 48 │   fireEvent.submit(note.closest("form")!);
+       │                    ^^^^^^^^^^^^^^^^^^^^^
+    49 │   await waitFor(() => expect(mutation).toHaveBeenCalledTimes(1));
+    50 │   await waitFor(() => expect(preview.mock.calls.length).toBeGreaterThan(1));
+  
+
+workers/shared/llm-jobs/terminalizer.ts:254:5 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    252 │   }
+    253 │   const outcome = JSON.parse(
+  > 254 │     job.terminalOutcome!,
+        │     ^^^^^^^^^^^^^^^^^^^^
+    255 │   ) as TerminalizeLlmJobInput["outcome"];
+    256 │   if (outcome.status !== input.outcome.status) return false;
+  
+
+Skipped 1 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 2.
+Checked 100 files in 155ms. Fixed 1 file.
+Found 22 warnings.

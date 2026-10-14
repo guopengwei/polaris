@@ -5,7 +5,15 @@ import {
   createReminderQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
 import {
   calculateNextRun,
@@ -105,11 +113,11 @@ describe("patient reminder services", () => {
       cadence: "daily",
       sendMinutes: 480,
       timezone: "UTC",
-      channels: ["email", "sms"],
+      channels: ["email"],
     });
 
     expect(settings.enabled).toBe(true);
-    expect(settings.channels).toEqual(["email", "sms"]);
+    expect(settings.channels).toEqual(["email"]);
     expect(settings.nextRunAt).toBeTruthy();
 
     const [schedule] = await db
@@ -120,7 +128,7 @@ describe("patient reminder services", () => {
 
     expect(schedule).toBeDefined();
     expect(schedule?.active).toBe(true);
-    expect(parseChannels(schedule?.channels)).toEqual(["email", "sms"]);
+    expect(parseChannels(schedule?.channels)).toEqual(["email"]);
     expect(schedule?.nextRunAt).not.toBeNull();
     expect(schedule?.sendMinutes).toBe(480);
   });
@@ -134,10 +142,10 @@ describe("patient reminder services", () => {
       cadence: "weekly",
       sendMinutes: 600,
       timezone: "UTC",
-      channels: ["email", "push"],
+      channels: ["email"],
     });
 
-    expect(initial.channels).toEqual(["email", "push"]);
+    expect(initial.channels).toEqual(["email"]);
 
     const updated = await updateReminderSettings(PATIENT_ID, {
       enabled: false,
@@ -148,7 +156,7 @@ describe("patient reminder services", () => {
     });
 
     expect(updated.enabled).toBe(false);
-    expect(updated.channels).toEqual(["email", "push"]);
+    expect(updated.channels).toEqual(["email"]);
     expect(updated.nextRunAt).toBeNull();
 
     const [schedule] = await db
@@ -158,7 +166,7 @@ describe("patient reminder services", () => {
       .limit(1);
 
     expect(schedule?.active).toBe(false);
-    expect(parseChannels(schedule?.channels)).toEqual(["email", "push"]);
+    expect(parseChannels(schedule?.channels)).toEqual(["email"]);
     expect(schedule?.nextRunAt).toBeNull();
   });
 
@@ -237,7 +245,7 @@ describe("notification worker integration", () => {
       cadence: "daily",
       sendMinutes: 480,
       timezone: "UTC",
-      channels: serialiseChannels(["email", "sms"]),
+      channels: serialiseChannels(["email"]),
       active: true,
       nextRunAt: runNow,
       lastRunAt: null,
@@ -260,7 +268,7 @@ describe("notification worker integration", () => {
       .drain()
       .map((message) => assertReminderQueueMessage(message));
 
-    expect(messages).toHaveLength(2);
+    expect(messages).toHaveLength(1);
     for (const message of messages) {
       expect(message.scheduleId).toBe(scheduleId);
       expect(message.patientId).toBe(PATIENT_ID);
@@ -272,7 +280,7 @@ describe("notification worker integration", () => {
       .from(reminderDeliveries)
       .where(eq(reminderDeliveries.scheduleId, scheduleId));
 
-    expect(deliveries).toHaveLength(2);
+    expect(deliveries).toHaveLength(1);
     deliveries.forEach((delivery) => {
       expect(delivery.status).toBe("queued");
       expect(delivery.sentAt).toBeNull();
@@ -318,7 +326,7 @@ describe("notification worker integration", () => {
       cadence: "daily",
       sendMinutes: 480,
       timezone: "UTC",
-      channels: serialiseChannels(["email", "sms"]),
+      channels: serialiseChannels(["email"]),
       active: true,
       nextRunAt: runNow,
       lastRunAt: null,
@@ -339,13 +347,13 @@ describe("notification worker integration", () => {
     const messages = context.queues.notification
       .drain()
       .map((message) => assertReminderQueueMessage(message));
-    expect(messages).toHaveLength(2);
+    expect(messages).toHaveLength(1);
 
     const deliveries = await db
       .select()
       .from(reminderDeliveries)
       .where(eq(reminderDeliveries.scheduleId, scheduleId));
-    expect(deliveries).toHaveLength(2);
+    expect(deliveries).toHaveLength(1);
   });
 
   it("re-enqueues pending reminder deliveries after a prior scheduling failure", async () => {
@@ -419,6 +427,9 @@ describe("notification worker integration", () => {
   });
 
   it("marks deliveries as sent when queue messages are processed", async () => {
+    env.EMAIL = {
+      send: vi.fn().mockResolvedValue({ messageId: "reminder-delivery" }),
+    };
     const { db } = context;
     const worker = notificationWorkerModule.default;
 

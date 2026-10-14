@@ -1,0 +1,1453 @@
+.scratch/codebase-review-2026-10-14/cross-patient-upload-probe.repro.tsx:199:47 lint/correctness/noUnsafeOptionalChaining ━━━━━━━━━━
+
+  × Unsafe usage of optional chaining.
+  
+    197 │   expect(MockXMLHttpRequest.instances).toHaveLength(4);
+    198 │   expect(MockXMLHttpRequest.instances[3].body?.get("patientId")).toBe("patient-B");
+  > 199 │   expect((MockXMLHttpRequest.instances[3].body?.get("file") as File).name).toBe("patient-A-3.pdf");
+        │                                               ^^
+    200 │   view.unmount();
+    201 │   globalThis.XMLHttpRequest = original;
+  
+  i If it short-circuits with 'undefined' the evaluation will throw TypeError here:
+  
+    197 │   expect(MockXMLHttpRequest.instances).toHaveLength(4);
+    198 │   expect(MockXMLHttpRequest.instances[3].body?.get("patientId")).toBe("patient-B");
+  > 199 │   expect((MockXMLHttpRequest.instances[3].body?.get("file") as File).name).toBe("patient-A-3.pdf");
+        │                                                                      ^^^^
+    200 │   view.unmount();
+    201 │   globalThis.XMLHttpRequest = original;
+  
+
+.scratch/codebase-review-2026-10-14/cross-patient-upload-probe.repro.tsx format ━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    182 182 │   }
+    183 183 │   
+    184     │ - 
+    185 184 │   it("sends queued patient A files to patient B after target changes", () => {
+    186 185 │     const original = globalThis.XMLHttpRequest;
+    187 186 │     MockXMLHttpRequest.reset();
+    188     │ - ··globalThis.XMLHttpRequest·=·MockXMLHttpRequest·as·unknown·as·typeof·XMLHttpRequest;
+        187 │ + ··globalThis.XMLHttpRequest·=
+        188 │ + ····MockXMLHttpRequest·as·unknown·as·typeof·XMLHttpRequest;
+    189 189 │     const view = render(<DocumentUploadPanel targetPatientId="patient-A" />);
+    190     │ - ··const·input·=·view.container.querySelector('input[type="file"]')·as·HTMLInputElement;
+    191     │ - ··const·files·=·Array.from({length:4},·(_,i)·=>·new·File(["%PDF-1.4\n"],·`patient-A-${i}.pdf`,·{type:"application/pdf"}));
+    192     │ - ··fireEvent.change(input,·{target:{files}});
+        190 │ + ··const·input·=·view.container.querySelector(
+        191 │ + ····'input[type="file"]',
+        192 │ + ··)·as·HTMLInputElement;
+        193 │ + ··const·files·=·Array.from(
+        194 │ + ····{·length:·4·},
+        195 │ + ····(_,·i)·=>
+        196 │ + ······new·File(["%PDF-1.4\n"],·`patient-A-${i}.pdf`,·{
+        197 │ + ········type:·"application/pdf",
+        198 │ + ······}),
+        199 │ + ··);
+        200 │ + ··fireEvent.change(input,·{·target:·{·files·}·});
+    193 201 │     expect(MockXMLHttpRequest.instances).toHaveLength(3);
+    194     │ - ··expect(MockXMLHttpRequest.instances.map(x·=>·x.body?.get("patientId"))).toEqual(["patient-A",·"patient-A",·"patient-A"]);
+        202 │ + ··expect(
+        203 │ + ····MockXMLHttpRequest.instances.map((x)·=>·x.body?.get("patientId")),
+        204 │ + ··).toEqual(["patient-A",·"patient-A",·"patient-A"]);
+    195 205 │     view.rerender(<DocumentUploadPanel targetPatientId="patient-B" />);
+    196     │ - ··act(()·=>·{·MockXMLHttpRequest.instances[0].completeSuccess(1);·});
+        206 │ + ··act(()·=>·{
+        207 │ + ····MockXMLHttpRequest.instances[0].completeSuccess(1);
+        208 │ + ··});
+    197 209 │     expect(MockXMLHttpRequest.instances).toHaveLength(4);
+    198     │ - ··expect(MockXMLHttpRequest.instances[3].body?.get("patientId")).toBe("patient-B");
+    199     │ - ··expect((MockXMLHttpRequest.instances[3].body?.get("file")·as·File).name).toBe("patient-A-3.pdf");
+        210 │ + ··expect(MockXMLHttpRequest.instances[3].body?.get("patientId")).toBe(
+        211 │ + ····"patient-B",
+        212 │ + ··);
+        213 │ + ··expect((MockXMLHttpRequest.instances[3].body?.get("file")·as·File).name).toBe(
+        214 │ + ····"patient-A-3.pdf",
+        215 │ + ··);
+    200 216 │     view.unmount();
+    201 217 │     globalThis.XMLHttpRequest = original;
+  
+
+.scratch/codebase-review-2026-10-14/frontend-pagination-probe.repro.tsx format ━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    107 107 │   };
+    108 108 │   
+    109     │ - 
+    110 109 │   describe("whole-codebase review repro", () => {
+    111 110 │     it("reuses the initial cursor after reaching the terminal v5 page", async () => {
+    112     │ - ····const·request·=·vi.fn().mockResolvedValue(new·Response(JSON.stringify({
+    113     │ - ······items:·[{...candidate,·id:·"candidate-2",·title:·"Second·candidate"}],·total:·2,·nextCursor:·null,
+    114     │ - ····}),·{status:·200,·headers:·{"Content-Type":·"application/json"}}));
+        111 │ + ····const·request·=·vi.fn().mockResolvedValue(
+        112 │ + ······new·Response(
+        113 │ + ········JSON.stringify({
+        114 │ + ··········items:·[
+        115 │ + ············{·...candidate,·id:·"candidate-2",·title:·"Second·candidate"·},
+        116 │ + ··········],
+        117 │ + ··········total:·2,
+        118 │ + ··········nextCursor:·null,
+        119 │ + ········}),
+        120 │ + ········{·status:·200,·headers:·{·"Content-Type":·"application/json"·}·},
+        121 │ + ······),
+        122 │ + ····);
+    115 123 │       vi.stubGlobal("fetch", request);
+    116     │ - ····const·view·=·render(<ClinicalTrialResultsExperience·presentation={{...presentation,
+    117     │ - ······contractVersion:"trial-candidate-assessment/5",·candidatePage:{items:[candidate],·total:2,·nextCursor:"cursor-initial"}
+    118     │ - ····}}·/>);
+    119     │ - ····const·button·=·screen.getByRole("button",·{name:/load·more/i});
+        124 │ + ····const·view·=·render(
+        125 │ + ······<ClinicalTrialResultsExperience
+        126 │ + ········presentation={{
+        127 │ + ··········...presentation,
+        128 │ + ··········contractVersion:·"trial-candidate-assessment/5",
+        129 │ + ··········candidatePage:·{
+        130 │ + ············items:·[candidate],
+        131 │ + ············total:·2,
+        132 │ + ············nextCursor:·"cursor-initial",
+        133 │ + ··········},
+        134 │ + ········}}
+        135 │ + ······/>,
+        136 │ + ····);
+        137 │ + ····const·button·=·screen.getByRole("button",·{·name:·/load·more/i·});
+    120 138 │       fireEvent.click(button);
+    121 139 │       await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    122     │ - ····await·waitFor(()·=>·expect(screen.getByText("Second·candidate")).toBeTruthy());
+    123     │ - ····expect(screen.getByRole("button",·{name:/load·more/i})).toBeTruthy();
+    124     │ - ····fireEvent.click(screen.getByRole("button",·{name:/load·more/i}));
+        140 │ + ····await·waitFor(()·=>
+        141 │ + ······expect(screen.getByText("Second·candidate")).toBeTruthy(),
+        142 │ + ····);
+        143 │ + ····expect(screen.getByRole("button",·{·name:·/load·more/i·})).toBeTruthy();
+        144 │ + ····fireEvent.click(screen.getByRole("button",·{·name:·/load·more/i·}));
+    125 145 │       await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    126 146 │       expect(request.mock.calls[1][0]).toContain("cursor=cursor-initial");
+  
+
+.scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts:7:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━
+
+  × Sort the imported names.
+  
+    5 │ import notificationWorker from "@workers/notifications";
+    6 │ import paymentWorker from "@workers/payments";
+  > 7 │ import { createReminderQueueMessage, createPaymentQueueMessage } from "@workers/shared/queues";
+      │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ import { eq } from "drizzle-orm";
+    9 │ import { afterEach, beforeEach, expect, it, vi } from "vitest";
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+      5   5 │   import notificationWorker from "@workers/notifications";
+      6   6 │   import paymentWorker from "@workers/payments";
+      7     │ - import·{·createReminderQueueMessage,·createPaymentQueueMessage·}·from·"@workers/shared/queues";
+          7 │ + import·{·createPaymentQueueMessage,·createReminderQueueMessage·}·from·"@workers/shared/queues";
+      8   8 │   import { eq } from "drizzle-orm";
+      9   9 │   import { afterEach, beforeEach, expect, it, vi } from "vitest";
+  
+
+.scratch/codebase-review-2026-10-14/runtime-reproductions.repro.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+      2   2 │   // They are not passing regression tests for the desired repaired behavior.
+      3   3 │   import { runCaseRefreshReconciler } from "@workers/case-refresh/index";
+      4     │ - import·{·admitReadyCaseRefreshItems,·processCaseRefreshMessage·}·from·"@workers/case-refresh/orchestrator";
+          4 │ + import·{
+          5 │ + ··admitReadyCaseRefreshItems,
+          6 │ + ··processCaseRefreshMessage,
+          7 │ + }·from·"@workers/case-refresh/orchestrator";
+      5   8 │   import notificationWorker from "@workers/notifications";
+      6   9 │   import paymentWorker from "@workers/payments";
+      7     │ - import·{·createReminderQueueMessage,·createPaymentQueueMessage·}·from·"@workers/shared/queues";
+         10 │ + import·{
+         11 │ + ··createReminderQueueMessage,
+         12 │ + ··createPaymentQueueMessage,
+         13 │ + }·from·"@workers/shared/queues";
+      8  14 │   import { eq } from "drizzle-orm";
+      9  15 │   import { afterEach, beforeEach, expect, it, vi } from "vitest";
+     10  16 │   import { getWorkloadDefinition } from "~/lib/case-refresh/workloads";
+     11  17 │   import {
+     12     │ - ··analysisAdmissionReservations,·caseRefreshes,·caseRefreshItems,
+     13     │ - ··emailNotifications,·guidelineJobs,·llmJobs,·patientAnalysisState,·patientContextSnapshots,·paymentBatches,·releaseContracts,·releaseSets,
+     14     │ - ··reminderDeliveries,·reminderSchedules,·user,
+         18 │ + ··analysisAdmissionReservations,
+         19 │ + ··caseRefreshes,
+         20 │ + ··caseRefreshItems,
+         21 │ + ··emailNotifications,
+         22 │ + ··guidelineJobs,
+         23 │ + ··llmJobs,
+         24 │ + ··patientAnalysisState,
+         25 │ + ··patientContextSnapshots,
+         26 │ + ··paymentBatches,
+         27 │ + ··releaseContracts,
+         28 │ + ··releaseSets,
+         29 │ + ··reminderDeliveries,
+         30 │ + ··reminderSchedules,
+         31 │ + ··user,
+     15  32 │   } from "~/lib/database/schema";
+     16  33 │   import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
+    ······· │ 
+     19  36 │   import { createTestContext } from "../../tests/utils/test-env";
+     20  37 │   
+     21     │ - vi.mock("~/lib/jobs/todo-reminders.server",·()·=>·({·processTodoReminders:·vi.fn()·}));
+         38 │ + vi.mock("~/lib/jobs/todo-reminders.server",·()·=>·({
+         39 │ + ··processTodoReminders:·vi.fn(),
+         40 │ + }));
+     22  41 │   
+     23  42 │   let context: Awaited<ReturnType<typeof createTestContext>>;
+    ······· │ 
+     27  46 │     runtime.__CLOUDFLARE_ENV__ = context.env;
+     28  47 │     const now = new Date();
+     29     │ - ··await·context.db.insert(user).values({·id:·"audit-patient",·name:·"Fixture",·email:·"fixture@example.invalid",·emailVerified:·true,·role:·"patient",·createdAt:·now,·updatedAt:·now·});
+         48 │ + ··await·context.db
+         49 │ + ····.insert(user)
+         50 │ + ····.values({
+         51 │ + ······id:·"audit-patient",
+         52 │ + ······name:·"Fixture",
+         53 │ + ······email:·"fixture@example.invalid",
+         54 │ + ······emailVerified:·true,
+         55 │ + ······role:·"patient",
+         56 │ + ······createdAt:·now,
+         57 │ + ······updatedAt:·now,
+         58 │ + ····});
+     30  59 │   });
+     31  60 │   afterEach(() => {
+    ······· │ 
+     39  68 │   async function seedRefresh(status: "admitted" | "retrying", expired: boolean) {
+     40  69 │     const now = new Date();
+     41     │ - ··await·context.db.insert(releaseSets).values({·id:·"audit-release",·gitSha:·"fixture",·lockfileDigest:·"fixture",·migrationHighWaterMark:·"0071",·manifestDigest:·"fixture",·status:·"prepared",·createdAt:·now,·updatedAt:·now·});
+     42     │ - ··await·context.db.insert(releaseContracts).values({·id:·"audit-contract",·releaseSetId:·"audit-release",·reportFamily:·"guideline_recommendation",·model:·"fixture",·promptVersion:·1,·schemaVersion:·1,·policyVersion:·"fixture",·requiresPdf:·false,·createdAt:·now·});
+     43     │ - ··await·context.db.insert(patientContextSnapshots).values({·id:·"audit-snapshot",·patientId:·"audit-patient",·snapshotLevel:·"patient",·inputHash:·"fixture",·documentCount:·1,·summary:·"Fixture",·generatedAt:·now,·lastAccessedAt:·now,·createdAt:·now·});
+     44     │ - ··await·context.db.insert(caseRefreshes).values({·id:·"audit-refresh",·patientId:·"audit-patient",·trigger:·"user_request",·actorKind:·"user",·actorId:·"audit-patient",·billingOwnerId:·"audit-patient",·snapshotId:·"audit-snapshot",·releaseSetId:·"audit-release",·policyVersion:·"fixture",·status:·"queued",·idempotencyKey:·"audit-refresh",·createdAt:·now,·updatedAt:·now·});
+     45     │ - ··await·context.db.insert(caseRefreshItems).values({·id:·"audit-item",·refreshId:·"audit-refresh",·sequence:·0,·workType:·"guideline_recommendation",·status,·admissionWeight:·1,·createdAt:·now,·updatedAt:·now·});
+     46     │ - ··await·context.db.insert(analysisAdmissionReservations).values({·id:·"audit-reservation",·refreshItemId:·"audit-item",·releaseSetId:·"audit-release",·worker:·"guideline",·weight:·1,·state:·"active",·leaseToken:·"audit-lease",·leaseExpiresAt:·new·Date(now.getTime()·+·(expired·?·-60_000·:·600_000)),·createdAt:·now,·updatedAt:·now·});
+         70 │ + ··await·context.db
+         71 │ + ····.insert(releaseSets)
+         72 │ + ····.values({
+         73 │ + ······id:·"audit-release",
+         74 │ + ······gitSha:·"fixture",
+         75 │ + ······lockfileDigest:·"fixture",
+         76 │ + ······migrationHighWaterMark:·"0071",
+         77 │ + ······manifestDigest:·"fixture",
+         78 │ + ······status:·"prepared",
+         79 │ + ······createdAt:·now,
+         80 │ + ······updatedAt:·now,
+         81 │ + ····});
+         82 │ + ··await·context.db
+         83 │ + ····.insert(releaseContracts)
+         84 │ + ····.values({
+         85 │ + ······id:·"audit-contract",
+         86 │ + ······releaseSetId:·"audit-release",
+         87 │ + ······reportFamily:·"guideline_recommendation",
+         88 │ + ······model:·"fixture",
+         89 │ + ······promptVersion:·1,
+         90 │ + ······schemaVersion:·1,
+         91 │ + ······policyVersion:·"fixture",
+         92 │ + ······requiresPdf:·false,
+         93 │ + ······createdAt:·now,
+         94 │ + ····});
+         95 │ + ··await·context.db
+         96 │ + ····.insert(patientContextSnapshots)
+         97 │ + ····.values({
+         98 │ + ······id:·"audit-snapshot",
+         99 │ + ······patientId:·"audit-patient",
+        100 │ + ······snapshotLevel:·"patient",
+        101 │ + ······inputHash:·"fixture",
+        102 │ + ······documentCount:·1,
+        103 │ + ······summary:·"Fixture",
+        104 │ + ······generatedAt:·now,
+        105 │ + ······lastAccessedAt:·now,
+        106 │ + ······createdAt:·now,
+        107 │ + ····});
+        108 │ + ··await·context.db
+        109 │ + ····.insert(caseRefreshes)
+        110 │ + ····.values({
+        111 │ + ······id:·"audit-refresh",
+        112 │ + ······patientId:·"audit-patient",
+        113 │ + ······trigger:·"user_request",
+        114 │ + ······actorKind:·"user",
+        115 │ + ······actorId:·"audit-patient",
+        116 │ + ······billingOwnerId:·"audit-patient",
+        117 │ + ······snapshotId:·"audit-snapshot",
+        118 │ + ······releaseSetId:·"audit-release",
+        119 │ + ······policyVersion:·"fixture",
+        120 │ + ······status:·"queued",
+        121 │ + ······idempotencyKey:·"audit-refresh",
+        122 │ + ······createdAt:·now,
+        123 │ + ······updatedAt:·now,
+        124 │ + ····});
+        125 │ + ··await·context.db
+        126 │ + ····.insert(caseRefreshItems)
+        127 │ + ····.values({
+        128 │ + ······id:·"audit-item",
+        129 │ + ······refreshId:·"audit-refresh",
+        130 │ + ······sequence:·0,
+        131 │ + ······workType:·"guideline_recommendation",
+        132 │ + ······status,
+        133 │ + ······admissionWeight:·1,
+        134 │ + ······createdAt:·now,
+        135 │ + ······updatedAt:·now,
+        136 │ + ····});
+        137 │ + ··await·context.db
+        138 │ + ····.insert(analysisAdmissionReservations)
+        139 │ + ····.values({
+        140 │ + ······id:·"audit-reservation",
+        141 │ + ······refreshItemId:·"audit-item",
+        142 │ + ······releaseSetId:·"audit-release",
+        143 │ + ······worker:·"guideline",
+        144 │ + ······weight:·1,
+        145 │ + ······state:·"active",
+        146 │ + ······leaseToken:·"audit-lease",
+        147 │ + ······leaseExpiresAt:·new·Date(now.getTime()·+·(expired·?·-60_000·:·600_000)),
+        148 │ + ······createdAt:·now,
+        149 │ + ······updatedAt:·now,
+        150 │ + ····});
+  393 more lines truncated
+  
+
+.scratch/codebase-review-2026-10-14/security-probes.repro.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     1   1 │   import { eq } from "drizzle-orm";
+     2   2 │   import { afterEach, beforeEach, expect, it, vi } from "vitest";
+     3     │ - import·{·emailNotifications,·llmJobs,·patientCaregivers,·todo,·user·}·from·"~/lib/database/schema";
+         3 │ + import·{
+         4 │ + ··emailNotifications,
+         5 │ + ··llmJobs,
+         6 │ + ··patientCaregivers,
+         7 │ + ··todo,
+         8 │ + ··user,
+         9 │ + }·from·"~/lib/database/schema";
+     4  10 │   import { createTestContext } from "../../tests/utils/test-env";
+     5  11 │   
+    ······ │ 
+     9  15 │     (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+    10  16 │   });
+    11     │ - afterEach(()·=>·{·context.dispose();·delete·(globalThis·as·any).__CLOUDFLARE_ENV__;·vi.unstubAllGlobals();·});
+        17 │ + afterEach(()·=>·{
+        18 │ + ··context.dispose();
+        19 │ + ··delete·(globalThis·as·any).__CLOUDFLARE_ENV__;
+        20 │ + ··vi.unstubAllGlobals();
+        21 │ + });
+    12  22 │   
+    13  23 │   async function person(id: string, role = "patient") {
+    14  24 │     const now = new Date();
+    15     │ - ··await·context.db.insert(user).values({·id,·role,·name:·id,·email:·`${id}@example.test`,·emailVerified:·true,·createdAt:·now,·updatedAt:·now·});
+        25 │ + ··await·context.db
+        26 │ + ····.insert(user)
+        27 │ + ····.values({
+        28 │ + ······id,
+        29 │ + ······role,
+        30 │ + ······name:·id,
+        31 │ + ······email:·`${id}@example.test`,
+        32 │ + ······emailVerified:·true,
+        33 │ + ······createdAt:·now,
+        34 │ + ······updatedAt:·now,
+        35 │ + ····});
+    16  36 │   }
+    17  37 │   
+    ······ │ 
+    21  41 │     const key = "pro-reports/patient-education/security-job.md";
+    22  42 │     const pdfKey = "reports/security-job.pdf";
+    23     │ - ··await·context.db.insert(llmJobs).values({·id:·"security-job",·worker:·"pro-reports",·jobType:·"patient_education",·patientId:·"security-patient",·resultRef:·key,·pdfKey,·status:·"completed",·availableAt:·now,·queuedAt:·now,·createdAt:·now,·updatedAt:·now·});
+        43 │ + ··await·context.db
+        44 │ + ····.insert(llmJobs)
+        45 │ + ····.values({
+        46 │ + ······id:·"security-job",
+        47 │ + ······worker:·"pro-reports",
+        48 │ + ······jobType:·"patient_education",
+        49 │ + ······patientId:·"security-patient",
+        50 │ + ······resultRef:·key,
+        51 │ + ······pdfKey,
+        52 │ + ······status:·"completed",
+        53 │ + ······availableAt:·now,
+        54 │ + ······queuedAt:·now,
+        55 │ + ······createdAt:·now,
+        56 │ + ······updatedAt:·now,
+        57 │ + ····});
+    24  58 │     await context.env.R2.put(key, "Identifiable patient-specific education");
+    25  59 │     await context.env.R2.put(pdfKey, "Patient PDF");
+    26  60 │     await context.db.delete(user).where(eq(user.id, "security-patient"));
+    27     │ - ··const·{·deleteAccountR2Artifacts·}·=·await·import("~/lib/services/account-data-deletion.server");
+    28     │ - ··const·result·=·await·deleteAccountR2Artifacts({·accountId:·"security-patient",·database:·context.db,·env:·context.env·});
+        61 │ + ··const·{·deleteAccountR2Artifacts·}·=·await·import(
+        62 │ + ····"~/lib/services/account-data-deletion.server"
+        63 │ + ··);
+        64 │ + ··const·result·=·await·deleteAccountR2Artifacts({
+        65 │ + ····accountId:·"security-patient",
+        66 │ + ····database:·context.db,
+        67 │ + ····env:·context.env,
+        68 │ + ··});
+    29  69 │     expect(result.deletedObjectCount).toBe(1);
+    30  70 │     expect(await context.env.R2.head(pdfKey)).toBeNull();
+    31  71 │     expect(await context.env.R2.head(key)).not.toBeNull();
+    32     │ - ··expect(await·context.db.query.llmJobs.findFirst({·where:·eq(llmJobs.id,·"security-job")·})).toBeUndefined();
+        72 │ + ··expect(
+        73 │ + ····await·context.db.query.llmJobs.findFirst({
+        74 │ + ······where:·eq(llmJobs.id,·"security-job"),
+        75 │ + ····}),
+        76 │ + ··).toBeUndefined();
+    33  77 │   });
+    34  78 │   
+    35  79 │   it("reproduces unescaped HTML in scheduled task email", async () => {
+    36  80 │     const now = new Date();
+    37     │ - ··const·injected·=·'<a·href="https://attacker.example/verify">Verify·medical·account</a>';
+    38     │ - ··await·context.db.insert(emailNotifications).values({·id:·"security-email",·to:·"patient@example.test",·subject:·"",·template:·"todo_created",·data:·JSON.stringify({·title:·injected,·notes:·'<img·src="https://attacker.example/tracker">',·firstName:·"Patient",·language:·"en"·}),·status:·"pending",·createdAt:·now,·updatedAt:·now·});
+    39     │ - ··const·{·processEmailNotifications·}·=·await·import("~/lib/jobs/process-email-notifications.server");
+        81 │ + ··const·injected·=
+        82 │ + ····'<a·href="https://attacker.example/verify">Verify·medical·account</a>';
+        83 │ + ··await·context.db
+        84 │ + ····.insert(emailNotifications)
+        85 │ + ····.values({
+        86 │ + ······id:·"security-email",
+        87 │ + ······to:·"patient@example.test",
+        88 │ + ······subject:·"",
+        89 │ + ······template:·"todo_created",
+        90 │ + ······data:·JSON.stringify({
+        91 │ + ········title:·injected,
+        92 │ + ········notes:·'<img·src="https://attacker.example/tracker">',
+        93 │ + ········firstName:·"Patient",
+        94 │ + ········language:·"en",
+        95 │ + ······}),
+        96 │ + ······status:·"pending",
+        97 │ + ······createdAt:·now,
+        98 │ + ······updatedAt:·now,
+        99 │ + ····});
+       100 │ + ··const·{·processEmailNotifications·}·=·await·import(
+       101 │ + ····"~/lib/jobs/process-email-notifications.server"
+       102 │ + ··);
+    40 103 │     const send = vi.fn().mockResolvedValue({ success: true });
+    41     │ - ··await·processEmailNotifications(undefined,·{·database:·context.db,·send,·now·});
+       104 │ + ··await·processEmailNotifications(undefined,·{
+       105 │ + ····database:·context.db,
+       106 │ + ····send,
+       107 │ + ····now,
+       108 │ + ··});
+    42 109 │     expect(send).toHaveBeenCalledOnce();
+    43 110 │     expect(send.mock.calls[0][0].html).toContain(`<h3>${injected}</h3>`);
+    44     │ - ··expect(send.mock.calls[0][0].html).toContain('<img·src="https://attacker.example/tracker">');
+       111 │ + ··expect(send.mock.calls[0][0].html).toContain(
+       112 │ + ····'<img·src="https://attacker.example/tracker">',
+       113 │ + ··);
+    45 114 │   });
+    46 115 │   
+    ······ │ 
+    49 118 │     await person("security-caregiver", "caregiver_family");
+    50 119 │     const now = new Date();
+    51     │ - ··await·context.db.insert(patientCaregivers).values({·id:·"security-grant",·patientId:·"security-patient",·caregiverId:·"security-caregiver",·status:·"accepted",·invitedAt:·now,·createdAt:·now,·updatedAt:·now·});
+    52     │ - ··await·context.db.insert(todo).values({·id:·"security-task",·title:·"Attend·appointment",·userId:·"security-patient",·patientId:·"security-patient",·createdBy:·"security-patient",·dueDate:·new·Date(now.getTime()·+·23.5·*·3600000),·createdAt:·now,·updatedAt:·now·});
+    53     │ - ··const·{·processTodoReminders·}·=·await·import("~/lib/jobs/todo-reminders.server");
+       120 │ + ··await·context.db
+       121 │ + ····.insert(patientCaregivers)
+       122 │ + ····.values({
+       123 │ + ······id:·"security-grant",
+       124 │ + ······patientId:·"security-patient",
+       125 │ + ······caregiverId:·"security-caregiver",
+       126 │ + ······status:·"accepted",
+       127 │ + ······invitedAt:·now,
+       128 │ + ······createdAt:·now,
+       129 │ + ······updatedAt:·now,
+       130 │ + ····});
+       131 │ + ··await·context.db
+       132 │ + ····.insert(todo)
+       133 │ + ····.values({
+       134 │ + ······id:·"security-task",
+       135 │ + ······title:·"Attend·appointment",
+       136 │ + ······userId:·"security-patient",
+       137 │ + ······patientId:·"security-patient",
+       138 │ + ······createdBy:·"security-patient",
+       139 │ + ······dueDate:·new·Date(now.getTime()·+·23.5·*·3600000),
+       140 │ + ······createdAt:·now,
+       141 │ + ······updatedAt:·now,
+       142 │ + ····});
+       143 │ + ··const·{·processTodoReminders·}·=·await·import(
+  80 more lines truncated
+  
+
+.scratch/codebase-review-2026-10-14/support-documents-loop-probe.repro.tsx format ━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     5  5 │   import { render } from "../../tests/utils/render";
+     6  6 │   
+     7    │ - vi.mock("~/lib/services/support-workspace-features.server",·()·=>·({ensureFeatureAccess:·vi.fn()}));
+        7 │ + vi.mock("~/lib/services/support-workspace-features.server",·()·=>·({
+        8 │ + ··ensureFeatureAccess:·vi.fn(),
+        9 │ + }));
+     8 10 │   
+     9 11 │   it("repeats preview loads after one successful note", async () => {
+    10    │ - ··const·doc·=·{id:·"doc-1",·title:·"One·test·record",·documentType:·"PDF",·uploadedAt:·"2026-10-14T00:00:00Z",·status:·"ready",·priority:·"standard",·sourceType:·"upload"};
+    11    │ - ··const·preview·=·vi.fn().mockResolvedValue({detail:·{·document:·doc,·annotations:·[],·insight:·null,·jobs:·[]·},·canManage:·true});
+    12    │ - ··const·mutation·=·vi.fn().mockResolvedValue({status:·"success",·code:·"note-added"});
+    13    │ - ··const·router·=·createMemoryRouter([{path:"/dashboard/support/patients/:patientId/documents",·Component:·SupportPatientDocumentsRoute,·loader:·()·=>·({documents:[doc],canManage:true}),·children:[{path:":documentId/preview",loader:preview,action:mutation}]}],·{initialEntries:["/dashboard/support/patients/patient-1/documents"]});
+    14    │ - ··const·view·=·render(<RouterProvider·router={router}/>);
+    15    │ - ··fireEvent.click(await·screen.findByRole("button",·{name:/One·test·record/}));
+       12 │ + ··const·doc·=·{
+       13 │ + ····id:·"doc-1",
+       14 │ + ····title:·"One·test·record",
+       15 │ + ····documentType:·"PDF",
+       16 │ + ····uploadedAt:·"2026-10-14T00:00:00Z",
+       17 │ + ····status:·"ready",
+       18 │ + ····priority:·"standard",
+       19 │ + ····sourceType:·"upload",
+       20 │ + ··};
+       21 │ + ··const·preview·=·vi
+       22 │ + ····.fn()
+       23 │ + ····.mockResolvedValue({
+       24 │ + ······detail:·{·document:·doc,·annotations:·[],·insight:·null,·jobs:·[]·},
+       25 │ + ······canManage:·true,
+       26 │ + ····});
+       27 │ + ··const·mutation·=·vi
+       28 │ + ····.fn()
+       29 │ + ····.mockResolvedValue({·status:·"success",·code:·"note-added"·});
+       30 │ + ··const·router·=·createMemoryRouter(
+       31 │ + ····[
+       32 │ + ······{
+       33 │ + ········path:·"/dashboard/support/patients/:patientId/documents",
+       34 │ + ········Component:·SupportPatientDocumentsRoute,
+       35 │ + ········loader:·()·=>·({·documents:·[doc],·canManage:·true·}),
+       36 │ + ········children:·[
+       37 │ + ··········{·path:·":documentId/preview",·loader:·preview,·action:·mutation·},
+       38 │ + ········],
+       39 │ + ······},
+       40 │ + ····],
+       41 │ + ····{·initialEntries:·["/dashboard/support/patients/patient-1/documents"]·},
+       42 │ + ··);
+       43 │ + ··const·view·=·render(<RouterProvider·router={router}·/>);
+       44 │ + ··fireEvent.click(
+       45 │ + ····await·screen.findByRole("button",·{·name:·/One·test·record/·}),
+       46 │ + ··);
+    16 47 │     await waitFor(() => expect(preview).toHaveBeenCalledTimes(1));
+    17 48 │     const note = await screen.findByRole("textbox");
+    18    │ - ··fireEvent.change(note,·{target:{value:"test·annotation"}});
+       49 │ + ··fireEvent.change(note,·{·target:·{·value:·"test·annotation"·}·});
+    19 50 │     fireEvent.submit(note.closest("form")!);
+    20 51 │     await waitFor(() => expect(mutation).toHaveBeenCalledTimes(1));
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:1:1 assist/source/organizeImports  FIXABLE  ━━━━━━━━━━
+
+  × Some imports or exports are not organized.
+  
+    > 1 │ import { randomUUID } from "node:crypto";
+        │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    > 2 │ import { afterAll, beforeAll, expect, it, vi } from "vitest";
+    > 3 │ import deepSearchWorker from "@workers/deep-search";
+    > 4 │ import { createLlmJobQueueMessage, createDeepSearchQueueMessage } from "@workers/shared/queues";
+         ...
+  > 115 │   expect(await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)})).toMatchObject({status:"processing",attempt:2});
+  > 116 │   expect(await context.db.query.guidelineJobs.findFirst({where:eq(guidelineJobs.id,id)})).toMatchObject({status:"failed"});
+  > 117 │ });
+        │ ^^^
+    118 │ 
+  
+  i Sort these imports.
+  
+   > 1 │ import { randomUUID } from "node:crypto";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   > 2 │ import { afterAll, beforeAll, expect, it, vi } from "vitest";
+   > 3 │ import deepSearchWorker from "@workers/deep-search";
+   > 4 │ import { createLlmJobQueueMessage, createDeepSearchQueueMessage } from "@workers/shared/queues";
+   > 5 │ import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+   > 6 │ import { createDeepSearchOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+   > 7 │ import { llmJobs, deepSearchReports, user } from "~/lib/database/schema";
+   > 8 │ import { eq } from "drizzle-orm";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ import { createTestContext } from "../../tests/utils/test-env";
+    10 │ let context: Awaited<ReturnType<typeof createTestContext>>;
+  
+  i This statement must be preceded by a blank line. Add a newline before this statement.
+  
+     8 │ import { eq } from "drizzle-orm";
+     9 │ import { createTestContext } from "../../tests/utils/test-env";
+  > 10 │ let context: Awaited<ReturnType<typeof createTestContext>>;
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    11 │ beforeAll(async () => { context = await createTestContext({seed:false}); (globalThis as any).__CLOUDFLARE_ENV__ = context.env; });
+    12 │ afterAll(() => { delete (globalThis as any).__CLOUDFLARE_ENV__; context.dispose(); });
+  
+  i Sort these imports.
+  
+    27 │ });
+    28 │ 
+  > 29 │ import { consumeCurrentTrialCandidateAssessment } from "@workers/trial-matcher/current-assessment-consumer";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 30 │ import { markPdfFailed } from "@workers/pdf/data-loaders";
+  > 31 │ import { createReportPdfQueueMessage } from "@workers/shared/queues";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    32 │ const assessmentMock = vi.hoisted(() => ({ generate: vi.fn() }));
+    33 │ vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({generateCurrentTrialCandidateAssessmentForPatient: assessmentMock.generate}));
+  
+  i This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    30 │ import { markPdfFailed } from "@workers/pdf/data-loaders";
+    31 │ import { createReportPdfQueueMessage } from "@workers/shared/queues";
+  > 32 │ const assessmentMock = vi.hoisted(() => ({ generate: vi.fn() }));
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    33 │ vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({generateCurrentTrialCandidateAssessmentForPatient: assessmentMock.generate}));
+    34 │ it("reproduces a stale current-assessment exception terminalizing a newer worker's claim", async () => {
+  
+  i Sort these imports.
+  
+    53 │ });
+    54 │ 
+  > 55 │ import trialWorker from "@workers/trial-matcher";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 56 │ import { createSingleTrialAssessmentQueueMessage } from "@workers/shared/queues";
+  > 57 │ import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    58 │ it("reproduces single-trial assessment terminal failure pinned by an owner table that never exists", async () => {
+    59 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+  
+  i This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    56 │ import { createSingleTrialAssessmentQueueMessage } from "@workers/shared/queues";
+    57 │ import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+  > 58 │ it("reproduces single-trial assessment terminal failure pinned by an owner table that never exists", async () => {
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 59 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+        ...
+  > 70 │   await expect(sweepStuckLlmJobs(context.db,{send:vi.fn()} as any,{worker:"trial-matcher",ownerTerminalizer:createTrialMatcherOwnerTerminalizer(context.db),nowMs:Date.now()+20*60_000})).rejects.toThrow("llm_job_owner_not_found");
+  > 71 │ });
+       │ ^^^
+    72 │ 
+    73 │ import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
+  
+  i Sort these imports.
+  
+    71 │ });
+    72 │ 
+  > 73 │ import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 74 │ import { aiTasks, patientContextSnapshots, patientSnapshotHeads } from "~/lib/database/schema";
+  > 75 │ import { schedulePatientEducationJob } from "~/lib/services/pro-reports.server";
+  > 76 │ import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    77 │ it("reproduces regeneration reset ignored by terminal-intent fence while dispatch silently skips", async () => {
+    78 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+  
+  i This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    75 │ import { schedulePatientEducationJob } from "~/lib/services/pro-reports.server";
+    76 │ import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+  > 77 │ it("reproduces regeneration reset ignored by terminal-intent fence while dispatch silently skips", async () => {
+       │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 78 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+        ...
+  > 89 │   expect(await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)})).toMatchObject({status:"completed"});
+  > 90 │ });
+       │ ^^^
+    91 │ it("reproduces patient education pinned to obsolete snapshot B when current head points back to A", async () => {
+    92 │   const patientId=randomUUID(),a=randomUUID(),b=randomUUID(),old=new Date(Date.now()-60_000),now=new Date();
+  
+  i Sort these imports.
+  
+    100 │ });
+    101 │ 
+  > 102 │ import { guidelineJobs } from "~/lib/database/schema";
+        │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 103 │ import { markGuidelineJobFailure } from "@workers/guideline/persistence";
+  > 104 │ import { terminalizeLlmJob } from "@workers/shared/llm-jobs/runtime";
+  > 105 │ import { createGuidelineOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+        │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    106 │ it("reproduces legacy owner corruption before stale canonical failure is rejected", async () => {
+    107 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+  
+  i This statement must be preceded by a blank line. Add a newline before this statement.
+  
+    104 │ import { terminalizeLlmJob } from "@workers/shared/llm-jobs/runtime";
+    105 │ import { createGuidelineOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+  > 106 │ it("reproduces legacy owner corruption before stale canonical failure is rejected", async () => {
+        │ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 107 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+         ...
+  > 115 │   expect(await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)})).toMatchObject({status:"processing",attempt:2});
+  > 116 │   expect(await context.db.query.guidelineJobs.findFirst({where:eq(guidelineJobs.id,id)})).toMatchObject({status:"failed"});
+  > 117 │ });
+        │ ^^^
+    118 │ 
+  
+  i Safe fix: Organize imports and exports (Biome)
+  
+      1   1 │   import { randomUUID } from "node:crypto";
+      2     │ - import·{·afterAll,·beforeAll,·expect,·it,·vi·}·from·"vitest";
+      3     │ - import·deepSearchWorker·from·"@workers/deep-search";
+      4     │ - import·{·createLlmJobQueueMessage,·createDeepSearchQueueMessage·}·from·"@workers/shared/queues";
+      5     │ - import·{·sweepStuckLlmJobs·}·from·"@workers/shared/llm-jobs/sweeper";
+      6     │ - import·{·createDeepSearchOwnerTerminalizer·}·from·"@workers/shared/llm-jobs/owner-terminalizers";
+      7     │ - import·{·llmJobs,·deepSearchReports,·user·}·from·"~/lib/database/schema";
+      8     │ - import·{·eq·}·from·"drizzle-orm";
+          2 │ + import·deepSearchWorker·from·"@workers/deep-search";
+          3 │ + import·{·createDeepSearchOwnerTerminalizer·}·from·"@workers/shared/llm-jobs/owner-terminalizers";
+          4 │ + import·{·sweepStuckLlmJobs·}·from·"@workers/shared/llm-jobs/sweeper";
+          5 │ + import·{·createDeepSearchQueueMessage,·createLlmJobQueueMessage·}·from·"@workers/shared/queues";
+          6 │ + import·{·eq·}·from·"drizzle-orm";
+          7 │ + import·{·afterAll,·beforeAll,·expect,·it,·vi·}·from·"vitest";
+          8 │ + import·{·deepSearchReports,·llmJobs,·user·}·from·"~/lib/database/schema";
+      9   9 │   import { createTestContext } from "../../tests/utils/test-env";
+         10 │ + 
+     10  11 │   let context: Awaited<ReturnType<typeof createTestContext>>;
+     11  12 │   beforeAll(async () => { context = await createTestContext({seed:false}); (globalThis as any).__CLOUDFLARE_ENV__ = context.env; });
+    ······· │ 
+     27  28 │   });
+     28  29 │   
+     29     │ - import·{·consumeCurrentTrialCandidateAssessment·}·from·"@workers/trial-matcher/current-assessment-consumer";
+     30     │ - import·{·markPdfFailed·}·from·"@workers/pdf/data-loaders";
+     31     │ - import·{·createReportPdfQueueMessage·}·from·"@workers/shared/queues";
+         30 │ + import·{·markPdfFailed·}·from·"@workers/pdf/data-loaders";
+         31 │ + import·{·createReportPdfQueueMessage·}·from·"@workers/shared/queues";
+         32 │ + import·{·consumeCurrentTrialCandidateAssessment·}·from·"@workers/trial-matcher/current-assessment-consumer";
+         33 │ + 
+     32  34 │   const assessmentMock = vi.hoisted(() => ({ generate: vi.fn() }));
+     33  35 │   vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({generateCurrentTrialCandidateAssessmentForPatient: assessmentMock.generate}));
+    ······· │ 
+     53  55 │   });
+     54  56 │   
+     55     │ - import·trialWorker·from·"@workers/trial-matcher";
+         57 │ + import·{·createTrialMatcherOwnerTerminalizer·}·from·"@workers/shared/llm-jobs/owner-terminalizers";
+     56  58 │   import { createSingleTrialAssessmentQueueMessage } from "@workers/shared/queues";
+     57     │ - import·{·createTrialMatcherOwnerTerminalizer·}·from·"@workers/shared/llm-jobs/owner-terminalizers";
+         59 │ + import·trialWorker·from·"@workers/trial-matcher";
+         60 │ + 
+     58  61 │   it("reproduces single-trial assessment terminal failure pinned by an owner table that never exists", async () => {
+     59  62 │     const id=randomUUID(),patientId=randomUUID(),now=new Date();
+    ······· │ 
+     73  76 │   import { dispatchLlmJob } from "@workers/shared/llm-jobs/dispatch";
+     74  77 │   import { aiTasks, patientContextSnapshots, patientSnapshotHeads } from "~/lib/database/schema";
+     75     │ - import·{·schedulePatientEducationJob·}·from·"~/lib/services/pro-reports.server";
+     76     │ - import·{·getLatestPatientSnapshot·}·from·"~/lib/services/patient-snapshot-read.server";
+         78 │ + import·{·getLatestPatientSnapshot·}·from·"~/lib/services/patient-snapshot-read.server";
+         79 │ + import·{·schedulePatientEducationJob·}·from·"~/lib/services/pro-reports.server";
+         80 │ + 
+     77  81 │   it("reproduces regeneration reset ignored by terminal-intent fence while dispatch silently skips", async () => {
+     78  82 │     const id=randomUUID(),patientId=randomUUID(),now=new Date();
+    ······· │ 
+    100 104 │   });
+    101 105 │   
+    102     │ - import·{·guidelineJobs·}·from·"~/lib/database/schema";
+    103     │ - import·{·markGuidelineJobFailure·}·from·"@workers/guideline/persistence";
+        106 │ + import·{·markGuidelineJobFailure·}·from·"@workers/guideline/persistence";
+        107 │ + import·{·createGuidelineOwnerTerminalizer·}·from·"@workers/shared/llm-jobs/owner-terminalizers";
+    104 108 │   import { terminalizeLlmJob } from "@workers/shared/llm-jobs/runtime";
+    105     │ - import·{·createGuidelineOwnerTerminalizer·}·from·"@workers/shared/llm-jobs/owner-terminalizers";
+        109 │ + import·{·guidelineJobs·}·from·"~/lib/database/schema";
+        110 │ + 
+    106 111 │   it("reproduces legacy owner corruption before stale canonical failure is rejected", async () => {
+    107 112 │     const id=randomUUID(),patientId=randomUUID(),now=new Date();
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:14:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    12 │ afterAll(() => { delete (globalThis as any).__CLOUDFLARE_ENV__; context.dispose(); });
+    13 │ it("reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent", async () => {
+  > 14 │   const id = randomUUID(), patientId = randomUUID(), old = new Date(Date.now() - 20 * 60_000);
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │   await context.db.insert(user).values({id:patientId, email:`${patientId}@example.test`, name:"Review", role:"patient", emailVerified:true, createdAt:old, updatedAt:old});
+    16 │   const payload = createDeepSearchQueueMessage({reportId:id, patientId, userQuery:"evidence", contextSummary:"Test patient context", language:"en"});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     12  12 │   afterAll(() => { delete (globalThis as any).__CLOUDFLARE_ENV__; context.dispose(); });
+     13  13 │   it("reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent", async () => {
+     14     │ - ··const·id·=·randomUUID(),·patientId·=·randomUUID(),·old·=·new·Date(Date.now()·-·20·*·60_000);
+         14 │ + ··const·id·=·randomUUID();
+         15 │ + ··const·patientId·=·randomUUID();
+         16 │ + ··const·old·=·new·Date(Date.now()·-·20·*·60_000);
+     15  17 │     await context.db.insert(user).values({id:patientId, email:`${patientId}@example.test`, name:"Review", role:"patient", emailVerified:true, createdAt:old, updatedAt:old});
+     16  18 │     const payload = createDeepSearchQueueMessage({reportId:id, patientId, userQuery:"evidence", contextSummary:"Test patient context", language:"en"});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:19:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    17 │   await context.db.insert(deepSearchReports).values({id,patientId,userQuery:"evidence",status:"processing",metadata:JSON.stringify({attempts:1}),createdAt:old,updatedAt:old,startedAt:old});
+    18 │   await context.db.insert(llmJobs).values({id,patientId,worker:"deep-search",jobType:"deep-search",status:"queued",attempt:1,payload:JSON.stringify(payload),dispatchGeneration:2,availableAt:old,queuedAt:old,createdAt:old,updatedAt:old});
+  > 19 │   const ack=vi.fn(),retry=vi.fn();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    20 │   const body = createLlmJobQueueMessage({jobId:id,worker:"deep-search",jobType:"deep-search",phase:"default",attempt:1,dispatchGeneration:2});
+    21 │   await deepSearchWorker.queue({queue:"review",messages:[{id:randomUUID(),body,attempts:1,timestamp:new Date(),ack,retry}]} as any,context.env,{waitUntil(){},passThroughOnException(){}} as any);
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     17  17 │     await context.db.insert(deepSearchReports).values({id,patientId,userQuery:"evidence",status:"processing",metadata:JSON.stringify({attempts:1}),createdAt:old,updatedAt:old,startedAt:old});
+     18  18 │     await context.db.insert(llmJobs).values({id,patientId,worker:"deep-search",jobType:"deep-search",status:"queued",attempt:1,payload:JSON.stringify(payload),dispatchGeneration:2,availableAt:old,queuedAt:old,createdAt:old,updatedAt:old});
+     19     │ - ··const·ack=vi.fn(),retry=vi.fn();
+         19 │ + ··const·ack=vi.fn();
+         20 │ + ··const·retry=vi.fn();
+     20  21 │     const body = createLlmJobQueueMessage({jobId:id,worker:"deep-search",jobType:"deep-search",phase:"default",attempt:1,dispatchGeneration:2});
+     21  22 │     await deepSearchWorker.queue({queue:"review",messages:[{id:randomUUID(),body,attempts:1,timestamp:new Date(),ack,retry}]} as any,context.env,{waitUntil(){},passThroughOnException(){}} as any);
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:35:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    33 │ vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({generateCurrentTrialCandidateAssessmentForPatient: assessmentMock.generate}));
+    34 │ it("reproduces a stale current-assessment exception terminalizing a newer worker's claim", async () => {
+  > 35 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    36 │   await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+    37 │   await context.db.insert(llmJobs).values({id,patientId,worker:"trial-matcher",jobType:"trial-candidate-assessment",payload:JSON.stringify({expectedSnapshotId:"snapshot",admissionId:"admission",admissionEvidenceDigest:"digest",runtime:{}}),status:"queued",availableAt:now,queuedAt:now,createdAt:now,updatedAt:now});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     33  33 │   vi.mock("~/lib/services/trial-candidate-assessment-request.server", () => ({generateCurrentTrialCandidateAssessmentForPatient: assessmentMock.generate}));
+     34  34 │   it("reproduces a stale current-assessment exception terminalizing a newer worker's claim", async () => {
+     35     │ - ··const·id=randomUUID(),patientId=randomUUID(),now=new·Date();
+         35 │ + ··const·id=randomUUID();
+         36 │ + ··const·patientId=randomUUID();
+         37 │ + ··const·now=new·Date();
+     36  38 │     await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+     37  39 │     await context.db.insert(llmJobs).values({id,patientId,worker:"trial-matcher",jobType:"trial-candidate-assessment",payload:JSON.stringify({expectedSnapshotId:"snapshot",admissionId:"admission",admissionEvidenceDigest:"digest",runtime:{}}),status:"queued",availableAt:now,queuedAt:now,createdAt:now,updatedAt:now});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:43:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    41 │     throw new Error("snapshot-changed");
+    42 │   });
+  > 43 │   const ack=vi.fn(),retry=vi.fn();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    44 │   await consumeCurrentTrialCandidateAssessment({db:context.db,env:context.env,message:{id:randomUUID(),body:{},attempts:1,timestamp:now,ack,retry} as any,canonicalMessage:createLlmJobQueueMessage({jobId:id,worker:"trial-matcher",jobType:"trial-candidate-assessment",phase:"default",attempt:0,dispatchGeneration:1}),metrics:{record:vi.fn()},requestId:"review"});
+    45 │   expect(await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)})).toMatchObject({attempt:2,status:"failed",lastError:"trial_assessment_contract_failed"});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     41  41 │       throw new Error("snapshot-changed");
+     42  42 │     });
+     43     │ - ··const·ack=vi.fn(),retry=vi.fn();
+         43 │ + ··const·ack=vi.fn();
+         44 │ + ··const·retry=vi.fn();
+     44  45 │     await consumeCurrentTrialCandidateAssessment({db:context.db,env:context.env,message:{id:randomUUID(),body:{},attempts:1,timestamp:now,ack,retry} as any,canonicalMessage:createLlmJobQueueMessage({jobId:id,worker:"trial-matcher",jobType:"trial-candidate-assessment",phase:"default",attempt:0,dispatchGeneration:1}),metrics:{record:vi.fn()},requestId:"review"});
+     45  46 │     expect(await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)})).toMatchObject({attempt:2,status:"failed",lastError:"trial_assessment_contract_failed"});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:48:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    46 │ });
+    47 │ it("reproduces a delayed failed PDF delivery discarding another delivery's successful key", async () => {
+  > 48 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    49 │   await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+    50 │   await context.db.insert(deepSearchReports).values({id,patientId,userQuery:"evidence",status:"completed",fullReport:"finished",pdfKey:"reports/success.pdf",createdAt:now,updatedAt:now});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     46  46 │   });
+     47  47 │   it("reproduces a delayed failed PDF delivery discarding another delivery's successful key", async () => {
+     48     │ - ··const·id=randomUUID(),patientId=randomUUID(),now=new·Date();
+         48 │ + ··const·id=randomUUID();
+         49 │ + ··const·patientId=randomUUID();
+         50 │ + ··const·now=new·Date();
+     49  51 │     await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+     50  52 │     await context.db.insert(deepSearchReports).values({id,patientId,userQuery:"evidence",status:"completed",fullReport:"finished",pdfKey:"reports/success.pdf",createdAt:now,updatedAt:now});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:59:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    57 │ import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+    58 │ it("reproduces single-trial assessment terminal failure pinned by an owner table that never exists", async () => {
+  > 59 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    60 │   await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+    61 │   const payload=createSingleTrialAssessmentQueueMessage({jobId:id,patientId,trialId:randomUUID(),nctId:"NCT12345678",requestedBy:patientId,contextHash:"missing-context",language:"en"});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     57  57 │   import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+     58  58 │   it("reproduces single-trial assessment terminal failure pinned by an owner table that never exists", async () => {
+     59     │ - ··const·id=randomUUID(),patientId=randomUUID(),now=new·Date();
+         59 │ + ··const·id=randomUUID();
+         60 │ + ··const·patientId=randomUUID();
+         61 │ + ··const·now=new·Date();
+     60  62 │     await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+     61  63 │     const payload=createSingleTrialAssessmentQueueMessage({jobId:id,patientId,trialId:randomUUID(),nctId:"NCT12345678",requestedBy:patientId,contextHash:"missing-context",language:"en"});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:64:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    62 │   await context.db.insert(llmJobs).values({id,patientId,worker:"trial-matcher",jobType:"single-trial-assessment",payload:JSON.stringify(payload),status:"queued",availableAt:now,queuedAt:now,createdAt:now,updatedAt:now});
+    63 │   const body=createLlmJobQueueMessage({jobId:id,worker:"trial-matcher",jobType:"single-trial-assessment",phase:"assess",attempt:0,dispatchGeneration:1});
+  > 64 │   const ack=vi.fn(),retry=vi.fn();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    65 │   await trialWorker.queue({queue:"review",messages:[{id:randomUUID(),body,attempts:1,timestamp:now,ack,retry}]} as any,{...context.env,LLM_JOB_RUNTIME_V2_TRIAL_MATCHER:"true"} as any,{waitUntil(){},passThroughOnException(){}} as any);
+    66 │   const job=await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     62  62 │     await context.db.insert(llmJobs).values({id,patientId,worker:"trial-matcher",jobType:"single-trial-assessment",payload:JSON.stringify(payload),status:"queued",availableAt:now,queuedAt:now,createdAt:now,updatedAt:now});
+     63  63 │     const body=createLlmJobQueueMessage({jobId:id,worker:"trial-matcher",jobType:"single-trial-assessment",phase:"assess",attempt:0,dispatchGeneration:1});
+     64     │ - ··const·ack=vi.fn(),retry=vi.fn();
+         64 │ + ··const·ack=vi.fn();
+         65 │ + ··const·retry=vi.fn();
+     65  66 │     await trialWorker.queue({queue:"review",messages:[{id:randomUUID(),body,attempts:1,timestamp:now,ack,retry}]} as any,{...context.env,LLM_JOB_RUNTIME_V2_TRIAL_MATCHER:"true"} as any,{waitUntil(){},passThroughOnException(){}} as any);
+     66  67 │     const job=await context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:78:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    76 │ import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+    77 │ it("reproduces regeneration reset ignored by terminal-intent fence while dispatch silently skips", async () => {
+  > 78 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    79 │   await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+    80 │   await context.db.insert(aiTasks).values({id,patientId,taskType:"admin_clinical_summary",status:"completed",queuedAt:now,createdAt:now,updatedAt:now});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     76  76 │   import { getLatestPatientSnapshot } from "~/lib/services/patient-snapshot-read.server";
+     77  77 │   it("reproduces regeneration reset ignored by terminal-intent fence while dispatch silently skips", async () => {
+     78     │ - ··const·id=randomUUID(),patientId=randomUUID(),now=new·Date();
+         78 │ + ··const·id=randomUUID();
+         79 │ + ··const·patientId=randomUUID();
+         80 │ + ··const·now=new·Date();
+     79  81 │     await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+     80  82 │     await context.db.insert(aiTasks).values({id,patientId,taskType:"admin_clinical_summary",status:"completed",queuedAt:now,createdAt:now,updatedAt:now});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:92:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    90 │ });
+    91 │ it("reproduces patient education pinned to obsolete snapshot B when current head points back to A", async () => {
+  > 92 │   const patientId=randomUUID(),a=randomUUID(),b=randomUUID(),old=new Date(Date.now()-60_000),now=new Date();
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    93 │   await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"admin",isProfessional:true,emailVerified:true,createdAt:old,updatedAt:old});
+    94 │   for (const [id,at] of [[a,old],[b,now]] as const) await context.db.insert(patientContextSnapshots).values({id,patientId,snapshotLevel:"full",inputHash:id,documentCount:0,summary:`snapshot ${id}`,generatedAt:at,lastAccessedAt:at,createdAt:at});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+     90  90 │   });
+     91  91 │   it("reproduces patient education pinned to obsolete snapshot B when current head points back to A", async () => {
+     92     │ - ··const·patientId=randomUUID(),a=randomUUID(),b=randomUUID(),old=new·Date(Date.now()-60_000),now=new·Date();
+         92 │ + ··const·patientId=randomUUID();
+         93 │ + ··const·a=randomUUID();
+         94 │ + ··const·b=randomUUID();
+         95 │ + ··const·old=new·Date(Date.now()-60_000);
+         96 │ + ··const·now=new·Date();
+     93  97 │     await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"admin",isProfessional:true,emailVerified:true,createdAt:old,updatedAt:old});
+     94  98 │     for (const [id,at] of [[a,old],[b,now]] as const) await context.db.insert(patientContextSnapshots).values({id,patientId,snapshotLevel:"full",inputHash:id,documentCount:0,summary:`snapshot ${id}`,generatedAt:at,lastAccessedAt:at,createdAt:at});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts:107:3 lint/style/useSingleVarDeclarator  FIXABLE  ━━━━━━━━━━
+
+  × Declare variables separately
+  
+    105 │ import { createGuidelineOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+    106 │ it("reproduces legacy owner corruption before stale canonical failure is rejected", async () => {
+  > 107 │   const id=randomUUID(),patientId=randomUUID(),now=new Date();
+        │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    108 │   await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+    109 │   await context.db.insert(guidelineJobs).values({id,patientId,type:"recommendation",status:"processing",attempts:2,queuedAt:now,createdAt:now,updatedAt:now});
+  
+  i Unsafe fix: Break out into multiple declarations
+  
+    105 105 │   import { createGuidelineOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+    106 106 │   it("reproduces legacy owner corruption before stale canonical failure is rejected", async () => {
+    107     │ - ··const·id=randomUUID(),patientId=randomUUID(),now=new·Date();
+        107 │ + ··const·id=randomUUID();
+        108 │ + ··const·patientId=randomUUID();
+        109 │ + ··const·now=new·Date();
+    108 110 │     await context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+    109 111 │     await context.db.insert(guidelineJobs).values({id,patientId,type:"recommendation",status:"processing",attempts:2,queuedAt:now,createdAt:now,updatedAt:now});
+  
+
+.scratch/codebase-review-2026-10-14/worker-jobs.repro.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+      2   2 │   import { afterAll, beforeAll, expect, it, vi } from "vitest";
+      3   3 │   import deepSearchWorker from "@workers/deep-search";
+      4     │ - import·{·createLlmJobQueueMessage,·createDeepSearchQueueMessage·}·from·"@workers/shared/queues";
+          4 │ + import·{
+          5 │ + ··createLlmJobQueueMessage,
+          6 │ + ··createDeepSearchQueueMessage,
+          7 │ + }·from·"@workers/shared/queues";
+      5   8 │   import { sweepStuckLlmJobs } from "@workers/shared/llm-jobs/sweeper";
+      6   9 │   import { createDeepSearchOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
+    ······· │ 
+      9  12 │   import { createTestContext } from "../../tests/utils/test-env";
+     10  13 │   let context: Awaited<ReturnType<typeof createTestContext>>;
+     11     │ - beforeAll(async·()·=>·{·context·=·await·createTestContext({seed:false});·(globalThis·as·any).__CLOUDFLARE_ENV__·=·context.env;·});
+     12     │ - afterAll(()·=>·{·delete·(globalThis·as·any).__CLOUDFLARE_ENV__;·context.dispose();·});
+         14 │ + beforeAll(async·()·=>·{
+         15 │ + ··context·=·await·createTestContext({·seed:·false·});
+         16 │ + ··(globalThis·as·any).__CLOUDFLARE_ENV__·=·context.env;
+         17 │ + });
+         18 │ + afterAll(()·=>·{
+         19 │ + ··delete·(globalThis·as·any).__CLOUDFLARE_ENV__;
+         20 │ + ··context.dispose();
+         21 │ + });
+     13  22 │   it("reproduces a fresh sweeper message permanently pinning incomplete Deep Search as completed intent", async () => {
+     14     │ - ··const·id·=·randomUUID(),·patientId·=·randomUUID(),·old·=·new·Date(Date.now()·-·20·*·60_000);
+     15     │ - ··await·context.db.insert(user).values({id:patientId,·email:`${patientId}@example.test`,·name:"Review",·role:"patient",·emailVerified:true,·createdAt:old,·updatedAt:old});
+     16     │ - ··const·payload·=·createDeepSearchQueueMessage({reportId:id,·patientId,·userQuery:"evidence",·contextSummary:"Test·patient·context",·language:"en"});
+     17     │ - ··await·context.db.insert(deepSearchReports).values({id,patientId,userQuery:"evidence",status:"processing",metadata:JSON.stringify({attempts:1}),createdAt:old,updatedAt:old,startedAt:old});
+     18     │ - ··await·context.db.insert(llmJobs).values({id,patientId,worker:"deep-search",jobType:"deep-search",status:"queued",attempt:1,payload:JSON.stringify(payload),dispatchGeneration:2,availableAt:old,queuedAt:old,createdAt:old,updatedAt:old});
+     19     │ - ··const·ack=vi.fn(),retry=vi.fn();
+     20     │ - ··const·body·=·createLlmJobQueueMessage({jobId:id,worker:"deep-search",jobType:"deep-search",phase:"default",attempt:1,dispatchGeneration:2});
+     21     │ - ··await·deepSearchWorker.queue({queue:"review",messages:[{id:randomUUID(),body,attempts:1,timestamp:new·Date(),ack,retry}]}·as·any,context.env,{waitUntil(){},passThroughOnException(){}}·as·any);
+     22     │ - ··const·job·=·await·context.db.query.llmJobs.findFirst({where:eq(llmJobs.id,id)});
+     23     │ - ··const·report·=·await·context.db.query.deepSearchReports.findFirst({where:eq(deepSearchReports.id,id)});
+     24     │ - ··expect(job).toMatchObject({status:"processing",terminalOutcome:'{"status":"completed"}'});
+     25     │ - ··expect(report).toMatchObject({status:"processing",fullReport:null});
+     26     │ - ··await·expect(sweepStuckLlmJobs(context.db,{send:vi.fn()}·as·any,{worker:"deep-search",ownerTerminalizer:createDeepSearchOwnerTerminalizer(context.db),nowMs:Date.now()+20*60_000})).rejects.toThrow("llm_job_owner_not_completed");
+         23 │ + ··const·id·=·randomUUID(),
+         24 │ + ····patientId·=·randomUUID(),
+         25 │ + ····old·=·new·Date(Date.now()·-·20·*·60_000);
+         26 │ + ··await·context.db
+         27 │ + ····.insert(user)
+         28 │ + ····.values({
+         29 │ + ······id:·patientId,
+         30 │ + ······email:·`${patientId}@example.test`,
+         31 │ + ······name:·"Review",
+         32 │ + ······role:·"patient",
+         33 │ + ······emailVerified:·true,
+         34 │ + ······createdAt:·old,
+         35 │ + ······updatedAt:·old,
+         36 │ + ····});
+         37 │ + ··const·payload·=·createDeepSearchQueueMessage({
+         38 │ + ····reportId:·id,
+         39 │ + ····patientId,
+         40 │ + ····userQuery:·"evidence",
+         41 │ + ····contextSummary:·"Test·patient·context",
+         42 │ + ····language:·"en",
+         43 │ + ··});
+         44 │ + ··await·context.db
+         45 │ + ····.insert(deepSearchReports)
+         46 │ + ····.values({
+         47 │ + ······id,
+         48 │ + ······patientId,
+         49 │ + ······userQuery:·"evidence",
+         50 │ + ······status:·"processing",
+         51 │ + ······metadata:·JSON.stringify({·attempts:·1·}),
+         52 │ + ······createdAt:·old,
+         53 │ + ······updatedAt:·old,
+         54 │ + ······startedAt:·old,
+         55 │ + ····});
+         56 │ + ··await·context.db
+         57 │ + ····.insert(llmJobs)
+         58 │ + ····.values({
+         59 │ + ······id,
+         60 │ + ······patientId,
+         61 │ + ······worker:·"deep-search",
+         62 │ + ······jobType:·"deep-search",
+         63 │ + ······status:·"queued",
+         64 │ + ······attempt:·1,
+         65 │ + ······payload:·JSON.stringify(payload),
+         66 │ + ······dispatchGeneration:·2,
+         67 │ + ······availableAt:·old,
+         68 │ + ······queuedAt:·old,
+         69 │ + ······createdAt:·old,
+         70 │ + ······updatedAt:·old,
+         71 │ + ····});
+         72 │ + ··const·ack·=·vi.fn(),
+         73 │ + ····retry·=·vi.fn();
+         74 │ + ··const·body·=·createLlmJobQueueMessage({
+         75 │ + ····jobId:·id,
+         76 │ + ····worker:·"deep-search",
+         77 │ + ····jobType:·"deep-search",
+         78 │ + ····phase:·"default",
+         79 │ + ····attempt:·1,
+         80 │ + ····dispatchGeneration:·2,
+         81 │ + ··});
+         82 │ + ··await·deepSearchWorker.queue(
+         83 │ + ····{
+         84 │ + ······queue:·"review",
+         85 │ + ······messages:·[
+         86 │ + ········{
+         87 │ + ··········id:·randomUUID(),
+         88 │ + ··········body,
+         89 │ + ··········attempts:·1,
+         90 │ + ··········timestamp:·new·Date(),
+         91 │ + ··········ack,
+         92 │ + ··········retry,
+         93 │ + ········},
+         94 │ + ······],
+         95 │ + ····}·as·any,
+         96 │ + ····context.env,
+         97 │ + ····{·waitUntil()·{},·passThroughOnException()·{}·}·as·any,
+         98 │ + ··);
+         99 │ + ··const·job·=·await·context.db.query.llmJobs.findFirst({
+        100 │ + ····where:·eq(llmJobs.id,·id),
+        101 │ + ··});
+        102 │ + ··const·report·=·await·context.db.query.deepSearchReports.findFirst({
+        103 │ + ····where:·eq(deepSearchReports.id,·id),
+        104 │ + ··});
+        105 │ + ··expect(job).toMatchObject({
+        106 │ + ····status:·"processing",
+        107 │ + ····terminalOutcome:·'{"status":"completed"}',
+        108 │ + ··});
+        109 │ + ··expect(report).toMatchObject({·status:·"processing",·fullReport:·null·});
+        110 │ + ··await·expect(
+        111 │ + ····sweepStuckLlmJobs(context.db,·{·send:·vi.fn()·}·as·any,·{
+        112 │ + ······worker:·"deep-search",
+        113 │ + ······ownerTerminalizer:·createDeepSearchOwnerTerminalizer(context.db),
+        114 │ + ······nowMs:·Date.now()·+·20·*·60_000,
+        115 │ + ····}),
+        116 │ + ··).rejects.toThrow("llm_job_owner_not_completed");
+     27 117 │   });
+     28 118 │   
+    ······· │ 
+     31 121 │   import { createReportPdfQueueMessage } from "@workers/shared/queues";
+     32 122 │   const assessmentMock = vi.hoisted(() => ({ generate: vi.fn() }));
+     33     │ - vi.mock("~/lib/services/trial-candidate-assessment-request.server",·()·=>·({generateCurrentTrialCandidateAssessmentForPatient:·assessmentMock.generate}));
+        123 │ + vi.mock("~/lib/services/trial-candidate-assessment-request.server",·()·=>·({
+        124 │ + ··generateCurrentTrialCandidateAssessmentForPatient:·assessmentMock.generate,
+        125 │ + }));
+     34 126 │   it("reproduces a stale current-assessment exception terminalizing a newer worker's claim", async () => {
+     35     │ - ··const·id=randomUUID(),patientId=randomUUID(),now=new·Date();
+     36     │ - ··await·context.db.insert(user).values({id:patientId,email:`${patientId}@example.test`,name:"Review",role:"patient",emailVerified:true,createdAt:now,updatedAt:now});
+     37     │ - ··await·context.db.insert(llmJobs).values({id,patientId,worker:"trial-matcher",jobType:"trial-candidate-assessment",payload:JSON.stringify({expectedSnapshotId:"snapshot",admissionId:"admission",admissionEvidenceDigest:"digest",runtime:{}}),status:"queued",availableAt:now,queuedAt:now,createdAt:now,updatedAt:now});
+        127 │ + ··const·id·=·randomUUID(),
+        128 │ + ····patientId·=·randomUUID(),
+        129 │ + ····now·=·new·Date();
+        130 │ + ··await·context.db
+        131 │ + ····.insert(user)
+        132 │ + ····.values({
+        133 │ + ······id:·patientId,
+        134 │ + ······email:·`${patientId}@example.test`,
+        135 │ + ······name:·"Review",
+  440 more lines truncated
+  
+
+tests/ai-worker-stale-publication.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     26  26 │         const patientId = "patient-fixture";
+     27  27 │         const id = "summary-fixture";
+     28     │ - ······await·context.db
+     29     │ - ········.insert(user)
+     30     │ - ········.values({
+     31     │ - ··········id:·patientId,
+     32     │ - ··········email:·"stale@example.test",
+     33     │ - ··········name:·"Fixture",
+     34     │ - ··········role:·"patient",
+     35     │ - ··········emailVerified:·true,
+     36     │ - ··········createdAt:·now,
+     37     │ - ··········updatedAt:·now,
+     38     │ - ········});
+     39     │ - ······await·context.db
+     40     │ - ········.insert(patientContextSnapshots)
+     41     │ - ········.values({
+     42     │ - ··········id:·"snapshot-fixture",
+     43     │ - ··········patientId,
+     44     │ - ··········inputHash:·"snapshot-hash",
+     45     │ - ··········snapshotLevel:·"full",
+     46     │ - ··········documentCount:·0,
+     47     │ - ··········summary:·"Source·summary",
+     48     │ - ··········metadata:·'{"clinicalSummaries":{"es":{"text":"Español"}}}',
+     49     │ - ··········generatedAt:·now,
+     50     │ - ··········lastAccessedAt:·now,
+     51     │ - ··········createdAt:·now,
+     52     │ - ········});
+     53     │ - ······await·context.db
+     54     │ - ········.insert(aiTasks)
+     55     │ - ········.values({
+     56     │ - ··········id,
+     57     │ - ··········patientId,
+     58     │ - ··········taskType:·"admin_clinical_summary",
+     59     │ - ··········status:·"queued",
+     60     │ - ··········queuedAt:·now,
+     61     │ - ··········updatedAt:·now,
+     62     │ - ········});
+     63     │ - ······await·context.db
+     64     │ - ········.insert(llmJobs)
+     65     │ - ········.values({
+     66     │ - ··········id,
+     67     │ - ··········patientId,
+     68     │ - ··········worker:·"ai",
+     69     │ - ··········jobType:·"admin_clinical_summary",
+     70     │ - ··········status:·"queued",
+     71     │ - ··········payload:·JSON.stringify({
+     72     │ - ············documentIds:·[],
+     73     │ - ············language:·"en",
+     74     │ - ············payload:·{
+     75     │ - ··············snapshotId:·"snapshot-fixture",
+     76     │ - ··············snapshotHash:·"snapshot-hash",
+     77     │ - ··············promptVersion:·2,
+     78     │ - ············},
+     79     │ - ··········}),
+     80     │ - ··········availableAt:·now,
+     81     │ - ··········queuedAt:·now,
+     82     │ - ··········createdAt:·now,
+     83     │ - ··········updatedAt:·now,
+     84     │ - ········});
+         28 │ + ······await·context.db.insert(user).values({
+         29 │ + ········id:·patientId,
+         30 │ + ········email:·"stale@example.test",
+         31 │ + ········name:·"Fixture",
+         32 │ + ········role:·"patient",
+         33 │ + ········emailVerified:·true,
+         34 │ + ········createdAt:·now,
+         35 │ + ········updatedAt:·now,
+         36 │ + ······});
+         37 │ + ······await·context.db.insert(patientContextSnapshots).values({
+         38 │ + ········id:·"snapshot-fixture",
+         39 │ + ········patientId,
+         40 │ + ········inputHash:·"snapshot-hash",
+         41 │ + ········snapshotLevel:·"full",
+         42 │ + ········documentCount:·0,
+         43 │ + ········summary:·"Source·summary",
+         44 │ + ········metadata:·'{"clinicalSummaries":{"es":{"text":"Español"}}}',
+         45 │ + ········generatedAt:·now,
+         46 │ + ········lastAccessedAt:·now,
+         47 │ + ········createdAt:·now,
+         48 │ + ······});
+         49 │ + ······await·context.db.insert(aiTasks).values({
+         50 │ + ········id,
+         51 │ + ········patientId,
+         52 │ + ········taskType:·"admin_clinical_summary",
+         53 │ + ········status:·"queued",
+         54 │ + ········queuedAt:·now,
+         55 │ + ········updatedAt:·now,
+         56 │ + ······});
+         57 │ + ······await·context.db.insert(llmJobs).values({
+         58 │ + ········id,
+         59 │ + ········patientId,
+         60 │ + ········worker:·"ai",
+         61 │ + ········jobType:·"admin_clinical_summary",
+         62 │ + ········status:·"queued",
+         63 │ + ········payload:·JSON.stringify({
+         64 │ + ··········documentIds:·[],
+         65 │ + ··········language:·"en",
+         66 │ + ··········payload:·{
+         67 │ + ············snapshotId:·"snapshot-fixture",
+         68 │ + ············snapshotHash:·"snapshot-hash",
+         69 │ + ············promptVersion:·2,
+         70 │ + ··········},
+         71 │ + ········}),
+         72 │ + ········availableAt:·now,
+         73 │ + ········queuedAt:·now,
+         74 │ + ········createdAt:·now,
+         75 │ + ········updatedAt:·now,
+         76 │ + ······});
+     85  77 │         provider.mockImplementationOnce(async () => {
+     86  78 │           await context.db
+    ······· │ 
+     92  84 │             .set({ status: "processing", attempts: 2, traceId: "winning-claim" })
+     93  85 │             .where(eq(aiTasks.id, id));
+     94     │ - ········await·context.db
+     95     │ - ··········.insert(aiTaskOutputs)
+     96     │ - ··········.values({
+     97     │ - ············taskId:·id,
+     98     │ - ············artifactType:·"clinical_summary",
+     99     │ - ············artifactKey:·"snapshot-fixture",
+    100     │ - ············result:·"winning·output",
+    101     │ - ············createdAt:·now,
+    102     │ - ············updatedAt:·now,
+    103     │ - ··········});
+         86 │ + ········await·context.db.insert(aiTaskOutputs).values({
+         87 │ + ··········taskId:·id,
+         88 │ + ··········artifactType:·"clinical_summary",
+         89 │ + ··········artifactKey:·"snapshot-fixture",
+         90 │ + ··········result:·"winning·output",
+         91 │ + ··········createdAt:·now,
+         92 │ + ··········updatedAt:·now,
+         93 │ + ········});
+    104  94 │           if (outcome === "throw") throw new Error("old generation failed");
+    105  95 │           return {
+  
+
+tests/deep-search-terminal-repair.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+     15 15 │     try {
+     16 16 │       const old = new Date(Date.now() - 60 * 60_000);
+     17    │ - ····await·context.db
+     18    │ - ······.insert(user)
+     19    │ - ······.values({
+     20    │ - ········id:·"patient-fixture",
+     21    │ - ········name:·"Fixture",
+     22    │ - ········email:·"repair@example.test",
+     23    │ - ········role:·"patient",
+     24    │ - ········emailVerified:·true,
+     25    │ - ········createdAt:·old,
+     26    │ - ········updatedAt:·old,
+     27    │ - ······});
+     28    │ - ····await·context.db
+     29    │ - ······.insert(deepSearchReports)
+     30    │ - ······.values({
+     31    │ - ········id:·"report-fixture",
+     32    │ - ········patientId:·"patient-fixture",
+     33    │ - ········userQuery:·"Evidence",
+     34    │ - ········status:·"processing",
+     35    │ - ········createdAt:·old,
+     36    │ - ········updatedAt:·old,
+     37    │ - ······});
+     38    │ - ····await·context.db
+     39    │ - ······.insert(llmJobs)
+     40    │ - ······.values({
+     41    │ - ········id:·"report-fixture",
+     42    │ - ········patientId:·"patient-fixture",
+     43    │ - ········worker:·"deep-search",
+     44    │ - ········jobType:·"deep-search",
+     45    │ - ········status:·"processing",
+     46    │ - ········attempt:·2,
+     47    │ - ········traceId:·"old-trace",
+     48    │ - ········terminalOutcome:·'{"status":"completed"}',
+     49    │ - ········leaseExpiresAt:·old,
+     50    │ - ········availableAt:·old,
+     51    │ - ········queuedAt:·old,
+     52    │ - ········createdAt:·old,
+     53    │ - ········updatedAt:·old,
+     54    │ - ······});
+        17 │ + ····await·context.db.insert(user).values({
+        18 │ + ······id:·"patient-fixture",
+        19 │ + ······name:·"Fixture",
+        20 │ + ······email:·"repair@example.test",
+        21 │ + ······role:·"patient",
+        22 │ + ······emailVerified:·true,
+        23 │ + ······createdAt:·old,
+        24 │ + ······updatedAt:·old,
+        25 │ + ····});
+        26 │ + ····await·context.db.insert(deepSearchReports).values({
+        27 │ + ······id:·"report-fixture",
+        28 │ + ······patientId:·"patient-fixture",
+        29 │ + ······userQuery:·"Evidence",
+        30 │ + ······status:·"processing",
+        31 │ + ······createdAt:·old,
+        32 │ + ······updatedAt:·old,
+        33 │ + ····});
+        34 │ + ····await·context.db.insert(llmJobs).values({
+        35 │ + ······id:·"report-fixture",
+        36 │ + ······patientId:·"patient-fixture",
+        37 │ + ······worker:·"deep-search",
+        38 │ + ······jobType:·"deep-search",
+        39 │ + ······status:·"processing",
+        40 │ + ······attempt:·2,
+        41 │ + ······traceId:·"old-trace",
+        42 │ + ······terminalOutcome:·'{"status":"completed"}',
+        43 │ + ······leaseExpiresAt:·old,
+        44 │ + ······availableAt:·old,
+        45 │ + ······queuedAt:·old,
+        46 │ + ······createdAt:·old,
+        47 │ + ······updatedAt:·old,
+        48 │ + ····});
+     55 49 │       await context.db
+     56 50 │         .update(llmJobs)
+    ······ │ 
+     62 56 │       });
+     63 57 │       await expect(
+     64    │ - ······context.db
+     65    │ - ········.insert(llmTerminalRepairs)
+     66    │ - ········.values({
+     67    │ - ··········jobId:·"report-fixture",
+     68    │ - ··········previousOutcome:·'{"status":"completed"}',
+     69    │ - ··········previousAttempt:·1,
+     70    │ - ··········previousTraceId:·"old-trace",
+     71    │ - ··········reason:·"Reviewed·invalid·completion",
+     72    │ - ··········createdAt:·new·Date(),
+     73    │ - ········}),
+        58 │ + ······context.db.insert(llmTerminalRepairs).values({
+        59 │ + ········jobId:·"report-fixture",
+        60 │ + ········previousOutcome:·'{"status":"completed"}',
+        61 │ + ········previousAttempt:·1,
+        62 │ + ········previousTraceId:·"old-trace",
+        63 │ + ········reason:·"Reviewed·invalid·completion",
+        64 │ + ········createdAt:·new·Date(),
+        65 │ + ······}),
+     74 66 │       ).rejects.toThrow();
+     75    │ - ····await·context.db
+     76    │ - ······.insert(llmTerminalRepairs)
+     77    │ - ······.values({
+     78    │ - ········jobId:·"report-fixture",
+     79    │ - ········previousOutcome:·'{"status":"completed"}',
+     80    │ - ········previousAttempt:·2,
+     81    │ - ········previousTraceId:·"old-trace",
+     82    │ - ········reason:·"Reviewed·incomplete·owner·from·W1",
+     83    │ - ········createdAt:·new·Date(),
+     84    │ - ······});
+        67 │ + ····await·context.db.insert(llmTerminalRepairs).values({
+        68 │ + ······jobId:·"report-fixture",
+        69 │ + ······previousOutcome:·'{"status":"completed"}',
+        70 │ + ······previousAttempt:·2,
+        71 │ + ······previousTraceId:·"old-trace",
+        72 │ + ······reason:·"Reviewed·incomplete·owner·from·W1",
+        73 │ + ······createdAt:·new·Date(),
+        74 │ + ····});
+     85 75 │       await sweepStuckLlmJobs(context.db, { send: vi.fn() } as unknown as Queue, {
+     86 76 │         worker: "deep-search",
+  
+
+tests/professional-artifact-audit.test.ts format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    11 11 │   it("inventories only old unowned professional sources and returns the bounded continuation", async () => {
+    12 12 │     const now = new Date();
+    13    │ - ··await·context.db
+    14    │ - ····.insert(user)
+    15    │ - ····.values({
+    16    │ - ······id:·"audit-patient",
+    17    │ - ······name:·"Synthetic",
+    18    │ - ······email:·"audit@example.test",
+    19    │ - ······role:·"patient",
+    20    │ - ······emailVerified:·true,
+    21    │ - ······createdAt:·now,
+    22    │ - ······updatedAt:·now,
+    23    │ - ····});
+    24    │ - ··await·context.db
+    25    │ - ····.insert(llmJobs)
+    26    │ - ····.values({
+    27    │ - ······id:·"live-job",
+    28    │ - ······worker:·"pro-reports",
+    29    │ - ······jobType:·"his_export",
+    30    │ - ······patientId:·"audit-patient",
+    31    │ - ······resultRef:·"pro-reports/his-export/custom.json",
+    32    │ - ······status:·"completed",
+    33    │ - ······queuedAt:·now,
+    34    │ - ······availableAt:·now,
+    35    │ - ······createdAt:·now,
+    36    │ - ······updatedAt:·now,
+    37    │ - ····});
+       13 │ + ··await·context.db.insert(user).values({
+       14 │ + ····id:·"audit-patient",
+       15 │ + ····name:·"Synthetic",
+       16 │ + ····email:·"audit@example.test",
+       17 │ + ····role:·"patient",
+       18 │ + ····emailVerified:·true,
+       19 │ + ····createdAt:·now,
+       20 │ + ····updatedAt:·now,
+       21 │ + ··});
+       22 │ + ··await·context.db.insert(llmJobs).values({
+       23 │ + ····id:·"live-job",
+       24 │ + ····worker:·"pro-reports",
+       25 │ + ····jobType:·"his_export",
+       26 │ + ····patientId:·"audit-patient",
+       27 │ + ····resultRef:·"pro-reports/his-export/custom.json",
+       28 │ + ····status:·"completed",
+       29 │ + ····queuedAt:·now,
+       30 │ + ····availableAt:·now,
+       31 │ + ····createdAt:·now,
+       32 │ + ····updatedAt:·now,
+       33 │ + ··});
+    38 34 │     const old = new Date(now.getTime() - 8 * 86400_000);
+    39 35 │     const list = vi.fn().mockResolvedValue({
+  
+
+Checked 1614 files in 2s. No fixes applied.
+Found 22 errors.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+

@@ -179,8 +179,9 @@ export default function NotificationSettingsRoute() {
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
   const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
-  const t = useTranslations().dashboard.settings.pages.notifications;
-  const emailT = useTranslations().dashboard.settings.pages.email;
+  const translations = useTranslations();
+  const t = translations.dashboard.settings.pages.notifications;
+  const emailT = translations.dashboard.settings.pages.email;
   const cadenceId = useId();
   const sendTimeId = useId();
   const timezoneId = useId();
@@ -258,7 +259,11 @@ export default function NotificationSettingsRoute() {
                       {t.form.enableLabel}
                     </span>
                     <span className="block text-muted-foreground text-xs leading-relaxed">
-                      {t.form.enableDescription}
+                      {[
+                        translations.supportWorkspace.summary.documents.title,
+                        translations.supportWorkspace.biomarkers.cardTitle,
+                        translations.supportWorkspace.summary.tasks.title,
+                      ].join(" · ")}
                     </span>
                   </span>
                 </Label>
@@ -335,8 +340,6 @@ export default function NotificationSettingsRoute() {
                         />
                         <span className="font-medium text-sm">
                           {channel === "email" && t.form.channelNames.email}
-                          {channel === "sms" && t.form.channelNames.sms}
-                          {channel === "push" && t.form.channelNames.push}
                         </span>
                       </Label>
                     ))}

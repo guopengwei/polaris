@@ -15,7 +15,6 @@ import {
   terminalizeLlmJob,
 } from "@workers/shared/llm-jobs/runtime";
 import { recoverAndSweepLlmJobs } from "@workers/shared/llm-jobs/sweeper";
-import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import {
   createMetricsDispatcher,
   type MetricsDispatcher,
@@ -30,14 +29,13 @@ import { loadSnapshotByHash } from "@workers/shared/patient-snapshot";
 import {
   assertGuidelineMessage,
   assertLlmJobQueueMessage,
-  createGuidelineQueueMessage,
   type GuidelineQueueMessage,
   normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { enqueueReportPdfJob } from "@workers/shared/report-pdf";
 import { Router } from "@workers/shared/router";
-import type { llmJobs } from "~/lib/database/schema";
 import { resolveCanonicalNccnGuidelineId } from "~/lib/guidelines/nccn-data.server";
+import { hydrateGuidelineMessageFromCanonicalJob } from "./canonical-message";
 import {
   handleAnalyzeGuideline,
   handleGetGuidelineAnalysis,
@@ -103,70 +101,6 @@ async function handleHealth(_context: GuidelineRouteContext) {
   return jsonResponse({ status: "ok" as const });
 }
 
-function hydrateGuidelineMessageFromCanonicalJob(
-  job: typeof llmJobs.$inferSelect,
-): GuidelineQueueMessage {
-  const payload = safeParseObject(job.payload) ?? {};
-  const typeCandidate =
-    typeof payload.type === "string" ? payload.type : job.jobType;
-  const type = typeCandidate;
-  if (type !== "recommendation" && type !== "analysis") {
-    throw new Error(`Unsupported canonical guideline job type: ${job.jobType}`);
-  }
-
-  const guidelineId =
-    typeof payload.guidelineId === "string" ? payload.guidelineId : undefined;
-  const contextHash =
-    typeof payload.contextHash === "string" ? payload.contextHash : undefined;
-  const limit =
-    typeof payload.limit === "number" ? Math.trunc(payload.limit) : undefined;
-  const force = typeof payload.force === "boolean" ? payload.force : undefined;
-  const recommendationContractVersion =
-    payload.recommendationContractVersion === 2 ? 2 : undefined;
-  const condition =
-    payload.condition && typeof payload.condition === "object"
-      ? (payload.condition as GuidelineQueueMessage["condition"])
-      : undefined;
-  const conditionFingerprint =
-    typeof payload.conditionFingerprint === "string"
-      ? payload.conditionFingerprint
-      : undefined;
-  const conditionCandidates = Array.isArray(payload.conditionCandidates)
-    ? (payload.conditionCandidates as GuidelineQueueMessage["conditionCandidates"])
-    : undefined;
-  const language =
-    typeof payload.language === "string"
-      ? payload.language
-      : normalizeQueueLanguage(null);
-  const audience = normalizeGuidelineAudience(payload.audience);
-
-  const rawMetadata =
-    payload.metadata && typeof payload.metadata === "object"
-      ? (payload.metadata as Record<string, unknown>)
-      : undefined;
-
-  return createGuidelineQueueMessage({
-    jobId: job.id,
-    type,
-    patientId: job.patientId,
-    audience,
-    guidelineId,
-    contextHash,
-    limit,
-    force,
-    recommendationContractVersion,
-    condition,
-    conditionFingerprint,
-    conditionCandidates,
-    language,
-    promptVersion: job.promptVersion,
-    schemaVersion: job.schemaVersion,
-    traceId: job.traceId ?? crypto.randomUUID(),
-    queuedAt: Date.now(),
-    metadata: rawMetadata,
-  });
-}
-
 async function handleQueue(
   batch: MessageBatch<unknown>,
   env: GuidelineWorkerEnv,
@@ -227,7 +161,7 @@ async function handleQueue(
           },
         );
 
-        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
           metrics.record("llm_job.stale_write_skipped", {
             dims: {
               worker: "guideline",
@@ -284,6 +218,7 @@ async function handleQueue(
       ...baseContext,
       request: new Request(`https://queue.internal/guideline/${payload.jobId}`),
       params: {},
+      executionGuard: canonicalGuard,
     }) as GuidelineRouteContext;
 
     const jobLogger = logger.child({
@@ -303,7 +238,7 @@ async function handleQueue(
         payload,
         jobLogger,
         metrics,
-        message.attempts,
+        canonicalGuard?.attempt ?? message.attempts,
       );
 
       if (canonicalGuard) {
@@ -592,6 +527,7 @@ async function processGuidelineJob(
   // If the job is already marked as processing and this delivery attempt is not
   // newer than what we've recorded, treat it as a concurrent duplicate.
   if (
+    !context.executionGuard &&
     existingJob.status === "processing" &&
     messageAttempts <= (existingJob.attempts ?? 0)
   ) {
@@ -993,7 +929,7 @@ async function handleScheduled(
   }
 
   try {
-    const db = getWorkerDb(context.env);
+    const db = getWorkerDb(context.env, context.executionGuard);
     const sweep = await recoverAndSweepLlmJobs(db, queue, {
       worker: "guideline",
       ownerTerminalizer: createGuidelineOwnerTerminalizer(db),

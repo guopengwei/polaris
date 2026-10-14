@@ -1,0 +1,78 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/codebase-runtime-regressions.test.ts > excludes attachment work from generic email delivery
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-runtime-regressions.test.ts > excludes attachment work from generic email delivery
+[Email Processor] Found 0 pending emails
+[Email Processor] Completed: 0 sent, 0 failed
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Found 1 pending emails
+
+stdout | tests/codebase-runtime-regressions.test.ts > records a reminder as sent only with a provider receipt
+[Email Processor] Completed: 1 sent, 0 failed
+
+stderr | tests/codebase-runtime-regressions.test.ts > recovers lost payment dispatch and expired submission leases
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '77c23860-fce8-4e9d-932f-30520d972843',
+  traceId: '3fd5f58b668d4abe9467e6dc524a88b4',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 4
+}
+
+stderr | tests/codebase-runtime-regressions.test.ts > recovers lost payment dispatch and expired submission leases
+Retrying payment batch {
+  scope: 'payment-worker',
+  requestId: '77c23860-fce8-4e9d-932f-30520d972843',
+  traceId: '3fd5f58b668d4abe9467e6dc524a88b4',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  delaySeconds: 960
+}
+
+ ✓ tests/codebase-runtime-regressions.test.ts (8 tests) 5505ms
+   ✓ recovers an interruption after admission  803ms
+   ✓ relinks only the admitted execution generation and renews its capacity without redispatch  726ms
+   ✓ keeps the winning admission reserved  659ms
+   ✓ excludes attachment work from generic email delivery  657ms
+   ✓ records a reminder as sent only with a provider receipt  661ms
+   ✓ settles a failed root projection  658ms
+   ✓ schedules the newer snapshot while preserving the published artifact  677ms
+   ✓ recovers lost payment dispatch and expired submission leases  663ms
+ ✓ tests/case-refresh-guideline-selection.test.ts (6 tests) 4146ms
+   ✓ dispatches the LLM's clear choice without requiring manual selection  813ms
+   ✓ requests manual review for uncertainty (0.8, false)  661ms
+   ✓ requests manual review for uncertainty (0.95, true)  695ms
+   ✓ requests manual review for uncertainty (null, false)  648ms
+   ✓ resumes a selection review with item reason guideline_selection_required when the model becomes decisive  664ms
+   ✓ resumes a selection review with item reason null when the model becomes decisive  664ms
+ ✓ tests/case-refresh-mtb-dispatch.test.ts (3 tests) 2262ms
+     ✓ dispatches a new refresh with identical documents after an earlier report completes  812ms
+     ✓ gives a failed execution's replacement its own owner identity  707ms
+     ✓ reports progress instead of planning when completed siblings wait on capacity  742ms
+ ✓ tests/case-refresh-retry.test.ts (11 tests) 1003ms
+ ✓ tests/case-refresh-reconciler.test.ts (4 tests) 949ms
+ ✓ tests/case-refresh-backfill.test.ts (1 test) 860ms
+ ✓ tests/case-refresh.server.test.ts (5 tests) 862ms
+ ✓ tests/case-refresh-admission.test.ts (1 test) 781ms
+ ✓ tests/case-refresh-release.test.ts (2 tests) 790ms
+ ✓ tests/case-refresh-document-change.test.ts (1 test) 760ms
+ ✓ tests/case-refresh-review-blocked.test.ts (1 test) 780ms
+   ✓ shows review instead of processing when every remaining analysis is review-blocked  779ms
+ ✓ tests/case-refresh-second-opinion.test.ts (1 test) 768ms
+   ✓ dispatches Case Refresh second opinions with the worker's default question identity  767ms
+
+ Test Files  12 passed (12)
+      Tests  44 passed (44)
+   Start at  03:12:21
+   Duration  37.88s (transform 2.71s, setup 0ms, import 10.98s, tests 19.47s, environment 5.96s)
+

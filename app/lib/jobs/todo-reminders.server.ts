@@ -1,5 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lte } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -13,7 +13,11 @@ import {
 import { env as appEnv } from "~/lib/env.server";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { LanguageCode } from "~/lib/i18n/types";
-import { managedPatientRoutes, patientRoutes } from "~/lib/routes";
+import {
+  managedPatientRoutes,
+  patientRoutes,
+  supportPatientRoutes,
+} from "~/lib/routes";
 import { resolveNotificationRecipientUser } from "~/lib/services/email-notifications.server";
 import { getUserLanguage } from "~/lib/services/user-language.server";
 
@@ -39,28 +43,6 @@ const PRIORITY_COLORS: Record<string, string> = {
   high: "#f59e0b",
   urgent: "#dc2626",
 };
-
-/**
- * Check if an email notification was already sent for a specific todo and template
- */
-async function wasReminderSent(
-  todoId: string,
-  template: string,
-): Promise<boolean> {
-  const existing = await db
-    .select()
-    .from(emailNotifications)
-    .where(
-      and(
-        sql`json_extract(${emailNotifications.data}, '$.todoId') = ${todoId}`,
-        eq(emailNotifications.template, template),
-        inArray(emailNotifications.status, ["pending", "sent"]),
-      ),
-    )
-    .limit(1);
-
-  return existing.length > 0;
-}
 
 /**
  * Get caregivers for a patient who should receive notifications
@@ -100,19 +82,21 @@ async function getPatientCaregivers(
       ),
     );
 
-  return [...caregivers, ...careTeam];
+  return [
+    ...new Map(
+      [...caregivers, ...careTeam].map((person) => [person.id, person]),
+    ).values(),
+  ];
 }
 
 /**
  * Check if user has notifications enabled for tasks category
  */
-async function hasTasksNotificationsEnabled(
-  userEmail: string,
-): Promise<boolean> {
+async function hasTasksNotificationsEnabled(userId: string): Promise<boolean> {
   const prefs = await db
     .select()
     .from(notificationPreferences)
-    .where(eq(notificationPreferences.email, userEmail))
+    .where(eq(notificationPreferences.userId, userId))
     .limit(1);
 
   if (prefs.length === 0) return true; // Default to enabled
@@ -141,6 +125,7 @@ type QueueTodoReminderEmailResult =
   | "skipped_already_sent";
 
 async function queueTodoReminderEmail(
+  recipientUserId: string,
   recipientEmail: string,
   recipientFirstName: string,
   todoData: TodoReminderData,
@@ -153,18 +138,21 @@ async function queueTodoReminderEmail(
 ): Promise<QueueTodoReminderEmailResult> {
   // Check if notifications are enabled for this user
   const hasNotificationsEnabled =
-    await hasTasksNotificationsEnabled(recipientEmail);
+    await hasTasksNotificationsEnabled(recipientUserId);
   if (!hasNotificationsEnabled) {
     return "skipped_notifications_disabled";
   }
 
-  // Check if reminder was already sent
-  const alreadySent = await wasReminderSent(todoData.todoId, template);
-  if (alreadySent) {
-    return "skipped_already_sent";
-  }
+  const idempotencyKey = JSON.stringify([
+    "task-reminder",
+    todoData.todoId,
+    template,
+    todoData.dueDate.toISOString(),
+    recipientUserId,
+  ]);
 
   const emailData = {
+    patientId: todoData.patientId,
     language,
     firstName: recipientFirstName,
     title: todoData.title,
@@ -177,23 +165,31 @@ async function queueTodoReminderEmail(
     category: todoData.category.replace("_", " "),
     notes: todoData.notes,
     // Use dedicated app base URL from validated Cloudflare bindings
-    todosUrl: options?.todosUrl ?? `${appEnv.APP_BASE_URL}/todos`,
+    todosUrl:
+      options?.todosUrl ??
+      `${appEnv.APP_BASE_URL}${supportPatientRoutes.tasks(todoData.patientId)}`,
     todoId: todoData.todoId,
   };
 
   // Queue email notification in database
-  await db.insert(emailNotifications).values({
-    id: crypto.randomUUID(),
-    to: recipientEmail,
-    subject: "",
-    template,
-    priority: template === "todo_due_urgent" ? "high" : "normal",
-    status: "pending",
-    data: JSON.stringify(emailData),
-    createdAt: new Date(),
-  });
+  const inserted = await db
+    .insert(emailNotifications)
+    .values({
+      recipientUserId,
+      idempotencyKey,
+      id: crypto.randomUUID(),
+      to: recipientEmail,
+      subject: "",
+      template,
+      priority: template === "todo_due_urgent" ? "high" : "normal",
+      status: "pending",
+      data: JSON.stringify(emailData),
+      createdAt: new Date(),
+    })
+    .onConflictDoNothing()
+    .returning({ id: emailNotifications.id });
 
-  return "queued";
+  return inserted.length ? "queued" : "skipped_already_sent";
 }
 
 /**
@@ -256,6 +252,7 @@ async function processDueSoonReminders(env?: Env) {
         primaryRecipient.userId,
       );
       const patientResult = await queueTodoReminderEmail(
+        primaryRecipient.userId,
         primaryRecipient.email,
         primaryRecipient.name || "there",
         todoData,
@@ -281,6 +278,7 @@ async function processDueSoonReminders(env?: Env) {
         caregiver.id,
       );
       const caregiverResult = await queueTodoReminderEmail(
+        caregiver.id,
         caregiver.email,
         caregiver.firstName || "there",
         todoData,
@@ -360,6 +358,7 @@ async function processDueUrgentReminders(env?: Env) {
         primaryRecipient.userId,
       );
       const patientResult = await queueTodoReminderEmail(
+        primaryRecipient.userId,
         primaryRecipient.email,
         primaryRecipient.name || "there",
         todoData,
@@ -385,6 +384,7 @@ async function processDueUrgentReminders(env?: Env) {
         caregiver.id,
       );
       const caregiverResult = await queueTodoReminderEmail(
+        caregiver.id,
         caregiver.email,
         caregiver.firstName || "there",
         todoData,

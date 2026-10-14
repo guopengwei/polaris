@@ -124,7 +124,8 @@ export async function action({ params, request }: Route.ActionArgs) {
   }).loadFull({ assessmentId, patientId, enabled: true });
   if (
     assessment?.contractVersion !== "trial-candidate-assessment/3" &&
-    assessment?.contractVersion !== "trial-candidate-assessment/4"
+    assessment?.contractVersion !== "trial-candidate-assessment/4" &&
+    assessment?.contractVersion !== "trial-candidate-assessment/5"
   ) {
     return data({ error: "governed_assessment_required" }, { status: 409 });
   }

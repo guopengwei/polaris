@@ -51,6 +51,8 @@ export async function sendCaregiverNotification(
         getTemplateIdForEvent(payload.event),
         buildTemplateData(payload, audience),
         {
+          recipientUserId:
+            audience === "patient" ? payload.patientId : payload.caregiverId,
           priority: priority || "normal",
         },
       );
@@ -99,6 +101,7 @@ function buildTemplateData(
   const baseUrl = process.env.APP_URL || "https://polaris.health";
 
   const data: Record<string, unknown> = {
+    patientId: payload.patientId,
     patientName: payload.patientName,
     patientEmail: payload.patientEmail,
     caregiverName: payload.caregiverName,

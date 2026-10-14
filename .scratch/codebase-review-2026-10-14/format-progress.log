@@ -1,0 +1,388 @@
+tests/services/pro-reports.test.ts:273:28 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    271 │     const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    272 │     const patientId = await seedPatient(context);
+  > 273 │     const original = await context!.db.query.patientContextSnapshots.findFirst({
+        │                            ^^^^^^^^
+    274 │       where: eq(patientContextSnapshots.patientId, patientId),
+    275 │     });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    271 271 │       const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    272 272 │       const patientId = await seedPatient(context);
+    273     │ - ····const·original·=·await·context!.db.query.patientContextSnapshots.findFirst({
+        273 │ + ····const·original·=·await·context?.db.query.patientContextSnapshots.findFirst({
+    274 274 │         where: eq(patientContextSnapshots.patientId, patientId),
+    275 275 │       });
+  
+
+tests/services/pro-reports.test.ts:276:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    274 │       where: eq(patientContextSnapshots.patientId, patientId),
+    275 │     });
+  > 276 │     await context!.db
+        │           ^^^^^^^^
+    277 │       .insert(patientContextSnapshots)
+    278 │       .values({
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    274 274 │         where: eq(patientContextSnapshots.patientId, patientId),
+    275 275 │       });
+    276     │ - ····await·context!.db
+        276 │ + ····await·context?.db
+    277 277 │         .insert(patientContextSnapshots)
+    278 278 │         .values({
+  
+
+tests/services/pro-reports.test.ts:279:12 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    277 │       .insert(patientContextSnapshots)
+    278 │       .values({
+  > 279 │         ...original!,
+        │            ^^^^^^^^^
+    280 │         id: randomUUID(),
+    281 │         inputHash: "newer-obsolete",
+  
+
+tests/services/pro-reports.test.ts:284:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    282 │         generatedAt: new Date(Date.now() + 60000),
+    283 │       });
+  > 284 │     await context!.db
+        │           ^^^^^^^^
+    285 │       .insert(patientSnapshotHeads)
+    286 │       .values({ patientId, snapshotId: original!.id, revision: 3 });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    282 282 │           generatedAt: new Date(Date.now() + 60000),
+    283 283 │         });
+    284     │ - ····await·context!.db
+        284 │ + ····await·context?.db
+    285 285 │         .insert(patientSnapshotHeads)
+    286 286 │         .values({ patientId, snapshotId: original!.id, revision: 3 });
+  
+
+tests/services/pro-reports.test.ts:286:40 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    284 │     await context!.db
+    285 │       .insert(patientSnapshotHeads)
+  > 286 │       .values({ patientId, snapshotId: original!.id, revision: 3 });
+        │                                        ^^^^^^^^^
+    287 │     const id = await schedulePatientEducationJob(context!.env as Env, {
+    288 │       patientId,
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    284 284 │       await context!.db
+    285 285 │         .insert(patientSnapshotHeads)
+    286     │ - ······.values({·patientId,·snapshotId:·original!.id,·revision:·3·});
+        286 │ + ······.values({·patientId,·snapshotId:·original?.id,·revision:·3·});
+    287 287 │       const id = await schedulePatientEducationJob(context!.env as Env, {
+    288 288 │         patientId,
+  
+
+tests/services/pro-reports.test.ts:287:50 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    285 │       .insert(patientSnapshotHeads)
+    286 │       .values({ patientId, snapshotId: original!.id, revision: 3 });
+  > 287 │     const id = await schedulePatientEducationJob(context!.env as Env, {
+        │                                                  ^^^^^^^^
+    288 │       patientId,
+    289 │       userId: caregiverId,
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    285 285 │         .insert(patientSnapshotHeads)
+    286 286 │         .values({ patientId, snapshotId: original!.id, revision: 3 });
+    287     │ - ····const·id·=·await·schedulePatientEducationJob(context!.env·as·Env,·{
+        287 │ + ····const·id·=·await·schedulePatientEducationJob(context?.env·as·Env,·{
+    288 288 │         patientId,
+    289 289 │         userId: caregiverId,
+  
+
+tests/services/pro-reports.test.ts:293:23 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    291 │       language: "en",
+    292 │     });
+  > 293 │     const job = await context!.db.query.llmJobs.findFirst({
+        │                       ^^^^^^^^
+    294 │       where: eq(llmJobs.id, id),
+    295 │     });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    291 291 │         language: "en",
+    292 292 │       });
+    293     │ - ····const·job·=·await·context!.db.query.llmJobs.findFirst({
+        293 │ + ····const·job·=·await·context?.db.query.llmJobs.findFirst({
+    294 294 │         where: eq(llmJobs.id, id),
+    295 295 │       });
+  
+
+tests/services/pro-reports.test.ts:296:23 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    294 │       where: eq(llmJobs.id, id),
+    295 │     });
+  > 296 │     expect(JSON.parse(job!.payload!)).toMatchObject({
+        │                       ^^^^
+    297 │       snapshotId: original!.id,
+    298 │       snapshotHash: original!.inputHash,
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    294 294 │         where: eq(llmJobs.id, id),
+    295 295 │       });
+    296     │ - ····expect(JSON.parse(job!.payload!)).toMatchObject({
+        296 │ + ····expect(JSON.parse(job?.payload!)).toMatchObject({
+    297 297 │         snapshotId: original!.id,
+    298 298 │         snapshotHash: original!.inputHash,
+  
+
+tests/services/pro-reports.test.ts:296:23 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    294 │       where: eq(llmJobs.id, id),
+    295 │     });
+  > 296 │     expect(JSON.parse(job!.payload!)).toMatchObject({
+        │                       ^^^^^^^^^^^^^
+    297 │       snapshotId: original!.id,
+    298 │       snapshotHash: original!.inputHash,
+  
+
+tests/services/pro-reports.test.ts:297:19 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    295 │     });
+    296 │     expect(JSON.parse(job!.payload!)).toMatchObject({
+  > 297 │       snapshotId: original!.id,
+        │                   ^^^^^^^^^
+    298 │       snapshotHash: original!.inputHash,
+    299 │     });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    295 295 │       });
+    296 296 │       expect(JSON.parse(job!.payload!)).toMatchObject({
+    297     │ - ······snapshotId:·original!.id,
+        297 │ + ······snapshotId:·original?.id,
+    298 298 │         snapshotHash: original!.inputHash,
+    299 299 │       });
+  
+
+tests/services/pro-reports.test.ts:298:21 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    296 │     expect(JSON.parse(job!.payload!)).toMatchObject({
+    297 │       snapshotId: original!.id,
+  > 298 │       snapshotHash: original!.inputHash,
+        │                     ^^^^^^^^^
+    299 │     });
+    300 │   });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    296 296 │       expect(JSON.parse(job!.payload!)).toMatchObject({
+    297 297 │         snapshotId: original!.id,
+    298     │ - ······snapshotHash:·original!.inputHash,
+        298 │ + ······snapshotHash:·original?.inputHash,
+    299 299 │       });
+    300 300 │     });
+  
+
+tests/services/pro-reports.test.ts:305:50 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    303 │     const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    304 │     const patientId = await seedPatient(context);
+  > 305 │     const id = await schedulePatientEducationJob(context!.env as Env, {
+        │                                                  ^^^^^^^^
+    306 │       patientId,
+    307 │       userId: caregiverId,
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    303 303 │       const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    304 304 │       const patientId = await seedPatient(context);
+    305     │ - ····const·id·=·await·schedulePatientEducationJob(context!.env·as·Env,·{
+        305 │ + ····const·id·=·await·schedulePatientEducationJob(context?.env·as·Env,·{
+    306 306 │         patientId,
+    307 307 │         userId: caregiverId,
+  
+
+tests/services/pro-reports.test.ts:311:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    309 │       language: "en",
+    310 │     });
+  > 311 │     await context!.db
+        │           ^^^^^^^^
+    312 │       .update(llmJobs)
+    313 │       .set({
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    309 309 │         language: "en",
+    310 310 │       });
+    311     │ - ····await·context!.db
+        311 │ + ····await·context?.db
+    312 312 │         .update(llmJobs)
+    313 313 │         .set({
+  
+
+tests/services/pro-reports.test.ts:319:28 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    317 │       })
+    318 │       .where(eq(llmJobs.id, id));
+  > 319 │     const original = await context!.db.query.patientContextSnapshots.findFirst({
+        │                            ^^^^^^^^
+    320 │       where: eq(patientContextSnapshots.patientId, patientId),
+    321 │     });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    317 317 │         })
+    318 318 │         .where(eq(llmJobs.id, id));
+    319     │ - ····const·original·=·await·context!.db.query.patientContextSnapshots.findFirst({
+        319 │ + ····const·original·=·await·context?.db.query.patientContextSnapshots.findFirst({
+    320 320 │         where: eq(patientContextSnapshots.patientId, patientId),
+    321 321 │       });
+  
+
+tests/services/pro-reports.test.ts:323:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    321 │     });
+    322 │     const nextId = randomUUID();
+  > 323 │     await context!.db
+        │           ^^^^^^^^
+    324 │       .insert(patientContextSnapshots)
+    325 │       .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    321 321 │       });
+    322 322 │       const nextId = randomUUID();
+    323     │ - ····await·context!.db
+        323 │ + ····await·context?.db
+    324 324 │         .insert(patientContextSnapshots)
+    325 325 │         .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+  
+
+tests/services/pro-reports.test.ts:325:20 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    323 │     await context!.db
+    324 │       .insert(patientContextSnapshots)
+  > 325 │       .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+        │                    ^^^^^^^^^
+    326 │     await context!.db
+    327 │       .insert(patientSnapshotHeads)
+  
+
+tests/services/pro-reports.test.ts:326:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    324 │       .insert(patientContextSnapshots)
+    325 │       .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+  > 326 │     await context!.db
+        │           ^^^^^^^^
+    327 │       .insert(patientSnapshotHeads)
+    328 │       .values({ patientId, snapshotId: nextId, revision: 2 });
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    324 324 │         .insert(patientContextSnapshots)
+    325 325 │         .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+    326     │ - ····await·context!.db
+        326 │ + ····await·context?.db
+    327 327 │         .insert(patientSnapshotHeads)
+    328 328 │         .values({ patientId, snapshotId: nextId, revision: 2 });
+  
+
+tests/support-documents-refresh.test.tsx:50:20 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Forbidden non-null assertion.
+  
+    48 │   const note = await screen.findByRole("textbox");
+    49 │   fireEvent.change(note, { target: { value: "test annotation" } });
+  > 50 │   fireEvent.submit(note.closest("form")!);
+       │                    ^^^^^^^^^^^^^^^^^^^^^
+    51 │   await waitFor(() => expect(mutation).toHaveBeenCalledTimes(1));
+    52 │   await waitFor(() => expect(preview.mock.calls.length).toBeGreaterThan(1));
+  
+
+tests/trial-pagination-terminal.test.tsx:1:38 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━
+
+  ! Several of these imports are unused.
+  
+  > 1 │ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+      │                                      ^^^^^^
+    2 │ import { describe, expect, it, vi } from "vitest";
+    3 │ import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+    1 │ import·{·fireEvent,·screen,·waitFor,·within·}·from·"@testing-library/react";
+      │                                      -------                                
+
+tests/trial-pagination-terminal.test.tsx:4:8 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━━
+
+  ! This import is unused.
+  
+    2 │ import { describe, expect, it, vi } from "vitest";
+    3 │ import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
+  > 4 │ import { TrialCandidateAssessmentView } from "~/components/dashboard/trials/trial-candidate-assessment-view";
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    5 │ import type {
+    6 │   AssessmentPresentation,
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+      2   2 │   import { describe, expect, it, vi } from "vitest";
+      3   3 │   import { ClinicalTrialResultsExperience } from "~/components/dashboard/trials/clinical-trial-results-experience";
+      4     │ - import·{·TrialCandidateAssessmentView·}·from·"~/components/dashboard/trials/trial-candidate-assessment-view";
+      5   4 │   import type {
+      6   5 │     AssessmentPresentation,
+  
+
+Skipped 35 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 3.
+Checked 20 files in 95ms. Fixed 17 files.
+Found 22 warnings.
+Found 1 info.

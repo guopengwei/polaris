@@ -62,7 +62,6 @@ import {
   completePersistedAnalysisReportUpgradeByJob,
   releaseFailedAnalysisReportUpgradeJob,
 } from "~/lib/services/analysis-report-upgrade.server";
-
 import {
   DeepSearchEvidenceValidationError,
   DeepSearchGroundingUnavailableError,
@@ -74,6 +73,7 @@ import {
   runDeepSearchRound,
   runDeepSearchRoundV3,
 } from "./gemini-grounding";
+import { resolveD1Changes, safeJson } from "./persistence-utils";
 
 const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 const MAX_QUEUE_ATTEMPTS = 3;
@@ -197,7 +197,7 @@ export default {
           leaseMs: ACTIVE_RUN_STALE_MS,
           ownerTerminalizer: createDeepSearchOwnerTerminalizer(db),
         });
-        if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+        if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
           msg.ack();
           continue;
         }
@@ -212,7 +212,23 @@ export default {
       }
       const startedAt = Date.now();
       try {
-        await processDeepSearchTask(context, payload, metrics, msg);
+        await processDeepSearchTask(
+          { ...context, executionGuard: canonicalGuard },
+          payload,
+          metrics,
+          msg,
+          canonicalGuard?.attempt,
+        );
+        if (canonicalGuard) {
+          const report = await db.query.deepSearchReports.findFirst({
+            where: eq(deepSearchReports.id, payload.reportId),
+          });
+          if (report?.status !== "completed" || !report.fullReport)
+            throw new DeepSearchWorkerError(
+              "Deep-search report did not complete",
+              true,
+            );
+        }
         if (canonicalGuard) {
           await terminalizeLlmJob(
             db,
@@ -257,7 +273,10 @@ export default {
           requestId: context.requestId,
           error: failure.message,
         });
-        if (retryable && msg.attempts < MAX_QUEUE_ATTEMPTS) {
+        if (
+          retryable &&
+          (canonicalGuard?.attempt ?? msg.attempts) < MAX_QUEUE_ATTEMPTS
+        ) {
           const retryDelaySeconds = computeRetryDelaySeconds(msg.attempts);
           if (canonicalGuard) {
             await rescheduleLlmJob(db, {
@@ -340,15 +359,16 @@ async function processDeepSearchTask(
   message: DeepSearchQueueMessage,
   metrics: MetricsDispatcher,
   queueMessage: Message<unknown>,
+  canonicalAttempt?: number,
 ) {
-  const messageAttempts = queueMessage.attempts;
+  const messageAttempts = canonicalAttempt ?? queueMessage.attempts;
   const logger = context.logger.child({
     reportId: message.reportId,
     patientId: message.patientId,
     attempts: messageAttempts,
   });
   const taskStartedAt = context.now();
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
 
   let snapshot = message.snapshotId
@@ -454,7 +474,7 @@ async function processDeepSearchTask(
       ? existingMetadata.attempts
       : 0;
 
-  if (existing.status === "processing") {
+  if (canonicalAttempt === undefined && existing.status === "processing") {
     const activeAgeMs = now.getTime() - existing.updatedAt.getTime();
     if (activeAgeMs < ACTIVE_RUN_STALE_MS) {
       logger.info(
@@ -478,7 +498,7 @@ async function processDeepSearchTask(
     });
   }
 
-  if (messageAttempts <= existingAttempts) {
+  if (canonicalAttempt === undefined && messageAttempts <= existingAttempts) {
     logger.info("Skipping duplicate queue message for in-flight report", {
       previousStatus: existing.status,
       recordedAttempts: existingAttempts,
@@ -1132,7 +1152,8 @@ async function processDeepSearchTask(
       },
       completedAt: completedAt.toISOString(),
     });
-    await finalizeJobPayment(db, message.reportId, "deep_search", true);
+    if (!context.executionGuard)
+      await finalizeJobPayment(db, message.reportId, "deep_search", true);
 
     await enqueueReportPdfJob({
       queue: context.bindings.queues.pdf,
@@ -1199,7 +1220,8 @@ async function processDeepSearchTask(
 
     if (!retryable) {
       // Finalize payment - refund credit on terminal failure.
-      await finalizeJobPayment(db, message.reportId, "deep_search", false);
+      if (!context.executionGuard)
+        await finalizeJobPayment(db, message.reportId, "deep_search", false);
       await releaseFailedAnalysisReportUpgradeJob({
         database: db,
         engine: "deep_search",
@@ -2100,38 +2122,4 @@ function readPersistedGroundedBundles(
 ): GroundedEvidenceBundleV1[] {
   if (!Array.isArray(value)) return [];
   return value.filter(isGroundedEvidenceBundleV1);
-}
-
-function resolveD1Changes(result: unknown): number | null {
-  if (!result || typeof result !== "object") {
-    return null;
-  }
-
-  const meta = (result as { meta?: unknown }).meta;
-  if (meta && typeof meta === "object") {
-    const changes = (meta as { changes?: unknown }).changes;
-    if (typeof changes === "number" && Number.isFinite(changes)) {
-      return changes;
-    }
-  }
-
-  const directChanges = (result as { changes?: unknown }).changes;
-  if (typeof directChanges === "number" && Number.isFinite(directChanges)) {
-    return directChanges;
-  }
-
-  return null;
-}
-
-function safeJson(value: string | null | undefined) {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value) as Record<string, unknown>;
-    if (parsed && typeof parsed === "object") {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }

@@ -2,7 +2,7 @@ import { getR2Binding } from "@workers/shared/bindings";
 import { getWorkerDb } from "@workers/shared/database";
 import { toMarkdown } from "@workers/shared/report-markdown";
 import { loadTrialPublicationRows } from "@workers/shared/trial-publication";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { buildAnalysisReportMarkdown } from "~/lib/analysis-report/distribution";
 import {
   type AnalysisReportManifestV2,
@@ -798,6 +798,7 @@ export async function markPdfFailed(
         .where(
           and(
             eq(guidelineAnalysisRuns.id, message.reportId),
+            isNull(guidelineAnalysisRuns.pdfKey),
             eq(guidelineAnalysisRuns.patientId, message.patientId),
           ),
         );
@@ -809,6 +810,7 @@ export async function markPdfFailed(
         .where(
           and(
             eq(secondOpinionReports.id, message.reportId),
+            isNull(secondOpinionReports.pdfKey),
             eq(secondOpinionReports.patientId, message.patientId),
           ),
         );
@@ -820,6 +822,7 @@ export async function markPdfFailed(
         .where(
           and(
             eq(deepSearchReports.id, message.reportId),
+            isNull(deepSearchReports.pdfKey),
             eq(deepSearchReports.patientId, message.patientId),
           ),
         );
@@ -831,6 +834,7 @@ export async function markPdfFailed(
         .where(
           and(
             eq(molecularTumorBoardReports.id, message.reportId),
+            isNull(molecularTumorBoardReports.pdfKey),
             eq(molecularTumorBoardReports.patientId, message.patientId),
           ),
         );
@@ -842,6 +846,7 @@ export async function markPdfFailed(
         .where(
           and(
             eq(llmJobs.id, message.reportId),
+            isNull(llmJobs.pdfKey),
             eq(llmJobs.patientId, message.patientId),
             eq(llmJobs.worker, "pro-reports"),
             eq(llmJobs.jobType, "patient_education"),
@@ -886,6 +891,10 @@ export async function markPdfFailed(
         })
         .onConflictDoUpdate({
           target: trialSearchPdfs.id,
+          setWhere: or(
+            isNull(trialSearchPdfs.pdfKey),
+            eq(trialSearchPdfs.pdfKey, "failed"),
+          ),
           set: {
             pdfKey: "failed",
             matchCount: job.matchCount,

@@ -10,8 +10,7 @@ import { safeParseObject } from "@workers/shared/llm-jobs/utils";
 import type { MetricsDispatcher } from "@workers/shared/metrics";
 import type { LlmJobQueueMessage } from "@workers/shared/queues";
 import { getGovernedRetryDelaySeconds } from "@workers/shared/retry-policy";
-import { eq } from "drizzle-orm";
-import { llmJobs } from "~/lib/database/schema";
+import type { llmJobs } from "~/lib/database/schema";
 import { generateCurrentTrialCandidateAssessmentForPatient } from "~/lib/services/trial-candidate-assessment-request.server";
 
 type Database = ReturnType<typeof getWorkerDb>;
@@ -42,6 +41,7 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
 }): Promise<void> {
   const { db, env, message, canonicalMessage, metrics, requestId } = input;
   const owner = createTrialMatcherOwnerTerminalizer(db);
+  let acquired: typeof llmJobs.$inferSelect | null = null;
   try {
     const claimed = await claimLlmJob(db, {
       jobId: canonicalMessage.jobId,
@@ -51,10 +51,11 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
       leaseMs: LEASE_MS,
       ownerTerminalizer: owner,
     });
-    if (!claimed || claimed.kind !== "claimed" || !claimed.job.traceId) {
+    if (claimed?.kind !== "claimed" || !claimed.job.traceId) {
       message.ack();
       return;
     }
+    acquired = claimed.job;
     const payload = safeParseObject(claimed.job.payload) ?? {};
     const expectedSnapshotId =
       typeof payload.expectedSnapshotId === "string"
@@ -119,9 +120,7 @@ export async function consumeCurrentTrialCandidateAssessment(input: {
       /snapshot|admission|contract|invalid-payload|generation-denied|suspended/i.test(
         failure.message,
       );
-    const current = await db.query.llmJobs.findFirst({
-      where: eq(llmJobs.id, canonicalMessage.jobId),
-    });
+    const current = acquired;
     if (current?.status !== "processing" || !current.traceId) {
       message.retry();
       return;

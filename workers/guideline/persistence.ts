@@ -39,7 +39,7 @@ export async function ensureGuidelineAnalysisRunSeed(
     versions: AnalysisReportVersions;
   },
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   await db
     .insert(guidelineAnalysisRuns)
@@ -87,7 +87,7 @@ export async function updateGuidelineAnalysisStage(
     versions: AnalysisReportVersions;
   },
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   await db
     .update(guidelineAnalysisRuns)
     .set({ currentStage: input.stage, updatedAt: new Date() })
@@ -115,7 +115,7 @@ export async function resetFailedGuidelineAnalysisRun(
     versions: AnalysisReportVersions;
   },
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   await db
     .update(guidelineAnalysisRuns)
@@ -150,7 +150,7 @@ export async function markGuidelineAnalysisRunFailure(
     versions: AnalysisReportVersions;
   },
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
 
   if (input.previous?.status === "completed") {
@@ -207,7 +207,7 @@ export async function markGuidelineJobProcessing(
   context: GuidelineRouteContext,
   jobId: string,
 ): Promise<GuidelineJobRow | null> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const records = await db
     .select()
     .from(guidelineJobs)
@@ -219,7 +219,7 @@ export async function markGuidelineJobProcessing(
   }
   const now = new Date();
   const startedAt = job.startedAt ?? now;
-  const attempts = (job.attempts ?? 0) + 1;
+  const attempts = context.executionGuard?.attempt ?? (job.attempts ?? 0) + 1;
   await db
     .update(guidelineJobs)
     .set({
@@ -249,7 +249,7 @@ export async function markGuidelineJobCompleted(
   jobType?: "recommendation" | "analysis",
   recommendationOutcome: "result" | "not_applicable" = "result",
 ): Promise<GuidelineJobRow> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   let resultJson = job.result ?? null;
   if (result.result !== undefined) {
@@ -290,12 +290,13 @@ export async function markGuidelineJobCompleted(
       completedAt: now.toISOString(),
     });
   }
-  await finalizeJobPayment(
-    db,
-    job.id,
-    serviceType,
-    recommendationOutcome !== "not_applicable",
-  );
+  if (!context.executionGuard)
+    await finalizeJobPayment(
+      db,
+      job.id,
+      serviceType,
+      recommendationOutcome !== "not_applicable",
+    );
 
   return {
     ...job,
@@ -316,7 +317,7 @@ export async function markGuidelineJobFailure(
   plan: { retry: boolean; delaySeconds?: number },
   jobType?: "recommendation" | "analysis",
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   await db
     .update(guidelineJobs)
@@ -333,7 +334,7 @@ export async function markGuidelineJobFailure(
     .where(eq(guidelineJobs.id, job.id));
 
   // Finalize payment - refund credit on actual failure (not retry)
-  if (!plan.retry) {
+  if (!plan.retry && !context.executionGuard) {
     const serviceType =
       jobType === "recommendation"
         ? "guideline_recommendation"
@@ -356,7 +357,7 @@ export async function recordGuidelineDeadLetter(
   payload: GuidelineQueueMessage,
   error: Error,
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   const id = `guideline:${job.id}`;
   const values = {
@@ -391,7 +392,7 @@ export async function loadGuidelineJob(
   context: GuidelineRouteContext,
   jobId: string,
 ): Promise<GuidelineJobRow | null> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const records = await db
     .select()
     .from(guidelineJobs)

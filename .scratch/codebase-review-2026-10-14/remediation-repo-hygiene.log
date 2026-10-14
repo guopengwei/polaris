@@ -1,0 +1,2 @@
+$ node ./scripts/security/check-repository-hygiene.mjs
+Repository hygiene check passed (2611 tracked files scanned).

@@ -288,6 +288,7 @@ export type PatientOverviewData = {
 };
 
 export type DocumentsQueryOptions = {
+  after?: string;
   limit?: number;
   status?: DocumentStatus;
 };

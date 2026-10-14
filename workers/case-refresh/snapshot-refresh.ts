@@ -24,8 +24,12 @@ export async function handleSnapshotChanged(
     .where(
       and(
         eq(patientAnalysisState.patientId, event.patientId),
-        inArray(patientAnalysisState.currentness, ["current", "stale"]),
-        sql`${patientAnalysisState.artifactId} IS NOT NULL`,
+        inArray(patientAnalysisState.currentness, [
+          "current",
+          "stale",
+          "refreshing",
+        ]),
+        sql`(${patientAnalysisState.artifactId} IS NOT NULL OR ${patientAnalysisState.currentness} = 'refreshing' OR ${patientAnalysisState.reasonCode} = 'patient_snapshot_changed')`,
         sql`(${patientAnalysisState.snapshotId} IS NULL OR ${patientAnalysisState.snapshotId} <> ${event.currentSnapshotId})`,
       ),
     );

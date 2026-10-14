@@ -1,8 +1,8 @@
 export const REMINDER_CADENCES = ["daily", "weekly", "monthly"] as const;
 export type ReminderCadence = (typeof REMINDER_CADENCES)[number];
 
-export const REMINDER_CHANNELS = ["email", "sms", "push"] as const;
-export type ReminderChannel = (typeof REMINDER_CHANNELS)[number];
+export const REMINDER_CHANNELS = ["email"] as const;
+export type ReminderChannel = "email" | "sms" | "push";
 
 export const REMINDER_DELIVERY_STATUSES = [
   "pending",
@@ -87,7 +87,7 @@ export function parseChannels(
     if (!Array.isArray(parsed)) {
       return [];
     }
-    const allowed = new Set(REMINDER_CHANNELS);
+    const allowed = new Set<string>(REMINDER_CHANNELS);
     return parsed.filter(
       (item): item is ReminderChannel =>
         typeof item === "string" && allowed.has(item as ReminderChannel),

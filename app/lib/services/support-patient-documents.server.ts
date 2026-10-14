@@ -22,9 +22,9 @@ import { getUserLanguage } from "~/lib/services/user-language.server";
 
 export async function getSupportPatientDocuments(
   patientId: string,
-  { limit = 20 }: { limit?: number } = {},
+  { limit = 20, after }: { limit?: number; after?: string } = {},
 ): Promise<PatientDocumentSummary[]> {
-  return getPatientDocuments(patientId, { limit });
+  return getPatientDocuments(patientId, { limit, after });
 }
 
 export type SupportDocumentDetail = NonNullable<

@@ -7,13 +7,13 @@ import {
 import { useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
-
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { redactAiModelNames } from "~/lib/ai/display";
 import { useTranslations } from "~/lib/i18n/context";
 import { isActiveOrPendingLlmJobStatus } from "~/lib/llm-jobs/view";
 import { HIS_EXPORT_REVIEW_WARNING } from "~/lib/pro-reports/his-export";
+import type { ProfessionalReportArtifact } from "~/lib/services/pro-report-provenance.server";
 import type { HisExportResult } from "~/lib/services/pro-reports.server";
 import { cn } from "~/lib/utils";
 
@@ -26,6 +26,7 @@ type ProReportJob = {
   id: string;
   status: string;
   lastError: string | null;
+  artifact?: ProfessionalReportArtifact | null;
 };
 
 type HisExportCardProps = {
@@ -98,6 +99,9 @@ export function HisExportCard({
   const fieldLabels = t.hisExportFields;
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
+  const sourceDate = result
+    ? job?.artifact?.guidelineCompletedAt
+    : latestGuideline?.completedAt;
   const isDisabled = !latestGuideline;
   const isSubmitting =
     fetcher.state !== "idle" || isActiveOrPendingLlmJobStatus(job?.status);
@@ -132,13 +136,13 @@ export function HisExportCard({
             {t.hisExportRequiresGuideline}
           </p>
         ) : null}
-        {latestGuideline?.completedAt ? (
+        {sourceDate ? (
           <p className="text-muted-foreground text-xs">
             {t.hisExportGuidelineDate.replace(
               "{date}",
               new Intl.DateTimeFormat(undefined, {
                 dateStyle: "medium",
-              }).format(new Date(latestGuideline.completedAt)),
+              }).format(new Date(sourceDate)),
             )}
           </p>
         ) : null}
@@ -202,38 +206,53 @@ export function HisExportCard({
               </p>
             </div>
           </>
-        ) : (
-          <fetcher.Form method="post" className="space-y-3">
-            <input type="hidden" name="intent" value="scheduleHisExport" />
-            <input
-              type="hidden"
-              name="guidelineJobId"
-              value={latestGuideline?.id ?? ""}
-            />
-            <Button
-              type="submit"
-              className="h-11 w-full"
-              disabled={isDisabled || isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2Icon
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                    aria-hidden
-                  />
-                  {translations.common.status.processing}
-                </>
-              ) : (
-                t.hisExport
-              )}
-            </Button>
-            {isFailed && job?.lastError ? (
-              <p className="text-destructive text-sm">
-                {redactAiModelNames(job.lastError)}
-              </p>
-            ) : null}
-          </fetcher.Form>
-        )}
+        ) : null}
+        {job?.artifact?.stale ? (
+          <p
+            role="status"
+            className="text-amber-700 text-sm dark:text-amber-300"
+          >
+            {t.runAll.earlierSnapshot}
+          </p>
+        ) : null}
+        {job?.artifact?.completedAt ? (
+          <p className="text-muted-foreground text-xs">
+            {translations.common.analysisReportWorkspace.generated}:{" "}
+            {new Date(job.artifact.completedAt).toLocaleDateString()}
+          </p>
+        ) : null}
+        <fetcher.Form method="post" className="space-y-3">
+          <input type="hidden" name="intent" value="scheduleHisExport" />
+          <input
+            type="hidden"
+            name="guidelineJobId"
+            value={latestGuideline?.id ?? ""}
+          />
+          <Button
+            type="submit"
+            className="h-11 w-full"
+            disabled={isDisabled || isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2Icon
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                  aria-hidden
+                />
+                {translations.common.status.processing}
+              </>
+            ) : result ? (
+              translations.supportWorkspace.summary.clinicalSummary.regenerate
+            ) : (
+              t.hisExport
+            )}
+          </Button>
+          {isFailed && job?.lastError ? (
+            <p className="text-destructive text-sm">
+              {redactAiModelNames(job.lastError)}
+            </p>
+          ) : null}
+        </fetcher.Form>
       </CardContent>
     </Card>
   );

@@ -17,6 +17,7 @@ describe("clinical summary snapshot metadata", () => {
           documentIds: ["doc-1"],
           clinicalSummary: {
             text: "Stable disease.",
+            language: "en",
             contextHash: "hash-1",
             promptVersion: 2,
             generatedAt: "2026-06-12T00:00:00.000Z",

@@ -12,6 +12,7 @@ import {
   dispatchLlmJob,
   prepareLlmJobDispatch,
 } from "@workers/shared/llm-jobs/dispatch";
+import { executionFence } from "@workers/shared/llm-jobs/execution-fence";
 import { isLlmJobRuntimeV2TrialMatcherEnabled } from "@workers/shared/llm-jobs/flags";
 import { createTrialMatcherOwnerTerminalizer } from "@workers/shared/llm-jobs/owner-terminalizers";
 import {
@@ -506,7 +507,11 @@ export default {
             payload = assertSingleTrialAssessmentMessage(msg.body);
           }
           traceId = payload.traceId;
-          await processSingleTrialAssessment(context, payload);
+          await processSingleTrialAssessment(
+            context,
+            payload,
+            canonicalRuntime,
+          );
         } else {
           if (canonicalMessage) {
             if (canonicalMessage.worker !== "trial-matcher") {
@@ -873,6 +878,10 @@ export default {
           }
         }
 
+        if (canonicalRuntime) {
+          msg.ack();
+          continue;
+        }
         if (isSingleTrialAssessment && jobId) {
           await markSingleTrialAssessmentJobFailed(db, jobId, failure.message);
         }
@@ -1944,6 +1953,7 @@ async function processTrialMatchingLegacy(
 async function processSingleTrialAssessment(
   context: WorkerContext<TrialMatcherWorkerEnv>,
   message: SingleTrialAssessmentQueueMessage,
+  canonicalRuntime: CanonicalRuntimeContext | null = null,
 ) {
   const db = getWorkerDb(context.env);
   const logger = context.logger.child({
@@ -1954,11 +1964,12 @@ async function processSingleTrialAssessment(
   });
 
   logger.info("Processing single trial assessment");
-  await markSingleTrialAssessmentJobProcessing(
-    db,
-    message.jobId,
-    message.traceId,
-  );
+  if (!canonicalRuntime)
+    await markSingleTrialAssessmentJobProcessing(
+      db,
+      message.jobId,
+      message.traceId,
+    );
 
   // Load patient context snapshot
   const snapshot = await loadSnapshotForSingleAssessment(db, message);
@@ -1991,7 +2002,7 @@ async function processSingleTrialAssessment(
   });
 
   // Update the trial match record
-  await db
+  const published = await db
     .update(clinicalTrialMatches)
     .set({
       decision: result.decision,
@@ -2005,15 +2016,26 @@ async function processSingleTrialAssessment(
     })
     .where(
       and(
+        executionFence(canonicalRuntime?.guard),
         eq(clinicalTrialMatches.id, message.trialId),
         eq(clinicalTrialMatches.patientId, message.patientId),
         eq(clinicalTrialMatches.promptVersion, message.promptVersion ?? 1),
         eq(clinicalTrialMatches.schemaVersion, message.schemaVersion ?? 1),
       ),
-    );
+    )
+    .returning({ id: clinicalTrialMatches.id });
+  if (!published.length) throw new TrialMatcherOwnershipLostError();
 
-  await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
-  await markSingleTrialAssessmentJobCompleted(db, message.jobId);
+  if (canonicalRuntime) {
+    await terminalizeLlmJob(db, {
+      ...canonicalRuntime.guard,
+      owner: createTrialMatcherOwnerTerminalizer(db),
+      outcome: { status: "completed", resultRef: message.trialId },
+    });
+  } else {
+    await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
+    await markSingleTrialAssessmentJobCompleted(db, message.jobId);
+  }
 
   logger.info("Single trial assessment completed", {
     decision: result.decision,

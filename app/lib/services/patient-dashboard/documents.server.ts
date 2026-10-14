@@ -1,5 +1,5 @@
 import { getR2Binding } from "@workers/shared/bindings";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   documentAnnotations,
@@ -91,18 +91,41 @@ function reduceInsights(
 
 export async function getPatientDocuments(
   patientId: string,
-  { limit = 50, status }: DocumentsQueryOptions = {},
+  { limit = 50, status, after }: DocumentsQueryOptions = {},
 ): Promise<PatientDocumentSummary[]> {
   const baseWhere = eq(documents.patientId, patientId);
   const where = status
     ? and(baseWhere, eq(documents.status, status))
     : baseWhere;
 
+  const cursor = after
+    ? await db.query.documents.findFirst({
+        where: and(baseWhere, eq(documents.id, after)),
+      })
+    : null;
+  if (after && !cursor) return [];
   const rows = await db.query.documents.findMany({
-    where,
+    where: cursor
+      ? and(
+          where,
+          or(
+            lt(documents.uploadedAt, cursor.uploadedAt),
+            and(
+              eq(documents.uploadedAt, cursor.uploadedAt),
+              lt(documents.createdAt, cursor.createdAt),
+            ),
+            and(
+              eq(documents.uploadedAt, cursor.uploadedAt),
+              eq(documents.createdAt, cursor.createdAt),
+              lt(documents.id, cursor.id),
+            ),
+          ),
+        )
+      : where,
     orderBy: (document, { desc: orderDesc }) => [
       orderDesc(document.uploadedAt),
       orderDesc(document.createdAt),
+      orderDesc(document.id),
     ],
     limit,
   });

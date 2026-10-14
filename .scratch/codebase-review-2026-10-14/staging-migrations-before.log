@@ -1,0 +1,48 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - The following vars exist at the top level, but not on "env.staging.vars".
+        This is probably not what you want, since "vars" configuration is not inherited by environments.
+        Please add these vars to "env.staging.vars":
+        - AMAZON_GIFT_CARD_SKU
+        - STRIPE_PUBLISHABLE_KEY
+        - STRIPE_PRODUCT_ID
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Migrations to be applied:
+┌────────────────────────────────────────┐
+│ Name                                   │
+├────────────────────────────────────────┤
+│ 0078_account_artifact_manifest.sql     │
+├────────────────────────────────────────┤
+│ 0079_message_mutation_versions.sql     │
+├────────────────────────────────────────┤
+│ 0080_llm_terminal_intent.sql           │
+├────────────────────────────────────────┤
+│ 0081_patient_snapshot_heads.sql        │
+├────────────────────────────────────────┤
+│ 0082_payment_dispatch.sql              │
+├────────────────────────────────────────┤
+│ 0083_export_execution_leases.sql       │
+├────────────────────────────────────────┤
+│ 0084_caregiver_email_invitations.sql   │
+├────────────────────────────────────────┤
+│ 0085_cohort_refresh_progress.sql       │
+├────────────────────────────────────────┤
+│ 0086_notification_principals.sql       │
+├────────────────────────────────────────┤
+│ 0087_professional_artifact_erasure.sql │
+├────────────────────────────────────────┤
+│ 0088_clinical_summary_outbox.sql       │
+├────────────────────────────────────────┤
+│ 0089_deep_search_terminal_repair.sql   │
+└────────────────────────────────────────┘

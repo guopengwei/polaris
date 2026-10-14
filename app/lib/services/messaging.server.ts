@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -836,10 +836,12 @@ export async function queueMessageNotification({
 
   await db.insert(emailNotifications).values({
     id: crypto.randomUUID(),
+    recipientUserId,
     to: recipient.email,
     subject: messageSubject,
     template: "message_received",
     data: JSON.stringify({
+      patientId: thread.patientId,
       sentTime: now.toISOString(),
       messageUrl,
       language: requestedLanguage,

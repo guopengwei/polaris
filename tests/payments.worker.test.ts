@@ -249,6 +249,10 @@ describe("payments worker", () => {
   });
 
   it("marks exhausted retryable failures as failed and writes a dead letter", async () => {
+    await context.db
+      .update(paymentBatches)
+      .set({ retryAttempts: 4 })
+      .where(eq(paymentBatches.id, "batch_001"));
     env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
     env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
 

@@ -5,12 +5,14 @@ import {
   guidelineJobs,
   llmJobs,
   patientContextSnapshots,
+  patientSnapshotHeads,
   user,
 } from "~/lib/database/schema";
 import { updateAdminCaregiver } from "~/lib/services/admin-caregivers.server";
 import {
   getHisExportResult,
   getLatestCompletedGuideline,
+  getPatientEducationStatus,
   scheduleHisExportJob,
   schedulePatientEducationJob,
 } from "~/lib/services/pro-reports.server";
@@ -263,6 +265,78 @@ describe("pro report scheduling", () => {
         language: "en",
       }),
     ).rejects.toThrow("PROFESSIONAL_REQUIRED");
+  });
+
+  it("pins patient education to the current head when an older snapshot is reused", async () => {
+    const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    const patientId = await seedPatient(context);
+    const original = await context?.db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.patientId, patientId),
+    });
+    await context?.db.insert(patientContextSnapshots).values({
+      ...original!,
+      id: randomUUID(),
+      inputHash: "newer-obsolete",
+      generatedAt: new Date(Date.now() + 60000),
+    });
+    await context?.db
+      .insert(patientSnapshotHeads)
+      .values({ patientId, snapshotId: original?.id, revision: 3 });
+    const id = await schedulePatientEducationJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+    });
+    const job = await context?.db.query.llmJobs.findFirst({
+      where: eq(llmJobs.id, id),
+    });
+    expect(JSON.parse(job?.payload ?? "{}")).toMatchObject({
+      snapshotId: original?.id,
+      snapshotHash: original?.inputHash,
+    });
+  });
+
+  it("retains the published artifact and its provenance during a replacement", async () => {
+    const caregiverId = await seedCaregiver(context, { isProfessional: true });
+    const patientId = await seedPatient(context);
+    const id = await schedulePatientEducationJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+    });
+    await context?.db
+      .update(llmJobs)
+      .set({
+        status: "completed",
+        resultRef: "report.md",
+        completedAt: new Date(),
+      })
+      .where(eq(llmJobs.id, id));
+    const original = await context?.db.query.patientContextSnapshots.findFirst({
+      where: eq(patientContextSnapshots.patientId, patientId),
+    });
+    const nextId = randomUUID();
+    await context?.db
+      .insert(patientContextSnapshots)
+      .values({ ...original!, id: nextId, inputHash: "replacement-snapshot" });
+    await context?.db
+      .insert(patientSnapshotHeads)
+      .values({ patientId, snapshotId: nextId, revision: 2 });
+    const replacement = await schedulePatientEducationJob(context?.env as Env, {
+      patientId,
+      userId: caregiverId,
+      userRole: "caregiver_oncologist",
+      language: "en",
+    });
+    const status = await getPatientEducationStatus(patientId);
+    expect(status).toMatchObject({
+      id: replacement,
+      status: "queued",
+      resultRef: "report.md",
+      artifact: { id, stale: true, snapshotId: original?.id },
+    });
   });
 
   it("schedules patient education for professional caregivers", async () => {

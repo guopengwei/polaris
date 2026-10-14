@@ -1,3 +1,4 @@
+import { runProfessionalArtifactAudit } from "./professional-artifact-audit";
 /**
  * Cleanup Worker
  * Scheduled job to clean up expired data and maintain database hygiene
@@ -48,6 +49,7 @@ export default {
     try {
       // Run cleanup tasks
       const results = await Promise.all([
+        runProfessionalArtifactAudit(env),
         cleanupExpiredInvitations(db),
         cleanupStaleAttentionEvents(db),
         cleanupOrphanTrialCandidateAssessmentPackages(
@@ -77,6 +79,7 @@ export default {
       ]);
 
       const [
+        professionalArtifactAudit,
         expiredInvitations,
         clearedAttentionEvents,
         assessmentOrphans,
@@ -92,6 +95,7 @@ export default {
           message: "Cleanup job completed",
           timestamp: new Date().toISOString(),
           context: {
+            professionalArtifactAudit,
             expiredInvitations,
             clearedAttentionEvents,
             assessmentOrphans,

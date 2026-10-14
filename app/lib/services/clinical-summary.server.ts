@@ -1,3 +1,4 @@
+import { normalizeQueueLanguage } from "@workers/shared/queues";
 import {
   parsePatientSnapshotMetadata,
   serializePatientSnapshotMetadata,
@@ -12,15 +13,24 @@ export type ClinicalSummaryMetadata = {
   promptVersion: number;
   generatedAt: string;
   model?: string;
+  language: string;
 };
 
 export function extractClinicalSummaryFromSnapshotMetadata(input: {
   snapshotMetadata: string | null;
   snapshotHash: string;
   promptVersion: number;
+  language?: string;
 }): ClinicalSummaryMetadata | null {
   const metadata = parsePatientSnapshotMetadata(input.snapshotMetadata);
-  const summary = parseClinicalSummaryMetadata(metadata?.clinicalSummary);
+  const language = normalizeQueueLanguage(input.language);
+  const variants = metadata?.clinicalSummaries as
+    | Record<string, unknown>
+    | undefined;
+  const summary = parseClinicalSummaryMetadata(
+    variants?.[language] ?? metadata?.clinicalSummary,
+  );
+  if (summary?.language !== language) return null;
   if (!summary) return null;
   if (summary.contextHash !== input.snapshotHash) return null;
   if (summary.promptVersion !== input.promptVersion) return null;
@@ -45,12 +55,14 @@ export function buildClinicalSummaryIdempotencyKey(input: {
   patientId: string;
   snapshotHash: string;
   promptVersion: number;
+  language?: string;
 }): string {
   return [
     CLINICAL_SUMMARY_TASK_TYPE,
     input.patientId,
     input.snapshotHash,
     `v${input.promptVersion}`,
+    normalizeQueueLanguage(input.language),
   ].join(":");
 }
 
@@ -74,6 +86,7 @@ function parseClinicalSummaryMetadata(
 
   return {
     text,
+    language: typeof record.language === "string" ? record.language : "unknown",
     contextHash,
     promptVersion,
     generatedAt,

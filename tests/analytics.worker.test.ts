@@ -76,21 +76,16 @@ describe("merged analytics worker", () => {
     ["/stream", runStreamingCheck, "stream"],
     ["/doc-ingestion", runDocIngestionCheck, "doc-ingestion"],
   ])(
-    "routes fetch %s to the matching monitor",
-    async (path, runner, monitor) => {
+    "rejects public fetch %s without running the monitor",
+    async (path, runner, _monitor) => {
       const response = await analyticsWorker.fetch?.(
         new Request(`https://analytics.test${path}`),
         env,
         ctx,
       );
 
-      expect(runner).toHaveBeenCalledWith(env);
-      expect(response?.status).toBe(200);
-      await expect(response?.json()).resolves.toEqual({
-        ok: true,
-        monitor,
-        summary: { monitor },
-      });
+      expect(runner).not.toHaveBeenCalled();
+      expect(response?.status).toBe(404);
     },
   );
 

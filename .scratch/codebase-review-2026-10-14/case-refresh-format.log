@@ -1,0 +1,22 @@
+workers/case-refresh/orchestrator.ts:2:28 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━━━━━━
+
+  ! Several of these imports are unused.
+  
+    1 │ import { getWorkerDb } from "@workers/shared/database";
+  > 2 │ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+      │                            ^^^^^^^^^^
+    3 │ import { getActiveReleaseSet } from "~/lib/case-refresh/release";
+    4 │ import type {
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+    2 │ import·{·and,·eq,·inArray,·notInArray,·sql·}·from·"drizzle-orm";
+      │                            ------------                         
+
+Skipped 1 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 2 files in 60ms. Fixed 2 files.
+Found 1 warning.

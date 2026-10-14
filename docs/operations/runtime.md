@@ -21,6 +21,10 @@ The push commands are remote mutations. Use the staging bootstrap flow for the
 normal fail-closed staging policy instead of copying every local provider and
 payment secret. See [Configuration](../reference/configuration.md).
 
+See [October 14 recovery procedures](codebase-review-recovery.md) for invalid Deep
+Search completion intent, interrupted Case Refresh admission, attachment email and
+payment recovery, and professional artifact erasure/auditing.
+
 ## Queue and job triage
 
 For any stuck workflow, capture:
@@ -54,7 +58,7 @@ remains queued with `queue_send_failed` for the next recovery run. Submit a new
 export through the normal consent-checked flow if an invalid request is still
 needed; do not fabricate a payload or reset the failed row to queued.
 
-Scheduled email processing claims only due `pending` rows and expired
+Generic template email processing excludes report attachments and claims only due `pending` rows and expired
 `processing` leases. Retry counts 1 and 2 remain eligible; a due row already at
 the three-attempt limit is claimed and moved to `failed` without another send.
 Future `scheduled_at` rows remain untouched. If pending email health does not

@@ -120,18 +120,7 @@ type ToolCard = {
   actionLabel?: string;
 };
 
-type ProReportJob = {
-  id: string;
-  status: string;
-  resultRef: string | null;
-  pdfKey: string | null;
-  lastError: string | null;
-  queuedAt: string | Date | null;
-  claimedAt: string | Date | null;
-  completedAt: string | Date | null;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-};
+type ProReportJob = import("~/lib/services/pro-reports.server").ProReportStatus;
 
 type LatestGuidelineSummary = {
   id: string;

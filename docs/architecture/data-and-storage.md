@@ -174,3 +174,33 @@ current item revision, projection ownership, release, and snapshot.
 Message threads use a database-issued mutation revision for polling. Pagination
 uses `(created_at, id)` cursors, and automatic read marking includes only IDs
 returned to that reader. Read-only caregivers cannot change read state.
+
+## Execution, notification and professional source ownership
+
+Migrations `0086`–`0089` extend the review remediation contracts. Legacy generation
+code runs through a database scoped to the canonical job's original attempt and
+trace. Owner, result and metadata mutations include that ownership predicate in
+the SQL statement; a prior ownership read alone is insufficient. Canonical payment
+settlement follows persisted terminal intent. Single-trial jobs terminalize against
+their trial match, without requiring a batch owner. Deep Search completion requires
+a completed report with content. Each poisoned recovery row is isolated and backed
+off independently from dispatch recovery.
+
+Clinical summaries are cached by snapshot, prompt version and effective language.
+Regeneration creates a new immutable job identity and keeps the published summary
+until replacement. Polling preserves terminal failure; an explicit retry or new
+snapshot/language can create a fresh attempt. The clinical-summary owner insert
+atomically creates its
+canonical job and dispatch intent through the `0088` outbox trigger. Professional
+report readers separate the latest execution from the last published artifact and
+show the artifact's captured snapshot/guideline provenance; currentness uses the
+authoritative snapshot head.
+
+Notification history is principal-owned, not address-owned. Rendering escapes
+user text and allowlists URL values in both immediate and scheduled delivery.
+Task reminder identity includes task, reminder type, due occurrence and recipient.
+Email-only care reminders require a provider receipt; report attachments have a
+separate durable delivery processor. See the [recovery procedures](../operations/codebase-review-recovery.md)
+for retry budgets, historical-data limits, account erasure and professional source
+artifact auditing. Analytics has no HTTP operations surface; privileged queries
+remain scheduled-only.

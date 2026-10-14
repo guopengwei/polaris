@@ -20,23 +20,6 @@ type AnalyticsWorkerEnv = CostMonitorEnv &
   AnalyticsSmokeEnv &
   StreamingMonitorEnv;
 
-type MonitorName = "cost" | "doc-ingestion" | "queue" | "smoke" | "stream";
-type MonitorRunner = (env: AnalyticsWorkerEnv) => Promise<unknown>;
-
-const FETCH_ROUTES: Record<
-  string,
-  { monitor: MonitorName; run: MonitorRunner }
-> = {
-  "/cost": { monitor: "cost", run: runCostCheck },
-  "/doc-ingestion": {
-    monitor: "doc-ingestion",
-    run: runDocIngestionCheck,
-  },
-  "/queue": { monitor: "queue", run: runQueueReliabilityCheck },
-  "/smoke": { monitor: "smoke", run: runSmokeMonitor },
-  "/stream": { monitor: "stream", run: runStreamingCheck },
-};
-
 async function runAllSettled(
   runners: Array<() => Promise<unknown>>,
 ): Promise<void> {
@@ -78,13 +61,6 @@ export async function runAnalyticsCron(
   console.warn("Unknown analytics cron trigger", { cron });
 }
 
-function normalizePath(pathname: string): string {
-  if (pathname.length > 1 && pathname.endsWith("/")) {
-    return pathname.slice(0, -1);
-  }
-  return pathname;
-}
-
 export default {
   async scheduled(
     controller: ScheduledController,
@@ -94,24 +70,11 @@ export default {
     await runAnalyticsCron(controller.cron, env);
   },
   async fetch(
-    request: Request,
-    env: AnalyticsWorkerEnv,
+    _request: Request,
+    _env: AnalyticsWorkerEnv,
     _ctx: ExecutionContext,
   ) {
-    const route = FETCH_ROUTES[normalizePath(new URL(request.url).pathname)];
-    if (!route) {
-      return new Response(JSON.stringify({ ok: false, error: "not_found" }), {
-        status: 404,
-        headers: { "content-type": "application/json" },
-      });
-    }
-
-    const summary = await route.run(env);
-    return new Response(
-      JSON.stringify({ ok: true, monitor: route.monitor, summary }, null, 2),
-      {
-        headers: { "content-type": "application/json" },
-      },
-    );
+    // Operational monitors run only from scheduled events.
+    return Response.json({ error: "not_found" }, { status: 404 });
   },
 };

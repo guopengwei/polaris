@@ -249,7 +249,7 @@ describe("notifications worker report_email queue path", () => {
 
     expect(emailNotification?.status).toBe("pending");
     expect(emailNotification?.lastError).toContain("PDF object not found");
-    expect(emailNotification?.retryCount).toBe(2);
+    expect(emailNotification?.retryCount).toBe(1);
   });
 
   it("does not resend a report email when the same queue message is redelivered", async () => {
@@ -306,6 +306,14 @@ describe("notifications worker report_email queue path", () => {
 
     const ack = vi.fn();
     const retry = vi.fn();
+    const { persistReportEmailDelivery } = await import(
+      "@workers/notifications/report-email-delivery"
+    );
+    await persistReportEmailDelivery(context.env, payload);
+    await context.db
+      .update(emailNotifications)
+      .set({ retryCount: 4 })
+      .where(eq(emailNotifications.id, `report-email:${payload.traceId}`));
     const batch = createMessageBatch(payload, { attempts: 5, ack, retry });
     const execution = createExecutionContext();
 

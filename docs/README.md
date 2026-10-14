@@ -42,6 +42,7 @@ migration note, or old design document as current behavior.
 | Deploy staging or production | [Deployment](operations/deployment.md) |
 | Change or operate D1 | [Database operations](operations/database.md) |
 | Recover jobs or operate queues | [Runtime operations](operations/runtime.md) |
+| Recover October 14 review inconsistencies and audit retained professional artifacts | [Review recovery procedures](operations/codebase-review-recovery.md) |
 | Review October 12 production deployment | [Code review production release](validation/code-review-production-release-2026-10-12.md) |
 | Review October 12 remediation and rollout constraints | [Code review remediation](validation/code-review-remediation-2026-10-12.md) |
 | Review the campaign export staging cron fix | [Campaign export recovery](validation/campaign-export-recovery-staging-2026-10-12.md) |

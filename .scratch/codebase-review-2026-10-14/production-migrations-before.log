@@ -1,0 +1,17 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+Migrations to be applied:
+┌────────────────────────────────────────┐
+│ Name                                   │
+├────────────────────────────────────────┤
+│ 0086_notification_principals.sql       │
+├────────────────────────────────────────┤
+│ 0087_professional_artifact_erasure.sql │
+├────────────────────────────────────────┤
+│ 0088_clinical_summary_outbox.sql       │
+├────────────────────────────────────────┤
+│ 0089_deep_search_terminal_repair.sql   │
+└────────────────────────────────────────┘

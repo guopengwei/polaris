@@ -1,5 +1,5 @@
 import type { MetricsDispatcher } from "@workers/shared/metrics";
-import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { llmJobs } from "~/lib/database/schema";
@@ -146,6 +146,7 @@ export async function sweepStuckLlmJobs(
     .where(
       and(
         eq(llmJobs.worker, options.worker),
+        or(isNull(llmJobs.terminalOutcome), lte(llmJobs.availableAt, now)),
         or(
           and(
             eq(llmJobs.status, "queued"),
@@ -168,155 +169,179 @@ export async function sweepStuckLlmJobs(
           ),
         ),
       ),
-    );
+    )
+    .orderBy(llmJobs.updatedAt, llmJobs.id)
+    .limit(100);
 
   let requeued = 0;
   let markedFailed = 0;
 
   for (const job of staleJobs) {
-    if (job.terminalOutcome) {
-      const outcome = JSON.parse(job.terminalOutcome) as Parameters<
-        typeof terminalizeLlmJob
-      >[1]["outcome"];
-      await terminalizeLlmJob(
-        db,
-        {
-          jobId: job.id,
-          owner: options.ownerTerminalizer,
-          outcome,
-          attempt: job.attempt,
-          traceId: job.traceId,
-          nowMs,
-        },
-        options,
-      );
-      continue;
-    }
-    if (job.sweepAttempts >= maxSweepAttempts) {
-      const failed = await terminalizeLlmJob(
-        db,
-        {
-          jobId: job.id,
-          owner: options.ownerTerminalizer,
-          outcome: {
-            status: "failed",
-            code: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
-          },
-          attempt: job.attempt,
-          traceId: job.traceId,
-          nowMs,
-        },
-        options,
-      );
-
-      if (failed) {
-        markedFailed += 1;
-        recordSweepMetric(options, {
-          name: "llm_job.failed",
-          worker: job.worker,
-          jobType: job.jobType,
-          phase: job.phase,
-          status: "failed",
-          values: {
+    try {
+      if (job.terminalOutcome) {
+        const outcome = JSON.parse(job.terminalOutcome) as Parameters<
+          typeof terminalizeLlmJob
+        >[1]["outcome"];
+        await terminalizeLlmJob(
+          db,
+          {
+            jobId: job.id,
+            owner: options.ownerTerminalizer,
+            outcome,
             attempt: job.attempt,
-            sweepAttempts: job.sweepAttempts,
+            traceId: job.traceId,
+            nowMs,
           },
-          dims: {
-            reason: "sweep_retry_cap",
-          },
-        });
+          options,
+        );
+        continue;
       }
-      continue;
-    }
+      if (job.sweepAttempts >= maxSweepAttempts) {
+        const failed = await terminalizeLlmJob(
+          db,
+          {
+            jobId: job.id,
+            owner: options.ownerTerminalizer,
+            outcome: {
+              status: "failed",
+              code: `${STALE_LLM_JOB_ERROR} (exceeded sweep retry cap)`,
+            },
+            attempt: job.attempt,
+            traceId: job.traceId,
+            nowMs,
+          },
+          options,
+        );
 
-    const next = applyLlmJobTransition(createSweepSnapshot(job), {
-      type: "sweep_requeue",
-      now,
-      sweepAttempts: job.sweepAttempts + 1,
-    });
+        if (failed) {
+          markedFailed += 1;
+          recordSweepMetric(options, {
+            name: "llm_job.failed",
+            worker: job.worker,
+            jobType: job.jobType,
+            phase: job.phase,
+            status: "failed",
+            values: {
+              attempt: job.attempt,
+              sweepAttempts: job.sweepAttempts,
+            },
+            dims: {
+              reason: "sweep_retry_cap",
+            },
+          });
+        }
+        continue;
+      }
 
-    const reclaimed = await db
-      .update(llmJobs)
-      .set({
-        status: next.status,
-        sweepAttempts: next.sweepAttempts,
-        traceId: next.traceId,
-        claimedAt: next.claimedAt,
-        leaseExpiresAt: next.leaseExpiresAt,
-        completedAt: next.completedAt,
-        lastError: next.lastError,
-        dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
-        dispatchAttempts: 0,
-        dispatchPendingAt: now,
-        queueEnqueuedAt: null,
-        lastDispatchError: null,
-        updatedAt: next.updatedAt,
-      })
-      .where(
-        and(
-          eq(llmJobs.id, job.id),
-          eq(llmJobs.status, job.status),
-          eq(llmJobs.updatedAt, job.updatedAt),
-        ),
-      )
-      .returning({ id: llmJobs.id });
-
-    if (reclaimed.length === 0) {
-      continue;
-    }
-
-    recordSweepMetric(options, {
-      name: "llm_job.swept",
-      worker: job.worker,
-      jobType: job.jobType,
-      phase: job.phase,
-      status: "reclaimed",
-      values: {
-        attempt: job.attempt,
-        sweepAttempts: next.sweepAttempts,
-      },
-    });
-
-    const dispatch = await dispatchLlmJob(
-      db,
-      queue,
-      { jobId: job.id, worker: options.worker },
-      {
-        nowMs,
-        metrics: options.metrics,
-        requestId: options.requestId,
-        traceId: options.traceId,
-      },
-    );
-    if (dispatch.disposition === "enqueued") {
-      requeued += 1;
-      recordSweepMetric(options, {
-        name: "llm_job.requeued",
-        worker: job.worker,
-        jobType: job.jobType,
-        phase: job.phase,
-        status: "queued",
-        values: {
-          attempt: job.attempt,
-          sweepAttempts: next.sweepAttempts,
-        },
-        dims: {
-          reason: "sweeper",
-        },
+      const next = applyLlmJobTransition(createSweepSnapshot(job), {
+        type: "sweep_requeue",
+        now,
+        sweepAttempts: job.sweepAttempts + 1,
       });
-    } else if (dispatch.disposition === "pending_recovery") {
+
+      const reclaimed = await db
+        .update(llmJobs)
+        .set({
+          status: next.status,
+          sweepAttempts: next.sweepAttempts,
+          traceId: next.traceId,
+          claimedAt: next.claimedAt,
+          leaseExpiresAt: next.leaseExpiresAt,
+          completedAt: next.completedAt,
+          lastError: next.lastError,
+          dispatchGeneration: sql`${llmJobs.dispatchGeneration} + 1`,
+          dispatchAttempts: 0,
+          dispatchPendingAt: now,
+          queueEnqueuedAt: null,
+          lastDispatchError: null,
+          updatedAt: next.updatedAt,
+        })
+        .where(
+          and(
+            eq(llmJobs.id, job.id),
+            eq(llmJobs.status, job.status),
+            eq(llmJobs.updatedAt, job.updatedAt),
+          ),
+        )
+        .returning({ id: llmJobs.id });
+
+      if (reclaimed.length === 0) {
+        continue;
+      }
+
       recordSweepMetric(options, {
         name: "llm_job.swept",
         worker: job.worker,
         jobType: job.jobType,
         phase: job.phase,
-        status: "requeue_send_failed",
+        status: "reclaimed",
         values: {
           attempt: job.attempt,
           sweepAttempts: next.sweepAttempts,
         },
-        error: "queue_send_failed",
       });
+
+      const dispatch = await dispatchLlmJob(
+        db,
+        queue,
+        { jobId: job.id, worker: options.worker },
+        {
+          nowMs,
+          metrics: options.metrics,
+          requestId: options.requestId,
+          traceId: options.traceId,
+        },
+      );
+      if (dispatch.disposition === "enqueued") {
+        requeued += 1;
+        recordSweepMetric(options, {
+          name: "llm_job.requeued",
+          worker: job.worker,
+          jobType: job.jobType,
+          phase: job.phase,
+          status: "queued",
+          values: {
+            attempt: job.attempt,
+            sweepAttempts: next.sweepAttempts,
+          },
+          dims: {
+            reason: "sweeper",
+          },
+        });
+      } else if (dispatch.disposition === "pending_recovery") {
+        recordSweepMetric(options, {
+          name: "llm_job.swept",
+          worker: job.worker,
+          jobType: job.jobType,
+          phase: job.phase,
+          status: "requeue_send_failed",
+          values: {
+            attempt: job.attempt,
+            sweepAttempts: next.sweepAttempts,
+          },
+          error: "queue_send_failed",
+        });
+      }
+    } catch (error) {
+      console.error("LLM job recovery deferred", {
+        jobId: job.id,
+        worker: options.worker,
+        error: error instanceof Error ? error.message : "reconciliation_failed",
+      });
+      await db
+        .update(llmJobs)
+        .set({
+          lastError: "terminal_reconciliation_failed",
+          availableAt: new Date(nowMs + 5 * 60_000),
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(llmJobs.id, job.id),
+            eq(llmJobs.attempt, job.attempt),
+            eq(llmJobs.status, job.status),
+          ),
+        );
     }
   }
 
@@ -341,7 +366,6 @@ export async function recoverAndSweepLlmJobs(
   queue: Queue,
   options: SweepOptions,
 ): Promise<{ requeued: number; markedFailed: number }> {
-  const swept = await sweepStuckLlmJobs(db, queue, options);
   const recovered = await recoverPendingLlmJobDispatches(db, queue, {
     worker: options.worker,
     nowMs: options.nowMs,
@@ -349,6 +373,7 @@ export async function recoverAndSweepLlmJobs(
     requestId: options.requestId,
     traceId: options.traceId,
   });
+  const swept = await sweepStuckLlmJobs(db, queue, options);
   return {
     requeued: swept.requeued + recovered.enqueued,
     markedFailed: swept.markedFailed,

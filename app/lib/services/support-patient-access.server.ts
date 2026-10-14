@@ -340,12 +340,14 @@ async function notifyPatientManageAccessRequest({
       patient.email,
       "manage_access_request_patient",
       {
+        patientId,
         patientName: patient.name ?? "there",
         caregiverName: caregiver?.name ?? "Caregiver",
         caregiverEmail: caregiver?.email ?? "caregiver",
         dashboardUrl,
         relationshipId,
       },
+      { recipientUserId: patient.id },
     );
   } catch (error) {
     console.error("Failed to send manage access request notification:", error);
@@ -380,11 +382,13 @@ async function notifyCaregiverManageAccessDecision({
       caregiver.email,
       "manage_access_request_decision",
       {
+        patientId,
         caregiverName: caregiver.name ?? "there",
         decision: decisionLabel,
         patientName: patient?.name ?? "your patient",
         dashboardUrl,
       },
+      { recipientUserId: caregiver.id },
     );
   } catch (error) {
     console.error("Failed to send manage access decision notification:", error);

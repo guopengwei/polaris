@@ -322,6 +322,8 @@ export async function terminalizeLlmJob(
     .update(llmJobs)
     .set({
       status: desiredStatus,
+      idempotencyKey:
+        job.jobType === "single-trial-assessment" ? null : job.idempotencyKey,
       resultRef:
         outcome.status === "completed"
           ? (outcome.resultRef ??

@@ -1,0 +1,119 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/patient-historical-actions.server.test.ts (2 tests) 1501ms
+     ✓ regenerates historical research from current records without changing its authorized scope or old report  895ms
+   ✓ retains a historical report without cancelling independently authorized current work  605ms
+ ✓ tests/case-refresh-reconciler.test.ts (4 tests) 983ms
+stdout | tests/codebase-worker-regressions.test.ts > does not publish completed intent for unfinished Deep Search
+Received deep search task {
+  scope: 'deep-search-worker',
+  requestId: '17131668-3146-44b3-a3aa-9826a7c888ea',
+  traceId: '194d268275da44bbbb65b9910019bae0',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 2,
+  requestedRounds: 3,
+  userQueryHash: 'ee8250fb76e0',
+  userQueryChars: 8,
+  contextChars: 20,
+  biomarkerChars: 0,
+  queueTraceId: 'a65ef4cc-9ec4-44a5-81f3-106f9b9b305b',
+  snapshotId: '[redacted]',
+  contextSource: 'message'
+}
+Preparing deep search report {
+  scope: 'deep-search-worker',
+  requestId: '17131668-3146-44b3-a3aa-9826a7c888ea',
+  traceId: '194d268275da44bbbb65b9910019bae0',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 2,
+  totalRounds: 3,
+  requestedRounds: 3,
+  previousStatus: 'processing',
+  guidelineSeedAnalysisRunId: '[redacted]'
+}
+
+stdout | tests/codebase-worker-regressions.test.ts > does not publish completed intent for unfinished Deep Search
+Report marked as processing {
+  scope: 'deep-search-worker',
+  requestId: '17131668-3146-44b3-a3aa-9826a7c888ea',
+  traceId: '194d268275da44bbbb65b9910019bae0',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 2,
+  totalRounds: 3,
+  startedAt: '2026-10-14T09:56:07.000Z'
+}
+
+stdout | tests/codebase-worker-regressions.test.ts > does not publish completed intent for unfinished Deep Search
+Running deep search round {
+  scope: 'deep-search-worker',
+  requestId: '17131668-3146-44b3-a3aa-9826a7c888ea',
+  traceId: '194d268275da44bbbb65b9910019bae0',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 2,
+  roundNumber: 1,
+  intent: 'broad',
+  priorInsightCount: 0
+}
+
+stderr | tests/codebase-worker-regressions.test.ts > does not publish completed intent for unfinished Deep Search
+Deep search report failed {
+  scope: 'deep-search-worker',
+  requestId: '17131668-3146-44b3-a3aa-9826a7c888ea',
+  traceId: '194d268275da44bbbb65b9910019bae0',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  attempts: 2,
+  error: '[redacted]',
+  stack: '[redacted]',
+  roundCount: 0,
+  retryable: false
+}
+
+stderr | tests/codebase-worker-regressions.test.ts > does not publish completed intent for unfinished Deep Search
+Deep search task failed {
+  scope: 'deep-search-worker',
+  requestId: '17131668-3146-44b3-a3aa-9826a7c888ea',
+  traceId: '194d268275da44bbbb65b9910019bae0',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  error: '[redacted]',
+  stack: '[redacted]'
+}
+
+stdout | tests/codebase-worker-regressions.test.ts > terminalizes single-trial failures without a nonexistent batch owner
+Processing single trial assessment {
+  scope: 'trial-matcher-worker',
+  requestId: '1db8c234-4fef-4678-9bf1-8215c7a9f8c4',
+  traceId: 'c95965e4b4054cfd8700f0ce772da82b',
+  jobId: '[redacted]',
+  trialId: '[redacted]',
+  nctId: '[redacted]',
+  patientId: '[redacted]'
+}
+
+stderr | tests/codebase-worker-regressions.test.ts > terminalizes single-trial failures without a nonexistent batch owner
+Trial matching job failed {
+  scope: 'trial-matcher-worker',
+  requestId: '1db8c234-4fef-4678-9bf1-8215c7a9f8c4',
+  traceId: 'c95965e4b4054cfd8700f0ce772da82b',
+  jobId: '[redacted]',
+  patientId: '[redacted]',
+  errorCode: 'execution_failed',
+  retryable: false,
+  attempts: 1
+}
+
+ ✓ tests/codebase-worker-regressions.test.ts (6 tests) 1962ms
+   ✓ does not publish completed intent for unfinished Deep Search  1081ms
+ ✓ tests/trial-candidate-assessment.patient-evidence.test.ts (3 tests) 855ms
+
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Start at  03:15:56
+   Duration  14.26s (transform 3.42s, setup 0ms, import 6.49s, tests 5.30s, environment 1.99s)
+

@@ -43,5 +43,7 @@ export async function sendEmailMessage(
     from: resolveSenderIdentity(env),
   });
 
+  if (!response.messageId)
+    throw new Error("Email provider returned no receipt");
   return response.messageId;
 }

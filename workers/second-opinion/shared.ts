@@ -128,7 +128,7 @@ export async function loadSecondOpinion(
   language: string,
   versions?: AnalysisReportVersions,
 ): Promise<SecondOpinionRow | null> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
   const languageCandidates =
     buildSecondOpinionLanguageCandidates(resolvedLanguage);
@@ -168,7 +168,7 @@ export async function findAnalysisRun(
     versions?: AnalysisReportVersions;
   },
 ): Promise<GuidelineAnalysisRow | null> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const language = normaliseSecondOpinionLanguage(input.language);
   const whereClause = input.contextHash
     ? and(
@@ -260,7 +260,7 @@ export async function upsertSecondOpinion(
   if (!payload) {
     throw new Error("Refusing to persist an invalid second-opinion report");
   }
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   const language = normaliseSecondOpinionLanguage(input.language);
   const currentStage = input.currentStage ?? "completed";
@@ -887,7 +887,7 @@ export async function updateSecondOpinionStage(
     versions?: AnalysisReportVersions;
   },
 ): Promise<void> {
-  const db = getWorkerDb(context.env);
+  const db = getWorkerDb(context.env, context.executionGuard);
   const now = new Date();
   const language = normaliseSecondOpinionLanguage(input.language);
   const languageCandidates = buildSecondOpinionLanguageCandidates(language);

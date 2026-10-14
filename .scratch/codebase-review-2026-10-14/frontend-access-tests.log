@@ -1,0 +1,19 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/document-upload-access-matrix.test.ts (14 tests) 4180ms
+   ✓ document enforces self access and preserves billing ownership  351ms
+   ✓ document enforces proxy access and preserves billing ownership  310ms
+   ✓ document enforces unconfirmed access and preserves billing ownership  305ms
+   ✓ document enforces revoked access and preserves billing ownership  303ms
+   ✓ document enforces unrelated access and preserves billing ownership  319ms
+stderr | tests/professional-tools-refresh.test.tsx > polls active professional work until completed while preserving its published result
+No `HydrateFallback` element provided to render during initial hydration
+
+ ✓ tests/professional-tools-refresh.test.tsx (2 tests) 110ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  02:16:44
+   Duration  6.81s (transform 1.10s, setup 0ms, import 1.76s, tests 4.29s, environment 629ms)
+

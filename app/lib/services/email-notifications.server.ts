@@ -2,7 +2,6 @@ import type { Env, SendEmailBinding } from "@workers/shared/bindings";
 import { sendEmailMessage } from "@workers/shared/email";
 import { and, count, desc, eq } from "drizzle-orm";
 import { z } from "zod/v3";
-
 import { db } from "~/lib/database/db.server";
 import {
   emailNotifications,
@@ -18,6 +17,12 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries.sync.server";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveLanguagePreference } from "~/lib/i18n/server";
 import type { LanguageCode, TranslationDictionary } from "~/lib/i18n/types";
+import { renderCareReminder } from "./care-reminder-template.server";
+import {
+  escapeHtml,
+  sanitizeEmailTemplateUrl,
+  stripControlCharacters,
+} from "./email-template-safety";
 
 type EmailWorkerEnv = Pick<
   Env,
@@ -28,6 +33,7 @@ type EmailWorkerEnv = Pick<
 
 export interface EmailNotification {
   id: string;
+  recipientUserId?: string;
   to: string;
   subject: string;
   template: string;
@@ -69,60 +75,6 @@ type TaskReminderTemplateId =
   | "todo_due_urgent";
 
 type TemplateRenderMode = "html" | "text" | "subject";
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function hasControlCharacters(value: string): boolean {
-  for (const character of value) {
-    const code = character.charCodeAt(0);
-    if (code < 32 || code === 127) return true;
-  }
-  return false;
-}
-
-function stripControlCharacters(value: string): string {
-  return Array.from(value, (character) => {
-    const code = character.charCodeAt(0);
-    return code < 32 || code === 127 ? " " : character;
-  })
-    .join("")
-    .replace(/\s+/gu, " ")
-    .trim();
-}
-
-function sanitizeEmailTemplateUrl(value: unknown): string {
-  const input = String(value ?? "").trim();
-  if (
-    /^\/(?![\\/])/u.test(input) &&
-    !input.includes("\\") &&
-    !hasControlCharacters(input)
-  ) {
-    return input;
-  }
-
-  try {
-    const parsed = new URL(input);
-    if (
-      parsed.protocol === "https:" &&
-      !parsed.username &&
-      !parsed.password &&
-      !hasControlCharacters(input)
-    ) {
-      return parsed.toString();
-    }
-  } catch {
-    // Invalid and non-allowlisted links are rendered inert.
-  }
-
-  return "#";
-}
 
 function renderTemplateVariable(
   key: string,
@@ -327,6 +279,37 @@ function resolveEmailTemplate(
   }
 
   return getLocalizedTemplate(templateId, language);
+}
+
+export function renderEmailNotification(
+  templateId: string,
+  language: LanguageCode,
+  data: Record<string, unknown>,
+) {
+  if (templateId === "care_reminder")
+    return renderCareReminder(
+      language,
+      data,
+      sanitizeEmailTemplateUrl(data.dashboardUrl),
+    );
+  const template = resolveEmailTemplate(templateId, language, data);
+  if (!template) return null;
+  if (taskReminderTemplateIds.has(templateId as TaskReminderTemplateId))
+    return template;
+  const render = (value: string, mode: TemplateRenderMode) =>
+    value
+      .replace(/{{#if\s+(\w+)}}([\s\S]*?){{\/if}}/g, (_, key, body) =>
+        data[key] ? body : "",
+      )
+      .replace(/{{#each.*?}}[\s\S]*?{{\/each}}/g, "")
+      .replace(/{{(\w+)}}/g, (_, key) =>
+        renderTemplateVariable(key, data[key], mode),
+      );
+  return {
+    subject: render(template.subject, "subject"),
+    htmlBody: render(template.htmlBody, "html"),
+    textBody: template.textBody ? render(template.textBody, "text") : undefined,
+  };
 }
 
 // Email template definitions
@@ -802,17 +785,15 @@ export async function listEmailNotificationsForUser({
   limit?: number;
   offset?: number;
 }): Promise<{ notifications: EmailNotification[]; total: number }> {
-  const emailAddress = await resolveUserEmail(userId);
-
   const safeLimit = Math.min(Math.max(limit, 1), 100);
   const safeOffset = Math.max(offset, 0);
 
   const whereClause = status
     ? and(
-        eq(emailNotifications.to, emailAddress),
+        eq(emailNotifications.recipientUserId, userId),
         eq(emailNotifications.status, status),
       )
-    : eq(emailNotifications.to, emailAddress);
+    : eq(emailNotifications.recipientUserId, userId);
 
   const [rows, totalRows] = await Promise.all([
     db
@@ -852,15 +833,13 @@ export async function listEmailNotificationsForUser({
 }
 
 export async function getNotificationStatsForUser(userId: string) {
-  const emailAddress = await resolveUserEmail(userId);
-
   const statusBuckets = await db
     .select({
       status: emailNotifications.status,
       value: count(emailNotifications.id),
     })
     .from(emailNotifications)
-    .where(eq(emailNotifications.to, emailAddress))
+    .where(eq(emailNotifications.recipientUserId, userId))
     .groupBy(emailNotifications.status);
 
   const recentRows = await db
@@ -869,7 +848,7 @@ export async function getNotificationStatsForUser(userId: string) {
       createdAt: emailNotifications.createdAt,
     })
     .from(emailNotifications)
-    .where(eq(emailNotifications.to, emailAddress))
+    .where(eq(emailNotifications.recipientUserId, userId))
     .orderBy(desc(emailNotifications.createdAt))
     .limit(50);
 
@@ -949,6 +928,7 @@ export async function queueTestEmailForUser(
   const now = new Date();
   await db.insert(emailNotifications).values({
     id: crypto.randomUUID(),
+    recipientUserId: userId,
     to: emailAddress,
     subject: emailCopy.testSubjectTemplate.replace(
       "{subject}",
@@ -1038,6 +1018,7 @@ export class EmailNotificationService {
     templateId: string,
     data: Record<string, unknown>,
     options: {
+      recipientUserId?: string;
       priority?: EmailNotification["priority"];
       scheduledAt?: string;
       language?: LanguageCode;
@@ -1047,19 +1028,16 @@ export class EmailNotificationService {
       ? ((data.language ?? options.language) as LanguageCode)
       : DEFAULT_LANGUAGE;
     const language = resolveLanguage(data, options.language);
-    const template = resolveEmailTemplate(templateId, language, data);
+    const template = renderEmailNotification(templateId, language, data);
     if (!template) {
       throw new Error(`Email template ${templateId} not found`);
     }
 
     const dataWithLanguage = { ...data, language, requestedLanguage };
-    const subject = this.replaceTemplateVariables(
-      template.subject,
-      dataWithLanguage,
-      "subject",
-    );
+    const subject = template.subject;
 
     return this.sendNotification({
+      recipientUserId: options.recipientUserId,
       to,
       subject,
       template: templateId,
@@ -1118,7 +1096,7 @@ export class EmailNotificationService {
     category: string,
   ): Promise<boolean> {
     const preferences = await this.getUserPreferences(userId);
-    if (!preferences || !preferences.enabled) {
+    if (!preferences?.enabled) {
       return false;
     }
 
@@ -1137,8 +1115,8 @@ export class EmailNotificationService {
       await this.env.DB.prepare(`
  INSERT INTO email_notifications (
  id, "to", subject, template, data, priority, scheduled_at,
- status, retry_count, last_error, created_at
- ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
+ status, retry_count, last_error, created_at, recipient_user_id
+ ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
  `)
         .bind(
           notification.id,
@@ -1152,6 +1130,7 @@ export class EmailNotificationService {
           notification.retryCount,
           notification.lastError ?? null,
           createdAt,
+          notification.recipientUserId ?? null,
         )
         .run();
     } catch (error) {
@@ -1164,7 +1143,7 @@ export class EmailNotificationService {
     try {
       const { results } = await this.env.DB.prepare(`
  SELECT * FROM email_notifications
- WHERE status = 'pending'
+ WHERE status = 'pending' AND template <> 'report_email'
  ORDER BY priority DESC, created_at ASC
  LIMIT 100
  `).all();
@@ -1182,12 +1161,15 @@ export class EmailNotificationService {
   private async processNotification(notificationId: string): Promise<void> {
     try {
       const notification = await this.getNotification(notificationId);
-      if (!notification || notification.status !== "pending") {
+      if (
+        notification?.status !== "pending" ||
+        notification.template === "report_email"
+      ) {
         return;
       }
 
       const language = resolveLanguage(notification.data);
-      const template = resolveEmailTemplate(
+      const template = renderEmailNotification(
         notification.template,
         language,
         notification.data ?? {},
@@ -1209,23 +1191,11 @@ export class EmailNotificationService {
               },
             )
           : null;
-      const renderedHtml = template
-        ? this.replaceTemplateVariables(
-            template.htmlBody,
-            notification.data ?? {},
-            "html",
-          )
-        : "";
+      if (!template) throw new Error("Unknown email template");
       const htmlBody = availabilityNotice
-        ? `${renderedHtml}<p>${escapeHtml(availabilityNotice)}</p>`
-        : renderedHtml;
-      const renderedText = template?.textBody
-        ? this.replaceTemplateVariables(
-            template.textBody,
-            notification.data ?? {},
-            "text",
-          )
-        : "";
+        ? `${template.htmlBody}<p>${escapeHtml(availabilityNotice)}</p>`
+        : template.htmlBody;
+      const renderedText = template.textBody ?? "";
 
       // Send email using your email service (e.g., SendGrid, AWS SES, etc.)
       const success = await this.sendEmail({
@@ -1314,21 +1284,6 @@ export class EmailNotificationService {
     });
 
     return Boolean(messageId);
-  }
-
-  private replaceTemplateVariables(
-    template: string,
-    data: Record<string, unknown>,
-    mode: TemplateRenderMode,
-  ): string {
-    let result = template;
-
-    for (const [key, value] of Object.entries(data)) {
-      const regex = new RegExp(`{{${key}}}`, "g");
-      result = result.replace(regex, renderTemplateVariable(key, value, mode));
-    }
-
-    return result.replace(/\{\{[a-zA-Z0-9_]+\}\}/gu, "");
   }
 }
 

@@ -568,27 +568,25 @@ function StructuredClinicalReviewDialog({
             />
           </div>
           {correctionKind === "criterion" ? (
-            <>
-              <div className="space-y-2">
-                <Label htmlFor="clinical-review-state">
-                  {V4_COPY.replacementStateLabel}
-                </Label>
-                <select
-                  id="clinical-review-state"
-                  value={replacementState}
-                  onChange={(event) =>
-                    setReplacementState(event.target.value as FindingState)
-                  }
-                  className="min-h-11 w-full rounded-md border bg-background px-3"
-                >
-                  {/* i18n-scan-ignore-next-line -- governed criterion enum */}
-                  <option value="met">met</option>
-                  <option value="not_met">not_met</option>
-                  {/* i18n-scan-ignore-next-line -- governed criterion enum */}
-                  <option value="unknown">unknown</option>
-                </select>
-              </div>
-            </>
+            <div className="space-y-2">
+              <Label htmlFor="clinical-review-state">
+                {V4_COPY.replacementStateLabel}
+              </Label>
+              <select
+                id="clinical-review-state"
+                value={replacementState}
+                onChange={(event) =>
+                  setReplacementState(event.target.value as FindingState)
+                }
+                className="min-h-11 w-full rounded-md border bg-background px-3"
+              >
+                {/* i18n-scan-ignore-next-line -- governed criterion enum */}
+                <option value="met">met</option>
+                <option value="not_met">not_met</option>
+                {/* i18n-scan-ignore-next-line -- governed criterion enum */}
+                <option value="unknown">unknown</option>
+              </select>
+            </div>
           ) : null}
           {correctionKind === "evidence" ? (
             <>
@@ -1338,13 +1336,18 @@ export function ClinicalTrialResultsExperience({
       maximumDistanceKm.trim(),
   );
 
+  const browseGeneration = useRef(0);
   useEffect(() => {
+    browseGeneration.current += 1;
+    setServerPage(null);
     if (!threeAnswerAssessment || !serverFiltersActive) {
       setServerPage(null);
       setBrowseState("idle");
       return;
     }
+    const generation = browseGeneration.current;
     const controller = new AbortController();
+    setBrowseState("loading");
     const timeout = window.setTimeout(async () => {
       setBrowseState("loading");
       try {
@@ -1369,7 +1372,13 @@ export function ClinicalTrialResultsExperience({
           },
         );
         if (!response.ok) throw new Error("candidate-page-load-failed");
-        setServerPage((await response.json()) as CandidatePresentationPage);
+        const page = (await response.json()) as CandidatePresentationPage;
+        if (
+          controller.signal.aborted ||
+          generation !== browseGeneration.current
+        )
+          return;
+        setServerPage(page);
         setBrowseState("idle");
       } catch {
         if (!controller.signal.aborted) {
@@ -1380,6 +1389,7 @@ export function ClinicalTrialResultsExperience({
     return () => {
       window.clearTimeout(timeout);
       controller.abort();
+      browseGeneration.current += 1;
     };
   }, [
     country,
@@ -1473,9 +1483,11 @@ export function ClinicalTrialResultsExperience({
   }
 
   async function loadMoreCandidates() {
-    const cursor =
-      serverPage?.nextCursor ?? presentation.candidatePage.nextCursor;
-    if (!cursor) return;
+    const cursor = serverPage
+      ? serverPage.nextCursor
+      : presentation.candidatePage.nextCursor;
+    if (!cursor || browseState === "loading") return;
+    const generation = browseGeneration.current;
     setBrowseState("loading");
     try {
       const response = await fetch(
@@ -1500,6 +1512,7 @@ export function ClinicalTrialResultsExperience({
       );
       if (!response.ok) throw new Error("candidate-page-load-failed");
       const next = (await response.json()) as CandidatePresentationPage;
+      if (generation !== browseGeneration.current) return;
       setServerPage((current) => ({
         items: [
           ...(current?.items ?? presentation.candidatePage.items),
@@ -1515,6 +1528,7 @@ export function ClinicalTrialResultsExperience({
       }));
       setBrowseState("idle");
     } catch {
+      if (generation !== browseGeneration.current) return;
       setBrowseState("failed");
     }
   }
@@ -2023,7 +2037,9 @@ export function ClinicalTrialResultsExperience({
           </p>
         ) : null}
         {threeAnswerAssessment &&
-        (serverPage?.nextCursor ?? presentation.candidatePage.nextCursor) ? (
+        (serverPage
+          ? serverPage.nextCursor
+          : presentation.candidatePage.nextCursor) ? (
           <button
             type="button"
             onClick={() => void loadMoreCandidates()}

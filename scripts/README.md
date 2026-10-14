@@ -125,3 +125,12 @@ source snapshot, and leaves ambiguous conditions for caregiver selection.
   source excerpts in operational output.
 - Record target, command, bounds, version, outcome, and verification for every
   production operation.
+
+## Invalid Deep Search completion intent
+
+`jobs/repair-deep-search-terminal-intent.mjs` inventories at most 100 impossible
+completion intents. It is read-only by default. Write mode requires one exact
+`--job-id` and a nonempty `--reason`; migration `0089` validates the inconsistency
+and preserves the original intent/claim before the normal terminalizer settles
+failure. See [the recovery procedure](../docs/operations/codebase-review-recovery.md#impossible-deep-search-completion-intent)
+for staging commands, verification and production targeting.

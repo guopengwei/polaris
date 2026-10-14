@@ -1,0 +1,75 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Found 1 pending emails
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Completed: 1 sent, 0 failed
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+✅ Environment: development
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=2 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=2
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=2 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+ ✓ tests/codebase-security-regressions.test.ts (5 tests) 2912ms
+   ✓ deletes professional report source and PDF after account erasure  375ms
+   ✓ escapes scheduled task HTML without processing user placeholders twice  1393ms
+   ✓ deduplicates each recipient and occurrence independently  351ms
+   ✓ refuses HTTP analytics execution before privileged queries  399ms
+   ✓ does not transfer notification history when an address is reused  393ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  01:49:58
+   Duration  3.43s (transform 1.04s, setup 0ms, import 251ms, tests 2.91s, environment 214ms)
+

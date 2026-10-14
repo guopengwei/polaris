@@ -108,4 +108,53 @@ describe("support patient documents service", () => {
     expect(auditEntries).toHaveLength(1);
     expect(auditEntries[0]?.action).toBe("status_ready");
   });
+  it("pages all support documents with stable tie ordering and patient-scoped cursors", async () => {
+    const patientId = "pagination-patient";
+    const now = new Date();
+    await context.db.insert(user).values({
+      id: patientId,
+      name: "Patient",
+      email: "pagination@example.test",
+      emailVerified: true,
+      role: "patient",
+      createdAt: now,
+      updatedAt: now,
+    });
+    for (let i = 0; i < 23; i++)
+      await context.db.insert(documents).values({
+        id: `document-${String(i).padStart(2, "0")}`,
+        patientId,
+        title: `Record ${i}`,
+        documentType: "application/pdf",
+        sourceType: "upload",
+        storageKey: `record-${i}.pdf`,
+        checksum: `checksum-${i}`,
+        contentType: "application/pdf",
+        sizeBytes: 100,
+        language: "en",
+        status: "ready",
+        uploadedBy: patientId,
+        uploadedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      });
+    const { getPatientDocuments } = await import(
+      "~/lib/services/patient-dashboard/documents.server"
+    );
+    const first = await getPatientDocuments(patientId, { limit: 20 });
+    const second = await getPatientDocuments(patientId, {
+      limit: 20,
+      after: first.at(-1)?.id,
+    });
+    expect(first).toHaveLength(20);
+    expect(second).toHaveLength(3);
+    expect(new Set([...first, ...second].map((row) => row.id)).size).toBe(23);
+    expect(second.at(-1)?.id).toBe("document-00");
+    expect(
+      await getPatientDocuments("another-patient", {
+        limit: 20,
+        after: first[0]?.id,
+      }),
+    ).toEqual([]);
+  });
 });

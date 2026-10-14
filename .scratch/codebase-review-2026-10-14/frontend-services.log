@@ -1,0 +1,33 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/services/pro-reports.test.ts (12 tests) 4363ms
+     ✓ sets professional status with grant metadata  518ms
+     ✓ clears professional grant metadata on revoke  379ms
+     ✓ rejects stored HIS exports that lack the clinician-review warning  347ms
+     ✓ rejects HIS export for non-professional caregivers  355ms
+     ✓ rejects HIS export when the guideline job is missing  349ms
+     ✓ schedules HIS export for professional caregivers  370ms
+     ✓ finds completed caregiver guidelines for managed-patient pro reports  344ms
+     ✓ schedules HIS export from a caregiver-audience guideline  407ms
+     ✓ rejects patient education for non-professional caregivers  349ms
+     ✓ pins patient education to the current head when an older snapshot is reused  319ms
+     ✓ retains the published artifact and its provenance during a replacement  321ms
+     ✓ schedules patient education for professional caregivers  306ms
+ ✓ tests/support-professional-tools.integration.test.ts (1 test) 1725ms
+     ✓ schedules a confirmed-Manage clinician report against the clinician wallet  1352ms
+ ✓ tests/support-patient-documents.server.test.ts (1 test) 658ms
+stderr | tests/support-documents-refresh.test.tsx > refreshes once after one successful note
+No `HydrateFallback` element provided to render during initial hydration
+
+ ✓ tests/support-documents-refresh.test.tsx (1 test) 331ms
+   ✓ refreshes once after one successful note  330ms
+ ✓ tests/document-upload-panel.test.tsx (15 tests) 240ms
+ ✓ tests/trial-pagination-terminal.test.tsx (1 test) 88ms
+ ✓ tests/api.documents.upload.proxy.test.ts (2 tests) 5ms
+
+ Test Files  7 passed (7)
+      Tests  33 passed (33)
+   Start at  01:46:56
+   Duration  12.25s (transform 1.55s, setup 0ms, import 2.35s, tests 7.41s, environment 2.04s)
+

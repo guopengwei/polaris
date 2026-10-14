@@ -1,0 +1,152 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/trial-evidence-review-v5.test.ts (1 test) 387ms
+   ✓ reviews evidence from a real persisted v5 assessment and rejects source drift  387ms
+ ❯ tests/report-email-recovery.test.ts (3 tests | 3 failed) 953ms
+   × recovers pending attachment delivery without its original queue message 366ms
+   × recovers expired attachment delivery without its original queue message 293ms
+   × keeps a provider failure pending for bounded recovery and preserves its language 293ms
+stderr | tests/llm-sweeper-isolation.test.ts > isolates poisoned terminal intent while recovering other dispatches and expired jobs
+LLM job recovery deferred {
+  jobId: 'expired',
+  worker: 'ai',
+  error: '[\n' +
+    '  {\n' +
+    '    "code": "too_small",\n' +
+    '    "minimum": 8,\n' +
+    '    "type": "string",\n' +
+    '    "inclusive": true,\n' +
+    '    "exact": false,\n' +
+    '    "message": "String must contain at least 8 character(s)",\n' +
+    '    "path": [\n' +
+    '      "jobId"\n' +
+    '    ]\n' +
+    '  }\n' +
+    ']'
+}
+
+stderr | tests/llm-sweeper-isolation.test.ts > isolates poisoned terminal intent while recovering other dispatches and expired jobs
+LLM job recovery deferred {
+  jobId: 'poison',
+  worker: 'ai',
+  error: 'llm_job_owner_not_completed:poison:processing'
+}
+
+ ❯ tests/llm-sweeper-isolation.test.ts (1 test | 1 failed) 363ms
+   × isolates poisoned terminal intent while recovering other dispatches and expired jobs 362ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/llm-sweeper-isolation.test.ts > isolates poisoned terminal intent while recovering other dispatches and expired jobs
+AssertionError: expected "vi.fn()" to be called 2 times, but got 1 times
+ ❯ tests/llm-sweeper-isolation.test.ts:18:16
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/report-email-recovery.test.ts > recovers pending attachment delivery without its original queue message
+ FAIL  tests/report-email-recovery.test.ts > recovers expired attachment delivery without its original queue message
+ZodError: [
+  {
+    "code": "too_small",
+    "minimum": 8,
+    "type": "string",
+    "inclusive": true,
+    "exact": false,
+    "message": "String must contain at least 8 character(s)",
+    "path": [
+      "reportId"
+    ]
+  },
+  {
+    "code": "too_small",
+    "minimum": 8,
+    "type": "string",
+    "inclusive": true,
+    "exact": false,
+    "message": "String must contain at least 8 character(s)",
+    "path": [
+      "patientId"
+    ]
+  },
+  {
+    "code": "too_small",
+    "minimum": 8,
+    "type": "string",
+    "inclusive": true,
+    "exact": false,
+    "message": "String must contain at least 8 character(s)",
+    "path": [
+      "requestedBy"
+    ]
+  }
+]
+ ❯ Object.get error [as error] node_modules/.pnpm/zod@4.4.3/node_modules/zod/v3/types.js:39:31
+ ❯ ZodObject.parse node_modules/.pnpm/zod@4.4.3/node_modules/zod/v3/types.js:114:22
+ ❯ createReportEmailQueueMessage workers/shared/queues.ts:486:40
+    484|   },
+    485| ): ReportEmailQueueMessage {
+    486|   return reportEmailQueueMessageSchema.parse({
+       |                                        ^
+    487|     type: "report_email",
+    488|     version: QUEUE_MESSAGE_VERSION,
+ ❯ tests/report-email-recovery.test.ts:14:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/report-email-recovery.test.ts > keeps a provider failure pending for bounded recovery and preserves its language
+ZodError: [
+  {
+    "code": "too_small",
+    "minimum": 8,
+    "type": "string",
+    "inclusive": true,
+    "exact": false,
+    "message": "String must contain at least 8 character(s)",
+    "path": [
+      "reportId"
+    ]
+  },
+  {
+    "code": "too_small",
+    "minimum": 8,
+    "type": "string",
+    "inclusive": true,
+    "exact": false,
+    "message": "String must contain at least 8 character(s)",
+    "path": [
+      "patientId"
+    ]
+  },
+  {
+    "code": "too_small",
+    "minimum": 8,
+    "type": "string",
+    "inclusive": true,
+    "exact": false,
+    "message": "String must contain at least 8 character(s)",
+    "path": [
+      "requestedBy"
+    ]
+  }
+]
+ ❯ Object.get error [as error] node_modules/.pnpm/zod@4.4.3/node_modules/zod/v3/types.js:39:31
+ ❯ ZodObject.parse node_modules/.pnpm/zod@4.4.3/node_modules/zod/v3/types.js:114:22
+ ❯ createReportEmailQueueMessage workers/shared/queues.ts:486:40
+    484|   },
+    485| ): ReportEmailQueueMessage {
+    486|   return reportEmailQueueMessageSchema.parse({
+       |                                        ^
+    487|     type: "report_email",
+    488|     version: QUEUE_MESSAGE_VERSION,
+ ❯ tests/report-email-recovery.test.ts:26:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  4 failed | 1 passed (5)
+   Start at  02:17:19
+   Duration  4.38s (transform 1.07s, setup 0ms, import 1.82s, tests 1.70s, environment 685ms)
+

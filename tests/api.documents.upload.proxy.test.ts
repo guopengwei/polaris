@@ -20,14 +20,14 @@ vi.mock("~/lib/services/document-storage.server", () => ({
   uploadPatientDocument: vi.fn(),
 }));
 
-vi.mock("~/lib/services/proxy-patient.server", () => ({
-  resolveProxyContext: vi.fn(),
+vi.mock("~/lib/services/patient-workspace-access-request.server", () => ({
+  requirePatientWorkspaceCapability: vi.fn(),
 }));
 
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { uploadPatientDocument } from "~/lib/services/document-storage.server";
-import { resolveProxyContext } from "~/lib/services/proxy-patient.server";
+import { requirePatientWorkspaceCapability } from "~/lib/services/patient-workspace-access-request.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import { action } from "~/routes/api/documents";
 
@@ -48,9 +48,9 @@ describe("documents upload API proxy billing", () => {
       documentId: "doc-1",
       warnings: [],
     } as never);
-    vi.mocked(resolveProxyContext).mockResolvedValue({
-      proxyPatient: { id: "proxy-1", role: "patient" },
-      billingUserId: "caregiver-1",
+    vi.mocked(requirePatientWorkspaceCapability).mockResolvedValue({
+      patientId: "proxy-1",
+      billingOwner: { userId: "caregiver-1" },
     } as never);
   });
 
@@ -77,7 +77,11 @@ describe("documents upload API proxy billing", () => {
       params: {},
     } as never);
 
-    expect(resolveProxyContext).toHaveBeenCalledWith("caregiver-1", "proxy-1");
+    expect(requirePatientWorkspaceCapability).toHaveBeenCalledWith(
+      request,
+      "proxy-1",
+      "document.write",
+    );
     expect(uploadPatientDocument).toHaveBeenCalledWith(
       expect.objectContaining({
         patientId: "proxy-1",
@@ -110,7 +114,7 @@ describe("documents upload API proxy billing", () => {
       params: {},
     } as never);
 
-    expect(resolveProxyContext).not.toHaveBeenCalled();
+    expect(requirePatientWorkspaceCapability).not.toHaveBeenCalled();
     expect(uploadPatientDocument).toHaveBeenCalledWith(
       expect.objectContaining({
         patientId: "patient-1",

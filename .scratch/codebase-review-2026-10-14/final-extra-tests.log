@@ -1,0 +1,168 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Found 1 pending emails
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Completed: 1 sent, 0 failed
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+✅ Environment: development
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=2 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=2
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=2 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+ ✓ tests/codebase-security-regressions.test.ts (6 tests) 2808ms
+   ✓ deletes professional report source and PDF after account erasure  371ms
+   ✓ escapes scheduled task HTML without processing user placeholders twice  1269ms
+   ✓ deduplicates each recipient and occurrence independently  302ms
+   ✓ refuses HTTP analytics execution before privileged queries  309ms
+stdout | tests/report-email-recovery.test.ts > recovers pending attachment delivery without its original queue message
+Sent report email with PDF attachment {
+  scope: 'test',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stdout | tests/report-email-recovery.test.ts > recovers expired attachment delivery without its original queue message
+Sent report email with PDF attachment {
+  scope: 'test',
+  deliveryKey: 'report-email:[redacted-id]',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  to: '[redacted-email]',
+  providerMessageId: '[redacted]'
+}
+
+stderr | tests/report-email-recovery.test.ts > keeps a provider failure pending for bounded recovery and preserves its language
+Report email recovery deferred { scope: 'test', notificationId: '[redacted]', error: '[redacted]' }
+
+stderr | tests/report-email-recovery.test.ts > keeps a provider failure pending for bounded recovery and preserves its language
+Report email recovery deferred { scope: 'test', notificationId: '[redacted]', error: '[redacted]' }
+
+stderr | tests/report-email-recovery.test.ts > retires malformed durable payloads without repeatedly consuming recovery pages
+Invalid report email requires repair { scope: 'test', notificationId: '[redacted]' }
+
+ ✓ tests/report-email-recovery.test.ts (4 tests) 1195ms
+   ✓ recovers pending attachment delivery without its original queue message  344ms
+ ❯ tests/document-upload-panel.test.tsx (17 tests | 1 failed) 262ms
+     ✓ bounds concurrent uploads when many files are selected together 46ms
+     ✓ reduces concurrency to two on constrained connections 4ms
+     ✓ posts to a custom endpoint with additional form fields 4ms
+     ✓ uses valid label/dropzone markup and exposes HEIC selection 3ms
+     ✓ announces upload status and exposes determinate progress 33ms
+     ✓ retains failed rows and lets users retry or cancel 18ms
+     ✓ aborts an active request and advances the queue when cancelled 10ms
+     ✓ retains HEIC files with a clear fallback when local JPEG normalization fails 13ms
+     ✓ normalizes HEIC to JPEG before sending it to the server 8ms
+     × discards delayed HEIC conversion when the upload scope changes 5ms
+     ✓ resets failed recovered uploads when endpoint or form scope changes 24ms
+     ✓ blocks uploads when disabled 1ms
+     ✓ uploads selected pages as one recovered report request 12ms
+     ✓ retains and retries a failed recovered report with the same pages 23ms
+     ✓ lets users reorder pages before recovered report upload 22ms
+     ✓ caps recovered reports at fifteen pages 29ms
+   ✓ cancels unsent patient A files and resets selections when the patient changes 6ms
+ ❯ tests/professional-artifact-audit.test.ts (1 test | 1 failed) 354ms
+   × inventories only old unowned professional sources and returns the bounded continuation 354ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/document-upload-panel.test.tsx > DocumentUploadPanel > discards delayed HEIC conversion when the upload scope changes
+TypeError: finishDecode is not a function
+ ❯ tests/document-upload-panel.test.tsx:480:29
+    478|     fireEvent.change(view.container.querySelector('input[type="file"]'…
+    479|     view.rerender(<DocumentUploadPanel targetPatientId="patient-B" add…
+    480|     await act(async () => { finishDecode({ width: 10, height: 20, clos…
+       |                             ^
+    481|     expect(MockXMLHttpRequest.instances).toHaveLength(0);
+    482|     expect(view.queryByText(/private-A/)).toBeNull();
+ ❯ node_modules/.pnpm/@testing-library+react@16.3.2_@testing-library+dom@10.4.1_@types+react-dom@19.2.4_@type_2a46ce64b8cc64b21842ce81a682d490/node_modules/@testing-library/react/dist/act-compat.js:47:24
+ ❯ process.env.NODE_ENV.exports.act node_modules/.pnpm/react@19.2.8/node_modules/react/cjs/react.development.js:814:22
+ ❯ Proxy.<anonymous> node_modules/.pnpm/@testing-library+react@16.3.2_@testing-library+dom@10.4.1_@types+react-dom@19.2.4_@type_2a46ce64b8cc64b21842ce81a682d490/node_modules/@testing-library/react/dist/act-compat.js:46:25
+ ❯ tests/document-upload-panel.test.tsx:480:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/professional-artifact-audit.test.ts > inventories only old unowned professional sources and returns the bounded continuation
+Error: Failed query: insert into "user" ("id", "name", "email", "emailVerified", "image", "role", "preferredLanguage", "is_proxy", "is_professional", "professional_granted_by", "professional_granted_at", "proxy_owner_id", "banned", "banReason", "banExpires", "createdAt", "updatedAt") values (?, ?, ?, null, null, ?, null, ?, ?, null, null, null, ?, null, null, ?, ?)
+params: audit-patient,Synthetic,audit@example.test,patient,0,0,0,1791970058,1791970058
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/sqlite-core/session.ts:80:10
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/src/d1/session.ts:202:9
+ ❯ tests/professional-artifact-audit.test.ts:11:3
+
+
+Caused by: Error: NOT NULL constraint failed: user.emailVerified
+ ❯ e.handleError node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:90:371
+ ❯ c.step node_modules/.pnpm/sql.js@1.13.0/node_modules/sql.js/dist/sql-wasm.js:80:460
+ ❯ tests/utils/test-env.ts:103:19
+ ❯ SqlJsD1PreparedStatement.#withStatement tests/utils/test-env.ts:130:14
+ ❯ SqlJsD1PreparedStatement.run tests/utils/test-env.ts:102:10
+ ❯ node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:120:40
+ ❯ D1PreparedQuery.queryWithCache node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/session.js:41:22
+ ❯ D1PreparedQuery.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/d1/session.js:119:23
+ ❯ QueryPromise.run node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:162:28
+ ❯ QueryPromise.execute node_modules/.pnpm/drizzle-orm@0.45.2_@cloudflare+workers-types@4.20260702.1_@opentelemetry+api@1.9.0_gel@2.1.0_kysely@0.29.4_sql.js@1.13.0/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js:174:54
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 26 passed (28)
+   Start at  02:27:31
+   Duration  6.89s (transform 1.06s, setup 0ms, import 967ms, tests 4.62s, environment 1.07s)
+

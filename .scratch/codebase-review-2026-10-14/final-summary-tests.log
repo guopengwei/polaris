@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/clinical-summary-request.test.ts (3 tests) 979ms
+   ✓ creates a new regeneration attempt and preserves the terminal attempt  374ms
+   ✓ isolates language request identities and summary cache variants  302ms
+   ✓ keeps a failed summary terminal during loader polling until explicit retry  302ms
+ ✓ tests/clinical-summary.server.test.ts (2 tests) 3ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  03:17:05
+   Duration  2.00s (transform 119ms, setup 0ms, import 332ms, tests 981ms, environment 570ms)
+

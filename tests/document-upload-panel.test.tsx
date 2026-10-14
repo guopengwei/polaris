@@ -468,6 +468,90 @@ describe("DocumentUploadPanel", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("discards delayed HEIC conversion when the upload scope changes", async () => {
+    let finishDecode!: (value: unknown) => void;
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn().mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finishDecode = resolve;
+          }),
+      ),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
+      (callback) => callback(new Blob(["jpeg"], { type: "image/jpeg" })),
+    );
+    const view = render(
+      <DocumentUploadPanel
+        targetPatientId="patient-A"
+        getAdditionalFormFields={() => ({ token: "A" })}
+      />,
+    );
+    fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+      target: {
+        files: [new File(["heic"], "private-A.heic", { type: "image/heic" })],
+      },
+    });
+    await waitFor(() => expect(finishDecode).toBeTypeOf("function"));
+    view.rerender(
+      <DocumentUploadPanel
+        targetPatientId="patient-B"
+        getAdditionalFormFields={() => ({ token: "B" })}
+      />,
+    );
+    await act(async () => {
+      finishDecode({ width: 10, height: 20, close: vi.fn() });
+    });
+    expect(MockXMLHttpRequest.instances).toHaveLength(0);
+    expect(view.queryByText(/private-A/)).toBeNull();
+    fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+      target: {
+        files: [new File(["%PDF"], "B.pdf", { type: "application/pdf" })],
+      },
+    });
+    expect(MockXMLHttpRequest.instances[0]?.body?.get("patientId")).toBe(
+      "patient-B",
+    );
+    expect(MockXMLHttpRequest.instances[0]?.body?.get("token")).toBe("B");
+  });
+
+  it("resets failed recovered uploads when endpoint or form scope changes", () => {
+    const view = render(
+      <DocumentUploadPanel
+        targetPatientId="same-patient"
+        recoveredReportEndpoint="/token-A/recovered"
+        getAdditionalFormFields={() => ({ token: "A" })}
+      />,
+    );
+    fireEvent.click(view.getByRole("button", { name: "Multi-page report" }));
+    fireEvent.change(view.container.querySelector('input[type="file"]')!, {
+      target: {
+        files: [1, 2].map(
+          (i) => new File(["page"], `A-${i}.jpg`, { type: "image/jpeg" }),
+        ),
+      },
+    });
+    fireEvent.click(
+      view.getByRole("button", { name: "Upload recovered report" }),
+    );
+    act(() => MockXMLHttpRequest.instances[0]?.completeFailure());
+    expect(view.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    view.rerender(
+      <DocumentUploadPanel
+        targetPatientId="same-patient"
+        recoveredReportEndpoint="/token-B/recovered"
+        getAdditionalFormFields={() => ({ token: "B" })}
+      />,
+    );
+    expect(view.queryByRole("button", { name: "Try Again" })).toBeNull();
+    expect(view.queryByText("A-1.jpg")).toBeNull();
+    expect(MockXMLHttpRequest.instances).toHaveLength(1);
+  });
+
   it("blocks uploads when disabled", () => {
     const { container } = render(
       <DocumentUploadPanel
@@ -607,4 +691,35 @@ describe("DocumentUploadPanel", () => {
       "Up to 15 pages per recovered report.",
     );
   });
+});
+
+it("cancels unsent patient A files and resets selections when the patient changes", () => {
+  const original = globalThis.XMLHttpRequest;
+  MockXMLHttpRequest.reset();
+  globalThis.XMLHttpRequest =
+    MockXMLHttpRequest as unknown as typeof XMLHttpRequest;
+  const view = render(<DocumentUploadPanel targetPatientId="patient-A" />);
+  const input = view.container.querySelector(
+    'input[type="file"]',
+  ) as HTMLInputElement;
+  const files = Array.from(
+    { length: 4 },
+    (_, i) =>
+      new File(["%PDF-1.4\n"], `patient-A-${i}.pdf`, {
+        type: "application/pdf",
+      }),
+  );
+  fireEvent.change(input, { target: { files } });
+  expect(MockXMLHttpRequest.instances).toHaveLength(3);
+  expect(
+    MockXMLHttpRequest.instances.map((x) => x.body?.get("patientId")),
+  ).toEqual(["patient-A", "patient-A", "patient-A"]);
+  view.rerender(<DocumentUploadPanel targetPatientId="patient-B" />);
+  act(() => {
+    MockXMLHttpRequest.instances[0]?.completeSuccess(1);
+  });
+  expect(MockXMLHttpRequest.instances).toHaveLength(3);
+  expect(view.queryByText("patient-A-3.pdf")).toBeNull();
+  view.unmount();
+  globalThis.XMLHttpRequest = original;
 });

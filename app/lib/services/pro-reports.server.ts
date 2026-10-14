@@ -12,18 +12,22 @@ import {
   guidelineAnalysisRuns,
   guidelineJobs,
   llmJobs,
-  patientContextSnapshots,
   user as userTable,
 } from "~/lib/database/schema";
 import {
   type HisExportResult,
   hisExportResultSchema,
 } from "~/lib/pro-reports/his-export";
+import { getLatestPatientSnapshot } from "./patient-snapshot-read.server";
 import {
   PaymentRequiredError,
   processJobPayment,
   refundPaymentRecord,
 } from "./payment-gate.server";
+import {
+  getProfessionalReportArtifact,
+  type ProfessionalReportArtifact,
+} from "./pro-report-provenance.server";
 
 type EnvWithProReportsQueue = Env & {
   PRO_REPORTS_QUEUE?: Queue;
@@ -45,7 +49,7 @@ export type ProReportStatus = Pick<
   | "completedAt"
   | "createdAt"
   | "updatedAt"
->;
+> & { artifact: ProfessionalReportArtifact | null };
 
 export type { HisExportResult };
 
@@ -288,14 +292,7 @@ async function requireProfessional(userId: string): Promise<void> {
 }
 
 async function getLatestPinnedSnapshot(patientId: string) {
-  return db.query.patientContextSnapshots.findFirst({
-    columns: { id: true, inputHash: true },
-    where: eq(patientContextSnapshots.patientId, patientId),
-    orderBy: (table, { desc: orderDesc }) => [
-      orderDesc(table.generatedAt),
-      orderDesc(table.createdAt),
-    ],
-  });
+  return getLatestPatientSnapshot(db, patientId);
 }
 
 async function getLatestProReportStatus(
@@ -327,7 +324,13 @@ async function getLatestProReportStatus(
     .orderBy(desc(llmJobs.updatedAt), desc(llmJobs.createdAt))
     .limit(1);
 
-  return job ?? null;
+  if (!job) return null;
+  const published = await getProfessionalReportArtifact(patientId, jobType);
+  return {
+    ...job,
+    resultRef: published?.resultRef ?? null,
+    artifact: published?.artifact ?? null,
+  };
 }
 
 async function findReusableProReportJob(requestKey: string) {

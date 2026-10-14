@@ -1,0 +1,85 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/messaging.server.test.ts (23 tests) 4518ms
+     ✓ retrieves messages in a thread  1119ms
+     ✓ getThreadUpdates returns updated thread IDs and unread count  1112ms
+     ✓ queues email notification when message is sent  511ms
+     ✓ routes proxy patient message notifications to the owning caregiver  513ms
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Starting to process pending emails...
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Found 1 pending emails
+
+stdout | tests/codebase-security-regressions.test.ts > escapes scheduled task HTML without processing user placeholders twice
+[Email Processor] Completed: 1 sent, 0 failed
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+✅ Environment: development
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=2 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=2
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Starting scheduled job...
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 1 todos due in 24 hours
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Due soon reminders queued=2 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+Found 0 todos due in 1 hour
+[Todo Reminders] Due urgent reminders queued=0 skipped_notifications_disabled=0 skipped_already_sent=0
+
+stdout | tests/codebase-security-regressions.test.ts > deduplicates each recipient and occurrence independently
+[Todo Reminders] Job completed successfully
+
+ ✓ tests/codebase-security-regressions.test.ts (7 tests) 5422ms
+   ✓ deletes patient_education source and PDF after account erasure  805ms
+   ✓ deletes his_export source and PDF after account erasure  769ms
+   ✓ escapes scheduled task HTML without processing user placeholders twice  1070ms
+   ✓ deduplicates each recipient and occurrence independently  719ms
+   ✓ refuses HTTP analytics execution before privileged queries  712ms
+   ✓ does not transfer notification history when an address is reused  661ms
+   ✓ keeps history with its principal after an address change and erases related third-party payloads  685ms
+ ✓ tests/support-patient-access.server.test.ts (2 tests) 818ms
+ ✓ tests/api.patients.todos.test.ts (1 test) 674ms
+     ✓ returns forbidden when a view-only caregiver tries to create a todo  673ms
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  03:13:51
+   Duration  17.66s (transform 2.19s, setup 0ms, import 3.87s, tests 11.43s, environment 1.89s)
+

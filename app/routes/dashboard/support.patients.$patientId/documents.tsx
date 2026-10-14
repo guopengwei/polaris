@@ -1,7 +1,16 @@
 import { FileTextIcon } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
-import { data, useFetcher, useLoaderData, useParams } from "react-router";
+import {
+  data,
+  Link,
+  useFetcher,
+  useLoaderData,
+  useParams,
+  useRevalidator,
+  useSearchParams,
+} from "react-router";
+import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
 import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -32,6 +41,7 @@ import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.s
 type LoaderData = {
   documents: PatientDocumentSummary[];
   canManage: boolean;
+  nextCursor: string | null;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -54,7 +64,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   });
 
   const [documents] = await Promise.all([
-    getSupportPatientDocuments(patientId, { limit: 20 }),
+    getSupportPatientDocuments(patientId, {
+      limit: 21,
+      after: new URL(request.url).searchParams.get("after") ?? undefined,
+    }),
     logWorkspaceView({
       actorId: context.user.id,
       patientId,
@@ -62,21 +75,30 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     }),
   ]);
 
-  return data<LoaderData>({ documents, canManage: context.canManage });
+  return data<LoaderData>({
+    documents: documents.slice(0, 20),
+    nextCursor: documents.length > 20 ? (documents[19]?.id ?? null) : null,
+    canManage: context.canManage,
+  });
 }
 
 export default function SupportPatientDocumentsRoute() {
-  const { documents, canManage } = useLoaderData<typeof loader>();
-  return <DocumentsTab documents={documents} canManage={canManage} />;
+  const result = useLoaderData<typeof loader>();
+  const { patientId } = useParams();
+  return <DocumentsTab key={patientId} {...result} />;
 }
 
 function DocumentsTab({
   documents,
   canManage,
+  nextCursor,
 }: {
   documents: PatientDocumentSummary[];
   canManage: boolean;
+  nextCursor?: string | null;
 }) {
+  const revalidator = useRevalidator();
+  const [searchParams] = useSearchParams();
   const translations = useTranslations();
   const t = translations.supportWorkspace.documents;
   const previewMessages = translations.supportWorkspace.documentsPreview;
@@ -105,12 +127,23 @@ function DocumentsTab({
   const isDetailLoading =
     !!selected && (!previewDetail || detailFetcher.state !== "idle");
 
+  const refreshPreview = useCallback(() => {
+    if (previewPath) void detailFetcher.load(previewPath);
+  }, [previewPath, detailFetcher.load]);
+
   const closePreview = () => setSelected(null);
 
   return (
     <>
       <div className="space-y-6">
         <PageHeader as="h2" size="md" title={t.title} />
+        {canManage && patientId ? (
+          <DocumentUploadPanel
+            targetPatientId={patientId}
+            showDetailLinks={false}
+            onUploadComplete={() => revalidator.revalidate()}
+          />
+        ) : null}
         <Card>
           <CardContent className="space-y-3 text-sm">
             {documents.length === 0 ? (
@@ -146,6 +179,20 @@ function DocumentsTab({
                 </button>
               ))
             )}
+            <nav className="flex gap-3">
+              {searchParams.has("after") ? (
+                <Button asChild variant="outline">
+                  <Link to="?">{translations.common.actions.back}</Link>
+                </Button>
+              ) : null}
+              {nextCursor ? (
+                <Button asChild variant="outline">
+                  <Link to={`?after=${encodeURIComponent(nextCursor)}`}>
+                    {translations.dashboard.documents.list.actions.loadMore}
+                  </Link>
+                </Button>
+              ) : null}
+            </nav>
           </CardContent>
         </Card>
       </div>
@@ -159,11 +206,7 @@ function DocumentsTab({
         detail={previewDetail}
         isLoading={isDetailLoading}
         resourcePath={previewPath}
-        onRefresh={() => {
-          if (previewPath) {
-            detailFetcher.load(previewPath);
-          }
-        }}
+        onRefresh={refreshPreview}
         t={t}
         previewMessages={previewMessages}
       />
@@ -206,12 +249,15 @@ function DocumentPreviewSheet({
   const latestJob = detail?.jobs?.[0] ?? null;
   const formatRelative = useSupportDocumentsRelativeTime();
   const [noteDraft, setNoteDraft] = useState("");
+  const consumedResult = useRef<typeof actionFetcher.data>(undefined);
 
   useEffect(() => {
     if (
       actionFetcher.state === "idle" &&
-      actionFetcher.data?.status === "success"
+      actionFetcher.data?.status === "success" &&
+      consumedResult.current !== actionFetcher.data
     ) {
+      consumedResult.current = actionFetcher.data;
       onRefresh();
       setNoteDraft("");
     }

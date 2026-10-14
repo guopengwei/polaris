@@ -1,0 +1,16 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/document-upload-panel.test.tsx (15 tests) 293ms
+ ✓ tests/trial-pagination-terminal.test.tsx (1 test) 80ms
+stderr | tests/support-documents-refresh.test.tsx > refreshes once after one successful note
+No `HydrateFallback` element provided to render during initial hydration
+
+ ✓ tests/support-documents-refresh.test.tsx (1 test) 315ms
+   ✓ refreshes once after one successful note  314ms
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  01:38:28
+   Duration  3.50s (transform 1.07s, setup 0ms, import 1.85s, tests 688ms, environment 782ms)
+

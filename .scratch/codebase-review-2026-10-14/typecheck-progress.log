@@ -1,0 +1,6 @@
+app/lib/services/email-notifications.server.ts(341,49): error TS2339: Property 'title' does not exist on type '{ cardTitle: string; cardDescription: string; viewOnlyTitle: string; viewOnlyDescription: string; empty: string; recentReadings: string; trends: string; trendsPanel: { empty: string; descriptionFallback: string; }; metrics: { ...; }; table: { ...; }; }'.
+app/lib/services/patient-reminders.ts(93,49): error TS2345: Argument of type 'ReminderChannel' is not assignable to parameter of type '"email"'.
+  Type '"push"' is not assignable to type '"email"'.
+tests/reminders.integration.test.ts(108,27): error TS2322: Type '"sms"' is not assignable to type '"email"'.
+tests/reminders.integration.test.ts(137,27): error TS2322: Type '"push"' is not assignable to type '"email"'.
+workers/notifications/reminder-email-delivery.ts(39,122): error TS2339: Property 'summary' does not exist on type '{ workspace: (proxyPatientId: string) => string; documents: (proxyPatientId: string) => string; document: (proxyPatientId: string, documentId: string) => string; biomarkers: (proxyPatientId: string) => string; ... 11 more ...; settings: (proxyPatientId: string) => string; }'.

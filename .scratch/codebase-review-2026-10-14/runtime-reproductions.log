@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts > demonstrates that the generic email cron terminalizes report attachment work
+[Email Processor] Starting to process pending emails...
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts > demonstrates that the generic email cron terminalizes report attachment work
+[Email Processor] Found 1 pending emails
+
+stderr | .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts > demonstrates that the generic email cron terminalizes report attachment work
+Unknown email template: report_email
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts > demonstrates that the generic email cron terminalizes report attachment work
+[Email Processor] Completed: 0 sent, 1 failed
+
+stdout | .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts > demonstrates that email reminders become sent without a delivery call
+Marked reminder as sent {
+  scope: 'notification-worker',
+  requestId: 'b56ec248-7c2c-4073-9bbe-159b4eff3318',
+  traceId: '18fd2ee9879242eea583930b567c8727',
+  deliveryId: '[redacted]',
+  patientId: '[redacted]',
+  channels: [ 'email' ]
+}
+
+stderr | .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts > demonstrates that a fourth-delivery payment failure cannot be recovered
+Payment batch processing failed {
+  scope: 'payment-worker',
+  requestId: '5f66f963-d064-407b-a29a-7999a14e70dc',
+  traceId: 'd7dfbb14f491488d9a0dbe9cbd7f249b',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  error: '[redacted]',
+  retryable: true,
+  attempts: 4
+}
+Retrying payment batch {
+  scope: 'payment-worker',
+  requestId: '5f66f963-d064-407b-a29a-7999a14e70dc',
+  traceId: 'd7dfbb14f491488d9a0dbe9cbd7f249b',
+  batchId: '[redacted]',
+  processor: 'fixture',
+  delaySeconds: 960
+}
+
+ ✓ .scratch/codebase-review-2026-10-14/runtime-reproductions.test.ts (7 tests) 2054ms
+   ✓ demonstrates that an interruption after admission is never recovered  342ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:34:53
+   Duration  3.85s (transform 1.15s, setup 0ms, import 1.52s, tests 2.05s, environment 219ms)
+
