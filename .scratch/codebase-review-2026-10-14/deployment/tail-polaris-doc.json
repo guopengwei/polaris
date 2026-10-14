@@ -1,0 +1,19 @@
+{
+  "worker": "polaris-doc",
+  "windowSeconds": 45,
+  "events": [
+    {
+      "outcome": "ok",
+      "eventType": "scheduled",
+      "exceptions": 0,
+      "scriptVersion": "d0d1caf8-b9f3-40ea-82a2-34469a5cc4a6"
+    },
+    {
+      "outcome": "ok",
+      "eventType": "http",
+      "exceptions": 0,
+      "scriptVersion": "d0d1caf8-b9f3-40ea-82a2-34469a5cc4a6"
+    }
+  ],
+  "stderrPresent": false
+}

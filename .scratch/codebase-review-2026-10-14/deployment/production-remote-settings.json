@@ -1,0 +1,39 @@
+{
+  "environment": "production",
+  "queues": [
+    {
+      "name": "polaris-notifications",
+      "consumers": [
+        {
+          "script": "polaris-notifications",
+          "settings": {
+            "batch_size": 1,
+            "max_retries": 4,
+            "max_wait_time_ms": 5000,
+            "max_concurrency": 10,
+            "retry_delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "polaris-payments",
+      "consumers": [
+        {
+          "script": "polaris-payments",
+          "settings": {
+            "batch_size": 1,
+            "max_retries": 4,
+            "max_wait_time_ms": 5000,
+            "max_concurrency": 10,
+            "retry_delay": 0
+          }
+        }
+      ]
+    }
+  ],
+  "analyticsSubdomain": {
+    "enabled": false,
+    "previews_enabled": false
+  }
+}

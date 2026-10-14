@@ -83,9 +83,11 @@ require deployment. No new environment variables or bindings were introduced.
 
 Follow [the recovery guide](../../docs/operations/codebase-review-recovery.md) for
 staging verification, guarded Deep Search repair, admission/projection recovery,
-notification/payment triage and historical artifact audit. This work has not
-deployed code, applied remote migrations, sent real notifications, charged
-payments, or inspected/changed production patient records. Historical wrong-patient
+notification/payment triage and historical artifact audit. The fixes and migrations
+are deployed to staging and production; see the
+[release record](../../docs/validation/codebase-review-production-release-2026-10-14.md).
+Verification did not initiate real notifications, charges, or historical repairs.
+Historical wrong-patient
 uploads and ambiguous orphan objects require evidence-based review. External
 email delivery remains at-least-once across provider-acceptance/receipt-write
 interruptions.

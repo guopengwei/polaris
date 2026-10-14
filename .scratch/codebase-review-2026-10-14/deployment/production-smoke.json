@@ -1,0 +1,115 @@
+[
+  {
+    "url": "https://polaris.dpath.ai/",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/auth/sign-in",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/auth/sign-in",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/dashboard",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/dashboard/messages",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/dashboard/assistant",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/settings/password",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris.dpath.ai/api/messages",
+    "status": 401,
+    "expected": 401,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-doc.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-case-refresh.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-payments.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-payouts.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-cohort-matcher.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-campaign-exports.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  }
+]

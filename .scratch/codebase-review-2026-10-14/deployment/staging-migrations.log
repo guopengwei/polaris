@@ -1,0 +1,411 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - The following vars exist at the top level, but not on "env.staging.vars".
+        This is probably not what you want, since "vars" configuration is not inherited by environments.
+        Please add these vars to "env.staging.vars":
+        - AMAZON_GIFT_CARD_SKU
+        - STRIPE_PUBLISHABLE_KEY
+        - STRIPE_PRODUCT_ID
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Migrations to be applied:
+┌────────────────────────────────────────┐
+│ name                                   │
+├────────────────────────────────────────┤
+│ 0078_account_artifact_manifest.sql     │
+├────────────────────────────────────────┤
+│ 0079_message_mutation_versions.sql     │
+├────────────────────────────────────────┤
+│ 0080_llm_terminal_intent.sql           │
+├────────────────────────────────────────┤
+│ 0081_patient_snapshot_heads.sql        │
+├────────────────────────────────────────┤
+│ 0082_payment_dispatch.sql              │
+├────────────────────────────────────────┤
+│ 0083_export_execution_leases.sql       │
+├────────────────────────────────────────┤
+│ 0084_caregiver_email_invitations.sql   │
+├────────────────────────────────────────┤
+│ 0085_cohort_refresh_progress.sql       │
+├────────────────────────────────────────┤
+│ 0086_notification_principals.sql       │
+├────────────────────────────────────────┤
+│ 0087_professional_artifact_erasure.sql │
+├────────────────────────────────────────┤
+│ 0088_clinical_summary_outbox.sql       │
+├────────────────────────────────────────┤
+│ 0089_deep_search_terminal_repair.sql   │
+└────────────────────────────────────────┘
+? About to apply 12 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 3 commands in 3.85ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 8 commands in 17.24ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 3 commands in 16.35ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 3 commands in 15.84ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 15.31ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 5 commands in 74.00ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 10 commands in 5.82ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 1.54ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 5 commands in 56.26ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 1.10ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 1.05ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (f4633917-94b2-44f1-b162-2be74bef6a12):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 6 commands in 3.41ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0078_account_artifact_manifest.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0079_message_mutation_versions.sql     │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0080_llm_terminal_intent.sql           │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0081_patient_snapshot_heads.sql        │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0082_payment_dispatch.sql              │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0083_export_execution_leases.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0084_caregiver_email_invitations.sql   │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0085_cohort_refresh_progress.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ ✅     │
+└────────────────────────────────────────┴────────┘

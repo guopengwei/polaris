@@ -1,0 +1,6 @@
+{
+  "worker": "polaris-case-refresh",
+  "windowSeconds": 45,
+  "events": [],
+  "stderrPresent": false
+}

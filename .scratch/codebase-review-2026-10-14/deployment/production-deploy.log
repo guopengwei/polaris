@@ -1,0 +1,1075 @@
+🚀 Polaris Multi-Worker Deployment
+===================================
+
+📦 Environment: production
+
+⏭️  Skipping build (--skip-build flag provided)
+
+📋 Found 19 worker(s) to deploy:
+   • wrangler.guideline.jsonc
+   • wrangler.deep-search.jsonc
+   • wrangler.ai.jsonc
+   • wrangler.doc.jsonc
+   • wrangler.second-opinion.jsonc
+   • wrangler.trials.jsonc
+   • wrangler.molecular-tumor-board.jsonc
+   • wrangler.pro-reports.jsonc
+   • wrangler.pdf.jsonc
+   • wrangler.case-refresh.jsonc
+   • wrangler.jsonc
+   • wrangler.payments.jsonc
+   • wrangler.notifications.jsonc
+   • wrangler.gemini-proxy.jsonc
+   • wrangler.payouts.jsonc
+   • wrangler.cohorts.jsonc
+   • wrangler.exports.jsonc
+   • wrangler.cleanup.jsonc
+   • wrangler.analytics.jsonc
+
+🚢 Deploying workers...
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.guideline.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12772.98 KiB / gzip: 2343.76 KiB
+Worker Startup Time: 77 ms
+Your Worker has access to the following bindings:
+Binding                                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                             KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                              Send Email                    
+env.GUIDELINE_QUEUE (inherited)                                                           Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                             Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                        Queue                         
+env.PDF_QUEUE (inherited)                                                                 Queue                         
+env.DB (polaris-prod-db)                                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                            Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                 Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                 Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                     Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                  Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                     Environment Variable          
+
+Uploaded polaris-guideline (11.92 sec)
+Deployed polaris-guideline triggers (4.37 sec)
+  https://polaris-guideline.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-guideline
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-guideline
+Current Version ID: 33b2cebc-98bc-4b62-8138-05f88b4860db
+✅ Successfully deployed: wrangler.guideline.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.deep-search.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 11494.60 KiB / gzip: 1916.67 KiB
+Worker Startup Time: 40 ms
+Your Worker has access to the following bindings:
+Binding                                                                      Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                KV Namespace                  
+env.DEEP_SEARCH_QUEUE (inherited)                                            Queue                         
+env.PDF_QUEUE (inherited)                                                    Queue                         
+env.DB (polaris-prod-db)                                                     D1 Database                   
+env.R2 (polaris-prod-storage)                                                R2 Bucket                     
+env.METRICS (polaris-metrics)                                                Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                               Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("false")                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                           Environment Variable          
+
+Uploaded polaris-deep-search (19.68 sec)
+Deployed polaris-deep-search triggers (3.67 sec)
+  https://polaris-deep-search.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-report-pdf
+  Consumer for polaris-deep-search-tasks
+Current Version ID: 14db524e-9cdd-4430-97da-f47497030433
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+✅ Successfully deployed: wrangler.deep-search.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.ai.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 2031.69 KiB / gzip: 306.98 KiB
+Worker Startup Time: 32 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                        Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                    Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                               Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-ai (10.97 sec)
+Deployed polaris-ai triggers (3.98 sec)
+  https://polaris-ai.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-ai-tasks
+  Consumer for polaris-ai-tasks
+Current Version ID: 81afbf6a-9a09-4e89-88a5-95e06f646778
+✅ Successfully deployed: wrangler.ai.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.doc.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12961.63 KiB / gzip: 2196.73 KiB
+Worker Startup Time: 130 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                             KV Namespace                  
+env.DOCUMENT_QUEUE (inherited)                                            Queue                         
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-prod-db)                                                  D1 Database                   
+env.R2 (polaris-prod-storage)                                             R2 Bucket                     
+env.METRICS (polaris-metrics)                                             Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                            Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                         Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                         Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                     Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.PHI_AI_PROCESSING_APPROVED ("true")                                   Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-doc (7.94 sec)
+Deployed polaris-doc triggers (3.56 sec)
+  https://polaris-doc.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents
+  Producer for polaris-ai-tasks
+  Producer for polaris-case-refresh
+  Consumer for polaris-documents
+Current Version ID: d0d1caf8-b9f3-40ea-82a2-34469a5cc4a6
+✅ Successfully deployed: wrangler.doc.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.second-opinion.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12748.38 KiB / gzip: 2342.56 KiB
+Worker Startup Time: 70 ms
+Your Worker has access to the following bindings:
+Binding                                                                                         Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                   KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                    Send Email                    
+env.SECOND_OPINION_QUEUE (inherited)                                                            Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                   Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                              Queue                         
+env.PDF_QUEUE (inherited)                                                                       Queue                         
+env.DB (polaris-prod-db)                                                                        D1 Database                   
+env.R2 (polaris-prod-storage)                                                                   R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                  Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                  Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                              Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                            Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                        Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                           Environment Variable          
+
+Uploaded polaris-second-opinion (23.73 sec)
+Deployed polaris-second-opinion triggers (3.77 sec)
+  https://polaris-second-opinion.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-second-opinion
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-second-opinion
+Current Version ID: 2c03b4c8-2190-4df3-b288-814a2513aaf6
+✅ Successfully deployed: wrangler.second-opinion.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.trials.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 11975.10 KiB / gzip: 2019.38 KiB
+Worker Startup Time: 79 ms
+Your Worker has access to the following bindings:
+Binding                                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                    KV Namespace                  
+env.TRIAL_MATCHING_QUEUE (inherited)                                                             Queue                         
+env.PDF_QUEUE (inherited)                                                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                    Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                               Queue                         
+env.DB (polaris-prod-db)                                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                   Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                Environment Variable          
+env.TRIAL_ASSESSMENT_PARALLELISM ("3")                                                           Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                 Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                              Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                             Environment Variable          
+
+Uploaded polaris-trial-matcher (10.05 sec)
+Deployed polaris-trial-matcher triggers (4.31 sec)
+  https://polaris-trial-matcher.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-trial-matching
+  Producer for polaris-report-pdf
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Consumer for polaris-trial-matching
+Current Version ID: 9ef11b79-4962-4837-b1bc-53411cf22dad
+✅ Successfully deployed: wrangler.trials.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.molecular-tumor-board.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 10972.96 KiB / gzip: 1840.69 KiB
+Worker Startup Time: 50 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                      KV Namespace                  
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                      Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DB (polaris-prod-db)                                                           D1 Database                   
+env.R2 (polaris-prod-storage)                                                      R2 Bucket                     
+env.METRICS (polaris-metrics)                                                      Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                     Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("false")                                             Environment Variable          
+
+Uploaded polaris-molecular-tumor-board (13.21 sec)
+Deployed polaris-molecular-tumor-board triggers (4.39 sec)
+  https://polaris-molecular-tumor-board.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-molecular-tumor-board
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-molecular-tumor-board
+Current Version ID: db947bc3-469d-4561-b984-7d79752cf350
+✅ Successfully deployed: wrangler.molecular-tumor-board.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pro-reports.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 10798.71 KiB / gzip: 1801.92 KiB
+Worker Startup Time: 32 ms
+Your Worker has access to the following bindings:
+Binding                                                         Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                   KV Namespace                  
+env.PRO_REPORTS_QUEUE (inherited)                               Queue                         
+env.PDF_QUEUE (inherited)                                       Queue                         
+env.DB (polaris-prod-db)                                        D1 Database                   
+env.R2 (polaris-prod-storage)                                   R2 Bucket                     
+env.METRICS (polaris-metrics)                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                  Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                           Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                              Environment Variable          
+
+Uploaded polaris-pro-reports (7.61 sec)
+Deployed polaris-pro-reports triggers (4.79 sec)
+  https://polaris-pro-reports.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-pro-reports-queue
+  Producer for polaris-report-pdf
+  Consumer for polaris-pro-reports-queue
+Current Version ID: a1ba4037-5b59-434a-a44f-f59736ee22c0
+✅ Successfully deployed: wrangler.pro-reports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pdf.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12109.95 KiB / gzip: 2140.42 KiB
+Worker Startup Time: 165 ms
+Your Worker has access to the following bindings:
+Binding                                     Resource                      
+env.DB (polaris-prod-db)                    D1 Database                   
+env.R2 (polaris-prod-storage)               R2 Bucket                     
+env.METRICS (polaris-metrics)               Analytics Engine Dataset      
+env.ENVIRONMENT ("production")              Environment Variable          
+
+Uploaded polaris-pdf (9.64 sec)
+Deployed polaris-pdf triggers (3.50 sec)
+  https://polaris-pdf.dpathsg.workers.dev
+  Consumer for polaris-report-pdf
+Current Version ID: 84fd668c-add8-49da-9e9f-b5aee1b68fe5
+✅ Successfully deployed: wrangler.pdf.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 12565.84 KiB / gzip: 2039.83 KiB
+Worker Startup Time: 165 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                      KV Namespace                  
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.GUIDELINE_QUEUE (inherited)                                                    Queue                         
+env.DOCUMENT_QUEUE (inherited)                                                     Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DEEP_SEARCH_QUEUE (inherited)                                                  Queue                         
+env.SECOND_OPINION_QUEUE (inherited)                                               Queue                         
+env.TRIAL_MATCHING_QUEUE (inherited)                                               Queue                         
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-prod-db)                                                           D1 Database                   
+env.R2 (polaris-prod-storage)                                                      R2 Bucket                     
+env.METRICS (polaris-metrics)                                                      Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                     Environment Variable          
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("false")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_GUIDELINE ("10")                                         Environment Variable          
+env.CASE_REFRESH_CAPACITY_SECOND_OPINION ("6")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_TRIAL_MATCHER ("10")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_MTB ("8")                                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                          Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                     Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                      Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+
+Uploaded polaris-case-refresh (9.24 sec)
+Deployed polaris-case-refresh triggers (3.26 sec)
+  https://polaris-case-refresh.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-case-refresh
+  Producer for polaris-guideline
+  Producer for polaris-documents
+  Producer for polaris-report-pdf
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-second-opinion
+  Producer for polaris-trial-matching
+  Producer for polaris-molecular-tumor-board
+  Consumer for polaris-case-refresh
+Current Version ID: da49331a-1d64-4740-ac35-e3f6fecb6bcd
+✅ Successfully deployed: wrangler.case-refresh.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config build/server/wrangler.json
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Attaching additional modules:
+┌──────────────────────────────────────────────────────────┬──────┬──────────────┐
+│ Name                                                     │ Type │ Size         │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisCard-sQxHhtpb.js                 │ esm  │ 29.22 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisProgressCard-DFmgpNQ2.js         │ esm  │ 1.51 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/analysis-report-workspace-CDuX5w3j.js             │ esm  │ 15.45 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ar-vdgTQbqk.js                                    │ esm  │ 26.13 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/biomarker-history-chart-BWtczdHT.js               │ esm  │ 6.73 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/bun-sqlite-dialect-C7ftEUSI-el1UYm1o.js           │ esm  │ 3.14 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/create-proxy-patient-dialog-CWh_EDjF.js           │ esm  │ 2.88 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/d1-sqlite-dialect-BZmaVTp8-DQVmfnfw.js            │ esm  │ 2.83 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/de-DBEMz0bQ.js                                    │ esm  │ 20.46 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/deep-search-worker.server-CdB7XuWm.js             │ esm  │ 9.53 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-insights.server-DS-MyIHU.js              │ esm  │ 195.12 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-review-noop.server-obW3eyP_.js           │ esm  │ 1.40 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sender.server-Crkbpe4V.js                   │ esm  │ 5.65 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-in.server-BQoYh8f6.js                  │ esm  │ 0.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-up.server-C0K4hCTX.js                  │ esm  │ 0.63 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/en-Cu37yxY1.js                                    │ esm  │ 16.62 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/es-DbNcrVC-.js                                    │ esm  │ 19.33 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/fr-BmwA-xTy.js                                    │ esm  │ 21.21 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/id-BiyL80gU.js                                    │ esm  │ 18.00 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-BhzfKvH3.js                                 │ esm  │ 390.06 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-CjJ9tsgM.js                                 │ esm  │ 0.56 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Ds5yF1gS.js                                 │ esm  │ 0.06 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-tGHtvnfa.js                                 │ esm  │ 5.78 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/initial-shell-icons-CZxQOSUz.js                   │ esm  │ 17.49 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ja-C3C95ScA.js                                    │ esm  │ 22.24 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ko-CxQkohP9.js                                    │ esm  │ 19.71 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js      │ esm  │ 0.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/lo-BOhoC-37.js                                    │ esm  │ 43.63 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/markdown-renderer-D-lBZ8NE.js                     │ esm  │ 47.20 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ms-CsotAGb9.js                                    │ esm  │ 18.82 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/my-D9PnpGKT.js                                    │ esm  │ 59.44 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/nccn.server-BWYR8DbC.js                           │ esm  │ 1681.06 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/node-sqlite-dialect-E74D1Ge5.js                   │ esm  │ 3.13 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/password-recovery.server-6EKdPGrP.js              │ esm  │ 0.75 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/patient-historical-deep-search.server-CrHRwNg0.js │ esm  │ 2.49 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/professional-tools-panel-LWuyVzK5.js              │ esm  │ 2.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/proxy-patient-profile-form-rPjxDlYI.js            │ esm  │ 2.15 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/recent-activity-Bzo3JNNC.js                       │ esm  │ 3.39 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/resolution-panel-HP-GsxeA.js                      │ esm  │ 18.77 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/server-build-P6xfaofn.js                          │ esm  │ 5839.82 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sonner.client-Dq1cyDfb.js                         │ esm  │ 0.04 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sw-CylbPSft.js                                    │ esm  │ 18.01 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/th-wPqTDmoY.js                                    │ esm  │ 44.94 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/vi-iiLJboj5.js                                    │ esm  │ 23.60 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/worker-entry-CDpNHoUY.js                          │ esm  │ 6014.90 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-D6U6gNNk.js                                    │ esm  │ 14.72 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-Hant-D14a0D6Q.js                               │ esm  │ 14.52 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ Total (47 modules)                                       │      │ 14706.33 KiB │
+└──────────────────────────────────────────────────────────┴──────┴──────────────┘
+🌀 Building list of assets...
+✨ Read 478 files from the assets directory /Users/gw/Documents/polaris/build/client
+🌀 Starting asset upload...
+🌀 Found 315 new or modified static assets to upload. Proceeding with upload...
++ /assets/attention-copy-D8VEa0OE.js
++ /assets/chevron-down-y74ANGpo.js
++ /assets/billing-DxEdr_EH.js
++ /assets/post-sign-in-lmprJSE1.js
++ /assets/clock-CUWU-CNo.js
++ /assets/search-DegjkXYQ.js
++ /assets/trial-candidate-assessment-view-mZhQXFtj.js
++ /assets/sonner.client-Db2fxliN.js
++ /assets/mail-IdCR_WNM.js
++ /assets/ellipsis-vertical-BbxX5Ypk.js
++ /assets/globe-vV06MdKS.js
++ /assets/skeleton-CbkfzsxP.js
++ /assets/funnel-M-md9xmT.js
++ /assets/calendar-CPxlx6Ju.js
++ /assets/shield-sKTGoc7B.js
++ /assets/pencil-ObCIWxwr.js
++ /assets/bell-B8ECs1Ay.js
++ /assets/shield-check-B1IAbNbe.js
++ /assets/use-reduced-motion-Bo0WvJyk.js
++ /assets/stethoscope-DMEhbSqR.js
++ /assets/shield-alert-OUKJy4Qq.js
++ /assets/clipboard-copy-CYDtaURk.js
++ /assets/hard-drive-6RII9awm.js
++ /assets/toast.client-CBPc1uQQ.js
++ /assets/sticky-form-footer-CcfPshOh.js
++ /assets/format-u6HW4osl.js
++ /assets/index-pdClRSLz.js
++ /assets/needs-attention-zcDSF9bX.js
++ /assets/label-HTZnhXve.js
++ /assets/input-CDONJqqm.js
++ /assets/trial-candidate-assessments._assessmentId-CN9kX0Qc.js
++ /assets/workspace-view-toggle-BIsclwpV.js
++ /assets/scroll-to-top-Bpz1h_Ni.js
++ /assets/deferred-proxy-patient-profile-form-DCt2UBF3.js
++ /assets/table-BmvL6Rwo.js
++ /assets/dashboard-shell-DIMCj3wt.js
++ /assets/GuidelineAnalysisProgressCard-ClguzzBv.js
++ /assets/assistant-DZ2-kzWA.js
++ /assets/card-DGNeRbD4.js
++ /assets/status-badge-BORYncmq.js
++ /assets/better-error-N5ikQnu3.js
++ /assets/use-relative-time-4zavi068.js
++ /assets/components-CcmpZo4D.js
++ /assets/error-boundary-Cdilnma4.js
++ /assets/explore-BEwk4gIG.js
++ /assets/timeline-CChuQgfB.js
++ /assets/icons-H7-mHZRa.js
++ /assets/support.reports-CceuN5Ar.js
++ /assets/button-5NJZUyRG.js
++ /assets/PaymentRequiredPrompt-Dv7CNKdN.js
++ /assets/assistant-summary-card-CX0Ru1bE.js
++ /assets/research-contribution.receipt._consentId-rtYOLify.js
++ /assets/avatar-Bitkooaf.js
++ /assets/dialog-BU0OJxec.js
++ /assets/index-CLv37ZUp.js
++ /assets/privacy-CDUuCrQ6.js
++ /assets/deep-search-BIQv7AJq.js
++ /assets/index-DsygefTI.js
++ /assets/index-Cqbkj8xh.js
++ /assets/sheet-BcL9uDov.js
++ /assets/second-opinion-Bc8M4qF8.js
++ /assets/breadcrumbs-D5Arph71.js
++ /assets/tabs-D9yODJAo.js
++ /assets/index-C2G1T_S9.js
++ /assets/research-contribution.receipt._consentId-DL_5Q9gA.js
++ /assets/appearance-CTlWjZY_.js
++ /assets/_layout-DjmdHPkX.js
++ /assets/auth-layout-wqVMgKWU.js
++ /assets/about-BDyN7Q2p.js
++ /assets/index-E-jcihK5.js
++ /assets/popover-BbRofDqo.js
++ /assets/inline-document-date-CQ1bfXFA.js
++ /assets/presentation-CHU7j0dh.js
++ /assets/index-DtHhoEza.js
++ /assets/documents-BPp0thDA.js
++ /assets/biomarker-history-chart-C5yL8xXT.js
++ /assets/complete-profile-C2aBhowH.js
++ /assets/access-BfhrNY44.js
++ /assets/bottom-navigation-C3vkJ0Fp.js
++ /assets/timeline-visualization-DYat9qa3.js
++ /assets/chunk-ZA36QIGN-xUirSWRf.js
++ /assets/cache-DH7s5w39.js
++ /assets/molecular-tumor-board-CjT6c-Ph.js
++ /assets/_layout-B0HaOE-y.js
++ /assets/support.queue-Dg2r75op.js
++ /assets/sidebar-DdFjLauB.js
++ /assets/trials-DhNkyaBU.js
++ /assets/deep-search-CWPnNCTC.js
++ /assets/report-5npKWKOJ.js
++ /assets/deep-search-Bt05evie.js
++ /assets/CaregiverGuidelinesContent-BCS3BV-0.js
++ /assets/Combination-C7Z6vKTo.js
++ /assets/tasks-DWlYND95.js
++ /assets/explore-B_J3Hbj8.js
++ /assets/biomarkers-_MaMfbCB.js
++ /assets/document-upload-panel-DEcSjWkO.js
++ /assets/select-CgQNwS7D.js
++ /assets/messages-D8tjC9uR.js
++ /assets/auth.client-zY_2oKcI.js
++ /assets/second-opinion-B6a45Hb9.js
+   (truncating changed assets log, set `WRANGLER_LOG=debug` environment variable to see full diff)
+Uploaded 105 of 315 assets
+Uploaded 210 of 315 assets
+Uploaded 315 of 315 assets
+✨ Success! Uploaded 315 files (153 already uploaded) (3.16 sec)
+
+Total Upload: 14706.48 KiB / gzip: 3811.08 KiB
+Worker Startup Time: 34 ms
+Your Worker has access to the following bindings:
+Binding                                                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                                     Send Email                    
+env.DOCUMENT_QUEUE (inherited)                                                                                   Queue                         
+env.AI_QUEUE (inherited)                                                                                         Queue                         
+env.NOTIFICATION_QUEUE (inherited)                                                                               Queue                         
+env.PAYMENT_QUEUE (inherited)                                                                                    Queue                         
+env.DEEP_SEARCH_QUEUE (inherited)                                                                                Queue                         
+env.GUIDELINE_QUEUE (inherited)                                                                                  Queue                         
+env.SECOND_OPINION_QUEUE (inherited)                                                                             Queue                         
+env.TRIAL_MATCHING_QUEUE (inherited)                                                                             Queue                         
+env.CAMPAIGN_EXPORT_QUEUE (inherited)                                                                            Queue                         
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                                                      Queue                         
+env.PRO_REPORTS_QUEUE (inherited)                                                                                Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                                    Queue                         
+env.PDF_QUEUE (inherited)                                                                                        Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                                               Queue                         
+env.DB (polaris-prod-db)                                                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                                                    R2 Bucket                     
+env.DOC_SERVICE (polaris-doc)                                                                                    Worker                        
+env.AI_SERVICE (polaris-ai)                                                                                      Worker                        
+env.GUIDELINE_SERVICE (polaris-guideline)                                                                        Worker                        
+env.SECOND_OPINION_SERVICE (polaris-second-opinion)                                                              Worker                        
+env.DEEP_SEARCH_SERVICE (polaris-deep-search)                                                                    Worker                        
+env.METRICS (polaris-metrics)                                                                                    Analytics Engine Dataset      
+env.APP_BASE_URL ("https://polaris.dpath.ai")                                                                    Environment Variable          
+env.ENVIRONMENT ("production")                                                                                   Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                                                                Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                                                                Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                                                            Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                                                       Environment Variable          
+env.BETTER_AUTH_URL ("https://polaris.dpath.ai")                                                                 Environment Variable          
+env.ALLOWED_ORIGINS ("https://polaris.dpath.ai")                                                                 Environment Variable          
+env.SESSION_MAX_AGE_SECONDS ("1209600")                                                                          Environment Variable          
+env.SESSION_UPDATE_AGE_SECONDS ("43200")                                                                         Environment Variable          
+env.SESSION_FRESH_AGE_SECONDS ("300")                                                                            Environment Variable          
+env.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS ("300")                                                                 Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                                                           Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                                                                      Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                                                            Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                                               Environment Variable          
+env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED ("true")                                                               Environment Variable          
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("false")                                                                   Environment Variable          
+env.PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS ("false")                                                             Environment Variable          
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                                    Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                                              Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                                                               Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                                        Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                                   Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                                    Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                                              Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                                        Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                                   Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                                    Environment Variable          
+env.CLINICAL_TRIAL_RESULTS_EXPERIENCE ("false")                                                                  Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                                 Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                                              Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                                                      Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                                              Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("false")                                                                   Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                                                Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("false")                                                                           Environment Variable          
+env.RUN_ALL_ORCHESTRATION_V2 ("true")                                                                            Environment Variable          
+env.RUN_ALL_ORCHESTRATION_V2_PERCENT ("5")                                                                       Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                                             Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                                            Environment Variable          
+env.ADMIN_USER_IDS ("gmRFzJR4f3tdRJXMAh2fP7aDQh9dCbwb")                                                          Environment Variable          
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.1")                                                                          Environment Variable          
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                                        Environment Variable          
+env.AMAZON_GIFT_CARD_SKU ("polaris-amazon-digital")                                                              Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                                            Environment Variable          
+env.STRIPE_PUBLISHABLE_KEY ("pk_live_51Sa70M2dmgAsRO6Ehwuigb101snf...")                                          Environment Variable          
+env.STRIPE_PRODUCT_ID ("prod_TXEyRqSnBv07Ox")                                                                    Environment Variable          
+env.CREDIT_PRICE_CENTS ("100")                                                                                   Environment Variable          
+env.FREE_TRIAL_CREDITS ("200")                                                                                   Environment Variable          
+
+Uploaded polaris-app (13.72 sec)
+Deployed polaris-app triggers (3.35 sec)
+  https://polaris-app.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents
+  Producer for polaris-ai-tasks
+  Producer for polaris-notifications
+  Producer for polaris-payments
+  Producer for polaris-deep-search-tasks
+  Producer for polaris-guideline
+  Producer for polaris-second-opinion
+  Producer for polaris-trial-matching
+  Producer for polaris-campaign-exports
+  Producer for polaris-molecular-tumor-board
+  Producer for polaris-pro-reports-queue
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-report-pdf
+  Producer for polaris-case-refresh
+  Consumer for polaris-analysis-orchestration-events
+Current Version ID: d903b1e3-b377-45d7-8391-aeb140c62e73
+✅ Successfully deployed: wrangler.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.payments.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 546.86 KiB / gzip: 92.57 KiB
+Worker Startup Time: 44 ms
+Your Worker has access to the following bindings:
+Binding                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                     Send Email                    
+env.DB (polaris-prod-db)                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                   Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                            Environment Variable          
+
+Uploaded polaris-payments (4.39 sec)
+Deployed polaris-payments triggers (3.46 sec)
+  https://polaris-payments.dpathsg.workers.dev
+  Consumer for polaris-payments
+Current Version ID: 6b802be8-0300-419e-9122-4e7c856531e7
+✅ Successfully deployed: wrangler.payments.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.notifications.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 10002.69 KiB / gzip: 1718.98 KiB
+Worker Startup Time: 83 ms
+Your Worker has access to the following bindings:
+Binding                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                     Send Email                    
+env.NOTIFICATION_QUEUE (inherited)                                               Queue                         
+env.DB (polaris-prod-db)                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                   Environment Variable          
+env.APP_BASE_URL ("https://polaris.dpath.ai")                                    Environment Variable          
+env.BETTER_AUTH_URL ("https://polaris.dpath.ai")                                 Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                            Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                             Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                            Environment Variable          
+
+Uploaded polaris-notifications (11.78 sec)
+Deployed polaris-notifications triggers (6.45 sec)
+  https://polaris-notifications.dpathsg.workers.dev
+  schedule: */15 * * * *
+  Producer for polaris-notifications
+  Consumer for polaris-notifications
+Current Version ID: 2d0c4185-0b6a-400e-b967-31bd0a968253
+✅ Successfully deployed: wrangler.notifications.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.gemini-proxy.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 5.58 KiB / gzip: 1.86 KiB
+Worker Startup Time: 1 ms
+Your Worker has access to the following bindings:
+Binding                             Resource                  
+env.ENVIRONMENT ("production")      Environment Variable      
+
+Uploaded polaris-gemini-proxy (2.55 sec)
+Deployed polaris-gemini-proxy triggers (2.78 sec)
+  gemini.dpath.ai (custom domain - zone name: dpath.ai)
+Current Version ID: 6fbd6310-e3a6-4fad-a92d-779162a6a4c9
+✅ Successfully deployed: wrangler.gemini-proxy.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.payouts.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 544.70 KiB / gzip: 92.64 KiB
+Worker Startup Time: 23 ms
+Your Worker has access to the following bindings:
+Binding                                                                                  Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                            KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                             Send Email                    
+env.PAYMENT_QUEUE (inherited)                                                            Queue                         
+env.DB (polaris-prod-db)                                                                 D1 Database                   
+env.R2 (polaris-prod-storage)                                                            R2 Bucket                     
+env.METRICS (polaris-metrics)                                                            Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                           Environment Variable          
+env.PAYMENT_AUTOMATION_USER_ID ("admin_user_default")                                    Environment Variable          
+env.PAYMENT_AUTOMATION_PROCESSOR ("tango")                                               Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                 Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                    Environment Variable          
+
+Uploaded polaris-payouts (3.92 sec)
+Deployed polaris-payouts triggers (1.55 sec)
+  https://polaris-payouts.dpathsg.workers.dev
+  schedule: */30 * * * *
+  Producer for polaris-payments
+Current Version ID: 5dfa1c0b-3b49-4fc6-ab07-f5467ee0d3f7
+✅ Successfully deployed: wrangler.payouts.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.cohorts.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 410.47 KiB / gzip: 71.48 KiB
+Worker Startup Time: 28 ms
+Your Worker has access to the following bindings:
+Binding                                                                          Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                    KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                     Send Email                    
+env.DB (polaris-prod-db)                                                         D1 Database                   
+env.R2 (polaris-prod-storage)                                                    R2 Bucket                     
+env.METRICS (polaris-metrics)                                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                   Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                            Environment Variable          
+
+Uploaded polaris-cohort-matcher (3.54 sec)
+Deployed polaris-cohort-matcher triggers (1.58 sec)
+  https://polaris-cohort-matcher.dpathsg.workers.dev
+  schedule: 0 4 * * *
+Current Version ID: 236d4a59-413f-4536-a5e6-46dd91c56991
+✅ Successfully deployed: wrangler.cohorts.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.exports.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 886.04 KiB / gzip: 177.64 KiB
+Worker Startup Time: 31 ms
+Your Worker has access to the following bindings:
+Binding                                                                                      Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                KV Namespace                  
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                 Send Email                    
+env.CAMPAIGN_EXPORT_QUEUE (inherited)                                                        Queue                         
+env.DB (polaris-prod-db)                                                                     D1 Database                   
+env.R2 (polaris-prod-storage)                                                                R2 Bucket                     
+env.METRICS (polaris-metrics)                                                                Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                               Environment Variable          
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                     Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                        Environment Variable          
+
+Uploaded polaris-campaign-exports (4.83 sec)
+Deployed polaris-campaign-exports triggers (3.71 sec)
+  https://polaris-campaign-exports.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-campaign-exports
+  Consumer for polaris-campaign-exports
+Current Version ID: b8c29898-21d8-4cbe-8529-fb901d7b92c7
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+✅ Successfully deployed: wrangler.exports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.cleanup.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 950.19 KiB / gzip: 149.44 KiB
+Worker Startup Time: 29 ms
+Your Worker has access to the following bindings:
+Binding                                             Resource                      
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)       KV Namespace                  
+env.DB (polaris-prod-db)                            D1 Database                   
+env.R2 (polaris-prod-storage)                       R2 Bucket                     
+env.METRICS (polaris-metrics)                       Analytics Engine Dataset      
+
+Uploaded polaris-cleanup (4.40 sec)
+Deployed polaris-cleanup triggers (1.39 sec)
+  https://polaris-cleanup.dpathsg.workers.dev
+  schedule: 0 2 * * *
+Current Version ID: de7ec1e4-e1cb-45c2-a8b4-bf59c9c4b024
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+✅ Successfully deployed: wrangler.cleanup.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.analytics.jsonc
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.
+
+
+Total Upload: 57.52 KiB / gzip: 11.58 KiB
+Worker Startup Time: 2 ms
+Your Worker has access to the following bindings:
+Binding                                                                                           Resource                      
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                      Send Email                    
+env.METRICS (polaris-metrics)                                                                     Analytics Engine Dataset      
+env.ENVIRONMENT ("production")                                                                    Environment Variable          
+env.ANALYTICS_ACCOUNT_ID ("e088ff4cfbabbcf4f331f420b459d417")                                     Environment Variable          
+env.ANALYTICS_SMOKE_ENABLED ("false")                                                             Environment Variable          
+env.ANALYTICS_SMOKE_WINDOW_HOURS ("6")                                                            Environment Variable          
+env.ANALYTICS_SMOKE_ALERT_ON_EMPTY ("false")                                                      Environment Variable          
+env.COST_RATE_GEMINI_PER_1K_TOKENS ("0.002")                                                      Environment Variable          
+env.COST_RATE_WORKER_PER_MILLION_REQUESTS ("0.15")                                                Environment Variable          
+env.COST_RATE_D1_PER_MILLION_QUERIES ("1.00")                                                     Environment Variable          
+env.COST_RATE_R2_PER_MILLION_OPERATIONS ("0.36")                                                  Environment Variable          
+env.COST_ALERT_THRESHOLD_USD ("250")                                                              Environment Variable          
+env.COST_WINDOW_HOURS ("24")                                                                      Environment Variable          
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.1")                                                           Environment Variable          
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                         Environment Variable          
+env.QUEUE_FAILURE_ALERT_THRESHOLD ("0.1")                                                         Environment Variable          
+env.QUEUE_FAILURE_ALERT_WINDOW_HOURS ("6")                                                        Environment Variable          
+env.QUEUE_FAILURE_MIN_EVENTS ("25")                                                               Environment Variable          
+env.QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD ("4")                                                     Environment Variable          
+env.QUEUE_RELIABILITY_MAX_GROUPS ("200")                                                          Environment Variable          
+env.STREAMING_ALERT_MAX_BYTES ("104857600")                                                       Environment Variable          
+env.STREAMING_ALERT_MAX_DURATION_MS ("600000")                                                    Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                          Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                             Environment Variable          
+
+Uploaded polaris-analytics (3.88 sec)
+Deployed polaris-analytics triggers (1.32 sec)
+  schedule: 0 * * * *
+  schedule: */30 * * * *
+  schedule: */15 * * * *
+Current Version ID: d4dee17e-611b-4c56-a8bb-90b52ab288ef
+✅ Successfully deployed: wrangler.analytics.jsonc
+
+
+============================================================
+📊 Deployment Summary
+============================================================
+Total workers: 19
+✅ Successful: 19
+❌ Failed: 0
+
+============================================================
+🎉 All workers deployed successfully!
+
+============================================================
+

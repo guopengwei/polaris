@@ -1,0 +1,1099 @@
+🚀 Polaris Multi-Worker Deployment
+===================================
+
+📦 Environment: staging
+
+⏭️  Skipping build (--skip-build flag provided)
+
+📋 Found 19 worker(s) to deploy:
+   • wrangler.guideline.jsonc
+   • wrangler.deep-search.jsonc
+   • wrangler.ai.jsonc
+   • wrangler.doc.jsonc
+   • wrangler.second-opinion.jsonc
+   • wrangler.trials.jsonc
+   • wrangler.molecular-tumor-board.jsonc
+   • wrangler.pro-reports.jsonc
+   • wrangler.pdf.jsonc
+   • wrangler.case-refresh.jsonc
+   • wrangler.jsonc
+   • wrangler.payments.jsonc
+   • wrangler.notifications.jsonc
+   • wrangler.gemini-proxy.jsonc
+   • wrangler.payouts.jsonc
+   • wrangler.cohorts.jsonc
+   • wrangler.exports.jsonc
+   • wrangler.cleanup.jsonc
+   • wrangler.analytics.jsonc
+
+🚢 Deploying workers...
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.guideline.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.guideline.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+Total Upload: 12772.98 KiB / gzip: 2343.76 KiB
+Worker Startup Time: 80 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                             KV Namespace                  
+env.GUIDELINE_QUEUE (inherited)                                           Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                             Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                        Queue                         
+env.PDF_QUEUE (inherited)                                                 Queue                         
+env.DB (polaris-staging-db)                                               D1 Database                   
+env.R2 (polaris-staging-storage)                                          R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                     Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                               Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                 Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                 Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                  Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                     Environment Variable          
+
+Uploaded polaris-guideline-staging (18.81 sec)
+Deployed polaris-guideline-staging triggers (3.89 sec)
+  https://polaris-guideline-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-guideline-staging
+  Producer for polaris-analysis-orchestration-events-staging
+  Producer for polaris-case-refresh-staging
+  Producer for polaris-report-pdf-staging
+  Consumer for polaris-guideline-staging
+Current Version ID: 2b472cb6-8746-4c21-b1b8-9f7d2b605404
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+✅ Successfully deployed: wrangler.guideline.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.deep-search.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 11494.60 KiB / gzip: 1916.67 KiB
+Worker Startup Time: 52 ms
+Your Worker has access to the following bindings:
+Binding                                                                      Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                KV Namespace                  
+env.DEEP_SEARCH_QUEUE (inherited)                                            Queue                         
+env.PDF_QUEUE (inherited)                                                    Queue                         
+env.DB (polaris-staging-db)                                                  D1 Database                   
+env.R2 (polaris-staging-storage)                                             R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                        Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                  Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("true")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                           Environment Variable          
+
+Uploaded polaris-deep-search-staging (8.83 sec)
+Deployed polaris-deep-search-staging triggers (4.14 sec)
+  https://polaris-deep-search-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-deep-search-tasks-staging
+  Producer for polaris-report-pdf-staging
+  Consumer for polaris-deep-search-tasks-staging
+Current Version ID: 8024753f-a6f8-4fa4-a304-3c8b89b6b5c9
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+✅ Successfully deployed: wrangler.deep-search.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.ai.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 2031.69 KiB / gzip: 306.98 KiB
+Worker Startup Time: 29 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                             KV Namespace                  
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.DB (polaris-staging-db)                                               D1 Database                   
+env.R2 (polaris-staging-storage)                                          R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                     Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                               Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                        Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                    Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                               Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-ai-staging (4.46 sec)
+Deployed polaris-ai-staging triggers (3.37 sec)
+  https://polaris-ai-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-ai-tasks-staging
+  Consumer for polaris-ai-tasks-staging
+Current Version ID: 6f3bde0b-6590-41f6-ab91-60b108cde4a4
+✅ Successfully deployed: wrangler.ai.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.doc.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 12961.63 KiB / gzip: 2196.73 KiB
+Worker Startup Time: 91 ms
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                             KV Namespace                  
+env.DOCUMENT_QUEUE (inherited)                                            Queue                         
+env.AI_QUEUE (inherited)                                                  Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-staging-db)                                               D1 Database                   
+env.R2 (polaris-staging-storage)                                          R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                     Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                               Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                         Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                         Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                     Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                        Environment Variable          
+env.PHI_AI_PROCESSING_APPROVED ("true")                                   Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                      Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                     Environment Variable          
+
+Uploaded polaris-doc-staging (13.02 sec)
+Deployed polaris-doc-staging triggers (4.35 sec)
+  https://polaris-doc-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents-staging
+  Producer for polaris-ai-tasks-staging
+  Producer for polaris-case-refresh-staging
+  Consumer for polaris-documents-staging
+Current Version ID: c9eba400-ee62-4276-afae-5a8108e324cb
+✅ Successfully deployed: wrangler.doc.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.second-opinion.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.second-opinion.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 12748.38 KiB / gzip: 2342.56 KiB
+Worker Startup Time: 82 ms
+Your Worker has access to the following bindings:
+Binding                                                                         Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                   KV Namespace                  
+env.SECOND_OPINION_QUEUE (inherited)                                            Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                   Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                              Queue                         
+env.PDF_QUEUE (inherited)                                                       Queue                         
+env.DB (polaris-staging-db)                                                     D1 Database                   
+env.R2 (polaris-staging-storage)                                                R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                           Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                     Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                  Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                  Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("true")                                Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                              Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                            Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                        Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                           Environment Variable          
+
+Uploaded polaris-second-opinion-staging (14.06 sec)
+Deployed polaris-second-opinion-staging triggers (3.28 sec)
+  https://polaris-second-opinion-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-second-opinion-staging
+  Producer for polaris-analysis-orchestration-events-staging
+  Producer for polaris-case-refresh-staging
+  Producer for polaris-report-pdf-staging
+  Consumer for polaris-second-opinion-staging
+Current Version ID: 70f681c8-8078-4b6c-addf-bd507592a0d1
+✅ Successfully deployed: wrangler.second-opinion.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.trials.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 11975.10 KiB / gzip: 2019.38 KiB
+Worker Startup Time: 74 ms
+Your Worker has access to the following bindings:
+Binding                                                                                          Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                                    KV Namespace                  
+env.TRIAL_MATCHING_QUEUE (inherited)                                                             Queue                         
+env.PDF_QUEUE (inherited)                                                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                    Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                               Queue                         
+env.DB (polaris-staging-db)                                                                      D1 Database                   
+env.R2 (polaris-staging-storage)                                                                 R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                                            Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                                      Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                    Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                Environment Variable          
+env.TRIAL_ASSESSMENT_PARALLELISM ("3")                                                           Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                 Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                              Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("true")                                               Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                             Environment Variable          
+
+Uploaded polaris-trial-matcher-staging (10.01 sec)
+Deployed polaris-trial-matcher-staging triggers (3.63 sec)
+  https://polaris-trial-matcher-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-trial-matching-staging
+  Producer for polaris-report-pdf-staging
+  Producer for polaris-analysis-orchestration-events-staging
+  Producer for polaris-case-refresh-staging
+  Consumer for polaris-trial-matching-staging
+Current Version ID: b3423053-5cbd-4015-8a04-5c6db9860b9b
+✅ Successfully deployed: wrangler.trials.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.molecular-tumor-board.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 10972.96 KiB / gzip: 1840.69 KiB
+Worker Startup Time: 34 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                      KV Namespace                  
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                      Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DB (polaris-staging-db)                                                        D1 Database                   
+env.R2 (polaris-staging-storage)                                                   R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                              Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                        Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("true")                                              Environment Variable          
+
+Uploaded polaris-molecular-tumor-board-staging (9.20 sec)
+Deployed polaris-molecular-tumor-board-staging triggers (3.18 sec)
+  https://polaris-molecular-tumor-board-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-molecular-tumor-board-staging
+  Producer for polaris-analysis-orchestration-events-staging
+  Producer for polaris-case-refresh-staging
+  Producer for polaris-report-pdf-staging
+  Consumer for polaris-molecular-tumor-board-staging
+Current Version ID: 334b336d-5af2-4c60-a2a6-7757e883333d
+✅ Successfully deployed: wrangler.molecular-tumor-board.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pro-reports.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 10798.71 KiB / gzip: 1801.92 KiB
+Worker Startup Time: 49 ms
+Your Worker has access to the following bindings:
+Binding                                                         Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                   KV Namespace                  
+env.PRO_REPORTS_QUEUE (inherited)                               Queue                         
+env.PDF_QUEUE (inherited)                                       Queue                         
+env.DB (polaris-staging-db)                                     D1 Database                   
+env.R2 (polaris-staging-storage)                                R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                           Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                     Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                           Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                              Environment Variable          
+
+Uploaded polaris-pro-reports-staging (35.05 sec)
+Deployed polaris-pro-reports-staging triggers (6.30 sec)
+  https://polaris-pro-reports-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-pro-reports-queue-staging
+  Producer for polaris-report-pdf-staging
+  Consumer for polaris-pro-reports-queue-staging
+Current Version ID: 699b2cda-88da-4eb1-b0c1-e2357a65c55e
+✅ Successfully deployed: wrangler.pro-reports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.pdf.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 12109.95 KiB / gzip: 2140.42 KiB
+Worker Startup Time: 149 ms
+Your Worker has access to the following bindings:
+Binding                                        Resource                      
+env.DB (polaris-staging-db)                    D1 Database                   
+env.R2 (polaris-staging-storage)               R2 Bucket                     
+env.METRICS (polaris-staging-metrics)          Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                    Environment Variable          
+
+Uploaded polaris-pdf-staging (10.60 sec)
+Deployed polaris-pdf-staging triggers (2.52 sec)
+  https://polaris-pdf-staging.dpathsg.workers.dev
+  Consumer for polaris-report-pdf-staging
+Current Version ID: 336c1bb5-4240-4962-9fa2-bf0fb7a831e6
+✅ Successfully deployed: wrangler.pdf.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.case-refresh.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 12565.84 KiB / gzip: 2039.83 KiB
+Worker Startup Time: 164 ms
+Your Worker has access to the following bindings:
+Binding                                                                            Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                      KV Namespace                  
+env.CASE_REFRESH_QUEUE (inherited)                                                 Queue                         
+env.DOCUMENT_QUEUE (inherited)                                                     Queue                         
+env.PDF_QUEUE (inherited)                                                          Queue                         
+env.DEEP_SEARCH_QUEUE (inherited)                                                  Queue                         
+env.GUIDELINE_QUEUE (inherited)                                                    Queue                         
+env.SECOND_OPINION_QUEUE (inherited)                                               Queue                         
+env.TRIAL_MATCHING_QUEUE (inherited)                                               Queue                         
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-staging-db)                                                        D1 Database                   
+env.R2 (polaris-staging-storage)                                                   R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                              Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                        Environment Variable          
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("true")                                      Environment Variable          
+env.CASE_REFRESH_CAPACITY_GUIDELINE ("10")                                         Environment Variable          
+env.CASE_REFRESH_CAPACITY_SECOND_OPINION ("6")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_TRIAL_MATCHER ("10")                                     Environment Variable          
+env.CASE_REFRESH_CAPACITY_MTB ("8")                                                Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                          Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                     Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                      Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                Environment Variable          
+
+Uploaded polaris-case-refresh-staging (12.60 sec)
+Deployed polaris-case-refresh-staging triggers (10.23 sec)
+  https://polaris-case-refresh-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-case-refresh-staging
+  Producer for polaris-documents-staging
+  Producer for polaris-report-pdf-staging
+  Producer for polaris-deep-search-tasks-staging
+  Producer for polaris-guideline-staging
+  Producer for polaris-second-opinion-staging
+  Producer for polaris-trial-matching-staging
+  Producer for polaris-molecular-tumor-board-staging
+  Consumer for polaris-case-refresh-staging
+Current Version ID: e28f0078-2c45-454f-806e-25f46565cf4e
+✅ Successfully deployed: wrangler.case-refresh.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config build/server/wrangler.json --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing build/server/wrangler.json configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "durable_objects" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "durable_objects" is not inherited by environments.
+        Please add "durable_objects" to "env.staging".
+      - "workflows" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "workflows" is not inherited by environments.
+        Please add "workflows" to "env.staging".
+      - "cloudchamber" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "cloudchamber" is not inherited by environments.
+        Please add "cloudchamber" to "env.staging".
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+      - "connect" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "connect" is not inherited by environments.
+        Please add "connect" to "env.staging".
+      - "vectorize" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vectorize" is not inherited by environments.
+        Please add "vectorize" to "env.staging".
+      - "ai_search_namespaces" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ai_search_namespaces" is not inherited by environments.
+        Please add "ai_search_namespaces" to "env.staging".
+      - "ai_search" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ai_search" is not inherited by environments.
+        Please add "ai_search" to "env.staging".
+      - "agent_memory" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "agent_memory" is not inherited by environments.
+        Please add "agent_memory" to "env.staging".
+      - "hyperdrive" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "hyperdrive" is not inherited by environments.
+        Please add "hyperdrive" to "env.staging".
+      - "dispatch_namespaces" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "dispatch_namespaces" is not inherited by environments.
+        Please add "dispatch_namespaces" to "env.staging".
+      - "mtls_certificates" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "mtls_certificates" is not inherited by environments.
+        Please add "mtls_certificates" to "env.staging".
+      - "pipelines" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "pipelines" is not inherited by environments.
+        Please add "pipelines" to "env.staging".
+      - "secrets_store_secrets" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "secrets_store_secrets" is not inherited by environments.
+        Please add "secrets_store_secrets" to "env.staging".
+      - "artifacts" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "artifacts" is not inherited by environments.
+        Please add "artifacts" to "env.staging".
+      - "unsafe_hello_world" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "unsafe_hello_world" is not inherited by environments.
+        Please add "unsafe_hello_world" to "env.staging".
+      - "flagship" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "flagship" is not inherited by environments.
+        Please add "flagship" to "env.staging".
+      - "worker_loaders" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "worker_loaders" is not inherited by environments.
+        Please add "worker_loaders" to "env.staging".
+      - "ratelimits" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ratelimits" is not inherited by environments.
+        Please add "ratelimits" to "env.staging".
+      - "vpc_services" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vpc_services" is not inherited by environments.
+        Please add "vpc_services" to "env.staging".
+      - "vpc_networks" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vpc_networks" is not inherited by environments.
+        Please add "vpc_networks" to "env.staging".
+
+
+Attaching additional modules:
+┌──────────────────────────────────────────────────────────┬──────┬──────────────┐
+│ Name                                                     │ Type │ Size         │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisCard-sQxHhtpb.js                 │ esm  │ 29.22 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisProgressCard-DFmgpNQ2.js         │ esm  │ 1.51 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/analysis-report-workspace-CDuX5w3j.js             │ esm  │ 15.45 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ar-vdgTQbqk.js                                    │ esm  │ 26.13 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/biomarker-history-chart-BWtczdHT.js               │ esm  │ 6.73 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/bun-sqlite-dialect-C7ftEUSI-el1UYm1o.js           │ esm  │ 3.14 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/create-proxy-patient-dialog-CWh_EDjF.js           │ esm  │ 2.88 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/d1-sqlite-dialect-BZmaVTp8-DQVmfnfw.js            │ esm  │ 2.83 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/de-DBEMz0bQ.js                                    │ esm  │ 20.46 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/deep-search-worker.server-CdB7XuWm.js             │ esm  │ 9.53 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-insights.server-DS-MyIHU.js              │ esm  │ 195.12 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-review-noop.server-obW3eyP_.js           │ esm  │ 1.40 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sender.server-Crkbpe4V.js                   │ esm  │ 5.65 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-in.server-BQoYh8f6.js                  │ esm  │ 0.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-up.server-C0K4hCTX.js                  │ esm  │ 0.63 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/en-Cu37yxY1.js                                    │ esm  │ 16.62 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/es-DbNcrVC-.js                                    │ esm  │ 19.33 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/fr-BmwA-xTy.js                                    │ esm  │ 21.21 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/id-BiyL80gU.js                                    │ esm  │ 18.00 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-BhzfKvH3.js                                 │ esm  │ 390.06 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-CjJ9tsgM.js                                 │ esm  │ 0.56 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Ds5yF1gS.js                                 │ esm  │ 0.06 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-tGHtvnfa.js                                 │ esm  │ 5.78 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/initial-shell-icons-CZxQOSUz.js                   │ esm  │ 17.49 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ja-C3C95ScA.js                                    │ esm  │ 22.24 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ko-CxQkohP9.js                                    │ esm  │ 19.71 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js      │ esm  │ 0.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/lo-BOhoC-37.js                                    │ esm  │ 43.63 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/markdown-renderer-D-lBZ8NE.js                     │ esm  │ 47.20 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ms-CsotAGb9.js                                    │ esm  │ 18.82 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/my-D9PnpGKT.js                                    │ esm  │ 59.44 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/nccn.server-BWYR8DbC.js                           │ esm  │ 1681.06 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/node-sqlite-dialect-E74D1Ge5.js                   │ esm  │ 3.13 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/password-recovery.server-6EKdPGrP.js              │ esm  │ 0.75 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/patient-historical-deep-search.server-CrHRwNg0.js │ esm  │ 2.49 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/professional-tools-panel-LWuyVzK5.js              │ esm  │ 2.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/proxy-patient-profile-form-rPjxDlYI.js            │ esm  │ 2.15 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/recent-activity-Bzo3JNNC.js                       │ esm  │ 3.39 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/resolution-panel-HP-GsxeA.js                      │ esm  │ 18.77 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/server-build-P6xfaofn.js                          │ esm  │ 5839.82 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sonner.client-Dq1cyDfb.js                         │ esm  │ 0.04 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sw-CylbPSft.js                                    │ esm  │ 18.01 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/th-wPqTDmoY.js                                    │ esm  │ 44.94 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/vi-iiLJboj5.js                                    │ esm  │ 23.60 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/worker-entry-CDpNHoUY.js                          │ esm  │ 6014.90 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-D6U6gNNk.js                                    │ esm  │ 14.72 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-Hant-D14a0D6Q.js                               │ esm  │ 14.52 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ Total (47 modules)                                       │      │ 14706.33 KiB │
+└──────────────────────────────────────────────────────────┴──────┴──────────────┘
+🌀 Building list of assets...
+✨ Read 478 files from the assets directory /Users/gw/Documents/polaris/build/client
+🌀 Starting asset upload...
+🌀 Found 317 new or modified static assets to upload. Proceeding with upload...
++ /assets/attention-copy-D8VEa0OE.js
++ /assets/chevron-down-y74ANGpo.js
++ /assets/billing-DxEdr_EH.js
++ /assets/post-sign-in-lmprJSE1.js
++ /assets/clock-CUWU-CNo.js
++ /assets/search-DegjkXYQ.js
++ /assets/trial-candidate-assessment-view-mZhQXFtj.js
++ /assets/sonner.client-Db2fxliN.js
++ /assets/mail-IdCR_WNM.js
++ /assets/ellipsis-vertical-BbxX5Ypk.js
++ /assets/globe-vV06MdKS.js
++ /assets/skeleton-CbkfzsxP.js
++ /assets/funnel-M-md9xmT.js
++ /assets/calendar-CPxlx6Ju.js
++ /assets/shield-sKTGoc7B.js
++ /assets/pencil-ObCIWxwr.js
++ /assets/bell-B8ECs1Ay.js
++ /assets/shield-check-B1IAbNbe.js
++ /assets/use-reduced-motion-Bo0WvJyk.js
++ /assets/stethoscope-DMEhbSqR.js
++ /assets/shield-alert-OUKJy4Qq.js
++ /assets/clipboard-copy-CYDtaURk.js
++ /assets/hard-drive-6RII9awm.js
++ /assets/use-polling-signature-revalidation-B17jG1VP.js
++ /assets/heart-handshake-DYyBvWOH.js
++ /assets/index-BsC7qJPp.js
++ /assets/not-found-Byfm5hpO.js
++ /assets/index-T0WJtj14.js
++ /assets/report-view-mode-toggle-DCYRSjGK.js
++ /assets/page-header-D7y8khAB.js
++ /assets/trial-candidate-assessments._assessmentId-B4IMmlJm.js
++ /assets/separator-CyCN3ANo.js
++ /assets/deferred-guideline-analysis-progress-card-B-q4R_vY.js
++ /assets/dashboard-feature-hero-CoSS1gO0.js
++ /assets/alert-ConT-E3Z.js
++ /assets/badge-Dr1q1wtV.js
++ /assets/reports-7ZZ9PWzK.js
++ /assets/responsive-dialog-B_v6wJrj.js
++ /assets/credit-balance-badge-D41xagYQ.js
++ /assets/deferred-recent-activity-BPtl8AT2.js
++ /assets/auth-dP_mfx6C.js
++ /assets/metric-strip-aehpGZF7.js
++ /assets/language-switcher-CIcA9jPQ.js
++ /assets/tasks-h7j5b4po.js
++ /assets/_layout-Dx_oHDvO.js
++ /assets/page-feedback-CYlBQ1NY.js
++ /assets/self-reports-jz5XgmSk.js
++ /assets/proxy-patient-profile-form-BYp4sCey.js
++ /assets/trials._nctId-CcJ6cj_1.js
++ /assets/biomarkers-DsWPPY7O.js
++ /assets/legal-modal-CeKi2zxu.js
++ /assets/progress-DYnFu3Kc.js
++ /assets/professional-tools-panel-JUU-7kB-.js
++ /assets/language-Cd6coj7u.js
++ /assets/forms-B-YAWhQA.js
++ /assets/forget-password-BPweZLtj.js
++ /assets/security-BLAi6cC4.js
++ /assets/settings-DuR-qXzs.js
++ /assets/trials-BLnEZIOn.js
++ /assets/MtbGenerationCard-DIJqa4Dq.js
++ /assets/connections-Dvu6fGIL.js
++ /assets/guidelines-CRRcmOLD.js
++ /assets/resend-verification-1u9Zmvha.js
++ /assets/create-proxy-patient-dialog-FGhdykgi.js
++ /assets/recent-activity-DqvxShiB.js
++ /assets/alert-dialog-CZiJLGsM.js
++ /assets/patient-insights-CAC9we5-.js
++ /assets/switch-BhgW5N93.js
++ /assets/upload.managed-patient._token-Cl1C7laP.js
++ /assets/checkbox-D1Se8vw7.js
++ /assets/support.patients-BMIuuj6X.js
++ /assets/report-index-BiQWKkfY.js
++ /assets/use-report-pdf-polling-CaoyaAxG.js
++ /assets/sessions-DiM4nIzb.js
++ /assets/root-BLOfBi7Y.js
++ /assets/radio-group-D8J3YwyQ.js
++ /assets/index-DRTjhVBB.js
++ /assets/index-JpjeO8a3.js
++ /assets/pricing-COjTvMqf.js
++ /assets/sign-up-BMxVlBOA.js
++ /assets/professional-tools-panel-CeTuOzHb.js
++ /assets/tooltip-xhGp3oyS.js
++ /assets/layout-B19SQWEk.js
++ /assets/notifications-BruGpzu6.js
++ /assets/research-contribution-Bcg-4pfX.js
++ /assets/trials._nctId-B3HLslR1.js
++ /assets/timeline-DpxOon5f.js
++ /assets/second-opinion-Dly-VCN9.js
++ /assets/scroll-area-g1aLDTTv.js
++ /assets/TreatmentStrategyTab-Cq3vIclp.js
++ /assets/analysis-report-workspace-C38eDjeu.js
++ /assets/caregivers-CzstXRKr.js
++ /assets/documents._documentId-CXzjapDu.js
++ /assets/resolution-panel-BVaZ9aHr.js
++ /assets/trials-CqABGQzC.js
++ /assets/index-DqniDRMw.js
++ /assets/TrialsPageSections-WKzeO008.js
++ /assets/caregivers-DfxVNwq8.js
++ /assets/patients._patientId-CdfGQyWX.js
++ /assets/research-contribution-C3Szb02N.js
+   (truncating changed assets log, set `WRANGLER_LOG=debug` environment variable to see full diff)
+Uploaded 105 of 317 assets
+Uploaded 211 of 317 assets
+Uploaded 317 of 317 assets
+✨ Success! Uploaded 317 files (151 already uploaded) (6.32 sec)
+
+Total Upload: 14706.48 KiB / gzip: 3811.08 KiB
+Worker Startup Time: 53 ms
+Your Worker has access to the following bindings:
+Binding                                                                                                    Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                                              KV Namespace                  
+env.DOCUMENT_QUEUE (inherited)                                                                             Queue                         
+env.AI_QUEUE (inherited)                                                                                   Queue                         
+env.NOTIFICATION_QUEUE (inherited)                                                                         Queue                         
+env.PAYMENT_QUEUE (inherited)                                                                              Queue                         
+env.DEEP_SEARCH_QUEUE (inherited)                                                                          Queue                         
+env.GUIDELINE_QUEUE (inherited)                                                                            Queue                         
+env.SECOND_OPINION_QUEUE (inherited)                                                                       Queue                         
+env.TRIAL_MATCHING_QUEUE (inherited)                                                                       Queue                         
+env.CAMPAIGN_EXPORT_QUEUE (inherited)                                                                      Queue                         
+env.MOLECULAR_TUMOR_BOARD_QUEUE (inherited)                                                                Queue                         
+env.PRO_REPORTS_QUEUE (inherited)                                                                          Queue                         
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                              Queue                         
+env.PDF_QUEUE (inherited)                                                                                  Queue                         
+env.CASE_REFRESH_QUEUE (inherited)                                                                         Queue                         
+env.DB (polaris-staging-db)                                                                                D1 Database                   
+env.R2 (polaris-staging-storage)                                                                           R2 Bucket                     
+env.DOC_SERVICE (polaris-doc-staging)                                                                      Worker                        
+env.AI_SERVICE (polaris-ai-staging)                                                                        Worker                        
+env.GUIDELINE_SERVICE (polaris-guideline-staging)                                                          Worker                        
+env.SECOND_OPINION_SERVICE (polaris-second-opinion-staging)                                                Worker                        
+env.DEEP_SEARCH_SERVICE (polaris-deep-search-staging)                                                      Worker                        
+env.METRICS (polaris-staging-metrics)                                                                      Analytics Engine Dataset      
+env.APP_BASE_URL ("https://polaris-app-staging.dpathsg.w...")                                              Environment Variable          
+env.ENVIRONMENT ("staging")                                                                                Environment Variable          
+env.DOC_WORKER_CONCURRENCY ("10")                                                                          Environment Variable          
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                                                          Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                                                      Environment Variable          
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                                                 Environment Variable          
+env.BETTER_AUTH_URL ("https://polaris-app-staging.dpathsg.w...")                                           Environment Variable          
+env.ALLOWED_ORIGINS ("https://polaris-app-staging.dpathsg.w...")                                           Environment Variable          
+env.SESSION_MAX_AGE_SECONDS ("1209600")                                                                    Environment Variable          
+env.SESSION_UPDATE_AGE_SECONDS ("43200")                                                                   Environment Variable          
+env.SESSION_FRESH_AGE_SECONDS ("300")                                                                      Environment Variable          
+env.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS ("300")                                                           Environment Variable          
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                                                     Environment Variable          
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                                                                Environment Variable          
+env.GEMINI_MODEL ("gemini-3.8-flash")                                                                      Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                                                         Environment Variable          
+env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED ("true")                                                         Environment Variable          
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("true")                                                              Environment Variable          
+env.PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS ("true")                                                        Environment Variable          
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                              Environment Variable          
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                                        Environment Variable          
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                                                         Environment Variable          
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                                  Environment Variable          
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                             Environment Variable          
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                              Environment Variable          
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                                        Environment Variable          
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                                  Environment Variable          
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                             Environment Variable          
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                              Environment Variable          
+env.CLINICAL_TRIAL_RESULTS_EXPERIENCE ("true")                                                             Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                                    Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                          Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                           Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                                        Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                                        Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                                        Environment Variable          
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("true")                                                         Environment Variable          
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                                                Environment Variable          
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                                        Environment Variable          
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("true")                                                              Environment Variable          
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("true")                                                           Environment Variable          
+env.GROUNDED_EVIDENCE_V1_MTB ("true")                                                                      Environment Variable          
+env.RUN_ALL_ORCHESTRATION_V2 ("true")                                                                      Environment Variable          
+env.RUN_ALL_ORCHESTRATION_V2_PERCENT ("100")                                                               Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                                       Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                                      Environment Variable          
+env.ADMIN_USER_IDS ("admin_ops_staging")                                                                   Environment Variable          
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.15")                                                                   Environment Variable          
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                                  Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health Staging")                                                           Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                                      Environment Variable          
+env.CREDIT_PRICE_CENTS ("100")                                                                             Environment Variable          
+env.FREE_TRIAL_CREDITS ("200")                                                                             Environment Variable          
+
+Uploaded polaris-app-staging (62.13 sec)
+Deployed polaris-app-staging triggers (4.36 sec)
+  https://polaris-app-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-documents-staging
+  Producer for polaris-ai-tasks-staging
+  Producer for polaris-notifications-staging
+  Producer for polaris-payments-staging
+  Producer for polaris-deep-search-tasks-staging
+  Producer for polaris-guideline-staging
+  Producer for polaris-second-opinion-staging
+  Producer for polaris-trial-matching-staging
+  Producer for polaris-campaign-exports-staging
+  Producer for polaris-molecular-tumor-board-staging
+  Producer for polaris-pro-reports-queue-staging
+  Producer for polaris-analysis-orchestration-events-staging
+  Producer for polaris-report-pdf-staging
+  Producer for polaris-case-refresh-staging
+  Consumer for polaris-analysis-orchestration-events-staging
+Current Version ID: 1b8b4a44-7a20-424f-9222-838035c45507
+✅ Successfully deployed: wrangler.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.payments.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.payments.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 546.86 KiB / gzip: 92.57 KiB
+Worker Startup Time: 26 ms
+Your Worker has access to the following bindings:
+Binding                                                                 Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                           KV Namespace                  
+env.DB (polaris-staging-db)                                             D1 Database                   
+env.R2 (polaris-staging-storage)                                        R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                   Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                             Environment Variable          
+env.PAYMENT_PROVIDER_BASE_URL ("https://payments.sandbox.example")      Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                   Environment Variable          
+
+Uploaded polaris-payments-staging (3.82 sec)
+Deployed polaris-payments-staging triggers (2.96 sec)
+  https://polaris-payments-staging.dpathsg.workers.dev
+  Consumer for polaris-payments-staging
+Current Version ID: 2e13e0ab-d670-43a0-8bc0-28c5f554b9a1
+✅ Successfully deployed: wrangler.payments.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.notifications.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.notifications.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 10002.69 KiB / gzip: 1718.98 KiB
+Worker Startup Time: 56 ms
+Your Worker has access to the following bindings:
+Binding                                                                    Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                              KV Namespace                  
+env.NOTIFICATION_QUEUE (inherited)                                         Queue                         
+env.DB (polaris-staging-db)                                                D1 Database                   
+env.R2 (polaris-staging-storage)                                           R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                      Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                Environment Variable          
+env.APP_BASE_URL ("https://polaris-app-staging.dpathsg.w...")              Environment Variable          
+env.BETTER_AUTH_URL ("https://polaris-app-staging.dpathsg.w...")           Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                   Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                      Environment Variable          
+env.GENAI_PROVIDER_MODE ("google")                                         Environment Variable          
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                       Environment Variable          
+env.OPENAI_MODEL ("gemini-3.8-flash")                                      Environment Variable          
+
+Uploaded polaris-notifications-staging (7.56 sec)
+Deployed polaris-notifications-staging triggers (3.82 sec)
+  https://polaris-notifications-staging.dpathsg.workers.dev
+  schedule: */15 * * * *
+  Producer for polaris-notifications-staging
+  Consumer for polaris-notifications-staging
+Current Version ID: 11d588a2-0fc0-4c60-8f7e-44077a53c110
+✅ Successfully deployed: wrangler.notifications.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.gemini-proxy.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 5.58 KiB / gzip: 1.86 KiB
+Worker Startup Time: 1 ms
+Your Worker has access to the following bindings:
+Binding                          Resource                  
+env.ENVIRONMENT ("staging")      Environment Variable      
+
+Uploaded polaris-gemini-proxy-staging (2.44 sec)
+Deployed polaris-gemini-proxy-staging triggers (1.77 sec)
+  https://polaris-gemini-proxy-staging.dpathsg.workers.dev
+Current Version ID: 6502d172-e6b0-4872-9ec4-9efcc264b115
+✅ Successfully deployed: wrangler.gemini-proxy.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.payouts.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.payouts.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 544.70 KiB / gzip: 92.64 KiB
+Worker Startup Time: 39 ms
+Your Worker has access to the following bindings:
+Binding                                                                  Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                            KV Namespace                  
+env.PAYMENT_QUEUE (inherited)                                            Queue                         
+env.DB (polaris-staging-db)                                              D1 Database                   
+env.R2 (polaris-staging-storage)                                         R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                    Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                              Environment Variable          
+env.PAYMENT_AUTOMATION_USER_ID ("admin_ops_staging")                     Environment Variable          
+env.PAYMENT_AUTOMATION_PROCESSOR ("tango")                               Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                 Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                    Environment Variable          
+
+Uploaded polaris-payouts-staging (3.92 sec)
+Deployed polaris-payouts-staging triggers (1.52 sec)
+  https://polaris-payouts-staging.dpathsg.workers.dev
+  schedule: */30 * * * *
+  Producer for polaris-payments-staging
+Current Version ID: ae60ce08-6992-4ea0-867b-55765a8d68bc
+✅ Successfully deployed: wrangler.payouts.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.cohorts.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.cohorts.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 410.47 KiB / gzip: 71.48 KiB
+Worker Startup Time: 15 ms
+Your Worker has access to the following bindings:
+Binding                                                          Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                    KV Namespace                  
+env.DB (polaris-staging-db)                                      D1 Database                   
+env.R2 (polaris-staging-storage)                                 R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                            Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                      Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                         Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")            Environment Variable          
+
+Uploaded polaris-cohort-matcher-staging (5.67 sec)
+Deployed polaris-cohort-matcher-staging triggers (1.57 sec)
+  https://polaris-cohort-matcher-staging.dpathsg.workers.dev
+  schedule: 0 4 * * *
+Current Version ID: 1ed1b0c2-fb1a-418d-a735-775ef5826a48
+✅ Successfully deployed: wrangler.cohorts.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.exports.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.exports.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 886.04 KiB / gzip: 177.64 KiB
+Worker Startup Time: 23 ms
+Your Worker has access to the following bindings:
+Binding                                                                      Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)                                KV Namespace                  
+env.CAMPAIGN_EXPORT_QUEUE (inherited)                                        Queue                         
+env.DB (polaris-staging-db)                                                  D1 Database                   
+env.R2 (polaris-staging-storage)                                             R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                                        Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                  Environment Variable          
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                     Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                        Environment Variable          
+
+Uploaded polaris-campaign-exports-staging (4.75 sec)
+Deployed polaris-campaign-exports-staging triggers (3.86 sec)
+  https://polaris-campaign-exports-staging.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-campaign-exports-staging
+  Consumer for polaris-campaign-exports-staging
+Current Version ID: bd7d555d-972e-46c9-aed4-9244e2a5ae75
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+✅ Successfully deployed: wrangler.exports.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.cleanup.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 950.19 KiB / gzip: 149.44 KiB
+Worker Startup Time: 37 ms
+Your Worker has access to the following bindings:
+Binding                                                 Resource                      
+env.APP_KV (2992c482d64d44a5b3e909e6ee3808bc)           KV Namespace                  
+env.DB (polaris-staging-db)                             D1 Database                   
+env.R2 (polaris-staging-storage)                        R2 Bucket                     
+env.METRICS (polaris-staging-metrics)                   Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                             Environment Variable          
+
+Uploaded polaris-cleanup-staging (5.47 sec)
+Deployed polaris-cleanup-staging triggers (1.47 sec)
+  https://polaris-cleanup-staging.dpathsg.workers.dev
+  schedule: 0 2 * * *
+Current Version ID: 545eec37-31ac-43e1-9297-509dab658a80
+✅ Successfully deployed: wrangler.cleanup.jsonc
+
+
+▶️  pnpm exec wrangler deploy --config wrangler.analytics.jsonc --env staging
+
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.analytics.jsonc configuration:[0m
+
+  
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+Total Upload: 57.52 KiB / gzip: 11.58 KiB
+Worker Startup Time: 1 ms
+Your Worker has access to the following bindings:
+Binding                                                                             Resource                      
+env.METRICS (polaris-staging-metrics)                                               Analytics Engine Dataset      
+env.ENVIRONMENT ("staging")                                                         Environment Variable          
+env.ANALYTICS_ACCOUNT_ID ("e088ff4cfbabbcf4f331f420b459d417")                       Environment Variable          
+env.ANALYTICS_SMOKE_ENABLED ("true")                                                Environment Variable          
+env.ANALYTICS_SMOKE_WINDOW_HOURS ("6")                                              Environment Variable          
+env.ANALYTICS_SMOKE_ALERT_ON_EMPTY ("true")                                         Environment Variable          
+env.COST_RATE_GEMINI_PER_1K_TOKENS ("0.002")                                        Environment Variable          
+env.COST_RATE_WORKER_PER_MILLION_REQUESTS ("0.15")                                  Environment Variable          
+env.COST_RATE_D1_PER_MILLION_QUERIES ("1.00")                                       Environment Variable          
+env.COST_RATE_R2_PER_MILLION_OPERATIONS ("0.36")                                    Environment Variable          
+env.COST_ALERT_THRESHOLD_USD ("100")                                                Environment Variable          
+env.COST_WINDOW_HOURS ("24")                                                        Environment Variable          
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.15")                                            Environment Variable          
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                           Environment Variable          
+env.QUEUE_FAILURE_ALERT_THRESHOLD ("0.2")                                           Environment Variable          
+env.QUEUE_FAILURE_ALERT_WINDOW_HOURS ("6")                                          Environment Variable          
+env.QUEUE_FAILURE_MIN_EVENTS ("10")                                                 Environment Variable          
+env.QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD ("4")                                       Environment Variable          
+env.QUEUE_RELIABILITY_MAX_GROUPS ("200")                                            Environment Variable          
+env.STREAMING_ALERT_MAX_BYTES ("104857600")                                         Environment Variable          
+env.STREAMING_ALERT_MAX_DURATION_MS ("600000")                                      Environment Variable          
+env.EMAIL_SENDER_NAME ("Polaris Health")                                            Environment Variable          
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                               Environment Variable          
+
+Uploaded polaris-analytics-staging (3.72 sec)
+No targets deployed for polaris-analytics-staging (1.18 sec)
+Current Version ID: 15d3cf47-ef63-4e7e-9f87-3ee4e8ab0ace
+✅ Successfully deployed: wrangler.analytics.jsonc
+
+
+============================================================
+📊 Deployment Summary
+============================================================
+Total workers: 19
+✅ Successful: 19
+❌ Failed: 0
+
+============================================================
+🎉 All workers deployed successfully!
+
+Environment: staging
+
+============================================================
+

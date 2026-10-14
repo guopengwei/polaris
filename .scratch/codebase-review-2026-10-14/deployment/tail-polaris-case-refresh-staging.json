@@ -1,0 +1,13 @@
+{
+  "worker": "polaris-case-refresh-staging",
+  "windowSeconds": 45,
+  "events": [
+    {
+      "outcome": "ok",
+      "eventType": "scheduled",
+      "exceptions": 0,
+      "scriptVersion": "e28f0078-2c45-454f-806e-25f46565cf4e"
+    }
+  ],
+  "stderrPresent": false
+}

@@ -1,0 +1,115 @@
+[
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/auth/sign-in",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/auth/sign-in",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "main": 1,
+    "h1": 1,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/dashboard",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/dashboard/messages",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/dashboard/assistant",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/settings/password",
+    "status": 302,
+    "expected": 302,
+    "location": "/auth/sign-in",
+    "ok": true
+  },
+  {
+    "url": "https://polaris-app-staging.dpathsg.workers.dev/api/messages",
+    "status": 401,
+    "expected": 401,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-doc-staging.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-case-refresh-staging.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-payments-staging.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-payouts-staging.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-cohort-matcher-staging.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  },
+  {
+    "url": "https://polaris-campaign-exports-staging.dpathsg.workers.dev/health",
+    "status": 200,
+    "expected": 200,
+    "location": null,
+    "ok": true
+  }
+]

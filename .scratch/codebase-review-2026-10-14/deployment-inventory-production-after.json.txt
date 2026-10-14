@@ -1,0 +1,1328 @@
+[
+  {
+    "environment": "production",
+    "config": "wrangler.deep-search.jsonc",
+    "worker": "polaris-deep-search",
+    "createdOn": "2026-10-14T14:43:43.555069Z",
+    "versions": [
+      {
+        "version_id": "14db524e-9cdd-4430-97da-f47497030433",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY",
+      "KAOPU_API_KEY",
+      "OPENAI_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DEEP_SEARCH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.guideline.jsonc",
+    "worker": "polaris-guideline",
+    "createdOn": "2026-10-14T14:43:16.23025Z",
+    "versions": [
+      {
+        "version_id": "33b2cebc-98bc-4b62-8138-05f88b4860db",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "API_AUTH_TOKEN",
+      "GEMINI_API_KEY",
+      "OPENAI_API_KEY",
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "GUIDELINE_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.ai.jsonc",
+    "worker": "polaris-ai",
+    "createdOn": "2026-10-14T14:44:01.326309Z",
+    "versions": [
+      {
+        "version_id": "81afbf6a-9a09-4e89-88a5-95e06f646778",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY",
+      "KAOPU_API_KEY",
+      "LLM_CACHE_ENCRYPTION_KEYS",
+      "OPENAI_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "AI_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.trials.jsonc",
+    "worker": "polaris-trial-matcher",
+    "createdOn": "2026-10-14T14:45:03.117467Z",
+    "versions": [
+      {
+        "version_id": "9ef11b79-4962-4837-b1bc-53411cf22dad",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY",
+      "KAOPU_API_KEY",
+      "LLM_CACHE_ENCRYPTION_KEYS",
+      "OPENAI_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      },
+      {
+        "name": "TRIAL_MATCHING_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.second-opinion.jsonc",
+    "worker": "polaris-second-opinion",
+    "createdOn": "2026-10-14T14:44:45.110903Z",
+    "versions": [
+      {
+        "version_id": "2c03b4c8-2190-4df3-b288-814a2513aaf6",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "API_AUTH_TOKEN",
+      "GEMINI_API_KEY",
+      "OPENAI_API_KEY",
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      },
+      {
+        "name": "SECOND_OPINION_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.doc.jsonc",
+    "worker": "polaris-doc",
+    "createdOn": "2026-10-14T14:44:16.363668Z",
+    "versions": [
+      {
+        "version_id": "d0d1caf8-b9f3-40ea-82a2-34469a5cc4a6",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY",
+      "KAOPU_API_KEY",
+      "OPENAI_API_KEY",
+      "OPENAI_OCR_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "AI_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DOCUMENT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.pro-reports.jsonc",
+    "worker": "polaris-pro-reports",
+    "createdOn": "2026-10-14T14:45:38.085235Z",
+    "versions": [
+      {
+        "version_id": "a1ba4037-5b59-434a-a44f-f59736ee22c0",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PRO_REPORTS_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.molecular-tumor-board.jsonc",
+    "worker": "polaris-molecular-tumor-board",
+    "createdOn": "2026-10-14T14:45:22.993148Z",
+    "versions": [
+      {
+        "version_id": "db947bc3-469d-4561-b984-7d79752cf350",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "MOLECULAR_TUMOR_BOARD_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.pdf.jsonc",
+    "worker": "polaris-pdf",
+    "createdOn": "2026-10-14T14:45:56.136595Z",
+    "versions": [
+      {
+        "version_id": "84fd668c-add8-49da-9e9f-b5aee1b68fe5",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.case-refresh.jsonc",
+    "worker": "polaris-case-refresh",
+    "createdOn": "2026-10-14T14:46:12.427617Z",
+    "versions": [
+      {
+        "version_id": "da49331a-1d64-4740-ac35-e3f6fecb6bcd",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DEEP_SEARCH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DOCUMENT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "GUIDELINE_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "MOLECULAR_TUMOR_BOARD_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      },
+      {
+        "name": "SECOND_OPINION_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "TRIAL_MATCHING_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.payments.jsonc",
+    "worker": "polaris-payments",
+    "createdOn": "2026-10-14T14:46:43.565463Z",
+    "versions": [
+      {
+        "version_id": "6b802be8-0300-419e-9122-4e7c856531e7",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "PAYMENT_PROVIDER_API_KEY",
+      "PAYMENT_PROVIDER_KEY",
+      "PAYMENT_WEBHOOK_SECRET",
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.jsonc",
+    "worker": "polaris-app",
+    "createdOn": "2026-10-14T14:46:32.492915Z",
+    "versions": [
+      {
+        "version_id": "d903b1e3-b377-45d7-8391-aeb140c62e73",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "API_AUTH_TOKEN",
+      "BETTER_AUTH_SECRET",
+      "GEMINI_API_KEY",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "LLM_CACHE_ENCRYPTION_KEYS",
+      "OPENAI_API_KEY",
+      "RESEND_API_KEY",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "AI_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "AI_SERVICE",
+        "type": "service",
+        "id": null,
+        "service": "polaris-ai",
+        "bucket_name": null
+      },
+      {
+        "name": "ANALYSIS_ORCHESTRATION_EVENTS",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CAMPAIGN_EXPORT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CASE_REFRESH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DEEP_SEARCH_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DEEP_SEARCH_SERVICE",
+        "type": "service",
+        "id": null,
+        "service": "polaris-deep-search",
+        "bucket_name": null
+      },
+      {
+        "name": "DOC_SERVICE",
+        "type": "service",
+        "id": null,
+        "service": "polaris-doc",
+        "bucket_name": null
+      },
+      {
+        "name": "DOCUMENT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "GUIDELINE_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "GUIDELINE_SERVICE",
+        "type": "service",
+        "id": null,
+        "service": "polaris-guideline",
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "MOLECULAR_TUMOR_BOARD_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "NOTIFICATION_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PAYMENT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PDF_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PRO_REPORTS_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      },
+      {
+        "name": "SECOND_OPINION_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "SECOND_OPINION_SERVICE",
+        "type": "service",
+        "id": null,
+        "service": "polaris-second-opinion",
+        "bucket_name": null
+      },
+      {
+        "name": "TRIAL_MATCHING_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.payouts.jsonc",
+    "worker": "polaris-payouts",
+    "createdOn": "2026-10-14T14:47:23.154259Z",
+    "versions": [
+      {
+        "version_id": "5dfa1c0b-3b49-4fc6-ab07-f5467ee0d3f7",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "PAYMENT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.gemini-proxy.jsonc",
+    "worker": "polaris-gemini-proxy",
+    "createdOn": "2026-10-14T14:47:13.471999Z",
+    "versions": [
+      {
+        "version_id": "6fbd6310-e3a6-4fad-a92d-779162a6a4c9",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "GEMINI_API_KEY",
+      "PROXY_API_TOKEN"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": []
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.notifications.jsonc",
+    "worker": "polaris-notifications",
+    "createdOn": "2026-10-14T14:47:00.708656Z",
+    "versions": [
+      {
+        "version_id": "2d0c4185-0b6a-400e-b967-31bd0a968253",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "BETTER_AUTH_SECRET",
+      "GEMINI_API_KEY",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "LLM_CACHE_ENCRYPTION_KEYS",
+      "OPENAI_API_KEY",
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "NOTIFICATION_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.exports.jsonc",
+    "worker": "polaris-campaign-exports",
+    "createdOn": "2026-10-14T14:47:39.551736Z",
+    "versions": [
+      {
+        "version_id": "b8c29898-21d8-4cbe-8529-fb901d7b92c7",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "CAMPAIGN_EXPORT_QUEUE",
+        "type": "queue",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.cohorts.jsonc",
+    "worker": "polaris-cohort-matcher",
+    "createdOn": "2026-10-14T14:47:30.895856Z",
+    "versions": [
+      {
+        "version_id": "236d4a59-413f-4536-a5e6-46dd91c56991",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "RESEND_API_KEY"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.cleanup.jsonc",
+    "worker": "polaris-cleanup",
+    "createdOn": "2026-10-14T14:47:50.560781Z",
+    "versions": [
+      {
+        "version_id": "de7ec1e4-e1cb-45c2-a8b4-bf59c9c4b024",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "APP_KV",
+        "type": "kv_namespace",
+        "id": "f1966aed7e5744ddbd8b95f2f8bb65ca",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "R2",
+        "type": "r2_bucket",
+        "id": null,
+        "service": null,
+        "bucket_name": "polaris-prod-storage"
+      }
+    ]
+  },
+  {
+    "environment": "production",
+    "config": "wrangler.analytics.jsonc",
+    "worker": "polaris-analytics",
+    "createdOn": "2026-10-14T14:47:58.973165Z",
+    "versions": [
+      {
+        "version_id": "d4dee17e-611b-4c56-a8bb-90b52ab288ef",
+        "percentage": 100
+      }
+    ],
+    "secretNames": [
+      "ANALYTICS_API_TOKEN"
+    ],
+    "missingRequiredSecrets": [],
+    "variableDrift": [],
+    "remoteOnlyVariables": [],
+    "bindings": [
+      {
+        "name": "EMAIL",
+        "type": "send_email",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      },
+      {
+        "name": "METRICS",
+        "type": "analytics_engine",
+        "id": null,
+        "service": null,
+        "bucket_name": null
+      }
+    ]
+  }
+]

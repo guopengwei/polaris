@@ -1,0 +1,39 @@
+{
+  "environment": "staging",
+  "queues": [
+    {
+      "name": "polaris-notifications-staging",
+      "consumers": [
+        {
+          "script": "polaris-notifications-staging",
+          "settings": {
+            "batch_size": 1,
+            "max_retries": 4,
+            "max_wait_time_ms": 5000,
+            "max_concurrency": 10,
+            "retry_delay": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "polaris-payments-staging",
+      "consumers": [
+        {
+          "script": "polaris-payments-staging",
+          "settings": {
+            "batch_size": 1,
+            "max_retries": 4,
+            "max_wait_time_ms": 5000,
+            "max_concurrency": 10,
+            "retry_delay": 0
+          }
+        }
+      ]
+    }
+  ],
+  "analyticsSubdomain": {
+    "enabled": false,
+    "previews_enabled": false
+  }
+}

@@ -58,6 +58,7 @@ migration note, or old design document as current behavior.
 | Review the analysis source-label production release | [Production analysis source-label removal](validation/production-analysis-source-label-removal-2026-09-04.md) |
 | Review the Case Refresh production cutover, rollback, fixes, and soak baseline | [Production Case Refresh cutover](validation/production-case-refresh-cutover-2026-09-05.md) |
 | Review trial provider timeout recovery | [Trial provider recovery](validation/trial-provider-recovery-production-2026-10-11.md) |
+| Review the October 14 codebase fixes and deployment | [Codebase review production release](validation/codebase-review-production-release-2026-10-14.md) |
 | Work on Trial Candidate Assessments | [Trial Candidate Assessment](trial-candidate-assessment.md) |
 | Validate the trial-results UI | [Clinical Trial Results Experience](clinical-trial-results-experience.md) |
 | Use repository-specific agent workflows | [Agent documentation](agents/README.md) |

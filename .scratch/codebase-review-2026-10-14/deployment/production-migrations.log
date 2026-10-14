@@ -1,0 +1,76 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote 
+
+Migrations to be applied:
+┌────────────────────────────────────────┐
+│ name                                   │
+├────────────────────────────────────────┤
+│ 0086_notification_principals.sql       │
+├────────────────────────────────────────┤
+│ 0087_professional_artifact_erasure.sql │
+├────────────────────────────────────────┤
+│ 0088_clinical_summary_outbox.sql       │
+├────────────────────────────────────────┤
+│ 0089_deep_search_terminal_repair.sql   │
+└────────────────────────────────────────┘
+? About to apply 4 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on remote database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 5 commands in 31.74ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 1.36ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ 🕒️    │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 2 commands in 1.09ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ 🕒️    │
+└────────────────────────────────────────┴────────┘
+🌀 Executing on remote database DB (cda78400-d9a2-4fa8-8631-7b881c4dce81):
+🌀 To execute on your local development database, remove the --remote flag from your wrangler command.
+🚣 Executed 6 commands in 4.26ms
+┌────────────────────────────────────────┬────────┐
+│ name                                   │ status │
+├────────────────────────────────────────┼────────┤
+│ 0086_notification_principals.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0087_professional_artifact_erasure.sql │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0088_clinical_summary_outbox.sql       │ ✅     │
+├────────────────────────────────────────┼────────┤
+│ 0089_deep_search_terminal_repair.sql   │ ✅     │
+└────────────────────────────────────────┴────────┘
