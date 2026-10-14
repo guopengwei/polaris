@@ -1,8 +1,11 @@
 # Polaris codebase review and remediation plan
 
-Implementation follow-up: all 29 findings are addressed in the working tree. See
-[remediation and verification](REMEDIATION.md) for changes, regression tests and
-rollout requirements. The original review below describes the pre-fix baseline.
+Implementation follow-up: all 29 findings were fixed in commit `bf63bdfa` and
+deployed to staging and production on October 14. See
+[remediation and verification](REMEDIATION.md) for changes and regression tests,
+and the [release record](../../docs/validation/codebase-review-production-release-2026-10-14.md)
+for deployed versions, migrations, checks and validation limits. The original
+review below describes the pre-fix baseline.
 
 Reviewed **`9e6dcef824a80d8a7e86e46313f6c4169373c38b`**, branch `main`, on **2026-10-14**. The starting working tree was clean. Production source is unchanged; this directory contains the review, diagnostic probes and verification logs.
 

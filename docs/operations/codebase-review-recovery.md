@@ -1,7 +1,9 @@
 # October 14 recovery procedures
 
-These procedures accompany the local fixes for the October 14 codebase review.
-They are not deployment evidence. Apply migrations `0086` through `0089`, in
+These procedures accompany the fixes for the October 14 codebase review.
+The [release record](../validation/codebase-review-production-release-2026-10-14.md)
+documents their staging and production deployment, verification and remaining
+validation limits. For another environment, apply migrations `0086` through `0089`, in
 order, before deploying the app and affected Workers. Keep the migrations on
 application rollback. No environment variables or new bindings are required.
 The notifications and payments consumers now explicitly configure four broker

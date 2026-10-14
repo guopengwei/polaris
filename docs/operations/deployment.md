@@ -50,7 +50,9 @@ Cloudflare. Review its list against [Worker topology](../architecture/workers.md
 
 `scripts/deploy-all-workers.mjs` builds once and deploys targets in four phases:
 
-1. service-bound Workers: guideline, Deep Search, AI, document, second opinion;
+1. service and workload Workers: guideline, Deep Search, AI, document, second
+   opinion, trials, Molecular Tumor Board, professional reports, PDF, and Case
+   Refresh;
 2. the built main application;
 3. queue consumers and scheduled operational Workers; and
 4. the sole analytics Worker.
@@ -62,6 +64,24 @@ resuming. It does not roll back already deployed targets.
 The main app is deployed from `build/server/wrangler.json`, not directly from
 the root `wrangler.jsonc`. For a named environment, the script merges the
 source environment block into that built config after the React Router build.
+Set `CLOUDFLARE_ENV=staging` for a staging build so the Vite Cloudflare plugin
+also selects staging during compilation. For an ordinary staging deployment:
+
+```bash
+CLOUDFLARE_ENV=staging pnpm deploy:all:staging
+```
+
+`--skip-build` also skips the script's environment merge. When reusing a staging
+build, prepare its deployment config explicitly before deploying:
+
+```bash
+CLOUDFLARE_ENV=staging pnpm build
+node --input-type=module -e 'import { prepareAppBuildConfig } from "./scripts/deploy-all-workers.mjs"; prepareAppBuildConfig("staging");'
+pnpm deploy:all:staging --skip-build
+```
+
+Build production with `CLOUDFLARE_ENV` unset. Never reuse the staging build for a
+production deployment.
 
 ## Staging
 
