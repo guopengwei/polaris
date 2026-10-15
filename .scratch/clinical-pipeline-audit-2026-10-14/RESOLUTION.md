@@ -1,11 +1,12 @@
 # Clinical pipeline audit remediation
 
-Status: resolved in the local implementation. Deployment and historical-data review remain operational follow-up.
+Status: all 35 findings resolved and deployed to staging and production on October 14, 2026 (Pacific time). Historical clinical review remains a separate operational task.
 Baseline: `b65e1e14671d75128589be0ec1bf6090986da9ec`.
 
 All 35 counted findings have code and regression coverage. The original audit
-records and diagnostic probes remain retained. This record does not claim a
-production deployment or retrospective clinical certification.
+records and diagnostic probes remain retained. The [production release record](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md)
+identifies the deployed versions and live verification. Neither software tests
+nor deployment certify historical clinical output.
 
 | Finding | Resolution | Regression evidence (tests/) |
 | --- | --- | --- |
@@ -54,11 +55,15 @@ production deployment or retrospective clinical certification.
 
 ## Release and historical-data work
 
-Apply migrations 0090–0092 with their Drizzle metadata and coordinated GA/SO
-writer cutover. Prepare the pinned font assets before enabling the new PDF
-renderer. The [rollout procedure](../../docs/operations/clinical-pipeline-audit-rollout.md)
-contains the exact prerequisites and a bounded, SELECT-only inventory command.
-No production data was queried or changed in this task.
+Both environments received migrations 0090–0092, all 19 Workers, and six pinned
+full font assets through the coordinated GA/SO writer cutover. Live checks
+verified every active version, 20 HTTP/asset responses per environment, unchanged
+secret names and bindings, enabled queue delivery, and zero remaining dirty
+snapshot heads. The production clinical release activation pointer was preserved.
+The [rollout procedure](../../docs/operations/clinical-pipeline-audit-rollout.md)
+contains the prerequisites and a bounded, SELECT-only historical inventory
+command. Operational verification used content-free database aggregates;
+historical clinical artifacts were not adjudicated or repaired.
 
 The inventory selects candidates for review; it does not certify old dates,
 reports or PDFs. Preserve original artifacts, resolve ambiguous facts through
@@ -68,6 +73,15 @@ evidence stop for review instead of being presented as complete output.
 
 ## Final verification
 
+- Deployment preflight completed a green full suite: **481 files / 3,201 tests
+  passed**, with two files / three live tests skipped. See
+  [full preflight run](deployment/full-tests-final.log). This supersedes the
+  earlier non-green implementation sweep below.
+- Staging exposed a PDF module-startup error missed by packaging. The corrected
+  font loader passed **37 focused PDF tests**, strict types, actual workerd
+  startup and six mixed-script PDFs using full production fonts. Both apps were
+  rebuilt before final deployment. See [runtime evidence](deployment/pdf-runtime/README.md)
+  and the [release record](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md).
 - App production build, React Router type generation, and strict TypeScript: passed.
 - Biome: passed with warnings; locale scan and coverage: passed for all sixteen
   locales with zero translation issues. D1 write-model and module-size gates:
@@ -96,5 +110,7 @@ evidence stop for review instead of being presented as complete output.
   and [local bundle log](remediation-document-worker-dry-run.log).
 
 Counts overlap across focused runs and are not summed. Logs are retained here.
-No live provider generation, clinical adjudication, production inventory,
-remote font provisioning, or deployment was performed.
+No live provider generation, authenticated patient journey, email delivery or
+payment submission was initiated for validation. Routine deployed background
+processing resumed after cutover. Clinical adjudication and historical repair
+remain separate from the completed software release.

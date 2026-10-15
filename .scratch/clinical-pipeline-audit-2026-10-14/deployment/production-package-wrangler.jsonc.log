@@ -1,0 +1,188 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Attaching additional modules:
+┌──────────────────────────────────────────────────────────┬──────┬──────────────┐
+│ Name                                                     │ Type │ Size         │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisCard-BdZtxmc3.js                 │ esm  │ 29.28 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/GuidelineAnalysisProgressCard-BhBUGsiB.js         │ esm  │ 1.44 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/analysis-report-workspace-DdJOS35s.js             │ esm  │ 15.42 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ar-vdgTQbqk.js                                    │ esm  │ 26.13 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/biomarker-history-chart-BptuqGUE.js               │ esm  │ 6.65 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/bun-sqlite-dialect-C7ftEUSI-B-AGoh6C.js           │ esm  │ 3.06 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/create-proxy-patient-dialog-D-vUOcCQ.js           │ esm  │ 2.80 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/d1-sqlite-dialect-BZmaVTp8-EM-nXMlT.js            │ esm  │ 2.75 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/de-DBEMz0bQ.js                                    │ esm  │ 20.46 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/deep-search-worker.server-CiN1JRdB.js             │ esm  │ 9.53 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-insights.server-DBkBg7tu.js              │ esm  │ 197.51 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/document-review-noop.server-BDu3QZVL.js           │ esm  │ 1.40 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sender.server-xmoOBWOE.js                   │ esm  │ 5.57 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-in.server-pEyPQAA1.js                  │ esm  │ 0.50 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/email-sign-up.server-C5QW2XEr.js                  │ esm  │ 0.56 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/en-Cu37yxY1.js                                    │ esm  │ 16.62 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/es-DbNcrVC-.js                                    │ esm  │ 19.33 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/fr-BmwA-xTy.js                                    │ esm  │ 21.21 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/id-BiyL80gU.js                                    │ esm  │ 18.00 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-7MWnDOq3.js                                 │ esm  │ 5.70 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-BhzfKvH3.js                                 │ esm  │ 390.06 KiB   │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-C0pr_SyR.js                                 │ esm  │ 5279.57 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/index-Ds5yF1gS.js                                 │ esm  │ 0.06 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/initial-shell-icons-CZxQOSUz.js                   │ esm  │ 17.49 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ja-C3C95ScA.js                                    │ esm  │ 22.24 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ko-CxQkohP9.js                                    │ esm  │ 19.71 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/kysely-migration-tables-DFfmKhq--BgyPPTQQ.js      │ esm  │ 0.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/lo-BOhoC-37.js                                    │ esm  │ 43.63 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/markdown-renderer-HDAFhJh0.js                     │ esm  │ 5.77 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/ms-CsotAGb9.js                                    │ esm  │ 18.82 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/my-D9PnpGKT.js                                    │ esm  │ 59.44 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/nccn.server-C8sNZqpv.js                           │ esm  │ 1681.06 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/node-sqlite-dialect-BnGj7mMZ.js                   │ esm  │ 3.05 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/password-recovery.server-CaqWcsGY.js              │ esm  │ 0.67 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/patient-historical-deep-search.server-BBsj2vaJ.js │ esm  │ 2.49 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/professional-tools-panel-BkUymkRo.js              │ esm  │ 2.50 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/proxy-patient-profile-form-cxrwA8HO.js            │ esm  │ 2.07 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/recent-activity-Dyeg8UAw.js                       │ esm  │ 3.32 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/resolution-panel-DAgVOuPC.js                      │ esm  │ 18.70 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sonner.client-Dq1cyDfb.js                         │ esm  │ 0.04 KiB     │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/sw-CylbPSft.js                                    │ esm  │ 18.01 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/th-wPqTDmoY.js                                    │ esm  │ 44.94 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/vi-iiLJboj5.js                                    │ esm  │ 23.60 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/worker-entry-XKV_VdwF.js                          │ esm  │ 6027.37 KiB  │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-D6U6gNNk.js                                    │ esm  │ 14.72 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ assets/zh-Hant-D14a0D6Q.js                               │ esm  │ 14.52 KiB    │
+├──────────────────────────────────────────────────────────┼──────┼──────────────┤
+│ Total (46 modules)                                       │      │ 14117.86 KiB │
+└──────────────────────────────────────────────────────────┴──────┴──────────────┘
+✨ Read 482 files from the assets directory /Users/gw/Documents/polaris/build/client
+Total Upload: 14118.01 KiB / gzip: 3608.44 KiB
+Your Worker has access to the following bindings:
+Binding                                                                                                          Resource
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                                    KV Namespace
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                                     Send Email
+env.DOCUMENT_QUEUE (polaris-documents)                                                                           Queue
+env.AI_QUEUE (polaris-ai-tasks)                                                                                  Queue
+env.NOTIFICATION_QUEUE (polaris-notifications)                                                                   Queue
+env.PAYMENT_QUEUE (polaris-payments)                                                                             Queue
+env.DEEP_SEARCH_QUEUE (polaris-deep-search-tasks)                                                                Queue
+env.GUIDELINE_QUEUE (polaris-guideline)                                                                          Queue
+env.SECOND_OPINION_QUEUE (polaris-second-opinion)                                                                Queue
+env.TRIAL_MATCHING_QUEUE (polaris-trial-matching)                                                                Queue
+env.CAMPAIGN_EXPORT_QUEUE (polaris-campaign-exports)                                                             Queue
+env.MOLECULAR_TUMOR_BOARD_QUEUE (polaris-molecular-tumor-board)                                                  Queue
+env.PRO_REPORTS_QUEUE (polaris-pro-reports-queue)                                                                Queue
+env.ANALYSIS_ORCHESTRATION_EVENTS (polaris-analysis-orchestration-events)                                        Queue
+env.PDF_QUEUE (polaris-report-pdf)                                                                               Queue
+env.CASE_REFRESH_QUEUE (polaris-case-refresh)                                                                    Queue
+env.DB (polaris-prod-db)                                                                                         D1 Database
+env.R2 (polaris-prod-storage)                                                                                    R2 Bucket
+env.DOC_SERVICE (polaris-doc)                                                                                    Worker
+env.AI_SERVICE (polaris-ai)                                                                                      Worker
+env.GUIDELINE_SERVICE (polaris-guideline)                                                                        Worker
+env.SECOND_OPINION_SERVICE (polaris-second-opinion)                                                              Worker
+env.DEEP_SEARCH_SERVICE (polaris-deep-search)                                                                    Worker
+env.METRICS (polaris-metrics)                                                                                    Analytics Engine Dataset
+env.APP_BASE_URL ("https://polaris.dpath.ai")                                                                    Environment Variable
+env.ENVIRONMENT ("production")                                                                                   Environment Variable
+env.DOC_WORKER_CONCURRENCY ("10")                                                                                Environment Variable
+env.DOC_STRUCTURED_ATTEMPTS ("3")                                                                                Environment Variable
+env.DOC_STRUCTURED_BACKOFF_MS ("500")                                                                            Environment Variable
+env.DOC_STRUCTURED_BACKOFF_MAX_MS ("5000")                                                                       Environment Variable
+env.BETTER_AUTH_URL ("https://polaris.dpath.ai")                                                                 Environment Variable
+env.ALLOWED_ORIGINS ("https://polaris.dpath.ai")                                                                 Environment Variable
+env.SESSION_MAX_AGE_SECONDS ("1209600")                                                                          Environment Variable
+env.SESSION_UPDATE_AGE_SECONDS ("43200")                                                                         Environment Variable
+env.SESSION_FRESH_AGE_SECONDS ("300")                                                                            Environment Variable
+env.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS ("300")                                                                 Environment Variable
+env.LLM_CACHE_ACTIVE_KEY_VERSION ("1")                                                                           Environment Variable
+env.LLM_CACHE_DEFAULT_TTL_SECONDS ("86400")                                                                      Environment Variable
+env.GEMINI_MODEL ("gemini-3.8-flash")                                                                            Environment Variable
+env.GENAI_PROVIDER_MODE ("google")                                                                               Environment Variable
+env.PATIENT_ASSISTANT_AI_RELEASE_APPROVED ("true")                                                               Environment Variable
+env.CAREGIVER_MANAGE_CAPABILITIES_V1 ("false")                                                                   Environment Variable
+env.PROFESSIONAL_GRANTED_PATIENT_WORKFLOWS ("false")                                                             Environment Variable
+env.RESEARCH_EXPORT_RELEASE_APPROVED ("true")                                                                    Environment Variable
+env.MOLECULAR_TUMOR_BOARD_RELEASE_APPROVED ("true")                                                              Environment Variable
+env.LLM_JOB_RUNTIME_V2_AI ("true")                                                                               Environment Variable
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                                        Environment Variable
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                                   Environment Variable
+env.LLM_JOB_RUNTIME_V2_TRIAL_MATCHER ("true")                                                                    Environment Variable
+env.LLM_JOB_RUNTIME_V2_MTB ("true")                                                                              Environment Variable
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                                        Environment Variable
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                                   Environment Variable
+env.ANALYSIS_REPORT_V2_TRIAL_MATCHER ("true")                                                                    Environment Variable
+env.CLINICAL_TRIAL_RESULTS_EXPERIENCE ("false")                                                                  Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_STATE ("active")                                                          Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_RELEASE_EVIDENCE_VERIFIED ("true")                                                Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_OWNER_ACTIVATION_APPROVED ("true")                                                Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_ASYNC_V1 ("true")                                                                 Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V2_STAGING ("false")                                                              Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V3_STAGING ("false")                                                              Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V4_STAGING ("false")                                                              Environment Variable
+env.TRIAL_CANDIDATE_ASSESSMENT_V5_STAGING ("false")                                                              Environment Variable
+env.ANALYSIS_REPORT_V2_DEEP_SEARCH ("true")                                                                      Environment Variable
+env.ANALYSIS_REPORT_V2_MTB ("true")                                                                              Environment Variable
+env.GROUNDED_EVIDENCE_V1_DEEP_SEARCH ("false")                                                                   Environment Variable
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                                                Environment Variable
+env.GROUNDED_EVIDENCE_V1_MTB ("false")                                                                           Environment Variable
+env.RUN_ALL_ORCHESTRATION_V2 ("true")                                                                            Environment Variable
+env.RUN_ALL_ORCHESTRATION_V2_PERCENT ("5")                                                                       Environment Variable
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                                             Environment Variable
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                                            Environment Variable
+env.ADMIN_USER_IDS ("gmRFzJR4f3tdRJXMAh2fP7aDQh9dCbwb")                                                          Environment Variable
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.1")                                                                          Environment Variable
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                                        Environment Variable
+env.AMAZON_GIFT_CARD_SKU ("polaris-amazon-digital")                                                              Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                                         Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                                            Environment Variable
+env.STRIPE_PUBLISHABLE_KEY ("pk_live_51Sa70M2dmgAsRO6Ehwuigb101snf...")                                          Environment Variable
+env.STRIPE_PRODUCT_ID ("prod_TXEyRqSnBv07Ox")                                                                    Environment Variable
+env.CREDIT_PRICE_CENTS ("100")                                                                                   Environment Variable
+env.FREE_TRIAL_CREDITS ("200")                                                                                   Environment Variable
+
+--dry-run: exiting now.

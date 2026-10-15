@@ -1,0 +1,48 @@
+[
+  {
+    "name": "polaris-guideline-staging",
+    "settings": {
+      "delivery_delay": 0,
+      "delivery_paused": false,
+      "message_retention_period": 345600
+    },
+    "consumers": [
+      {
+        "script": "polaris-guideline-staging",
+        "dead_letter_queue": "polaris-guideline-dead-letter-staging",
+        "settings": {
+          "batch_size": 1,
+          "max_retries": 2,
+          "max_wait_time_ms": 5000,
+          "max_concurrency": 10,
+          "retry_delay": 0
+        },
+        "consumer_id": "e7070714b57948b8b0ef3037fa554330",
+        "type": "worker"
+      }
+    ]
+  },
+  {
+    "name": "polaris-second-opinion-staging",
+    "settings": {
+      "delivery_delay": 0,
+      "delivery_paused": false,
+      "message_retention_period": 345600
+    },
+    "consumers": [
+      {
+        "script": "polaris-second-opinion-staging",
+        "dead_letter_queue": "polaris-second-opinion-dead-letter-staging",
+        "settings": {
+          "batch_size": 1,
+          "max_retries": 2,
+          "max_wait_time_ms": 5000,
+          "max_concurrency": 10,
+          "retry_delay": 0
+        },
+        "consumer_id": "91465428e2304f1c86a74b824551ec53",
+        "type": "worker"
+      }
+    ]
+  }
+]

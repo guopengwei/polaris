@@ -1,0 +1,244 @@
+[
+  {
+    "results": [
+      {
+        "foreign_key_violations": 0
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 206.1851
+      },
+      "duration": 206.1851,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 0,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "guideline_analysis_input_lookup",
+        "is_unique": 0
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2026
+      },
+      "duration": 0.2026,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 7,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "second_opinion_input_lookup",
+        "is_unique": 0
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.1534
+      },
+      "duration": 0.1534,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 5,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "dirty"
+      },
+      {
+        "name": "refresh_attempted_at"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.1274
+      },
+      "duration": 0.1274,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 5,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "name": "planning_command"
+      },
+      {
+        "name": "planning_revision"
+      },
+      {
+        "name": "initialized_revision"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2206
+      },
+      "duration": 0.2206,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 27,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "dirty_heads": 0
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.1266
+      },
+      "duration": 0.1266,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 0,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 3.5686
+      },
+      "duration": 3.5686,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 2141,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "worker": "guideline",
+        "status": "processing",
+        "count": 4
+      },
+      {
+        "worker": "guideline",
+        "status": "queued",
+        "count": 1
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2686
+      },
+      "duration": 0.2686,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 13,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [
+      {
+        "id": "global",
+        "active_release_set_id": "release-0fa53ff61ae035c9c3e9df533664cdf3",
+        "previous_release_set_id": "release-ef4915fb1acffe0fc117d23627ddee1a",
+        "revision": 6
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.4279
+      },
+      "duration": 0.4279,
+      "changes": 0,
+      "last_row_id": 5217,
+      "changed_db": false,
+      "size_after": 959451136,
+      "rows_read": 1,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

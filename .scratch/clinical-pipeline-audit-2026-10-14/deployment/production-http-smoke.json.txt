@@ -1,0 +1,112 @@
+[
+  {
+    "path": "/",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/auth/sign-in",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/dashboard",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/messages",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/api/messages",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 401,
+    "pass": true
+  },
+  {
+    "path": "/",
+    "agent": "Googlebot",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/auth/sign-in",
+    "agent": "Googlebot",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/dashboard",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/messages",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/api/messages",
+    "agent": "Googlebot",
+    "status": 401,
+    "pass": true
+  },
+  {
+    "worker": "polaris-doc",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-case-refresh",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-pdf",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-payments",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-payouts",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-cohort-matcher",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-campaign-exports",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-guideline",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-second-opinion",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "asset": "CaregiverGuidelinesContent-DcoMgvoR.js",
+    "status": 200,
+    "pass": true
+  }
+]

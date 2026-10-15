@@ -1,0 +1,1 @@
+{"eventTimestamp":"2026-10-15T06:22:08.852Z","eventType":"tail_summary","outcome":"no_scheduled_events_observed","version":"c0a14b3b-ac20-4d8b-b67d-8effe4c2b08f","exceptionCount":0}

@@ -1,0 +1,1 @@
+{"name":"pdf-runtime-local","main":"entry.ts","compatibility_date":"2026-08-27","compatibility_flags":["nodejs_compat"],"r2_buckets":[{"binding":"R2","bucket_name":"pdf-runtime-local"}]}

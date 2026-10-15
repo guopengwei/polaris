@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 /Users/gw/Documents/polaris
+
+ ✓ tests/clinical-pipeline/pdf-rendering.test.ts (21 tests) 458ms
+stdout | tests/pdf.worker.test.ts > pdf worker > writes a guideline PDF to R2 and persists pdf_key
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '1ea59a96-da34-4d03-8329-f7bc3c4cf7f7',
+  traceId: '3224005894224404b2801b7758b15f83',
+  reportType: 'guideline',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/guideline/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > writes a patient education PDF to R2 and persists pdf_key
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '654008b5-069a-43de-848e-140ebdaa65b2',
+  traceId: 'a4e05258eb654800b4f7ffbc480328f2',
+  reportType: 'patient-education',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/patient-education/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > persists localized trial PDFs for separate jobs with the same context
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: '11a6b247-a169-446c-83d0-d32fa41ecee6',
+  traceId: '14d7d54f68534a5d990fe56b830c1f6a',
+  reportType: 'trial-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/trial-search/[redacted-id]/presentation-v2.pdf'
+}
+
+stdout | tests/pdf.worker.test.ts > pdf worker > persists localized trial PDFs for separate jobs with the same context
+Generated report PDF {
+  scope: 'pdf-worker',
+  requestId: 'b3cda66c-e978-4521-8e13-bb85915076de',
+  traceId: 'd6d68a9c100a47828a1a13359b517a56',
+  reportType: 'trial-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  pdfKey: 'reports/[redacted-id]/trial-search/[redacted-id]/presentation-v2.pdf'
+}
+
+stderr | tests/pdf.worker.test.ts > pdf worker > marks deep-search report as failed when report body is missing
+Report PDF generation failed {
+  scope: 'pdf-worker',
+  requestId: 'ecb64dec-e679-40f1-8dc1-742bd23015ea',
+  traceId: '0c1af3b91f9140a7940e413dd0c446ee',
+  reportType: 'deep-search',
+  reportId: '[redacted]',
+  patientId: '[redacted]',
+  retryable: false,
+  attempts: 1,
+  error: '[redacted]'
+}
+
+ ✓ tests/pdf.worker.test.ts (5 tests) 1487ms
+ ✓ tests/trial-candidate-assessment.v5-three-answers.test.ts (11 tests) 821ms
+     ✓ retains conflict reasons, exact criteria, contacts and explicit whole-artifact fallback  618ms
+
+ Test Files  3 passed (3)
+      Tests  37 passed (37)
+   Start at  23:00:29
+   Duration  11.71s (transform 4.60s, setup 0ms, import 7.37s, tests 2.77s, environment 1.27s)

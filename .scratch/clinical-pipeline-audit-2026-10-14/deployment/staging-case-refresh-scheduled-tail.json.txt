@@ -1,0 +1,2 @@
+{"eventTimestamp":"2026-10-15T06:07:22.755Z","eventType":"scheduled","outcome":"ok","version":"4329955e-6490-40c7-8347-2e92dfe2588e","exceptionCount":0}
+{"eventTimestamp":"2026-10-15T06:08:05.644Z","eventType":"tail_summary","outcome":"scheduled_success_observed","version":"4329955e-6490-40c7-8347-2e92dfe2588e","exceptionCount":0}

@@ -1,0 +1,48 @@
+Verified NotoSans-Regular.ttf
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote
+
+Creating object "system/fonts/NotoSans-Regular.ttf" in bucket "polaris-prod-storage".
+Upload complete.
+Verified NotoSansArabic-Regular.ttf
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote
+
+Creating object "system/fonts/NotoSansArabic-Regular.ttf" in bucket "polaris-prod-storage".
+Upload complete.
+Verified NotoSansThai-Regular.ttf
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote
+
+Creating object "system/fonts/NotoSansThai-Regular.ttf" in bucket "polaris-prod-storage".
+Upload complete.
+Verified NotoSansLao-Regular.ttf
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote
+
+Creating object "system/fonts/NotoSansLao-Regular.ttf" in bucket "polaris-prod-storage".
+Upload complete.
+Verified NotoSansMyanmar-Regular.ttf
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote
+
+Creating object "system/fonts/NotoSansMyanmar-Regular.ttf" in bucket "polaris-prod-storage".
+Upload complete.
+Verified NotoSansCJKsc-Regular.otf
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Resource location: remote
+
+Creating object "system/fonts/NotoSansCJKsc-Regular.otf" in bucket "polaris-prod-storage".
+Upload complete.

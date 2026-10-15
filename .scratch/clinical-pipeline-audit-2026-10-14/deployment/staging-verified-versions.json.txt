@@ -1,0 +1,230 @@
+[
+  {
+    "config": "wrangler.guideline.jsonc",
+    "name": "polaris-guideline-staging",
+    "expected": "a25cbcea-4b0d-4c68-b886-5e91413bbdd0",
+    "versions": [
+      {
+        "version_id": "a25cbcea-4b0d-4c68-b886-5e91413bbdd0",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.deep-search.jsonc",
+    "name": "polaris-deep-search-staging",
+    "expected": "68504950-0286-4c1b-bbc2-7fa5d8b982cc",
+    "versions": [
+      {
+        "version_id": "68504950-0286-4c1b-bbc2-7fa5d8b982cc",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.ai.jsonc",
+    "name": "polaris-ai-staging",
+    "expected": "548762e2-da0e-4880-bdb6-804399fad315",
+    "versions": [
+      {
+        "version_id": "548762e2-da0e-4880-bdb6-804399fad315",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.doc.jsonc",
+    "name": "polaris-doc-staging",
+    "expected": "04eef0e8-1d74-449e-b76f-4ea8d188d1db",
+    "versions": [
+      {
+        "version_id": "04eef0e8-1d74-449e-b76f-4ea8d188d1db",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.second-opinion.jsonc",
+    "name": "polaris-second-opinion-staging",
+    "expected": "9c5c9abd-884e-41c2-bfd2-7b91dd683526",
+    "versions": [
+      {
+        "version_id": "9c5c9abd-884e-41c2-bfd2-7b91dd683526",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.trials.jsonc",
+    "name": "polaris-trial-matcher-staging",
+    "expected": "ec5df26a-f445-4c5e-9ce5-98a4b5f16a9d",
+    "versions": [
+      {
+        "version_id": "ec5df26a-f445-4c5e-9ce5-98a4b5f16a9d",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.molecular-tumor-board.jsonc",
+    "name": "polaris-molecular-tumor-board-staging",
+    "expected": "ae738511-60a3-41f0-b499-4ab631811b68",
+    "versions": [
+      {
+        "version_id": "ae738511-60a3-41f0-b499-4ab631811b68",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.pro-reports.jsonc",
+    "name": "polaris-pro-reports-staging",
+    "expected": "aa233bab-71d6-4bf4-849a-d1b8693bfa20",
+    "versions": [
+      {
+        "version_id": "aa233bab-71d6-4bf4-849a-d1b8693bfa20",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.pdf.jsonc",
+    "name": "polaris-pdf-staging",
+    "expected": "a4646d78-ce26-4cb1-b7ad-ee839365a1b5",
+    "versions": [
+      {
+        "version_id": "a4646d78-ce26-4cb1-b7ad-ee839365a1b5",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.case-refresh.jsonc",
+    "name": "polaris-case-refresh-staging",
+    "expected": "4329955e-6490-40c7-8347-2e92dfe2588e",
+    "versions": [
+      {
+        "version_id": "4329955e-6490-40c7-8347-2e92dfe2588e",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.jsonc",
+    "name": "polaris-app-staging",
+    "expected": "fc9d5a05-d622-4fd1-946e-8acf102545e4",
+    "versions": [
+      {
+        "version_id": "fc9d5a05-d622-4fd1-946e-8acf102545e4",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.payments.jsonc",
+    "name": "polaris-payments-staging",
+    "expected": "d1d43dc9-ff6e-4a1a-8ba1-6e529bba20ca",
+    "versions": [
+      {
+        "version_id": "d1d43dc9-ff6e-4a1a-8ba1-6e529bba20ca",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.notifications.jsonc",
+    "name": "polaris-notifications-staging",
+    "expected": "b66e531d-2694-4c9e-983b-d7bedc30822c",
+    "versions": [
+      {
+        "version_id": "b66e531d-2694-4c9e-983b-d7bedc30822c",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.gemini-proxy.jsonc",
+    "name": "polaris-gemini-proxy-staging",
+    "expected": "2bbd50c0-7c7d-41da-bc97-26b6a2a735cb",
+    "versions": [
+      {
+        "version_id": "2bbd50c0-7c7d-41da-bc97-26b6a2a735cb",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.payouts.jsonc",
+    "name": "polaris-payouts-staging",
+    "expected": "165a8a53-646b-4571-9886-c1e5dbe21c5f",
+    "versions": [
+      {
+        "version_id": "165a8a53-646b-4571-9886-c1e5dbe21c5f",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.cohorts.jsonc",
+    "name": "polaris-cohort-matcher-staging",
+    "expected": "47bdc793-f7e5-4444-a2e6-d1cbc9f2eb05",
+    "versions": [
+      {
+        "version_id": "47bdc793-f7e5-4444-a2e6-d1cbc9f2eb05",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.exports.jsonc",
+    "name": "polaris-campaign-exports-staging",
+    "expected": "349cacfe-1416-4eb7-867f-7ef06d153bcd",
+    "versions": [
+      {
+        "version_id": "349cacfe-1416-4eb7-867f-7ef06d153bcd",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.cleanup.jsonc",
+    "name": "polaris-cleanup-staging",
+    "expected": "702394bd-9e82-46f5-9cb2-e01bf302a5cc",
+    "versions": [
+      {
+        "version_id": "702394bd-9e82-46f5-9cb2-e01bf302a5cc",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  },
+  {
+    "config": "wrangler.analytics.jsonc",
+    "name": "polaris-analytics-staging",
+    "expected": "be87a5f1-2922-4093-990e-99f0c1cb430b",
+    "versions": [
+      {
+        "version_id": "be87a5f1-2922-4093-990e-99f0c1cb430b",
+        "percentage": 100
+      }
+    ],
+    "pass": true
+  }
+]

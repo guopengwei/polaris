@@ -1,0 +1,46 @@
+{
+  "environment": "staging",
+  "start": "2026-10-15T05:34:20.862Z",
+  "steps": [
+    {
+      "label": "pause-guideline",
+      "completed": "2026-10-15T05:34:23.374Z",
+      "pass": true
+    },
+    {
+      "label": "pause-second-opinion",
+      "completed": "2026-10-15T05:34:25.683Z",
+      "pass": true
+    },
+    {
+      "label": "barrier-guideline",
+      "completed": "2026-10-15T05:34:34.413Z",
+      "pass": true
+    },
+    {
+      "label": "barrier-second-opinion",
+      "completed": "2026-10-15T05:34:43.059Z",
+      "pass": true
+    },
+    {
+      "label": "inflight-barrier",
+      "completed": "2026-10-15T05:34:44.749Z",
+      "pass": true
+    },
+    {
+      "label": "bookmark-cutover",
+      "completed": "2026-10-15T05:34:46.950Z",
+      "pass": true
+    },
+    {
+      "label": "migrations",
+      "completed": "2026-10-15T05:34:50.317Z",
+      "pass": true
+    },
+    {
+      "label": "deploy",
+      "completed": "2026-10-15T05:37:36.834Z",
+      "pass": false
+    }
+  ]
+}

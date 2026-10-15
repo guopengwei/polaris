@@ -1,0 +1,40 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Your Worker has access to the following bindings:
+Binding                                        Resource                      Mode
+env.DB (polaris-staging-db)                    D1 Database                   local
+env.R2 (polaris-staging-storage)               R2 Bucket                     local
+env.METRICS (polaris-staging-metrics)          Analytics Engine Dataset      local
+env.ENVIRONMENT ("staging")                    Environment Variable          local
+
+❓ Your types might be out of date. Re-run `wrangler types` to ensure your types are correct.
+Wrangler detected this dev session is running in an AI agent.
+The Local Explorer API is available at http://localhost:8799/cdn-cgi/local/explorer/api
+Useful routes:
+  GET http://localhost:8799/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings
+  GET http://localhost:8799/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces
+  GET http://localhost:8799/cdn-cgi/local/explorer/api/d1/database - D1 databases
+  GET http://localhost:8799/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets
+  GET http://localhost:8799/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces
+  GET http://localhost:8799/cdn-cgi/local/explorer/api/workflows - Workflows
+  POST http://localhost:8799/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:
+    curl -X POST http://localhost:8799/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{"sql":"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20"}'
+If the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):
+  GET http://localhost:8799/cdn-cgi/local/explorer/api - OpenAPI schema
+⎔ Starting local server...
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mservice core:user:polaris-pdf-staging: Uncaught TypeError: Invalid URL string.[0m
+
+    at null.<anonymous> (index.js:188968:24)
+
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe Workers runtime failed to start. There was likely a problem with the workerd binary or your configuration.[0m
+
+  Runtime stderr:
+  {"timestamp":"1792043786214","level":"error","source":"src/workerd/server/json-logger.c++:127","message":"service core:user:polaris-pdf-staging: Uncaught TypeError: Invalid URL string.\n  at index.js:188968:24","context_depth":0}
+
+
+[32mIf you think this is a bug then please create an issue at https://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+Note that there is a newer version of Wrangler available (4.151.0). Consider checking whether upgrading resolves this error.
+🪵  Logs were written to "/Users/gw/Library/Preferences/.wrangler/logs/wrangler-2026-10-15_05-56-25_514.log"

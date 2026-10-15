@@ -1,0 +1,12 @@
+SELECT COUNT(*) AS total_heads,
+ SUM(CASE WHEN dirty=1 THEN 1 ELSE 0 END) AS dirty_heads,
+ SUM(CASE WHEN snapshot_id IS NULL THEN 1 ELSE 0 END) AS heads_without_snapshot,
+ SUM(CASE WHEN refresh_attempted_at IS NULL THEN 1 ELSE 0 END) AS never_attempted,
+ SUM(CASE WHEN refresh_attempted_at >= unixepoch()-600 THEN 1 ELSE 0 END) AS attempted_last_10m,
+ MIN(refresh_attempted_at) AS earliest_attempt_utc_epoch,
+ MAX(refresh_attempted_at) AS latest_attempt_utc_epoch
+FROM patient_snapshot_heads;
+SELECT strftime('%Y-%m-%dT%H:%M:00Z',refresh_attempted_at,'unixepoch') AS attempt_utc_minute,COUNT(*) AS heads
+FROM patient_snapshot_heads WHERE refresh_attempted_at IS NOT NULL
+GROUP BY attempt_utc_minute ORDER BY attempt_utc_minute DESC LIMIT 5;
+SELECT COUNT(*) AS clean_empty_heads FROM patient_snapshot_heads WHERE dirty=0 AND snapshot_id IS NULL;

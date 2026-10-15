@@ -1,0 +1,32 @@
+[
+  {
+    "name": "polaris-guideline",
+    "settings": {
+      "delivery_delay": 0,
+      "message_retention_period": 345600
+    }
+  },
+  {
+    "name": "polaris-guideline-staging",
+    "settings": {
+      "delivery_delay": 0,
+      "delivery_paused": false,
+      "message_retention_period": 345600
+    }
+  },
+  {
+    "name": "polaris-second-opinion",
+    "settings": {
+      "delivery_delay": 0,
+      "message_retention_period": 345600
+    }
+  },
+  {
+    "name": "polaris-second-opinion-staging",
+    "settings": {
+      "delivery_delay": 0,
+      "delivery_paused": false,
+      "message_retention_period": 345600
+    }
+  }
+]

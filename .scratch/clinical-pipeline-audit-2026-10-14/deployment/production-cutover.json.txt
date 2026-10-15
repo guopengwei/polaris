@@ -1,0 +1,58 @@
+{
+  "environment": "production",
+  "start": "2026-10-15T06:10:11.109Z",
+  "steps": [
+    {
+      "label": "pause-guideline",
+      "completed": "2026-10-15T06:10:13.968Z",
+      "pass": true
+    },
+    {
+      "label": "pause-second-opinion",
+      "completed": "2026-10-15T06:10:16.324Z",
+      "pass": true
+    },
+    {
+      "label": "barrier-guideline",
+      "completed": "2026-10-15T06:10:26.776Z",
+      "pass": true
+    },
+    {
+      "label": "barrier-second-opinion",
+      "completed": "2026-10-15T06:10:35.762Z",
+      "pass": true
+    },
+    {
+      "label": "inflight-barrier",
+      "completed": "2026-10-15T06:10:37.538Z",
+      "pass": true
+    },
+    {
+      "label": "bookmark-cutover",
+      "completed": "2026-10-15T06:10:39.537Z",
+      "pass": true
+    },
+    {
+      "label": "migrations",
+      "completed": "2026-10-15T06:10:42.838Z",
+      "pass": true
+    },
+    {
+      "label": "deploy",
+      "completed": "2026-10-15T06:14:44.473Z",
+      "pass": true
+    },
+    {
+      "label": "resume-guideline",
+      "completed": "2026-10-15T06:14:46.770Z",
+      "pass": true
+    },
+    {
+      "label": "resume-second-opinion",
+      "completed": "2026-10-15T06:14:49.043Z",
+      "pass": true
+    }
+  ],
+  "completed": "2026-10-15T06:14:49.043Z",
+  "elapsedSeconds": 277.934
+}

@@ -1,0 +1,14 @@
+import worker from "../../../../workers/pdf/index";
+import { renderPdfWithPdfKit, pdfContentText } from "../../../../workers/pdf/utils/pdfkit-renderer";
+import { loadPdfFontBytes } from "../../../../workers/pdf/utils/load-fonts";
+import { getMergedDictionary } from "../../../../app/lib/i18n/dictionaries.sync.server";
+export default {
+ async fetch(request, env) {
+  if(new URL(request.url).pathname === '/health') return worker.fetch(request);
+  const lang = new URL(request.url).searchParams.get('lang') || 'en';
+  const d=getMergedDictionary(lang);
+  const input={title:d.dashboard.guidelines.printHeader.title,subtitle:'Synthetic runtime fixture',metadata:[],language:lang,direction:lang==='ar'?'rtl':'ltr',notices:[d.common.analysisReportWorkspace.clinicianReviewWarning],markdown: d.common.reports.medicalDisclaimer.text + '\n\n中文 العربية ภาษาไทย ລາວ မြန်မာ **Review** [Source](https://example.org/source)'};
+  const fonts=await loadPdfFontBytes(env,pdfContentText(input));
+  return new Response(await renderPdfWithPdfKit({...input,fonts}),{headers:{'Content-Type':'application/pdf'}});
+ }
+};

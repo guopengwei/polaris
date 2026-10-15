@@ -1,0 +1,112 @@
+[
+  {
+    "path": "/",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/auth/sign-in",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/dashboard",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/messages",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/api/messages",
+    "agent": "Mozilla/5.0 PolarisReleaseSmoke",
+    "status": 401,
+    "pass": true
+  },
+  {
+    "path": "/",
+    "agent": "Googlebot",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/auth/sign-in",
+    "agent": "Googlebot",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "path": "/dashboard",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/dashboard/messages",
+    "agent": "Googlebot",
+    "status": 302,
+    "pass": true
+  },
+  {
+    "path": "/api/messages",
+    "agent": "Googlebot",
+    "status": 401,
+    "pass": true
+  },
+  {
+    "worker": "polaris-doc-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-case-refresh-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-pdf-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-payments-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-payouts-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-cohort-matcher-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-campaign-exports-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-guideline-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "worker": "polaris-second-opinion-staging",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "asset": "CaregiverGuidelinesContent-DcoMgvoR.js",
+    "status": 200,
+    "pass": true
+  }
+]

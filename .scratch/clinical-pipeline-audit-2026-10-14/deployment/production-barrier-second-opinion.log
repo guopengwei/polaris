@@ -1,0 +1,35 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 0.61 KiB / gzip: 0.35 KiB
+Worker Startup Time: 1 ms
+Your Worker has access to the following bindings:
+Binding                                                                                         Resource
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                                   KV Namespace
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                    Send Email
+env.SECOND_OPINION_QUEUE (inherited)                                                            Queue
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                                   Queue
+env.CASE_REFRESH_QUEUE (inherited)                                                              Queue
+env.PDF_QUEUE (inherited)                                                                       Queue
+env.DB (polaris-prod-db)                                                                        D1 Database
+env.R2 (polaris-prod-storage)                                                                   R2 Bucket
+env.METRICS (polaris-metrics)                                                                   Analytics Engine Dataset
+env.ENVIRONMENT ("production")                                                                  Environment Variable
+env.LLM_JOB_RUNTIME_V2_SECOND_OPINION ("true")                                                  Environment Variable
+env.ANALYSIS_REPORT_V2_SECOND_OPINION ("true")                                                  Environment Variable
+env.GROUNDED_EVIDENCE_V1_SECOND_OPINION ("false")                                               Environment Variable
+env.GENAI_PROVIDER_MODE ("google")                                                              Environment Variable
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                            Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                        Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                           Environment Variable
+
+Uploaded polaris-second-opinion (3.37 sec)
+Deployed polaris-second-opinion triggers (3.07 sec)
+  https://polaris-second-opinion.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-second-opinion
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-second-opinion
+Current Version ID: f4a3e063-ba30-492a-8347-9f30ba21a925

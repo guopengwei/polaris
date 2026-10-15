@@ -1,6 +1,7 @@
 # Comprehensive clinical pipeline code review
 
 Implementation follow-up: [resolution record and verification](RESOLUTION.md).
+Deployment follow-up: [staging and production release](../../docs/validation/clinical-pipeline-audit-production-release-2026-10-14.md).
 The findings below describe the original audit baseline.
 
 **Reviewed:** October 14, 2026, current checkout `b65e1e14671d75128589be0ec1bf6090986da9ec`.
@@ -11,7 +12,8 @@ The main weaknesses are at publication boundaries: corrected facts can disagree 
 
 This audit reviewed the full current implementation rather than a branch diff, with depth concentrated on the requested document, Patient Snapshot, LLM, analysis, report-page and PDF systems. It traced their shared storage, jobs, recovery, provenance and tests. Unrelated product areas were exercised by the full test run but were not independently audited line by line. No finite review can establish that all latent defects have been found.
 
-No production code or deployment was changed. New files are audit notes, synthetic fixtures, archived diagnostic probes and logs under this directory.
+At the original audit stage, no production code or deployment was changed.
+The subsequent remediation and deployment are recorded in the links above.
 
 ## Review axes and coverage
 

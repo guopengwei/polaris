@@ -1,0 +1,65 @@
+[
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.3843
+      },
+      "duration": 0.3843,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 951275520,
+      "rows_read": 6,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.1713
+      },
+      "duration": 0.1713,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 951275520,
+      "rows_read": 3,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  },
+  {
+    "results": [],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "WNAM",
+      "served_by_colo": "DEN",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.705
+      },
+      "duration": 0.705,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 951275520,
+      "rows_read": 160,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

@@ -1,0 +1,19 @@
+import { Miniflare, convertV4MiniflareOptions } from '../../../../node_modules/.pnpm/miniflare@5.20260820.0-alpha/node_modules/miniflare/dist/src/index.js';
+import {readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const root='.scratch/clinical-pipeline-audit-2026-10-14';
+const mf=new Miniflare(convertV4MiniflareOptions({modules:true,scriptPath:resolve(`${root}/deployment/pdf-runtime/bundle/entry.js`),compatibilityDate:'2026-08-27',compatibilityFlags:['nodejs_compat'],r2Buckets:['R2']}));
+try {
+ const r2=await mf.getR2Bucket('R2');
+ const manifest=JSON.parse(await readFile('config/pdf-fonts.json','utf8'));
+ for(const font of manifest) await r2.put(`system/fonts/${font.name}`,await readFile(`${root}/pdf-fonts/${font.name}`));
+ const health=await mf.dispatchFetch('https://example.test/health');console.log('HEALTH',health.status,await health.text());
+ for(const lang of ['en','ar','th','zh','lo','my']) {
+  const response=await mf.dispatchFetch(`https://example.test/render?lang=${lang}`);
+  if(!response.ok) throw new Error(`${lang}: ${response.status} ${await response.text()}`);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  if(bytes.subarray(0,4).toString()!=='%PDF') throw new Error('Not PDF');
+  await writeFile(`${root}/deployment/pdf-runtime/${lang}.pdf`,bytes);
+  console.log('RENDER',lang,response.status,bytes.length);
+ }
+}finally{await mf.dispose();}

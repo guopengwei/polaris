@@ -1,0 +1,38 @@
+[
+  {
+    "name": "NotoSans-Regular.ttf",
+    "expected": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "actual": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "pass": true
+  },
+  {
+    "name": "NotoSansArabic-Regular.ttf",
+    "expected": "ceea25b464a656dc3b26849bab9356740401af62aedf1bfa8b7f0d9b75925b1b",
+    "actual": "ceea25b464a656dc3b26849bab9356740401af62aedf1bfa8b7f0d9b75925b1b",
+    "pass": true
+  },
+  {
+    "name": "NotoSansThai-Regular.ttf",
+    "expected": "404ddfb5ed0aaa6b6ec8a85700d682978992062d67da93903967b56cbd9a4acc",
+    "actual": "404ddfb5ed0aaa6b6ec8a85700d682978992062d67da93903967b56cbd9a4acc",
+    "pass": true
+  },
+  {
+    "name": "NotoSansLao-Regular.ttf",
+    "expected": "4a64d40850990992913d4be44b2e87a93d52f76882c1f0c0755edcb12ec57aa2",
+    "actual": "4a64d40850990992913d4be44b2e87a93d52f76882c1f0c0755edcb12ec57aa2",
+    "pass": true
+  },
+  {
+    "name": "NotoSansMyanmar-Regular.ttf",
+    "expected": "9dd2bc76a822a974efce803a4b07302d14d01d5c1fa9e33a258d15a9cb513a7d",
+    "actual": "9dd2bc76a822a974efce803a4b07302d14d01d5c1fa9e33a258d15a9cb513a7d",
+    "pass": true
+  },
+  {
+    "name": "NotoSansCJKsc-Regular.otf",
+    "expected": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+    "actual": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+    "pass": true
+  }
+]

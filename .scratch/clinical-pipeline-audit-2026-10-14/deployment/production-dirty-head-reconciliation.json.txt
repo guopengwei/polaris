@@ -1,0 +1,37 @@
+[
+  {
+    "success": true,
+    "results": [
+      {
+        "total_heads": 72,
+        "dirty_heads": 0,
+        "heads_without_snapshot": 0,
+        "never_attempted": 0,
+        "attempted_last_10m": 72,
+        "earliest_attempt_utc_epoch": 1792044978,
+        "latest_attempt_utc_epoch": 1792045073
+      }
+    ]
+  },
+  {
+    "success": true,
+    "results": [
+      {
+        "attempt_utc_minute": "2026-10-15T06:17:00Z",
+        "heads": 22
+      },
+      {
+        "attempt_utc_minute": "2026-10-15T06:16:00Z",
+        "heads": 50
+      }
+    ]
+  },
+  {
+    "success": true,
+    "results": [
+      {
+        "clean_empty_heads": 0
+      }
+    ]
+  }
+]

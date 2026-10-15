@@ -1,0 +1,139 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.guideline.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.second-opinion.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing build/server/wrangler.json configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "durable_objects" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "durable_objects" is not inherited by environments.
+        Please add "durable_objects" to "env.staging".
+      - "workflows" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "workflows" is not inherited by environments.
+        Please add "workflows" to "env.staging".
+      - "cloudchamber" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "cloudchamber" is not inherited by environments.
+        Please add "cloudchamber" to "env.staging".
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+      - "connect" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "connect" is not inherited by environments.
+        Please add "connect" to "env.staging".
+      - "vectorize" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vectorize" is not inherited by environments.
+        Please add "vectorize" to "env.staging".
+      - "ai_search_namespaces" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ai_search_namespaces" is not inherited by environments.
+        Please add "ai_search_namespaces" to "env.staging".
+      - "ai_search" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ai_search" is not inherited by environments.
+        Please add "ai_search" to "env.staging".
+      - "agent_memory" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "agent_memory" is not inherited by environments.
+        Please add "agent_memory" to "env.staging".
+      - "hyperdrive" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "hyperdrive" is not inherited by environments.
+        Please add "hyperdrive" to "env.staging".
+      - "dispatch_namespaces" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "dispatch_namespaces" is not inherited by environments.
+        Please add "dispatch_namespaces" to "env.staging".
+      - "mtls_certificates" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "mtls_certificates" is not inherited by environments.
+        Please add "mtls_certificates" to "env.staging".
+      - "pipelines" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "pipelines" is not inherited by environments.
+        Please add "pipelines" to "env.staging".
+      - "secrets_store_secrets" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "secrets_store_secrets" is not inherited by environments.
+        Please add "secrets_store_secrets" to "env.staging".
+      - "artifacts" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "artifacts" is not inherited by environments.
+        Please add "artifacts" to "env.staging".
+      - "unsafe_hello_world" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "unsafe_hello_world" is not inherited by environments.
+        Please add "unsafe_hello_world" to "env.staging".
+      - "flagship" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "flagship" is not inherited by environments.
+        Please add "flagship" to "env.staging".
+      - "worker_loaders" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "worker_loaders" is not inherited by environments.
+        Please add "worker_loaders" to "env.staging".
+      - "ratelimits" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "ratelimits" is not inherited by environments.
+        Please add "ratelimits" to "env.staging".
+      - "vpc_services" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vpc_services" is not inherited by environments.
+        Please add "vpc_services" to "env.staging".
+      - "vpc_networks" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "vpc_networks" is not inherited by environments.
+        Please add "vpc_networks" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.payments.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.notifications.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.payouts.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.cohorts.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.exports.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProcessing wrangler.analytics.jsonc configuration:[0m
+
+
+    - "env.staging" environment configuration
+      - "send_email" exists at the top level, but not on "env.staging".
+        This is not what you probably want, since "send_email" is not inherited by environments.
+        Please add "send_email" to "env.staging".

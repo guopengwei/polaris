@@ -1,0 +1,36 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 57.52 KiB / gzip: 11.58 KiB
+Your Worker has access to the following bindings:
+Binding                                                                                           Resource
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                                      Send Email
+env.METRICS (polaris-metrics)                                                                     Analytics Engine Dataset
+env.ENVIRONMENT ("production")                                                                    Environment Variable
+env.ANALYTICS_ACCOUNT_ID ("e088ff4cfbabbcf4f331f420b459d417")                                     Environment Variable
+env.ANALYTICS_SMOKE_ENABLED ("false")                                                             Environment Variable
+env.ANALYTICS_SMOKE_WINDOW_HOURS ("6")                                                            Environment Variable
+env.ANALYTICS_SMOKE_ALERT_ON_EMPTY ("false")                                                      Environment Variable
+env.COST_RATE_GEMINI_PER_1K_TOKENS ("0.002")                                                      Environment Variable
+env.COST_RATE_WORKER_PER_MILLION_REQUESTS ("0.15")                                                Environment Variable
+env.COST_RATE_D1_PER_MILLION_QUERIES ("1.00")                                                     Environment Variable
+env.COST_RATE_R2_PER_MILLION_OPERATIONS ("0.36")                                                  Environment Variable
+env.COST_ALERT_THRESHOLD_USD ("250")                                                              Environment Variable
+env.COST_WINDOW_HOURS ("24")                                                                      Environment Variable
+env.DOC_FAILURE_ALERT_THRESHOLD ("0.1")                                                           Environment Variable
+env.DOC_FAILURE_ALERT_WINDOW_HOURS ("24")                                                         Environment Variable
+env.QUEUE_FAILURE_ALERT_THRESHOLD ("0.1")                                                         Environment Variable
+env.QUEUE_FAILURE_ALERT_WINDOW_HOURS ("6")                                                        Environment Variable
+env.QUEUE_FAILURE_MIN_EVENTS ("25")                                                               Environment Variable
+env.QUEUE_RETRY_ATTEMPT_ALERT_THRESHOLD ("4")                                                     Environment Variable
+env.QUEUE_RELIABILITY_MAX_GROUPS ("200")                                                          Environment Variable
+env.STREAMING_ALERT_MAX_BYTES ("104857600")                                                       Environment Variable
+env.STREAMING_ALERT_MAX_DURATION_MS ("600000")                                                    Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                          Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                             Environment Variable
+
+--dry-run: exiting now.
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mMultiple environments are defined in the Wrangler configuration file, but no target environment was specified for the deploy command.[0m
+
+  To avoid unintentional changes to the wrong environment, it is recommended to explicitly specify the target environment using the `-e|--env` flag or CLOUDFLARE_ENV env variable.
+  If your intention is to use the top-level environment of your configuration simply pass an empty string to the flag to target such environment. For example `--env=""`.

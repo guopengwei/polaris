@@ -1,0 +1,35 @@
+
+ ⛅️ wrangler 4.125.0 (update available 4.151.0)
+───────────────────────────────────────────────
+Total Upload: 0.61 KiB / gzip: 0.35 KiB
+Worker Startup Time: 4 ms
+Your Worker has access to the following bindings:
+Binding                                                                                   Resource
+env.APP_KV (f1966aed7e5744ddbd8b95f2f8bb65ca)                                             KV Namespace
+env.EMAIL (unrestricted - senders: support@polaris.dpath.ai)                              Send Email
+env.GUIDELINE_QUEUE (inherited)                                                           Queue
+env.ANALYSIS_ORCHESTRATION_EVENTS (inherited)                                             Queue
+env.CASE_REFRESH_QUEUE (inherited)                                                        Queue
+env.PDF_QUEUE (inherited)                                                                 Queue
+env.DB (polaris-prod-db)                                                                  D1 Database
+env.R2 (polaris-prod-storage)                                                             R2 Bucket
+env.METRICS (polaris-metrics)                                                             Analytics Engine Dataset
+env.ENVIRONMENT ("production")                                                            Environment Variable
+env.LLM_JOB_RUNTIME_V2_GUIDELINE ("true")                                                 Environment Variable
+env.ANALYSIS_REPORT_V2_GUIDELINE ("true")                                                 Environment Variable
+env.GENAI_PROVIDER_MODE ("google")                                                        Environment Variable
+env.OPENAI_BASE_URL ("https://openrouter.ai/api/v1")                                      Environment Variable
+env.OPENAI_MODEL ("gemini-3.8-flash")                                                     Environment Variable
+env.EMAIL_SENDER_NAME ("Polaris Health")                                                  Environment Variable
+env.EMAIL_SENDER_ADDRESS ("support@polaris.dpath.ai")                                     Environment Variable
+
+Uploaded polaris-guideline (3.99 sec)
+Deployed polaris-guideline triggers (3.74 sec)
+  https://polaris-guideline.dpathsg.workers.dev
+  schedule: * * * * *
+  Producer for polaris-guideline
+  Producer for polaris-analysis-orchestration-events
+  Producer for polaris-case-refresh
+  Producer for polaris-report-pdf
+  Consumer for polaris-guideline
+Current Version ID: 367a4cbb-873b-47c6-9d9e-690d503b570d
